@@ -184,6 +184,12 @@ class _CcTooltipState extends State<CcTooltip> {
   void _onEnter() {
     _pointerInside = true;
     _timer?.cancel();
+    _timer = null;
+    // No dwell asked for: show now, like focus does, not a timer turn later.
+    if (widget.showDelay == Duration.zero) {
+      _show();
+      return;
+    }
     _timer = Timer(widget.showDelay, _show);
   }
 

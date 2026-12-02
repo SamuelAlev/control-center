@@ -109,6 +109,7 @@ void main() {
       },
     );
 
+    TestGesture? mouse;
     Future<void> pumpAt(double width) async {
       tester.view.physicalSize = Size(width, 400);
       await tester.pumpWidget(
@@ -130,9 +131,15 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await gesture.addPointer(location: Offset.zero);
-      addTearDown(gesture.removePointer);
+      // One mouse for the whole test: a second pointer added under the same
+      // device while the first is still down trips the mouse tracker.
+      var gesture = mouse;
+      if (gesture == null) {
+        gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await gesture.addPointer(location: Offset.zero);
+        addTearDown(gesture.removePointer);
+        mouse = gesture;
+      }
       await gesture.moveTo(tester.getCenter(find.text('Answer here')));
       await tester.pumpAndSettle();
     }

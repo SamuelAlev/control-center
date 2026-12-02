@@ -166,8 +166,6 @@ dependencies:
   nativeapi_flutter: ^0.6.2
   local_notifier: ^0.1.6
   file_selector: ^1.1.0
-  # Deflate for the Canvas PDF export's image stream (pure Dart, so web too).
-  archive: ^4.5.1
 
   # Rich clipboard + OS drag-and-drop, for the rig (enclosure) surfaces:
   # reading/writing IMAGES and FILE LISTS on the host clipboard, accepting a

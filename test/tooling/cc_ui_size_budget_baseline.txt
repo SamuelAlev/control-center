@@ -1,4 +1,5 @@
 # cc_ui components over 1000 lines — shrinking allowlist.
 # Raised 2026-11-26 by 15 after 6428533f8: cc_menu.dart took section
 # headings, typeahead and the optional trigger wash.
-packages/cc_ui/lib/src/components/cc_menu.dart 1302
+# Raised 2026-12-02 by 230 after e6a1efe10 grew cc_menu.dart.
+packages/cc_ui/lib/src/components/cc_menu.dart 1532

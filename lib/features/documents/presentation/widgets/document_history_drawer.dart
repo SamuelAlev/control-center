@@ -4,7 +4,7 @@ import 'package:cc_domain/features/documents/domain/entities/document_revision.d
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
-import 'package:control_center/features/documents/presentation/editor/canvas/canvas_revision_preview.dart';
+import 'package:control_center/features/documents/presentation/editor/document_canvas_loader.dart';
 import 'package:control_center/features/documents/providers/document_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -223,10 +223,12 @@ class _DocumentHistoryDrawerState extends ConsumerState<DocumentHistoryDrawer> {
         ),
       ),
       data: (revision) => widget.kind == DocumentKind.canvas
-          ? CanvasRevisionPreview(
-              source: revision.content,
-              semanticLabel: l10n.documentHistoryRevision(
-                selected.revisionNumber,
+          ? CanvasLibraryGate(
+              builder: (context, _, revisionPreview) => revisionPreview(
+                source: revision.content,
+                semanticLabel: l10n.documentHistoryRevision(
+                  selected.revisionNumber,
+                ),
               ),
             )
           : SingleChildScrollView(

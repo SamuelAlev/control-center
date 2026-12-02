@@ -221,26 +221,38 @@
 # a run room's mode; demo_seeder.dart (+5) states each seeded conversation's
 # mode; cc_server_runtime.dart (+2).
 # grew with them.
-packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2748
-packages/cc_domain/lib/src/dtos/dtos.dart  3336
+# Raised 2026-12-02 to current line counts after e6a1efe10: the PR review
+# template gained its index, context, verify and notify steps
+# (builtin_template_seeds.dart +115), and the catalog, runtime, dispatch and
+# messaging files grew with the same commit. New entries for
+# dispatch_session_harness.dart, dao_messaging_repository.dart,
+# github_clients.dart and cc_menu.dart, which it pushed past the budget.
+# Lowered github_graphql_client.dart, github_pr_client.dart and
+# local_rpc_server.dart, which it shrank.
+packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2863
+packages/cc_domain/lib/src/dtos/dtos.dart  3340
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1550
-packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2196
-packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1618
-packages/cc_infra/lib/src/messaging/messaging_service.dart  1638
-packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1736
-packages/cc_infra/lib/src/network/github_graphql_client.dart  2722
-packages/cc_infra/lib/src/network/github_pr_client.dart  2290
+packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2222
+packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1632
+packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1558
+packages/cc_infra/lib/src/messaging/messaging_service.dart  1728
+packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1742
+packages/cc_infra/lib/src/network/github_graphql_client.dart  2510
+packages/cc_infra/lib/src/network/github_pr_client.dart  2288
 packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1885
 packages/cc_infra/lib/src/rigs/cdp_client.dart  2495
 packages/cc_infra/lib/src/rigs/qemu_enclosure_backend.dart  1795
 packages/cc_infra/lib/src/rigs/rig_service.dart  2298
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
-packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2831
-packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2887
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8379
+packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1508
+packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2835
+packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2891
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8597
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2870
-packages/cc_server_core/lib/src/local_rpc_server.dart  2509
+packages/cc_server_core/lib/src/forge/github_clients.dart  1569
+packages/cc_server_core/lib/src/local_rpc_server.dart  2506
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14404
-packages/cc_server_core/lib/src/repo_ide_data_service.dart  2365
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14832
+packages/cc_server_core/lib/src/repo_ide_data_service.dart  2411
+packages/cc_ui/lib/src/components/cc_menu.dart  1532

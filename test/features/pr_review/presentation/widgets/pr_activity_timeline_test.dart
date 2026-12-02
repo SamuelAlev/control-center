@@ -382,8 +382,8 @@ void main() {
         // ...and with its reaction bar: the 👍 left on the summary renders
         // (only the review carries reactions in this fixture, so one chip),
         // next to the add-reaction pill every comment card has.
-        expect(find.text('👍'), findsOneWidget);
-        expect(find.text('2'), findsOneWidget);
+        // The chip's label is the reaction and its count together.
+        expect(find.text('👍 2'), findsOneWidget);
         // Unresolved conversations start open so the text and replies are
         // readable without a click.
         // A review with a summary has no count line above its conversations.

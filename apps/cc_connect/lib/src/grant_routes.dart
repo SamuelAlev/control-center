@@ -1167,7 +1167,8 @@ final class GrantRoutes {
           ctx.log.event('github.review', {
             'outcome': result.status.wire,
             ...bot.logFields,
-            'event': request.event.wire,
+            // Never `event`: that key is the log line's own name.
+            'review_event': request.event.wire,
             'count': request.comments.length,
           });
           return GitHubReviewResponse(

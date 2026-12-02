@@ -1554,14 +1554,19 @@ void main() {
       expect(payload.priority, ReviewNodePriority.p1);
       expect(payload.anchor.filePath, 'lib/a.dart');
 
-      // The trace lands in the stream that filed the finding, so a later reader
-      // scrolling the review sees who decided and why.
-      final trace = after.where(
-        (m) =>
-            m.conversationId == reviewerConversationId && m.id != 'finding-1',
+      // Who decided and when is kept on the finding itself, so a later reader
+      // sees it on the bubble. No separate message is posted into the stream
+      // that filed it.
+      expect(payload.statusUpdatedBy, isNotEmpty);
+      expect(payload.statusUpdatedAt, isNotNull);
+      expect(
+        after.where(
+          (m) =>
+              m.conversationId == reviewerConversationId &&
+              m.id != 'finding-1',
+        ),
+        isEmpty,
       );
-      expect(trace, isNotEmpty);
-      expect(trace.last.content, contains('fixed'));
 
       // Reopening is a first-class move, not an undo of a one-way door.
       final reopened = await setStatus('open');

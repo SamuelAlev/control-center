@@ -1,7 +1,7 @@
 import 'dart:convert';
+import 'dart:io' show zlib;
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart' show ZLibDecoder;
 import 'package:control_center/features/documents/presentation/editor/document_canvas_pdf.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,9 +14,9 @@ void main() {
   });
 
   test('writes a one-page PDF whose xref points at every object and whose '
-      'image stream inflates back to the pixels', () {
+      'image stream inflates back to the pixels', () async {
     final rgb = Uint8List.fromList([for (var i = 0; i < 2 * 3 * 3; i++) i]);
-    final pdf = buildImagePdf(
+    final pdf = await buildImagePdf(
       rgb: rgb,
       width: 2,
       height: 3,
@@ -48,12 +48,12 @@ void main() {
     ).firstMatch(text)!;
     final length = int.parse(image.group(1)!);
     final stream = pdf.sublist(image.end, image.end + length);
-    expect(const ZLibDecoder().decodeBytes(stream), rgb);
+    expect(zlib.decode(stream), rgb);
     expect(text.substring(image.end + length), startsWith('\nendstream\n'));
   });
 
-  test('scales an oversized page down whole', () {
-    final pdf = buildImagePdf(
+  test('scales an oversized page down whole', () async {
+    final pdf = await buildImagePdf(
       rgb: Uint8List(3),
       width: 1,
       height: 1,

@@ -331,9 +331,27 @@ DemoPipelineRunFixture _prReview88() {
         space: 'retriever-review',
         extra: {'pr_number': 88, 'repo_full_name': 'helix/retriever'},
       ),
+      _indexBranch(
+        startSec: 10,
+        durationSec: 6,
+        space: 'retriever-review',
+        filesIndexed: 9,
+        filesSkipped: 212,
+        symbols: 64,
+        edges: 171,
+      ),
+      _prepareContext(
+        startSec: 16,
+        durationSec: 4,
+        prNumber: 88,
+        level: 'balanced',
+        contextPack:
+            '4 changed files in retriever/. Callers of hybrid.search: '
+            'api/query.py, eval/recall.py.',
+      ),
       _review(
         stepId: 'engineer_review',
-        startSec: 12,
+        startSec: 20,
         durationSec: 40,
         pr: '#88 — Hybrid BM25 + embedding retrieval',
         findings:
@@ -343,7 +361,7 @@ DemoPipelineRunFixture _prReview88() {
       ),
       _review(
         stepId: 'qa_review',
-        startSec: 12,
+        startSec: 20,
         durationSec: 33,
         pr: '#88 — Hybrid BM25 + embedding retrieval',
         findings:
@@ -353,7 +371,7 @@ DemoPipelineRunFixture _prReview88() {
       ),
       _review(
         stepId: 'architect_review',
-        startSec: 12,
+        startSec: 20,
         durationSec: 36,
         pr: '#88 — Hybrid BM25 + embedding retrieval',
         findings:
@@ -361,11 +379,21 @@ DemoPipelineRunFixture _prReview88() {
             'Move it next to the other clients so a test can substitute it '
             'without patching the module.',
       ),
-      _skippedLevel('security_review', startSec: 12),
-      _skippedLevel('perf_review', startSec: 12),
+      _skippedLevel('security_review', startSec: 20),
+      _skippedLevel('perf_review', startSec: 20),
+      _review(
+        stepId: 'verify_findings',
+        startSec: 61,
+        durationSec: 14,
+        pr: '#88',
+        outputKey: 'verification_summary',
+        findings:
+            'Confirmed: hardcoded fusion weights, untested BM25 tie-break, '
+            'embedding client built in the query path. Dismissed: none.',
+      ),
       _review(
         stepId: 'consolidate',
-        startSec: 54,
+        startSec: 76,
         durationSec: 22,
         pr: '#88',
         outputKey: 'consolidated_findings',
@@ -376,13 +404,18 @@ DemoPipelineRunFixture _prReview88() {
       const DemoPipelineStepFixture(
         stepId: 'finalize',
         status: PipelineStepStatus.completed,
-        startSec: 78,
+        startSec: 99,
         durationSec: 5,
         input: {
           'bodyKey': BuiltInBodyKeys.prReviewFinalize,
           'inputs': {'pr_number': 88, 'review_level': 'balanced'},
         },
         output: {'review_verdict': 'approve', 'blocking': 0, 'nits': 2},
+      ),
+      _notifyReview(
+        startSec: 104,
+        prNumber: 88,
+        prTitle: 'Hybrid BM25 + embedding retrieval',
       ),
     ],
   );
@@ -416,9 +449,27 @@ DemoPipelineRunFixture _prReview380() {
         space: 'eval-review',
         extra: {'pr_number': 380},
       ),
+      _indexBranch(
+        startSec: 9,
+        durationSec: 5,
+        space: 'eval-review',
+        filesIndexed: 3,
+        filesSkipped: 148,
+        symbols: 17,
+        edges: 42,
+      ),
+      _prepareContext(
+        startSec: 14,
+        durationSec: 3,
+        prNumber: 380,
+        level: 'light',
+        contextPack:
+            '2 changed files in evalkit/. Callers of budget.window: '
+            'evalkit/runner.py.',
+      ),
       _review(
         stepId: 'engineer_review',
-        startSec: 10,
+        startSec: 17,
         durationSec: 28,
         pr: '#380 — Pin the eval budget window to a fake clock',
         findings:
@@ -426,13 +477,23 @@ DemoPipelineRunFixture _prReview380() {
             'HX-131 midnight case is in the diff and fails without the '
             'injection. Looks right.',
       ),
-      _skippedLevel('qa_review', startSec: 10, level: 'light'),
-      _skippedLevel('architect_review', startSec: 10, level: 'light'),
-      _skippedLevel('security_review', startSec: 10, level: 'light'),
-      _skippedLevel('perf_review', startSec: 10, level: 'light'),
+      _skippedLevel('qa_review', startSec: 17, level: 'light'),
+      _skippedLevel('architect_review', startSec: 17, level: 'light'),
+      _skippedLevel('security_review', startSec: 17, level: 'light'),
+      _skippedLevel('perf_review', startSec: 17, level: 'light'),
+      _review(
+        stepId: 'verify_findings',
+        startSec: 46,
+        durationSec: 9,
+        pr: '#380',
+        outputKey: 'verification_summary',
+        findings:
+            'Nothing was filed against #380, so there was nothing to '
+            'confirm or dismiss.',
+      ),
       _review(
         stepId: 'consolidate',
-        startSec: 40,
+        startSec: 56,
         durationSec: 12,
         pr: '#380',
         outputKey: 'consolidated_findings',
@@ -443,13 +504,18 @@ DemoPipelineRunFixture _prReview380() {
       const DemoPipelineStepFixture(
         stepId: 'finalize',
         status: PipelineStepStatus.completed,
-        startSec: 54,
+        startSec: 69,
         durationSec: 4,
         input: {
           'bodyKey': BuiltInBodyKeys.prReviewFinalize,
           'inputs': {'pr_number': 380, 'review_level': 'light'},
         },
         output: {'review_verdict': 'approve', 'blocking': 0, 'nits': 0},
+      ),
+      _notifyReview(
+        startSec: 73,
+        prNumber: 380,
+        prTitle: 'Pin the eval budget window to a fake clock',
       ),
     ],
   );
@@ -923,6 +989,86 @@ DemoPipelineStepFixture _space({
       'inputs': extra,
     },
     output: {outputKey: space, ...extra},
+  );
+}
+
+/// The PR review's `index_branch` step: the review space's checkout indexed
+/// for the reviewers' code search.
+DemoPipelineStepFixture _indexBranch({
+  required int startSec,
+  required int durationSec,
+  required String space,
+  required int filesIndexed,
+  required int filesSkipped,
+  required int symbols,
+  required int edges,
+}) {
+  return DemoPipelineStepFixture(
+    stepId: 'index_branch',
+    status: PipelineStepStatus.completed,
+    startSec: startSec,
+    durationSec: durationSec,
+    input: {
+      'bodyKey': BuiltInBodyKeys.indexCode,
+      'outputKey': 'index_summary',
+      'inputs': {'review_space_id': space},
+    },
+    output: {
+      'index_summary': {
+        'filesIndexed': filesIndexed,
+        'filesSkipped': filesSkipped,
+        'symbols': symbols,
+        'edges': edges,
+        'removedFiles': 0,
+      },
+    },
+  );
+}
+
+/// The PR review's `prepare_context` step: what the reviewers are handed
+/// before they start.
+DemoPipelineStepFixture _prepareContext({
+  required int startSec,
+  required int durationSec,
+  required int prNumber,
+  required String level,
+  required String contextPack,
+}) {
+  return DemoPipelineStepFixture(
+    stepId: 'prepare_context',
+    status: PipelineStepStatus.completed,
+    startSec: startSec,
+    durationSec: durationSec,
+    input: {
+      'bodyKey': BuiltInBodyKeys.prReviewPrepareContext,
+      'outputKey': 'review_context_pack',
+      'inputs': {'pr_number': prNumber, 'review_level': level},
+    },
+    output: {'review_context_pack': contextPack},
+  );
+}
+
+/// The PR review's closing `notify` step.
+DemoPipelineStepFixture _notifyReview({
+  required int startSec,
+  required int prNumber,
+  required String prTitle,
+}) {
+  return DemoPipelineStepFixture(
+    stepId: 'notify',
+    status: PipelineStepStatus.completed,
+    startSec: startSec,
+    durationSec: 1,
+    input: {
+      'bodyKey': BuiltInBodyKeys.notify,
+      'outputKey': 'review_notification',
+      'inputs': {'pr_number': prNumber, 'pr_title': prTitle},
+    },
+    output: {
+      'notified': true,
+      'title': 'Review ready for PR #$prNumber',
+      'body': prTitle,
+    },
   );
 }
 

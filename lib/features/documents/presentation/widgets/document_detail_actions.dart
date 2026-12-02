@@ -1,3 +1,5 @@
+import 'dart:convert' show utf8;
+
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -15,7 +17,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:markdraw/markdraw.dart' show downloadFile, writeStringToFile;
 
 /// Imperative UI and server action helpers for `DocumentDetailScreen`.
 class DocumentDetailActions {
@@ -77,13 +78,19 @@ class DocumentDetailActions {
   /// Downloads a Markdown document as a `.md` file.
   Future<void> downloadText(Document doc, String text) async {
     final name = '${documentFileSlug(doc.title, fallback: 'document')}.md';
+    final file = XFile.fromData(
+      Uint8List.fromList(utf8.encode(text)),
+      name: name,
+      mimeType: 'text/markdown',
+    );
     if (kIsWeb) {
-      downloadFile(name, text);
+      // The browser saves it as a download, under the file's own name.
+      await file.saveTo(name);
       return;
     }
     final loc = await getSaveLocation(suggestedName: name);
     if (loc != null) {
-      await writeStringToFile(loc.path, text);
+      await file.saveTo(loc.path);
     }
   }
 

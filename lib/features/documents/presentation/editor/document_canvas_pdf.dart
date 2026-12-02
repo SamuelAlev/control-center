@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:archive/archive.dart' show ZLibEncoder;
+import 'package:control_center/features/documents/presentation/editor/canvas/canvas_deflate.dart';
 import 'package:flutter/foundation.dart' show compute;
 
 /// CSS pixels to PDF points (96 → 72 per inch).
@@ -53,7 +53,7 @@ class _PdfJob {
   final int scale;
 }
 
-Uint8List _buildPdf(_PdfJob job) => buildImagePdf(
+Future<Uint8List> _buildPdf(_PdfJob job) => buildImagePdf(
   rgb: flattenRgbaOnWhite(job.rgba),
   width: job.width,
   height: job.height,
@@ -84,13 +84,13 @@ Uint8List flattenRgbaOnWhite(Uint8List rgba) {
 
 /// A one-page PDF 1.4 file whose page is filled by a [width]×[height] 8-bit
 /// RGB picture. A page longer than a reader accepts is scaled down whole.
-Uint8List buildImagePdf({
+Future<Uint8List> buildImagePdf({
   required Uint8List rgb,
   required int width,
   required int height,
   required double pageWidth,
   required double pageHeight,
-}) {
+}) async {
   if (rgb.length != width * height * 3) {
     throw ArgumentError.value(rgb.length, 'rgb', 'is not width × height × 3');
   }
@@ -99,7 +99,7 @@ Uint8List buildImagePdf({
   final w = (pageWidth * fit).toStringAsFixed(2);
   final h = (pageHeight * fit).toStringAsFixed(2);
 
-  final pixels = const ZLibEncoder().encodeBytes(rgb);
+  final pixels = await zlibDeflate(rgb);
   final content = ascii.encode('q $w 0 0 $h 0 0 cm /Im0 Do Q');
 
   final out = BytesBuilder(copy: false);

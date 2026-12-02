@@ -8,7 +8,7 @@ import 'package:cc_domain/features/documents/domain/services/document_service.da
 import 'package:cc_domain/features/documents/domain/value_objects/document_icon.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/documents/presentation/editor/document_canvas_editor.dart';
+import 'package:control_center/features/documents/presentation/editor/document_canvas_loader.dart';
 import 'package:control_center/features/documents/presentation/editor/document_markdown_editor.dart';
 import 'package:control_center/features/documents/presentation/widgets/document_detail_actions.dart';
 import 'package:control_center/features/documents/presentation/widgets/document_history_drawer.dart';
@@ -56,7 +56,7 @@ class DocumentDetailBody extends ConsumerStatefulWidget {
 class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
   final GlobalKey<DocumentTitleHeaderState> _titleKey = GlobalKey();
   final GlobalKey<DocumentMarkdownEditorState> _mdKey = GlobalKey();
-  final GlobalKey<DocumentCanvasEditorState> _canvasKey = GlobalKey();
+  final GlobalKey _canvasKey = GlobalKey();
   bool _historyOpen = false;
 
   DocumentActions get _actions =>
@@ -72,9 +72,16 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
     _actions.keepPrefs(documentId: widget.detail.document.id, recordView: true);
   }
 
+  /// The mounted board, or null for a text document and while the Canvas
+  /// code is still loading.
+  DocumentCanvasHandle? get _canvas => switch (_canvasKey.currentState) {
+    final DocumentCanvasHandle handle => handle,
+    _ => null,
+  };
+
   String get _body =>
       _mdKey.currentState?.currentContent ??
-      _canvasKey.currentState?.currentSerialized ??
+      _canvas?.currentSerialized ??
       widget.detail.document.content;
 
   Future<String?> _saveBody(
@@ -156,16 +163,16 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
           onToggleAuthorNames: () =>
               ref.read(documentShowAuthorNamesProvider.notifier).toggle(),
           onDownloadMarkdownOrMarkdraw: isCanvas
-              ? () => _canvasKey.currentState?.exportMarkdraw()
+              ? () => _canvas?.exportMarkdraw()
               : () => helper.downloadText(doc, _body),
           onDownloadPng: isCanvas
-              ? () => _canvasKey.currentState?.exportPng()
+              ? () => _canvas?.exportPng()
               : null,
           onDownloadSvg: isCanvas
-              ? () => _canvasKey.currentState?.exportSvg()
+              ? () => _canvas?.exportSvg()
               : null,
           onDownloadPdf: isCanvas
-              ? () => _canvasKey.currentState?.exportPdf()
+              ? () => _canvas?.exportPdf()
               : null,
           onDelete: () => helper.deleteDoc(context, doc),
         ),
@@ -201,25 +208,27 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
         ),
         Expanded(
           child: isCanvas
-              ? DocumentCanvasEditor(
-                  key: _canvasKey,
-                  documentId: doc.id,
-                  title: doc.title,
-                  content: doc.content,
-                  currentRevisionId: doc.currentRevisionId,
-                  previewRevisionId: doc.previewRevisionId,
-                  canEdit: caps.canEdit,
-                  onUploadPreviewBytes: helper.uploadBlob,
-                  onPreviewReady: (blobRef, revId) => actions.updatePreview(
+              ? CanvasLibraryGate(
+                  builder: (context, canvasEditor, _) => canvasEditor(
+                    key: _canvasKey,
                     documentId: doc.id,
-                    blobRef: blobRef,
-                    revisionId: revId,
-                  ),
-                  onSaveContent: _saveBody,
-                  initialViewport: prefs?.canvasViewport,
-                  onViewportChanged: (viewport) => actions.keepPrefs(
-                    documentId: doc.id,
-                    canvasViewport: viewport,
+                    title: doc.title,
+                    content: doc.content,
+                    currentRevisionId: doc.currentRevisionId,
+                    previewRevisionId: doc.previewRevisionId,
+                    canEdit: caps.canEdit,
+                    onUploadPreviewBytes: helper.uploadBlob,
+                    onPreviewReady: (blobRef, revId) => actions.updatePreview(
+                      documentId: doc.id,
+                      blobRef: blobRef,
+                      revisionId: revId,
+                    ),
+                    onSaveContent: _saveBody,
+                    initialViewport: prefs?.canvasViewport,
+                    onViewportChanged: (viewport) => actions.keepPrefs(
+                      documentId: doc.id,
+                      canvasViewport: viewport,
+                    ),
                   ),
                 )
               : DocumentMarkdownEditor(

@@ -42,7 +42,7 @@ packages:
     source: hosted
     version: "1.2.2"
   archive:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: archive
       sha256: f773153144ce0456ae77d96bd247f2efd58efe4f3e5ad42616d0385c031aea11

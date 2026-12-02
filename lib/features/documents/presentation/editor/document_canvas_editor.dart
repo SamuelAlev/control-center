@@ -4,6 +4,7 @@ import 'package:cc_domain/features/documents/domain/value_objects/canvas_viewpor
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_editor_view.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_viewport_memory.dart';
 import 'package:control_center/features/documents/presentation/editor/document_autosaver.dart';
+import 'package:control_center/features/documents/presentation/editor/document_canvas_contract.dart';
 import 'package:control_center/features/documents/presentation/editor/document_canvas_io.dart';
 import 'package:control_center/features/documents/presentation/editor/document_markdown_io.dart'
     show DocumentImageUploadFn;
@@ -69,7 +70,8 @@ class DocumentCanvasEditor extends StatefulWidget {
 }
 
 /// Exposed state so the header overflow menu can trigger PNG/SVG/Markdraw export.
-class DocumentCanvasEditorState extends State<DocumentCanvasEditor> {
+class DocumentCanvasEditorState extends State<DocumentCanvasEditor>
+    implements DocumentCanvasHandle {
   late final MarkdrawController _controller;
   late final DocumentAutosaver _saver;
   late final AppLifecycleListener _lifecycle;
@@ -81,18 +83,23 @@ class DocumentCanvasEditorState extends State<DocumentCanvasEditor> {
   String? _serialized;
 
   /// Latest serialized `.markdraw` source.
+  @override
   String get currentSerialized => _serialized ??= _controller.serializeScene();
 
   /// Exports `.markdraw` source file for user download.
+  @override
   Future<void> exportMarkdraw() => exportCanvasMarkdraw(_controller, widget.title);
 
   /// Exports full-board PNG snapshot for user download.
+  @override
   Future<void> exportPng() => exportCanvasPng(_controller, widget.title);
 
   /// Exports full-board SVG graphic for user download.
+  @override
   Future<void> exportSvg() => exportCanvasSvg(_controller, widget.title);
 
   /// Exports the board as a one-page PDF.
+  @override
   Future<void> exportPdf() => exportCanvasPdf(_controller, widget.title);
 
   @override

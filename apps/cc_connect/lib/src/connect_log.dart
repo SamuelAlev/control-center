@@ -54,6 +54,7 @@ const Set<String> connectLogFields = {
   'repo_id',
   'request_id',
   'reused',
+  'review_event',
   'route',
   'scope',
   'source_event',

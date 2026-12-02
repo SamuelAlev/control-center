@@ -392,6 +392,9 @@ class DemoProfile {
     'pr_review.invalidatePullRequest',
     'review_space.create',
     'review_space.updateStatus',
+    // Bookkeeping on the visitor's own review space row: which PR comment
+    // holds the review summary. It calls no forge.
+    'review_space.updateSummaryCommentId',
     'review_studio.compute',
     'review_studio.approveVisual',
     'review_studio.setContractDecision',
