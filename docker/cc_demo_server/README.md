@@ -9,11 +9,11 @@ The release workflow pushes `ghcr.io/<owner>/cc-server-demo:<version>` and `:lat
 3. Set `CC_SERVER_ALLOWED_ORIGINS=https://demo.usectrl.dev` or the actual web client origin. It gates WebSocket upgrades. Set `CC_SERVER_CODE_INDEX=off` and `CC_SERVER_SANDBOX=off`: this demo indexes no repo and executes nothing. Optional limits (defaults): `CC_SERVER_DEMO_TTL_MINUTES=45`, `CC_SERVER_DEMO_POOL_SIZE=4`, `CC_SERVER_DEMO_DISK_BUDGET_MB=8192`, `CC_SERVER_DEMO_MAX_PER_IP=3`, `CC_SERVER_DEMO_INVITE_CODE=demo`. On a small instance, reduce pool size to 1–2 and disk budget below the plan limit; workspaces seed eagerly.
 4. The platform's edge terminates TLS. The image's `CC_SERVER_INSECURE=1` is for that edge-termination topology; do not add a server certificate. Do not attach a volume if redeploy should wipe visitor data. TTL reaps visitors, while `/data` in the container layer resets on redeploy.
 
-The web client's auto-redeem entry is `https://demo.usectrl.dev/#<base64url({"server":"wss://<your-domain>/rpc","invite":"demo"})>`. Generate it without hand-encoding JSON:
+The web client's auto-redeem entry is `https://demo.usectrl.dev/#<base64url({"s":"wss://<your-domain>/rpc","inv":"demo"})>`. Generate it without hand-encoding JSON:
 
 ```sh
 python3 -c 'import base64,json,sys
-u={"server":"wss://"+sys.argv[1]+"/rpc","invite":"demo"}
+u={"s":"wss://"+sys.argv[1]+"/rpc","inv":"demo"}
 print("https://demo.usectrl.dev/#"+base64.urlsafe_b64encode(json.dumps(u).encode()).decode().rstrip("="))' \
   demo-server.example.com
 ```

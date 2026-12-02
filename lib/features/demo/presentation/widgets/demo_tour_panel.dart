@@ -145,6 +145,7 @@ class DemoTourPanel extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
@@ -169,38 +170,43 @@ class DemoTourPanel extends ConsumerWidget {
                     ],
                   ),
                 ),
-                // The one link out of the demo: everything else in the panel
-                // deep-links INTO the seeded world, but a visitor who likes
-                // what they see needs somewhere real to take it. Secondary
-                // keeps it in the panel's button vocabulary (the stops' "Open"
-                // buttons); the star icon is what marks it as the product CTA.
-                // The trailing count is the server's cached answer — absent
-                // rather than "…" while it loads or on failure, because a
-                // marketing number never earns a spinner or an error.
-                const SizedBox(width: AppSpacing.xs),
-                CcButton(
-                  variant: CcButtonVariant.secondary,
-                  icon: CcIcons.star,
-                  onPressed: () => openUrl(kDemoProjectRepoUrl),
-                  trailing: stars == null
-                      ? null
-                      : Text(
-                          formatCompactCount(stars),
-                          style: CcTypography.body.copyWith(
-                            color: t.textSecondary,
-                          ),
-                        ),
-                  child: Text(l10n.demoTourStarRepo),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                CcButton(
-                  variant: CcButtonVariant.ghost,
+                const SizedBox(width: AppSpacing.sm),
+                // Dismissal sits in the corner as a quiet icon, out of the
+                // title's way: beside the heading as a text button it took the
+                // width the heading needed and competed with the star.
+                CcIconButton(
+                  icon: CcIcons.x,
+                  size: CcButtonSize.sm,
+                  tooltip: l10n.demoTourSkip,
                   onPressed: () => ref
                       .read(demoShellDismissalsProvider.notifier)
                       .dismiss(kDemoTourId),
-                  child: Text(l10n.demoTourSkip),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            // The one link out of the demo: everything else in the panel
+            // deep-links INTO the seeded world, but a visitor who likes what
+            // they see needs somewhere real to take it. On its own row so the
+            // heading keeps the panel's full width in every language.
+            // Secondary keeps it in the panel's button vocabulary (the stops'
+            // "Open" buttons); the star icon is what marks it as the product
+            // CTA. The trailing count is the server's cached answer — absent
+            // rather than "…" while it loads or on failure, because a
+            // marketing number never earns a spinner or an error.
+            CcButton(
+              variant: CcButtonVariant.secondary,
+              icon: CcIcons.star,
+              onPressed: () => openUrl(kDemoProjectRepoUrl),
+              trailing: stars == null
+                  ? null
+                  : Text(
+                      formatCompactCount(stars),
+                      style: CcTypography.body.copyWith(
+                        color: t.textSecondary,
+                      ),
+                    ),
+              child: Text(l10n.demoTourStarRepo),
             ),
             const SizedBox(height: AppSpacing.sm),
             for (final stop in stops) ...[

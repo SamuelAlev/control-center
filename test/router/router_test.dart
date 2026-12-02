@@ -646,9 +646,9 @@ void main() {
         overrides: [
           isDemoServerProvider.overrideWithValue(true),
           // Deliberately the WORST case for the normal gate: no forge, no
-          // workspaces, nothing resolved. A demo is complete regardless.
+          // workspaces, no finished flag. A demo is complete regardless.
           workspacesProvider.overrideWithValue(
-            const AsyncValue<List<Workspace>>.loading(),
+            const AsyncValue<List<Workspace>>.data([]),
           ),
           forgeConnectionsProvider.overrideWith(
             (ref) async => const <ForgeConnection>[],
@@ -658,6 +658,23 @@ void main() {
       addTearDown(container.dispose);
 
       expect(container.read(onboardingGateProvider), OnboardingGate.complete);
+    });
+
+    test('a demo server holds the splash until the workspaces answer', () {
+      // The splash redirect picks its landing workspace when the gate opens. A
+      // visitor has no remembered workspace, so a gate that opened before the
+      // list arrived sent them to the picker instead of their workspace.
+      final container = ProviderContainer(
+        overrides: [
+          isDemoServerProvider.overrideWithValue(true),
+          workspacesProvider.overrideWithValue(
+            const AsyncValue<List<Workspace>>.loading(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(onboardingGateProvider), OnboardingGate.loading);
     });
 
     test('a real server still runs the full gate', () {

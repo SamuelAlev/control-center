@@ -11,7 +11,7 @@ cd apps/cc_demo_server
   --allowed-origins https://demo.usectrl.dev
 ```
 
-Open `https://demo.usectrl.dev/#<base64url({"server":"ws://127.0.0.1:9030/rpc","invite":"demo"})>`. The web client's existing invite flow redeems the code through `/invites/redeem`. For a hosted deployment, set `CC_SERVER_PUBLIC_URL` to the reachable URL or redeemed clients receive a loopback address. See [the Docker deployment guide](../../docker/cc_demo_server/README.md) for image build, GHCR publishing and hosting variables.
+Open `https://demo.usectrl.dev/#<base64url({"s":"ws://127.0.0.1:9030/rpc","inv":"demo"})>`. The web client's existing invite flow redeems the code through `/invites/redeem`. For a hosted deployment, set `CC_SERVER_PUBLIC_URL` to the reachable URL or redeemed clients receive a loopback address. See [the Docker deployment guide](../../docker/cc_demo_server/README.md) for image build, GHCR publishing and hosting variables.
 
 ## Public-host boundary
 

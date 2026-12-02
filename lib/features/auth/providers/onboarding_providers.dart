@@ -132,7 +132,16 @@ final liveOnboardingGateProvider = Provider<OnboardingGate?>((ref) {
   // before anything else: a visitor's furnished workspace was set up for them,
   // their flag is never set, and the forge step has no answer they could give
   // (`oauth.*` and `credentials.*` are absent from a demo's op registry).
+  //
+  // Held until the workspaces stream answers, though: the splash redirect
+  // picks its landing workspace from that list at the moment the gate opens,
+  // and a visitor has no remembered workspace, so opening early lands them on
+  // the picker with nothing to send them on.
   if (ref.watch(isDemoServerProvider)) {
+    final workspaces = ref.watch(workspacesProvider);
+    if (!workspaces.hasValue && !workspaces.hasError) {
+      return null;
+    }
     return OnboardingGate.complete;
   }
 

@@ -20,5 +20,7 @@ export const DEMO_SERVER =
   import.meta.env.PUBLIC_DEMO_SERVER ?? 'wss://demo-api.usectrl.dev/rpc';
 export const DEMO_INVITE_CODE = 'demo';
 export const DEMO_HREF = `${DEMO_WEB_APP_URL}/#${Buffer.from(
-  JSON.stringify({ server: DEMO_SERVER, invite: DEMO_INVITE_CODE }),
+  // The keys the client's boot reads (`_readUrlHints`): `s` + `inv`, the same
+  // shape as an invite link from Settings.
+  JSON.stringify({ s: DEMO_SERVER, inv: DEMO_INVITE_CODE }),
 ).toString('base64url')}`;
