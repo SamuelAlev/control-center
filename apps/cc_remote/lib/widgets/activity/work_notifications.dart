@@ -24,6 +24,7 @@ const _ruleEnded = 'notifications/wake_rule_ended';
 const _digest = 'notifications/waiting_digest';
 const _improvement = 'notifications/improvement_proposed';
 const _pipelineHeld = 'notifications/pipeline_run_held';
+const _pipelineNotification = 'notifications/pipeline_notification';
 
 /// The frames long-running work sends.
 const workNotificationMethods = {
@@ -32,6 +33,7 @@ const workNotificationMethods = {
   _digest,
   _improvement,
   _pipelineHeld,
+  _pipelineNotification,
 };
 
 String? _string(Map<String, dynamic> p, String key) {
@@ -83,6 +85,8 @@ String? workActivityTitle(NotificationFeedItem item, AppLocalizations l) {
       );
     case _pipelineHeld:
       return l.notifPipelineRunHeld;
+    case _pipelineNotification:
+      return _string(p, 'title') ?? '';
   }
   return null;
 }
@@ -110,6 +114,8 @@ String? workActivityBody(BuildContext context, NotificationFeedItem item) {
     case _digest:
     case _improvement:
       return '';
+    case _pipelineNotification:
+      return inertText(_string(p, 'body') ?? '');
   }
   return null;
 }
@@ -160,6 +166,7 @@ String? _conversation(String workspaceId, Map<String, dynamic> p) {
       return (handled: true, location: null);
     case _improvement:
     case _pipelineHeld:
+    case _pipelineNotification:
       return (handled: true, location: _conversation(ws, p));
   }
   return (handled: false, location: null);

@@ -1,13 +1,13 @@
 ---
 title: Chế độ
-description: Vì sao một space, chứ không phải một agent, mang chế độ; mỗi chế độ trong bốn chế độ bảo đảm điều gì; và ở đâu bảo đảm đó mang tính cấu trúc chứ không chỉ được nhắc trong prompt.
+description: Vì sao một cuộc hội thoại, chứ không phải một agent, mang chế độ; mỗi chế độ trong bốn chế độ bảo đảm điều gì; và ở đâu bảo đảm đó mang tính cấu trúc chứ không chỉ được nhắc trong prompt.
 slug: vi-VN/so-tay/khai-niem/che-do
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Chế độ là gì
 
-Chế độ là một thuộc tính của **space**, được lưu thành một cột trên hàng space. Mọi cuộc hội thoại bên trong một space đều dùng chung chế độ đó, kể cả các luồng — một luồng thừa hưởng chế độ của space chứa nó như mọi cuộc hội thoại khác. Vì vậy cùng một agent có thể ở những chế độ khác nhau trong các space khác nhau cùng một lúc, và đổi chế độ của một space sẽ thay đổi điều xảy ra ở lượt kế tiếp mà không đụng tới agent.
+Chế độ là một thuộc tính của **cuộc hội thoại**, được lưu thành một cột trên hàng cuộc hội thoại. Các cuộc hội thoại của một space dùng chung worktree của nó nhưng vẫn có thể ở những chế độ khác nhau: các cuộc hội thoại rà soát một pull request giữ chế độ chỉ đọc, trong khi cuộc hội thoại sửa các phát hiện của chúng có thể chỉnh sửa, commit và push. Một luồng bắt đầu ở chế độ của cuộc hội thoại mà nó được mở từ đó, và một cuộc hội thoại tách nhánh giữ chế độ của nguồn. Vì vậy cùng một agent có thể ở những chế độ khác nhau trong các cuộc hội thoại khác nhau cùng một lúc, và đổi chế độ của một cuộc hội thoại sẽ thay đổi điều xảy ra ở lượt kế tiếp của nó mà không đụng tới agent hay các cuộc hội thoại bên cạnh.
 
 Có đúng bốn chế độ: `chat`, `review`, `plan`, `orchestrate`. Bản thân enum không mang chính sách nào. Mọi thứ mà một chế độ bảo đảm đều được khai báo một lần, trong một **hồ sơ năng lực**, và mọi lớp thực thi đều chiếu ra từ đó:
 
@@ -31,21 +31,21 @@ Lưu ý nhãn: trong trình soạn, chế độ này hiển thị là **"Agent"*
 
 Chế độ Kế hoạch khiến worktree chỉ đọc và gỡ hẳn các công cụ ghi khỏi bề mặt, nên hạn chế này mang tính cấu trúc chứ không phải chỉ được chỉ thị. Agent đọc, tìm kiếm và nghiên cứu rồi giao đúng một thứ: một lời gọi `submit_plan` mang theo một đồ thị phụ thuộc có kiểu — một mục tiêu cùng các nút có khóa, tiêu đề, mô tả và các khóa nút mà mỗi nút phụ thuộc vào.
 
-Kế hoạch hiển thị thành một hàng gọn trong cuộc hội thoại và mở Studio kế hoạch trong một tab bên cạnh. Phê duyệt nó sẽ biên dịch đồ thị thành một điều phối, chạy công việc đã sinh và chuyển space tác giả trở lại chế độ agent.
+Kế hoạch hiển thị thành một hàng gọn trong cuộc hội thoại và mở Studio kế hoạch trong một tab bên cạnh. Phê duyệt nó sẽ biên dịch đồ thị thành một điều phối, chạy công việc đã sinh và chuyển cuộc hội thoại tác giả trở lại chế độ agent.
 
-Nếu một lượt chạy ở chế độ Kế hoạch kết thúc mà không hề gọi `submit_plan`, vòng lặp trước tiên chèn một lời thúc nói rằng kế hoạch không tồn tại cho tới khi lời gọi đó thành công. Lời thúc này cho phép rõ ràng một lối thoát trung thực kiểu "ở đây không cần kế hoạch", vì chế độ Kế hoạch là một thiết lập của space và một câu hỏi đơn giản đặt ra trong đó không nên ép ra một kế hoạch giả tạo.
+Nếu một lượt chạy ở chế độ Kế hoạch kết thúc mà không hề gọi `submit_plan`, vòng lặp trước tiên chèn một lời thúc nói rằng kế hoạch không tồn tại cho tới khi lời gọi đó thành công. Lời thúc này cho phép rõ ràng một lối thoát trung thực kiểu "ở đây không cần kế hoạch", vì chế độ Kế hoạch là một thiết lập của cuộc hội thoại và một câu hỏi đơn giản đặt ra trong đó không nên ép ra một kế hoạch giả tạo.
 
 :::note[Hợp đồng chưa được đáp ứng không phải là một lượt chạy thất bại]
 Một lượt chạy kết thúc mà không có kế hoạch vẫn được ghi nhận với trạng thái `completed` — tiến trình đã thoát sạch. Sự thật nằm ở tính sống của lượt chạy (`empty`), nhóm lỗi (`silentRun`) và một bản tóm tắt nêu rõ thứ chưa được tạo ra. Xem [Vòng đời điều phối agent](/vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent/).
 :::
 
-Còn một lối thoát thứ hai, tách biệt: `exit_plan_mode`. Đây là một cổng phê duyệt cứng, không phải một động từ đầu ra — một agent gọi nó thay vì `submit_plan` thì chưa giao được gì. Lời gọi đầu tiên mở một phê duyệt `plan_exit` bền vững và trả về `pending`, còn space vẫn chỉ đọc; những lời gọi lặp lại vẫn ở `pending` thay vì mở thêm cổng thứ hai. Chỉ khi phê duyệt được chấp thuận thì một lời gọi sau đó mới chuyển space sang chế độ trò chuyện. Một lần từ chối cho phép agent mở một yêu cầu mới cho một kế hoạch đã chỉnh sửa.
+Còn một lối thoát thứ hai, tách biệt: `exit_plan_mode`. Đây là một cổng phê duyệt cứng, không phải một động từ đầu ra — một agent gọi nó thay vì `submit_plan` thì chưa giao được gì. Lời gọi đầu tiên mở một phê duyệt `plan_exit` bền vững và trả về `pending`, còn cuộc hội thoại vẫn chỉ đọc; những lời gọi lặp lại vẫn ở `pending` thay vì mở thêm cổng thứ hai. Chỉ khi phê duyệt được chấp thuận thì một lời gọi sau đó mới chuyển cuộc hội thoại sang chế độ trò chuyện. Một lần từ chối cho phép agent mở một yêu cầu mới cho một kế hoạch đã chỉnh sửa.
 
 Để tự mình rời chế độ Kế hoạch, hãy đổi hộp chọn trong trình soạn (hoặc Shift+Tab). `exit_plan_mode` được một lần chạy agent quyết định bằng công cụ MCP `decide_approval`. Các hàng "phê duyệt agent" trong Hộp thư là chuyện khác: đó là những lời nhắc xác nhận theo từng lượt từ một agent đang chạy.
 
 ### Rà soát — chỉ đọc, không có hợp đồng
 
-Chế độ Rà soát dùng cho việc xem xét PR. Nó khiến worktree chỉ đọc, giới hạn bề mặt công cụ xuống dưới cấp thực thi và áp dụng một danh sách cho phép được tuyển chọn gồm các công cụ xem xét, phiếu công việc và liên lạc. Một space mở cho một pull request sẽ tự động được tạo ở chế độ Rà soát.
+Chế độ Rà soát dùng cho việc xem xét PR. Nó khiến worktree chỉ đọc, giới hạn bề mặt công cụ xuống dưới cấp thực thi và áp dụng một danh sách cho phép được tuyển chọn gồm các công cụ xem xét, phiếu công việc và liên lạc. Một space mở cho một pull request bắt đầu với cuộc trò chuyện thường trực ở chế độ Rà soát, và các cuộc hội thoại của agent rà soát cũng được mở trong chế độ đó. Các cuộc hội thoại thay đổi pull request (sửa các phát hiện, giải quyết xung đột merge) được mở ở chế độ trò chuyện.
 
 Đầu ra của agent là những phát hiện có cấu trúc — **nút rà soát** — và, khi một cuộc rà soát được chốt, một **kết luận**. Một nút mang theo một loại (`bug`, `suggestion`, `recommendation`, `question` hoặc `ticket`), mức ưu tiên từ P0 (chặn phát hành) tới P3 (có thì tốt), một độ tin cậy tự đánh giá, một điểm neo tùy chọn (tệp kèm một khoảng dòng; ghi chú trên toàn kho lưu trữ thì không có) và một trạng thái vòng đời chuyển từ `open` sang `consensusReady` khi một đồng nghiệp — không bao giờ là tác giả — xác nhận nó. Một phát hiện thiếu mức ưu tiên hoặc độ tin cậy, hay có giá trị ngoài khoảng, sẽ bị loại bỏ ở ranh giới đọc thay vì làm nhiễu kết luận.
 
@@ -69,11 +69,11 @@ Không có gì trong đề xuất được thực thi cho tới khi bạn phê d
 
 ## Chọn và đổi chế độ
 
-Hộp chọn chế độ của trình soạn đưa ra **ba** lựa chọn: Agent (trò chuyện), Kế hoạch và Điều phối. `review` **không cho người dùng chọn** — nó do hệ thống đặt khi một space xem xét PR được tạo và do các bước quy trình đặt.
+Hộp chọn chế độ của trình soạn đưa ra **ba** lựa chọn: Agent (trò chuyện), Kế hoạch và Điều phối. `review` **không cho người dùng chọn** — nó do hệ thống đặt trên các cuộc hội thoại rà soát của một pull request và do các bước quy trình đặt. Một cuộc hội thoại do bạn tự mở bắt đầu ở Agent (trò chuyện).
 
-Một nút quy trình **mở một space** có thể ghim chế độ của phòng đó bằng khóa `extras['mode']` (`chat`, `review` hoặc `plan`). Khóa này khớp chính xác: mọi cách viết khác — kể cả `orchestrate` — đều bị bỏ qua âm thầm và phòng sẽ nhận mặc định của body (`review` trên body create-space). Một bước agent tham gia vào phòng mà nó không tạo ra và không cấp lại quyền cho phòng đó.
+Một nút quy trình đặt chế độ bằng khóa `extras['mode']` (`chat`, `review` hoặc `plan`). Khóa này khớp chính xác: mọi cách viết khác, kể cả `orchestrate`, đều bị bỏ qua âm thầm. Trên nút **mở một space**, khóa này là chế độ của cuộc trò chuyện thường trực của phòng và của mọi cuộc hội thoại mà một bước của cùng lượt chạy mở trong phòng đó khi bản thân bước ấy không nêu chế độ (`review` khi nút không nêu chế độ nào). Trên một bước agent, khóa này là chế độ của cuộc hội thoại mà bước đó mở, nên một phòng có thể chứa một cuộc hội thoại nghiên cứu chỉ đọc bên cạnh một cuộc hội thoại được phép ghi. Một bước mở cuộc hội thoại trong một phòng mà lượt chạy của nó không mở, chẳng hạn space của một pull request, nhận `review` trừ khi bước đó nêu một chế độ. Một bước ghi vào một cuộc hội thoại mà nó không mở thì không đổi chế độ của cuộc hội thoại đó, còn một lượt chạy lại tái sử dụng cuộc hội thoại của một bước sẽ đặt nó về chế độ của bước đó.
 
-Bản thân việc phân giải rất đơn giản. Bộ điều phối đọc cột `mode` của space; một lượt điều phối không có space — một lượt chạy một lần, một lệnh gọi CLI, hay một id space từ một không gian làm việc khác, thứ đơn giản là không nằm trong tệp cơ sở dữ liệu của không gian làm việc này — sẽ phân giải thành `chat`. Đổi chế độ có hiệu lực từ lượt kế tiếp.
+Bản thân việc phân giải rất đơn giản. Bộ điều phối đọc cột `mode` của cuộc hội thoại của lượt chạy; một lượt điều phối không có cuộc hội thoại — một lượt chạy một lần, một lệnh gọi CLI, hay một id cuộc hội thoại từ một không gian làm việc khác, thứ đơn giản là không nằm trong tệp cơ sở dữ liệu của không gian làm việc này — sẽ phân giải thành `chat`. Đổi chế độ có hiệu lực từ lượt kế tiếp.
 
 ## Bảo đảm thực sự nằm ở đâu
 

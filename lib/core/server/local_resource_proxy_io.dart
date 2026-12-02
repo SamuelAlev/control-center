@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -70,6 +71,38 @@ int _nativeResourceCloseCode(int? code) => switch (code) {
   _ => code,
 };
 
+const int _maxStaticCacheBytes = 64 * 1024 * 1024;
+const int _maxStaticCacheEntryBytes = 16 * 1024 * 1024;
+
+final RegExp _staticAssetPath = RegExp(
+  r'^/proxy/vscode/([^/]+)/((?:(?:stable-[0-9a-fA-F]+/)?static/|_static/).+)$',
+);
+
+({String sid, String assetKey})? _codeServerStaticAsset(Uri uri) {
+  final match = _staticAssetPath.firstMatch(uri.path);
+  if (match == null) {
+    return null;
+  }
+  final sid = match.group(1)!;
+  final subpath = match.group(2)!;
+  final assetKey = uri.hasQuery ? '$subpath?${uri.query}' : subpath;
+  return (sid: sid, assetKey: assetKey);
+}
+
+class _CachedStaticAsset {
+  const _CachedStaticAsset({
+    required this.bytes,
+    this.contentType,
+    this.contentEncoding,
+    this.etag,
+  });
+
+  final Uint8List bytes;
+  final String? contentType;
+  final String? contentEncoding;
+  final String? etag;
+}
+
 class _LoopbackResourceProxy implements LocalResourceProxy {
   _LoopbackResourceProxy(this._listener, this._prefix, this._resources);
 
@@ -79,6 +112,10 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
   final Set<RemoteResourceResponse> _responses = {};
   final Map<RemoteResourceSocket, Future<void> Function()> _sockets = {};
   final Set<Socket> _httpSockets = {};
+  final Set<String> _authorizedCodeServerSessions = {};
+  final LinkedHashMap<String, _CachedStaticAsset> _staticCache =
+      LinkedHashMap();
+  int _staticCacheBytes = 0;
   late final StreamSubscription<HttpRequest> _subscription;
   bool _closed = false;
 
@@ -113,7 +150,42 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
     _responses.clear();
     _sockets.clear();
     _httpSockets.clear();
+    _authorizedCodeServerSessions.clear();
+    _staticCache.clear();
+    _staticCacheBytes = 0;
   }
+
+  _CachedStaticAsset? _touchStaticCache(String key) {
+    final entry = _staticCache.remove(key);
+    if (entry != null) {
+      _staticCache[key] = entry;
+    }
+    return entry;
+  }
+
+  void _putStaticCache(String key, _CachedStaticAsset entry) {
+    if (entry.bytes.length > _maxStaticCacheEntryBytes) {
+      return;
+    }
+    final existing = _staticCache.remove(key);
+    if (existing != null) {
+      _staticCacheBytes -= existing.bytes.length;
+    }
+    _staticCache[key] = entry;
+    _staticCacheBytes += entry.bytes.length;
+    while (_staticCacheBytes > _maxStaticCacheBytes && _staticCache.isNotEmpty) {
+      final oldestKey = _staticCache.keys.first;
+      final removed = _staticCache.remove(oldestKey)!;
+      _staticCacheBytes -= removed.bytes.length;
+    }
+  }
+
+  String? _headerValue(Map<String, List<String>> headers, String name) =>
+      headers.entries
+          .where((entry) => entry.key.toLowerCase() == name)
+          .firstOrNull
+          ?.value
+          .firstOrNull;
 
   Future<void> _serve(HttpRequest request) async {
     final expectedHost = '127.0.0.1:${_listener.port}';
@@ -162,6 +234,37 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
       await _serveSocket(request, uri, headers);
       return;
     }
+    final staticAsset = request.method == 'GET'
+        ? _codeServerStaticAsset(uri)
+        : null;
+    if (staticAsset != null &&
+        _authorizedCodeServerSessions.contains(staticAsset.sid)) {
+      final cached = _touchStaticCache(staticAsset.assetKey);
+      if (cached != null) {
+        final res = request.response;
+        res.statusCode = HttpStatus.ok;
+        res.headers.set(
+          HttpHeaders.cacheControlHeader,
+          'private, max-age=86400, immutable',
+        );
+        if (cached.contentType != null) {
+          res.headers.set(HttpHeaders.contentTypeHeader, cached.contentType!);
+        }
+        if (cached.contentEncoding != null) {
+          res.headers.set(
+            HttpHeaders.contentEncodingHeader,
+            cached.contentEncoding!,
+          );
+        }
+        if (cached.etag != null) {
+          res.headers.set(HttpHeaders.etagHeader, cached.etag!);
+        }
+        res.contentLength = cached.bytes.length;
+        res.add(cached.bytes);
+        await res.close();
+        return;
+      }
+    }
     RemoteResourceResponse? upstream;
     Future<void>? closing;
     Future<void> closeUpstream() =>
@@ -182,23 +285,22 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
         return;
       }
       _responses.add(upstream);
-      final contentType =
-          upstream.headers.entries
-              .where((entry) => entry.key.toLowerCase() == 'content-type')
-              .firstOrNull
-              ?.value
-              .firstOrNull ??
-          '';
+      final contentType = _headerValue(upstream.headers, 'content-type') ?? '';
       final inject =
           uri.path.startsWith('/proxy/vscode/') &&
           contentType.toLowerCase().startsWith('text/html') &&
           request.method != 'HEAD' &&
           upstream.statusCode == 200;
-      final location = upstream.headers.entries
-          .where((entry) => entry.key.toLowerCase() == 'location')
-          .firstOrNull
-          ?.value
-          .firstOrNull;
+      if (uri.path.startsWith('/proxy/vscode/') && uri.pathSegments.length >= 3) {
+        final sid = uri.pathSegments[2];
+        if (inject) {
+          _authorizedCodeServerSessions.add(sid);
+        } else if (upstream.statusCode == HttpStatus.unauthorized ||
+            upstream.statusCode == HttpStatus.forbidden) {
+          _authorizedCodeServerSessions.remove(sid);
+        }
+      }
+      final location = _headerValue(upstream.headers, 'location');
       final redirect = location == null ? null : _redirect(location, uri);
       if (location != null && redirect == null) {
         request.response.statusCode = HttpStatus.badGateway;
@@ -208,6 +310,7 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
       }
       request.response.statusCode = upstream.statusCode;
       for (final entry in upstream.headers.entries) {
+        final lower = entry.key.toLowerCase();
         if (const {
               'connection',
               'upgrade',
@@ -219,8 +322,9 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
               'te',
               'trailers',
               'location',
-            }.contains(entry.key.toLowerCase()) ||
-            (inject && entry.key.toLowerCase() == 'content-encoding')) {
+            }.contains(lower) ||
+            (inject && lower == 'content-encoding') ||
+            lower == 'cache-control') {
           continue;
         }
         for (final value in entry.value) {
@@ -237,28 +341,78 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
       if (redirect != null) {
         request.response.headers.set('location', redirect);
       }
-      request.response.headers.set(HttpHeaders.cacheControlHeader, 'no-store');
-      final length = upstream.headers.entries
-          .where((entry) => entry.key.toLowerCase() == 'content-length')
-          .firstOrNull
-          ?.value
-          .firstOrNull;
-      if (!inject && length != null) {
-        final parsed = int.tryParse(length);
-        if (parsed != null && parsed >= 0) {
-          request.response.contentLength = parsed;
+      final cacheImmutableStatic =
+          staticAsset != null &&
+          upstream.statusCode == HttpStatus.ok &&
+          !inject &&
+          !contentType.toLowerCase().startsWith('text/html');
+      request.response.headers.set(
+        HttpHeaders.cacheControlHeader,
+        cacheImmutableStatic
+            ? 'private, max-age=86400, immutable'
+            : 'no-store',
+      );
+      final length = _headerValue(upstream.headers, 'content-length');
+      final parsedLength = length == null ? null : int.tryParse(length);
+      if (!inject && parsedLength != null && parsedLength >= 0) {
+        request.response.contentLength = parsedLength;
+      }
+      final hasBody =
+          request.method != 'HEAD' &&
+          upstream.statusCode >= 200 &&
+          upstream.statusCode != HttpStatus.noContent &&
+          upstream.statusCode != HttpStatus.notModified;
+      if (hasBody &&
+          cacheImmutableStatic &&
+          (parsedLength == null || parsedLength <= _maxStaticCacheEntryBytes)) {
+        final builder = BytesBuilder(copy: false);
+        final iterator = StreamIterator(upstream.body);
+        var overflowed = false;
+        while (await iterator.moveNext()) {
+          builder.add(iterator.current);
+          if (builder.length > _maxStaticCacheEntryBytes) {
+            overflowed = true;
+            break;
+          }
         }
+        if (!overflowed) {
+          final bytes = builder.takeBytes();
+          _authorizedCodeServerSessions.add(staticAsset.sid);
+          _putStaticCache(
+            staticAsset.assetKey,
+            _CachedStaticAsset(
+              bytes: bytes,
+              contentType: contentType.isEmpty ? null : contentType,
+              contentEncoding: _headerValue(
+                upstream.headers,
+                'content-encoding',
+              ),
+              etag: _headerValue(upstream.headers, 'etag'),
+            ),
+          );
+          request.response.contentLength = bytes.length;
+          responseStarted = true;
+          request.response.add(bytes);
+          await request.response.close();
+          await iterator.cancel();
+          return;
+        }
+        request.response.headers.chunkedTransferEncoding =
+            request.response.headers.contentLength < 0;
+        request.response.persistentConnection = false;
+        responseStarted = true;
+        await _streamDetached(
+          request.response,
+          _resumeStream(builder.takeBytes(), iterator),
+          closeUpstream,
+        );
+        return;
       }
       // A detached socket lets us observe the browser's FIN while an upstream
       // body is idle. HttpResponse.done/addStream cannot observe that FIN until
       // the producer finishes, leaking the encrypted resource lane otherwise.
       // A terminal chunk is required for unknown lengths: close-delimited HTTP
       // would turn an interrupted encrypted download into apparent success.
-      final hasBody =
-          request.method != 'HEAD' &&
-          upstream.statusCode >= 200 &&
-          upstream.statusCode != HttpStatus.noContent &&
-          upstream.statusCode != HttpStatus.notModified;
       request.response.headers.chunkedTransferEncoding =
           hasBody && request.response.headers.contentLength < 0;
       request.response.persistentConnection = false;
@@ -329,6 +483,22 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
       _httpSockets.remove(socket);
       socket.destroy();
       await incoming.cancel();
+    }
+  }
+
+  Stream<List<int>> _resumeStream(
+    Uint8List prefix,
+    StreamIterator<Uint8List> iterator,
+  ) async* {
+    try {
+      if (prefix.isNotEmpty) {
+        yield prefix;
+      }
+      while (await iterator.moveNext()) {
+        yield iterator.current;
+      }
+    } finally {
+      await iterator.cancel();
     }
   }
 

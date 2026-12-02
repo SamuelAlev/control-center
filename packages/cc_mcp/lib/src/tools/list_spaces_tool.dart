@@ -64,7 +64,7 @@ class ListSpacesTool extends McpTool {
       callerConversationId: callerConversationOf(arguments),
     );
     final list = filtered
-        .where((c) => !c.isArchived && !hidden.contains(c.id))
+        .where((c) => !c.isArchived && !c.isHidden && !hidden.contains(c.id))
         .take(limit)
         .map(
           (c) => {

@@ -42,4 +42,12 @@ abstract class ReviewSpaceRepository {
     String id,
     ReviewSpaceStatus status,
   );
+
+  /// Records the forge issue-comment id of the living summary comment for
+  /// association [id] within [workspaceId].
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  );
 }

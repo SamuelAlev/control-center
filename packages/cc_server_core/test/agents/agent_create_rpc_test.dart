@@ -1,21 +1,29 @@
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/agents/domain/usecases/create_agent.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_server_core/src/agents/agent_create_rpc.dart';
 import 'package:test/test.dart';
 
+import '../helpers/rebac_fixture.dart';
+
 void main() {
   late _FakeAgents agents;
   late RepoOp create;
+  late RebacFixture rebac;
 
-  setUp(() {
+  setUp(() async {
     agents = _FakeAgents();
+    rebac = await RebacFixture.open(members: _NoMembers(), agents: agents);
+    addTearDown(rebac.close);
     create = buildAgentCreateOps(
       agentRepository: agents,
       filesystem: _NoFs(),
+      rebacRepository: rebac.tuples,
     ).singleWhere((o) => o.name == 'agents.create');
   });
 
@@ -27,7 +35,8 @@ void main() {
     role: WorkspaceRole.admin,
   );
 
-  test('mints an agent and refuses a duplicate name', () async {
+  test('mints an agent its creator owns and refuses a duplicate '
+      'name', () async {
     final first = await create.handler(
       ctx({'name': 'reviewer', 'title': 'Reviewer'}),
     );
@@ -35,6 +44,11 @@ void main() {
     expect(wire['name'], 'reviewer');
     expect(wire['id'], isNotEmpty);
     expect(agents.store, hasLength(1));
+    final owners = [
+      for (final t in await rebac.tuples.tuplesForObjectType('ws-1', 'agent'))
+        if (t.object.id == wire['id'] && t.relation == 'owner') t.subject,
+    ];
+    expect(owners, [RebacSubject.user('user-1')]);
 
     await expectLater(
       create.handler(ctx({'name': 'reviewer', 'title': 'Other'})),
@@ -62,6 +76,11 @@ class _FakeAgents implements AgentRepository {
     store[agent.id] = agent;
   }
 
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoMembers implements WorkspaceMembershipRepository {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

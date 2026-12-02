@@ -18,6 +18,17 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
+  AnimatedContainer pillContainer(WidgetTester tester) =>
+      tester.widget<AnimatedContainer>(
+        find.ancestor(
+          of: find.byIcon(AppIcons.smile),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+
+  BoxDecoration pillDecoration(WidgetTester tester) =>
+      pillContainer(tester).decoration! as BoxDecoration;
+
   testWidgets('renders the reacted chip count and the add-reaction pill', (
     tester,
   ) async {
@@ -38,13 +49,18 @@ void main() {
       ),
     );
 
-    expect(find.text('👍'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('👍 2'), findsOneWidget);
+    expect(tester.widget<CcChip>(find.byType(CcChip)).selected, isTrue);
     expect(find.byIcon(AppIcons.smile), findsOneWidget);
+    // The pill and the chip share one height.
+    expect(
+      tester.getSize(find.byType(CcChip)).height,
+      tester.getSize(find.byWidget(pillContainer(tester))).height,
+    );
     expect(find.text('React'), findsNothing);
 
     final chipTip = tester.widget<CcTooltip>(
-      find.ancestor(of: find.text('👍'), matching: find.byType(CcTooltip)),
+      find.ancestor(of: find.byType(CcChip), matching: find.byType(CcTooltip)),
     );
     expect(chipTip.message, 'Thumbs up · kenny');
     final addTip = tester.widget<CcTooltip>(
@@ -78,24 +94,14 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('2'));
+    await tester.tap(find.text('👍 2'));
     await tester.pump();
 
     expect(toggles, [(content: '+1', add: false)]);
-    expect(find.text('1'), findsOneWidget);
-    expect(find.text('2'), findsNothing);
+    expect(find.text('👍 1'), findsOneWidget);
+    expect(find.text('👍 2'), findsNothing);
+    expect(tester.widget<CcChip>(find.byType(CcChip)).selected, isFalse);
   });
-
-  AnimatedContainer pillContainer(WidgetTester tester) =>
-      tester.widget<AnimatedContainer>(
-        find.ancestor(
-          of: find.byIcon(AppIcons.smile),
-          matching: find.byType(AnimatedContainer),
-        ),
-      );
-
-  BoxDecoration pillDecoration(WidgetTester tester) =>
-      pillContainer(tester).decoration! as BoxDecoration;
 
   testWidgets('the add-reaction pill paints a hover wash and strong border', (
     tester,
@@ -116,10 +122,7 @@ void main() {
       lessThan(48),
     );
     expect(rest.color, const Color(0x00000000));
-    expect(
-      rest.border!.top.color,
-      tokens.borderSecondary.withValues(alpha: 0.5),
-    );
+    expect(rest.border!.top.color, tokens.borderSecondary);
 
     final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(gesture.removePointer);

@@ -121,5 +121,25 @@ void main() {
         expect(newPlayerSeeked, const Duration(milliseconds: 700));
       },
     );
+
+    test(
+      'report, reportSeek, and pending detach flush are safe after disposal',
+      () async {
+        final container = ProviderContainer();
+        final controller = container.read(meetingPlaybackProvider.notifier);
+        Future<void> seek(Duration position) async {}
+        controller.attach(seek);
+        controller.detach(seek);
+
+        container.dispose();
+        await flush();
+
+        expect(
+          () => controller.report(positionMs: 100, playing: true),
+          returnsNormally,
+        );
+        expect(() => controller.reportSeek(200), returnsNormally);
+      },
+    );
   });
 }

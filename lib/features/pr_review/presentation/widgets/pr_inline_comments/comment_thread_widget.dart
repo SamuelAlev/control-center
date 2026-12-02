@@ -466,7 +466,9 @@ class _PrInlineThreadBlockState extends ConsumerState<PrInlineThreadBlock>
                 authorKey: _authorKey,
                 previewDx: _previewDx,
                 actions: [
-                  if (!thread.isPendingReview)
+                  // A posted thread is the normal case and says nothing.
+                  if (!thread.isPendingReview &&
+                      thread.syncState != PrInlineSyncState.synced)
                     _SyncBadge(
                       state: thread.syncState,
                       error: thread.syncError,
@@ -1241,7 +1243,7 @@ class _SyncBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final (label, color, icon) = switch (state) {
+    final spec = switch (state) {
       PrInlineSyncState.local => (
         AppLocalizations.of(context).draftLabel,
         tokens.textTertiary,
@@ -1257,17 +1259,17 @@ class _SyncBadge extends StatelessWidget {
         tokens.textTertiary,
         AppIcons.loader,
       ),
-      PrInlineSyncState.synced => (
-        AppLocalizations.of(context).synced,
-        const Color(0xFF2DA44E),
-        AppIcons.cloud,
-      ),
+      PrInlineSyncState.synced => null,
       PrInlineSyncState.error => (
         AppLocalizations.of(context).failed,
         const Color(0xFFCF222E),
         AppIcons.alertCircle,
       ),
     };
+    if (spec == null) {
+      return const SizedBox.shrink();
+    }
+    final (label, color, icon) = spec;
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.12)),

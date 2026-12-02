@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_deduplicator.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_suppression_matcher.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/compute_review_verdict_use_case.dart';
@@ -28,6 +29,7 @@ class ReviewFinalization {
     required this.needsAdjudicationCount,
     this.delta,
     this.nitpickMessageIds = const [],
+    this.duplicateMessageIds = const [],
   });
 
   /// The posted `review_summary` message id.
@@ -56,6 +58,9 @@ class ReviewFinalization {
   /// A subset of the counted findings, not a removal from them: the publisher
   /// reads this to decide what to collapse, and a reader can always expand it.
   final List<String> nitpickMessageIds;
+
+  /// Message ids of duplicate findings collapsed onto canonical survivors.
+  final List<String> duplicateMessageIds;
 }
 
 /// Deterministic review finalization shared by the `finalize_review` MCP tool
@@ -77,11 +82,13 @@ class ReviewFinalizer {
     this._runSnapshots,
     this._reviewCohorts,
     this._suppressionMatcher,
+    FindingDeduplicator? deduplicator,
     ComputeReviewVerdictUseCase? computeVerdict,
     this._fingerprinter = const FindingFingerprinter(),
     this._estimateEffort =
         const EstimateReviewEffortUseCase(),
-  }) : _computeVerdict = computeVerdict ?? const ComputeReviewVerdictUseCase();
+  }) : _deduplicator = deduplicator ?? const FindingDeduplicator(),
+       _computeVerdict = computeVerdict ?? const ComputeReviewVerdictUseCase();
 
   final MessagingRepository _messaging;
   final ReviewSpaceRepository _reviewSpaces;
@@ -104,6 +111,7 @@ class ReviewFinalizer {
   /// the loop was closed.
   final ReviewSuppressionMatcher? _suppressionMatcher;
 
+  final FindingDeduplicator _deduplicator;
   final FindingFingerprinter _fingerprinter;
   final EstimateReviewEffortUseCase _estimateEffort;
   final ComputeReviewVerdictUseCase _computeVerdict;
@@ -141,27 +149,111 @@ class ReviewFinalizer {
         .where((m) => m.messageType == MessageType.reviewNode)
         .toList(growable: false);
 
-    final consensusReady = <_ClassifiedNode>[];
-    final needsAdjudication = <_ClassifiedNode>[];
+    final activeOpenNodes = <_ClassifiedNode>[];
+    final resolvedNodes = <_ClassifiedNode>[];
     for (final node in nodes) {
       final payload = ReviewNodePayload.fromMetadata(node.metadata);
-      if (payload == null) {
+      if (payload == null ||
+          payload.status == ReviewNodeStatus.dismissed ||
+          payload.isDuplicate) {
         continue;
       }
+      final entry = _ClassifiedNode(message: node, payload: payload);
+      if (payload.status == ReviewNodeStatus.resolved) {
+        resolvedNodes.add(entry);
+      } else {
+        activeOpenNodes.add(entry);
+      }
+    }
+
+    // Deduplicate only active open/consensus-ready findings so an already
+    // resolved finding from an earlier pass never swallows a newly filed open
+    // finding.
+    final openById = {for (final n in activeOpenNodes) n.message.id: n};
+    final dedup = await _deduplicator.deduplicate([
+      for (final n in activeOpenNodes)
+        DeduplicableFinding(
+          id: n.message.id,
+          senderId: n.message.senderId,
+          content: n.message.content,
+          payload: n.payload,
+          createdAt: n.message.createdAt,
+        ),
+    ]);
+
+    for (final cluster in dedup.clusters) {
+      final canonicalNode = openById[cluster.canonical.id]!;
+      final canonicalAuthor = canonicalNode.message.senderId;
+      final existingPeers = canonicalNode.payload.confirmedBy
+          .where((id) => id != canonicalAuthor)
+          .toList();
+      final mergedPeers = <String>[...existingPeers];
+
+      for (final dup in cluster.duplicates) {
+        final dupNode = openById[dup.id]!;
+        await _messaging.updateMessage(
+          workspaceId,
+          dup.id,
+          metadata: dupNode.payload
+              .copyWith(duplicateOf: canonicalNode.message.id)
+              .toMetadata(),
+        );
+        if (dupNode.message.senderId != canonicalAuthor &&
+            !mergedPeers.contains(dupNode.message.senderId)) {
+          mergedPeers.add(dupNode.message.senderId);
+        }
+        for (final peer in dupNode.payload.confirmedBy) {
+          if (peer != canonicalAuthor && !mergedPeers.contains(peer)) {
+            mergedPeers.add(peer);
+          }
+        }
+      }
+
+      final peersAdded = mergedPeers.length > existingPeers.length;
+      final nextStatus =
+          mergedPeers.isNotEmpty &&
+              canonicalNode.payload.status == ReviewNodeStatus.open
+          ? ReviewNodeStatus.consensusReady
+          : canonicalNode.payload.status;
+      final statusChanged = nextStatus != canonicalNode.payload.status;
+      if (peersAdded || statusChanged) {
+        final updatedPayload = canonicalNode.payload.copyWith(
+          confirmedBy: mergedPeers,
+          status: nextStatus,
+        );
+        await _messaging.updateMessage(
+          workspaceId,
+          canonicalNode.message.id,
+          metadata: updatedPayload.toMetadata(),
+        );
+        openById[canonicalNode.message.id] = _ClassifiedNode(
+          message: canonicalNode.message,
+          payload: updatedPayload,
+        );
+      }
+    }
+
+    final survivingNodes = <_ClassifiedNode>[
+      for (final survivor in dedup.survivors) openById[survivor.id]!,
+      ...resolvedNodes,
+    ];
+
+    final consensusReady = <_ClassifiedNode>[];
+    final needsAdjudication = <_ClassifiedNode>[];
+    for (final entry in survivingNodes) {
+      final payload = entry.payload;
       // Defensive: drop the author from confirmedBy in case a buggy caller
       // wrote it in.
       final peers = payload.confirmedBy
-          .where((id) => id != node.senderId)
+          .where((id) => id != entry.message.senderId)
           .toList(growable: false);
       final classified = _ClassifiedNode(
-        message: node,
+        message: entry.message,
         payload: payload.copyWith(confirmedBy: peers),
       );
-      if (peers.isNotEmpty &&
-          payload.status != ReviewNodeStatus.dismissed &&
-          payload.status != ReviewNodeStatus.resolved) {
+      if (peers.isNotEmpty && payload.status != ReviewNodeStatus.resolved) {
         consensusReady.add(classified);
-      } else if (payload.status != ReviewNodeStatus.dismissed) {
+      } else {
         needsAdjudication.add(classified);
       }
     }
@@ -219,10 +311,6 @@ class ReviewFinalizer {
           confidence: c.payload.confidence,
         ))
           c.message.id,
-      // Findings a peer reviewer already reported for the same lines. The
-      // fan-out gives several reviewers overlapping remits on purpose, so the
-      // same defect arriving twice is expected — publishing it twice is not.
-      ..._duplicateIds([...consensusReady, ...needsAdjudication]),
     };
 
     final cohorts = await _loadCohorts(association);
@@ -289,6 +377,8 @@ class ReviewFinalizer {
         // either choice on its own.
         'reviewLevel': level.wireName,
         if (nitpickIds.isNotEmpty) 'nitpickMessageIds': nitpickIds.toList(),
+        if (dedup.duplicateIds.isNotEmpty)
+          'duplicateMessageIds': dedup.duplicateIds.toList(),
         if (delta != null) 'deltaSinceLast': _deltaMetadata(delta, previous),
       },
     );
@@ -318,6 +408,7 @@ class ReviewFinalizer {
       needsAdjudicationCount: needsAdjudication.length,
       delta: delta,
       nitpickMessageIds: nitpickIds.toList(),
+      duplicateMessageIds: dedup.duplicateIds.toList(),
     );
   }
 
@@ -359,89 +450,6 @@ class ReviewFinalizer {
     } on Object catch (_) {
       return const {};
     }
-  }
-
-  /// The message ids of findings that duplicate a stronger one on the same
-  /// lines, so only the strongest of a cluster is reported up front.
-  ///
-  /// Several reviewers are pointed at one diff with deliberately overlapping
-  /// remits, so the same defect reaching the finalizer three times is the
-  /// system working. Publishing it three times is the system leaking its own
-  /// architecture into the reader's inbox.
-  ///
-  /// Two findings collide when they anchor to the same file with overlapping
-  /// line ranges. The survivor is the most severe, then the most confident,
-  /// then the longest-standing — deterministic on every axis, because a dedup
-  /// that picks a different winner per run makes a re-review look like it
-  /// found something new.
-  Set<String> _duplicateIds(List<_ClassifiedNode> nodes) {
-    // Both a file AND a line are required. Two findings that name only a file
-    // share no position to compare, and collapsing them would silently merge
-    // two unrelated file-level observations into one.
-    final anchored = nodes
-        .where(
-          (n) =>
-              n.payload.anchor.filePath != null &&
-              n.payload.anchor.lineNumber != null,
-        )
-        .toList(growable: false);
-    final byPath = <String, List<_ClassifiedNode>>{};
-    for (final n in anchored) {
-      byPath.putIfAbsent(n.payload.anchor.filePath!, () => []).add(n);
-    }
-
-    final duplicates = <String>{};
-    for (final group in byPath.values) {
-      final clusters = <List<_ClassifiedNode>>[];
-      for (final node in group) {
-        List<_ClassifiedNode>? hit;
-        for (final cluster in clusters) {
-          final collides = cluster.any(
-            (other) => _overlaps(node.payload, other.payload),
-          );
-          if (collides) {
-            hit = cluster;
-            break;
-          }
-        }
-        if (hit == null) {
-          clusters.add([node]);
-        } else {
-          hit.add(node);
-        }
-      }
-      for (final cluster in clusters) {
-        if (cluster.length < 2) {
-          continue;
-        }
-        final sorted = [...cluster]..sort(_strongestFirst);
-        duplicates.addAll(sorted.skip(1).map((n) => n.message.id));
-      }
-    }
-    return duplicates;
-  }
-
-  /// Whether two anchored findings cover overlapping lines.
-  static bool _overlaps(ReviewNodePayload a, ReviewNodePayload b) {
-    final aStart = a.anchor.lineNumber!;
-    final bStart = b.anchor.lineNumber!;
-    final aEnd = a.anchor.lineEnd ?? aStart;
-    final bEnd = b.anchor.lineEnd ?? bStart;
-    return aStart <= bEnd && bStart <= aEnd;
-  }
-
-  static int _strongestFirst(_ClassifiedNode a, _ClassifiedNode b) {
-    final bySeverity = a.payload.effectiveSeverity.index.compareTo(
-      b.payload.effectiveSeverity.index,
-    );
-    if (bySeverity != 0) {
-      return bySeverity;
-    }
-    final byConfidence = b.payload.confidence.compareTo(a.payload.confidence);
-    if (byConfidence != 0) {
-      return byConfidence;
-    }
-    return a.message.createdAt.compareTo(b.message.createdAt);
   }
 
   /// The PR's cohorts, or empty when none are wired or computed.

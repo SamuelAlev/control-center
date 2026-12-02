@@ -2,7 +2,7 @@
 title: Använd AI-driven granskning
 description: Kör pipelinen pr_review på en PR, läs fynden och utfallet och publicera sedan granskningen till GitHub.
 slug: sv-SE/handbok/how-to-guider/ai-granskning
-sourceHash: 0a944db246f577f4a38912383da42303e1c1ff3c
+sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
 ---
 
 Den här guiden visar hur du låter granskaragenter granska en pull request och hur
@@ -113,20 +113,9 @@ GitHub.
 1. Vänta på fliken **Granskning** tills **Publicera till GitHub** visas
 2. Tryck på **Publicera till GitHub**
 
-Control Center skickar **en** GitHub-granskning. Fynd som redan är åtgärdade eller
-avvisade hoppas över. Knappen inkluderar varje återstående öppet fynd och skickar
-`APPROVE` vid **Ship**. (MCP-verktyget `publish_review_to_github` använder som
-standard bara kollegabekräftade fynd och godkänner aldrig: det publicerar som
-automatisering, så `approve_on_ship` har ingen effekt där. Den automatiska publiceringen
-görs av boten, utom på den delade Control Center Connect-appen när Connect-operatören inte
-har listat den här installationen: då går den ut på den ansvariga personens egna GitHub-inloggning,
-under deras namn.) De som bär ett ankare till fil och rad blir
-inline-kommentarer; allt annat vävs in i sammanfattningstexten, och var och en bär
-en "— Control Center AI review"-fotnot så att källan är entydig. Ett **Block**-utfall
-skickas in som `REQUEST_CHANGES`; **Hold** som `COMMENT`; **Ship** som
-`APPROVE` från den här knappen. En toast visar sedan **Publicerad**. Granskningen
-publiceras som du, med din egen GitHub-inloggning: om du inte är inloggad på
-GitHub misslyckas publiceringen och ber dig logga in.
+Control Center skickar **en** GitHub-granskning. Fynd som redan är åtgärdade eller avvisade hoppas över. Knappen inkluderar varje återstående öppet fynd. (MCP-verktyget `publish_review_to_github` använder som standard bara kollegabekräftade fynd.) De som bär ett ankare till fil och rad blir inline-kommentarer; allt annat vävs in i sammanfattningstexten, och var och en bär en "— Control Center AI review"-fotnot så att källan är entydig. Ett **Block**-utfall skickas in som `REQUEST_CHANGES`; **Hold** och **Ship** som `COMMENT`. En toast visar sedan **Publicerad**.
+
+Granskningen är AI:ns, så den publiceras av Control Center-boten, inte av dig, och den godkänner aldrig: för att godkänna pull requesten gör du det själv från PR-sidan. Boten agerar inom vad du kan göra på repositoryt och nämner dig med prefixet `**Control Center** (for @login):`, och @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickas granskningen av Connect själv, vilket kräver att du har push-åtkomst till repositoryt.
 
 Om GitHub avvisar ett inline-ankare för att raden inte ingår i diffen skickas hela
 granskningen om med varje fynd invävt i texten, så att inget tyst tappas bort.

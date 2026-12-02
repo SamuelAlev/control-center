@@ -27,6 +27,7 @@ import 'package:control_center/features/messaging/presentation/ide/ide_terminal_
 import 'package:control_center/features/messaging/presentation/ide/ide_terminal_sessions.dart';
 import 'package:control_center/features/messaging/presentation/ide/messaging_ide_tabs.dart';
 import 'package:control_center/features/messaging/presentation/ide/tab_close_guard.dart';
+import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
 import 'package:control_center/features/messaging/providers/code_server_session_provider.dart';
 import 'package:control_center/features/messaging/providers/editor_layout_cache_provider.dart';
 import 'package:control_center/features/messaging/providers/ide_sidebar_prefs_provider.dart';
@@ -40,6 +41,7 @@ import 'package:control_center/features/rigs/providers/rig_providers.dart';
 import 'package:control_center/features/sandboxing/presentation/terminal_session_controller.dart';
 import 'package:control_center/features/sandboxing/providers/terminal_registry_provider.dart';
 import 'package:control_center/features/sandboxing/providers/terminal_sessions_provider.dart';
+import 'package:control_center/features/settings/providers/editor_preferences_provider.dart';
 import 'package:control_center/features/shell/providers/shell_route_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -66,6 +68,9 @@ class MessagingIdeActions {
 
   /// Closes the currently active editor tab.
   VoidCallback? closeActiveTab;
+
+  /// Reopens the most recently closed editor tab (⌘⇧T / Ctrl+Shift+T).
+  VoidCallback? reopenClosedTab;
 
   /// Toggles the IDE sidebar visibility.
   VoidCallback? toggleSidebar;
@@ -212,7 +217,8 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
   );
 
   String? _defaultEditorRepoId;
-  bool _preloadSuppressed = false;
+  String? _warmedWorkspaceId;
+  Timer? _warmTimer;
 
   static CodeServerTarget? _codeServerTarget(EditorTab tab) {
     final spaceId = tab.args['spaceId'];
@@ -376,6 +382,9 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
     actions
       ..openEditor = _open.openEditor
       ..closeActiveTab = closeActiveTab
+      ..reopenClosedTab = () {
+        unawaited(_tabActions.reopenClosedTab());
+      }
       ..toggleSidebar = toggleSidebar
       ..quickOpen = _open.quickOpen;
   }
@@ -387,13 +396,17 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
     actions
       ..openEditor = null
       ..closeActiveTab = null
+      ..reopenClosedTab = null
       ..toggleSidebar = null
       ..quickOpen = null;
   }
 
   @override
   void dispose() {
+    _warmTimer?.cancel();
+    _warmTimer = null;
     WidgetsBinding.instance.removeObserver(this);
+    _tabActions.dispose();
     _unwireActions(widget.actions);
     // Flush the current conversation's layout synchronously before tearing down.
     _persistNow(widget.selectedSpaceId);
@@ -410,15 +423,16 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
 
   @override
   void didHaveMemoryPressure() {
-    // Do not speculate again in this space after the OS asks for memory back.
-    _preloadSuppressed = true;
-    _windowPool.setPreloadTarget(null);
+    _warmTimer?.cancel();
+    _warmTimer = null;
+    _windowPool.evictParked();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) {
-      _windowPool.setPreloadTarget(null);
+      _warmTimer?.cancel();
+      _warmTimer = null;
     } else if (mounted) {
       setState(() {});
     }
@@ -427,6 +441,12 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
   @override
   void didUpdateWidget(covariant MessagingIdeLayout oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.workspaceId != widget.workspaceId) {
+      _warmTimer?.cancel();
+      _warmTimer = null;
+      _warmedWorkspaceId = null;
+      _windowPool.evictParked();
+    }
     // The sink is wired in [initState], so a *replaced* sink would arrive here
     // with every callback null and every shortcut would silently no-op (the
     // binding still matches and consumes the key). The screen keeps one instance
@@ -652,7 +672,8 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
   void _switchConversation(String? from, String? to) {
     _persistNow(from);
     _defaultEditorRepoId = null;
-    _preloadSuppressed = false;
+    _warmTimer?.cancel();
+    _warmTimer = null;
     // The incoming space re-runs its restore + conversation-tab mirror.
     _layoutRestored = false;
     _conversationTabsSyncedFor = null;
@@ -1046,7 +1067,7 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
     final t = context.designSystem ?? DesignSystemTokens.light();
     final spaceId = widget.selectedSpaceId;
 
-    _watchCodeServerPreload(spaceId);
+    _watchWorkspaceCodeServerWarm(spaceId);
     _conversations = _watchConversations(spaceId);
 
     // Opening a space opens its conversations in the top tab strip. The data
@@ -1119,9 +1140,10 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
               ),
           ],
         ),
-        // The draggable hairline is overlaid on the editor↔sidebar seam and
-        // centered on it, so it consumes no layout width and leaves no gap on
-        // either side (the panes meet flush behind it). With the sidebar's own
+        // The draggable hairline is overlaid on the editor↔sidebar seam, so it
+        // consumes no layout width and leaves no gap on either side (the panes
+        // meet flush behind it). Its hit area lies over the sidebar, clear of
+        // the editor's trailing scrollbar. With the sidebar's own
         // left border removed, this single line is the sole boundary — no
         // doubled edge. Mirrors CcResizable's divider treatment. Hidden when the
         // sidebar is toggled off.
@@ -1129,7 +1151,9 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
           PositionedDirectional(
             top: 0,
             bottom: 0,
-            end: _sidebarWidth - _dividerHitSize / 2,
+            end:
+                _sidebarWidth -
+                (_dividerHitSize - IdeSidebarDivider.startOverlap),
             width: _dividerHitSize,
             child: IdeSidebarDivider(
               hitSize: _dividerHitSize,
@@ -1147,15 +1171,14 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
     );
   }
 
-  /// Warms only the selected, provisioned space's first repo, never the
-  /// workspace's whole repo list. The pool debounces navigation, waits for
-  /// scheduler idle and expires an unused window instead of retaining it.
-  void _watchCodeServerPreload(String? spaceId) {
-    final canPreload =
+  /// Warms the workspace's single code-server daemon once (without spawning a
+  /// WebView or language server) once a provisioned space has a worktree.
+  void _watchWorkspaceCodeServerWarm(String? spaceId) {
+    final canWarm =
         CodeServerWindowPool.sharesWindows &&
         spaceId != null &&
         !ref.watch(isDemoServerProvider);
-    final worktrees = canPreload
+    final worktrees = canWarm
         ? ref
               .watch(
                 spaceWorktreesProvider((
@@ -1167,26 +1190,36 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
         : null;
     _defaultEditorRepoId = worktrees?.firstOrNull?.repoId;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
-    final preload =
-        canPreload &&
-            _defaultEditorRepoId != null &&
-            !_preloadSuppressed &&
-            TickerMode.valuesOf(context).enabled &&
-            (lifecycle == null || lifecycle == AppLifecycleState.resumed) &&
-            ref.watch(spaceProvisioningStatusProvider(spaceId)) ==
-                SpaceProvisioningStatus.ready
-        ? CodeServerTarget(spaceId: spaceId, repoId: _defaultEditorRepoId)
-        : null;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || widget.selectedSpaceId != spaceId) {
+    final shouldWarm =
+        canWarm &&
+        _defaultEditorRepoId != null &&
+        _warmedWorkspaceId != widget.workspaceId &&
+        TickerMode.valuesOf(context).enabled &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed) &&
+        ref.watch(spaceProvisioningStatusProvider(spaceId)) ==
+            SpaceProvisioningStatus.ready;
+    if (!shouldWarm) {
+      return;
+    }
+    final workspaceId = widget.workspaceId;
+    _warmTimer ??= Timer(const Duration(seconds: 1), () {
+      _warmTimer = null;
+      if (!mounted ||
+          widget.workspaceId != workspaceId ||
+          _warmedWorkspaceId == workspaceId) {
         return;
       }
       final state = WidgetsBinding.instance.lifecycleState;
-      _windowPool.setPreloadTarget(
-        !_preloadSuppressed &&
-                (state == null || state == AppLifecycleState.resumed)
-            ? preload
-            : null,
+      if (state != null && state != AppLifecycleState.resumed) {
+        return;
+      }
+      _warmedWorkspaceId = workspaceId;
+      unawaited(
+        warmCodeServerWorkspace(
+          ref.read(rpcClientProvider),
+          workspaceId: workspaceId,
+          autoSave: ref.read(editorAutoSaveModeProvider).wireValue,
+        ),
       );
     });
   }
@@ -1375,25 +1408,51 @@ class _MessagingIdeLayoutState extends ConsumerState<MessagingIdeLayout>
   @override
   EditorLayoutController get layout => _layout;
 
-  EditorChrome _chrome(AppLocalizations l10n) => messagingIdeChrome(
-    l10n: l10n,
-    conversations: _conversations,
-    terminals: _terminals,
-    isDirty: _tabDirty,
-    confirmClose: _closeGuard.confirmClose,
-    contextMenuExtras: _tabActions.contextMenuExtras,
-    onUntitledDraft: _open.openEditor,
-    onToggleSidebar: toggleSidebar,
-    sidebarVisible: _sidebarVisible,
-    newTabMenuItems: (leafId) => messagingNewTabMenu(
+  EditorChrome _chrome(AppLocalizations l10n) {
+    final spaceId = widget.selectedSpaceId;
+    final workspaceId = _workspaceId;
+    final archivedCount = (spaceId == null || workspaceId == null)
+        ? 0
+        : _conversations.byId.values
+            .where(
+              (c) =>
+                  c.isArchived &&
+                  c.workspaceId == workspaceId &&
+                  c.spaceId == spaceId,
+            )
+            .length;
+    return messagingIdeChrome(
       l10n: l10n,
-      leafId: leafId,
-      spaceId: widget.selectedSpaceId,
-      capabilities: IdeRigCapabilities.read(ref),
-      rigs: _rigs,
-      mounted: () => mounted,
-      openNextFrame: _open.openNextFrame,
-      onNewConversation: () => unawaited(_open.newConversation(leafId)),
-    ),
-  );
+      conversations: _conversations,
+      terminals: _terminals,
+      isDirty: _tabDirty,
+      confirmClose: _closeGuard.confirmClose,
+      contextMenuExtras: _tabActions.contextMenuExtras,
+      onUntitledDraft: _open.openEditor,
+      onToggleSidebar: toggleSidebar,
+      sidebarVisible: _sidebarVisible,
+      newTabMenuItems: (leafId) => messagingNewTabMenu(
+        l10n: l10n,
+        leafId: leafId,
+        spaceId: spaceId,
+        capabilities: IdeRigCapabilities.read(ref),
+        rigs: _rigs,
+        mounted: () => mounted,
+        openNextFrame: _open.openNextFrame,
+        onNewConversation: () => unawaited(_open.newConversation(leafId)),
+        archivedConversationCount: archivedCount,
+        onArchivedConversations: () {
+          if (spaceId != null && workspaceId != null) {
+            unawaited(
+              showArchivedConversationsDialog(
+                context,
+                workspaceId: workspaceId,
+                spaceId: spaceId,
+              ),
+            );
+          }
+        },
+      ),
+    );
+  }
 }

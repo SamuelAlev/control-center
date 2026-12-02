@@ -112,6 +112,7 @@ Widget _testWorkbench(Widget child, _CommitHost host) => ProviderScope(
         ahead: 0,
         behind: 0,
         aheadOfBase: 0,
+        branch: null,
       ),
     ),
   ],

@@ -9,8 +9,8 @@ mixin _$MessagingDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
   $ConversationsTableTable get conversationsTable =>
       attachedDatabase.conversationsTable;
-  $SpaceParticipantsTableTable get spaceParticipantsTable =>
-      attachedDatabase.spaceParticipantsTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   $ConversationMessagesTableTable get conversationMessagesTable =>
       attachedDatabase.conversationMessagesTable;
   $ConversationActivityTableTable get conversationActivityTable =>
@@ -38,10 +38,10 @@ class MessagingDaoManager {
         _db.attachedDatabase,
         _db.conversationsTable,
       );
-  $$SpaceParticipantsTableTableTableManager get spaceParticipantsTable =>
-      $$SpaceParticipantsTableTableTableManager(
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
         _db.attachedDatabase,
-        _db.spaceParticipantsTable,
+        _db.rebacTuplesTable,
       );
   $$ConversationMessagesTableTableTableManager get conversationMessagesTable =>
       $$ConversationMessagesTableTableTableManager(

@@ -1,13 +1,13 @@
 ---
 title: Modes
-description: Pourquoi c'est un espace, et non un agent, qui porte un mode ; ce que garantit chacun des quatre modes ; et où cette garantie est structurelle plutôt que simplement demandée dans l'invite.
+description: Pourquoi c'est une conversation, et non un agent, qui porte un mode ; ce que garantit chacun des quatre modes ; et où cette garantie est structurelle plutôt que simplement demandée dans l'invite.
 slug: fr-CA/manuel/concepts/modes
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Qu'est-ce qu'un mode ?
 
-Un mode est une propriété d'un **espace**, stocké dans une seule colonne de la ligne de l'espace. Toutes les conversations d'un espace le partagent, y compris les fils — un fil hérite du mode de son espace comme n'importe quelle autre conversation. Le même agent peut donc se trouver dans des modes différents dans des espaces différents en même temps, et changer le mode d'un espace modifie ce qui se passe au tour suivant sans toucher à l'agent.
+Un mode est une propriété d'une **conversation**, stocké dans une seule colonne de la ligne de la conversation. Les conversations d'un espace partagent son arbre de travail et peuvent être dans des modes différents : les conversations de révision d'une demande de tirage restent en lecture seule, tandis que la conversation qui corrige leurs constats peut modifier, valider et pousser. Un fil commence dans le mode de la conversation à laquelle il est rattaché, et une bifurcation conserve le mode de sa source. Le même agent peut donc se trouver dans des modes différents dans des conversations différentes en même temps, et changer le mode d'une conversation modifie ce qui se passe à son tour suivant sans toucher à l'agent ni aux conversations voisines.
 
 Il en existe exactement quatre : `chat`, `review`, `plan`, `orchestrate`. L'énumération elle-même ne porte aucune politique. Tout ce qu'un mode garantit est déclaré une seule fois, dans un **profil de capacités**, dont chaque couche d'application est dérivée :
 
@@ -31,21 +31,21 @@ Remarquez l'intitulé : dans le compositeur, le mode s'affiche sous le nom **“
 
 Le mode plan rend l'arbre de travail en lecture seule et retire complètement les outils d'écriture de la surface, de sorte que la restriction est structurelle plutôt qu'énoncée. L'agent lit, cherche et se documente, et livre exactement une chose : un appel `submit_plan` portant un graphe de dépendances typé — un objectif plus des nœuds avec des clés, des titres, des descriptions et les clés des nœuds dont chacun dépend.
 
-Le plan s'affiche sous forme de ligne compacte dans la conversation et ouvre Plan Studio dans un onglet à côté. L'approuver compile le graphe en une orchestration, exécute le travail généré et fait repasser l'espace d'où vient le plan en mode agent.
+Le plan s'affiche sous forme de ligne compacte dans la conversation et ouvre Plan Studio dans un onglet à côté. L'approuver compile le graphe en une orchestration, exécute le travail généré et fait repasser la conversation d'où vient le plan en mode agent.
 
-Si une exécution en mode plan se termine sans jamais appeler `submit_plan`, la boucle injecte d'abord une relance indiquant que le plan n'existe pas tant que cet appel n'a pas réussi. La relance autorise explicitement une sortie honnête du type “aucun plan n'est nécessaire ici”, parce que le mode plan est un réglage d'espace et qu'une simple question posée dans cet espace ne devrait pas forcer un plan artificiel.
+Si une exécution en mode plan se termine sans jamais appeler `submit_plan`, la boucle injecte d'abord une relance indiquant que le plan n'existe pas tant que cet appel n'a pas réussi. La relance autorise explicitement une sortie honnête du type “aucun plan n'est nécessaire ici”, parce que le mode plan est un réglage de conversation et qu'une simple question posée dans cette conversation ne devrait pas forcer un plan artificiel.
 
 :::note[Un contrat non rempli n'est pas une exécution échouée]
 Une exécution qui se termine sans son plan est quand même consignée avec le statut `completed` — le processus s'est terminé proprement. La vérité repose sur la vitalité de l'exécution (`empty`), la famille d'erreurs (`silentRun`) et un résumé qui nomme ce qui n'a pas été produit. Voir [Cycle de vie du lancement d'un agent](/fr-CA/manuel/concepts/cycle-de-vie-du-lancement/).
 :::
 
-Il existe une deuxième sortie, distincte : `exit_plan_mode`. C'est un contrôle d'approbation strict, pas un verbe de sortie — un agent qui l'appelle au lieu de `submit_plan` n'a rien livré. Le premier appel ouvre une approbation `plan_exit` durable et renvoie `pending`, et l'espace reste en lecture seule ; les appels répétés restent `pending` plutôt que d'ouvrir un second contrôle. Ce n'est qu'une fois l'approbation accordée qu'un appel ultérieur fait passer l'espace en clavardage. Un refus permet à l'agent d'ouvrir une nouvelle demande pour un plan révisé.
+Il existe une deuxième sortie, distincte : `exit_plan_mode`. C'est un contrôle d'approbation strict, pas un verbe de sortie — un agent qui l'appelle au lieu de `submit_plan` n'a rien livré. Le premier appel ouvre une approbation `plan_exit` durable et renvoie `pending`, et la conversation reste en lecture seule ; les appels répétés restent `pending` plutôt que d'ouvrir un second contrôle. Ce n'est qu'une fois l'approbation accordée qu'un appel ultérieur fait passer la conversation en clavardage. Un refus permet à l'agent d'ouvrir une nouvelle demande pour un plan révisé.
 
 Pour quitter vous-même le mode plan, changez le menu déroulant du compositeur (ou Shift+Tab). `exit_plan_mode` se décide par une exécution d'agent avec l'outil MCP `decide_approval`. Les lignes “approbation d'agent” de la boîte de réception sont autre chose : des demandes de confirmation par tour provenant d'un agent en cours d'exécution.
 
 ### Révision — lecture seule, sans contrat
 
-Le mode révision sert à réviser les demandes de tirage. Il rend l'arbre de travail en lecture seule, plafonne la surface d'outils sous le palier d'exécution et applique une liste d'autorisation restreinte d'outils de révision, de tickets et de communication. Un espace ouvert pour une demande de tirage est créé automatiquement en mode révision.
+Le mode révision sert à réviser les demandes de tirage. Il rend l'arbre de travail en lecture seule, plafonne la surface d'outils sous le palier d'exécution et applique une liste d'autorisation restreinte d'outils de révision, de tickets et de communication. Un espace ouvert pour une demande de tirage démarre avec la conversation permanente de l'espace en mode révision, et les conversations des relecteurs sont ouvertes dans ce mode également. Les conversations qui modifient la demande de tirage (correction des constats, résolution des conflits de fusion) sont ouvertes en mode Agent (clavardage).
 
 La sortie de l'agent est constituée de constats structurés — les **nœuds de révision** — et, lorsqu'une révision est finalisée, d'un **verdict**. Un nœud porte un type (`bug`, `suggestion`, `recommendation`, `question` ou `ticket`), une priorité allant de P0 (bloque la publication) à P3 (facultatif), un niveau de confiance autoévalué, une ancre facultative (un fichier et une plage de lignes ; les notes à l'échelle du dépôt n'en ont aucune) et un statut de cycle de vie qui passe de `open` à `consensusReady` dès qu'un pair — jamais l'auteur — le confirme. Un constat dont la priorité ou la confiance est absente ou hors limites est écarté à la frontière de lecture plutôt que de polluer le verdict.
 
@@ -69,11 +69,11 @@ Rien dans la proposition ne s'exécute avant que vous l'approuviez. À l'approba
 
 ## Choisir et changer de mode
 
-Le menu déroulant des modes du compositeur propose **trois** options : Agent (clavardage), Plan et Orchestrate. `review` n'est **pas sélectionnable par l'utilisateur** — il est défini par le système à la création d'un espace de révision de PR et par les étapes de pipeline.
+Le menu déroulant des modes du compositeur propose **trois** options : Agent (clavardage), Plan et Orchestrate. `review` n'est **pas sélectionnable par l'utilisateur** — il est défini par le système sur les conversations de révision d'une demande de tirage et par les étapes de pipeline. Une conversation que vous ouvrez vous-même démarre en mode Agent.
 
-Un nœud de pipeline qui **ouvre un espace** peut épingler le mode de ce salon au moyen d'une clé `extras['mode']` (`chat`, `review` ou `plan`). La clé doit correspondre exactement : toute autre graphie — y compris `orchestrate` — est ignorée en silence et le salon reçoit la valeur par défaut du corps (`review` sur le corps de création d'espace). Une étape d'agent rejoint un salon qu'elle n'a pas créé et ne modifie pas ses permissions.
+Un nœud de pipeline définit un mode avec une clé `extras['mode']` (`chat`, `review` ou `plan`). La clé doit correspondre exactement : toute autre graphie — y compris `orchestrate` — est ignorée en silence. Sur le nœud qui **ouvre un espace**, elle donne le mode de la conversation permanente de ce salon, ainsi que celui de chaque conversation qu'une étape de la même exécution ouvre dans ce salon sans mode propre ; lorsque le nœud ne nomme aucun mode, ce mode est `review`. Sur une étape d'agent, elle donne le mode de la conversation que l'étape ouvre ; un même salon peut donc contenir une conversation de recherche en lecture seule à côté d'une conversation en lecture-écriture. Une étape qui ouvre une conversation dans un salon que son exécution n'a pas ouvert, comme celui d'une demande de tirage, reçoit `review`, sauf si elle nomme un mode. Une étape qui écrit dans une conversation qu'elle n'a pas ouverte ne change pas le mode de cette conversation, et une reprise qui réutilise la conversation d'une étape remet celle-ci au mode de l'étape.
 
-La résolution elle-même est simple. Le répartiteur lit la colonne `mode` de l'espace ; une répartition sans espace — une exécution ponctuelle, un appel de la CLI ou un id d'espace provenant d'un autre espace de travail, qui n'est tout simplement pas dans le fichier de base de données de cet espace de travail — est résolue vers `chat`. Changer le mode prend effet à partir du tour suivant.
+La résolution elle-même est simple. Le répartiteur lit la colonne `mode` de la conversation de l'exécution ; une répartition sans conversation — une exécution ponctuelle, un appel de la CLI ou un id de conversation provenant d'un autre espace de travail, qui n'est tout simplement pas dans le fichier de base de données de cet espace de travail — est résolue vers `chat`. Changer le mode prend effet à partir du tour suivant.
 
 ## Où la garantie tient réellement
 

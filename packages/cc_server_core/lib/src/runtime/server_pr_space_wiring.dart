@@ -44,6 +44,12 @@ _prSpaceEnsurer({
           workspaceId,
           existing.spaceId,
         );
+        if (ch != null && !ch.isHidden) {
+          await workspaceDbs
+              .of(workspaceId)
+              .messagingDao
+              .setSpaceHidden(existing.spaceId, true);
+        }
         var status = ch?.provisioningStatus ?? SpaceProvisioningStatus.ready;
         // A space whose last provision ended badly is re-provisioned, not
         // reported. `SpaceCreated` fires once, at creation, so a space that
@@ -103,9 +109,11 @@ _prSpaceEnsurer({
             const <String>[],
             mode: Mode.review,
             createdByUserId: createdByUserId,
-            // Workbench spaces stay out of the sidebar until someone actually
-            // messages in them — opening a PR must not mint visible spaces.
+            // Workbench / review spaces stay hidden from regular chat
+            // listings; users view agent activity inline in the pipeline
+            // step sidebar or via the PR detail tabs.
             kind: SpaceKind.pr,
+            isHidden: true,
             beforeAnnounce: (space) => reviewSpaceRepository.create(
               spaceId: space.id,
               workspaceId: workspaceId,

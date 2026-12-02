@@ -26,6 +26,15 @@ typedef ProfileSearchChunk = ({
   List<String> authors,
 });
 
+/// One file of a pull request as `pullRequest.files` reports it: the viewer's
+/// raw `viewerViewedState` enum name (null when GitHub sent none) and the
+/// file's line counts.
+typedef GitHubPrFileState = ({
+  String? viewedState,
+  int additions,
+  int deletions,
+});
+
 /// Client for GitHub GraphQL API mutations and queries.
 class GitHubGraphQLClient {
   /// Creates a [GitHubGraphQLClient] backed by [RhttpClient].
@@ -64,11 +73,16 @@ class GitHubGraphQLClient {
     }
   }
 
-  /// Returns the viewer's `viewerViewedState` for every file in the given
-  /// PR, keyed by path. Values are the raw GraphQL enum names
-  /// (`UNVIEWED` / `VIEWED` / `DISMISSED`). Paginates through the
-  /// `pullRequest.files` connection.
-  Future<Map<String, String>> getFileViewedStates({
+  /// What GitHub knows about every file in the given PR, keyed by path: the
+  /// viewer's `viewerViewedState` (the raw GraphQL enum name, `UNVIEWED` /
+  /// `VIEWED` / `DISMISSED`) and the file's line counts. Paginates through
+  /// the `pullRequest.files` connection.
+  ///
+  /// The line counts matter because the REST files endpoint stops reporting
+  /// them partway through a large pull request: past its diff budget a file
+  /// arrives with no patch and `0`/`0`, indistinguishable from a pure rename.
+  /// This connection keeps the real counts for every file.
+  Future<Map<String, GitHubPrFileState>> getFileStates({
     required String owner,
     required String repo,
     required int number,
@@ -80,14 +94,14 @@ class GitHubGraphQLClient {
           pullRequest(number: $number) {
             files(first: 100, after: $after) {
               pageInfo { hasNextPage endCursor }
-              nodes { path viewerViewedState }
+              nodes { path viewerViewedState additions deletions }
             }
           }
         }
       }
     ''';
 
-    final result = <String, String>{};
+    final result = <String, GitHubPrFileState>{};
     String? cursor;
     while (true) {
       final response = await _runQuery(query, <String, dynamic>{
@@ -107,10 +121,14 @@ class GitHubGraphQLClient {
       if (nodes != null) {
         for (final node in nodes.whereType<Map<String, dynamic>>()) {
           final path = node['path'] as String?;
-          final state = node['viewerViewedState'] as String?;
-          if (path != null && state != null) {
-            result[path] = state;
+          if (path == null) {
+            continue;
           }
+          result[path] = (
+            viewedState: node['viewerViewedState'] as String?,
+            additions: (node['additions'] as num?)?.toInt() ?? 0,
+            deletions: (node['deletions'] as num?)?.toInt() ?? 0,
+          );
         }
       }
       final pageInfo = files['pageInfo'] as Map<String, dynamic>?;
@@ -1493,9 +1511,10 @@ fragment viewerPr on PullRequest {
   static const int _profileRepoChunkSize = 10;
   static const int _profileAuthorChunkSize = 10;
   static const int _profileRepoQualifierCharBudget = 400;
-  static const int _profileSearchConcurrency = 3;
-  static const int _profileMaxResults = 200;
-  static const int _profileMinPageSize = 25;
+  static const int _profileSearchConcurrency = 4;
+  static const int _profileMaxResults = 100;
+  static const int _profileMultiChunkMaxPageSize = 50;
+  static const int _profileMinPageSize = 15;
 
   /// Packs [repos] and [logins] into bounded `(repos, authors)` search chunks.
   ///
@@ -1561,160 +1580,6 @@ fragment viewerPr on PullRequest {
   /// outage catches up, and narrow enough that the first sweep of a busy
   /// account stays inside one page.
   static const Duration _activityWindow = Duration(hours: 24);
-
-  /// True PR counts authored by [login] across [repos], read from GitHub
-  /// search `issueCount`s — accurate regardless of page size, unlike counting a
-  /// fetched list capped at 100/repo. The four states are mutually exclusive
-  /// and exhaustive (open-nondraft / open-draft / merged / closed-unmerged),
-  /// each a separate aliased `search` in one request per repo-chunk; counts sum
-  /// across chunks. Repos are chunked (like [_searchOpenPullRequestNodes]) so no
-  /// query outgrows GitHub's length limit. `issueCount` is exact even past 1000
-  /// (only result *pagination* is capped there). Zeros when login/repos empty.
-  Future<({int open, int draft, int merged, int closed})> prCountsByAuthor({
-    required String login,
-    required List<({String owner, String name})> repos,
-    CancelToken? cancelToken,
-  }) => prCountsByAuthors(
-    logins: [login],
-    repos: repos,
-    cancelToken: cancelToken,
-  );
-
-  /// Exact PR outcome counts authored by any of [logins] across [repos].
-  ///
-  /// Repeated `author:` and `repo:` qualifiers are ORed within each GitHub
-  /// search. Authors and repositories are chunked to keep queries bounded;
-  /// summing author chunks is exact because one pull request has one author.
-  Future<({int open, int draft, int merged, int closed})> prCountsByAuthors({
-    required List<String> logins,
-    required List<({String owner, String name})> repos,
-    CancelToken? cancelToken,
-  }) async {
-    final result = await prCountsByAuthorChunks(
-      logins: logins,
-      repos: repos,
-      cancelToken: cancelToken,
-    );
-    return (
-      open: result.open,
-      draft: result.draft,
-      merged: result.merged,
-      closed: result.closed,
-    );
-  }
-
-  /// Exact PR outcome counts authored by any of [logins] across [repos], plus
-  /// the subset of [ProfileSearchChunk]s that matched at least one PR.
-  Future<
-    ({
-      int open,
-      int draft,
-      int merged,
-      int closed,
-      List<ProfileSearchChunk> nonEmptyChunks,
-    })
-  >
-  prCountsByAuthorChunks({
-    required List<String> logins,
-    required List<({String owner, String name})> repos,
-    CancelToken? cancelToken,
-  }) async {
-    final chunks = buildProfileSearchChunks(logins: logins, repos: repos);
-    if (chunks.isEmpty) {
-      return (
-        open: 0,
-        draft: 0,
-        merged: 0,
-        closed: 0,
-        nonEmptyChunks: const <ProfileSearchChunk>[],
-      );
-    }
-    const query =
-        'query(\$open: String!, \$draft: String!, \$merged: String!, '
-        '\$closed: String!) {\n'
-        '  open: search(query: \$open, type: ISSUE, first: 1) { issueCount }\n'
-        '  draft: search(query: \$draft, type: ISSUE, first: 1) { issueCount }\n'
-        '  merged: search(query: \$merged, type: ISSUE, first: 1) { issueCount }\n'
-        '  closed: search(query: \$closed, type: ISSUE, first: 1) { issueCount }\n'
-        '}';
-
-    final results = List<({int open, int draft, int merged, int closed})?>.filled(
-      chunks.length,
-      null,
-    );
-    var cancelled = false;
-
-    await _runBounded(chunks, _profileSearchConcurrency, (index, chunk) async {
-      if (cancelled) {
-        return;
-      }
-      final scope = StringBuffer();
-      for (final login in chunk.authors) {
-        scope
-          ..write(' author:')
-          ..write(login);
-      }
-      for (final repo in chunk.repos) {
-        scope
-          ..write(' repo:')
-          ..write(repo.owner)
-          ..write('/')
-          ..write(repo.name);
-      }
-      final base = scope.toString();
-
-      Map<String, dynamic>? response;
-      try {
-        response = await _runQuery(query, <String, dynamic>{
-          'open': 'is:pr is:open draft:false$base',
-          'draft': 'is:pr is:open draft:true$base',
-          'merged': 'is:pr is:merged$base',
-          'closed': 'is:pr is:closed is:unmerged$base',
-        }, cancelToken);
-      } on RhttpException catch (e) {
-        if (e is RhttpCancelException) {
-          cancelled = true;
-          return;
-        }
-        rethrow;
-      }
-
-      final data = response?['data'] as Map<String, dynamic>?;
-      int countOf(String alias) =>
-          ((data?[alias] as Map<String, dynamic>?)?['issueCount'] as num?)
-              ?.toInt() ??
-          0;
-      results[index] = (
-        open: countOf('open'),
-        draft: countOf('draft'),
-        merged: countOf('merged'),
-        closed: countOf('closed'),
-      );
-    });
-
-    var open = 0, draft = 0, merged = 0, closed = 0;
-    final nonEmptyChunks = <ProfileSearchChunk>[];
-    for (var i = 0; i < chunks.length; i++) {
-      final counts = results[i];
-      if (counts == null) {
-        continue;
-      }
-      open += counts.open;
-      draft += counts.draft;
-      merged += counts.merged;
-      closed += counts.closed;
-      if (counts.open + counts.draft + counts.merged + counts.closed > 0) {
-        nonEmptyChunks.add(chunks[i]);
-      }
-    }
-    return (
-      open: open,
-      draft: draft,
-      merged: merged,
-      closed: closed,
-      nonEmptyChunks: nonEmptyChunks,
-    );
-  }
 
   /// Posts a GraphQL [query] (with optional [variables]) and returns the decoded
   /// body **without** throwing on a partial `errors` array — batched multi-repo
@@ -1978,15 +1843,12 @@ fragment viewerPr on PullRequest {
     }
   }
 
-  /// Fetches a detailed, bounded all-state PR sample authored by any of
-  /// [logins] across [repos], newest activity first.
+  /// Fetches a bounded all-state PR sample authored by any of [logins] across
+  /// [repos], newest activity first.
   ///
-  /// Fetches at most 2 concurrent waves across chunks up to [maxResults] so
-  /// large profiles settle in a predictable number of round trips. The returned
-  /// `truncated` flag is true whenever GitHub reports additional matches beyond
-  /// the sampled window.
-  Future<({List<Map<String, dynamic>> nodes, bool truncated})>
-  searchProfilePullRequestNodes({
+  /// Runs a single concurrent wave across chunks up to [maxResults] without
+  /// nested review connections so profile loading settles in one round trip.
+  Future<List<Map<String, dynamic>>> searchProfilePullRequestNodes({
     required List<String> logins,
     required List<({String owner, String name})> repos,
     CancelToken? cancelToken,
@@ -1996,13 +1858,12 @@ fragment viewerPr on PullRequest {
     final activeChunks =
         chunks ?? buildProfileSearchChunks(logins: logins, repos: repos);
     if (activeChunks.isEmpty || maxResults <= 0) {
-      return (nodes: const <Map<String, dynamic>>[], truncated: false);
+      return const <Map<String, dynamic>>[];
     }
 
     const query = r'''
-      query($q: String!, $first: Int!, $after: String) {
-        search(query: $q, type: ISSUE, first: $first, after: $after) {
-          issueCount
+      query($q: String!, $first: Int!) {
+        search(query: $q, type: ISSUE, first: $first) {
           nodes {
             ... on PullRequest {
               number
@@ -2021,25 +1882,18 @@ fragment viewerPr on PullRequest {
               additions
               deletions
               comments { totalCount }
-              reviews(first: 5) {
-                nodes {
-                  author { login }
-                  submittedAt
-                }
-              }
               repository { nameWithOwner }
             }
           }
-          pageInfo { hasNextPage endCursor }
         }
       }
     ''';
 
-    final initialPageSize = activeChunks.length <= 2
+    final initialPageSize = activeChunks.length == 1
         ? min(_reviewSearchPageSize, maxResults)
         : (maxResults / activeChunks.length)
             .ceil()
-            .clamp(_profileMinPageSize, _reviewSearchPageSize);
+            .clamp(_profileMinPageSize, _profileMultiChunkMaxPageSize);
 
     final states = <_ProfileSearchChunkState>[
       for (final chunk in activeChunks)
@@ -2051,17 +1905,12 @@ fragment viewerPr on PullRequest {
 
     final byKey = <String, Map<String, dynamic>>{};
     var cancelled = false;
-    var hitCap = false;
 
-    void absorbPage(
-      _ProfileSearchChunkState state,
-      Map<String, dynamic> response,
-    ) {
+    void absorbPage(Map<String, dynamic> response) {
       final data = response['data'] as Map<String, dynamic>?;
       final search = data?['search'] as Map<String, dynamic>?;
       final nodes = (search?['nodes'] as List? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .toList(growable: false);
+          .whereType<Map<String, dynamic>>();
       for (final node in nodes) {
         final repo =
             (node['repository'] as Map<String, dynamic>?)?['nameWithOwner']
@@ -2072,29 +1921,16 @@ fragment viewerPr on PullRequest {
         }
         final key = '${repo.toLowerCase()}#$number';
         if (byKey.length >= maxResults && !byKey.containsKey(key)) {
-          hitCap = true;
-          continue;
+          break;
         }
         byKey[key] = node;
       }
-      state.fetched += nodes.length;
-      state.issueCount = (search?['issueCount'] as num?)?.toInt() ?? 0;
-      final pageInfo = search?['pageInfo'] as Map<String, dynamic>?;
-      final hasNext = pageInfo?['hasNextPage'] == true;
-      final next = pageInfo?['endCursor'] as String?;
-      if (!hasNext || next == null || next.isEmpty || next == state.cursor) {
-        state.hasNext = hasNext;
-        state.cursor = null;
-      } else {
-        state.hasNext = true;
-        state.cursor = next;
-      }
     }
 
-    // Wave 1: fetch the first page of every active chunk concurrently so no
-    // repo/author chunk is starved.
+    // Single concurrent wave across all chunks so every profile loads in one
+    // round trip without starving later repo chunks.
     await _runBounded(states, _profileSearchConcurrency, (_, state) async {
-      if (cancelled) {
+      if (cancelled || byKey.length >= maxResults) {
         return;
       }
       final response = await _runSearchPageWithSplit(
@@ -2107,53 +1943,10 @@ fragment viewerPr on PullRequest {
         cancelled = true;
         return;
       }
-      absorbPage(state, response);
+      absorbPage(response);
     });
 
-    // Wave 2: fetch at most one additional page for chunks that still have
-    // cursor pages while under the sample cap.
-    if (!cancelled && byKey.length < maxResults) {
-      final nextStates = [
-        for (final state in states)
-          if (state.hasNext &&
-              state.cursor != null &&
-              state.cursor!.isNotEmpty)
-            state,
-      ];
-      if (nextStates.isNotEmpty) {
-        await _runBounded(nextStates, _profileSearchConcurrency, (
-          _,
-          state,
-        ) async {
-          if (cancelled || byKey.length >= maxResults) {
-            return;
-          }
-          final remaining = maxResults - byKey.length;
-          final maxAsk = nextStates.length == 1
-              ? min(state.pageSize, remaining)
-              : state.pageSize;
-          if (maxAsk <= 0) {
-            return;
-          }
-          final response = await _runSearchPageWithSplit(
-            query: query,
-            state: state,
-            maxAsk: maxAsk,
-            cancelToken: cancelToken,
-          );
-          if (response == null) {
-            cancelled = true;
-            return;
-          }
-          absorbPage(state, response);
-        });
-      }
-    }
-
-    final truncated =
-        hitCap ||
-        states.any((s) => s.hasNext || s.issueCount > s.fetched);
-    return (nodes: byKey.values.toList(growable: false), truncated: truncated);
+    return byKey.values.toList(growable: false);
   }
 
   static String _profileChunkQualifiers(ProfileSearchChunk chunk) {
@@ -2190,7 +1983,6 @@ fragment viewerPr on PullRequest {
           variables: <String, dynamic>{
             'q': state.qualifiers,
             'first': ask,
-            'after': state.cursor,
           },
           maxRetries: canSplit ? 0 : 1,
           expectedStatuses: canSplit ? const [502, 503, 504] : null,
@@ -2715,8 +2507,4 @@ class _ProfileSearchChunkState {
 
   final String qualifiers;
   int pageSize;
-  String? cursor;
-  int fetched = 0;
-  int issueCount = 0;
-  bool hasNext = false;
 }

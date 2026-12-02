@@ -31,6 +31,7 @@ class UserBubble extends ConsumerWidget {
     required this.message,
     required this.codeFont,
     this.collapseHeader = false,
+    this.canRevert = true,
     this.onStartThread,
   });
 
@@ -43,6 +44,10 @@ class UserBubble extends ConsumerWidget {
   /// When true (consecutive same-sender turn), top padding tightens so grouped
   /// user messages read as one run.
   final bool collapseHeader;
+
+  /// Whether the rail offers "revert to here". False for the conversation's
+  /// newest row, which has nothing after it to revert.
+  final bool canRevert;
 
   /// Hover-rail "start thread" affordance (opens a conversation anchored to
   /// this message). Null hides the action.
@@ -152,7 +157,7 @@ class UserBubble extends ConsumerWidget {
                     spaceId: message.spaceId,
                     alignRight: true,
                     copyText: deleted ? null : message.content,
-                    canRevert: !deleted,
+                    canRevert: canRevert && !deleted,
                     onStartThread: onStartThread,
                     // Edit/delete only for your OWN live message — another
                     // member's words are not yours to rewrite.

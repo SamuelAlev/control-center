@@ -97,7 +97,9 @@ extension _FeedRowMethods on _SpaceMessageFeedState {
   bool _isHighlighted(MessageItem m) =>
       _highlightedMessageId != null &&
       (m.message.id == _highlightedMessageId ||
-          m.inlineMessages.any((s) => s.id == _highlightedMessageId));
+          m.inlineMessages.any((s) => s.id == _highlightedMessageId) ||
+          m.wakeMessage?.id == _highlightedMessageId ||
+          m.reviewFindings.any((f) => f.id == _highlightedMessageId));
 
   Widget _highlightTurnRow(MessageItem item, Widget row) =>
       _isHighlighted(item) ? Highlight(child: row) : row;
@@ -114,6 +116,10 @@ extension _FeedRowMethods on _SpaceMessageFeedState {
         kept.collapseHeader == m.collapseHeader &&
         listEquals(kept.inlineMessages, m.inlineMessages) &&
         kept.canRetry == m.canRetry &&
+        kept.isNewest == m.isNewest &&
+        kept.wakeMessage == m.wakeMessage &&
+        listEquals(kept.reviewFindings, m.reviewFindings) &&
+        mapEquals(kept.legacyFindingTraces, m.legacyFindingTraces) &&
         kept.highlighted == highlighted &&
         (kept.onOpenThread == null) == (openThread == null) &&
         (kept.onStartThread == null) == (startThread == null)) {
@@ -124,6 +130,10 @@ extension _FeedRowMethods on _SpaceMessageFeedState {
       collapseHeader: m.collapseHeader,
       inlineMessages: m.inlineMessages,
       canRetry: m.canRetry,
+      isNewest: m.isNewest,
+      wakeMessage: m.wakeMessage,
+      reviewFindings: m.reviewFindings,
+      legacyFindingTraces: m.legacyFindingTraces,
       onStartThread: startThread == null
           ? null
           : () => widget.onStartThread!(m.message),
@@ -137,6 +147,10 @@ extension _FeedRowMethods on _SpaceMessageFeedState {
       collapseHeader: m.collapseHeader,
       inlineMessages: m.inlineMessages,
       canRetry: m.canRetry,
+      isNewest: m.isNewest,
+      wakeMessage: m.wakeMessage,
+      reviewFindings: m.reviewFindings,
+      legacyFindingTraces: m.legacyFindingTraces,
       highlighted: highlighted,
       onOpenThread: openThread,
       onStartThread: startThread,
@@ -157,6 +171,10 @@ class _KeptFeedRow {
     required this.collapseHeader,
     required this.inlineMessages,
     required this.canRetry,
+    required this.isNewest,
+    required this.wakeMessage,
+    required this.reviewFindings,
+    required this.legacyFindingTraces,
     required this.highlighted,
     required this.onOpenThread,
     required this.onStartThread,
@@ -167,6 +185,10 @@ class _KeptFeedRow {
   final bool collapseHeader;
   final List<Message> inlineMessages;
   final bool canRetry;
+  final bool isNewest;
+  final Message? wakeMessage;
+  final List<Message> reviewFindings;
+  final Map<String, String> legacyFindingTraces;
   final bool highlighted;
   final void Function(String threadId)? onOpenThread;
   final void Function(Message message)? onStartThread;

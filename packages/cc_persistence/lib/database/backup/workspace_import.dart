@@ -203,7 +203,7 @@ Future<List<WorkspaceRoute>> routesOf(
 String holdTable(ImportHoldKind kind) => switch (kind) {
   ImportHoldKind.actionPolicy => 'action_policies',
   ImportHoldKind.sandboxExecGrant => 'sandbox_exec_grants',
-  ImportHoldKind.repoGrant => 'workspace_member_repo_grants',
+  ImportHoldKind.repoGrant => 'rebac_tuples',
   ImportHoldKind.membershipRole => 'workspace_members',
   ImportHoldKind.invite => 'workspace_invites',
 };
@@ -335,6 +335,22 @@ void _rekey(String path, String oldId, String newId) {
           );
         }
       }
+      final hasRebac = db
+          .select(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'rebac_tuples'",
+          )
+          .isNotEmpty;
+      if (hasRebac) {
+        db
+          ..execute(
+            "UPDATE rebac_tuples SET subject_id = ? WHERE subject_type = 'workspace' AND subject_id = ?",
+            [newId, oldId],
+          )
+          ..execute(
+            "UPDATE rebac_tuples SET object_id = ? WHERE object_type = 'workspace' AND object_id = ?",
+            [newId, oldId],
+          );
+      }
       db.execute('COMMIT');
     } on Object {
       db.execute('ROLLBACK');
@@ -439,16 +455,40 @@ Future<int> _stripAuthority(
       ]);
     }
     for (final row in await rows(
-      'SELECT * FROM workspace_member_repo_grants',
+      "SELECT * FROM rebac_tuples WHERE object_type = 'repo' "
+      "AND relation IN ('review', 'write')",
     )) {
-      final level = RepoGrantLevel.fromWire(row['level'] as String?);
-      if (level != null && !level.atLeast(RepoGrantLevel.review)) {
-        continue;
-      }
-      await hold(ImportHoldKind.repoGrant, row);
+      final repoId = row['object_id']! as String;
+      final subjectType = row['subject_type']! as String;
+      final subjectId = row['subject_id']! as String;
+      final subjectRelation = row['subject_relation'] as String? ?? '';
+      final level = row['relation']! as String;
+      await hold(ImportHoldKind.repoGrant, {
+        'repo_id': repoId,
+        'user_id': subjectId,
+        'subject_type': subjectType,
+        'subject_relation': subjectRelation,
+        'level': level,
+      });
       await db.customStatement(
-        'UPDATE workspace_member_repo_grants SET level = ? WHERE id = ?',
-        [RepoGrantLevel.read.wireName, row['id']],
+        "DELETE FROM rebac_tuples WHERE object_type = 'repo' "
+        'AND object_id = ? AND relation = ? AND subject_type = ? '
+        'AND subject_id = ? AND subject_relation = ?',
+        [repoId, level, subjectType, subjectId, subjectRelation],
+      );
+      await db.customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "VALUES (?, 'repo', ?, 'read', ?, ?, ?, ?)",
+        [
+          workspaceId,
+          repoId,
+          subjectType,
+          subjectId,
+          subjectRelation,
+          row['created_at'] ?? now.millisecondsSinceEpoch ~/ 1000,
+        ],
       );
     }
 

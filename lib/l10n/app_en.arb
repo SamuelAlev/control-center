@@ -4541,7 +4541,6 @@
   "@superseded": {
     "description": "Label for superseded facts"
   },
-  "synced": "Synced",
   "systemDefault": "System default",
   "@systemDefault": {
     "description": "System default option label"
@@ -6939,6 +6938,14 @@
   "@requiredByCodeOwners": {
     "description": "Tooltip on the code-owner shield"
   },
+  "codeOwnerOfFile": "You are a code owner of this file",
+  "@codeOwnerOfFile": {
+    "description": "Tooltip and screen-reader text on the shield that marks a changed file the signed-in person is a code owner of (GitHub CODEOWNERS)"
+  },
+  "prFilterOwnedFilesOnly": "Only files I own",
+  "@prFilterOwnedFilesOnly": {
+    "description": "Toggle row in the changed-files filter menu of a pull request: shows only the files the signed-in person is a code owner of (GitHub CODEOWNERS)"
+  },
   "reviewedOnBehalfOf": "via {login}",
   "@reviewedOnBehalfOf": {
     "description": "Caption: a team member reviewed on behalf of the team",
@@ -6995,47 +7002,90 @@
   "systemMessageLabel": "System: {content}",
   "@systemMessageLabel": {
     "description": "Screen reader label for a system notice in the message feed",
-    "placeholders": {"content": {"type": "String"}}
+    "placeholders": {
+      "content": {
+        "type": "String"
+      }
+    }
   },
   "retryUploadNamed": "Retry upload of {name}",
   "@retryUploadNamed": {
     "description": "Screen reader label for the retry button on a failed attachment",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "selectItemNamed": "Select {name}",
   "@selectItemNamed": {
     "description": "Screen reader label for a row's selection checkbox; name is the row's title",
-    "placeholders": {"name": {"type": "String"}}
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "linkPullRequest": "Link pull request",
-  "@linkPullRequest": {"description": "Accessible name of the icon button that links a pull request to a ticket"},
+  "@linkPullRequest": {
+    "description": "Accessible name of the icon button that links a pull request to a ticket"
+  },
   "addRelation": "Add relation",
-  "@addRelation": {"description": "Accessible name of the icon button that adds a relation between tickets"},
+  "@addRelation": {
+    "description": "Accessible name of the icon button that adds a relation between tickets"
+  },
   "playbackPosition": "Playback position",
-  "@playbackPosition": {"description": "Screen reader label for the audio seek bar of a meeting recording"},
+  "@playbackPosition": {
+    "description": "Screen reader label for the audio seek bar of a meeting recording"
+  },
   "prNewChangesRefreshDiff": "New changes — Refresh diff",
-  "@prNewChangesRefreshDiff": {"description": "Chip in the pull request diff toolbar shown when the diff is out of date; pressing it reloads the diff"},
+  "@prNewChangesRefreshDiff": {
+    "description": "Chip in the pull request diff toolbar shown when the diff is out of date; pressing it reloads the diff"
+  },
   "notificationsDeliverySchedule": "Delivery schedule",
-  "@notificationsDeliverySchedule": {"description": "Settings row title: how notifications are batched"},
+  "@notificationsDeliverySchedule": {
+    "description": "Settings row title: how notifications are batched"
+  },
   "notificationsDeliveryScheduleSubtitle": "How non-urgent notifications are batched and delivered.",
-  "@notificationsDeliveryScheduleSubtitle": {"description": "Settings row subtitle under Delivery schedule"},
+  "@notificationsDeliveryScheduleSubtitle": {
+    "description": "Settings row subtitle under Delivery schedule"
+  },
   "notificationsDeliveryRealtime": "Real-time",
-  "@notificationsDeliveryRealtime": {"description": "Delivery schedule option: send each notification immediately"},
+  "@notificationsDeliveryRealtime": {
+    "description": "Delivery schedule option: send each notification immediately"
+  },
   "notificationsDeliveryEvery2Hours": "Every 2 hours",
-  "@notificationsDeliveryEvery2Hours": {"description": "Delivery schedule option: a digest every two hours"},
+  "@notificationsDeliveryEvery2Hours": {
+    "description": "Delivery schedule option: a digest every two hours"
+  },
   "notificationsDeliveryDailyDigest": "Daily digest",
-  "@notificationsDeliveryDailyDigest": {"description": "Delivery schedule option: one digest per day"},
+  "@notificationsDeliveryDailyDigest": {
+    "description": "Delivery schedule option: one digest per day"
+  },
   "notificationsQuietHours": "Quiet hours",
-  "@notificationsQuietHours": {"description": "Settings row title for the hours when non-urgent notifications are held back"},
+  "@notificationsQuietHours": {
+    "description": "Settings row title for the hours when non-urgent notifications are held back"
+  },
   "notificationsQuietHoursOn": "Non-urgent notifications suppressed {start}–{end}.",
   "@notificationsQuietHoursOn": {
     "description": "Quiet hours subtitle while enabled; start and end are clock times such as 22:00",
-    "placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
   },
   "notificationsQuietHoursOff": "Non-urgent notifications deliver at any time.",
-  "@notificationsQuietHoursOff": {"description": "Quiet hours subtitle while disabled"},
+  "@notificationsQuietHoursOff": {
+    "description": "Quiet hours subtitle while disabled"
+  },
   "toolCalls": "Tool calls",
-  "@toolCalls": {"description": "Caption above the list of tools an agent called, in the agent transcript drawer"},
+  "@toolCalls": {
+    "description": "Caption above the list of tools an agent called, in the agent transcript drawer"
+  },
   "markdownSupported": "Markdown is supported",
   "@markdownSupported": {
     "description": "Footer hint in the markdown editor box"
@@ -7730,6 +7780,10 @@
     "description": "The singular label for one terminal (tab strip + sidebar row) when no live shell title is set."
   },
   "ideCloseTab": "Close tab",
+  "ideReopenClosedTab": "Reopen closed tab",
+  "@ideReopenClosedTab": {
+    "description": "Action label and keyboard shortcut description for reopening the most recently closed editor tab."
+  },
   "ideSplitEditor": "Split editor",
   "ideSplitRight": "Split right",
   "ideSplitDown": "Split down",
@@ -8014,6 +8068,14 @@
   "spaceReposHint": "Repos to include",
   "newSpaceFolder": "New folder",
   "folderName": "Folder name",
+  "spaceFolderNone": "No folder",
+  "@spaceFolderNone": {
+    "description": "Option in the New space dialog's folder picker that leaves the new space outside every folder"
+  },
+  "spaceFolderField": "Folder",
+  "@spaceFolderField": {
+    "description": "Screen-reader name of the folder picker in the New space dialog"
+  },
   "renameSpaceFolder": "Rename folder",
   "deleteSpaceFolder": "Delete folder",
   "moveSpaceToFolder": "Move to folder",
@@ -8252,6 +8314,19 @@
       }
     }
   },
+  "removeMemberDocumentsNotice": "{count, plural, =1{{name} is the only owner of 1 document. Choose who takes it over.} other{{name} is the only owner of {count} documents. Choose who takes them over.}}",
+  "@removeMemberDocumentsNotice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeMemberNewOwnerLabel": "New owner",
+  "removeMemberCheckFailed": "Could not check what this member owns.",
   "transferOwnershipAction": "Transfer ownership",
   "transferOwnershipTitle": "Transfer ownership",
   "transferOwnershipConfirm": "Make {name} the owner of this workspace? You become an admin. Only an owner can delete the workspace or change another admin's role.",
@@ -13671,76 +13746,6 @@
   "modelSupportsReasoning": "Supports reasoning effort",
   "@modelSupportsReasoning": {
     "description": "Tooltip on the icon marking a model with a reasoning-effort control"
-  },
-  "profileDeliveryMetrics": "Delivery metrics",
-  "profileMetricsSample": "PRs analyzed: {count}",
-  "@profileMetricsSample": {
-    "description": "Number of pull requests sampled for profile metrics",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileMergeRate": "Merge rate",
-  "profileReviewCoverage": "Review coverage",
-  "profilePrSize": "PR size",
-  "profileTimeToMerge": "Time to merge",
-  "profileMergeTimeTrend": "Merge time trend",
-  "profileWeeklyMedian": "Weekly median, log scale",
-  "profilePrOpeningPattern": "Weekday × hour, local time",
-  "profileFirstReview": "Time to first review",
-  "profileMetricsTruncated": "Percentiles use a limited sample of the available pull requests.",
-  "profileLinesChanged": "{count} lines",
-  "@profileLinesChanged": {
-    "description": "Compact count of lines changed",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "profileDurationMinutes": "{count} min",
-  "@profileDurationMinutes": {
-    "description": "Compact duration in minutes",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileDurationHours": "{count} hr",
-  "@profileDurationHours": {
-    "description": "Compact duration in hours",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "profileDurationDaysHours": "{days}d {hours}h",
-  "@profileDurationDaysHours": {
-    "description": "Compact duration in days and hours",
-    "placeholders": {
-      "days": {
-        "type": "int"
-      },
-      "hours": {
-        "type": "int"
-      }
-    }
-  },
-  "profilePercentiles": "p50 {median} · p90 {p90}",
-  "@profilePercentiles": {
-    "description": "Median and 90th percentile values",
-    "placeholders": {
-      "median": {
-        "type": "String"
-      },
-      "p90": {
-        "type": "String"
-      }
-    }
   },
   "profileTeamMembers": "Members: {count}",
   "@profileTeamMembers": {
@@ -23363,5 +23368,1123 @@
         "type": "int"
       }
     }
+  },
+  "generalSectionWakes": "Wakes",
+  "@generalSectionWakes": {
+    "description": "General sidebar section heading for waiting wakes and held steering"
+  },
+  "wakeHeaderChip": "{count, plural, =1{1 wake} other{{count} wakes}}",
+  "@wakeHeaderChip": {
+    "description": "Compact chip in the space header showing how many wakes are waiting",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wakeHeaderChipHeld": "{count, plural, =1{1 held} other{{count} held}}",
+  "@wakeHeaderChipHeld": {
+    "description": "Compact chip in the space header when only held steering messages are waiting",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wokeByLabel": "Woke by {origin}",
+  "@wokeByLabel": {
+    "description": "Inline provenance badge on an agent turn header showing what woke the agent",
+    "placeholders": {
+      "origin": {
+        "type": "String"
+      }
+    }
+  },
+  "turnFindingsSummary": "{count, plural, =1{1 finding} other{{count} findings}}",
+  "@turnFindingsSummary": {
+    "description": "Compact chip in an agent turn footer summarizing review findings produced in that turn",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "turnBugsSummary": "{count, plural, =1{1 bug} other{{count} bugs}}",
+  "@turnBugsSummary": {
+    "description": "Compact chip in an agent turn footer when every finding in that turn is a bug",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "turnFindingsOpenCount": "{count} open",
+  "@turnFindingsOpenCount": {
+    "description": "Suffix on the turn findings chip showing how many findings remain open",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "findingStatusByActor": "{status} by {actor}",
+  "@findingStatusByActor": {
+    "description": "Attribution line inside a review finding showing its status and who set it",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "documents": "Documents",
+  "@documents": {
+    "description": "Global sidebar and hub title for Documents"
+  },
+  "documentsRecent": "Recent",
+  "@documentsRecent": {
+    "description": "Tab label for recent documents"
+  },
+  "documentsMine": "My documents",
+  "@documentsMine": {
+    "description": "Tab label for user-created/owned documents"
+  },
+  "documentsSharedWithMe": "Shared with me",
+  "@documentsSharedWithMe": {
+    "description": "Tab label for documents shared with the user"
+  },
+  "documentsRecentlyDeleted": "Recently deleted",
+  "@documentsRecentlyDeleted": {
+    "description": "Title for recently deleted documents view"
+  },
+  "documentsViewRecentlyDeleted": "View recently deleted documents",
+  "@documentsViewRecentlyDeleted": {
+    "description": "Menu action to view soft-deleted documents"
+  },
+  "documentsNewDocument": "New document",
+  "@documentsNewDocument": {
+    "description": "Button label to create a new Markdown text document"
+  },
+  "documentsNewCanvas": "New canvas",
+  "@documentsNewCanvas": {
+    "description": "Button label to create a new Excalidraw-like canvas document"
+  },
+  "documentsSearchHint": "Search documents…",
+  "@documentsSearchHint": {
+    "description": "Search box placeholder in Documents hub"
+  },
+  "documentsEmptyTitle": "No documents yet",
+  "@documentsEmptyTitle": {
+    "description": "Empty state title when no documents match"
+  },
+  "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
+  "@documentsEmptySubtitle": {
+    "description": "Empty state helper copy in Documents hub"
+  },
+  "documentsEmptyTrash": "No recently deleted documents",
+  "@documentsEmptyTrash": {
+    "description": "Empty state title for Recently deleted documents"
+  },
+  "documentsPinned": "Pinned",
+  "@documentsPinned": {
+    "description": "Section heading for pinned documents"
+  },
+  "documentsKindText": "Text",
+  "@documentsKindText": {
+    "description": "Document kind label for Markdown text documents"
+  },
+  "documentsKindCanvas": "Canvas",
+  "@documentsKindCanvas": {
+    "description": "Document kind label for Markdraw canvas documents"
+  },
+  "documentsSubpages": "Pages",
+  "@documentsSubpages": {
+    "description": "Heading for child sub-pages of a document"
+  },
+  "documentsAddPage": "Add page",
+  "@documentsAddPage": {
+    "description": "Action button to add a nested child document page"
+  },
+  "documentsUntitled": "New document",
+  "@documentsUntitled": {
+    "description": "Default title for a newly created text document"
+  },
+  "documentsUntitledCanvas": "New canvas",
+  "@documentsUntitledCanvas": {
+    "description": "Default title for a newly created canvas document"
+  },
+  "documentsSharedBadge": "Shared",
+  "@documentsSharedBadge": {
+    "description": "Short badge showing a document is shared"
+  },
+  "documentsWorkspaceSharedBadge": "Workspace",
+  "@documentsWorkspaceSharedBadge": {
+    "description": "Short badge showing a document is shared with the workspace"
+  },
+  "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@documentsChildCount": {
+    "description": "Child page count badge",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentMoveTo": "Move to",
+  "@documentMoveTo": {
+    "description": "Document menu action: move document under another parent"
+  },
+  "documentSetParent": "Set parent document",
+  "@documentSetParent": {
+    "description": "Document menu action: choose a parent document"
+  },
+  "documentRemoveParent": "Remove from parent document",
+  "@documentRemoveParent": {
+    "description": "Document menu action: remove parent document link"
+  },
+  "documentAddSubpage": "Add document page",
+  "@documentAddSubpage": {
+    "description": "Document menu action: create a nested sub-page"
+  },
+  "documentRename": "Rename…",
+  "@documentRename": {
+    "description": "Document menu action: rename document"
+  },
+  "documentDuplicate": "Duplicate",
+  "@documentDuplicate": {
+    "description": "Document menu action: duplicate document"
+  },
+  "documentShare": "Share",
+  "@documentShare": {
+    "description": "Primary Share button label"
+  },
+  "documentShareMenu": "Share…",
+  "@documentShareMenu": {
+    "description": "Document menu action: open Share dialog"
+  },
+  "documentCopyLink": "Copy link",
+  "@documentCopyLink": {
+    "description": "Document menu action: copy link to document"
+  },
+  "documentCopyMarkdown": "Copy source",
+  "@documentCopyMarkdown": {
+    "description": "Document menu action: copy document source content"
+  },
+  "documentPinToDocuments": "Pin to Documents",
+  "@documentPinToDocuments": {
+    "description": "Document menu action: pin document"
+  },
+  "documentUnpinFromDocuments": "Unpin from Documents",
+  "@documentUnpinFromDocuments": {
+    "description": "Document menu action: unpin document"
+  },
+  "documentFavorite": "Favorite",
+  "@documentFavorite": {
+    "description": "Document menu/tooltip action: favorite"
+  },
+  "documentUnfavorite": "Remove favorite",
+  "@documentUnfavorite": {
+    "description": "Document menu/tooltip action: unfavorite"
+  },
+  "documentShowHistory": "Show document history",
+  "@documentShowHistory": {
+    "description": "Document menu action: open revision history drawer"
+  },
+  "documentShowAuthorNames": "Show author names",
+  "@documentShowAuthorNames": {
+    "description": "Document menu toggle: show revision author names"
+  },
+  "documentDownload": "Download",
+  "@documentDownload": {
+    "description": "Document menu action: download or export"
+  },
+  "documentDownloadMarkdown": "Download Markdown (.md)",
+  "@documentDownloadMarkdown": {
+    "description": "Export action for Markdown file"
+  },
+  "documentDownloadMarkdraw": "Download Markdraw (.markdraw)",
+  "@documentDownloadMarkdraw": {
+    "description": "Export action for Markdraw file"
+  },
+  "documentDownloadPng": "Export PNG (.png)",
+  "@documentDownloadPng": {
+    "description": "Export action for PNG screenshot"
+  },
+  "documentDownloadSvg": "Export SVG (.svg)",
+  "@documentDownloadSvg": {
+    "description": "Export action for SVG vector graphic"
+  },
+  "documentDownloadPdf": "Export PDF (.pdf)",
+  "@documentDownloadPdf": {
+    "description": "Export action for a one-page PDF of the canvas"
+  },
+  "documentDelete": "Delete",
+  "@documentDelete": {
+    "description": "Document menu action: move document to trash"
+  },
+  "documentRestore": "Restore",
+  "@documentRestore": {
+    "description": "Trash action: restore soft-deleted document"
+  },
+  "documentDeletePermanently": "Delete permanently",
+  "@documentDeletePermanently": {
+    "description": "Trash action: permanently delete document"
+  },
+  "documentDeleteConfirmTitle": "Delete document permanently?",
+  "@documentDeleteConfirmTitle": {
+    "description": "Confirmation dialog title for permanent document deletion"
+  },
+  "documentDeleteConfirmBody": "This permanently deletes \"{title}\" and its revision history.",
+  "@documentDeleteConfirmBody": {
+    "description": "Confirmation dialog body for permanent document deletion",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentEditorEdit": "Edit",
+  "@documentEditorEdit": {
+    "description": "Segmented toggle tooltip: Edit mode"
+  },
+  "documentEditorSplit": "Split",
+  "@documentEditorSplit": {
+    "description": "Segmented toggle tooltip: Split view mode"
+  },
+  "documentEditorPreview": "Preview",
+  "@documentEditorPreview": {
+    "description": "Segmented toggle tooltip: Preview mode"
+  },
+  "documentSaving": "Saving…",
+  "@documentSaving": {
+    "description": "Autosave indicator while saving"
+  },
+  "documentSaved": "Saved",
+  "@documentSaved": {
+    "description": "Autosave indicator when saved"
+  },
+  "documentUnsaved": "Unsaved",
+  "@documentUnsaved": {
+    "description": "Autosave indicator with pending local changes"
+  },
+  "documentReadOnly": "Read-only",
+  "@documentReadOnly": {
+    "description": "Indicator for viewer-only read-only document access"
+  },
+  "documentStartWriting": "Start writing…",
+  "@documentStartWriting": {
+    "description": "Placeholder prompt in empty text document editor"
+  },
+  "documentInsertImage": "Insert image",
+  "@documentInsertImage": {
+    "description": "Toolbar tooltip: insert or upload image"
+  },
+  "documentZoomToFit": "Zoom to fit",
+  "@documentZoomToFit": {
+    "description": "Canvas toolbar tooltip: zoom to fit scene"
+  },
+  "documentImportImage": "Import image",
+  "@documentImportImage": {
+    "description": "Canvas toolbar tooltip: import image onto canvas"
+  },
+  "documentCanvasToolSelect": "Select",
+  "@documentCanvasToolSelect": {
+    "description": "Whiteboard tool: select and move elements"
+  },
+  "documentCanvasToolHand": "Hand",
+  "@documentCanvasToolHand": {
+    "description": "Whiteboard tool: pan the board by dragging"
+  },
+  "documentCanvasToolDraw": "Draw",
+  "@documentCanvasToolDraw": {
+    "description": "Whiteboard tool: freehand pen"
+  },
+  "documentCanvasToolEraser": "Eraser",
+  "@documentCanvasToolEraser": {
+    "description": "Whiteboard tool: erase elements"
+  },
+  "documentCanvasToolArrow": "Arrow",
+  "@documentCanvasToolArrow": {
+    "description": "Whiteboard tool that draws an arrow; also the name of the plain arrowhead shape"
+  },
+  "documentCanvasToolText": "Text",
+  "@documentCanvasToolText": {
+    "description": "Whiteboard tool: add text"
+  },
+  "documentCanvasToolRectangle": "Rectangle",
+  "@documentCanvasToolRectangle": {
+    "description": "Whiteboard tool: draw a rectangle"
+  },
+  "documentCanvasToolEllipse": "Ellipse",
+  "@documentCanvasToolEllipse": {
+    "description": "Whiteboard tool: draw an ellipse"
+  },
+  "documentCanvasToolDiamond": "Diamond",
+  "@documentCanvasToolDiamond": {
+    "description": "Whiteboard tool that draws a diamond (rhombus) shape; also the name of the diamond arrowhead shape"
+  },
+  "documentCanvasToolLine": "Line",
+  "@documentCanvasToolLine": {
+    "description": "Whiteboard tool: draw a straight line"
+  },
+  "documentCanvasToolLaser": "Laser pointer",
+  "@documentCanvasToolLaser": {
+    "description": "Whiteboard tool: a temporary pointer trail for presenting"
+  },
+  "documentCanvasToolLock": "Keep tool active after drawing",
+  "@documentCanvasToolLock": {
+    "description": "Whiteboard toggle: when on, the drawing tool stays selected after each shape instead of returning to Select"
+  },
+  "documentCanvasMoreTools": "More tools",
+  "@documentCanvasMoreTools": {
+    "description": "Whiteboard tool bar button that opens the remaining tools"
+  },
+  "documentCanvasMoreActions": "More actions",
+  "@documentCanvasMoreActions": {
+    "description": "Whiteboard button that opens a menu of actions for the selected elements"
+  },
+  "documentCanvasStyle": "Style",
+  "@documentCanvasStyle": {
+    "description": "Whiteboard button that shows or hides the style panel (colors, stroke, fill)"
+  },
+  "documentCanvasOrder": "Order",
+  "@documentCanvasOrder": {
+    "description": "Whiteboard menu: submenu for stacking order of elements (front/back)"
+  },
+  "documentCanvasBringToFront": "Bring to front",
+  "@documentCanvasBringToFront": {
+    "description": "Whiteboard menu: move selected elements above all others"
+  },
+  "documentCanvasBringForward": "Bring forward",
+  "@documentCanvasBringForward": {
+    "description": "Whiteboard menu: move selected elements one layer up"
+  },
+  "documentCanvasSendBackward": "Send backward",
+  "@documentCanvasSendBackward": {
+    "description": "Whiteboard menu: move selected elements one layer down"
+  },
+  "documentCanvasSendToBack": "Send to back",
+  "@documentCanvasSendToBack": {
+    "description": "Whiteboard menu: move selected elements below all others"
+  },
+  "documentCanvasAlign": "Align",
+  "@documentCanvasAlign": {
+    "description": "Whiteboard menu: submenu for aligning several selected elements to each other"
+  },
+  "documentCanvasAlignLeft": "Align left",
+  "@documentCanvasAlignLeft": {
+    "description": "Whiteboard: align elements or text to the left"
+  },
+  "documentCanvasAlignCenterHorizontal": "Center horizontally",
+  "@documentCanvasAlignCenterHorizontal": {
+    "description": "Whiteboard menu: align selected elements on a shared vertical axis"
+  },
+  "documentCanvasAlignRight": "Align right",
+  "@documentCanvasAlignRight": {
+    "description": "Whiteboard: align elements or text to the right"
+  },
+  "documentCanvasAlignTop": "Align top",
+  "@documentCanvasAlignTop": {
+    "description": "Whiteboard: align elements or text to the top"
+  },
+  "documentCanvasAlignCenterVertical": "Center vertically",
+  "@documentCanvasAlignCenterVertical": {
+    "description": "Whiteboard menu: align selected elements on a shared horizontal axis"
+  },
+  "documentCanvasAlignBottom": "Align bottom",
+  "@documentCanvasAlignBottom": {
+    "description": "Whiteboard: align elements or text to the bottom"
+  },
+  "documentCanvasDistributeHorizontal": "Distribute horizontally",
+  "@documentCanvasDistributeHorizontal": {
+    "description": "Whiteboard menu: space selected elements evenly, left to right"
+  },
+  "documentCanvasDistributeVertical": "Distribute vertically",
+  "@documentCanvasDistributeVertical": {
+    "description": "Whiteboard menu: space selected elements evenly, top to bottom"
+  },
+  "documentCanvasGroup": "Group",
+  "@documentCanvasGroup": {
+    "description": "Whiteboard menu action (verb): group the selected elements"
+  },
+  "documentCanvasUngroup": "Ungroup",
+  "@documentCanvasUngroup": {
+    "description": "Whiteboard menu action (verb): split a group back into elements"
+  },
+  "documentCanvasLink": "Link",
+  "@documentCanvasLink": {
+    "description": "Whiteboard menu action: add or edit a link on the selected element"
+  },
+  "documentCanvasEditPoints": "Edit points",
+  "@documentCanvasEditPoints": {
+    "description": "Whiteboard menu toggle: edit the individual points of a line or arrow"
+  },
+  "documentCanvasLock": "Lock",
+  "@documentCanvasLock": {
+    "description": "Whiteboard menu action (verb): lock the selected elements so they cannot be changed"
+  },
+  "documentCanvasUnlock": "Unlock",
+  "@documentCanvasUnlock": {
+    "description": "Whiteboard menu action (verb): unlock the selected elements"
+  },
+  "documentCanvasStrokeColor": "Stroke color",
+  "@documentCanvasStrokeColor": {
+    "description": "Whiteboard style: color of an element outline or text"
+  },
+  "documentCanvasBackgroundColor": "Background color",
+  "@documentCanvasBackgroundColor": {
+    "description": "Whiteboard style: fill color of a shape"
+  },
+  "documentCanvasColorTransparent": "Transparent",
+  "@documentCanvasColorTransparent": {
+    "description": "Whiteboard style: the no-color swatch"
+  },
+  "documentCanvasOpacity": "Opacity",
+  "@documentCanvasOpacity": {
+    "description": "Whiteboard style: opacity slider"
+  },
+  "documentCanvasFill": "Fill",
+  "@documentCanvasFill": {
+    "description": "Whiteboard style (noun): how a shape is filled"
+  },
+  "documentCanvasSolid": "Solid",
+  "@documentCanvasSolid": {
+    "description": "Whiteboard style option: solid fill, or a continuous (not dashed) stroke"
+  },
+  "documentCanvasFillHachure": "Hachure",
+  "@documentCanvasFillHachure": {
+    "description": "Whiteboard fill option: parallel sketched lines"
+  },
+  "documentCanvasFillCrossHatch": "Cross-hatch",
+  "@documentCanvasFillCrossHatch": {
+    "description": "Whiteboard fill option: crossed sketched lines"
+  },
+  "documentCanvasFillZigzag": "Zigzag",
+  "@documentCanvasFillZigzag": {
+    "description": "Whiteboard fill option: zigzag sketched lines"
+  },
+  "documentCanvasStrokeWidth": "Stroke width",
+  "@documentCanvasStrokeWidth": {
+    "description": "Whiteboard style: thickness of an outline"
+  },
+  "documentCanvasWidthThin": "Thin",
+  "@documentCanvasWidthThin": {
+    "description": "Whiteboard stroke width option"
+  },
+  "documentCanvasWidthMedium": "Medium",
+  "@documentCanvasWidthMedium": {
+    "description": "Whiteboard stroke width option"
+  },
+  "documentCanvasWidthBold": "Bold",
+  "@documentCanvasWidthBold": {
+    "description": "Whiteboard stroke width option: a thick line (not bold text)"
+  },
+  "documentCanvasWidthExtraBold": "Extra bold",
+  "@documentCanvasWidthExtraBold": {
+    "description": "Whiteboard stroke width option: the thickest line"
+  },
+  "documentCanvasStrokeStyle": "Stroke style",
+  "@documentCanvasStrokeStyle": {
+    "description": "Whiteboard style: solid, dashed or dotted outline"
+  },
+  "documentCanvasStrokeDashed": "Dashed",
+  "@documentCanvasStrokeDashed": {
+    "description": "Whiteboard stroke style option"
+  },
+  "documentCanvasStrokeDotted": "Dotted",
+  "@documentCanvasStrokeDotted": {
+    "description": "Whiteboard stroke style option"
+  },
+  "documentCanvasSloppiness": "Sloppiness",
+  "@documentCanvasSloppiness": {
+    "description": "Whiteboard style: how hand-drawn (rough) the lines look"
+  },
+  "documentCanvasSloppinessArchitect": "Architect",
+  "@documentCanvasSloppinessArchitect": {
+    "description": "Whiteboard sloppiness option: precise, clean lines"
+  },
+  "documentCanvasSloppinessArtist": "Artist",
+  "@documentCanvasSloppinessArtist": {
+    "description": "Whiteboard sloppiness option: slightly hand-drawn lines"
+  },
+  "documentCanvasSloppinessCartoonist": "Cartoonist",
+  "@documentCanvasSloppinessCartoonist": {
+    "description": "Whiteboard sloppiness option: very rough, sketchy lines"
+  },
+  "documentCanvasEdges": "Edges",
+  "@documentCanvasEdges": {
+    "description": "Whiteboard style: corners of a shape, sharp or round"
+  },
+  "documentCanvasSharp": "Sharp",
+  "@documentCanvasSharp": {
+    "description": "Whiteboard style option: sharp corners, or an arrow made of straight segments"
+  },
+  "documentCanvasRound": "Round",
+  "@documentCanvasRound": {
+    "description": "Whiteboard style option: rounded corners, or a curved arrow"
+  },
+  "documentCanvasBreakPolygon": "Break polygon",
+  "@documentCanvasBreakPolygon": {
+    "description": "Whiteboard action: open a closed line shape back into a line"
+  },
+  "documentCanvasArrowType": "Arrow type",
+  "@documentCanvasArrowType": {
+    "description": "Whiteboard style: the path an arrow takes (straight, curved, elbow)"
+  },
+  "documentCanvasArrowSharpElbow": "Sharp elbow",
+  "@documentCanvasArrowSharpElbow": {
+    "description": "Whiteboard arrow type: right-angle path with sharp corners"
+  },
+  "documentCanvasArrowRoundElbow": "Round elbow",
+  "@documentCanvasArrowRoundElbow": {
+    "description": "Whiteboard arrow type: right-angle path with rounded corners"
+  },
+  "documentCanvasArrowheadStart": "Start arrowhead",
+  "@documentCanvasArrowheadStart": {
+    "description": "Whiteboard style: the shape at the start of an arrow"
+  },
+  "documentCanvasArrowheadEnd": "End arrowhead",
+  "@documentCanvasArrowheadEnd": {
+    "description": "Whiteboard style: the shape at the end of an arrow"
+  },
+  "documentCanvasArrowheadNone": "None",
+  "@documentCanvasArrowheadNone": {
+    "description": "Whiteboard arrowhead option: no arrowhead"
+  },
+  "documentCanvasArrowheadBar": "Bar",
+  "@documentCanvasArrowheadBar": {
+    "description": "Whiteboard arrowhead shape: a short perpendicular line"
+  },
+  "documentCanvasArrowheadDot": "Dot",
+  "@documentCanvasArrowheadDot": {
+    "description": "Whiteboard arrowhead shape: a small filled dot"
+  },
+  "documentCanvasArrowheadTriangle": "Triangle",
+  "@documentCanvasArrowheadTriangle": {
+    "description": "Whiteboard arrowhead shape: filled triangle"
+  },
+  "documentCanvasArrowheadTriangleOutline": "Triangle outline",
+  "@documentCanvasArrowheadTriangleOutline": {
+    "description": "Whiteboard arrowhead shape: hollow triangle"
+  },
+  "documentCanvasArrowheadCircle": "Circle",
+  "@documentCanvasArrowheadCircle": {
+    "description": "Whiteboard arrowhead shape: filled circle"
+  },
+  "documentCanvasArrowheadCircleOutline": "Circle outline",
+  "@documentCanvasArrowheadCircleOutline": {
+    "description": "Whiteboard arrowhead shape: hollow circle"
+  },
+  "documentCanvasArrowheadDiamondOutline": "Diamond outline",
+  "@documentCanvasArrowheadDiamondOutline": {
+    "description": "Whiteboard arrowhead shape: hollow diamond (rhombus)"
+  },
+  "documentCanvasArrowheadCrowfootOne": "Crow's foot: one",
+  "@documentCanvasArrowheadCrowfootOne": {
+    "description": "Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): exactly one"
+  },
+  "documentCanvasArrowheadCrowfootMany": "Crow's foot: many",
+  "@documentCanvasArrowheadCrowfootMany": {
+    "description": "Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): many"
+  },
+  "documentCanvasArrowheadCrowfootOneOrMany": "Crow's foot: one or many",
+  "@documentCanvasArrowheadCrowfootOneOrMany": {
+    "description": "Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): one or many"
+  },
+  "documentCanvasFont": "Font",
+  "@documentCanvasFont": {
+    "description": "Whiteboard style: font of the selected text"
+  },
+  "documentCanvasFontHandDrawn": "Hand-drawn",
+  "@documentCanvasFontHandDrawn": {
+    "description": "Whiteboard font option: a handwriting-style font"
+  },
+  "documentCanvasFontNormal": "Normal",
+  "@documentCanvasFontNormal": {
+    "description": "Whiteboard font option: a regular sans-serif font"
+  },
+  "documentCanvasFontCode": "Code",
+  "@documentCanvasFontCode": {
+    "description": "Whiteboard font option: a monospace font"
+  },
+  "documentCanvasFontSize": "Font size",
+  "@documentCanvasFontSize": {
+    "description": "Whiteboard style: size of the selected text"
+  },
+  "documentCanvasSizeSmall": "Small",
+  "@documentCanvasSizeSmall": {
+    "description": "Whiteboard font size option"
+  },
+  "documentCanvasSizeMedium": "Medium",
+  "@documentCanvasSizeMedium": {
+    "description": "Whiteboard font size option"
+  },
+  "documentCanvasSizeLarge": "Large",
+  "@documentCanvasSizeLarge": {
+    "description": "Whiteboard font size option"
+  },
+  "documentCanvasSizeExtraLarge": "Extra large",
+  "@documentCanvasSizeExtraLarge": {
+    "description": "Whiteboard font size option"
+  },
+  "documentCanvasTextAlign": "Text alignment",
+  "@documentCanvasTextAlign": {
+    "description": "Whiteboard style: alignment of text inside its box"
+  },
+  "documentCanvasTextAlignCenter": "Align center",
+  "@documentCanvasTextAlignCenter": {
+    "description": "Whiteboard text alignment option: centered horizontally"
+  },
+  "documentCanvasTextAlignMiddle": "Align middle",
+  "@documentCanvasTextAlignMiddle": {
+    "description": "Whiteboard text alignment option: centered vertically"
+  },
+  "documentCanvasLinkToElement": "Link to element",
+  "@documentCanvasLinkToElement": {
+    "description": "Whiteboard link editor button: link to another element on the board instead of a URL"
+  },
+  "documentCanvasLinkPickElement": "Click an element to link to it",
+  "@documentCanvasLinkPickElement": {
+    "description": "Whiteboard prompt shown while choosing the element a link points to"
+  },
+  "documentCanvasLinkedElement": "Another element on this board",
+  "@documentCanvasLinkedElement": {
+    "description": "Whiteboard link bar: shown in place of a URL when the link points to another element"
+  },
+  "documentCanvasLinkEdit": "Edit link",
+  "@documentCanvasLinkEdit": {
+    "description": "Whiteboard link bar button"
+  },
+  "documentCanvasLinkRemove": "Remove link",
+  "@documentCanvasLinkRemove": {
+    "description": "Whiteboard link bar button"
+  },
+  "documentCanvasFindHint": "Find on canvas",
+  "@documentCanvasFindHint": {
+    "description": "Whiteboard find bar: placeholder of the search field"
+  },
+  "documentCanvasFindCount": "{current} of {total}",
+  "@documentCanvasFindCount": {
+    "description": "Whiteboard find bar: which match is shown out of how many",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "documentCanvasFindNoResults": "No results",
+  "@documentCanvasFindNoResults": {
+    "description": "Whiteboard find bar: the search matched nothing"
+  },
+  "documentCanvasFindPrevious": "Previous match",
+  "@documentCanvasFindPrevious": {
+    "description": "Whiteboard find bar button"
+  },
+  "documentCanvasFindNext": "Next match",
+  "@documentCanvasFindNext": {
+    "description": "Whiteboard find bar button"
+  },
+  "documentCanvasMinimap": "Minimap",
+  "@documentCanvasMinimap": {
+    "description": "Whiteboard: accessible name of the small overview map of the whole board"
+  },
+  "documentCanvasMinimapShow": "Show minimap",
+  "@documentCanvasMinimapShow": {
+    "description": "Whiteboard zoom control: expand to show zoom buttons and the overview map"
+  },
+  "documentCanvasMinimapHide": "Hide minimap",
+  "@documentCanvasMinimapHide": {
+    "description": "Whiteboard zoom control: collapse the overview map"
+  },
+  "documentCanvasExitZenMode": "Exit zen mode",
+  "@documentCanvasExitZenMode": {
+    "description": "Whiteboard button that brings the hidden tool bars back"
+  },
+  "documentCopied": "Copied to clipboard",
+  "@documentCopied": {
+    "description": "Toast confirmation after copying link or source"
+  },
+  "documentFormatBold": "Bold",
+  "@documentFormatBold": {
+    "description": "Markdown toolbar tooltip: Bold"
+  },
+  "documentFormatItalic": "Italic",
+  "@documentFormatItalic": {
+    "description": "Markdown toolbar tooltip: Italic"
+  },
+  "documentFormatCode": "Inline code",
+  "@documentFormatCode": {
+    "description": "Markdown toolbar tooltip: Inline code"
+  },
+  "documentFormatHeading": "Heading",
+  "@documentFormatHeading": {
+    "description": "Markdown toolbar tooltip: Heading"
+  },
+  "documentFormatBulletList": "Bullet list",
+  "@documentFormatBulletList": {
+    "description": "Markdown toolbar tooltip: Bullet list"
+  },
+  "documentFormatNumberedList": "Numbered list",
+  "@documentFormatNumberedList": {
+    "description": "Markdown toolbar tooltip: Numbered list"
+  },
+  "documentFormatChecklist": "Checklist",
+  "@documentFormatChecklist": {
+    "description": "Markdown toolbar tooltip: Checklist"
+  },
+  "documentFormatQuote": "Blockquote",
+  "@documentFormatQuote": {
+    "description": "Markdown toolbar tooltip: Blockquote"
+  },
+  "documentFormatCodeBlock": "Code block",
+  "@documentFormatCodeBlock": {
+    "description": "Markdown toolbar tooltip: Code block"
+  },
+  "documentFormatTable": "Table",
+  "@documentFormatTable": {
+    "description": "Markdown toolbar tooltip: Table"
+  },
+  "documentFormatLink": "Link",
+  "@documentFormatLink": {
+    "description": "Markdown toolbar tooltip: Link"
+  },
+  "documentFormatDivider": "Divider",
+  "@documentFormatDivider": {
+    "description": "Markdown toolbar tooltip: Divider"
+  },
+  "documentIconsTab": "Icons",
+  "@documentIconsTab": {
+    "description": "Icon picker tab label: vector Icons"
+  },
+  "documentEmojisTab": "Emojis",
+  "@documentEmojisTab": {
+    "description": "Icon picker tab label: Emojis"
+  },
+  "documentSearchIcons": "Search icons…",
+  "@documentSearchIcons": {
+    "description": "Icon picker search placeholder"
+  },
+  "documentRemoveIcon": "Reset icon",
+  "@documentRemoveIcon": {
+    "description": "Icon picker button to reset default icon"
+  },
+  "documentShareTitle": "Share \"{title}\"",
+  "@documentShareTitle": {
+    "description": "Share dialog title",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "documentShareSubtitle": "Private by default. Only people, agents, teams, or workspace groups granted below can open this document.",
+  "@documentShareSubtitle": {
+    "description": "Share dialog Zanzibar privacy description"
+  },
+  "documentRoleOwner": "Owner",
+  "@documentRoleOwner": {
+    "description": "ReBAC role label: owner"
+  },
+  "documentRoleEditor": "Editor",
+  "@documentRoleEditor": {
+    "description": "ReBAC role label: editor"
+  },
+  "documentRoleViewer": "Viewer",
+  "@documentRoleViewer": {
+    "description": "ReBAC role label: viewer"
+  },
+  "documentShareWithWorkspace": "Workspace members",
+  "@documentShareWithWorkspace": {
+    "description": "Label for whole-workspace grant toggle"
+  },
+  "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
+  "@documentShareWorkspaceDesc": {
+    "description": "Helper text for whole-workspace grant"
+  },
+  "documentShareAddAccess": "Add access",
+  "@documentShareAddAccess": {
+    "description": "Button label to add a principal grant"
+  },
+  "documentShareSelectSubject": "Select person, agent, or team",
+  "@documentShareSelectSubject": {
+    "description": "Hint in subject picker for sharing"
+  },
+  "documentSharePeopleGroup": "People",
+  "@documentSharePeopleGroup": {
+    "description": "Group label for human members in Share dialog"
+  },
+  "documentShareAgentsGroup": "Agents",
+  "@documentShareAgentsGroup": {
+    "description": "Group label for AI agents in Share dialog"
+  },
+  "documentShareTeamsGroup": "Teams",
+  "@documentShareTeamsGroup": {
+    "description": "Group label for agent teams in Share dialog"
+  },
+  "documentShareInheritedFrom": "Inherited from {parentTitle}",
+  "@documentShareInheritedFrom": {
+    "description": "Label indicating a grant came from a parent document",
+    "placeholders": {
+      "parentTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "documentShareRevoke": "Revoke access",
+  "@documentShareRevoke": {
+    "description": "Tooltip/action to remove a direct grant"
+  },
+  "documentShareAccessList": "Who has access",
+  "@documentShareAccessList": {
+    "description": "Section heading for current grants in Share dialog"
+  },
+  "documentShareNoAccess": "Private to you",
+  "@documentShareNoAccess": {
+    "description": "Notice when a document has no external shares"
+  },
+  "documentMoveTitle": "Move document",
+  "@documentMoveTitle": {
+    "description": "Title for Move document dialog"
+  },
+  "documentMoveRoot": "My documents (top level)",
+  "@documentMoveRoot": {
+    "description": "Root destination option in Move dialog"
+  },
+  "documentHistoryTitle": "Document history",
+  "@documentHistoryTitle": {
+    "description": "Title for Document history drawer"
+  },
+  "documentHistoryEmpty": "No revisions recorded yet.",
+  "@documentHistoryEmpty": {
+    "description": "Empty state message in Document history drawer"
+  },
+  "documentHistoryRestore": "Restore revision",
+  "@documentHistoryRestore": {
+    "description": "Action button to restore a historical revision"
+  },
+  "documentHistoryRevision": "Revision {number}",
+  "@documentHistoryRevision": {
+    "description": "Revision number label",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "documentAuthorCreated": "Created by {author}",
+  "@documentAuthorCreated": {
+    "description": "Author attribution below title",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "documentUpdatedBy": "Updated by {author}",
+  "@documentUpdatedBy": {
+    "description": "Revision author attribution",
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "documentPermissionDenied": "You do not have permission to perform this action on the document.",
+  "@documentPermissionDenied": {
+    "description": "Error message for Zanzibar ReBAC permission denial"
+  },
+  "documentNotFound": "Document not found or access was removed.",
+  "@documentNotFound": {
+    "description": "Error message when a document is missing or hidden"
+  },
+  "documentConflictMessage": "This document changed somewhere else while you were editing. Choose which version to keep.",
+  "@documentConflictMessage": {
+    "description": "Bar shown above the document editor when someone else saved the document while this person had unsaved edits"
+  },
+  "documentConflictKeepMine": "Keep my version",
+  "@documentConflictKeepMine": {
+    "description": "Button: save this person's text over the newer version (the newer one stays in the document history)"
+  },
+  "documentConflictLoadLatest": "Load latest version",
+  "@documentConflictLoadLatest": {
+    "description": "Button: discard this person's unsaved edits and show the newer version of the document"
+  },
+  "documentSaveFailed": "Not saved",
+  "@documentSaveFailed": {
+    "description": "Short autosave status in the editor toolbar when saving failed (shown where 'Saved' / 'Saving…' appear)"
+  },
+  "documentBlockHeading": "Heading {level}",
+  "@documentBlockHeading": {
+    "description": "Slash-menu entry inserting a Markdown heading of the given level (1 to 3)",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "documentBlockCallout": "Callout",
+  "@documentBlockCallout": {
+    "description": "Slash-menu entry inserting a highlighted note block (a callout)"
+  },
+  "documentImagesFileType": "Images",
+  "@documentImagesFileType": {
+    "description": "Name of the file type filter in the system file picker when choosing images"
+  },
+  "documentIconFileText": "Document",
+  "@documentIconFileText": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: fileText"
+  },
+  "documentIconWorkflow": "Flow",
+  "@documentIconWorkflow": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: workflow"
+  },
+  "documentIconRocket": "Launch",
+  "@documentIconRocket": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: rocket"
+  },
+  "documentIconLayers": "Architecture",
+  "@documentIconLayers": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: layers"
+  },
+  "documentIconCode": "Code",
+  "@documentIconCode": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: code"
+  },
+  "documentIconTerminal": "Terminal",
+  "@documentIconTerminal": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: terminal"
+  },
+  "documentIconCpu": "Compute",
+  "@documentIconCpu": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: cpu"
+  },
+  "documentIconNetwork": "Network",
+  "@documentIconNetwork": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: network"
+  },
+  "documentIconBug": "Bug",
+  "@documentIconBug": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: bug"
+  },
+  "documentIconShield": "Security",
+  "@documentIconShield": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: shield"
+  },
+  "documentIconKeyRound": "Keys",
+  "@documentIconKeyRound": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: keyRound"
+  },
+  "documentIconCompass": "Roadmap",
+  "@documentIconCompass": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: compass"
+  },
+  "documentIconBookMarked": "Handbook",
+  "@documentIconBookMarked": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: bookMarked"
+  },
+  "documentIconNotebookText": "Notes",
+  "@documentIconNotebookText": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: notebookText"
+  },
+  "documentIconLightbulb": "Idea",
+  "@documentIconLightbulb": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: lightbulb"
+  },
+  "documentIconSparkles": "AI",
+  "@documentIconSparkles": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: sparkles"
+  },
+  "documentIconBot": "Agent",
+  "@documentIconBot": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: bot"
+  },
+  "documentIconTarget": "Goal",
+  "@documentIconTarget": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: target"
+  },
+  "documentIconFlag": "Milestone",
+  "@documentIconFlag": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: flag"
+  },
+  "documentIconFlame": "Hot",
+  "@documentIconFlame": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: flame"
+  },
+  "documentIconTrophy": "Win",
+  "@documentIconTrophy": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: trophy"
+  },
+  "documentIconUsers": "Team",
+  "@documentIconUsers": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: users"
+  },
+  "documentIconFolder": "Collection",
+  "@documentIconFolder": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: folder"
+  },
+  "documentIconGlobe": "Public",
+  "@documentIconGlobe": {
+    "description": "Name of an icon in the document icon picker (tooltip and search term). The icon shows: globe"
+  },
+  "triggerEventReviewBecameStale": "Review became stale",
+  "@triggerEventReviewBecameStale": {
+    "description": "Pipeline trigger event name when an active PR review becomes stale after new commits"
+  },
+  "triggerReviewBecameStaleHelp": "New commits invalidated an active PR review.",
+  "@triggerReviewBecameStaleHelp": {
+    "description": "One-line help description for the ReviewBecameStale pipeline trigger"
+  },
+  "reviewSeverityCritical": "Critical",
+  "@reviewSeverityCritical": {
+    "description": "Severity label for critical/P0 findings"
+  },
+  "reviewSeverityMajor": "Major",
+  "@reviewSeverityMajor": {
+    "description": "Severity label for major/P1 findings"
+  },
+  "reviewSeverityMinor": "Minor",
+  "@reviewSeverityMinor": {
+    "description": "Severity label for minor/P2 findings"
+  },
+  "reviewSeverityTrivial": "Trivial",
+  "@reviewSeverityTrivial": {
+    "description": "Severity label for trivial/P3 findings"
+  },
+  "reviewSeverityInfo": "Info",
+  "@reviewSeverityInfo": {
+    "description": "Severity label for informational findings"
+  },
+  "reviewVerdictShip": "Ship",
+  "@reviewVerdictShip": {
+    "description": "Review verdict badge label indicating the PR is ready to merge"
+  },
+  "reviewVerdictHold": "Hold",
+  "@reviewVerdictHold": {
+    "description": "Review verdict badge label indicating issues should be addressed before merge"
+  },
+  "reviewVerdictBlock": "Block",
+  "@reviewVerdictBlock": {
+    "description": "Review verdict badge label indicating critical blockers prevent merge"
+  },
+  "reviewSuggestedChange": "Suggested change",
+  "@reviewSuggestedChange": {
+    "description": "Disclosure title for a suggested code fix snippet"
+  },
+  "reviewFilters": "Filters",
+  "@reviewFilters": {
+    "description": "Label for the collapsible filter section in the review findings rail"
+  },
+  "reviewClearFilters": "Clear",
+  "@reviewClearFilters": {
+    "description": "Button label to clear active review finding filters"
+  },
+  "reviewFindingReply": "Reply",
+  "@reviewFindingReply": {
+    "description": "Button label to reveal the inline reply composer on a review finding"
   }
 }

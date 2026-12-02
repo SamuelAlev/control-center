@@ -1,5 +1,6 @@
 import 'package:cc_domain/features/pr_review/domain/services/diff_anchor_index.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_walkthrough_summary.dart';
@@ -487,6 +488,73 @@ void main() {
         anchors: DiffAnchorIndex.permissive,
       );
       expect(plan.inlineComments, hasLength(1));
+    });
+  });
+
+  group('living summary & fingerprint deduplication', () {
+    test('embeds fingerprint in inline comment marker and parses it back', () {
+      final finding = _draft(
+        filePath: 'lib/auth.dart',
+        line: 14,
+        content: '**Validate token expiry.**\n\nCheck expiration timestamp.',
+      );
+      final fp = useCase.fingerprintOf(finding);
+      final plan = useCase.execute(findings: [finding], verdict: verdict);
+
+      expect(plan.inlineComments, hasLength(1));
+      final body = plan.inlineComments.single.body;
+      expect(parseReviewCommentFingerprint(body), fp);
+    });
+
+    test('skips inline comments already published on GitHub', () {
+      final finding = _draft(
+        filePath: 'lib/auth.dart',
+        line: 14,
+        content: '**Validate token expiry.**\n\nCheck expiration timestamp.',
+      );
+      final fp = useCase.fingerprintOf(finding);
+      final plan = useCase.execute(
+        findings: [finding],
+        verdict: verdict,
+        alreadyPublishedFingerprints: {fp},
+      );
+
+      expect(plan.inlineComments, isEmpty);
+    });
+
+    test('buildLivingSummaryBody includes marker, axes, resolved count and mermaid diagram', () {
+      final body = useCase.buildLivingSummaryBody(
+        verdict: verdict,
+        walkthrough: const ReviewWalkthroughSummary(
+          headline: 'Hardens auth expiry checks.',
+          headSha: 'abc123456789',
+        ),
+        editorialNote: '''
+Intro prose.
+```mermaid
+sequenceDiagram
+  Client->>Server: verifyToken()
+```
+''',
+        axes: [
+          ReviewAxisResult(
+            axis: ReviewAxis.testGap,
+            verdict: ReviewAxisVerdict.warn,
+            findingsCount: 1,
+            gated: false,
+            confidence: 0.9,
+            note: '1 changed symbol uncovered',
+          ),
+        ],
+        resolvedSinceLastCount: 2,
+        findingCount: 1,
+      );
+
+      expect(body, startsWith(kReviewSummaryCommentMarker));
+      expect(body, contains('abc12345'));
+      expect(body, contains('2 finding(s)** resolved since the previous review pass'));
+      expect(body, contains('testGap'));
+      expect(body, contains('sequenceDiagram'));
     });
   });
 }

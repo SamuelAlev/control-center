@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:cc_domain/core/domain/value_objects/document_reference.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/diff_colors.dart'
     show diffBrightnessOf;
@@ -64,6 +65,18 @@ class ComposerTextController extends TextEditingController {
     _scannedText = null;
   }
 
+  /// Shiki language ID used to highlight ` ```suggestion ` fenced blocks,
+  /// typically derived from the diff file's extension.
+  String? get suggestionLanguageId => _suggestionLanguageId;
+  String? _suggestionLanguageId;
+  set suggestionLanguageId(String? value) {
+    if (value == _suggestionLanguageId) {
+      return;
+    }
+    _suggestionLanguageId = value;
+    _coloredKey = null;
+  }
+
   /// The grammar of `parseSlashCommand` (`cc_harness`), held to a whole word.
   static final RegExp _command = RegExp(r'^\s*(/[A-Za-z0-9_:.-]+)(?=\s|$)');
 
@@ -108,6 +121,7 @@ class ComposerTextController extends TextEditingController {
   String? _scannedText;
   Uint16List _scannedFlags = Uint16List(0);
   List<FileRefMatch> _scannedRefs = const [];
+  List<({int start, int end})> _scannedDocRefs = const [];
   List<ComposerCodeFence> _scannedFences = const [];
 
   // Syntax colors for fenced blocks that name a language. Memoized like the
@@ -115,7 +129,7 @@ class ComposerTextController extends TextEditingController {
   // tokenize landing changes the colors of an unchanged draft.
   late final ComposerFenceHighlighter _fenceHighlighter =
       ComposerFenceHighlighter(onColorsReady: _repaint);
-  (String, bool, int)? _coloredKey;
+  (String, bool, int, String?)? _coloredKey;
   List<Color?>? _fenceColors;
 
   // Asks the field to call [buildTextSpan] again. The value is unchanged, so
@@ -144,6 +158,10 @@ class ComposerTextController extends TextEditingController {
     final source = text;
     if (!identical(source, _scannedText) && source != _scannedText) {
       _scannedRefs = findFileRefs(source);
+      _scannedDocRefs = [
+        for (final m in docRefPattern.allMatches(source))
+          (start: m.start, end: m.end),
+      ];
       final command = _paintsCommand ? commandRange(source) : null;
       final fences = <ComposerCodeFence>[];
       // Opaque to the Markdown pass: a skill name with underscores in it is
@@ -152,6 +170,7 @@ class ComposerTextController extends TextEditingController {
         source,
         opaque: [
           for (final m in _scannedRefs) (start: m.start, end: m.end),
+          ..._scannedDocRefs,
           ?command,
         ],
         fences: fences,
@@ -165,13 +184,24 @@ class ComposerTextController extends TextEditingController {
       _scannedText = source;
     }
     final refs = _scannedRefs;
+    final docRefs = _scannedDocRefs;
     var flags = _scannedFlags;
     final dark = diffBrightnessOf(context) == Brightness.dark;
-    final coloredKey = (source, dark, _fenceHighlighter.revision);
+    final coloredKey = (
+      source,
+      dark,
+      _fenceHighlighter.revision,
+      _suggestionLanguageId,
+    );
     if (_coloredKey != coloredKey) {
       _fenceColors = _scannedFences.isEmpty
           ? null
-          : _fenceHighlighter.colorsFor(source, _scannedFences, dark: dark);
+          : _fenceHighlighter.colorsFor(
+              source,
+              _scannedFences,
+              dark: dark,
+              suggestionLanguageId: _suggestionLanguageId,
+            );
       _coloredKey = coloredKey;
     }
     final colors = _fenceColors;
@@ -191,7 +221,7 @@ class ComposerTextController extends TextEditingController {
       }
     }
 
-    if (refs.isEmpty && !flags.any((f) => f != 0)) {
+    if (refs.isEmpty && docRefs.isEmpty && !flags.any((f) => f != 0)) {
       return TextSpan(style: style, text: source);
     }
 
@@ -211,6 +241,7 @@ class ComposerTextController extends TextEditingController {
     ];
     final children = <InlineSpan>[];
     var refIndex = 0;
+    var docRefIndex = 0;
     var runStart = 0;
     int? runKey;
     Color? runColor;
@@ -229,19 +260,30 @@ class ComposerTextController extends TextEditingController {
       while (refIndex < refs.length && refs[refIndex].end <= i) {
         refIndex++;
       }
+      while (docRefIndex < docRefs.length && docRefs[docRefIndex].end <= i) {
+        docRefIndex++;
+      }
       final ref = refIndex < refs.length ? refs[refIndex] : null;
       final inRef = ref != null && i >= ref.start;
-      final resolved = inRef && resolvedRefs[refIndex];
+      final docRef = docRefIndex < docRefs.length ? docRefs[docRefIndex] : null;
+      final inDocRef = docRef != null && i >= docRef.start;
+      final resolved = inDocRef || (inRef && resolvedRefs[refIndex]);
       final atRefEdge =
           (ref != null && i == ref.start) ||
           (refIndex > 0 && refs[refIndex - 1].end == i);
+      final atDocRefEdge =
+          (docRef != null && i == docRef.start) ||
+          (docRefIndex > 0 && docRefs[docRefIndex - 1].end == i);
       final key = resolved ? _pillKey | (flags[i] & _composingFlag) : flags[i];
       final color = resolved ? null : colors?[i];
       if (runKey == null) {
         runKey = key;
         runColor = color;
         runStyle = _styleFor(key, ds, base, pill, color);
-      } else if (key != runKey || color != runColor || atRefEdge) {
+      } else if (key != runKey ||
+          color != runColor ||
+          atRefEdge ||
+          atDocRefEdge) {
         flush(i);
         runKey = key;
         runColor = color;

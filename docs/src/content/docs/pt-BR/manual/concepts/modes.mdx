@@ -1,13 +1,13 @@
 ---
 title: Modos
-description: Por que um espaço, e não um agente, carrega um modo; o que cada um dos quatro modos garante; e onde essa garantia é estrutural, em vez de apenas sugerida no prompt.
+description: Por que uma conversa, e não um agente, carrega um modo; o que cada um dos quatro modos garante; e onde essa garantia é estrutural, em vez de apenas sugerida no prompt.
 slug: pt-BR/manual/conceitos/modos
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## O que é um modo
 
-Um modo é uma propriedade de um **espaço**, armazenada como uma coluna na linha do espaço. Toda conversa dentro de um espaço o compartilha, incluindo as threads — uma thread herda o modo do seu espaço como qualquer outra conversa. Por isso, o mesmo agente pode estar em modos diferentes em espaços diferentes ao mesmo tempo, e trocar o modo de um espaço muda o que acontece no próximo turno sem tocar no agente.
+Um modo é uma propriedade de uma **conversa**, armazenada como uma coluna na linha da conversa. As conversas de um espaço compartilham a worktree dele e ainda podem estar em modos diferentes: as conversas de revisão de uma pull request permanecem somente leitura enquanto a conversa que corrige os achados delas pode editar, commitar e fazer push. Uma thread começa no modo da conversa de onde foi iniciada, e uma bifurcação mantém o modo da sua origem. Por isso, o mesmo agente pode estar em modos diferentes em conversas diferentes ao mesmo tempo, e trocar o modo de uma conversa muda o que acontece no próximo turno sem tocar no agente nem nas conversas ao lado dela.
 
 Há exatamente quatro: `chat`, `review`, `plan`, `orchestrate`. O próprio enum não carrega nenhuma política. Tudo o que um modo garante é declarado uma única vez, em um **perfil de capacidades**, de onde cada camada de aplicação projeta:
 
@@ -31,21 +31,21 @@ Preste atenção no rótulo: no composer, o modo é exibido como **"Agent"**, e 
 
 O modo plano torna a worktree somente leitura e remove por completo as ferramentas de escrita da superfície, então a restrição é estrutural, e não apenas instruída. O agente lê, pesquisa e investiga, e entrega exatamente uma coisa: uma chamada `submit_plan` que carrega um grafo de dependências tipado — um objetivo mais nós com chaves, títulos, descrições e as chaves dos nós de que cada um depende.
 
-O plano aparece como uma linha compacta na conversa e abre o Plan Studio em uma aba ao lado dela. Aprová-lo compila o grafo em uma orquestração, executa o trabalho gerado e devolve o espaço de criação ao modo agente.
+O plano aparece como uma linha compacta na conversa e abre o Plan Studio em uma aba ao lado dela. Aprová-lo compila o grafo em uma orquestração, executa o trabalho gerado e devolve a conversa de criação ao modo agente.
 
-Se uma execução em modo plano terminar sem nunca chamar `submit_plan`, o loop primeiro injeta um lembrete dizendo que o plano não existe até que essa chamada dê certo. O lembrete autoriza explicitamente uma saída honesta do tipo "aqui não é necessário nenhum plano", porque o modo plano é uma configuração do espaço e uma pergunta comum feita dentro dele não deveria forçar um plano falso.
+Se uma execução em modo plano terminar sem nunca chamar `submit_plan`, o loop primeiro injeta um lembrete dizendo que o plano não existe até que essa chamada dê certo. O lembrete autoriza explicitamente uma saída honesta do tipo "aqui não é necessário nenhum plano", porque o modo plano é uma configuração da conversa e uma pergunta comum feita dentro dele não deveria forçar um plano falso.
 
 :::note[Um contrato não cumprido não é uma execução com falha]
 Uma execução que termina sem o seu plano ainda é registrada com o status `completed` — o processo saiu de forma limpa. A verdade está na vivacidade da execução (`empty`), na família de erros (`silentRun`) e em um resumo que nomeia o que não foi produzido. Consulte [Ciclo de vida do despacho de agentes](/pt-BR/manual/conceitos/ciclo-de-vida-do-despacho/).
 :::
 
-Há uma segunda saída, separada: `exit_plan_mode`. Ela é um portão de aprovação rígido, não um verbo de saída — um agente que a chama em vez de `submit_plan` não entregou nada. A primeira chamada abre uma aprovação durável `plan_exit` e retorna `pending`, e o espaço continua somente leitura; chamadas repetidas continuam em `pending` em vez de abrir um segundo portão. Só depois que a aprovação é concedida é que uma chamada seguinte alterna o espaço para chat. Uma rejeição permite que o agente abra uma nova solicitação com um plano revisado.
+Há uma segunda saída, separada: `exit_plan_mode`. Ela é um portão de aprovação rígido, não um verbo de saída — um agente que a chama em vez de `submit_plan` não entregou nada. A primeira chamada abre uma aprovação durável `plan_exit` e retorna `pending`, e a conversa continua somente leitura; chamadas repetidas continuam em `pending` em vez de abrir um segundo portão. Só depois que a aprovação é concedida é que uma chamada seguinte alterna a conversa para chat. Uma rejeição permite que o agente abra uma nova solicitação com um plano revisado.
 
 Para sair do modo plano você mesmo, alterne o seletor de modo do composer (ou use Shift+Tab). `exit_plan_mode` é decidido por uma execução de agente com a ferramenta MCP `decide_approval`. As linhas de "aprovação de agente" da Caixa de entrada são outra coisa: prompts de confirmação por turno de um agente em execução.
 
 ### Revisão — somente leitura, sem contrato
 
-O modo de revisão serve para revisar PR. Ele torna a worktree somente leitura, limita a superfície de ferramentas para abaixo do nível de execução e aplica uma lista de permissões curada de ferramentas de revisão, tickets e comunicação. Um espaço aberto para uma pull request é criado automaticamente no modo de revisão.
+O modo de revisão serve para revisar PR. Ele torna a worktree somente leitura, limita a superfície de ferramentas para abaixo do nível de execução e aplica uma lista de permissões curada de ferramentas de revisão, tickets e comunicação. Um espaço aberto para uma pull request começa com a sua conversa permanente no modo de revisão, e as conversas dos revisores também são abertas nele. As conversas que alteram a pull request (corrigir achados, resolver conflitos de merge) são abertas no modo chat.
 
 A saída do agente são achados estruturados — **nós de revisão** — e, quando uma revisão é finalizada, um **veredito**. Um nó carrega um tipo (`bug`, `suggestion`, `recommendation`, `question` ou `ticket`), uma prioridade de P0 (bloqueia o lançamento) a P3 (desejável), uma confiança autoavaliada, uma âncora opcional (arquivo mais um intervalo de linhas; as notas de todo o repositório não têm nenhuma) e um status de ciclo de vida que passa de `open` para `consensusReady` quando um par — nunca o autor — o confirma. Um achado cuja prioridade ou confiança esteja ausente ou fora do intervalo é descartado na fronteira de leitura, em vez de poluir o veredito.
 
@@ -69,11 +69,11 @@ Nada da proposta é executado até você aprová-la. Na aprovação, um material
 
 ## Escolher e trocar de modo
 
-O seletor de modo do composer oferece **três** opções: Agent (chat), Plan e Orchestrate. `review` **não é selecionável pelo usuário** — ele é definido pelo sistema quando um espaço de revisão de PR é criado e pelas etapas de pipeline.
+O seletor de modo do composer oferece **três** opções: Agent (chat), Plan e Orchestrate. `review` **não é selecionável pelo usuário** — ele é definido pelo sistema nas conversas de revisão de uma pull request e pelas etapas de pipeline. Uma conversa que você abre por conta própria começa no modo Agent.
 
-Um nó de pipeline que **abre um espaço** pode fixar o modo dessa sala com uma chave `extras['mode']` (`chat`, `review` ou `plan`). A chave exige correspondência exata: qualquer outra grafia — incluindo `orchestrate` — é ignorada em silêncio e a sala recebe o padrão do corpo (`review` no corpo de criação de espaço). Uma etapa de agente entra em uma sala que não criou e não redefine as permissões dela.
+Um nó de pipeline define um modo com uma chave `extras['mode']` (`chat`, `review` ou `plan`). A chave exige correspondência exata: qualquer outra grafia — incluindo `orchestrate` — é ignorada em silêncio. No nó que **abre um espaço**, ela é o modo da conversa permanente da sala e de toda conversa que uma etapa da execução abre ali sem um modo próprio (`review` quando o nó não informa nenhum). Em uma etapa de agente, ela é o modo da conversa que essa etapa abre, então uma sala pode ter uma conversa de pesquisa somente leitura ao lado de uma conversa de leitura e escrita. Uma etapa que abre uma conversa em uma sala que a execução não abriu, como o espaço de uma pull request, recebe `review`, a menos que informe um modo. Uma etapa que escreve em uma conversa que não abriu deixa o modo dela como está, e uma reexecução que reaproveita a conversa de uma etapa restaura o modo da etapa.
 
-A resolução em si é simples. O dispatcher lê a coluna `mode` do espaço; um despacho sem espaço — uma execução pontual, uma invocação da CLI ou um id de espaço de outro espaço de trabalho, que simplesmente não está no arquivo de banco de dados deste espaço de trabalho — é resolvido como `chat`. Trocar o modo tem efeito a partir do próximo turno.
+A resolução em si é simples. O dispatcher lê a coluna `mode` da conversa da execução; um despacho sem conversa — uma execução pontual, uma invocação da CLI ou um id de conversa de outro espaço de trabalho, que simplesmente não está no arquivo de banco de dados deste espaço de trabalho — é resolvido como `chat`. Trocar o modo tem efeito a partir do próximo turno.
 
 ## Onde a garantia de fato se sustenta
 

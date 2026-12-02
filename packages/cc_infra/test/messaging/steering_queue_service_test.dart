@@ -9,10 +9,11 @@ import 'package:cc_domain/core/domain/value_objects/agent_run_role.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/steering_texts.dart';
-import 'package:cc_harness/context.dart'
-    show ToolCallForms, plainToolForm;
+import 'package:cc_harness/context.dart' show ToolCallForms, plainToolForm;
 import 'package:cc_harness/loop.dart';
 import 'package:cc_infra/src/dispatch/person_removal_service.dart';
 import 'package:cc_infra/src/dispatch/steering_session_view.dart';
@@ -374,6 +375,60 @@ void main() {
       final lane = session.steeringQueue.peek(SteeringChannel.steering);
       expect(lane.single.content, 'nudge');
       expect(lane.single.ref, result.messageId);
+    });
+
+    test('a card that mentions a document hands the live run that document, '
+        'resolved for the card\'s writer', () async {
+      final resolvedFor = <String?>[];
+      final withDocs = SteeringQueueService(
+        messagingRepository: messaging,
+        runLogRepository: runLogs,
+        dispatchResponder:
+            ({
+              required String workspaceId,
+              required String spaceId,
+              String? conversationId,
+              required String content,
+              String? senderUserId,
+              List<MessageAttachment> attachments = const [],
+              List<String> promptImageRefs = const [],
+            }) async {},
+        sessionsForConversation: (_) => sessions,
+        eventBus: null,
+        writerName: (_, id) async => 'Name of $id',
+        resolveCardDocuments:
+            ({
+              required String workspaceId,
+              required String? senderUserId,
+              required String text,
+            }) async {
+              resolvedFor.add(senderUserId);
+              return const [
+                MentionedDocumentContext(
+                  id: 'doc-1',
+                  title: 'Spec',
+                  kind: DocumentKind.text,
+                  content: '# The spec body',
+                ),
+              ];
+            },
+      );
+      addTearDown(withDocs.dispose);
+      final session = _FakeSession();
+      sessions.add(session);
+      await withDocs.enqueue(
+        workspaceId: 'ws',
+        spaceId: 'space',
+        conversationId: 'conv',
+        content: 'follow @[doc:doc-1:Spec]',
+        senderUserId: 'user-1',
+        writerMayDirect: true,
+      );
+      final lane = session.steeringQueue.peek(SteeringChannel.steering);
+      expect(resolvedFor, ['user-1']);
+      expect(lane.single.content, startsWith('follow @[doc:doc-1:Spec]'));
+      expect(lane.single.content, contains('<mentioned_documents>'));
+      expect(lane.single.content, contains('# The spec body'));
     });
   });
 
@@ -854,24 +909,23 @@ void main() {
       Set<String> paused,
       DateTime reset, {
       String? person = 'user-1',
-    }) =>
-        service.limitHoldReconciler =
-            ({
-              required String workspaceId,
-              required String spaceId,
-              required String conversationId,
-              required String runId,
-            }) => service.holdRunCards(
-              workspaceId: workspaceId,
-              spaceId: spaceId,
-              conversationId: conversationId,
-              runId: runId,
-              heldBy: paused.contains(runId)
-                  ? 'limit:$runId'
-                  : SteeringQueueService.heldByStop,
-              resetsAt: paused.contains(runId) ? reset : null,
-              pausePerson: paused.contains(runId) ? person : null,
-            );
+    }) => service.limitHoldReconciler =
+        ({
+          required String workspaceId,
+          required String spaceId,
+          required String conversationId,
+          required String runId,
+        }) => service.holdRunCards(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          conversationId: conversationId,
+          runId: runId,
+          heldBy: paused.contains(runId)
+              ? 'limit:$runId'
+              : SteeringQueueService.heldByStop,
+          resetsAt: paused.contains(runId) ? reset : null,
+          pausePerson: paused.contains(runId) ? person : null,
+        );
 
     test('a person stopping the run holds the queue instead of sending it, '
         'and release sends it', () async {
@@ -1167,8 +1221,7 @@ void main() {
       expect(card('other').isSteeringHeld, isTrue);
     });
 
-    group("a goal's review or another workspace's run never takes a card",
-        () {
+    group("a goal's review or another workspace's run never takes a card", () {
       final judges = {
         'read-only': () => _FakeSession(readOnly: true),
         'another workspace': () => _FakeSession(workspaceId: 'ws-2'),
@@ -1204,10 +1257,9 @@ void main() {
           for (var i = 0; i < 20; i++) {
             await Future<void>.delayed(Duration.zero);
           }
-          expect(
-            worker.steeringQueue.drainSteering().map((m) => m.content),
-            ['for the worker'],
-          );
+          expect(worker.steeringQueue.drainSteering().map((m) => m.content), [
+            'for the worker',
+          ]);
         });
       }
     });
@@ -1226,10 +1278,9 @@ void main() {
         writerMayDirect: true,
       );
       expect(result!.steerable, isTrue);
-      expect(
-        segment.steeringQueue.drainSteering().map((m) => m.content),
-        ['use v2'],
-      );
+      expect(segment.steeringQueue.drainSteering().map((m) => m.content), [
+        'use v2',
+      ]);
       for (var i = 0; i < 20; i++) {
         await Future<void>.delayed(Duration.zero);
       }
@@ -1245,31 +1296,32 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await Future<void>.delayed(Duration.zero);
       }
-      expect(
-        next.steeringQueue.drainSteering().map((m) => m.content),
-        ['then v3'],
-      );
+      expect(next.steeringQueue.drainSteering().map((m) => m.content), [
+        'then v3',
+      ]);
     });
 
-    test("a bot run (no requester) still takes a person's card mid-run",
-        () async {
-      final bot = _FakeSession(requestedByUserId: null);
-      sessions.add(bot);
-      final result = await service.enqueue(
-        workspaceId: 'ws',
-        spaceId: 'space',
-        conversationId: 'conv',
-        content: 'also check the logs',
-        senderUserId: 'user-1',
-        writerMayDirect: true,
-      );
-      expect(result!.steerable, isTrue);
-      expect(
-        bot.steeringQueue.drainSteering().map((m) => m.content),
-        // It acts for no one, so the model is told whose words these are.
-        ['${steeringFromAnotherPerson('Name of user-1')}\n\n$_logs'],
-      );
-    });
+    test(
+      "a bot run (no requester) still takes a person's card mid-run",
+      () async {
+        final bot = _FakeSession(requestedByUserId: null);
+        sessions.add(bot);
+        final result = await service.enqueue(
+          workspaceId: 'ws',
+          spaceId: 'space',
+          conversationId: 'conv',
+          content: 'also check the logs',
+          senderUserId: 'user-1',
+          writerMayDirect: true,
+        );
+        expect(result!.steerable, isTrue);
+        expect(
+          bot.steeringQueue.drainSteering().map((m) => m.content),
+          // It acts for no one, so the model is told whose words these are.
+          ['${steeringFromAnotherPerson('Name of user-1')}\n\n$_logs'],
+        );
+      },
+    );
 
     test("a space's checker takes a card mid-run, and its end sends what is "
         "left as its writer's turn", () async {
@@ -1330,10 +1382,9 @@ void main() {
       for (var i = 0; i < 20; i++) {
         await Future<void>.delayed(Duration.zero);
       }
-      expect(
-        worker.steeringQueue.drainSteering().map((m) => m.content),
-        ['for the worker'],
-      );
+      expect(worker.steeringQueue.drainSteering().map((m) => m.content), [
+        'for the worker',
+      ]);
     });
 
     Future<void> reviewEnded() async {
@@ -1402,10 +1453,9 @@ void main() {
       runLogs.active = [_activeRun()];
       service.handleHarnessStarted(worker);
       await settleTurns();
-      expect(
-        worker.steeringQueue.drainSteering().map((m) => m.content),
-        ['for the worker'],
-      );
+      expect(worker.steeringQueue.drainSteering().map((m) => m.content), [
+        'for the worker',
+      ]);
     });
 
     test("under a person's pause only that person's cards wait with it; "
@@ -1691,18 +1741,20 @@ void main() {
       expect(card('q card').isSteeringQueued, isTrue);
     });
 
-    test("a stop holds the queue while a subagent's row is still open",
-        () async {
-      sessions.add(_FakeSession()..harnessActive = false);
-      await queue('one');
-      // The parent settled; its child's row closes later, in teardown.
-      runLogs.active = [_activeRun().copyWith(parentRunId: 'run-parent')];
+    test(
+      "a stop holds the queue while a subagent's row is still open",
+      () async {
+        sessions.add(_FakeSession()..harnessActive = false);
+        await queue('one');
+        // The parent settled; its child's row closes later, in teardown.
+        runLogs.active = [_activeRun().copyWith(parentRunId: 'run-parent')];
 
-      await service.handleRunSettled(_settled(RunEndReason.stoppedByUser));
+        await service.handleRunSettled(_settled(RunEndReason.stoppedByUser));
 
-      expect(dispatched, isEmpty);
-      expect(messaging.messages.single.isSteeringHeld, isTrue);
-    });
+        expect(dispatched, isEmpty);
+        expect(messaging.messages.single.isSteeringHeld, isTrue);
+      },
+    );
 
     test("'Send now' sends when the parent settles, whatever its subagents' "
         'rows say', () async {
@@ -1753,33 +1805,36 @@ void main() {
       expect(messaging.messages.single.isSteeringQueued, isTrue);
     });
 
-    test("forceSend's own stop sends the queue rather than holding it", () async {
-      sessions.add(_FakeSession()..harnessActive = false);
-      await queue('older');
-      final card = await service.enqueue(
-        workspaceId: 'ws',
-        spaceId: 'space',
-        conversationId: 'conv',
-        content: 'urgent',
-        senderUserId: 'user-1',
-        writerMayDirect: true,
-      );
-      final outcome = await service.forceSend(
-        workspaceId: 'ws',
-        spaceId: 'space',
-        conversationId: 'conv',
-        messageId: card!.messageId,
-        callerId: 'user-1',
-        mayStop: true,
-        stopRun: (_) async {},
-      );
-      expect(outcome, SteeringForceOutcome.stopping);
-      runLogs.active = [];
+    test(
+      "forceSend's own stop sends the queue rather than holding it",
+      () async {
+        sessions.add(_FakeSession()..harnessActive = false);
+        await queue('older');
+        final card = await service.enqueue(
+          workspaceId: 'ws',
+          spaceId: 'space',
+          conversationId: 'conv',
+          content: 'urgent',
+          senderUserId: 'user-1',
+          writerMayDirect: true,
+        );
+        final outcome = await service.forceSend(
+          workspaceId: 'ws',
+          spaceId: 'space',
+          conversationId: 'conv',
+          messageId: card!.messageId,
+          callerId: 'user-1',
+          mayStop: true,
+          stopRun: (_) async {},
+        );
+        expect(outcome, SteeringForceOutcome.stopping);
+        runLogs.active = [];
 
-      await service.handleRunSettled(_settled(RunEndReason.stoppedByUser));
+        await service.handleRunSettled(_settled(RunEndReason.stoppedByUser));
 
-      expect(dispatched, ['urgent\n\nolder']);
-    });
+        expect(dispatched, ['urgent\n\nolder']);
+      },
+    );
 
     test('the service reacts to the event on the bus', () async {
       sessions.add(_FakeSession()..harnessActive = false);
@@ -2032,40 +2087,43 @@ void main() {
       expect(dispatched, ['mine']);
       expect(dispatchedFor, ['user-p']);
       expect(
-        messaging.messages.firstWhere((m) => m.content == 'theirs')
+        messaging.messages
+            .firstWhere((m) => m.content == 'theirs')
             .isSteeringQueued,
         isTrue,
       );
     });
 
-    test('forceSend never stops a review for a card: it stays queued',
-        () async {
-      final review = _FakeSession(readOnly: true);
-      sessions.add(review);
-      service.handleHarnessStarted(review);
-      final card = await service.enqueue(
-        workspaceId: 'ws',
-        spaceId: 'space',
-        conversationId: 'conv',
-        content: 'later',
-        senderUserId: 'user-1',
-        writerMayDirect: true,
-      );
-      runLogs.active = [_activeRun().copyWith(id: 'run-1')];
-      final stopped = <String>[];
-      final outcome = await service.forceSend(
-        workspaceId: 'ws',
-        spaceId: 'space',
-        conversationId: 'conv',
-        messageId: card!.messageId,
-        callerId: 'user-1',
-        mayStop: true,
-        stopRun: (id) async => stopped.add(id),
-      );
-      expect(outcome, SteeringForceOutcome.notQueued);
-      expect(stopped, isEmpty);
-      expect(messaging.messages.single.isSteeringQueued, isTrue);
-    });
+    test(
+      'forceSend never stops a review for a card: it stays queued',
+      () async {
+        final review = _FakeSession(readOnly: true);
+        sessions.add(review);
+        service.handleHarnessStarted(review);
+        final card = await service.enqueue(
+          workspaceId: 'ws',
+          spaceId: 'space',
+          conversationId: 'conv',
+          content: 'later',
+          senderUserId: 'user-1',
+          writerMayDirect: true,
+        );
+        runLogs.active = [_activeRun().copyWith(id: 'run-1')];
+        final stopped = <String>[];
+        final outcome = await service.forceSend(
+          workspaceId: 'ws',
+          spaceId: 'space',
+          conversationId: 'conv',
+          messageId: card!.messageId,
+          callerId: 'user-1',
+          mayStop: true,
+          stopRun: (id) async => stopped.add(id),
+        );
+        expect(outcome, SteeringForceOutcome.notQueued);
+        expect(stopped, isEmpty);
+        expect(messaging.messages.single.isSteeringQueued, isTrue);
+      },
+    );
   });
 
   group('whose words a card is', () {
@@ -2161,7 +2219,10 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(next.steeringQueue.isEmpty, isTrue);
 
-      final own = _FakeSession(runLogId: 'run-own', requestedByUserId: 'user-2');
+      final own = _FakeSession(
+        runLogId: 'run-own',
+        requestedByUserId: 'user-2',
+      );
       sessions.add(own);
       service.handleHarnessStarted(own);
       await Future<void>.delayed(Duration.zero);
@@ -2172,9 +2233,7 @@ void main() {
     });
 
     test('a review takes no card, so it is no run the gate counts', () async {
-      sessions.add(
-        _FakeSession(readOnly: true, requestedByUserId: null),
-      );
+      sessions.add(_FakeSession(readOnly: true, requestedByUserId: null));
       expect(await service.steersAnother('ws', 'conv', 'user-2'), isFalse);
     });
   });

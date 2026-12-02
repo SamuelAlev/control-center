@@ -41,6 +41,57 @@ Future<RemoteResourceClient> _connect(
 }
 
 void main() {
+  group('ResourceSocketWriter', () {
+    test('a close during a send waits for the send', () async {
+      final sending = Completer<void>();
+      final closes = <int?>[];
+      final writer = ResourceSocketWriter(
+        send: (_) => sending.future,
+        close: ([code, reason]) async {
+          // A dart:io WebSocket throws here while addStream holds the sink.
+          if (!sending.isCompleted) {
+            throw StateError('StreamSink is bound to a stream');
+          }
+          closes.add(code);
+        },
+      );
+      final sent = writer.send('frame');
+      final closed = writer.close(WebSocketStatus.goingAway);
+      final again = writer.close(WebSocketStatus.normalClosure);
+      await Future<void>.delayed(Duration.zero);
+      expect(closes, isEmpty);
+      await expectLater(writer.send('late'), throwsStateError);
+      sending.complete();
+      await sent;
+      await closed;
+      await again;
+      expect(closes, [WebSocketStatus.goingAway]);
+    });
+
+    test('a failed send does not block or fail the close', () async {
+      var closed = false;
+      final writer = ResourceSocketWriter(
+        send: (_) => Future<void>.error(const SocketException('reset')),
+        close: ([code, reason]) async => closed = true,
+      );
+      await expectLater(writer.send('frame'), throwsA(isA<SocketException>()));
+      await writer.close();
+      expect(closed, isTrue);
+    });
+
+    test('a stalled send delays the close only up to the timeout', () async {
+      var closed = false;
+      final writer = ResourceSocketWriter(
+        send: (_) => Completer<void>().future,
+        close: ([code, reason]) async => closed = true,
+        drainTimeout: const Duration(milliseconds: 20),
+      );
+      unawaited(writer.send('frame'));
+      await writer.close();
+      expect(closed, isTrue);
+    });
+  });
+
   test(
     'canceled tunnel IDs cannot bypass actual handler capacity across devices',
     () async {

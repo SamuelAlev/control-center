@@ -360,6 +360,10 @@ class ReviewNodePayload {
     this.fixSuggestion,
     this.aiPrompt,
     this.reasoning,
+    this.statusUpdatedBy,
+    this.statusReason,
+    this.statusUpdatedAt,
+    this.duplicateOf,
   });
 
   /// Finding kind.
@@ -438,6 +442,26 @@ class ReviewNodePayload {
   /// from bad reasoning or from a good chain with a bad conclusion.
   final String? reasoning;
 
+  /// Who last updated [status] (a person's display name or an agent's name).
+  final String? statusUpdatedBy;
+
+  /// Optional reason or note attached to the latest [status] change.
+  final String? statusReason;
+
+  /// ISO-8601 UTC timestamp of the latest [status] change.
+  final String? statusUpdatedAt;
+
+  /// Message id of the canonical finding this finding duplicates, if any.
+  ///
+  /// Set by the finalizer when cross-reviewer deduplication collapses an
+  /// overlapping or redundant finding onto a stronger survivor. Kept separate
+  /// from [status] so collapsing a duplicate never records a false dismissal
+  /// into `review-suppressions` memory.
+  final String? duplicateOf;
+
+  /// Whether this finding was collapsed onto another canonical finding.
+  bool get isDuplicate => duplicateOf != null && duplicateOf!.isNotEmpty;
+
   /// Whether this finding came from a deterministic rule rather than an agent.
   bool get isDeterministic => provenance == ReviewFindingProvenance.staticRule;
 
@@ -505,6 +529,10 @@ class ReviewNodePayload {
       fixSuggestion: _nonEmptyString(meta['fixSuggestion']),
       aiPrompt: _nonEmptyString(meta['aiPrompt']),
       reasoning: _nonEmptyString(meta['reasoning']),
+      statusUpdatedBy: _nonEmptyString(meta['statusUpdatedBy']),
+      statusReason: _nonEmptyString(meta['statusReason']),
+      statusUpdatedAt: _nonEmptyString(meta['statusUpdatedAt']),
+      duplicateOf: _nonEmptyString(meta['duplicateOf']),
     );
   }
 
@@ -532,6 +560,10 @@ class ReviewNodePayload {
       if (fixSuggestion != null) 'fixSuggestion': fixSuggestion,
       if (aiPrompt != null) 'aiPrompt': aiPrompt,
       if (reasoning != null) 'reasoning': reasoning,
+      if (statusUpdatedBy != null) 'statusUpdatedBy': statusUpdatedBy,
+      if (statusReason != null) 'statusReason': statusReason,
+      if (statusUpdatedAt != null) 'statusUpdatedAt': statusUpdatedAt,
+      if (duplicateOf != null) 'duplicateOf': duplicateOf,
       if (anchor.filePath != null) 'filePath': anchor.filePath,
       if (anchor.lineNumber != null) 'lineNumber': anchor.lineNumber,
       if (anchor.lineEnd != null) 'lineEnd': anchor.lineEnd,
@@ -560,6 +592,12 @@ class ReviewNodePayload {
     String? fixSuggestion,
     String? aiPrompt,
     String? reasoning,
+    String? statusUpdatedBy,
+    String? statusReason,
+    bool clearStatusReason = false,
+    String? statusUpdatedAt,
+    String? duplicateOf,
+    bool clearDuplicateOf = false,
   }) {
     return ReviewNodePayload(
       kind: kind ?? this.kind,
@@ -580,6 +618,12 @@ class ReviewNodePayload {
       fixSuggestion: fixSuggestion ?? this.fixSuggestion,
       aiPrompt: aiPrompt ?? this.aiPrompt,
       reasoning: reasoning ?? this.reasoning,
+      statusUpdatedBy: statusUpdatedBy ?? this.statusUpdatedBy,
+      statusReason: clearStatusReason
+          ? null
+          : (statusReason ?? this.statusReason),
+      statusUpdatedAt: statusUpdatedAt ?? this.statusUpdatedAt,
+      duplicateOf: clearDuplicateOf ? null : (duplicateOf ?? this.duplicateOf),
     );
   }
 
@@ -608,10 +652,14 @@ class ReviewNodePayload {
           fixDiff == other.fixDiff &&
           fixSuggestion == other.fixSuggestion &&
           aiPrompt == other.aiPrompt &&
-          reasoning == other.reasoning;
+          reasoning == other.reasoning &&
+          statusUpdatedBy == other.statusUpdatedBy &&
+          statusReason == other.statusReason &&
+          statusUpdatedAt == other.statusUpdatedAt &&
+          duplicateOf == other.duplicateOf;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     kind,
     priority,
     confidence,
@@ -630,7 +678,11 @@ class ReviewNodePayload {
     fixSuggestion,
     aiPrompt,
     reasoning,
-  );
+    statusUpdatedBy,
+    statusReason,
+    statusUpdatedAt,
+    duplicateOf,
+  ]);
 
   // An unrecognized kind reads as `suggestion` — the least alarming of the
   // five, so a payload from a newer writer degrades quietly rather than

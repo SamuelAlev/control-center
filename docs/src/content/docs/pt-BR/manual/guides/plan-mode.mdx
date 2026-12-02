@@ -1,8 +1,8 @@
 ---
 title: Usar o modo plano
-description: Coloque um espaço em modo plano, obtenha um plano tipado e aprove-o para transformá-lo em trabalho em execução.
+description: Coloque uma conversa em modo plano, obtenha um plano tipado e aprove-o para transformá-lo em trabalho em execução.
 slug: pt-BR/manual/guias/modo-plano
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Este guia mostra como obter um plano estruturado de um agente antes que ele
@@ -14,9 +14,9 @@ Control Center então compila em trabalho real. Use-o quando quiser ver o escopo
 de uma mudança, ter as etapas detalhadas ou ver riscos e dependências nomeados
 antes que qualquer coisa seja tocada.
 
-## Colocar um espaço em modo plano
+## Colocar uma conversa em modo plano
 
-Qualquer um destes alterna o modo do espaço, e a mudança é persistida:
+Qualquer um destes alterna o modo da conversa, e a mudança é persistida:
 
 - Escolha **Plano** na lista suspensa de modo, na extremidade esquerda da barra
   de ferramentas do composer
@@ -29,8 +29,8 @@ autoridade que a superfície de ferramentas, a predefinição de guardrails e o
 prompt leem. Assim, o modo vale para esta rodada e para todas as seguintes, até
 você revertê-lo.
 
-O modo é armazenado no espaço, então o mesmo agente pode estar em modo plano aqui
-e em modo agente em outro lugar.
+O modo é armazenado na conversa, então o mesmo agente pode estar em modo plano aqui
+e em modo agente em outra conversa do mesmo espaço.
 
 ## O que o agente produz
 
@@ -111,8 +111,8 @@ Em seguida:
 Se você preferir ficar nesta conversa em vez de aprovar o plano, o agente pode
 chamar `exit_plan_mode`. Essa é a única saída sancionada: ela abre uma
 solicitação de aprovação durável vinculada à conversa e retorna `pending` — o
-espaço continua em modo plano e o agente não deve agir. Depois que a solicitação
-é aprovada, a próxima chamada do agente a `exit_plan_mode` alterna o espaço do
+conversa continua em modo plano e o agente não deve agir. Depois que a solicitação
+é aprovada, a próxima chamada do agente a `exit_plan_mode` alterna a conversa do
 plano para o modo agente e libera suas ferramentas que mutam. Uma rejeição
 permite que ele abra uma nova solicitação com um plano revisado.
 
@@ -120,15 +120,7 @@ Para sair do modo plano, alterne a lista suspensa do composer (ou use Shift+Tab)
 
 ## O modo plano em uma etapa de pipeline
 
-Um nó de pipeline `messaging.createSpace` lê o modo da conversa a partir do
-**extra** `mode` da configuração do nó — `extras['mode']: 'plan'`. A chave exige
-correspondência exata: qualquer outra grafia, incluindo `conversationMode` ou
-`dispatchMode`, é ignorada em silêncio e a sala recorre ao padrão do corpo, que é
-o modo **Revisão**, e não conversa. Uma etapa `promptAgent` entra em uma sala que
-não criou e não redefine as permissões dela. O seletor **Modo de despacho** do
-editor de configuração de nó (`allParallel` / `manager`) é para nós de despacho
-de equipe. Defina o modo da conversa com `extras['mode']` em um modelo que abre o
-espaço, ou na configuração desse nó pela API.
+Um nó de pipeline `messaging.createSpace` lê o modo da conversa a partir do **extra** `mode` da configuração do nó — `extras['mode']: 'plan'`. A chave exige correspondência exata: qualquer outra grafia, incluindo `conversationMode` ou `dispatchMode`, é ignorada em silêncio e a sala recorre ao padrão do corpo, que é o modo **Revisão**, e não conversa. Esse modo é o da conversa permanente da sala e o de toda conversa que uma etapa da execução abre ali, a menos que a etapa informe o seu próprio com a mesma chave `extras['mode']`. O seletor **Modo de despacho** do editor de configuração de nó (`allParallel` / `manager`) é para nós de despacho de equipe. Defina o modo da conversa com `extras['mode']` em um modelo que abre o espaço ou na etapa que abre a conversa, ou na configuração desse nó pela API.
 
 ## Guias relacionados
 

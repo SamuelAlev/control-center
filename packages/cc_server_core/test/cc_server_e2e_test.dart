@@ -1129,6 +1129,21 @@ void main() {
                 workspaceId: ws,
               ),
             );
+        // What creating a space writes: open to the workspace's members. A
+        // space with no grant at all is readable by nobody.
+        await wsDb
+            .into(wsDb.rebacTuplesTable)
+            .insert(
+              RebacTuplesTableCompanion.insert(
+                workspaceId: ws,
+                objectType: 'space',
+                objectId: spaceId,
+                relation: 'editor',
+                subjectType: 'workspace',
+                subjectId: ws,
+                subjectRelation: const Value('member'),
+              ),
+            );
         await wsDb
             .into(wsDb.conversationsTable)
             .insert(

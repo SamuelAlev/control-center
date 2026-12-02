@@ -2,6 +2,7 @@ import 'package:cc_domain/cc_domain.dart'
     show NotFoundException, ValidationException;
 import 'package:cc_domain/core/domain/entities/message.dart'
     show MessageType, SenderType;
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
@@ -164,6 +165,9 @@ class PrMergeConflictService {
       workspaceId: workspaceId,
       spaceId: spaceId,
       title: 'Resolve merge conflicts',
+      // Resolving conflicts commits and pushes, in a space whose review
+      // conversations are read-only.
+      mode: Mode.chat,
       createdByPrincipalId: userId,
     );
     final prompt = buildMergeConflictPrompt(

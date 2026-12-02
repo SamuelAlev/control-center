@@ -2,7 +2,7 @@
 title: Chatta con un agente
 description: Crea uno spazio con un agente, inviagli del lavoro, guidalo durante l'esecuzione e fermalo.
 slug: it-IT/manuale/guide/chatta-con-agente
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Questa guida mostra come lavorare con un agente in uno spazio.
@@ -129,7 +129,7 @@ comportamento della conversazione:
 
 | Comando        | Che cosa fa                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Porta lo spazio in modalità piano. Un `/plan` da solo si limita ad attivare la modalità; `/plan <request>` la attiva e invia il resto come tuo messaggio |
+| `/plan`        | Porta la conversazione in modalità piano. Un `/plan` da solo si limita ad attivare la modalità; `/plan <request>` la attiva e invia il resto come tuo messaggio |
 | `/goal <text>` | Avvia un obiettivo durevole su cui l'agente continua a lavorare finché non è verificato come completato ([Persegui un obiettivo](/it-IT/manuale/guide/persegui-obiettivo/)) |
 | `/loop <text>` | Risveglia l'agente con il testo ogni tanto, a un intervallo o al suo ritmo ([Pianificazioni e risvegli](/it-IT/manuale/guide/pianificazioni-risvegli/)) |
 | `/schedule <when> <text>` | Risveglia l'agente più tardi, una volta o su un cron |
@@ -160,13 +160,13 @@ nominandola.
 `/compact` e `/todo` vengono intercettati dal client e non vengono mai
 memorizzati come messaggi — una riga `/compact` nella trascrizione sposterebbe
 indietro di un turno il taglio della compattazione successiva. `/plan` cambia la
-modalità memorizzata dello spazio anziché viaggiare come testo. Quindi nessuno
+modalità memorizzata della conversazione anziché viaggiare come testo. Quindi nessuno
 dei tre è «un messaggio che invii all'agente»; non aspettarti di vederli nella
 cronologia.
 
 ## Chiedi prima un piano
 
-Prima di una modifica complessa, porta lo spazio in modalità piano con `/plan`,
+Prima di una modifica complessa, porta la conversazione in modalità piano con `/plan`,
 il menu a discesa della modalità sulla barra degli strumenti del composer, oppure
 Shift+Tab. L'agente conduce poi la ricerca in sola lettura e consegna un piano
 tipizzato che approvi prima che inizi qualsiasi lavoro. Vedi

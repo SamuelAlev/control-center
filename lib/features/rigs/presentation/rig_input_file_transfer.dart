@@ -8,7 +8,7 @@ extension _RigInputFileTransfer on _RigInputSurfaceState {
   /// canvas point to a guest pixel — a drop delivered at (0, 0) hits the
   /// wrong element on every page there has ever been.
   Widget _wrapWithFileTransfer({required Size canvas, required Widget child}) {
-    if (_isIos) {
+    if (_isIos || HostFileDrop.isSupported) {
       return child;
     }
     // What there IS, while an X application drags something, is that application OWNING the
@@ -177,5 +177,74 @@ extension _RigInputFileTransfer on _RigInputSurfaceState {
       snapshot.files,
       point: _toGuest(event.position.local, canvas) ?? _lastGuestPoint,
     );
+  }
+
+  /// Takes a macOS host-channel file drop and sends it into the machine.
+  Future<void> _onHostDrop(HostDropEvent event) async {
+    if (!mounted || _isIos || !widget.enabled || !widget.active) {
+      return;
+    }
+    final bridge = _bridge;
+    if (bridge == null) {
+      return;
+    }
+    final local = HostFileDrop.localPositionInContext(
+      context,
+      event.viewId,
+      event.position,
+    );
+    if (local == null) {
+      return;
+    }
+    if (event.paths.isNotEmpty) {
+      final files = <HostFile>[];
+      for (final path in event.paths) {
+        final bytes = await readLocalBytes(
+          path,
+          maxBytes: kMaxHostClipboardImageBytes,
+        );
+        if (bytes == null) {
+          continue;
+        }
+        final name = p.basename(path);
+        files.add(
+          HostFile(
+            name: name,
+            bytes: bytes,
+            mediaType: mediaTypeForFileName(name),
+          ),
+        );
+      }
+      if (!mounted || files.isEmpty) {
+        return;
+      }
+      await _deliverFiles(
+        bridge,
+        files,
+        point: _toGuest(local, _lastCanvas) ?? _lastGuestPoint,
+      );
+      return;
+    }
+    if (event.images.isNotEmpty) {
+      final pushed = await bridge.pushToGuest(
+        HostClipboardSnapshot(
+          imageBytes: event.images.first,
+          imageMediaType: 'image/png',
+        ),
+      );
+      if (pushed.ok) {
+        _enqueue(
+          _speaksComputerInput
+              ? {'action': 'key', 'text': 'ctrl+v'}
+              : {
+                  'action': 'key',
+                  'key': 'v',
+                  'modifiers': ['ctrl'],
+                },
+        );
+      } else {
+        _report(pushed);
+      }
+    }
   }
 }

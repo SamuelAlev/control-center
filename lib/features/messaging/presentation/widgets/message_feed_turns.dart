@@ -52,13 +52,28 @@ extension _TurnMethods on _SpaceMessageFeedState {
     // can hold text the stream never delivered, and the snapshot would cut
     // the turn off until something else refetched it. One read per turn: it
     // stops once the transcript has arrived.
-    final List<TranscriptSegment>? confirmed =
-        turn.sawLive &&
-            !turn.confirmed &&
-            message.isStreamingComplete &&
-            message.metadata?['segments_elided'] == true
-        ? ref.watch(messageDetailProvider(message.id)).asData?.value?.transcript
-        : null;
+    List<TranscriptSegment>? confirmed;
+    if (turn.sawLive &&
+        !turn.confirmed &&
+        message.isStreamingComplete &&
+        message.metadata?['segments_elided'] == true) {
+      final detail = ref.watch(messageDetailProvider(message.id)).asData?.value;
+      if (detail != null && detail.isStreamingComplete) {
+        confirmed = detail.transcript;
+      } else if (detail != null && turn.takeReread()) {
+        // The read answers from the client snapshot cache first, and that
+        // copy can be a mid-run flush: shorter than the relay snapshot on
+        // screen. It is not the finished transcript, so it must not end the
+        // confirmation. A read opened before the turn finished never fetches
+        // again on its own; restart it once, after this build.
+        final messageId = message.id;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ref.invalidate(messageDetailProvider(messageId));
+          }
+        });
+      }
+    }
     final transcript = turn.transcriptFor(
       message,
       cached: () => _transcriptCache?.get(message.id),

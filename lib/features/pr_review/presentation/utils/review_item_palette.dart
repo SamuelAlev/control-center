@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pr_review/presentation/utils/review_finding_text.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
@@ -35,7 +36,7 @@ List<ReviewFinding> parseAndSortFindings(List<Message> messages) {
       continue;
     }
     final payload = ReviewNodePayload.fromMetadata(msg.metadata);
-    if (payload == null) {
+    if (payload == null || payload.isDuplicate) {
       continue;
     }
     findings.add((message: msg, payload: payload));
@@ -110,6 +111,46 @@ ReviewItemDecor reviewItemDecor(
   };
 }
 
+/// Localized reader-facing label for a [ReviewFindingSeverity].
+String reviewSeverityLabel(
+  BuildContext context,
+  ReviewFindingSeverity severity,
+) {
+  final l10n = AppLocalizations.of(context);
+  return switch (severity) {
+    ReviewFindingSeverity.critical => l10n.reviewSeverityCritical,
+    ReviewFindingSeverity.major => l10n.reviewSeverityMajor,
+    ReviewFindingSeverity.minor => l10n.reviewSeverityMinor,
+    ReviewFindingSeverity.trivial => l10n.reviewSeverityTrivial,
+    ReviewFindingSeverity.info => l10n.reviewSeverityInfo,
+  };
+}
+
+/// Design-system accent color for a [ReviewFindingSeverity].
+Color reviewSeverityColor(
+  ReviewFindingSeverity severity,
+  BuildContext context,
+) {
+  final tokens = context.designSystem!;
+  return switch (severity) {
+    ReviewFindingSeverity.critical => tokens.fgErrorPrimary,
+    ReviewFindingSeverity.major => tokens.fgWarningPrimary,
+    ReviewFindingSeverity.minor => tokens.fgBrandPrimary,
+    ReviewFindingSeverity.trivial || ReviewFindingSeverity.info =>
+      tokens.textTertiary,
+  };
+}
+
+/// Shape icon paired with [ReviewFindingSeverity] so urgency never relies on
+/// color alone.
+IconData reviewSeverityIcon(ReviewFindingSeverity severity) => switch (severity) {
+  ReviewFindingSeverity.critical => AppIcons.octagonAlert,
+  ReviewFindingSeverity.major => AppIcons.triangleAlert,
+  ReviewFindingSeverity.minor => AppIcons.info,
+  ReviewFindingSeverity.trivial ||
+  ReviewFindingSeverity.info => AppIcons.circleDot,
+};
+
 /// Color that visually represents a [ReviewNodePriority] using the design-system tokens.
 Color reviewPriorityColor(ReviewNodePriority priority, BuildContext context) {
   final tokens = context.designSystem!;
@@ -171,26 +212,8 @@ double reviewSettledOpacity(ReviewNodeStatus? status) => switch (status) {
   _ => 1,
 };
 
-/// The finding's headline: the first line of its body, stripped of the markdown
-/// that would otherwise show up as literal `##` and `**` in a one-line row.
-///
-/// A row that carries only `BUG · P1 · 85% · path` tells a reader nothing about
-/// what the finding IS, which is what turned a list of nine into nine identical
-/// rows. Returns an empty string when there is no body to summarize; callers
-/// fall back to the anchor.
-String reviewFindingSummary(String content) {
-  for (final rawLine in content.split('\n')) {
-    final line = rawLine
-        .replaceAll(RegExp(r'^\s*#{1,6}\s*'), '')
-        .replaceAll(RegExp(r'^\s*[-*+]\s+'), '')
-        .replaceAll(RegExp(r'[*_`]'), '')
-        .trim();
-    if (line.isNotEmpty) {
-      return line;
-    }
-  }
-  return '';
-}
+/// The finding's headline — see [reviewFindingHeadline].
+String reviewFindingSummary(String content) => reviewFindingHeadline(content);
 
 Color _kindAccent(
   DesignSystemTokens tokens,

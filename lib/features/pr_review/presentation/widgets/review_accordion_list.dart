@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_disagreement.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
@@ -384,6 +385,9 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
               workspaceId: workspace.id,
               spaceId: widget.spaceId,
               title: title,
+              // The space's review conversations are read-only; this one
+              // edits the worktree, commits and pushes.
+              mode: Mode.chat,
             );
         conversationId = conv.id;
       }

@@ -17,7 +17,6 @@ import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
-import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
 import 'package:cc_domain/features/meetings/domain/entities/voice_profile.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
@@ -227,7 +226,6 @@ class _FakeHost {
             ),
           ],
         });
-      case 'messaging.setSpaceMode':
       case 'messaging.addParticipant':
       case 'messaging.updateMessage':
       case 'messaging.deleteSpace':
@@ -1065,7 +1063,6 @@ class _FakeHost {
     'id': id,
     'name': name,
     'workspace_id': 'ws1',
-    'mode': 'chat',
     'provisioning_status': 'ready',
     'kind': 'topic',
     'created_at': '2026-01-01T00:00:00.000Z',
@@ -2633,7 +2630,6 @@ void main() {
     expect(spaces.single.id, 'c1');
     expect(spaces.single.name, 'general');
     expect(spaces.single.workspaceId, 'ws1');
-    expect(spaces.single.mode, Mode.chat);
 
     // watchSpacesByWorkspace resolves to the bound-workspace space stream.
     final scoped = await repo.watchSpacesByWorkspace('ws1').first;
@@ -2722,11 +2718,6 @@ void main() {
     expect(host.sentMessagingMutations.last['op'], 'messaging.updateMessage');
     expect(host.sentMessagingMutations.last['workspace_id'], 'ws1');
     expect(host.sentMessagingMutations.last['message_id'], 'm1');
-
-    await repo.setSpaceMode('ws1', 'c1', Mode.review);
-    expect(host.sentMessagingMutations.last['op'], 'messaging.setSpaceMode');
-    expect(host.sentMessagingMutations.last['workspace_id'], 'ws1');
-    expect(host.sentMessagingMutations.last['mode'], 'review');
 
     await repo.addParticipant('ws1', 'c1', 'a7');
     expect(host.sentMessagingMutations.last['op'], 'messaging.addParticipant');

@@ -1,16 +1,30 @@
 import 'package:cc_domain/cc_domain.dart' show RepoOpKind;
 import 'package:cc_domain/features/ide/domain/code_server_port.dart';
+import 'package:cc_harness/cc_harness.dart' show ActionClass;
 import 'package:cc_host/cc_host.dart';
 
-/// Embedded editor navigation and session release. File operations address a
-/// running code-server and return `{sent: bool}`, false when none runs for the
-/// worktree. `codeServer.close` releases one device-bound open reference.
-/// Like `codeServer.open`, every op is server-owner only: the editor runs as
-/// the server's OS user.
+/// Embedded editor navigation, warming, and session release. File operations
+/// address the workspace's running code-server and return `{sent: bool}`, false
+/// when none runs for the workspace. `codeServer.close` releases one
+/// device-bound open reference. Like `codeServer.open`, every op is
+/// server-owner only: the editor runs as the server's OS user.
 ///
 /// Spread from `buildRemoteRpcCatalog` (under its `fullClientOnly` gate) so
 /// the catalog freeze does not grow.
 List<RepoOp> buildCodeServerFileOps({required CodeServerPort codeServer}) => [
+  RepoOp(
+    name: 'codeServer.warm',
+    kind: RepoOpKind.mutate,
+    actionClasses: const {ActionClass.processSpawn},
+    serverAuthority: ServerAuthority.serverOwner,
+    handler: (ctx) async {
+      final status = await codeServer.warmWorkspace(
+        workspaceId: ctx.workspaceId!,
+        autoSave: ctx.args['auto_save'] as String? ?? 'afterDelay',
+      );
+      return {'status': status.name};
+    },
+  ),
   RepoOp(
     name: 'codeServer.close',
     kind: RepoOpKind.mutate,
@@ -21,7 +35,6 @@ List<RepoOp> buildCodeServerFileOps({required CodeServerPort codeServer}) => [
         workspaceId: ctx.workspaceId!,
         sessionId: ctx.args['session_id'] as String,
         deviceId: ctx.deviceId,
-        discardIfUnused: ctx.args['discard_if_unused'] == true,
       );
       return {'ok': true};
     },

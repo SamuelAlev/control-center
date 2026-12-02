@@ -10,6 +10,7 @@ import 'package:control_center/features/messaging/presentation/widgets/space_rou
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_group.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
+import 'package:control_center/features/messaging/providers/space_folder_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -21,11 +22,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 part 'conversations_sidebar_archived.dart';
+part 'conversations_sidebar_create_dialog.dart';
 
-/// The "Spaces" group rendered inline in the global app sidebar: the space
-/// list with its `+` action, empty hint and space rows. A separate
-/// consumer so space watches rebuild only this group, not the Work/Team/
-/// Knowledge groups.
+/// The space list rendered inline in the global app sidebar: the empty hint,
+/// the folders and space rows, and the collapsed agent-peer section. Its
+/// heading is [SpacesSidebarHeader], which the sidebar holds above the
+/// scrolling list so the actions never scroll away. A separate consumer so
+/// space watches rebuild only this group, not the Work/Team/Knowledge groups.
 ///
 /// Tapping a row navigates to that space ([spaceRoute]); the URL is the
 /// source of truth for the open space, so the row's active highlight follows
@@ -84,40 +87,8 @@ class _ConversationsSidebarSectionState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _SidebarSection(
-          label: l10n.spaces,
-          collapsible: false,
-          action: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // The archive sits LEFT of the `+`: shelving a space is the
-              // quieter, less frequent act, so it takes the outer slot and
-              // never pushes the creation affordance around.
-              CcIconButton(
-                icon: AppIcons.archive,
-                size: CcButtonSize.sm,
-                variant: CcButtonVariant.ghost,
-                tooltip: l10n.archivedSpaces,
-                onPressed: () => showArchivedSpacesDialog(context),
-              ),
-              CcIconButton(
-                icon: AppIcons.folder,
-                size: CcButtonSize.sm,
-                variant: CcButtonVariant.ghost,
-                tooltip: l10n.newSpaceFolder,
-                onPressed: workspaceId == null
-                    ? null
-                    : () => showNewSpaceFolderDialog(context, ref, workspaceId),
-              ),
-              CcIconButton(
-                icon: AppIcons.plus,
-                size: CcButtonSize.sm,
-                variant: CcButtonVariant.ghost,
-                tooltip: l10n.newSpace,
-                onPressed: () => showNewSpaceDialog(context, ref),
-              ),
-            ],
-          ),
+        // No heading here: [SpacesSidebarHeader] sits above the scroll area.
+        CcSidebarGroup(
           children: [
             if (humanSpaces.isEmpty) _EmptyHint(text: l10n.noSpacesYet),
             if (workspaceId != null)
@@ -152,12 +123,57 @@ class _ConversationsSidebarSectionState
   }
 }
 
-/// A labelled sidebar section: an eyebrow header carrying a
-/// trailing [action], above its [children].
-///
-/// When [collapsible], the label and a rotating chevron toggle the section
-/// (the agent-peer list starts collapsed). Spaces stay open: no caret, and
-/// the label does not toggle.
+/// The heading of the sidebar's space list: the "Spaces" label with the
+/// archive, new folder and new space actions. The sidebar holds it above the
+/// scrolling [ConversationsSidebarSection], so it stays put while the list
+/// scrolls under it.
+class SpacesSidebarHeader extends ConsumerWidget {
+  /// Creates a [SpacesSidebarHeader].
+  const SpacesSidebarHeader({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final workspaceId = ref.watch(activeWorkspaceIdProvider);
+    final l10n = AppLocalizations.of(context);
+    return _SectionHeader(
+      label: l10n.spaces,
+      action: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The archive sits LEFT of the `+`: shelving a space is the
+          // quieter, less frequent act, so it takes the outer slot and
+          // never pushes the creation affordance around.
+          CcIconButton(
+            icon: AppIcons.archive,
+            size: CcButtonSize.sm,
+            variant: CcButtonVariant.ghost,
+            tooltip: l10n.archivedSpaces,
+            onPressed: () => showArchivedSpacesDialog(context),
+          ),
+          CcIconButton(
+            icon: AppIcons.folder,
+            size: CcButtonSize.sm,
+            variant: CcButtonVariant.ghost,
+            tooltip: l10n.newSpaceFolder,
+            onPressed: workspaceId == null
+                ? null
+                : () => showNewSpaceFolderDialog(context, ref, workspaceId),
+          ),
+          CcIconButton(
+            icon: AppIcons.plus,
+            size: CcButtonSize.sm,
+            variant: CcButtonVariant.ghost,
+            tooltip: l10n.newSpace,
+            onPressed: () => showNewSpaceDialog(context, ref),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A collapsible sidebar section: a [_SectionHeader] whose label and rotating
+/// chevron toggle its [children] (the agent-peer list starts collapsed).
 ///
 /// [CcSidebarGroup] renders the same eyebrow + chevron treatment when
 /// `collapsible`, but has no slot for a trailing action, so the header is
@@ -167,18 +183,11 @@ class _SidebarSection extends StatefulWidget {
   const _SidebarSection({
     required this.label,
     required this.children,
-    this.action,
-    this.collapsible = true,
     this.initiallyExpanded = true,
   });
 
   final String label;
-  final Widget? action;
   final List<Widget> children;
-
-  /// Whether the header caret and label hide [children].
-  final bool collapsible;
-
   final bool initiallyExpanded;
 
   @override
@@ -192,93 +201,112 @@ class _SidebarSectionState extends State<_SidebarSection> {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.designSystem?.textTertiary;
-    final expanded = !widget.collapsible || _expanded;
-    final labelStyle = CcTypography.label.copyWith(color: color);
-    final labelText = Text(
-      widget.label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: labelStyle,
-    );
-    // No vertical padding of its own: this section is the whole scrolling body
-    // of the sidebar, so its edges meet the hairlines above and below, each of
-    // which already carries [AppSpacing.xs]. Its own air on top of that read as
-    // dead space at both ends of the list. Air BETWEEN stacked sections is the
-    // caller's to add.
+    // No vertical padding of its own: its edges meet the hairlines above and
+    // below, each of which already carries [AppSpacing.xs]. Air BETWEEN
+    // stacked sections is the caller's to add.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // While the sidebar's width animates the header (label + `+` +
-        // chevron) fades out — kept in the layout so the section height
-        // never jumps — and stops taking taps. The item bodies below fade
-        // their own labels.
-        Builder(
-          builder: (context) {
-            final transitioning =
-                CcSidebarScope.transitioningOf(context) ?? false;
-            return AnimatedOpacity(
-              opacity: transitioning ? 0 : 1,
-              duration: CcMotion.fast,
-              curve: CcMotion.standard,
-              child: IgnorePointer(
-                ignoring: transitioning,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 10),
-                  child: Row(
-                    children: [
-                      // A collapsible section's label is a wide hit target
-                      // for the toggle. Spaces is not: the label is text,
-                      // and the trailing action sits beside it with no caret.
-                      Expanded(
-                        child: widget.collapsible
-                            ? CcTappable(
-                                onPressed: _toggle,
-                                borderRadius: AppRadii.brSm,
-                                semanticLabel: widget.label,
-                                semanticExpanded: expanded,
-                                // Already the button's name.
-                                builder: (context, states) =>
-                                    ExcludeSemantics(child: labelText),
-                              )
-                            : labelText,
-                      ),
-                      // While transitioning the trailing widgets leave the
-                      // layout too (the faded header keeps only its
-                      // ellipsizing label): the `+` action and chevron are
-                      // fixed-width and would overflow the narrowing row.
-                      if (widget.action != null && !transitioning)
-                        widget.action!,
-                      if (widget.collapsible && !transitioning)
-                        _SectionChevron(
-                          expanded: expanded,
-                          onToggle: _toggle,
-                          color: color,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
+        _SectionHeader(
+          label: widget.label,
+          expanded: _expanded,
+          onToggle: _toggle,
         ),
-        // Collapsible sections animate their body; once open, CcCollapsible
-        // follows the group's height directly, so a card changing height
-        // inside never re-animates. Spaces stay open and skip the clip.
-        if (widget.collapsible)
-          CcCollapsible(
-            expanded: expanded,
-            child: CcSidebarGroup(children: widget.children),
-          )
-        else
-          CcSidebarGroup(children: widget.children),
+        // Once open, CcCollapsible follows the group's height directly, so a
+        // card changing height inside never re-animates.
+        CcCollapsible(
+          expanded: _expanded,
+          child: CcSidebarGroup(children: widget.children),
+        ),
       ],
     );
   }
 }
 
-/// The rotating disclosure chevron trailing a [_SidebarSection] header. Tapping
+/// The eyebrow header of a sidebar section: a label with an optional trailing
+/// [action].
+///
+/// With [onToggle], the label and a rotating chevron toggle the section.
+/// Without it (Spaces, which stays open) the label is plain text and there is
+/// no caret.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({
+    required this.label,
+    this.action,
+    this.expanded = true,
+    this.onToggle,
+  });
+
+  final String label;
+  final Widget? action;
+
+  /// Whether the section this heads is open. Only read with [onToggle].
+  final bool expanded;
+
+  /// Toggles the section; null when it does not collapse.
+  final VoidCallback? onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.designSystem?.textTertiary;
+    final onToggle = this.onToggle;
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: CcTypography.label.copyWith(color: color),
+    );
+    // While the sidebar's width animates the header (label + `+` + chevron)
+    // fades out — kept in the layout so the section height never jumps — and
+    // stops taking taps. The item bodies below fade their own labels.
+    final transitioning = CcSidebarScope.transitioningOf(context) ?? false;
+    return AnimatedOpacity(
+      opacity: transitioning ? 0 : 1,
+      duration: CcMotion.fast,
+      curve: CcMotion.standard,
+      child: IgnorePointer(
+        ignoring: transitioning,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 10),
+          child: Row(
+            children: [
+              // A collapsible section's label is a wide hit target for the
+              // toggle. Spaces is not: the label is text, and the trailing
+              // action sits beside it with no caret.
+              Expanded(
+                child: onToggle != null
+                    ? CcTappable(
+                        onPressed: onToggle,
+                        borderRadius: AppRadii.brSm,
+                        semanticLabel: label,
+                        semanticExpanded: expanded,
+                        // Already the button's name.
+                        builder: (context, states) =>
+                            ExcludeSemantics(child: labelText),
+                      )
+                    : labelText,
+              ),
+              // While transitioning the trailing widgets leave the layout too
+              // (the faded header keeps only its ellipsizing label): the `+`
+              // action and chevron are fixed-width and would overflow the
+              // narrowing row.
+              if (action != null && !transitioning) action!,
+              if (onToggle != null && !transitioning)
+                _SectionChevron(
+                  expanded: expanded,
+                  onToggle: onToggle,
+                  color: color,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The rotating disclosure chevron trailing a collapsible [_SectionHeader]. Tapping
 /// it toggles the section — a sibling affordance to the tappable label — and it
 /// rotates to point right when collapsed, matching the Tickets accordion and
 /// [CcSidebarGroup]'s collapsible header.
@@ -304,23 +332,23 @@ class _SectionChevron extends StatelessWidget {
     // keyboard and to assistive technology.
     return ExcludeSemantics(
       child: MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onToggle,
-        child: SizedBox(
-          width: kCcSidebarItemExtent,
-          height: kCcSidebarItemExtent,
-          child: Center(
-            child: AnimatedRotation(
-              duration: CcMotion.resolveToggle(context, CcMotion.moderate),
-              curve: CcMotion.standard,
-              turns: expanded ? 0 : -0.25,
-              child: Icon(AppIcons.chevronDown, size: 14, color: color),
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onToggle,
+          child: SizedBox(
+            width: kCcSidebarItemExtent,
+            height: kCcSidebarItemExtent,
+            child: Center(
+              child: AnimatedRotation(
+                duration: CcMotion.resolveToggle(context, CcMotion.moderate),
+                curve: CcMotion.standard,
+                turns: expanded ? 0 : -0.25,
+                child: Icon(AppIcons.chevronDown, size: 14, color: color),
+              ),
             ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -360,16 +388,26 @@ Future<void> showNewSpaceDialog(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) {
     return;
   }
+  // Read before the dialog: creating the space can rebuild the sidebar under
+  // this ref.
+  final folders = ref.read(spaceFoldersProvider(workspaceId));
+  final lastFolderId = ref.read(lastSpaceFolderProvider(workspaceId));
+  final folderActions = ref.read(spaceFolderActionsProvider(workspaceId));
+  final service = ref.read(messagingServiceProvider);
   final result = await showCcDialog<_SpaceSpec>(
     context: context,
     presentation: CcDialogPresentation.immediate,
-    builder: (_) => _CreateSpaceDialog(agents: agents, repos: repos),
+    builder: (_) => _CreateSpaceDialog(
+      agents: agents,
+      repos: repos,
+      folders: folders,
+      initialFolderId: lastFolderId,
+    ),
   );
   if (result == null || result.name.isEmpty) {
     return;
   }
 
-  final service = ref.read(messagingServiceProvider);
   final space = await service.createSpace(
     workspaceId,
     result.name,
@@ -380,6 +418,18 @@ Future<void> showNewSpaceDialog(BuildContext context, WidgetRef ref) async {
   // the source of truth, so navigation drives the selection.
   if (context.mounted) {
     GoRouter.of(context).go(spaceRoute(workspaceId, space.id));
+  }
+  // Without folders the dialog offered no choice, so there is nothing to file
+  // or remember.
+  if (folders.isEmpty) {
+    return;
+  }
+  final folderId = result.folderId;
+  if (folderId != null) {
+    await folderActions.move(space.id, folderId);
+  }
+  if (folderId != lastFolderId) {
+    await folderActions.rememberLast(folderId);
   }
 }
 
@@ -397,135 +447,6 @@ class _EmptyHint extends StatelessWidget {
           color: context.designSystem?.textTertiary,
         ),
       ),
-    );
-  }
-}
-
-class _SpaceSpec {
-  const _SpaceSpec({
-    required this.name,
-    required this.agentIds,
-    required this.repoIds,
-  });
-
-  final String name;
-  final List<String> agentIds;
-
-  /// The repos this space provisions worktrees for. Null means "all workspace
-  /// repos" (the provisioner's default); an EMPTY list means the space checks
-  /// out no repos at all (every repo deselected).
-  final List<String>? repoIds;
-}
-
-class _CreateSpaceDialog extends StatefulWidget {
-  const _CreateSpaceDialog({required this.agents, required this.repos});
-
-  final List<Agent> agents;
-  final List<Repo> repos;
-
-  @override
-  State<_CreateSpaceDialog> createState() => _CreateSpaceDialogState();
-}
-
-class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
-  final _nameController = TextEditingController();
-  final Set<String> _selectedIds = {};
-
-  /// Repos to provision. Defaults to ALL workspace repos so the space behaves
-  /// like before selection existed; the user narrows it here.
-  late final Set<String> _selectedRepoIds = {
-    for (final r in widget.repos) r.id,
-  };
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    // Offered whenever the workspace has any repo: even with a single repo
-    // there is a real choice — deselecting it creates a repo-less space.
-    final showRepoPicker = widget.repos.isNotEmpty;
-    return CcDialog(
-      title: l10n.newSpace,
-      content: SizedBox(
-        width: 320,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CcTextField(controller: _nameController, hintText: l10n.spaceName),
-            const SizedBox(height: 12),
-            CcMultiSelect<String>(
-              values: _selectedIds,
-              hintText: l10n.addAgents,
-              options: widget.agents
-                  .map(
-                    (agent) =>
-                        CcSelectOption(value: agent.id, label: agent.name),
-                  )
-                  .toList(),
-              onChanged: (next) => setState(
-                () => _selectedIds
-                  ..clear()
-                  ..addAll(next),
-              ),
-            ),
-            if (showRepoPicker) ...[
-              const SizedBox(height: 12),
-              CcMultiSelect<String>(
-                values: _selectedRepoIds,
-                hintText: l10n.spaceReposHint,
-                options: widget.repos
-                    .map(
-                      (repo) =>
-                          CcSelectOption(value: repo.id, label: repo.fullName),
-                    )
-                    .toList(),
-                onChanged: (next) => setState(
-                  () => _selectedRepoIds
-                    ..clear()
-                    ..addAll(next),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      actions: [
-        CcButton(
-          onPressed: () => Navigator.of(context).pop(),
-          variant: CcButtonVariant.secondary,
-          child: Text(l10n.cancel),
-        ),
-        CcButton(
-          onPressed: () {
-            final name = _nameController.text.trim();
-            if (name.isEmpty) {
-              return;
-            }
-            // Persist the selection only when it's a real subset: selecting
-            // all (or the no-repo workspace) means null = "all repos", which
-            // also follows repos added to the workspace later. An explicitly
-            // emptied selection stays an empty list — a space with nothing
-            // checked out.
-            final repoIds = _selectedRepoIds.length == widget.repos.length
-                ? null
-                : _selectedRepoIds.toList();
-            Navigator.of(context).pop(
-              _SpaceSpec(
-                name: name,
-                agentIds: _selectedIds.toList(),
-                repoIds: repoIds,
-              ),
-            );
-          },
-          child: Text(l10n.create),
-        ),
-      ],
     );
   }
 }

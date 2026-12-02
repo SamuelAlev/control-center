@@ -1,8 +1,8 @@
 ---
 title: Usar espaços
-description: Crie espaços, defina o modo deles, gerencie participantes e autonomia e abra conversas e tópicos.
+description: Crie espaços, defina o modo de uma conversa, gerencie participantes e autonomia e abra conversas e tópicos.
 slug: pt-BR/manual/guias/espacos
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Este guia mostra como usar espaços. Um **espaço** é a superfície de mensagens do
@@ -43,9 +43,9 @@ composer, você pode alcançar qualquer uma delas com `/skill:<repo>:<name>`. Ve
 A superfície fica em `/workspaces/<id>/spaces`, e um único espaço em
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Definir o modo do espaço
+## Definir o modo de uma conversa
 
-Um novo espaço começa no modo padrão. Altere-o pela **lista suspensa de modo** na
+Uma nova conversa começa no modo padrão. Altere-o pela **lista suspensa de modo** na
 extremidade esquerda da barra de ferramentas do composer — não pela caixa de
 diálogo de criação (que não tem campo de modo) nem pelo cabeçalho do espaço.
 
@@ -58,11 +58,9 @@ diálogo de criação (que não tem campo de modo) nem pelo cabeçalho do espaç
 Shift+Tab alterna entre o modo plano e o modo agente sem abrir a lista suspensa.
 
 Um quarto modo, **review**, existe, mas não é oferecido na lista suspensa — ele é
-aplicado automaticamente a espaços de revisão de PR.
+aplicado automaticamente às conversas de revisão de uma pull request.
 
-O modo fica armazenado no espaço, então o mesmo agente pode estar em modo plano
-em um espaço e em modo agente em outro. Toda conversa dentro de um espaço
-compartilha o modo desse espaço.
+O modo fica armazenado na conversa, então o mesmo agente pode estar em modo plano em uma conversa e em modo agente em outra, no mesmo espaço. A lista suspensa altera apenas a conversa cujo composer você está usando.
 
 :::caution[Fique atento ao badge de imposição]
 Um badge aparece ao lado da lista suspensa de modo quando os agentes do espaço
@@ -107,8 +105,8 @@ aba do editor e cria uma conversa sem título, sem nenhum prompt de título — 
 agente Content synthesizer a nomeia a partir da primeira mensagem. Use uma para rodar
 trabalho em paralelo com o mesmo agente e a mesma worktree.
 
-Cada conversa mantém seu próprio histórico de mensagens e suas próprias sessões
-de agente, ao mesmo tempo que compartilha as worktrees do espaço e o modo dele.
+Cada conversa mantém seu próprio histórico de mensagens, suas próprias sessões
+de agente e seu próprio modo, ao mesmo tempo que compartilha as worktrees do espaço.
 Fechar uma aba a oculta; **Arquivar conversa** (na linha da barra lateral ou no
 menu de contexto da aba de chat) arquiva apenas aquela conversa.
 

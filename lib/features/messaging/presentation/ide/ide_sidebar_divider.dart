@@ -30,8 +30,17 @@ class IdeSidebarDivider extends StatefulWidget {
   /// Reports each drag's physical horizontal delta.
   final ValueChanged<double> onDrag;
 
-  /// Width of the invisible pointer hit area centered on the seam.
+  /// Width of the invisible pointer hit area.
   final double hitSize;
+
+  /// The hairline's width while hovered, dragged or focused.
+  static const double _activeWidth = 2;
+
+  /// How far the hit area reaches back from the seam over the editor: half the
+  /// active hairline. The rest lies over the sidebar, so the editor's trailing
+  /// scrollbar stays reachable. Position the divider's start edge this far
+  /// before the seam.
+  static const double startOverlap = _activeWidth / 2;
 
   @override
   State<IdeSidebarDivider> createState() => _IdeSidebarDividerState();
@@ -140,7 +149,7 @@ class _IdeSidebarDividerState extends State<IdeSidebarDivider> {
     final line = AnimatedContainer(
       duration: CcMotion.resolve(context, CcMotion.fast),
       curve: CcMotion.standard,
-      width: active ? 2 : 1,
+      width: active ? IdeSidebarDivider._activeWidth : 1,
       color: active ? widget.activeColor : widget.color,
     );
     // Touch the tracker so the first key press of a session is seen.
@@ -171,8 +180,17 @@ class _IdeSidebarDividerState extends State<IdeSidebarDivider> {
         },
         child: SizedBox(
           width: widget.hitSize,
-          child: Center(
-            child: SizedBox(height: double.infinity, child: line),
+          // Centered in a slot as wide as the active line, pinned to the
+          // start edge: the line's center is [startOverlap] in, on the seam.
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox(
+              width: IdeSidebarDivider._activeWidth,
+              height: double.infinity,
+              child: Center(
+                child: SizedBox(height: double.infinity, child: line),
+              ),
+            ),
           ),
         ),
       ),

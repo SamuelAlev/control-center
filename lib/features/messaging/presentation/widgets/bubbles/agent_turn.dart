@@ -1,5 +1,6 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
+import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/app_fonts.dart';
 import 'package:control_center/core/utils/money_format.dart';
@@ -10,6 +11,10 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/b
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/focusable_bubble.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/live_transcript_controller.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
+import 'package:control_center/features/messaging/presentation/widgets/bubbles/turn_findings_chip.dart';
+import 'package:control_center/features/messaging/presentation/widgets/work/work_kind_text.dart';
+import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
+import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -42,6 +47,10 @@ class AgentTurn extends ConsumerStatefulWidget {
     this.collapseHeader = false,
     this.inlineMessages = const [],
     this.canRetry = false,
+    this.canRevert = true,
+    this.wakeMessage,
+    this.reviewFindings = const [],
+    this.legacyFindingTraces = const {},
     this.onStartThread,
   });
 
@@ -61,6 +70,19 @@ class AgentTurn extends ConsumerStatefulWidget {
   /// Whether a failed turn offers Retry: the feed's answer to "would the
   /// server still retry this one" (`MessageItem.canRetry`).
   final bool canRetry;
+
+  /// Whether the rail offers "revert to here". False for the conversation's
+  /// newest row, which has nothing after it to revert.
+  final bool canRevert;
+
+  /// Delivered wake row paired to this turn, rendered inline in the header.
+  final Message? wakeMessage;
+
+  /// Review findings (`reviewNode`) produced in this turn, summarized in the footer.
+  final List<Message> reviewFindings;
+
+  /// Legacy finding status traces keyed by finding message id.
+  final Map<String, String> legacyFindingTraces;
 
   /// Hover-rail "start thread" affordance (opens a conversation anchored to
   /// this message). Null hides the action.
@@ -210,8 +232,9 @@ class _AgentTurnState extends ConsumerState<AgentTurn> {
           messageId: message.id,
           spaceId: message.spaceId,
           copyText: message.content,
-          canRevert: true,
+          canRevert: widget.canRevert,
           onStartThread: widget.onStartThread,
+          inlineRail: true,
           // Fill the conversation column so CrossAxisAlignment.start anchors
           // the turn to the left edge even when it has no body yet (just the
           // name header + trailer). Without this the Column shrink-wraps to its
@@ -225,6 +248,7 @@ class _AgentTurnState extends ConsumerState<AgentTurn> {
                 AgentTurnHeader(
                   message: message,
                   collapseHeader: widget.collapseHeader,
+                  wakeMessage: widget.wakeMessage,
                 ),
                 // Only the body area rebuilds on structural stream changes
                 // (and, per delta, only the open row inside TranscriptFlow) —
@@ -236,6 +260,8 @@ class _AgentTurnState extends ConsumerState<AgentTurn> {
                   listed: widget.message,
                   shown: message,
                   canRetry: widget.canRetry,
+                  reviewFindings: widget.reviewFindings,
+                  legacyFindingTraces: widget.legacyFindingTraces,
                 ),
               ],
             ),
@@ -406,25 +432,25 @@ class _AgentTrailer extends StatelessWidget {
       ),
     );
     final meta = _composeMeta(message);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: Row(
-        children: [
-          AppTimestamp(
-            dateTime: message.createdAt,
-            child: Text(formatTime(message.createdAt), style: style),
-          ),
-          if (meta.isNotEmpty)
-            Flexible(
-              child: Text(
-                meta,
-                style: style,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+    // Shrink-wrapped: the line shares a wrapping row with the turn's actions,
+    // and takes only the width its text needs.
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AppTimestamp(
+          dateTime: message.createdAt,
+          child: Text(formatTime(message.createdAt), style: style),
+        ),
+        if (meta.isNotEmpty)
+          Flexible(
+            child: Text(
+              meta,
+              style: style,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 
@@ -468,7 +494,12 @@ class _AgentTrailer extends StatelessWidget {
     if (tokens < 1000) {
       return '$tokens tok';
     }
+    // Millions past 1M: "5632.5k" makes the reader count digits.
+    if (tokens >= 1000000) {
+      final m = tokens / 1000000;
+      return '${m.toStringAsFixed(m >= 100 ? 0 : 1)}M tok';
+    }
     final k = tokens / 1000;
-    return '${k.toStringAsFixed(k % 1 == 0 ? 0 : 1)}k tok';
+    return '${k.toStringAsFixed(k % 1 == 0 || k >= 100 ? 0 : 1)}k tok';
   }
 }

@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:control_center/di/providers.dart';
@@ -101,7 +102,12 @@ Future<String> _emptyOrNewConversation(
   }
   final created = await ref
       .read(conversationRepositoryProvider)
-      .create(workspaceId: workspaceId, spaceId: spaceId, title: '');
+      .create(
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        title: '',
+        mode: Mode.chat,
+      );
   return created.id;
 }
 

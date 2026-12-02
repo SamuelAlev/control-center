@@ -157,7 +157,7 @@ class _CcMenuRow extends StatelessWidget {
                     width: 16,
                     child: item.selected
                         ? Icon(CcIcons.check, size: 14, color: checkColor)
-                        : null,
+                        : item.marker,
                   ),
                   AppSpacing.hGapSm,
                 ],

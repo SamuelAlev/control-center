@@ -2,7 +2,7 @@
 title: "Ciclo de vida del despacho de agentes"
 description: "Qué ocurre entre la llegada de un mensaje y el cierre de un registro de ejecución: el montaje del prompt, los worktrees, la identidad, qué delimita una ejecución y cómo se registra su resultado con honestidad."
 slug: es-ES/manual/conceptos/ciclo-de-vida-del-despacho
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Qué es un despacho
@@ -50,7 +50,7 @@ El prompt se construye por capas, y cada una es una sección etiquetada:
 El prompt por capas comienza con un bloque de contexto, así que no empieza con una barra. Los comandos se analizan literalmente a partir del mensaje del usuario y después se recortan de la cola del prompt por capas para que todas las capas de contexto sobrevivan.
 :::
 
-Los comandos se reparten entre dos sitios. `/todo` y `/compact` se interceptan en el compositor y nunca se persisten deliberadamente como mensajes ni se envían al agente; persistir `/compact` retrasaría un turno el corte de compactación y ensuciaría la transcripción. `/plan` se trata en ambos: el compositor cambia el modo del espacio, que es lo que hace que la superficie de herramientas, el preajuste de las barandillas y el prompt concuerden en este turno y en todos los siguientes. `/goal`, `/loop` y `/skill:<name>` se gestionan dentro de la propia ejecución y solo en el arnés integrado: `/goal` y `/loop` inician trabajo autónomo con un presupuesto de coste, y un nombre con el prefijo `skill:` se busca como una skill cuyo cuerpo `SKILL.md` se convierte en la directiva del turno. El espacio de nombres mantiene separados ambos vocabularios: una skill solo se alcanza como `/skill:<name>`, así que una integrada nunca eclipsa a una skill llamada `plan` o `compact`. Un nombre no reconocido simplemente pasa como texto sin formato.
+Los comandos se reparten entre dos sitios. `/todo` y `/compact` se interceptan en el compositor y nunca se persisten deliberadamente como mensajes ni se envían al agente; persistir `/compact` retrasaría un turno el corte de compactación y ensuciaría la transcripción. `/plan` se trata en ambos: el compositor cambia el modo de la conversación, que es lo que hace que la superficie de herramientas, el preajuste de las barandillas y el prompt concuerden en este turno y en todos los siguientes. `/goal`, `/loop` y `/skill:<name>` se gestionan dentro de la propia ejecución y solo en el arnés integrado: `/goal` y `/loop` inician trabajo autónomo con un presupuesto de coste, y un nombre con el prefijo `skill:` se busca como una skill cuyo cuerpo `SKILL.md` se convierte en la directiva del turno. El espacio de nombres mantiene separados ambos vocabularios: una skill solo se alcanza como `/skill:<name>`, así que una integrada nunca eclipsa a una skill llamada `plan` o `compact`. Un nombre no reconocido simplemente pasa como texto sin formato.
 
 ## Aprovisionamiento del worktree
 

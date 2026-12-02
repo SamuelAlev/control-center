@@ -87,7 +87,7 @@ class SearchToolBm25 extends McpTool {
         'type': 'string',
         'description': 'Your agent id (auto-injected; used for callability).',
       },
-      'space_id': {
+      'conversation_id': {
         'type': 'string',
         'description':
             'The conversation id (auto-injected; used for callability).',
@@ -114,7 +114,7 @@ class SearchToolBm25 extends McpTool {
     final definitions = _catalog.allToolDefinitions();
     final index = _indexFor(definitions);
     final agentId = arguments['agent_id'];
-    final spaceId = arguments['space_id'];
+    final conversationId = arguments['conversation_id'];
     final workspaceId = arguments['workspace_id'];
     // The index covers the shared catalogue; `repl` is dropped from the hits
     // for a caller that cannot run scripts (one extra hit asked for keeps
@@ -132,7 +132,7 @@ class SearchToolBm25 extends McpTool {
 
     // Resolve the caller's conversation mode ONCE, then classify each hit
     // in-memory (avoids a DB round-trip per hit).
-    // The space whose mode classifies each hit lives in one workspace's
+    // The conversation whose mode classifies each hit lives in one workspace's
     // database, so without a workspace there is no mode and every hit reports as
     // callable. Honest for a search aid: each tool enforces its own workspace and
     // gate when invoked.
@@ -140,7 +140,7 @@ class SearchToolBm25 extends McpTool {
         ? await _modeGuard?.resolveMode(
             workspaceId: workspaceId,
             agentId: agentId is String ? agentId : null,
-            spaceId: spaceId is String ? spaceId : null,
+            conversationId: conversationId is String ? conversationId : null,
           )
         : null;
 

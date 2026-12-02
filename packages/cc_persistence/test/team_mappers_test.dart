@@ -96,19 +96,22 @@ void main() {
     });
   });
 
-  group('teamMemberToCompanion', () {
+  group('teamMemberToTupleCompanion', () {
     test(
       'converts TeamMember with role serialization',
       timeout: const Timeout.factor(2),
       () {
-        final companion = teamMemberToCompanion(memberEntity);
+        final companion = teamMemberToTupleCompanion('ws-1', memberEntity);
 
-        expect(companion.teamId, isA<Value<String>>());
-        expect(companion.teamId.value, 'team-1');
-        expect(companion.agentId, isA<Value<String>>());
-        expect(companion.agentId.value, 'agent-42');
-        expect(companion.role, isA<Value<String>>());
-        expect(companion.role.value, 'leader');
+        expect(companion.workspaceId.value, 'ws-1');
+        expect(companion.objectType.value, 'team');
+        expect(companion.objectId, isA<Value<String>>());
+        expect(companion.objectId.value, 'team-1');
+        expect(companion.subjectType.value, 'agent');
+        expect(companion.subjectId, isA<Value<String>>());
+        expect(companion.subjectId.value, 'agent-42');
+        expect(companion.relation, isA<Value<String>>());
+        expect(companion.relation.value, 'leader');
       },
     );
 
@@ -116,24 +119,33 @@ void main() {
       'serializes default member role as "member"',
       timeout: const Timeout.factor(2),
       () {
-        final companion = teamMemberToCompanion(memberEntityDefault);
+        final companion = teamMemberToTupleCompanion(
+          'ws-1',
+          memberEntityDefault,
+        );
 
-        expect(companion.role.value, 'member');
+        expect(companion.relation.value, 'member');
       },
     );
   });
 
-  group('teamMemberFromRow', () {
+  group('teamMemberFromTuple', () {
     test(
       'reconstructs TeamMember with role deserialization',
       timeout: const Timeout.factor(2),
       () {
-        const row = TeamMembersTableData(
-          teamId: 'team-1',
-          agentId: 'agent-42',
-          role: 'leader',
+        final row = RebacTuplesTableData(
+          workspaceId: 'ws-1',
+          objectType: 'team',
+          objectId: 'team-1',
+          relation: 'leader',
+          subjectType: 'agent',
+          subjectId: 'agent-42',
+          subjectRelation: '',
+          grantedBy: null,
+          createdAt: DateTime.utc(2026),
         );
-        final member = teamMemberFromRow(row);
+        final member = teamMemberFromTuple(row);
 
         expect(member.teamId, 'team-1');
         expect(member.agentId, 'agent-42');
@@ -142,12 +154,18 @@ void main() {
     );
 
     test('deserializes "member" role', timeout: const Timeout.factor(2), () {
-      const row = TeamMembersTableData(
-        teamId: 'team-1',
-        agentId: 'agent-99',
-        role: 'member',
+      final row = RebacTuplesTableData(
+        workspaceId: 'ws-1',
+        objectType: 'team',
+        objectId: 'team-1',
+        relation: 'member',
+        subjectType: 'agent',
+        subjectId: 'agent-99',
+        subjectRelation: '',
+        grantedBy: null,
+        createdAt: DateTime.utc(2026),
       );
-      final member = teamMemberFromRow(row);
+      final member = teamMemberFromTuple(row);
 
       expect(member.role, TeamMemberRole.member);
     });
@@ -156,12 +174,18 @@ void main() {
       'falls back to member for unknown role strings',
       timeout: const Timeout.factor(2),
       () {
-        const row = TeamMembersTableData(
-          teamId: 'team-1',
-          agentId: 'agent-77',
-          role: 'garbage',
+        final row = RebacTuplesTableData(
+          workspaceId: 'ws-1',
+          objectType: 'team',
+          objectId: 'team-1',
+          relation: 'garbage',
+          subjectType: 'agent',
+          subjectId: 'agent-77',
+          subjectRelation: '',
+          grantedBy: null,
+          createdAt: DateTime.utc(2026),
         );
-        final member = teamMemberFromRow(row);
+        final member = teamMemberFromTuple(row);
 
         expect(member.role, TeamMemberRole.member);
       },
@@ -237,11 +261,11 @@ void main() {
           role: TeamMemberRole.leader,
         );
 
-        final companion = teamMemberToCompanion(original);
-        await db.into(db.teamMembersTable).insert(companion);
+        final companion = teamMemberToTupleCompanion('ws-1', original);
+        await db.into(db.rebacTuplesTable).insert(companion);
 
-        final row = await db.select(db.teamMembersTable).getSingle();
-        final restored = teamMemberFromRow(row);
+        final row = await db.select(db.rebacTuplesTable).getSingle();
+        final restored = teamMemberFromTuple(row);
 
         expect(restored.teamId, original.teamId);
         expect(restored.agentId, original.agentId);
@@ -260,11 +284,11 @@ void main() {
         await seedAgent(db, 'rt-agent-2');
         final original = TeamMember(teamId: 'rt-team', agentId: 'rt-agent-2');
 
-        final companion = teamMemberToCompanion(original);
-        await db.into(db.teamMembersTable).insert(companion);
+        final companion = teamMemberToTupleCompanion('ws-1', original);
+        await db.into(db.rebacTuplesTable).insert(companion);
 
-        final row = await db.select(db.teamMembersTable).getSingle();
-        final restored = teamMemberFromRow(row);
+        final row = await db.select(db.rebacTuplesTable).getSingle();
+        final restored = teamMemberFromTuple(row);
 
         expect(restored.role, TeamMemberRole.member);
       },

@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_palette.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_filter_controls.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_code_owner_shield.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_tree_filter_bar.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_tree_row_name.dart';
+import 'package:control_center/features/pr_review/providers/pr_code_owners_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/ready_auto_scroll.dart';
@@ -11,10 +14,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
-
-/// Horizontal inset of the file-tree filter field. The Diff toolbar uses the
-/// same value so the Tree chip left-aligns with the input below it.
-const double kPrDiffTreeFilterInset = 6;
 
 /// Collapsible left sidebar listing changed files in a directory tree.
 /// Clicking a file leaf invokes [onSelectFile] with the file's index in the
@@ -75,6 +74,13 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
   /// status (added / modified / removed / renamed).
   String? _statusFilter;
 
+  /// Whether only the files the viewer is a code owner of are shown. Applies
+  /// only while [_ownership] is known.
+  bool _ownedOnly = false;
+
+  /// The viewer's code ownership from the nearest [PrCodeOwnershipScope].
+  PrViewerCodeOwnership? _ownership;
+
   /// Local scroll controller so the tree's [ListView] doesn't inherit the
   /// page's [PrimaryScrollController] — scrolling the diff and scrolling
   /// the tree must be independent.
@@ -96,6 +102,7 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
   List<DiffTreeNode>? _filteredCacheRoots;
   String? _filteredCacheFilter;
   String? _filteredCacheStatus;
+  PrViewerCodeOwnership? _filteredCacheOwnership;
 
   List<_FlatRowSpec>? _flatCache;
   List<DiffTreeNode>? _flatCacheFiltered;
@@ -124,6 +131,15 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
   /// (e.g. while the PR header measures its async sidebar), so nothing usable
   /// is hidden.
   static const double _minPanelHeight = 96;
+
+  /// The ownership to filter by, or null when the owned-only filter is off.
+  PrViewerCodeOwnership? get _ownedFilter => _ownedOnly ? _ownership : null;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _ownership = PrCodeOwnershipScope.maybeOf(context);
+  }
 
   @override
   void dispose() {
@@ -335,11 +351,14 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _FilterBar(
+              PrDiffTreeFilterBar(
                 roots: widget.roots,
                 onChanged: _onFilterChanged,
                 statusFilter: _statusFilter,
                 onStatusFilterChanged: (s) => setState(() => _statusFilter = s),
+                ownership: _ownership,
+                ownedOnly: _ownedOnly,
+                onOwnedOnlyChanged: (v) => setState(() => _ownedOnly = v),
                 onOpenSearch: widget.onOpenSearch,
               ),
               const CcDivider(),
@@ -432,6 +451,7 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
     if (identical(_filteredCacheRoots, roots) &&
         _filteredCacheFilter == _filter &&
         _filteredCacheStatus == _statusFilter &&
+        identical(_filteredCacheOwnership, _ownedFilter) &&
         _filteredCache != null) {
       return _filteredCache!;
     }
@@ -440,6 +460,7 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
     _filteredCacheRoots = roots;
     _filteredCacheFilter = _filter;
     _filteredCacheStatus = _statusFilter;
+    _filteredCacheOwnership = _ownedFilter;
     return out;
   }
 
@@ -478,7 +499,7 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
   /// dropped. Single-child collapse already happens in [buildDiffFileTree],
   /// so this just filters and propagates counts.
   List<DiffTreeNode> _applyFilters(List<DiffTreeNode> roots) {
-    if (_filter.isEmpty && _statusFilter == null) {
+    if (_filter.isEmpty && _statusFilter == null && _ownedFilter == null) {
       return roots;
     }
 
@@ -494,13 +515,14 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
 
   DiffTreeNode? _filterNode(DiffTreeNode node) {
     if (!node.isDirectory) {
-      // Leaf — keep if it matches both filters.
+      // Leaf — keep if it matches every filter.
       final matchesText =
           _filter.isEmpty ||
           node.path.toLowerCase().contains(_filter.toLowerCase());
       final matchesStatus =
           _statusFilter == null || node.status == _statusFilter;
-      return (matchesText && matchesStatus) ? node : null;
+      final matchesOwner = _ownedFilter?.owns(node.path) ?? true;
+      return (matchesText && matchesStatus && matchesOwner) ? node : null;
     }
     final keptChildren = <DiffTreeNode>[];
     for (final c in node.children) {
@@ -538,207 +560,6 @@ class _FlatRowSpec {
   const _FlatRowSpec({required this.node, required this.depth});
   final DiffTreeNode node;
   final int depth;
-}
-
-class _FilterBar extends StatefulWidget {
-  const _FilterBar({
-    required this.roots,
-    required this.onChanged,
-    required this.statusFilter,
-    required this.onStatusFilterChanged,
-    this.onOpenSearch,
-  });
-
-  /// The unfiltered tree, counted per status for the menu rows.
-  final List<DiffTreeNode> roots;
-  final ValueChanged<String> onChanged;
-  final String? statusFilter;
-  final ValueChanged<String?> onStatusFilterChanged;
-  final VoidCallback? onOpenSearch;
-
-  @override
-  State<_FilterBar> createState() => _FilterBarState();
-}
-
-class _FilterBarState extends State<_FilterBar> {
-  final _ctrl = TextEditingController();
-
-  /// Drives the status menu from the in-field trigger (itself a button, so
-  /// the menu must not wrap it in a second tappable).
-  final _statusMenu = CcOverlayController();
-
-  /// File count per status, recounted only when the tree itself changes.
-  Map<String, int>? _statusCounts;
-  List<DiffTreeNode>? _statusCountsRoots;
-
-  @override
-  void dispose() {
-    _statusMenu.dispose();
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  Map<String, int> _countsFor(List<DiffTreeNode> roots) {
-    final cached = _statusCounts;
-    if (cached != null && identical(_statusCountsRoots, roots)) {
-      return cached;
-    }
-    final counts = <String, int>{};
-    void walk(List<DiffTreeNode> nodes) {
-      for (final node in nodes) {
-        if (node.isDirectory) {
-          walk(node.children);
-        } else {
-          counts[node.status] = (counts[node.status] ?? 0) + 1;
-        }
-      }
-    }
-
-    walk(roots);
-    _statusCountsRoots = roots;
-    return _statusCounts = counts;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens =
-        context.designSystem ??
-        (Theme.of(context).brightness == Brightness.dark
-            ? DesignSystemTokens.dark()
-            : DesignSystemTokens.light());
-    final l10n = AppLocalizations.of(context);
-    final palette = DiffPalette.of(context);
-    final counts = _countsFor(widget.roots);
-    final number = NumberFormat.decimalPattern(l10n.localeName);
-    final selected = widget.statusFilter;
-
-    CcMenuItem statusItem(String status, String label, Color dot) {
-      final count = counts[status] ?? 0;
-      // A status with no files filters to nothing; it stays reachable only
-      // while it is the applied one, so it can still be seen and cleared.
-      final enabled = count > 0 || selected == status;
-      return CcMenuItem(
-        label: label,
-        selected: selected == status,
-        enabled: enabled,
-        trailing: number.format(count),
-        leading: (_) =>
-            _StatusDot(color: enabled ? dot : dot.withValues(alpha: 0.38)),
-        onSelected: () => widget.onStatusFilterChanged(status),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        kPrDiffTreeFilterInset,
-        6,
-        kPrDiffTreeFilterInset,
-        5,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: CcTextField(
-              controller: _ctrl,
-              size: CcTextFieldSize.sm,
-              hintText: l10n.filterFilesHint,
-              onChanged: widget.onChanged,
-              prefix: Icon(
-                AppIcons.listFilter,
-                size: 13,
-                color: tokens.textTertiary,
-              ),
-              suffix: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PrFieldClearButton(
-                    controller: _ctrl,
-                    onCleared: () => widget.onChanged(''),
-                  ),
-                  CcMenu(
-                    controller: _statusMenu,
-                    toggleOnTargetTap: false,
-                    targetAnchor: AlignmentDirectional.bottomEnd,
-                    followerAnchor: AlignmentDirectional.topEnd,
-                    minWidth: 200,
-                    semanticLabel: l10n.prFilterCategoryStatus,
-                    items: [
-                      CcMenuItem(
-                        label: l10n.all,
-                        selected: selected == null,
-                        trailing: number.format(
-                          counts.values.fold<int>(0, (a, b) => a + b),
-                        ),
-                        // Empty slot so "All" lines up with the dotted rows.
-                        leading: (_) => const SizedBox(width: 16),
-                        onSelected: () => widget.onStatusFilterChanged(null),
-                      ),
-                      const CcMenuItem.divider(),
-                      statusItem('added', l10n.added, palette.additionAccent),
-                      statusItem(
-                        'modified',
-                        l10n.modified,
-                        palette.modifiedAccent,
-                      ),
-                      statusItem(
-                        'removed',
-                        l10n.removed,
-                        palette.deletionAccent,
-                      ),
-                      statusItem('renamed', l10n.renamed, tokens.textTertiary),
-                    ],
-                    target: ListenableBuilder(
-                      listenable: _statusMenu,
-                      builder: (context, _) => PrSuffixIconButton(
-                        icon: AppIcons.slidersHorizontal,
-                        tooltip: l10n.prFilterCategoryStatus,
-                        // Lit while a status is applied, so a filter hidden
-                        // behind the closed menu still shows it is on.
-                        active: selected != null || _statusMenu.isOpen,
-                        onPressed: _statusMenu.toggle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (widget.onOpenSearch != null) ...[
-            const SizedBox(width: 4),
-            CcIconButton(
-              size: CcButtonSize.sm,
-              icon: AppIcons.search,
-              tooltip: l10n.searchInFiles,
-              onPressed: widget.onOpenSearch,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// The status dot leading a status-menu row: the same accent as the tree
-/// rows' dots, centred in the 16px icon slot.
-class _StatusDot extends StatelessWidget {
-  const _StatusDot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 16,
-      height: 16,
-      child: Center(
-        child: Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-      ),
-    );
-  }
 }
 
 class _TreeRow extends StatelessWidget {
@@ -807,6 +628,7 @@ class _TreeRow extends StatelessWidget {
     };
     final path = node.path;
     final viewed = viewedPaths.contains(node.path);
+    final owned = PrCodeOwnershipScope.owns(context, path);
     final status = switch (node.status) {
       'added' => l10n.added,
       'removed' => l10n.removed,
@@ -835,11 +657,14 @@ class _TreeRow extends StatelessWidget {
           : () => onOpenFileInEditor!(path),
       selected: selectedFileIndex == node.fileIndex,
       viewed: viewed,
+      owned: owned,
       statusAccent: accent,
       focusNode: focusNode,
-      semanticLabel: unresolved > 0
-          ? '$rowLabel, ${l10n.diffFileUnresolvedConversations(unresolved)}'
-          : rowLabel,
+      semanticLabel: [
+        rowLabel,
+        if (owned) l10n.codeOwnerOfFile,
+        if (unresolved > 0) l10n.diffFileUnresolvedConversations(unresolved),
+      ].join(', '),
     );
   }
 }
@@ -859,10 +684,14 @@ class _Row extends StatelessWidget {
     this.additionColor,
     this.deletionColor,
     this.unresolved = 0,
+    this.owned = false,
     this.onOpenInEditor,
     this.focusNode,
     this.expanded,
   });
+
+  /// Whether to mark the row with the code-owner shield.
+  final bool owned;
 
   final int depth;
   final Widget leading;
@@ -1001,25 +830,11 @@ class _Row extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Expanded(
-                                  child: Text(
-                                    name,
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                    // Caption's 16/12 line box: a shorter one
-                                    // clips Manrope's descenders (g/p/y) on an
-                                    // ellipsized name.
-                                    style: CcTypography.caption.copyWith(
-                                      color: viewed
-                                          ? tokens.textTertiary
-                                          : tokens.textPrimary,
-                                      fontWeight: selected
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                      decoration: viewed
-                                          ? TextDecoration.lineThrough
-                                          : null,
-                                      decorationColor: tokens.textTertiary,
-                                    ),
+                                  child: DiffTreeRowName(
+                                    name: name,
+                                    selected: selected,
+                                    viewed: viewed,
+                                    owned: owned,
                                   ),
                                 ),
                                 // Hover affordance: open this file in an

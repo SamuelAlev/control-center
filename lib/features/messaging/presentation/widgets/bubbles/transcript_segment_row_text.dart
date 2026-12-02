@@ -12,6 +12,16 @@ String? _afterFirstLine(String content) {
   return rest.isEmpty ? null : rest;
 }
 
+/// The server tags a sandbox refusal `[sandbox] denied …` for logs; the row's
+/// shield already says where it came from.
+String _withoutSandboxTag(String content) {
+  const tag = '[sandbox]';
+  final trimmed = content.trimLeft();
+  return trimmed.startsWith(tag)
+      ? trimmed.substring(tag.length).trimLeft()
+      : content;
+}
+
 String? _firstLine(String content) {
   if (content.isEmpty) {
     return null;

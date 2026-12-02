@@ -69,6 +69,8 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 import 'helpers/test_database.dart';
 
 Repo _repo(
@@ -186,6 +188,17 @@ void main() {
     fetchers = _Fetchers();
     reviews = _ReviewRepos();
     unlinked = [];
+    final rebac = await RebacFixture.open(
+      members: members,
+      agents: _Agents(),
+      workspaceIds: const [],
+      global: global,
+      dbs: dbs,
+    );
+    // Every space is open to the workspace; only the PR gate hides any.
+    for (final space in _Messaging.spaces) {
+      await rebac.openSpace('ws1', space.id);
+    }
 
     catalog = buildRemoteRpcCatalog(
       reviewFindingStatus: _ReviewFindingStatus(),
@@ -208,7 +221,10 @@ void main() {
         members: members,
         forgeRead:
             ({required workspaceId, required userId, required repoId}) async {},
+        rebac: rebac.engine,
       ),
+      rebacEngine: rebac.engine,
+      rebacRepository: rebac.tuples,
       memoryDomainRepository: _MemoryDomains(),
       memoryAccessGrantRepository: _MemoryGrants(),
       agentWorkingMemoryRepository: _WorkingMemory(),

@@ -1,9 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/features/messaging/providers/conversation_checkpoint_providers.dart';
+import 'package:control_center/features/messaging/providers/space_takeover_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// One header action, rendered inline as an icon button or folded into the
 /// overflow menu when the pane is too narrow.
@@ -121,4 +126,38 @@ class _SpaceHeaderMoreButtonState extends State<SpaceHeaderMoreButton> {
       ),
     );
   }
+}
+
+/// Undoes the most-recent revert in [spaceId] and surfaces a toast.
+Future<void> undoSpaceRevert(
+  BuildContext context,
+  WidgetRef ref,
+  String spaceId,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final toast = CcToastScope.maybeOf(context);
+  final count = await ref
+      .read(conversationCheckpointControllerProvider)
+      .unrevert(spaceId);
+  toast?.show(
+    count > 0 ? l10n.revertUndone : l10n.nothingToRevert,
+    variant: count > 0 ? CcToastVariant.success : CcToastVariant.neutral,
+  );
+}
+
+/// Begins taking over [spaceId]'s worktree and requests opening its editor tab.
+Future<void> beginSpaceTakeoverAndOpenEditor(
+  BuildContext context,
+  WidgetRef ref,
+  String spaceId,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final toast = CcToastScope.maybeOf(context);
+  try {
+    await beginSpaceTakeover(ref.read(rpcClientProvider), spaceId);
+  } on RemoteRpcException catch (e) {
+    toast?.show(l10n.takeoverFailed(e.message), variant: CcToastVariant.danger);
+    return;
+  }
+  ref.read(codeServerTabRequestProvider(spaceId).notifier).request();
 }

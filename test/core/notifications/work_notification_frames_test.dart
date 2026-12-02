@@ -166,6 +166,44 @@ void main() {
     expect(n.spaceId, 'sp');
   });
 
+  test('pipeline_notification deep-links to the PR review tab when PR coords are set', () {
+    final pr = map('notifications/pipeline_notification', {
+      'workspace_id': 'ws',
+      'pipeline_run_id': 'run-1',
+      'template_id': 'pr_review',
+      'step_id': 'notify',
+      'title': 'Review ready for PR #42',
+      'body': 'Fix auth bug',
+      'repo_owner': 'acme',
+      'repo_name': 'app',
+      'pr_number': 42,
+      'pr_tab': 'pr.reviewArtifact',
+      'notification_kind': 'notify',
+      'quiet': false,
+    })!;
+    expect(pr.title, 'Review ready for PR #42');
+    expect(pr.body, 'Fix auth bug');
+    expect(pr.category, NotificationCategory.agentRunCompleted);
+    expect(pr.presentation, NotificationPresentation.notification);
+    expect(
+      pr.route,
+      pullRequestDetailRoute('ws', 'acme/app', 42, tab: 'pr.reviewArtifact'),
+    );
+
+    final fallback = map('notifications/pipeline_notification', {
+      'workspace_id': 'ws',
+      'pipeline_run_id': 'run-2',
+      'template_id': 'custom',
+      'step_id': 'notify',
+      'title': '',
+      'body': 'Done',
+      'notification_kind': 'notify',
+      'quiet': false,
+    })!;
+    expect(fallback.title, l10n.pipelinesScreenTitle);
+    expect(fallback.route, pipelinesRoute('ws'));
+  });
+
   test(
     'a frame without a workspace, or an unknown method, maps to nothing',
     () {

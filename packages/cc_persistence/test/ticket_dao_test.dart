@@ -69,18 +69,24 @@ void main() {
         ),
       );
       await db.ticketDao.addCollaborator(
-        TicketCollaboratorsTableCompanion.insert(
-          id: 'c-1',
-          ticketId: 't-4',
-          principalId: 'agent-1',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'w-1',
+          objectType: 'ticket',
+          objectId: 't-4',
+          relation: 'collaborator',
+          subjectType: 'agent',
+          subjectId: 'agent-1',
         ),
       );
       // Duplicate (ticketId, principalId) is ignored.
       await db.ticketDao.addCollaborator(
-        TicketCollaboratorsTableCompanion.insert(
-          id: 'c-2',
-          ticketId: 't-4',
-          principalId: 'agent-1',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'w-1',
+          objectType: 'ticket',
+          objectId: 't-4',
+          relation: 'collaborator',
+          subjectType: 'agent',
+          subjectId: 'agent-1',
         ),
       );
       final collaborators = await db.ticketDao.getCollaborators('t-4');
@@ -98,10 +104,13 @@ void main() {
           ),
         );
         await db.ticketDao.addCollaborator(
-          TicketCollaboratorsTableCompanion.insert(
-            id: 'c-3',
-            ticketId: 't-6',
-            principalId: 'agent-1',
+          RebacTuplesTableCompanion.insert(
+            workspaceId: 'w-1',
+            objectType: 'ticket',
+            objectId: 't-6',
+            relation: 'collaborator',
+            subjectType: 'agent',
+            subjectId: 'agent-1',
           ),
         );
 

@@ -1,8 +1,8 @@
 ---
 title: Use spaces
-description: Create spaces, set their mode, manage participants and autonomy and open conversations and threads.
+description: Create spaces, set a conversation's mode, manage participants and autonomy and open conversations and threads.
 slug: en-GB/manual/guides/spaces
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 This guide shows you how to use spaces. A **space** is the messaging surface in
@@ -50,9 +50,9 @@ reach any of them with `/skill:<repo>:<name>`. See
 The surface lives at `/workspaces/<id>/spaces`, and a single space at
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Set the space's mode
+## Set a conversation's mode
 
-A new space starts in the default mode. Change it from the **mode dropdown** on
+A new conversation starts in the default mode. Change it from the **mode dropdown** on
 the far left of the composer toolbar — not from the create dialog (which has no
 mode field) and not from the space header.
 
@@ -65,11 +65,9 @@ mode field) and not from the space header.
 Shift+Tab toggles between plan and agent mode without opening the dropdown.
 
 A fourth mode, **review**, exists but is not offered in the dropdown — it is
-applied automatically to PR review spaces.
+applied automatically to a pull request's review conversations.
 
-The mode is stored on the space, so the same agent can be in plan mode in one
-space and agent mode in another. Every conversation inside a space shares that
-space's mode.
+The mode is stored on the conversation, so the same agent can be in plan mode in one conversation and agent mode in another, in the same space. The dropdown changes only the conversation whose composer you are in.
 
 :::caution[Watch for the enforcement badge]
 A badge appears beside the mode dropdown when the space's agents run on an
@@ -112,8 +110,8 @@ new-tab menu and creates an untitled conversation with no title prompt — the
 Content synthesizer agent names it after the first message. Use one to run parallel work with
 the same agent and worktree.
 
-Each conversation keeps its own message history and agent sessions while sharing
-the space's worktrees and its mode. Closing a tab hides it; **Archive
+Each conversation keeps its own message history, agent sessions and mode while sharing
+the space's worktrees. Closing a tab hides it; **Archive
 conversation** (sidebar row or the chat tab's context menu) archives only that
 conversation.
 

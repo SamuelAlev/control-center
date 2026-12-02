@@ -17,6 +17,8 @@ import 'package:cc_domain/features/guardrails/domain/services/action_guard_servi
 import 'package:cc_domain/features/guardrails/domain/services/shell_action_classifier.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_request.dart';
+import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
+    show McpServerGrant;
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/agent_pull_request_comment_port.dart'
@@ -533,6 +535,7 @@ class AgentRunGateway {
             spaceId: grant.spaceId,
             attested: true,
             personalMcpUserId: grant.personalMcpUserId,
+            mcpServers: grant.mcpServers,
             runId: grant.runId,
             runLogId: grant.runLogId,
             readOnly: grant.readOnly,

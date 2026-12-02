@@ -1,68 +1,131 @@
 import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
+import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
-import 'package:cc_persistence/database/daos/memory_access_grant_dao.dart';
+import 'package:cc_persistence/database/daos/rebac_dao.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart'
     as db;
 import 'package:cc_persistence/database/workspace_database_manager.dart';
-import 'package:cc_persistence/mappers/memory_access_grant_mapper.dart';
 import 'package:drift/drift.dart';
 
-/// DAO-based repository for memory access grants.
+/// ReBAC-backed implementation of [MemoryAccessGrantRepository].
 ///
-/// Holds the [WorkspaceDatabaseManager] and resolves
-/// `_dbs.of(workspaceId).memoryAccessGrantDao` per call: grants live in their
-/// workspace's own database file, so the workspace id picks the file before any
-/// SQL runs.
+/// Stores role grants on `memory_domain:<slug>` in `rebac_tuples` for subject
+/// `agent_role:<role>#member` using relations:
+/// - `writer` ↔ [MemoryPermission.write]
+/// - `reader` ↔ [MemoryPermission.read]
+/// - `denied` ↔ [MemoryPermission.none]
 class DaoMemoryAccessGrantRepository implements MemoryAccessGrantRepository {
   /// Creates a [DaoMemoryAccessGrantRepository] over the per-workspace
   /// databases.
   DaoMemoryAccessGrantRepository(this._dbs);
 
   final WorkspaceDatabaseManager _dbs;
-  final MemoryAccessGrantMapper _mapper = const MemoryAccessGrantMapper();
 
-  MemoryAccessGrantDao _dao(String workspaceId) =>
-      _dbs.of(workspaceId).memoryAccessGrantDao;
+  static const _objectType = 'memory_domain';
+  static const _subjectType = 'agent_role';
+  static const _subjectRelation = 'member';
+  static const _grantRelations = ['writer', 'reader', 'denied'];
+
+  RebacDao _dao(String workspaceId) => _dbs.of(workspaceId).rebacDao;
 
   @override
-  Future<List<MemoryAccessGrant>> getByWorkspace(String workspaceId) =>
-      _dao(workspaceId)
-          .getByWorkspace(workspaceId)
-          .then((rows) => rows.map(_mapper.toDomain).toList());
+  Future<List<MemoryAccessGrant>> getByWorkspace(String workspaceId) async {
+    final rows = await _dao(
+      workspaceId,
+    ).tuplesForObjectType(workspaceId, _objectType);
+    return _rowsToGrants(rows);
+  }
 
   @override
   Stream<List<MemoryAccessGrant>> watchByWorkspace(String workspaceId) =>
       _dao(workspaceId)
-          .watchByWorkspace(workspaceId)
-          .map((rows) => rows.map(_mapper.toDomain).toList());
+          .watchTuplesForObjectType(workspaceId, _objectType)
+          .map(_rowsToGrants);
 
   @override
-  Future<void> upsert(MemoryAccessGrant grant) =>
-      _dao(grant.workspaceId).upsert(_companion(grant));
+  Future<void> upsert(MemoryAccessGrant grant) => _dao(grant.workspaceId)
+      .replaceForObjectAndSubject(
+        workspaceId: grant.workspaceId,
+        objectType: _objectType,
+        objectId: grant.memoryDomain,
+        subjectType: _subjectType,
+        subjectId: grant.agentRole.name,
+        subjectRelation: _subjectRelation,
+        clearRelations: _grantRelations,
+        replacement: _companion(grant),
+      );
 
-  /// Writes each grant into the file of the workspace it names.
-  ///
-  /// The list is grouped rather than assumed homogeneous: the seeding path
-  /// builds grants for one workspace, but a caller mixing two would otherwise
-  /// silently write both into whichever file the first grant picked.
   @override
   Future<void> upsertAll(List<MemoryAccessGrant> grants) async {
-    final byWorkspace = <String, List<db.MemoryAccessGrantsTableCompanion>>{};
+    final byWorkspace = <String, List<MemoryAccessGrant>>{};
     for (final grant in grants) {
-      byWorkspace
-          .putIfAbsent(grant.workspaceId, () => [])
-          .add(_companion(grant));
+      byWorkspace.putIfAbsent(grant.workspaceId, () => []).add(grant);
     }
     for (final entry in byWorkspace.entries) {
-      await _dao(entry.key).upsertAll(entry.value);
+      final dao = _dao(entry.key);
+      await dao.transaction(() async {
+        for (final grant in entry.value) {
+          await dao.replaceForObjectAndSubject(
+            workspaceId: grant.workspaceId,
+            objectType: _objectType,
+            objectId: grant.memoryDomain,
+            subjectType: _subjectType,
+            subjectId: grant.agentRole.name,
+            subjectRelation: _subjectRelation,
+            clearRelations: _grantRelations,
+            replacement: _companion(grant),
+          );
+        }
+      });
     }
   }
 
-  db.MemoryAccessGrantsTableCompanion _companion(MemoryAccessGrant grant) =>
-      db.MemoryAccessGrantsTableCompanion(
+  List<MemoryAccessGrant> _rowsToGrants(List<db.RebacTuplesTableData> rows) {
+    final grants = <MemoryAccessGrant>[];
+    for (final row in rows) {
+      if (row.subjectType != _subjectType ||
+          row.subjectRelation != _subjectRelation) {
+        continue;
+      }
+      final role = AgentRole.tryParse(row.subjectId);
+      final permission = _relationToPermission(row.relation);
+      if (role == null || permission == null) {
+        continue;
+      }
+      grants.add(
+        MemoryAccessGrant(
+          workspaceId: row.workspaceId,
+          agentRole: role,
+          memoryDomain: row.objectId,
+          permission: permission,
+        ),
+      );
+    }
+    return grants;
+  }
+
+  static String _permissionToRelation(MemoryPermission p) => switch (p) {
+    MemoryPermission.write => 'writer',
+    MemoryPermission.read => 'reader',
+    MemoryPermission.none => 'denied',
+  };
+
+  static MemoryPermission? _relationToPermission(String rel) => switch (rel) {
+    'writer' => MemoryPermission.write,
+    'reader' => MemoryPermission.read,
+    'denied' => MemoryPermission.none,
+    _ => null,
+  };
+
+  db.RebacTuplesTableCompanion _companion(MemoryAccessGrant grant) =>
+      db.RebacTuplesTableCompanion(
         workspaceId: Value(grant.workspaceId),
-        agentRole: Value(grant.agentRole.name),
-        memoryDomain: Value(grant.memoryDomain),
-        permission: Value(grant.permission.name),
+        objectType: const Value(_objectType),
+        objectId: Value(grant.memoryDomain),
+        relation: Value(_permissionToRelation(grant.permission)),
+        subjectType: const Value(_subjectType),
+        subjectId: Value(grant.agentRole.name),
+        subjectRelation: const Value(_subjectRelation),
       );
 }

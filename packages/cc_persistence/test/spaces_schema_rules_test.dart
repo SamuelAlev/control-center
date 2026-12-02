@@ -275,18 +275,20 @@ void main() {
   group('natural keys', () {
     test('a principal joins a space once', () async {
       await seedSpace(db, 's');
-      for (final id in ['p1', 'p2']) {
+      for (var i = 0; i < 2; i++) {
         await db.messagingDao.insertParticipant(
-          SpaceParticipantsTableCompanion.insert(
-            id: id,
-            spaceId: 's',
-            principalId: 'user-1',
-            participantType: const Value('user'),
+          RebacTuplesTableCompanion.insert(
+            workspaceId: db.workspaceId,
+            objectType: 'space',
+            objectId: 's',
+            relation: 'participant',
+            subjectType: 'user',
+            subjectId: 'user-1',
           ),
         );
       }
       final rows = await db.messagingDao.getParticipants('s');
-      expect(rows.map((r) => r.id), ['p1']);
+      expect(rows.map((r) => r.subjectId), ['user-1']);
     });
 
     test('the Notes doc bumps its version in place', () async {

@@ -54,6 +54,7 @@ void main() {
         }
         expect(op, 'codeServer.close');
         expect(args['session_id'], 'session-a');
+        expect(args.containsKey('discard_if_unused'), isFalse);
         references--;
         released.complete();
         return {'ok': true};

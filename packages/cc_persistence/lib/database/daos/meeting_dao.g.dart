@@ -13,6 +13,8 @@ mixin _$MeetingDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.meetingDecisionsTable;
   $MeetingSpeakersTableTable get meetingSpeakersTable =>
       attachedDatabase.meetingSpeakersTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   MeetingDaoManager get managers => MeetingDaoManager(this);
 }
 
@@ -41,5 +43,10 @@ class MeetingDaoManager {
       $$MeetingSpeakersTableTableTableManager(
         _db.attachedDatabase,
         _db.meetingSpeakersTable,
+      );
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
+        _db.attachedDatabase,
+        _db.rebacTuplesTable,
       );
 }

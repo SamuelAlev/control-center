@@ -205,3 +205,8 @@ legacy.InputBorder? _legacyInputBorder(InputBorder? border) => switch (border) {
     ),
   _ => null,
 };
+
+/// The legacy `ThemeMode.system`, for third-party APIs that ask for a legacy
+/// `ThemeMode` from code that may not import the deprecated library to name
+/// one (markdraw's key handler).
+const legacy.ThemeMode legacySystemThemeMode = legacy.ThemeMode.system;

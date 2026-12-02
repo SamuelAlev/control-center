@@ -92,6 +92,7 @@ void registerHumanGateBody(
       outputSchema: config.outputSchema ?? _approvalSchema,
       spaceId: config.spaceId,
       conversationTitle: config.conversationTitle,
+      modeName: config.modeName,
     );
   });
 }

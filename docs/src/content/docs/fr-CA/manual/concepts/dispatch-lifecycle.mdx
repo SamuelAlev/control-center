@@ -2,7 +2,7 @@
 title: Cycle de vie du lancement d’un agent
 description: Ce qui se passe entre l’arrivée d’un message et la fermeture d’un journal d’exécution — assemblage du prompt, arbres de travail, identité, ce qui borne une exécution et comment son résultat est consigné honnêtement.
 slug: fr-CA/manuel/concepts/cycle-de-vie-du-lancement
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Ce qu’est un lancement
@@ -50,7 +50,7 @@ Le prompt est construit par couches, chacune formant une section étiquetée :
 Le prompt en couches commence par un bloc de contexte, il ne débute donc pas par une barre oblique. Les commandes sont analysées à partir du message de l’utilisateur, mot pour mot, puis retirées de la queue du prompt en couches afin que chaque couche de contexte survive.
 :::
 
-Les commandes se répartissent en deux endroits. `/todo` et `/compact` sont interceptées dans le composeur et ne sont délibérément jamais consignées comme messages ni transmises à l’agent — consigner `/compact` repousserait la coupure de compactage d’un tour et polluerait la transcription. `/plan` est traitée aux deux endroits : le composeur bascule le mode de l’espace, ce qui fait que la surface d’outils, le préréglage de garde-fous et le prompt s’accordent pour ce tour et pour tous les tours suivants. `/goal`, `/loop` et `/skill:<name>` sont traitées à l’intérieur de l’exécution elle-même et uniquement sur le harnais intégré — `/goal` et `/loop` amorcent un travail autonome assorti d’un budget de coûts, et un nom préfixé par `skill:` est résolu comme un skill dont le corps du `SKILL.md` devient la directive du tour. L’espace de noms tient les deux vocabulaires séparés : un skill n’est atteint que par `/skill:<name>`, de sorte qu’une commande intégrée n’éclipse jamais un skill nommé `plan` ou `compact`. Un nom non reconnu passe simplement comme texte brut.
+Les commandes se répartissent en deux endroits. `/todo` et `/compact` sont interceptées dans le composeur et ne sont délibérément jamais consignées comme messages ni transmises à l’agent — consigner `/compact` repousserait la coupure de compactage d’un tour et polluerait la transcription. `/plan` est traitée aux deux endroits : le composeur bascule le mode de la conversation, ce qui fait que la surface d’outils, le préréglage de garde-fous et le prompt s’accordent pour ce tour et pour tous les tours suivants. `/goal`, `/loop` et `/skill:<name>` sont traitées à l’intérieur de l’exécution elle-même et uniquement sur le harnais intégré — `/goal` et `/loop` amorcent un travail autonome assorti d’un budget de coûts, et un nom préfixé par `skill:` est résolu comme un skill dont le corps du `SKILL.md` devient la directive du tour. L’espace de noms tient les deux vocabulaires séparés : un skill n’est atteint que par `/skill:<name>`, de sorte qu’une commande intégrée n’éclipse jamais un skill nommé `plan` ou `compact`. Un nom non reconnu passe simplement comme texte brut.
 
 ## Provisionnement de l’arbre de travail
 

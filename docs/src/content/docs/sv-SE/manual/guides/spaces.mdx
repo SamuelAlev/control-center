@@ -1,8 +1,8 @@
 ---
 title: Använd ytor
-description: Skapa ytor, ange deras läge, hantera deltagare och autonomi och öppna samtal och trådar.
+description: Skapa ytor, ange ett samtals läge, hantera deltagare och autonomi och öppna samtal och trådar.
 slug: sv-SE/handbok/how-to-guider/ytor
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Den här guiden visar hur du använder ytor. En **yta** är meddelandeytan i
@@ -46,9 +46,9 @@ vilken som helst av dem med `/skill:<repo>:<name>`. Se
 Ytan ligger på `/workspaces/<id>/spaces`, och en enskild yta på
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Ange ytans läge
+## Ange ett samtals läge
 
-En ny yta startar i standardläget. Ändra det via **lägesmenyn** längst till
+Ett nytt samtal startar i standardläget. Ändra det via **lägesmenyn** längst till
 vänster i composerns verktygsfält — inte i dialogen för att skapa ytan (som
 inte har något lägesfält) och inte i ytans rubrik.
 
@@ -61,10 +61,9 @@ inte har något lägesfält) och inte i ytans rubrik.
 Shift+Tab växlar mellan planläge och agentläge utan att öppna menyn.
 
 Ett fjärde läge, **review**, finns men erbjuds inte i menyn — det tillämpas
-automatiskt på PR-granskningsytor.
+automatiskt på en pull requests granskningssamtal.
 
-Läget lagras på ytan, så samma agent kan vara i planläge i en yta och
-agentläge i en annan. Varje samtal i en yta delar ytans läge.
+Läget lagras på samtalet, så samma agent kan vara i planläge i ett samtal och agentläge i ett annat, i samma yta. Lägesmenyn ändrar bara samtalet i vars composer du är.
 
 :::caution[Håll utkik efter badgen för upprätthållande]
 En badge visas bredvid lägesmenyn när ytans agenter körs på en adapter som inte
@@ -108,8 +107,8 @@ meny för ny flik och skapar ett namnlöst samtal utan fråga om titel —
 agenten Content synthesizer namnger det efter det första meddelandet. Använd ett för att köra
 parallellt arbete med samma agent och worktree.
 
-Varje samtal behåller sin egen meddelandehistorik och sina egna agentsessioner
-samtidigt som det delar ytans worktrees och dess läge. Att stänga en flik
+Varje samtal behåller sin egen meddelandehistorik , sina egna agentsessioner och sitt eget läge
+samtidigt som det delar ytans worktrees. Att stänga en flik
 döljer den; **Arkivera samtal** (raden i sidofältet eller chattflikens
 kontextmeny) arkiverar bara det samtalet.
 

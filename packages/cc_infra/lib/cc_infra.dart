@@ -259,6 +259,8 @@ export 'src/pr_review/dispatch_reviewers_service.dart';
 export 'src/pr_review/image_differ.dart';
 export 'src/pr_review/local_git_pr_diff_source.dart';
 export 'src/pr_review/pr_clone_manager.dart';
+export 'src/pr_review/pr_review_context_preparer.dart';
+export 'src/pr_review/pr_static_scanner_service.dart';
 export 'src/pr_review/pr_worktree_service.dart';
 export 'src/pr_review/review_dependency_service.dart';
 export 'src/pr_review/review_finalizer.dart';

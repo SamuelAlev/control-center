@@ -40,6 +40,10 @@ class ReviewSpacesTable extends Table {
       .check(status.isIn(PlatformStoredValues.reviewSpaceStatus))
       .withDefault(const Constant('requested'))();
 
+  /// Forge issue-comment id of the living `<!-- cc-review-summary -->`
+  /// comment maintained across re-reviews, when published.
+  IntColumn get summaryCommentId => integer().nullable()();
+
   /// Creation timestamp.
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

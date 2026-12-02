@@ -6,9 +6,8 @@ part of 'workspace_member_dao.dart';
 mixin _$WorkspaceMemberDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $WorkspaceMembersTableTable get workspaceMembersTable =>
       attachedDatabase.workspaceMembersTable;
-  $ReposTableTable get reposTable => attachedDatabase.reposTable;
-  $WorkspaceMemberRepoGrantsTableTable get workspaceMemberRepoGrantsTable =>
-      attachedDatabase.workspaceMemberRepoGrantsTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   WorkspaceMemberDaoManager get managers => WorkspaceMemberDaoManager(this);
 }
 
@@ -20,12 +19,9 @@ class WorkspaceMemberDaoManager {
         _db.attachedDatabase,
         _db.workspaceMembersTable,
       );
-  $$ReposTableTableTableManager get reposTable =>
-      $$ReposTableTableTableManager(_db.attachedDatabase, _db.reposTable);
-  $$WorkspaceMemberRepoGrantsTableTableTableManager
-  get workspaceMemberRepoGrantsTable =>
-      $$WorkspaceMemberRepoGrantsTableTableTableManager(
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
         _db.attachedDatabase,
-        _db.workspaceMemberRepoGrantsTable,
+        _db.rebacTuplesTable,
       );
 }

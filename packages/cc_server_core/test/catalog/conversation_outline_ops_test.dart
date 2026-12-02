@@ -264,4 +264,10 @@ class _RefuseUser implements SpaceReadGate {
   @override
   Future<List<String>> exposedBy(String workspaceId, String? spaceId) async =>
       const [];
+
+  @override
+  Future<Set<String>> hiddenFromAgent(
+    String workspaceId,
+    String? agentId,
+  ) async => const {};
 }

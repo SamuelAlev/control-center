@@ -148,12 +148,14 @@ extension _DispatchSessionSubagent on DispatchSession {
     final childOrigins = RunScriptOrigins(runId: childRunId);
     Future<ToolGateDecision> childApproval(ToolApprovalRequest request) =>
         approvalWith(childOrigins, request);
+    final personalMcpUserId = await _personalMcpUser();
     final childRegistry = _buildHarnessRegistry(
       mode: subProfile.surface.maxTier == ToolApprovalTier.exec
           ? Mode.chat
           : Mode.plan,
       env: env,
-      personalMcpUserId: await _personalMcpUser(),
+      personalMcpUserId: personalMcpUserId,
+      mcpServers: await _mcpServers(personalMcpUserId),
       scriptOrigins: childOrigins,
       replSlot: scriptExecutions != null,
     );

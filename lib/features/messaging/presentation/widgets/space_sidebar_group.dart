@@ -1,22 +1,26 @@
+import 'dart:async';
+
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_conversation_activity_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_conversations_accordion.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_height_reveal.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_hover_prefetch.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
-import 'package:control_center/features/messaging/presentation/widgets/space_row_layout.dart'
-    show kSpaceSidebarCardInset;
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_conversation_tab_order_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton, kTouchSlop;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 /// Air under the last conversation, closing the open card.
 const double _kCardBottom = AppSpacing.sm;
@@ -129,6 +133,21 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
     // grows and the card being left shrinks in the same gesture; a reveal
     // that mounts already open has nothing to animate from.
     final showThreads = selected && listed;
+    final canShowArchive =
+        workspaceId != null &&
+        (space.workspaceId == null || space.workspaceId == workspaceId);
+    final archivedCount = canShowArchive
+        ? conversations
+              .where(
+                (c) =>
+                    c.isArchived &&
+                    c.workspaceId == workspaceId &&
+                    c.spaceId == space.id,
+              )
+              .length
+        : 0;
+    final showArchiveRow = selected && archivedCount > 0;
+    final showBody = showThreads || showArchiveRow;
     final label = space.name.isNotEmpty ? space.name : l10n.spaceLabel;
     void open() => openSpaceFromSidebar(context, space.id);
 
@@ -137,7 +156,7 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
     // (identical) subtree, so the reveal, title and conversation rows are
     // skipped by the framework instead of rebuilt on every pointer change.
     final body = SpaceHeightReveal(
-      open: showThreads,
+      open: showBody,
       selected: selected,
       fillColor: t.bgTertiary,
       header: SpaceSidebarItem(
@@ -156,22 +175,42 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
         interactive: false,
         onPress: open,
       ),
-      child: showThreads
+      child: showBody
           ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SpaceConversationsAccordion(
-                  label: l10n.conversationCount(active.length),
-                  children: [
-                    for (final c in active)
-                      SpaceConversationActivityRow(
-                        key: ValueKey(c.id),
-                        conversation: c,
+                if (showThreads)
+                  SpaceConversationsAccordion(
+                    label: l10n.conversationCount(active.length),
+                    children: [
+                      for (final c in active)
+                        SpaceConversationActivityRow(
+                          key: ValueKey(c.id),
+                          conversation: c,
+                          spaceId: space.id,
+                        ),
+                    ],
+                  ),
+                if (showArchiveRow)
+                  SpaceRow(
+                    labelFontSize: kConversationLabelFontSize,
+                    extent: kConversationRowExtent,
+                    leading: const Icon(AppIcons.archiveRestore, size: 13),
+                    label: l10n.archivedConversations,
+                    trailingLabel: NumberFormat.decimalPattern(
+                      Localizations.localeOf(context).toLanguageTag(),
+                    ).format(archivedCount),
+                    muted: true,
+                    selected: false,
+                    onPress: () => unawaited(
+                      showArchivedConversationsDialog(
+                        context,
+                        workspaceId: workspaceId!,
                         spaceId: space.id,
                       ),
-                  ],
-                ),
+                    ),
+                  ),
                 const SizedBox(height: _kCardBottom),
               ],
             )

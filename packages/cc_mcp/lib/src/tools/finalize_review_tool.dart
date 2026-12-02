@@ -124,6 +124,7 @@ class FinalizeReviewTool extends McpTool {
           },
           'consensus_ready': result.consensusReadyCount,
           'needs_adjudication': result.needsAdjudicationCount,
+          'duplicates_collapsed': result.duplicateMessageIds.length,
         }),
       );
     } on ArgumentError catch (e) {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_persistence/cc_persistence.dart';
@@ -41,6 +42,7 @@ void main() {
         workspaceId: ws,
         spaceId: spaceId,
         title: 'thread',
+        mode: Mode.chat,
       )).id;
       await messaging.sendMessage(
         workspaceId: ws,
@@ -214,4 +216,10 @@ class _RefuseUser implements SpaceReadGate {
   @override
   Future<List<String>> exposedBy(String workspaceId, String? spaceId) async =>
       const [];
+
+  @override
+  Future<Set<String>> hiddenFromAgent(
+    String workspaceId,
+    String? agentId,
+  ) async => const {};
 }

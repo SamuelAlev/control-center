@@ -151,6 +151,54 @@ void main() {
         .toList();
     expect(threadIds, [replyId]);
 
+    // A conversation starts in chat and a thread in its parent's mode; the
+    // mode is the conversation's own, so changing one leaves its sibling.
+    expect(thread['mode'], 'chat');
+    await client.call('conversation.setMode', {
+      'conversation_id': standing,
+      'mode': 'plan',
+    });
+    final planThread = await client.call('conversation.create', {
+      'space_id': spaceId,
+      'title': 'Under the plan',
+      'anchor_message_id': anchorMessageId,
+    });
+    expect(
+      (planThread['conversation'] as Map<String, dynamic>)['mode'],
+      'plan',
+    );
+    final writable = await client.call('conversation.create', {
+      'space_id': spaceId,
+      'title': 'Fix it',
+      'mode': 'chat',
+    });
+    expect((writable['conversation'] as Map<String, dynamic>)['mode'], 'chat');
+    final modes = {
+      for (final c
+          in ((await client.call('conversation.list', {
+                    'space_id': spaceId,
+                  }))['conversations']
+                  as List)
+              .cast<Map<String, dynamic>>())
+        c['id'] as String: c['mode'],
+    };
+    expect(modes[standing], 'plan');
+    expect(modes[threadId], 'chat');
+    // A name that is no mode is refused, never read as the writable default.
+    expect(
+      () => client.call('conversation.setMode', {
+        'conversation_id': standing,
+        'mode': 'reviw',
+      }),
+      throwsA(
+        isA<RemoteRpcException>().having(
+          (e) => e.message,
+          'message',
+          contains('Unknown mode'),
+        ),
+      ),
+    );
+
     // 5. Threads never nest: anchoring to the thread's own message fails.
     expect(
       () => client.call('conversation.create', {

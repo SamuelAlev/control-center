@@ -79,6 +79,8 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 import 'helpers/test_database.dart';
 
 Repo _repo(String id, {String owner = 'acme', String? name}) => Repo(
@@ -116,6 +118,7 @@ void main() {
   late _RigPorts rigPorts;
   late RigAccess rigAccess;
   late RemoteRpcCatalog catalog;
+  late RebacFixture rebac;
   late RepoOpDispatcher dispatcher;
 
   setUp(() async {
@@ -161,6 +164,13 @@ void main() {
       access: access,
       initialWait: Duration.zero,
     );
+    rebac = await RebacFixture.open(
+      members: members,
+      agents: _Agents(),
+      workspaceIds: const [],
+      global: global,
+      dbs: dbs,
+    );
     // The one space read gate, as the runtime builds it.
     spaceRead = SpaceRepoAccess(
       dbs: dbs,
@@ -172,6 +182,7 @@ void main() {
         visibility: visibility,
         serverOwnerUserId: _owner,
       ),
+      rebac: rebac.engine,
     );
     terminals = _Terminals();
     rigs = _Rigs();
@@ -206,6 +217,7 @@ void main() {
       visibility: visibility,
       terminals: terminals,
       dbs: dbs,
+      rebac: rebac,
     );
     dispatcher = RepoOpDispatcher(
       registry: catalog.ops,
@@ -374,6 +386,8 @@ void main() {
             noRepos: Value(noRepos),
           ),
         );
+    // Open to the workspace, as a space made through messaging is.
+    await rebac.openSpace('ws1', spaceId);
     for (final r in repos) {
       await DaoRepoRepository(dbs).upsert('ws1', r);
     }
@@ -1259,6 +1273,7 @@ RemoteRpcCatalog _catalog({
   required PrRepoVisibility visibility,
   required TerminalSessionPort terminals,
   required WorkspaceDatabaseManager dbs,
+  required RebacFixture rebac,
 }) => buildRemoteRpcCatalog(
   serverOwnerUserId: _owner,
   membershipRepository: members,
@@ -1292,6 +1307,8 @@ RemoteRpcCatalog _catalog({
   agentRepository: _Agents(),
   repoRepository: repos,
   spaceRepoAccess: spaceRead,
+  rebacEngine: rebac.engine,
+  rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
   memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),

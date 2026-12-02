@@ -1,16 +1,21 @@
 import 'dart:async';
 
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/messaging_tab_kinds.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_host.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_rig_host.dart';
+import 'package:control_center/features/messaging/presentation/ide/messaging_ide_tabs.dart';
 import 'package:control_center/features/messaging/presentation/widgets/rename_conversation_dialog.dart';
+import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/editor/editor_layout_controller.dart';
 import 'package:control_center/shared/editor/editor_tab.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The messaging IDE's per-tab actions: rename a conversation, archive one
 /// whose tab was closed, restart a shell, copy a file's path and a rig's
@@ -25,6 +30,27 @@ class IdeTabActions {
   /// the watched list yet. "Close all" walks every chat tab before any of
   /// those writes lands, so the live count alone would archive them all.
   final Set<String> _archiving = {};
+
+  /// In-flight archive futures keyed by conversation id so an immediate
+  /// reopen (`⌘⇧T`) waits for the archive write to settle before unarchiving.
+  final Map<String, Future<void>> _archivingFutures = {};
+
+  /// Resolved conversation id per closed chat tab identity so a no-arg
+  /// standing chat tab remembers which conversation it archived.
+  final Map<EditorTab, String> _archivedConversationIds =
+      Map<EditorTab, String>.identity();
+
+  bool _reopening = false;
+  Completer<Conversation?>? _activeRestore;
+
+  /// Cancels any pending stream wait when the owning IDE unmounts.
+  void dispose() {
+    final active = _activeRestore;
+    if (active != null && !active.isCompleted) {
+      active.complete(null);
+    }
+    _activeRestore = null;
+  }
 
   /// Context-menu extras per tab kind: a chat tab gets "Rename conversation"
   /// (closing it archives the conversation, so there is no archive row); a
@@ -137,7 +163,16 @@ class IdeTabActions {
       return;
     }
     _archiving.add(conv.id);
-    unawaited(_archive(workspaceId, conv.id));
+    _archivedConversationIds[tab] = conv.id;
+    final pending = _archive(workspaceId, conv.id);
+    _archivingFutures[conv.id] = pending;
+    unawaited(
+      pending.whenComplete(() {
+        if (identical(_archivingFutures[conv.id], pending)) {
+          _archivingFutures.remove(conv.id);
+        }
+      }),
+    );
   }
 
   Future<void> _archive(String workspaceId, String conversationId) async {
@@ -160,6 +195,179 @@ class IdeTabActions {
           variant: CcToastVariant.danger,
         );
       }
+    }
+  }
+
+  /// Reopens the most recently closed tab (`⌘⇧T`), unarchiving a closed chat
+  /// tab first. When the closed-tab stack is empty, restores the most recently
+  /// updated archived conversation in the active space.
+  Future<void> reopenClosedTab() async {
+    if (_reopening || !_host.mounted) {
+      return;
+    }
+    final entry = _host.layout.popClosedTab();
+    if (entry != null && entry.tab.kind != MessagingTabKinds.chat) {
+      _host.layout.reopenTab(entry);
+      return;
+    }
+    final workspaceId = _host.activeWorkspaceId;
+    if (entry != null) {
+      final spaceId =
+          entry.tab.args['spaceId'] as String? ?? _host.selectedSpaceId;
+      final convId =
+          entry.tab.args['conversationId'] as String? ??
+          _archivedConversationIds[entry.tab] ??
+          _host.conversations.standingId;
+      final needsUnarchive =
+          convId != null &&
+          (_archivingFutures.containsKey(convId) ||
+              _archiving.contains(convId) ||
+              (_host.conversations.byId[convId]?.isArchived ?? false));
+      if (!needsUnarchive) {
+        _archivedConversationIds.remove(entry.tab);
+        _host.layout.reopenTab(entry);
+        return;
+      }
+      if (workspaceId == null || spaceId == null) {
+        _host.layout.pushClosedTab(entry);
+        return;
+      }
+      await _restoreAndReopenConversation(
+        workspaceId,
+        spaceId,
+        convId,
+        entry: entry,
+      );
+      return;
+    }
+    final spaceId = _host.selectedSpaceId;
+    if (workspaceId == null || spaceId == null) {
+      return;
+    }
+    final archived =
+        _host.conversations.byId.values
+            .where(
+              (c) =>
+                  c.isArchived &&
+                  c.workspaceId == workspaceId &&
+                  c.spaceId == spaceId,
+            )
+            .toList()
+          ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    if (archived.isEmpty) {
+      return;
+    }
+    await _restoreAndReopenConversation(
+      workspaceId,
+      spaceId,
+      archived.first.id,
+    );
+  }
+
+  Future<void> _restoreAndReopenConversation(
+    String workspaceId,
+    String spaceId,
+    String convId, {
+    ClosedEditorTab? entry,
+  }) async {
+    _reopening = true;
+    ProviderSubscription<AsyncValue<List<Conversation>>>? subscription;
+    try {
+      if (_archivingFutures[convId] case final pending?) {
+        try {
+          await pending;
+        } on Object {
+          // `_archive` already surfaced the toast and cleared `_archiving`.
+        }
+      }
+      _archiving.remove(convId);
+      if (!_host.mounted ||
+          _host.activeWorkspaceId != workspaceId ||
+          _host.selectedSpaceId != spaceId) {
+        return;
+      }
+      final restored = Completer<Conversation?>();
+      _activeRestore = restored;
+      void accept(AsyncValue<List<Conversation>> value) {
+        if (restored.isCompleted) {
+          return;
+        }
+        if (value.hasError) {
+          restored.completeError(value.error!, value.stackTrace);
+          return;
+        }
+        final list = value.asData?.value;
+        if (list == null) {
+          return;
+        }
+        for (final item in list) {
+          if (item.id == convId &&
+              item.workspaceId == workspaceId &&
+              item.spaceId == spaceId &&
+              !item.isArchived) {
+            restored.complete(item);
+            return;
+          }
+        }
+      }
+
+      // Subscribe before mutating so a fast stream emission cannot slip past
+      // and so `_conversations.archivedTabs` sees `!isArchived` before insert.
+      subscription = _host.ref.listenManual(
+        spaceConversationsProvider(spaceId),
+        (_, next) => accept(next),
+      );
+      await _host.ref
+          .read(conversationRepositoryProvider)
+          .setStatus(
+            workspaceId: workspaceId,
+            conversationId: convId,
+            status: ConversationStatus.active,
+          );
+      if (!_host.mounted ||
+          _host.activeWorkspaceId != workspaceId ||
+          _host.selectedSpaceId != spaceId) {
+        return;
+      }
+      accept(_host.ref.read(spaceConversationsProvider(spaceId)));
+      final restoredConv = await restored.future;
+      if (restoredConv == null ||
+          !_host.mounted ||
+          _host.activeWorkspaceId != workspaceId ||
+          _host.selectedSpaceId != spaceId) {
+        return;
+      }
+      final chatTab = MessagingIdeTabs.chat(
+        spaceId,
+        conversationId: convId,
+        title: restoredConv.title,
+      );
+      if (entry != null) {
+        _archivedConversationIds.remove(entry.tab);
+        _host.layout.reopenTab(entry, overrideTab: chatTab);
+      } else {
+        _host.layout.openInActiveLeaf(chatTab);
+      }
+    } on Object {
+      if (entry != null &&
+          _host.mounted &&
+          _host.activeWorkspaceId == workspaceId &&
+          _host.selectedSpaceId == spaceId) {
+        _host.layout.pushClosedTab(entry);
+      }
+      if (_host.mounted) {
+        final context = _host.context;
+        if (context.mounted) {
+          CcToastScope.of(context).show(
+            AppLocalizations.of(context).somethingWentWrong,
+            variant: CcToastVariant.danger,
+          );
+        }
+      }
+    } finally {
+      subscription?.close();
+      _activeRestore = null;
+      _reopening = false;
     }
   }
 

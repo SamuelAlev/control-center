@@ -55,6 +55,8 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 /// An editor launched on the host runs as the server's OS user outside any
 /// sandbox, so listing, and opening a worktree in, the host's editors is the
 /// server owner's; a workspace admin is no grant on the host. Even the owner
@@ -67,8 +69,13 @@ void main() {
   late _Launcher launcher;
   late _EnsuredWorktrees worktrees;
   late RepoOpDispatcher dispatcher;
+  late RebacFixture rebac;
 
-  setUp(() {
+  setUp(() async {
+    rebac = await RebacFixture.open(members: _Members(), agents: _Agents());
+    addTearDown(rebac.close);
+    // The conversation's space is open to the workspace.
+    await rebac.openSpace('ws-1', 'space-1');
     launcher = _Launcher();
     worktrees = _EnsuredWorktrees();
     final repos = _IsolatedRepos(
@@ -89,6 +96,7 @@ void main() {
         launcher,
         worktrees,
         repos,
+        rebac,
         serverOwnerUserId: owner,
       ).ops,
       resolveServerOwner: (userId) async => userId == owner,
@@ -199,10 +207,19 @@ class _Users with _Unused implements UserRepository {
       User(id: id, handle: id, displayName: id, createdAt: DateTime.utc(2026));
 }
 
+// Both people are admins of `ws-1`, as the dispatcher's role says.
 class _Members with _Unused implements WorkspaceMembershipRepository {
   @override
   Future<WorkspaceMember?> getMember(String workspaceId, String userId) async =>
-      null;
+      workspaceId == 'ws-1'
+      ? WorkspaceMember(
+          id: 'm-$userId',
+          workspaceId: workspaceId,
+          userId: userId,
+          role: WorkspaceRole.admin,
+          joinedAt: DateTime.utc(2026),
+        )
+      : null;
 
   @override
   Future<List<WorkspaceMember>> getForUser(String userId) async => const [];
@@ -211,7 +228,8 @@ class _Members with _Unused implements WorkspaceMembershipRepository {
 RemoteRpcCatalog _catalog(
   EditorLauncherPort launcher,
   _EnsuredWorktrees worktrees,
-  IsolatedRepoRepository isolatedRepos, {
+  IsolatedRepoRepository isolatedRepos,
+  RebacFixture rebac, {
   required String? serverOwnerUserId,
 }) => buildRemoteRpcCatalog(
   serverOwnerUserId: serverOwnerUserId,
@@ -240,7 +258,10 @@ RemoteRpcCatalog _catalog(
     members: _Members(),
     forgeRead:
         ({required workspaceId, required userId, required repoId}) async {},
+    rebac: rebac.engine,
   ),
+  rebacEngine: rebac.engine,
+  rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
   memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),

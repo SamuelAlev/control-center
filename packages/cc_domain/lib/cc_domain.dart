@@ -6,6 +6,12 @@
 /// (Flutter web) alike — no platform dependencies.
 library;
 
+export 'core/domain/authz/rebac_client_repository.dart';
+export 'core/domain/authz/rebac_engine.dart';
+export 'core/domain/authz/rebac_ref.dart';
+export 'core/domain/authz/rebac_repository.dart';
+export 'core/domain/authz/rebac_schema.dart';
+export 'core/domain/authz/rebac_tuple.dart';
 export 'core/domain/ports/confirmation_port.dart';
 export 'core/domain/ports/run_credential_gate_port.dart';
 export 'core/domain/services/redaction/redactor.dart';

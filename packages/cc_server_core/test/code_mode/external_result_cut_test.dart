@@ -105,6 +105,7 @@ void main() {
       conversationId: 'conv-1',
       spaceId: 'space-1',
       attested: true,
+      mcpServers: McpServerGrant(workspace: {'srv'}, personal: {}),
       runId: 'dispatch-1',
       runLogId: 'run-1',
     );

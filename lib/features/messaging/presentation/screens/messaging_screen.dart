@@ -133,8 +133,11 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
     ref.listen(spacesSource, (_, _) {});
 
     void cycleSpace({required int delta}) {
-      final spaces = ref.read(spacesSource).value ?? const [];
-      if (spaces.isEmpty || workspaceId == null) {
+      if (workspaceId == null) {
+        return;
+      }
+      final spaces = ref.read(workspaceVisibleSpacesProvider(workspaceId));
+      if (spaces.isEmpty) {
         return;
       }
       final currentIndex = spaces.indexWhere((c) => c.id == selectedId);
@@ -154,6 +157,7 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
         'msg.prev-space': () => cycleSpace(delta: -1),
         'msg.ide-new-tab': () => _ideActions.openEditor?.call(),
         'msg.ide-close-tab': () => _ideActions.closeActiveTab?.call(),
+        'msg.ide-reopen-closed-tab': () => _ideActions.reopenClosedTab?.call(),
         'msg.ide-toggle-sidebar': () => _ideActions.toggleSidebar?.call(),
         'msg.ide-quick-open': () => _ideActions.quickOpen?.call(),
       },
@@ -184,7 +188,7 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
     );
   }
 
-  /// [space] behind the read check for a held space id the list lacks.
+  /// [space] behind the read check and hidden-space redirect guard.
   static Widget _gated(String workspaceId, String? spaceId, Widget space) {
     if (spaceId == null) {
       return space;
@@ -192,7 +196,44 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
     return SpaceAccessGate(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      child: space,
+      child: _HiddenSpaceGuard(
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        child: space,
+      ),
     );
+  }
+}
+
+/// Redirects away from hidden (pipeline/review) spaces when opened directly
+/// by URL so users never land in a non-navigable automation conversation.
+class _HiddenSpaceGuard extends ConsumerWidget {
+  const _HiddenSpaceGuard({
+    required this.workspaceId,
+    required this.spaceId,
+    required this.child,
+  });
+
+  final String workspaceId;
+  final String spaceId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isHidden = ref.watch(
+      workspaceSpacesProvider(workspaceId).select(
+        (spaces) =>
+            spaces.value?.any((s) => s.id == spaceId && s.isHidden) ?? false,
+      ),
+    );
+    if (isHidden) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          GoRouter.of(context).go(spacesRoute(workspaceId));
+        }
+      });
+      return const Center(child: CcSpinner());
+    }
+    return child;
   }
 }

@@ -73,6 +73,9 @@ class _External extends McpTool {
   String get name => 'mcp__srv__ping';
 
   @override
+  String get serverName => 'srv';
+
+  @override
   String get description => '[srv] Answers pong.';
 
   @override

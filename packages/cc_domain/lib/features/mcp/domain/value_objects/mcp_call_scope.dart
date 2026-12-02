@@ -1,5 +1,5 @@
 import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
-    show McpToolView;
+    show McpServerGrant, McpToolView;
 
 /// Trusted identity scope for an MCP `tools/call`, derived from the transport
 /// (dispatch-written `X-CC-*` headers on the loopback HTTP server), never from
@@ -19,12 +19,17 @@ class McpCallScope {
     this.spaceId,
     this.attested = false,
     this.personalMcpUserId,
+    this.mcpServers = McpServerGrant.none,
     this.runId,
     this.runLogId,
     this.readOnly = false,
   }) : assert(
          personalMcpUserId == null || attested,
          'only a run grant can hand out a member\'s own MCP servers',
+       ),
+       assert(
+         identical(mcpServers, McpServerGrant.none) || attested,
+         'only a run grant can hand out configured MCP servers',
        ),
        assert(!readOnly || attested, 'only a run grant names a read-only run');
 
@@ -44,6 +49,10 @@ class McpCallScope {
   /// [attested] scope can name one.
   final String? personalMcpUserId;
 
+  /// The configured MCP servers the run this scope proves may call, decided
+  /// once per run from their grants. Only an [attested] scope names any.
+  final McpServerGrant mcpServers;
+
   /// The run this scope proves (its dispatch id), or null for a caller that
   /// is not an attested run. Only the agent run gateway sets it, from the
   /// run's grant.
@@ -60,10 +69,15 @@ class McpCallScope {
   final String? runLogId;
 
   /// The external MCP layers this caller may see: an attested run gets its
-  /// own workspace's servers, and [personalMcpUserId]'s own; any other
-  /// caller (the owner's token, a paired device) gets none.
+  /// own workspace's servers, and [personalMcpUserId]'s own, each only as
+  /// far as [mcpServers] admits; any other caller (the owner's token, a
+  /// paired device) gets none.
   McpToolView get toolView => attested
-      ? McpToolView(workspaceId: workspaceId, personalUserId: personalMcpUserId)
+      ? McpToolView(
+          workspaceId: workspaceId,
+          personalUserId: personalMcpUserId,
+          servers: mcpServers,
+        )
       : McpToolView.shared;
 
   /// The workspace the calling agent runs in. When set, tools that declare a
@@ -220,6 +234,7 @@ class McpCallScope {
           spaceId == other.spaceId &&
           attested == other.attested &&
           personalMcpUserId == other.personalMcpUserId &&
+          mcpServers == other.mcpServers &&
           runId == other.runId &&
           runLogId == other.runLogId;
 
@@ -231,6 +246,7 @@ class McpCallScope {
     spaceId,
     attested,
     personalMcpUserId,
+    mcpServers,
     runId,
     runLogId,
   );

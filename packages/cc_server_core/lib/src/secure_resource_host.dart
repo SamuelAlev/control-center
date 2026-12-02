@@ -40,6 +40,48 @@ final class SecureResourcePrincipal {
   final String userId;
 }
 
+/// Orders the close of one upstream WebSocket after its in-flight send.
+///
+/// A `dart:io` WebSocket refuses `close` while `addStream` holds its sink
+/// ("StreamSink is bound to a stream"), so a cancel that lands mid-frame must
+/// wait for that frame. The wait is bounded: a peer that stopped reading must
+/// not hold the teardown open.
+final class ResourceSocketWriter {
+  /// Wraps the socket's backpressured [send] and its [close].
+  ResourceSocketWriter({
+    required this._send,
+    required this._close,
+    this.drainTimeout = const Duration(seconds: 3),
+  });
+
+  final Future<void> Function(Object data) _send;
+  final Future<void> Function([int? code, String? reason]) _close;
+
+  /// Longest a close waits for the in-flight send before closing anyway.
+  final Duration drainTimeout;
+  Future<void> _inFlight = Future<void>.value();
+  Future<void>? _closing;
+
+  /// Sends one message; refused once a close has started.
+  Future<void> send(Object data) {
+    if (_closing != null) {
+      return Future<void>.error(StateError('Resource socket closed'));
+    }
+    final sent = _send(data);
+    _inFlight = sent.then<void>((_) {}, onError: (Object _) {});
+    return sent;
+  }
+
+  /// Closes once; later calls share the first close and its code.
+  Future<void> close([int? code, String? reason]) =>
+      _closing ??= _drainThenClose(code, reason);
+
+  Future<void> _drainThenClose(int? code, String? reason) async {
+    await _inFlight.timeout(drainTimeout, onTimeout: () {});
+    await _close(code, reason);
+  }
+}
+
 /// Reuses the server's HTTP handlers without putting plaintext on a remote
 /// socket. The private listener is loopback-only and requires a random,
 /// server-internal session capability which is never sent to a client.
@@ -388,10 +430,20 @@ final class SecureResourceHost {
       _finishUnaccepted(operation);
       rethrow;
     }
+    final writer = ResourceSocketWriter(
+      send: (data) => socket.addStream(Stream<Object>.value(data)),
+      close: socket.close,
+    );
     unawaited(
       request.cancelled.then((_) async {
-        if (request.isCancelled) {
-          await socket.close(WebSocketStatus.goingAway);
+        if (!request.isCancelled) {
+          return;
+        }
+        try {
+          await writer.close(WebSocketStatus.goingAway);
+        } catch (_) {
+          // Closing a canceled socket is best-effort teardown. Do not leak
+          // that expected error to the zone.
         }
       }),
     );
@@ -402,8 +454,8 @@ final class SecureResourceHost {
             ? data as Object
             : Uint8List.fromList(data as List<int>),
       ),
-      onSend: (data) => socket.addStream(Stream<Object>.value(data)),
-      onClose: socket.close,
+      onSend: writer.send,
+      onClose: writer.close,
       readCloseCode: () => socket.closeCode,
       readCloseReason: () => socket.closeReason,
     );

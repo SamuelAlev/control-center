@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_visibility.dart';
 import 'package:cc_persistence/database/cross_workspace_queries.dart';
 import 'package:cc_persistence/database/daos/agent_dao.dart';
+import 'package:cc_persistence/database/daos/rebac_dao.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
 import 'package:cc_persistence/mappers/agent_mapper.dart';
@@ -12,7 +16,8 @@ import 'package:drift/drift.dart' as drift;
 /// Holds the [WorkspaceDatabaseManager] and resolves
 /// `_dbs.of(workspaceId).agentDao` per call: agents live in their workspace's
 /// own database file, so the workspace id picks the file before any SQL runs.
-/// [watchAll] is the one read that spans files.
+/// [watchAll] is the one read that spans files. Visibility is derived from
+/// `rebac_tuples` (`object_type = 'agent'`).
 class DaoAgentRepository implements AgentRepository {
   /// Creates a [DaoAgentRepository] over the per-workspace databases.
   DaoAgentRepository(this._dbs) : _cross = CrossWorkspaceQueries(_dbs);
@@ -22,6 +27,7 @@ class DaoAgentRepository implements AgentRepository {
   final AgentMapper _mapper = const AgentMapper();
 
   AgentDao _dao(String workspaceId) => _dbs.of(workspaceId).agentDao;
+  RebacDao _rebac(String workspaceId) => _dbs.of(workspaceId).rebacDao;
 
   /// CROSS-WORKSPACE BY DESIGN: the dashboard's all-agents view (plus process
   /// detection and the startup reconcilers) is defined over every workspace, so
@@ -30,20 +36,96 @@ class DaoAgentRepository implements AgentRepository {
   /// [watchByWorkspace].
   @override
   Stream<List<Agent>> watchAll() => _cross
-      .mergeStreams(
-        (db) => db.agentDao.watchAll(),
-        sort: (a, b) => a.name.compareTo(b.name),
-      )
-      .map(_mapper.toDomainList);
+      .mergeStreams(_watchWorkspaceAgents, sort: (a, b) => a.name.compareTo(b.name));
 
   @override
   Stream<List<Agent>> watchByWorkspace(String workspaceId) =>
-      _dao(workspaceId).watchByWorkspace(workspaceId).map(_mapper.toDomainList);
+      _watchWorkspaceAgents(_dbs.of(workspaceId));
+
+  Stream<List<Agent>> _watchWorkspaceAgents(WorkspaceDatabase db) {
+    final workspaceId = db.workspaceId;
+    return Stream<List<Agent>>.multi((out) {
+      List<AgentsTableData>? latestAgents;
+      List<RebacTuplesTableData>? latestTuples;
+
+      void emitIfReady() {
+        final agents = latestAgents;
+        final tuples = latestTuples;
+        if (agents == null || tuples == null || out.isClosed) {
+          return;
+        }
+        out.add(_mapWithTuples(workspaceId, agents, tuples));
+      }
+
+      final agentSub = db.agentDao.watchByWorkspace(workspaceId).listen((rows) {
+        latestAgents = rows;
+        emitIfReady();
+      }, onError: out.addError);
+      final tupleSub = db.rebacDao
+          .watchTuplesForObjectType(workspaceId, 'agent')
+          .listen((rows) {
+            latestTuples = rows;
+            emitIfReady();
+          }, onError: out.addError);
+      out.onCancel = () async {
+        await agentSub.cancel();
+        await tupleSub.cancel();
+      };
+    });
+  }
+
+  List<Agent> _mapWithTuples(
+    String workspaceId,
+    List<AgentsTableData> rows,
+    List<RebacTuplesTableData> tuples,
+  ) {
+    final byAgent = <String, List<RebacTuplesTableData>>{};
+    for (final t in tuples) {
+      byAgent.putIfAbsent(t.objectId, () => []).add(t);
+    }
+    return [
+      for (final row in rows)
+        _mapper.toDomain(
+          row,
+          visibility: _visibilityFromTuples(
+            workspaceId,
+            byAgent[row.id] ?? const [],
+          ),
+        ),
+    ];
+  }
+
+  AgentVisibility _visibilityFromTuples(
+    String workspaceId,
+    List<RebacTuplesTableData> tuples,
+  ) {
+    // No tuple is nobody's grant (an owner who left the workspace, a revoked
+    // share): private. Reading it as shared would publish the agent to every
+    // member on its next save.
+    final isWorkspaceShared = tuples.any(
+      (t) =>
+          t.subjectType == 'workspace' &&
+          t.subjectId == workspaceId &&
+          t.subjectRelation == 'member',
+    );
+    return isWorkspaceShared
+        ? AgentVisibility.workspace
+        : AgentVisibility.private;
+  }
 
   @override
   Future<Agent?> getById(String workspaceId, String id) async {
     final row = await _dao(workspaceId).getById(id);
-    return row == null ? null : _mapper.toDomain(row);
+    if (row == null) {
+      return null;
+    }
+    final tuples = await _rebac(
+      workspaceId,
+    ).tuplesForObject(workspaceId, 'agent', id);
+    return _mapper.toDomain(
+      row,
+      visibility: _visibilityFromTuples(workspaceId, tuples),
+    );
   }
 
   @override
@@ -51,14 +133,23 @@ class DaoAgentRepository implements AgentRepository {
     final row = await _dao(
       workspaceId,
     ).getByWorkspaceAndName(workspaceId, name);
-    return row == null ? null : _mapper.toDomain(row);
+    if (row == null) {
+      return null;
+    }
+    final tuples = await _rebac(
+      workspaceId,
+    ).tuplesForObject(workspaceId, 'agent', row.id);
+    return _mapper.toDomain(
+      row,
+      visibility: _visibilityFromTuples(workspaceId, tuples),
+    );
   }
 
   @override
-  Future<void> upsert(Agent agent) =>
-      // Every agent belongs to exactly one workspace, so the file is picked from
-      // the entity rather than from a parameter that could disagree with it.
-      _dao(agent.workspaceId).upsert(
+  Future<void> upsert(Agent agent) async {
+    final db = _dbs.of(agent.workspaceId);
+    await db.transaction(() async {
+      await db.agentDao.upsert(
         AgentsTableCompanion(
           id: drift.Value(agent.id),
           name: drift.Value(agent.name),
@@ -80,13 +171,54 @@ class DaoAgentRepository implements AgentRepository {
             agent.silenceTimeoutMinutes,
           ),
           maxConcurrentTasks: drift.Value(agent.maxConcurrentTasks),
-          visibility: drift.Value(agent.visibility.name),
           lifecycleStatus: drift.Value(agent.lifecycleStatus.name),
           budgetPolicyId: drift.Value.absentIfNull(agent.budgetPolicyId),
           runtimeProfileId: drift.Value.absentIfNull(agent.runtimeProfileId),
           createdAt: drift.Value(agent.createdAt),
         ),
       );
+      if (agent.visibility == AgentVisibility.private) {
+        await db.rebacDao.deleteForObjectAndSubject(
+          workspaceId: agent.workspaceId,
+          objectType: 'agent',
+          objectId: agent.id,
+          subjectType: 'workspace',
+          subjectId: agent.workspaceId,
+          subjectRelation: 'member',
+        );
+        final existing = await db.rebacDao.tuplesForObject(
+          agent.workspaceId,
+          'agent',
+          agent.id,
+        );
+        if (!existing.any((t) => t.relation == 'owner')) {
+          await db.rebacDao.insertTupleIfAbsent(
+            RebacTuplesTableCompanion.insert(
+              workspaceId: agent.workspaceId,
+              objectType: 'agent',
+              objectId: agent.id,
+              relation: 'owner',
+              subjectType: 'workspace',
+              subjectId: agent.workspaceId,
+              subjectRelation: const drift.Value('admin'),
+            ),
+          );
+        }
+      } else {
+        await db.rebacDao.insertTupleIfAbsent(
+          RebacTuplesTableCompanion.insert(
+            workspaceId: agent.workspaceId,
+            objectType: 'agent',
+            objectId: agent.id,
+            relation: 'runner',
+            subjectType: 'workspace',
+            subjectId: agent.workspaceId,
+            subjectRelation: const drift.Value('member'),
+          ),
+        );
+      }
+    });
+  }
 
   @override
   Future<void> delete(String workspaceId, String id) =>

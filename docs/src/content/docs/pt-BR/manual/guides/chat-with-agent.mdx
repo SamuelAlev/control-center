@@ -2,7 +2,7 @@
 title: Conversar com um agente
 description: Crie um espaço com um agente, envie trabalho a ele, oriente-o durante a execução e pare-o.
 slug: pt-BR/manual/guias/conversar-com-agente
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Este guia mostra como trabalhar com um agente em um espaço.
@@ -128,7 +128,7 @@ da conversa:
 
 | Comando        | O que faz                                                                                                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Coloca o espaço em modo plano. Um `/plan` sozinho apenas arma o modo; `/plan <request>` arma o modo e envia o resto como sua mensagem |
+| `/plan`        | Coloca a conversa em modo plano. Um `/plan` sozinho apenas arma o modo; `/plan <request>` arma o modo e envia o resto como sua mensagem |
 | `/goal <text>` | Inicia um objetivo durável em que o agente continua trabalhando até que seja verificado como concluído ([Perseguir um objetivo](/pt-BR/manual/guias/perseguir-objetivo/)) |
 | `/loop <text>` | Desperta o agente com o texto agora e de novo, em um intervalo ou no ritmo próprio dele ([Programações e despertares](/pt-BR/manual/guias/programacoes-e-despertares/)) |
 | `/schedule <when> <text>` | Desperta o agente mais tarde, uma vez ou em um cron |
@@ -157,13 +157,13 @@ nomeando-a.
 
 `/compact` e `/todo` são interceptados pelo cliente e nunca persistidos como
 mensagens — uma linha `/compact` na transcrição empurraria o corte da próxima
-compactação uma rodada para trás. `/plan` alterna o modo armazenado do espaço em
+compactação uma rodada para trás. `/plan` alterna o modo armazenado da conversa em
 vez de trafegar como texto. Então nenhum dos três é "uma mensagem que você envia
 ao agente"; não espere vê-los no histórico.
 
 ## Pedir um plano primeiro
 
-Antes de uma mudança complexa, coloque o espaço em modo plano com `/plan`, a
+Antes de uma mudança complexa, coloque a conversa em modo plano com `/plan`, a
 lista suspensa de modo na barra de ferramentas do composer, ou Shift+Tab. O
 agente então pesquisa em somente leitura e entrega um plano tipado que você
 aprova antes de qualquer trabalho começar. Consulte

@@ -346,5 +346,70 @@ void main() {
       final body = childWith(span, 'const a = "hi";');
       expect(body.style?.color, isNull);
     });
+
+    testWidgets(
+      'a suggestion fence stays plain when suggestionLanguageId is null',
+      (tester) async {
+        controller.text = '```suggestion\nconst a = "hi";\n```';
+        final span = await spanOf(tester);
+        await tester.pump();
+        expect(span.toPlainText(), controller.text);
+        final body = childWith(span, 'const a = "hi";');
+        expect(body.style?.color, isNull);
+      },
+    );
+
+    testWidgets(
+      'a suggestion fence uses suggestionLanguageId for syntax colors',
+      (tester) async {
+        final ds = DesignSystemTokens.light();
+        controller
+          ..suggestionLanguageId = 'typescript'
+          ..text = '```suggestion\nconst a = "hi";\n```';
+        await spanOf(tester);
+        await tester.pump();
+        final span = await spanOf(tester);
+        expect(span.toPlainText(), controller.text);
+        expect(colored(span, 'const'), isTrue);
+        expect(
+          childWith(span, 'const').style!.fontFamily,
+          CcFonts.code().fontFamily,
+        );
+        expect(
+          childWith(span, '```suggestion').style!.color,
+          ds.textPlaceholder,
+        );
+      },
+    );
+
+    testWidgets(
+      'explicit language fences ignore suggestionLanguageId',
+      (tester) async {
+        controller
+          ..suggestionLanguageId = 'typescript'
+          ..text = '```dart\nfinal a = 1;\n```';
+        await spanOf(tester);
+        await tester.pump();
+        final span = await spanOf(tester);
+        expect(span.toPlainText(), controller.text);
+        expect(colored(span, 'final'), isTrue);
+      },
+    );
+
+    testWidgets(
+      'updating suggestionLanguageId re-highlights without a text edit',
+      (tester) async {
+        controller.text = '```suggestion\nconst a = "hi";\n```';
+        var span = await spanOf(tester);
+        await tester.pump();
+        expect(colored(span, 'const'), isFalse);
+
+        controller.suggestionLanguageId = 'typescript';
+        await spanOf(tester);
+        await tester.pump();
+        span = await spanOf(tester);
+        expect(colored(span, 'const'), isTrue);
+      },
+    );
   });
 }

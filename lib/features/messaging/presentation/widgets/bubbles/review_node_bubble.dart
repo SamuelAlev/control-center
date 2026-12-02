@@ -5,6 +5,7 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/b
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/focusable_bubble.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/anchored_code_block.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/review_finding_attachment.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_controls.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_header.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_status_action.dart';
@@ -35,6 +36,8 @@ class ReviewNodeBubble extends ConsumerStatefulWidget {
     this.prNumber,
     this.onFix,
     this.onComment,
+    this.initiallyExpanded = false,
+    this.legacyTrace,
   });
 
   /// The reviewNode space message.
@@ -54,12 +57,19 @@ class ReviewNodeBubble extends ConsumerStatefulWidget {
   /// Optional handler for the Comment action. When null, a toast is shown.
   final VoidCallback? onComment;
 
+  /// Whether the finding body starts expanded (e.g. single-finding flyout).
+  final bool initiallyExpanded;
+
+  /// Folded legacy status trace for findings updated before provenance moved
+  /// onto [ReviewNodePayload].
+  final String? legacyTrace;
+
   @override
   ConsumerState<ReviewNodeBubble> createState() => _ReviewNodeBubbleState();
 }
 
 class _ReviewNodeBubbleState extends ConsumerState<ReviewNodeBubble> {
-  bool _expanded = false;
+  late bool _expanded = widget.initiallyExpanded;
 
   /// The status move in flight, so the pressed button is the one that spins.
   ReviewNodeStatus? _pendingStatus;
@@ -115,6 +125,7 @@ class _ReviewNodeBubbleState extends ConsumerState<ReviewNodeBubble> {
                     onComment: _handleComment,
                     onSetStatus: _pendingStatus != null ? null : _setStatus,
                     pendingStatus: _pendingStatus,
+                    legacyTrace: widget.legacyTrace,
                     tokens: tokens,
                   ),
                 ),
@@ -183,6 +194,7 @@ class _ExpandedBody extends StatelessWidget {
     required this.onComment,
     required this.onSetStatus,
     required this.pendingStatus,
+    required this.legacyTrace,
     required this.tokens,
   });
 
@@ -194,6 +206,7 @@ class _ExpandedBody extends StatelessWidget {
   final VoidCallback onComment;
   final ValueChanged<ReviewNodeStatus>? onSetStatus;
   final ReviewNodeStatus? pendingStatus;
+  final String? legacyTrace;
   final DesignSystemTokens tokens;
 
   @override
@@ -247,6 +260,15 @@ class _ExpandedBody extends StatelessWidget {
                 for (final id in payload.confirmedBy)
                   CcBadge(label: '@$id', variant: CcBadgeVariant.brand),
               ],
+            ),
+          ],
+          if (payload.statusUpdatedBy != null ||
+              payload.statusReason != null ||
+              legacyTrace != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            ReviewFindingStatusAttribution(
+              payload: payload,
+              legacyTrace: legacyTrace,
             ),
           ],
           const SizedBox(height: AppSpacing.md),

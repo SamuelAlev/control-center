@@ -2,7 +2,7 @@
 title: Csevegés ügynökkel
 description: Hozzon létre egy teret ügynökkel, adjon neki munkát, terelje futás közben, és állítsa le.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/cseveges-ugynokkel
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Ez az útmutató bemutatja, hogyan dolgozhat egy ügynökkel egy térben.
@@ -128,7 +128,7 @@ beszélgetés viselkedését megváltoztató parancsok:
 
 | Parancs        | Mit tesz                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Tervmódba váltja a teret. Az önmagában álló `/plan` csak élesíti a módot; a `/plan <request>` élesíti, és a többit az üzeneteként küldi el |
+| `/plan`        | Tervmódba váltja a beszélgetést. Az önmagában álló `/plan` csak élesíti a módot; a `/plan <request>` élesíti, és a többit az üzeneteként küldi el |
 | `/goal <text>` | Tartós célt indít, amelyen az ügynök addig dolgozik, amíg ellenőrzötten kész nem lesz ([Cél követése](/hu-HU/kezikonyv/gyakorlati-utmutatok/cel-kovetese/)) |
 | `/loop <text>` | Felébreszti az ügynököt a szöveggel időnként, időközönként vagy saját ütemében ([Ütemezések és ébresztők](/hu-HU/kezikonyv/gyakorlati-utmutatok/utemezesek-ebresztok/)) |
 | `/schedule <when> <text>` | Felébreszti az ügynököt később, egyszer vagy cron szerint |
@@ -158,13 +158,13 @@ bármelyik repó készségét meghívhatja.
 
 A `/compact` és a `/todo` parancsot a kliens fogja el, és soha nem
 perzisztálódnak üzenetként — egy `/compact` sor az átiratban egy körrel hátrébb
-tolná a következő tömörítés vágási pontját. A `/plan` a tér tárolt módját
+tolná a következő tömörítés vágási pontját. A `/plan` a beszélgetés tárolt módját
 billenti át, nem szövegként utazik. Így a három közül egyik sem „az ügynöknek
 küldött üzenet”; ne számítson arra, hogy megjelennek az előzményekben.
 
 ## Először kérjen tervet
 
-Egy összetett változtatás előtt váltsa a teret tervmódba a `/plan` paranccsal, a
+Egy összetett változtatás előtt váltsa a beszélgetést tervmódba a `/plan` paranccsal, a
 beviteli mező eszköztárán lévő módválasztóval vagy a Shift+Tab
 billentyűkombinációval. Az ügynök ezután csak olvasható módon kutat, és egy
 típusos tervet ad át, amelyet jóváhagy, mielőtt bármilyen munka elindulna. Lásd

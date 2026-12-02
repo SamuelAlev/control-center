@@ -3,6 +3,7 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_goal_run.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_contract.dart';
@@ -206,6 +207,7 @@ class _Messaging implements MessagingPort {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   }) async {

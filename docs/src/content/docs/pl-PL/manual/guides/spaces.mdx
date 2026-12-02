@@ -1,8 +1,8 @@
 ---
 title: Używaj przestrzeni
-description: Twórz przestrzenie, ustawiaj ich tryb, zarządzaj uczestnikami i autonomią oraz otwieraj rozmowy i wątki.
+description: Twórz przestrzenie, ustawiaj tryb rozmowy, zarządzaj uczestnikami i autonomią oraz otwieraj rozmowy i wątki.
 slug: pl-PL/podrecznik/poradniki/przestrzenie
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Ten poradnik pokazuje, jak używać przestrzeni. **Przestrzeń** to powierzchnia
@@ -55,9 +55,9 @@ agent się przenosi. Z kompozytora możesz sięgnąć po każdy z nich przez
 Ta powierzchnia znajduje się pod `/workspaces/<id>/spaces`, a pojedyncza
 przestrzeń pod `/workspaces/<id>/spaces/<spaceId>`.
 
-## Ustaw tryb przestrzeni
+## Ustaw tryb rozmowy
 
-Nowa przestrzeń startuje w trybie domyślnym. Zmienisz go na **liście rozwijanej
+Nowa rozmowa startuje w trybie domyślnym. Zmienisz go na **liście rozwijanej
 trybów** po skrajnej lewej stronie paska narzędzi kompozytora — nie w oknie
 tworzenia (nie ma ono pola trybu) ani w nagłówku przestrzeni.
 
@@ -71,11 +71,9 @@ Shift+Tab przełącza między trybem planu a trybem agenta bez otwierania listy
 rozwijanej.
 
 Czwarty tryb, **Przegląd**, istnieje, ale nie jest oferowany na liście
-rozwijanej — jest automatycznie stosowany do przestrzeni recenzji PR.
+rozwijanej — jest automatycznie stosowany do rozmów recenzji PR-a.
 
-Tryb jest przechowywany w przestrzeni, więc ten sam agent może być w trybie
-planu w jednej przestrzeni i w trybie agenta w innej. Każda rozmowa w
-przestrzeni współdzieli tryb tej przestrzeni.
+Tryb jest przechowywany w rozmowie, więc ten sam agent może być w trybie planu w jednej rozmowie, a w trybie agenta w innej, w tej samej przestrzeni. Lista rozwijana zmienia tylko rozmowę, w której piszesz.
 
 :::caution[Uważaj na plakietkę wymuszania]
 Obok listy rozwijanej trybów pojawia się plakietka, gdy agenci przestrzeni
@@ -120,8 +118,8 @@ znajduje się w menu nowej karty edytora i tworzy rozmowę bez tytułu, bez pyta
 o tytuł — agent Content synthesizer nazywa ją po pierwszej wiadomości. Użyj jej, aby
 prowadzić równoległą pracę z tym samym agentem i tym samym drzewem roboczym.
 
-Każda rozmowa zachowuje własną historię wiadomości i własne sesje agentów,
-dzieląc drzewa robocze przestrzeni i jej tryb. Zamknięcie karty tylko ją ukrywa;
+Każda rozmowa zachowuje własną historię wiadomości, własne sesje agentów i tryb,
+dzieląc drzewa robocze przestrzeni. Zamknięcie karty tylko ją ukrywa;
 **Zarchiwizuj rozmowę** (wiersz na pasku bocznym lub menu kontekstowe karty
 czatu) archiwizuje wyłącznie tę rozmowę.
 

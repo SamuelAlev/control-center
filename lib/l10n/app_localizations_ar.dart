@@ -5193,9 +5193,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get superseded => 'مستبدَل';
 
   @override
-  String get synced => 'متزامن';
-
-  @override
   String get systemDefault => 'الافتراضي للنظام';
 
   @override
@@ -7652,6 +7649,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requiredByCodeOwners => 'مطلوب من مالكي الكود';
 
   @override
+  String get codeOwnerOfFile => 'أنت مالك الكود لهذا الملف';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'فقط الملفات التي أنا مالك الكود لها';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'عبر ⁨$login⁩';
   }
@@ -8725,6 +8728,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ideCloseTab => 'إغلاق علامة التبويب';
 
   @override
+  String get ideReopenClosedTab => 'إعادة فتح علامة التبويب المغلقة';
+
+  @override
   String get ideSplitEditor => 'تقسيم المحرر';
 
   @override
@@ -9133,6 +9139,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get folderName => 'اسم المجلد';
 
   @override
+  String get spaceFolderNone => 'لا يوجد مجلد';
+
+  @override
+  String get spaceFolderField => 'المجلد';
+
+  @override
   String get renameSpaceFolder => 'إعادة تسمية المجلد';
 
   @override
@@ -9460,6 +9472,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'هل تريد إزالة $name من مساحة العمل هذه؟ سيفقد الوصول فورًا.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name هو المالك الوحيد ل$count مستند. اختر من سيتولاها.',
+      many: '$name هو المالك الوحيد ل$count مستندًا. اختر من سيتولاها.',
+      few: '$name هو المالك الوحيد ل$count مستندات. اختر من سيتولاها.',
+      two: '$name هو المالك الوحيد لمستندين. اختر من سيتولاهما.',
+      one: '$name هو المالك الوحيد لمستند واحد. اختر من سيتولاه.',
+      zero: '$name هو المالك الوحيد ل$count مستند. اختر من سيتولاها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'المالك الجديد';
+
+  @override
+  String get removeMemberCheckFailed => 'تعذر التحقق مما يملكه هذا العضو.';
 
   @override
   String get transferOwnershipAction => 'نقل الملكية';
@@ -14967,67 +15000,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'يدعم جهد الاستدلال';
-
-  @override
-  String get profileDeliveryMetrics => 'مقاييس التسليم';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'طلبات PR التي تم تحليلها: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'معدل الدمج';
-
-  @override
-  String get profileReviewCoverage => 'تغطية المراجعة';
-
-  @override
-  String get profilePrSize => 'حجم PR';
-
-  @override
-  String get profileTimeToMerge => 'الوقت حتى الدمج';
-
-  @override
-  String get profileMergeTimeTrend => 'اتجاه وقت الدمج';
-
-  @override
-  String get profileWeeklyMedian => 'الوسيط الأسبوعي، مقياس لوغاريتمي';
-
-  @override
-  String get profilePrOpeningPattern => 'يوم الأسبوع × الساعة، بالتوقيت المحلي';
-
-  @override
-  String get profileFirstReview => 'الوقت حتى المراجعة الأولى';
-
-  @override
-  String get profileMetricsTruncated =>
-      'تستخدم القيم المئينية عينة محدودة من طلبات السحب المتاحة.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count سطر';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count د';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count س';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$daysي $hoursس';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22292,4 +22264,859 @@ class AppLocalizationsAr extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'الرجوع إلى الإصدار $version';
   }
+
+  @override
+  String get generalSectionWakes => 'الإيقاظات';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إيقاظ',
+      many: '$count إيقاظًا',
+      few: '$count إيقاظات',
+      two: 'إيقاظان',
+      one: 'إيقاظ واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معلّقة',
+      many: '$count معلّقة',
+      few: '$count معلّقة',
+      two: '2 معلّقتان',
+      one: '1 معلّقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'تم الإيقاظ بواسطة $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ملاحظة',
+      many: '$count ملاحظة',
+      few: '$count ملاحظات',
+      two: 'ملاحظتان',
+      one: 'ملاحظة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count خطأ',
+      many: '$count خطأ',
+      few: '$count أخطاء',
+      two: 'خطآن',
+      one: 'خطأ واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count مفتوحة';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status بواسطة $actor';
+  }
+
+  @override
+  String get documents => 'المستندات';
+
+  @override
+  String get documentsRecent => 'الأخيرة';
+
+  @override
+  String get documentsMine => 'مستنداتي';
+
+  @override
+  String get documentsSharedWithMe => 'تمت مشاركتها معي';
+
+  @override
+  String get documentsRecentlyDeleted => 'المحذوفة مؤخرًا';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'مستند جديد';
+
+  @override
+  String get documentsNewCanvas => 'لوحة رسم جديدة';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'مثبتة';
+
+  @override
+  String get documentsKindText => 'نص';
+
+  @override
+  String get documentsKindCanvas => 'لوحة رسم';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'مشاركة';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'حذف';
+
+  @override
+  String get documentRestore => 'استعادة';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'تحرير';
+
+  @override
+  String get documentEditorSplit => 'مقسّم';
+
+  @override
+  String get documentEditorPreview => 'معاينة';
+
+  @override
+  String get documentSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get documentSaved => 'تم الحفظ';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'تحديد';
+
+  @override
+  String get documentCanvasToolHand => 'يد';
+
+  @override
+  String get documentCanvasToolDraw => 'رسم حر';
+
+  @override
+  String get documentCanvasToolEraser => 'ممحاة';
+
+  @override
+  String get documentCanvasToolArrow => 'سهم';
+
+  @override
+  String get documentCanvasToolText => 'نص';
+
+  @override
+  String get documentCanvasToolRectangle => 'مستطيل';
+
+  @override
+  String get documentCanvasToolEllipse => 'قطع ناقص';
+
+  @override
+  String get documentCanvasToolDiamond => 'معيّن';
+
+  @override
+  String get documentCanvasToolLine => 'خط';
+
+  @override
+  String get documentCanvasToolLaser => 'مؤشر ليزر';
+
+  @override
+  String get documentCanvasToolLock => 'إبقاء الأداة نشطة بعد الرسم';
+
+  @override
+  String get documentCanvasMoreTools => 'أدوات أخرى';
+
+  @override
+  String get documentCanvasMoreActions => 'إجراءات أخرى';
+
+  @override
+  String get documentCanvasStyle => 'النمط';
+
+  @override
+  String get documentCanvasOrder => 'الترتيب';
+
+  @override
+  String get documentCanvasBringToFront => 'إحضار إلى الأمام';
+
+  @override
+  String get documentCanvasBringForward => 'تقديم خطوة للأمام';
+
+  @override
+  String get documentCanvasSendBackward => 'إرسال خطوة للخلف';
+
+  @override
+  String get documentCanvasSendToBack => 'إرسال إلى الخلف';
+
+  @override
+  String get documentCanvasAlign => 'محاذاة';
+
+  @override
+  String get documentCanvasAlignLeft => 'محاذاة إلى اليسار';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'توسيط أفقي';
+
+  @override
+  String get documentCanvasAlignRight => 'محاذاة إلى اليمين';
+
+  @override
+  String get documentCanvasAlignTop => 'محاذاة إلى الأعلى';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'توسيط عمودي';
+
+  @override
+  String get documentCanvasAlignBottom => 'محاذاة إلى الأسفل';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'توزيع أفقي';
+
+  @override
+  String get documentCanvasDistributeVertical => 'توزيع عمودي';
+
+  @override
+  String get documentCanvasGroup => 'تجميع';
+
+  @override
+  String get documentCanvasUngroup => 'فك التجميع';
+
+  @override
+  String get documentCanvasLink => 'رابط';
+
+  @override
+  String get documentCanvasEditPoints => 'تحرير النقاط';
+
+  @override
+  String get documentCanvasLock => 'قفل';
+
+  @override
+  String get documentCanvasUnlock => 'فك القفل';
+
+  @override
+  String get documentCanvasStrokeColor => 'لون الحد';
+
+  @override
+  String get documentCanvasBackgroundColor => 'لون الخلفية';
+
+  @override
+  String get documentCanvasColorTransparent => 'شفاف';
+
+  @override
+  String get documentCanvasOpacity => 'العتامة';
+
+  @override
+  String get documentCanvasFill => 'التعبئة';
+
+  @override
+  String get documentCanvasSolid => 'مصمت';
+
+  @override
+  String get documentCanvasFillHachure => 'تظليل متوازٍ';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'تظليل متقاطع';
+
+  @override
+  String get documentCanvasFillZigzag => 'تعرّج';
+
+  @override
+  String get documentCanvasStrokeWidth => 'سمك الحد';
+
+  @override
+  String get documentCanvasWidthThin => 'رفيع';
+
+  @override
+  String get documentCanvasWidthMedium => 'متوسط';
+
+  @override
+  String get documentCanvasWidthBold => 'سميك';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'سميك جداً';
+
+  @override
+  String get documentCanvasStrokeStyle => 'نمط الحد';
+
+  @override
+  String get documentCanvasStrokeDashed => 'متقطع';
+
+  @override
+  String get documentCanvasStrokeDotted => 'منقط';
+
+  @override
+  String get documentCanvasSloppiness => 'مستوى الرسم اليدوي';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'مهندس معماري';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'فنان';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'رسام كاريكاتير';
+
+  @override
+  String get documentCanvasEdges => 'الحواف';
+
+  @override
+  String get documentCanvasSharp => 'حادة';
+
+  @override
+  String get documentCanvasRound => 'مستديرة';
+
+  @override
+  String get documentCanvasBreakPolygon => 'فك المضلع';
+
+  @override
+  String get documentCanvasArrowType => 'نوع السهم';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'كوع حاد';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'كوع مستدير';
+
+  @override
+  String get documentCanvasArrowheadStart => 'رأس السهم في البداية';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'رأس السهم في النهاية';
+
+  @override
+  String get documentCanvasArrowheadNone => 'بلا';
+
+  @override
+  String get documentCanvasArrowheadBar => 'شريط';
+
+  @override
+  String get documentCanvasArrowheadDot => 'نقطة';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'مثلث';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'مثلث بالمخطط';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'دائرة';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'دائرة بالمخطط';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'معيّن بالمخطط';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: واحد';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: متعدد';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Crow\'s foot: واحد أو متعدد';
+
+  @override
+  String get documentCanvasFont => 'الخط';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'بخط اليد';
+
+  @override
+  String get documentCanvasFontNormal => 'عادي';
+
+  @override
+  String get documentCanvasFontCode => 'كود';
+
+  @override
+  String get documentCanvasFontSize => 'حجم الخط';
+
+  @override
+  String get documentCanvasSizeSmall => 'صغير';
+
+  @override
+  String get documentCanvasSizeMedium => 'متوسط';
+
+  @override
+  String get documentCanvasSizeLarge => 'كبير';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'كبير جداً';
+
+  @override
+  String get documentCanvasTextAlign => 'محاذاة النص';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'توسيط';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'توسيط عمودي';
+
+  @override
+  String get documentCanvasLinkToElement => 'رابط إلى عنصر';
+
+  @override
+  String get documentCanvasLinkPickElement => 'انقر على عنصر لربطه';
+
+  @override
+  String get documentCanvasLinkedElement => 'عنصر آخر على هذه اللوحة';
+
+  @override
+  String get documentCanvasLinkEdit => 'تحرير الرابط';
+
+  @override
+  String get documentCanvasLinkRemove => 'إزالة الرابط';
+
+  @override
+  String get documentCanvasFindHint => 'بحث في اللوحة';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'لا توجد نتائج';
+
+  @override
+  String get documentCanvasFindPrevious => 'التطابق السابق';
+
+  @override
+  String get documentCanvasFindNext => 'التطابق التالي';
+
+  @override
+  String get documentCanvasMinimap => 'الخريطة المصغرة';
+
+  @override
+  String get documentCanvasMinimapShow => 'إظهار الخريطة المصغرة';
+
+  @override
+  String get documentCanvasMinimapHide => 'إخفاء الخريطة المصغرة';
+
+  @override
+  String get documentCanvasExitZenMode => 'الخروج من الوضع المركّز';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'مالك';
+
+  @override
+  String get documentRoleEditor => 'محرر';
+
+  @override
+  String get documentRoleViewer => 'عارض';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'تغيّر هذا المستند في مكان آخر أثناء التحرير. اختر النسخة التي تريد الاحتفاظ بها.';
+
+  @override
+  String get documentConflictKeepMine => 'الاحتفاظ بنسختي';
+
+  @override
+  String get documentConflictLoadLatest => 'تحميل أحدث نسخة';
+
+  @override
+  String get documentSaveFailed => 'لم يُحفظ';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'العنوان $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'ملاحظة مميزة';
+
+  @override
+  String get documentImagesFileType => 'الصور';
+
+  @override
+  String get documentIconFileText => 'مستند';
+
+  @override
+  String get documentIconWorkflow => 'تدفق';
+
+  @override
+  String get documentIconRocket => 'إطلاق';
+
+  @override
+  String get documentIconLayers => 'البنية';
+
+  @override
+  String get documentIconCode => 'كود';
+
+  @override
+  String get documentIconTerminal => 'الطرفية';
+
+  @override
+  String get documentIconCpu => 'الحوسبة';
+
+  @override
+  String get documentIconNetwork => 'الشبكة';
+
+  @override
+  String get documentIconBug => 'خلل';
+
+  @override
+  String get documentIconShield => 'الأمان';
+
+  @override
+  String get documentIconKeyRound => 'المفاتيح';
+
+  @override
+  String get documentIconCompass => 'خارطة الطريق';
+
+  @override
+  String get documentIconBookMarked => 'الدليل';
+
+  @override
+  String get documentIconNotebookText => 'ملاحظات';
+
+  @override
+  String get documentIconLightbulb => 'فكرة';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'وكيل';
+
+  @override
+  String get documentIconTarget => 'الهدف';
+
+  @override
+  String get documentIconFlag => 'محطة';
+
+  @override
+  String get documentIconFlame => 'رائج';
+
+  @override
+  String get documentIconTrophy => 'إنجاز';
+
+  @override
+  String get documentIconUsers => 'الفريق';
+
+  @override
+  String get documentIconFolder => 'مجموعة';
+
+  @override
+  String get documentIconGlobe => 'عام';
+
+  @override
+  String get triggerEventReviewBecameStale => 'أصبحت المراجعة قديمة';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'ألغت الإيداعات الجديدة صلاحية مراجعة طلب السحب النشطة.';
+
+  @override
+  String get reviewSeverityCritical => 'حرج';
+
+  @override
+  String get reviewSeverityMajor => 'كبير';
+
+  @override
+  String get reviewSeverityMinor => 'بسيط';
+
+  @override
+  String get reviewSeverityTrivial => 'طفيف';
+
+  @override
+  String get reviewSeverityInfo => 'معلوماتي';
+
+  @override
+  String get reviewVerdictShip => 'جاهز للدمج';
+
+  @override
+  String get reviewVerdictHold => 'تعليق';
+
+  @override
+  String get reviewVerdictBlock => 'حظر';
+
+  @override
+  String get reviewSuggestedChange => 'تغيير مقترح';
+
+  @override
+  String get reviewFilters => 'عوامل التصفية';
+
+  @override
+  String get reviewClearFilters => 'مسح';
+
+  @override
+  String get reviewFindingReply => 'رد';
 }

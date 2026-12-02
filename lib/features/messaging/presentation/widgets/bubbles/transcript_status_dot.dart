@@ -65,9 +65,6 @@ class _StatusDot extends StatelessWidget {
     if (seg is ErrorSegment) {
       return Icon(AppIcons.circleX, size: 12, color: tokens.fgErrorPrimary);
     }
-    if (seg is ViolationSegment) {
-      return Icon(AppIcons.shield, size: 12, color: tokens.fgWarningPrimary);
-    }
     return const SizedBox(width: 12, height: 12);
   }
 }

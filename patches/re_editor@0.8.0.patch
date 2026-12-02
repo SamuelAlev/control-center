@@ -1,0 +1,16 @@
+diff --git a/lib/src/_code_input.dart b/lib/src/_code_input.dart
+index 7cba5826441a83f816bbc125d31c505fe0e176bd..0cbb0455fa25cc9c375db29697dcc5ea789633b1 100644
+--- a/lib/src/_code_input.dart
++++ b/lib/src/_code_input.dart
+@@ -97,6 +97,11 @@ class _CodeInputController extends ChangeNotifier implements DeltaTextInputClien
+   @override
+   AutofillScope? get currentAutofillScope => null;
+ 
++  // Control Center patch: newer Flutter adds this member to TextInputClient.
++  // `false` is the framework default (the platform focus was not handled).
++  // No `@override`, so the package still compiles on a Flutter without it.
++  bool onFocusReceived() => false;
++
+   @override
+   TextEditingValue? get currentTextEditingValue => _buildTextEditingValue();
+ 

@@ -71,4 +71,23 @@ void main() {
     await tester.pump();
     expect(old.retired, isTrue);
   });
+
+  testWidgets('detach clears current and bumps generation to unmount UI', (
+    tester,
+  ) async {
+    final controller = ServerConnectController<_Session>(
+      retire: (s) async => s.retired = true,
+    );
+    final session = _Session('live');
+    controller.adopt(session);
+    final genBefore = controller.generation.value;
+
+    final detached = controller.detach();
+
+    expect(detached, same(session));
+    expect(controller.current, isNull);
+    expect(controller.generation.value, genBefore + 1);
+    expect(controller.detach(), isNull);
+    expect(controller.generation.value, genBefore + 1);
+  });
 }

@@ -167,11 +167,16 @@ void main() {
   group('workspaceVisibleSpacesProvider', () {
     const ws = 'ws-1';
 
-    Space space(String id, {SpaceKind kind = SpaceKind.topic}) => Space(
+    Space space(
+      String id, {
+      SpaceKind kind = SpaceKind.topic,
+      bool isHidden = false,
+    }) => Space(
       id: id,
       name: id,
       workspaceId: ws,
       kind: kind,
+      isHidden: isHidden,
       createdAt: DateTime(2024),
       updatedAt: DateTime(2024),
     );
@@ -238,6 +243,25 @@ void main() {
 
       final visible = container.read(workspaceVisibleSpacesProvider(ws));
       expect(visible.map((c) => c.id), ['ch-manual']);
+    });
+
+    test('hides spaces marked isHidden even if messaged or non-PR', () {
+      final container = containerWith(
+        [
+          space('ch-visible'),
+          space('ch-hidden-topic', isHidden: true),
+          space('ch-hidden-pr', kind: SpaceKind.pr, isHidden: true),
+        ],
+        {
+          'ch-hidden-pr': SpaceActivity(
+            spaceId: 'ch-hidden-pr',
+            lastMessageAt: DateTime(2024, 2),
+          ),
+        },
+      );
+
+      final visible = container.read(workspaceVisibleSpacesProvider(ws));
+      expect(visible.map((c) => c.id), ['ch-visible']);
     });
   });
 

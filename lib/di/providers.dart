@@ -11,6 +11,7 @@ library;
 import 'dart:async';
 
 import 'package:cc_data/cc_data.dart';
+import 'package:cc_domain/core/domain/authz/rebac_client_repository.dart';
 import 'package:cc_domain/core/domain/entities/activity_entry.dart';
 import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/ports/audit_log_port.dart';
@@ -35,6 +36,7 @@ import 'package:cc_domain/features/calendar/domain/repositories/calendar_reposit
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_lookup_port.dart';
 import 'package:cc_domain/features/connect/domain/repositories/workspace_connect_repository.dart';
 import 'package:cc_domain/features/dictation/domain/dictation_control_port.dart';
+import 'package:cc_domain/features/documents/domain/repositories/document_client_repository.dart';
 import 'package:cc_domain/features/fonts/fonts.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_repository.dart';
@@ -195,6 +197,20 @@ final environmentRepositoryProvider = Provider<RpcEnvironmentRepository>((ref) {
 /// executions its runs recorded. Every call names its workspace.
 final codeModeRepositoryProvider = Provider<RpcCodeModeRepository>((ref) {
   return RpcCodeModeRepository(ref.watch(rpcClientProvider));
+});
+
+/// One workspace's Documents RPC adapter (`documents.*`).
+final documentRepositoryProvider =
+    Provider.family<DocumentClientRepository, String>((ref, workspaceId) {
+      return RpcDocumentRepository(ref.watch(rpcClientProvider), workspaceId);
+    });
+
+/// One workspace's Zanzibar ReBAC grants RPC adapter (`rebac.*`).
+final rebacRepositoryProvider = Provider.family<RebacClientRepository, String>((
+  ref,
+  workspaceId,
+) {
+  return RpcRebacRepository(ref.watch(rpcClientProvider), workspaceId);
 });
 
 /// Provides the [MessagingRepository] the UI reads through.
@@ -469,6 +485,9 @@ final viewerGitHubIdentityProvider = FutureProvider<Map<String, dynamic>>((
 ) async {
   final attempts = ref.read(_githubIdentityAttemptsProvider);
   void retryLater() {
+    if (!ref.mounted) {
+      return;
+    }
     // Exponential, capped. `1 << n` doubles per consecutive failure and the
     // clamp holds it at the ceiling.
     final n = attempts.value;
@@ -477,7 +496,11 @@ final viewerGitHubIdentityProvider = FutureProvider<Map<String, dynamic>>((
     final delay = scaled > kGitHubIdentityRetryMaxInterval
         ? kGitHubIdentityRetryMaxInterval
         : scaled;
-    final timer = Timer(delay, ref.invalidateSelf);
+    final timer = Timer(delay, () {
+      if (ref.mounted) {
+        ref.invalidateSelf();
+      }
+    });
     ref.onDispose(timer.cancel);
   }
 

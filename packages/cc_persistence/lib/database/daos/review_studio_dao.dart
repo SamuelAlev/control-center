@@ -374,6 +374,18 @@ class ReviewStudioDao extends DatabaseAccessor<WorkspaceDatabase>
             ),
           );
 
+  /// Records published forge inline comment/thread ids on a finalized snapshot.
+  Future<void> updateRunSnapshotPublishedComments(
+    String snapshotId, {
+    required String publishedCommentsJson,
+  }) =>
+      (update(reviewRunSnapshotsTable)..where((t) => t.id.equals(snapshotId)))
+          .write(
+            ReviewRunSnapshotsTableCompanion(
+              publishedCommentsJson: Value(publishedCommentsJson),
+            ),
+          );
+
   /// Every finalized pass in [workspaceId], newest first — the input to the
   /// review-effectiveness counters ("N findings made, M addressed").
   Future<List<ReviewRunSnapshotsTableData>> runSnapshotsForWorkspace(

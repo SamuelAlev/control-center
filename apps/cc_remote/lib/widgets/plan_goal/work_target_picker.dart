@@ -31,7 +31,12 @@ class WorkTargetPicker extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final spaces = ref.watch(spacesProvider);
     final items = (spaces.value ?? const <SpaceDto>[])
-        .where((s) => s.workspaceId == workspaceId)
+        .where(
+          (s) =>
+              s.workspaceId == workspaceId &&
+              !s.isHidden &&
+              s.archivedAt == null,
+        )
         .toList();
     final agents = ref.watch(agentsProvider);
     final eligible = (agents.value ?? const <AgentDto>[])

@@ -2,7 +2,7 @@
 title: Chat với một agent
 description: Tạo một space có agent, giao việc cho nó, điều hướng nó giữa lượt chạy và dừng nó.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chat-voi-agent
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Hướng dẫn này chỉ cho bạn cách làm việc với một agent trong một space.
@@ -116,7 +116,7 @@ cuộc hội thoại hoạt động:
 
 | Lệnh           | Tác dụng                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Chuyển space sang chế độ Kế hoạch. Một `/plan` trần chỉ bật chế độ; `/plan <request>` bật chế độ và gửi phần còn lại làm tin nhắn của bạn |
+| `/plan`        | Chuyển cuộc trò chuyện sang chế độ Kế hoạch. Một `/plan` trần chỉ bật chế độ; `/plan <request>` bật chế độ và gửi phần còn lại làm tin nhắn của bạn |
 | `/goal <text>` | Bắt đầu một mục tiêu bền vững mà agent tiếp tục làm cho đến khi được xác minh là đã xong ([Theo đuổi một mục tiêu](/vi-VN/so-tay/huong-dan-thuc-hanh/theo-duoi-muc-tieu/)) |
 | `/loop <text>` | Đánh thức agent với nội dung này hết lần này đến lần khác, theo một khoảng thời gian hoặc theo nhịp của chính nó ([Lịch và lượt đánh thức](/vi-VN/so-tay/huong-dan-thuc-hanh/lich-va-danh-thuc/)) |
 | `/schedule <when> <text>` | Đánh thức agent sau, một lần hoặc theo cron |
@@ -144,13 +144,13 @@ soạn không bị giới hạn theo cách đó: bạn có thể gọi skill c�
 
 `/compact` và `/todo` bị chặn ngay trong trình soạn và không bao giờ được lưu thành
 tin nhắn — một dòng `/compact` trong bản ghi sẽ đẩy mốc cắt của lần nén kế tiếp
-lùi lại một lượt. `/plan` đổi chế độ đã lưu của space thay vì được truyền đi dưới dạng
+lùi lại một lượt. `/plan` đổi chế độ đã lưu của cuộc hội thoại thay vì được truyền đi dưới dạng
 văn bản. Vì vậy không lệnh nào trong ba lệnh này là “một tin nhắn bạn gửi cho agent”; đừng mong thấy
 chúng trong lịch sử.
 
 ## Yêu cầu kế hoạch trước
 
-Trước một thay đổi phức tạp, hãy chuyển space sang chế độ Kế hoạch bằng `/plan`, hộp chọn
+Trước một thay đổi phức tạp, hãy chuyển cuộc hội thoại sang chế độ Kế hoạch bằng `/plan`, hộp chọn
 chế độ trên thanh công cụ của trình soạn, hoặc Shift+Tab. Sau đó agent nghiên cứu
 ở chế độ chỉ đọc và giao một kế hoạch có cấu trúc để bạn phê duyệt trước khi mọi công việc bắt đầu. Xem
 [Dùng chế độ kế hoạch](/vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach/).

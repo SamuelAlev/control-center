@@ -64,6 +64,10 @@ class _Tool extends McpTool {
   @override
   final String name;
 
+  /// `mcp__<server>__<tool>`, as a bridged tool is named.
+  @override
+  String get serverName => name.split('__')[1];
+
   @override
   String get description => name;
 
@@ -294,7 +298,12 @@ void main() {
     registry.setWorkspaceTools(_ws, [_Tool('mcp__local__t')]);
     await servers.forgetWorkspace(_ws);
     expect(
-      registry.toolNames(view: const McpToolView(workspaceId: _ws)),
+      registry.toolNames(
+        view: const McpToolView(
+          workspaceId: _ws,
+          servers: McpServerGrant(workspace: {'local'}, personal: {}),
+        ),
+      ),
       isEmpty,
     );
     expect(secrets.values.keys, everyElement(contains('ws:ws-2:')));
@@ -437,7 +446,11 @@ void main() {
         await servers.forgetWorkspace(_ws);
         expect(
           registry.toolNames(
-            view: const McpToolView(workspaceId: _ws, personalUserId: _member),
+            view: const McpToolView(
+              workspaceId: _ws,
+              personalUserId: _member,
+              servers: McpServerGrant(workspace: {}, personal: {'figma'}),
+            ),
           ),
           isEmpty,
         );

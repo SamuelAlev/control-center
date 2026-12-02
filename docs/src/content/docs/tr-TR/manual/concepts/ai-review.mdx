@@ -2,7 +2,7 @@
 title: YZ incelemesi
 description: Bir pull request nasıl incelenmiş bir hâle gelir — inceleme alanları, inceleme düğümleri ve akran uzlaşması, kohortlar ve eksenler, Ship/Hold/Block kararı ve yayınlamanın neden sizin attığınız bir adım olarak kaldığı.
 slug: tr-TR/kilavuz/kavramlar/yz-incelemesi
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## Bir incelemenin biçimi
@@ -200,19 +200,8 @@ düğmesine bastığınızda:
   bırakabileceği en güven yıkıcı şeydir; GitHub satır içi bir çapayı yine de
   reddederse, hiçbir şey sessizce düşmesin diye tüm inceleme, her bulgu gövdeye
   katlanarak yeniden gönderilir.
-- **Block** kararı `REQUEST_CHANGES`; **Hold** `COMMENT`; **Ship** ise düğmeden
-  `APPROVE` olarak gönderilir (`approve_on_ship: true`). MCP aracı otomasyon
-  olarak yayınlar ve Ship'i her zaman `COMMENT` olarak bırakır.
-- **GitHub'a yayınla** düğmesi incelemeyi, ona basan kişi olarak, o kişinin kendi
-  GitHub oturum açmasıyla gönderir: yayın kapısı onundur, dolayısıyla inceleme de
-  onundur. Arkasında bir kişi olmayan bir yayın otomasyondur ve otomasyon asla
-  onaylamaz: Ship bu durumda `COMMENT` olarak gider ve @ anmaları, gönderi kimseye
-  bildirim göndermesin diye etkisiz kılınır. Gönderiyi bot yayımlar; ancak
-  Connect operatörü bu kurulumu listelemediyse paylaşılan Control Center Connect
-  uygulamasında, sorumlu kişinin kendi oturum açmasıyla, onun adına gider ve `**Control Center** (for @login):` önekiyle atfedilir. Kendi
-  GitHub Uygulaması olan bir sunucu ya da çalışma alanı gönderiyi her zaman bot
-  olarak yayımlar. MCP aracını çağıran bir ajan yalnızca kendi alanının
-  incelemesini yayımlayabilir.
+- **Block** kararı `REQUEST_CHANGES` olarak; **Hold** ve **Ship** `COMMENT` olarak gönderilir. Yayınlanmış bir inceleme hiçbir zaman onaylamaz: onaylamak sizin işinizdir, kendi adınıza PR sayfasında yapılır.
+- İncelemeyi bot yayımlar; ister **GitHub'a yayınla** düğmesine siz basın ister bir ajan yayımlasın, çünkü inceleme yapay zekânındır. Yayın kapısı sizindir, görüş değildir. Bot, düğmeye basan kişinin depo üzerinde yapabileceklerinin içinde hareket eder ve onları `**Control Center** (for @login):` önekiyle anar; kimsenin basmadığı bir yayın hesap verebilir kişiyle sınırlıdır. Bulgulardaki @ anmaları, gönderi kimseye bildirim göndermesin diye etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında Connect incelemeyi botun adına kendisi gönderir: hesap verebilir kişinin depoya push erişimi olmalıdır ve önekte her zaman anılır. MCP aracını çağıran bir ajan yalnızca kendi alanının incelemesini yayımlayabilir.
 
 Yayınlama, `prPublish` eylem sınıfını bildirir; bu yüzden koruma darboğazı onu
 diğer tüm değiştirici eylemler gibi kapıya bağlar — varsayılan olarak sorar ve

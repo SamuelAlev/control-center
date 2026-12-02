@@ -2,7 +2,7 @@
 title: Usar revisión con IA
 description: Ejecuta el pipeline pr_review sobre una PR, lee los hallazgos y el veredicto y, después, publica la revisión en GitHub.
 slug: es-ES/manual/guias/revision-con-ia
-sourceHash: 0a944db246f577f4a38912383da42303e1c1ff3c
+sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
 ---
 
 Esta guía explica cómo hacer que los agentes revisores revisen una pull request y
@@ -118,22 +118,9 @@ GitHub.
 1. En la pestaña **Revisar**, espera hasta que aparezca **Publicar en GitHub**
 2. Pulsa **Publicar en GitHub**
 
-Control Center envía **una sola** revisión de GitHub. Los hallazgos ya resueltos o
-descartados se omiten. El botón incluye todos los hallazgos abiertos restantes y,
-con **Ship**, envía `APPROVE`. (La herramienta MCP `publish_review_to_github`
-se limita de forma predeterminada a los hallazgos confirmados por pares y nunca
-aprueba: publica como automatización, así que `approve_on_ship` no tiene efecto
-ahí. Esa publicación automatizada la envía el bot, salvo en la app compartida de
-Control Center Connect cuando el operador de Connect no ha incluido esta
-instalación: entonces sale con el inicio de sesión de GitHub de la persona
-responsable, a su nombre.) Los que llevan un anclaje
-de archivo y línea se convierten en comentarios en línea; todo lo demás se integra en
-el cuerpo del resumen, cada elemento con un pie de «— Control Center AI review»
-para que la fuente no deje lugar a dudas. Un veredicto **Block** se envía como
-`REQUEST_CHANGES`; **Hold** como `COMMENT`; **Ship** como `APPROVE` desde este
-botón. Después aparece un aviso que dice **Publicado**. La revisión se publica en
-tu nombre, con tu propio inicio de sesión de GitHub: si no has iniciado sesión en
-GitHub, la publicación falla y te pide que inicies sesión.
+Control Center envía **una sola** revisión de GitHub. Los hallazgos ya resueltos o descartados se omiten. El botón incluye todos los hallazgos abiertos restantes. (La herramienta MCP `publish_review_to_github` se limita de forma predeterminada a los hallazgos confirmados por pares.) Los que llevan un anclaje de archivo y línea se convierten en comentarios en línea; todo lo demás se integra en el cuerpo del resumen, cada elemento con un pie de «— Control Center AI review» para que la fuente no deje lugar a dudas. Un veredicto **Block** se envía como `REQUEST_CHANGES`; **Hold** y **Ship** como `COMMENT`. Después aparece un aviso que dice **Publicado**.
+
+La revisión es de la IA, así que la publica el bot de Control Center, no tú, y nunca aprueba: para aprobar la pull request, hazlo tú mismo desde la página de la pull request. El bot actúa dentro de lo que puedes hacer en el repositorio y te nombra con el prefijo `**Control Center** (for @login):`, y las menciones @ de los hallazgos quedan inertes para que la publicación no notifique a nadie. En la app compartida de Control Center Connect, la revisión la envía el propio Connect, y para ello necesitas tener acceso de escritura (push) al repositorio.
 
 Si GitHub rechaza un anclaje en línea porque la línea no forma parte del diff, se
 reenvía toda la revisión con todos los hallazgos integrados en el cuerpo, para que

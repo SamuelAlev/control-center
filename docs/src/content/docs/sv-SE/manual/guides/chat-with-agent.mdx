@@ -2,7 +2,7 @@
 title: Chatta med en agent
 description: Skapa en yta med en agent, skicka arbete till den, styr den mitt i en körning och stoppa den.
 slug: sv-SE/handbok/how-to-guider/chatta-med-agent
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Den här guiden visar hur du arbetar med en agent i en yta.
@@ -125,7 +125,7 @@ samtalet beter sig:
 
 | Kommando       | Vad det gör                                                                                                                      |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Växlar ytan till planläge. Ett bart `/plan` aktiverar bara läget; `/plan <request>` aktiverar det och skickar resten som ditt meddelande |
+| `/plan`        | Växlar samtalet till planläge. Ett bart `/plan` aktiverar bara läget; `/plan <request>` aktiverar det och skickar resten som ditt meddelande |
 | `/goal <text>` | Startar ett varaktigt mål som agenten fortsätter arbeta med tills det verifierats som klart ([Arbeta mot ett mål](/sv-SE/handbok/how-to-guider/arbeta-mot-mal/)) |
 | `/loop <text>` | Väcker agenten med texten nu och då, med ett intervall eller i sin egen takt ([Scheman och väckningar](/sv-SE/handbok/how-to-guider/scheman-vackningar/)) |
 | `/schedule <when> <text>` | Väcker agenten senare, en gång eller enligt en cron |
@@ -154,13 +154,13 @@ skill som helst genom att namnge den.
 
 `/compact` och `/todo` fångas upp av klienten och sparas aldrig som meddelanden —
 en `/compact`-rad i transkriptet skulle flytta nästa komprimeringssnitt en tur
-bakåt. `/plan` växlar ytans sparade läge i stället för att färdas som text. Så
+bakåt. `/plan` växlar samtalets sparade läge i stället för att färdas som text. Så
 ingen av de tre är ”ett meddelande du skickar till agenten”; förvänta dig inte
 att se dem i historiken.
 
 ## Be om en plan först
 
-Innan en komplex ändring växlar du ytan till planläge med `/plan`, lägeslistan i
+Innan en komplex ändring växlar du samtalet till planläge med `/plan`, lägeslistan i
 meddelandefältets verktygsrad eller Shift+Tab. Agenten undersöker då skrivskyddat
 och levererar en typad plan som du godkänner innan något arbete börjar. Se
 [Använd planläge](/sv-SE/handbok/how-to-guider/planlage/).

@@ -60,6 +60,8 @@ import 'package:cc_server_core/src/paired_device_secrets_port.dart';
 import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 /// The embedded editor runs as the server's OS user, so only the server owner
 /// may open or drive it; a workspace admin is no grant on the host. A session
 /// belongs to its opener, VS Code's workspace trust stays on and a folder's
@@ -72,10 +74,15 @@ void main() {
   late CodeServerService service;
   late RepoOpDispatcher dispatcher;
   late RemoteRpcCatalog catalog;
+  late RebacFixture rebac;
 
   File launches() => File('${tmp.path}/launches');
 
-  setUp(() {
+  setUp(() async {
+    rebac = await RebacFixture.open(members: _Members(), agents: _Agents());
+    addTearDown(rebac.close);
+    // The conversation's space is open to the workspace.
+    await rebac.openSpace('ws-1', 'space-1');
     tmp = Directory.systemTemp.createTempSync('cc_code_server_authority');
     final worktree = Directory('${tmp.path}/worktree')..createSync();
     final os = Platform.isMacOS ? 'darwin' : 'linux';
@@ -119,7 +126,7 @@ void main() {
       dataRoot: tmp.path,
       attemptManagedDownload: false,
     );
-    catalog = _catalog(service, repos, serverOwnerUserId: owner);
+    catalog = _catalog(service, repos, rebac, serverOwnerUserId: owner);
     dispatcher = RepoOpDispatcher(
       registry: catalog.ops,
       resolveServerOwner: (userId) async => userId == owner,
@@ -155,6 +162,7 @@ void main() {
         'repo_id': 'repo-1',
         'auto_save': 'afterDelay',
       },
+      'codeServer.warm': const <String, dynamic>{},
       'codeServer.saveFile': {'space_id': 'space-1', 'path': 'a.dart'},
       'codeServer.close': {'session_id': 'whatever'},
       'codeServer.openFile': {
@@ -187,7 +195,12 @@ void main() {
     }
   });
 
-  test('the server owner opens the editor, bound to them', () async {
+  test('the server owner warms and opens the editor, bound to them', () async {
+    final warmRes = await call(owner, 'codeServer.warm');
+    final warmResult =
+        (warmRes['result'] as Map)['data'] as Map<String, dynamic>;
+    expect(warmResult['status'], 'ready');
+
     final res = await call(owner, 'codeServer.open', {
       'space_id': 'space-1',
       'repo_id': 'repo-1',
@@ -333,10 +346,19 @@ class _Users with _Unused implements UserRepository {
   );
 }
 
+// Everyone is an admin of `ws-1`, as the dispatcher's role says.
 class _Members with _Unused implements WorkspaceMembershipRepository {
   @override
   Future<WorkspaceMember?> getMember(String workspaceId, String userId) async =>
-      null;
+      workspaceId == 'ws-1'
+      ? WorkspaceMember(
+          id: 'm-$userId',
+          workspaceId: workspaceId,
+          userId: userId,
+          role: WorkspaceRole.admin,
+          joinedAt: DateTime.utc(2026),
+        )
+      : null;
 
   @override
   Future<List<WorkspaceMember>> getForUser(String userId) async => const [];
@@ -344,7 +366,8 @@ class _Members with _Unused implements WorkspaceMembershipRepository {
 
 RemoteRpcCatalog _catalog(
   CodeServerPort codeServer,
-  IsolatedRepoRepository isolatedRepos, {
+  IsolatedRepoRepository isolatedRepos,
+  RebacFixture rebac, {
   required String? serverOwnerUserId,
 }) => buildRemoteRpcCatalog(
   serverOwnerUserId: serverOwnerUserId,
@@ -372,7 +395,10 @@ RemoteRpcCatalog _catalog(
     members: _Members(),
     forgeRead:
         ({required workspaceId, required userId, required repoId}) async {},
+    rebac: rebac.engine,
   ),
+  rebacEngine: rebac.engine,
+  rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
   memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),

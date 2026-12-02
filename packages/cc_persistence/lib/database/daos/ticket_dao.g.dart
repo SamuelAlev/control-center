@@ -15,8 +15,8 @@ mixin _$TicketDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.pipelineRunsTable;
   $SpacesTableTable get spacesTable => attachedDatabase.spacesTable;
   $TicketsTableTable get ticketsTable => attachedDatabase.ticketsTable;
-  $TicketCollaboratorsTableTable get ticketCollaboratorsTable =>
-      attachedDatabase.ticketCollaboratorsTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   TicketDaoManager get managers => TicketDaoManager(this);
 }
 
@@ -48,9 +48,9 @@ class TicketDaoManager {
       $$SpacesTableTableTableManager(_db.attachedDatabase, _db.spacesTable);
   $$TicketsTableTableTableManager get ticketsTable =>
       $$TicketsTableTableTableManager(_db.attachedDatabase, _db.ticketsTable);
-  $$TicketCollaboratorsTableTableTableManager get ticketCollaboratorsTable =>
-      $$TicketCollaboratorsTableTableTableManager(
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
         _db.attachedDatabase,
-        _db.ticketCollaboratorsTable,
+        _db.rebacTuplesTable,
       );
 }

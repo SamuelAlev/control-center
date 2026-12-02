@@ -75,6 +75,7 @@ void main() {
       'workspace_id': 'ws-1',
       'repo_owner': 'acme',
       'repo_name': 'shop',
+      'repo_full_name': 'acme/shop',
       'pr_number': 7,
       'pr_title': 'Add checkout',
       'previous_head_sha': 'aaa',

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../helpers/test_wrap.dart';
 
 void main() {
-  testWidgets('a thread offers resolve; a lone comment does not', (
+  testWidgets('resolve stays off the toolbar, in the menu for a thread', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -33,7 +33,12 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(AppIcons.check), findsOneWidget);
+    // The thread header owns the resolve button; the toolbar keeps only the
+    // menu row.
+    expect(find.byIcon(AppIcons.check), findsNothing);
+    await tester.tap(_overflowButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Resolve thread'), findsOneWidget);
   });
 
   testWidgets('delete stays out of the menu without permission', (
@@ -162,12 +167,12 @@ void main() {
       await tester.pumpWidget(host());
 
       final visited = <String?>[];
-      for (var i = 0; i < 6; i++) {
+      for (var i = 0; i < 5; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await tester.pumpAndSettle();
         visited.add(focusedButtonText() ?? focusedIconTooltip());
       }
-      // before → entry stub → copy link → resolve → overflow → after. The
+      // before → entry stub → copy link → overflow → after. The
       // toolbar used to be a FocusScope whose closed loop never let go.
       expect(visited.first, 'before');
       expect(visited.last, 'after');

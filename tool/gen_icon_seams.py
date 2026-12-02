@@ -301,6 +301,36 @@ MAPPING = {
     'xCircle': ('xCircle', 0xe4f8),
     'zap': ('lightning', 0xe2de),
     'zapOff': ('lightningSlash', 0xe2e0),
+    # Canvas editor chrome.
+    'mousePointer': ('cursor', 0xe1dc),
+    'hand': ('hand', 0xe298),
+    'rectangle': ('rectangle', 0xe3f0),
+    'diamond': ('diamond', 0xe1ec),
+    'lineSegment': ('lineSegment', 0xe6d2),
+    'lineSegments': ('lineSegments', 0xe6d4),
+    'eraser': ('eraser', 0xe21e),
+    'flashlight': ('flashlight', 0xe246),
+    'lockOpen': ('lockOpen', 0xe306),
+    'redo2': ('arrowUUpRight', 0xe08c),
+    'alignLeft': ('alignLeft', 0xe50e),
+    'alignRight': ('alignRight', 0xe510),
+    'alignCenterHorizontal': ('alignCenterHorizontal', 0xe50a),
+    'alignCenterVertical': ('alignCenterVertical', 0xe50c),
+    'alignTop': ('alignTop', 0xe512),
+    'alignBottom': ('alignBottom', 0xe506),
+    'textAlignLeft': ('textAlignLeft', 0xe484),
+    'textAlignCenter': ('textAlignCenter', 0xe480),
+    'textAlignRight': ('textAlignRight', 0xe486),
+    'alignTopSimple': ('alignTopSimple', 0xeb14),
+    'alignBottomSimple': ('alignBottomSimple', 0xeb0c),
+    'alignCenterVerticalSimple': ('alignCenterVerticalSimple', 0xeb10),
+    'arrowLineUp': ('arrowLineUp', 0xe066),
+    'arrowLineDown': ('arrowLineDown', 0xe05c),
+    'selectionAll': ('selectionAll', 0xe746),
+    'selectionSlash': ('selectionSlash', 0xe69e),
+    'distributeHorizontal': ('arrowsOutLineHorizontal', 0xe534),
+    'distributeVertical': ('arrowsOutLineVertical', 0xe536),
+    'polygon': ('polygon', 0xe6d0),
 }
 
 ROOT_MEMBERS = {
@@ -349,6 +379,13 @@ ROOT_MEMBERS = {
     'userRound', 'users', 'video', 'volume2', 'volumeOff', 'wand',
     'workflow', 'wrapText', 'wrench', 'x', 'xCircle', 'zap',
     'zapOff',
+    # Canvas editor chrome.
+    'mousePointer', 'hand', 'rectangle', 'diamond', 'lineSegment',
+    'lineSegments', 'eraser', 'flashlight', 'lockOpen', 'redo2',
+    'alignLeft', 'alignRight', 'alignCenterHorizontal', 'alignCenterVertical', 'alignTop',
+    'alignBottom', 'textAlignLeft', 'textAlignCenter', 'textAlignRight', 'alignTopSimple',
+    'alignBottomSimple', 'alignCenterVerticalSimple', 'arrowLineUp', 'arrowLineDown', 'selectionAll',
+    'selectionSlash', 'distributeHorizontal', 'distributeVertical', 'polygon',
 }
 
 CCUI_MEMBERS = {

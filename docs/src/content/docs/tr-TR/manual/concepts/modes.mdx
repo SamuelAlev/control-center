@@ -1,13 +1,13 @@
 ---
 title: Modlar
-description: Bir modu neden bir ajanın değil bir alanın taşıdığı; dört modun her birinin neyi garanti ettiği; ve bu garantinin nerede yalnızca istemle değil yapısal olarak sağlandığı.
+description: Bir modu neden bir ajanın değil bir konuşmanın taşıdığı; dört modun her birinin neyi garanti ettiği; ve bu garantinin nerede yalnızca istemle değil yapısal olarak sağlandığı.
 slug: tr-TR/kilavuz/kavramlar/modlar
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Mod nedir
 
-Bir mod bir **alanın** özelliğidir ve alan satırındaki tek bir sütunda saklanır. Bir alanın içindeki her konuşma, thread'ler dahil, bu özelliği paylaşır — bir thread de tıpkı diğer konuşmalar gibi ait olduğu alanın modunu devralır. Bu sayede aynı ajan aynı anda farklı alanlarda farklı modlarda bulunabilir ve bir alanın modunu değiştirmek, ajana dokunmadan bir sonraki turda ne olacağını değiştirir.
+Bir mod bir **konuşmanın** özelliğidir ve konuşma satırındaki tek bir sütunda saklanır. Bir alanın konuşmaları worktree'sini paylaşır, yine de farklı modlarda olabilir: bir pull request'in inceleme konuşmaları salt okunur kalırken, bulguları düzelten konuşma düzenleyebilir, commit'leyebilir ve push'layabilir. Bir thread, bağlı olduğu konuşmanın modunda başlar; bir fork ise kaynağının modunu korur. Bu sayede aynı ajan aynı anda farklı konuşmalarda farklı modlarda bulunabilir ve bir konuşmanın modunu değiştirmek, ajana ya da yan konuşmalara dokunmadan o konuşmanın bir sonraki turunda ne olacağını değiştirir.
 
 Tam olarak dört mod vardır: `chat`, `review`, `plan`, `orchestrate`. Enum'un kendisi hiçbir politika taşımaz. Bir modun garanti ettiği her şey tek bir yerde, her denetim katmanının kendisinden türettiği bir **yetenek profili**nde tanımlanır:
 
@@ -31,21 +31,21 @@ Etikete dikkat edin: ileti alanında bu mod “Sohbet” değil, **“Ajan”** 
 
 Plan modu worktree'yi salt okunur yapar ve yazma araçlarını yüzeyden tamamen çıkarır; böylece kısıtlama talimatla değil yapısal olarak uygulanır. Ajan okur, arar ve araştırır ve tam olarak tek bir şey teslim eder: tipli bir bağımlılık grafiği taşıyan bir `submit_plan` çağrısı — bir hedef ile anahtarları, başlıkları, açıklamaları ve her birinin bağlı olduğu düğüm anahtarlarını içeren düğümler.
 
-Plan, konuşmada kompakt bir satır olarak görünür ve yanındaki bir sekmede Plan Studio'yu açar. Onaylamak, grafiği bir orkestrasyona derler, üretilen işi çalıştırır ve planı yazan alanı yeniden ajan moduna döndürür.
+Plan, konuşmada kompakt bir satır olarak görünür ve yanındaki bir sekmede Plan Studio'yu açar. Onaylamak, grafiği bir orkestrasyona derler, üretilen işi çalıştırır ve planı yazan konuşmayı yeniden ajan moduna döndürür.
 
-Bir plan modu çalıştırması hiç `submit_plan` çağırmadan sona ererse, döngü önce planın o çağrı başarılı olana kadar var olmadığını söyleyen bir dürtme iletisi enjekte eder. Bu dürtme, dürüst bir “burada plana gerek yok” çıkışına açıkça izin verir; çünkü plan modu bir alan ayarıdır ve içinde sorulan sıradan bir soru uydurma bir planı zorlamamalıdır.
+Bir plan modu çalıştırması hiç `submit_plan` çağırmadan sona ererse, döngü önce planın o çağrı başarılı olana kadar var olmadığını söyleyen bir dürtme iletisi enjekte eder. Bu dürtme, dürüst bir “burada plana gerek yok” çıkışına açıkça izin verir; çünkü plan modu bir konuşma ayarıdır ve içinde sorulan sıradan bir soru uydurma bir planı zorlamamalıdır.
 
 :::note[Karşılanmayan bir sözleşme başarısız bir çalıştırma değildir]
 Planı olmadan sona eren bir çalıştırma yine de `completed` durumuyla kaydedilir — süreç temiz biçimde çıkmıştır. Gerçek; çalıştırmanın canlılığında (`empty`), hata ailesinde (`silentRun`) ve neyin üretilmediğini adıyla söyleyen bir özette yatar. Bkz. [Ajan gönderim yaşam döngüsü](/tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu/).
 :::
 
-İkinci ve ayrı bir çıkış yolu daha vardır: `exit_plan_mode`. Bu bir çıktı fiili değil, katı bir onay kapısıdır — `submit_plan` yerine onu çağıran bir ajan hiçbir şey teslim etmemiştir. İlk çağrı kalıcı bir `plan_exit` onayı açar ve `pending` döndürür, alan salt okunur kalır; yinelenen çağrılar ikinci bir kapı açmak yerine `pending` olarak kalır. Ancak onay verildikten sonra sonraki bir çağrı alanı sohbete döndürür. Bir ret, ajanın revize edilmiş bir plan için yeni bir istek açmasına izin verir.
+İkinci ve ayrı bir çıkış yolu daha vardır: `exit_plan_mode`. Bu bir çıktı fiili değil, katı bir onay kapısıdır — `submit_plan` yerine onu çağıran bir ajan hiçbir şey teslim etmemiştir. İlk çağrı kalıcı bir `plan_exit` onayı açar ve `pending` döndürür, konuşma salt okunur kalır; yinelenen çağrılar ikinci bir kapı açmak yerine `pending` olarak kalır. Ancak onay verildikten sonra sonraki bir çağrı konuşmayı sohbete döndürür. Bir ret, ajanın revize edilmiş bir plan için yeni bir istek açmasına izin verir.
 
 Plan modundan kendiniz çıkmak için ileti alanındaki açılır menüyü (veya Shift+Tab) kullanın. `exit_plan_mode` kararı bir ajan çalıştırması `decide_approval` MCP aracıyla verir. Gelen kutusundaki “ajan onayı” satırları başka bir şeydir: çalışan bir ajanın tur bazlı onay istemleri.
 
 ### İnceleme — salt okunur, sözleşme yok
 
-İnceleme modu PR incelemesi içindir. Worktree'yi salt okunur yapar, araç yüzeyini yürütme kademesinin altında sınırlar ve inceleme, biletleme ve iletişim araçlarından oluşan özenle seçilmiş bir izin listesi uygular. Bir pull request için açılan alan otomatik olarak inceleme modunda oluşturulur.
+İnceleme modu PR incelemesi içindir. Worktree'yi salt okunur yapar, araç yüzeyini yürütme kademesinin altında sınırlar ve inceleme, biletleme ve iletişim araçlarından oluşan özenle seçilmiş bir izin listesi uygular. Bir pull request için açılan alan, inceleme modunda başlayan kendi kalıcı konuşmasını oluşturur; inceleme ajanlarının konuşmaları da bu modda açılır. Pull request'i değiştiren konuşmalar (bulguları düzeltme, birleştirme çakışmalarını çözme) sohbet modunda açılır.
 
 Ajanın çıktısı yapılandırılmış bulgulardır — **inceleme düğümleri** — ve bir inceleme kesinleştirildiğinde bir **karar**. Bir düğüm; bir tür (`bug`, `suggestion`, `recommendation`, `question` veya `ticket`), P0'dan (sürümü engeller) P3'e (olsa iyi olur) kadar bir öncelik, kendi değerlendirdiği bir güven düzeyi, isteğe bağlı bir çapa (dosya artı bir satır aralığı; depo geneli notların çapası yoktur) ve bir akran — asla yazar — onayladığında `open` durumundan `consensusReady` durumuna geçen bir yaşam döngüsü durumu taşır. Önceliği veya güven düzeyi eksik ya da aralık dışı olan bir bulgu, kararı kirletmek yerine okuma sınırında düşürülür.
 
@@ -69,11 +69,11 @@ Orkestrasyon modu tek bir hedefi tüm ekip için bir plana dönüştürür. Plan
 
 ## Mod seçme ve değiştirme
 
-İleti alanındaki mod açılır menüsü **üç** seçenek sunar: Ajan (sohbet), Plan ve Orkestrasyon. `review` **kullanıcı tarafından seçilemez** — bir PR inceleme alanı oluşturulduğunda sistem tarafından ve pipeline adımları tarafından ayarlanır.
+İleti alanındaki mod açılır menüsü **üç** seçenek sunar: Ajan (sohbet), Plan ve Orkestrasyon. `review` **kullanıcı tarafından seçilemez** — bir pull request'in inceleme konuşmalarında sistem tarafından ve pipeline adımları tarafından ayarlanır. Kendiniz açtığınız bir konuşma Ajan modunda başlar.
 
-Bir alanı **açan** bir pipeline düğümü, `extras['mode']` anahtarıyla (`chat`, `review` veya `plan`) o odanın modunu sabitleyebilir. Anahtar tam eşleşmelidir: başka herhangi bir yazım — `orchestrate` dahil — sessizce yok sayılır ve oda gövdenin varsayılanını alır (create-space gövdesinde `review`). Bir ajan adımı, kendi oluşturmadığı bir odaya katılır ve odaya yeniden izin vermez.
+Bir pipeline düğümü `extras['mode']` anahtarıyla (`chat`, `review` veya `plan`) bir mod belirler. Anahtar tam eşleşmelidir: `orchestrate` dahil başka herhangi bir yazım sessizce yok sayılır. Bir alanı **açan** düğümde anahtar, odanın kalıcı konuşmasının modunu ve çalıştırmanın o odada açtığı, kendi modunu belirtmeyen her konuşmanın modunu verir; düğüm hiçbir mod adlandırmazsa bu mod `review` olur. Bir ajan adımında anahtar, o adımın açtığı konuşmanın modunu verir; böylece bir oda, yalnızca okunabilir bir araştırma konuşmasını, okuyup yazabilen bir konuşmanın yanında barındırabilir. Çalıştırmanın açmadığı bir odada (örneğin bir pull request'in alanında) konuşma açan bir adım, bir mod adlandırmadığı sürece `review` alır. Kendi açmadığı bir konuşmaya yazan bir adım o konuşmanın modunu değiştirmez; o adımın konuşmasını yeniden kullanan bir yeniden çalıştırma ise konuşmayı adımın moduna geri getirir.
 
-Çözümlemenin kendisi basittir. Gönderici, alanın `mode` sütununu okur; alanı olmayan bir gönderim — tek seferlik bir çalıştırma, bir CLI çağrısı veya bu çalışma alanının veritabanı dosyasında zaten bulunmayan başka bir çalışma alanından gelen bir alan kimliği — `chat` olarak çözümlenir. Modu değiştirmek bir sonraki turdan itibaren geçerli olur.
+Çözümlemenin kendisi basittir. Gönderici, çalıştırmanın konuşmasının `mode` sütununu okur; konuşması olmayan bir gönderim — tek seferlik bir çalıştırma, bir CLI çağrısı veya bu çalışma alanının veritabanı dosyasında zaten bulunmayan başka bir çalışma alanından gelen bir konuşma kimliği — `chat` olarak çözümlenir. Modu değiştirmek bir sonraki turdan itibaren geçerli olur.
 
 ## Garantinin gerçekte geçerli olduğu yer
 

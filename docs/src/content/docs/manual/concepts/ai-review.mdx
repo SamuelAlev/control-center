@@ -191,19 +191,18 @@ a review can never double-publish. When you press **Publish to GitHub**:
   trust-destroying thing a reviewer can leave; if GitHub rejects an inline
   anchor anyway, the whole review is re-sent with every finding folded into
   the body so nothing is silently dropped.
-- A **Block** verdict is submitted as `REQUEST_CHANGES`; **Hold** as
-  `COMMENT`; **Ship** as `APPROVE` from the button (`approve_on_ship: true`).
-  The MCP tool publishes as automation and always leaves Ship as `COMMENT`.
-- The **Publish to GitHub** button posts the review as the person who pressed
-  it, on their own GitHub sign-in: the release gate is theirs, so the review is
-  too. A publish with no person behind it is automation, which never approves:
-  Ship then goes out as `COMMENT`, and @-mentions in the findings are made
-  inert so the post notifies no one. It is posted by the bot, except on the
-  shared Control Center Connect app when the Connect operator has not listed
-  this installation: then it goes out on the accountable person's own sign-in,
-  under their name, attributed with the
-  `**Control Center** (for @login):` prefix. A server or workspace with its
-  own GitHub App always posts it as the bot. An
+- A **Block** verdict is submitted as `REQUEST_CHANGES`; **Hold** and
+  **Ship** as `COMMENT`. A published review never approves: approving is
+  yours to do, as yourself, on the PR page.
+- The review is the AI's, so the bot posts it, whether you pressed
+  **Publish to GitHub** or an agent published it: the release gate is yours,
+  the opinion is not. The bot acts within what the person who pressed the
+  button can do on the repository and names them with the
+  `**Control Center** (for @login):` prefix; a publish nobody pressed is
+  bounded by the accountable person. @-mentions in the findings are made
+  inert so the post notifies no one. On the shared Control Center Connect
+  app, Connect itself submits the review as the bot: the accountable person
+  needs push access to the repository and is always named in the prefix. An
   agent calling the MCP tool can publish only its own space's review.
 
 Publishing declares the `prPublish` action class, so the guardrail chokepoint

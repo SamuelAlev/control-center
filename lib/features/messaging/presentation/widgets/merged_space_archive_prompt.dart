@@ -50,6 +50,7 @@ class _MergedSpaceArchivePromptState
               (space) =>
                   space.id == widget.spaceId &&
                   space.workspaceId == widget.workspaceId &&
+                  !space.isHidden &&
                   !space.isArchived,
             ) ??
             false,

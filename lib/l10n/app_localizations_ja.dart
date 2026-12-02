@@ -5048,9 +5048,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get superseded => '置き換え済み';
 
   @override
-  String get synced => '同期済み';
-
-  @override
   String get systemDefault => 'システムのデフォルト';
 
   @override
@@ -7408,6 +7405,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get requiredByCodeOwners => 'コードオーナーにより必須';
 
   @override
+  String get codeOwnerOfFile => 'このファイルのコードオーナーです';
+
+  @override
+  String get prFilterOwnedFilesOnly => '自分がコードオーナーのファイルのみ';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '$login 経由';
   }
@@ -8442,6 +8445,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get ideCloseTab => 'タブを閉じる';
 
   @override
+  String get ideReopenClosedTab => '閉じたタブを再度開く';
+
+  @override
   String get ideSplitEditor => 'エディターを分割';
 
   @override
@@ -8839,6 +8845,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get folderName => 'フォルダー名';
 
   @override
+  String get spaceFolderNone => 'フォルダーなし';
+
+  @override
+  String get spaceFolderField => 'フォルダー';
+
+  @override
   String get renameSpaceFolder => 'フォルダー名を変更';
 
   @override
@@ -9162,6 +9174,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return '$nameをこのワークスペースから削除しますか？すぐにアクセスできなくなります。';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name は $count 件のドキュメントの唯一のオーナーです。引き継ぐ相手を選んでください。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => '新しいオーナー';
+
+  @override
+  String get removeMemberCheckFailed => 'このメンバーが所有しているものを確認できませんでした。';
 
   @override
   String get transferOwnershipAction => '所有権を譲渡';
@@ -14420,67 +14448,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => '推論の程度に対応';
-
-  @override
-  String get profileDeliveryMetrics => 'デリバリーメトリクス';
-
-  @override
-  String profileMetricsSample(int count) {
-    return '分析したPR：$count';
-  }
-
-  @override
-  String get profileMergeRate => 'マージ率';
-
-  @override
-  String get profileReviewCoverage => 'レビュー網羅率';
-
-  @override
-  String get profilePrSize => 'PRサイズ';
-
-  @override
-  String get profileTimeToMerge => 'マージまでの時間';
-
-  @override
-  String get profileMergeTimeTrend => 'マージ時間の推移';
-
-  @override
-  String get profileWeeklyMedian => '週次中央値、対数スケール';
-
-  @override
-  String get profilePrOpeningPattern => '曜日 × 時間、現地時間';
-
-  @override
-  String get profileFirstReview => '初回レビューまでの時間';
-
-  @override
-  String get profileMetricsTruncated =>
-      'パーセンタイル値は、利用可能なプルリクエストの限られたサンプルに基づいています。';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count行';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count分';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count時間';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days日 $hours時間';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -21427,4 +21394,846 @@ class AppLocalizationsJa extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'バージョン $version に戻す';
   }
+
+  @override
+  String get generalSectionWakes => '起動予約';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '起動予約 $count件',
+      one: '起動予約 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '保留 $count件',
+      one: '保留 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return '$origin により起動';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '指摘 $count件',
+      one: '指摘 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'バグ $count件',
+      one: 'バグ 1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count件 未解決';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$actor が $status';
+  }
+
+  @override
+  String get documents => 'ドキュメント';
+
+  @override
+  String get documentsRecent => '最近';
+
+  @override
+  String get documentsMine => 'マイドキュメント';
+
+  @override
+  String get documentsSharedWithMe => '共有アイテム';
+
+  @override
+  String get documentsRecentlyDeleted => '最近削除した項目';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => '新規ドキュメント';
+
+  @override
+  String get documentsNewCanvas => '新規キャンバス';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'ピン留め';
+
+  @override
+  String get documentsKindText => 'テキスト';
+
+  @override
+  String get documentsKindCanvas => 'キャンバス';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => '共有';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => '削除';
+
+  @override
+  String get documentRestore => '復元';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => '編集';
+
+  @override
+  String get documentEditorSplit => '分割';
+
+  @override
+  String get documentEditorPreview => 'プレビュー';
+
+  @override
+  String get documentSaving => '保存中…';
+
+  @override
+  String get documentSaved => '保存済み';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => '選択';
+
+  @override
+  String get documentCanvasToolHand => '手のひら';
+
+  @override
+  String get documentCanvasToolDraw => '描画';
+
+  @override
+  String get documentCanvasToolEraser => '消しゴム';
+
+  @override
+  String get documentCanvasToolArrow => '矢印';
+
+  @override
+  String get documentCanvasToolText => 'テキスト';
+
+  @override
+  String get documentCanvasToolRectangle => '長方形';
+
+  @override
+  String get documentCanvasToolEllipse => '楕円';
+
+  @override
+  String get documentCanvasToolDiamond => 'ひし形';
+
+  @override
+  String get documentCanvasToolLine => '線';
+
+  @override
+  String get documentCanvasToolLaser => 'レーザーポインター';
+
+  @override
+  String get documentCanvasToolLock => '描画後もツールを維持';
+
+  @override
+  String get documentCanvasMoreTools => 'その他のツール';
+
+  @override
+  String get documentCanvasMoreActions => 'その他の操作';
+
+  @override
+  String get documentCanvasStyle => 'スタイル';
+
+  @override
+  String get documentCanvasOrder => '重ね順';
+
+  @override
+  String get documentCanvasBringToFront => '最前面へ';
+
+  @override
+  String get documentCanvasBringForward => '前面へ';
+
+  @override
+  String get documentCanvasSendBackward => '背面へ';
+
+  @override
+  String get documentCanvasSendToBack => '最背面へ';
+
+  @override
+  String get documentCanvasAlign => '整列';
+
+  @override
+  String get documentCanvasAlignLeft => '左揃え';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => '水平方向に中央揃え';
+
+  @override
+  String get documentCanvasAlignRight => '右揃え';
+
+  @override
+  String get documentCanvasAlignTop => '上揃え';
+
+  @override
+  String get documentCanvasAlignCenterVertical => '垂直方向に中央揃え';
+
+  @override
+  String get documentCanvasAlignBottom => '下揃え';
+
+  @override
+  String get documentCanvasDistributeHorizontal => '水平方向に等間隔に配置';
+
+  @override
+  String get documentCanvasDistributeVertical => '垂直方向に等間隔に配置';
+
+  @override
+  String get documentCanvasGroup => 'グループ化';
+
+  @override
+  String get documentCanvasUngroup => 'グループ解除';
+
+  @override
+  String get documentCanvasLink => 'リンク';
+
+  @override
+  String get documentCanvasEditPoints => '点を編集';
+
+  @override
+  String get documentCanvasLock => 'ロック';
+
+  @override
+  String get documentCanvasUnlock => 'ロック解除';
+
+  @override
+  String get documentCanvasStrokeColor => '線の色';
+
+  @override
+  String get documentCanvasBackgroundColor => '背景色';
+
+  @override
+  String get documentCanvasColorTransparent => '透明';
+
+  @override
+  String get documentCanvasOpacity => '不透明度';
+
+  @override
+  String get documentCanvasFill => '塗りつぶし';
+
+  @override
+  String get documentCanvasSolid => 'ソリッド';
+
+  @override
+  String get documentCanvasFillHachure => 'ハッチング';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'クロスハッチ';
+
+  @override
+  String get documentCanvasFillZigzag => 'ジグザグ';
+
+  @override
+  String get documentCanvasStrokeWidth => '線の太さ';
+
+  @override
+  String get documentCanvasWidthThin => '細';
+
+  @override
+  String get documentCanvasWidthMedium => '中';
+
+  @override
+  String get documentCanvasWidthBold => '太';
+
+  @override
+  String get documentCanvasWidthExtraBold => '極太';
+
+  @override
+  String get documentCanvasStrokeStyle => '線のスタイル';
+
+  @override
+  String get documentCanvasStrokeDashed => '破線';
+
+  @override
+  String get documentCanvasStrokeDotted => '点線';
+
+  @override
+  String get documentCanvasSloppiness => '手書き感';
+
+  @override
+  String get documentCanvasSloppinessArchitect => '建築家';
+
+  @override
+  String get documentCanvasSloppinessArtist => '画家';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => '漫画家';
+
+  @override
+  String get documentCanvasEdges => '角';
+
+  @override
+  String get documentCanvasSharp => '角ばった';
+
+  @override
+  String get documentCanvasRound => '丸い';
+
+  @override
+  String get documentCanvasBreakPolygon => '多角形を開く';
+
+  @override
+  String get documentCanvasArrowType => '矢印の種類';
+
+  @override
+  String get documentCanvasArrowSharpElbow => '角ばった直角';
+
+  @override
+  String get documentCanvasArrowRoundElbow => '丸い直角';
+
+  @override
+  String get documentCanvasArrowheadStart => '始点の矢じり';
+
+  @override
+  String get documentCanvasArrowheadEnd => '終点の矢じり';
+
+  @override
+  String get documentCanvasArrowheadNone => 'なし';
+
+  @override
+  String get documentCanvasArrowheadBar => 'バー';
+
+  @override
+  String get documentCanvasArrowheadDot => 'ドット';
+
+  @override
+  String get documentCanvasArrowheadTriangle => '三角形';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => '三角形（枠線）';
+
+  @override
+  String get documentCanvasArrowheadCircle => '円';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => '円（枠線）';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'ひし形（枠線）';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'カラスの足: 1';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'カラスの足: 多';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany => 'カラスの足: 1または多';
+
+  @override
+  String get documentCanvasFont => 'フォント';
+
+  @override
+  String get documentCanvasFontHandDrawn => '手書き風';
+
+  @override
+  String get documentCanvasFontNormal => '標準';
+
+  @override
+  String get documentCanvasFontCode => 'コード';
+
+  @override
+  String get documentCanvasFontSize => 'フォントサイズ';
+
+  @override
+  String get documentCanvasSizeSmall => '小';
+
+  @override
+  String get documentCanvasSizeMedium => '中';
+
+  @override
+  String get documentCanvasSizeLarge => '大';
+
+  @override
+  String get documentCanvasSizeExtraLarge => '特大';
+
+  @override
+  String get documentCanvasTextAlign => 'テキストの配置';
+
+  @override
+  String get documentCanvasTextAlignCenter => '水平方向に中央揃え';
+
+  @override
+  String get documentCanvasTextAlignMiddle => '垂直方向に中央揃え';
+
+  @override
+  String get documentCanvasLinkToElement => '要素にリンク';
+
+  @override
+  String get documentCanvasLinkPickElement => 'リンク先の要素をクリックしてください';
+
+  @override
+  String get documentCanvasLinkedElement => 'このボード上の別の要素';
+
+  @override
+  String get documentCanvasLinkEdit => 'リンクを編集';
+
+  @override
+  String get documentCanvasLinkRemove => 'リンクを削除';
+
+  @override
+  String get documentCanvasFindHint => 'キャンバス内を検索';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$total件中$current件目';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => '結果なし';
+
+  @override
+  String get documentCanvasFindPrevious => '前の一致';
+
+  @override
+  String get documentCanvasFindNext => '次の一致';
+
+  @override
+  String get documentCanvasMinimap => 'ミニマップ';
+
+  @override
+  String get documentCanvasMinimapShow => 'ミニマップを表示';
+
+  @override
+  String get documentCanvasMinimapHide => 'ミニマップを非表示';
+
+  @override
+  String get documentCanvasExitZenMode => 'ZEN モードを終了';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'オーナー';
+
+  @override
+  String get documentRoleEditor => '編集者';
+
+  @override
+  String get documentRoleViewer => '閲覧者';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'このドキュメントは編集中に別の場所で変更されました。残すバージョンを選んでください。';
+
+  @override
+  String get documentConflictKeepMine => '自分のバージョンを残す';
+
+  @override
+  String get documentConflictLoadLatest => '最新バージョンを読み込む';
+
+  @override
+  String get documentSaveFailed => '未保存';
+
+  @override
+  String documentBlockHeading(int level) {
+    return '見出し $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'コールアウト';
+
+  @override
+  String get documentImagesFileType => '画像';
+
+  @override
+  String get documentIconFileText => 'ドキュメント';
+
+  @override
+  String get documentIconWorkflow => 'フロー';
+
+  @override
+  String get documentIconRocket => 'ローンチ';
+
+  @override
+  String get documentIconLayers => 'アーキテクチャ';
+
+  @override
+  String get documentIconCode => 'コード';
+
+  @override
+  String get documentIconTerminal => 'ターミナル';
+
+  @override
+  String get documentIconCpu => '演算';
+
+  @override
+  String get documentIconNetwork => 'ネットワーク';
+
+  @override
+  String get documentIconBug => 'バグ';
+
+  @override
+  String get documentIconShield => 'セキュリティ';
+
+  @override
+  String get documentIconKeyRound => 'アクセスキー';
+
+  @override
+  String get documentIconCompass => 'ロードマップ';
+
+  @override
+  String get documentIconBookMarked => 'ハンドブック';
+
+  @override
+  String get documentIconNotebookText => 'メモ';
+
+  @override
+  String get documentIconLightbulb => 'アイデア';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'エージェント';
+
+  @override
+  String get documentIconTarget => 'ゴール';
+
+  @override
+  String get documentIconFlag => 'マイルストーン';
+
+  @override
+  String get documentIconFlame => '急上昇';
+
+  @override
+  String get documentIconTrophy => '達成';
+
+  @override
+  String get documentIconUsers => 'チーム';
+
+  @override
+  String get documentIconFolder => 'コレクション';
+
+  @override
+  String get documentIconGlobe => '公開';
+
+  @override
+  String get triggerEventReviewBecameStale => 'レビューが古くなりました';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      '新しいコミットにより、進行中の PR レビューが無効になりました。';
+
+  @override
+  String get reviewSeverityCritical => '重大';
+
+  @override
+  String get reviewSeverityMajor => '高';
+
+  @override
+  String get reviewSeverityMinor => '中';
+
+  @override
+  String get reviewSeverityTrivial => '軽微';
+
+  @override
+  String get reviewSeverityInfo => '情報';
+
+  @override
+  String get reviewVerdictShip => '承認';
+
+  @override
+  String get reviewVerdictHold => '保留';
+
+  @override
+  String get reviewVerdictBlock => 'ブロック';
+
+  @override
+  String get reviewSuggestedChange => '提案された変更';
+
+  @override
+  String get reviewFilters => 'フィルター';
+
+  @override
+  String get reviewClearFilters => 'クリア';
+
+  @override
+  String get reviewFindingReply => '返信';
 }

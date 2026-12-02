@@ -25,13 +25,16 @@ const String codeServerEditorReadyScript =
 (function () {
   var stable = 0;
   var started = Date.now();
+  var hasPayload = location.search.indexOf('payload=') >= 0;
   var poll = setInterval(function () {
     if (Date.now() - started > 30000) { clearInterval(poll); return; }
     var wb = document.querySelector('.monaco-workbench');
     var c = wb && wb.classList;
+    var editorReady = hasPayload
+      ? !!wb && !!wb.querySelector('.part.editor .monaco-editor .view-line')
+      : !!wb && !!wb.querySelector('.part.editor');
     var ready = !!c && c.contains('nosidebar') && c.contains('nopanel') &&
-      c.contains('noauxiliarybar') &&
-      !!wb.querySelector('.part.editor .monaco-editor .view-line');
+      c.contains('noauxiliarybar') && editorReady;
     stable = ready ? stable + 1 : 0;
     if (stable >= 2) {
       clearInterval(poll);
@@ -55,13 +58,15 @@ final RegExp _bridgeWindowId = RegExp(
 /// [codeServerChromeHiddenMarker] (a non-text editor the page script can't
 /// see, such as an image).
 ///
-/// Key it by session: a new session is a new webview that starts covered again.
+/// Updating [url] navigates the existing webview in-place and re-covers it
+/// until the new page settles, avoiding a full platform-view teardown.
 class CodeServerWebView extends StatefulWidget {
   /// Creates a [CodeServerWebView].
   const CodeServerWebView({
     super.key,
     required this.url,
     required this.cover,
+    this.forceCovered = false,
     this.onBridgeWindow,
     this.onReady,
   });
@@ -71,6 +76,10 @@ class CodeServerWebView extends StatefulWidget {
 
   /// Shown above the booting webview, on an opaque background.
   final Widget cover;
+
+  /// Forces the opaque [cover] to stay visible even after an earlier load
+  /// uncovered (e.g. while a retargeted session is still resolving).
+  final bool forceCovered;
 
   /// Called with the window id the bridge extension logs on activation
   /// ([codeServerBridgeWindowMarker]); again if its extension host restarts.
@@ -91,17 +100,41 @@ class _CodeServerWebViewState extends State<CodeServerWebView> {
 
   bool _covered = true;
   Timer? _coverFallback;
+  InAppWebViewController? _controller;
+  String? _pendingUrl;
 
   @override
   void initState() {
     super.initState();
-    _coverFallback = Timer(_coverTimeout, _uncover);
+    _armCoverTimeout();
+  }
+
+  @override
+  void didUpdateWidget(covariant CodeServerWebView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _covered = true;
+      _armCoverTimeout();
+      final controller = _controller;
+      if (controller != null) {
+        _pendingUrl = null;
+        unawaited(controller.loadUrl(urlRequest: URLRequest(url: WebUri(widget.url))));
+      } else {
+        _pendingUrl = widget.url;
+      }
+    }
   }
 
   @override
   void dispose() {
     _coverFallback?.cancel();
+    _controller = null;
     super.dispose();
+  }
+
+  void _armCoverTimeout() {
+    _coverFallback?.cancel();
+    _coverFallback = Timer(_coverTimeout, _uncover);
   }
 
   void _uncover() {
@@ -123,6 +156,7 @@ class _CodeServerWebViewState extends State<CodeServerWebView> {
   @override
   Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
+    final showCover = _covered || widget.forceCovered;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -141,6 +175,16 @@ class _CodeServerWebViewState extends State<CodeServerWebView> {
                 injectionTime: UserScriptInjectionTime.AT_DOCUMENT_END,
               ),
             ]),
+            onWebViewCreated: (controller) {
+              _controller = controller;
+              final pending = _pendingUrl;
+              if (pending != null) {
+                _pendingUrl = null;
+                unawaited(
+                  controller.loadUrl(urlRequest: URLRequest(url: WebUri(pending))),
+                );
+              }
+            },
             onConsoleMessage: (_, message) {
               final windowId = _bridgeWindowId
                   .firstMatch(message.message)
@@ -160,7 +204,7 @@ class _CodeServerWebViewState extends State<CodeServerWebView> {
                 _uncoverOnMainFrameFailure(request),
           ),
         ),
-        if (_covered) ColoredBox(color: t.bgPrimary, child: widget.cover),
+        if (showCover) ColoredBox(color: t.bgPrimary, child: widget.cover),
       ],
     );
   }

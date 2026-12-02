@@ -1,13 +1,18 @@
+import 'package:cc_syntax/syntax_languages.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/emoji_chooser.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/github_reference_link_builder.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/klipy_gif_picker.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/mention_autocomplete_field.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_blocks.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_renderer.dart';
+import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/emoji_parser.dart';
+import 'package:control_center/shared/widgets/composer/composer_text_controller.dart';
 import 'package:control_center/shared/widgets/github_markdown_body.dart';
 import 'package:control_center/shared/widgets/markdown/markdown_editor.dart';
 import 'package:flutter/widgets.dart';
@@ -35,6 +40,10 @@ class PrCommentField extends ConsumerStatefulWidget {
     this.previewMaxHeight = 240,
     this.toolbarLeading = const <Widget>[],
     this.footer,
+    this.prRef,
+    this.suggestionFilePath,
+    this.suggestionOriginalCode,
+    this.suggestionStartLine,
   });
 
   /// The comment's text controller, owned by the host (which reads it on send
@@ -82,6 +91,18 @@ class PrCommentField extends ConsumerStatefulWidget {
   /// row, which must not vanish when the reader flips to Preview.
   final WidgetBuilder? footer;
 
+  /// PR identity for `#N` references when previewing inline suggestions.
+  final PrRef? prRef;
+
+  /// Diff file path used to highlight ` ```suggestion ` blocks by extension.
+  final String? suggestionFilePath;
+
+  /// Original diff lines used when previewing ` ```suggestion ` blocks.
+  final String? suggestionOriginalCode;
+
+  /// Starting source line number for previewing ` ```suggestion ` mini-diffs.
+  final int? suggestionStartLine;
+
   @override
   ConsumerState<PrCommentField> createState() => _PrCommentFieldState();
 }
@@ -90,6 +111,7 @@ class _PrCommentFieldState extends ConsumerState<PrCommentField> {
   @override
   void initState() {
     super.initState();
+    _syncSuggestionLanguage();
     widget.controller.addListener(_onChanged);
   }
 
@@ -99,6 +121,19 @@ class _PrCommentFieldState extends ConsumerState<PrCommentField> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_onChanged);
       widget.controller.addListener(_onChanged);
+      _syncSuggestionLanguage();
+    } else if (oldWidget.suggestionFilePath != widget.suggestionFilePath) {
+      _syncSuggestionLanguage();
+    }
+  }
+
+  void _syncSuggestionLanguage() {
+    final controller = widget.controller;
+    if (controller is ComposerTextController) {
+      final path = widget.suggestionFilePath;
+      controller.suggestionLanguageId = path == null
+          ? null
+          : shikiLangForPath(path);
     }
   }
 
@@ -215,6 +250,15 @@ class _PrCommentFieldState extends ConsumerState<PrCommentField> {
                     style: CcTypography.body.copyWith(
                       color: context.ds.textTertiary,
                     ),
+                  )
+                : widget.suggestionOriginalCode != null &&
+                      parseSuggestionBlocks(text).isNotEmpty
+                ? SuggestionAwareMarkdown(
+                    prRef: widget.prRef,
+                    body: text,
+                    originalCode: widget.suggestionOriginalCode!,
+                    filePath: widget.suggestionFilePath,
+                    originalStartLine: widget.suggestionStartLine,
                   )
                 : GitHubMarkdownBody(
                     data: text,

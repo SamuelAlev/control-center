@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cc_data/cc_data.dart' show RemoteForgeConnections;
 import 'package:cc_domain/core/domain/value_objects/forge_connection.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
@@ -7,6 +10,7 @@ import 'package:control_center/features/auth/providers/onboarding_providers.dart
 import 'package:control_center/features/forge/presentation/widgets/forge_sign_in_banner.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +19,15 @@ import '../../../helpers/fake_rpc_client.dart';
 class _WorkspaceId extends ActiveWorkspaceIdNotifier {
   @override
   String? build() => 'ws-a';
+}
+
+class _BlockingForgeConnections extends RemoteForgeConnections {
+  _BlockingForgeConnections(this.completer) : super(fakeRpcClient());
+
+  final Completer<List<ForgeConnection>> completer;
+
+  @override
+  Future<List<ForgeConnection>> list({String? workspaceId}) => completer.future;
 }
 
 void main() {
@@ -114,4 +127,35 @@ void main() {
     );
     expect(needsForgeSignIn(connections), isFalse);
   });
+
+  test(
+    'disposing while list() is in flight does not leak a refresh timer',
+    () {
+      fakeAsync((async) {
+        final completer = Completer<List<ForgeConnection>>();
+        final scoped = ProviderContainer(
+          retry: (_, _) => null,
+          overrides: [
+            forgeConnectionsRepositoryProvider.overrideWithValue(
+              _BlockingForgeConnections(completer),
+            ),
+            isDemoServerProvider.overrideWithValue(false),
+            activeWorkspaceIdProvider.overrideWith(_WorkspaceId.new),
+            appPreferencesProvider.overrideWithValue(AppPreferences.inMemory()),
+          ],
+        );
+
+        scoped.listen(forgeConnectionsProvider, (_, _) {});
+        async.flushMicrotasks();
+
+        scoped.dispose();
+        completer.complete(const <ForgeConnection>[]);
+        async.flushMicrotasks();
+
+        // Advance past both retry and refresh intervals: a leaked timer would
+        // fire ref.invalidateSelf() on the disposed provider and throw.
+        async.elapse(kForgeConnectionRefreshInterval * 2);
+      });
+    },
+  );
 }

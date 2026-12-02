@@ -1,8 +1,8 @@
 ---
 title: Ruimtes gebruiken
-description: Maak ruimtes, stel hun modus in, beheer deelnemers en autonomie en open gesprekken en threads.
+description: Maak ruimtes, stel de modus van een gesprek in, beheer deelnemers en autonomie en open gesprekken en threads.
 slug: nl-NL/handleiding/gidsen/ruimtes
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Deze gids laat je zien hoe je ruimtes gebruikt. Een **ruimte** is het
@@ -46,9 +46,9 @@ bereik je ze allemaal met `/skill:<repo>:<name>`. Zie
 Het oppervlak staat op `/workspaces/<id>/spaces`, en één ruimte op
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## De modus van de ruimte instellen
+## De modus van een gesprek instellen
 
-Een nieuwe ruimte begint in de standaardmodus. Wijzig hem via de
+Een nieuw gesprek begint in de standaardmodus. Wijzig hem via de
 **modusvervolgkeuzelijst** helemaal links in de werkbalk van de composer — niet
 in het aanmaakdialoogvenster (dat heeft geen modusveld) en niet in de kop van de
 ruimte.
@@ -62,11 +62,9 @@ ruimte.
 Shift+Tab wisselt tussen planmodus en agentmodus zonder de keuzelijst te openen.
 
 Er bestaat een vierde modus, **review**, maar die wordt niet in de keuzelijst
-aangeboden — hij wordt automatisch toegepast op PR-reviewruimtes.
+aangeboden — hij wordt automatisch toegepast op de reviewgesprekken van een pull request.
 
-De modus wordt op de ruimte opgeslagen, dus dezelfde agent kan in de ene ruimte
-in planmodus zitten en in de andere in agentmodus. Elk gesprek in een ruimte
-deelt de modus van die ruimte.
+De modus wordt op het gesprek opgeslagen, dus dezelfde agent kan in het ene gesprek in planmodus zitten en in het andere in agentmodus, binnen dezelfde ruimte. De modusvervolgkeuzelijst wijzigt alleen het gesprek waarin je typt.
 
 :::caution[Let op de afdwingingsbadge]
 Er verschijnt een badge naast de modusvervolgkeuzelijst wanneer de agenten van de
@@ -112,8 +110,8 @@ nieuw-tabbladmenu van de editor en maakt een titelloos gesprek aan zonder
 titelvraag — de agent Content synthesizer noemt het naar het eerste bericht. Gebruik er een om
 parallel werk te doen met dezelfde agent en worktree.
 
-Elk gesprek houdt zijn eigen berichtgeschiedenis en agentsessies bij, terwijl het
-de worktrees en de modus van de ruimte deelt. Een tabblad sluiten verbergt het
+Elk gesprek houdt zijn eigen berichtgeschiedenis, agentsessies en modus bij, terwijl het
+de worktrees van de ruimte deelt. Een tabblad sluiten verbergt het
 gesprek; **Gesprek archiveren** (de rij in de zijbalk of het contextmenu van het
 chattabblad) archiveert alleen dat gesprek.
 

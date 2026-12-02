@@ -2,7 +2,7 @@
 title: Livscykel för agentdispatch
 description: Vad som händer mellan att ett meddelande kommer in och att en körningslogg stängs — promptsammansättning, worktrees, identitet, vad som begränsar en körning och hur utfallet registreras ärligt.
 slug: sv-SE/handbok/koncept/livscykel-agentdispatch
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Vad en dispatch är
@@ -50,7 +50,7 @@ Prompten byggs upp i lager, där varje lager är en märkt sektion:
 Den skiktade prompten börjar med ett kontextblock och inleds därför inte med ett snedstreck. Kommandon tolkas ordagrant från användarens meddelande och klipps sedan bort från svansen av den skiktade prompten så att varje kontextlager överlever.
 :::
 
-Kommandon hanteras på två olika ställen. `/todo` och `/compact` fångas upp i meddelandefältet och sparas medvetet aldrig som meddelanden och skickas aldrig till agenten — att spara `/compact` skulle flytta komprimeringssnittet en tur bakåt och förorena transkriptet. `/plan` hanteras på båda ställena: meddelandefältet växlar ytans läge, vilket är det som gör att verktygsytan, räckesförinställningen och prompten stämmer överens för den här turen och varje tur därefter. `/goal`, `/loop` och `/skill:<name>` hanteras inuti körningen själv och bara i den inbyggda harnessen — `/goal` och `/loop` startar autonomt arbete med en kostnadsbudget, och ett namn med prefixet `skill:` slås upp som en skill vars `SKILL.md`-innehåll blir turens direktiv. Namnrymden är det som håller de två vokabulärerna åtskilda: en skill nås bara som `/skill:<name>`, så ett inbyggt kommando skuggar aldrig en skill som heter `plan` eller `compact`. Ett okänt namn faller helt enkelt igenom som vanlig text.
+Kommandon hanteras på två olika ställen. `/todo` och `/compact` fångas upp i meddelandefältet och sparas medvetet aldrig som meddelanden och skickas aldrig till agenten — att spara `/compact` skulle flytta komprimeringssnittet en tur bakåt och förorena transkriptet. `/plan` hanteras på båda ställena: meddelandefältet växlar samtalets läge, vilket är det som gör att verktygsytan, räckesförinställningen och prompten stämmer överens för den här turen och varje tur därefter. `/goal`, `/loop` och `/skill:<name>` hanteras inuti körningen själv och bara i den inbyggda harnessen — `/goal` och `/loop` startar autonomt arbete med en kostnadsbudget, och ett namn med prefixet `skill:` slås upp som en skill vars `SKILL.md`-innehåll blir turens direktiv. Namnrymden är det som håller de två vokabulärerna åtskilda: en skill nås bara som `/skill:<name>`, så ett inbyggt kommando skuggar aldrig en skill som heter `plan` eller `compact`. Ett okänt namn faller helt enkelt igenom som vanlig text.
 
 ## Worktree-etablering
 

@@ -114,9 +114,28 @@ void main() {
       role: TicketCollaboratorRole.reviewer,
       joinedAt: DateTime.utc(2024, 1, 1),
     );
-    final companion = mapper.collaboratorToCompanion(c);
-    expect(companion.principalId.value, 'a1');
-    expect(companion.collaboratorType.value, 'agent');
-    expect(companion.role.value, 'reviewer');
+    final companion = mapper.collaboratorToTupleCompanion('ws-1', c);
+    expect(companion.workspaceId.value, 'ws-1');
+    expect(companion.objectType.value, 'ticket');
+    expect(companion.objectId.value, 't1');
+    expect(companion.subjectId.value, 'a1');
+    expect(companion.subjectType.value, 'agent');
+    expect(companion.relation.value, 'reviewer');
+    final roundTrip = mapper.collaboratorFromTuple(
+      RebacTuplesTableData(
+        workspaceId: companion.workspaceId.value,
+        objectType: companion.objectType.value,
+        objectId: companion.objectId.value,
+        relation: companion.relation.value,
+        subjectType: companion.subjectType.value,
+        subjectId: companion.subjectId.value,
+        subjectRelation: companion.subjectRelation.value,
+        grantedBy: null,
+        createdAt: companion.createdAt.value,
+      ),
+    );
+    expect(roundTrip.ticketId, 't1');
+    expect(roundTrip.principalId, 'a1');
+    expect(roundTrip.role, TicketCollaboratorRole.reviewer);
   });
 }

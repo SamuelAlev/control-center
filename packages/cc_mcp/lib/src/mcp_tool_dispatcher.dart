@@ -537,10 +537,11 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
     //
     // The workspace comes from the transport scope first (dispatch-written, not
     // model-supplied) and only then from the arguments: it selects the database
-    // the space/run is looked up in, so without one there is no conversation
-    // to resolve a mode from and the gate is skipped. That is not an escape
-    // hatch — every workspace-scoped tool requires `workspace_id` itself and
-    // rejects the call before touching any data.
+    // the conversation/run is looked up in, so without one there is no
+    // conversation to resolve a mode from and the gate is skipped. That is
+    // not an escape hatch — every workspace-scoped tool requires
+    // `workspace_id` itself and rejects the call before touching any data.
+    // The conversation and the agent are read the same way, scope first.
     final workspaceArg = arguments['workspace_id'];
     final guardWorkspaceId = switch (scope?.workspaceId) {
       final String s when s.isNotEmpty => s,
@@ -548,12 +549,18 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
     };
     Mode? conversationMode;
     if (modeGuard != null && guardWorkspaceId.isNotEmpty) {
-      final spaceId = arguments['space_id'];
-      final agentId = arguments['agent_id'];
+      final conversationArg = arguments['conversation_id'];
+      final agentArg = arguments['agent_id'];
       conversationMode = await modeGuard!.resolveMode(
         workspaceId: guardWorkspaceId,
-        spaceId: spaceId is String ? spaceId : null,
-        agentId: agentId is String ? agentId : null,
+        conversationId: switch (scope?.conversationId) {
+          final String s when s.isNotEmpty => s,
+          _ => conversationArg is String ? conversationArg : null,
+        },
+        agentId: switch (scope?.agentId) {
+          final String s when s.isNotEmpty => s,
+          _ => agentArg is String ? agentArg : null,
+        },
       );
       if (conversationMode != null &&
           !modeGuard!.isAllowed(toolName, conversationMode)) {

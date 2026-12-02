@@ -28,6 +28,10 @@ class SpaceMessageBubble extends ConsumerWidget {
     this.collapseHeader = false,
     this.inlineMessages = const [],
     this.canRetry = false,
+    this.isNewest = false,
+    this.wakeMessage,
+    this.reviewFindings = const [],
+    this.legacyFindingTraces = const {},
     this.onStartThread,
     this.onOpenThread,
   });
@@ -43,6 +47,19 @@ class SpaceMessageBubble extends ConsumerWidget {
 
   /// Whether a failed agent turn offers Retry (see `MessageItem.canRetry`).
   final bool canRetry;
+
+  /// Whether this is the conversation's newest row (see
+  /// `MessageItem.isNewest`): it offers no "revert to here".
+  final bool isNewest;
+
+  /// Delivered wake row paired to this turn, rendered inline in its header.
+  final Message? wakeMessage;
+
+  /// Review findings (`reviewNode`) produced in this turn, rendered in the footer.
+  final List<Message> reviewFindings;
+
+  /// Legacy status traces folded onto findings by finding message id.
+  final Map<String, String> legacyFindingTraces;
 
   /// Hover-rail "start thread" affordance, forwarded to text bubbles only —
   /// cards (ticket/plan/artifact/question/review/orchestration/system) never
@@ -80,7 +97,10 @@ class SpaceMessageBubble extends ConsumerWidget {
       return QuestionBubble(message: message);
     }
     if (message.isReviewNode) {
-      return ReviewNodeBubble(message: message);
+      return ReviewNodeBubble(
+        message: message,
+        legacyTrace: legacyFindingTraces[message.id],
+      );
     }
     if (message.isOrchestrationProposal) {
       return OrchestrationProposalBubble(message: message);
@@ -98,6 +118,7 @@ class SpaceMessageBubble extends ConsumerWidget {
             message: message,
             codeFont: codeFont,
             collapseHeader: collapseHeader,
+            canRevert: !isNewest,
             onStartThread: onStartThread,
           )
         : AgentTurn(
@@ -106,6 +127,10 @@ class SpaceMessageBubble extends ConsumerWidget {
             collapseHeader: collapseHeader,
             inlineMessages: inlineMessages,
             canRetry: canRetry,
+            canRevert: !isNewest,
+            wakeMessage: wakeMessage,
+            reviewFindings: reviewFindings,
+            legacyFindingTraces: legacyFindingTraces,
             onStartThread: onStartThread,
           );
 

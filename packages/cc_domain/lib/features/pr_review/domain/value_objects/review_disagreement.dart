@@ -59,7 +59,10 @@ List<ReviewDisagreement> detectDisagreements(List<Message> messages) {
   for (var i = 0; i < nodes.length; i++) {
     final a = nodes[i];
     final payloadA = ReviewNodePayload.fromMetadata(a.metadata);
-    if (payloadA == null || !payloadA.anchor.hasAnchor) {
+    if (payloadA == null ||
+        payloadA.isDuplicate ||
+        payloadA.status == ReviewNodeStatus.dismissed ||
+        !payloadA.anchor.hasAnchor) {
       continue;
     }
 
@@ -70,7 +73,9 @@ List<ReviewDisagreement> detectDisagreements(List<Message> messages) {
       }
 
       final payloadB = ReviewNodePayload.fromMetadata(b.metadata);
-      if (payloadB == null) {
+      if (payloadB == null ||
+          payloadB.isDuplicate ||
+          payloadB.status == ReviewNodeStatus.dismissed) {
         continue;
       }
 

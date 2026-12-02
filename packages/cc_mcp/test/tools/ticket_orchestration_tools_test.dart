@@ -1,10 +1,15 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
+import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
+import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
+import 'package:cc_domain/features/ticketing/domain/entities/ticket_collaborator.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
 import 'package:cc_domain/features/ticketing/domain/repositories/ticket_repository.dart';
 import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
@@ -109,7 +114,10 @@ void main() {
     final cases = <(McpTool, Map<String, dynamic>)>[
       (AssignTicketTool(service: service), {'agent_id': 'agent-a'}),
       (ReassignTicketTool(service: service), {'agent_id': 'agent-b'}),
-      (AddTicketCollaboratorTool(service: service), {'agent_id': 'agent-c'}),
+      (
+        AddTicketCollaboratorTool(service: service, rebac: _rebac()),
+        {'agent_id': 'agent-c'},
+      ),
       (TicketPrLinkTool(service: service), {'pr_external_id': 'pr-1'}),
       (
         TicketPrLinkTool(service: service),
@@ -131,6 +139,87 @@ void main() {
     expect(tickets.store['foreign']!.title, 'Untouched');
     expect(tickets.store['foreign']!.status, TicketStatus.open);
   });
+
+  group('add_ticket_collaborator', () {
+    late AddTicketCollaboratorTool add;
+
+    setUp(() {
+      tickets.store['t1'] = Ticket(
+        id: 't1',
+        workspaceId: 'ws-1',
+        title: 'Fix login',
+        status: TicketStatus.open,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      add = AddTicketCollaboratorTool(
+        service: TicketWorkflowService(repository: tickets, eventBus: bus),
+        rebac: _rebac(),
+      );
+    });
+
+    test('seats an agent of the workspace', () async {
+      final result = await add.run({
+        'workspace_id': 'ws-1',
+        'ticket_id': 't1',
+        'agent_id': 'agent-c',
+        'role': 'reviewer',
+      });
+      expect(result.isError, isFalse);
+      expect(tickets.collaborators.map((c) => (c.principalId, c.role)), [
+        ('agent-c', TicketCollaboratorRole.reviewer),
+      ]);
+    });
+
+    test('refuses an agent that is not in the workspace', () async {
+      final result = await add.run({
+        'workspace_id': 'ws-1',
+        'ticket_id': 't1',
+        'agent_id': 'agent-elsewhere',
+      });
+      expect(result.isError, isTrue);
+      expect(result.content.first.text, contains('not an agent'));
+      expect(tickets.collaborators, isEmpty);
+    });
+
+    test('refuses a role the ticket does not take', () async {
+      final result = await add.run({
+        'workspace_id': 'ws-1',
+        'ticket_id': 't1',
+        'agent_id': 'agent-c',
+        'role': 'owner',
+      });
+      expect(result.isError, isTrue);
+      expect(tickets.collaborators, isEmpty);
+    });
+  });
+}
+
+/// A real engine over no tuples, whose workspace `ws-1` has the one agent
+/// `agent-c`.
+RebacEngine _rebac() =>
+    RebacEngine(repository: _NoTuples(), membership: _Members());
+
+class _Members implements RebacMembershipLookup {
+  @override
+  Future<WorkspaceRole?> workspaceRole(
+    String workspaceId,
+    RebacSubject principal,
+  ) async =>
+      workspaceId == 'ws-1' &&
+          principal.type == 'agent' &&
+          principal.id == 'agent-c'
+      ? WorkspaceRole.member
+      : null;
+
+  @override
+  Future<String?> agentRole(String workspaceId, String agentId) async => null;
+}
+
+class _NoTuples implements RebacRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('${invocation.memberName}');
 }
 
 class _FakeTickets implements TicketRepository {
@@ -148,6 +237,14 @@ class _FakeTickets implements TicketRepository {
     final ticket = store[id];
     return ticket?.workspaceId == workspaceId ? ticket : null;
   }
+
+  final List<TicketCollaborator> collaborators = [];
+
+  @override
+  Future<void> addCollaborator(
+    String workspaceId,
+    TicketCollaborator collaborator,
+  ) async => collaborators.add(collaborator);
 
   @override
   dynamic noSuchMethod(Invocation invocation) {}

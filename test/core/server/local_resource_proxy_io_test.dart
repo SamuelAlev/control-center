@@ -159,6 +159,22 @@ class _HtmlResources extends _Resources {
         ]),
       );
     }
+    if (uri.path.startsWith('/proxy/vscode/unauth/')) {
+      return RemoteResourceResponse(
+        statusCode: 403,
+        headers: const {'content-type': ['text/plain']},
+        body: const Stream.empty(),
+      );
+    }
+    if (uri.path.endsWith('/static/workbench.js')) {
+      return RemoteResourceResponse(
+        statusCode: 200,
+        headers: const {
+          'content-type': ['application/javascript'],
+        },
+        body: Stream.value(Uint8List.fromList(utf8.encode('/* ok */'))),
+      );
+    }
     return RemoteResourceResponse(
       statusCode: 200,
       headers: {
@@ -477,11 +493,47 @@ void main() {
         base.replace(path: '/static/workbench.js'),
       );
       asset.headers.set(HttpHeaders.refererHeader, page.toString());
-      expect((await asset.close()).statusCode, 200);
+      final assetResp = await asset.close();
+      expect(assetResp.statusCode, 200);
+      expect(
+        assetResp.headers.value(HttpHeaders.cacheControlHeader),
+        'private, max-age=86400, immutable',
+      );
+      expect(await utf8.decoder.bind(assetResp).join(), '/* ok */');
       expect(
         resources.requests.last.path,
         '/proxy/vscode/session/static/workbench.js',
       );
+      final countAfterFirstAsset = resources.requests.length;
+
+      // Second request (and even a second authorized session) hits the static
+      // cache without hitting upstream again.
+      final page2 = base.replace(path: '${base.path}proxy/vscode/session-2/');
+      final html2 = await (await client.getUrl(page2)).close();
+      await html2.drain<void>();
+      final countAfterPage2 = resources.requests.length;
+
+      final cachedAssetReq = await client.getUrl(
+        base.replace(path: '${base.path}proxy/vscode/session-2/static/workbench.js'),
+      );
+      final cachedAssetResp = await cachedAssetReq.close();
+      expect(cachedAssetResp.statusCode, 200);
+      expect(
+        cachedAssetResp.headers.value(HttpHeaders.cacheControlHeader),
+        'private, max-age=86400, immutable',
+      );
+      expect(await utf8.decoder.bind(cachedAssetResp).join(), '/* ok */');
+      expect(resources.requests.length, countAfterPage2);
+      expect(countAfterFirstAsset, lessThan(countAfterPage2));
+
+      // Unauthorized session cannot read from the static cache without first
+      // being authorized by upstream.
+      final unauthReq = await client.getUrl(
+        base.replace(path: '${base.path}proxy/vscode/unauth/static/workbench.js'),
+      );
+      final unauthResp = await unauthReq.close();
+      await unauthResp.drain<void>();
+      expect(resources.requests.length, countAfterPage2 + 1);
 
       final redirect = await client.getUrl(
         base.replace(path: '${base.path}proxy/vscode/session/redirect'),

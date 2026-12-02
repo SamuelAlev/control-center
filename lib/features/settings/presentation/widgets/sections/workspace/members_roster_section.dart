@@ -6,6 +6,7 @@ import 'package:control_center/features/identity/providers/identity_providers.da
 import 'package:control_center/features/settings/presentation/widgets/sections/workspace/member_avatar.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/workspace/member_repo_access_dialog.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/workspace/membership_formatting.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/workspace/remove_member_dialog.dart';
 import 'package:control_center/features/settings/providers/governance_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -254,7 +255,12 @@ class _MemberRow extends ConsumerWidget {
     const SizedBox(width: 8),
     CcButton(
       variant: CcButtonVariant.destructive,
-      onPressed: () => _confirmRemove(context, ref, l10n, name),
+      onPressed: () => showRemoveMemberDialog(
+        context,
+        workspaceId: workspaceId,
+        userId: member.userId,
+        memberName: name,
+      ),
       child: Text(l10n.remove),
     ),
   ];
@@ -329,48 +335,6 @@ class _MemberRow extends ConsumerWidget {
             .read(identityRepositoryProvider)
             .setMemberRole(workspaceId, member.userId, role);
       }
-    } on Object catch (e) {
-      if (context.mounted) {
-        CcToastScope.of(
-          context,
-        ).show(failureMessage(l10n, e), variant: CcToastVariant.danger);
-      }
-    }
-  }
-
-  Future<void> _confirmRemove(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-    String name,
-  ) async {
-    final confirmed = await showCcDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => CcDialog(
-        title: l10n.removeMemberTitle,
-        content: Text(l10n.removeMemberConfirm(name)),
-        actions: [
-          CcButton(
-            variant: CcButtonVariant.ghost,
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          CcButton(
-            variant: CcButtonVariant.destructive,
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) {
-      return;
-    }
-    try {
-      await ref
-          .read(identityRepositoryProvider)
-          .removeMember(workspaceId, member.userId);
     } on Object catch (e) {
       if (context.mounted) {
         CcToastScope.of(

@@ -13,12 +13,6 @@ mixin _SpaceRows
         SpacesTableCompanion(updatedAt: Value(updatedAt)),
       );
 
-  /// Updates the [Mode]-serialized value for a space.
-  Future<void> updateSpaceMode(String spaceId, String mode) =>
-      (update(spacesTable)..where((t) => t.id.equals(spaceId))).write(
-        SpacesTableCompanion(mode: Value(mode)),
-      );
-
   /// Updates the provisioning status for a space. Leaving `provisioning`
   /// also clears the granular step in the same write, so a non-null
   /// `provisioning_step` can never accompany a `ready`/`failed` row.
@@ -57,12 +51,28 @@ mixin _SpaceRows
   )..where((t) => t.id.equals(spaceId))).getSingleOrNull();
 
   /// Returns all participants for a space (for dedup checks).
-  Future<List<SpaceParticipantsTableData>> getParticipants(String spaceId) =>
-      (select(
-        spaceParticipantsTable,
-      )..where((t) => t.spaceId.equals(spaceId))).get();
+  Future<List<RebacTuplesTableData>> getParticipants(String spaceId) =>
+      (select(rebacTuplesTable)
+            ..where(
+              (t) =>
+                  t.objectType.equals('space') &
+                  t.objectId.equals(spaceId) &
+                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectRelation.equals('') &
+                  t.relation.isIn(const [
+                    'owner',
+                    'participant',
+                    'editor',
+                    'viewer',
+                  ]),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.subjectId),
+            ]))
+          .get();
 
-  /// Deletes a space and all its messages and participants.
+  /// Deletes a space and all its messages and ReBAC tuples.
   ///
   /// The SPACE row goes first and FK `ON DELETE CASCADE` takes the children
   /// with it.
@@ -73,9 +83,12 @@ mixin _SpaceRows
     await (delete(
       conversationMessagesTable,
     )..where((t) => t.spaceId.equals(spaceId))).go();
-    await (delete(
-      spaceParticipantsTable,
-    )..where((t) => t.spaceId.equals(spaceId))).go();
+    await (delete(rebacTuplesTable)..where(
+          (t) =>
+              (t.objectType.equals('space') & t.objectId.equals(spaceId)) |
+              (t.subjectType.equals('space') & t.subjectId.equals(spaceId)),
+        ))
+        .go();
     await _deleteSpaceActivity(spaceId);
   });
 
@@ -95,6 +108,13 @@ mixin _SpaceRows
   Future<void> setSpaceArchived(String spaceId, DateTime? archivedAt) =>
       (update(spacesTable)..where((t) => t.id.equals(spaceId))).write(
         SpacesTableCompanion(archivedAt: Value(archivedAt)),
+      );
+
+  /// Marks whether a space is hidden from user-facing space lists and
+  /// navigation.
+  Future<void> setSpaceHidden(String spaceId, bool isHidden) =>
+      (update(spacesTable)..where((t) => t.id.equals(spaceId))).write(
+        SpacesTableCompanion(isHidden: Value(isHidden)),
       );
 
   /// Sets the space's `no_repos` flag — the only way "explicitly no repos"
@@ -123,10 +143,21 @@ mixin _SpaceRows
   });
 
   /// Removes a single participant (agent or user) from a space.
+  ///
+  /// The `participant` seat only. An `owner`, `editor` or `viewer` grant is
+  /// who may open the space, not who sits in it, and is taken away through
+  /// the grant path (which asks for `share`): removing a seat must never be a
+  /// way to lock an owner out of their own space.
   Future<void> removeParticipant(String spaceId, String principalId) =>
-      (delete(spaceParticipantsTable)
-            ..where((t) => t.spaceId.equals(spaceId))
-            ..where((t) => t.principalId.equals(principalId)))
+      (delete(rebacTuplesTable)..where(
+            (t) =>
+                t.objectType.equals('space') &
+                t.objectId.equals(spaceId) &
+                t.subjectType.isIn(const ['user', 'agent']) &
+                t.subjectId.equals(principalId) &
+                t.subjectRelation.equals('') &
+                t.relation.equals('participant'),
+          ))
           .go();
 
   /// Moves [userId]'s read cursor in [conversationId] to the newest live

@@ -18,7 +18,7 @@ import 'package:cc_domain/features/pipelines/domain/services/step_process_regist
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/dispatch_conversation_step.dart'
-    show priorStepRunSpaceId, resolveConfiguredSpaceId;
+    show pipelineModeNamed, priorStepRunSpaceId, resolveConfiguredSpaceId;
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 
 /// Registers `messaging.createSpace` — opens one space per agent-bearing run.
@@ -153,9 +153,13 @@ void registerCreateSpaceBody(
             workspaceId,
             _resolveName(config, ctx),
             agentIds,
-            mode: _resolveMode(config),
+            // A node that opens its own first stream leaves the room without
+            // an untitled standing conversation beside it: that stream is
+            // opened below, under the node's mode.
+            mode: config.createsConversation ? Mode.chat : _resolveMode(config),
             repoIds: scope.ids,
             repoBranches: scope.branches,
+            isHidden: config.extras['hidden'] == true,
           );
           spaceId = space.id;
           createdSpaceId = space.id;
@@ -211,6 +215,7 @@ void registerCreateSpaceBody(
             workspaceId: workspaceId,
             spaceId: spaceId,
             title: _resolveConversationTitle(config, ctx),
+            mode: _resolveMode(config),
             // Whose stream it is. A single-agent room hands it to that agent,
             // so a human replying in it wakes THAT agent rather than whichever
             // one the space's roster lists first.
@@ -285,7 +290,14 @@ void registerCreateSpaceBody(
         );
       }
 
-      return StepResult.ok(mutatedState: {outputKey: spaceId, ...extraState});
+      return StepResult.ok(
+        mutatedState: {
+          outputKey: spaceId,
+          // What the streams this run opens in its room work under.
+          kPipelineSpaceModeStateKey: _resolveMode(config).name,
+          ...extraState,
+        },
+      );
     } on Object catch (e, st) {
       CcDomainLog.error('createSpace: could not open the conversation', e, st);
       return StepResult.failed('createSpace: $e');
@@ -607,18 +619,11 @@ Future<List<String>> _resolveAgentIds(
   return resolved;
 }
 
-/// The mode the room is created under. Mirrors `conversation.promptAgent`'s
-/// resolution (`extras['mode']`, defaulting to `review`) so moving a step into
-/// a pre-created room does not silently change the permissions its agent runs
-/// with.
-Mode _resolveMode(PipelineNodeConfig config) {
-  return switch (config.modeName) {
-    'chat' => Mode.chat,
-    'review' => Mode.review,
-    'plan' => Mode.plan,
-    _ => Mode.review,
-  };
-}
+/// The mode the room is opened under (`extras['mode']`, defaulting to
+/// `review`): its standing conversation's, and that of every stream a step of
+/// the run opens in it without stating its own (`stepConversationMode`).
+Mode _resolveMode(PipelineNodeConfig config) =>
+    pipelineModeNamed(config.modeName) ?? Mode.review;
 
 /// Resolves a node's configured repo selection (the node config's `repoIds`)
 /// against the pipeline state and trigger payload.

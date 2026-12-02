@@ -226,6 +226,9 @@ void main() {
       'presence.watch',
       // The take-over marker, the stream twin of the `takeover.status` read.
       'takeover.watch',
+      // Documents and object grants: every row is judged by its own grant
+      // (`RebacEngine`), so the workspace role is not the floor.
+      'documents.watchList', 'documents.watchOne', 'rebac.watchGrants',
       // Work surfaces (tickets, plans, PRs, reviews, todos, memory, teams).
       'goals.watchForWorkspace', 'isolated_repo.watchForWorkspace',
       'members.watchForWorkspace', 'memory_domain.watchForWorkspace',

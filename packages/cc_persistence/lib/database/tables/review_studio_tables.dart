@@ -388,6 +388,14 @@ class ReviewRunSnapshotsTable extends Table {
       .check(isJsonObject(statsJson))
       .withDefault(const Constant('{}'))();
 
+  /// JSON array of `PublishedReviewComment`s linking finding fingerprints
+  /// to their live forge inline comment/thread ids for deduplication and
+  /// auto-resolution on re-review.
+  TextColumn get publishedCommentsJson => text()
+      // ignore: recursive_getters
+      .check(isJsonArray(publishedCommentsJson))
+      .withDefault(const Constant('[]'))();
+
   @override
   String get tableName => 'review_run_snapshots';
 

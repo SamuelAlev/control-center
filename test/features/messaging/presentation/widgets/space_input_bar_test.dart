@@ -36,11 +36,6 @@ class _TestActiveWorkspaceNotifier extends ActiveWorkspaceIdNotifier {
   String? build() => _id;
 }
 
-class _PlanMode extends ActiveSpaceModeNotifier {
-  @override
-  Mode build() => Mode.plan;
-}
-
 Agent _agent(String id, {String name = 'architect', String? adapterId}) =>
     Agent(
       id: id,
@@ -331,7 +326,10 @@ void main() {
             activeWorkspaceIdProvider.overrideWith(
               () => _TestActiveWorkspaceNotifier('ws-1'),
             ),
-            activeSpaceModeProvider.overrideWith(_PlanMode.new),
+            conversationModeProvider((
+              spaceId: 'ch-1',
+              conversationId: 'conv-1',
+            )).overrideWith((ref) => Mode.plan),
             workspaceAgentsProvider('ws-1').overrideWith(
               (ref) => Stream.value([_agent('a1', adapterId: 'claude-code')]),
             ),

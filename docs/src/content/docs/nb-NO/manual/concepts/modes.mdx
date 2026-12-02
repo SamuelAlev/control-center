@@ -1,13 +1,13 @@
 ---
 title: Moduser
-description: Hvorfor det er et område, og ikke en agent, som bærer en modus; hva hver av de fire modusene garanterer; og hvor den garantien er strukturell snarere enn bare en instruks i prompten.
+description: Hvorfor det er en samtale, og ikke en agent, som bærer en modus; hva hver av de fire modusene garanterer; og hvor den garantien er strukturell snarere enn bare en instruks i prompten.
 slug: nb-NO/handbok/konsepter/moduser
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Hva en modus er
 
-En modus er en egenskap ved et **område**, lagret som én kolonne på områderaden. Hver samtale i et område deler den, inkludert tråder – en tråd arver modusen til området sitt på samme måte som enhver annen samtale. Den samme agenten kan derfor være i forskjellige moduser i forskjellige områder samtidig, og å bytte modusen til et område endrer det som skjer på neste tur, uten å røre agenten.
+En modus er en egenskap ved en **samtale**, lagret som én kolonne på samtalerraden. Samtalene i et område deler worktreet sitt, men kan likevel være i forskjellige moduser: gjennomgangssamtalene til en pull request forblir skrivebeskyttet, mens samtalen som retter funnene deres kan redigere, committe og pushe. En tråd starter i modusen til samtalen den er forankret i, og en forgrening beholder modusen til kilden sin. Den samme agenten kan derfor være i forskjellige moduser i forskjellige samtaler samtidig, og å bytte modusen til en samtale endrer det som skjer på neste tur, uten å røre agenten eller samtalene ved siden av.
 
 Det finnes nøyaktig fire: `chat`, `review`, `plan`, `orchestrate`. Selve enumet inneholder ingen policy. Alt en modus garanterer, erklæres én gang, i en **kapabilitetsprofil**, som hvert håndhevingslag projiserer fra:
 
@@ -31,21 +31,21 @@ Legg merke til etiketten: i skrivefeltet vises modusen som **«Agent»**, ikke �
 
 Planmodus gjør worktreet skrivebeskyttet og fjerner skriveverktøyene fullstendig fra flaten, så begrensningen er strukturell snarere enn instruert. Agenten leser, søker og undersøker og leverer nøyaktig én ting: et `submit_plan`-kall som bærer en typet avhengighetsgraf – et mål pluss noder med nøkler, titler, beskrivelser og node-nøklene hver av dem avhenger av.
 
-Planen vises som en kompakt rad i samtalen og åpner Plan Studio i en fane ved siden av. Godkjenner du den, kompileres grafen til en orkestrering, det genererte arbeidet kjøres, og området planen ble laget i, settes tilbake til agentmodus.
+Planen vises som en kompakt rad i samtalen og åpner Plan Studio i en fane ved siden av. Godkjenner du den, kompileres grafen til en orkestrering, det genererte arbeidet kjøres, og samtalen planen ble laget i, settes tilbake til agentmodus.
 
-Hvis en kjøring i planmodus avsluttes uten å noen gang kalle `submit_plan`, injiserer løkken først et dytt som sier at planen ikke finnes før det kallet lykkes. Dyttet gir uttrykkelig tillatelse til en ærlig utgang av typen «ingen plan er nødvendig her», fordi planmodus er en innstilling på området, og et enkelt spørsmål stilt i den bør ikke tvinge frem en falsk plan.
+Hvis en kjøring i planmodus avsluttes uten å noen gang kalle `submit_plan`, injiserer løkken først et dytt som sier at planen ikke finnes før det kallet lykkes. Dyttet gir uttrykkelig tillatelse til en ærlig utgang av typen «ingen plan er nødvendig her», fordi planmodus er en innstilling på samtalen, og et enkelt spørsmål stilt i den bør ikke tvinge frem en falsk plan.
 
 :::note[En kontrakt som ikke oppfylles, er ikke en mislykket kjøring]
 En kjøring som avsluttes uten planen sin, registreres likevel med statusen `completed` – prosessen avsluttet på en ryddig måte. Sannheten hviler på kjøringens livstegn (`empty`), feilfamilie (`silentRun`) og et sammendrag som navngir det som ikke ble produsert. Se [Livssyklus for agentutsending](/nb-NO/handbok/konsepter/livssyklus-agentutsending/).
 :::
 
-Det finnes en andre, separat vei ut: `exit_plan_mode`. Den er en hard godkjenningsport, ikke et resultatverb – en agent som kaller den i stedet for `submit_plan`, har ikke levert noe. Det første kallet åpner en varig `plan_exit`-godkjenning og returnerer `pending`, og området forblir skrivebeskyttet; gjentatte kall forblir `pending` i stedet for å åpne en andre port. Først når godkjenningen er gitt, setter et påfølgende kall området til chat. En avvisning lar agenten åpne en ny forespørsel om en revidert plan.
+Det finnes en andre, separat vei ut: `exit_plan_mode`. Den er en hard godkjenningsport, ikke et resultatverb – en agent som kaller den i stedet for `submit_plan`, har ikke levert noe. Det første kallet åpner en varig `plan_exit`-godkjenning og returnerer `pending`, og samtalen forblir skrivebeskyttet; gjentatte kall forblir `pending` i stedet for å åpne en andre port. Først når godkjenningen er gitt, setter et påfølgende kall samtalen til chat. En avvisning lar agenten åpne en ny forespørsel om en revidert plan.
 
 For å forlate planmodus selv bytter du nedtrekksmenyen i skrivefeltet (eller Shift+Tab). `exit_plan_mode` avgjøres av en agentkjøring med MCP-verktøyet `decide_approval`. Radene for «agentgodkjenning» i innboksen er noe annet: bekreftelsesmeldinger per tur fra en agent som kjører.
 
 ### Gjennomgang – skrivebeskyttet, ingen kontrakt
 
-Gjennomgangsmodus er for PR-gjennomgang. Den gjør worktreet skrivebeskyttet, begrenser verktøyflaten til under utførelsesnivået og bruker en kuratert tillatelsesliste med verktøy for gjennomgang, saker og kommunikasjon. Et område som åpnes for en pull request, opprettes automatisk i gjennomgangsmodus.
+Gjennomgangsmodus er for PR-gjennomgang. Den gjør worktreet skrivebeskyttet, begrenser verktøyflaten til under utførelsesnivået og bruker en kuratert tillatelsesliste med verktøy for gjennomgang, saker og kommunikasjon. Et område som åpnes for en pull request, starter med sin varige samtale i gjennomgangsmodus, og gjennomgangssamtalene til agentene åpnes i gjennomgangsmodus også. Samtalene som endrer pull requesten (retting av funn og løsing av sammenslåingskonflikter) åpnes i chat.
 
 Agentens utdata er strukturerte funn – **gjennomgangsnoder** – og, når en gjennomgang fullføres, en **dom**. En node bærer en type (`bug`, `suggestion`, `recommendation`, `question` eller `ticket`), en prioritet fra P0 (blokkerer utgivelse) til P3 (kjekt å ha), en selvvurdert konfidens, et valgfritt anker (fil pluss et linjeintervall; notater som gjelder hele repoet, har ingen) og en livssyklusstatus som går fra `open` til `consensusReady` når en kollega – aldri forfatteren – bekrefter den. Et funn der prioriteten eller konfidensen mangler eller er utenfor gyldig område, forkastes ved lesegrensen i stedet for å forurense dommen.
 
@@ -69,11 +69,11 @@ Ingenting i forslaget utføres før du godkjenner det. Ved godkjenning ansetter 
 
 ## Å velge og bytte modus
 
-Modusnedtrekksmenyen i skrivefeltet tilbyr **tre** alternativer: Agent (chat), Plan og Orkestrer. `review` kan **ikke velges av brukeren** – den settes av systemet når et PR-gjennomgangsområde opprettes, og av pipeline-steg.
+Modusnedtrekksmenyen i skrivefeltet tilbyr **tre** alternativer: Agent (chat), Plan og Orkestrer. `review` kan **ikke velges av brukeren** – den settes av systemet på en pull requests gjennomgangssamtaler, og av pipeline-steg. En samtale du åpner selv, starter i Agent.
 
-En pipeline-node som **åpner et område**, kan låse modusen til det rommet med en `extras['mode']`-nøkkel (`chat`, `review` eller `plan`). Nøkkelen krever eksakt samsvar: enhver annen stavemåte – inkludert `orchestrate` – ignoreres i stillhet, og rommet får standardverdien fra kallet (`review` i create-space-kallet). Et agentsteg blir med i et rom det ikke opprettet selv, og gir det ikke nye tillatelser.
+En pipeline-node setter en modus med nøkkelen `extras['mode']` (`chat`, `review` eller `plan`). Nøkkelen krever eksakt samsvar: enhver annen stavemåte – inkludert `orchestrate` – ignoreres i stillhet. På noden som **åpner et område** er det modusen til rommets varige samtale, og også modusen til hver samtale som et steg i kjøringen åpner i rommet uten egen modus (`review` når noden ikke oppgir noen). På et agentsteg er det modusen til samtalen steget åpner, slik at ett rom kan inneholde en skrivebeskyttet forskningssamtale ved siden av en som kan skrive. Et steg som åpner en samtale i et rom kjøringen ikke åpnet, for eksempel et pull requests område, får `review` med mindre det oppgir en modus. Et steg som skriver inn i en samtale det ikke åpnet, endrer ikke den samtalens modus, og en kjøring på nytt som gjenbruker en steg-samtale setter den tilbake til stegets modus.
 
-Oppslaget i seg selv er enkelt. Utsenderen leser `mode`-kolonnen til området; en utsending uten område – en enkeltkjøring, et CLI-kall eller en område-id fra et annet arbeidsområde, som rett og slett ikke finnes i dette arbeidsområdets databasefil – løses opp til `chat`. Å bytte modus trer i kraft fra neste tur.
+Oppslaget i seg selv er enkelt. Utsenderen leser `mode`-kolonnen til kjøringens samtale; en utsending uten samtale – en enkeltkjøring, et CLI-kall eller en samtale-id fra et annet arbeidsområde, som rett og slett ikke finnes i dette arbeidsområdets databasefil – løses opp til `chat`. Å bytte modus trer i kraft fra neste tur.
 
 ## Hvor garantien faktisk holder
 

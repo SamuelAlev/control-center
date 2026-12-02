@@ -329,15 +329,16 @@ void main() {
             "VALUES ('m-$user', 'ws1', '$user', '$role')",
       );
     }
-    for (final (id, user, level) in [
-      ('g-write', 'u-member', 'write'),
-      ('g-read', 'u-admin', 'read'),
+    for (final (user, level) in [
+      ('u-member', 'write'),
+      ('u-admin', 'read'),
     ]) {
       await sql(
         'ws1',
-        'INSERT INTO workspace_member_repo_grants '
-            '(id, workspace_id, user_id, repo_id, level) '
-            "VALUES ('$id', 'ws1', '$user', 'repo', '$level')",
+        'INSERT INTO rebac_tuples '
+            '(workspace_id, object_type, object_id, relation, '
+            'subject_type, subject_id, subject_relation) '
+            "VALUES ('ws1', 'repo', 'repo', '$level', 'user', '$user', '')",
       );
     }
     for (final (id, role, grants) in [
@@ -438,11 +439,12 @@ void main() {
       expect(
         await select(
           'ws1',
-          'SELECT id, level FROM workspace_member_repo_grants ORDER BY id',
+          'SELECT subject_id, relation FROM rebac_tuples '
+          "WHERE object_type = 'repo' ORDER BY subject_id",
         ),
         [
-          {'id': 'g-read', 'level': 'read'},
-          {'id': 'g-write', 'level': 'read'},
+          {'subject_id': 'u-admin', 'relation': 'read'},
+          {'subject_id': 'u-member', 'relation': 'read'},
         ],
       );
       expect(
@@ -642,11 +644,12 @@ void main() {
           )
           ..execute('CREATE INDEX planted_idx ON agents (lower(name))')
           ..execute('CREATE TABLE planted_table (x)')
-          // A row pointing at a repository the file does not have.
+          // A grant pointing at a repository the file does not have.
           ..execute(
-            'INSERT INTO workspace_member_repo_grants '
-            '(id, workspace_id, user_id, repo_id, level) '
-            "VALUES ('orphan', 'ws1', 'u', 'no-such-repo', 'write')",
+            'INSERT INTO rebac_tuples '
+            '(workspace_id, object_type, object_id, relation, '
+            'subject_type, subject_id, subject_relation) '
+            "VALUES ('ws1', 'repo', 'no-such-repo', 'write', 'user', 'u', '')",
           )
           ..execute('CREATE VIEW planted_view AS SELECT 1')
           ..execute(
@@ -683,7 +686,11 @@ void main() {
       );
       expect(await workspaces.of('ws1').schemaDifferences(), isEmpty);
       expect(
-        await select('ws1', 'SELECT id FROM workspace_member_repo_grants'),
+        await select(
+          'ws1',
+          'SELECT object_id FROM rebac_tuples '
+          "WHERE object_type = 'repo' AND object_id = 'no-such-repo'",
+        ),
         isEmpty,
       );
       expect(await select('ws1', 'PRAGMA foreign_key_check'), isEmpty);

@@ -41,6 +41,10 @@ Future<void> runAppWithSentry(Widget Function() root) async {
     options.sendDefaultPii = true;
     // Sample performance diagnostics without sampling away crash reports.
     options.tracesSampleRate = 0.1;
+    // APFS atomic session writes (`SentryFileManager.storeCurrentSession`) and
+    // macOS `cfprefsd` KVO lock contention can transiently stall past mobile's
+    // 2s default without representing a real UI hang.
+    options.appHangTimeoutInterval = const Duration(seconds: 5);
     options.replay.sessionSampleRate = 0.01;
     options.replay.onErrorSampleRate = 0.1;
     // Error replay still buffers before an error; lower sampling alone does

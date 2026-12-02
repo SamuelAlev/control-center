@@ -155,14 +155,14 @@ class _StubModeResolver implements ModeResolver {
   final Future<Mode> Function(String workspaceId, String? conversationId)
   onResolve;
 
-  final List<({String workspaceId, String? spaceId})> calls = [];
+  final List<({String workspaceId, String? conversationId})> calls = [];
 
   @override
   Future<Mode> resolveForConversation(
     String workspaceId,
     String? conversationId,
   ) {
-    calls.add((workspaceId: workspaceId, spaceId: conversationId));
+    calls.add((workspaceId: workspaceId, conversationId: conversationId));
     return onResolve(workspaceId, conversationId);
   }
 
@@ -221,6 +221,7 @@ void main() {
           agentId: 'agent-1',
           prompt: 'Fix the bug',
           spaceId: 'space-1',
+          conversationId: 'conv-1',
         );
 
         // Every independent read is entered BEFORE any of them is released. A
@@ -407,7 +408,7 @@ void main() {
       },
     );
 
-    test('resolves the deterministic mode for the space', () async {
+    test('resolves the deterministic mode for the conversation', () async {
       final modeResolver = _StubModeResolver((w, s) async => Mode.plan);
       final repo = _FakeAgentRepo(
         agents: {'ws-1/agent-1': _agent()},
@@ -427,11 +428,14 @@ void main() {
             agentId: 'agent-1',
             prompt: 'Ship the plan',
             spaceId: 'space-1',
+            conversationId: 'conv-1',
           );
 
       expect(prepared.mode, Mode.plan);
       expect(modeResolver.calls.single.workspaceId, 'ws-1');
-      expect(modeResolver.calls.single.spaceId, 'space-1');
+      // The run's own conversation, never its space: two conversations of one
+      // space can be in different modes.
+      expect(modeResolver.calls.single.conversationId, 'conv-1');
       // Plan mode's contract rides the standing brief; the goal is the prompt.
       expect(prepared.promptParts.standing, contains('## Mode'));
     });

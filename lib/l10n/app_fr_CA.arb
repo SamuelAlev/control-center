@@ -24,19 +24,6 @@
       }
     }
   },
-  "profileDeliveryMetrics": "Indicateurs de livraison",
-  "profileMetricsSample": "PR analysées : {count}",
-  "profileMergeRate": "Taux de fusion",
-  "profileReviewCoverage": "Couverture des révisions",
-  "profilePrSize": "Taille des PR",
-  "profileTimeToMerge": "Délai de fusion",
-  "profileFirstReview": "Délai avant la première révision",
-  "profileMetricsTruncated": "Les percentiles sont calculés à partir d’un échantillon limité des demandes de tirage disponibles.",
-  "profileLinesChanged": "{count} lignes",
-  "profileDurationMinutes": "{count} min",
-  "profileDurationHours": "{count} h",
-  "profileDurationDaysHours": "{days} j {hours} h",
-  "profilePercentiles": "p50 {median} · p90 {p90}",
   "profileTeamMembers": "Membres : {count}",
   "noPrsByTeamInWorkspace": "Aucune demande de tirage de {team} dans cet espace de travail",
   "profilePrStateFilterLabel": "Filtrer les demandes de tirage par état",
@@ -76,5 +63,7 @@
   "goalVerificationReview": "Révision",
   "goalVerificationNoVerdict": "Pas encore de révision.",
   "goalsGroupReview": "En attente de révision",
-  "improvementRefusalQueued": "Une révision de cette conversation attend déjà d'être lancée."
+  "improvementRefusalQueued": "Une révision de cette conversation attend déjà d'être lancée.",
+  "documentCanvasUngroup": "Dégrouper",
+  "documentCanvasMinimapHide": "Cacher la mini-carte"
 }

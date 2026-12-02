@@ -2,7 +2,7 @@
 title: AI-granskning
 description: Hur en pull request blir granskad – granskningsytor, granskningsnoder och kollegakonsensus, kohorter och axlar, utfallet Ship/Hold/Block, och varför publiceringen är ett steg du själv tar.
 slug: sv-SE/handbok/koncept/ai-granskning
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## Hur en granskning ser ut
@@ -196,19 +196,8 @@ användaren så att en granskning aldrig kan publiceras dubbelt. När du trycker
   mest förtroenderaserande en granskare kan lämna efter sig; om GitHub ändå
   avvisar ett inline-ankare skickas hela granskningen om med varje fynd invävt i
   texten så att inget tyst tappas bort.
-- Ett **Block**-utfall skickas in som `REQUEST_CHANGES`; **Hold** som `COMMENT`;
-  **Ship** som `APPROVE` från knappen (`approve_on_ship: true`). MCP-verktyget
-  publicerar som automatisering och lämnar alltid Ship som `COMMENT`.
-- Knappen **Publicera till GitHub** publicerar granskningen som den person som
-  tryckte på den, med personens egen GitHub-inloggning: releasegrinden är
-  personens, och då är granskningen det också. En publicering utan en person
-  bakom sig är automatisering, och automatisering godkänner aldrig: Ship skickas
-  då som `COMMENT`, och @-omnämnanden i fynden görs verkningslösa så att inlägget
-  inte meddelar någon. Den publiceras av boten, utom på den delade Control Center
-  Connect-appen när Connect-operatören inte har listat den här installationen: då
-  skickas den med den ansvariga personens egen inloggning, under hens namn, och krediteras med prefixet `**Control Center** (for @login):`.
-  En server eller arbetsyta med en egen GitHub-app publicerar alltid som boten.
-  En agent som anropar MCP-verktyget kan bara publicera ytans egen granskning.
+- Ett **Block**-utfall skickas in som `REQUEST_CHANGES`; **Hold** och **Ship** som `COMMENT`. En publicerad granskning godkänner aldrig: att godkänna är ditt att göra, som dig själv, på PR-sidan.
+- Granskningen är AI:ns, så det är boten som publicerar den, oavsett om du tryckte på **Publicera till GitHub** eller om en agent publicerade den: releasegrinden är din, åsikten är det inte. Boten agerar inom vad personen som tryckte på knappen kan göra på repositoryt och nämner hen med prefixet `**Control Center** (for @login):`; en publicering som ingen tryckte på begränsas av den ansvariga personen. @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickar Connect själv granskningen som boten: den ansvariga personen behöver push-åtkomst till repositoryt och nämns alltid i prefixet. En agent som anropar MCP-verktyget kan bara publicera ytans egen granskning.
 
 Publicering deklarerar åtgärdsklassen `prPublish`, så räckesflaskhalsen grindar
 den precis som vilken muterande åtgärd som helst – den frågar som standard och

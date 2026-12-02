@@ -746,6 +746,8 @@ final class ConnectService {
         return ('POST', _grants.githubScope);
       case 'github/review_comments':
         return ('POST', _grants.githubReviewComments);
+      case 'github/review':
+        return ('POST', _grants.githubReview);
       case 'github/installations':
         return ('POST', _grants.githubInstallations);
       case 'github/revoke':
@@ -797,9 +799,11 @@ final class ConnectService {
       {'reason': reason, 'ip': ip, 'install': ?install},
     );
 
-    final maxBytes = path == '/v1/github/review_comments'
-        ? connectMaxReviewCommentsRequestBytes
-        : connectMaxRequestBytes;
+    final maxBytes = switch (path) {
+      '/v1/github/review_comments' => connectMaxReviewCommentsRequestBytes,
+      '/v1/github/review' => connectMaxReviewRequestBytes,
+      _ => connectMaxRequestBytes,
+    };
     final body = await readCappedBody(request, maxBytes);
     if (body == null) {
       response.persistentConnection = false;

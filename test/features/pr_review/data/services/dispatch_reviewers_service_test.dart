@@ -255,10 +255,8 @@ class _FakeMessaging implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) => throw UnimplementedError();
-  @override
-  Future<void> setSpaceMode(String _, String _, Mode _) =>
-      throw UnimplementedError();
   @override
   Future<List<Message>> getMessages(
     String _,
@@ -364,6 +362,13 @@ class _FakeReviewSpaces implements ReviewSpaceRepository {
   }
 
   @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) async {}
+
+  @override
   Stream<ReviewSpaceAssociation?> watchByPr(String _, String _) =>
       throw UnimplementedError();
   @override
@@ -430,6 +435,7 @@ class _FakeMessagingPort implements MessagingPort {
     Map<String, String>? repoBranches,
     String? pipelineRunId,
     String? createdByUserId,
+    bool isHidden = false,
   }) => throw UnimplementedError();
   @override
   Future<void> sendAndDispatch(

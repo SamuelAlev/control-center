@@ -1,5 +1,5 @@
 import 'package:cc_domain/features/sandboxing/domain/host_execution_posture.dart';
-import 'package:cc_infra/cc_infra.dart' show HostExecutionGate;
+import 'package:cc_infra/cc_infra.dart' show HostExecutionGate, RunMcpServers;
 
 /// The dispatch gate for [posture], with the owner fact this server answers.
 ///
@@ -13,11 +13,16 @@ import 'package:cc_infra/cc_infra.dart' show HostExecutionGate;
 /// A run was started by a member when a person asked for it and is still a
 /// member of its workspace (`startedBy`): that member's own MCP servers go
 /// with it. Automation, and a person who has since left, get nobody's.
+///
+/// Of the configured MCP servers, a run gets only those [mcpServers] says
+/// it may call (`McpServerRunAccess.forRun`): the ones its starter holds
+/// `call` on, or for automation the ones open to the whole workspace.
 HostExecutionGate hostExecutionGate({
   required HostExecutionPosture posture,
   required String? serverOwnerUserId,
   required Future<String?> Function(String workspaceId, {String? actingUserId})
   accountableHuman,
+  required RunMcpServers mcpServers,
 }) => HostExecutionGate(
   posture: posture,
   ownerAccountable:
@@ -55,4 +60,5 @@ HostExecutionGate hostExecutionGate({
         );
         return human == requestedByUserId ? requestedByUserId : null;
       },
+  mcpServers: mcpServers,
 );

@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/events/digest_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
+import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
@@ -163,6 +164,11 @@ class NotificationFeedRecorder {
       ..add(
         _eventBus.on<PipelineRunHeld>().listen(
           (e) => _record(pipelineRunHeldFrame(e)),
+        ),
+      )
+      ..add(
+        _eventBus.on<PipelineNotificationRequested>().listen(
+          (e) => _record(pipelineNotificationFrame(e)),
         ),
       )
       // A rule that ended, and the daily digest of what waits.

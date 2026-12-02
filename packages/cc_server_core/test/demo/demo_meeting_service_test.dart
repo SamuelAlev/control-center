@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
+import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
@@ -9,11 +11,20 @@ import 'package:cc_server_core/src/demo/demo_meeting_service.dart';
 import 'package:cc_server_core/src/demo/demo_profile.dart';
 import 'package:test/test.dart';
 
+import '../helpers/rebac_fixture.dart';
+
 void main() {
   late _MeetingStore store;
   late DemoMeetingService service;
+  late RebacFixture rebac;
 
-  setUp(() {
+  setUp(() async {
+    rebac = await RebacFixture.open(
+      members: _NoMembers(),
+      agents: _NoAgents(),
+      workspaceIds: const ['visitor-a'],
+    );
+    addTearDown(rebac.close);
     store = _MeetingStore();
     service = DemoMeetingService(store);
   });
@@ -25,7 +36,11 @@ void main() {
   test(
     'demo RPCs exist only with demo wiring and ignore forged transcript input',
     () async {
-      final production = buildMeetingOps(meetingRepository: store);
+      final production = buildMeetingOps(
+        meetingRepository: store,
+        rebac: rebac.engine,
+        rebacRepository: rebac.tuples,
+      );
       expect(
         production.map((op) => op.name),
         isNot(contains('meeting.demoStart')),
@@ -34,6 +49,8 @@ void main() {
       final demo = buildMeetingOps(
         meetingRepository: store,
         demoMeeting: service,
+        rebac: rebac.engine,
+        rebacRepository: rebac.tuples,
       );
       final names = demo.map((op) => op.name).toSet();
       expect(
@@ -312,4 +329,15 @@ class _MeetingStore implements MeetingRepository {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
     'Unexpected meeting repository call: ${invocation.memberName}',
   );
+}
+
+/// Nobody is a member here: these tests ask the engine nothing.
+class _NoMembers implements WorkspaceMembershipRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoAgents implements AgentRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -1,8 +1,8 @@
 ---
 title: Usar espaços
-description: Crie espaços, defina o modo de cada um, gerie participantes e autonomia e abra conversas e tópicos.
+description: Crie espaços, defina o modo de uma conversa, gerie participantes e autonomia e abra conversas e tópicos.
 slug: pt-PT/manual/guias/espacos
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Este guia mostra-lhe como usar espaços. Um **espaço** é a superfície de mensagens
@@ -44,9 +44,9 @@ agente se desloca. A partir do compositor, pode chegar a qualquer uma delas com
 A superfície fica em `/workspaces/<id>/spaces`, e um espaço individual em
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Definir o modo do espaço
+## Definir o modo de uma conversa
 
-Um espaço novo começa no modo predefinido. Altere-o a partir da **lista pendente
+Uma conversa nova começa no modo predefinido. Altere-o a partir da **lista pendente
 de modos**, na extremidade esquerda da barra de ferramentas do compositor — não a
 partir da caixa de diálogo de criação (que não tem campo de modo) nem a partir do
 cabeçalho do espaço.
@@ -60,11 +60,9 @@ cabeçalho do espaço.
 Shift+Tab alterna entre o modo plano e o modo agente sem abrir a lista pendente.
 
 Existe um quarto modo, **review**, mas não é oferecido na lista pendente — é
-aplicado automaticamente aos espaços de revisão de PR.
+aplicado automaticamente às conversas de revisão de uma pull request.
 
-O modo é guardado no espaço, pelo que o mesmo agente pode estar em modo plano num
-espaço e em modo agente noutro. Todas as conversas dentro de um espaço partilham o
-modo desse espaço.
+O modo é guardado na conversa, pelo que o mesmo agente pode estar em modo plano numa conversa e em modo agente noutra, no mesmo espaço. A lista pendente altera apenas a conversa em que está a escrever.
 
 :::caution[Esteja atento ao distintivo de imposição]
 Aparece um distintivo junto à lista pendente de modos quando os agentes do espaço
@@ -109,9 +107,7 @@ menu de novo separador do editor e cria uma conversa sem título, sem pedido de
 título — o agente Content synthesizer dá-lhe o nome a partir da primeira mensagem. Use uma
 para executar trabalho em paralelo com o mesmo agente e o mesmo worktree.
 
-Cada conversa mantém o seu próprio histórico de mensagens e as suas próprias
-sessões de agente, ao mesmo tempo que partilha os worktrees do espaço e o respetivo
-modo. Fechar um separador oculta-o; **Arquivar conversa** (a linha na barra lateral
+Cada conversa mantém o seu próprio histórico de mensagens, as suas próprias sessões de agente e o seu próprio modo, ao mesmo tempo que partilha os worktrees do espaço. Fechar um separador oculta-o; **Arquivar conversa** (a linha na barra lateral
 ou o menu de contexto do separador de chat) arquiva apenas essa conversa.
 
 ## Iniciar um tópico

@@ -51,13 +51,22 @@ mixin _RailReveal on ConsumerState<FocusableBubble> {
 /// rows never show. The reserved box is what keeps the layout still, not the
 /// icons inside it.
 class _Rail extends StatefulWidget {
-  const _Rail({required this.revealed, required this.actions});
+  const _Rail({
+    required this.revealed,
+    required this.actions,
+    required this.reserveWidth,
+  });
 
   /// Whether the icons are showing. Only this subtree listens, so a hover never
   /// rebuilds the message body.
   final ValueListenable<bool> revealed;
 
   final List<Widget> actions;
+
+  /// Whether the strip also holds its full width while hidden. A rail that
+  /// shares a wrapping line with other content needs it: growing from nothing
+  /// on reveal could push it, or its neighbours, onto another line.
+  final bool reserveWidth;
 
   @override
   State<_Rail> createState() => _RailState();
@@ -73,10 +82,17 @@ class _RailState extends State<_Rail> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: _railTopGap),
+    return Align(
+      // Shrink-wraps, so a parent that hands down a tight width (a stretching
+      // column) cannot widen the strip past its icons.
+      widthFactor: 1,
+      heightFactor: 1,
+      alignment: AlignmentDirectional.centerStart,
       child: SizedBox(
         height: _railItemExtent,
+        width: widget.reserveWidth
+            ? widget.actions.length * _railItemExtent
+            : null,
         child: ValueListenableBuilder<bool>(
           valueListenable: widget.revealed,
           builder: (context, revealed, _) {
@@ -124,4 +140,29 @@ class _RailState extends State<_Rail> {
       ),
     );
   }
+}
+
+/// Hands the rail of an inline-rail [FocusableBubble] down to its child.
+class _RailScope extends InheritedWidget {
+  const _RailScope({required this.rail, required super.child});
+
+  /// The rail, or null when the message has no actions.
+  final Widget? rail;
+
+  @override
+  bool updateShouldNotify(_RailScope oldWidget) => rail != oldWidget.rail;
+}
+
+/// Where a [FocusableBubble] built with `inlineRail` lays out its action rail.
+///
+/// Holds the rail's full footprint whether or not the icons are showing.
+/// Outside such a bubble, or for a message with no actions, it takes no space.
+class BubbleRailSlot extends StatelessWidget {
+  /// Creates a [BubbleRailSlot].
+  const BubbleRailSlot({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RailScope>()?.rail ??
+      const SizedBox.shrink();
 }

@@ -602,5 +602,51 @@ void main() {
         expect(result, isEmpty);
       },
     );
+
+    test(
+      'ignores duplicate and dismissed findings',
+      timeout: const Timeout.factor(2),
+      () {
+        final messages = [
+          _makeReviewNode(
+            senderId: 'agent-a',
+            metadata: _nodeMeta(
+              kind: 'bug',
+              priority: 'p0',
+              confidence: 0.9,
+              filePath: 'lib/foo.dart',
+              lineNumber: 10,
+            ),
+          ),
+          _makeReviewNode(
+            senderId: 'agent-b',
+            metadata: {
+              ..._nodeMeta(
+                kind: 'suggestion',
+                priority: 'p2',
+                confidence: 0.8,
+                filePath: 'lib/foo.dart',
+                lineNumber: 10,
+              ),
+              'duplicateOf': 'msg-a',
+            },
+          ),
+          _makeReviewNode(
+            senderId: 'agent-c',
+            metadata: {
+              ..._nodeMeta(
+                kind: 'suggestion',
+                priority: 'p3',
+                confidence: 0.8,
+                filePath: 'lib/foo.dart',
+                lineNumber: 10,
+              ),
+              'status': 'dismissed',
+            },
+          ),
+        ];
+        expect(detectDisagreements(messages), isEmpty);
+      },
+    );
   });
 }

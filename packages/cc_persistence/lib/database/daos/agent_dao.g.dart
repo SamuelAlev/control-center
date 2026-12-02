@@ -21,6 +21,8 @@ mixin _$AgentDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.agentRunLogsTable;
   $AgentRunPayloadsTableTable get agentRunPayloadsTable =>
       attachedDatabase.agentRunPayloadsTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   AgentDaoManager get managers => AgentDaoManager(this);
 }
 
@@ -66,5 +68,10 @@ class AgentDaoManager {
       $$AgentRunPayloadsTableTableTableManager(
         _db.attachedDatabase,
         _db.agentRunPayloadsTable,
+      );
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
+        _db.attachedDatabase,
+        _db.rebacTuplesTable,
       );
 }

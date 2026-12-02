@@ -1,5 +1,6 @@
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -239,6 +240,119 @@ void main() {
       expect(node, isSemantics(label: 'test', value: ''));
       await unmount(tester);
       handle.dispose();
+    });
+  });
+
+  group('context menu', () {
+    testWidgets(
+      'right-click opens menu under cursor without triggering onPress',
+      (tester) async {
+        for (final interactive in [true, false]) {
+          var pressed = 0;
+          var selected = 0;
+          await tester.pumpWidget(
+            testWrap(
+              Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 240,
+                  child: SpaceRow(
+                    label: 'Space row',
+                    selected: false,
+                    onPress: interactive ? () => pressed++ : null,
+                    menuSemanticLabel: 'Space actions',
+                    menuItems: [
+                      CcMenuItem(
+                        label: 'Rename',
+                        onSelected: () => selected++,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+
+          final clickPos =
+              tester.getCenter(find.text('Space row')) + const Offset(16, 4);
+          await tester.tapAt(clickPos, buttons: kSecondaryMouseButton);
+          await tester.pumpAndSettle();
+
+          expect(pressed, 0);
+          expect(find.text('Rename'), findsOneWidget);
+          final menuTopLeft = tester.getTopLeft(
+            find.byType(SingleChildScrollView).last,
+          );
+          expect(menuTopLeft.dx, closeTo(clickPos.dx, 2));
+          expect(menuTopLeft.dy, closeTo(clickPos.dy, 2));
+
+          await tester.tap(find.text('Rename'));
+          await tester.pumpAndSettle();
+
+          expect(selected, 1);
+          expect(find.text('Rename'), findsNothing);
+          await unmount(tester);
+        }
+      },
+    );
+
+    testWidgets('right-click without menuItems opens nothing', (tester) async {
+      await pump(tester);
+
+      await tester.tapAt(
+        tester.getCenter(find.text('test')),
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SingleChildScrollView), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('right-click under RTL opens menu cleanly on-screen', (
+      tester,
+    ) async {
+      var selected = 0;
+      await tester.pumpWidget(
+        testWrap(
+          Align(
+            alignment: Alignment.topRight,
+            child: SizedBox(
+              width: 240,
+              child: SpaceRow(
+                label: 'Space RTL',
+                selected: false,
+                onPress: () {},
+                menuSemanticLabel: 'Space actions',
+                menuItems: [
+                  CcMenuItem(
+                    label: 'Archive',
+                    onSelected: () => selected++,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pump();
+
+      final clickPos = tester.getCenter(find.text('Space RTL'));
+      await tester.tapAt(clickPos, buttons: kSecondaryMouseButton);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Archive'), findsOneWidget);
+      final menuRect = tester.getRect(find.byType(SingleChildScrollView).last);
+      expect(menuRect.right, lessThanOrEqualTo(800));
+      expect(menuRect.left, greaterThanOrEqualTo(0));
+
+      await tester.tap(find.text('Archive'));
+      await tester.pumpAndSettle();
+      expect(selected, 1);
+      await unmount(tester);
     });
   });
 }

@@ -118,23 +118,37 @@ class _TranscriptSegmentRowState extends ConsumerState<TranscriptSegmentRow> {
         ? ref.watch(activeWorkspaceIdProvider)
         : null;
 
+    // An error's headline IS the message; clipping it to one line hid the
+    // part that says what to do. It can wrap, so its icons sit on the first
+    // line (16 high) instead of the middle of the block.
+    final wraps = seg is ErrorSegment || seg is ViolationSegment;
     final summaryRow = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: wraps
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
       children: [
-        Icon(_icon(seg), size: 14, color: _iconColor(seg, tokens)),
+        Padding(
+          padding: EdgeInsets.only(top: wraps ? 1 : 0),
+          child: Icon(_icon(seg), size: 14, color: _iconColor(seg, tokens)),
+        ),
         const SizedBox(width: 6),
         Expanded(
           child: Text.rich(
             _summaryText(seg, tokens, t),
-            // An error's headline IS the message; clipping it to one line hid
-            // the part that says what to do.
-            maxLines: seg is ErrorSegment || seg is ViolationSegment ? 3 : 1,
+            maxLines: wraps ? 3 : 1,
             overflow: TextOverflow.ellipsis,
           ),
         ),
         ..._trailing(seg, tokens, t),
         const SizedBox(width: 4),
-        _StatusDot(segment: seg, pending: widget.pending, tokens: tokens),
+        Padding(
+          padding: EdgeInsets.only(top: wraps ? 2 : 0),
+          child: _StatusDot(
+            segment: seg,
+            pending: widget.pending,
+            tokens: tokens,
+          ),
+        ),
       ],
     );
 
@@ -227,7 +241,9 @@ class _TranscriptSegmentRowState extends ConsumerState<TranscriptSegmentRow> {
         );
       case ViolationSegment(:final message):
         return TextSpan(
-          text: _firstLine(message) ?? l10n.transcriptSandboxBlocked,
+          text:
+              _firstLine(_withoutSandboxTag(message)) ??
+              l10n.transcriptSandboxBlocked,
           style: base.copyWith(color: tokens.fgWarningPrimary),
         );
       case TextSegment(:final text):

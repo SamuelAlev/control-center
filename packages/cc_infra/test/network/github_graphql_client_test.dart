@@ -67,8 +67,8 @@ void main() {
     });
   });
 
-  group('GitHubGraphQLClient.getFileViewedStates', () {
-    test('walks pages and collects path→state', () async {
+  group('GitHubGraphQLClient.getFileStates', () {
+    test('walks pages and collects state and line counts by path', () async {
       var page = 0;
       final b = build((r) {
         page++;
@@ -83,11 +83,17 @@ void main() {
                     if (hasNext) 'endCursor': 'cur$page',
                   },
                   'nodes': [
-                    {'path': 'a.dart', 'viewerViewedState': 'VIEWED'},
+                    {
+                      'path': 'a.dart',
+                      'viewerViewedState': 'VIEWED',
+                      'additions': 3,
+                      'deletions': 1,
+                    },
                     {'path': 'b.dart', 'viewerViewedState': 'UNVIEWED'},
-                    // null path/state are skipped by the implementation.
+                    // A node without a path is skipped; one without a state
+                    // still carries its counts.
                     {'viewerViewedState': 'DISMISSED'},
-                    {'path': 'c.dart'},
+                    {'path': 'c.dart', 'deletions': 76},
                   ],
                 },
               },
@@ -95,12 +101,16 @@ void main() {
           },
         });
       });
-      final states = await b.client.getFileViewedStates(
+      final states = await b.client.getFileStates(
         owner: 'o',
         repo: 'r',
         number: 1,
       );
-      expect(states, {'a.dart': 'VIEWED', 'b.dart': 'UNVIEWED'});
+      expect(states, {
+        'a.dart': (viewedState: 'VIEWED', additions: 3, deletions: 1),
+        'b.dart': (viewedState: 'UNVIEWED', additions: 0, deletions: 0),
+        'c.dart': (viewedState: null, additions: 0, deletions: 76),
+      });
       expect(b.fake.requests, hasLength(2));
     });
 
@@ -112,7 +122,7 @@ void main() {
           },
         }),
       );
-      final states = await b.client.getFileViewedStates(
+      final states = await b.client.getFileStates(
         owner: 'o',
         repo: 'r',
         number: 1,
@@ -726,47 +736,6 @@ void main() {
         repos: const [(owner: 'o', name: 'r')],
       );
       expect(nodes.single['number'], 7);
-    });
-  });
-
-  group('GitHubGraphQLClient.prCountsByAuthor', () {
-    test('returns zeros for empty login/repos', () async {
-      final b = build((r) => _json(r, {}));
-      final r1 = await b.client.prCountsByAuthor(
-        login: '',
-        repos: const [(owner: 'o', name: 'r')],
-      );
-      expect((r1.open, r1.draft, r1.merged, r1.closed), (0, 0, 0, 0));
-      final r2 = await b.client.prCountsByAuthor(login: 'me', repos: const []);
-      expect((r2.open, r2.draft, r2.merged, r2.closed), (0, 0, 0, 0));
-      expect(b.fake.requests, isEmpty);
-    });
-
-    test('sums issueCount across aliases', () async {
-      final b = build(
-        (r) => _json(r, {
-          'data': {
-            'open': {'issueCount': 3},
-            'draft': {'issueCount': 1},
-            'merged': {'issueCount': 5},
-            'closed': {'issueCount': 2},
-          },
-        }),
-      );
-      final r = await b.client.prCountsByAuthor(
-        login: 'me',
-        repos: const [(owner: 'o', name: 'r')],
-      );
-      expect((r.open, r.draft, r.merged, r.closed), (3, 1, 5, 2));
-    });
-
-    test('tolerates missing issueCount (defaults to 0)', () async {
-      final b = build((r) => _json(r, {'data': {}}));
-      final r = await b.client.prCountsByAuthor(
-        login: 'me',
-        repos: const [(owner: 'o', name: 'r')],
-      );
-      expect((r.open, r.draft, r.merged, r.closed), (0, 0, 0, 0));
     });
   });
 
@@ -1590,70 +1559,54 @@ void main() {
       expect((secondBody['variables'] as Map)['after'], 'member-cursor');
     });
 
-    test('chunks team authors while preserving exact outcome totals', () async {
-      var request = 0;
-      final b = build((r) {
-        request++;
-        return _json(r, {
-          'data': {
-            'open': {'issueCount': request},
-            'draft': {'issueCount': request},
-            'merged': {'issueCount': request},
-            'closed': {'issueCount': request},
-          },
-        });
-      });
+    test(
+      'chunks profile authors and repos cleanly via buildProfileSearchChunks',
+      () {
+        final chunks = GitHubGraphQLClient.buildProfileSearchChunks(
+          logins: [for (var i = 0; i < 11; i++) 'user$i'],
+          repos: const [(owner: 'acme', name: 'app')],
+        );
 
-      final counts = await b.client.prCountsByAuthors(
-        logins: [for (var i = 0; i < 11; i++) 'user$i'],
-        repos: [(owner: 'acme', name: 'app')],
-      );
-
-      expect(b.fake.requests, hasLength(2));
-      expect(counts, (open: 3, draft: 3, merged: 3, closed: 3));
-      final firstVariables = _bodyOf(b.fake.requests.first)['variables'] as Map;
-      final secondVariables = _bodyOf(b.fake.requests.last)['variables'] as Map;
-      expect(firstVariables['open'], contains('author:user9'));
-      expect(firstVariables['open'], isNot(contains('author:user10')));
-      expect(secondVariables['open'], contains('author:user10'));
-    });
+        expect(chunks, hasLength(2));
+        expect(chunks.first.authors, hasLength(10));
+        expect(chunks.last.authors, ['user10']);
+      },
+    );
 
     test(
-      'returns detailed all-state PR nodes for percentile analysis',
+      'returns all-state PR nodes with lean query fields',
       () async {
         final b = build(
           (r) => _json(r, {
             'data': {
               'search': {
-                'issueCount': 1,
                 'nodes': [
                   {
                     'number': 42,
-                    'title': 'Ship profile metrics',
+                    'title': 'Ship profile PRs',
                     'state': 'MERGED',
                     'repository': {'nameWithOwner': 'acme/app'},
                   },
                 ],
-                'pageInfo': {'hasNextPage': false},
               },
             },
           }),
         );
 
-        final result = await b.client.searchProfilePullRequestNodes(
+        final nodes = await b.client.searchProfilePullRequestNodes(
           logins: const ['ada'],
           repos: const [(owner: 'acme', name: 'app')],
         );
 
-        expect(result.truncated, isFalse);
-        expect(result.nodes, hasLength(1));
-        expect(result.nodes.single['number'], 42);
+        expect(nodes, hasLength(1));
+        expect(nodes.single['number'], 42);
         final body = _bodyOf(b.fake.requests.single);
         final query = body['query'] as String;
-        expect(query, contains('reviews(first: 5)'));
+        expect(query, isNot(contains('reviews')));
         expect(query, isNot(contains('closedAt')));
-        expect(query, isNot(contains('reviews(first: 5) {\n                totalCount')));
-        expect(query, isNot(contains('reviews(first: 25)')));
+        expect(query, isNot(contains('issueCount')));
+        expect(query, isNot(contains('pageInfo')));
+        expect(query, isNot(contains('after')));
         final variables = body['variables'] as Map;
         expect(variables['q'], contains('author:ada'));
         expect(variables['q'], contains('repo:acme/app'));
@@ -1661,39 +1614,34 @@ void main() {
     );
 
     test(
-      'caps search at 2 waves and marks truncated when hasNextPage remains',
+      'runs a single wave per chunk and caps at maxResults',
       () async {
-        var page = 0;
         final b = build((r) {
-          page++;
           return _json(r, {
             'data': {
               'search': {
-                'issueCount': 500,
                 'nodes': [
-                  for (var i = 0; i < 3; i++)
+                  for (var i = 0; i < 6; i++)
                     {
-                      'number': page * 10 + i,
-                      'title': 'PR $page-$i',
+                      'number': 10 + i,
+                      'title': 'PR $i',
                       'state': 'MERGED',
                       'repository': {'nameWithOwner': 'acme/app'},
                     },
                 ],
-                'pageInfo': {'hasNextPage': true, 'endCursor': 'cursor-$page'},
               },
             },
           });
         });
 
-        final result = await b.client.searchProfilePullRequestNodes(
+        final nodes = await b.client.searchProfilePullRequestNodes(
           logins: const ['ada'],
           repos: const [(owner: 'acme', name: 'app')],
           maxResults: 5,
         );
 
-        expect(b.fake.requests, hasLength(2));
-        expect(result.nodes, hasLength(5));
-        expect(result.truncated, isTrue);
+        expect(b.fake.requests, hasLength(1));
+        expect(nodes, hasLength(5));
       },
     );
 
@@ -1709,7 +1657,6 @@ void main() {
           return _json(r, {
             'data': {
               'search': {
-                'issueCount': 1,
                 'nodes': [
                   {
                     'number': fromSecondChunk ? 202 : 101,
@@ -1721,21 +1668,19 @@ void main() {
                     },
                   },
                 ],
-                'pageInfo': {'hasNextPage': false},
               },
             },
           });
         });
 
-        final result = await b.client.searchProfilePullRequestNodes(
+        final nodes = await b.client.searchProfilePullRequestNodes(
           logins: const ['ada'],
           repos: repos,
         );
 
         expect(b.fake.requests, hasLength(2));
-        expect(result.truncated, isFalse);
         expect(
-          result.nodes.map((n) => n['number']).toSet(),
+          nodes.map((n) => n['number']).toSet(),
           equals({101, 202}),
         );
       },
@@ -1752,7 +1697,6 @@ void main() {
         return _json(r, {
           'data': {
             'search': {
-              'issueCount': 1,
               'nodes': [
                 {
                   'number': 7,
@@ -1761,55 +1705,20 @@ void main() {
                   'repository': {'nameWithOwner': 'acme/app'},
                 },
               ],
-              'pageInfo': {'hasNextPage': false},
             },
           },
         });
       });
 
-      final result = await b.client.searchProfilePullRequestNodes(
+      final nodes = await b.client.searchProfilePullRequestNodes(
         logins: const ['ada'],
         repos: const [(owner: 'acme', name: 'app')],
       );
 
       expect(askedSizes, [100, 50]);
-      expect(result.nodes, hasLength(1));
-      expect(result.nodes.single['number'], 7);
+      expect(nodes, hasLength(1));
+      expect(nodes.single['number'], 7);
     });
-
-    test(
-      'prCountsByAuthorChunks chunks repos at 10, sums, and filters empty chunks',
-      () async {
-        final repos = [
-          for (var i = 0; i < 11; i++) (owner: 'acme', name: 'repo-$i'),
-        ];
-        final b = build((r) {
-          final openQuery = (_bodyOf(r)['variables'] as Map)['open'] as String;
-          final isSecondChunk = openQuery.contains('repo:acme/repo-10');
-          return _json(r, {
-            'data': {
-              'open': {'issueCount': isSecondChunk ? 0 : 2},
-              'draft': {'issueCount': isSecondChunk ? 0 : 1},
-              'merged': {'issueCount': isSecondChunk ? 0 : 4},
-              'closed': {'issueCount': isSecondChunk ? 0 : 3},
-            },
-          });
-        });
-
-        final counts = await b.client.prCountsByAuthorChunks(
-          logins: const ['ada'],
-          repos: repos,
-        );
-
-        expect(b.fake.requests, hasLength(2));
-        expect(counts.open, 2);
-        expect(counts.draft, 1);
-        expect(counts.merged, 4);
-        expect(counts.closed, 3);
-        expect(counts.nonEmptyChunks, hasLength(1));
-        expect(counts.nonEmptyChunks.single.repos, hasLength(10));
-      },
-    );
   });
 
   group('GitHubGraphQLClient.listReviewThreads', () {

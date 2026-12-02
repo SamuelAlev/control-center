@@ -24,7 +24,7 @@ class ReviewArtifactDelta extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: ds.bgSecondary,
-        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ds.borderSecondary),
       ),
       child: Row(
         children: [

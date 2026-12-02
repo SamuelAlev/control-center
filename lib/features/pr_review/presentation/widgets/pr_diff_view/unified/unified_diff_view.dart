@@ -32,7 +32,6 @@ import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_v
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/outdated_comments.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/pr_diff_document.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/server_thread_span.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/suggestion_composer.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_config.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_gap_row.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_gutter_pill.dart';
@@ -43,6 +42,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_v
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_row_painter.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/comment_composer_widget.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/comment_thread_widget.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/pr_selection_toolbar.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_blocks.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/reaction_label.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/sticky_header.dart';
@@ -296,6 +296,11 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
   /// separate from the review overlay so it shows regardless of the inline-
   /// comments controller and in split view.
   OverlayEntry? _hScrollbarOverlay;
+
+  /// Scrolls the diff for a scroll that starts over the gutter "+" pill.
+  late final DiffScrollForwarder _pillScroll = DiffScrollForwarder(
+    () => mounted ? focusScrollPosition : null,
+  );
   DiffInteractiveSpan? _openGotoSpan;
   CodeGraphLookupResult? _openGotoLookup;
   final ValueNotifier<DiffInteractiveSpan?> _gotoSpan = ValueNotifier(null);
@@ -606,10 +611,8 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
   }
 
   /// First-frame height reservation for the open composer, replaced by the
-  /// measured height. Both shapes gained an actions row (post now / queue for
-  /// the review), so both are taller than they were.
-  double _estimateComposerHeight() =>
-      (_activeComposer?.kind == PrInlineThreadKind.suggestion) ? 250 : 110;
+  /// measured height.
+  double _estimateComposerHeight() => 110;
 
   /// Height reserved in the document for the open composer.
   ///
@@ -730,20 +733,14 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     _scheduleComposerReveal();
   }
 
-  bool _composerAlreadyOpen(
-    int file,
-    int startLine,
-    int endLine,
-    PrInlineThreadKind kind,
-  ) {
+  bool _composerAlreadyOpen(int file, int startLine, int endLine) {
     final existing = _activeComposer;
     if (existing == null || _composerClosing) {
       return false;
     }
     return existing.fileIndex == file &&
         existing.startDisplayLine == startLine &&
-        existing.endDisplayLine == endLine &&
-        existing.kind == kind;
+        existing.endDisplayLine == endLine;
   }
 
   /// Per-file server-comment spans, memoized against the comment list.
@@ -1471,6 +1468,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     _reviewOverlay = null;
     _hScrollbarOverlay?.remove();
     _hScrollbarOverlay = null;
+    _pillScroll.dispose();
     _closeGotoPopover();
     _gotoSpan.dispose();
     _hoverRow.dispose();
@@ -1746,14 +1744,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
       _openFileLevelComposer(fileIndex);
       return;
     }
-    _openComposerForRange(
-      fileIndex,
-      d,
-      d,
-      null,
-      null,
-      PrInlineThreadKind.comment,
-    );
+    _openComposerForRange(fileIndex, d, d, null, null);
   }
 
   void _openFileLevelComposer(int fileIndex) {
@@ -1764,7 +1755,6 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
       fileIndex,
       kFileLevelAnchor,
       kFileLevelAnchor,
-      PrInlineThreadKind.comment,
     )) {
       return;
     }
@@ -1786,7 +1776,6 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
         lineNoStart: 0,
         lineNoEnd: 0,
         originalCode: '',
-        kind: PrInlineThreadKind.comment,
       );
       _revision++;
     });
@@ -1826,12 +1815,12 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
   void _addLineComment(int file, int rawIndex) {
     final d = _document.displayLineOfRaw(file, rawIndex);
     if (d >= 0) {
-      _openComposerForRange(file, d, d, null, null, PrInlineThreadKind.comment);
+      _openComposerForRange(file, d, d, null, null);
     }
   }
 
   /// Opens the inline composer for the active text selection (toolbar action).
-  void _openComposerFromSelection(PrInlineThreadKind kind) {
+  void _openComposerFromSelection({bool insertSuggestion = false}) {
     final ro = _sliverKey.currentContext?.findRenderObject();
     if (ro is! RenderUnifiedDiffSliver) {
       return;
@@ -1848,7 +1837,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
       r.endLine,
       single ? r.startCol : null,
       single ? r.endCol : null,
-      kind,
+      insertSuggestion: insertSuggestion,
     );
   }
 
@@ -1860,9 +1849,9 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     int startLine,
     int endLine,
     int? startCol,
-    int? endCol,
-    PrInlineThreadKind kind,
-  ) {
+    int? endCol, {
+    bool insertSuggestion = false,
+  }) {
     if (widget.inlineCommentsController == null) {
       return;
     }
@@ -1872,24 +1861,32 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     if (info == null) {
       return;
     }
-    if (_composerAlreadyOpen(file, lo, hi, kind)) {
+    if (_composerAlreadyOpen(file, lo, hi)) {
       return;
+    }
+    final req = ComposerRequest(
+      fileIndex: file,
+      anchorDisplayLine: hi,
+      startDisplayLine: lo,
+      endDisplayLine: hi,
+      startCol: startCol,
+      endCol: endCol,
+      side: info.side,
+      lineNoStart: info.lineNoStart,
+      lineNoEnd: info.lineNoEnd,
+      originalCode: info.originalCode,
+    );
+    if (insertSuggestion) {
+      final draft = ref.read(
+        prCommentDraftControllerProvider(_commentDraftKey(req)),
+      );
+      if (parseSuggestionBlocks(draft.text).isEmpty) {
+        draft.value = insertSuggestionBlock(draft.value, info.originalCode);
+      }
     }
     setState(() {
       _armComposerEntrance();
-      _activeComposer = ComposerRequest(
-        fileIndex: file,
-        anchorDisplayLine: hi,
-        startDisplayLine: lo,
-        endDisplayLine: hi,
-        startCol: startCol,
-        endCol: endCol,
-        side: info.side,
-        lineNoStart: info.lineNoStart,
-        lineNoEnd: info.lineNoEnd,
-        originalCode: info.originalCode,
-        kind: kind,
-      );
+      _activeComposer = req;
       _revision++;
     });
   }
@@ -1912,28 +1909,6 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     );
   }
 
-  void _switchComposerToSuggestion(ComposerRequest req, String comment) {
-    setState(() {
-      _activeComposer = ComposerRequest(
-        fileIndex: req.fileIndex,
-        anchorDisplayLine: req.anchorDisplayLine,
-        startDisplayLine: req.startDisplayLine,
-        endDisplayLine: req.endDisplayLine,
-        startCol: req.startCol,
-        endCol: req.endCol,
-        side: req.side,
-        lineNoStart: req.lineNoStart,
-        lineNoEnd: req.lineNoEnd,
-        originalCode: req.originalCode,
-        kind: PrInlineThreadKind.suggestion,
-        initialComment: comment,
-      );
-      _commentHeights.remove('composer');
-      _composerContentHeight = null;
-      _revision++;
-    });
-  }
-
   void _submitComment(
     ComposerRequest req,
     String body, {
@@ -1947,6 +1922,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
       _cancelComposer(animate: false);
       return;
     }
+    final suggestions = parseSuggestionBlocks(body);
     widget.inlineCommentsController?.create(
       filePath: _document.files[req.fileIndex].filename,
       line: req.lineNoStart,
@@ -1954,41 +1930,14 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
       startCol: req.startCol,
       endCol: req.endCol,
       side: req.side,
-      kind: PrInlineThreadKind.comment,
+      kind: suggestions.isNotEmpty
+          ? PrInlineThreadKind.suggestion
+          : PrInlineThreadKind.comment,
       originalCode: req.originalCode,
-      suggestedCode: '',
+      suggestedCode: suggestions.isEmpty ? '' : suggestions.first.code,
       authorBody: body,
       batched: batched,
     );
-    _cancelComposer(animate: false);
-  }
-
-  void _submitSuggestion(
-    ComposerRequest req,
-    List<String> suggestions,
-    String comment, {
-    required bool batched,
-  }) {
-    final body = buildSuggestionBody(comment, suggestions);
-    widget.inlineCommentsController?.create(
-      filePath: _document.files[req.fileIndex].filename,
-      line: req.lineNoStart,
-      lineEnd: req.lineNoEnd,
-      startCol: req.startCol,
-      endCol: req.endCol,
-      side: req.side,
-      kind: PrInlineThreadKind.suggestion,
-      originalCode: req.originalCode,
-      suggestedCode: suggestions.isEmpty ? '' : suggestions.first,
-      authorBody: body,
-      batched: batched,
-    );
-    final draft = ref.read(
-      prCommentDraftControllerProvider(_commentDraftKey(req)),
-    );
-    if (draft.text == req.initialComment) {
-      draft.clear();
-    }
     _cancelComposer(animate: false);
   }
 
@@ -2965,13 +2914,13 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
                     top: y + (kDiffLineHeight - kGutterAddPillSize) / 2,
                     child: GutterAddPill(
                       dragging: pillDrag != null,
+                      scroll: _pillScroll,
                       onTap: () => _openComposerForRange(
                         pillRow.$1,
                         pillRow.$2,
                         pillRow.$2,
                         null,
                         null,
-                        PrInlineThreadKind.comment,
                       ),
                       onDragStart: () {
                         setState(
@@ -3004,7 +2953,6 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
                             drag.$3,
                             null,
                             null,
-                            PrInlineThreadKind.comment,
                           );
                         }
                       },
@@ -3190,10 +3138,9 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
               math.min(yBot + kDiffLineHeight + 6, rect.bottom - toolbarHeight),
             ),
             child: PrSelectionToolbar(
-              onComment: () =>
-                  _openComposerFromSelection(PrInlineThreadKind.comment),
+              onComment: _openComposerFromSelection,
               onSuggest: () =>
-                  _openComposerFromSelection(PrInlineThreadKind.suggestion),
+                  _openComposerFromSelection(insertSuggestion: true),
               onReact: () => _reactFromSelection(
                 Rect.fromLTWH(selLeft, yBot, toolbarWidth, kDiffLineHeight),
               ),
@@ -3924,8 +3871,8 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
           // gone before its focus request runs.
           final takeFocus = !identical(_composerFocusedFor, req);
           // No ambient Material here. The height reporter stays live because
-          // adding or removing suggestion blocks changes the composer after
-          // its first layout.
+          // multiline editing or switching to Preview changes the composer's
+          // height after its first layout.
           return Material(
             key: ValueKey(slot.key),
             type: MaterialType.transparency,
@@ -3938,59 +3885,24 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
                 child: HeightReporter(
                   key: ValueKey(_composerOpenSerial),
                   onMeasured: _onComposerContentMeasured,
-                  child: req.kind == PrInlineThreadKind.suggestion
-                      ? SuggestionComposer(
-                          originalCode: req.originalCode,
-                          filePath: _document.files[req.fileIndex].filename,
-                          initialComment: req.initialComment,
-                          baseStyle: _baseStyle(
-                            codeFont,
-                            ligatures: codeLigatures,
-                          ),
-                          reviewInProgress: reviewInProgress,
-                          autofocus: takeFocus,
-                          onSubmit: (suggested, comment) => _submitSuggestion(
-                            req,
-                            suggested,
-                            comment,
-                            batched: false,
-                          ),
-                          onSubmitBatched: canBatch
-                              ? (suggested, comment) => _submitSuggestion(
-                                  req,
-                                  suggested,
-                                  comment,
-                                  batched: true,
-                                )
-                              : null,
-                          onSendToAgent: (suggested, comment) =>
-                              _sendComposerToAgent(
-                                req,
-                                buildSuggestionBody(comment, suggested),
-                              ),
-                          onCancel: _cancelComposer,
-                        )
-                      : PrCommentComposer(
-                          prRef: widget.inlineCommentsController?.pr,
-                          draftDestination: _commentDestination(req),
-                          reviewInProgress: reviewInProgress,
-                          autofocus: takeFocus,
-                          // A file comment has no lines to suggest a change to,
-                          // and the forge's review takes line comments only.
-                          onSuggest: req.isFileLevel
-                              ? null
-                              : (comment) =>
-                                    _switchComposerToSuggestion(req, comment),
-                          onSubmit: (body) =>
-                              _submitComment(req, body, batched: false),
-                          onSubmitBatched: canBatch && !req.isFileLevel
-                              ? (body) =>
-                                    _submitComment(req, body, batched: true)
-                              : null,
-                          onSendToAgent: (body) =>
-                              _sendComposerToAgent(req, body),
-                          onCancel: _cancelComposer,
-                        ),
+                  child: PrCommentComposer(
+                    prRef: widget.inlineCommentsController?.pr,
+                    draftDestination: _commentDestination(req),
+                    filePath: _document.files[req.fileIndex].filename,
+                    // A file comment has no lines to suggest a change to,
+                    // and the forge's review takes line comments only.
+                    originalCode: req.isFileLevel ? null : req.originalCode,
+                    originalStartLine: req.isFileLevel ? null : req.lineNoStart,
+                    reviewInProgress: reviewInProgress,
+                    autofocus: takeFocus,
+                    onSubmit: (body) =>
+                        _submitComment(req, body, batched: false),
+                    onSubmitBatched: canBatch && !req.isFileLevel
+                        ? (body) => _submitComment(req, body, batched: true)
+                        : null,
+                    onSendToAgent: (body) => _sendComposerToAgent(req, body),
+                    onCancel: _cancelComposer,
+                  ),
                 ),
               ),
             ),

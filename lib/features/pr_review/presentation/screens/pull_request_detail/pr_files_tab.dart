@@ -15,6 +15,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/pr_files_
 import 'package:control_center/features/pr_review/providers/pr_inline_comments_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
+import 'package:control_center/features/pr_review/providers/pr_viewed_files_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -175,6 +176,7 @@ class FilesTab extends ConsumerWidget {
     // keyboard handler fires during a tab/route transition) and `ref.read`
     // from an unmounted element throws.
     final scopeNotifier = ref.read(prDiffScopeProvider.notifier);
+    final viewedOverrides = ref.read(prViewedOverridesProvider(prRef).notifier);
     final repoId = prRepoIdFor(ref, pr);
     final spaceId = ref.watch(prSpaceProvider(PrSpaceKey.of(pr))).value;
 
@@ -201,6 +203,8 @@ class FilesTab extends ConsumerWidget {
       imageDiffBaseRef: pr.baseSha,
       imageDiffHeadRef: imageHeadRef,
       onToggleViewed: ({required path, required viewed}) {
+        // The file tree fades the row from this; the diff already flipped.
+        viewedOverrides.set(path, viewed: viewed);
         if (pr.externalId.isEmpty) {
           return;
         }

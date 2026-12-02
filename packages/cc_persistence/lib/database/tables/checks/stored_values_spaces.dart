@@ -38,8 +38,8 @@ import 'package:cc_domain/features/todos/domain/value_objects/todo_status.dart';
 /// database's schema version so existing files converge to the wider check.
 // ignore: avoid_classes_with_only_static_members
 abstract final class SpacesStoredValues {
-  /// `spaces.mode`: `Mode.toDbValue()`.
-  static final List<String> spaceMode = [
+  /// `conversations.mode`: `Mode.toDbValue()`.
+  static final List<String> conversationMode = [
     for (final v in Mode.values) v.toDbValue(),
   ];
 

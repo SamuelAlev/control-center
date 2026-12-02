@@ -987,6 +987,85 @@ void main() {
       );
     });
 
+    test('GitHubReviewRequest round-trips, validates strictly and never '
+        'reads an approval', () {
+      const req = GitHubReviewRequest(
+        seal: 'seal-1',
+        workspaceId: 'ws1',
+        repoId: 9001,
+        repoOwner: 'acme',
+        repoName: 'api',
+        prNumber: 42,
+        event: GitHubReviewEvent.requestChanges,
+        body: 'Verdict: block.',
+        comments: [
+          GitHubReviewCommentInput(
+            path: 'lib/a.dart',
+            line: 15,
+            body: 'Guard null value.',
+          ),
+        ],
+      );
+      final parsed = GitHubReviewRequest.fromJson(req.toJson());
+      expect(parsed.event, GitHubReviewEvent.requestChanges);
+      expect(parsed.body, 'Verdict: block.');
+      expect(parsed.comments.single.line, 15);
+
+      final base = req.toJson();
+      // A review with no inline comments is still a review.
+      expect(
+        GitHubReviewRequest.fromJson({...base, 'comments': []}).comments,
+        isEmpty,
+      );
+      expect(GitHubReviewEvent.fromWire('APPROVE'), isNull);
+      for (final bad in <Map<String, Object?>>[
+        {...base, 'event': 'APPROVE'},
+        {...base, 'event': 'comment'},
+        {...base, 'body': '  '},
+        {...base, 'body': 'x' * (connectMaxReviewBodyLength + 1)},
+        {
+          ...base,
+          'comments': List.filled(
+            connectMaxReviewCommentsPerReview + 1,
+            req.comments.single.toJson(),
+          ),
+        },
+        {
+          ...base,
+          'comments': [
+            {'path': '../x', 'line': 1, 'side': 'RIGHT', 'body': 'x'},
+          ],
+        },
+        {...base, 'repo_owner': '..'},
+      ]) {
+        expect(() => GitHubReviewRequest.fromJson(bad), throwsFormatException);
+      }
+    });
+
+    test('GitHubReviewResponse round-trips', () {
+      const posted = GitHubReviewResponse(
+        status: GitHubReviewStatus.posted,
+        reviewId: 77,
+        updatedSeal: 'seal-2',
+      );
+      final parsed = GitHubReviewResponse.fromJson(posted.toJson());
+      expect(parsed.status, GitHubReviewStatus.posted);
+      expect(parsed.reviewId, 77);
+      expect(parsed.updatedSeal, 'seal-2');
+      expect(
+        GitHubReviewResponse.fromJson(
+          const GitHubReviewResponse(
+            status: GitHubReviewStatus.unprocessable,
+          ).toJson(),
+        ).reviewId,
+        isNull,
+      );
+      expect(
+        () => GitHubReviewResponse.fromJson({'status': 'approved'}),
+        throwsFormatException,
+      );
+    });
+
     test('GitHubReviewCommentsResponse round-trips', () {
       const resp = GitHubReviewCommentsResponse(
         results: [

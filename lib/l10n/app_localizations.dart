@@ -8933,12 +8933,6 @@ abstract class AppLocalizations {
   /// **'Superseded'**
   String get superseded;
 
-  /// No description provided for @synced.
-  ///
-  /// In en, this message translates to:
-  /// **'Synced'**
-  String get synced;
-
   /// System default option label
   ///
   /// In en, this message translates to:
@@ -12987,6 +12981,18 @@ abstract class AppLocalizations {
   /// **'Required by code owners'**
   String get requiredByCodeOwners;
 
+  /// Tooltip and screen-reader text on the shield that marks a changed file the signed-in person is a code owner of (GitHub CODEOWNERS)
+  ///
+  /// In en, this message translates to:
+  /// **'You are a code owner of this file'**
+  String get codeOwnerOfFile;
+
+  /// Toggle row in the changed-files filter menu of a pull request: shows only the files the signed-in person is a code owner of (GitHub CODEOWNERS)
+  ///
+  /// In en, this message translates to:
+  /// **'Only files I own'**
+  String get prFilterOwnedFilesOnly;
+
   /// Caption: a team member reviewed on behalf of the team
   ///
   /// In en, this message translates to:
@@ -14791,6 +14797,12 @@ abstract class AppLocalizations {
   /// **'Close tab'**
   String get ideCloseTab;
 
+  /// Action label and keyboard shortcut description for reopening the most recently closed editor tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen closed tab'**
+  String get ideReopenClosedTab;
+
   /// No description provided for @ideSplitEditor.
   ///
   /// In en, this message translates to:
@@ -15517,6 +15529,18 @@ abstract class AppLocalizations {
   /// **'Folder name'**
   String get folderName;
 
+  /// Option in the New space dialog's folder picker that leaves the new space outside every folder
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get spaceFolderNone;
+
+  /// Screen-reader name of the folder picker in the New space dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get spaceFolderField;
+
   /// No description provided for @renameSpaceFolder.
   ///
   /// In en, this message translates to:
@@ -16098,6 +16122,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove {name} from this workspace? They immediately lose access.'**
   String removeMemberConfirm(String name);
+
+  /// No description provided for @removeMemberDocumentsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{name} is the only owner of 1 document. Choose who takes it over.} other{{name} is the only owner of {count} documents. Choose who takes them over.}}'**
+  String removeMemberDocumentsNotice(int count, String name);
+
+  /// No description provided for @removeMemberNewOwnerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New owner'**
+  String get removeMemberNewOwnerLabel;
+
+  /// No description provided for @removeMemberCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check what this member owns.'**
+  String get removeMemberCheckFailed;
 
   /// No description provided for @transferOwnershipAction.
   ///
@@ -24851,102 +24893,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Supports reasoning effort'**
   String get modelSupportsReasoning;
-
-  /// No description provided for @profileDeliveryMetrics.
-  ///
-  /// In en, this message translates to:
-  /// **'Delivery metrics'**
-  String get profileDeliveryMetrics;
-
-  /// Number of pull requests sampled for profile metrics
-  ///
-  /// In en, this message translates to:
-  /// **'PRs analyzed: {count}'**
-  String profileMetricsSample(int count);
-
-  /// No description provided for @profileMergeRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge rate'**
-  String get profileMergeRate;
-
-  /// No description provided for @profileReviewCoverage.
-  ///
-  /// In en, this message translates to:
-  /// **'Review coverage'**
-  String get profileReviewCoverage;
-
-  /// No description provided for @profilePrSize.
-  ///
-  /// In en, this message translates to:
-  /// **'PR size'**
-  String get profilePrSize;
-
-  /// No description provided for @profileTimeToMerge.
-  ///
-  /// In en, this message translates to:
-  /// **'Time to merge'**
-  String get profileTimeToMerge;
-
-  /// No description provided for @profileMergeTimeTrend.
-  ///
-  /// In en, this message translates to:
-  /// **'Merge time trend'**
-  String get profileMergeTimeTrend;
-
-  /// No description provided for @profileWeeklyMedian.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly median, log scale'**
-  String get profileWeeklyMedian;
-
-  /// No description provided for @profilePrOpeningPattern.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekday × hour, local time'**
-  String get profilePrOpeningPattern;
-
-  /// No description provided for @profileFirstReview.
-  ///
-  /// In en, this message translates to:
-  /// **'Time to first review'**
-  String get profileFirstReview;
-
-  /// No description provided for @profileMetricsTruncated.
-  ///
-  /// In en, this message translates to:
-  /// **'Percentiles use a limited sample of the available pull requests.'**
-  String get profileMetricsTruncated;
-
-  /// Compact count of lines changed
-  ///
-  /// In en, this message translates to:
-  /// **'{count} lines'**
-  String profileLinesChanged(String count);
-
-  /// Compact duration in minutes
-  ///
-  /// In en, this message translates to:
-  /// **'{count} min'**
-  String profileDurationMinutes(int count);
-
-  /// Compact duration in hours
-  ///
-  /// In en, this message translates to:
-  /// **'{count} hr'**
-  String profileDurationHours(int count);
-
-  /// Compact duration in days and hours
-  ///
-  /// In en, this message translates to:
-  /// **'{days}d {hours}h'**
-  String profileDurationDaysHours(int days, int hours);
-
-  /// Median and 90th percentile values
-  ///
-  /// In en, this message translates to:
-  /// **'p50 {median} · p90 {p90}'**
-  String profilePercentiles(String median, String p90);
 
   /// Team member count
   ///
@@ -36217,6 +36163,1554 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rewind to version {version}'**
   String planVersionRewind(int version);
+
+  /// General sidebar section heading for waiting wakes and held steering
+  ///
+  /// In en, this message translates to:
+  /// **'Wakes'**
+  String get generalSectionWakes;
+
+  /// Compact chip in the space header showing how many wakes are waiting
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 wake} other{{count} wakes}}'**
+  String wakeHeaderChip(int count);
+
+  /// Compact chip in the space header when only held steering messages are waiting
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 held} other{{count} held}}'**
+  String wakeHeaderChipHeld(int count);
+
+  /// Inline provenance badge on an agent turn header showing what woke the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Woke by {origin}'**
+  String wokeByLabel(String origin);
+
+  /// Compact chip in an agent turn footer summarizing review findings produced in that turn
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 finding} other{{count} findings}}'**
+  String turnFindingsSummary(int count);
+
+  /// Compact chip in an agent turn footer when every finding in that turn is a bug
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 bug} other{{count} bugs}}'**
+  String turnBugsSummary(int count);
+
+  /// Suffix on the turn findings chip showing how many findings remain open
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String turnFindingsOpenCount(int count);
+
+  /// Attribution line inside a review finding showing its status and who set it
+  ///
+  /// In en, this message translates to:
+  /// **'{status} by {actor}'**
+  String findingStatusByActor(String status, String actor);
+
+  /// Global sidebar and hub title for Documents
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get documents;
+
+  /// Tab label for recent documents
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get documentsRecent;
+
+  /// Tab label for user-created/owned documents
+  ///
+  /// In en, this message translates to:
+  /// **'My documents'**
+  String get documentsMine;
+
+  /// Tab label for documents shared with the user
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with me'**
+  String get documentsSharedWithMe;
+
+  /// Title for recently deleted documents view
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get documentsRecentlyDeleted;
+
+  /// Menu action to view soft-deleted documents
+  ///
+  /// In en, this message translates to:
+  /// **'View recently deleted documents'**
+  String get documentsViewRecentlyDeleted;
+
+  /// Button label to create a new Markdown text document
+  ///
+  /// In en, this message translates to:
+  /// **'New document'**
+  String get documentsNewDocument;
+
+  /// Button label to create a new Excalidraw-like canvas document
+  ///
+  /// In en, this message translates to:
+  /// **'New canvas'**
+  String get documentsNewCanvas;
+
+  /// Search box placeholder in Documents hub
+  ///
+  /// In en, this message translates to:
+  /// **'Search documents…'**
+  String get documentsSearchHint;
+
+  /// Empty state title when no documents match
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get documentsEmptyTitle;
+
+  /// Empty state helper copy in Documents hub
+  ///
+  /// In en, this message translates to:
+  /// **'Create a text document or canvas board, or ask an agent to draft one for you.'**
+  String get documentsEmptySubtitle;
+
+  /// Empty state title for Recently deleted documents
+  ///
+  /// In en, this message translates to:
+  /// **'No recently deleted documents'**
+  String get documentsEmptyTrash;
+
+  /// Section heading for pinned documents
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get documentsPinned;
+
+  /// Document kind label for Markdown text documents
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentsKindText;
+
+  /// Document kind label for Markdraw canvas documents
+  ///
+  /// In en, this message translates to:
+  /// **'Canvas'**
+  String get documentsKindCanvas;
+
+  /// Heading for child sub-pages of a document
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get documentsSubpages;
+
+  /// Action button to add a nested child document page
+  ///
+  /// In en, this message translates to:
+  /// **'Add page'**
+  String get documentsAddPage;
+
+  /// Default title for a newly created text document
+  ///
+  /// In en, this message translates to:
+  /// **'New document'**
+  String get documentsUntitled;
+
+  /// Default title for a newly created canvas document
+  ///
+  /// In en, this message translates to:
+  /// **'New canvas'**
+  String get documentsUntitledCanvas;
+
+  /// Short badge showing a document is shared
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get documentsSharedBadge;
+
+  /// Short badge showing a document is shared with the workspace
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get documentsWorkspaceSharedBadge;
+
+  /// Child page count badge
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 page} other{{count} pages}}'**
+  String documentsChildCount(int count);
+
+  /// Document menu action: move document under another parent
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get documentMoveTo;
+
+  /// Document menu action: choose a parent document
+  ///
+  /// In en, this message translates to:
+  /// **'Set parent document'**
+  String get documentSetParent;
+
+  /// Document menu action: remove parent document link
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from parent document'**
+  String get documentRemoveParent;
+
+  /// Document menu action: create a nested sub-page
+  ///
+  /// In en, this message translates to:
+  /// **'Add document page'**
+  String get documentAddSubpage;
+
+  /// Document menu action: rename document
+  ///
+  /// In en, this message translates to:
+  /// **'Rename…'**
+  String get documentRename;
+
+  /// Document menu action: duplicate document
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get documentDuplicate;
+
+  /// Primary Share button label
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get documentShare;
+
+  /// Document menu action: open Share dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Share…'**
+  String get documentShareMenu;
+
+  /// Document menu action: copy link to document
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get documentCopyLink;
+
+  /// Document menu action: copy document source content
+  ///
+  /// In en, this message translates to:
+  /// **'Copy source'**
+  String get documentCopyMarkdown;
+
+  /// Document menu action: pin document
+  ///
+  /// In en, this message translates to:
+  /// **'Pin to Documents'**
+  String get documentPinToDocuments;
+
+  /// Document menu action: unpin document
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin from Documents'**
+  String get documentUnpinFromDocuments;
+
+  /// Document menu/tooltip action: favorite
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get documentFavorite;
+
+  /// Document menu/tooltip action: unfavorite
+  ///
+  /// In en, this message translates to:
+  /// **'Remove favorite'**
+  String get documentUnfavorite;
+
+  /// Document menu action: open revision history drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Show document history'**
+  String get documentShowHistory;
+
+  /// Document menu toggle: show revision author names
+  ///
+  /// In en, this message translates to:
+  /// **'Show author names'**
+  String get documentShowAuthorNames;
+
+  /// Document menu action: download or export
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get documentDownload;
+
+  /// Export action for Markdown file
+  ///
+  /// In en, this message translates to:
+  /// **'Download Markdown (.md)'**
+  String get documentDownloadMarkdown;
+
+  /// Export action for Markdraw file
+  ///
+  /// In en, this message translates to:
+  /// **'Download Markdraw (.markdraw)'**
+  String get documentDownloadMarkdraw;
+
+  /// Export action for PNG screenshot
+  ///
+  /// In en, this message translates to:
+  /// **'Export PNG (.png)'**
+  String get documentDownloadPng;
+
+  /// Export action for SVG vector graphic
+  ///
+  /// In en, this message translates to:
+  /// **'Export SVG (.svg)'**
+  String get documentDownloadSvg;
+
+  /// Export action for a one-page PDF of the canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF (.pdf)'**
+  String get documentDownloadPdf;
+
+  /// Document menu action: move document to trash
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get documentDelete;
+
+  /// Trash action: restore soft-deleted document
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get documentRestore;
+
+  /// Trash action: permanently delete document
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get documentDeletePermanently;
+
+  /// Confirmation dialog title for permanent document deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Delete document permanently?'**
+  String get documentDeleteConfirmTitle;
+
+  /// Confirmation dialog body for permanent document deletion
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes \"{title}\" and its revision history.'**
+  String documentDeleteConfirmBody(String title);
+
+  /// Segmented toggle tooltip: Edit mode
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get documentEditorEdit;
+
+  /// Segmented toggle tooltip: Split view mode
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get documentEditorSplit;
+
+  /// Segmented toggle tooltip: Preview mode
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get documentEditorPreview;
+
+  /// Autosave indicator while saving
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get documentSaving;
+
+  /// Autosave indicator when saved
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get documentSaved;
+
+  /// Autosave indicator with pending local changes
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved'**
+  String get documentUnsaved;
+
+  /// Indicator for viewer-only read-only document access
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get documentReadOnly;
+
+  /// Placeholder prompt in empty text document editor
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing…'**
+  String get documentStartWriting;
+
+  /// Toolbar tooltip: insert or upload image
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get documentInsertImage;
+
+  /// Canvas toolbar tooltip: zoom to fit scene
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom to fit'**
+  String get documentZoomToFit;
+
+  /// Canvas toolbar tooltip: import image onto canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Import image'**
+  String get documentImportImage;
+
+  /// Whiteboard tool: select and move elements
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get documentCanvasToolSelect;
+
+  /// Whiteboard tool: pan the board by dragging
+  ///
+  /// In en, this message translates to:
+  /// **'Hand'**
+  String get documentCanvasToolHand;
+
+  /// Whiteboard tool: freehand pen
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get documentCanvasToolDraw;
+
+  /// Whiteboard tool: erase elements
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get documentCanvasToolEraser;
+
+  /// Whiteboard tool that draws an arrow; also the name of the plain arrowhead shape
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow'**
+  String get documentCanvasToolArrow;
+
+  /// Whiteboard tool: add text
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get documentCanvasToolText;
+
+  /// Whiteboard tool: draw a rectangle
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle'**
+  String get documentCanvasToolRectangle;
+
+  /// Whiteboard tool: draw an ellipse
+  ///
+  /// In en, this message translates to:
+  /// **'Ellipse'**
+  String get documentCanvasToolEllipse;
+
+  /// Whiteboard tool that draws a diamond (rhombus) shape; also the name of the diamond arrowhead shape
+  ///
+  /// In en, this message translates to:
+  /// **'Diamond'**
+  String get documentCanvasToolDiamond;
+
+  /// Whiteboard tool: draw a straight line
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get documentCanvasToolLine;
+
+  /// Whiteboard tool: a temporary pointer trail for presenting
+  ///
+  /// In en, this message translates to:
+  /// **'Laser pointer'**
+  String get documentCanvasToolLaser;
+
+  /// Whiteboard toggle: when on, the drawing tool stays selected after each shape instead of returning to Select
+  ///
+  /// In en, this message translates to:
+  /// **'Keep tool active after drawing'**
+  String get documentCanvasToolLock;
+
+  /// Whiteboard tool bar button that opens the remaining tools
+  ///
+  /// In en, this message translates to:
+  /// **'More tools'**
+  String get documentCanvasMoreTools;
+
+  /// Whiteboard button that opens a menu of actions for the selected elements
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get documentCanvasMoreActions;
+
+  /// Whiteboard button that shows or hides the style panel (colors, stroke, fill)
+  ///
+  /// In en, this message translates to:
+  /// **'Style'**
+  String get documentCanvasStyle;
+
+  /// Whiteboard menu: submenu for stacking order of elements (front/back)
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get documentCanvasOrder;
+
+  /// Whiteboard menu: move selected elements above all others
+  ///
+  /// In en, this message translates to:
+  /// **'Bring to front'**
+  String get documentCanvasBringToFront;
+
+  /// Whiteboard menu: move selected elements one layer up
+  ///
+  /// In en, this message translates to:
+  /// **'Bring forward'**
+  String get documentCanvasBringForward;
+
+  /// Whiteboard menu: move selected elements one layer down
+  ///
+  /// In en, this message translates to:
+  /// **'Send backward'**
+  String get documentCanvasSendBackward;
+
+  /// Whiteboard menu: move selected elements below all others
+  ///
+  /// In en, this message translates to:
+  /// **'Send to back'**
+  String get documentCanvasSendToBack;
+
+  /// Whiteboard menu: submenu for aligning several selected elements to each other
+  ///
+  /// In en, this message translates to:
+  /// **'Align'**
+  String get documentCanvasAlign;
+
+  /// Whiteboard: align elements or text to the left
+  ///
+  /// In en, this message translates to:
+  /// **'Align left'**
+  String get documentCanvasAlignLeft;
+
+  /// Whiteboard menu: align selected elements on a shared vertical axis
+  ///
+  /// In en, this message translates to:
+  /// **'Center horizontally'**
+  String get documentCanvasAlignCenterHorizontal;
+
+  /// Whiteboard: align elements or text to the right
+  ///
+  /// In en, this message translates to:
+  /// **'Align right'**
+  String get documentCanvasAlignRight;
+
+  /// Whiteboard: align elements or text to the top
+  ///
+  /// In en, this message translates to:
+  /// **'Align top'**
+  String get documentCanvasAlignTop;
+
+  /// Whiteboard menu: align selected elements on a shared horizontal axis
+  ///
+  /// In en, this message translates to:
+  /// **'Center vertically'**
+  String get documentCanvasAlignCenterVertical;
+
+  /// Whiteboard: align elements or text to the bottom
+  ///
+  /// In en, this message translates to:
+  /// **'Align bottom'**
+  String get documentCanvasAlignBottom;
+
+  /// Whiteboard menu: space selected elements evenly, left to right
+  ///
+  /// In en, this message translates to:
+  /// **'Distribute horizontally'**
+  String get documentCanvasDistributeHorizontal;
+
+  /// Whiteboard menu: space selected elements evenly, top to bottom
+  ///
+  /// In en, this message translates to:
+  /// **'Distribute vertically'**
+  String get documentCanvasDistributeVertical;
+
+  /// Whiteboard menu action (verb): group the selected elements
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get documentCanvasGroup;
+
+  /// Whiteboard menu action (verb): split a group back into elements
+  ///
+  /// In en, this message translates to:
+  /// **'Ungroup'**
+  String get documentCanvasUngroup;
+
+  /// Whiteboard menu action: add or edit a link on the selected element
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get documentCanvasLink;
+
+  /// Whiteboard menu toggle: edit the individual points of a line or arrow
+  ///
+  /// In en, this message translates to:
+  /// **'Edit points'**
+  String get documentCanvasEditPoints;
+
+  /// Whiteboard menu action (verb): lock the selected elements so they cannot be changed
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get documentCanvasLock;
+
+  /// Whiteboard menu action (verb): unlock the selected elements
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get documentCanvasUnlock;
+
+  /// Whiteboard style: color of an element outline or text
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke color'**
+  String get documentCanvasStrokeColor;
+
+  /// Whiteboard style: fill color of a shape
+  ///
+  /// In en, this message translates to:
+  /// **'Background color'**
+  String get documentCanvasBackgroundColor;
+
+  /// Whiteboard style: the no-color swatch
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get documentCanvasColorTransparent;
+
+  /// Whiteboard style: opacity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Opacity'**
+  String get documentCanvasOpacity;
+
+  /// Whiteboard style (noun): how a shape is filled
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get documentCanvasFill;
+
+  /// Whiteboard style option: solid fill, or a continuous (not dashed) stroke
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get documentCanvasSolid;
+
+  /// Whiteboard fill option: parallel sketched lines
+  ///
+  /// In en, this message translates to:
+  /// **'Hachure'**
+  String get documentCanvasFillHachure;
+
+  /// Whiteboard fill option: crossed sketched lines
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-hatch'**
+  String get documentCanvasFillCrossHatch;
+
+  /// Whiteboard fill option: zigzag sketched lines
+  ///
+  /// In en, this message translates to:
+  /// **'Zigzag'**
+  String get documentCanvasFillZigzag;
+
+  /// Whiteboard style: thickness of an outline
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke width'**
+  String get documentCanvasStrokeWidth;
+
+  /// Whiteboard stroke width option
+  ///
+  /// In en, this message translates to:
+  /// **'Thin'**
+  String get documentCanvasWidthThin;
+
+  /// Whiteboard stroke width option
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get documentCanvasWidthMedium;
+
+  /// Whiteboard stroke width option: a thick line (not bold text)
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get documentCanvasWidthBold;
+
+  /// Whiteboard stroke width option: the thickest line
+  ///
+  /// In en, this message translates to:
+  /// **'Extra bold'**
+  String get documentCanvasWidthExtraBold;
+
+  /// Whiteboard style: solid, dashed or dotted outline
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke style'**
+  String get documentCanvasStrokeStyle;
+
+  /// Whiteboard stroke style option
+  ///
+  /// In en, this message translates to:
+  /// **'Dashed'**
+  String get documentCanvasStrokeDashed;
+
+  /// Whiteboard stroke style option
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted'**
+  String get documentCanvasStrokeDotted;
+
+  /// Whiteboard style: how hand-drawn (rough) the lines look
+  ///
+  /// In en, this message translates to:
+  /// **'Sloppiness'**
+  String get documentCanvasSloppiness;
+
+  /// Whiteboard sloppiness option: precise, clean lines
+  ///
+  /// In en, this message translates to:
+  /// **'Architect'**
+  String get documentCanvasSloppinessArchitect;
+
+  /// Whiteboard sloppiness option: slightly hand-drawn lines
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get documentCanvasSloppinessArtist;
+
+  /// Whiteboard sloppiness option: very rough, sketchy lines
+  ///
+  /// In en, this message translates to:
+  /// **'Cartoonist'**
+  String get documentCanvasSloppinessCartoonist;
+
+  /// Whiteboard style: corners of a shape, sharp or round
+  ///
+  /// In en, this message translates to:
+  /// **'Edges'**
+  String get documentCanvasEdges;
+
+  /// Whiteboard style option: sharp corners, or an arrow made of straight segments
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp'**
+  String get documentCanvasSharp;
+
+  /// Whiteboard style option: rounded corners, or a curved arrow
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get documentCanvasRound;
+
+  /// Whiteboard action: open a closed line shape back into a line
+  ///
+  /// In en, this message translates to:
+  /// **'Break polygon'**
+  String get documentCanvasBreakPolygon;
+
+  /// Whiteboard style: the path an arrow takes (straight, curved, elbow)
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow type'**
+  String get documentCanvasArrowType;
+
+  /// Whiteboard arrow type: right-angle path with sharp corners
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp elbow'**
+  String get documentCanvasArrowSharpElbow;
+
+  /// Whiteboard arrow type: right-angle path with rounded corners
+  ///
+  /// In en, this message translates to:
+  /// **'Round elbow'**
+  String get documentCanvasArrowRoundElbow;
+
+  /// Whiteboard style: the shape at the start of an arrow
+  ///
+  /// In en, this message translates to:
+  /// **'Start arrowhead'**
+  String get documentCanvasArrowheadStart;
+
+  /// Whiteboard style: the shape at the end of an arrow
+  ///
+  /// In en, this message translates to:
+  /// **'End arrowhead'**
+  String get documentCanvasArrowheadEnd;
+
+  /// Whiteboard arrowhead option: no arrowhead
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get documentCanvasArrowheadNone;
+
+  /// Whiteboard arrowhead shape: a short perpendicular line
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get documentCanvasArrowheadBar;
+
+  /// Whiteboard arrowhead shape: a small filled dot
+  ///
+  /// In en, this message translates to:
+  /// **'Dot'**
+  String get documentCanvasArrowheadDot;
+
+  /// Whiteboard arrowhead shape: filled triangle
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle'**
+  String get documentCanvasArrowheadTriangle;
+
+  /// Whiteboard arrowhead shape: hollow triangle
+  ///
+  /// In en, this message translates to:
+  /// **'Triangle outline'**
+  String get documentCanvasArrowheadTriangleOutline;
+
+  /// Whiteboard arrowhead shape: filled circle
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get documentCanvasArrowheadCircle;
+
+  /// Whiteboard arrowhead shape: hollow circle
+  ///
+  /// In en, this message translates to:
+  /// **'Circle outline'**
+  String get documentCanvasArrowheadCircleOutline;
+
+  /// Whiteboard arrowhead shape: hollow diamond (rhombus)
+  ///
+  /// In en, this message translates to:
+  /// **'Diamond outline'**
+  String get documentCanvasArrowheadDiamondOutline;
+
+  /// Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): exactly one
+  ///
+  /// In en, this message translates to:
+  /// **'Crow\'s foot: one'**
+  String get documentCanvasArrowheadCrowfootOne;
+
+  /// Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): many
+  ///
+  /// In en, this message translates to:
+  /// **'Crow\'s foot: many'**
+  String get documentCanvasArrowheadCrowfootMany;
+
+  /// Whiteboard arrowhead shape from entity-relationship diagrams (crow's foot notation): one or many
+  ///
+  /// In en, this message translates to:
+  /// **'Crow\'s foot: one or many'**
+  String get documentCanvasArrowheadCrowfootOneOrMany;
+
+  /// Whiteboard style: font of the selected text
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get documentCanvasFont;
+
+  /// Whiteboard font option: a handwriting-style font
+  ///
+  /// In en, this message translates to:
+  /// **'Hand-drawn'**
+  String get documentCanvasFontHandDrawn;
+
+  /// Whiteboard font option: a regular sans-serif font
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get documentCanvasFontNormal;
+
+  /// Whiteboard font option: a monospace font
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get documentCanvasFontCode;
+
+  /// Whiteboard style: size of the selected text
+  ///
+  /// In en, this message translates to:
+  /// **'Font size'**
+  String get documentCanvasFontSize;
+
+  /// Whiteboard font size option
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get documentCanvasSizeSmall;
+
+  /// Whiteboard font size option
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get documentCanvasSizeMedium;
+
+  /// Whiteboard font size option
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get documentCanvasSizeLarge;
+
+  /// Whiteboard font size option
+  ///
+  /// In en, this message translates to:
+  /// **'Extra large'**
+  String get documentCanvasSizeExtraLarge;
+
+  /// Whiteboard style: alignment of text inside its box
+  ///
+  /// In en, this message translates to:
+  /// **'Text alignment'**
+  String get documentCanvasTextAlign;
+
+  /// Whiteboard text alignment option: centered horizontally
+  ///
+  /// In en, this message translates to:
+  /// **'Align center'**
+  String get documentCanvasTextAlignCenter;
+
+  /// Whiteboard text alignment option: centered vertically
+  ///
+  /// In en, this message translates to:
+  /// **'Align middle'**
+  String get documentCanvasTextAlignMiddle;
+
+  /// Whiteboard link editor button: link to another element on the board instead of a URL
+  ///
+  /// In en, this message translates to:
+  /// **'Link to element'**
+  String get documentCanvasLinkToElement;
+
+  /// Whiteboard prompt shown while choosing the element a link points to
+  ///
+  /// In en, this message translates to:
+  /// **'Click an element to link to it'**
+  String get documentCanvasLinkPickElement;
+
+  /// Whiteboard link bar: shown in place of a URL when the link points to another element
+  ///
+  /// In en, this message translates to:
+  /// **'Another element on this board'**
+  String get documentCanvasLinkedElement;
+
+  /// Whiteboard link bar button
+  ///
+  /// In en, this message translates to:
+  /// **'Edit link'**
+  String get documentCanvasLinkEdit;
+
+  /// Whiteboard link bar button
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get documentCanvasLinkRemove;
+
+  /// Whiteboard find bar: placeholder of the search field
+  ///
+  /// In en, this message translates to:
+  /// **'Find on canvas'**
+  String get documentCanvasFindHint;
+
+  /// Whiteboard find bar: which match is shown out of how many
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String documentCanvasFindCount(int current, int total);
+
+  /// Whiteboard find bar: the search matched nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get documentCanvasFindNoResults;
+
+  /// Whiteboard find bar button
+  ///
+  /// In en, this message translates to:
+  /// **'Previous match'**
+  String get documentCanvasFindPrevious;
+
+  /// Whiteboard find bar button
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get documentCanvasFindNext;
+
+  /// Whiteboard: accessible name of the small overview map of the whole board
+  ///
+  /// In en, this message translates to:
+  /// **'Minimap'**
+  String get documentCanvasMinimap;
+
+  /// Whiteboard zoom control: expand to show zoom buttons and the overview map
+  ///
+  /// In en, this message translates to:
+  /// **'Show minimap'**
+  String get documentCanvasMinimapShow;
+
+  /// Whiteboard zoom control: collapse the overview map
+  ///
+  /// In en, this message translates to:
+  /// **'Hide minimap'**
+  String get documentCanvasMinimapHide;
+
+  /// Whiteboard button that brings the hidden tool bars back
+  ///
+  /// In en, this message translates to:
+  /// **'Exit zen mode'**
+  String get documentCanvasExitZenMode;
+
+  /// Toast confirmation after copying link or source
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get documentCopied;
+
+  /// Markdown toolbar tooltip: Bold
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get documentFormatBold;
+
+  /// Markdown toolbar tooltip: Italic
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get documentFormatItalic;
+
+  /// Markdown toolbar tooltip: Inline code
+  ///
+  /// In en, this message translates to:
+  /// **'Inline code'**
+  String get documentFormatCode;
+
+  /// Markdown toolbar tooltip: Heading
+  ///
+  /// In en, this message translates to:
+  /// **'Heading'**
+  String get documentFormatHeading;
+
+  /// Markdown toolbar tooltip: Bullet list
+  ///
+  /// In en, this message translates to:
+  /// **'Bullet list'**
+  String get documentFormatBulletList;
+
+  /// Markdown toolbar tooltip: Numbered list
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get documentFormatNumberedList;
+
+  /// Markdown toolbar tooltip: Checklist
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get documentFormatChecklist;
+
+  /// Markdown toolbar tooltip: Blockquote
+  ///
+  /// In en, this message translates to:
+  /// **'Blockquote'**
+  String get documentFormatQuote;
+
+  /// Markdown toolbar tooltip: Code block
+  ///
+  /// In en, this message translates to:
+  /// **'Code block'**
+  String get documentFormatCodeBlock;
+
+  /// Markdown toolbar tooltip: Table
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get documentFormatTable;
+
+  /// Markdown toolbar tooltip: Link
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get documentFormatLink;
+
+  /// Markdown toolbar tooltip: Divider
+  ///
+  /// In en, this message translates to:
+  /// **'Divider'**
+  String get documentFormatDivider;
+
+  /// Icon picker tab label: vector Icons
+  ///
+  /// In en, this message translates to:
+  /// **'Icons'**
+  String get documentIconsTab;
+
+  /// Icon picker tab label: Emojis
+  ///
+  /// In en, this message translates to:
+  /// **'Emojis'**
+  String get documentEmojisTab;
+
+  /// Icon picker search placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Search icons…'**
+  String get documentSearchIcons;
+
+  /// Icon picker button to reset default icon
+  ///
+  /// In en, this message translates to:
+  /// **'Reset icon'**
+  String get documentRemoveIcon;
+
+  /// Share dialog title
+  ///
+  /// In en, this message translates to:
+  /// **'Share \"{title}\"'**
+  String documentShareTitle(String title);
+
+  /// Share dialog Zanzibar privacy description
+  ///
+  /// In en, this message translates to:
+  /// **'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.'**
+  String get documentShareSubtitle;
+
+  /// ReBAC role label: owner
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get documentRoleOwner;
+
+  /// ReBAC role label: editor
+  ///
+  /// In en, this message translates to:
+  /// **'Editor'**
+  String get documentRoleEditor;
+
+  /// ReBAC role label: viewer
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get documentRoleViewer;
+
+  /// Label for whole-workspace grant toggle
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace members'**
+  String get documentShareWithWorkspace;
+
+  /// Helper text for whole-workspace grant
+  ///
+  /// In en, this message translates to:
+  /// **'Allow everyone in this workspace to access'**
+  String get documentShareWorkspaceDesc;
+
+  /// Button label to add a principal grant
+  ///
+  /// In en, this message translates to:
+  /// **'Add access'**
+  String get documentShareAddAccess;
+
+  /// Hint in subject picker for sharing
+  ///
+  /// In en, this message translates to:
+  /// **'Select person, agent, or team'**
+  String get documentShareSelectSubject;
+
+  /// Group label for human members in Share dialog
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get documentSharePeopleGroup;
+
+  /// Group label for AI agents in Share dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get documentShareAgentsGroup;
+
+  /// Group label for agent teams in Share dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get documentShareTeamsGroup;
+
+  /// Label indicating a grant came from a parent document
+  ///
+  /// In en, this message translates to:
+  /// **'Inherited from {parentTitle}'**
+  String documentShareInheritedFrom(String parentTitle);
+
+  /// Tooltip/action to remove a direct grant
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke access'**
+  String get documentShareRevoke;
+
+  /// Section heading for current grants in Share dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Who has access'**
+  String get documentShareAccessList;
+
+  /// Notice when a document has no external shares
+  ///
+  /// In en, this message translates to:
+  /// **'Private to you'**
+  String get documentShareNoAccess;
+
+  /// Title for Move document dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Move document'**
+  String get documentMoveTitle;
+
+  /// Root destination option in Move dialog
+  ///
+  /// In en, this message translates to:
+  /// **'My documents (top level)'**
+  String get documentMoveRoot;
+
+  /// Title for Document history drawer
+  ///
+  /// In en, this message translates to:
+  /// **'Document history'**
+  String get documentHistoryTitle;
+
+  /// Empty state message in Document history drawer
+  ///
+  /// In en, this message translates to:
+  /// **'No revisions recorded yet.'**
+  String get documentHistoryEmpty;
+
+  /// Action button to restore a historical revision
+  ///
+  /// In en, this message translates to:
+  /// **'Restore revision'**
+  String get documentHistoryRestore;
+
+  /// Revision number label
+  ///
+  /// In en, this message translates to:
+  /// **'Revision {number}'**
+  String documentHistoryRevision(int number);
+
+  /// Author attribution below title
+  ///
+  /// In en, this message translates to:
+  /// **'Created by {author}'**
+  String documentAuthorCreated(String author);
+
+  /// Revision author attribution
+  ///
+  /// In en, this message translates to:
+  /// **'Updated by {author}'**
+  String documentUpdatedBy(String author);
+
+  /// Error message for Zanzibar ReBAC permission denial
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to perform this action on the document.'**
+  String get documentPermissionDenied;
+
+  /// Error message when a document is missing or hidden
+  ///
+  /// In en, this message translates to:
+  /// **'Document not found or access was removed.'**
+  String get documentNotFound;
+
+  /// Bar shown above the document editor when someone else saved the document while this person had unsaved edits
+  ///
+  /// In en, this message translates to:
+  /// **'This document changed somewhere else while you were editing. Choose which version to keep.'**
+  String get documentConflictMessage;
+
+  /// Button: save this person's text over the newer version (the newer one stays in the document history)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my version'**
+  String get documentConflictKeepMine;
+
+  /// Button: discard this person's unsaved edits and show the newer version of the document
+  ///
+  /// In en, this message translates to:
+  /// **'Load latest version'**
+  String get documentConflictLoadLatest;
+
+  /// Short autosave status in the editor toolbar when saving failed (shown where 'Saved' / 'Saving…' appear)
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get documentSaveFailed;
+
+  /// Slash-menu entry inserting a Markdown heading of the given level (1 to 3)
+  ///
+  /// In en, this message translates to:
+  /// **'Heading {level}'**
+  String documentBlockHeading(int level);
+
+  /// Slash-menu entry inserting a highlighted note block (a callout)
+  ///
+  /// In en, this message translates to:
+  /// **'Callout'**
+  String get documentBlockCallout;
+
+  /// Name of the file type filter in the system file picker when choosing images
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get documentImagesFileType;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: fileText
+  ///
+  /// In en, this message translates to:
+  /// **'Document'**
+  String get documentIconFileText;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: workflow
+  ///
+  /// In en, this message translates to:
+  /// **'Flow'**
+  String get documentIconWorkflow;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: rocket
+  ///
+  /// In en, this message translates to:
+  /// **'Launch'**
+  String get documentIconRocket;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: layers
+  ///
+  /// In en, this message translates to:
+  /// **'Architecture'**
+  String get documentIconLayers;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: code
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get documentIconCode;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: terminal
+  ///
+  /// In en, this message translates to:
+  /// **'Terminal'**
+  String get documentIconTerminal;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: cpu
+  ///
+  /// In en, this message translates to:
+  /// **'Compute'**
+  String get documentIconCpu;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: network
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get documentIconNetwork;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: bug
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get documentIconBug;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: shield
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get documentIconShield;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: keyRound
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get documentIconKeyRound;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: compass
+  ///
+  /// In en, this message translates to:
+  /// **'Roadmap'**
+  String get documentIconCompass;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: bookMarked
+  ///
+  /// In en, this message translates to:
+  /// **'Handbook'**
+  String get documentIconBookMarked;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: notebookText
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get documentIconNotebookText;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: lightbulb
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get documentIconLightbulb;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: sparkles
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get documentIconSparkles;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: bot
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get documentIconBot;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: target
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get documentIconTarget;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: flag
+  ///
+  /// In en, this message translates to:
+  /// **'Milestone'**
+  String get documentIconFlag;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: flame
+  ///
+  /// In en, this message translates to:
+  /// **'Hot'**
+  String get documentIconFlame;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: trophy
+  ///
+  /// In en, this message translates to:
+  /// **'Win'**
+  String get documentIconTrophy;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: users
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get documentIconUsers;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: folder
+  ///
+  /// In en, this message translates to:
+  /// **'Collection'**
+  String get documentIconFolder;
+
+  /// Name of an icon in the document icon picker (tooltip and search term). The icon shows: globe
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get documentIconGlobe;
+
+  /// Pipeline trigger event name when an active PR review becomes stale after new commits
+  ///
+  /// In en, this message translates to:
+  /// **'Review became stale'**
+  String get triggerEventReviewBecameStale;
+
+  /// One-line help description for the ReviewBecameStale pipeline trigger
+  ///
+  /// In en, this message translates to:
+  /// **'New commits invalidated an active PR review.'**
+  String get triggerReviewBecameStaleHelp;
+
+  /// Severity label for critical/P0 findings
+  ///
+  /// In en, this message translates to:
+  /// **'Critical'**
+  String get reviewSeverityCritical;
+
+  /// Severity label for major/P1 findings
+  ///
+  /// In en, this message translates to:
+  /// **'Major'**
+  String get reviewSeverityMajor;
+
+  /// Severity label for minor/P2 findings
+  ///
+  /// In en, this message translates to:
+  /// **'Minor'**
+  String get reviewSeverityMinor;
+
+  /// Severity label for trivial/P3 findings
+  ///
+  /// In en, this message translates to:
+  /// **'Trivial'**
+  String get reviewSeverityTrivial;
+
+  /// Severity label for informational findings
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get reviewSeverityInfo;
+
+  /// Review verdict badge label indicating the PR is ready to merge
+  ///
+  /// In en, this message translates to:
+  /// **'Ship'**
+  String get reviewVerdictShip;
+
+  /// Review verdict badge label indicating issues should be addressed before merge
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get reviewVerdictHold;
+
+  /// Review verdict badge label indicating critical blockers prevent merge
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get reviewVerdictBlock;
+
+  /// Disclosure title for a suggested code fix snippet
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested change'**
+  String get reviewSuggestedChange;
+
+  /// Label for the collapsible filter section in the review findings rail
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get reviewFilters;
+
+  /// Button label to clear active review finding filters
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get reviewClearFilters;
+
+  /// Button label to reveal the inline reply composer on a review finding
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reviewFindingReply;
 }
 
 class _AppLocalizationsDelegate

@@ -33,6 +33,8 @@ class GitHubPullRequest {
     this.reactions,
     this.bodyHtml,
     this.changedFiles = 0,
+    this.additions = 0,
+    this.deletions = 0,
     this.commitsCount = 0,
     this.mergeableState = '',
   });
@@ -95,6 +97,8 @@ class GitHubPullRequest {
           : null,
       bodyHtml: json['body_html'] as String?,
       changedFiles: (json['changed_files'] as num?)?.toInt() ?? 0,
+      additions: (json['additions'] as num?)?.toInt() ?? 0,
+      deletions: (json['deletions'] as num?)?.toInt() ?? 0,
       commitsCount: (json['commits'] as num?)?.toInt() ?? 0,
       mergeableState: json['mergeable_state'] as String? ?? '',
     );
@@ -164,6 +168,8 @@ class GitHubPullRequest {
     if (reactions != null) 'reactions': reactions!.toJson(),
     if (bodyHtml != null) 'body_html': bodyHtml,
     if (changedFiles > 0) 'changed_files': changedFiles,
+    if (additions > 0) 'additions': additions,
+    if (deletions > 0) 'deletions': deletions,
     if (commitsCount > 0) 'commits': commitsCount,
     if (mergeableState.isNotEmpty) 'mergeable_state': mergeableState,
   };
@@ -283,6 +289,12 @@ class GitHubPullRequest {
 
   /// Number of files changed in this PR. 0 if not fetched (e.g. list endpoint).
   final int changedFiles;
+
+  /// Lines added across the whole PR. 0 if not fetched (e.g. list endpoint).
+  final int additions;
+
+  /// Lines removed across the whole PR. 0 if not fetched.
+  final int deletions;
 
   /// Number of commits in this PR. 0 if not fetched.
   final int commitsCount;

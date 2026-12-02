@@ -2,7 +2,7 @@
 title: Lebenszyklus der Agenten-Ausführung
 description: Was zwischen einer eintreffenden Nachricht und dem Schließen eines Laufprotokolls passiert, von Prompt-Aufbau und Worktrees über Identität bis zu den Grenzen eines Laufs und der ehrlichen Aufzeichnung seines Ergebnisses.
 slug: de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Was eine Ausführung ist
@@ -50,7 +50,7 @@ Der Prompt entsteht in Schichten. Jede Schicht ist ein beschrifteter Abschnitt:
 Der geschichtete Prompt beginnt mit einem Kontextblock und deshalb nicht mit einem Schrägstrich. Befehle werden wörtlich aus der Nachricht gelesen und danach aus dem Ende des geschichteten Prompts herausgeschnitten, damit jede Kontextschicht erhalten bleibt.
 :::
 
-Die Befehle sitzen an zwei Stellen. `/todo` und `/compact` fängt das Eingabefeld ab. Sie werden bewusst nie als Nachrichten gespeichert und nie an den Agenten geschickt. Würde `/compact` gespeichert, rückte der Kompaktierungsschnitt um einen Turn nach hinten und das Transkript wäre verunreinigt. `/plan` wird an beiden Stellen behandelt: Das Eingabefeld schaltet den Modus des Bereichs um. Genau das bringt Werkzeugoberfläche, Vorgabe der Schutzregeln und Prompt für diesen Turn und jeden folgenden in Einklang. `/goal`, `/loop` und `/skill:<name>` laufen im Lauf selbst und nur auf dem eingebauten Harness. `/goal` und `/loop` starten autonome Arbeit mit einem Kostenbudget, und ein Name mit dem Präfix `skill:` wird als Skill nachgeschlagen, dessen Rumpf aus `SKILL.md` zur Anweisung dieses Turns wird. Der Namensraum hält die beiden Vokabulare auseinander: Ein Skill wird nur als `/skill:<name>` erreicht, sodass ein eingebauter Befehl nie einen Skill namens `plan` oder `compact` verdeckt. Ein unbekannter Name bleibt einfach Klartext.
+Die Befehle sitzen an zwei Stellen. `/todo` und `/compact` fängt das Eingabefeld ab. Sie werden bewusst nie als Nachrichten gespeichert und nie an den Agenten geschickt. Würde `/compact` gespeichert, rückte der Kompaktierungsschnitt um einen Turn nach hinten und das Transkript wäre verunreinigt. `/plan` wird an beiden Stellen behandelt: Das Eingabefeld schaltet den Modus der Unterhaltung um. Genau das bringt Werkzeugoberfläche, Vorgabe der Schutzregeln und Prompt für diesen Turn und jeden folgenden in Einklang. `/goal`, `/loop` und `/skill:<name>` laufen im Lauf selbst und nur auf dem eingebauten Harness. `/goal` und `/loop` starten autonome Arbeit mit einem Kostenbudget, und ein Name mit dem Präfix `skill:` wird als Skill nachgeschlagen, dessen Rumpf aus `SKILL.md` zur Anweisung dieses Turns wird. Der Namensraum hält die beiden Vokabulare auseinander: Ein Skill wird nur als `/skill:<name>` erreicht, sodass ein eingebauter Befehl nie einen Skill namens `plan` oder `compact` verdeckt. Ein unbekannter Name bleibt einfach Klartext.
 
 ## Worktree-Bereitstellung
 

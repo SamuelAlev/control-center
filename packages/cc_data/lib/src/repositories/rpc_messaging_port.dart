@@ -119,6 +119,7 @@ class RpcMessagingPort implements MessagingPort {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   }) async {
@@ -135,6 +136,13 @@ class RpcMessagingPort implements MessagingPort {
         if (!c.isArchived &&
             !c.isThread &&
             c.title.trim().toLowerCase() == wanted) {
+          if (c.mode != mode) {
+            await _conversations.setMode(
+              workspaceId: workspaceId,
+              conversationId: c.id,
+              mode: mode,
+            );
+          }
           return c.id;
         }
       }
@@ -143,6 +151,7 @@ class RpcMessagingPort implements MessagingPort {
       workspaceId: workspaceId,
       spaceId: spaceId,
       title: title,
+      mode: mode,
       createdByPrincipalId: createdByPrincipalId,
     );
     return conversation.id;
@@ -158,6 +167,7 @@ class RpcMessagingPort implements MessagingPort {
     String? createdByUserId,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     final dto = await _dispatch.createSpace(
       workspaceId,
@@ -167,6 +177,7 @@ class RpcMessagingPort implements MessagingPort {
       pipelineRunId: pipelineRunId,
       repoIds: repoIds,
       repoBranches: repoBranches,
+      isHidden: isHidden,
     );
     return RpcMessagingRepository.spaceFromDto(dto);
   }

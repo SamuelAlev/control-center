@@ -1,4 +1,3 @@
-import 'package:cc_domain/features/pr_review/domain/entities/pr_inline_thread.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,8 +17,6 @@ class ComposerRequest {
     required this.lineNoStart,
     required this.lineNoEnd,
     required this.originalCode,
-    required this.kind,
-    this.initialComment = '',
   });
 
   /// Index of the file this composer is attached to.
@@ -51,12 +48,6 @@ class ComposerRequest {
 
   /// Code quoted into the composer.
   final String originalCode;
-
-  /// Whether this is a review comment or a suggestion.
-  final PrInlineThreadKind kind;
-
-  /// Comment draft shown alongside the editable replacement.
-  final String initialComment;
 
   /// Whether this composes a comment on the file as a whole (anchored at
   /// `kFileLevelAnchor`, -1) rather than on display rows.

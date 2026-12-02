@@ -38,7 +38,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'create_workspace',
           workspaceId: _wsId,
-          spaceId: 'ch-chat',
+          conversationId: 'ch-chat',
         ),
         isNull,
       );
@@ -46,7 +46,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'add_review_node',
           workspaceId: _wsId,
-          spaceId: 'ch-chat',
+          conversationId: 'ch-chat',
         ),
         isNull,
       );
@@ -58,7 +58,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'add_review_node',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -66,7 +66,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'finalize_review',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -74,7 +74,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'create_ticket',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -87,7 +87,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'close_ticket',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -95,7 +95,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'submit_output',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -103,7 +103,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'fail_ticket',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -112,7 +112,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'propose_fact',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -120,7 +120,7 @@ void main() {
         await guard.rejectIfDisallowed(
           'propose_policy',
           workspaceId: _wsId,
-          spaceId: 'ch-review',
+          conversationId: 'ch-review',
         ),
         isNull,
       );
@@ -136,7 +136,7 @@ void main() {
           await guard.rejectIfDisallowed(
             'search_tool_bm25',
             workspaceId: _wsId,
-            spaceId: 'ch',
+            conversationId: 'ch',
           ),
           isNull,
           reason: 'search_tool_bm25 in $mode',
@@ -147,7 +147,7 @@ void main() {
           await guard.rejectIfDisallowed(
             'list_my_tools',
             workspaceId: _wsId,
-            spaceId: 'ch',
+            conversationId: 'ch',
           ),
           isNull,
           reason: 'list_my_tools in $mode',
@@ -156,7 +156,7 @@ void main() {
           await guard.rejectIfDisallowed(
             'todo_write',
             workspaceId: _wsId,
-            spaceId: 'ch',
+            conversationId: 'ch',
           ),
           isNull,
           reason: 'todo_write in $mode',
@@ -172,7 +172,7 @@ void main() {
           await guard.rejectIfDisallowed(
             'update_ticket',
             workspaceId: _wsId,
-            spaceId: 'ch',
+            conversationId: 'ch',
           ),
           isNull,
           reason: 'update_ticket in $mode',
@@ -183,7 +183,7 @@ void main() {
         await orchestrate.rejectIfDisallowed(
           'update_ticket',
           workspaceId: _wsId,
-          spaceId: 'ch',
+          conversationId: 'ch',
         ),
         isNotNull,
         reason: 'orchestrators propose; ticket mutations happen post-approval',
@@ -195,7 +195,7 @@ void main() {
       final rejection = await guard.rejectIfDisallowed(
         'create_workspace',
         workspaceId: _wsId,
-        spaceId: 'ch-review',
+        conversationId: 'ch-review',
       );
       expect(rejection, isNotNull);
       expect(rejection, contains('review-mode'));
@@ -209,7 +209,7 @@ void main() {
           await guard.rejectIfDisallowed(
             'send_message',
             workspaceId: _wsId,
-            spaceId: 'ch-plan',
+            conversationId: 'ch-plan',
           ),
           isNull,
         );
@@ -217,7 +217,7 @@ void main() {
           await guard.rejectIfDisallowed(
             'search_memory',
             workspaceId: _wsId,
-            spaceId: 'ch-plan',
+            conversationId: 'ch-plan',
           ),
           isNull,
         );
@@ -225,21 +225,21 @@ void main() {
           await guard.rejectIfDisallowed(
             'propose_fact',
             workspaceId: _wsId,
-            spaceId: 'ch-plan',
+            conversationId: 'ch-plan',
           ),
           isNull,
         );
         final rejection = await guard.rejectIfDisallowed(
           'create_ticket',
           workspaceId: _wsId,
-          spaceId: 'ch-plan',
+          conversationId: 'ch-plan',
         );
         expect(rejection, isNotNull);
         expect(rejection, contains('plan-mode'));
       },
     );
 
-    test('null space_id with no agent bypasses guard', () async {
+    test('no conversation and no agent bypasses guard', () async {
       final guard = ModeToolGuard(_FakeResolver(Mode.review));
       expect(
         await guard.rejectIfDisallowed('create_workspace', workspaceId: _wsId),
@@ -248,7 +248,7 @@ void main() {
     });
 
     test(
-      'omitting space_id does NOT escape mode — resolves via agent run',
+      'omitting the conversation does NOT escape mode — resolves via agent run',
       () async {
         final runLogs = FakeAgentRunLogRepository()
           ..seed(
@@ -296,14 +296,20 @@ void main() {
       );
     });
 
-    test("a foreign space id does not carry its workspace's mode", () async {
-      // The resolver only knows ws-1's spaces; asking for ws-2 falls back to
-      // the safe default rather than leaking ws-1's restriction (or exemption).
-      final guard = ModeToolGuard(_FakeResolver(Mode.review));
-      expect(
-        await guard.resolveMode(workspaceId: 'ws-2', spaceId: 'ch-review'),
-        Mode.chat,
-      );
-    });
+    test(
+      "a foreign conversation id does not carry its workspace's mode",
+      () async {
+        // The resolver only knows ws-1's spaces; asking for ws-2 falls back to
+        // the safe default rather than leaking ws-1's restriction (or exemption).
+        final guard = ModeToolGuard(_FakeResolver(Mode.review));
+        expect(
+          await guard.resolveMode(
+            workspaceId: 'ws-2',
+            conversationId: 'ch-review',
+          ),
+          Mode.chat,
+        );
+      },
+    );
   });
 }

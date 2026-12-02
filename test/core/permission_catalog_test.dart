@@ -38,7 +38,10 @@ void main() {
     'confirmation', 'connect', 'connection', 'connectivity', 'context',
     'conversation', 'conversation_read', 'credential_gate', 'credentials',
     'demo',
-    'dictation', 'dispatch', 'evals', 'files', 'fleet',
+    'dictation', 'dispatch',
+    // Workspace documents and canvases.
+    'documents',
+    'evals', 'files', 'fleet',
     'fonts', 'forge', 'fs', 'gif',
     'github', 'goals', 'ide', 'identity',
     'invites', 'isolated_repo', 'kimi', 'mcp',
@@ -52,6 +55,8 @@ void main() {
     'playbook', 'pr', 'pr_lifecycle', 'pr_review',
     'prefs', 'presence', 'process', 'project',
     'providerApps', 'provider_policy', 'providers', 'push', 'reactions',
+    // Object grants (relationship tuples) on what a workspace shares.
+    'rebac',
     'repos', 'review_hub', 'review_space', 'review_studio',
     // Space environments and their definitions.
     'environment', 'environments',

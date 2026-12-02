@@ -18,6 +18,7 @@ import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/plan_mode_contract.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/teammate_brief.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart'
     show AdapterTransport;
@@ -176,6 +177,7 @@ class AgentPromptParts {
     required this.standingRevision,
     required this.conversationEntries,
     required this.turnSections,
+    this.mentionedDocuments = const [],
   });
 
   /// Conversation entries in assembly order, each with a stable
@@ -244,6 +246,25 @@ class AgentPromptParts {
 
   /// Per-turn sections in assembly order (wake, summons, memory), each keyed.
   final List<PromptTurnSection> turnSections;
+
+  /// `@<document>` references verified for the triggering user, resolved per
+  /// target agent (vision PNG vs. markdown/markdraw text).
+  final List<MentionedDocumentContext> mentionedDocuments;
+
+  /// Returns a copy carrying [docs] in [mentionedDocuments].
+  AgentPromptParts withMentionedDocuments(
+    List<MentionedDocumentContext> docs,
+  ) => AgentPromptParts(
+    userText: userText,
+    standing: standing,
+    turnContext: turnContext,
+    conversationContext: conversationContext,
+    fullPrompt: fullPrompt,
+    standingRevision: standingRevision,
+    conversationEntries: conversationEntries,
+    turnSections: turnSections,
+    mentionedDocuments: docs,
+  );
 
   /// Whether the rendered conversation window is fully tracked by
   /// [conversationEntries].

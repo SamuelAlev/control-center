@@ -43,15 +43,22 @@ class ComposerFenceHighlighter {
 
   /// Per-code-unit token colors for [source], or null when no fence in
   /// [fences] has a color to give. A null entry inherits the base style.
+  ///
+  /// When [suggestionLanguageId] is provided, ` ```suggestion ` fences (which
+  /// carry no language tag of their own) are highlighted with that grammar.
   List<Color?>? colorsFor(
     String source,
     List<ComposerCodeFence> fences, {
     required bool dark,
+    String? suggestionLanguageId,
   }) {
     List<Color?>? colors;
     for (var index = 0; index < fences.length; index++) {
       final fence = fences[index];
-      final languageId = shikiLangForFence(fence.info);
+      final languageId = _languageForFence(
+        fence.info,
+        suggestionLanguageId: suggestionLanguageId,
+      );
       if (languageId == null || fence.bodyEnd <= fence.bodyStart) {
         continue;
       }
@@ -68,6 +75,25 @@ class ComposerFenceHighlighter {
       );
     }
     return colors;
+  }
+
+  static String? _languageForFence(
+    String info, {
+    String? suggestionLanguageId,
+  }) {
+    final explicit = shikiLangForFence(info);
+    if (explicit != null) {
+      return explicit;
+    }
+    if (suggestionLanguageId == null) {
+      return null;
+    }
+    final trimmed = info.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    final first = trimmed.split(RegExp(r'\s+')).first.toLowerCase();
+    return first == 'suggestion' ? suggestionLanguageId : null;
   }
 
   /// Stops reporting results; a tokenize still in flight lands nowhere.

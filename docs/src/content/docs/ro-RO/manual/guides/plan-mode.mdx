@@ -1,8 +1,8 @@
 ---
 title: Folosește modul plan
-description: Comută un spațiu în modul plan, obține un plan tipizat și aprobă-l pentru a-l transforma în muncă în rulare.
+description: Comută o conversație în modul plan, obține un plan tipizat și aprobă-l pentru a-l transforma în muncă în rulare.
 slug: ro-RO/manual/ghiduri-practice/modul-plan
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Acest ghid îți arată cum să obții un plan structurat de la un agent înainte ca
@@ -14,9 +14,9 @@ Control Center îl compilează apoi în muncă reală. Folosește-l când vrei s
 amploarea unei modificări, să vezi pașii descompuși sau să afli riscurile și
 dependențele înainte de a se atinge ceva.
 
-## Comută un spațiu în modul plan
+## Comută o conversație în modul plan
 
-Oricare dintre acestea comută modul spațiului, iar schimbarea este persistată:
+Oricare dintre acestea comută modul conversației, iar schimbarea este persistată:
 
 - Alege **Plan** din lista derulantă de moduri din extrema stângă a barei de
   instrumente a zonei de compunere
@@ -29,8 +29,8 @@ autoritatea pe care o citesc deopotrivă suprafața de instrumente, presetarea d
 guardrail-uri și promptul. Așadar, modul se menține pentru acest tur și pentru
 fiecare tur de după el, până când îl schimbi înapoi.
 
-Modul este stocat pe spațiu, așa că același agent poate fi în modul plan aici și
-în modul agent în altă parte.
+Modul este stocat pe conversație, așa că același agent poate fi în modul plan aici și
+în modul agent într-o altă conversație a aceluiași spațiu.
 
 ## Ce produce agentul
 
@@ -112,9 +112,9 @@ Apoi:
 
 Dacă preferi să rămâi în această conversație în loc să aprobi planul, agentul
 poate apela `exit_plan_mode`. Aceasta este singura ieșire permisă: deschide o
-cerere de aprobare durabilă legată de conversație și întoarce `pending` — spațiul
+cerere de aprobare durabilă legată de conversație și întoarce `pending` — conversația
 rămâne în modul plan, iar agentul nu trebuie să acționeze. Odată ce cererea este
-aprobată, următorul apel `exit_plan_mode` al agentului comută spațiul din modul
+aprobată, următorul apel `exit_plan_mode` al agentului comută conversația din modul
 plan în modul agent și îi deblochează instrumentele care modifică starea. O
 respingere îi permite să deschidă o cerere nouă pentru un plan revizuit.
 
@@ -122,16 +122,7 @@ Ca să ieși din modul plan, schimbă lista derulantă din zona de compunere (sa
 
 ## Modul plan într-un pas de pipeline
 
-Un nod de pipeline `messaging.createSpace` citește modul conversației din câmpul
-**extra** `mode` al configurației nodului — `extras['mode']: 'plan'`. Cheia se
-potrivește exact: orice altă scriere, inclusiv `conversationMode` sau
-`dispatchMode`, este ignorată în tăcere, iar camera revine la valoarea implicită
-a corpului, care este modul **revizuire**, nu chat. Un pas `promptAgent` se
-alătură unei camere pe care nu a creat-o și nu îi schimbă permisiunile.
-Selectorul **Mod de dispatch** din editorul de configurare al nodului
-(`allParallel` / `manager`) este pentru nodurile de dispatch în echipă. Setează
-modul conversației cu `extras['mode']` pe un șablon care deschide spațiul sau pe
-configurația acelui nod, prin API.
+Un nod de pipeline `messaging.createSpace` citește modul conversației din câmpul **extra** `mode` al configurației nodului — `extras['mode']: 'plan'`. Cheia se potrivește exact: orice altă scriere, inclusiv `conversationMode` sau `dispatchMode`, este ignorată în tăcere, iar camera revine la valoarea implicită a corpului, care este modul **revizuire**, nu chat. Acest mod este al conversației permanente a camerei și al fiecărei conversații pe care un pas al rulării o deschide acolo, în afară de cazul în care pasul își numește propriul mod cu aceeași cheie `extras['mode']`. Selectorul **Mod de dispatch** din editorul de configurare al nodului (`allParallel` / `manager`) este pentru nodurile de dispatch în echipă. Setează modul conversației cu `extras['mode']` pe un șablon care deschide spațiul, pe pasul care deschide conversația sau pe configurația acelui nod, prin API.
 
 ## Ghiduri conexe
 

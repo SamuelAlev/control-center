@@ -1,8 +1,8 @@
 ---
 title: Utiliser le mode plan
-description: Basculez un espace en mode plan, obtenez un plan typé et approuvez-le pour le transformer en travail en cours d’exécution.
+description: Basculez une conversation en mode plan, obtenez un plan typé et approuvez-le pour le transformer en travail en cours d’exécution.
 slug: fr-CA/manuel/guides/mode-plan
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Ce guide vous montre comment obtenir d’un agent un plan structuré avant qu’il
@@ -14,9 +14,9 @@ Control Center compile ensuite en vrai travail. Utilisez-le quand vous voulez vo
 l’ampleur d’une modification, faire décomposer les étapes, ou faire nommer les
 risques et les dépendances avant que quoi que ce soit ne soit touché.
 
-## Basculer un espace en mode plan
+## Basculer une conversation en mode plan
 
-Chacune de ces actions bascule le mode de l’espace, et la modification est
+Chacune de ces actions bascule le mode de la conversation, et la modification est
 enregistrée :
 
 - Choisissez **Plan** dans le menu déroulant des modes à l’extrême gauche de la
@@ -30,8 +30,8 @@ référence que lisent la surface d’outils, le préréglage de garde-fous et l
 prompt. Le mode tient donc pour ce tour et pour tous les tours suivants, jusqu’à
 ce que vous le changiez.
 
-Le mode est enregistré sur l’espace, de sorte que le même agent peut être en mode
-plan ici et en mode agent ailleurs.
+Le mode est enregistré sur la conversation, de sorte que le même agent peut être en mode
+plan ici et en mode agent dans une autre conversation du même espace.
 
 ## Ce que l’agent produit
 
@@ -119,8 +119,8 @@ Ensuite :
 Si vous préférez rester dans cette conversation plutôt que d’approuver le plan,
 l’agent peut appeler `exit_plan_mode`. C’est la seule sortie reconnue : elle ouvre
 une demande d’approbation durable liée à la conversation et renvoie `pending` —
-l’espace reste en mode plan et l’agent ne doit pas agir. Une fois la demande
-approuvée, le prochain appel `exit_plan_mode` de l’agent fait passer l’espace du
+la conversation reste en mode plan et l’agent ne doit pas agir. Une fois la demande
+approuvée, le prochain appel `exit_plan_mode` de l’agent fait passer la conversation du
 mode plan au mode agent et déverrouille ses outils de mutation. Un rejet lui
 permet d’ouvrir une nouvelle demande contre un plan révisé.
 
@@ -128,16 +128,7 @@ Pour quitter le mode plan, changez le menu déroulant du compositeur (ou Shift+T
 
 ## Le mode plan dans une étape de pipeline
 
-Un nœud de pipeline `messaging.createSpace` lit le mode de conversation depuis
-l’**extra** `mode` de la configuration du nœud — `extras['mode']: 'plan'`. La clé
-exige une correspondance exacte : toute autre graphie, y compris
-`conversationMode` ou `dispatchMode`, est ignorée silencieusement et la salle
-retombe sur la valeur par défaut du corps, qui est le mode **révision**, et non le
-clavardage. Une étape `promptAgent` se joint à une salle qu’elle n’a pas créée et
-ne redéfinit pas ses autorisations. La liste **Mode de répartition** de l’éditeur
-de configuration des nœuds (`allParallel` / `manager`) sert aux nœuds de
-répartition d’équipe. Définissez le mode de conversation avec `extras['mode']` sur
-un modèle qui ouvre l’espace, ou sur la configuration de ce nœud par l’API.
+Un nœud de pipeline `messaging.createSpace` lit le mode de conversation depuis l’**extra** `mode` de la configuration du nœud — `extras['mode']: 'plan'`. La clé exige une correspondance exacte : toute autre graphie, y compris `conversationMode` ou `dispatchMode`, est ignorée silencieusement et la salle retombe sur la valeur par défaut du corps, qui est le mode **révision**, et non le clavardage. Ce mode s’applique à la conversation permanente de la salle et à chaque conversation qu’une étape de l’exécution ouvre dans cette salle, sauf si l’étape nomme son propre mode avec la même clé `extras['mode']`. La liste **Mode de répartition** de l’éditeur de configuration des nœuds (`allParallel` / `manager`) sert aux nœuds de répartition d’équipe. Définissez le mode de conversation avec `extras['mode']` sur un modèle qui ouvre l’espace, ou sur l’étape qui ouvre la conversation, ou sur la configuration de ce nœud par l’API.
 
 ## Guides connexes
 

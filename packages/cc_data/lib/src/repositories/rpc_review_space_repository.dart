@@ -40,6 +40,7 @@ class RpcReviewSpaceRepository implements ReviewSpaceRepository {
         updatedAt: d.updatedAt == null
             ? DateTime.fromMillisecondsSinceEpoch(0)
             : DateTime.parse(d.updatedAt!),
+        summaryCommentId: d.summaryCommentId,
       );
 
   @override
@@ -96,6 +97,13 @@ class RpcReviewSpaceRepository implements ReviewSpaceRepository {
     String id,
     ReviewSpaceStatus status,
   ) => _remote.updateStatus(workspaceId, id, status.name);
+
+  @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) => _remote.updateSummaryCommentId(workspaceId, id, summaryCommentId);
 }
 
 // Enum name→value lookups, built ONCE.

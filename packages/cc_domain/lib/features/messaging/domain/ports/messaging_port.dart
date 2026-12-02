@@ -135,9 +135,10 @@ abstract interface class MessagingPort {
   /// (FK violation).
   Future<bool> spaceExists(String workspaceId, String spaceId);
 
-  /// Creates a space in [workspaceId] with zero or more agents. The optional
-  /// [mode] is set on the space row at creation time so the dispatch pipeline
-  /// picks it up on the first message dispatched into the space.
+  /// Creates a space in [workspaceId] with zero or more agents. [mode] is
+  /// the mode of the space's standing conversation: any mode but [Mode.chat]
+  /// opens that conversation with the space, so the first message dispatched
+  /// into the space already runs under it.
   /// [createdByUserId] records the creating human as a participant.
   /// [repoIds] optionally scopes which of the workspace's repos the space's
   /// conversation worktree provisions. Null (the default) means all repos; an
@@ -155,6 +156,7 @@ abstract interface class MessagingPort {
     String? createdByUserId,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   });
 
   /// Creates a conversation inside an existing space; returns its id.
@@ -163,11 +165,15 @@ abstract interface class MessagingPort {
   /// [createdByPrincipalId] is whose stream (fan-out: the agent — so a reply
   /// wakes that agent). [reuseExisting] returns the active conversation with
   /// the same [title] (off for humans; on for re-runnable machine callers).
+  /// [mode] is the mode the conversation's runs work under; a reused
+  /// conversation is set to it, so a rerun never inherits what an earlier
+  /// attempt left behind.
   /// Returns null if the space is missing in [workspaceId].
   Future<String?> createConversation({
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   });

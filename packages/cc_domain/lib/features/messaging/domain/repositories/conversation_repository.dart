@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary.dart';
@@ -11,8 +12,8 @@ import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary
 /// boundary.
 abstract interface class ConversationRepository {
   /// Idempotently ensures the space has at least one conversation, creating
-  /// an UNTITLED one when empty (the title model names it from its first
-  /// human message). Safe to call on every space open.
+  /// an UNTITLED one in [Mode.chat] when empty (the title model names it from
+  /// its first human message). Safe to call on every space open.
   Future<Conversation> ensure({
     required String workspaceId,
     required String spaceId,
@@ -21,11 +22,13 @@ abstract interface class ConversationRepository {
   /// Creates a new conversation in [spaceId]. When [anchorMessageId] is set
   /// the new conversation is a thread anchored to that sibling message (one
   /// level deep; the anchor must live in an unanchored conversation of the
-  /// same space — validated at the RPC op).
+  /// same space — validated at the RPC op). [mode] is the mode its runs work
+  /// under.
   Future<Conversation> create({
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? anchorMessageId,
     String? createdByPrincipalId,
   });
@@ -35,6 +38,14 @@ abstract interface class ConversationRepository {
     required String workspaceId,
     required String conversationId,
     required String title,
+  });
+
+  /// Sets the mode the conversation's runs work under. Rejects on
+  /// cross-workspace mismatch.
+  Future<void> setMode({
+    required String workspaceId,
+    required String conversationId,
+    required Mode mode,
   });
 
   /// Archives (closes) a conversation. Messages are kept and the conversation

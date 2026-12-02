@@ -2,7 +2,7 @@
 title: Životní cyklus odeslání agenta
 description: Co se stane mezi příchodem zprávy a uzavřením záznamu běhu. Skládání promptu, worktree, identita, co běh ohraničuje a jak se výsledek zapíše poctivě.
 slug: cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Co je odeslání
@@ -50,7 +50,7 @@ Prompt se skládá po vrstvách. Každá vrstva je pojmenovaná sekce:
 Vrstvený prompt začíná blokem kontextu, takže nezačíná lomítkem. Příkazy se vezmou doslova ze zprávy uživatele a pak se vystřihnou z konce vrstveného promptu, aby každá vrstva kontextu zůstala.
 :::
 
-Příkazy se dělí na dvě místa. `/todo` a `/compact` zachytí pole zprávy a záměrně se nikdy neuloží jako zprávy ani nepošlou agentovi. Uložit `/compact` by posunulo řez kompakce o tah zpátky a zašpinilo přepis. `/plan` se řeší na obou stranách: pole zprávy přepne režim prostoru, a právě tím se pro tenhle tah i pro každý další sejde sada nástrojů, předvolba guardů a prompt. `/goal`, `/loop` a `/skill:<name>` se řeší uvnitř běhu a jen na vestavěném harnessu. `/goal` a `/loop` spustí autonomní práci s rozpočtem nákladů a jméno s předponou `skill:` se najde jako skill, jehož tělo `SKILL.md` se stane pokynem tahu. Jmenný prostor drží oba slovníky od sebe. Skill se dosáhne jen jako `/skill:<name>`, takže vestavěný příkaz nikdy nezastíní skill jménem `plan` nebo `compact`. Nerozpoznané jméno projde jako obyčejný text.
+Příkazy se dělí na dvě místa. `/todo` a `/compact` zachytí pole zprávy a záměrně se nikdy neuloží jako zprávy ani nepošlou agentovi. Uložit `/compact` by posunulo řez kompakce o tah zpátky a zašpinilo přepis. `/plan` se řeší na obou stranách: pole zprávy přepne režim konverzace, a právě tím se pro tenhle tah i pro každý další sejde sada nástrojů, předvolba guardů a prompt. `/goal`, `/loop` a `/skill:<name>` se řeší uvnitř běhu a jen na vestavěném harnessu. `/goal` a `/loop` spustí autonomní práci s rozpočtem nákladů a jméno s předponou `skill:` se najde jako skill, jehož tělo `SKILL.md` se stane pokynem tahu. Jmenný prostor drží oba slovníky od sebe. Skill se dosáhne jen jako `/skill:<name>`, takže vestavěný příkaz nikdy nezastíní skill jménem `plan` nebo `compact`. Nerozpoznané jméno projde jako obyčejný text.
 
 ## Příprava worktree
 

@@ -534,6 +534,26 @@ extension _ClaudeCliMethods on DispatchSession {
       }
       // Closed by `_closeClaudeStdin`, at the turn's result or after exec.
       // ignore: close_sinks
+      final baseClaudePrompt = compactOnly
+          ? kClaudeIdleCompactionPrompt
+          : continuing != null
+          ? kClaudeContinueAfterSignInPrompt
+          : i == 0 && _claude.resumeId != null
+          ? _claude.deltaPrompt ?? prompt
+          : prompt;
+      final formattedDocs =
+          (compactOnly ||
+                  continuing != null ||
+                  (promptParts?.mentionedDocuments.isEmpty ?? true))
+              ? null
+              : formatMentionedDocumentsForPrompt(
+                  promptParts!.mentionedDocuments,
+                  supportsImageInput: false,
+                );
+      final claudePrompt =
+          (formattedDocs != null && formattedDocs.textBlock.isNotEmpty)
+          ? '$baseClaudePrompt\n\n${formattedDocs.textBlock}'
+          : baseClaudePrompt;
       final stdin = _openClaudeStdin(
         // Resuming sends the DELTA (new per-turn context, the message, and the
         // conversation window again if it changed while parked); a fresh
@@ -541,13 +561,7 @@ extension _ClaudeCliMethods on DispatchSession {
         // one failed — sends the full prompt. A delta without `--resume` would
         // silently drop the standing brief and the conversation, so the two
         // always move together.
-        compactOnly
-            ? kClaudeIdleCompactionPrompt
-            : continuing != null
-            ? kClaudeContinueAfterSignInPrompt
-            : i == 0 && _claude.resumeId != null
-            ? _claude.deltaPrompt ?? prompt
-            : prompt,
+        claudePrompt,
         mcpServers: mcpServers,
       );
       if (!steeringAnnounced) {

@@ -1,10 +1,10 @@
 /// Platform-neutral control surface for server-hosted code-server (VS Code in
 /// the browser) sessions.
-/// code-server runs on the **server** (`cc_server`), bound to loopback and
-/// opening the conversation's isolated copy-on-write worktree as its folder.
-/// A client reaches code-server only through its authenticated encrypted
-/// resource tunnel and a device-bound proxy capability. The shared process has
-/// a separate internal bridge id for extension-host reports and commands.
+/// code-server runs on the **server** (`cc_server`), bound to loopback with
+/// one daemon per workspace. Clients open a specific conversation's isolated
+/// copy-on-write worktree via `?folder=<worktree>` over an authenticated
+/// encrypted resource tunnel and a device-bound proxy capability. The process
+/// has a separate internal bridge id for extension-host reports and commands.
 /// Sessions remain workspace-scoped: foreign conversation worktrees are never
 /// resolved from another workspace's identifiers.
 library;
@@ -14,10 +14,19 @@ import 'package:cc_domain/features/ide/domain/code_server_session.dart';
 /// Owns server-side code-server processes and exposes their lifecycle for the
 /// `codeServer.*` RPC surface + the `/proxy/vscode/` reverse proxy.
 abstract interface class CodeServerPort {
+  /// Ensures the workspace's code-server daemon is running and up-to-date
+  /// (binary, extensions, workbench settings) without minting a client proxy
+  /// capability. Returns [CodeServerStatus.ready] or
+  /// [CodeServerStatus.unavailable].
+  Future<CodeServerStatus> warmWorkspace({
+    required String workspaceId,
+    String autoSave = 'afterDelay',
+  });
+
   /// Ensures a code-server session exists for `(workspaceId, spaceId,
-  /// repoId)` — reusing a running instance keyed by the conversation's
-  /// worktree, or spawning one bound loopback on an ephemeral port with its
-  /// `--folder` set to the worktree path.
+  /// repoId)` — reusing the workspace's running daemon or spawning one bound
+  /// loopback on an ephemeral port, and resolving the conversation's isolated
+  /// worktree path for the client's `?folder=` URL.
   /// [deviceId] and [userId] identify the minting client and its signed-in
   /// user; the returned [CodeServerSession.sessionId] is a high-entropy
   /// capability bound to both. Callers admit only the server owner.
@@ -27,7 +36,7 @@ abstract interface class CodeServerPort {
   /// falls back to the raw checkout).
   /// [autoSave] is the client's editor auto-save preference — the VS Code
   /// `files.autoSave` value (`'off'`, `'afterDelay'`, `'onFocusChange'`,
-  /// `'onWindowChange'`) — seeded into the session's `settings.json` so the
+  /// `'onWindowChange'`) — seeded into the workspace's `settings.json` so the
   /// embedded editor honours it. Defaults to `'afterDelay'`.
   Future<CodeServerSession> ensureSession({
     required String workspaceId,
@@ -40,17 +49,14 @@ abstract interface class CodeServerPort {
   });
 
   /// Releases one device-owned reference to [sessionId]. Closing the last
-  /// reference revokes that device's capability but does not terminate a shared
-  /// process while another device still has live references. Idempotent for an
-  /// already-closed capability; rejects a live capability owned by another
-  /// device or workspace. By default an unreferenced process retains its idle
-  /// grace period. [discardIfUnused] ends that process immediately only when
-  /// this close released its last reference across all devices and windows.
+  /// reference revokes that device's capability; the workspace daemon remains
+  /// warm until its idle grace period expires with no active references.
+  /// Idempotent for an already-closed capability; rejects a live capability
+  /// owned by another device or workspace.
   Future<void> closeSession({
     required String workspaceId,
     required String sessionId,
     required String deviceId,
-    bool discardIfUnused = false,
   });
 
   /// Resolves a live public capability to the owning device and shared process.

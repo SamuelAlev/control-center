@@ -199,12 +199,17 @@ void main() {
     'confirm_review_node': <String>{},
     'consolidate_memory': <String>{},
     'create_approval': <String>{},
+    // Workspace Documents & Zanzibar ReBAC: local SQLite rows only, no
+    // external vendor/host/process side effects; access controlled per call.
+    'create_document': <String>{},
     'create_goal': <String>{},
     'create_playbook': <String>{},
     'create_runtime_profile': <String>{},
     'create_work_product': <String>{},
     'decide_approval': <String>{},
+    'delete_document': <String>{},
     'dismiss_review_node': <String>{},
+    'edit_document': <String>{},
     'exit_plan_mode': <String>{},
     'finalize_review': <String>{}, // posts summary; does NOT publish to GitHub
     'get_article': <String>{},
@@ -226,6 +231,7 @@ void main() {
     'list_approvals': <String>{},
     'list_articles': <String>{},
     'list_artifacts': <String>{},
+    'list_documents': <String>{},
     'list_spaces': <String>{},
     'list_feeds': <String>{},
     'list_goals': <String>{},
@@ -247,6 +253,7 @@ void main() {
     'propose_fact': <String>{},
     'propose_policy': <String>{},
     'publish_artifact': <String>{},
+    'read_document': <String>{},
     'record_observation': <String>{},
     'record_team_activity': <String>{},
     'remember': <String>{},
@@ -510,6 +517,7 @@ void main() {
     'process.killAgentShell': {'processSpawn'},
     // Launches (or reuses) a code-server process for the space.
     'codeServer.open': {'processSpawn'},
+    'codeServer.warm': {'processSpawn'},
     // Launches a GUI editor on the host against one conversation worktree,
     // or a PR's (which it provisions first).
     'ide.openSpaceWorktree': {'processSpawn'},
@@ -597,10 +605,8 @@ void main() {
         'be a false claim, and a taxonomy people stop believing stops being '
         'read.',
     'codeServer.close':
-        'Releases one device-bound reference to an embedded editor session; '
-        '`discard_if_unused` may stop the process after the final reference. '
-        'It neither spawns a process nor writes/deletes a file, and stopping '
-        'one does not match any ActionClass.',
+        'Releases one device-bound reference to an embedded editor session '
+        'without spawning a process or writing/deleting any file.',
     'codeServer.saveFile':
         'Saves a file INSIDE the conversation worktree (the handler confines '
         'the path to it), so the same reasoning as `worktree.writeFile` '

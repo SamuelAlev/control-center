@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart' show TextEditingValue, TextSelection;
+
 /// One GitHub `suggestion` fence inside a review comment.
 class SuggestionBlock {
   /// Creates a parsed suggestion block.
@@ -34,7 +36,7 @@ List<SuggestionBlock> parseSuggestionBlocks(String body) => [
 ];
 
 /// Builds a review comment containing one or more GitHub suggestion fences.
-String buildSuggestionBody(String comment, List<String> suggestions) {
+String _buildSuggestionBody(String comment, List<String> suggestions) {
   final parts = <String>[];
   final prose = comment.trim();
   if (prose.isNotEmpty) {
@@ -53,7 +55,7 @@ String buildSuggestionBody(String comment, List<String> suggestions) {
 String replaceSuggestionBlocks(String body, List<String> replacements) {
   final blocks = parseSuggestionBlocks(body);
   if (blocks.isEmpty) {
-    return buildSuggestionBody(body, replacements);
+    return _buildSuggestionBody(body, replacements);
   }
 
   final out = StringBuffer();
@@ -83,4 +85,47 @@ String replaceSuggestionBlocks(String body, List<String> replacements) {
     return withExtras.toString().trim();
   }
   return out.toString().trim();
+}
+
+/// Inserts a ` ```suggestion ` block containing [code] at the current selection
+/// (or after the enclosing suggestion block if the caret is already inside one),
+/// returning the updated value with [code] selected inside the fence.
+TextEditingValue insertSuggestionBlock(TextEditingValue value, String code) {
+  final text = value.text;
+  final sel = value.selection.isValid
+      ? value.selection
+      : TextSelection.collapsed(offset: text.length);
+  var start = sel.start;
+  var end = sel.end;
+
+  for (final block in parseSuggestionBlocks(text)) {
+    if (start >= block.start && end <= block.end) {
+      start = block.end;
+      end = block.end;
+      break;
+    }
+  }
+
+  final before = text.substring(0, start);
+  final after = text.substring(end);
+  final prefix = (before.isEmpty || before.endsWith('\n\n'))
+      ? ''
+      : before.endsWith('\n')
+      ? '\n'
+      : '\n\n';
+  final suffix = (after.isEmpty || after.startsWith('\n\n'))
+      ? ''
+      : after.startsWith('\n')
+      ? '\n'
+      : '\n\n';
+
+  const open = '```suggestion\n';
+  const close = '\n```';
+  final newText = '$before$prefix$open$code$close$suffix$after';
+  final codeStart = before.length + prefix.length + open.length;
+  final codeEnd = codeStart + code.length;
+  return TextEditingValue(
+    text: newText,
+    selection: TextSelection(baseOffset: codeStart, extentOffset: codeEnd),
+  );
 }

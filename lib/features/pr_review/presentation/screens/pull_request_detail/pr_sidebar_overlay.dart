@@ -14,6 +14,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/pr_worktr
 import 'package:control_center/features/pr_review/providers/pr_inline_comments_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
+import 'package:control_center/features/pr_review/providers/pr_viewed_files_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -130,6 +131,12 @@ class TreeOverlay extends ConsumerWidget {
     return PrDiffFileTree(
       roots: tree,
       unresolvedByPath: unresolvedByPath,
+      // Viewed belongs to the pull request, so a commit scope reads it from
+      // the whole-PR index too.
+      viewedPaths: viewedPathsOf(
+        index,
+        ref.watch(prViewedOverridesProvider(prRef)),
+      ),
       onSelectFile: (i) => diffKey.currentState?.jumpToFile(i),
       onOpenSearch: onOpenSearch,
       onOpenFileInEditor: onOpenFileInEditor,

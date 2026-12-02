@@ -13,6 +13,8 @@ library;
 
 import 'package:cc_domain/cc_domain.dart'
     show AuthException, RepoGrantRequiredException;
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
@@ -52,6 +54,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
     required this._workspaces,
     required this._members,
     required this._forgeRead,
+    required this._rebac,
   });
 
   final WorkspaceDatabaseManager? _dbs;
@@ -59,6 +62,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
   final WorkspaceRepository _workspaces;
   final WorkspaceMembershipRepository? _members;
   final RepoForgeReadCheck _forgeRead;
+  final RebacEngine _rebac;
 
   Future<List<String>> _linked(String workspaceId) =>
       spaceExposedRepos(_workspaces, workspaceId, null);
@@ -118,12 +122,41 @@ final class SpaceRepoAccess implements SpaceReadGate {
     };
   }
 
+  Future<void> _requireSpacePermission(
+    String workspaceId,
+    String userId,
+    String spaceId, {
+    required bool write,
+  }) =>
+      requirePermission(workspaceId, userId, spaceId, write ? 'post' : 'view');
+
+  /// Refuses [userId] unless they hold [permission] (`view`, `post`,
+  /// `share`, `delete`) on space [spaceId]. The space's own grant only: what
+  /// its repositories demand is [require] and [requireWrite].
+  Future<void> requirePermission(
+    String workspaceId,
+    String userId,
+    String spaceId,
+    String permission,
+  ) async {
+    final allowed = await _rebac.check(
+      workspaceId,
+      RebacSubject.user(userId),
+      RebacObject.space(spaceId),
+      permission,
+    );
+    if (!allowed) {
+      throw const AuthException('Permission denied for this space');
+    }
+  }
+
   @override
   Future<void> require(
     String workspaceId,
     String userId,
     String spaceId,
   ) async {
+    await _requireSpacePermission(workspaceId, userId, spaceId, write: false);
     final exposed = await exposedBy(workspaceId, spaceId);
     if (exposed.isEmpty) {
       return;
@@ -143,6 +176,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
     String userId,
     String spaceId,
   ) async {
+    await _requireSpacePermission(workspaceId, userId, spaceId, write: true);
     final exposed = await exposedBy(workspaceId, spaceId);
     if (exposed.isEmpty) {
       return;
@@ -158,21 +192,82 @@ final class SpaceRepoAccess implements SpaceReadGate {
   }
 
   @override
+  Future<Set<String>> hiddenFromAgent(
+    String workspaceId,
+    String? agentId,
+  ) async {
+    final dbs = _dbs;
+    if (dbs == null) {
+      return const {};
+    }
+    final db = dbs.of(workspaceId);
+    final allIds = {
+      for (final s
+          in await db.messagingDao.watchSpacesByWorkspace(workspaceId).first)
+        s.id,
+    };
+    if (allIds.isEmpty) {
+      return const {};
+    }
+    final Set<String> open;
+    if (agentId != null) {
+      open = await _rebac.listAccessibleIds(
+        workspaceId,
+        RebacSubject.agent(agentId),
+        'space',
+        'view',
+        candidateIds: allIds,
+      );
+    } else {
+      open = {
+        for (final t in await db.rebacDao.tuplesForObjectType(
+          workspaceId,
+          'space',
+        ))
+          if (t.subjectType == 'workspace' &&
+              t.subjectId == workspaceId &&
+              t.subjectRelation == 'member' &&
+              t.relation != 'denied')
+            t.objectId,
+      };
+    }
+    return allIds.difference(open);
+  }
+
+  @override
   Future<Set<String>> unreadable(String workspaceId, String userId) async {
     final dbs = _dbs;
     if (dbs == null) {
       return const {};
     }
     final db = dbs.of(workspaceId);
+    final allSpaces = await db.messagingDao
+        .watchSpacesByWorkspace(workspaceId)
+        .first;
+    final deniedSpaces = <String>{};
+    if (allSpaces.isNotEmpty) {
+      final allIds = [for (final s in allSpaces) s.id];
+      final allowed = await _rebac.listAccessibleIds(
+        workspaceId,
+        RebacSubject.user(userId),
+        'space',
+        'view',
+        candidateIds: allIds,
+      );
+      for (final id in allIds) {
+        if (!allowed.contains(id)) {
+          deniedSpaces.add(id);
+        }
+      }
+    }
     final spaces = [
-      for (final space
-          in await db.messagingDao.watchSpacesByWorkspace(workspaceId).first)
+      for (final space in allSpaces)
         if (!space.noRepos) space.id,
     ];
     if (spaces.isEmpty) {
       // Only `no_repos` spaces (or none): nothing depends on a repository,
       // so no grant or forge question is asked.
-      return const {};
+      return deniedSpaces;
     }
     final selections = await db.spaceRepoDao.repoIdsBySpace(workspaceId);
     final linked = spaces.any((id) => selections[id] == null)
@@ -182,7 +277,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
     // Only the repositories some space exposes are asked about.
     final candidates = {for (final ids in exposedBy.values) ...ids};
     if (candidates.isEmpty) {
-      return const {};
+      return deniedSpaces;
     }
     final denied = <String>{};
     try {
@@ -198,6 +293,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
       denied.addAll(candidates);
     }
     return {
+      ...deniedSpaces,
       for (final MapEntry(key: id, value: ids) in exposedBy.entries)
         if (ids.any(denied.contains)) id,
     };

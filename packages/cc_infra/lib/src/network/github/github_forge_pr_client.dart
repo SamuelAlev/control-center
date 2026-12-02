@@ -663,19 +663,25 @@ class GitHubForgePrClient
   }
 
   @override
-  Future<Map<String, PrFileViewedState>> getFileViewedStates(
+  Future<Map<String, PrFileForgeState>> getFileStates(
     int prNumber, {
     ForgeCancelToken? cancelToken,
   }) async {
-    final raw = await _client.graphql.getFileViewedStates(
+    final raw = await _client.graphql.getFileStates(
       owner: owner,
       repo: repo,
       number: prNumber,
       cancelToken: _token(cancelToken),
     );
-    return <String, PrFileViewedState>{
-      for (final entry in raw.entries)
-        entry.key: PrFileViewedStateExtension.fromWireName(entry.value),
+    return <String, PrFileForgeState>{
+      for (final MapEntry(:key, :value) in raw.entries)
+        key: PrFileForgeState(
+          viewedState: PrFileViewedStateExtension.fromWireName(
+            value.viewedState,
+          ),
+          additions: value.additions,
+          deletions: value.deletions,
+        ),
     };
   }
 

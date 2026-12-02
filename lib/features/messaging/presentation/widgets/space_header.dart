@@ -1,12 +1,11 @@
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/features/messaging/presentation/utils/conversation_display_name.dart';
 import 'package:control_center/features/messaging/presentation/widgets/context_meter_chip.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_header_actions.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_search_dialog.dart';
+import 'package:control_center/features/messaging/presentation/widgets/work/wake_status_chip.dart';
 import 'package:control_center/features/messaging/providers/conversation_checkpoint_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_takeover_provider.dart';
@@ -81,6 +80,13 @@ class SpaceHeader extends ConsumerWidget {
     final takeoverActive =
         ref.watch(takeoverStatusProvider(space.id)).value != null;
     final visitorCount = WhosHereStrip.visitors(ref, space.id).length;
+    final hasWakes =
+        conversation != null &&
+        hasConversationWaitingWakes(
+          ref,
+          spaceId: space.id,
+          conversationId: conversation.id,
+        );
 
     // Visual order. [SpaceHeaderAction.foldRank] decides which fold into the
     // overflow menu first when the pane is too narrow to show them all.
@@ -103,14 +109,15 @@ class SpaceHeader extends ConsumerWidget {
           icon: AppIcons.userCheck,
           label: l10n.takeoverTooltip,
           foldRank: 1,
-          onPressed: () => _beginTakeover(context, ref),
+          onPressed: () =>
+              beginSpaceTakeoverAndOpenEditor(context, ref, space.id),
         ),
       if (hasUndoableRevert)
         SpaceHeaderAction(
           icon: AppIcons.rotateCw,
           label: l10n.undoRevert,
           foldRank: 3,
-          onPressed: () => _undoRevert(context, ref),
+          onPressed: () => undoSpaceRevert(context, ref, space.id),
         ),
       SpaceHeaderAction(
         icon: AppIcons.search,
@@ -143,6 +150,7 @@ class SpaceHeader extends ConsumerWidget {
               ? 0.0
               : _meterWidth + (agents.length > 1 ? _meterAgentWidth : 0);
           final visitorsWidth = visitorCount * _visitorWidth;
+          final wakeWidth = hasWakes ? _wakeChipWidth : 0.0;
           // Past the point where even a zero-width title leaves no room for
           // the meter beside the "More" button, the meter yields: its
           // numbers are a glance, the actions are not.
@@ -153,9 +161,18 @@ class SpaceHeader extends ConsumerWidget {
                       meterWidth +
                       visitorsWidth +
                       SpaceHeaderAction.slotWidth;
+          final showWakeChip =
+              hasWakes &&
+              constraints.maxWidth >=
+                  _leadingWidth +
+                      wakeWidth +
+                      (showMeter ? meterWidth : 0) +
+                      visitorsWidth +
+                      SpaceHeaderAction.slotWidth;
           final reserved =
               _leadingWidth +
               _titleFloor +
+              (showWakeChip ? wakeWidth : 0) +
               (showMeter ? meterWidth : 0) +
               visitorsWidth;
           final split = SpaceHeaderAction.split(
@@ -202,6 +219,13 @@ class SpaceHeader extends ConsumerWidget {
               // whichever agent last worked here (see
               // [spaceMeteredAgentIdProvider]) and names whose window it is
               // reading as soon as there is more than one.
+              if (showWakeChip) ...[
+                WakeStatusChip(
+                  spaceId: space.id,
+                  conversationId: conversation.id,
+                ),
+                const SizedBox(width: _meterGap),
+              ],
               if (showMeter) ...[
                 ContextMeterChip(
                   key: ValueKey((conversation!.id, meteredAgentId)),
@@ -250,42 +274,9 @@ class SpaceHeader extends ConsumerWidget {
   // padding) and the gap after it.
   static const double _meterWidth = 108 + _meterGap;
   static const double _meterGap = 8;
+  static const double _wakeChipWidth = 88 + _meterGap;
   // The attributing avatar (16) and its gap (6).
   static const double _meterAgentWidth = 22;
   // PresenceAvatarChip (22 + 2×1.5 padding + 2×1.5 follow ring) + 4 lead.
   static const double _visitorWidth = 32;
-
-  /// Undoes the most-recent revert in this conversation (redo): the latest
-  /// reverted batch reappears in the live message stream. The toast handle is
-  /// captured before the await so it survives the async gap.
-  Future<void> _undoRevert(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final toast = CcToastScope.maybeOf(context);
-    final count = await ref
-        .read(conversationCheckpointControllerProvider)
-        .unrevert(space.id);
-    toast?.show(
-      count > 0 ? l10n.revertUndone : l10n.nothingToRevert,
-      variant: count > 0 ? CcToastVariant.success : CcToastVariant.neutral,
-    );
-  }
-
-  /// Begins the take-over, then opens the code-server editor tab on the same
-  /// worktree — the natural take-over surface (PRD 16 §8). A failure (e.g.
-  /// someone else just took over) surfaces via toast with the server's
-  /// message rather than throwing into the widget tree.
-  Future<void> _beginTakeover(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final toast = CcToastScope.maybeOf(context);
-    try {
-      await beginSpaceTakeover(ref.read(rpcClientProvider), space.id);
-    } on RemoteRpcException catch (e) {
-      toast?.show(
-        l10n.takeoverFailed(e.message),
-        variant: CcToastVariant.danger,
-      );
-      return;
-    }
-    ref.read(codeServerTabRequestProvider(space.id).notifier).request();
-  }
 }

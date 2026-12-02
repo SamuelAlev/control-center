@@ -39,6 +39,15 @@ class ConversationsTable extends Table {
       )
       .withDefault(const Constant('active'))();
 
+  /// The mode this conversation's runs work under (`Mode.toDbValue()`):
+  /// their sandbox, tool allow-list and prompt block.
+  TextColumn get mode => text()
+      .check(
+        // ignore: recursive_getters
+        mode.isIn(SpacesStoredValues.conversationMode),
+      )
+      .withDefault(const Constant('chat'))();
+
   /// Anchor message when this conversation is a thread: a message in a
   /// sibling conversation of the same space that seeds the thread's fresh
   /// agent context. Threads never nest — the anchor's own conversation must

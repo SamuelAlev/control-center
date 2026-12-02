@@ -107,7 +107,8 @@ final List<(ToolCategory, bool Function(String))> _rules = [
     (n) =>
         n.contains('artifact') ||
         n.contains('output') ||
-        n.contains('work_product'),
+        n.contains('work_product') ||
+        n.contains('document'),
   ),
   (
     ToolCategory.memory,

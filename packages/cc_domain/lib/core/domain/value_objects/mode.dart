@@ -1,7 +1,7 @@
 /// Conversation-scoped behavior mode.
 ///
-/// Stored as a column on the space row so the same agent can act in different
-/// modes across different conversations.
+/// Stored on the conversation row (`conversations.mode`), so the same agent
+/// can act in different modes across the conversations of one space.
 ///
 /// The mode is only the *key*. What it guarantees — tool surface, required
 /// output verb, denied effect classes, sandbox posture, prompt block — is
@@ -36,6 +36,6 @@ enum Mode {
     return chat;
   }
 
-  /// Serializes for the `spaces.mode` column.
+  /// Serializes for the `conversations.mode` column.
   String toDbValue() => name;
 }

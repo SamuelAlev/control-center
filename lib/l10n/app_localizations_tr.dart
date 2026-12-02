@@ -5143,9 +5143,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get superseded => 'Geçersiz kılındı';
 
   @override
-  String get synced => 'Eşitlendi';
-
-  @override
   String get systemDefault => 'Sistem varsayılanı';
 
   @override
@@ -7552,6 +7549,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get requiredByCodeOwners => 'Kod sahipleri tarafından zorunlu';
 
   @override
+  String get codeOwnerOfFile => 'Bu dosyanın kod sahibisiniz';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'Yalnızca kod sahibi olduğum dosyalar';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '$login üzerinden';
   }
@@ -8612,6 +8615,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get ideCloseTab => 'Sekmeyi kapat';
 
   @override
+  String get ideReopenClosedTab => 'Kapatılan sekmeyi yeniden aç';
+
+  @override
   String get ideSplitEditor => 'Editörü böl';
 
   @override
@@ -9021,6 +9027,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get folderName => 'Klasör adı';
 
   @override
+  String get spaceFolderNone => 'Klasör yok';
+
+  @override
+  String get spaceFolderField => 'Klasör';
+
+  @override
   String get renameSpaceFolder => 'Klasörü yeniden adlandır';
 
   @override
@@ -9353,6 +9365,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return '$name bu çalışma alanından kaldırılsın mı? Erişimleri hemen kesilir.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name $count belgenin tek sahibi. Bu belgeleri kimin devralacağını seçin.',
+      one: '$name 1 belgenin tek sahibi. Bu belgeyi kimin devralacağını seçin.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Yeni sahip';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Bu üyenin sahip olduğu içerik kontrol edilemedi.';
 
   @override
   String get transferOwnershipAction => 'Sahipliği devret';
@@ -14725,67 +14756,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Akıl yürütme eforunu destekler';
-
-  @override
-  String get profileDeliveryMetrics => 'Teslimat metrikleri';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'Analiz edilen PR\'ler: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Birleştirme oranı';
-
-  @override
-  String get profileReviewCoverage => 'İnceleme kapsamı';
-
-  @override
-  String get profilePrSize => 'PR boyutu';
-
-  @override
-  String get profileTimeToMerge => 'Birleştirme süresi';
-
-  @override
-  String get profileMergeTimeTrend => 'Birleştirme süresi eğilimi';
-
-  @override
-  String get profileWeeklyMedian => 'Haftalık medyan, logaritmik ölçek';
-
-  @override
-  String get profilePrOpeningPattern => 'Haftanın günü × saat, yerel saat';
-
-  @override
-  String get profileFirstReview => 'İlk incelemeye kadar geçen süre';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Yüzdelik dilimler, mevcut çekme isteklerinin sınırlı bir örneklemi kullanılarak hesaplanır.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count satır';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count dk';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count sa';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '${days}g ${hours}sa';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -21985,4 +21955,848 @@ class AppLocalizationsTr extends AppLocalizations {
   String planVersionRewind(int version) {
     return '$version sürümüne geri dön';
   }
+
+  @override
+  String get generalSectionWakes => 'Uyandırmalar';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uyandırma',
+      one: '1 uyandırma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bekletilen',
+      one: '1 bekletilen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return '$origin tarafından uyandırıldı';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bulgu',
+      one: '1 bulgu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hata',
+      one: '1 hata',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count açık';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$actor tarafından $status';
+  }
+
+  @override
+  String get documents => 'Belgeler';
+
+  @override
+  String get documentsRecent => 'Son';
+
+  @override
+  String get documentsMine => 'Belgelerim';
+
+  @override
+  String get documentsSharedWithMe => 'Benimle paylaşılanlar';
+
+  @override
+  String get documentsRecentlyDeleted => 'Son silinenler';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Yeni belge';
+
+  @override
+  String get documentsNewCanvas => 'Yeni tuval';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Sabitlenenler';
+
+  @override
+  String get documentsKindText => 'Metin';
+
+  @override
+  String get documentsKindCanvas => 'Tuval';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Paylaş';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Sil';
+
+  @override
+  String get documentRestore => 'Geri yükle';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Düzenle';
+
+  @override
+  String get documentEditorSplit => 'Bölünmüş';
+
+  @override
+  String get documentEditorPreview => 'Önizleme';
+
+  @override
+  String get documentSaving => 'Kaydediliyor…';
+
+  @override
+  String get documentSaved => 'Kaydedildi';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Seç';
+
+  @override
+  String get documentCanvasToolHand => 'El';
+
+  @override
+  String get documentCanvasToolDraw => 'Çiz';
+
+  @override
+  String get documentCanvasToolEraser => 'Silgi';
+
+  @override
+  String get documentCanvasToolArrow => 'Ok';
+
+  @override
+  String get documentCanvasToolText => 'Metin';
+
+  @override
+  String get documentCanvasToolRectangle => 'Dikdörtgen';
+
+  @override
+  String get documentCanvasToolEllipse => 'Elips';
+
+  @override
+  String get documentCanvasToolDiamond => 'Eşkenar dörtgen';
+
+  @override
+  String get documentCanvasToolLine => 'Çizgi';
+
+  @override
+  String get documentCanvasToolLaser => 'Lazer işaretçi';
+
+  @override
+  String get documentCanvasToolLock => 'Çizimden sonra aracı etkin tut';
+
+  @override
+  String get documentCanvasMoreTools => 'Diğer araçlar';
+
+  @override
+  String get documentCanvasMoreActions => 'Diğer eylemler';
+
+  @override
+  String get documentCanvasStyle => 'Stil';
+
+  @override
+  String get documentCanvasOrder => 'Sıra';
+
+  @override
+  String get documentCanvasBringToFront => 'Öne getir';
+
+  @override
+  String get documentCanvasBringForward => 'Bir katman öne getir';
+
+  @override
+  String get documentCanvasSendBackward => 'Bir katman geri gönder';
+
+  @override
+  String get documentCanvasSendToBack => 'Arkaya gönder';
+
+  @override
+  String get documentCanvasAlign => 'Hizala';
+
+  @override
+  String get documentCanvasAlignLeft => 'Sola hizala';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Yatay ortala';
+
+  @override
+  String get documentCanvasAlignRight => 'Sağa hizala';
+
+  @override
+  String get documentCanvasAlignTop => 'Üste hizala';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Dikey ortala';
+
+  @override
+  String get documentCanvasAlignBottom => 'Alta hizala';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Yatay dağıt';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Dikey dağıt';
+
+  @override
+  String get documentCanvasGroup => 'Grupla';
+
+  @override
+  String get documentCanvasUngroup => 'Grubu çöz';
+
+  @override
+  String get documentCanvasLink => 'Bağlantı';
+
+  @override
+  String get documentCanvasEditPoints => 'Noktaları düzenle';
+
+  @override
+  String get documentCanvasLock => 'Kilitle';
+
+  @override
+  String get documentCanvasUnlock => 'Kilidi aç';
+
+  @override
+  String get documentCanvasStrokeColor => 'Çizgi rengi';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Arka plan rengi';
+
+  @override
+  String get documentCanvasColorTransparent => 'Saydam';
+
+  @override
+  String get documentCanvasOpacity => 'Opaklık';
+
+  @override
+  String get documentCanvasFill => 'Dolgu';
+
+  @override
+  String get documentCanvasSolid => 'Düz';
+
+  @override
+  String get documentCanvasFillHachure => 'Taramalı';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Çapraz tarama';
+
+  @override
+  String get documentCanvasFillZigzag => 'Zikzak';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Çizgi kalınlığı';
+
+  @override
+  String get documentCanvasWidthThin => 'İnce';
+
+  @override
+  String get documentCanvasWidthMedium => 'Orta';
+
+  @override
+  String get documentCanvasWidthBold => 'Kalın';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Çok kalın';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Çizgi stili';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Kesikli';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Noktalı';
+
+  @override
+  String get documentCanvasSloppiness => 'Çizim düzensizliği';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Mimar';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Sanatçı';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Karikatürist';
+
+  @override
+  String get documentCanvasEdges => 'Köşeler';
+
+  @override
+  String get documentCanvasSharp => 'Keskin';
+
+  @override
+  String get documentCanvasRound => 'Yuvarlak';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Çokgeni aç';
+
+  @override
+  String get documentCanvasArrowType => 'Ok türü';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Keskin dirsek';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Yuvarlak dirsek';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Başlangıç ucu';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Bitiş ucu';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Yok';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Çubuk';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Nokta';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Üçgen';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Üçgen çerçeve';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Daire';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Daire çerçeve';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Eşkenar dörtgen çerçeve';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Kargatırnağı: bir';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Kargatırnağı: çok';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Kargatırnağı: bir veya çok';
+
+  @override
+  String get documentCanvasFont => 'Yazı tipi';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'El yazısı';
+
+  @override
+  String get documentCanvasFontNormal => 'Normal';
+
+  @override
+  String get documentCanvasFontCode => 'Kod';
+
+  @override
+  String get documentCanvasFontSize => 'Yazı boyutu';
+
+  @override
+  String get documentCanvasSizeSmall => 'Küçük';
+
+  @override
+  String get documentCanvasSizeMedium => 'Orta';
+
+  @override
+  String get documentCanvasSizeLarge => 'Büyük';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Çok büyük';
+
+  @override
+  String get documentCanvasTextAlign => 'Metin hizalama';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Ortaya hizala';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Dikey ortaya hizala';
+
+  @override
+  String get documentCanvasLinkToElement => 'Bir öğeye bağla';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Bağlamak için bir öğeye tıklayın';
+
+  @override
+  String get documentCanvasLinkedElement => 'Bu tuvaldeki başka bir öğe';
+
+  @override
+  String get documentCanvasLinkEdit => 'Bağlantıyı düzenle';
+
+  @override
+  String get documentCanvasLinkRemove => 'Bağlantıyı kaldır';
+
+  @override
+  String get documentCanvasFindHint => 'Tuvalde bul';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Sonuç yok';
+
+  @override
+  String get documentCanvasFindPrevious => 'Önceki eşleşme';
+
+  @override
+  String get documentCanvasFindNext => 'Sonraki eşleşme';
+
+  @override
+  String get documentCanvasMinimap => 'Minimap';
+
+  @override
+  String get documentCanvasMinimapShow => 'Minimap\'i göster';
+
+  @override
+  String get documentCanvasMinimapHide => 'Minimap\'i gizle';
+
+  @override
+  String get documentCanvasExitZenMode => 'Zen modundan çık';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Sahip';
+
+  @override
+  String get documentRoleEditor => 'Düzenleyici';
+
+  @override
+  String get documentRoleViewer => 'Görüntüleyici';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Siz düzenlerken bu belge başka bir yerde değişti. Hangi sürümün saklanacağını seçin.';
+
+  @override
+  String get documentConflictKeepMine => 'Sürümümü koru';
+
+  @override
+  String get documentConflictLoadLatest => 'En son sürümü yükle';
+
+  @override
+  String get documentSaveFailed => 'Kaydedilmedi';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Başlık $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Vurgu kutusu';
+
+  @override
+  String get documentImagesFileType => 'Görseller';
+
+  @override
+  String get documentIconFileText => 'Belge';
+
+  @override
+  String get documentIconWorkflow => 'Akış';
+
+  @override
+  String get documentIconRocket => 'Yayın';
+
+  @override
+  String get documentIconLayers => 'Mimari';
+
+  @override
+  String get documentIconCode => 'Kod';
+
+  @override
+  String get documentIconTerminal => 'Terminal';
+
+  @override
+  String get documentIconCpu => 'Hesaplama';
+
+  @override
+  String get documentIconNetwork => 'Ağ';
+
+  @override
+  String get documentIconBug => 'Hata';
+
+  @override
+  String get documentIconShield => 'Güvenlik';
+
+  @override
+  String get documentIconKeyRound => 'Anahtarlar';
+
+  @override
+  String get documentIconCompass => 'Yol haritası';
+
+  @override
+  String get documentIconBookMarked => 'El kitabı';
+
+  @override
+  String get documentIconNotebookText => 'Notlar';
+
+  @override
+  String get documentIconLightbulb => 'Fikir';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Ajan';
+
+  @override
+  String get documentIconTarget => 'Hedef';
+
+  @override
+  String get documentIconFlag => 'Kilometre taşı';
+
+  @override
+  String get documentIconFlame => 'Popüler';
+
+  @override
+  String get documentIconTrophy => 'Kazanım';
+
+  @override
+  String get documentIconUsers => 'Ekip';
+
+  @override
+  String get documentIconFolder => 'Koleksiyon';
+
+  @override
+  String get documentIconGlobe => 'Herkese açık';
+
+  @override
+  String get triggerEventReviewBecameStale => 'İnceleme güncelliğini yitirdi';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Yeni commitler etkin bir PR incelemesini geçersiz kıldı.';
+
+  @override
+  String get reviewSeverityCritical => 'Kritik';
+
+  @override
+  String get reviewSeverityMajor => 'Büyük';
+
+  @override
+  String get reviewSeverityMinor => 'Küçük';
+
+  @override
+  String get reviewSeverityTrivial => 'Önemsiz';
+
+  @override
+  String get reviewSeverityInfo => 'Bilgi';
+
+  @override
+  String get reviewVerdictShip => 'Onayla';
+
+  @override
+  String get reviewVerdictHold => 'Beklet';
+
+  @override
+  String get reviewVerdictBlock => 'Engelle';
+
+  @override
+  String get reviewSuggestedChange => 'Önerilen değişiklik';
+
+  @override
+  String get reviewFilters => 'Filtreler';
+
+  @override
+  String get reviewClearFilters => 'Temizle';
+
+  @override
+  String get reviewFindingReply => 'Yanıtla';
 }

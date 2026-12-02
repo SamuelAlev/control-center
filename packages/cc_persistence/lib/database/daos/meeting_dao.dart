@@ -5,6 +5,7 @@ import 'package:cc_persistence/database/tables/meeting_decisions.dart';
 import 'package:cc_persistence/database/tables/meeting_speakers.dart';
 import 'package:cc_persistence/database/tables/meeting_transcript_segments.dart';
 import 'package:cc_persistence/database/tables/meetings.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
@@ -17,6 +18,7 @@ part 'meeting_dao.g.dart';
     MeetingActionItemsTable,
     MeetingDecisionsTable,
     MeetingSpeakersTable,
+    RebacTuplesTable,
   ],
 )
 /// Data access for meetings and their transcript segments.
@@ -106,10 +108,23 @@ class MeetingDao extends DatabaseAccessor<WorkspaceDatabase>
             ),
           );
 
-  /// Deletes a meeting by id, scoped to [workspaceId] (cascades to segments).
-  Future<void> deleteMeeting(String workspaceId, String id) => (delete(
-    meetingsTable,
-  )..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId))).go();
+  /// Deletes a meeting by id, scoped to [workspaceId] (cascades to segments
+  /// and ReBAC tuples).
+  Future<void> deleteMeeting(String workspaceId, String id) =>
+      transaction(() async {
+        final deleted = await (delete(meetingsTable)
+              ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
+            .go();
+        if (deleted > 0) {
+          await (delete(rebacTuplesTable)..where(
+                (t) =>
+                    t.workspaceId.equals(workspaceId) &
+                    t.objectType.equals('meeting') &
+                    t.objectId.equals(id),
+              ))
+              .go();
+        }
+      });
 
   /// Most segments one read of [segmentsAfter] returns.
   static const int segmentPageSize = 500;
@@ -567,6 +582,27 @@ class MeetingDao extends DatabaseAccessor<WorkspaceDatabase>
   Future<void> deleteDecision(String workspaceId, String id) => (delete(
     meetingDecisionsTable,
   )..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId))).go();
+
+  /// The meeting of decision [id] in [workspaceId], or null.
+  Future<String?> meetingOfDecision(String workspaceId, String id) =>
+      (select(meetingDecisionsTable)
+            ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
+          .map((row) => row.meetingId)
+          .getSingleOrNull();
+
+  /// The meeting of action item [id] in [workspaceId], or null.
+  Future<String?> meetingOfActionItem(String workspaceId, String id) =>
+      (select(meetingActionItemsTable)
+            ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
+          .map((row) => row.meetingId)
+          .getSingleOrNull();
+
+  /// The meeting of transcript segment [id] in [workspaceId], or null.
+  Future<String?> meetingOfSegment(String workspaceId, String id) =>
+      (select(meetingTranscriptSegmentsTable)
+            ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
+          .map((row) => row.meetingId)
+          .getSingleOrNull();
 
   // --- Diarized speakers -----------------------------------------------------
 

@@ -2896,6 +2896,35 @@ void main() {
     });
 
     test(
+      'the changes read records a branch switched outside the server',
+      () async {
+        final wt = await gitWorktreeWithOrigin('wt-agent-switch');
+        final isolated = isolatedFor(wt);
+        final svc = svcFor(wt, isolated);
+        // An agent or a terminal, not the checkout op.
+        await git(['checkout', '-q', '-b', 'fix/agent'], wt);
+
+        final grouped = await svc.repoChangesGrouped(
+          'ws',
+          'repo1',
+          spaceId: 'ch',
+        );
+
+        expect(grouped.branch, 'fix/agent');
+        expect(isolated.bySpace['ws:ch']!.single.branch, 'fix/agent');
+
+        await git(['checkout', '-q', '--detach'], wt);
+        final detached = await svc.repoChangesGrouped(
+          'ws',
+          'repo1',
+          spaceId: 'ch',
+        );
+        expect(detached.branch, '');
+        expect(isolated.bySpace['ws:ch']!.single.branch, '');
+      },
+    );
+
+    test(
       'checkout refuses a dirty tree that the other branch would overwrite',
       () async {
         final wt = await gitWorktreeWithOrigin('wt-dirty');

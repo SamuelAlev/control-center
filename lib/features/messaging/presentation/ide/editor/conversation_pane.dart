@@ -21,7 +21,6 @@ import 'package:control_center/features/messaging/presentation/widgets/space_inp
 import 'package:control_center/features/messaging/presentation/widgets/steering_queue_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/takeover_banner.dart';
 import 'package:control_center/features/messaging/presentation/widgets/visible_conversation_registrar.dart';
-import 'package:control_center/features/messaging/presentation/widgets/work/conversation_wake_strip.dart';
 import 'package:control_center/features/messaging/providers/composer_expanded_provider.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
@@ -175,10 +174,6 @@ class ConversationPane extends ConsumerWidget {
                 // composer's top edge, so it owns its own insets rather than
                 // being padded from here. Renders nothing when the
                 // conversation's queue is empty.
-                // What waits to wake an agent here (goal continuations,
-                // schedules, replies, limit resets, recoveries) and the
-                // steering a person's Stop held. Nothing when nothing waits.
-                ConversationWakeStrip(spaceId: spaceId, conversationId: convId),
                 SteeringQueueList(spaceId: spaceId, conversationId: convId),
                 ConversationPermissionPrompt(
                   spaceId: spaceId,
@@ -309,6 +304,14 @@ class ConversationPane extends ConsumerWidget {
           workspaceId: workspaceId,
           spaceId: spaceId,
           title: title,
+          // A thread works under the conversation it hangs off: one opened
+          // in a review stays read-only.
+          mode: ref.read(
+            conversationModeProvider((
+              spaceId: spaceId,
+              conversationId: anchor.conversationId,
+            )),
+          ),
           anchorMessageId: anchor.id,
         );
     onSelectConversation?.call(conv.id);

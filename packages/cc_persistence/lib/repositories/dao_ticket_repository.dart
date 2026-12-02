@@ -211,7 +211,7 @@ class DaoTicketRepository implements TicketRepository {
     TicketCollaborator collaborator,
   ) => _dao(
     workspaceId,
-  ).addCollaborator(_mapper.collaboratorToCompanion(collaborator));
+  ).addCollaborator(_mapper.collaboratorToTupleCompanion(workspaceId, collaborator));
 
   @override
   Future<void> removeCollaborator(
@@ -226,7 +226,7 @@ class DaoTicketRepository implements TicketRepository {
     String ticketId,
   ) => _dao(workspaceId)
       .watchCollaborators(ticketId)
-      .map((rows) => rows.map(_mapper.collaboratorFromRow).toList());
+      .map((rows) => rows.map(_mapper.collaboratorFromTuple).toList());
 
   @override
   Future<List<TicketCollaborator>> getCollaborators(
@@ -239,6 +239,6 @@ class DaoTicketRepository implements TicketRepository {
     String ticketId,
   ) async {
     final rows = await _dao(workspaceId).getCollaborators(ticketId);
-    return rows.map(_mapper.collaboratorFromRow).toList();
+    return rows.map(_mapper.collaboratorFromTuple).toList();
   }
 }

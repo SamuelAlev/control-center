@@ -1,7 +1,9 @@
 import 'package:cc_domain/features/mcp/domain/entities/mcp_server_definition.dart';
 import 'package:cc_domain/features/mcp/domain/repositories/mcp_server_definition_repository.dart';
+import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
 import 'package:cc_persistence/mappers/mcp_server_mapper.dart';
+import 'package:drift/drift.dart';
 
 const _mapper = McpServerMapper();
 
@@ -31,13 +33,43 @@ class DaoWorkspaceMcpServerRepository
 
   @override
   Future<void> save(McpServerDefinition definition) async {
-    final saved = await _dbs
-        .of(definition.workspaceId)
-        .mcpServerDao
-        .upsert(_mapper.toCompanion(definition));
-    if (!saved) {
-      throw const McpServerDefinitionException.nameTaken();
-    }
+    final db = _dbs.of(definition.workspaceId);
+    await db.transaction(() async {
+      final isNew = await db.mcpServerDao.byId(definition.id) == null;
+      final saved = await db.mcpServerDao.upsert(
+        _mapper.toCompanion(definition),
+      );
+      if (!saved) {
+        throw const McpServerDefinitionException.nameTaken();
+      }
+      if (!isNew) {
+        // Who owns and may call a server is set when it is added and changed
+        // through its grants. A later save (a new URL, a renamed server) must
+        // not put back a grant somebody took away or drop a second owner.
+        return;
+      }
+      final userId = definition.userId;
+      final personal = userId != null && userId.isNotEmpty;
+      Future<void> grant(String relation, String type, String id, String rel) =>
+          db.rebacDao.insertTupleIfAbsent(
+            RebacTuplesTableCompanion.insert(
+              workspaceId: definition.workspaceId,
+              objectType: 'mcp_server',
+              objectId: definition.id,
+              relation: relation,
+              subjectType: type,
+              subjectId: id,
+              subjectRelation: Value(rel),
+            ),
+          );
+      if (personal) {
+        await grant('owner', 'user', userId, '');
+        await grant('caller', 'user', userId, '');
+      } else {
+        await grant('owner', 'workspace', definition.workspaceId, 'admin');
+        await grant('caller', 'workspace', definition.workspaceId, 'member');
+      }
+    });
   }
 
   @override

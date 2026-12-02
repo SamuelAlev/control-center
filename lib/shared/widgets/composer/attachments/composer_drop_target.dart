@@ -9,7 +9,6 @@ import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/attachments/local_media.dart';
 import 'package:control_center/shared/widgets/composer/attachments/attachment_media.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
-import 'package:flutter/gestures.dart' show HitTestResult;
 import 'package:flutter/widgets.dart';
 import 'package:path/path.dart' as p;
 import 'package:super_clipboard/super_clipboard.dart'
@@ -20,13 +19,17 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 @immutable
 class ComposerDrop {
   /// Creates a [ComposerDrop].
-  const ComposerDrop({this.attachments = const [], this.text});
+  const ComposerDrop({this.attachments = const [], this.text, this.position});
 
   /// Files and pictures to attach.
   final List<ComposerAttachment> attachments;
 
   /// Plain text dropped with nothing else — inserted at the caret.
   final String? text;
+
+  /// Where it was let go, in the drop target's own coordinates. For a target
+  /// where the spot matters (a board); a composer ignores it.
+  final Offset? position;
 
   /// Whether the drop carried nothing usable.
   bool get isEmpty => attachments.isEmpty && (text == null || text!.isEmpty);
@@ -123,62 +126,27 @@ class _ComposerDropTargetState extends State<ComposerDropTarget> {
 
   Future<void> _onHostDrop(HostDropEvent event) async {
     _disarm();
-    if (!widget.enabled || !_containsHostPoint(event.viewId, event.position)) {
+    if (!widget.enabled || !mounted) {
       return;
     }
-    final drop = await _readHostDrop(event);
+    final position = HostFileDrop.localPositionInContext(
+      context,
+      event.viewId,
+      event.position,
+    );
+    if (position == null) {
+      return;
+    }
+    final drop = await _readHostDrop(event, position);
     if (!mounted || drop.isEmpty) {
       return;
     }
     await widget.onDrop(drop);
   }
 
-  /// Whether [position], reported in view [viewId], is inside this composer.
-  ///
-  /// The view check is what keeps a drag over a HUD panel from lighting up the
-  /// composer in the main window: both report positions in their own view's
-  /// coordinates, which overlap numerically. A host that could not resolve a
-  /// view id sends -1, and the check is skipped rather than failing closed —
-  /// no drop at all is worse than a rare false positive on a window that has no
-  /// composer in it.
-  ///
-  /// The bounds check alone is not enough: every conversation tab keeps its
-  /// composer laid out behind an `IndexedStack`, at the same place on screen,
-  /// so a drop on the visible one matched all of them and the screenshot
-  /// turned up in every open conversation's draft. A hit test through the view
-  /// answers "is this composer what the pointer is actually on" — hidden tabs
-  /// and anything covered by a dialog never make the path.
-  bool _containsHostPoint(int viewId, Offset position) {
-    if (!mounted) {
-      return false;
-    }
-    final ownViewId = View.of(context).viewId;
-    if (viewId >= 0 && ownViewId != viewId) {
-      return false;
-    }
-    final box = context.findRenderObject() as RenderBox?;
-    if (box == null || !box.attached || !box.hasSize) {
-      return false;
-    }
-    if (!box.paintBounds.contains(box.globalToLocal(position))) {
-      return false;
-    }
-    final result = HitTestResult();
-    WidgetsBinding.instance.hitTestInView(result, position, ownViewId);
-    return result.path.any((entry) {
-      final target = entry.target;
-      for (
-        RenderObject? node = target is RenderObject ? target : null;
-        node != null;
-        node = node.parent
-      ) {
-        if (identical(node, box)) {
-          return true;
-        }
-      }
-      return false;
-    });
-  }
+  bool _containsHostPoint(int viewId, Offset position) =>
+      mounted &&
+      HostFileDrop.localPositionInContext(context, viewId, position) != null;
 
   // Plugin lane (everything else).
 
@@ -188,7 +156,7 @@ class _ComposerDropTargetState extends State<ComposerDropTarget> {
       for (final item in event.session.items)
         if (item.dataReader != null) item.dataReader!,
     ];
-    final drop = await _readDrop(readers);
+    final drop = await _readDrop(readers, event.position.local);
     if (!mounted) {
       return;
     }
@@ -205,6 +173,28 @@ class _ComposerDropTargetState extends State<ComposerDropTarget> {
   @override
   Widget build(BuildContext context) {
     final ds = context.designSystem ?? DesignSystemTokens.light();
+    final content = Stack(
+      children: [
+        widget.child,
+        if (_armed && widget.enabled)
+          Positioned.fill(
+            // The affordance must never eat the drop it is advertising.
+            child: IgnorePointer(
+              child: _DropAffordance(
+                tokens: ds,
+                insets: widget.insets,
+                over: _inside,
+              ),
+            ),
+          ),
+      ],
+    );
+    if (HostFileDrop.isSupported) {
+      return MetaData(
+        behavior: HitTestBehavior.opaque,
+        child: content,
+      );
+    }
     return DropMonitor(
       formats: Formats.standardFormats,
       // Opaque so the monitor answers for the composer's whole box, gutter
@@ -232,22 +222,7 @@ class _ComposerDropTargetState extends State<ComposerDropTarget> {
         onDropOver: (_) =>
             widget.enabled ? DropOperation.copy : DropOperation.none,
         onPerformDrop: _perform,
-        child: Stack(
-          children: [
-            widget.child,
-            if (_armed && widget.enabled)
-              Positioned.fill(
-                // The affordance must never eat the drop it is advertising.
-                child: IgnorePointer(
-                  child: _DropAffordance(
-                    tokens: ds,
-                    insets: widget.insets,
-                    over: _inside,
-                  ),
-                ),
-              ),
-          ],
-        ),
+        child: content,
       ),
     );
   }
@@ -415,7 +390,7 @@ bool _sessionMayCarryFiles(DropSession session) {
 ///
 /// Local paths are read by the bounded upload service after insertion; web
 /// drops without paths carry bytes in the draft instead.
-Future<ComposerDrop> _readHostDrop(HostDropEvent event) async {
+Future<ComposerDrop> _readHostDrop(HostDropEvent event, Offset position) async {
   final attachments = <ComposerAttachment>[];
   for (final path in event.paths) {
     final name = p.basename(path);
@@ -444,7 +419,7 @@ Future<ComposerDrop> _readHostDrop(HostDropEvent event) async {
       ),
     );
   }
-  return ComposerDrop(attachments: attachments);
+  return ComposerDrop(attachments: attachments, position: position);
 }
 
 /// Turns drop-session readers into composer attachments.
@@ -453,7 +428,10 @@ Future<ComposerDrop> _readHostDrop(HostDropEvent event) async {
 /// a file dragged out of Finder ALSO offers its name as plain text, so testing
 /// for text first turns every file drop into a paste of the string
 /// "report.pdf".
-Future<ComposerDrop> _readDrop(List<DataReader> readers) async {
+Future<ComposerDrop> _readDrop(
+  List<DataReader> readers,
+  Offset position,
+) async {
   final attachments = <ComposerAttachment>[];
   String? text;
   for (final item in readers) {
@@ -476,7 +454,7 @@ Future<ComposerDrop> _readDrop(List<DataReader> readers) async {
       text = await readHostValue(item, Formats.plainText);
     }
   }
-  return ComposerDrop(attachments: attachments, text: text);
+  return ComposerDrop(attachments: attachments, text: text, position: position);
 }
 
 /// Reads one dropped file. Never turn a failed transfer into a client path.

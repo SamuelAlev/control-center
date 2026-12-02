@@ -82,6 +82,8 @@ class ReviewFindingActionBar extends StatelessWidget {
     required this.canComment,
     required this.onFix,
     required this.onComment,
+    this.showReply = false,
+    this.onToggleReply,
     this.pending,
   });
 
@@ -105,6 +107,12 @@ class ReviewFindingActionBar extends StatelessWidget {
 
   /// Posts the finding to the pull request.
   final VoidCallback onComment;
+
+  /// Whether the inline reply composer is currently expanded.
+  final bool showReply;
+
+  /// Toggles the inline reply composer when provided.
+  final VoidCallback? onToggleReply;
 
   @override
   Widget build(BuildContext context) {
@@ -137,6 +145,16 @@ class ReviewFindingActionBar extends StatelessWidget {
             icon: AppIcons.messageSquarePlus,
             child: Text(l10n.comment),
           ),
+        if (onToggleReply != null) ...[
+          const SizedBox(width: AppSpacing.xs),
+          CcButton(
+            size: CcButtonSize.sm,
+            variant: showReply ? CcButtonVariant.secondary : CcButtonVariant.ghost,
+            onPressed: onToggleReply,
+            icon: AppIcons.messageSquare,
+            child: Text(l10n.reviewFindingReply),
+          ),
+        ],
         const Spacer(),
         // The status verbs sit apart from the action verbs: Fix and Comment do
         // something to the CODE, these say what happened to the FINDING. They

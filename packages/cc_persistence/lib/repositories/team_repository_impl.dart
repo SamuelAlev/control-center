@@ -7,10 +7,10 @@ import 'package:cc_persistence/mappers/team_mappers.dart';
 
 /// Drift-backed implementation of [TeamRepository].
 ///
-/// Teams and their membership rows live in the workspace's own database file. A
-/// team id or a `(teamId, agentId)` pair therefore resolves only inside the
-/// workspace it is looked up in, which is why every method takes one — a team
-/// membership can never straddle two workspaces.
+/// Teams and their ReBAC-backed membership tuples live in the workspace's own
+/// database file. A team id or a `(teamId, agentId)` pair therefore resolves
+/// only inside the workspace it is looked up in, which is why every method
+/// takes one — a team membership can never straddle two workspaces.
 class TeamRepositoryImpl implements TeamRepository {
   /// Creates a [TeamRepositoryImpl] over the per-workspace databases.
   TeamRepositoryImpl(this._dbs);
@@ -52,7 +52,7 @@ class TeamRepositoryImpl implements TeamRepository {
 
   @override
   Future<void> addMember(String workspaceId, TeamMember member) =>
-      _dao(workspaceId).addMember(teamMemberToCompanion(member));
+      _dao(workspaceId).addMember(teamMemberToTupleCompanion(workspaceId, member));
 
   @override
   Future<void> removeMember(
@@ -64,13 +64,13 @@ class TeamRepositoryImpl implements TeamRepository {
   @override
   Future<List<TeamMember>> membersOf(String workspaceId, String teamId) async {
     final rows = await _dao(workspaceId).membersOf(teamId);
-    return rows.map(teamMemberFromRow).toList();
+    return rows.map(teamMemberFromTuple).toList();
   }
 
   @override
   Stream<List<TeamMember>> watchMembersOf(String workspaceId, String teamId) {
     return _dao(workspaceId)
         .watchMembersOf(teamId)
-        .map((rows) => rows.map(teamMemberFromRow).toList());
+        .map((rows) => rows.map(teamMemberFromTuple).toList());
   }
 }

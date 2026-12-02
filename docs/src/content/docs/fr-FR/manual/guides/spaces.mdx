@@ -1,8 +1,8 @@
 ---
 title: Utiliser les espaces
-description: Créez des espaces, définissez leur mode, gérez les participants et l’autonomie, et ouvrez des conversations et des fils.
+description: Créez des espaces, définissez le mode d’une conversation, gérez les participants et l’autonomie, et ouvrez des conversations et des fils.
 slug: fr-FR/manuel/guides/espaces
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Ce guide vous montre comment utiliser les espaces. Un **espace** est la surface
@@ -45,9 +45,9 @@ n’importe lequel d’entre eux avec `/skill:<repo>:<name>`. Voir
 La surface se trouve à l’adresse `/workspaces/<id>/spaces`, et un espace donné à
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Définir le mode de l’espace
+## Définir le mode d’une conversation
 
-Un nouvel espace démarre dans le mode par défaut. Changez-le depuis le **menu
+Une nouvelle conversation démarre dans le mode par défaut. Changez-le depuis le **menu
 déroulant des modes**, à l’extrême gauche de la barre d’outils du compositeur —
 ni depuis la boîte de dialogue de création (qui n’a pas de champ de mode), ni
 depuis l’en-tête de l’espace.
@@ -62,11 +62,9 @@ Shift+Tab bascule entre le mode plan et le mode agent sans ouvrir le menu
 déroulant.
 
 Un quatrième mode, **review**, existe mais n’est pas proposé dans le menu
-déroulant — il est appliqué automatiquement aux espaces de revue de PR.
+déroulant — il est appliqué automatiquement aux conversations de revue d’une demande de tirage.
 
-Le mode est stocké sur l’espace : un même agent peut donc être en mode plan dans
-un espace et en mode agent dans un autre. Toutes les conversations d’un espace
-partagent le mode de cet espace.
+Le mode est stocké sur la conversation : un même agent peut donc être en mode plan dans une conversation et en mode agent dans une autre, au sein d’un même espace. Le menu déroulant ne modifie que la conversation dont vous utilisez le compositeur.
 
 :::caution[Surveillez le badge d’application du mode]
 Un badge apparaît à côté du menu déroulant des modes lorsque les agents de
@@ -114,8 +112,8 @@ plus d’une. **Nouvelle conversation** se trouve dans le menu de nouvel onglet 
 l’éditeur et crée une conversation sans titre, sans demande de titre — l’agent Content synthesizer la nomme d’après le premier message. Utilisez-en une pour mener un
 travail parallèle avec le même agent et le même arbre de travail.
 
-Chaque conversation conserve son propre historique de messages et ses propres
-sessions d’agent, tout en partageant les arbres de travail et le mode de
+Chaque conversation conserve son propre historique de messages, ses propres
+sessions d’agent et son propre mode, tout en partageant les arbres de travail de
 l’espace. Fermer un onglet le masque ; **Archiver la conversation** (ligne de la
 barre latérale ou menu contextuel de l’onglet de chat) n’archive que cette
 conversation.

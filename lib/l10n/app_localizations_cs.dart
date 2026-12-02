@@ -5198,9 +5198,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get superseded => 'Nahrazeno';
 
   @override
-  String get synced => 'Synchronizováno';
-
-  @override
   String get systemDefault => 'Systémové výchozí';
 
   @override
@@ -7647,6 +7644,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get requiredByCodeOwners => 'Vyžadováno code owners';
 
   @override
+  String get codeOwnerOfFile => 'Jste code owner tohoto souboru';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'Jen soubory, jejichž jsem code owner';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'přes $login';
   }
@@ -8718,6 +8721,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get ideCloseTab => 'Zavřít kartu';
 
   @override
+  String get ideReopenClosedTab => 'Znovu otevřít zavřenou kartu';
+
+  @override
   String get ideSplitEditor => 'Rozdělit editor';
 
   @override
@@ -9127,6 +9133,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get folderName => 'Název složky';
 
   @override
+  String get spaceFolderNone => 'Bez složky';
+
+  @override
+  String get spaceFolderField => 'Složka';
+
+  @override
   String get renameSpaceFolder => 'Přejmenovat složku';
 
   @override
@@ -9455,6 +9467,30 @@ class AppLocalizationsCs extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Odebrat $name z tohoto pracovního prostoru? Okamžitě ztratí přístup.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name je jediným vlastníkem $count dokumentů. Vyberte, kdo je převezme.',
+      many:
+          '$name je jediným vlastníkem $count dokumentů. Vyberte, kdo je převezme.',
+      few:
+          '$name je jediným vlastníkem $count dokumenty. Vyberte, kdo je převezme.',
+      one:
+          '$name je jediným vlastníkem jednoho dokumentu. Vyberte, kdo ho převezme.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Nový vlastník';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Nepodařilo se zjistit, co tento člen vlastní.';
 
   @override
   String get transferOwnershipAction => 'Přenést vlastnictví';
@@ -14910,67 +14946,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Podporuje úsilí uvažování';
-
-  @override
-  String get profileDeliveryMetrics => 'Metriky doručování';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'Analyzované PR: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Míra sloučení';
-
-  @override
-  String get profileReviewCoverage => 'Pokrytí kontrolami';
-
-  @override
-  String get profilePrSize => 'Velikost PR';
-
-  @override
-  String get profileTimeToMerge => 'Doba do sloučení';
-
-  @override
-  String get profileMergeTimeTrend => 'Trend doby sloučení';
-
-  @override
-  String get profileWeeklyMedian => 'Týdenní medián, logaritmická stupnice';
-
-  @override
-  String get profilePrOpeningPattern => 'Den v týdnu × hodina, místní čas';
-
-  @override
-  String get profileFirstReview => 'Doba do první kontroly';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Percentily používají omezený vzorek dostupných požadavků na přijetí změn.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count řádků';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count h';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days d $hours h';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22230,4 +22205,852 @@ class AppLocalizationsCs extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Vrátit na verzi $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Probuzení';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count probuzení',
+      few: '$count probuzení',
+      one: '1 probuzení',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pozdržených',
+      few: '$count pozdržená',
+      one: '1 pozdržené',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Probuzeno: $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nálezů',
+      few: '$count nálezy',
+      one: '1 nález',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count chyb',
+      few: '$count chyby',
+      one: '1 chyba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count otevřených';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status — $actor';
+  }
+
+  @override
+  String get documents => 'Dokumenty';
+
+  @override
+  String get documentsRecent => 'Nedávné';
+
+  @override
+  String get documentsMine => 'Moje dokumenty';
+
+  @override
+  String get documentsSharedWithMe => 'Sdíleno se mnou';
+
+  @override
+  String get documentsRecentlyDeleted => 'Nedávno smazané';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Nový dokument';
+
+  @override
+  String get documentsNewCanvas => 'Nové plátno';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Připnuté';
+
+  @override
+  String get documentsKindText => 'Text';
+
+  @override
+  String get documentsKindCanvas => 'Plátno';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Sdílet';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Smazat';
+
+  @override
+  String get documentRestore => 'Obnovit';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Upravit';
+
+  @override
+  String get documentEditorSplit => 'Rozdělit';
+
+  @override
+  String get documentEditorPreview => 'Náhled';
+
+  @override
+  String get documentSaving => 'Ukládání…';
+
+  @override
+  String get documentSaved => 'Uloženo';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Vybrat';
+
+  @override
+  String get documentCanvasToolHand => 'Ruka';
+
+  @override
+  String get documentCanvasToolDraw => 'Kreslit';
+
+  @override
+  String get documentCanvasToolEraser => 'Guma';
+
+  @override
+  String get documentCanvasToolArrow => 'Šipka';
+
+  @override
+  String get documentCanvasToolText => 'Text';
+
+  @override
+  String get documentCanvasToolRectangle => 'Obdélník';
+
+  @override
+  String get documentCanvasToolEllipse => 'Elipsa';
+
+  @override
+  String get documentCanvasToolDiamond => 'Kosočtverec';
+
+  @override
+  String get documentCanvasToolLine => 'Čára';
+
+  @override
+  String get documentCanvasToolLaser => 'Laserové ukazovátko';
+
+  @override
+  String get documentCanvasToolLock => 'Ponechat nástroj aktivní po nakreslení';
+
+  @override
+  String get documentCanvasMoreTools => 'Další nástroje';
+
+  @override
+  String get documentCanvasMoreActions => 'Další akce';
+
+  @override
+  String get documentCanvasStyle => 'Styl';
+
+  @override
+  String get documentCanvasOrder => 'Pořadí';
+
+  @override
+  String get documentCanvasBringToFront => 'Přenést nahoru';
+
+  @override
+  String get documentCanvasBringForward => 'Posunout výš';
+
+  @override
+  String get documentCanvasSendBackward => 'Posunout níž';
+
+  @override
+  String get documentCanvasSendToBack => 'Přenést dozadu';
+
+  @override
+  String get documentCanvasAlign => 'Zarovnat';
+
+  @override
+  String get documentCanvasAlignLeft => 'Zarovnat vlevo';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Vycentrovat vodorovně';
+
+  @override
+  String get documentCanvasAlignRight => 'Zarovnat vpravo';
+
+  @override
+  String get documentCanvasAlignTop => 'Zarovnat nahoru';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Vycentrovat svisle';
+
+  @override
+  String get documentCanvasAlignBottom => 'Zarovnat dolů';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Rozmístit vodorovně';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Rozmístit svisle';
+
+  @override
+  String get documentCanvasGroup => 'Seskupit';
+
+  @override
+  String get documentCanvasUngroup => 'Zrušit seskupení';
+
+  @override
+  String get documentCanvasLink => 'Odkaz';
+
+  @override
+  String get documentCanvasEditPoints => 'Upravit body';
+
+  @override
+  String get documentCanvasLock => 'Zamknout';
+
+  @override
+  String get documentCanvasUnlock => 'Odemknout';
+
+  @override
+  String get documentCanvasStrokeColor => 'Barva obrysu';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Barva pozadí';
+
+  @override
+  String get documentCanvasColorTransparent => 'Průhledná';
+
+  @override
+  String get documentCanvasOpacity => 'Neprůhlednost';
+
+  @override
+  String get documentCanvasFill => 'Výplň';
+
+  @override
+  String get documentCanvasSolid => 'Plná';
+
+  @override
+  String get documentCanvasFillHachure => 'Šrafování';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Křížové šrafování';
+
+  @override
+  String get documentCanvasFillZigzag => 'Cikcak';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Tloušťka čáry';
+
+  @override
+  String get documentCanvasWidthThin => 'Tenká';
+
+  @override
+  String get documentCanvasWidthMedium => 'Střední';
+
+  @override
+  String get documentCanvasWidthBold => 'Tlustá';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Extra tlustá';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Styl čáry';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Čárkovaná';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Tečkovaná';
+
+  @override
+  String get documentCanvasSloppiness => 'Rukopisnost';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Architekt';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Umělec';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Karikaturista';
+
+  @override
+  String get documentCanvasEdges => 'Rohy';
+
+  @override
+  String get documentCanvasSharp => 'Ostré';
+
+  @override
+  String get documentCanvasRound => 'Zaoblené';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Rozlomit mnohoúhelník';
+
+  @override
+  String get documentCanvasArrowType => 'Typ šipky';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Ostrý zalomený';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Zaoblený zalomený';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Začátek šipky';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Konec šipky';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Žádný';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Úsečka';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Tečka';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Trojúhelník';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Trojúhelník (obrys)';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Kruh';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Kruh (obrys)';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Kosočtverec (obrys)';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: jeden';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: více';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Crow\'s foot: jeden nebo více';
+
+  @override
+  String get documentCanvasFont => 'Písmo';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Ručně psané';
+
+  @override
+  String get documentCanvasFontNormal => 'Normální';
+
+  @override
+  String get documentCanvasFontCode => 'Kód';
+
+  @override
+  String get documentCanvasFontSize => 'Velikost písma';
+
+  @override
+  String get documentCanvasSizeSmall => 'Malá';
+
+  @override
+  String get documentCanvasSizeMedium => 'Střední';
+
+  @override
+  String get documentCanvasSizeLarge => 'Velká';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Extra velká';
+
+  @override
+  String get documentCanvasTextAlign => 'Zarovnání textu';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Na střed';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Vycentrovat svisle';
+
+  @override
+  String get documentCanvasLinkToElement => 'Odkaz na prvek';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Klikněte na prvek, na který má odkaz vést';
+
+  @override
+  String get documentCanvasLinkedElement => 'Jiný prvek na této tabuli';
+
+  @override
+  String get documentCanvasLinkEdit => 'Upravit odkaz';
+
+  @override
+  String get documentCanvasLinkRemove => 'Odebrat odkaz';
+
+  @override
+  String get documentCanvasFindHint => 'Hledat na tabuli';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current z $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Žádné výsledky';
+
+  @override
+  String get documentCanvasFindPrevious => 'Předchozí shoda';
+
+  @override
+  String get documentCanvasFindNext => 'Další shoda';
+
+  @override
+  String get documentCanvasMinimap => 'Minimapa';
+
+  @override
+  String get documentCanvasMinimapShow => 'Zobrazit minimapu';
+
+  @override
+  String get documentCanvasMinimapHide => 'Skrýt minimapu';
+
+  @override
+  String get documentCanvasExitZenMode => 'Ukončit zen režim';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Vlastník';
+
+  @override
+  String get documentRoleEditor => 'Editor';
+
+  @override
+  String get documentRoleViewer => 'Čtenář';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Tento dokument se během vaší úpravy změnil jinde. Vyberte, kterou verzi chcete ponechat.';
+
+  @override
+  String get documentConflictKeepMine => 'Ponechat moji verzi';
+
+  @override
+  String get documentConflictLoadLatest => 'Načíst nejnovější verzi';
+
+  @override
+  String get documentSaveFailed => 'Neuloženo';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Nadpis $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Zvýraznění';
+
+  @override
+  String get documentImagesFileType => 'Obrázky';
+
+  @override
+  String get documentIconFileText => 'Dokument';
+
+  @override
+  String get documentIconWorkflow => 'Postup';
+
+  @override
+  String get documentIconRocket => 'Spuštění';
+
+  @override
+  String get documentIconLayers => 'Architektura';
+
+  @override
+  String get documentIconCode => 'Kód';
+
+  @override
+  String get documentIconTerminal => 'Terminál';
+
+  @override
+  String get documentIconCpu => 'Výpočet';
+
+  @override
+  String get documentIconNetwork => 'Síť';
+
+  @override
+  String get documentIconBug => 'Chyba';
+
+  @override
+  String get documentIconShield => 'Bezpečnost';
+
+  @override
+  String get documentIconKeyRound => 'Klíče';
+
+  @override
+  String get documentIconCompass => 'Plán';
+
+  @override
+  String get documentIconBookMarked => 'Příručka';
+
+  @override
+  String get documentIconNotebookText => 'Poznámky';
+
+  @override
+  String get documentIconLightbulb => 'Nápad';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Agent';
+
+  @override
+  String get documentIconTarget => 'Cíl';
+
+  @override
+  String get documentIconFlag => 'Milník';
+
+  @override
+  String get documentIconFlame => 'Populární';
+
+  @override
+  String get documentIconTrophy => 'Úspěch';
+
+  @override
+  String get documentIconUsers => 'Tým';
+
+  @override
+  String get documentIconFolder => 'Složka';
+
+  @override
+  String get documentIconGlobe => 'Veřejné';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Recenze zastarala';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Nové commity zneplatnily aktivní recenzi PR.';
+
+  @override
+  String get reviewSeverityCritical => 'Kritická';
+
+  @override
+  String get reviewSeverityMajor => 'Závažná';
+
+  @override
+  String get reviewSeverityMinor => 'Menší';
+
+  @override
+  String get reviewSeverityTrivial => 'Triviální';
+
+  @override
+  String get reviewSeverityInfo => 'Informace';
+
+  @override
+  String get reviewVerdictShip => 'Schválit';
+
+  @override
+  String get reviewVerdictHold => 'Pozdržet';
+
+  @override
+  String get reviewVerdictBlock => 'Blokovat';
+
+  @override
+  String get reviewSuggestedChange => 'Navržená změna';
+
+  @override
+  String get reviewFilters => 'Filtry';
+
+  @override
+  String get reviewClearFilters => 'Vymazat';
+
+  @override
+  String get reviewFindingReply => 'Odpovědět';
 }

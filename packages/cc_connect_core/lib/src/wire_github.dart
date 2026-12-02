@@ -12,6 +12,16 @@ const int connectMaxReviewCommentsPerRequest = 25;
 /// `POST /v1/github/review_comments`.
 const int connectMaxReviewCommentBodyLength = 32768;
 
+/// Maximum request size accepted by `POST /v1/github/review`.
+const int connectMaxReviewRequestBytes = 1024 * 1024;
+
+/// Maximum number of inline comments one `POST /v1/github/review` carries.
+const int connectMaxReviewCommentsPerReview = 100;
+
+/// Maximum length of the summary body of a `POST /v1/github/review`. Below
+/// GitHub's own limit, so the attribution Connect adds always fits.
+const int connectMaxReviewBodyLength = 60000;
+
 /// Whose token a `/v1/github/scope` mint is.
 enum GitHubMintActor {
   /// A one-repository child of the person's own user token
@@ -171,7 +181,8 @@ final class GitHubScopedToken {
       ],
       permissions: {
         if (permissions is Map)
-          for (final e in permissions.entries) e.key as String: e.value as String,
+          for (final e in permissions.entries)
+            e.key as String: e.value as String,
       },
     );
   }
@@ -630,6 +641,204 @@ final class GitHubReviewCommentsResponse {
   /// The wire body.
   Map<String, Object?> toJson() => {
     'results': [for (final r in results) r.toJson()],
+    if (updatedSeal.isNotEmpty) 'updated_seal': updatedSeal,
+  };
+}
+
+/// What a review submitted through `POST /v1/github/review` says. There is no
+/// approval: the shared App's bot never approves a pull request.
+enum GitHubReviewEvent {
+  /// A review that only comments.
+  comment('COMMENT'),
+
+  /// A review that requests changes.
+  requestChanges('REQUEST_CHANGES');
+
+  const GitHubReviewEvent(this.wire);
+
+  /// The wire spelling, which is GitHub's own.
+  final String wire;
+
+  /// Parses a wire value; null when unknown (`APPROVE` included).
+  static GitHubReviewEvent? fromWire(Object? wire) {
+    for (final event in values) {
+      if (event.wire == wire) {
+        return event;
+      }
+    }
+    return null;
+  }
+}
+
+/// `POST /v1/github/review`: submits one pull-request review (a summary body,
+/// its inline comments and a verdict that is never an approval) through the
+/// shared App's bot, bounded by the caller's seal.
+final class GitHubReviewRequest {
+  /// Creates the request.
+  const GitHubReviewRequest({
+    required this.seal,
+    required this.workspaceId,
+    required this.repoId,
+    required this.repoOwner,
+    required this.repoName,
+    required this.prNumber,
+    required this.event,
+    required this.body,
+    this.comments = const [],
+  });
+
+  /// Parses and validates the request; throws [FormatException].
+  factory GitHubReviewRequest.fromJson(Map<String, Object?> json) {
+    final seal = json['seal'];
+    final workspace = json['workspace_id'];
+    final repoId = json['repo_id'];
+    final owner = json['repo_owner'];
+    final name = json['repo_name'];
+    final prNumber = json['pr_number'];
+    final event = GitHubReviewEvent.fromWire(json['event']);
+    final body = json['body'];
+    final rawComments = json['comments'] ?? const <Object?>[];
+    if (seal is! String ||
+        seal.isEmpty ||
+        workspace is! String ||
+        !isWorkspaceScope(workspace) ||
+        repoId is! int ||
+        repoId <= 0 ||
+        owner is! String ||
+        !isGitHubSegment(owner) ||
+        name is! String ||
+        !isGitHubSegment(name) ||
+        prNumber is! int ||
+        prNumber <= 0 ||
+        event == null ||
+        body is! String ||
+        body.trim().isEmpty ||
+        body.length > connectMaxReviewBodyLength ||
+        rawComments is! List ||
+        rawComments.length > connectMaxReviewCommentsPerReview) {
+      throw const FormatException('github review');
+    }
+    return GitHubReviewRequest(
+      seal: seal,
+      workspaceId: workspace,
+      repoId: repoId,
+      repoOwner: owner,
+      repoName: name,
+      prNumber: prNumber,
+      event: event,
+      body: body,
+      comments: [
+        for (final item in rawComments) GitHubReviewCommentInput.fromJson(item),
+      ],
+    );
+  }
+
+  /// The accountable human's GitHub seal.
+  final String seal;
+
+  /// The workspace the seal belongs to.
+  final String workspaceId;
+
+  /// The numeric repository id (from the linked repo record).
+  final int repoId;
+
+  /// The repository owner login.
+  final String repoOwner;
+
+  /// The repository name.
+  final String repoName;
+
+  /// Pull request number.
+  final int prNumber;
+
+  /// What the review says.
+  final GitHubReviewEvent event;
+
+  /// Raw summary body (Connect neutralizes mentions and adds attribution).
+  final String body;
+
+  /// The review's inline comments; may be empty.
+  final List<GitHubReviewCommentInput> comments;
+
+  /// The wire body.
+  Map<String, Object?> toJson() => {
+    'seal': seal,
+    'workspace_id': workspaceId,
+    'repo_id': repoId,
+    'repo_owner': repoOwner,
+    'repo_name': repoName,
+    'pr_number': prNumber,
+    'event': event.wire,
+    'body': body,
+    'comments': [for (final c in comments) c.toJson()],
+  };
+}
+
+/// What became of a review submitted through `POST /v1/github/review`.
+enum GitHubReviewStatus {
+  /// Submitted to GitHub as the App bot.
+  posted('posted'),
+
+  /// GitHub refused the review as unprocessable (422) and nothing was
+  /// posted: typically an inline comment anchored outside the pull request's
+  /// diff. The caller may submit it again without inline comments.
+  unprocessable('unprocessable');
+
+  const GitHubReviewStatus(this.wire);
+
+  /// The wire spelling.
+  final String wire;
+
+  /// Parses a wire value; null when unknown.
+  static GitHubReviewStatus? fromWire(Object? wire) {
+    for (final status in values) {
+      if (status.wire == wire) {
+        return status;
+      }
+    }
+    return null;
+  }
+}
+
+/// The answer to [GitHubReviewRequest].
+final class GitHubReviewResponse {
+  /// Creates the response.
+  const GitHubReviewResponse({
+    required this.status,
+    this.reviewId,
+    this.updatedSeal = '',
+  });
+
+  /// Parses the response; throws [FormatException].
+  factory GitHubReviewResponse.fromJson(Map<String, Object?> json) {
+    final status = GitHubReviewStatus.fromWire(json['status']);
+    final reviewId = json['review_id'];
+    final updated = json['updated_seal'];
+    if (status == null ||
+        (reviewId != null && reviewId is! int) ||
+        (updated != null && updated is! String)) {
+      throw const FormatException('github review response');
+    }
+    return GitHubReviewResponse(
+      status: status,
+      reviewId: reviewId as int?,
+      updatedSeal: updated as String? ?? '',
+    );
+  }
+
+  /// What became of the review.
+  final GitHubReviewStatus status;
+
+  /// GitHub's review id when [status] is [GitHubReviewStatus.posted].
+  final int? reviewId;
+
+  /// A rotated parent seal the server must persist, when refreshed on the way.
+  final String updatedSeal;
+
+  /// The wire body.
+  Map<String, Object?> toJson() => {
+    'status': status.wire,
+    if (reviewId != null) 'review_id': reviewId,
     if (updatedSeal.isNotEmpty) 'updated_seal': updatedSeal,
   };
 }

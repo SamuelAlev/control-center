@@ -2,7 +2,7 @@
 title: Usa la revisione basata sull'IA
 description: Esegui la pipeline pr_review su una PR, leggi i rilievi e il verdetto, poi pubblica la revisione su GitHub.
 slug: it-IT/manuale/guide/revisione-ia
-sourceHash: 0a944db246f577f4a38912383da42303e1c1ff3c
+sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
 ---
 
 Questa guida mostra come far revisionare una pull request agli agenti revisori e
@@ -117,21 +117,9 @@ la pubblica su GitHub.
 1. Nella scheda **Revisione**, attendi che compaia **Pubblica su GitHub**
 2. Premi **Pubblica su GitHub**
 
-Control Center invia **una sola** revisione GitHub. I rilievi già risolti o
-scartati vengono saltati. Il pulsante include ogni rilievo ancora aperto e, con
-**Ship**, invia `APPROVE`. (Lo strumento MCP `publish_review_to_github` usa
-come impostazione predefinita solo i rilievi confermati dai pari e non approva
-mai: pubblica come automazione, quindi lì `approve_on_ship` non ha effetto. Questa
-pubblicazione automatica è inviata dal bot, tranne che sull'app condivisa Control
-Center Connect quando l'operatore di Connect non ha elencato questa installazione:
-allora parte con l'accesso GitHub personale della persona responsabile, a suo nome.) I rilievi ancorati a un file e a una riga diventano
-commenti inline; tutto il resto si ripiega nel corpo del
-riepilogo, ciascuno con un piè di pagina “— Control Center AI review” perché la
-fonte sia inequivocabile. Un verdetto **Block** viene inviato come
-`REQUEST_CHANGES`; **Hold** come `COMMENT`; **Ship** come `APPROVE` da questo
-pulsante. Poi un avviso recita **Pubblicato**. La revisione viene pubblicata a
-tuo nome, con il tuo accesso GitHub: se non hai effettuato l'accesso a GitHub,
-la pubblicazione non riesce e ti chiede di accedere.
+Control Center invia **una sola** revisione GitHub. I rilievi già risolti o scartati vengono saltati. Il pulsante include ogni rilievo ancora aperto. (Lo strumento MCP `publish_review_to_github` usa come impostazione predefinita solo i rilievi confermati dai pari.) I rilievi ancorati a un file e a una riga diventano commenti inline; tutto il resto si ripiega nel corpo del riepilogo, ciascuno con un piè di pagina “— Control Center AI review” perché la fonte sia inequivocabile. Un verdetto **Block** viene inviato come `REQUEST_CHANGES`; **Hold** e **Ship** come `COMMENT`. Poi un avviso recita **Pubblicato**.
+
+La revisione è dell'IA, quindi a pubblicarla è il bot di Control Center, non tu, e non approva mai: per approvare la pull request, fallo tu direttamente dalla pagina della PR. Il bot agisce entro ciò che puoi fare tu sul repository e ti nomina con il prefisso `**Control Center** (for @login):`, mentre le @-menzioni nei rilievi vengono rese inerti, così il post non notifica nessuno. Sull'app condivisa Control Center Connect la revisione è inviata da Connect stesso, e ti serve l'accesso in push al repository.
 
 Se GitHub rifiuta un ancoraggio inline perché la riga non fa parte del diff,
 l'intera revisione viene inviata di nuovo con ogni rilievo ripiegato nel corpo,

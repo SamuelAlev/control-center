@@ -963,9 +963,14 @@ class CachedPrReviewRepository implements PrReviewRepository {
       // entry written before the raw-diff backfill existed (or one whose
       // backfill could not complete) gets another attempt instead of serving
       // an empty body for as long as the PR head sits still.
+      //
+      // So does one whose line counts fall short of the PR's own totals: the
+      // listing zeroed some files and their counts were never restored (the
+      // per-file state call failed, or the entry predates it).
       if (cachedModel != null &&
           cachedModel.isNotEmpty &&
-          !cachedModel.any(_isPatchWithheld)) {
+          !cachedModel.any(_isPatchWithheld) &&
+          !_fallsShortOfPrTotals(cachedModel, currentPr)) {
         final cachedSha = cachedDetail?['head_sha'] as String?;
         final cachedBase = cachedDetail?['base_sha'] as String?;
         if (cachedSha != null &&
@@ -1019,33 +1024,32 @@ class CachedPrReviewRepository implements PrReviewRepository {
       return;
     }
 
-    // Enrich with the forge's per-file viewed state, where the forge keeps
-    // one. Skipped for the local-git source (it has no forge coordinate) and
-    // for forges without the capability, whose viewed state is local-only.
+    // Enrich with what the forge keeps per file, where it keeps any: the
+    // viewer's viewed state, and the line counts the listing dropped. GitHub's
+    // files endpoint stops reporting counts and patches once a large PR
+    // exhausts its diff budget, so such a file arrives as `+0 −0` with no
+    // body; restoring its counts here is also what marks its patch as
+    // withheld for the refill below. Skipped for the local-git source (it has
+    // no forge coordinate) and for forges without the capability, whose
+    // viewed state is local-only.
     if (!useLocalGit &&
         lastFiles.isNotEmpty &&
         _client.capabilities.viewedStateSync) {
-      Map<String, PrFileViewedState> viewedStates = const {};
+      Map<String, PrFileForgeState> fileStates = const {};
       try {
-        viewedStates = await _client.getFileViewedStates(
+        fileStates = await _client.getFileStates(
           prNumber,
           cancelToken: cancelToken,
         );
       } catch (e) {
         CcInfraLog.error(
-          'PR Files: fetching viewerViewedState failed for #$prNumber: $e',
+          'PR Files: fetching per-file state failed for #$prNumber: $e',
           e,
         );
       }
 
-      if (viewedStates.isNotEmpty) {
-        lastFiles = List<PrFile>.unmodifiable([
-          for (final f in lastFiles)
-            f.copyWith(
-              viewerViewedState:
-                  viewedStates[f.filename] ?? PrFileViewedState.unviewed,
-            ),
-        ]);
+      if (fileStates.isNotEmpty) {
+        lastFiles = _applyForgeFileStates(lastFiles, fileStates);
         yield PrFilesLoad(
           files: lastFiles,
           isComplete: true,

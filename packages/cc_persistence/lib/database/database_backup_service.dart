@@ -11,6 +11,7 @@ import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
     show DeletedWorkspaceException;
 import 'package:cc_domain/core/domain/services/webhook_secret_vault.dart';
+import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_persistence/database/backup/snapshot_manifest.dart';
 import 'package:cc_persistence/database/backup/workspace_import.dart';
@@ -1117,19 +1118,73 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
     final info = db.allTables.firstWhere((t) => t.actualTableName == table);
     switch (kind) {
       case ImportHoldKind.membershipRole:
-      case ImportHoldKind.repoGrant:
-        final column = kind == ImportHoldKind.membershipRole ? 'role' : 'level';
-        final value = payload[column];
+        final value = payload['role'];
         final id = payload['id'];
         if (value is! String || id is! String) {
           return false;
         }
         return await db.customUpdate(
-              'UPDATE $table SET $column = ? WHERE id = ?',
+              'UPDATE $table SET role = ? WHERE id = ?',
               variables: [Variable.withString(value), Variable.withString(id)],
               updates: {info},
             ) >
             0;
+      case ImportHoldKind.repoGrant:
+        final repoId = payload['repo_id'];
+        final userId = payload['user_id'];
+        final level = payload['level'];
+        final subjectType = (payload['subject_type'] as String?) ?? 'user';
+        final subjectRelation =
+            (payload['subject_relation'] as String?) ?? '';
+        if (repoId is! String ||
+            userId is! String ||
+            level is! String ||
+            RepoGrantLevel.fromWire(level) == null) {
+          return false;
+        }
+        final repoExists =
+            (await db
+                    .customSelect(
+                      'SELECT 1 FROM repos WHERE id = ?',
+                      variables: [Variable.withString(repoId)],
+                    )
+                    .get())
+                .isNotEmpty;
+        if (!repoExists) {
+          return false;
+        }
+        if (subjectType == 'user') {
+          final memberExists =
+              (await db
+                      .customSelect(
+                        'SELECT 1 FROM workspace_members WHERE user_id = ?',
+                        variables: [Variable.withString(userId)],
+                      )
+                      .get())
+                  .isNotEmpty;
+          if (!memberExists) {
+            return false;
+          }
+        }
+        await db.rebacDao.replaceForObjectAndSubject(
+          workspaceId: workspaceId,
+          objectType: 'repo',
+          objectId: repoId,
+          subjectType: subjectType,
+          subjectId: userId,
+          subjectRelation: subjectRelation,
+          clearRelations: const ['read', 'review', 'write'],
+          replacement: RebacTuplesTableCompanion.insert(
+            workspaceId: workspaceId,
+            objectType: 'repo',
+            objectId: repoId,
+            relation: level,
+            subjectType: subjectType,
+            subjectId: userId,
+            subjectRelation: Value(subjectRelation),
+          ),
+        );
+        return true;
       case ImportHoldKind.actionPolicy:
       case ImportHoldKind.sandboxExecGrant:
       case ImportHoldKind.invite:

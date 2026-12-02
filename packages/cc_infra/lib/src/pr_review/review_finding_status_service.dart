@@ -11,12 +11,14 @@
 //
 // Routing every change through one service is what makes a status mean
 // something: it is written through the typed payload rather than pasted into
-// a map, it always leaves a trace in the room, and a dismissal always feeds
-// the suppression memory that stops the same finding coming back.
+// a map, records actor/reason provenance on the finding itself, and a
+// dismissal always feeds the suppression memory that stops the same finding
+// coming back.
 
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
+import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
@@ -43,6 +45,7 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     this._runSnapshots,
     this._memoryFacts,
     this._resolveDomain,
+    this._agents,
   });
 
   final MessagingRepository _messaging;
@@ -50,6 +53,7 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
   final ReviewRunSnapshotRepository? _runSnapshots;
   final MemoryFactRepository? _memoryFacts;
   final ResolveOrCreateDomainUseCase? _resolveDomain;
+  final AgentRepository? _agents;
 
   /// Memory domain collecting dismissed-finding patterns. Reviewers consult it
   /// through `search_memory`, and the finalizer's suppression matcher reads
@@ -58,9 +62,11 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
 
   /// Sets [nodeMessageId]'s status to [status].
   ///
-  /// [actorLabel] is who did it, as it should read in the room — a person's
-  /// name or an agent id. [reason] is required by convention for a dismissal
-  /// (it is what the suppression fact is made of) and optional otherwise.
+  /// [actorLabel] is who did it — a person's display name or an agent id
+  /// (resolved via [_agents] to its display name when available) — stored on
+  /// the finding alongside [reason]. [reason] is required by convention for a
+  /// dismissal (it is what the suppression fact is made of) and optional
+  /// otherwise.
   @override
   Future<ReviewFindingStatusChange> setStatus({
     required String workspaceId,
@@ -87,26 +93,35 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     final payload = ReviewNodePayload.fromMetadata(target.metadata);
     final previous = payload?.status ?? ReviewNodeStatus.open;
 
+    final resolvedActor = await _resolveActorLabel(workspaceId, actorLabel);
+    final trimmedReason = reason == null || reason.trim().isEmpty
+        ? null
+        : reason.trim();
+    final updatedAt = DateTime.now().toUtc().toIso8601String();
+
     // Written through the typed payload, not by pasting a key into the raw
     // map: a blind merge is how a metadata write ends up carrying a status the
-    // parser cannot read back.
+    // parser cannot read back. Resolution provenance lives directly on the
+    // finding rather than posting a separate system message into the room.
     final next = payload != null
-        ? payload.copyWith(status: status).toMetadata()
-        : <String, dynamic>{...?target.metadata, 'status': status.wireName};
+        ? payload
+              .copyWith(
+                status: status,
+                statusUpdatedBy: resolvedActor,
+                statusReason: trimmedReason,
+                clearStatusReason: trimmedReason == null,
+                statusUpdatedAt: updatedAt,
+              )
+              .toMetadata()
+        : <String, dynamic>{
+            ...?target.metadata,
+            'status': status.wireName,
+            'statusUpdatedBy': resolvedActor,
+            'statusReason': trimmedReason,
+            'statusUpdatedAt': updatedAt,
+          };
 
     await _messaging.updateMessage(workspaceId, nodeMessageId, metadata: next);
-
-    if (previous != status) {
-      await _messaging.sendMessage(
-        workspaceId: workspaceId,
-        spaceId: spaceId,
-        conversationId: target.conversationId,
-        content: _trace(status, actorLabel, reason),
-        senderId: 'system',
-        senderType: 'system',
-        messageType: 'system',
-      );
-    }
 
     final association = await _association(workspaceId, spaceId);
 
@@ -125,13 +140,17 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
       );
     }
 
+    final isAutomatedVerifier =
+        trimmedReason != null && trimmedReason.startsWith('[verifier]');
     final suppressionRecorded =
-        status == ReviewNodeStatus.dismissed && association != null
+        status == ReviewNodeStatus.dismissed &&
+            association != null &&
+            !isAutomatedVerifier
         ? await _recordSuppression(
             workspaceId: workspaceId,
             node: target,
             reason: reason ?? '',
-            actorLabel: actorLabel,
+            actorLabel: resolvedActor,
           )
         : false;
 
@@ -143,19 +162,26 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     );
   }
 
-  /// The line left in the room. A status change with no trace is one nobody
-  /// can account for later.
-  String _trace(ReviewNodeStatus status, String actor, String? reason) {
-    final because = reason == null || reason.trim().isEmpty
-        ? ''
-        : ': ${reason.trim()}';
-    return switch (status) {
-      ReviewNodeStatus.resolved => '✅ $actor marked this finding fixed$because',
-      ReviewNodeStatus.dismissed => '❌ $actor dismissed this finding$because',
-      ReviewNodeStatus.open => '↩︎ $actor reopened this finding$because',
-      ReviewNodeStatus.consensusReady =>
-        '👥 $actor confirmed this finding$because',
-    };
+  /// Resolves an agent ID passed as [actorLabel] (from MCP tools) to that
+  /// agent's display name when available.
+  Future<String> _resolveActorLabel(
+    String workspaceId,
+    String actorLabel,
+  ) async {
+    final agents = _agents;
+    if (agents == null) {
+      return actorLabel;
+    }
+    try {
+      final agent = await agents.getById(workspaceId, actorLabel);
+      final name = agent?.name.trim();
+      if (name != null && name.isNotEmpty) {
+        return name;
+      }
+    } on Object catch (e, st) {
+      CcInfraLog.error('review finding status: agent lookup failed', e, st);
+    }
+    return actorLabel;
   }
 
   /// The review this space is attached to, or null when it is not one.

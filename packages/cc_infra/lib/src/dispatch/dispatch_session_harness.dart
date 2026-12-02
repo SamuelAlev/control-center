@@ -51,7 +51,8 @@ extension _DispatchSessionHarness on DispatchSession {
   /// `task` tool is NOT added here — the top-level run adds it explicitly and
   /// subagents deliberately omit it so nesting is capped at one level.
   ///
-  /// [personalMcpUserId] is [_personalMcpUser], asked by the caller right before.
+  /// [personalMcpUserId] is [_personalMcpUser], asked by the caller right before,
+  /// and [mcpServers] is [_mcpServers] for that member.
   ///
   /// [scriptOrigins] are the origins of the loop the registry is for (the
   /// session's own for the top-level run, the child's for a subagent): where
@@ -64,6 +65,7 @@ extension _DispatchSessionHarness on DispatchSession {
     required Mode mode,
     required Map<String, String> env,
     required String? personalMcpUserId,
+    required McpServerGrant mcpServers,
     required RunScriptOrigins scriptOrigins,
     bool replSlot = false,
   }) {
@@ -91,6 +93,7 @@ extension _DispatchSessionHarness on DispatchSession {
       fileSearch: deps.fileSearch,
       mcpRegistry: deps.mcpRegistry,
       personalMcpUserId: personalMcpUserId,
+      mcpServers: mcpServers,
       protectedPaths: _protectedPaths,
       // `ask_user` renders in this run's conversation within its space.
       // Both scopes must reach the tool so the answer returns to this run.
@@ -573,10 +576,12 @@ extension _DispatchSessionHarness on DispatchSession {
     //    runs scripts.
     final scripts = await _codeModeScripts();
     final scriptExecutions = scripts.executions;
+    final personalMcpUserId = await _personalMcpUser();
     final registry = _buildHarnessRegistry(
       mode: effectiveMode,
       env: harnessToolEnv,
-      personalMcpUserId: await _personalMcpUser(),
+      personalMcpUserId: personalMcpUserId,
+      mcpServers: await _mcpServers(personalMcpUserId),
       scriptOrigins: scriptOrigins,
       replSlot: scriptExecutions != null,
     );
@@ -942,7 +947,14 @@ extension _DispatchSessionHarness on DispatchSession {
         history.isEmpty || effectivePrompt != prompt || !standingUnchanged
         ? null
         : promptParts?.deltaPromptFor(_deliveredPromptCursor(resumed));
-    final promptForRun = resumeDelta ?? effectivePrompt;
+    final basePromptForRun = resumeDelta ?? effectivePrompt;
+    final resolvedDocs = await _resolveHarnessDocuments(
+      promptParts?.mentionedDocuments ?? const [],
+      supportsImageInput: modelInfo?.supportsImageInput ?? false,
+    );
+    final promptForRun = resolvedDocs.textBlock.isNotEmpty
+        ? '$basePromptForRun\n\n${resolvedDocs.textBlock}'
+        : basePromptForRun;
 
     var exitCode = 0;
     Object? runFailure;
@@ -975,7 +987,10 @@ extension _DispatchSessionHarness on DispatchSession {
       await for (final event in deps.agentLoop.run(
         history: history,
         userMessage: promptForRun,
-        userImages: await _loadPromptImages(),
+        userImages: <HarnessImageBlock>[
+          ...await _loadPromptImages(),
+          ...resolvedDocs.images,
+        ],
         tools: tools,
         deferredTools: deferredTools,
         scriptTools: scriptTools,
@@ -1424,31 +1439,74 @@ extension _DispatchSessionHarness on DispatchSession {
     }
   }
 
-  Future<List<HarnessImageBlock>> _loadPromptImages() async {
+  Future<HarnessImageBlock?> _loadImageBlock(String ref) async {
     final store = deps.blobStore;
     final ws = workspaceId;
-    if (store == null || ws == null || ws.isEmpty || promptImageRefs.isEmpty) {
+    if (store == null || ws == null || ws.isEmpty) {
+      return null;
+    }
+    final hash = blobHashOf(ref);
+    if (hash == null) {
+      return null;
+    }
+    try {
+      final bytes = await store.read(ws, hash);
+      if (bytes == null || bytes.isEmpty) {
+        return null;
+      }
+      return HarnessImageBlock(
+        data: base64Encode(bytes),
+        mediaType: await store.mediaTypeFor(ws, hash),
+      );
+    } on Object catch (e) {
+      CcInfraLog.warning('Failed to load prompt image $ref: $e');
+      return null;
+    }
+  }
+
+  Future<({String textBlock, List<HarnessImageBlock> images})>
+  _resolveHarnessDocuments(
+    List<MentionedDocumentContext> docs, {
+    required bool supportsImageInput,
+  }) async {
+    if (docs.isEmpty) {
+      return (textBlock: '', images: const <HarnessImageBlock>[]);
+    }
+    final textBlocks = <String>[];
+    final images = <HarnessImageBlock>[];
+    for (final doc in docs) {
+      final blobRef = doc.previewBlobRef;
+      HarnessImageBlock? image;
+      if (supportsImageInput &&
+          doc.kind == DocumentKind.canvas &&
+          doc.hasFreshPreview &&
+          blobRef != null &&
+          blobRef.isNotEmpty) {
+        image = await _loadImageBlock(blobRef);
+      }
+      if (image != null) {
+        images.add(image);
+        textBlocks.add(doc.toCanvasImageNote());
+      } else {
+        textBlocks.add(doc.toPromptTextBlock());
+      }
+    }
+    return (
+      textBlock:
+          '<mentioned_documents>\n${textBlocks.join('\n\n')}\n</mentioned_documents>',
+      images: images,
+    );
+  }
+
+  Future<List<HarnessImageBlock>> _loadPromptImages() async {
+    if (promptImageRefs.isEmpty) {
       return const [];
     }
     final blocks = <HarnessImageBlock>[];
     for (final ref in promptImageRefs) {
-      final hash = blobHashOf(ref);
-      if (hash == null) {
-        continue;
-      }
-      try {
-        final bytes = await store.read(ws, hash);
-        if (bytes == null || bytes.isEmpty) {
-          continue;
-        }
-        blocks.add(
-          HarnessImageBlock(
-            data: base64Encode(bytes),
-            mediaType: await store.mediaTypeFor(ws, hash),
-          ),
-        );
-      } on Object catch (e) {
-        CcInfraLog.warning('Failed to load prompt image $ref: $e');
+      final block = await _loadImageBlock(ref);
+      if (block != null) {
+        blocks.add(block);
       }
     }
     return blocks;

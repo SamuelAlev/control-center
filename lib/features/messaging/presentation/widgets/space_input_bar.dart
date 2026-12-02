@@ -125,7 +125,18 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
       ),
       WakeArgumentSource.option(l10n: l10n),
     ];
-    final currentMode = ref.watch(activeSpaceModeProvider);
+    final currentMode = ref.watch(
+      conversationModeProvider((
+        spaceId: spaceId,
+        conversationId: conversationId,
+      )),
+    );
+    Future<void> setMode(Mode mode) => setConversationMode(
+      ref,
+      workspaceId: ref.requireWorkspaceId(),
+      conversationId: conversationId,
+      mode: mode,
+    );
 
     // Live agent runs in THIS conversation — a run log id equals its agent
     // turn's message id. Drives the composer's stop affordance: while any agent
@@ -211,12 +222,11 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
       maxInputHeight: widget.maxInputHeight,
       history: historyAsync.value,
       historyKey: conversationId,
-      // Shift+Tab toggles plan mode (PRD 17 §8). It flips `spaces.mode` —
-      // the authority every enforcement layer reads — rather than typing a
-      // `/plan ` prefix, which the server never saw.
-      onPlanToggle: () => ref
-          .read(activeSpaceModeProvider.notifier)
-          .setMode(currentMode == Mode.plan ? Mode.chat : Mode.plan),
+      // Shift+Tab toggles plan mode (PRD 17 §8). It flips this conversation's
+      // mode — the authority every enforcement layer reads — rather than
+      // typing a `/plan ` prefix, which the server never saw.
+      onPlanToggle: () =>
+          setMode(currentMode == Mode.plan ? Mode.chat : Mode.plan),
       isBusy: activeRunIds.isNotEmpty,
       onStop: activeRunIds.isEmpty
           ? null
@@ -231,8 +241,7 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
           Flexible(
             child: ModeDropdown(
               currentMode: currentMode,
-              onChanged: (mode) =>
-                  ref.read(activeSpaceModeProvider.notifier).setMode(mode),
+              onChanged: setMode,
             ),
           ),
           ModeEnforcementBadge(spaceId: spaceId, currentMode: currentMode),

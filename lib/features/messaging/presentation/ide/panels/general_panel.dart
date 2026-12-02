@@ -14,6 +14,7 @@ import 'package:control_center/features/messaging/presentation/ide/panels/goals_
 import 'package:control_center/features/messaging/presentation/ide/panels/peer_asks_section.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/rigs_sections.dart';
 import 'package:control_center/features/messaging/presentation/ide/panels/terminals_section.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/wakes_section.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/plan_studio/providers/plan_studio_providers.dart';
 import 'package:control_center/features/plan_studio/providers/space_plan_execution_provider.dart';
@@ -113,6 +114,12 @@ class GeneralPanel extends ConsumerWidget {
           ),
         if (conversationId != null)
           PeerAsksSection(
+            conversationId: conversationId,
+            workspaceId: workspaceId,
+          ),
+        if (conversationId != null)
+          WakesSection(
+            spaceId: spaceId,
             conversationId: conversationId,
             workspaceId: workspaceId,
           ),

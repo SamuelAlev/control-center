@@ -1,4 +1,5 @@
 import 'package:cc_data/src/wire_decode.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
@@ -29,6 +30,7 @@ class RpcConversationRepository
       spaceId: m['space_id'] as String? ?? '',
       title: m['title'] as String? ?? '',
       status: ConversationStatus.fromWire(m['status'] as String?),
+      mode: Mode.fromDbValue(m['mode'] as String?),
       anchorMessageId: m['anchor_message_id'] as String?,
       createdByPrincipalId: m['created_by_principal_id'] as String?,
       createdAt:
@@ -65,6 +67,7 @@ class RpcConversationRepository
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
@@ -72,10 +75,22 @@ class RpcConversationRepository
       'workspace_id': workspaceId,
       'space_id': spaceId,
       'title': title,
+      'mode': mode.toDbValue(),
       'anchor_message_id': ?anchorMessageId,
     });
     return _fromWire((data['conversation'] as Map).cast<String, dynamic>());
   }
+
+  @override
+  Future<void> setMode({
+    required String workspaceId,
+    required String conversationId,
+    required Mode mode,
+  }) => _client.call('conversation.setMode', {
+    'workspace_id': workspaceId,
+    'conversation_id': conversationId,
+    'mode': mode.toDbValue(),
+  });
 
   @override
   Future<void> rename({

@@ -106,7 +106,7 @@ class DaoMessagingRepository implements MessagingRepository {
     String spaceId,
   ) => _dao(
     workspaceId,
-  ).watchParticipants(spaceId).map(_mapper.participantsToDomain);
+  ).watchParticipants(spaceId).map(_mapper.participantsFromTuples);
 
   @override
   Stream<List<Space>> watchSpacesByWorkspace(String workspaceId) => _dao(
@@ -419,6 +419,7 @@ class DaoMessagingRepository implements MessagingRepository {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     final id = _uuid.v4();
     final dao = _dao(workspaceId);
@@ -427,7 +428,6 @@ class DaoMessagingRepository implements MessagingRepository {
         SpacesTableCompanion(
           id: drift.Value(id),
           name: drift.Value(name),
-          mode: drift.Value(mode.toDbValue()),
           kind: drift.Value(kind.wire),
           // New spaces start provisioning; the background provisioner flips
           // this to `ready` (or `failed`). Spaces with no repos/agents short-
@@ -442,28 +442,61 @@ class DaoMessagingRepository implements MessagingRepository {
           // An EXPLICITLY empty selection ("check out nothing") gets its own
           // flag — `space_repos` holding no rows already means "all repos".
           noRepos: drift.Value(repoIds != null && repoIds.isEmpty),
+          isHidden: drift.Value(isHidden),
         ),
       );
-      // No seeded conversation: the standing one is minted lazily by
-      // ConversationDao.ensureStandingConversation on first use — there is no
-      // main-conversation id aliasing.
-      if (createdByUserId != null) {
-        await dao.insertParticipant(
-          SpaceParticipantsTableCompanion(
+      // Mode belongs to a conversation, so a space opened in any mode but
+      // chat gets its standing conversation now, in that mode: the first
+      // message must already run under it. A chat space is seeded none: its
+      // standing conversation is minted lazily, in chat, by
+      // ConversationDao.ensureStandingConversation on first use. Either way
+      // the conversation has its own id (no main-conversation aliasing).
+      if (mode != Mode.chat) {
+        await _conversations(workspaceId).insertConversation(
+          ConversationsTableCompanion(
             id: drift.Value(_uuid.v4()),
+            workspaceId: drift.Value(workspaceId),
             spaceId: drift.Value(id),
-            principalId: drift.Value(createdByUserId),
-            participantType: const drift.Value('user'),
+            title: const drift.Value(''),
+            status: const drift.Value('active'),
+            mode: drift.Value(mode.toDbValue()),
           ),
         );
       }
+      if (createdByUserId != null) {
+        await dao.insertParticipant(
+          RebacTuplesTableCompanion(
+            workspaceId: drift.Value(workspaceId),
+            objectType: const drift.Value('space'),
+            objectId: drift.Value(id),
+            relation: const drift.Value('owner'),
+            subjectType: const drift.Value('user'),
+            subjectId: drift.Value(createdByUserId),
+            subjectRelation: const drift.Value(''),
+          ),
+        );
+      }
+      await dao.insertParticipant(
+        RebacTuplesTableCompanion(
+          workspaceId: drift.Value(workspaceId),
+          objectType: const drift.Value('space'),
+          objectId: drift.Value(id),
+          relation: const drift.Value('editor'),
+          subjectType: const drift.Value('workspace'),
+          subjectId: drift.Value(workspaceId),
+          subjectRelation: const drift.Value('member'),
+        ),
+      );
       for (final agentId in agentIds) {
         await dao.insertParticipant(
-          SpaceParticipantsTableCompanion(
-            id: drift.Value(_uuid.v4()),
-            spaceId: drift.Value(id),
-            principalId: drift.Value(agentId),
-            participantType: const drift.Value('agent'),
+          RebacTuplesTableCompanion(
+            workspaceId: drift.Value(workspaceId),
+            objectType: const drift.Value('space'),
+            objectId: drift.Value(id),
+            relation: const drift.Value('participant'),
+            subjectType: const drift.Value('agent'),
+            subjectId: drift.Value(agentId),
+            subjectRelation: const drift.Value(''),
           ),
         );
       }
@@ -513,11 +546,14 @@ class DaoMessagingRepository implements MessagingRepository {
     PrincipalType participantType = PrincipalType.agent,
   }) async {
     await _dao(workspaceId).insertParticipant(
-      SpaceParticipantsTableCompanion(
-        id: drift.Value(_uuid.v4()),
-        spaceId: drift.Value(spaceId),
-        principalId: drift.Value(principalId),
-        participantType: drift.Value(participantType.wireName),
+      RebacTuplesTableCompanion(
+        workspaceId: drift.Value(workspaceId),
+        objectType: const drift.Value('space'),
+        objectId: drift.Value(spaceId),
+        relation: const drift.Value('participant'),
+        subjectType: drift.Value(participantType.wireName),
+        subjectId: drift.Value(principalId),
+        subjectRelation: const drift.Value(''),
       ),
     );
   }
@@ -528,7 +564,7 @@ class DaoMessagingRepository implements MessagingRepository {
     String spaceId,
   ) async {
     final rows = await _dao(workspaceId).getParticipants(spaceId);
-    return _mapper.participantsToDomain(rows);
+    return _mapper.participantsFromTuples(rows);
   }
 
   @override
@@ -1245,6 +1281,9 @@ class DaoMessagingRepository implements MessagingRepository {
 
     final forkId = _uuid.v4();
     await dao.transaction(() async {
+      final source = await _conversations(
+        workspaceId,
+      ).getById(workspaceId, conversationId);
       await _conversations(workspaceId).insertConversation(
         ConversationsTableCompanion(
           id: drift.Value(forkId),
@@ -1252,6 +1291,11 @@ class DaoMessagingRepository implements MessagingRepository {
           spaceId: drift.Value(spaceId),
           title: drift.Value(title ?? ''),
           status: const drift.Value('active'),
+          // The fork works under what it was forked from: taking a review
+          // somewhere else does not make it writable.
+          mode: source == null
+              ? const drift.Value.absent()
+              : drift.Value(source.mode),
         ),
       );
       // Copied with FRESH ids: sharing rows would make the fork show the
@@ -1308,6 +1352,14 @@ class DaoMessagingRepository implements MessagingRepository {
   @override
   Future<void> unarchiveSpace(String workspaceId, String spaceId) =>
       _dao(workspaceId).setSpaceArchived(spaceId, null);
+
+  /// Marks whether [spaceId] in [workspaceId] is hidden from user-facing
+  /// space lists and navigation.
+  Future<void> setSpaceHidden(
+    String workspaceId,
+    String spaceId,
+    bool isHidden,
+  ) => _dao(workspaceId).setSpaceHidden(spaceId, isHidden);
 
   @override
   Future<void> updateSpaceName(
@@ -1378,10 +1430,6 @@ class DaoMessagingRepository implements MessagingRepository {
       }
     });
   }
-
-  @override
-  Future<void> setSpaceMode(String workspaceId, String spaceId, Mode mode) =>
-      _dao(workspaceId).updateSpaceMode(spaceId, mode.toDbValue());
 
   @override
   Future<void> clearSpaceMessages(String workspaceId, String spaceId) =>

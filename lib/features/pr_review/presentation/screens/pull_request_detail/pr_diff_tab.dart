@@ -10,7 +10,8 @@ import 'package:control_center/features/pr_review/presentation/screens/pull_requ
 import 'package:control_center/features/pr_review/presentation/utils/review_status_palette.dart';
 import 'package:control_center/features/pr_review/presentation/utils/scoped_diff_files.dart';
 import 'package:control_center/features/pr_review/presentation/utils/server_review_threads.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_file_tree.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_code_owner_shield.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_tree_filter_bar.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/commit_range_selector.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/diff_settings_button.dart';
@@ -312,10 +313,13 @@ class _PrDiffTabState extends ConsumerState<PrDiffTab> {
           ),
         ),
         Expanded(
-          child: _buildFiles(
-            context,
-            treeVisible: treeVisible,
-            splitView: splitView,
+          child: PrCodeOwnershipHost(
+            prRef: widget.prRef,
+            child: _buildFiles(
+              context,
+              treeVisible: treeVisible,
+              splitView: splitView,
+            ),
           ),
         ),
       ],

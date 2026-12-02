@@ -28,7 +28,7 @@ class SuggestionAwareMarkdown extends ConsumerWidget {
   /// SuggestionAwareMarkdown({.
   const SuggestionAwareMarkdown({
     super.key,
-    required this.prRef,
+    this.prRef,
     required this.body,
     required this.originalCode,
     this.filePath,
@@ -37,7 +37,7 @@ class SuggestionAwareMarkdown extends ConsumerWidget {
 
   /// The PR this suggestion belongs to: its repo resolves the owner/repo that
   /// bare `#N` references link against — never the UI-selected active repo.
-  final PrRef prRef;
+  final PrRef? prRef;
 
   /// Raw markdown body (may contain suggestion fences).
   final String body;
@@ -93,7 +93,7 @@ class SuggestionAwareMarkdown extends ConsumerWidget {
 
   Widget _markdown(BuildContext context, WidgetRef ref, String data) {
     final codeFont = ref.watch(codeFontFamilyProvider);
-    final activeRepo = ref.watch(prRepoRowProvider(prRef));
+    final activeRepo = prRef == null ? null : ref.watch(prRepoRowProvider(prRef!));
     final owner = activeRepo?.remoteOwner ?? '';
     final repo = activeRepo?.remoteName ?? '';
     final workspaceId = ref.watch(activeWorkspaceIdProvider);

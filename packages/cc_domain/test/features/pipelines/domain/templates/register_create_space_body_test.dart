@@ -39,12 +39,21 @@ class _FakeMessagingPort implements MessagingPort {
       List<String>? repoIds,
       Map<String, String>? repoBranches,
       String? pipelineRunId,
+      bool isHidden,
     })
   >
   created = [];
   final List<({String spaceId, String agentId, bool rename})> addedAgents = [];
   final List<String> cancelledProvisioning = [];
-  final List<({String spaceId, String title, String? principalId, bool reuse})>
+  final List<
+    ({
+      String spaceId,
+      String title,
+      Mode mode,
+      String? principalId,
+      bool reuse,
+    })
+  >
   conversations = [];
 
   /// Returned by [createConversation]; null models a host with no conversation
@@ -56,12 +65,14 @@ class _FakeMessagingPort implements MessagingPort {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   }) async {
     conversations.add((
       spaceId: spaceId,
       title: title,
+      mode: mode,
       principalId: createdByPrincipalId,
       reuse: reuseExisting,
     ));
@@ -82,6 +93,7 @@ class _FakeMessagingPort implements MessagingPort {
     String? createdByUserId,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     created.add((
       name: name,
@@ -90,6 +102,7 @@ class _FakeMessagingPort implements MessagingPort {
       repoIds: repoIds,
       repoBranches: repoBranches,
       pipelineRunId: pipelineRunId,
+      isHidden: isHidden,
     ));
     onCreateSpace?.call();
     return Space(
@@ -97,6 +110,7 @@ class _FakeMessagingPort implements MessagingPort {
       name: name,
       workspaceId: workspaceId,
       pipelineRunId: pipelineRunId,
+      isHidden: isHidden,
       createdAt: DateTime(2026),
       updatedAt: DateTime(2026),
     );
@@ -523,6 +537,37 @@ void main() {
 
       expect(h.messaging.created.single.repoIds, isEmpty);
       expect(h.messaging.created.single.mode, Mode.chat);
+    });
+
+    test('publishes the mode it opened the room under, review when the node '
+        'names none', () async {
+      final stated = _harness(
+        config: const PipelineNodeConfig(
+          label: 'Meeting',
+          extras: {
+            'agentIds': ['librarian'],
+            'mode': 'chat',
+          },
+        ),
+      );
+      final unstated = _harness(
+        config: const PipelineNodeConfig(
+          label: 'Code analysis',
+          extras: {
+            'agentIds': ['librarian'],
+          },
+        ),
+      );
+
+      final statedResult = await stated.body(_ctx());
+      final unstatedResult = await unstated.body(_ctx());
+
+      expect(statedResult.mutatedState?[kPipelineSpaceModeStateKey], 'chat');
+      expect(unstated.messaging.created.single.mode, Mode.review);
+      expect(
+        unstatedResult.mutatedState?[kPipelineSpaceModeStateKey],
+        'review',
+      );
     });
 
     test('opts into every workspace repo only when asked explicitly', () async {
@@ -1029,6 +1074,12 @@ void main() {
       // The agent step downstream opens the SAME title: whichever runs second
       // must find this row rather than open a second one beside it.
       expect(h.messaging.conversations.single.reuse, isTrue);
+      // The node's mode goes to the stream it opens; the room is created
+      // without a standing conversation of its own, so no untitled one in
+      // that mode sits beside it.
+      expect(h.messaging.conversations.single.mode, Mode.review);
+      expect(h.messaging.created.single.mode, Mode.chat);
+      expect(result.mutatedState?[kPipelineSpaceModeStateKey], 'review');
       expect(result.mutatedState?[kPipelineSpaceStateKey], 'space-1');
       expect(result.mutatedState?[kPipelineConversationStateKey], 'conv-1');
     });
@@ -1091,6 +1142,20 @@ void main() {
         result.mutatedState,
         isNot(contains(kPipelineConversationStateKey)),
       );
+    });
+
+    test('forwards extras.hidden to createSpace', () async {
+      final h = _harness(
+        config: const PipelineNodeConfig(
+          label: 'Hidden room',
+          extras: {'hidden': true},
+        ),
+      );
+
+      final result = await h.body(_ctx());
+
+      expect(result.isFailed, isFalse);
+      expect(h.messaging.created.single.isHidden, isTrue);
     });
   });
 }

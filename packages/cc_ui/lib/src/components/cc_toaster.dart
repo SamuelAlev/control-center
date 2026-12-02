@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:cc_ui/src/components/cc_icons.dart';
 import 'package:cc_ui/src/foundation/cc_elevation.dart';
 import 'package:cc_ui/src/foundation/cc_motion.dart';
+import 'package:cc_ui/src/foundation/cc_swipe_to_dismiss.dart';
 import 'package:cc_ui/src/foundation/cc_tappable.dart';
 import 'package:cc_ui/src/foundation/cc_typography.dart';
 import 'package:cc_ui/src/theme/cc_fonts.dart';
@@ -46,7 +47,8 @@ const double _obstructionGap = AppSpacing.sm;
 /// enqueue a toast; concurrent toasts stack toward [alignment] with the newest
 /// nearest the anchored edge. Each toast animates in, waits [duration] (paused
 /// while hovered, so it can be read), then animates out — or dismisses
-/// immediately via its close control. The handle is self-contained — no
+/// immediately via its close control or a sideways swipe. The handle is
+/// self-contained — no
 /// Riverpod or other state-management dependency.
 ///
 /// Keyboard: the stack lives in the root overlay, outside every route's focus
@@ -255,11 +257,18 @@ class _CcToastScopeState extends State<CcToastScope> implements CcToastHandle {
     }
   }
 
-  /// Holds the countdown while the pointer rests on, or focus is in, a toast.
-  void _setHeld(_ToastEntry entry, {bool? hovered, bool? focused}) {
+  /// Holds the countdown while the pointer rests on, focus is in, or a swipe
+  /// has hold of a toast.
+  void _setHeld(
+    _ToastEntry entry, {
+    bool? hovered,
+    bool? focused,
+    bool? dragged,
+  }) {
     entry.hovered = hovered ?? entry.hovered;
     entry.focused = focused ?? entry.focused;
-    if (entry.hovered || entry.focused) {
+    entry.dragged = dragged ?? entry.dragged;
+    if (entry.hovered || entry.focused || entry.dragged) {
       _pause(entry);
     } else {
       _resume(entry);
@@ -361,6 +370,8 @@ class _CcToastScopeState extends State<CcToastScope> implements CcToastHandle {
                             _setHeld(entry, hovered: hovering),
                         onFocusChanged: (focused) =>
                             _setHeld(entry, focused: focused),
+                        onDragChanged: (dragged) =>
+                            _setHeld(entry, dragged: dragged),
                       ),
                   ],
                 ),
@@ -453,9 +464,11 @@ class _ToastEntry {
   final _ToastDismissController controller = _ToastDismissController();
   Timer? timer;
 
-  /// Why the countdown is held: the pointer, keyboard focus, or both.
+  /// Why the countdown is held: the pointer, keyboard focus, a swipe in
+  /// progress, or several at once.
   bool hovered = false;
   bool focused = false;
+  bool dragged = false;
 }
 
 /// Lets the scope ask a mounted toast to play its exit animation.
@@ -627,6 +640,7 @@ class _CcToast extends StatefulWidget {
     required this.onDismissRequested,
     required this.onHoverChanged,
     required this.onFocusChanged,
+    required this.onDragChanged,
   });
 
   final _ToastEntry entry;
@@ -642,6 +656,7 @@ class _CcToast extends StatefulWidget {
   final VoidCallback onDismissRequested;
   final ValueChanged<bool> onHoverChanged;
   final ValueChanged<bool> onFocusChanged;
+  final ValueChanged<bool> onDragChanged;
 
   @override
   State<_CcToast> createState() => _CcToastState();
@@ -731,71 +746,77 @@ class _CcToastState extends State<_CcToast>
       child: MouseRegion(
         onEnter: (_) => widget.onHoverChanged(true),
         onExit: (_) => widget.onHoverChanged(false),
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          onFocusChange: widget.onFocusChanged,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: t.panel,
-              borderRadius: AppRadii.brSm,
-              border: Border.all(color: borderColor),
-              boxShadow: CcElevation.floating,
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.sm,
-                AppSpacing.sm,
+        // A sideways swipe throws the card away; the slot then collapses
+        // through the usual exit.
+        child: CcSwipeToDismiss(
+          onDismissed: widget.onDismissRequested,
+          onDragChanged: widget.onDragChanged,
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            onFocusChange: widget.onFocusChanged,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: t.panel,
+                borderRadius: AppRadii.brSm,
+                border: Border.all(color: borderColor),
+                boxShadow: CcElevation.floating,
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Status glyph — meaning is color + shape + text,
-                  // never color alone.
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      top: AppSpacing.xxs,
-                      end: AppSpacing.sm,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
+                  AppSpacing.sm,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Status glyph — meaning is color + shape + text,
+                    // never color alone.
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        top: AppSpacing.xxs,
+                        end: AppSpacing.sm,
+                      ),
+                      child: Icon(statusIcon, size: 16, color: accent),
                     ),
-                    child: Icon(statusIcon, size: 16, color: accent),
-                  ),
-                  Expanded(
-                    // Read once, through the toast's own label.
-                    child: ExcludeSemantics(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (title != null) ...[
+                    Expanded(
+                      // Read once, through the toast's own label.
+                      child: ExcludeSemantics(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (title != null) ...[
+                              Text(
+                                title,
+                                style: CcTypography.bodySm.copyWith(
+                                  color: t.textPrimary,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xxs),
+                            ],
                             Text(
-                              title,
+                              message,
                               style: CcTypography.bodySm.copyWith(
-                                color: t.textPrimary,
-                                fontWeight: FontWeight.w600,
+                                color: title == null
+                                    ? t.textPrimary
+                                    : t.textSecondary,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.xxs),
                           ],
-                          Text(
-                            message,
-                            style: CcTypography.bodySm.copyWith(
-                              color: title == null
-                                  ? t.textPrimary
-                                  : t.textSecondary,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  _ToastCloseButton(
-                    onClose: widget.onDismissRequested,
-                    color: t.textTertiary,
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.sm),
+                    _ToastCloseButton(
+                      onClose: widget.onDismissRequested,
+                      color: t.textTertiary,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

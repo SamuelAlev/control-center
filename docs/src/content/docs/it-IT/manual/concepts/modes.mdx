@@ -1,13 +1,13 @@
 ---
 title: Modalità
-description: Perché è uno spazio, non un agente, a portare una modalità; che cosa garantisce ciascuna delle quattro modalità; e dove quella garanzia è strutturale anziché solo dichiarata nel prompt.
+description: Perché è una conversazione, non un agente, a portare una modalità; che cosa garantisce ciascuna delle quattro modalità; e dove quella garanzia è strutturale anziché solo dichiarata nel prompt.
 slug: it-IT/manuale/concetti/modalita
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Che cos'è una modalità
 
-Una modalità è una proprietà di uno **spazio**, memorizzata come una singola colonna sulla riga dello spazio. Ogni conversazione all'interno di uno spazio la condivide, thread compresi — un thread eredita la modalità del suo spazio come qualsiasi altra conversazione. Lo stesso agente può quindi trovarsi in modalità diverse in spazi diversi nello stesso momento, e cambiare la modalità di uno spazio modifica ciò che accade al turno successivo senza toccare l'agente.
+Una modalità è una proprietà di una **conversazione**, memorizzata come una singola colonna sulla riga della conversazione. Le conversazioni di uno spazio condividono il suo worktree e possono comunque trovarsi in modalità diverse: le conversazioni di revisione di una pull request restano di sola lettura, mentre la conversazione che corregge i loro riscontri può modificare, fare commit e fare push. Un thread inizia nella modalità della conversazione da cui pende, e una biforcazione mantiene la modalità della sua origine. Lo stesso agente può quindi trovarsi in modalità diverse in conversazioni diverse nello stesso momento, e cambiare la modalità di una conversazione modifica ciò che accade al suo turno successivo senza toccare l'agente né le conversazioni accanto a essa.
 
 Le modalità sono esattamente quattro: `chat`, `review`, `plan`, `orchestrate`. L'enum in sé non porta alcuna policy. Tutto ciò che una modalità garantisce è dichiarato una volta sola, in un **profilo di capacità**, da cui proietta ogni livello di applicazione:
 
@@ -31,21 +31,21 @@ Fai attenzione all'etichetta: nel composer la modalità è mostrata come **«Age
 
 La modalità Piano rende il worktree di sola lettura e rimuove del tutto gli strumenti di scrittura dalla superficie, così la restrizione è strutturale anziché impartita. L'agente legge, cerca e svolge ricerca, e consegna esattamente una cosa: una chiamata a `submit_plan` che porta con sé un grafo di dipendenze tipizzato — un obiettivo più nodi con chiavi, titoli, descrizioni e le chiavi dei nodi da cui ciascuno dipende.
 
-Il piano viene mostrato come una riga compatta nella conversazione e apre Plan Studio in una scheda accanto. Approvarlo compila il grafo in un'orchestrazione, esegue il lavoro generato e riporta lo spazio di authoring alla modalità agente.
+Il piano viene mostrato come una riga compatta nella conversazione e apre Plan Studio in una scheda accanto. Approvarlo compila il grafo in un'orchestrazione, esegue il lavoro generato e riporta la conversazione di authoring alla modalità agente.
 
-Se un'esecuzione in modalità Piano termina senza aver mai chiamato `submit_plan`, il loop inietta prima un sollecito che dice che il piano non esiste finché quella chiamata non va a buon fine. Il sollecito autorizza esplicitamente un'onesta uscita «qui non serve alcun piano», perché la modalità Piano è un'impostazione dello spazio e una semplice domanda posta al suo interno non deve forzare un piano fittizio.
+Se un'esecuzione in modalità Piano termina senza aver mai chiamato `submit_plan`, il loop inietta prima un sollecito che dice che il piano non esiste finché quella chiamata non va a buon fine. Il sollecito autorizza esplicitamente un'onesta uscita «qui non serve alcun piano», perché la modalità Piano è un'impostazione della conversazione e una semplice domanda posta al suo interno non deve forzare un piano fittizio.
 
 :::note[Un contratto non soddisfatto non è un'esecuzione fallita]
 Un'esecuzione che termina senza il suo piano viene comunque registrata con stato `completed` — il processo è uscito in modo pulito. La verità sta nella vitalità dell'esecuzione (`empty`), nella famiglia di errore (`silentRun`) e in un riepilogo che nomina ciò che non è stato prodotto. Vedi [Ciclo di vita dell'invio degli agenti](/it-IT/manuale/concetti/ciclo-di-vita-invio/).
 :::
 
-Esiste una seconda via d'uscita, separata: `exit_plan_mode`. È un gate di approvazione rigido, non un verbo di output — un agente che la chiama invece di `submit_plan` non ha consegnato nulla. La prima chiamata apre un'approvazione durevole `plan_exit` e restituisce `pending`, e lo spazio resta di sola lettura; le chiamate ripetute restano `pending` invece di aprire un secondo gate. Solo una volta concessa l'approvazione una chiamata successiva riporta lo spazio alla modalità chat. Un rifiuto permette all'agente di aprire una nuova richiesta per un piano rivisto.
+Esiste una seconda via d'uscita, separata: `exit_plan_mode`. È un gate di approvazione rigido, non un verbo di output — un agente che la chiama invece di `submit_plan` non ha consegnato nulla. La prima chiamata apre un'approvazione durevole `plan_exit` e restituisce `pending`, e la conversazione resta di sola lettura; le chiamate ripetute restano `pending` invece di aprire un secondo gate. Solo una volta concessa l'approvazione una chiamata successiva riporta la conversazione alla modalità chat. Un rifiuto permette all'agente di aprire una nuova richiesta per un piano rivisto.
 
 Per uscire tu stesso dalla modalità Piano, cambia il menu a discesa della modalità nel composer (oppure premi Shift+Tab). `exit_plan_mode` viene decisa da un'esecuzione di agente con lo strumento MCP `decide_approval`. Le righe «approvazione dell'agente» della posta in arrivo sono un'altra cosa: richieste di conferma per singolo turno provenienti da un agente in esecuzione.
 
 ### Revisione — sola lettura, nessun contratto
 
-La modalità Revisione è pensata per la revisione delle PR. Rende il worktree di sola lettura, limita la superficie degli strumenti al di sotto del livello di esecuzione e applica una lista di autorizzazione curata di strumenti di revisione, ticketing e comunicazione. Uno spazio aperto per una pull request viene creato automaticamente in modalità Revisione.
+La modalità Revisione è pensata per la revisione delle PR. Rende il worktree di sola lettura, limita la superficie degli strumenti al di sotto del livello di esecuzione e applica una lista di autorizzazione curata di strumenti di revisione, ticketing e comunicazione. Uno spazio aperto per una pull request inizia con la sua conversazione permanente in modalità Revisione, e anche le conversazioni dei revisori vengono aperte in quella modalità. Le conversazioni che modificano la pull request (correzione dei riscontri, risoluzione dei conflitti di merge) vengono aperte in modalità chat.
 
 L'output dell'agente è costituito da riscontri strutturati — i **nodi di revisione** — e, quando una revisione viene finalizzata, da un **verdetto**. Un nodo porta un tipo (`bug`, `suggestion`, `recommendation`, `question` o `ticket`), una priorità da P0 (blocca il rilascio) a P3 (da avere se possibile), una confidenza autovalutata, un'ancora facoltativa (file più un intervallo di righe; le note sull'intero repository non ne hanno) e uno stato del ciclo di vita che passa da `open` a `consensusReady` quando un pari — mai l'autore — lo conferma. Un riscontro la cui priorità o confidenza manca o è fuori intervallo viene scartato al confine di lettura anziché inquinare il verdetto.
 
@@ -69,11 +69,11 @@ Nulla nella proposta viene eseguito finché non la approvi. All'approvazione un 
 
 ## Scegliere e cambiare una modalità
 
-Il menu a discesa della modalità nel composer offre **tre** opzioni: Agente (chat), Piano e Orchestrazione. `review` **non è selezionabile dall'utente** — viene impostata dal sistema quando si crea uno spazio per la revisione di una PR e dai passaggi di pipeline.
+Il menu a discesa della modalità nel composer offre **tre** opzioni: Agente (chat), Piano e Orchestrazione. `review` **non è selezionabile dall'utente** — viene impostata dal sistema sulle conversazioni di revisione di una PR e dai passaggi di pipeline. Una conversazione che apri tu stesso inizia in Agente.
 
-Un nodo di pipeline che **apre uno spazio** può fissare la modalità di quella stanza con una chiave `extras['mode']` (`chat`, `review` o `plan`). La chiave richiede una corrispondenza esatta: qualsiasi altra grafia — compresa `orchestrate` — viene ignorata in silenzio e la stanza ottiene il valore predefinito del body (`review` sul body create-space). Un passaggio agente entra in una stanza che non ha creato e non ne ridefinisce i permessi.
+Un nodo di pipeline imposta una modalità con la chiave `extras['mode']` (`chat`, `review` o `plan`). La chiave richiede una corrispondenza esatta: qualsiasi altra grafia, incluso `orchestrate`, viene ignorata in silenzio. Sul nodo che **apre uno spazio** la chiave indica la modalità della conversazione permanente della stanza e di ogni conversazione che un passaggio dell'esecuzione apre lì senza una modalità propria (`review` quando il nodo non ne indica alcuna). Su un passaggio agente la chiave indica la modalità della conversazione che quel passaggio apre, quindi una stanza può contenere una conversazione di ricerca in sola lettura accanto a una in lettura e scrittura. Un passaggio che apre una conversazione in una stanza che la sua esecuzione non ha aperto, come lo spazio di una pull request, ottiene `review` a meno che non indichi una modalità. Un passaggio che scrive in una conversazione che non ha aperto non cambia la modalità di quella conversazione, e un rerun che riusa la conversazione di un passaggio la riporta alla modalità del passaggio.
 
-La risoluzione in sé è semplice. Il dispatcher legge la colonna `mode` dello spazio; un invio senza spazio — un one-shot, un'invocazione da CLI o un id di spazio proveniente da un altro spazio di lavoro, che semplicemente non è nel file di database di questo spazio di lavoro — si risolve in `chat`. Il cambio di modalità ha effetto dal turno successivo.
+La risoluzione in sé è semplice. Il dispatcher legge la colonna `mode` della conversazione dell'esecuzione; un invio senza conversazione — un one-shot, un'invocazione da CLI o un id di conversazione proveniente da un altro spazio di lavoro, che semplicemente non è nel file di database di questo spazio di lavoro — si risolve in `chat`. Il cambio di modalità ha effetto dal turno successivo.
 
 ## Dove la garanzia vale davvero
 

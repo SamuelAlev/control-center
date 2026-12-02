@@ -392,6 +392,7 @@ List<RepoOp> buildPrReviewOps({
         final path = payload?.anchor.filePath;
         final line = payload?.anchor.lineNumber;
         if (payload == null ||
+            payload.isDuplicate ||
             path == null ||
             line == null ||
             line <= 0 ||

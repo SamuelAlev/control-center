@@ -4,6 +4,7 @@ import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
@@ -26,6 +27,7 @@ class SpaceForm extends ConsumerStatefulWidget {
     required this.selectedRepos,
     required this.baseBranches,
     required this.autonomy,
+    required this.standingConversation,
     super.key,
   });
 
@@ -40,6 +42,10 @@ class SpaceForm extends ConsumerStatefulWidget {
   final List<String>? selectedRepos;
   final Map<String, String> baseBranches;
   final Map<String, String> autonomy;
+
+  /// The edited space's standing conversation, whose mode the form shows
+  /// and saves; null for a new space or one with no conversation yet.
+  final Conversation? standingConversation;
 
   @override
   ConsumerState<SpaceForm> createState() => _SpaceFormState();
@@ -63,9 +69,7 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
   void initState() {
     super.initState();
     _name.text = widget.space?.name ?? '';
-    _mode = widget.space == null
-        ? Mode.chat
-        : Mode.fromDbValue(widget.space!.mode);
+    _mode = widget.standingConversation?.mode ?? Mode.chat;
     _allRepos = widget.selectedRepos == null;
     _repos.addAll(widget.selectedRepos ?? const []);
     _savedRepos = widget.selectedRepos;
@@ -174,12 +178,22 @@ class _SpaceFormState extends ConsumerState<SpaceForm> {
         widget.workspaceId,
         space,
         name: name,
+        standing: widget.standingConversation,
         mode: _mode,
         repoIds: _repoSelection,
         originalRepos: _savedRepos,
         stillCurrent: () => _current,
       );
-      if (_current) _savedRepos = _repoSelection;
+      if (_current) {
+        _savedRepos = _repoSelection;
+        // The next save compares against the conversation as it now is.
+        ref.invalidate(
+          remoteSpaceStandingConversationProvider((
+            widget.workspaceId,
+            space.id,
+          )),
+        );
+      }
     });
   }
 

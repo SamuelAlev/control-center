@@ -11,7 +11,10 @@ class AgentMapper {
   const AgentMapper();
 
   /// To domain.
-  Agent toDomain(AgentsTableData row) {
+  Agent toDomain(
+    AgentsTableData row, {
+    AgentVisibility visibility = AgentVisibility.workspace,
+  }) {
     final skillsList = row.skills
         .split(',')
         .map((s) => s.trim())
@@ -36,7 +39,7 @@ class AgentMapper {
       monthlyBudgetMicros: row.monthlyBudgetMicros,
       silenceTimeoutMinutes: row.silenceTimeoutMinutes,
       maxConcurrentTasks: row.maxConcurrentTasks,
-      visibility: AgentVisibility.fromStorage(row.visibility),
+      visibility: visibility,
       lifecycleStatus: AgentLifecycleStatus.fromStorage(row.lifecycleStatus),
       budgetPolicyId: row.budgetPolicyId,
       runtimeProfileId: row.runtimeProfileId,

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
-import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -26,7 +25,6 @@ class MessagingMapper {
     workspaceId: row.workspaceId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-    mode: Mode.fromDbValue(row.mode),
     provisioningStatus: SpaceProvisioningStatus.fromDbValue(
       row.provisioningStatus,
     ),
@@ -34,28 +32,41 @@ class MessagingMapper {
     pipelineRunId: row.pipelineRunId,
     kind: SpaceKind.fromWire(row.kind),
     archivedAt: row.archivedAt,
+    isHidden: row.isHidden,
   );
 
   /// Converts a list of database space rows to domain [Space]s.
   List<Space> spacesToDomain(List<SpacesTableData> rows) =>
       rows.map(spaceToDomain).toList(growable: false);
 
-  /// Converts a database participant row to a domain [SpaceParticipant].
-  SpaceParticipant participantToDomain(SpaceParticipantsTableData row) =>
+  /// Converts a ReBAC `space` participant tuple row to a domain
+  /// [SpaceParticipant].
+  SpaceParticipant participantFromTuple(RebacTuplesTableData row) =>
       SpaceParticipant(
-        id: row.id,
-        spaceId: row.spaceId,
-        principalId: row.principalId,
+        id: '${row.objectId}:${row.subjectType}:${row.subjectId}',
+        spaceId: row.objectId,
+        principalId: row.subjectId,
         participantType:
-            PrincipalType.fromWire(row.participantType) ?? PrincipalType.agent,
-        role: row.role,
-        joinedAt: row.joinedAt,
+            PrincipalType.fromWire(row.subjectType) ?? PrincipalType.agent,
+        role: row.relation == 'participant' ? 'member' : row.relation,
+        joinedAt: row.createdAt,
       );
 
-  /// Converts a list of database participant rows to domain [SpaceParticipant]s.
-  List<SpaceParticipant> participantsToDomain(
-    List<SpaceParticipantsTableData> rows,
-  ) => rows.map(participantToDomain).toList(growable: false);
+  /// Converts a list of ReBAC `space` participant tuple rows to domain
+  /// [SpaceParticipant]s, deduplicating per `(subjectType, subjectId)`.
+  List<SpaceParticipant> participantsFromTuples(
+    List<RebacTuplesTableData> rows,
+  ) {
+    final seen = <String>{};
+    final out = <SpaceParticipant>[];
+    for (final row in rows) {
+      final key = '${row.subjectType}:${row.subjectId}';
+      if (seen.add(key)) {
+        out.add(participantFromTuple(row));
+      }
+    }
+    return List.unmodifiable(out);
+  }
 
   /// Converts a database space message row to a domain [Message].
   ///

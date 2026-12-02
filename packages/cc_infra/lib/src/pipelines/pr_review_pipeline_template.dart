@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/logging/cc_domain_log.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
     show kPipelineRequestedByKey;
@@ -7,9 +8,24 @@ import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.da
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show neutralizeMentions;
+import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:cc_infra/src/pipelines/pr_comment_message.dart';
+
+/// Server-side context preparation closure backing `prReview.prepareContext`.
+typedef PrepareReviewContextFn =
+    Future<Map<String, dynamic>> Function({
+      required String workspaceId,
+      required String spaceId,
+      required String repoFullName,
+      required int prNumber,
+      String? prExternalId,
+      String? headSha,
+      ReviewLevel level,
+      bool forceFullReview,
+      String? actingUserId,
+    });
 
 /// Registers the PR-review-specific step bodies.
 ///
@@ -41,7 +57,56 @@ void registerPrReviewBodies(
     String? headSha,
   })?
   finalizeReview,
+  PrepareReviewContextFn? prepareReviewContext,
 }) {
+  registry.registerBody(BuiltInBodyKeys.prReviewPrepareContext, (ctx) async {
+    final level = _resolveLevel(ctx);
+    final defaults = <String, dynamic>{
+      ...computeReviewRouting(level: level, changedFiles: const []).toState(),
+      'review_scope_brief': '',
+      'review_context_pack': '',
+    };
+    if (ctx.dryRun || prepareReviewContext == null) {
+      return StepResult.ok(mutatedState: defaults);
+    }
+    final spaceId = ctx.optional<String>('review_space_id')?.trim() ?? '';
+    final target = _verifiedTarget(ctx.triggerPayload);
+    final repoFullName = target != null
+        ? '${target.owner}/${target.name}'
+        : (_prose(ctx, 'repo_full_name') ?? '');
+    final prNumber = target?.number ?? 0;
+    if (spaceId.isEmpty || repoFullName.isEmpty || prNumber <= 0) {
+      return StepResult.ok(mutatedState: defaults);
+    }
+    final requester = switch (ctx.triggerPayload?[kPipelineRequestedByKey]) {
+      final String id when id.isNotEmpty => id,
+      _ => null,
+    };
+    final forceFull =
+        ctx.triggerPayload?['force_full_review'] == true ||
+        ctx.state['force_full_review'] == true;
+    try {
+      final prepared = await prepareReviewContext(
+        workspaceId: ctx.workspaceId,
+        spaceId: spaceId,
+        repoFullName: repoFullName,
+        prNumber: prNumber,
+        prExternalId: _prose(ctx, 'pr_external_id'),
+        headSha: _prose(ctx, 'head_sha'),
+        level: level,
+        forceFullReview: forceFull,
+        actingUserId: requester,
+      );
+      return StepResult.ok(mutatedState: {...defaults, ...prepared});
+    } on Object catch (e, st) {
+      CcDomainLog.warning(
+        'prReviewPrepareContext degraded gracefully for $repoFullName#$prNumber: $e',
+      );
+      CcDomainLog.error('prReviewPrepareContext trace', e, st);
+      return StepResult.ok(mutatedState: defaults);
+    }
+  });
+
   registry.registerBody(BuiltInBodyKeys.prReviewFinalize, (ctx) async {
     final finalize = finalizeReview;
     if (finalize == null) {

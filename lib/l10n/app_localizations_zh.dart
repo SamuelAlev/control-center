@@ -4995,9 +4995,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get superseded => '已替代';
 
   @override
-  String get synced => '已同步';
-
-  @override
   String get systemDefault => '系统默认';
 
   @override
@@ -7328,6 +7325,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get requiredByCodeOwners => '代码所有者要求';
 
   @override
+  String get codeOwnerOfFile => '你是此文件的代码所有者';
+
+  @override
+  String get prFilterOwnedFilesOnly => '仅显示我是代码所有者的文件';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '通过 $login';
   }
@@ -8355,6 +8358,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ideCloseTab => '关闭标签页';
 
   @override
+  String get ideReopenClosedTab => '重新打开已关闭的标签页';
+
+  @override
   String get ideSplitEditor => '拆分编辑器';
 
   @override
@@ -8749,6 +8755,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get folderName => '文件夹名称';
 
   @override
+  String get spaceFolderNone => '无文件夹';
+
+  @override
+  String get spaceFolderField => '文件夹';
+
+  @override
   String get renameSpaceFolder => '重命名文件夹';
 
   @override
@@ -9068,6 +9080,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return '将 $name 从此工作区移除？其将立即失去访问权限。';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name 是 $count 份文档的唯一所有者。请选择由谁接管这些文档。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => '新所有者';
+
+  @override
+  String get removeMemberCheckFailed => '无法检查该成员拥有的文档。';
 
   @override
   String get transferOwnershipAction => '转让所有权';
@@ -14256,66 +14284,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => '支持推理力度';
-
-  @override
-  String get profileDeliveryMetrics => '交付指标';
-
-  @override
-  String profileMetricsSample(int count) {
-    return '已分析 PR：$count';
-  }
-
-  @override
-  String get profileMergeRate => '合并率';
-
-  @override
-  String get profileReviewCoverage => '审查覆盖率';
-
-  @override
-  String get profilePrSize => 'PR 大小';
-
-  @override
-  String get profileTimeToMerge => '合并用时';
-
-  @override
-  String get profileMergeTimeTrend => '合并时间趋势';
-
-  @override
-  String get profileWeeklyMedian => '每周中位数，对数刻度';
-
-  @override
-  String get profilePrOpeningPattern => '星期 × 小时，本地时间';
-
-  @override
-  String get profileFirstReview => '首次审查用时';
-
-  @override
-  String get profileMetricsTruncated => '百分位数基于可用拉取请求的有限样本。';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count 行';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count 分钟';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count 小时';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days天 $hours小时';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -21122,6 +21090,836 @@ class AppLocalizationsZh extends AppLocalizations {
   String planVersionRewind(int version) {
     return '回滚到版本 $version';
   }
+
+  @override
+  String get generalSectionWakes => '唤醒';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个唤醒',
+      one: '1 个唤醒',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条暂存',
+      one: '1 条暂存',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return '由 $origin 唤醒';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个发现项',
+      one: '1 个发现项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个 Bug',
+      one: '1 个 Bug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count 个待处理';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '由 $actor $status';
+  }
+
+  @override
+  String get documents => '文档';
+
+  @override
+  String get documentsRecent => '最近';
+
+  @override
+  String get documentsMine => '我的文档';
+
+  @override
+  String get documentsSharedWithMe => '与我共享';
+
+  @override
+  String get documentsRecentlyDeleted => '最近删除';
+
+  @override
+  String get documentsViewRecentlyDeleted => '查看最近删除的文档';
+
+  @override
+  String get documentsNewDocument => '新建文档';
+
+  @override
+  String get documentsNewCanvas => '新建画布';
+
+  @override
+  String get documentsSearchHint => '搜索文档…';
+
+  @override
+  String get documentsEmptyTitle => '暂无文档';
+
+  @override
+  String get documentsEmptySubtitle => '新建文本文档或画布，或让智能体为你起草。';
+
+  @override
+  String get documentsEmptyTrash => '没有最近删除的文档';
+
+  @override
+  String get documentsPinned => '已置顶';
+
+  @override
+  String get documentsKindText => '文本';
+
+  @override
+  String get documentsKindCanvas => '画布';
+
+  @override
+  String get documentsSubpages => '子页面';
+
+  @override
+  String get documentsAddPage => '添加页面';
+
+  @override
+  String get documentsUntitled => '新建文档';
+
+  @override
+  String get documentsUntitledCanvas => '新建画布';
+
+  @override
+  String get documentsSharedBadge => '已共享';
+
+  @override
+  String get documentsWorkspaceSharedBadge => '工作区';
+
+  @override
+  String documentsChildCount(int count) {
+    return '$count 个页面';
+  }
+
+  @override
+  String get documentMoveTo => '移动到';
+
+  @override
+  String get documentSetParent => '设置父文档';
+
+  @override
+  String get documentRemoveParent => '从父文档移除';
+
+  @override
+  String get documentAddSubpage => '添加子页面';
+
+  @override
+  String get documentRename => '重命名…';
+
+  @override
+  String get documentDuplicate => '创建副本';
+
+  @override
+  String get documentShare => '共享';
+
+  @override
+  String get documentShareMenu => '共享…';
+
+  @override
+  String get documentCopyLink => '复制链接';
+
+  @override
+  String get documentCopyMarkdown => '复制源码';
+
+  @override
+  String get documentPinToDocuments => '置顶到文档';
+
+  @override
+  String get documentUnpinFromDocuments => '取消置顶';
+
+  @override
+  String get documentFavorite => '收藏';
+
+  @override
+  String get documentUnfavorite => '取消收藏';
+
+  @override
+  String get documentShowHistory => '显示文档历史';
+
+  @override
+  String get documentShowAuthorNames => '显示作者姓名';
+
+  @override
+  String get documentDownload => '下载';
+
+  @override
+  String get documentDownloadMarkdown => '下载 Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => '下载 Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => '导出 PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => '导出 SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => '导出 PDF (.pdf)';
+
+  @override
+  String get documentDelete => '删除';
+
+  @override
+  String get documentRestore => '恢复';
+
+  @override
+  String get documentDeletePermanently => '永久删除';
+
+  @override
+  String get documentDeleteConfirmTitle => '永久删除文档？';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return '这将永久删除“$title”及其所有修订历史。';
+  }
+
+  @override
+  String get documentEditorEdit => '编辑';
+
+  @override
+  String get documentEditorSplit => '分栏';
+
+  @override
+  String get documentEditorPreview => '预览';
+
+  @override
+  String get documentSaving => '正在保存…';
+
+  @override
+  String get documentSaved => '已保存';
+
+  @override
+  String get documentUnsaved => '未保存';
+
+  @override
+  String get documentReadOnly => '只读';
+
+  @override
+  String get documentStartWriting => '开始写作…';
+
+  @override
+  String get documentInsertImage => '插入图片';
+
+  @override
+  String get documentZoomToFit => '缩放以适应';
+
+  @override
+  String get documentImportImage => '导入图片';
+
+  @override
+  String get documentCanvasToolSelect => '选择';
+
+  @override
+  String get documentCanvasToolHand => '抓手';
+
+  @override
+  String get documentCanvasToolDraw => '画笔';
+
+  @override
+  String get documentCanvasToolEraser => '橡皮擦';
+
+  @override
+  String get documentCanvasToolArrow => '箭头';
+
+  @override
+  String get documentCanvasToolText => '文本';
+
+  @override
+  String get documentCanvasToolRectangle => '矩形';
+
+  @override
+  String get documentCanvasToolEllipse => '椭圆';
+
+  @override
+  String get documentCanvasToolDiamond => '菱形';
+
+  @override
+  String get documentCanvasToolLine => '直线';
+
+  @override
+  String get documentCanvasToolLaser => '激光笔';
+
+  @override
+  String get documentCanvasToolLock => '绘制后保持工具激活';
+
+  @override
+  String get documentCanvasMoreTools => '更多工具';
+
+  @override
+  String get documentCanvasMoreActions => '更多操作';
+
+  @override
+  String get documentCanvasStyle => '样式';
+
+  @override
+  String get documentCanvasOrder => '层级';
+
+  @override
+  String get documentCanvasBringToFront => '置于顶层';
+
+  @override
+  String get documentCanvasBringForward => '上移一层';
+
+  @override
+  String get documentCanvasSendBackward => '下移一层';
+
+  @override
+  String get documentCanvasSendToBack => '置于底层';
+
+  @override
+  String get documentCanvasAlign => '对齐';
+
+  @override
+  String get documentCanvasAlignLeft => '左对齐';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => '水平居中';
+
+  @override
+  String get documentCanvasAlignRight => '右对齐';
+
+  @override
+  String get documentCanvasAlignTop => '顶端对齐';
+
+  @override
+  String get documentCanvasAlignCenterVertical => '垂直居中';
+
+  @override
+  String get documentCanvasAlignBottom => '底端对齐';
+
+  @override
+  String get documentCanvasDistributeHorizontal => '水平分布';
+
+  @override
+  String get documentCanvasDistributeVertical => '垂直分布';
+
+  @override
+  String get documentCanvasGroup => '组合';
+
+  @override
+  String get documentCanvasUngroup => '取消组合';
+
+  @override
+  String get documentCanvasLink => '链接';
+
+  @override
+  String get documentCanvasEditPoints => '编辑节点';
+
+  @override
+  String get documentCanvasLock => '锁定';
+
+  @override
+  String get documentCanvasUnlock => '解锁';
+
+  @override
+  String get documentCanvasStrokeColor => '描边颜色';
+
+  @override
+  String get documentCanvasBackgroundColor => '填充颜色';
+
+  @override
+  String get documentCanvasColorTransparent => '透明';
+
+  @override
+  String get documentCanvasOpacity => '不透明度';
+
+  @override
+  String get documentCanvasFill => '填充';
+
+  @override
+  String get documentCanvasSolid => '实线';
+
+  @override
+  String get documentCanvasFillHachure => '斜线';
+
+  @override
+  String get documentCanvasFillCrossHatch => '交叉线';
+
+  @override
+  String get documentCanvasFillZigzag => '锯齿';
+
+  @override
+  String get documentCanvasStrokeWidth => '线宽';
+
+  @override
+  String get documentCanvasWidthThin => '细';
+
+  @override
+  String get documentCanvasWidthMedium => '中';
+
+  @override
+  String get documentCanvasWidthBold => '粗';
+
+  @override
+  String get documentCanvasWidthExtraBold => '特粗';
+
+  @override
+  String get documentCanvasStrokeStyle => '线型';
+
+  @override
+  String get documentCanvasStrokeDashed => '虚线';
+
+  @override
+  String get documentCanvasStrokeDotted => '点线';
+
+  @override
+  String get documentCanvasSloppiness => '粗糙度';
+
+  @override
+  String get documentCanvasSloppinessArchitect => '建筑师';
+
+  @override
+  String get documentCanvasSloppinessArtist => '艺术家';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => '漫画家';
+
+  @override
+  String get documentCanvasEdges => '边角';
+
+  @override
+  String get documentCanvasSharp => '尖角';
+
+  @override
+  String get documentCanvasRound => '圆角';
+
+  @override
+  String get documentCanvasBreakPolygon => '打开多边形';
+
+  @override
+  String get documentCanvasArrowType => '箭头类型';
+
+  @override
+  String get documentCanvasArrowSharpElbow => '尖角折线';
+
+  @override
+  String get documentCanvasArrowRoundElbow => '圆角折线';
+
+  @override
+  String get documentCanvasArrowheadStart => '起点箭头';
+
+  @override
+  String get documentCanvasArrowheadEnd => '终点箭头';
+
+  @override
+  String get documentCanvasArrowheadNone => '无';
+
+  @override
+  String get documentCanvasArrowheadBar => '短线';
+
+  @override
+  String get documentCanvasArrowheadDot => '圆点';
+
+  @override
+  String get documentCanvasArrowheadTriangle => '三角形';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => '三角形轮廓';
+
+  @override
+  String get documentCanvasArrowheadCircle => '圆形';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => '圆形轮廓';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => '菱形轮廓';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => '乌鸦脚：一';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => '乌鸦脚：多';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany => '乌鸦脚：一或多';
+
+  @override
+  String get documentCanvasFont => '字体';
+
+  @override
+  String get documentCanvasFontHandDrawn => '手写体';
+
+  @override
+  String get documentCanvasFontNormal => '常规';
+
+  @override
+  String get documentCanvasFontCode => '代码';
+
+  @override
+  String get documentCanvasFontSize => '字号';
+
+  @override
+  String get documentCanvasSizeSmall => '小';
+
+  @override
+  String get documentCanvasSizeMedium => '中';
+
+  @override
+  String get documentCanvasSizeLarge => '大';
+
+  @override
+  String get documentCanvasSizeExtraLarge => '特大';
+
+  @override
+  String get documentCanvasTextAlign => '文本对齐';
+
+  @override
+  String get documentCanvasTextAlignCenter => '水平居中';
+
+  @override
+  String get documentCanvasTextAlignMiddle => '垂直居中';
+
+  @override
+  String get documentCanvasLinkToElement => '链接到元素';
+
+  @override
+  String get documentCanvasLinkPickElement => '点击一个元素以链接到它';
+
+  @override
+  String get documentCanvasLinkedElement => '画板上的其他元素';
+
+  @override
+  String get documentCanvasLinkEdit => '编辑链接';
+
+  @override
+  String get documentCanvasLinkRemove => '移除链接';
+
+  @override
+  String get documentCanvasFindHint => '在画布中查找';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '第 $current 个，共 $total 个';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => '无结果';
+
+  @override
+  String get documentCanvasFindPrevious => '上一个匹配项';
+
+  @override
+  String get documentCanvasFindNext => '下一个匹配项';
+
+  @override
+  String get documentCanvasMinimap => '小地图';
+
+  @override
+  String get documentCanvasMinimapShow => '显示小地图';
+
+  @override
+  String get documentCanvasMinimapHide => '隐藏小地图';
+
+  @override
+  String get documentCanvasExitZenMode => '退出禅模式';
+
+  @override
+  String get documentCopied => '已复制到剪贴板';
+
+  @override
+  String get documentFormatBold => '加粗';
+
+  @override
+  String get documentFormatItalic => '斜体';
+
+  @override
+  String get documentFormatCode => '行内代码';
+
+  @override
+  String get documentFormatHeading => '标题';
+
+  @override
+  String get documentFormatBulletList => '无序列表';
+
+  @override
+  String get documentFormatNumberedList => '有序列表';
+
+  @override
+  String get documentFormatChecklist => '任务清单';
+
+  @override
+  String get documentFormatQuote => '引用';
+
+  @override
+  String get documentFormatCodeBlock => '代码块';
+
+  @override
+  String get documentFormatTable => '表格';
+
+  @override
+  String get documentFormatLink => '链接';
+
+  @override
+  String get documentFormatDivider => '分割线';
+
+  @override
+  String get documentIconsTab => '图标';
+
+  @override
+  String get documentEmojisTab => '表情';
+
+  @override
+  String get documentSearchIcons => '搜索图标…';
+
+  @override
+  String get documentRemoveIcon => '重置图标';
+
+  @override
+  String documentShareTitle(String title) {
+    return '共享“$title”';
+  }
+
+  @override
+  String get documentShareSubtitle => '默认私有。仅下方授权的人员、智能体、团队或工作区成员可访问此文档。';
+
+  @override
+  String get documentRoleOwner => '所有者';
+
+  @override
+  String get documentRoleEditor => '编辑者';
+
+  @override
+  String get documentRoleViewer => '查看者';
+
+  @override
+  String get documentShareWithWorkspace => '工作区成员';
+
+  @override
+  String get documentShareWorkspaceDesc => '允许此工作区内的所有人访问';
+
+  @override
+  String get documentShareAddAccess => '添加权限';
+
+  @override
+  String get documentShareSelectSubject => '选择成员、智能体或团队';
+
+  @override
+  String get documentSharePeopleGroup => '成员';
+
+  @override
+  String get documentShareAgentsGroup => '智能体';
+
+  @override
+  String get documentShareTeamsGroup => '团队';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return '继承自 $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => '撤销访问权限';
+
+  @override
+  String get documentShareAccessList => '可访问对象';
+
+  @override
+  String get documentShareNoAccess => '仅你可见';
+
+  @override
+  String get documentMoveTitle => '移动文档';
+
+  @override
+  String get documentMoveRoot => '我的文档（顶层）';
+
+  @override
+  String get documentHistoryTitle => '文档历史';
+
+  @override
+  String get documentHistoryEmpty => '暂无修订记录。';
+
+  @override
+  String get documentHistoryRestore => '恢复此版本';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return '第 $number 版';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return '由 $author 创建';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return '由 $author 更新';
+  }
+
+  @override
+  String get documentPermissionDenied => '你无权对此文档执行此操作。';
+
+  @override
+  String get documentNotFound => '未找到文档，或访问权限已被移除。';
+
+  @override
+  String get documentConflictMessage => '此文档在你编辑时已被其他人修改。请选择要保留的版本。';
+
+  @override
+  String get documentConflictKeepMine => '保留我的版本';
+
+  @override
+  String get documentConflictLoadLatest => '加载最新版本';
+
+  @override
+  String get documentSaveFailed => '未保存';
+
+  @override
+  String documentBlockHeading(int level) {
+    return '标题 $level';
+  }
+
+  @override
+  String get documentBlockCallout => '提示块';
+
+  @override
+  String get documentImagesFileType => '图片';
+
+  @override
+  String get documentIconFileText => '文档';
+
+  @override
+  String get documentIconWorkflow => '流程';
+
+  @override
+  String get documentIconRocket => '发布';
+
+  @override
+  String get documentIconLayers => '架构';
+
+  @override
+  String get documentIconCode => '代码';
+
+  @override
+  String get documentIconTerminal => '终端';
+
+  @override
+  String get documentIconCpu => '计算';
+
+  @override
+  String get documentIconNetwork => '网络';
+
+  @override
+  String get documentIconBug => '缺陷';
+
+  @override
+  String get documentIconShield => '安全';
+
+  @override
+  String get documentIconKeyRound => '密钥';
+
+  @override
+  String get documentIconCompass => '路线图';
+
+  @override
+  String get documentIconBookMarked => '手册';
+
+  @override
+  String get documentIconNotebookText => '笔记';
+
+  @override
+  String get documentIconLightbulb => '想法';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => '智能体';
+
+  @override
+  String get documentIconTarget => '目标';
+
+  @override
+  String get documentIconFlag => '里程碑';
+
+  @override
+  String get documentIconFlame => '热门';
+
+  @override
+  String get documentIconTrophy => '成就';
+
+  @override
+  String get documentIconUsers => '团队';
+
+  @override
+  String get documentIconFolder => '文件夹';
+
+  @override
+  String get documentIconGlobe => '公开';
+
+  @override
+  String get triggerEventReviewBecameStale => '审查已过时';
+
+  @override
+  String get triggerReviewBecameStaleHelp => '新提交使进行中的 PR 审查失效。';
+
+  @override
+  String get reviewSeverityCritical => '严重';
+
+  @override
+  String get reviewSeverityMajor => '主要';
+
+  @override
+  String get reviewSeverityMinor => '次要';
+
+  @override
+  String get reviewSeverityTrivial => '轻微';
+
+  @override
+  String get reviewSeverityInfo => '提示';
+
+  @override
+  String get reviewVerdictShip => '通过';
+
+  @override
+  String get reviewVerdictHold => '暂缓';
+
+  @override
+  String get reviewVerdictBlock => '阻塞';
+
+  @override
+  String get reviewSuggestedChange => '建议更改';
+
+  @override
+  String get reviewFilters => '筛选';
+
+  @override
+  String get reviewClearFilters => '清除';
+
+  @override
+  String get reviewFindingReply => '回复';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -26114,9 +26912,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get superseded => '已取代';
 
   @override
-  String get synced => '已同步';
-
-  @override
   String get systemDefault => '系統預設';
 
   @override
@@ -28447,6 +29242,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get requiredByCodeOwners => '由程式碼擁有者要求';
 
   @override
+  String get codeOwnerOfFile => '你是此檔案的程式碼擁有者';
+
+  @override
+  String get prFilterOwnedFilesOnly => '僅顯示我是程式碼擁有者的檔案';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '透過 $login';
   }
@@ -29474,6 +30275,9 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get ideCloseTab => '關閉分頁';
 
   @override
+  String get ideReopenClosedTab => '重新開啟已關閉的分頁';
+
+  @override
   String get ideSplitEditor => '分割編輯器';
 
   @override
@@ -29869,6 +30673,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get folderName => '資料夾名稱';
 
   @override
+  String get spaceFolderNone => '無資料夾';
+
+  @override
+  String get spaceFolderField => '資料夾';
+
+  @override
   String get renameSpaceFolder => '重新命名資料夾';
 
   @override
@@ -30188,6 +30998,23 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String removeMemberConfirm(String name) {
     return '要將 $name 從此工作區移除嗎？對方會立即失去存取權。';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name 係 $count 份文件嘅唯一擁有者，請選擇由邊個接手。',
+      one: '$name 係 1 份文件嘅唯一擁有者，請選擇由邊個接手。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => '新擁有者';
+
+  @override
+  String get removeMemberCheckFailed => '無法檢查此成員擁有的內容。';
 
   @override
   String get transferOwnershipAction => '轉移擁有權';
@@ -35380,66 +36207,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get modelSupportsReasoning => '支援推理力度';
-
-  @override
-  String get profileDeliveryMetrics => '交付指標';
-
-  @override
-  String profileMetricsSample(int count) {
-    return '已分析 PR：$count';
-  }
-
-  @override
-  String get profileMergeRate => '合併率';
-
-  @override
-  String get profileReviewCoverage => '審查覆蓋率';
-
-  @override
-  String get profilePrSize => 'PR 大小';
-
-  @override
-  String get profileTimeToMerge => '合併所需時間';
-
-  @override
-  String get profileMergeTimeTrend => '合併時間趨勢';
-
-  @override
-  String get profileWeeklyMedian => '每週中位數，對數刻度';
-
-  @override
-  String get profilePrOpeningPattern => '星期 × 小時，本地時間';
-
-  @override
-  String get profileFirstReview => '首次審查所需時間';
-
-  @override
-  String get profileMetricsTruncated => '百分位數是根據可用拉取請求的有限樣本計算。';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count 行';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count 分鐘';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count 小時';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days日 $hours小時';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -42249,6 +43016,836 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String planVersionRewind(int version) {
     return '還原到版本 $version';
   }
+
+  @override
+  String get generalSectionWakes => '喚醒';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個喚醒',
+      one: '1 個喚醒',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 則暫留',
+      one: '1 則暫留',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return '由 $origin 喚醒';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個發現項',
+      one: '1 個發現項',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個 Bug',
+      one: '1 個 Bug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count 個未解決';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '由 $actor $status';
+  }
+
+  @override
+  String get documents => '文件';
+
+  @override
+  String get documentsRecent => '最近';
+
+  @override
+  String get documentsMine => '我的文件';
+
+  @override
+  String get documentsSharedWithMe => '與我共用';
+
+  @override
+  String get documentsRecentlyDeleted => '最近刪除';
+
+  @override
+  String get documentsViewRecentlyDeleted => '檢視最近刪除的文件';
+
+  @override
+  String get documentsNewDocument => '新增文件';
+
+  @override
+  String get documentsNewCanvas => '新增畫布';
+
+  @override
+  String get documentsSearchHint => '搜尋文件…';
+
+  @override
+  String get documentsEmptyTitle => '尚無文件';
+
+  @override
+  String get documentsEmptySubtitle => '建立文字文件或畫布，或請代理程式為你起草。';
+
+  @override
+  String get documentsEmptyTrash => '沒有最近刪除的文件';
+
+  @override
+  String get documentsPinned => '已釘選';
+
+  @override
+  String get documentsKindText => '文字';
+
+  @override
+  String get documentsKindCanvas => '畫布';
+
+  @override
+  String get documentsSubpages => '子頁面';
+
+  @override
+  String get documentsAddPage => '新增頁面';
+
+  @override
+  String get documentsUntitled => '新增文件';
+
+  @override
+  String get documentsUntitledCanvas => '新增畫布';
+
+  @override
+  String get documentsSharedBadge => '已共用';
+
+  @override
+  String get documentsWorkspaceSharedBadge => '工作區';
+
+  @override
+  String documentsChildCount(int count) {
+    return '$count 個頁面';
+  }
+
+  @override
+  String get documentMoveTo => '移至';
+
+  @override
+  String get documentSetParent => '設定上層文件';
+
+  @override
+  String get documentRemoveParent => '從上層文件移除';
+
+  @override
+  String get documentAddSubpage => '新增子頁面';
+
+  @override
+  String get documentRename => '重新命名…';
+
+  @override
+  String get documentDuplicate => '建立副本';
+
+  @override
+  String get documentShare => '共用';
+
+  @override
+  String get documentShareMenu => '共用…';
+
+  @override
+  String get documentCopyLink => '複製連結';
+
+  @override
+  String get documentCopyMarkdown => '複製原始碼';
+
+  @override
+  String get documentPinToDocuments => '釘選到文件';
+
+  @override
+  String get documentUnpinFromDocuments => '取消釘選';
+
+  @override
+  String get documentFavorite => '加入最愛';
+
+  @override
+  String get documentUnfavorite => '移除最愛';
+
+  @override
+  String get documentShowHistory => '顯示文件歷程';
+
+  @override
+  String get documentShowAuthorNames => '顯示作者名稱';
+
+  @override
+  String get documentDownload => '下載';
+
+  @override
+  String get documentDownloadMarkdown => '下載 Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => '下載 Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => '匯出 PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => '匯出 SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => '匯出 PDF (.pdf)';
+
+  @override
+  String get documentDelete => '刪除';
+
+  @override
+  String get documentRestore => '還原';
+
+  @override
+  String get documentDeletePermanently => '永久刪除';
+
+  @override
+  String get documentDeleteConfirmTitle => '永久刪除文件？';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return '這將永久刪除「$title」及其修訂歷程。';
+  }
+
+  @override
+  String get documentEditorEdit => '編輯';
+
+  @override
+  String get documentEditorSplit => '分割';
+
+  @override
+  String get documentEditorPreview => '預覽';
+
+  @override
+  String get documentSaving => '正在儲存…';
+
+  @override
+  String get documentSaved => '已儲存';
+
+  @override
+  String get documentUnsaved => '未儲存';
+
+  @override
+  String get documentReadOnly => '唯讀';
+
+  @override
+  String get documentStartWriting => '開始撰寫…';
+
+  @override
+  String get documentInsertImage => '插入圖片';
+
+  @override
+  String get documentZoomToFit => '縮放至合適大小';
+
+  @override
+  String get documentImportImage => '匯入圖片';
+
+  @override
+  String get documentCanvasToolSelect => '選取';
+
+  @override
+  String get documentCanvasToolHand => '平移';
+
+  @override
+  String get documentCanvasToolDraw => '畫筆';
+
+  @override
+  String get documentCanvasToolEraser => '橡皮擦';
+
+  @override
+  String get documentCanvasToolArrow => '箭咀';
+
+  @override
+  String get documentCanvasToolText => '文字';
+
+  @override
+  String get documentCanvasToolRectangle => '矩形';
+
+  @override
+  String get documentCanvasToolEllipse => '橢圓';
+
+  @override
+  String get documentCanvasToolDiamond => '菱形';
+
+  @override
+  String get documentCanvasToolLine => '直線';
+
+  @override
+  String get documentCanvasToolLaser => '激光筆';
+
+  @override
+  String get documentCanvasToolLock => '繪製後保持工具啟用';
+
+  @override
+  String get documentCanvasMoreTools => '更多工具';
+
+  @override
+  String get documentCanvasMoreActions => '更多操作';
+
+  @override
+  String get documentCanvasStyle => '樣式';
+
+  @override
+  String get documentCanvasOrder => '排列';
+
+  @override
+  String get documentCanvasBringToFront => '移到最上層';
+
+  @override
+  String get documentCanvasBringForward => '上移一層';
+
+  @override
+  String get documentCanvasSendBackward => '下移一層';
+
+  @override
+  String get documentCanvasSendToBack => '移到最底層';
+
+  @override
+  String get documentCanvasAlign => '對齊';
+
+  @override
+  String get documentCanvasAlignLeft => '靠左對齊';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => '水平置中';
+
+  @override
+  String get documentCanvasAlignRight => '靠右對齊';
+
+  @override
+  String get documentCanvasAlignTop => '靠上對齊';
+
+  @override
+  String get documentCanvasAlignCenterVertical => '垂直置中';
+
+  @override
+  String get documentCanvasAlignBottom => '靠下對齊';
+
+  @override
+  String get documentCanvasDistributeHorizontal => '水平分布';
+
+  @override
+  String get documentCanvasDistributeVertical => '垂直分布';
+
+  @override
+  String get documentCanvasGroup => '群組';
+
+  @override
+  String get documentCanvasUngroup => '取消群組';
+
+  @override
+  String get documentCanvasLink => '連結';
+
+  @override
+  String get documentCanvasEditPoints => '編輯節點';
+
+  @override
+  String get documentCanvasLock => '鎖定';
+
+  @override
+  String get documentCanvasUnlock => '解鎖';
+
+  @override
+  String get documentCanvasStrokeColor => '框線顏色';
+
+  @override
+  String get documentCanvasBackgroundColor => '填色';
+
+  @override
+  String get documentCanvasColorTransparent => '透明';
+
+  @override
+  String get documentCanvasOpacity => '不透明度';
+
+  @override
+  String get documentCanvasFill => '填色';
+
+  @override
+  String get documentCanvasSolid => '實線';
+
+  @override
+  String get documentCanvasFillHachure => '斜線';
+
+  @override
+  String get documentCanvasFillCrossHatch => '交叉線';
+
+  @override
+  String get documentCanvasFillZigzag => '鋸齒';
+
+  @override
+  String get documentCanvasStrokeWidth => '線寬';
+
+  @override
+  String get documentCanvasWidthThin => '幼';
+
+  @override
+  String get documentCanvasWidthMedium => '中';
+
+  @override
+  String get documentCanvasWidthBold => '粗';
+
+  @override
+  String get documentCanvasWidthExtraBold => '特粗';
+
+  @override
+  String get documentCanvasStrokeStyle => '線條樣式';
+
+  @override
+  String get documentCanvasStrokeDashed => '虛線';
+
+  @override
+  String get documentCanvasStrokeDotted => '點線';
+
+  @override
+  String get documentCanvasSloppiness => '粗糙度';
+
+  @override
+  String get documentCanvasSloppinessArchitect => '建築師';
+
+  @override
+  String get documentCanvasSloppinessArtist => '藝術家';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => '漫畫家';
+
+  @override
+  String get documentCanvasEdges => '邊角';
+
+  @override
+  String get documentCanvasSharp => '尖角';
+
+  @override
+  String get documentCanvasRound => '圓角';
+
+  @override
+  String get documentCanvasBreakPolygon => '開啟多邊形';
+
+  @override
+  String get documentCanvasArrowType => '箭咀類型';
+
+  @override
+  String get documentCanvasArrowSharpElbow => '尖角折線';
+
+  @override
+  String get documentCanvasArrowRoundElbow => '圓角折線';
+
+  @override
+  String get documentCanvasArrowheadStart => '起點箭咀';
+
+  @override
+  String get documentCanvasArrowheadEnd => '終點箭咀';
+
+  @override
+  String get documentCanvasArrowheadNone => '無';
+
+  @override
+  String get documentCanvasArrowheadBar => '短線';
+
+  @override
+  String get documentCanvasArrowheadDot => '圓點';
+
+  @override
+  String get documentCanvasArrowheadTriangle => '三角形';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => '三角形外框';
+
+  @override
+  String get documentCanvasArrowheadCircle => '圓形';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => '圓形外框';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => '菱形外框';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => '鴉腳符號：一';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => '鴉腳符號：多';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany => '鴉腳符號：一或多';
+
+  @override
+  String get documentCanvasFont => '字體';
+
+  @override
+  String get documentCanvasFontHandDrawn => '手寫';
+
+  @override
+  String get documentCanvasFontNormal => '一般';
+
+  @override
+  String get documentCanvasFontCode => '程式碼';
+
+  @override
+  String get documentCanvasFontSize => '字號';
+
+  @override
+  String get documentCanvasSizeSmall => '小';
+
+  @override
+  String get documentCanvasSizeMedium => '中';
+
+  @override
+  String get documentCanvasSizeLarge => '大';
+
+  @override
+  String get documentCanvasSizeExtraLarge => '特大';
+
+  @override
+  String get documentCanvasTextAlign => '文字對齊';
+
+  @override
+  String get documentCanvasTextAlignCenter => '水平置中';
+
+  @override
+  String get documentCanvasTextAlignMiddle => '垂直置中';
+
+  @override
+  String get documentCanvasLinkToElement => '連結至元素';
+
+  @override
+  String get documentCanvasLinkPickElement => '點選一個元素以連結至它';
+
+  @override
+  String get documentCanvasLinkedElement => '白板上的其他元素';
+
+  @override
+  String get documentCanvasLinkEdit => '編輯連結';
+
+  @override
+  String get documentCanvasLinkRemove => '移除連結';
+
+  @override
+  String get documentCanvasFindHint => '在畫布中搜尋';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '第 $current 個，共 $total 個';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => '沒有結果';
+
+  @override
+  String get documentCanvasFindPrevious => '上一個符合項目';
+
+  @override
+  String get documentCanvasFindNext => '下一個符合項目';
+
+  @override
+  String get documentCanvasMinimap => '小地圖';
+
+  @override
+  String get documentCanvasMinimapShow => '顯示小地圖';
+
+  @override
+  String get documentCanvasMinimapHide => '隱藏小地圖';
+
+  @override
+  String get documentCanvasExitZenMode => '離開禪模式';
+
+  @override
+  String get documentCopied => '已複製到剪貼簿';
+
+  @override
+  String get documentFormatBold => '粗體';
+
+  @override
+  String get documentFormatItalic => '斜體';
+
+  @override
+  String get documentFormatCode => '行內程式碼';
+
+  @override
+  String get documentFormatHeading => '標題';
+
+  @override
+  String get documentFormatBulletList => '項目符號清單';
+
+  @override
+  String get documentFormatNumberedList => '編號清單';
+
+  @override
+  String get documentFormatChecklist => '待辦清單';
+
+  @override
+  String get documentFormatQuote => '引言';
+
+  @override
+  String get documentFormatCodeBlock => '程式碼區塊';
+
+  @override
+  String get documentFormatTable => '表格';
+
+  @override
+  String get documentFormatLink => '連結';
+
+  @override
+  String get documentFormatDivider => '分隔線';
+
+  @override
+  String get documentIconsTab => '圖示';
+
+  @override
+  String get documentEmojisTab => '表情符號';
+
+  @override
+  String get documentSearchIcons => '搜尋圖示…';
+
+  @override
+  String get documentRemoveIcon => '重設圖示';
+
+  @override
+  String documentShareTitle(String title) {
+    return '共用「$title」';
+  }
+
+  @override
+  String get documentShareSubtitle => '預設為私人。只有下列獲授權的人員、代理程式、團隊或工作區成員可開啟此文件。';
+
+  @override
+  String get documentRoleOwner => '擁有者';
+
+  @override
+  String get documentRoleEditor => '編輯者';
+
+  @override
+  String get documentRoleViewer => '檢視者';
+
+  @override
+  String get documentShareWithWorkspace => '工作區成員';
+
+  @override
+  String get documentShareWorkspaceDesc => '允許此工作區中的所有成員存取';
+
+  @override
+  String get documentShareAddAccess => '新增權限';
+
+  @override
+  String get documentShareSelectSubject => '選擇成員、代理程式或團隊';
+
+  @override
+  String get documentSharePeopleGroup => '成員';
+
+  @override
+  String get documentShareAgentsGroup => '代理程式';
+
+  @override
+  String get documentShareTeamsGroup => '團隊';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return '繼承自 $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => '撤銷存取權限';
+
+  @override
+  String get documentShareAccessList => '有權存取的對象';
+
+  @override
+  String get documentShareNoAccess => '僅限自己';
+
+  @override
+  String get documentMoveTitle => '移動文件';
+
+  @override
+  String get documentMoveRoot => '我的文件（最上層）';
+
+  @override
+  String get documentHistoryTitle => '文件歷程';
+
+  @override
+  String get documentHistoryEmpty => '尚無修訂記錄。';
+
+  @override
+  String get documentHistoryRestore => '還原此版本';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return '第 $number 版';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return '由 $author 建立';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return '由 $author 更新';
+  }
+
+  @override
+  String get documentPermissionDenied => '你沒有權限對此文件執行這項操作。';
+
+  @override
+  String get documentNotFound => '找不到文件，或存取權限已被移除。';
+
+  @override
+  String get documentConflictMessage => '此文件在你編輯時已被其他人更改。請選擇要保留的版本。';
+
+  @override
+  String get documentConflictKeepMine => '保留我的版本';
+
+  @override
+  String get documentConflictLoadLatest => '載入最新版本';
+
+  @override
+  String get documentSaveFailed => '未儲存';
+
+  @override
+  String documentBlockHeading(int level) {
+    return '標題 $level';
+  }
+
+  @override
+  String get documentBlockCallout => '提示區塊';
+
+  @override
+  String get documentImagesFileType => '圖片';
+
+  @override
+  String get documentIconFileText => '文件';
+
+  @override
+  String get documentIconWorkflow => '流程';
+
+  @override
+  String get documentIconRocket => '發布';
+
+  @override
+  String get documentIconLayers => '架構';
+
+  @override
+  String get documentIconCode => '程式碼';
+
+  @override
+  String get documentIconTerminal => '終端機';
+
+  @override
+  String get documentIconCpu => '運算';
+
+  @override
+  String get documentIconNetwork => '網絡';
+
+  @override
+  String get documentIconBug => '缺陷';
+
+  @override
+  String get documentIconShield => '安全';
+
+  @override
+  String get documentIconKeyRound => '金鑰';
+
+  @override
+  String get documentIconCompass => '路線圖';
+
+  @override
+  String get documentIconBookMarked => '手冊';
+
+  @override
+  String get documentIconNotebookText => '筆記';
+
+  @override
+  String get documentIconLightbulb => '構思';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => '代理程式';
+
+  @override
+  String get documentIconTarget => '目標';
+
+  @override
+  String get documentIconFlag => '里程碑';
+
+  @override
+  String get documentIconFlame => '熱門';
+
+  @override
+  String get documentIconTrophy => '成就';
+
+  @override
+  String get documentIconUsers => '團隊';
+
+  @override
+  String get documentIconFolder => '資料夾';
+
+  @override
+  String get documentIconGlobe => '公開';
+
+  @override
+  String get triggerEventReviewBecameStale => '審查已過時';
+
+  @override
+  String get triggerReviewBecameStaleHelp => '新提交使進行中的 PR 審查失效。';
+
+  @override
+  String get reviewSeverityCritical => '嚴重';
+
+  @override
+  String get reviewSeverityMajor => '主要';
+
+  @override
+  String get reviewSeverityMinor => '次要';
+
+  @override
+  String get reviewSeverityTrivial => '輕微';
+
+  @override
+  String get reviewSeverityInfo => '資訊';
+
+  @override
+  String get reviewVerdictShip => '通過';
+
+  @override
+  String get reviewVerdictHold => '暫緩';
+
+  @override
+  String get reviewVerdictBlock => '阻擋';
+
+  @override
+  String get reviewSuggestedChange => '建議變更';
+
+  @override
+  String get reviewFilters => '篩選條件';
+
+  @override
+  String get reviewClearFilters => '清除';
+
+  @override
+  String get reviewFindingReply => '回覆';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -47241,9 +48838,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get superseded => '已取代';
 
   @override
-  String get synced => '已同步';
-
-  @override
   String get systemDefault => '系統預設';
 
   @override
@@ -49574,6 +51168,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get requiredByCodeOwners => '由程式碼擁有者要求';
 
   @override
+  String get codeOwnerOfFile => '你是此檔案的程式碼擁有者';
+
+  @override
+  String get prFilterOwnedFilesOnly => '僅顯示我是程式碼擁有者的檔案';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '透過 $login';
   }
@@ -50601,6 +52201,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get ideCloseTab => '關閉分頁';
 
   @override
+  String get ideReopenClosedTab => '重新開啟已關閉的分頁';
+
+  @override
   String get ideSplitEditor => '分割編輯器';
 
   @override
@@ -50996,6 +52599,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get folderName => '資料夾名稱';
 
   @override
+  String get spaceFolderNone => '無資料夾';
+
+  @override
+  String get spaceFolderField => '資料夾';
+
+  @override
   String get renameSpaceFolder => '重新命名資料夾';
 
   @override
@@ -51315,6 +52924,23 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String removeMemberConfirm(String name) {
     return '要將 $name 從此工作區移除嗎？對方會立即失去存取權。';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name 是 $count 份文件的唯一擁有者，請選擇由誰接手。',
+      one: '$name 是 1 份文件的唯一擁有者，請選擇由誰接手。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => '新擁有者';
+
+  @override
+  String get removeMemberCheckFailed => '無法檢查此成員擁有的內容。';
 
   @override
   String get transferOwnershipAction => '轉移擁有權';
@@ -56507,66 +58133,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get modelSupportsReasoning => '支援推理力度';
-
-  @override
-  String get profileDeliveryMetrics => '交付指標';
-
-  @override
-  String profileMetricsSample(int count) {
-    return '已分析 PR：$count';
-  }
-
-  @override
-  String get profileMergeRate => '合併率';
-
-  @override
-  String get profileReviewCoverage => '審查涵蓋率';
-
-  @override
-  String get profilePrSize => 'PR 大小';
-
-  @override
-  String get profileTimeToMerge => '合併所需時間';
-
-  @override
-  String get profileMergeTimeTrend => '合併時間趨勢';
-
-  @override
-  String get profileWeeklyMedian => '每週中位數，對數刻度';
-
-  @override
-  String get profilePrOpeningPattern => '星期 × 小時，本地時間';
-
-  @override
-  String get profileFirstReview => '首次審查所需時間';
-
-  @override
-  String get profileMetricsTruncated => '百分位數是根據可用提取要求的有限樣本計算而得。';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count 行';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count 分鐘';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count 小時';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days天 $hours小時';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -63378,4 +64944,834 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String planVersionRewind(int version) {
     return '回復到版本 $version';
   }
+
+  @override
+  String get generalSectionWakes => '喚醒';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個喚醒',
+      one: '1 個喚醒',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 則暫留',
+      one: '1 則暫留',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return '由 $origin 喚醒';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個發現項',
+      one: '1 個發現項',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 個 Bug',
+      one: '1 個 Bug',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count 個未解決';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '由 $actor $status';
+  }
+
+  @override
+  String get documents => '文件';
+
+  @override
+  String get documentsRecent => '最近';
+
+  @override
+  String get documentsMine => '我的文件';
+
+  @override
+  String get documentsSharedWithMe => '與我共用';
+
+  @override
+  String get documentsRecentlyDeleted => '最近刪除';
+
+  @override
+  String get documentsViewRecentlyDeleted => '檢視最近刪除的文件';
+
+  @override
+  String get documentsNewDocument => '新增文件';
+
+  @override
+  String get documentsNewCanvas => '新增畫布';
+
+  @override
+  String get documentsSearchHint => '搜尋文件…';
+
+  @override
+  String get documentsEmptyTitle => '尚無文件';
+
+  @override
+  String get documentsEmptySubtitle => '建立文字文件或畫布，或請代理程式為你起草。';
+
+  @override
+  String get documentsEmptyTrash => '沒有最近刪除的文件';
+
+  @override
+  String get documentsPinned => '已釘選';
+
+  @override
+  String get documentsKindText => '文字';
+
+  @override
+  String get documentsKindCanvas => '畫布';
+
+  @override
+  String get documentsSubpages => '子頁面';
+
+  @override
+  String get documentsAddPage => '新增頁面';
+
+  @override
+  String get documentsUntitled => '新增文件';
+
+  @override
+  String get documentsUntitledCanvas => '新增畫布';
+
+  @override
+  String get documentsSharedBadge => '已共用';
+
+  @override
+  String get documentsWorkspaceSharedBadge => '工作區';
+
+  @override
+  String documentsChildCount(int count) {
+    return '$count 個頁面';
+  }
+
+  @override
+  String get documentMoveTo => '移至';
+
+  @override
+  String get documentSetParent => '設定上層文件';
+
+  @override
+  String get documentRemoveParent => '從上層文件移除';
+
+  @override
+  String get documentAddSubpage => '新增子頁面';
+
+  @override
+  String get documentRename => '重新命名…';
+
+  @override
+  String get documentDuplicate => '建立副本';
+
+  @override
+  String get documentShare => '共用';
+
+  @override
+  String get documentShareMenu => '共用…';
+
+  @override
+  String get documentCopyLink => '複製連結';
+
+  @override
+  String get documentCopyMarkdown => '複製原始碼';
+
+  @override
+  String get documentPinToDocuments => '釘選到文件';
+
+  @override
+  String get documentUnpinFromDocuments => '取消釘選';
+
+  @override
+  String get documentFavorite => '加入最愛';
+
+  @override
+  String get documentUnfavorite => '移除最愛';
+
+  @override
+  String get documentShowHistory => '顯示文件歷程';
+
+  @override
+  String get documentShowAuthorNames => '顯示作者名稱';
+
+  @override
+  String get documentDownload => '下載';
+
+  @override
+  String get documentDownloadMarkdown => '下載 Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => '下載 Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => '匯出 PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => '匯出 SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => '匯出 PDF (.pdf)';
+
+  @override
+  String get documentDelete => '刪除';
+
+  @override
+  String get documentRestore => '還原';
+
+  @override
+  String get documentDeletePermanently => '永久刪除';
+
+  @override
+  String get documentDeleteConfirmTitle => '永久刪除文件？';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return '這將永久刪除「$title」及其修訂歷程。';
+  }
+
+  @override
+  String get documentEditorEdit => '編輯';
+
+  @override
+  String get documentEditorSplit => '分割';
+
+  @override
+  String get documentEditorPreview => '預覽';
+
+  @override
+  String get documentSaving => '正在儲存…';
+
+  @override
+  String get documentSaved => '已儲存';
+
+  @override
+  String get documentUnsaved => '未儲存';
+
+  @override
+  String get documentReadOnly => '唯讀';
+
+  @override
+  String get documentStartWriting => '開始撰寫…';
+
+  @override
+  String get documentInsertImage => '插入圖片';
+
+  @override
+  String get documentZoomToFit => '縮放至合適大小';
+
+  @override
+  String get documentImportImage => '匯入圖片';
+
+  @override
+  String get documentCanvasToolSelect => '選取';
+
+  @override
+  String get documentCanvasToolHand => '手形';
+
+  @override
+  String get documentCanvasToolDraw => '畫筆';
+
+  @override
+  String get documentCanvasToolEraser => '橡皮擦';
+
+  @override
+  String get documentCanvasToolArrow => '箭頭';
+
+  @override
+  String get documentCanvasToolText => '文字';
+
+  @override
+  String get documentCanvasToolRectangle => '矩形';
+
+  @override
+  String get documentCanvasToolEllipse => '橢圓';
+
+  @override
+  String get documentCanvasToolDiamond => '菱形';
+
+  @override
+  String get documentCanvasToolLine => '直線';
+
+  @override
+  String get documentCanvasToolLaser => '雷射筆';
+
+  @override
+  String get documentCanvasToolLock => '繪製後保持工具啟用';
+
+  @override
+  String get documentCanvasMoreTools => '更多工具';
+
+  @override
+  String get documentCanvasMoreActions => '更多動作';
+
+  @override
+  String get documentCanvasStyle => '樣式';
+
+  @override
+  String get documentCanvasOrder => '排列';
+
+  @override
+  String get documentCanvasBringToFront => '移到最上層';
+
+  @override
+  String get documentCanvasBringForward => '上移一層';
+
+  @override
+  String get documentCanvasSendBackward => '下移一層';
+
+  @override
+  String get documentCanvasSendToBack => '移到最下層';
+
+  @override
+  String get documentCanvasAlign => '對齊';
+
+  @override
+  String get documentCanvasAlignLeft => '靠左對齊';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => '水平置中';
+
+  @override
+  String get documentCanvasAlignRight => '靠右對齊';
+
+  @override
+  String get documentCanvasAlignTop => '靠上對齊';
+
+  @override
+  String get documentCanvasAlignCenterVertical => '垂直置中';
+
+  @override
+  String get documentCanvasAlignBottom => '靠下對齊';
+
+  @override
+  String get documentCanvasDistributeHorizontal => '水平分布';
+
+  @override
+  String get documentCanvasDistributeVertical => '垂直分布';
+
+  @override
+  String get documentCanvasGroup => '群組';
+
+  @override
+  String get documentCanvasUngroup => '取消群組';
+
+  @override
+  String get documentCanvasLink => '連結';
+
+  @override
+  String get documentCanvasEditPoints => '編輯節點';
+
+  @override
+  String get documentCanvasLock => '鎖定';
+
+  @override
+  String get documentCanvasUnlock => '解鎖';
+
+  @override
+  String get documentCanvasStrokeColor => '框線顏色';
+
+  @override
+  String get documentCanvasBackgroundColor => '填滿顏色';
+
+  @override
+  String get documentCanvasColorTransparent => '透明';
+
+  @override
+  String get documentCanvasOpacity => '不透明度';
+
+  @override
+  String get documentCanvasFill => '填滿';
+
+  @override
+  String get documentCanvasSolid => '實線';
+
+  @override
+  String get documentCanvasFillHachure => '斜線';
+
+  @override
+  String get documentCanvasFillCrossHatch => '交叉線';
+
+  @override
+  String get documentCanvasFillZigzag => '鋸齒';
+
+  @override
+  String get documentCanvasStrokeWidth => '線寬';
+
+  @override
+  String get documentCanvasWidthThin => '細';
+
+  @override
+  String get documentCanvasWidthMedium => '中';
+
+  @override
+  String get documentCanvasWidthBold => '粗';
+
+  @override
+  String get documentCanvasWidthExtraBold => '特粗';
+
+  @override
+  String get documentCanvasStrokeStyle => '線條樣式';
+
+  @override
+  String get documentCanvasStrokeDashed => '虛線';
+
+  @override
+  String get documentCanvasStrokeDotted => '點線';
+
+  @override
+  String get documentCanvasSloppiness => '粗糙度';
+
+  @override
+  String get documentCanvasSloppinessArchitect => '建築師';
+
+  @override
+  String get documentCanvasSloppinessArtist => '藝術家';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => '漫畫家';
+
+  @override
+  String get documentCanvasEdges => '邊角';
+
+  @override
+  String get documentCanvasSharp => '尖角';
+
+  @override
+  String get documentCanvasRound => '圓角';
+
+  @override
+  String get documentCanvasBreakPolygon => '開啟多邊形';
+
+  @override
+  String get documentCanvasArrowType => '箭頭類型';
+
+  @override
+  String get documentCanvasArrowSharpElbow => '尖角折線';
+
+  @override
+  String get documentCanvasArrowRoundElbow => '圓角折線';
+
+  @override
+  String get documentCanvasArrowheadStart => '起點箭頭';
+
+  @override
+  String get documentCanvasArrowheadEnd => '終點箭頭';
+
+  @override
+  String get documentCanvasArrowheadNone => '無';
+
+  @override
+  String get documentCanvasArrowheadBar => '短線';
+
+  @override
+  String get documentCanvasArrowheadDot => '圓點';
+
+  @override
+  String get documentCanvasArrowheadTriangle => '三角形';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => '三角形外框';
+
+  @override
+  String get documentCanvasArrowheadCircle => '圓形';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => '圓形外框';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => '菱形外框';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => '鴉腳符號：一';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => '鴉腳符號：多';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany => '鴉腳符號：一或多';
+
+  @override
+  String get documentCanvasFont => '字型';
+
+  @override
+  String get documentCanvasFontHandDrawn => '手寫';
+
+  @override
+  String get documentCanvasFontNormal => '一般';
+
+  @override
+  String get documentCanvasFontCode => '程式碼';
+
+  @override
+  String get documentCanvasFontSize => '字級';
+
+  @override
+  String get documentCanvasSizeSmall => '小';
+
+  @override
+  String get documentCanvasSizeMedium => '中';
+
+  @override
+  String get documentCanvasSizeLarge => '大';
+
+  @override
+  String get documentCanvasSizeExtraLarge => '特大';
+
+  @override
+  String get documentCanvasTextAlign => '文字對齊';
+
+  @override
+  String get documentCanvasTextAlignCenter => '水平置中';
+
+  @override
+  String get documentCanvasTextAlignMiddle => '垂直置中';
+
+  @override
+  String get documentCanvasLinkToElement => '連結至元素';
+
+  @override
+  String get documentCanvasLinkPickElement => '點選一個元素以連結至它';
+
+  @override
+  String get documentCanvasLinkedElement => '白板上的其他元素';
+
+  @override
+  String get documentCanvasLinkEdit => '編輯連結';
+
+  @override
+  String get documentCanvasLinkRemove => '移除連結';
+
+  @override
+  String get documentCanvasFindHint => '在畫布中搜尋';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '第 $current 個，共 $total 個';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => '沒有結果';
+
+  @override
+  String get documentCanvasFindPrevious => '上一個符合項目';
+
+  @override
+  String get documentCanvasFindNext => '下一個符合項目';
+
+  @override
+  String get documentCanvasMinimap => '小地圖';
+
+  @override
+  String get documentCanvasMinimapShow => '顯示小地圖';
+
+  @override
+  String get documentCanvasMinimapHide => '隱藏小地圖';
+
+  @override
+  String get documentCanvasExitZenMode => '離開禪模式';
+
+  @override
+  String get documentCopied => '已複製到剪貼簿';
+
+  @override
+  String get documentFormatBold => '粗體';
+
+  @override
+  String get documentFormatItalic => '斜體';
+
+  @override
+  String get documentFormatCode => '行內程式碼';
+
+  @override
+  String get documentFormatHeading => '標題';
+
+  @override
+  String get documentFormatBulletList => '項目符號清單';
+
+  @override
+  String get documentFormatNumberedList => '編號清單';
+
+  @override
+  String get documentFormatChecklist => '待辦清單';
+
+  @override
+  String get documentFormatQuote => '引言';
+
+  @override
+  String get documentFormatCodeBlock => '程式碼區塊';
+
+  @override
+  String get documentFormatTable => '表格';
+
+  @override
+  String get documentFormatLink => '連結';
+
+  @override
+  String get documentFormatDivider => '分隔線';
+
+  @override
+  String get documentIconsTab => '圖示';
+
+  @override
+  String get documentEmojisTab => '表情符號';
+
+  @override
+  String get documentSearchIcons => '搜尋圖示…';
+
+  @override
+  String get documentRemoveIcon => '重設圖示';
+
+  @override
+  String documentShareTitle(String title) {
+    return '共用「$title」';
+  }
+
+  @override
+  String get documentShareSubtitle => '預設為私人。只有下列獲授權的人員、代理程式、團隊或工作區成員可開啟此文件。';
+
+  @override
+  String get documentRoleOwner => '擁有者';
+
+  @override
+  String get documentRoleEditor => '編輯者';
+
+  @override
+  String get documentRoleViewer => '檢視者';
+
+  @override
+  String get documentShareWithWorkspace => '工作區成員';
+
+  @override
+  String get documentShareWorkspaceDesc => '允許此工作區中的所有成員存取';
+
+  @override
+  String get documentShareAddAccess => '新增權限';
+
+  @override
+  String get documentShareSelectSubject => '選擇成員、代理程式或團隊';
+
+  @override
+  String get documentSharePeopleGroup => '成員';
+
+  @override
+  String get documentShareAgentsGroup => '代理程式';
+
+  @override
+  String get documentShareTeamsGroup => '團隊';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return '繼承自 $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => '撤銷存取權限';
+
+  @override
+  String get documentShareAccessList => '有權存取的對象';
+
+  @override
+  String get documentShareNoAccess => '僅限自己';
+
+  @override
+  String get documentMoveTitle => '移動文件';
+
+  @override
+  String get documentMoveRoot => '我的文件（最上層）';
+
+  @override
+  String get documentHistoryTitle => '文件歷程';
+
+  @override
+  String get documentHistoryEmpty => '尚無修訂記錄。';
+
+  @override
+  String get documentHistoryRestore => '還原此版本';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return '第 $number 版';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return '由 $author 建立';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return '由 $author 更新';
+  }
+
+  @override
+  String get documentPermissionDenied => '你沒有權限對此文件執行這項操作。';
+
+  @override
+  String get documentNotFound => '找不到文件，或存取權限已被移除。';
+
+  @override
+  String get documentConflictMessage => '此文件在你編輯時已被其他人變更。請選擇要保留的版本。';
+
+  @override
+  String get documentConflictKeepMine => '保留我的版本';
+
+  @override
+  String get documentConflictLoadLatest => '載入最新版本';
+
+  @override
+  String get documentSaveFailed => '未儲存';
+
+  @override
+  String documentBlockHeading(int level) {
+    return '標題 $level';
+  }
+
+  @override
+  String get documentBlockCallout => '提示區塊';
+
+  @override
+  String get documentImagesFileType => '圖片';
+
+  @override
+  String get documentIconFileText => '文件';
+
+  @override
+  String get documentIconWorkflow => '流程';
+
+  @override
+  String get documentIconRocket => '發布';
+
+  @override
+  String get documentIconLayers => '架構';
+
+  @override
+  String get documentIconCode => '程式碼';
+
+  @override
+  String get documentIconTerminal => '終端機';
+
+  @override
+  String get documentIconCpu => '運算';
+
+  @override
+  String get documentIconNetwork => '網路';
+
+  @override
+  String get documentIconBug => '缺陷';
+
+  @override
+  String get documentIconShield => '安全';
+
+  @override
+  String get documentIconKeyRound => '金鑰';
+
+  @override
+  String get documentIconCompass => '路線圖';
+
+  @override
+  String get documentIconBookMarked => '手冊';
+
+  @override
+  String get documentIconNotebookText => '筆記';
+
+  @override
+  String get documentIconLightbulb => '構想';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => '代理程式';
+
+  @override
+  String get documentIconTarget => '目標';
+
+  @override
+  String get documentIconFlag => '里程碑';
+
+  @override
+  String get documentIconFlame => '熱門';
+
+  @override
+  String get documentIconTrophy => '成就';
+
+  @override
+  String get documentIconUsers => '團隊';
+
+  @override
+  String get documentIconFolder => '資料夾';
+
+  @override
+  String get documentIconGlobe => '公開';
+
+  @override
+  String get triggerEventReviewBecameStale => '審查已過時';
+
+  @override
+  String get triggerReviewBecameStaleHelp => '新提交使進行中的 PR 審查失效。';
+
+  @override
+  String get reviewSeverityCritical => '嚴重';
+
+  @override
+  String get reviewSeverityMajor => '主要';
+
+  @override
+  String get reviewSeverityMinor => '次要';
+
+  @override
+  String get reviewSeverityTrivial => '輕微';
+
+  @override
+  String get reviewSeverityInfo => '資訊';
+
+  @override
+  String get reviewVerdictShip => '通過';
+
+  @override
+  String get reviewVerdictHold => '暫緩';
+
+  @override
+  String get reviewVerdictBlock => '阻擋';
+
+  @override
+  String get reviewSuggestedChange => '建議變更';
+
+  @override
+  String get reviewFilters => '篩選條件';
+
+  @override
+  String get reviewClearFilters => '清除';
+
+  @override
+  String get reviewFindingReply => '回覆';
 }

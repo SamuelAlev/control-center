@@ -464,6 +464,9 @@ class DaoReviewRunSnapshotRepository implements ReviewRunSnapshotRepository {
             jsonEncode([for (final f in snapshot.fingerprints) f.toJson()]),
           ),
           statsJson: Value(jsonEncode(snapshot.stats.toJson())),
+          publishedCommentsJson: Value(
+            jsonEncode([for (final c in snapshot.publishedComments) c.toJson()]),
+          ),
         ),
       );
 
@@ -544,7 +547,47 @@ class DaoReviewRunSnapshotRepository implements ReviewRunSnapshotRepository {
         verdict: _decodeVerdict(row.verdictJson),
         fingerprints: _decodeFingerprints(row.fingerprintsJson),
         stats: _decodeStats(row.statsJson),
+        publishedComments: _decodePublishedComments(row.publishedCommentsJson),
       );
+
+  @override
+  Future<void> updatePublishedComments(
+    String workspaceId,
+    String snapshotId,
+    List<PublishedReviewComment> publishedComments,
+  ) => _dao(workspaceId).updateRunSnapshotPublishedComments(
+    snapshotId,
+    publishedCommentsJson: jsonEncode([
+      for (final c in publishedComments) c.toJson(),
+    ]),
+  );
+
+  List<PublishedReviewComment> _decodePublishedComments(String raw) {
+    if (raw.isEmpty) {
+      return const [];
+    }
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) {
+        return const [];
+      }
+      final out = <PublishedReviewComment>[];
+      for (final entry in decoded) {
+        if (entry is! Map) {
+          continue;
+        }
+        final parsed = PublishedReviewComment.fromJson(
+          entry.cast<String, dynamic>(),
+        );
+        if (parsed != null) {
+          out.add(parsed);
+        }
+      }
+      return out;
+    } on FormatException {
+      return const [];
+    }
+  }
 
   ReviewVerdict? _decodeVerdict(String raw) {
     final map = _decodeMap(raw);

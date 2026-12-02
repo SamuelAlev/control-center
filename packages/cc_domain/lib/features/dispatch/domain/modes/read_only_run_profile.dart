@@ -48,10 +48,11 @@ abstract final class ReadOnlyRunProfile {
     // Tickets and work products.
     'list_tickets', 'get_ticket', 'list_ticket_relations',
     'list_work_products', 'get_work_product',
-    // Memory, artifacts and skills.
+    // Memory, artifacts, documents and skills.
     'search_memory', 'get_my_notes', 'list_memory_domains',
     'list_memory_conflicts', 'list_policies', 'list_artifacts',
-    'get_artifact', 'list_skills', 'list_skill_updates', 'verify_skills',
+    'get_artifact', 'list_documents', 'read_document',
+    'list_skills', 'list_skill_updates', 'verify_skills',
     // Environments, machines, runtimes and the server.
     'environment_status', 'environment_logs', 'rig_list',
     'list_runtime_health', 'list_runtime_profiles', 'list_workspaces',
@@ -75,11 +76,12 @@ abstract final class ReadOnlyRunProfile {
     'web_fetch', 'web_search',
     // Asking a person, approvals.
     'ask_user', 'create_approval', 'decide_approval', 'comment_approval',
-    // The checklist, notes, memory and artifacts.
+    // The checklist, notes, memory, artifacts and documents.
     'todo_write', 'update_my_notes', 'update_space_notes', 'remember',
     'propose_fact', 'propose_policy', 'supersede_fact', 'supersede_policy',
     'record_observation', 'consolidate_memory', 'harmonize_memory',
     'publish_artifact', 'revise_artifact',
+    'create_document', 'edit_document', 'delete_document',
     // Messages, peers and team state.
     'send_message', 'request_peer_review', 'record_team_activity',
     'agent_heartbeat', 'set_cohort_summary',

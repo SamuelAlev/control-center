@@ -147,6 +147,7 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
                       final visible = [
                         for (final space in items)
                           if (space.workspaceId == workspaceId &&
+                              !space.isHidden &&
                               (space.archivedAt != null) == _archived &&
                               space.name.toLowerCase().contains(_query))
                             space,

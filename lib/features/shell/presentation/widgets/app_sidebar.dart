@@ -168,6 +168,12 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
               target: pullRequestsRoute(workspaceId),
             ),
             _ShellNavItem(
+              icon: AppIcons.fileText,
+              label: l10n.documents,
+              logicalPath: '/documents',
+              target: documentsRoute(workspaceId),
+            ),
+            _ShellNavItem(
               icon: AppIcons.calendar,
               // The Phosphor glyph hardcodes a "12"; render the signed-in
               // user's LOCAL day of month into the blank outline instead.
@@ -211,6 +217,9 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
         // the sidebar's horizontal content inset — uniform spacing all around.
         const SidebarHairline(),
       ],
+      // Held above the scroll area, so the list's actions (archive, new
+      // folder, new space) stay reachable however far the list is scrolled.
+      childrenHeader: const _SpacesHeaderSlot(),
       children: [
         // The conversation surface (DMs + groups) lives inline so spaces are
         // reachable directly from the global sidebar; the messaging screen

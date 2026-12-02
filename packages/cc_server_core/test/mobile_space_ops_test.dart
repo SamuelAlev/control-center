@@ -11,7 +11,16 @@ import 'package:test/test.dart';
 void main() {
   final messaging = _Spaces();
   final members = _Members();
-  final ops = buildMobileSpaceOps(messaging: messaging, members: members);
+  var mayShare = true;
+  final ops = buildMobileSpaceOps(
+    messaging: messaging,
+    members: members,
+    requireShare: (workspaceId, userId, spaceId) async {
+      if (!mayShare) {
+        throw const AuthException('Permission denied for this space');
+      }
+    },
+  );
   final op = ops.firstWhere(
     (item) => item.name == 'messaging.addUserParticipant',
   );
@@ -39,6 +48,16 @@ void main() {
     await expectLater(
       op.handler(ctx('ws-a', 'space-a', 'outsider')),
       throwsA(isA<NotFoundException>()),
+    );
+    expect(messaging.added, isNull);
+  });
+  test('only someone who may share the space seats a person in it', () async {
+    mayShare = false;
+    addTearDown(() => mayShare = true);
+    messaging.added = null;
+    await expectLater(
+      op.handler(ctx('ws-a', 'space-a', 'alice')),
+      throwsA(isA<AuthException>()),
     );
     expect(messaging.added, isNull);
   });

@@ -168,7 +168,7 @@ class DispatchAgentUseCase {
     // Read once, so the goal text and the turn's texts agree.
     final hasRepl = _codeExecutions?.availability.isAvailable ?? false;
     final results = await Future.wait<Object?>([
-      _resolveMode(workspaceId, spaceId),
+      _resolveMode(workspaceId, conversationId),
       _loadMemoryContext(agent, prompt),
       // A fresh run starts with no history from before it: no conversation
       // window. Memory, the checklist and the repository stay.
@@ -231,14 +231,14 @@ class DispatchAgentUseCase {
     );
   }
 
-  /// Resolves the conversation mode, defaulting to [Mode.chat] when there is no
-  /// resolver wired or no space to resolve against.
-  Future<Mode> _resolveMode(String workspaceId, String? spaceId) async {
+  /// Resolves the conversation's mode, defaulting to [Mode.chat] when there
+  /// is no resolver wired or the run belongs to no conversation.
+  Future<Mode> _resolveMode(String workspaceId, String? conversationId) async {
     final resolver = _modeResolver;
-    if (resolver == null || spaceId == null) {
+    if (resolver == null || conversationId == null) {
       return Mode.chat;
     }
-    return resolver.resolveForConversation(workspaceId, spaceId);
+    return resolver.resolveForConversation(workspaceId, conversationId);
   }
 
   /// Loads the agent's memory context, scoped to the agent's own workspace

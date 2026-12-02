@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
 import 'package:cc_domain/core/domain/ports/agent_question_port.dart';
 import 'package:cc_domain/core/domain/ports/embedding_port.dart';
 import 'package:cc_domain/core/domain/ports/media_render_port.dart';
@@ -8,6 +9,7 @@ import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_repo_gate.dart';
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_tree_port.dart';
 import 'package:cc_domain/features/code_graph/domain/repositories/code_graph_repository.dart';
+import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
 import 'package:cc_domain/features/governance/domain/services/approval_workflow_service.dart';
 import 'package:cc_domain/features/governance/domain/services/goal_progress_service.dart';
@@ -44,6 +46,7 @@ import 'package:cc_mcp_client/cc_mcp_client.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_persistence/database/daos/space_extras_dao.dart';
 import 'package:cc_persistence/repositories/team_activity_repository_impl.dart';
+import 'package:cc_server_core/src/authz/server_rebac_membership.dart';
 import 'package:uuid/uuid.dart';
 
 /// Builds the MCP tool registry for headless `cc_server` (same tools as in-process dispatch).
@@ -123,6 +126,8 @@ McpToolRegistry buildServerMcpRegistry({
   // in the caller's conversation mode. Null → the tools report everything as
   // callable. The dispatcher enforces the same guard independently.
   ModeToolGuard? modeGuard,
+  DocumentService? documentService,
+  DocumentPreviewImageLoader? loadDocumentPreviewImage,
   // Code mode's `repl`, built by the runtime because it is bound to the
   // dispatcher this registry is handed to. Null on a public demo, and on a
   // server that cannot reach this point with a runner (the boot preflight
@@ -156,6 +161,20 @@ McpToolRegistry buildServerMcpRegistry({
   final workProductService = WorkProductService(
     repository: workProductRepository,
   );
+  final resolvedDocumentService =
+      documentService ??
+      DocumentService(
+        repository: DaoDocumentRepository(workspaceDbs),
+        rebacRepository: DaoRebacRepository(workspaceDbs),
+        rebac: RebacEngine(
+          repository: DaoRebacRepository(workspaceDbs),
+          membership: ServerRebacMembershipLookup(
+            members: DaoWorkspaceMembershipRepository(workspaceDbs),
+            agents: agentRepository,
+            teams: TeamRepositoryImpl(workspaceDbs),
+          ),
+        ),
+      );
   final heartbeatMonitorService = HeartbeatMonitorService(
     repository: runtimeStateRepository,
   );
@@ -310,7 +329,7 @@ McpToolRegistry buildServerMcpRegistry({
       runLogRepository: agentRunLogRepository,
       approvalWorkflow: approvalWorkflowService,
       approvalRepository: approvalRepository,
-      messagingRepository: messagingRepository,
+      conversationRepository: DaoConversationRepository(workspaceDbs),
     ),
     AgentHeartbeatTool(service: heartbeatMonitorService),
     ListRuntimeHealthTool(repository: runtimeStateRepository),
@@ -338,6 +357,17 @@ McpToolRegistry buildServerMcpRegistry({
     ),
     ListArtifactsTool(repository: workProductRepository),
     GetArtifactTool(repository: workProductRepository),
+    ListDocumentsTool(service: resolvedDocumentService),
+    ReadDocumentTool(
+      service: resolvedDocumentService,
+      loadPreviewImage: loadDocumentPreviewImage,
+    ),
+    CreateDocumentTool(
+      service: resolvedDocumentService,
+      runLogRepository: agentRunLogRepository,
+    ),
+    EditDocumentTool(service: resolvedDocumentService),
+    DeleteDocumentTool(service: resolvedDocumentService),
     CreateRuntimeProfileTool(repository: runtimeProfileRepository),
     ListRuntimeProfilesTool(repository: runtimeProfileRepository),
     // ── Code mode ──

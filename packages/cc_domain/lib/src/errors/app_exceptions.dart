@@ -463,3 +463,37 @@ class PrNotMergeableException extends AppException {
   @override
   String toString() => message;
 }
+
+/// Thrown when a member cannot be removed yet: documents only they own would
+/// be left with nobody able to share, move or delete them. The caller names
+/// who takes them over and tries again. Mapped to RPC `validation` with
+/// `data.kind = 'documents_need_owner'`.
+class DocumentsNeedOwnerException extends ValidationException {
+  /// Creates a [DocumentsNeedOwnerException] for [count] documents.
+  const DocumentsNeedOwnerException(this.count)
+    : super(
+        'This member is the only owner of $count document(s). Choose who '
+        'takes them over.',
+        code: kind,
+      );
+
+  /// How many documents need a new owner.
+  final int count;
+
+  /// The `data.kind` clients localize.
+  static const String kind = 'documents_need_owner';
+}
+
+/// Thrown when the caller holds read access to a document (or parent) but lacks
+/// the higher permission (`edit`, `share`, `delete`) required for the requested
+/// mutation. Mapped to RPC `unauthorized` with `data.kind = 'document_permission_denied'`.
+class DocumentPermissionDeniedException extends AuthException {
+  /// Creates a [DocumentPermissionDeniedException].
+  const DocumentPermissionDeniedException(super.message) : super(code: kind);
+
+  /// The `data.kind` clients localize.
+  static const String kind = 'document_permission_denied';
+
+  @override
+  String toString() => message;
+}

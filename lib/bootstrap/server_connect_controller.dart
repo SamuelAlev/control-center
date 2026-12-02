@@ -45,10 +45,13 @@ class ServerConnectController<S extends Object> {
   }
 
   /// Stops rendering the live session (the root is going back to its sign-in
-  /// surface) and hands it to the caller to retire.
+  /// surface or shutting down) and hands it to the caller to retire.
   S? detach() {
     final old = _current;
     _current = null;
+    if (old != null) {
+      _generation.value++;
+    }
     return old;
   }
 
@@ -101,10 +104,30 @@ void retireAfterFrame(
   SchedulerBinding? binding,
 }) {
   final scheduler = binding ?? SchedulerBinding.instance;
-  scheduler.addPostFrameCallback((_) => unawaited(dispose()));
-  if (scheduler.framesEnabled) {
-    scheduler.ensureVisualUpdate();
-  } else {
-    scheduler.scheduleForcedFrame();
+  void scheduleUnmountFrame() {
+    scheduler.addPostFrameCallback((_) => unawaited(dispose()));
+    if (scheduler.framesEnabled) {
+      scheduler.ensureVisualUpdate();
+    } else {
+      scheduler.scheduleForcedFrame();
+    }
   }
+
+  // When called mid-frame (before postFrameCallbacks), a single
+  // addPostFrameCallback fires at the end of THIS frame (before the rebuild
+  // that unmounts the tree has even run). Wait out the in-flight frame first,
+  // then schedule the unmount frame + disposal.
+  if (scheduler.schedulerPhase != SchedulerPhase.idle &&
+      scheduler.schedulerPhase != SchedulerPhase.postFrameCallbacks) {
+    scheduler.addPostFrameCallback((_) => scheduleUnmountFrame());
+    return;
+  }
+  scheduleUnmountFrame();
+}
+
+/// Completes after the next rendered/unmounted frame, forcing one if needed.
+Future<void> waitForNextFrame({SchedulerBinding? binding}) {
+  final completer = Completer<void>();
+  retireAfterFrame(() async => completer.complete(), binding: binding);
+  return completer.future;
 }

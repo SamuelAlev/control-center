@@ -127,9 +127,11 @@ abstract class MessagingRepository {
   /// adapters may not support it.
   Future<Space?> getSpaceById(String workspaceId, String spaceId);
 
-  /// Creates a space in [workspaceId] with zero or more agents. The optional
-  /// [mode] sets the conversation mode at creation time so the dispatch pipeline
-  /// picks it up on the first message (avoids a race with [setSpaceMode]).
+  /// Creates a space in [workspaceId] with zero or more agents. [mode] is
+  /// the mode of the space's standing conversation: any mode but [Mode.chat]
+  /// opens that conversation with the space, so the first message already
+  /// runs under it. In [Mode.chat] none is opened; the standing conversation
+  /// is minted on first use, in chat.
   /// [createdByUserId] records the creating human as a participant; system-
   /// created spaces (pipelines) pass null and human rows are added lazily on
   /// first open.
@@ -151,10 +153,8 @@ abstract class MessagingRepository {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   });
-
-  /// Updates the [Mode] for a space within [workspaceId].
-  Future<void> setSpaceMode(String workspaceId, String spaceId, Mode mode);
 
   /// Whether [spaceId] exists in [workspaceId].
   Future<bool> spaceExists(String workspaceId, String spaceId);
@@ -298,7 +298,7 @@ abstract class MessagingRepository {
   });
 
   /// Copies the branch ending at [messageId] into a NEW conversation in the
-  /// same space, and returns its id.
+  /// same space, in the source conversation's mode, and returns its id.
   ///
   /// A copy rather than a pointer, unlike [branchConversationAt], because the
   /// point of a fork is to take the work somewhere else: two conversations

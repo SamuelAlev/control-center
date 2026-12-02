@@ -165,7 +165,6 @@ void main() {
           'id': 'c-9',
           'name': 'Team',
           'workspace_id': _ws,
-          'mode': 'chat',
           'provisioning_status': 'ready',
           'kind': 'topic',
         },
@@ -175,7 +174,6 @@ void main() {
       expect(dto.id, 'c-9');
       expect(dto.name, 'Team');
       expect(dto.workspaceId, _ws);
-      expect(dto.mode, 'chat');
       expect(dto.provisioningStatus, 'ready');
       final call = host.lastCall('messaging.createSpace')!;
       expect(call.args['workspace_id'], _ws);
@@ -439,7 +437,6 @@ void main() {
           'id': 'c-9',
           'name': 'Team',
           'workspace_id': _ws,
-          'mode': 'chat',
           'provisioning_status': 'ready',
           'kind': 'topic',
         },
@@ -449,7 +446,6 @@ void main() {
       expect(space.id, 'c-9');
       expect(space.name, 'Team');
       expect(space.workspaceId, _ws);
-      expect(space.mode, Mode.chat);
       expect(host.lastCall('messaging.createSpace')!.args['workspace_id'], _ws);
     });
 

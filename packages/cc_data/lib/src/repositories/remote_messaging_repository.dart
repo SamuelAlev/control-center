@@ -179,14 +179,6 @@ class RemoteMessagingRepository {
     'metadata': ?metadata,
   }, idempotencyKey: idempotencyKey);
 
-  /// Sets the conversation [mode] (db-string) of [spaceId] in [workspaceId].
-  Future<void> setSpaceMode(String workspaceId, String spaceId, String mode) =>
-      _client.call('messaging.setSpaceMode', {
-        'workspace_id': workspaceId,
-        'space_id': spaceId,
-        'mode': mode,
-      });
-
   /// Adds [agentId] as a participant of [spaceId] in [workspaceId].
   Future<void> addParticipant(
     String workspaceId,

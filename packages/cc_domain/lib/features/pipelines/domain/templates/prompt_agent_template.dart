@@ -86,6 +86,7 @@ void registerPromptAgentBody(
       outputSchema: stepConfig.outputSchema,
       spaceId: stepConfig.spaceId,
       conversationTitle: stepConfig.conversationTitle,
+      modeName: stepConfig.modeName,
     );
   });
 }

@@ -62,22 +62,22 @@ void main() {
 
     test('a repo grant written again is one row per user and repo', () async {
       await seedRepo(db, 'r-1');
-      for (final (id, level) in [('g-1', 'read'), ('g-2', 'write')]) {
+      for (final level in ['read', 'write']) {
         await db.workspaceMemberDao.upsertRepoGrant(
-          WorkspaceMemberRepoGrantsTableCompanion.insert(
-            id: id,
-            workspaceId: db.workspaceId,
-            userId: 'u-1',
-            repoId: 'r-1',
-            level: Value(level),
-          ),
+          workspaceId: db.workspaceId,
+          userId: 'u-1',
+          repoId: 'r-1',
+          level: level,
         );
       }
 
       final row =
-          (await db.select(db.workspaceMemberRepoGrantsTable).get()).single;
-      expect(row.id, 'g-1');
-      expect(row.level, 'write');
+          (await (db.select(
+            db.rebacTuplesTable,
+          )..where((t) => t.objectType.equals('repo'))).get()).single;
+      expect(row.objectId, 'r-1');
+      expect(row.subjectId, 'u-1');
+      expect(row.relation, 'write');
     });
 
     test('a role named like another is refused, not swapped in', () async {

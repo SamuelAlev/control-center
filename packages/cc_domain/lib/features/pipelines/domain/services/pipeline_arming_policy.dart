@@ -22,6 +22,7 @@ const Set<String> kMemberArmableBodyKeys = {
   BuiltInBodyKeys.condition,
   BuiltInBodyKeys.humanGate,
   BuiltInBodyKeys.messagingPostSpace,
+  BuiltInBodyKeys.notify,
   BuiltInBodyKeys.indexCode,
 };
 

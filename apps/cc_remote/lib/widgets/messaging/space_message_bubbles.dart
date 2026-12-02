@@ -2,7 +2,7 @@ part of 'space_message_tile.dart';
 
 Widget _textBubble(DesignSystemTokens t, String content, bool isMine) {
   final body = TextStyle(fontSize: 14, height: 1.4, color: t.textPrimary);
-  final refs = findFileRefs(content);
+  final refs = _inlineRefs(content);
   return DecoratedBox(
     decoration: BoxDecoration(
       color: isMine ? t.accentSoft : t.bgSecondary,
@@ -20,21 +20,34 @@ Widget _textBubble(DesignSystemTokens t, String content, bool isMine) {
   );
 }
 
+/// The `@[file:…]` and `@[doc:…]` references in [content], in order, each as
+/// the words it reads as: a file's name, a document's title. The phone opens
+/// no document, so a document reads as its title and nothing more.
+List<({int start, int end, String label})> _inlineRefs(String content) => [
+  for (final r in findFileRefs(content))
+    (start: r.start, end: r.end, label: r.name),
+  for (final r in findDocRefs(content))
+    (start: r.start, end: r.end, label: r.label),
+]..sort((a, b) => a.start.compareTo(b.start));
+
 List<InlineSpan> _bodySpans(
   DesignSystemTokens t,
   String content,
   TextStyle body,
-  List<FileRefMatch> refs,
+  List<({int start, int end, String label})> refs,
 ) {
   final spans = <InlineSpan>[];
   var cursor = 0;
   for (final ref in refs) {
+    if (ref.start < cursor) {
+      continue;
+    }
     if (ref.start > cursor) {
       spans.add(TextSpan(text: content.substring(cursor, ref.start)));
     }
     spans.add(
       TextSpan(
-        text: ref.name,
+        text: ref.label,
         style: body.copyWith(color: t.accent, fontWeight: FontWeight.w500),
       ),
     );

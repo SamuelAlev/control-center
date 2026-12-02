@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
+import 'package:cc_domain/features/meetings/domain/repositories/meeting_item_locator.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart'
@@ -14,6 +15,43 @@ import 'package:cc_infra/cc_infra.dart'
 import 'package:cc_server_core/src/catalog/meeting_wire.dart';
 import 'package:cc_server_core/src/demo/demo_meeting_service.dart';
 
+Future<void> _requireMeeting(
+  RebacEngine rebac,
+  RepoOpContext ctx,
+  String meetingId,
+  String permission,
+) async {
+  final allowed = await rebac.check(
+    ctx.workspaceId!,
+    RebacSubject.user(ctx.userId),
+    RebacObject.meeting(meetingId),
+    permission,
+  );
+  if (!allowed) {
+    throw AuthException(
+      'Permission denied ($permission) on meeting $meetingId.',
+    );
+  }
+}
+
+/// [_requireMeeting] for an operation addressed by a segment, action item or
+/// decision id: the item's meeting decides. An unknown id is refused like a
+/// meeting the caller cannot open, so the answer does not tell them apart.
+Future<void> _requireMeetingOf(
+  RebacEngine rebac,
+  RepoOpContext ctx,
+  Future<String?> Function(MeetingItemLocator locator) find,
+  MeetingRepository repository,
+  String permission,
+) async {
+  final Object locator = repository;
+  final meetingId = locator is MeetingItemLocator ? await find(locator) : null;
+  if (meetingId == null) {
+    throw AuthException('Permission denied ($permission) on this meeting.');
+  }
+  await _requireMeeting(rebac, ctx, meetingId, permission);
+}
+
 /// Builds the `meeting.*` + `dictation.*` repo-ops that the catalog spreads.
 ///
 /// Workspace-scoped at the [meetingRepository]. Handlers that reference the
@@ -24,13 +62,30 @@ List<RepoOp> buildMeetingOps({
   MeetingRecordingService? meetingRecording,
   DemoMeetingService? demoMeeting,
   DictationService? dictationService,
+  required RebacEngine rebac,
+  required RebacRepository rebacRepository,
 }) => [
   RepoOp(
     name: 'meeting.getByWorkspace',
     kind: RepoOpKind.read,
     handler: (ctx) async {
       final meetings = await meetingRepository.getByWorkspace(ctx.workspaceId!);
-      return {'meetings': meetings.map(meetingToWire).toList()};
+      if (meetings.isEmpty) {
+        return const {'meetings': <Map<String, dynamic>>[]};
+      }
+      final allowed = await rebac.listAccessibleIds(
+        ctx.workspaceId!,
+        RebacSubject.user(ctx.userId),
+        'meeting',
+        'view',
+        candidateIds: [for (final m in meetings) m.id],
+      );
+      return {
+        'meetings': [
+          for (final m in meetings)
+            if (allowed.contains(m.id)) meetingToWire(m),
+        ],
+      };
     },
   ),
   RepoOp(
@@ -38,11 +93,20 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.read,
     requiredArgs: ['meeting_id'],
     handler: (ctx) async {
-      final meeting = await meetingRepository.getById(
+      final id = ctx.args['meeting_id'] as String;
+      final meeting = await meetingRepository.getById(ctx.workspaceId!, id);
+      if (meeting == null) {
+        return const {'meeting': null};
+      }
+      if (!await rebac.check(
         ctx.workspaceId!,
-        ctx.args['meeting_id'] as String,
-      );
-      return {'meeting': meeting == null ? null : meetingToWire(meeting)};
+        RebacSubject.user(ctx.userId),
+        RebacObject.meeting(id),
+        'view',
+      )) {
+        return const {'meeting': null};
+      }
+      return {'meeting': meetingToWire(meeting)};
     },
   ),
   RepoOp(
@@ -50,9 +114,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.read,
     requiredArgs: ['meeting_id'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'view');
       final segments = await meetingRepository.getSegments(
         ctx.workspaceId!,
-        ctx.args['meeting_id'] as String,
+        id,
       );
       return {'segments': segments.map(meetingSegmentToWire).toList()};
     },
@@ -62,9 +128,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.read,
     requiredArgs: ['meeting_id'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'view');
       final speakers = await meetingRepository.getSpeakers(
         ctx.workspaceId!,
-        ctx.args['meeting_id'] as String,
+        id,
       );
       return {'speakers': speakers.map(meetingSpeakerLabelToWire).toList()};
     },
@@ -74,10 +142,9 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.read,
     requiredArgs: ['meeting_id'],
     handler: (ctx) async {
-      final meeting = await meetingRepository.getById(
-        ctx.workspaceId!,
-        ctx.args['meeting_id'] as String,
-      );
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'view');
+      final meeting = await meetingRepository.getById(ctx.workspaceId!, id);
       final dir = meeting?.audioPath;
       if (meeting == null || dir == null || dir.isEmpty) {
         return {'available': false};
@@ -100,10 +167,9 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['meeting_id'],
     handler: (ctx) async {
-      await meetingRepository.delete(
-        ctx.workspaceId!,
-        ctx.args['meeting_id'] as String,
-      );
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'delete');
+      await meetingRepository.delete(ctx.workspaceId!, id);
       return {'ok': true};
     },
   ),
@@ -112,9 +178,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['meeting_id', 'title'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'edit');
       await meetingRepository.updateTitle(
         workspaceId: ctx.workspaceId!,
-        meetingId: ctx.args['meeting_id'] as String,
+        meetingId: id,
         title: ctx.args['title'] as String,
       );
       return {'ok': true};
@@ -125,9 +193,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['meeting_id', 'notes'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'edit');
       await meetingRepository.updateNotes(
         workspaceId: ctx.workspaceId!,
-        meetingId: ctx.args['meeting_id'] as String,
+        meetingId: id,
         notes: ctx.args['notes'] as String,
       );
       return {'ok': true};
@@ -138,6 +208,16 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['segment_id'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) => l.meetingOfSegment(
+          ctx.workspaceId!,
+          ctx.args['segment_id'] as String,
+        ),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.setSegmentSpeakerName(
         ctx.workspaceId!,
         ctx.args['segment_id'] as String,
@@ -151,9 +231,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['meeting_id', 'channel', 'label'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'edit');
       await meetingRepository.renameSpeakerByLabel(
         workspaceId: ctx.workspaceId!,
-        meetingId: ctx.args['meeting_id'] as String,
+        meetingId: id,
         channel: MeetingSpeaker.fromStorage(ctx.args['channel'] as String?),
         label: ctx.args['label'] as String,
         displayName: ctx.args['display_name'] as String?,
@@ -166,9 +248,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['meeting_id', 'channel', 'label'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'edit');
       await meetingRepository.clearSpeakerNameOverridesForLabel(
         workspaceId: ctx.workspaceId!,
-        meetingId: ctx.args['meeting_id'] as String,
+        meetingId: id,
         channel: MeetingSpeaker.fromStorage(ctx.args['channel'] as String?),
         label: ctx.args['label'] as String,
       );
@@ -180,9 +264,11 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['meeting_id', 'channel', 'label'],
     handler: (ctx) async {
+      final id = ctx.args['meeting_id'] as String;
+      await _requireMeeting(rebac, ctx, id, 'edit');
       await meetingRepository.setSpeakerEnrolledProfile(
         workspaceId: ctx.workspaceId!,
-        meetingId: ctx.args['meeting_id'] as String,
+        meetingId: id,
         channel: MeetingSpeaker.fromStorage(ctx.args['channel'] as String?),
         label: ctx.args['label'] as String,
         profileName: ctx.args['profile_name'] as String?,
@@ -203,6 +289,7 @@ List<RepoOp> buildMeetingOps({
           'Meeting action item belongs to a different workspace',
         );
       }
+      await _requireMeeting(rebac, ctx, item.meetingId, 'edit');
       await meetingRepository.addActionItem(item);
       return {'ok': true};
     },
@@ -212,6 +299,14 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['id', 'content'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) =>
+            l.meetingOfActionItem(ctx.workspaceId!, ctx.args['id'] as String),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.updateActionItem(
         workspaceId: ctx.workspaceId!,
         id: ctx.args['id'] as String,
@@ -226,6 +321,14 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['id'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) =>
+            l.meetingOfActionItem(ctx.workspaceId!, ctx.args['id'] as String),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.deleteActionItem(
         ctx.workspaceId!,
         ctx.args['id'] as String,
@@ -238,6 +341,14 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['id', 'done'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) =>
+            l.meetingOfActionItem(ctx.workspaceId!, ctx.args['id'] as String),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.setActionItemDone(
         workspaceId: ctx.workspaceId!,
         id: ctx.args['id'] as String,
@@ -251,6 +362,14 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['id', 'ticket_id'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) =>
+            l.meetingOfActionItem(ctx.workspaceId!, ctx.args['id'] as String),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.setActionItemTicket(
         workspaceId: ctx.workspaceId!,
         id: ctx.args['id'] as String,
@@ -272,6 +391,7 @@ List<RepoOp> buildMeetingOps({
           'Meeting decision belongs to a different workspace',
         );
       }
+      await _requireMeeting(rebac, ctx, decision.meetingId, 'edit');
       await meetingRepository.addDecision(decision);
       return {'ok': true};
     },
@@ -281,6 +401,13 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['id', 'content'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) => l.meetingOfDecision(ctx.workspaceId!, ctx.args['id'] as String),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.updateDecision(
         workspaceId: ctx.workspaceId!,
         id: ctx.args['id'] as String,
@@ -294,6 +421,13 @@ List<RepoOp> buildMeetingOps({
     kind: RepoOpKind.mutate,
     requiredArgs: ['id'],
     handler: (ctx) async {
+      await _requireMeetingOf(
+        rebac,
+        ctx,
+        (l) => l.meetingOfDecision(ctx.workspaceId!, ctx.args['id'] as String),
+        meetingRepository,
+        'edit',
+      );
       await meetingRepository.deleteDecision(
         ctx.workspaceId!,
         ctx.args['id'] as String,
@@ -364,6 +498,17 @@ List<RepoOp> buildMeetingOps({
           title: ctx.args['title'] as String,
           mode: ctx.args['mode'] as String,
         );
+        // Whoever records a meeting owns it: they can share and delete it.
+        await rebacRepository.writeTuple(
+          RebacTuple(
+            workspaceId: ctx.workspaceId!,
+            object: RebacObject.meeting(meetingId),
+            relation: 'owner',
+            subject: RebacSubject.user(ctx.userId),
+            grantedBy: ctx.userId,
+            createdAt: DateTime.now().toUtc(),
+          ),
+        );
         return {'ok': true, 'meeting_id': meetingId};
       },
     ),
@@ -376,6 +521,12 @@ List<RepoOp> buildMeetingOps({
       audited: false,
       requiredArgs: ['meeting_id', 'channel', 'seq', 'pcm'],
       handler: (ctx) async {
+        await _requireMeeting(
+          rebac,
+          ctx,
+          ctx.args['meeting_id'] as String,
+          'edit',
+        );
         await meetingRecording.ingest(
           workspaceId: ctx.workspaceId!,
           meetingId: ctx.args['meeting_id'] as String,
@@ -391,6 +542,12 @@ List<RepoOp> buildMeetingOps({
       kind: RepoOpKind.mutate,
       requiredArgs: ['meeting_id'],
       handler: (ctx) async {
+        await _requireMeeting(
+          rebac,
+          ctx,
+          ctx.args['meeting_id'] as String,
+          'edit',
+        );
         await meetingRecording.stop(
           workspaceId: ctx.workspaceId!,
           meetingId: ctx.args['meeting_id'] as String,

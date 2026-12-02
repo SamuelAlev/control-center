@@ -10,7 +10,7 @@ import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_re
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
-    show kPipelineSpaceStateKey;
+    show kPipelineSpaceModeStateKey, kPipelineSpaceStateKey;
 import 'package:cc_domain/features/pipelines/domain/templates/dispatch_conversation_step.dart';
 import 'package:test/test.dart';
 
@@ -38,6 +38,10 @@ class _FakeMessagingPort implements MessagingPort {
   /// The wake context of each dispatch, in order.
   final List<WakeContext?> wakeContexts = [];
   Mode? createdWithMode;
+
+  /// The mode each [createConversation] call asked for, in order (a reused
+  /// stream is set to it too).
+  final List<Mode> conversationModes = [];
 
   /// Conversations opened inside an existing space, in order.
   final List<({String spaceId, String title, String? owner})>
@@ -68,6 +72,7 @@ class _FakeMessagingPort implements MessagingPort {
     String? createdByUserId,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     seenWorkspaceIds.add(workspaceId);
     createdSpaces.add(name);
@@ -117,6 +122,7 @@ class _FakeMessagingPort implements MessagingPort {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   }) async {
@@ -124,6 +130,7 @@ class _FakeMessagingPort implements MessagingPort {
     if (!existingSpaces.contains(spaceId)) {
       return null;
     }
+    conversationModes.add(mode);
     if (reuseExisting) {
       for (var i = 0; i < createdConversations.length; i++) {
         final c = createdConversations[i];
@@ -291,6 +298,7 @@ void main() {
           runRepository: runs,
           agentIds: ['agent-1'],
           prompt: 'Do the work',
+          modeName: null,
           label: 'Step one',
           spaceId: 'chan-plan',
         );
@@ -347,6 +355,7 @@ void main() {
         runRepository: runs,
         agentIds: ['agent-1'],
         prompt: 'Do the work',
+        modeName: null,
         label: 'Step one',
       );
 
@@ -366,6 +375,7 @@ void main() {
         runRepository: runs,
         agentIds: ['agent-1'],
         prompt: 'Review it',
+        modeName: null,
         label: 'QA review',
         spaceId: 'space-pr-42',
         conversationTitle: 'QA review',
@@ -409,6 +419,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Review it',
+        modeName: null,
         label: 'QA review',
         spaceId: '{{review_space_id}}',
       );
@@ -428,6 +439,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Review it',
+        modeName: null,
         label: 'QA review',
         spaceId: 'space-pr-42',
         conversationTitle: 'QA review',
@@ -465,6 +477,7 @@ void main() {
           runRepository: _FakeRunRepository(),
           agentIds: ['agent-1'],
           prompt: 'Do the work',
+          modeName: null,
           label: 'Step one',
           spaceId: 'chan-plan',
         );
@@ -491,6 +504,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Do the work',
+        modeName: null,
         label: 'Step one',
       );
 
@@ -515,6 +529,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Do the work',
+        modeName: null,
         spaceId: 'chan-deleted',
       );
 
@@ -546,6 +561,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-2'],
         prompt: 'Review it',
+        modeName: null,
         label: 'Reviewer B',
       );
 
@@ -582,10 +598,97 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Do the work',
+        modeName: null,
         spaceId: 'chan-plan',
       );
 
       expect(messaging.dispatched.single.spaceId, 'chan-plan');
+    });
+  });
+
+  group('dispatchConversationStep — the stream\'s mode', () {
+    Future<Mode> modeOf({
+      required Map<String, Object?> state,
+      String? modeName,
+      String? spaceId,
+    }) async {
+      final messaging = _FakeMessagingPort(
+        existingSpaces: {'space-run-1', 'space-pr-42'},
+      );
+      await dispatchConversationStep(
+        ctx: PipelineContext(
+          pipelineRunId: 'run-1',
+          templateId: 'ad_hoc',
+          stepId: 'worker',
+          stepRunId: 'steprun-9',
+          workspaceId: 'ws-1',
+          state: state,
+        ),
+        messagingPort: messaging,
+        agentDispatchPort: _FakeAgentDispatchPort(),
+        stepProcessRegistry: StepProcessRegistry(),
+        runRepository: _FakeRunRepository(),
+        agentIds: ['agent-1'],
+        prompt: 'Do the work',
+        modeName: modeName,
+        label: 'Worker',
+        spaceId: spaceId,
+        conversationTitle: 'Worker',
+      );
+      return messaging.conversationModes.single;
+    }
+
+    test('the step\'s own mode wins, so one room holds a writable stream '
+        'beside a read-only one', () async {
+      expect(
+        await modeOf(
+          state: const {
+            kPipelineSpaceStateKey: 'space-run-1',
+            kPipelineSpaceModeStateKey: 'review',
+          },
+          modeName: 'chat',
+        ),
+        Mode.chat,
+      );
+    });
+
+    test('a step that names none takes the mode its run\'s room was opened '
+        'under', () async {
+      expect(
+        await modeOf(
+          state: const {
+            kPipelineSpaceStateKey: 'space-run-1',
+            kPipelineSpaceModeStateKey: 'chat',
+          },
+        ),
+        Mode.chat,
+      );
+    });
+
+    test('a room the run did not open is reviewed read-only: the run\'s own '
+        'room mode does not follow the step into it', () async {
+      // A pull request's space: its reviewers must not get the write access
+      // of the conversation that fixes their findings.
+      expect(
+        await modeOf(
+          state: const {
+            kPipelineSpaceStateKey: 'space-run-1',
+            kPipelineSpaceModeStateKey: 'chat',
+          },
+          spaceId: 'space-pr-42',
+        ),
+        Mode.review,
+      );
+    });
+
+    test('a spelling that is no mode counts as none', () async {
+      expect(
+        await modeOf(
+          state: const {kPipelineSpaceStateKey: 'space-run-1'},
+          modeName: 'orchestrate',
+        ),
+        Mode.review,
+      );
     });
   });
 
@@ -610,6 +713,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Do the work',
+        modeName: null,
         spaceId: 'chan-plan',
       );
 
@@ -635,6 +739,7 @@ void main() {
         runRepository: _FakeRunRepository(),
         agentIds: ['agent-1'],
         prompt: 'Do the work',
+        modeName: null,
         spaceId: 'chan-plan',
       );
       await registry.kill(_ctx.stepRunId);

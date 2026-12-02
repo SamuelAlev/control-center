@@ -3,14 +3,14 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_persistence/cc_persistence.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 import 'package:test/test.dart';
 
 import 'helpers/windows_safe_delete.dart';
 
 /// Tables whose rows are addressed by SQLite's implicit `rowid` besides their
-/// own id, each with the column that holds that id: the two search indexes
+/// own id, each with the column that holds that id: the search indexes
 /// point at it (`content_rowid=rowid`), message lists break timestamp ties
 /// with it, read marks store it as the position last seen, and the vector
 /// scan over `memory_fact_embeddings` yields it.
@@ -24,6 +24,7 @@ const _addressedByRowid = {
   'memory_facts': 'id',
   'memory_fact_embeddings': 'fact_id',
   'notification_feed': 'id',
+  'documents': 'id',
 };
 
 /// A unit vector on [axis], so the query on the same axis finds its fact
@@ -105,6 +106,34 @@ void main() {
     }
     await db.memoryFactDao.deleteById('ws', 'f-1');
     await remember('f-9', 'the willow stand was thinned', 9);
+
+    for (final river in ['avon', 'clyde', 'dee', 'exe']) {
+      await db.documentDao.upsert(
+        DocumentsTableCompanion.insert(
+          id: 'd-$river',
+          workspaceId: 'ws',
+          title: 'Notes on the $river',
+          content: Value('the $river bridge was surveyed'),
+          createdByType: 'user',
+          createdById: 'u-1',
+          updatedByType: 'user',
+          updatedById: 'u-1',
+        ),
+      );
+    }
+    await db.documentDao.hardDelete('ws', 'd-clyde');
+    await db.documentDao.upsert(
+      DocumentsTableCompanion.insert(
+        id: 'd-tay',
+        workspaceId: 'ws',
+        title: 'Notes on the tay',
+        content: const Value('the tay bridge was surveyed'),
+        createdByType: 'user',
+        createdById: 'u-1',
+        updatedByType: 'user',
+        updatedById: 'u-1',
+      ),
+    );
   }
 
   Map<String, int> rowidsOf(sqlite3.Database raw, String table) => {
@@ -145,7 +174,11 @@ void main() {
 
   /// Fails when a search index and the table it indexes disagree.
   Future<void> expectSearchIndexesMatch(WorkspaceDatabase db) async {
-    for (final index in ['conversation_messages_fts', 'memory_facts_fts']) {
+    for (final index in [
+      'conversation_messages_fts',
+      'memory_facts_fts',
+      'documents_fts',
+    ]) {
       await db.customStatement(
         "INSERT INTO $index($index, rank) VALUES ('integrity-check', 1)",
       );
@@ -200,6 +233,7 @@ void main() {
     expect(before['conversation_messages'], hasLength(4));
     expect(before['memory_facts'], hasLength(4));
     expect(before['memory_fact_embeddings'], hasLength(4));
+    expect(before['documents'], hasLength(4));
 
     await db.customStatement('VACUUM');
     await db.checkpoint();
@@ -211,6 +245,8 @@ void main() {
     expect(found.single.content, 'the kiwi crate arrived');
     final facts = await db.memoryFactDao.searchFts('ws', 'willow');
     expect(facts.single.id, 'f-9');
+    final documents = await db.documentDao.search('ws', 'tay');
+    expect(documents.single.id, 'd-tay');
     final near = await db.memoryFactDao.searchVector(
       'ws',
       Float32List(384)..[9] = 1,

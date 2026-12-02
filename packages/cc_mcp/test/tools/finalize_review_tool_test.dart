@@ -121,13 +121,6 @@ class _FakeMessaging implements MessagingRepository {
     String spaceId,
   ) => Stream.value([]);
   @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async {}
-
-  @override
   Future<Space> createSpace(
     String workspaceId,
     String name,
@@ -138,6 +131,7 @@ class _FakeMessaging implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) => throw UnimplementedError();
   @override
   Future<void> addParticipant(
@@ -304,6 +298,18 @@ class _FakeReviewSpaces implements ReviewSpaceRepository {
     }
     statusUpdates.add((id: id, status: status));
     association = association.copyWith(status: status);
+  }
+
+  @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) async {
+    if (association.workspaceId != workspaceId || association.id != id) {
+      return;
+    }
+    association = association.copyWith(summaryCommentId: summaryCommentId);
   }
 }
 

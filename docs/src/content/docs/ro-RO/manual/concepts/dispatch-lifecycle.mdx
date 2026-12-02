@@ -2,7 +2,7 @@
 title: Ciclul de viață al trimiterii agenților
 description: Ce se întâmplă între sosirea unui mesaj și închiderea unui jurnal de rulare — asamblarea promptului, worktree-urile, identitatea, ce limitează o rulare și cum este înregistrat cu onestitate rezultatul ei.
 slug: ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Ce este o trimitere
@@ -50,7 +50,7 @@ Promptul este construit pe straturi, fiecare fiind o secțiune etichetată:
 Promptul pe straturi începe cu un bloc de context, deci nu începe cu un slash. Comenzile sunt analizate verbatim din mesajul utilizatorului și apoi eliminate din coada promptului pe straturi, ca fiecare strat de context să supraviețuiască.
 :::
 
-Comenzile sunt împărțite în două locuri. `/todo` și `/compact` sunt interceptate în composer și, în mod deliberat, nu sunt niciodată salvate ca mesaje și nici trimise agentului — salvarea `/compact` ar împinge tăietura de compactare înapoi cu un tur și ar polua transcrierea. `/plan` este gestionată în ambele: composerul comută modul spațiului, ceea ce face ca suprafața de instrumente, presetarea de guardrail-uri și promptul să fie de acord pentru acest tur și pentru fiecare tur de după el. `/goal`, `/loop` și `/skill:<name>` sunt gestionate în interiorul rulării înseși și doar pe harnessul încorporat — `/goal` și `/loop` pornesc muncă autonomă cu un buget de cost, iar un nume prefixat cu `skill:` este căutat ca skill al cărui corp din `SKILL.md` devine directiva turului. Spațiul de nume ține cele două vocabularuri separate: un skill este atins doar ca `/skill:<name>`, așa că o comandă încorporată nu umbrește niciodată un skill numit `plan` sau `compact`. Un nume nerecunoscut pur și simplu trece mai departe ca text simplu.
+Comenzile sunt împărțite în două locuri. `/todo` și `/compact` sunt interceptate în composer și, în mod deliberat, nu sunt niciodată salvate ca mesaje și nici trimise agentului — salvarea `/compact` ar împinge tăietura de compactare înapoi cu un tur și ar polua transcrierea. `/plan` este gestionată în ambele: composerul comută modul conversației, ceea ce face ca suprafața de instrumente, presetarea de guardrail-uri și promptul să fie de acord pentru acest tur și pentru fiecare tur de după el. `/goal`, `/loop` și `/skill:<name>` sunt gestionate în interiorul rulării înseși și doar pe harnessul încorporat — `/goal` și `/loop` pornesc muncă autonomă cu un buget de cost, iar un nume prefixat cu `skill:` este căutat ca skill al cărui corp din `SKILL.md` devine directiva turului. Spațiul de nume ține cele două vocabularuri separate: un skill este atins doar ca `/skill:<name>`, așa că o comandă încorporată nu umbrește niciodată un skill numit `plan` sau `compact`. Un nume nerecunoscut pur și simplu trece mai departe ca text simplu.
 
 ## Provisionarea worktree-ului
 

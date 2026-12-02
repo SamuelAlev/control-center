@@ -307,4 +307,11 @@ class _FakeReviewSpaces implements ReviewSpaceRepository {
     String id,
     ReviewSpaceStatus status,
   ) async {}
+
+  @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) async {}
 }

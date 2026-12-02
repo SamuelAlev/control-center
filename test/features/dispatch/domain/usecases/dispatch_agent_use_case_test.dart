@@ -348,6 +348,7 @@ void main() {
         agentId: 'agent-1',
         prompt: 'Design a system',
         spaceId: 'ch-1',
+        conversationId: 'conv-1',
       );
 
       expect(result.mode, Mode.plan);
@@ -820,6 +821,7 @@ void main() {
         agentId: 'agent-1',
         prompt: 'Review PR #42',
         spaceId: 'ch-review',
+        conversationId: 'conv-1',
       );
 
       expect(result.mode, Mode.review);

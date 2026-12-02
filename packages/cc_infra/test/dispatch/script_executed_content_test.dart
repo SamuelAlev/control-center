@@ -109,8 +109,18 @@ void main() {
       freshHistory: false,
       readOnly: false,
       deps: SandboxDispatchDeps(
-        hostExecution: const HostExecutionGate(
+        hostExecution: HostExecutionGate(
           posture: HostExecutionPosture.offByOwner,
+          // The run may call the workspace's `srv` server.
+          mcpServers:
+              ({
+                required workspaceId,
+                required requestedByUserId,
+                required personalUserId,
+              }) async => const McpServerGrant(
+                workspace: {'srv'},
+                personal: {},
+              ),
         ),
         sandbox: _NoopSandbox(),
         agentRepo: _UnusedAgentRepo(),
@@ -610,6 +620,9 @@ class _External extends McpTool {
 
   @override
   String get name => 'mcp__srv__ping';
+
+  @override
+  String get serverName => 'srv';
 
   @override
   String get description => '[srv] Answers pong.';

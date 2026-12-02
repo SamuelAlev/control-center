@@ -5152,9 +5152,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String get superseded => 'Diganti';
 
   @override
-  String get synced => 'Disegerakkan';
-
-  @override
   String get systemDefault => 'Lalai sistem';
 
   @override
@@ -7568,6 +7565,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get requiredByCodeOwners => 'Diperlukan oleh pemilik kod';
 
   @override
+  String get codeOwnerOfFile => 'Anda pemilik kod fail ini';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'Hanya fail yang saya pemilik kodnya';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'melalui $login';
   }
@@ -8635,6 +8638,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get ideCloseTab => 'Tutup tab';
 
   @override
+  String get ideReopenClosedTab => 'Buka semula tab yang ditutup';
+
+  @override
   String get ideSplitEditor => 'Pisahkan editor';
 
   @override
@@ -9045,6 +9051,12 @@ class AppLocalizationsMs extends AppLocalizations {
   String get folderName => 'Nama folder';
 
   @override
+  String get spaceFolderNone => 'Tiada folder';
+
+  @override
+  String get spaceFolderField => 'Folder';
+
+  @override
   String get renameSpaceFolder => 'Namakan semula folder';
 
   @override
@@ -9378,6 +9390,26 @@ class AppLocalizationsMs extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Buang $name dari ruang kerja ini? Mereka segera kehilangan akses.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name ialah satu-satunya pemilik $count dokumen. Pilih siapa yang akan mengambil alih dokumen-dokumen ini.',
+      one:
+          '$name ialah satu-satunya pemilik 1 dokumen. Pilih siapa yang akan mengambil alihnya.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Pemilik baharu';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Tidak dapat menyemak dokumen yang dimiliki ahli ini.';
 
   @override
   String get transferOwnershipAction => 'Pindahkan pemilikan';
@@ -14754,68 +14786,6 @@ class AppLocalizationsMs extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Menyokong usaha penaakulan';
-
-  @override
-  String get profileDeliveryMetrics => 'Metrik penghantaran';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'PR dianalisis: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Kadar penggabungan';
-
-  @override
-  String get profileReviewCoverage => 'Liputan semakan';
-
-  @override
-  String get profilePrSize => 'Saiz PR';
-
-  @override
-  String get profileTimeToMerge => 'Masa untuk digabungkan';
-
-  @override
-  String get profileMergeTimeTrend => 'Trend masa penggabungan';
-
-  @override
-  String get profileWeeklyMedian => 'Median mingguan, skala logaritma';
-
-  @override
-  String get profilePrOpeningPattern =>
-      'Hari dalam minggu × jam, waktu tempatan';
-
-  @override
-  String get profileFirstReview => 'Masa hingga semakan pertama';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Persentil menggunakan sampel terhad daripada permintaan tarik yang tersedia.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count baris';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count jam';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '${days}h ${hours}j';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22027,4 +21997,847 @@ class AppLocalizationsMs extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Kembali ke versi $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Panggilan bangun';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count panggilan bangun',
+      one: '1 panggilan bangun',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ditahan',
+      one: '1 ditahan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Dibangunkan oleh $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count penemuan',
+      one: '1 penemuan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pepijat',
+      one: '1 pepijat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count terbuka';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status oleh $actor';
+  }
+
+  @override
+  String get documents => 'Dokumen';
+
+  @override
+  String get documentsRecent => 'Terkini';
+
+  @override
+  String get documentsMine => 'Dokumen saya';
+
+  @override
+  String get documentsSharedWithMe => 'Dikongsi dengan saya';
+
+  @override
+  String get documentsRecentlyDeleted => 'Baru dipadamkan';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Dokumen baharu';
+
+  @override
+  String get documentsNewCanvas => 'Kanvas baharu';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Disematkan';
+
+  @override
+  String get documentsKindText => 'Teks';
+
+  @override
+  String get documentsKindCanvas => 'Kanvas';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Kongsi';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Padam';
+
+  @override
+  String get documentRestore => 'Pulihkan';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Edit';
+
+  @override
+  String get documentEditorSplit => 'Pisah';
+
+  @override
+  String get documentEditorPreview => 'Pratonton';
+
+  @override
+  String get documentSaving => 'Menyimpan…';
+
+  @override
+  String get documentSaved => 'Disimpan';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Pilih';
+
+  @override
+  String get documentCanvasToolHand => 'Tangan';
+
+  @override
+  String get documentCanvasToolDraw => 'Lukis';
+
+  @override
+  String get documentCanvasToolEraser => 'Pemadam';
+
+  @override
+  String get documentCanvasToolArrow => 'Anak panah';
+
+  @override
+  String get documentCanvasToolText => 'Teks';
+
+  @override
+  String get documentCanvasToolRectangle => 'Segi empat tepat';
+
+  @override
+  String get documentCanvasToolEllipse => 'Elips';
+
+  @override
+  String get documentCanvasToolDiamond => 'Berlian';
+
+  @override
+  String get documentCanvasToolLine => 'Garis';
+
+  @override
+  String get documentCanvasToolLaser => 'Penunjuk laser';
+
+  @override
+  String get documentCanvasToolLock => 'Kekalkan alat aktif selepas melukis';
+
+  @override
+  String get documentCanvasMoreTools => 'Lagi alat';
+
+  @override
+  String get documentCanvasMoreActions => 'Lagi tindakan';
+
+  @override
+  String get documentCanvasStyle => 'Gaya';
+
+  @override
+  String get documentCanvasOrder => 'Susunan';
+
+  @override
+  String get documentCanvasBringToFront => 'Bawa ke hadapan';
+
+  @override
+  String get documentCanvasBringForward => 'Bawa ke hadapan satu';
+
+  @override
+  String get documentCanvasSendBackward => 'Hantar ke belakang satu';
+
+  @override
+  String get documentCanvasSendToBack => 'Hantar ke belakang';
+
+  @override
+  String get documentCanvasAlign => 'Jajar';
+
+  @override
+  String get documentCanvasAlignLeft => 'Jajar kiri';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Tengah secara mendatar';
+
+  @override
+  String get documentCanvasAlignRight => 'Jajar kanan';
+
+  @override
+  String get documentCanvasAlignTop => 'Jajar atas';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Tengah secara menegak';
+
+  @override
+  String get documentCanvasAlignBottom => 'Jajar bawah';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Agih secara mendatar';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Agih secara menegak';
+
+  @override
+  String get documentCanvasGroup => 'Kumpulkan';
+
+  @override
+  String get documentCanvasUngroup => 'Nyahkumpulkan';
+
+  @override
+  String get documentCanvasLink => 'Pautan';
+
+  @override
+  String get documentCanvasEditPoints => 'Edit titik';
+
+  @override
+  String get documentCanvasLock => 'Kunci';
+
+  @override
+  String get documentCanvasUnlock => 'Buka kunci';
+
+  @override
+  String get documentCanvasStrokeColor => 'Warna garis';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Warna latar belakang';
+
+  @override
+  String get documentCanvasColorTransparent => 'Lutsinar';
+
+  @override
+  String get documentCanvasOpacity => 'Kelegapan';
+
+  @override
+  String get documentCanvasFill => 'Isi';
+
+  @override
+  String get documentCanvasSolid => 'Pepejal';
+
+  @override
+  String get documentCanvasFillHachure => 'Garisan hachure';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Garisan silang';
+
+  @override
+  String get documentCanvasFillZigzag => 'Zigzag';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Lebar garis';
+
+  @override
+  String get documentCanvasWidthThin => 'Nipis';
+
+  @override
+  String get documentCanvasWidthMedium => 'Sederhana';
+
+  @override
+  String get documentCanvasWidthBold => 'Tebal';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Sangat tebal';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Gaya garis';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Putus-putus';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Titik-titik';
+
+  @override
+  String get documentCanvasSloppiness => 'Gaya lakaran';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Arkitek';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Artis';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Kartunis';
+
+  @override
+  String get documentCanvasEdges => 'Hujung';
+
+  @override
+  String get documentCanvasSharp => 'Tajam';
+
+  @override
+  String get documentCanvasRound => 'Bulat';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Pecahkan poligon';
+
+  @override
+  String get documentCanvasArrowType => 'Jenis anak panah';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Siku tajam';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Siku bulat';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Hujung anak panah mula';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Hujung anak panah tamat';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Tiada';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Bar';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Titik';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Segi tiga';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Garis luar segi tiga';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Bulatan';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Garis luar bulatan';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Garis luar berlian';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: satu';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: banyak';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Crow\'s foot: satu atau banyak';
+
+  @override
+  String get documentCanvasFont => 'Fon';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Tulisan tangan';
+
+  @override
+  String get documentCanvasFontNormal => 'Normal';
+
+  @override
+  String get documentCanvasFontCode => 'Kod';
+
+  @override
+  String get documentCanvasFontSize => 'Saiz fon';
+
+  @override
+  String get documentCanvasSizeSmall => 'Kecil';
+
+  @override
+  String get documentCanvasSizeMedium => 'Sederhana';
+
+  @override
+  String get documentCanvasSizeLarge => 'Besar';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Sangat besar';
+
+  @override
+  String get documentCanvasTextAlign => 'Jajaran teks';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Jajar tengah';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Jajar tengah menegak';
+
+  @override
+  String get documentCanvasLinkToElement => 'Pautkan kepada elemen';
+
+  @override
+  String get documentCanvasLinkPickElement => 'Klik elemen untuk memautkannya';
+
+  @override
+  String get documentCanvasLinkedElement => 'Elemen lain pada papan ini';
+
+  @override
+  String get documentCanvasLinkEdit => 'Edit pautan';
+
+  @override
+  String get documentCanvasLinkRemove => 'Alih keluar pautan';
+
+  @override
+  String get documentCanvasFindHint => 'Cari pada kanvas';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current daripada $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Tiada hasil';
+
+  @override
+  String get documentCanvasFindPrevious => 'Padanan sebelumnya';
+
+  @override
+  String get documentCanvasFindNext => 'Padanan seterusnya';
+
+  @override
+  String get documentCanvasMinimap => 'Peta mini';
+
+  @override
+  String get documentCanvasMinimapShow => 'Tunjuk peta mini';
+
+  @override
+  String get documentCanvasMinimapHide => 'Sembunyi peta mini';
+
+  @override
+  String get documentCanvasExitZenMode => 'Keluar mod zen';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Pemilik';
+
+  @override
+  String get documentRoleEditor => 'Editor';
+
+  @override
+  String get documentRoleViewer => 'Pemerhati';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Dokumen ini telah diubah di tempat lain semasa anda sedang menyunting. Pilih versi yang hendak dikekalkan.';
+
+  @override
+  String get documentConflictKeepMine => 'Kekalkan versi saya';
+
+  @override
+  String get documentConflictLoadLatest => 'Muat versi terkini';
+
+  @override
+  String get documentSaveFailed => 'Tidak disimpan';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Tajuk $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Kotak nota';
+
+  @override
+  String get documentImagesFileType => 'Imej';
+
+  @override
+  String get documentIconFileText => 'Dokumen';
+
+  @override
+  String get documentIconWorkflow => 'Aliran';
+
+  @override
+  String get documentIconRocket => 'Pelancaran';
+
+  @override
+  String get documentIconLayers => 'Seni bina';
+
+  @override
+  String get documentIconCode => 'Kod';
+
+  @override
+  String get documentIconTerminal => 'Terminal';
+
+  @override
+  String get documentIconCpu => 'Pengkomputeran';
+
+  @override
+  String get documentIconNetwork => 'Rangkaian';
+
+  @override
+  String get documentIconBug => 'Bug';
+
+  @override
+  String get documentIconShield => 'Keselamatan';
+
+  @override
+  String get documentIconKeyRound => 'Kunci';
+
+  @override
+  String get documentIconCompass => 'Peta jalan';
+
+  @override
+  String get documentIconBookMarked => 'Panduan';
+
+  @override
+  String get documentIconNotebookText => 'Nota';
+
+  @override
+  String get documentIconLightbulb => 'Idea';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Ejen';
+
+  @override
+  String get documentIconTarget => 'Matlamat';
+
+  @override
+  String get documentIconFlag => 'Tanda aras';
+
+  @override
+  String get documentIconFlame => 'Popular';
+
+  @override
+  String get documentIconTrophy => 'Kejayaan';
+
+  @override
+  String get documentIconUsers => 'Pasukan';
+
+  @override
+  String get documentIconFolder => 'Koleksi';
+
+  @override
+  String get documentIconGlobe => 'Awam';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Semakan menjadi lapuk';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Komit baharu membatalkan kesahihan semakan PR yang aktif.';
+
+  @override
+  String get reviewSeverityCritical => 'Kritikal';
+
+  @override
+  String get reviewSeverityMajor => 'Utama';
+
+  @override
+  String get reviewSeverityMinor => 'Kecil';
+
+  @override
+  String get reviewSeverityTrivial => 'Remeh';
+
+  @override
+  String get reviewSeverityInfo => 'Maklumat';
+
+  @override
+  String get reviewVerdictShip => 'Luluskan';
+
+  @override
+  String get reviewVerdictHold => 'Tangguh';
+
+  @override
+  String get reviewVerdictBlock => 'Sekat';
+
+  @override
+  String get reviewSuggestedChange => 'Perubahan dicadangkan';
+
+  @override
+  String get reviewFilters => 'Penapis';
+
+  @override
+  String get reviewClearFilters => 'Kosongkan';
+
+  @override
+  String get reviewFindingReply => 'Balas';
 }

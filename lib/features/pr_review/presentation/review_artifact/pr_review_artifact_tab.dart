@@ -9,6 +9,7 @@ import 'package:control_center/features/pipelines/presentation/widgets/pipeline_
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_artifact_actions.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_findings_rail.dart';
+import 'package:control_center/features/pr_review/presentation/review_artifact/review_report_header.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_stale_banner.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/ask_ai_review_button.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
@@ -346,6 +347,7 @@ class _PublishedReviewState extends ConsumerState<_PublishedReview> {
   Widget build(BuildContext context) {
     final spaceId = widget.spaceId;
     final findings = ref.watch(reviewArtifactFindingsProvider(spaceId));
+    final reviewArtifact = ref.watch(reviewArtifactProvider(spaceId));
     final repo = ref.read(prReviewRepositoryProvider);
     // Anchored findings render their own code from the PR head. With no head
     // sha there is nothing to read them from, so the fetcher is simply absent.
@@ -360,9 +362,24 @@ class _PublishedReviewState extends ConsumerState<_PublishedReview> {
       // The tab owns the ONE scroll the report and its findings share, so the
       // detail view must shrink-wrap into the sliver rather than expand its
       // own viewport into the sliver's unbounded height.
-      child: ArtifactDetailView(
-        workProductId: widget.workProductId,
-        ownsScroll: false,
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 740),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ReviewReportHeader(
+                artifact: reviewArtifact,
+                findings: findings,
+              ),
+              ArtifactDetailView(
+                workProductId: widget.workProductId,
+                ownsScroll: false,
+              ),
+            ],
+          ),
+        ),
       ),
     );
 

@@ -2,7 +2,7 @@
 title: Chatujte s agentem
 description: Založ prostor s agentem, pošli mu práci, usměrni ho uprostřed běhu a zastav ho.
 slug: cs-CZ/prirucka/navody/chat-s-agentem
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Tenhle návod ukáže, jak s agentem pracovat v prostoru.
@@ -117,7 +117,7 @@ konverzace:
 
 | Příkaz         | Co udělá                                                                                                                                |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Přepne prostor do režimu Plan. Holé `/plan` režim jen zapne; `/plan <request>` ho zapne a zbytek pošle jako tvou zprávu                |
+| `/plan`        | Přepne konverzaci do režimu Plan. Holé `/plan` režim jen zapne; `/plan <request>` ho zapne a zbytek pošle jako tvou zprávu                |
 | `/goal <text>` | Spustí trvalý cíl, na kterém agent pracuje, dokud není ověřen jako hotový ([Usilujte o cíl](/cs-CZ/prirucka/navody/usilujte-o-cil/)) |
 | `/loop <text>` | Probudí agenta s tímto textem znovu a znovu, v intervalu nebo podle vlastního tempa ([Plány a probuzení](/cs-CZ/prirucka/navody/plany-a-probuzeni/)) |
 | `/schedule <when> <text>` | Probudí agenta později, jednou nebo podle cronu |
@@ -145,12 +145,12 @@ pojmenuješ.
 
 `/compact` a `/todo` zachytí klient a nikdy je neuloží jako zprávy. Řádek
 `/compact` v přepisu by posunul řez příští kompakce o tah zpátky. `/plan`
-přepne uložený režim prostoru a jako text neputuje. Žádný z těch tří tedy není
+přepne uložený režim konverzace a jako text neputuje. Žádný z těch tří tedy není
 zpráva, kterou agentovi posíláš, a v historii je nehledej.
 
 ## Nejdřív si vyžádej plán
 
-Než se pustíš do složité změny, přepni prostor do režimu Plan příkazem `/plan`,
+Než se pustíš do složité změny, přepni konverzaci do režimu Plan příkazem `/plan`,
 rozbalovací nabídkou režimu na liště composeru, nebo Shift+Tab. Agent pak zkoumá
 jen pro čtení a doručí typovaný plán, který schválíš, než začne jakákoli práce.
 Viz [Používejte režim plánu](/cs-CZ/prirucka/navody/rezim-planu/).

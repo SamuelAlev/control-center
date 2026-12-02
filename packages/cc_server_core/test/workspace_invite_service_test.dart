@@ -135,8 +135,8 @@ void main() {
         'ws-1',
         redeemed.user.id,
       );
-      expect(grants.single.repoId, 'repo-9');
-      expect(grants.single.level, 'read');
+      expect(grants.single.objectId, 'repo-9');
+      expect(grants.single.relation, 'read');
 
       // Marked used — a second redemption of the same code is refused.
       expect(

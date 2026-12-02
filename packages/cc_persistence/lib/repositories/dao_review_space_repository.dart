@@ -85,4 +85,11 @@ class DaoReviewSpaceRepository implements ReviewSpaceRepository {
     String id,
     ReviewSpaceStatus status,
   ) => _dao(workspaceId).updateStatus(id, statusToString(status));
+
+  @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) => _dao(workspaceId).updateSummaryCommentId(id, summaryCommentId);
 }

@@ -689,6 +689,52 @@ void main() {
         // agent — a payload that could supply its own guard could omit it.
         expect(kAiAgentPromptGuardPreamble.trim(), isNotEmpty);
       });
+
+      test('status provenance fields round-trip and clearStatusReason clears', () {
+        final base = ReviewNodePayload.fromMetadata(legacyMeta)!;
+        final updated = base.copyWith(
+          status: ReviewNodeStatus.resolved,
+          statusUpdatedBy: 'Sam',
+          statusReason: 'Fixed in latest commit',
+          statusUpdatedAt: '2026-11-30T12:00:00Z',
+        );
+        final round = ReviewNodePayload.fromMetadata(updated.toMetadata())!;
+        expect(round, updated);
+        expect(round.statusUpdatedBy, 'Sam');
+        expect(round.statusReason, 'Fixed in latest commit');
+        expect(round.statusUpdatedAt, '2026-11-30T12:00:00Z');
+
+        final cleared = round.copyWith(clearStatusReason: true);
+        expect(cleared.statusReason, isNull);
+        expect(cleared.statusUpdatedBy, 'Sam');
+
+        final unsetMeta = base.toMetadata();
+        expect(unsetMeta.containsKey('statusUpdatedBy'), isFalse);
+        expect(unsetMeta.containsKey('statusReason'), isFalse);
+        expect(unsetMeta.containsKey('statusUpdatedAt'), isFalse);
+      });
+
+      test('duplicateOf round-trips, drives isDuplicate, and clears', () {
+        final base = ReviewNodePayload.fromMetadata(legacyMeta)!;
+        expect(base.duplicateOf, isNull);
+        expect(base.isDuplicate, isFalse);
+        expect(base.toMetadata().containsKey('duplicateOf'), isFalse);
+
+        final dup = base.copyWith(duplicateOf: 'msg-canonical');
+        expect(dup.duplicateOf, 'msg-canonical');
+        expect(dup.isDuplicate, isTrue);
+
+        final round = ReviewNodePayload.fromMetadata(dup.toMetadata())!;
+        expect(round, dup);
+        expect(round.hashCode, dup.hashCode);
+        expect(round.duplicateOf, 'msg-canonical');
+        expect(round.isDuplicate, isTrue);
+        expect(round, isNot(base));
+
+        final cleared = round.copyWith(clearDuplicateOf: true);
+        expect(cleared.duplicateOf, isNull);
+        expect(cleared.isDuplicate, isFalse);
+      });
     });
   });
 }

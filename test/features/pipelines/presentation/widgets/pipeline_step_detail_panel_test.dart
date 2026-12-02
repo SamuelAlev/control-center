@@ -1,12 +1,15 @@
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
+import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
+import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_node_config.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/agents/providers/run_activity_providers.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_detail_panel.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
@@ -30,6 +33,7 @@ class _FixedWs extends ActiveWorkspaceIdNotifier {
 PipelineStepRun _stepRun({
   String id = 'step-run-1',
   PipelineStepStatus status = PipelineStepStatus.completed,
+  String? spaceId,
   String? inputJson,
   String? outputJson,
   String? errorMessage,
@@ -42,6 +46,7 @@ PipelineStepRun _stepRun({
     pipelineRunId: 'run-1',
     stepId: 'build',
     status: status,
+    spaceId: spaceId,
     inputJson: inputJson,
     outputJson: outputJson,
     errorMessage: errorMessage,
@@ -1044,4 +1049,83 @@ void main() {
 
     expect(find.text('Previous attempts'), findsNothing);
   });
+
+  testWidgets(
+    'omits View conversation button when spaceId is set and renders inline transcript activity (RTL safe)',
+    (tester) async {
+      final log = AgentRunLog(
+        id: 'run-agent-1',
+        workspaceId: 'ws1',
+        agentId: 'agent-1',
+        startedAt: DateTime(2026, 6, 1, 10, 0),
+        completedAt: DateTime(2026, 6, 1, 10, 0, 45),
+        status: RunStatus.completed,
+        summary: 'Fallback summary',
+        pipelineStepId: 'build',
+        cost: const RunCost(
+          inputTokens: 1200,
+          outputTokens: 300,
+          costMicros: 50000,
+          durationMs: 45000,
+        ),
+      );
+      final segments = <TranscriptSegment>[
+        ToolSegment(
+          toolName: 'search_code',
+          toolCallId: 'call-1',
+          status: ToolSegmentStatus.ok,
+          startedAt: DateTime(2026, 6, 1, 10, 0, 5),
+        ),
+        TextSegment(
+          text: 'Verified callers in review_finalizer.dart',
+          startedAt: DateTime(2026, 6, 1, 10, 0, 20),
+        ),
+      ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
+            pipelineRunAgentLogsProvider.overrideWith((ref, key) async => [log]),
+            runTranscriptProvider((
+              workspaceId: 'ws1',
+              runId: 'run-agent-1',
+            )).overrideWith((ref) => Stream.value(segments)),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: CcTheme(
+                data: CcThemeData.light(),
+                child: Scaffold(
+                  body: PipelineStepDetailPanel(
+                    step: _stepDef(label: 'Engineer review'),
+                    stepRun: _stepRun(
+                      spaceId: 'hidden-space-1',
+                      finishedAt: _defaultFinishedAt,
+                    ),
+                    now: DateTime(2026, 6, 1, 10, 2),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('View conversation'), findsNothing);
+      expect(find.text('Agent activity'), findsOneWidget);
+      expect(
+        find.text('Verified callers in review_finalizer.dart'),
+        findsOneWidget,
+      );
+      expect(find.text('Tool calls (1)'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -2,7 +2,7 @@
 title: AI-gjennomgang
 description: Hvordan en pull request blir gjennomgått – gjennomgangsområder, gjennomgangsknoder og peer-konsensus, kohorter og akser, dommen Ship/Hold/Block, og hvorfor publisering fortsatt er et steg du tar selv.
 slug: nb-NO/handbok/konsepter/ai-gjennomgang
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## Strukturen i en gjennomgang
@@ -198,14 +198,8 @@ brukeren, slik at en gjennomgang aldri kan publiseres dobbelt. Når du trykker
   det mest tillitsødeleggende en reviewer kan legge igjen; hvis GitHub likevel
   avviser et innebygd anker, sendes hele gjennomgangen på nytt med hvert funn
   lagt inn i teksten, slik at ingenting forsvinner i stillhet.
-- En **Block**-dom sendes inn som `REQUEST_CHANGES`; **Hold** som `COMMENT`;
-  **Ship** som `APPROVE` fra knappen (`approve_on_ship: true`). MCP-verktøyet
-  publiserer som automatisering og lar alltid Ship stå som `COMMENT`.
-- Knappen **Publiser til GitHub** legger ut gjennomgangen som personen som
-  trykket på den, med personens egen GitHub-pålogging: utgivelsesporten er
-  deres, og da er gjennomgangen det også. En publisering uten en person bak seg
-  er automatisering, og automatisering godkjenner aldri: Ship sendes da som
-  `COMMENT`, og @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. Det legges ut av boten, unntatt i den delte Control Center Connect-appen når Connect-operatøren ikke har oppført denne installasjonen: da legges det ut på den ansvarlige personens egen pålogging, under deres navn, og krediteres med prefikset `**Control Center** (for @login):`. En server eller et arbeidsområde med sin egen GitHub-app legger alltid ut innlegget som boten. En agent som kaller MCP-verktøyet, kan bare publisere gjennomgangen i sitt eget område.
+- En **Block**-dom sendes inn som `REQUEST_CHANGES`; **Hold** og **Ship** som `COMMENT`. En publisert gjennomgang godkjenner aldri: godkjenning gjør du selv, som deg selv, på PR-siden.
+- Gjennomgangen er KI-ens, så det er boten som legger den ut, enten du trykket på **Publiser til GitHub** eller en agent publiserte den: utgivelsesporten er din, men meningen er det ikke. Boten handler innenfor det personen som trykket på knappen kan gjøre i repositoryet, og nevner dem med prefikset `**Control Center** (for @login):`; en publisering som ingen trykket på, er begrenset til det den ansvarlige personen kan gjøre. @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. I den delte Control Center Connect-appen sender Connect selv gjennomgangen inn som boten: den ansvarlige personen må ha push-tilgang til repositoryet og nevnes alltid i prefikset. En agent som kaller MCP-verktøyet, kan bare publisere gjennomgangen i sitt eget område.
 
 Publiseringen deklarerer handlingsklassen `prPublish`, så kontrollpunktet i
 tillatelsesreglene behandler den som enhver muterende handling – den ber om

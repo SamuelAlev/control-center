@@ -97,6 +97,7 @@ void registerTeamDispatchBody(
         outputSchema: config.outputSchema,
         spaceId: config.spaceId,
         conversationTitle: config.conversationTitle,
+        modeName: config.modeName,
       );
     }
 
@@ -131,6 +132,7 @@ void registerTeamDispatchBody(
       outputSchema: config.outputSchema,
       spaceId: config.spaceId,
       conversationTitle: config.conversationTitle,
+      modeName: config.modeName,
     );
   });
 }

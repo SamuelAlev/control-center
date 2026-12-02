@@ -2,9 +2,14 @@ import 'dart:async';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
+import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
@@ -12,6 +17,7 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,6 +80,42 @@ class _ReviewWorkspaceId extends ActiveWorkspaceIdNotifier {
   String? build() => 'ws';
 }
 
+/// Records the conversations the list opens.
+class _RecordingConversations implements ConversationRepository {
+  final List<({String spaceId, String title, Mode mode})> created = [];
+
+  @override
+  Future<Conversation> create({
+    required String workspaceId,
+    required String spaceId,
+    required String title,
+    required Mode mode,
+    String? anchorMessageId,
+    String? createdByPrincipalId,
+  }) async {
+    created.add((spaceId: spaceId, title: title, mode: mode));
+    final now = DateTime(2025);
+    return Conversation(
+      id: 'conv-fix',
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      title: title,
+      mode: mode,
+      createdAt: now,
+      updatedAt: now,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoFilesystem implements WorkspaceFilesystemPort {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('${invocation.memberName}');
+}
+
 /// Builds a test app wrapping [child] in ProviderScope with overrides that
 /// supply [messages] (or a never-emitting stream for loading / an error stream
 /// for errors) to [spaceWideMessagesProvider].
@@ -81,6 +123,7 @@ Widget _buildTestApp(
   Widget child, {
   Stream<List<Message>>? messages,
   Object? error,
+  List<Override> overrides = const [],
 }) {
   final streamOverride = error != null
       ? Stream<List<Message>>.error(error)
@@ -94,6 +137,7 @@ Widget _buildTestApp(
         (ref) => const Stream<List<Workspace>>.empty(),
       ),
       spaceWideMessagesProvider.overrideWith((ref, spaceId) => streamOverride),
+      ...overrides,
     ],
     child: MaterialApp(
       localizationsDelegates: appLocalizationsDelegates,
@@ -213,6 +257,44 @@ void main() {
     expect(controller.selectedIds, isEmpty);
   });
 
+  testWidgets('Fix opens its conversation in agent mode, not the review '
+      'mode of the conversations beside it', (tester) async {
+    // A pull request's review conversations are read-only. The fix edits the
+    // worktree, commits and pushes: opened in review mode it could do none of
+    // that and the run ended on a push it was never allowed to make.
+    final conversations = _RecordingConversations();
+    final controller = ReviewAccordionController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      _buildTestApp(
+        CcToastScope(child: _buildWidget(controller: controller)),
+        messages: Stream.value([_makeMessage()]),
+        overrides: [
+          activeWorkspaceProvider.overrideWithValue(
+            Workspace(
+              id: 'ws',
+              name: 'Workspace',
+              createdAt: DateTime(2025),
+              updatedAt: DateTime(2025),
+            ),
+          ),
+          workspaceFilesystemPortProvider.overrideWithValue(_NoFilesystem()),
+          conversationRepositoryProvider.overrideWithValue(conversations),
+        ],
+      ),
+    );
+    await tester.pump();
+
+    controller.fixFindings(['msg-1']);
+    await tester.pump();
+    await tester.pump();
+
+    expect(conversations.created.single.spaceId, 'ch-1');
+    expect(conversations.created.single.mode, Mode.chat);
+    // Let the dispatch that follows fail and its toast run out.
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   testWidgets('clearSelection returns the verbs to their default scope', (
     tester,
   ) async {
@@ -318,5 +400,42 @@ void main() {
     );
     await tester.pump();
     expect(find.textContaining('disagreement'), findsNothing);
+  });
+
+  testWidgets('excludes findings marked duplicateOf from the list', (
+    tester,
+  ) async {
+    final canonical = _makeMessage(
+      id: 'msg-canonical',
+      content: 'Canonical finding',
+    );
+    final duplicate = Message(
+      id: 'msg-dup',
+      spaceId: 'ch-1',
+      conversationId: 'ch-1',
+      senderId: 'agent-2',
+      senderType: SenderType.agent,
+      content: 'Duplicate finding',
+      messageType: MessageType.reviewNode,
+      metadata: {
+        'nodeType': 'bug',
+        'priority': 'p1',
+        'confidence': 0.8,
+        'filePath': 'lib/foo.dart',
+        'lineNumber': 42,
+        'duplicateOf': 'msg-canonical',
+      },
+      createdAt: _defaultCreatedAt,
+    );
+    await tester.pumpWidget(
+      _buildTestApp(
+        _buildWidget(),
+        messages: Stream.value([canonical, duplicate]),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Canonical finding'), findsAtLeastNWidgets(1));
+    expect(find.text('Duplicate finding'), findsNothing);
+    expect(find.byType(CcCheckbox), findsOneWidget);
   });
 }

@@ -1,8 +1,8 @@
 ---
 title: Terek használata
-description: Hozzon létre tereket, állítsa be a módjukat, kezelje a résztvevőket és az autonómiát, valamint nyisson beszélgetéseket és szálakat.
+description: Hozzon létre tereket, állítsa be egy beszélgetés módját, kezelje a résztvevőket és az autonómiát, valamint nyisson beszélgetéseket és szálakat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/terek
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Ez az útmutató bemutatja, hogyan használhatja a tereket. A **tér** a Control
@@ -46,9 +46,9 @@ szakaszt.
 A felület a `/workspaces/<id>/spaces`, egyetlen tér pedig a
 `/workspaces/<id>/spaces/<spaceId>` címen érhető el.
 
-## A tér módjának beállítása
+## Egy beszélgetés módjának beállítása
 
-Egy új tér az alapértelmezett módban indul. Ezt a beviteli mező eszköztárának
+Egy új beszélgetés az alapértelmezett módban indul. Ezt a beviteli mező eszköztárának
 bal szélén lévő **módválasztóval** változtathatja meg — nem a létrehozási
 párbeszédablakból (amelyben nincs mód mező), és nem a tér fejlécéből.
 
@@ -62,10 +62,9 @@ A Shift+Tab a legördülő lista megnyitása nélkül vált a terv- és az ügyn
 között.
 
 Létezik egy negyedik mód is, az **Átnézés**, de a legördülő lista nem kínálja
-fel — automatikusan a PR-átnézési terekre alkalmazódik.
+fel — automatikusan a pull request átnézési beszélgetéseire alkalmazódik.
 
-A mód a téren van tárolva, így ugyanaz az ügynök az egyik térben tervmódban, a
-másikban ügynökmódban lehet. Egy tér minden beszélgetése a tér módját használja.
+A mód a beszélgetésen van tárolva, így ugyanaz az ügynök ugyanabban a térben az egyik beszélgetésben tervmódban, a másikban ügynökmódban lehet. A legördülő lista csak azt a beszélgetést módosítja, amelyben a beviteli mezőt használja.
 
 :::caution[Figyeljen a kikényszerítési jelvényre]
 Egy jelvény jelenik meg a módválasztó mellett, amikor a tér ügynökei olyan
@@ -111,8 +110,8 @@ szerkesztő új fül menüjében található, és címbekérő nélkül hoz lét
 nélküli beszélgetést — a Content synthesizer ügynök nevezi el az első üzenet alapján.
 Használjon egyet párhuzamos munkához ugyanazzal az ügynökkel és worktree-vel.
 
-Minden beszélgetés megtartja a saját üzenetelőzményét és ügynökmunkameneteit,
-miközben a tér worktree-it és a tér módját közösen használják. Egy fül bezárása
+Minden beszélgetés megtartja a saját üzenetelőzményét, ügynökmunkameneteit és módját,
+miközben a tér worktree-it közösen használják. Egy fül bezárása
 elrejti azt; a **Beszélgetés archiválása** (az oldalsáv sorában vagy a csevegőfül
 helyi menüjében) csak azt az egy beszélgetést archiválja.
 

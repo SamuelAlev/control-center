@@ -112,7 +112,6 @@ class _TeamProfileScreenState extends ConsumerState<TeamProfileScreen> {
           slug: widget.slug,
           profile: profileAsync,
         ),
-        activity: activityAsync,
         queue: TeamProfilePrQueue(
           organization: widget.organization,
           slug: widget.slug,

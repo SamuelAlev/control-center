@@ -1,8 +1,8 @@
 ---
 title: Dùng chế độ kế hoạch
-description: Chuyển một space sang chế độ kế hoạch, nhận một kế hoạch có kiểu và phê duyệt nó thành công việc đang chạy.
+description: Chuyển một cuộc trò chuyện sang chế độ kế hoạch, nhận một kế hoạch có kiểu và phê duyệt nó thành công việc đang chạy.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/che-do-ke-hoach
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Hướng dẫn này chỉ cho bạn cách lấy một kế hoạch có cấu trúc từ một agent trước
@@ -14,9 +14,9 @@ Center biên dịch thành công việc thật. Hãy dùng nó khi bạn muốn 
 một thay đổi, xem các bước được chia nhỏ, hay muốn rủi ro và phụ thuộc được nêu
 tên trước khi có bất cứ thứ gì bị đụng tới.
 
-## Chuyển một space sang chế độ kế hoạch
+## Chuyển một cuộc trò chuyện sang chế độ kế hoạch
 
-Bất kỳ cách nào sau đây cũng chuyển chế độ của space và thay đổi được lưu lại:
+Bất kỳ cách nào sau đây cũng chuyển chế độ của cuộc trò chuyện và thay đổi được lưu lại:
 
 - Chọn **Kế hoạch** từ hộp chọn chế độ ở tận cùng bên trái của thanh công cụ
   trình soạn
@@ -28,8 +28,8 @@ Bất kỳ cách nào sau đây cũng chuyển chế độ của space và thay 
 là thẩm quyền mà bề mặt công cụ, preset rào chắn và prompt đều đọc. Vì vậy chế
 độ giữ nguyên cho lượt này và mọi lượt sau đó, cho tới khi bạn đổi lại.
 
-Chế độ được lưu trên space, nên cùng một agent có thể ở chế độ kế hoạch tại đây
-và ở chế độ agent ở nơi khác.
+Chế độ được lưu trên cuộc trò chuyện, nên cùng một agent có thể ở chế độ kế hoạch tại đây
+và ở chế độ agent trong một cuộc trò chuyện khác của cùng space.
 
 ## Thứ mà agent tạo ra
 
@@ -108,9 +108,9 @@ Sau đó:
 
 Nếu bạn muốn ở lại cuộc hội thoại này hơn là phê duyệt kế hoạch, agent có thể gọi
 `exit_plan_mode`. Đó là lối thoát duy nhất được cho phép: nó mở một yêu cầu phê
-duyệt bền vững gắn với cuộc hội thoại và trả về `pending` — space vẫn ở chế độ kế
+duyệt bền vững gắn với cuộc hội thoại và trả về `pending` — cuộc trò chuyện vẫn ở chế độ kế
 hoạch và agent không được hành động. Khi yêu cầu được phê duyệt, lời gọi
-`exit_plan_mode` kế tiếp của agent sẽ chuyển space từ chế độ kế hoạch sang chế độ
+`exit_plan_mode` kế tiếp của agent sẽ chuyển cuộc trò chuyện từ chế độ kế hoạch sang chế độ
 agent và mở khóa các công cụ thay đổi của nó. Một lần từ chối cho phép nó mở một
 yêu cầu mới cho một kế hoạch đã chỉnh sửa.
 
@@ -118,15 +118,7 @@ yêu cầu mới cho một kế hoạch đã chỉnh sửa.
 
 ## Chế độ kế hoạch trong một bước quy trình
 
-Một nút quy trình `messaging.createSpace` đọc chế độ hội thoại từ **extra** `mode`
-trong cấu hình nút — `extras['mode']: 'plan'`. Khóa này khớp chính xác: mọi cách
-viết khác, kể cả `conversationMode` hay `dispatchMode`, đều bị bỏ qua âm thầm và
-phòng sẽ quay về mặc định của body, tức chế độ **Rà soát**, chứ không phải trò
-chuyện. Một bước `promptAgent` tham gia vào phòng mà nó không tạo ra và không cấp
-lại quyền cho phòng đó. Hộp chọn **Chế độ điều phối** trong trình soạn cấu hình
-nút (`allParallel` / `manager`) dành cho các nút điều phối đội. Hãy đặt chế độ hội
-thoại bằng `extras['mode']` trên một mẫu mở space, hoặc trên cấu hình của nút đó
-thông qua API.
+Một nút quy trình `messaging.createSpace` đọc chế độ hội thoại từ **extra** `mode` trong cấu hình nút — `extras['mode']: 'plan'`. Khóa này khớp chính xác: mọi cách viết khác, kể cả `conversationMode` hay `dispatchMode`, đều bị bỏ qua âm thầm và phòng sẽ quay về mặc định của body, tức chế độ **Rà soát**, chứ không phải trò chuyện. Chế độ đó là của cuộc trò chuyện thường trực của phòng và của mọi cuộc hội thoại mà một bước của lượt chạy mở ở đó, trừ khi bước ấy tự nêu chế độ riêng bằng cùng khóa `extras['mode']`. Hộp chọn **Chế độ điều phối** trong trình soạn cấu hình nút (`allParallel` / `manager`) dành cho các nút điều phối đội. Hãy đặt chế độ hội thoại bằng `extras['mode']` trên một mẫu mở space, trên bước mở cuộc hội thoại, hoặc trên cấu hình của nút đó thông qua API.
 
 ## Hướng dẫn liên quan
 

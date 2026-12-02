@@ -1,8 +1,8 @@
 ---
 title: Używaj trybu planu
-description: Przełącz przestrzeń w tryb planu, uzyskaj typowany plan i zatwierdź go, aby ruszyła praca.
+description: Przełącz rozmowę w tryb planu, uzyskaj typowany plan i zatwierdź go, aby ruszyła praca.
 slug: pl-PL/podrecznik/poradniki/tryb-planu
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Ten poradnik pokazuje, jak wydobyć z agenta ustrukturyzowany plan, zanim napisze
@@ -13,9 +13,9 @@ W trybie planu agent prowadzi badania tylko do odczytu, a jego jedynym rezultate
 kompiluje go do rzeczywistej pracy. Użyj go, gdy chcesz poznać zakres zmiany, uzyskać
 rozbicie kroków albo poznać ryzyka i zależności, zanim cokolwiek zostanie tknięte.
 
-## Przełącz przestrzeń w tryb planu
+## Przełącz rozmowę w tryb planu
 
-Każda z tych czynności przełącza tryb przestrzeni, a zmiana jest utrwalana:
+Każda z tych czynności przełącza tryb rozmowy, a zmiana jest utrwalana:
 
 - Wybierz **Plan** z listy rozwijanej trybów po skrajnej lewej stronie paska narzędzi pola tworzenia wiadomości
 - Naciśnij **Shift+Tab**
@@ -26,8 +26,8 @@ Każda z tych czynności przełącza tryb przestrzeni, a zmiana jest utrwalana:
 czytają powierzchnia narzędzi, preset guardrailów i prompt. Tryb obowiązuje więc w tej
 turze i w każdej kolejnej, dopóki go nie zmienisz z powrotem.
 
-Tryb jest przechowywany w przestrzeni, więc ten sam agent może być w trybie planu tutaj,
-a gdzie indziej w trybie agenta.
+Tryb jest przechowywany w rozmowie, więc ten sam agent może być w trybie planu tutaj,
+a w innej rozmowie tej samej przestrzeni w trybie agenta.
 
 ## Co tworzy agent
 
@@ -102,9 +102,9 @@ Następnie:
 
 Jeśli wolisz zostać w tej rozmowie, zamiast zatwierdzać plan, agent może
 wywołać `exit_plan_mode`. To jedyne sankcjonowane wyjście: otwiera trwałe
-żądanie zatwierdzenia powiązane z rozmową i zwraca `pending` — przestrzeń
+żądanie zatwierdzenia powiązane z rozmową i zwraca `pending` — rozmowa
 pozostaje w trybie planu, a agent nie może działać. Gdy żądanie zostanie
-zatwierdzone, następne wywołanie `exit_plan_mode` przez agenta przełącza przestrzeń z trybu planu
+zatwierdzone, następne wywołanie `exit_plan_mode` przez agenta przełącza rozmowę z trybu planu
 na tryb agenta i odblokowuje jego narzędzia mutujące. Odrzucenie pozwala mu otworzyć nowe
 żądanie wobec zmienionego planu.
 
@@ -112,15 +112,7 @@ Aby opuścić tryb planu, przełącz listę rozwijaną w polu tworzenia wiadomo�
 
 ## Tryb planu w kroku potoku
 
-Węzeł potoku `messaging.createSpace` odczytuje tryb rozmowy z **extra** `mode`
-konfiguracji węzła — `extras['mode']: 'plan'`. Klucz wymaga dokładnego dopasowania: każda
-inna pisownia, w tym `conversationMode` lub `dispatchMode`, jest po cichu
-ignorowana, a pokój otrzymuje domyślną wartość treści, czyli tryb **przeglądu**,
-a nie czatu. Krok `promptAgent` dołącza do pokoju, którego nie utworzył, i nie
-nadaje mu ponownie uprawnień. Lista **Tryb wysyłania** w edytorze konfiguracji
-węzła (`allParallel` / `manager`) dotyczy węzłów wysyłania zespołu. Tryb rozmowy ustaw
-przez `extras['mode']` w szablonie, który otwiera przestrzeń, albo w konfiguracji tego węzła
-przez API.
+Węzeł potoku `messaging.createSpace` odczytuje tryb rozmowy z **extra** `mode` konfiguracji węzła — `extras['mode']: 'plan'`. Klucz wymaga dokładnego dopasowania: każda inna pisownia, w tym `conversationMode` lub `dispatchMode`, jest po cichu ignorowana, a pokój otrzymuje domyślną wartość treści, czyli tryb **przeglądu**, a nie czatu. Ten tryb dotyczy stałej rozmowy pokoju oraz każdej rozmowy, którą krok uruchomienia otwiera w tym pokoju, chyba że krok podaje własny tryb tym samym kluczem `extras['mode']`. Lista **Tryb wysyłania** w edytorze konfiguracji węzła (`allParallel` / `manager`) dotyczy węzłów wysyłania zespołu. Tryb rozmowy ustaw przez `extras['mode']` w szablonie, który otwiera przestrzeń, w kroku, który otwiera rozmowę, albo w konfiguracji tego węzła przez API.
 
 ## Powiązane poradniki
 

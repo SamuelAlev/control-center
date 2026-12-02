@@ -1,13 +1,13 @@
 ---
 title: Módok
-description: Miért a tér, és nem az ügynök hordozza a módot; mit garantál a négy mód mindegyike; és hol strukturális ez a garancia, nem csupán a promptban előírt.
+description: Miért a beszélgetés, és nem az ügynök hordozza a módot; mit garantál a négy mód mindegyike; és hol strukturális ez a garancia, nem csupán a promptban előírt.
 slug: hu-HU/kezikonyv/fogalmak/modok
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Mi a mód
 
-A mód egy **tér** tulajdonsága, amelyet a tér sorában egyetlen oszlop tárol. A téren belül minden beszélgetés osztozik rajta, az üzenetszálakkal együtt — a szál ugyanúgy örökli a tere módját, mint bármely más beszélgetés. Ugyanaz az ügynök ezért egyidejűleg különböző módokban lehet különböző terekben, és a tér módjának átváltása a következő körtől kezdve megváltoztatja, hogy mi történik, anélkül hogy az ügynökhöz hozzányúlna.
+A mód egy **beszélgetés** tulajdonsága, amelyet a beszélgetés sorában egyetlen oszlop tárol. A tér beszélgetései közösen használják a worktree-jét, mégis lehetnek eltérő módjaik: egy pull request átnézési beszélgetései csak olvashatók maradnak, miközben a megállapításaikat javító beszélgetés szerkeszthet, commitolhat és push-olhat. A szál a beszélgetés módjával indul, amelyhez tartozik, az elágazás pedig megtartja a forrása módját. Ugyanaz az ügynök ezért egyidejűleg különböző módokban lehet különböző beszélgetésekben, és a beszélgetés módjának átváltása a következő körtől kezdve megváltoztatja, hogy mi történik, anélkül hogy az ügynökhöz vagy a tér többi beszélgetéséhez hozzányúlna.
 
 Pontosan négy van belőlük: `chat`, `review`, `plan`, `orchestrate`. Maga az enum nem hordoz szabályzatot. Minden, amit egy mód garantál, egyszer van deklarálva, egy **képességprofilban**, amelyből minden érvényesítési réteg kivetít:
 
@@ -31,21 +31,21 @@ Figyelje meg a címkét: az üzenetszerkesztőben a mód **„Ügynök”** név
 
 A terv mód csak olvashatóvá teszi a worktree-t, és az íróeszközöket teljesen kivonja a felületből, így a korlátozás strukturális, nem pedig előírt. Az ügynök olvas, keres és kutat, és pontosan egy dolgot szállít le: egy `submit_plan` hívást, amely típusos függőségi gráfot hordoz — egy célt, valamint kulcsokkal, címekkel és leírásokkal ellátott csomópontokat, és mindegyiknél azoknak a csomópontoknak a kulcsait, amelyektől függ.
 
-A terv egy tömör sorban jelenik meg a beszélgetésben, és mellette egy lapon megnyitja a Plan Studiót. Jóváhagyása orchestrációvá fordítja a gráfot, lefuttatja a generált munkát, és a tervet készítő teret visszaváltja ügynökmódba.
+A terv egy tömör sorban jelenik meg a beszélgetésben, és mellette egy lapon megnyitja a Plan Studiót. Jóváhagyása orchestrációvá fordítja a gráfot, lefuttatja a generált munkát, és a tervet készítő beszélgetést visszaváltja ügynökmódba.
 
-Ha egy terv módban futó futtatás úgy ér véget, hogy soha nem hívta meg a `submit_plan`-t, a ciklus először beszúr egy ösztönzést, amely szerint a terv addig nem létezik, amíg ez a hívás nem sikerül. Az ösztönzés kifejezetten engedélyezi az őszinte „itt nincs szükség tervre” kimenetet, mivel a terv mód egy tér beállítása, és egy benne feltett egyszerű kérdésnek nem szabad hamis tervet kikényszerítenie.
+Ha egy terv módban futó futtatás úgy ér véget, hogy soha nem hívta meg a `submit_plan`-t, a ciklus először beszúr egy ösztönzést, amely szerint a terv addig nem létezik, amíg ez a hívás nem sikerül. Az ösztönzés kifejezetten engedélyezi az őszinte „itt nincs szükség tervre” kimenetet, mivel a terv mód egy beszélgetés beállítása, és egy benne feltett egyszerű kérdésnek nem szabad hamis tervet kikényszerítenie.
 
 :::note[A be nem tartott szerződés nem sikertelen futtatás]
 A terv nélkül befejeződő futtatás továbbra is `completed` állapotban kerül rögzítésre — a folyamat tisztán lépett ki. Az igazság a futtatás élőségén (`empty`), a hibacsaládján (`silentRun`) és egy összefoglalón múlik, amely megnevezi, mi nem készült el. Lásd: [Ügynökindítás életciklusa](/hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa/).
 :::
 
-Van egy második, külön kivezető út is: az `exit_plan_mode`. Ez kemény jóváhagyási kapu, nem kimeneti ige — az az ügynök, amelyik ezt hívja meg a `submit_plan` helyett, semmit nem szállított le. Az első hívás megnyit egy tartós `plan_exit` jóváhagyást, és `pending` értékkel tér vissza, a tér pedig csak olvasható marad; az ismételt hívások `pending` állapotban maradnak, és nem nyitnak második kaput. Csak a jóváhagyás megadása után váltja át egy későbbi hívás a teret csevegésre. Elutasítás esetén az ügynök új kérést nyithat egy módosított tervhez.
+Van egy második, külön kivezető út is: az `exit_plan_mode`. Ez kemény jóváhagyási kapu, nem kimeneti ige — az az ügynök, amelyik ezt hívja meg a `submit_plan` helyett, semmit nem szállított le. Az első hívás megnyit egy tartós `plan_exit` jóváhagyást, és `pending` értékkel tér vissza, a beszélgetés pedig csak olvasható marad; az ismételt hívások `pending` állapotban maradnak, és nem nyitnak második kaput. Csak a jóváhagyás megadása után váltja át egy későbbi hívás a beszélgetést csevegésre. Elutasítás esetén az ügynök új kérést nyithat egy módosított tervhez.
 
 Ha saját maga szeretne kilépni a terv módból, váltson az üzenetszerkesztő legördülő menüjében (vagy nyomjon Shift+Tab-ot). Az `exit_plan_mode`-ról egy ügynökfuttatás dönt a `decide_approval` MCP-eszközzel. A Beérkezett „ügynök jóváhagyása” sorai más dolgot jelentenek: egy futó ügynök körönkénti megerősítést kérő promptjai.
 
 ### Átnézés — csak olvasható, szerződés nélkül
 
-Az átnézés mód a PR-átnézéshez való. Csak olvashatóvá teszi a worktree-t, a végrehajtási szint alá szorítja az eszközfelületet, és egy válogatott engedélyezési listát alkalmaz az átnézési, jegykezelési és kommunikációs eszközökre. Egy pull requesthez megnyitott tér automatikusan átnézés módban jön létre.
+Az átnézés mód a PR-átnézéshez való. Csak olvashatóvá teszi a worktree-t, a végrehajtási szint alá szorítja az eszközfelületet, és egy válogatott engedélyezési listát alkalmaz az átnézési, jegykezelési és kommunikációs eszközökre. Egy pull requesthez megnyitott tér az állandó beszélgetésével átnézés módban indul, a reviewer-ügynökök beszélgetései is ebben a módban nyílnak meg. A pull requestet módosító beszélgetések (a megállapítások javítása, a merge-konfliktusok feloldása) csevegés módban nyílnak meg.
 
 Az ügynök kimenete strukturált megállapítások — **átnézési csomópontok** —, és amikor egy átnézés lezárul, egy **ítélet**. Egy csomópont hordoz egy fajtát (`bug`, `suggestion`, `recommendation`, `question` vagy `ticket`), egy prioritást P0-tól (blokkolja a kiadást) P3-ig (hasznos, de nem kötelező), egy önértékelt bizonyosságot, egy opcionális horgonyt (fájl és egy sorintervallum; a tároló szintű megjegyzéseknek nincs) és egy életciklus-állapotot, amely `open` állapotból `consensusReady` állapotba lép, amint egy társ — soha nem a szerző — megerősíti. Az a megállapítás, amelynek a prioritása vagy a bizonyossága hiányzik, vagy tartományon kívül esik, az olvasási határon kiesik, és nem szennyezi az ítéletet.
 
@@ -69,11 +69,11 @@ A javaslatban semmi sem fut le, amíg Ön jóvá nem hagyja. Jóváhagyáskor eg
 
 ## A mód kiválasztása és megváltoztatása
 
-Az üzenetszerkesztő módválasztója **három** lehetőséget kínál: Ügynök (csevegés), Terv és Orchestrálás. A `review` **nem választható ki a felhasználó által** — azt a rendszer állítja be, amikor egy PR-átnézési tér létrejön, valamint a pipeline-lépések.
+Az üzenetszerkesztő módválasztója **három** lehetőséget kínál: Ügynök (csevegés), Terv és Orchestrálás. A `review` **nem választható ki a felhasználó által** — azt a rendszer állítja be, a pull request átnézési beszélgetéseiben, valamint a pipeline-lépéseknél. Az Ön által megnyitott beszélgetés Ügynök módban indul.
 
-Egy pipeline-csomópont, amely **teret nyit**, rögzítheti az adott szoba módját egy `extras['mode']` kulccsal (`chat`, `review` vagy `plan`). A kulcs pontos egyezést vár: minden más írásmódot — az `orchestrate`-et is beleértve — csendben figyelmen kívül hagy, és a szoba a törzs alapértelmezését kapja (`review` a térlétrehozó törzsön). Egy ügynöklépés olyan szobába lép be, amelyet nem ő hozott létre, és nem állítja át annak jogosultságait.
+A pipeline-csomópont az `extras['mode']` kulccsal állít be módot (`chat`, `review` vagy `plan`). A kulcs pontos egyezést vár: minden más írásmódot — az `orchestrate`-et is beleértve — csendben figyelmen kívül hagy. A **teret nyitó** csomóponton a kulcs a szoba állandó beszélgetésének a módja, valamint annak a futtatás valamely lépése által ott megnyitott beszélgetésnek a módja is, amelynek nincs saját módja (ha a csomópont nem nevez meg módot, ez `review`). Egy ügynöklépésen a kulcs az adott lépés által megnyitott beszélgetés módja, így egy szobában egy csak olvasható kutatási beszélgetés állhat egy írható beszélgetés mellett. Ha egy lépés olyan szobában nyit beszélgetést, amelyet a futtatása nem nyitott meg, például egy pull request terében, a `review` módot kap, kivéve ha nevez meg módot. Az a lépés, amely nem általa megnyitott beszélgetésbe ír, nem változtatja meg annak módját, a lépés beszélgetését újra felhasználó újrafuttatás pedig visszaállítja azt a lépés módjára.
 
-Maga a feloldás egyszerű. A dispatcher a tér `mode` oszlopát olvassa; egy tér nélküli indítás — egyszeri futtatás, CLI-hívás, vagy egy másik munkaterületről származó tér-azonosító, amely egyszerűen nincs benne ennek a munkaterületnek az adatbázisfájljában — `chat` értékre oldódik fel. A mód megváltoztatása a következő körtől lép életbe.
+Maga a feloldás egyszerű. A dispatcher a futtatás beszélgetésének `mode` oszlopát olvassa; egy beszélgetés nélküli indítás — egyszeri futtatás, CLI-hívás, vagy egy másik munkaterületről származó beszélgetés-azonosító, amely egyszerűen nincs benne ennek a munkaterületnek az adatbázisfájljában — `chat` értékre oldódik fel. A mód megváltoztatása a következő körtől lép életbe.
 
 ## Hol áll fenn valójában a garancia
 

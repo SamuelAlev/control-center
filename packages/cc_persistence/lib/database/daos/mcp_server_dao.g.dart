@@ -5,6 +5,8 @@ part of 'mcp_server_dao.dart';
 // ignore_for_file: type=lint
 mixin _$McpServerDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $McpServersTableTable get mcpServersTable => attachedDatabase.mcpServersTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   McpServerDaoManager get managers => McpServerDaoManager(this);
 }
 
@@ -15,5 +17,10 @@ class McpServerDaoManager {
       $$McpServersTableTableTableManager(
         _db.attachedDatabase,
         _db.mcpServersTable,
+      );
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
+        _db.attachedDatabase,
+        _db.rebacTuplesTable,
       );
 }

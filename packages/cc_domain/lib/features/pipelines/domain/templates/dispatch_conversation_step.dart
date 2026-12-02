@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
@@ -14,7 +15,7 @@ import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_resum
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/template_renderer.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
-    show kPipelineSpaceStateKey;
+    show kPipelineSpaceModeStateKey, kPipelineSpaceStateKey;
 
 /// Shared execution primitive for message-step bodies (promptAgent,
 /// teamDispatch, forEach, human.gate). Posts the rendered prompt (+ output-
@@ -27,7 +28,8 @@ import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_s
 /// ad-hoc nodes spin up a hidden conversation.
 /// [conversationTitle] (`extras['conversationTitle']`) opens a named stream
 /// inside the room instead of the standing one (fan-out reviewers share one
-/// checkout with readable threads).
+/// checkout with readable threads). That stream works under
+/// [stepConversationMode]; [modeName] is the node's own (`extras['mode']`).
 /// Repo scope is decided when the room opens, not here.
 /// Returns [StepResult.suspendUntilTasksComplete] with run ids, or
 /// [StepResult.failed] on misconfiguration.
@@ -45,6 +47,7 @@ Future<StepResult> dispatchConversationStep({
   Map<String, dynamic>? mutatedState,
   String? spaceId,
   String? conversationTitle,
+  required String? modeName,
 }) async {
   if (agentIds.isEmpty) {
     return StepResult.failed('dispatchConversationStep: no agents to dispatch');
@@ -108,7 +111,6 @@ Future<StepResult> dispatchConversationStep({
   // and the space sidebar is where the operator looks to see who. Idempotent,
   // so an agent already present is untouched; `renameForGroup: false` keeps a
   // worker joining from renaming the operator's conversation after its members.
-  // The space's own mode is left alone: it belongs to whoever opened it.
   for (final agentId in agentIds) {
     try {
       await messagingPort.addAgentToSpace(
@@ -150,6 +152,11 @@ Future<StepResult> dispatchConversationStep({
         workspaceId: workspaceId,
         spaceId: targetSpaceId,
         title: title,
+        mode: stepConversationMode(
+          modeName: modeName,
+          ctx: ctx,
+          spaceId: targetSpaceId,
+        ),
         // Whose stream this is. A one-agent step owns its conversation, so a
         // human replying in it wakes THAT agent instead of whichever one the
         // space's roster lists first — the roster is space-wide, and a review
@@ -252,6 +259,41 @@ Future<StepResult> dispatchConversationStep({
     mutatedState: mutatedState,
   );
 }
+
+/// The mode of the stream a step opens in [spaceId].
+///
+/// The node's own [modeName] when it states one. Otherwise, in the run's own
+/// room, the mode that room's `messaging.createSpace` node opened it under
+/// ([kPipelineSpaceModeStateKey]). Anywhere else (a pull request's space, a
+/// room the node names) it is [Mode.review]: a step that must change
+/// something says so.
+Mode stepConversationMode({
+  required String? modeName,
+  required PipelineContext ctx,
+  required String spaceId,
+}) {
+  final stated = pipelineModeNamed(modeName);
+  if (stated != null) {
+    return stated;
+  }
+  if (spaceId == _runRoomOf(ctx)) {
+    final room = ctx.state[kPipelineSpaceModeStateKey];
+    final opened = pipelineModeNamed(room is String ? room : null);
+    if (opened != null) {
+      return opened;
+    }
+  }
+  return Mode.review;
+}
+
+/// The mode a pipeline node names (`chat`, `review` or `plan`), or null for
+/// none or any other spelling.
+Mode? pipelineModeNamed(String? name) => switch (name) {
+  'chat' => Mode.chat,
+  'review' => Mode.review,
+  'plan' => Mode.plan,
+  _ => null,
+};
 
 /// The room this RUN is working in, or empty when none is open yet.
 ///

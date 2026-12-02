@@ -9,12 +9,10 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_isolate_worker.dart';
-import 'package:control_center/features/pr_review/presentation/utils/syntax_highlighter.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/commit_range_selector.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/pr_diff_toolbar.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/composer_reveal.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/suggestion_composer.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_view.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_row_painter.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments.dart';
@@ -24,6 +22,8 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/syntax/shiki_tokenizers.dart';
+import 'package:control_center/shared/widgets/composer/composer_text_controller.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -1000,6 +1000,103 @@ void main() {
     );
   });
 
+  group('PrDiffView - scrolling over the gutter add pill', () {
+    // The pill is opaque in the root overlay. A trackpad scroll that started
+    // over it used to be claimed by its range drag: rows got selected and a
+    // composer opened, and the diff did not move.
+    Future<(TestGesture, Offset, ScrollController)> hoverPill(
+      WidgetTester tester,
+    ) async {
+      final controller = _createController();
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      final patch = StringBuffer('@@ -0,0 +1,300 @@\n');
+      for (var i = 0; i < 300; i++) {
+        patch.writeln('+line $i');
+      }
+
+      await tester.pumpWidget(
+        _wrap(
+          PrimaryScrollController(
+            controller: scrollController,
+            child: CustomScrollView(
+              controller: scrollController,
+              slivers: [
+                PrDiffView(
+                  files: [
+                    _testFile(patch: patch.toString(), additions: 300),
+                  ],
+                  comments: const [],
+                  inlineCommentsController: controller,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final pill = find.byKey(const ValueKey('diff-gutter-add-pill'));
+      final viewport = tester.getRect(find.byType(CustomScrollView));
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(gesture.removePointer);
+      await gesture.addPointer(location: Offset.zero);
+      await tester.pump();
+      for (var y = 8.0; y < viewport.height; y += kDiffLineHeight / 2) {
+        await gesture.moveTo(Offset(viewport.left + 200, viewport.top + y));
+        await tester.pump();
+        if (pill.evaluate().isNotEmpty) {
+          break;
+        }
+      }
+      expect(pill, findsOneWidget);
+      final center = tester.getCenter(pill);
+      await gesture.moveTo(center);
+      await tester.pump();
+      expect(scrollController.position.maxScrollExtent, greaterThan(200));
+      return (gesture, center, scrollController);
+    }
+
+    testWidgets('a trackpad scroll scrolls the diff and selects no rows', (
+      tester,
+    ) async {
+      final (_, center, scrollController) = await hoverPill(tester);
+
+      final trackpad = await tester.createGesture(
+        kind: PointerDeviceKind.trackpad,
+      );
+      await trackpad.panZoomStart(center);
+      await tester.pump();
+      for (var i = 1; i <= 6; i++) {
+        await trackpad.panZoomUpdate(center, pan: Offset(0, -20.0 * i));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+
+      expect(scrollController.offset, 120);
+
+      await trackpad.panZoomEnd();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PrCommentComposer), findsNothing);
+      expect(scrollController.offset, greaterThanOrEqualTo(120));
+    });
+
+    testWidgets('a mouse wheel scrolls the diff', (tester) async {
+      final (_, center, scrollController) = await hoverPill(tester);
+
+      await tester.sendEventToBinding(
+        PointerScrollEvent(
+          position: center,
+          kind: PointerDeviceKind.mouse,
+          scrollDelta: const Offset(0, 80),
+        ),
+      );
+      await tester.pump();
+
+      expect(scrollController.offset, 80);
+    });
+  });
+
   group('PrDiffView - selection cursor', () {
     testWidgets('code text uses the text cursor and the gutter does not', (
       tester,
@@ -1047,6 +1144,9 @@ void main() {
     testWidgets(
       'creates multiple highlighted suggestion fences from a selected line',
       (tester) async {
+        debugDisableShikiAsync = true;
+        addTearDown(() => debugDisableShikiAsync = false);
+
         final controller = _createController();
         final scrollController = ScrollController();
         addTearDown(scrollController.dispose);
@@ -1102,34 +1202,42 @@ void main() {
         await tester.tap(addSuggestion);
         await tester.pump();
 
-        final suggestion = find.byType(SuggestionComposer);
-        expect(suggestion, findsOneWidget);
-        final suggestionFields = find.descendant(
-          of: suggestion,
-          matching: find.byType(CcTextField),
-        );
-        expect(suggestionFields, findsNWidgets(2));
+        expect(find.byType(PrCommentComposer), findsOneWidget);
+        expect(commentField, findsOneWidget);
+        final composerController =
+            tester.widget<CcTextField>(commentField).controller
+                as ComposerTextController;
         expect(
-          tester.widget<CcTextField>(suggestionFields.at(0)).controller?.text,
+          composerController.text,
+          startsWith('Use the guarded form.\n\n```suggestion\n'),
+        );
+        expect(composerController.text, endsWith('\n```'));
+        expect(
+          composerController.selection.textInside(composerController.text),
           isNotEmpty,
-          reason: 'the replacement starts with the selected source code',
-        );
-        expect(
-          tester.widget<CcTextField>(suggestionFields.at(1)).controller?.text,
-          'Use the guarded form.',
-          reason: 'switching composer types must preserve the comment draft',
+          reason: 'the original line inside the fence should be selected',
         );
 
-        await tester.enterText(
-          suggestionFields.at(0),
-          'final int answer = guardedCall();',
-        );
+        void replaceSelectedCode(String replacement) {
+          final v = composerController.value;
+          final next = v.text.replaceRange(
+            v.selection.start,
+            v.selection.end,
+            replacement,
+          );
+          composerController.value = TextEditingValue(
+            text: next,
+            selection: TextSelection.collapsed(
+              offset: v.selection.start + replacement.length,
+            ),
+          );
+        }
+
+        replaceSelectedCode('final int answer = guardedCall();');
         await tester.pumpAndSettle();
-        final syntaxController =
-            tester.widget<CcTextField>(suggestionFields.at(0)).controller
-                as DiffSyntaxTextEditingController;
-        final syntaxSpan = syntaxController.buildTextSpan(
-          context: tester.element(suggestionFields.at(0)),
+
+        final syntaxSpan = composerController.buildTextSpan(
+          context: tester.element(commentField),
           style: const TextStyle(),
           withComposing: false,
         );
@@ -1143,36 +1251,25 @@ void main() {
         expect(
           syntaxColors.length,
           greaterThan(1),
-          reason: 'the editable replacement should use grammar token colors',
+          reason: 'the suggestion fence should use grammar token colors',
         );
 
-        final addAnother = find.descendant(
-          of: suggestion,
-          matching: find.text('Add a suggestion'),
-        );
-        await tester.ensureVisible(addAnother);
-        await tester.tap(addAnother);
+        await tester.ensureVisible(addSuggestion);
+        await tester.tap(addSuggestion);
         await tester.pump();
 
-        expect(suggestionFields, findsNWidgets(3));
         expect(
-          tester.widget<CcTextField>(suggestionFields.at(1)).controller?.text,
+          composerController.selection.textInside(composerController.text),
           isNotEmpty,
           reason: 'each added block starts with the selected source code',
         );
-        expect(
-          tester.widget<CcTextField>(suggestionFields.at(2)).controller?.text,
-          'Use the guarded form.',
-        );
-        await tester.enterText(
-          suggestionFields.at(1),
-          'final int answer = fallbackCall();',
-        );
+        replaceSelectedCode('final int answer = fallbackCall();');
+        await tester.pump();
 
         // No PR can take a review here, so the composer offers agent or a
         // single comment and falls back to the comment.
         final submitSuggestion = find.descendant(
-          of: suggestion,
+          of: find.byType(PrCommentComposer),
           matching: find.byWidgetPredicate(
             (w) => w is CcIconButton && w.tooltip == 'Add single comment',
           ),
@@ -1183,6 +1280,7 @@ void main() {
         await tester.pump();
 
         final thread = controller.threads.single;
+        expect(thread.kind, PrInlineThreadKind.suggestion);
         expect(thread.originalCode, isNotEmpty);
         expect(thread.suggestedCode, 'final int answer = guardedCall();');
         expect(

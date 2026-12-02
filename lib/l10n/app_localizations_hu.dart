@@ -5165,9 +5165,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get superseded => 'Felülírva';
 
   @override
-  String get synced => 'Szinkronizálva';
-
-  @override
   String get systemDefault => 'Rendszer alapértelmezett';
 
   @override
@@ -7591,6 +7588,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get requiredByCodeOwners => 'A code ownerek megkövetelik';
 
   @override
+  String get codeOwnerOfFile => 'Te vagy ennek a fájlnak a code ownere';
+
+  @override
+  String get prFilterOwnedFilesOnly =>
+      'Csak azok a fájlok, amelyeknek code ownere vagyok';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '$login nevében';
   }
@@ -8655,6 +8659,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get ideCloseTab => 'Lap bezárása';
 
   @override
+  String get ideReopenClosedTab => 'Bezárt lap újranyitása';
+
+  @override
   String get ideSplitEditor => 'Szerkesztő osztása';
 
   @override
@@ -9066,6 +9073,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get folderName => 'Mappa neve';
 
   @override
+  String get spaceFolderNone => 'Nincs mappa';
+
+  @override
+  String get spaceFolderField => 'Mappa';
+
+  @override
   String get renameSpaceFolder => 'Mappa átnevezése';
 
   @override
@@ -9400,6 +9413,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Eltávolítja $name tagot ebből a munkaterületből? Azonnal elveszíti a hozzáférését.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name az egyetlen tulajdonosa $count dokumentumnak. Válassza ki, ki veszi át őket.',
+      one:
+          '$name az egyetlen tulajdonosa 1 dokumentumnak. Válassza ki, ki veszi át.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Új tulajdonos';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Nem sikerült ellenőrizni, mely dokumentumok tartoznak ehhez a taghoz.';
 
   @override
   String get transferOwnershipAction => 'Tulajdonjog átadása';
@@ -14790,67 +14823,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Támogatja a gondolkodási erőfeszítést';
-
-  @override
-  String get profileDeliveryMetrics => 'Szállítási mérőszámok';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'Elemzett PR-ek: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Egyesítési arány';
-
-  @override
-  String get profileReviewCoverage => 'Felülvizsgálati lefedettség';
-
-  @override
-  String get profilePrSize => 'PR mérete';
-
-  @override
-  String get profileTimeToMerge => 'Egyesítésig eltelt idő';
-
-  @override
-  String get profileMergeTimeTrend => 'Az összevonási idő trendje';
-
-  @override
-  String get profileWeeklyMedian => 'Heti medián, logaritmikus skála';
-
-  @override
-  String get profilePrOpeningPattern => 'A hét napja × óra, helyi idő';
-
-  @override
-  String get profileFirstReview => 'Első felülvizsgálatig eltelt idő';
-
-  @override
-  String get profileMetricsTruncated =>
-      'A percentilisek az elérhető lekéréses kérelmek korlátozott mintáját használják.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count sor';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count perc';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count óra';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days n $hours ó';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22086,4 +22058,849 @@ class AppLocalizationsHu extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Visszaállítás erre a verzióra: $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Ébresztők';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ébresztő',
+      one: '1 ébresztő',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count visszatartva',
+      one: '1 visszatartva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Ébresztette: $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count észrevétel',
+      one: '1 észrevétel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hiba',
+      one: '1 hiba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count nyitott';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status — $actor';
+  }
+
+  @override
+  String get documents => 'Dokumentumok';
+
+  @override
+  String get documentsRecent => 'Legutóbbi';
+
+  @override
+  String get documentsMine => 'Saját dokumentumok';
+
+  @override
+  String get documentsSharedWithMe => 'Velem megosztva';
+
+  @override
+  String get documentsRecentlyDeleted => 'Nemrég törölt';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Új dokumentum';
+
+  @override
+  String get documentsNewCanvas => 'Új vászon';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Rögzített';
+
+  @override
+  String get documentsKindText => 'Szöveg';
+
+  @override
+  String get documentsKindCanvas => 'Vászon';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Megosztás';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Törlés';
+
+  @override
+  String get documentRestore => 'Visszaállítás';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Szerkesztés';
+
+  @override
+  String get documentEditorSplit => 'Osztott';
+
+  @override
+  String get documentEditorPreview => 'Előnézet';
+
+  @override
+  String get documentSaving => 'Mentés…';
+
+  @override
+  String get documentSaved => 'Mentve';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Kijelölés';
+
+  @override
+  String get documentCanvasToolHand => 'Kéz';
+
+  @override
+  String get documentCanvasToolDraw => 'Rajzolás';
+
+  @override
+  String get documentCanvasToolEraser => 'Radír';
+
+  @override
+  String get documentCanvasToolArrow => 'Nyíl';
+
+  @override
+  String get documentCanvasToolText => 'Szöveg';
+
+  @override
+  String get documentCanvasToolRectangle => 'Téglalap';
+
+  @override
+  String get documentCanvasToolEllipse => 'Ellipszis';
+
+  @override
+  String get documentCanvasToolDiamond => 'Rombusz';
+
+  @override
+  String get documentCanvasToolLine => 'Vonal';
+
+  @override
+  String get documentCanvasToolLaser => 'Lézermutató';
+
+  @override
+  String get documentCanvasToolLock => 'Eszköz aktív marad rajzolás után';
+
+  @override
+  String get documentCanvasMoreTools => 'További eszközök';
+
+  @override
+  String get documentCanvasMoreActions => 'További műveletek';
+
+  @override
+  String get documentCanvasStyle => 'Stílus';
+
+  @override
+  String get documentCanvasOrder => 'Sorrend';
+
+  @override
+  String get documentCanvasBringToFront => 'Előre hozás';
+
+  @override
+  String get documentCanvasBringForward => 'Egy szinttel előrébb';
+
+  @override
+  String get documentCanvasSendBackward => 'Egy szinttel hátrébb';
+
+  @override
+  String get documentCanvasSendToBack => 'Hátra küldés';
+
+  @override
+  String get documentCanvasAlign => 'Igazítás';
+
+  @override
+  String get documentCanvasAlignLeft => 'Balra igazítás';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal =>
+      'Vízszintes középre igazítás';
+
+  @override
+  String get documentCanvasAlignRight => 'Jobbra igazítás';
+
+  @override
+  String get documentCanvasAlignTop => 'Felülre igazítás';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Függőleges középre igazítás';
+
+  @override
+  String get documentCanvasAlignBottom => 'Alulra igazítás';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Vízszintes elosztás';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Függőleges elosztás';
+
+  @override
+  String get documentCanvasGroup => 'Csoportosítás';
+
+  @override
+  String get documentCanvasUngroup => 'Csoport feloldása';
+
+  @override
+  String get documentCanvasLink => 'Hivatkozás';
+
+  @override
+  String get documentCanvasEditPoints => 'Pontok szerkesztése';
+
+  @override
+  String get documentCanvasLock => 'Zárolás';
+
+  @override
+  String get documentCanvasUnlock => 'Zárolás feloldása';
+
+  @override
+  String get documentCanvasStrokeColor => 'Vonalszín';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Háttérszín';
+
+  @override
+  String get documentCanvasColorTransparent => 'Átlátszó';
+
+  @override
+  String get documentCanvasOpacity => 'Átlátszóság';
+
+  @override
+  String get documentCanvasFill => 'Kitöltés';
+
+  @override
+  String get documentCanvasSolid => 'Tömör';
+
+  @override
+  String get documentCanvasFillHachure => 'Párhuzamos vonalkitöltés';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Keresztbe vonalkázás';
+
+  @override
+  String get documentCanvasFillZigzag => 'Cikkcakk';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Vonalvastagság';
+
+  @override
+  String get documentCanvasWidthThin => 'Vékony';
+
+  @override
+  String get documentCanvasWidthMedium => 'Közepes';
+
+  @override
+  String get documentCanvasWidthBold => 'Vastag';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Extra vastag';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Vonalstílus';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Szaggatott';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Pontozott';
+
+  @override
+  String get documentCanvasSloppiness => 'Kézi jelleg';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Építész';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Művész';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Karikaturista';
+
+  @override
+  String get documentCanvasEdges => 'Sarkok';
+
+  @override
+  String get documentCanvasSharp => 'Éles';
+
+  @override
+  String get documentCanvasRound => 'Kerekített';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Sokszög megnyitása';
+
+  @override
+  String get documentCanvasArrowType => 'Nyíl típusa';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Éles könyök';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Kerekített könyök';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Kezdő nyílhegy';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Záró nyílhegy';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Nincs';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Sáv';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Pont';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Háromszög';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Háromszög körvonal';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Kör';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Kör körvonal';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Rombusz körvonal';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Varjúláb: egy';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Varjúláb: sok';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Varjúláb: egy vagy sok';
+
+  @override
+  String get documentCanvasFont => 'Betűtípus';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Kézírásos';
+
+  @override
+  String get documentCanvasFontNormal => 'Normál';
+
+  @override
+  String get documentCanvasFontCode => 'Kód';
+
+  @override
+  String get documentCanvasFontSize => 'Betűméret';
+
+  @override
+  String get documentCanvasSizeSmall => 'Kicsi';
+
+  @override
+  String get documentCanvasSizeMedium => 'Közepes';
+
+  @override
+  String get documentCanvasSizeLarge => 'Nagy';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Extra nagy';
+
+  @override
+  String get documentCanvasTextAlign => 'Szövegigazítás';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Középre igazítás';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Függőlegesen középre';
+
+  @override
+  String get documentCanvasLinkToElement => 'Hivatkozás egy elemre';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Kattintson egy elemre a hivatkozáshoz';
+
+  @override
+  String get documentCanvasLinkedElement => 'Másik elem ezen a vásznon';
+
+  @override
+  String get documentCanvasLinkEdit => 'Hivatkozás szerkesztése';
+
+  @override
+  String get documentCanvasLinkRemove => 'Hivatkozás eltávolítása';
+
+  @override
+  String get documentCanvasFindHint => 'Keresés a vásznon';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Nincs találat';
+
+  @override
+  String get documentCanvasFindPrevious => 'Előző találat';
+
+  @override
+  String get documentCanvasFindNext => 'Következő találat';
+
+  @override
+  String get documentCanvasMinimap => 'Minimap';
+
+  @override
+  String get documentCanvasMinimapShow => 'Minimap megjelenítése';
+
+  @override
+  String get documentCanvasMinimapHide => 'Minimap elrejtése';
+
+  @override
+  String get documentCanvasExitZenMode => 'Kilépés a zen módból';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Tulajdonos';
+
+  @override
+  String get documentRoleEditor => 'Szerkesztő';
+
+  @override
+  String get documentRoleViewer => 'Megtekintő';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Ez a dokumentum máshol megváltozott, amíg szerkesztetted. Válaszd ki, melyik verziót szeretnéd megtartani.';
+
+  @override
+  String get documentConflictKeepMine => 'Saját verzió megtartása';
+
+  @override
+  String get documentConflictLoadLatest => 'Legújabb verzió betöltése';
+
+  @override
+  String get documentSaveFailed => 'Nincs mentve';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Címsor $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Kiemelés';
+
+  @override
+  String get documentImagesFileType => 'Képek';
+
+  @override
+  String get documentIconFileText => 'Dokumentum';
+
+  @override
+  String get documentIconWorkflow => 'Folyamat';
+
+  @override
+  String get documentIconRocket => 'Indítás';
+
+  @override
+  String get documentIconLayers => 'Architektúra';
+
+  @override
+  String get documentIconCode => 'Kód';
+
+  @override
+  String get documentIconTerminal => 'Terminál';
+
+  @override
+  String get documentIconCpu => 'Számítás';
+
+  @override
+  String get documentIconNetwork => 'Hálózat';
+
+  @override
+  String get documentIconBug => 'Hiba';
+
+  @override
+  String get documentIconShield => 'Biztonság';
+
+  @override
+  String get documentIconKeyRound => 'Kulcsok';
+
+  @override
+  String get documentIconCompass => 'Ütemterv';
+
+  @override
+  String get documentIconBookMarked => 'Kézikönyv';
+
+  @override
+  String get documentIconNotebookText => 'Jegyzetek';
+
+  @override
+  String get documentIconLightbulb => 'Ötlet';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Ügynök';
+
+  @override
+  String get documentIconTarget => 'Cél';
+
+  @override
+  String get documentIconFlag => 'Mérföldkő';
+
+  @override
+  String get documentIconFlame => 'Felkapott';
+
+  @override
+  String get documentIconTrophy => 'Siker';
+
+  @override
+  String get documentIconUsers => 'Csapat';
+
+  @override
+  String get documentIconFolder => 'Gyűjtemény';
+
+  @override
+  String get documentIconGlobe => 'Nyilvános';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Az ellenőrzés elavult';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Új commitok érvénytelenítettek egy aktív PR-ellenőrzést.';
+
+  @override
+  String get reviewSeverityCritical => 'Kritikus';
+
+  @override
+  String get reviewSeverityMajor => 'Súlyos';
+
+  @override
+  String get reviewSeverityMinor => 'Kisebb';
+
+  @override
+  String get reviewSeverityTrivial => 'Apróság';
+
+  @override
+  String get reviewSeverityInfo => 'Információ';
+
+  @override
+  String get reviewVerdictShip => 'Jóváhagyás';
+
+  @override
+  String get reviewVerdictHold => 'Visszatartás';
+
+  @override
+  String get reviewVerdictBlock => 'Blokkolás';
+
+  @override
+  String get reviewSuggestedChange => 'Javasolt módosítás';
+
+  @override
+  String get reviewFilters => 'Szűrők';
+
+  @override
+  String get reviewClearFilters => 'Törlés';
+
+  @override
+  String get reviewFindingReply => 'Válasz';
 }

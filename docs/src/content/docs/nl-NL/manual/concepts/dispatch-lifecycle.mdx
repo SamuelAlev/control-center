@@ -2,7 +2,7 @@
 title: Levenscyclus van agent-dispatch
 description: Wat er gebeurt tussen het aankomen van een bericht en het sluiten van een run-log — promptopbouw, worktrees, identiteit, wat een run begrenst en hoe de uitkomst ervan eerlijk wordt vastgelegd.
 slug: nl-NL/handleiding/concepten/dispatch-levenscyclus
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Wat een dispatch is
@@ -50,7 +50,7 @@ De prompt wordt in lagen opgebouwd, elk een gelabelde sectie:
 De gelaagde prompt begint met een contextblok en begint dus niet met een slash. Commando's worden letterlijk uit het bericht van de gebruiker geparseerd en daarna uit de staart van de gelaagde prompt geknipt, zodat elke contextlaag behouden blijft.
 :::
 
-Commando's zijn over twee plekken verdeeld. `/todo` en `/compact` worden in de composer onderschept en bewust nooit als bericht opgeslagen of naar de agent gestuurd — het opslaan van `/compact` zou de compactiegrens een beurt terugschuiven en het transcript vervuilen. `/plan` wordt op beide plekken afgehandeld: de composer zet de modus van de ruimte om, en dat is wat het tooloppervlak, de beveiligingspreset en de prompt voor deze beurt en elke beurt daarna met elkaar laat kloppen. `/goal`, `/loop` en `/skill:<name>` worden binnen de run zelf afgehandeld en alleen op de ingebouwde harness — `/goal` en `/loop` starten autonoom werk met een kostenbudget, en een naam met het voorvoegsel `skill:` wordt als skill opgezocht, waarbij de inhoud van de `SKILL.md` de richtlijn voor de beurt wordt. De namespace houdt de twee vocabularia uit elkaar: een skill is alleen bereikbaar als `/skill:<name>`, dus een ingebouwde variant overschaduwt nooit een skill met de naam `plan` of `compact`. Een niet-herkende naam valt gewoon door als platte tekst.
+Commando's zijn over twee plekken verdeeld. `/todo` en `/compact` worden in de composer onderschept en bewust nooit als bericht opgeslagen of naar de agent gestuurd — het opslaan van `/compact` zou de compactiegrens een beurt terugschuiven en het transcript vervuilen. `/plan` wordt op beide plekken afgehandeld: de composer zet de modus van het gesprek om, en dat is wat het tooloppervlak, de beveiligingspreset en de prompt voor deze beurt en elke beurt daarna met elkaar laat kloppen. `/goal`, `/loop` en `/skill:<name>` worden binnen de run zelf afgehandeld en alleen op de ingebouwde harness — `/goal` en `/loop` starten autonoom werk met een kostenbudget, en een naam met het voorvoegsel `skill:` wordt als skill opgezocht, waarbij de inhoud van de `SKILL.md` de richtlijn voor de beurt wordt. De namespace houdt de twee vocabularia uit elkaar: een skill is alleen bereikbaar als `/skill:<name>`, dus een ingebouwde variant overschaduwt nooit een skill met de naam `plan` of `compact`. Een niet-herkende naam valt gewoon door als platte tekst.
 
 ## Worktree-voorbereiding
 

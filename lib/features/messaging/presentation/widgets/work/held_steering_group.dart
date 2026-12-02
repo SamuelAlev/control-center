@@ -2,7 +2,6 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/file_reference.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
-import 'package:control_center/features/messaging/presentation/widgets/work/work_hover_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/work_text.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -20,7 +19,7 @@ String heldByOf(Message card) {
 /// Whether [card] is held at a usage-limit pause rather than by a Stop.
 bool isHeldAtLimit(Message card) => heldByOf(card).startsWith('limit:');
 
-/// The held steering messages, one group per holder.
+/// The held steering messages, one group card per holder.
 ///
 /// A held message is sent only by the person who wrote it (`sender_id`).
 /// The cards held for their writers (a person's Stop, or a run that ended at
@@ -33,7 +32,7 @@ bool isHeldAtLimit(Message card) => heldByOf(card).startsWith('limit:');
 /// Stop's if it expires unresumed 7 days after the reset. The server refuses
 /// to release them by hand (`steering_held_by_limit`), so their group offers
 /// no send and says when the limit resets (`steerLimitResetsAt`). Anyone may
-/// delete any card, on hover.
+/// delete any card.
 class HeldSteeringGroup extends ConsumerWidget {
   /// Creates the group.
   const HeldSteeringGroup({
@@ -73,30 +72,119 @@ class HeldSteeringGroup extends ConsumerWidget {
     for (final card in cards.where(isHeldAtLimit)) {
       (pauses[heldByOf(card)] ??= []).add(card);
     }
+    final groups = <Widget>[
+      if (byStop.isNotEmpty)
+        _groupCard(
+          context,
+          l10n,
+          headerText: l10n.heldSteeringHeader(byStop.length),
+          note: byStop.every(mine)
+              ? null
+              : Text(l10n.heldSteeringOnlyWriterSends),
+          groupCards: byStop,
+          author: author,
+          canSend: byStop.any(mine),
+        ),
+      for (final group in pauses.values)
+        _groupCard(
+          context,
+          l10n,
+          headerText: l10n.heldSteeringLimitHeader(group.length),
+          note: _limitNote(context, l10n, group),
+          groupCards: group,
+          author: author,
+          canSend: false,
+        ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (byStop.isNotEmpty) ...[
-          _header(
-            context,
-            l10n.heldSteeringHeader(byStop.length),
-            canSend: byStop.any(mine),
-          ),
-          if (!byStop.every(mine))
-            _note(context, Text(l10n.heldSteeringOnlyWriterSends)),
-          for (final card in byStop) _card(context, l10n, card, author(card)),
-        ],
-        for (final group in pauses.values) ...[
-          _header(
-            context,
-            l10n.heldSteeringLimitHeader(group.length),
-            canSend: false,
-          ),
-          _limitNote(context, l10n, group),
-          for (final card in group) _card(context, l10n, card, author(card)),
+        for (var i = 0; i < groups.length; i++) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.sm),
+          groups[i],
         ],
       ],
+    );
+  }
+
+  Widget _groupCard(
+    BuildContext context,
+    AppLocalizations l10n, {
+    required String headerText,
+    required Widget? note,
+    required List<Message> groupCards,
+    required String? Function(Message) author,
+    required bool canSend,
+  }) {
+    final ds = context.ds;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ds.panel,
+        borderRadius: AppRadii.brSm,
+        border: Border.all(color: ds.warn.withValues(alpha: 0.45)),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.md,
+          AppSpacing.sm,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Text(
+                    headerText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: CcTypography.label.copyWith(color: ds.textPrimary),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                CcBadge(
+                  label: l10n.wakeStripHeld,
+                  variant: CcBadgeVariant.warning,
+                  icon: AppIcons.pause,
+                ),
+              ],
+            ),
+            if (note != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
+                child: DefaultTextStyle.merge(
+                  style: CcTypography.caption.copyWith(color: ds.textTertiary),
+                  child: note,
+                ),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+            for (var i = 0; i < groupCards.length; i++) ...[
+              if (i > 0) Container(height: 1, color: ds.borderSoft),
+              _card(context, l10n, groupCards[i], author(groupCards[i])),
+            ],
+            if (canSend)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(top: AppSpacing.sm),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CcButton(
+                    icon: AppIcons.send,
+                    variant: CcButtonVariant.secondary,
+                    size: CcButtonSize.sm,
+                    onPressed: onRelease,
+                    child: Text(l10n.heldSteeringResume),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -114,68 +202,14 @@ class HeldSteeringGroup extends ConsumerWidget {
           card.metadata?['steerLimitResetsAt'] as String? ?? '',
         ),
     ]..sort();
-    return _note(
-      context,
-      resets.isEmpty
-          ? Text(l10n.heldSteeringLimitNote)
-          : WorkTime(
-              at: resets.first,
-              text: l10n.heldSteeringLimitResetsAt(
-                workTimeLabel(context, resets.first),
-              ),
+    return resets.isEmpty
+        ? Text(l10n.heldSteeringLimitNote)
+        : WorkTime(
+            at: resets.first,
+            text: l10n.heldSteeringLimitResetsAt(
+              workTimeLabel(context, resets.first),
             ),
-    );
-  }
-
-  Widget _note(BuildContext context, Widget child) => Padding(
-    padding: const EdgeInsetsDirectional.only(
-      start: AppSpacing.md,
-      end: AppSpacing.md,
-      bottom: AppSpacing.xs,
-    ),
-    child: DefaultTextStyle.merge(
-      style: CcTypography.caption.copyWith(color: context.ds.textTertiary),
-      child: child,
-    ),
-  );
-
-  Widget _header(BuildContext context, String text, {required bool canSend}) {
-    final ds = context.ds;
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        AppSpacing.xs,
-        AppSpacing.sm,
-        AppSpacing.xs,
-      ),
-      child: Row(
-        children: [
-          CcBadge(
-            label: l10n.wakeStripHeld,
-            variant: CcBadgeVariant.warning,
-            icon: AppIcons.pause,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: CcTypography.caption.copyWith(color: ds.textTertiary),
-            ),
-          ),
-          if (canSend)
-            CcButton(
-              icon: AppIcons.send,
-              variant: CcButtonVariant.secondary,
-              size: CcButtonSize.sm,
-              onPressed: onRelease,
-              child: Text(l10n.heldSteeringResume),
-            ),
-        ],
-      ),
-    );
+          );
   }
 
   Widget _card(
@@ -183,49 +217,54 @@ class HeldSteeringGroup extends ConsumerWidget {
     AppLocalizations l10n,
     Message card,
     String? author,
-  ) => Padding(
-    key: ValueKey(card.id),
-    padding: const EdgeInsetsDirectional.only(
-      start: AppSpacing.md,
-      end: AppSpacing.md,
-      bottom: AppSpacing.xs,
-    ),
-    child: WorkHoverRow(
-      actions: [
-        CcIconButton(
-          icon: AppIcons.trash2,
-          variant: CcButtonVariant.destructive,
-          size: CcButtonSize.sm,
-          tooltip: l10n.heldSteeringDelete,
-          onPressed: () => onDelete(card),
-        ),
-      ],
+  ) {
+    final ds = context.ds;
+    return Padding(
+      key: ValueKey(card.id),
+      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.xs),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
-            child: Text(
-              inertText(_displayText(card), singleLine: true),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: CcTypography.bodySm.copyWith(
-                color: context.ds.textSecondary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  inertText(_displayText(card), singleLine: true),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: CcTypography.bodySm.copyWith(color: ds.textPrimary),
+                ),
+                if (author != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: AppSpacing.xxs,
+                    ),
+                    child: Text(
+                      author,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: CcTypography.caption.copyWith(
+                        color: ds.textTertiary,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
-          if (author != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              author,
-              maxLines: 1,
-              style: CcTypography.caption.copyWith(
-                color: context.ds.textTertiary,
-              ),
-            ),
-          ],
+          const SizedBox(width: AppSpacing.xs),
+          CcIconButton(
+            icon: AppIcons.trash2,
+            variant: CcButtonVariant.ghostDestructive,
+            size: CcButtonSize.sm,
+            tooltip: l10n.heldSteeringDelete,
+            onPressed: () => onDelete(card),
+          ),
         ],
       ),
-    ),
-  );
+    );
+  }
 
   static String _displayText(Message card) {
     final text = expandFileRefs(card.content, (name) => name).trim();

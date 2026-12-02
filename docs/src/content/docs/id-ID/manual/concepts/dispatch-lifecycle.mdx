@@ -2,7 +2,7 @@
 title: Siklus hidup pengiriman agen
 description: Apa yang terjadi antara pesan yang masuk dan penutupan log run — perakitan prompt, worktree, identitas, apa yang membatasi sebuah run, dan bagaimana hasilnya dicatat secara jujur.
 slug: id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Apa itu pengiriman
@@ -50,7 +50,7 @@ Prompt dibangun berlapis-lapis, masing-masing merupakan bagian berlabel:
 Prompt berlapis diawali dengan blok konteks, jadi tidak dimulai dengan slash. Perintah diurai verbatim dari pesan pengguna lalu dikeluarkan dari ekor prompt berlapis agar setiap lapisan konteks tetap bertahan.
 :::
 
-Perintah terbagi di dua tempat. `/todo` dan `/compact` dicegat di penyusun pesan dan sengaja tidak pernah disimpan sebagai pesan atau dikirim ke agen — menyimpan `/compact` akan memundurkan batas pemadatan satu giliran dan mengotori transkrip. `/plan` ditangani di keduanya: penyusun pesan membalik mode space, dan itulah yang membuat permukaan alat, preset pagar pengaman, serta prompt selaras untuk giliran ini dan setiap giliran sesudahnya. `/goal`, `/loop`, dan `/skill:<name>` ditangani di dalam run itu sendiri dan hanya pada harness bawaan — `/goal` dan `/loop` memulai pekerjaan otonom dengan anggaran biaya, dan nama berawalan `skill:` dicari sebagai skill yang isi `SKILL.md`-nya menjadi direktif giliran tersebut. Namespace inilah yang memisahkan kedua kosakata itu: sebuah skill hanya dijangkau sebagai `/skill:<name>`, sehingga bawaan tidak pernah menutupi skill bernama `plan` atau `compact`. Nama yang tidak dikenali akan langsung diteruskan sebagai teks biasa.
+Perintah terbagi di dua tempat. `/todo` dan `/compact` dicegat di penyusun pesan dan sengaja tidak pernah disimpan sebagai pesan atau dikirim ke agen — menyimpan `/compact` akan memundurkan batas pemadatan satu giliran dan mengotori transkrip. `/plan` ditangani di keduanya: penyusun pesan membalik mode percakapan, dan itulah yang membuat permukaan alat, preset pagar pengaman, serta prompt selaras untuk giliran ini dan setiap giliran sesudahnya. `/goal`, `/loop`, dan `/skill:<name>` ditangani di dalam run itu sendiri dan hanya pada harness bawaan — `/goal` dan `/loop` memulai pekerjaan otonom dengan anggaran biaya, dan nama berawalan `skill:` dicari sebagai skill yang isi `SKILL.md`-nya menjadi direktif giliran tersebut. Namespace inilah yang memisahkan kedua kosakata itu: sebuah skill hanya dijangkau sebagai `/skill:<name>`, sehingga bawaan tidak pernah menutupi skill bernama `plan` atau `compact`. Nama yang tidak dikenali akan langsung diteruskan sebagai teks biasa.
 
 ## Penyediaan worktree
 

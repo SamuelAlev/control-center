@@ -224,6 +224,9 @@ class MeetingPlaybackController extends Notifier<MeetingPlaybackState> {
   /// position there. The playback bar calls this when its waveform is clicked
   /// or scrubbed; [seekToMs] calls it for a transcript line.
   void reportSeek(int positionMs) {
+    if (!ref.mounted) {
+      return;
+    }
     _lastSeekMs = positionMs;
     state = state.copyWith(positionMs: positionMs);
   }
@@ -248,7 +251,7 @@ class MeetingPlaybackController extends Notifier<MeetingPlaybackState> {
     _seek = null;
     _lastSeekMs = null;
     Future(() {
-      if (_seek == null) {
+      if (ref.mounted && _seek == null) {
         state = const MeetingPlaybackState();
       }
     });
@@ -256,6 +259,9 @@ class MeetingPlaybackController extends Notifier<MeetingPlaybackState> {
 
   /// Reports player state changes into the shared store.
   void report({int? positionMs, int? durationMs, bool? playing, bool? ready}) {
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(
       positionMs: positionMs,
       durationMs: durationMs,

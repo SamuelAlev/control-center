@@ -1,6 +1,7 @@
 import 'package:cc_persistence/database/tables/agent_run_logs.dart';
 import 'package:cc_persistence/database/tables/agent_run_payloads_table.dart';
 import 'package:cc_persistence/database/tables/agents.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
@@ -19,7 +20,14 @@ typedef AgentRunLogWithPayload = ({
 /// Run lists read `agent_run_logs` alone. The single-run reads and the
 /// pipeline step harvest, which are what read a run's payload, join
 /// `agent_run_payloads` and return [AgentRunLogWithPayload].
-@DriftAccessor(tables: [AgentsTable, AgentRunLogsTable, AgentRunPayloadsTable])
+@DriftAccessor(
+  tables: [
+    AgentsTable,
+    AgentRunLogsTable,
+    AgentRunPayloadsTable,
+    RebacTuplesTable,
+  ],
+)
 class AgentDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$AgentDaoMixin {
   /// Creates an [AgentDao] for the given database.
@@ -67,17 +75,23 @@ class AgentDao extends DatabaseAccessor<WorkspaceDatabase>
   Future<void> upsert(AgentsTableCompanion entry) =>
       into(agentsTable).insertOnConflictUpdate(entry);
 
-  /// Deletes an agent by [id].
-  Future<int> deleteById(String id) =>
-      (delete(agentsTable)..where((t) => t.id.equals(id))).go();
+  /// Deletes an agent by [id] and clears its ReBAC tuples.
+  Future<int> deleteById(String id) => transaction(() async {
+    await (delete(rebacTuplesTable)..where(
+          (t) =>
+              (t.objectType.equals('agent') & t.objectId.equals(id)) |
+              (t.subjectType.equals('agent') & t.subjectId.equals(id)),
+        ))
+        .go();
+    return (delete(agentsTable)..where((t) => t.id.equals(id))).go();
+  });
 
   /// Deletes all agents.
   Future<int> deleteAll() => delete(agentsTable).go();
 
   /// Deletes an agent and all its run logs: `agent_run_logs.agent_id` is
   /// `ON DELETE CASCADE`, so the one delete takes them.
-  Future<void> deleteAgentWithLogs(String id) =>
-      (delete(agentsTable)..where((t) => t.id.equals(id))).go();
+  Future<void> deleteAgentWithLogs(String id) => deleteById(id);
 
   // ── Agent run log methods ──
 

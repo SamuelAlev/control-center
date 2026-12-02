@@ -166,6 +166,8 @@ dependencies:
   nativeapi_flutter: ^0.6.2
   local_notifier: ^0.1.6
   file_selector: ^1.1.0
+  # Deflate for the Canvas PDF export's image stream (pure Dart, so web too).
+  archive: ^4.5.1
 
   # Rich clipboard + OS drag-and-drop, for the rig (enclosure) surfaces:
   # reading/writing IMAGES and FILE LISTS on the host clipboard, accepting a
@@ -232,6 +234,12 @@ dependencies:
   # Device position for soundscape weather on desktop and web. The host still
   # fetches the forecast; this only reads the OS or browser location.
   geolocator: ^14.1.1
+  # Excalidraw-compatible Canvas editor and .markdraw serializer for Documents.
+  # Exact: patched for file_picker 13 (static API; saveFile writes the bytes).
+  markdraw: 0.2.0
+  # Transitive via markdraw; pinned for its patch, which implements the
+  # `TextInputClient.onFocusReceived` member this Flutter added.
+  re_editor: 0.8.0
 
 # The device-info override breaks a `win32` deadlock that has nothing to do
 # with either package's behaviour:
@@ -253,6 +261,12 @@ dependency_overrides:
   # these once sqlite_vector allows ^2.
   hooks: ^2.2.0
   code_assets: ^2.1.0
+  # markdraw 0.2.0 constrains freezed_annotation ^2.4.4 while patched local rhttp needs ^3.0.0.
+  freezed_annotation: ^3.0.0
+  # markdraw 0.2.0 pulls re_editor ^0.8.0 (isolate_manager ^4.1.5+1); 6.3.2 preserves create/compute/stop APIs.
+  isolate_manager: ^6.3.2
+  # markdraw 0.2.0 constrains file_picker ^8.0.0 (win32 ^5); 13.x drops win32 ^5 so device_info_plus ^13.3.0 resolves.
+  file_picker: ^13.4.1
 
 dev_dependencies:
   # Server packages the root *tests* import (catalog, isolation, MCP tools).

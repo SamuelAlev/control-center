@@ -14,10 +14,13 @@ import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/messaging/presentation/ide/ide_editor_chrome.dart';
+import 'package:control_center/features/messaging/presentation/ide/ide_rig_host.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folders_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_layout.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_group.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
@@ -32,6 +35,7 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/router/routes.dart';
+import 'package:control_center/shared/editor/editor_layout_controller.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -163,6 +167,17 @@ List<Override> _listedConversationOverrides({
     )).overrideWithValue(unread[c.id] ?? false),
 ];
 
+/// The space list under its heading, as the app sidebar stacks them.
+class _SpacesSidebar extends StatelessWidget {
+  const _SpacesSidebar();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [SpacesSidebarHeader(), ConversationsSidebarSection()],
+  );
+}
+
 /// Hosts [ConversationsSidebarSection] at a spaces location so the widget's
 /// `GoRouterState`/`currentWorkspaceId` reads resolve. The URL is the source of
 /// truth for the selected space, so [location] sets the active highlight.
@@ -171,12 +186,11 @@ GoRouter _router(String location) => GoRouter(
   routes: [
     GoRoute(
       path: '/workspaces/:workspaceId/spaces',
-      builder: (_, _) => const Scaffold(body: ConversationsSidebarSection()),
+      builder: (_, _) => const Scaffold(body: _SpacesSidebar()),
       routes: [
         GoRoute(
           path: ':spaceId',
-          builder: (_, _) =>
-              const Scaffold(body: ConversationsSidebarSection()),
+          builder: (_, _) => const Scaffold(body: _SpacesSidebar()),
         ),
       ],
     ),
@@ -1484,32 +1498,106 @@ void main() {
       },
     );
 
-    testWidgets('right-click no longer opens the space menu', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ..._commonOverrides(spaces: [_space]),
-            messagingServiceProvider.overrideWithValue(_FakeMessagingPort()),
-          ],
-          child: _wrap(_router(spaceRoute(_workspaceId, 'g-1'))),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+    testWidgets(
+      'right-click on a space row opens its context menu under the cursor '
+      'without navigating',
+      (tester) async {
+        final fixture = _FolderPreferencesFixture(const []);
+        final port = _FakeMessagingPort();
+        final router = _router(spaceRoute(_workspaceId, 'g-2'));
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ...fixture.overrides([_space, _spaceB]),
+              messagingServiceProvider.overrideWithValue(port),
+            ],
+            child: _wrap(router),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
 
-      await tester.tapAt(
-        tester.getCenter(find.text('Dev Team')),
-        buttons: kSecondaryMouseButton,
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+        final clickPos =
+            tester.getCenter(find.text('Dev Team')) + const Offset(12, 4);
+        await tester.tapAt(clickPos, buttons: kSecondaryMouseButton);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
 
-      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-      expect(find.text(l10n.archiveSpace), findsNothing);
-      expect(find.text(l10n.renameSpace), findsNothing);
-      await tester.pumpWidget(Container());
-      await tester.pumpAndSettle();
-    });
+        final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+        expect(find.text(l10n.renameSpace), findsOneWidget);
+        expect(find.text(l10n.editSpaceRepos), findsOneWidget);
+        expect(find.text(l10n.archiveSpace), findsOneWidget);
+        expect(
+          router.routeInformationProvider.value.uri.path,
+          spaceRoute(_workspaceId, 'g-2'),
+        );
+
+        final menuTopLeft = tester.getTopLeft(
+          find.byType(SingleChildScrollView).last,
+        );
+        expect(menuTopLeft.dx, closeTo(clickPos.dx, 2));
+        expect(menuTopLeft.dy, closeTo(clickPos.dy, 2));
+
+        await tester.tapAt(const Offset(700, 500));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text(l10n.renameSpace), findsNothing);
+
+        await tester.tapAt(clickPos, buttons: kSecondaryMouseButton);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.text(l10n.archiveSpace));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(port.archived, [(_workspaceId, 'g-1')]);
+
+        await tester.pumpWidget(Container());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'right-click on a folder row opens its context menu under the cursor '
+      'without toggling',
+      (tester) async {
+        final fixture = _FolderPreferencesFixture([
+          _folder('one', 'Planning', ['g-1']),
+        ]);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: fixture.overrides([_space]),
+            child: _wrap(_router(spacesRoute(_workspaceId))),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final clickPos =
+            tester.getCenter(find.text('Planning')) + const Offset(8, 2);
+        await tester.tapAt(clickPos, buttons: kSecondaryMouseButton);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+        expect(find.text(l10n.renameSpaceFolder), findsOneWidget);
+        expect(find.text(l10n.deleteSpaceFolder), findsOneWidget);
+        expect(find.text('Dev Team'), findsOneWidget);
+
+        final menuTopLeft = tester.getTopLeft(
+          find.byType(SingleChildScrollView).last,
+        );
+        expect(menuTopLeft.dx, closeTo(clickPos.dx, 2));
+        expect(menuTopLeft.dy, closeTo(clickPos.dy, 2));
+
+        await tester.tapAt(const Offset(700, 500));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text(l10n.renameSpaceFolder), findsNothing);
+
+        await tester.pumpWidget(Container());
+        await tester.pumpAndSettle();
+      },
+    );
 
     testWidgets('long-press on the space row does not archive or open a menu', (
       tester,
@@ -2566,6 +2654,118 @@ void main() {
       await tester.pumpWidget(Container());
       await tester.pumpAndSettle();
     });
+
+    testWidgets(
+      'selected space shows quiet archived conversations row only when archived > 0 and opens dialog',
+      (tester) async {
+        final now = DateTime(2024);
+        final conversations = [
+          Conversation(
+            id: 'conv-1',
+            workspaceId: _workspaceId,
+            spaceId: 'g-1',
+            title: 'Main thread',
+            createdAt: now,
+            updatedAt: now,
+          ),
+          Conversation(
+            id: 'conv-arch',
+            workspaceId: _workspaceId,
+            spaceId: 'g-1',
+            title: 'Closed thread',
+            status: ConversationStatus.archived,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ];
+        final router = _router(spaceRoute(_workspaceId, 'g-2'));
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              ..._commonOverrides(spaces: [_space, _spaceB]),
+              spaceConversationsProvider(
+                'g-1',
+              ).overrideWith((ref) => Stream.value(conversations)),
+              spaceConversationsProvider(
+                'g-2',
+              ).overrideWith((ref) => Stream.value(const [])),
+            ],
+            child: _wrap(router),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+        // Unselected space never renders the archived row.
+        expect(find.text(l10n.archivedConversations), findsNothing);
+
+        router.go(spaceRoute(_workspaceId, 'g-1'));
+        await _pumpOpenCard(tester);
+
+        expect(find.text(l10n.archivedConversations), findsOneWidget);
+        expect(find.text('1'), findsOneWidget);
+        // Single active conversation still keeps the accordion hidden.
+        expect(find.text(l10n.conversationCount(1)), findsNothing);
+
+        await tester.tap(find.text(l10n.archivedConversations));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(CcDialog), findsOneWidget);
+        expect(find.text('Closed thread'), findsOneWidget);
+
+        await tester.pumpWidget(Container());
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'messagingNewTabMenu places archived conversations under new conversation with count chip',
+      (tester) async {
+        final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+        final layout = EditorLayoutController.single();
+        addTearDown(layout.dispose);
+        final rigs = IdeRigHost(layout: () => layout);
+        var openedArchive = 0;
+
+        final enabledItems = messagingNewTabMenu(
+          l10n: l10n,
+          leafId: 'leaf-0',
+          spaceId: 'g-1',
+          capabilities: const IdeRigCapabilities(),
+          rigs: rigs,
+          mounted: () => true,
+          openNextFrame: (_, _) {},
+          onNewConversation: () {},
+          archivedConversationCount: 3,
+          onArchivedConversations: () => openedArchive++,
+        );
+        expect(enabledItems[0].label, l10n.newConversation);
+        expect(enabledItems[1].label, l10n.archivedConversations);
+        expect(enabledItems[1].enabled, isTrue);
+        expect(enabledItems[1].trailingChild, isA<SpaceCountChip>());
+        expect((enabledItems[1].trailingChild! as SpaceCountChip).count, 3);
+        enabledItems[1].onSelected();
+        expect(openedArchive, 1);
+
+        final disabledItems = messagingNewTabMenu(
+          l10n: l10n,
+          leafId: 'leaf-0',
+          spaceId: null,
+          capabilities: const IdeRigCapabilities(),
+          rigs: rigs,
+          mounted: () => true,
+          openNextFrame: (_, _) {},
+          onNewConversation: () {},
+          archivedConversationCount: 0,
+          onArchivedConversations: () {},
+        );
+        expect(disabledItems[1].label, l10n.archivedConversations);
+        expect(disabledItems[1].enabled, isFalse);
+        expect(disabledItems[1].trailingChild, isNull);
+      },
+    );
   });
 }
 

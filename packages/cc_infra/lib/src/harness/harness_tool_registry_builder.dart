@@ -42,10 +42,12 @@ import 'package:cc_natives/cc_natives.dart';
 /// advertise. There must be one builder only: a second, inspection-specific
 /// assembly would drift from the surface a run actually gets.
 ///
-/// The run always gets the MCP servers configured for its own [workspaceId]
-/// (the registry's workspace layer). [personalMcpUserId] also hands it that
+/// The run gets the MCP servers configured for its own [workspaceId] (the
+/// registry's workspace layer). [personalMcpUserId] also hands it that
 /// member's own servers in the workspace. Only a run that member started may
-/// have those; absent, the run gets none of them, not even their names.
+/// have those; absent, the run gets none of them, not even their names. Of
+/// either layer, only the servers [mcpServers] names are handed over: the
+/// ones the run may call (`mcp_server#call`), none by default.
 ///
 /// The caller adds the `task` tool afterwards when the run may spawn
 /// subagents — nesting depth is a per-run property, so it is deliberately not
@@ -93,6 +95,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
   required FileSearchPort fileSearch,
   McpToolRegistry? mcpRegistry,
   String? personalMcpUserId,
+  McpServerGrant mcpServers = McpServerGrant.none,
   Future<List<String>> Function()? protectedPaths,
   AgentQuestionPort? agentQuestionPort,
   String? spaceId,
@@ -343,6 +346,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
     final view = McpToolView(
       workspaceId: workspaceId,
       personalUserId: personalMcpUserId,
+      servers: mcpServers,
     );
     for (final toolName in mcpRegistry.toolNames(view: view)) {
       if (toolName == ReplToolDescription.toolName) {
@@ -360,6 +364,7 @@ HarnessToolRegistry buildHarnessToolRegistry({
                 ? {...hiddenScopeParams, 'agent_id'}
                 : hiddenScopeParams,
             runLogId: runLogId,
+            mcpServers: mcpServers,
           ),
         );
       }

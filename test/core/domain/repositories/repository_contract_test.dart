@@ -943,6 +943,18 @@ class _TestReviewSpaceRepository implements ReviewSpaceRepository {
       _assocs[id] = assoc.copyWith(status: status);
     }
   }
+
+  @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) async {
+    final assoc = _assocs[id];
+    if (assoc != null && assoc.workspaceId == workspaceId) {
+      _assocs[id] = assoc.copyWith(summaryCommentId: summaryCommentId);
+    }
+  }
 }
 
 class _TestIsolatedRepoRepository implements IsolatedRepoRepository {

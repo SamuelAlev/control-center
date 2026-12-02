@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_domain/cc_domain.dart'
     show RpcErrorCodes, ServerOwnerRequiredException;
 import 'package:cc_domain/features/ide/domain/code_server_session.dart';
@@ -9,6 +11,7 @@ import 'package:control_center/features/messaging/presentation/ide/editor/browse
     if (dart.library.js_interop) 'package:control_center/features/messaging/presentation/ide/editor/browser_webview_web.dart';
 import 'package:control_center/features/messaging/presentation/ide/editor/code_server_webview.dart';
 import 'package:control_center/features/messaging/providers/code_server_session_provider.dart';
+import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/open_url.dart';
@@ -116,6 +119,9 @@ class _CodeServerWindowViewState extends ConsumerState<CodeServerWindowView> {
   // iframe just needs a stable token.
   final int _reloadToken = 0;
   bool _editorResourceFailed = false;
+  CodeServerSessionResult? _lastResult;
+  String? _lastWorkspaceId;
+  ProviderSubscription<AsyncValue<CodeServerSessionResult>>? _retiringSession;
 
   // `flutter_inappwebview` ships a NATIVE webview on these platforms only. Web
   // is handled separately via the proxied iframe (see [_buildContent]); Linux
@@ -139,16 +145,82 @@ class _CodeServerWindowViewState extends ConsumerState<CodeServerWindowView> {
   }
 
   @override
+  void didUpdateWidget(covariant CodeServerWindowView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.request != widget.request) {
+      _retiringSession?.close();
+      _retiringSession = ref.listenManual(
+        codeServerSessionProvider(oldWidget.request),
+        (_, _) {},
+      );
+      _editorResourceFailed = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _retiringSession?.close();
+    _retiringSession = null;
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final workspaceId = ref.watch(activeWorkspaceIdProvider);
+    if (_lastWorkspaceId != workspaceId) {
+      _lastWorkspaceId = workspaceId;
+      _lastResult = null;
+      final retiring = _retiringSession;
+      _retiringSession = null;
+      if (retiring != null) {
+        Future<void>.microtask(retiring.close);
+      }
+    }
     final session = ref.watch(codeServerSessionProvider(widget.request));
+    session.whenData((result) {
+      _lastResult = result;
+    });
+    if (session.hasError) {
+      _lastResult = null;
+    }
+    if (!session.isLoading && _retiringSession != null) {
+      final retiring = _retiringSession;
+      _retiringSession = null;
+      Future<void>.microtask(() => retiring?.close());
+    }
     return ColoredBox(
       color: (context.designSystem ?? DesignSystemTokens.light()).bgPrimary,
       child: session.when(
-        loading: () => const CodeServerPreparing(),
+        loading: () => _buildLoading(context),
         error: (e, _) => _errorCard(context, e),
         data: (result) => _buildContent(context, result),
       ),
     );
+  }
+
+  Widget _buildLoading(BuildContext context) {
+    final last = _lastResult;
+    if (last != null &&
+        _nativeWebviewSupported &&
+        _ready &&
+        last.status == CodeServerStatus.ready &&
+        last.url.isNotEmpty) {
+      final embedUrl = codeServerEmbedUrl(
+        last.url,
+        MediaProxyScope.httpBaseOf(context),
+      );
+      if (embedUrl != null) {
+        return CodeServerWebView(
+          key: ValueKey(last.sessionId),
+          url: embedUrl,
+          cover: const CodeServerPreparing(),
+          forceCovered: true,
+          onBridgeWindow: widget.onBridgeWindow,
+          onReady: widget.onReady,
+        );
+      }
+    }
+    return const CodeServerPreparing();
   }
 
   Widget _buildContent(BuildContext context, CodeServerSessionResult result) {

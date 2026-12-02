@@ -42,11 +42,34 @@ import 'package:cc_server_core/src/mcp_servers/workspace_mcp_servers.dart';
 List<RepoOp> buildConfiguredMcpServerOps({
   required WorkspaceMcpServers? workspaceServers,
   required String pairingServerUrl,
+  required RebacEngine rebac,
 }) {
   final workspace = workspaceServers;
   if (workspace == null) {
     return const [];
   }
+  // `manage` changes a server (save, delete, reconnect); `call` is using it,
+  // which a browser sign-in is: the sign-in serves every call made with it.
+  Future<void> requireServer(
+    RepoOpContext ctx,
+    String serverId,
+    String permission,
+  ) async {
+    final allowed = await rebac.check(
+      ctx.workspaceId!,
+      RebacSubject.user(ctx.userId),
+      RebacObject.mcpServer(serverId),
+      permission,
+    );
+    if (!allowed) {
+      throw AuthException(
+        permission == 'manage'
+            ? 'Permission denied to manage this MCP server.'
+            : 'Permission denied to use this MCP server.',
+      );
+    }
+  }
+
   // The workspace's servers are its admins'; a member's own need membership
   // only, which the dispatcher already checked.
   McpServerScope scopeOf(RepoOpContext ctx) {
@@ -68,15 +91,28 @@ List<RepoOp> buildConfiguredMcpServerOps({
       kind: RepoOpKind.read,
       requiredCapability: SessionCapability.fullClient,
       requiredArgs: const ['scope'],
-      handler: (ctx) async => {
-        'servers': [
-          for (final e in await workspace.list(
-            ctx.workspaceId!,
-            scopeOf(ctx),
-            actorUserId: ctx.userId,
-          ))
-            e.toJson(),
-        ],
+      handler: (ctx) async {
+        final entries = await workspace.list(
+          ctx.workspaceId!,
+          scopeOf(ctx),
+          actorUserId: ctx.userId,
+        );
+        if (entries.isEmpty) {
+          return const {'servers': <Map<String, dynamic>>[]};
+        }
+        final allowed = await rebac.listAccessibleIds(
+          ctx.workspaceId!,
+          RebacSubject.user(ctx.userId),
+          'mcp_server',
+          'call',
+          candidateIds: [for (final e in entries) e.definition.id],
+        );
+        return {
+          'servers': [
+            for (final e in entries)
+              if (allowed.contains(e.definition.id)) e.toJson(),
+          ],
+        };
       },
     ),
     RepoOp(
@@ -86,6 +122,10 @@ List<RepoOp> buildConfiguredMcpServerOps({
       actionClasses: const {ActionClass.processSpawn},
       requiredArgs: const ['scope', 'name', 'transport'],
       handler: (ctx) async {
+        final existingId = ctx.args['id'];
+        if (existingId is String && existingId.isNotEmpty) {
+          await requireServer(ctx, existingId, 'manage');
+        }
         final entry = await workspace.save(
           workspaceId: ctx.workspaceId!,
           scope: scopeOf(ctx),
@@ -101,10 +141,12 @@ List<RepoOp> buildConfiguredMcpServerOps({
       requiredCapability: SessionCapability.fullClient,
       requiredArgs: const ['scope', 'id'],
       handler: (ctx) async {
+        final id = _id(ctx.args);
+        await requireServer(ctx, id, 'manage');
         await workspace.delete(
           workspaceId: ctx.workspaceId!,
           scope: scopeOf(ctx),
-          id: _id(ctx.args),
+          id: id,
           actorUserId: ctx.userId,
         );
         return {'ok': true};
@@ -117,10 +159,12 @@ List<RepoOp> buildConfiguredMcpServerOps({
       requiredArgs: const ['scope', 'id'],
       audited: false,
       handler: (ctx) async {
+        final id = _id(ctx.args);
+        await requireServer(ctx, id, 'manage');
         await workspace.reconnect(
           workspaceId: ctx.workspaceId!,
           scope: scopeOf(ctx),
-          id: _id(ctx.args),
+          id: id,
           actorUserId: ctx.userId,
         );
         return {'ok': true};
@@ -150,10 +194,13 @@ List<RepoOp> buildConfiguredMcpServerOps({
       requiredCapability: SessionCapability.fullClient,
       requiredArgs: const ['scope', 'id'],
       handler: (ctx) async {
+        final scope = scopeOf(ctx);
+        final id = _id(ctx.args);
+        await requireServer(ctx, id, 'call');
         final authorization = await workspace.beginAuthorization(
           workspaceId: ctx.workspaceId!,
-          scope: scopeOf(ctx),
-          id: _id(ctx.args),
+          scope: scope,
+          id: id,
           actorUserId: ctx.userId,
           origin: providerOAuthHttpOrigin(pairingServerUrl),
         );
@@ -174,9 +221,20 @@ List<RepoOp> buildConfiguredMcpServerOps({
             code.length > 32) {
           throw const ValidationException('attempt_id or code is not valid');
         }
+        final scope = scopeOf(ctx);
+        // The attempt names its server; one the caller may no longer use is
+        // not signed in to, even though they began the attempt.
+        final attempt = workspace.authorizations.lookup(
+          attemptId: attemptId,
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+        );
+        if (attempt != null) {
+          await requireServer(ctx, attempt.serverId, 'call');
+        }
         final authorization = await workspace.completeAuthorization(
           workspaceId: ctx.workspaceId!,
-          scope: scopeOf(ctx),
+          scope: scope,
           attemptId: attemptId,
           code: code,
           actorUserId: ctx.userId,

@@ -13,6 +13,8 @@ mixin _$CalendarDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $MeetingsTableTable get meetingsTable => attachedDatabase.meetingsTable;
   $MeetingCalendarLinksTableTable get meetingCalendarLinksTable =>
       attachedDatabase.meetingCalendarLinksTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   CalendarDaoManager get managers => CalendarDaoManager(this);
 }
 
@@ -40,5 +42,10 @@ class CalendarDaoManager {
       $$MeetingCalendarLinksTableTableTableManager(
         _db.attachedDatabase,
         _db.meetingCalendarLinksTable,
+      );
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
+        _db.attachedDatabase,
+        _db.rebacTuplesTable,
       );
 }

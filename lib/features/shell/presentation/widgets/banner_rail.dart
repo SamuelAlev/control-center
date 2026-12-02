@@ -314,14 +314,17 @@ class _BannerCard extends ConsumerWidget {
       ),
     };
 
-    return CcBanner(
-      title: notification.title,
-      body: notification.body,
-      variant: variant,
-      icon: icon,
-      actions: actions,
-      onDismiss: onDismiss,
-      dismissLabel: l10n.dismiss,
+    return CcSwipeToDismiss(
+      onDismissed: onDismiss,
+      child: CcBanner(
+        title: notification.title,
+        body: notification.body,
+        variant: variant,
+        icon: icon,
+        actions: actions,
+        onDismiss: onDismiss,
+        dismissLabel: l10n.dismiss,
+      ),
     );
   }
 }

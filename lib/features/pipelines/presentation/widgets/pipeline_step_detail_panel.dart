@@ -7,11 +7,11 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_defin
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_markdown/cc_markdown.dart' show CcSelectionRegion;
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/core/utils/money_format.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_formatting.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_visuals.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_activity_view.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -22,7 +22,6 @@ import 'package:control_center/shared/widgets/artifacts/json_tree_view.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Side panel for one selected step: status, timing, skip/failure reason and
 /// the raw payloads. Shared by the run-detail timeline and the graph canvas.
@@ -243,24 +242,6 @@ class _StepRunBody extends ConsumerWidget {
             attempts: stepRun.priorAttempts,
             tokens: tokens,
             l10n: l10n,
-          ),
-        ],
-        if (stepRun.spaceId != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          CcButton(
-            icon: AppIcons.messagesSquare,
-            variant: CcButtonVariant.secondary,
-            size: CcButtonSize.sm,
-            onPressed: () {
-              // Open the hidden pipeline-spawned conversation — the only entry
-              // point, since these spaces are filtered out of the sidebar.
-              // The URL is the source of truth; MessagingScreen mirrors it into
-              // the selection provider.
-              GoRouter.of(
-                context,
-              ).go(spaceRoute(context.currentWorkspaceId!, stepRun.spaceId!));
-            },
-            child: Text(l10n.pipelineStepViewConversation),
           ),
         ],
         if (stepRun.inputJson != null) ...[
@@ -484,7 +465,12 @@ class _AgentActivitySection extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.xs),
         for (final log in logs) ...[
-          _AgentRunTile(log: log, tokens: tokens, l10n: l10n),
+          PipelineStepActivityView(
+            workspaceId: workspaceId,
+            log: log,
+            tokens: tokens,
+            l10n: l10n,
+          ),
           const SizedBox(height: AppSpacing.xs),
         ],
       ],
@@ -492,101 +478,6 @@ class _AgentActivitySection extends ConsumerWidget {
   }
 }
 
-/// One agent run within a step: a status icon, a localized status label, an
-/// optional one-line summary and a duration + cost trailer.
-class _AgentRunTile extends StatelessWidget {
-  const _AgentRunTile({
-    required this.log,
-    required this.tokens,
-    required this.l10n,
-  });
-
-  final AgentRunLog log;
-  final DesignSystemTokens tokens;
-  final AppLocalizations l10n;
-
-  (IconData, Color, String) _status() => switch (log.status) {
-    RunStatus.completed => (
-      AppIcons.checkCircle,
-      tokens.fgSuccessSecondary,
-      l10n.runStatusCompleted,
-    ),
-    RunStatus.error => (
-      AppIcons.circleAlert,
-      tokens.textErrorPrimary,
-      l10n.failed,
-    ),
-    RunStatus.running => (AppIcons.loader, tokens.textTertiary, l10n.running),
-    RunStatus.pending => (
-      AppIcons.clock,
-      tokens.textTertiary,
-      l10n.runStatusQueued,
-    ),
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, color, label) = _status();
-    final micros = log.totalCostMicrosWithChildren;
-    final trailer = <String>[
-      if (log.completedAt != null)
-        formatPipelineDuration(log.completedAt!.difference(log.startedAt)),
-      if (micros > 0) fmtMicros(micros, decimals: 2),
-    ].join(' · ');
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: tokens.bgSecondary,
-        border: Border.all(color: tokens.borderSecondary),
-        borderRadius: AppRadii.brSm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 13, color: color),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 11,
-                  height: 1.3,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Spacer(),
-              if (trailer.isNotEmpty)
-                Text(
-                  trailer,
-                  style: TextStyle(
-                    color: tokens.textTertiary,
-                    fontSize: 11,
-                    height: 1.3,
-                    fontFeatures: CcTypography.numeralFeatures,
-                  ),
-                ),
-            ],
-          ),
-          if (log.summary != null && log.summary!.trim().isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              log.summary!.trim(),
-              style: TextStyle(
-                color: tokens.textSecondary,
-                fontSize: 12,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
 
 /// The fatal reason a step failed, if any: an explicit error message, else a
 /// recognizable error field mined from the output payload of a failed step.

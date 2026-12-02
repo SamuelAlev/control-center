@@ -2,7 +2,7 @@
 title: "Ciclo di vita dell'invio degli agenti"
 description: "Cosa accade tra l'arrivo di un messaggio e la chiusura di un log di esecuzione: composizione del prompt, worktree, identità, cosa delimita un'esecuzione e come il suo esito viene registrato con onestà."
 slug: it-IT/manuale/concetti/ciclo-di-vita-invio
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Che cos'è un invio
@@ -50,7 +50,7 @@ Il prompt è costruito a strati, ciascuno dei quali è una sezione etichettata:
 Il prompt a strati inizia con un blocco di contesto, quindi non comincia con uno slash. I comandi vengono analizzati alla lettera dal messaggio dell'utente e poi rimossi dalla coda del prompt a strati, così ogni strato di contesto sopravvive.
 :::
 
-I comandi sono divisi tra due punti. `/todo` e `/compact` vengono intercettati nel compositore e di proposito non vengono mai memorizzati come messaggi né inviati all'agente — memorizzare `/compact` sposterebbe indietro di un turno il taglio della compattazione e inquinerebbe la trascrizione. `/plan` è gestito in entrambi i punti: il compositore cambia la modalità dello spazio, ed è ciò che fa concordare superficie degli strumenti, preset dei guardrail e prompt per questo turno e per ogni turno successivo. `/goal`, `/loop` e `/skill:<name>` sono gestiti all'interno dell'esecuzione stessa e solo sull'harness integrato — `/goal` e `/loop` avviano lavoro autonomo con un budget di costo, e un nome con prefisso `skill:` viene cercato come una skill il cui corpo `SKILL.md` diventa la direttiva del turno. È il namespace a tenere separati i due vocabolari: una skill si raggiunge solo come `/skill:<name>`, quindi un comando integrato non oscura mai una skill chiamata `plan` o `compact`. Un nome non riconosciuto passa semplicemente come testo normale.
+I comandi sono divisi tra due punti. `/todo` e `/compact` vengono intercettati nel compositore e di proposito non vengono mai memorizzati come messaggi né inviati all'agente — memorizzare `/compact` sposterebbe indietro di un turno il taglio della compattazione e inquinerebbe la trascrizione. `/plan` è gestito in entrambi i punti: il compositore cambia la modalità della conversazione, ed è ciò che fa concordare superficie degli strumenti, preset dei guardrail e prompt per questo turno e per ogni turno successivo. `/goal`, `/loop` e `/skill:<name>` sono gestiti all'interno dell'esecuzione stessa e solo sull'harness integrato — `/goal` e `/loop` avviano lavoro autonomo con un budget di costo, e un nome con prefisso `skill:` viene cercato come una skill il cui corpo `SKILL.md` diventa la direttiva del turno. È il namespace a tenere separati i due vocabolari: una skill si raggiunge solo come `/skill:<name>`, quindi un comando integrato non oscura mai una skill chiamata `plan` o `compact`. Un nome non riconosciuto passa semplicemente come testo normale.
 
 ## Predisposizione del worktree
 

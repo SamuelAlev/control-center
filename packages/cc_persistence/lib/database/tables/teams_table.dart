@@ -1,8 +1,10 @@
 import 'package:cc_persistence/database/tables/agents.dart';
-import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:drift/drift.dart';
 
-/// Drift table for teams — named groups of agents.
+/// Drift table for teams — named groups of agents and/or teammates.
+///
+/// Team memberships (`leader` / `member`) live in `rebac_tuples` under
+/// `object_type = 'team'`.
 @TableIndex(name: 'idx_teams_leader', columns: {#leaderId})
 class TeamsTable extends Table {
   /// Unique team identifier.
@@ -36,31 +38,4 @@ class TeamsTable extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
-}
-
-/// Drift table linking agents to teams. A membership goes with its team and
-/// with its agent.
-@TableIndex(name: 'idx_teamMembers_agentId', columns: {#agentId})
-class TeamMembersTable extends Table {
-  /// Team this membership belongs to.
-  TextColumn get teamId =>
-      text().references(TeamsTable, #id, onDelete: KeyAction.cascade)();
-
-  /// Agent who is a member.
-  TextColumn get agentId =>
-      text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
-
-  /// Role within the team: a `TeamMemberRole` name.
-  TextColumn get role => text()
-      .check(
-        // ignore: recursive_getters
-        role.isIn(AgentsStoredValues.teamMemberRole),
-      )
-      .withDefault(const Constant('member'))();
-
-  @override
-  String get tableName => 'team_members';
-
-  @override
-  Set<Column> get primaryKey => {teamId, agentId};
 }

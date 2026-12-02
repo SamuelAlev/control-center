@@ -125,6 +125,24 @@ class DesktopServerSwitcher {
     });
   }
 
+  /// Quits the current session, unmounting its widget tree before disposing
+  /// its `ProviderContainer`.
+  Future<void> quitCurrent({Future<void> Function()? nextFrame}) async {
+    final session = _sessions.current;
+    if (session == null) {
+      return;
+    }
+    await session.quit(
+      nextFrame: nextFrame,
+      beforeDispose: () async {
+        if (identical(_sessions.current, session)) {
+          _sessions.detach();
+          await waitForNextFrame();
+        }
+      },
+    );
+  }
+
   /// Leaves the running app for the server setup window: the "sign in"
   /// action of the lost-connection dialog. Pairings are kept, so the user can
   /// reconnect to the same server, pick another or run locally.

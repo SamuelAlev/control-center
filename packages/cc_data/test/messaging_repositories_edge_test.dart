@@ -172,13 +172,8 @@ void main() {
       expect(call.idempotencyKey, 'k-1');
     });
 
-    test('setSpaceMode + addParticipant forward their args', () async {
+    test('addParticipant forwards its args', () async {
       final repo = RemoteMessagingRepository(client);
-      await repo.setSpaceMode(_ws, 'c1', 'agent');
-      final modeArgs = host.lastCall('messaging.setSpaceMode')!.args;
-      expect(modeArgs['workspace_id'], _ws);
-      expect(modeArgs['mode'], 'agent');
-
       await repo.addParticipant(_ws, 'c1', 'a1');
       final args = host.lastCall('messaging.addParticipant')!.args;
       expect(args['workspace_id'], _ws);
@@ -537,9 +532,94 @@ void main() {
     });
   });
 
+  group('conversation mode', () {
+    Map<String, dynamic> row(String id, String title, {String? mode}) => {
+      'id': id,
+      'workspace_id': _ws,
+      'space_id': 'c1',
+      'title': title,
+      'status': 'active',
+      'mode': ?mode,
+    };
+
+    test('a conversation reads its mode off the wire, chat when the row '
+        'names none', () async {
+      host.callResults['conversation.list'] = {
+        'conversations': [
+          row('k1', 'Engineer review', mode: 'review'),
+          row('k2', 'Fix: api.ts'),
+        ],
+      };
+      final rows = await RpcConversationRepository(
+        client,
+      ).listForSpace(workspaceId: _ws, spaceId: 'c1');
+      expect(rows.map((c) => c.mode), [Mode.review, Mode.chat]);
+    });
+
+    test('create and setMode send the mode', () async {
+      host.callResults['conversation.create'] = {
+        'conversation': row('k3', 'Plan', mode: 'plan'),
+      };
+      final repo = RpcConversationRepository(client);
+      final created = await repo.create(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'Plan',
+        mode: Mode.plan,
+      );
+      expect(created.mode, Mode.plan);
+      expect(host.lastCall('conversation.create')!.args['mode'], 'plan');
+
+      await repo.setMode(
+        workspaceId: _ws,
+        conversationId: 'k3',
+        mode: Mode.chat,
+      );
+      expect(host.lastCall('conversation.setMode')!.args, {
+        'workspace_id': _ws,
+        'conversation_id': 'k3',
+        'mode': 'chat',
+      });
+    });
+
+    test('a stream reused by title is set to the caller\'s mode, and left '
+        'alone when it already has it', () async {
+      host.callResults['messaging.spaceExists'] = {'exists': true};
+      host.callResults['conversation.list'] = {
+        'conversations': [row('k1', 'Engineer review')],
+      };
+      final port = RpcMessagingPort(client);
+
+      final reused = await port.createConversation(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'engineer review',
+        mode: Mode.review,
+        reuseExisting: true,
+      );
+      expect(reused, 'k1');
+      expect(host.lastCall('conversation.setMode')!.args, {
+        'workspace_id': _ws,
+        'conversation_id': 'k1',
+        'mode': 'review',
+      });
+      expect(host.calls.where((c) => c.op == 'conversation.create'), isEmpty);
+
+      host.calls.clear();
+      await port.createConversation(
+        workspaceId: _ws,
+        spaceId: 'c1',
+        title: 'Engineer review',
+        mode: Mode.chat,
+        reuseExisting: true,
+      );
+      expect(host.calls.where((c) => c.op == 'conversation.setMode'), isEmpty);
+    });
+  });
+
   group('RpcMessagingRepository mutations + host-only guards', () {
     test(
-      'sendMessage/updateMessage/setSpaceMode/addParticipant delegate',
+      'sendMessage/updateMessage/addParticipant delegate',
       () async {
         host.callResults['messaging.sendMessage'] = {'message_id': 'm1'};
         final repo = RpcMessagingRepository(client);
@@ -561,11 +641,6 @@ void main() {
           host.lastCall('messaging.updateMessage')!.args['workspace_id'],
           _ws,
         );
-
-        await repo.setSpaceMode(_ws, 'c1', Mode.review);
-        final modeArgs = host.lastCall('messaging.setSpaceMode')!.args;
-        expect(modeArgs['workspace_id'], _ws);
-        expect(modeArgs['mode'], 'review');
 
         await repo.addParticipant(_ws, 'c1', 'a1');
         expect(

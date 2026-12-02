@@ -172,6 +172,7 @@ class _FakeMessagingRepo implements MessagingRepository {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     final space = Space(
       id: 'channel-${_spaces.length}-${name.hashCode}',
@@ -179,7 +180,6 @@ class _FakeMessagingRepo implements MessagingRepository {
       workspaceId: workspaceId,
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
-      mode: mode,
       pipelineRunId: pipelineRunId,
     );
     _spaces.add(space);
@@ -194,21 +194,6 @@ class _FakeMessagingRepo implements MessagingRepository {
       ...agentIds.map((id) => _makeParticipant(space.id, id)),
     ];
     return space;
-  }
-
-  @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async {
-    if (!_owns(workspaceId, spaceId)) {
-      return;
-    }
-    final idx = _spaces.indexWhere((c) => c.id == spaceId);
-    if (idx != -1) {
-      _spaces[idx] = _spaces[idx].copyWith(mode: mode);
-    }
   }
 
   @override

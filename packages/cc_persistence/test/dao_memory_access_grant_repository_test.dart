@@ -2,7 +2,6 @@ import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
 import 'package:cc_persistence/cc_persistence.dart';
-import 'package:drift/native.dart';
 import 'package:test/test.dart';
 
 import 'helpers/test_database.dart';
@@ -259,45 +258,28 @@ void main() {
     });
   });
 
-  group('stored names', () {
-    Future<void> insert(String role, String permission) {
+  group('stored ReBAC tuples', () {
+    test('stores memory_domain tuples with agent_role#member subject', () async {
+      await repo.upsert(
+        MemoryAccessGrant(
+          workspaceId: 'ws-1',
+          agentRole: AgentRole.reviewer,
+          memoryDomain: 'domain',
+          permission: MemoryPermission.write,
+        ),
+      );
       final db = dbs.of('ws-1');
-      return db
-          .into(db.memoryAccessGrantsTable)
-          .insert(
-            MemoryAccessGrantsTableCompanion(
-              workspaceId: const Value('ws-1'),
-              agentRole: Value(role),
-              memoryDomain: const Value('domain'),
-              permission: Value(permission),
-            ),
-          );
-    }
+      final rows =
+          await (db.select(
+            db.rebacTuplesTable,
+          )..where((t) => t.objectType.equals('memory_domain'))).get();
+      expect(rows, hasLength(1));
+      expect(rows.single.objectId, 'domain');
+      expect(rows.single.relation, 'writer');
+      expect(rows.single.subjectType, 'agent_role');
+      expect(rows.single.subjectId, 'reviewer');
+      expect(rows.single.subjectRelation, 'member');
 
-    test('a role no agent role names is refused', () async {
-      await expectLater(
-        insert('nonexistent_role', 'read'),
-        throwsA(isA<SqliteException>()),
-      );
-    });
-
-    test('a permission no level names is refused', () async {
-      await expectLater(
-        insert('coder', 'super_admin'),
-        throwsA(isA<SqliteException>()),
-      );
-    });
-
-    test('names are stored exactly as the enum spells them', () async {
-      await expectLater(
-        insert('CODER', 'write'),
-        throwsA(isA<SqliteException>()),
-      );
-      await expectLater(
-        insert('reviewer', 'WRITE'),
-        throwsA(isA<SqliteException>()),
-      );
-      await insert('reviewer', 'write');
       final results = await repo.getByWorkspace('ws-1');
       expect(results.single.agentRole, AgentRole.reviewer);
       expect(results.single.permission, MemoryPermission.write);

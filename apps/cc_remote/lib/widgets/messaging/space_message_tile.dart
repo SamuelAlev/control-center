@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/document_reference.dart';
 import 'package:cc_domain/core/domain/value_objects/file_reference.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
@@ -245,10 +246,7 @@ class _SpaceMessageTileState extends State<SpaceMessageTile> {
                             agentName.isEmpty ? l10n.agent : agentName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: t.fgTertiary,
-                            ),
+                            style: TextStyle(fontSize: 11, color: t.fgTertiary),
                           ),
                         ),
                         if (handle != null) ...[

@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
@@ -30,6 +31,7 @@ class DaoConversationRepository implements ConversationRepository {
     spaceId: row.spaceId,
     title: row.title,
     status: ConversationStatus.fromWire(row.status),
+    mode: Mode.fromDbValue(row.mode),
     anchorMessageId: row.anchorMessageId,
     createdByPrincipalId: row.createdByPrincipalId,
     createdAt: row.createdAt,
@@ -62,6 +64,7 @@ class DaoConversationRepository implements ConversationRepository {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
@@ -74,6 +77,7 @@ class DaoConversationRepository implements ConversationRepository {
         spaceId: drift.Value(spaceId),
         title: drift.Value(title),
         status: const drift.Value('active'),
+        mode: drift.Value(mode.toDbValue()),
         anchorMessageId: anchorMessageId != null
             ? drift.Value(anchorMessageId)
             : const drift.Value.absent(),
@@ -95,6 +99,17 @@ class DaoConversationRepository implements ConversationRepository {
     required String conversationId,
     required String title,
   }) => _dao(workspaceId).updateTitle(workspaceId, conversationId, title);
+
+  @override
+  Future<void> setMode({
+    required String workspaceId,
+    required String conversationId,
+    required Mode mode,
+  }) => _dao(workspaceId).updateMode(
+    workspaceId,
+    conversationId,
+    mode.toDbValue(),
+  );
 
   @override
   Future<void> setStatus({

@@ -4,14 +4,8 @@ import 'package:cc_domain/features/pr_review/domain/entities/github_profile_acti
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_infra/src/network/github_api_client.dart';
-import 'package:cc_infra/src/network/github_graphql_client.dart';
 
-/// Builds one GitHub profile's workspace-scoped PR history and delivery metrics.
-///
-/// GitHub search supplies the detailed sample while four `issueCount` lanes
-/// supply exact state totals. Percentiles remain honest when the sample reaches
-/// GitHub's 1,000-result cap because [GitHubProfileMetrics.resultsTruncated]
-/// records the limitation explicitly.
+/// Builds one GitHub profile's workspace-scoped PR history.
 class GitHubProfileActivityAdapter {
   /// Creates an adapter backed by [client].
   const GitHubProfileActivityAdapter(this.client);
@@ -46,57 +40,17 @@ class GitHubProfileActivityAdapter {
       for (final repo in githubRepos)
         (owner: repo.remoteOwner, name: repo.remoteName),
     ];
-    final chunks = GitHubGraphQLClient.buildProfileSearchChunks(
+    final nodes = await client.graphql.searchProfilePullRequestNodes(
       logins: authors,
       repos: coordinates,
     );
-    late final ({int open, int draft, int merged, int closed}) counts;
-    late final ({List<Map<String, dynamic>> nodes, bool truncated}) search;
-
-    if (chunks.length <= 1) {
-      final results = await Future.wait([
-        client.graphql.prCountsByAuthors(logins: authors, repos: coordinates),
-        client.graphql.searchProfilePullRequestNodes(
-          logins: authors,
-          repos: coordinates,
-          chunks: chunks,
-        ),
-      ]);
-      counts = results[0] as ({int open, int draft, int merged, int closed});
-      search =
-          results[1] as ({List<Map<String, dynamic>> nodes, bool truncated});
-    } else {
-      final countResult = await client.graphql.prCountsByAuthorChunks(
-        logins: authors,
-        repos: coordinates,
-      );
-      if (countResult.nonEmptyChunks.isEmpty) {
-        return GitHubProfileActivity.empty;
-      }
-      counts = (
-        open: countResult.open,
-        draft: countResult.draft,
-        merged: countResult.merged,
-        closed: countResult.closed,
-      );
-      search = await client.graphql.searchProfilePullRequestNodes(
-        logins: authors,
-        repos: coordinates,
-        chunks: countResult.nonEmptyChunks,
-      );
-    }
 
     final repoByName = {
       for (final repo in githubRepos) repo.fullName.toLowerCase(): repo,
     };
     final prsByRepo = <String, List<PullRequest>>{};
-    final lines = <double>[];
-    final mergeHours = <double>[];
-    final firstReviewHours = <double>[];
-    var analyzedMerged = 0;
-    var reviewedMerged = 0;
 
-    for (final node in search.nodes) {
+    for (final node in nodes) {
       final repoFullName =
           (node['repository'] as Map<String, dynamic>?)?['nameWithOwner']
               as String?;
@@ -115,30 +69,14 @@ class GitHubProfileActivityAdapter {
       final authorLogin = author?['login'] as String? ?? '';
       final additions = (node['additions'] as num?)?.toInt() ?? 0;
       final deletions = (node['deletions'] as num?)?.toInt() ?? 0;
-      final reviews = node['reviews'] as Map<String, dynamic>?;
-      final externalReviewTimes = <DateTime>[];
-      for (final raw in reviews?['nodes'] as List? ?? const []) {
-        if (raw is! Map<String, dynamic>) {
-          continue;
-        }
-        final reviewer = raw['author'] as Map<String, dynamic>?;
-        final reviewerLogin = reviewer?['login'] as String? ?? '';
-        final submittedAt = DateTime.tryParse(
-          raw['submittedAt'] as String? ?? '',
-        );
-        if (submittedAt != null &&
-            reviewerLogin.isNotEmpty &&
-            reviewerLogin.toLowerCase() != authorLogin.toLowerCase()) {
-          externalReviewTimes.add(submittedAt);
-        }
-      }
-      externalReviewTimes.sort();
+      final isDraft = node['isDraft'] as bool? ?? false;
 
       final state = mergedAt != null
           ? PrState.merged
           : node['state'] == 'CLOSED'
           ? PrState.closed
           : PrState.open;
+
       final comments = node['comments'] as Map<String, dynamic>?;
       final pr = PullRequest(
         id: number,
@@ -146,7 +84,7 @@ class GitHubProfileActivityAdapter {
         title: title,
         body: '',
         state: state,
-        isDraft: node['isDraft'] as bool? ?? false,
+        isDraft: isDraft,
         author: authorLogin.isEmpty
             ? null
             : PrUser(
@@ -167,20 +105,6 @@ class GitHubProfileActivityAdapter {
         commentsCount: (comments?['totalCount'] as num?)?.toInt() ?? 0,
       );
       (prsByRepo[repo.id] ??= <PullRequest>[]).add(pr);
-      lines.add((additions + deletions).toDouble());
-
-      if (createdAt != null && externalReviewTimes.isNotEmpty) {
-        firstReviewHours.add(
-          externalReviewTimes.first.difference(createdAt).inMinutes / 60,
-        );
-      }
-      if (createdAt != null && mergedAt != null) {
-        analyzedMerged++;
-        mergeHours.add(mergedAt.difference(createdAt).inMinutes / 60);
-        if (externalReviewTimes.isNotEmpty) {
-          reviewedMerged++;
-        }
-      }
     }
 
     final groups = <GitHubProfileRepoPullRequests>[];
@@ -197,36 +121,6 @@ class GitHubProfileActivityAdapter {
       groups.add(GitHubProfileRepoPullRequests(repoId: repo.id, prs: prs));
     }
 
-    return GitHubProfileActivity(
-      metrics: GitHubProfileMetrics(
-        open: counts.open,
-        draft: counts.draft,
-        merged: counts.merged,
-        closed: counts.closed,
-        analyzedPullRequests: lines.length,
-        resultsTruncated: search.truncated,
-        medianLinesChanged: _percentile(lines, 50),
-        p90LinesChanged: _percentile(lines, 90),
-        medianHoursToMerge: _percentile(mergeHours, 50),
-        p90HoursToMerge: _percentile(mergeHours, 90),
-        medianHoursToFirstReview: _percentile(firstReviewHours, 50),
-        reviewCoveragePercent: analyzedMerged == 0
-            ? null
-            : reviewedMerged * 100 / analyzedMerged,
-      ),
-      repos: groups,
-    );
-  }
-
-  double? _percentile(List<double> values, int percent) {
-    if (values.isEmpty) {
-      return null;
-    }
-    final sorted = values.toList()..sort();
-    final rank = ((percent / 100) * sorted.length).ceil().clamp(
-      1,
-      sorted.length,
-    );
-    return sorted[rank - 1];
+    return GitHubProfileActivity(repos: groups);
   }
 }

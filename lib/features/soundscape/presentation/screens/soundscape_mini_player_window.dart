@@ -44,7 +44,7 @@ class _SoundscapeMiniPlayerWindowState
 
   @override
   void dispose() {
-    _controller.destroy();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _controller.destroy());
     super.dispose();
   }
 

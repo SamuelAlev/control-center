@@ -271,6 +271,7 @@ void main() {
       expect(EntityRefType.tryParse('ticket'), EntityRefType.ticket);
       expect(EntityRefType.tryParse('pullRequest'), EntityRefType.pullRequest);
       expect(EntityRefType.tryParse('meeting'), EntityRefType.meeting);
+      expect(EntityRefType.tryParse('document'), EntityRefType.document);
       expect(EntityRefType.tryParse('bogus'), isNull);
       expect(EntityRefType.tryParse(null), isNull);
     });

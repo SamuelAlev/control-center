@@ -2,7 +2,7 @@
 title: KI-Review
 description: Wie ein Pull Request zu einem geprüften wird. Review-Bereiche, Review-Knoten und Peer-Konsens, Kohorten und Achsen, das Verdikt Ship/Hold/Block, und warum das Veröffentlichen ein Schritt bleibt, den du selbst machst.
 slug: de-DE/handbuch/konzepte/ki-review
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## Aufbau eines Reviews
@@ -210,23 +210,8 @@ veröffentlichen** drückst:
   umgeschrieben wurde, untergräbt Vertrauen am stärksten. Lehnt GitHub einen
   Inline-Anker trotzdem ab, wird das gesamte Review erneut gesendet und jeder
   Befund in den Text genommen, damit nichts stillschweigend verloren geht.
-- Ein Verdikt **Block** wird als `REQUEST_CHANGES` eingereicht, **Hold** als
-  `COMMENT` und **Ship** als `APPROVE` von der Schaltfläche
-  (`approve_on_ship: true`). Das MCP-Tool veröffentlicht als Automatisierung
-  und lässt Ship immer bei `COMMENT`.
-- Die Schaltfläche **Auf GitHub veröffentlichen** postet das Review als die
-  Person, die sie gedrückt hat, über deren eigene GitHub-Anmeldung: Das
-  Release-Gate gehört ihr, also auch das Review. Eine Veröffentlichung ohne
-  Person dahinter ist Automatisierung, und die genehmigt nie: Ship geht dann als
-  `COMMENT` hinaus, und @-Erwähnungen in den Befunden werden entschärft, damit
-  der Beitrag niemanden benachrichtigt. Gepostet wird er vom Bot, außer auf der
-  gemeinsamen App Control Center Connect, wenn deren Betreiber diese
-  Installation nicht eingetragen hat: dann geht er über die eigene Anmeldung der
-  verantwortlichen Person hinaus, unter deren Namen und
-  mit dem Präfix `**Control Center** (for @login):`. Ein Server oder
-  Arbeitsbereich mit einer eigenen GitHub-App postet immer als Bot. Ein Agent,
-  der das MCP-Tool aufruft, kann nur das Review seines eigenen Bereichs
-  veröffentlichen.
+- Ein Verdikt **Block** wird als `REQUEST_CHANGES` eingereicht, **Hold** und **Ship** als `COMMENT`. Ein veröffentlichtes Review genehmigt nie: Genehmigen bleibt deine Sache, als du selbst, auf der PR-Seite.
+- Das Review stammt von der KI, daher postet es der Bot, ob du **Auf GitHub veröffentlichen** gedrückt hast oder ein Agent es veröffentlicht hat: Das Release-Gate gehört dir, die Meinung nicht. Der Bot handelt im Rahmen dessen, was die Person, die die Schaltfläche gedrückt hat, im Repository darf, und nennt sie mit dem Präfix `**Control Center** (for @login):`. Eine Veröffentlichung, die niemand gedrückt hat, wird durch die verantwortliche Person begrenzt. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst als Bot ein: Die verantwortliche Person braucht Push-Zugriff auf das Repository und wird im Präfix immer genannt. Ein Agent, der das MCP-Tool aufruft, kann nur das Review seines eigenen Bereichs veröffentlichen.
 
 Das Veröffentlichen deklariert die Aktionsklasse `prPublish`. Der Engpass der
 Schutzregeln behandelt es deshalb wie jede verändernde Aktion. Standard ist

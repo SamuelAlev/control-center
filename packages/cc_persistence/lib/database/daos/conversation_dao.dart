@@ -1,5 +1,6 @@
 import 'package:cc_persistence/database/tables/conversation_messages.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -8,7 +9,9 @@ part 'conversation_dao.g.dart';
 
 /// Data access object for [ConversationsTable] (the message streams inside a
 /// space). Every read is workspace-scoped (isolation invariant).
-@DriftAccessor(tables: [ConversationsTable, ConversationMessagesTable])
+@DriftAccessor(
+  tables: [ConversationsTable, ConversationMessagesTable, RebacTuplesTable],
+)
 class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$ConversationDaoMixin {
   /// Creates a [ConversationDao].
@@ -58,8 +61,9 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           .get();
 
   /// Idempotently returns the space's standing conversation id: oldest active
-  /// unanchored conversation, or a newly minted untitled row (no main-id
-  /// aliasing). Excludes archived rows and threads.
+  /// unanchored conversation, or a newly minted untitled row in the column's
+  /// default mode, `chat` (no main-id aliasing). Excludes archived rows and
+  /// threads.
   ///
   /// Lookup+insert run in one transaction (no unique index on the standing
   /// predicate; concurrent openers otherwise mint duplicates). Empty title is
@@ -185,9 +189,27 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           ))
           .getSingleOrNull();
 
-  /// Inserts a conversation (ignoring conflicts on the primary key).
+  /// Inserts a conversation (ignoring conflicts on the primary key) and seeds
+  /// its `conversation:<id> --space--> space:<spaceId>` ReBAC tuple.
   Future<void> insertConversation(ConversationsTableCompanion entry) =>
-      into(conversationsTable).insert(entry, mode: InsertMode.insertOrIgnore);
+      transaction(() async {
+        await into(conversationsTable).insert(
+          entry,
+          mode: InsertMode.insertOrIgnore,
+        );
+        await into(rebacTuplesTable).insert(
+          RebacTuplesTableCompanion.insert(
+            workspaceId: entry.workspaceId.value,
+            objectType: 'conversation',
+            objectId: entry.id.value,
+            relation: 'space',
+            subjectType: 'space',
+            subjectId: entry.spaceId.value,
+            subjectRelation: const Value(''),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      });
 
   /// Updates the title of a conversation, scoped to [workspaceId].
   Future<void> updateTitle(
@@ -202,6 +224,23 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           .write(
             ConversationsTableCompanion(
               title: Value(title),
+              updatedAt: Value(DateTime.now()),
+            ),
+          );
+
+  /// Updates the mode of a conversation, scoped to [workspaceId].
+  Future<void> updateMode(
+    String workspaceId,
+    String conversationId,
+    String mode,
+  ) =>
+      (update(conversationsTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) & t.id.equals(conversationId),
+          ))
+          .write(
+            ConversationsTableCompanion(
+              mode: Value(mode),
               updatedAt: Value(DateTime.now()),
             ),
           );

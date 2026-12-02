@@ -168,6 +168,67 @@ void main() {
     expect(find.text('Copied timestamp'), findsNothing);
   });
 
+  group('swipe', () {
+    late CcToastHandle toaster;
+
+    Future<void> pumpToast(WidgetTester tester, Duration duration) async {
+      await tester.pumpWidget(
+        ccTestApp(
+          CcToastScope(
+            duration: duration,
+            child: Builder(
+              builder: (context) {
+                toaster = CcToastScope.of(context);
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      toaster.show('Copied timestamp');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+
+    testWidgets('a sideways swipe dismisses the toast', (tester) async {
+      await pumpToast(tester, const Duration(minutes: 1));
+
+      await tester.drag(find.text('Copied timestamp'), const Offset(220, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Copied timestamp'), findsNothing);
+    });
+
+    testWidgets('a short swipe leaves the toast in place', (tester) async {
+      await pumpToast(tester, const Duration(minutes: 1));
+      final rest = tester.getTopLeft(find.text('Copied timestamp'));
+
+      await tester.drag(find.text('Copied timestamp'), const Offset(40, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.getTopLeft(find.text('Copied timestamp')), rest);
+    });
+
+    testWidgets('a toast held mid-swipe does not time out', (tester) async {
+      await pumpToast(tester, const Duration(seconds: 1));
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Copied timestamp')),
+      );
+      await gesture.moveBy(const Offset(30, 0));
+      await gesture.moveBy(const Offset(10, 0));
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('Copied timestamp'), findsOneWidget);
+
+      // Let go short of the threshold: it settles and the countdown restarts.
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+      expect(find.text('Copied timestamp'), findsNothing);
+    });
+  });
+
   testWidgets('concurrent toasts stack instead of overlapping', (tester) async {
     late CcToastHandle toaster;
 

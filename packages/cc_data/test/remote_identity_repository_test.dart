@@ -357,10 +357,27 @@ void main() {
 
     test('removeMember forwards the workspace + user', () async {
       final repo = RemoteIdentityRepository(client);
-      await repo.removeMember('ws-1', 'u-1');
+      await repo.removeMember('ws-1', 'u-1', documentOwnerId: null);
       final call = host.lastCall('members.remove')!;
       expect(call.args['workspace_id'], 'ws-1');
       expect(call.args['user_id'], 'u-1');
+      expect(call.args.containsKey('document_owner_id'), isFalse);
+    });
+
+    test('removeMember names who takes over the documents', () async {
+      final repo = RemoteIdentityRepository(client);
+      await repo.removeMember('ws-1', 'u-1', documentOwnerId: 'u-2');
+      expect(
+        host.lastCall('members.remove')!.args['document_owner_id'],
+        'u-2',
+      );
+    });
+
+    test('documentsNeedingOwner reads the count', () async {
+      host.callResults['members.removalImpact'] = {'documents': 3};
+      final repo = RemoteIdentityRepository(client);
+      expect(await repo.documentsNeedingOwner('ws-1', 'u-1'), 3);
+      expect(host.lastCall('members.removalImpact')!.args['user_id'], 'u-1');
     });
 
     test('getRepoGrants returns the grants map', () async {

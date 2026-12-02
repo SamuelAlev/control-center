@@ -1,8 +1,8 @@
 ---
 title: Bereiche nutzen
-description: Lege Bereiche an, setze ihren Modus, verwalte Teilnehmer und Autonomie und öffne Unterhaltungen und Threads.
+description: Lege Bereiche an, setze den Modus einer Unterhaltung, verwalte Teilnehmer und Autonomie und öffne Unterhaltungen und Threads.
 slug: de-DE/handbuch/anleitungen/bereiche
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Diese Anleitung zeigt, wie du Bereiche nutzt. Ein **Bereich** ist die
@@ -43,9 +43,9 @@ Aus dem Composer erreichst du jeden davon mit `/skill:<repo>:<name>`. Siehe
 Die Oberfläche liegt unter `/workspaces/<id>/spaces`, ein einzelner Bereich unter
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Den Modus des Bereichs setzen
+## Den Modus einer Unterhaltung setzen
 
-Ein neuer Bereich startet im Standardmodus. Du wechselst ihn über das
+Eine neue Unterhaltung startet im Standardmodus. Du wechselst ihn über das
 **Modus-Dropdown** ganz links in der Leiste des Composers — nicht im Dialog zum
 Anlegen (der hat kein Modusfeld) und nicht in der Kopfzeile des Bereichs.
 
@@ -59,11 +59,9 @@ Umschalt+Tab wechselt zwischen Plan- und Agent-Modus, ohne das Dropdown zu
 öffnen.
 
 Einen vierten Modus, **review**, gibt es. Er steht nicht im Dropdown und wird
-automatisch auf PR-Review-Bereiche gesetzt.
+automatisch auf die Review-Unterhaltungen eines Pull Requests gesetzt.
 
-Der Modus ist am Bereich gespeichert. Derselbe Agent kann also in einem Bereich
-im Plan-Modus und in einem anderen im Agent-Modus sein. Jede Unterhaltung in
-einem Bereich teilt den Modus dieses Bereichs.
+Der Modus ist an der Unterhaltung gespeichert. Derselbe Agent kann also in einer Unterhaltung im Plan-Modus und in einer anderen im Agent-Modus sein, im selben Bereich. Das Dropdown ändert nur die Unterhaltung, in deren Composer du gerade bist.
 
 :::caution[Achte auf das Abzeichen „Eingeschränkt“]
 Neben dem Modus-Dropdown erscheint ein Abzeichen, wenn die Agenten des Bereichs
@@ -112,8 +110,8 @@ Titelfrage eine unbenannte Unterhaltung an. Der Agent Content synthesizer benenn
 der ersten Nachricht. Damit führst du parallele Arbeit mit demselben Agenten
 und demselben Worktree aus.
 
-Jede Unterhaltung behält ihren eigenen Nachrichtenverlauf und ihre eigenen
-Agentensitzungen und teilt die Worktrees des Bereichs und seinen Modus. Einen
+Jede Unterhaltung behält ihren eigenen Nachrichtenverlauf , ihre eigenen
+Agentensitzungen und ihren eigenen Modus und teilt die Worktrees des Bereichs. Einen
 Tab zu schließen blendet ihn nur aus. **Konversation archivieren** (Zeile in
 der Seitenleiste oder Kontextmenü des Chat-Tabs) archiviert nur diese
 Unterhaltung.

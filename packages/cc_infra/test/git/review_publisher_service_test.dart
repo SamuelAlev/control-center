@@ -7,11 +7,17 @@ import 'package:cc_domain/core/domain/repositories/review_space_repository.dart'
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_review_thread_state.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_publisher_port.dart';
 import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
+import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_snapshot.dart';
 import 'package:cc_infra/src/git/review_publisher_service.dart';
 import 'package:cc_infra/src/network/github/github_forge_pr_client.dart';
 import 'package:cc_infra/src/network/github_api_client.dart';
@@ -133,7 +139,42 @@ void main() {
     });
   });
 
-  group('ReviewPublisherService.publish — the approval chokepoint', () {
+  group('ReviewPublisherService.publish — duplicates', () {
+    test('skips findings marked duplicateOf when publishing', () async {
+      reviewSpaces.association = association();
+      messaging.messages = [
+        nodeMessage(
+          'canonical',
+          senderId: 'agent-a',
+          payload: payload(status: ReviewNodeStatus.consensusReady),
+          content: 'Canonical finding',
+        ),
+        nodeMessage(
+          'dup',
+          senderId: 'agent-b',
+          payload: payload(
+            status: ReviewNodeStatus.consensusReady,
+          ).copyWith(duplicateOf: 'canonical'),
+          content: 'Duplicate finding',
+        ),
+      ];
+
+      final res = await service.publish(
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+        selection: ReviewPublishSelection.allOpen,
+      );
+
+      expect(res.findingCount, 1);
+      expect(github.submits.single.comments, hasLength(1));
+      expect(
+        github.submits.single.comments.single.body,
+        contains('Canonical finding'),
+      );
+    });
+  });
+
+  group('ReviewPublisherService.publish — never an approval', () {
     late TestHttpClient http;
     late List<int> guarded;
     late ReviewPublisherService onGitHub;
@@ -153,7 +194,7 @@ void main() {
         approvalGuard: (_, prNumber) async {
           guarded.add(prNumber);
           throw const ValidationException(
-            'An agent opened this pull request at your request.',
+            'You opened this pull request, so you cannot approve it.',
           );
         },
       );
@@ -171,34 +212,23 @@ void main() {
       messaging.messages = [];
     });
 
-    test('an approve-on-ship publish meets the forge client\'s approval '
-        'guard before anything is sent', () async {
-      await expectLater(
-        onGitHub.publish(
-          workspaceId: 'ws1',
-          spaceId: 'ch1',
-          approveOnShip: true,
-          actingUserId: 'alice',
-        ),
-        throwsA(isA<ValidationException>()),
-      );
-      expect(guarded, [42]);
-      expect(http.requests.where((r) => r.method == HttpMethod.post), isEmpty);
-      expect(reviewSpaces.updatedStatus, isNull);
-    });
-
-    test('a comment review never asks the guard', () async {
+    // No findings is a ship verdict: the one that used to go out as an
+    // APPROVE and be refused on the publisher's own pull request.
+    test('a ship verdict a person publishes is a comment review, so the '
+        'approval guard is never asked', () async {
       final result = await onGitHub.publish(
         workspaceId: 'ws1',
         spaceId: 'ch1',
+        selection: ReviewPublishSelection.allOpen,
         actingUserId: 'alice',
       );
       expect(result.event, 'COMMENT');
       expect(guarded, isEmpty);
-      expect(
-        http.requests.where((r) => r.method == HttpMethod.post),
-        hasLength(1),
-      );
+      final posts = http.requests
+          .where((r) => r.method == HttpMethod.post)
+          .toList();
+      expect(posts, hasLength(1));
+      expect(reviewSpaces.updatedStatus, ReviewSpaceStatus.completed);
     });
   });
 
@@ -399,15 +429,27 @@ void main() {
       }
     });
 
-    test(
-      'a person pressing publish posts their own, unattributed review',
-      () async {
-        await attributing(
-          asPerson: true,
-        ).publish(workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
-        expect(github.submits.single.body, isNot(startsWith('[cc for @octo]')));
-      },
-    );
+    test('a person pressing publish is named as who the bot acted for, and '
+        'is who the attribution is asked about', () async {
+      final asked = <String?>[];
+      await ReviewPublisherService(
+        forgeClientFor:
+            (_, {required workspaceId, required repoFullName}) async => github,
+        messaging: messaging,
+        reviewSpaces: reviewSpaces,
+        automatedAttribution:
+            ({required workspaceId, required owner, actingUserId}) async {
+              asked.add(actingUserId);
+              return (body) => '[cc for @octo] $body';
+            },
+      ).publish(workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
+      expect(asked, ['alice']);
+      final submit = github.submits.single;
+      expect(submit.body, startsWith('[cc for @octo] '));
+      for (final comment in submit.comments) {
+        expect(comment.body, startsWith('[cc for @octo] '));
+      }
+    });
 
     test('agent text automation posts pings no one; the prefix still names '
         'the person', () async {
@@ -437,7 +479,8 @@ void main() {
       }
     });
 
-    test('a person publishing their own review keeps their mentions', () async {
+    test('a review a person publishes is still the agent\'s text: it pings no '
+        'one', () async {
       messaging.messages = [
         nodeMessage(
           'm1',
@@ -450,10 +493,11 @@ void main() {
         asPerson: true,
       ).publish(workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
       final submit = github.submits.single;
-      expect(
-        [submit.body, for (final c in submit.comments) c.body].join(),
-        contains('@mallory'),
-      );
+      final bodies = [submit.body, for (final c in submit.comments) c.body];
+      expect(bodies.join(), contains('null check missing'));
+      for (final body in bodies) {
+        expect(body, isNot(contains('@mallory')));
+      }
     });
 
     test('automation on another forge carries no GitHub attribution', () async {
@@ -462,6 +506,125 @@ void main() {
         asPerson: true,
       ).publish(workspaceId: 'ws1', spaceId: 'ch1');
       expect(github.submits.single.body, isNot(startsWith('[cc for @octo]')));
+    });
+  });
+
+  group('ReviewPublisherService.publish — a lane that submits itself', () {
+    late List<
+      ({
+        ForgeReviewVerdict verdict,
+        String body,
+        List<PendingReviewComment> comments,
+        String? actingUserId,
+        String repo,
+        int prNumber,
+      })
+    >
+    sent;
+    late List<({int? reviewId, bool unprocessable})?> answers;
+
+    ReviewPublisherService viaLane() => ReviewPublisherService(
+      forgeClientFor:
+          (_, {required workspaceId, required repoFullName}) async => github,
+      messaging: messaging,
+      reviewSpaces: reviewSpaces,
+      automatedAttribution:
+          ({required workspaceId, required owner, actingUserId}) async =>
+              (body) => '[cc for @octo] $body',
+      laneSubmit:
+          ({
+            required workspaceId,
+            required owner,
+            required repo,
+            required prNumber,
+            required verdict,
+            required body,
+            required comments,
+            actingUserId,
+          }) async {
+            sent.add((
+              verdict: verdict,
+              body: body,
+              comments: comments,
+              actingUserId: actingUserId,
+              repo: '$owner/$repo',
+              prNumber: prNumber,
+            ));
+            return answers.removeAt(0);
+          },
+    );
+
+    setUp(() {
+      sent = [];
+      reviewSpaces.association = association();
+      messaging.messages = [
+        nodeMessage(
+          'm1',
+          payload: payload(confirmedBy: ['peer']),
+          senderId: 'a1',
+          content: 'null check missing, cc @mallory',
+        ),
+      ];
+    });
+
+    test('the lane posts the review as written (it attributes and makes '
+        'mentions inert itself), and the forge client is never asked', () async {
+      answers = [(reviewId: 55, unprocessable: false)];
+      final result = await viaLane().publish(
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+        actingUserId: 'alice',
+      );
+      expect(result.reviewId, 55);
+      expect(result.usedFallback, isFalse);
+      expect(github.submits, isEmpty);
+      final call = sent.single;
+      expect(call.repo, 'owner/repo');
+      expect(call.prNumber, 42);
+      expect(call.actingUserId, 'alice');
+      expect(call.verdict, ForgeReviewVerdict.requestChanges);
+      expect(call.body, isNot(startsWith('[cc for @octo]')));
+      expect(call.comments.single.path, 'lib/a.dart');
+      expect(call.comments.single.body, contains('@mallory'));
+      expect(reviewSpaces.updatedStatus, ReviewSpaceStatus.completed);
+    });
+
+    test('a review the lane says GitHub could not process is sent again with '
+        'the findings folded into the body', () async {
+      answers = [
+        (reviewId: null, unprocessable: true),
+        (reviewId: 56, unprocessable: false),
+      ];
+      final result = await viaLane().publish(workspaceId: 'ws1', spaceId: 'ch1');
+      expect(result.usedFallback, isTrue);
+      expect(result.reviewId, 56);
+      expect(sent, hasLength(2));
+      expect(sent.first.comments, isNotEmpty);
+      expect(sent.last.comments, isEmpty);
+      expect(sent.last.body, contains('null check missing'));
+      expect(github.submits, isEmpty);
+    });
+
+    test('a lane that hands the server a bot token leaves the review to the '
+        'forge client, attributed there', () async {
+      answers = [null];
+      await viaLane().publish(
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+        actingUserId: 'alice',
+      );
+      expect(sent, hasLength(1));
+      final submit = github.submits.single;
+      expect(submit.body, startsWith('[cc for @octo] '));
+      expect(submit.comments.single.body, isNot(contains('@mallory')));
+    });
+
+    test('only GitHub has such a lane: another forge is never asked', () async {
+      github.forge = ForgeHost.gitlab;
+      answers = [];
+      await viaLane().publish(workspaceId: 'ws1', spaceId: 'ch1');
+      expect(sent, isEmpty);
+      expect(github.submits, hasLength(1));
     });
   });
 
@@ -476,8 +639,8 @@ void main() {
       ];
     });
 
-    test('publishes on the GitLab client the repo resolves to, as the person '
-        'who pressed publish', () async {
+    test('publishes on the GitLab client the repo resolves to, bounded by the '
+        'person who pressed publish', () async {
       github.forge = ForgeHost.gitlab;
       github.reviewId = null;
       reviewSpaces.association = association();
@@ -500,6 +663,79 @@ void main() {
       final result = await service.publish(workspaceId: 'ws1', spaceId: 'ch1');
       expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
       expect(result.event, 'COMMENT');
+    });
+  });
+
+  group('ReviewPublisherService.publish — living summary, dedup & auto-resolve', () {
+    test('creates living summary once, updates on second pass, skips duplicate inline comments, and resolves fixed threads', () async {
+      final runSnapshots = _FakeRunSnapshots();
+      final localService = ReviewPublisherService(
+        forgeClientFor: (_, {required workspaceId, required repoFullName}) async =>
+            github,
+        messaging: messaging,
+        reviewSpaces: reviewSpaces,
+        runSnapshots: runSnapshots,
+      );
+      reviewSpaces.association = association();
+      final findingA = nodeMessage(
+        'm1',
+        payload: payload(
+          confirmedBy: ['peer'],
+          filePath: 'lib/a.dart',
+          priority: ReviewNodePriority.p1,
+        ),
+        senderId: 'a1',
+        content: '**Validate input length.**\n\nAdd bounds check.',
+      );
+      final findingB = nodeMessage(
+        'm2',
+        payload: payload(
+          confirmedBy: ['peer'],
+          filePath: 'lib/b.dart',
+          priority: ReviewNodePriority.p1,
+        ),
+        senderId: 'a1',
+        content: '**Close DB cursor.**\n\nEnsure stream closes.',
+      );
+      messaging.messages = [findingA, findingB];
+      runSnapshots.latest = ReviewRunSnapshot(
+        id: 'snap-1',
+        workspaceId: 'ws1',
+        prExternalId: 'PR_node1',
+        spaceId: 'ch1',
+        finalizedAt: DateTime.utc(2026),
+        headSha: 'sha1',
+      );
+
+      // Pass 1: posts living summary + 2 inline comments + stores comment IDs.
+      await localService.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      expect(github.postedIssueComments, hasLength(1));
+      expect(github.postedIssueComments.single, contains(kReviewSummaryCommentMarker));
+      expect(reviewSpaces.updatedSummaryCommentId, 501);
+      expect(github.submits.single.comments, hasLength(2));
+      expect(runSnapshots.savedPublished, hasLength(2));
+
+      // Simulate GitHub returning findingA's thread open, findingB now fixed in DB.
+      reviewSpaces.association = association().copyWith(summaryCommentId: 501);
+      messaging.messages = [findingA];
+      runSnapshots.latest = ReviewRunSnapshot(
+        id: 'snap-2',
+        workspaceId: 'ws1',
+        prExternalId: 'PR_node1',
+        spaceId: 'ch1',
+        finalizedAt: DateTime.utc(2026, 1, 2),
+        headSha: 'sha2',
+        publishedComments: runSnapshots.savedPublished,
+      );
+
+      // Pass 2: edits summary #501 (never posts a second), auto-resolves B's thread,
+      // and skips re-submitting A inline because A is still open on GitHub.
+      await localService.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      expect(github.postedIssueComments, hasLength(1));
+      expect(github.updatedIssueComments.keys, contains('501'));
+      expect(github.updatedIssueComments['501'], contains('1 finding(s)** resolved'));
+      expect(github.resolvedThreads, contains('thread-2'));
+      expect(github.submits, hasLength(1));
     });
   });
 }
@@ -530,10 +766,73 @@ class _FakeForge implements ForgePrClient {
   String get repo => 'repo';
 
   final submits = <_SubmitCall>[];
+  final postedIssueComments = <String>[];
+  final updatedIssueComments = <String, String>{};
+  final storedIssueComments = <IssueComment>[];
+  final storedReviewComments = <PrCodeReviewComment>[];
+  final storedThreads = <PrReviewThreadState>[];
+  final resolvedThreads = <String>[];
   int? reviewId = 1;
   int filesRead = 0;
   bool firstSubmitThrows422 = false;
   NetworkException? firstSubmitThrows;
+
+  @override
+  Future<List<IssueComment>> listIssueComments(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) async => List.of(storedIssueComments);
+
+  @override
+  Future<void> postIssueComment({
+    required int prNumber,
+    required String body,
+    ForgeCancelToken? cancelToken,
+  }) async {
+    postedIssueComments.add(body);
+    storedIssueComments.add(
+      IssueComment(
+        id: 500 + postedIssueComments.length,
+        body: body,
+        user: null,
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateIssueComment({
+    required int prNumber,
+    required String commentId,
+    required String body,
+    ForgeCancelToken? cancelToken,
+  }) async {
+    updatedIssueComments[commentId] = body;
+  }
+
+  @override
+  Future<List<PrCodeReviewComment>> listReviewComments(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) async => List.of(storedReviewComments);
+
+  @override
+  Future<List<PrReviewThreadState>> listReviewThreadStates(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) async => List.of(storedThreads);
+
+  @override
+  Future<void> setReviewThreadResolved({
+    required int prNumber,
+    required String threadId,
+    required bool resolved,
+    ForgeCancelToken? cancelToken,
+  }) async {
+    if (resolved) {
+      resolvedThreads.add(threadId);
+    }
+  }
 
   @override
   Future<PrFileListing> listFiles(
@@ -565,6 +864,25 @@ class _FakeForge implements ForgePrClient {
       if (firstSubmitThrows422) {
         throw const NetworkException('unprocessable', statusCode: 422);
       }
+    }
+    for (var i = 0; i < comments.length; i++) {
+      final cid = 1000 + storedReviewComments.length + 1;
+      final tid = 'thread-${storedReviewComments.length + 1}';
+      storedReviewComments.add(
+        PrCodeReviewComment(
+          id: cid,
+          body: comments[i].body,
+          user: null,
+          path: comments[i].path,
+          position: comments[i].line,
+          line: comments[i].line,
+          createdAt: DateTime.utc(2026),
+          threadId: tid,
+        ),
+      );
+      storedThreads.add(
+        PrReviewThreadState(id: tid, commentIds: [cid]),
+      );
     }
     return reviewId;
   }
@@ -631,6 +949,7 @@ class _FakeMessaging implements MessagingRepository {
 class _FakeReviewSpaces implements ReviewSpaceRepository {
   ReviewSpaceAssociation? association;
   ReviewSpaceStatus? updatedStatus;
+  int? updatedSummaryCommentId;
 
   /// Workspace the association lookup was scoped to.
   String? watchedWorkspaceId;
@@ -658,5 +977,39 @@ class _FakeReviewSpaces implements ReviewSpaceRepository {
   }
 
   @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) async {
+    updatedWorkspaceId = workspaceId;
+    updatedSummaryCommentId = summaryCommentId;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {}
+}
+
+class _FakeRunSnapshots implements ReviewRunSnapshotRepository {
+  ReviewRunSnapshot? latest;
+  List<PublishedReviewComment> savedPublished = const [];
+
+  @override
+  Future<ReviewRunSnapshot?> latestForPr(
+    String workspaceId,
+    String prExternalId,
+  ) async => latest;
+
+  @override
+  Future<void> updatePublishedComments(
+    String workspaceId,
+    String snapshotId,
+    List<PublishedReviewComment> publishedComments,
+  ) async {
+    savedPublished = publishedComments;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnsupportedError('${invocation.memberName} not stubbed');
 }

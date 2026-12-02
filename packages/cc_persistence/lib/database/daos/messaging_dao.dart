@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/message.dart' show MessageType;
 import 'package:cc_domain/core/domain/value_objects/feed_position.dart';
-import 'package:cc_domain/core/domain/value_objects/mode.dart' show Mode;
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
     show turnOutcomeFromString;
 import 'package:cc_domain/features/messaging/domain/value_objects/message_lifecycle_states.dart';
@@ -11,7 +10,7 @@ import 'package:cc_persistence/database/tables/conversation_message_embeddings_t
 import 'package:cc_persistence/database/tables/conversation_messages.dart';
 import 'package:cc_persistence/database/tables/conversation_reads.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
-import 'package:cc_persistence/database/tables/space_participants.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
 import 'package:cc_persistence/database/utils/fts_query_utils.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
@@ -38,7 +37,7 @@ part 'messaging_dao_stamps.dart';
 // ignore: unused_element
 const _rowid = CustomExpression<int>('rowid');
 
-/// Data access object for [SpacesTable], [SpaceParticipantsTable],
+/// Data access object for [SpacesTable], space ReBAC tuples ([RebacTuplesTable]),
 /// [ConversationMessagesTable] and the message embeddings.
 ///
 /// A turn's transcript is written and read through `RunTranscriptDao`, in
@@ -47,7 +46,7 @@ const _rowid = CustomExpression<int>('rowid');
   tables: [
     SpacesTable,
     ConversationsTable,
-    SpaceParticipantsTable,
+    RebacTuplesTable,
     ConversationMessagesTable,
     ConversationActivityTable,
     ConversationReadsTable,
@@ -78,13 +77,25 @@ class MessagingDao extends DatabaseAccessor<WorkspaceDatabase>
           ]))
           .watch();
 
-  /// Watches participants for a space.
-  Stream<List<SpaceParticipantsTableData>> watchParticipants(String spaceId) =>
-      (select(spaceParticipantsTable)
-            ..where((t) => t.spaceId.equals(spaceId))
+  /// Watches participants for a space (backed by `rebac_tuples`).
+  Stream<List<RebacTuplesTableData>> watchParticipants(String spaceId) =>
+      (select(rebacTuplesTable)
+            ..where(
+              (t) =>
+                  t.objectType.equals('space') &
+                  t.objectId.equals(spaceId) &
+                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectRelation.equals('') &
+                  t.relation.isIn(const [
+                    'owner',
+                    'participant',
+                    'editor',
+                    'viewer',
+                  ]),
+            )
             ..orderBy([
-              (t) => OrderingTerm.asc(t.joinedAt),
-              (t) => OrderingTerm.asc(t.id),
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.subjectId),
             ]))
           .watch();
 
@@ -954,18 +965,46 @@ LIMIT 1
     await into(spacesTable).insert(entry);
   }
 
-  /// Inserts a participant; a principal already in the space is left as it
-  /// is (`(space_id, principal_id)` is unique).
-  Future<void> insertParticipant(SpaceParticipantsTableCompanion entry) =>
-      into(spaceParticipantsTable).insert(
-        entry,
-        onConflict: DoNothing(
-          target: [
-            spaceParticipantsTable.spaceId,
-            spaceParticipantsTable.principalId,
-          ],
-        ),
-      );
+  /// Seats a principal on a space with [entry]'s relation, in one
+  /// transaction. A principal who may already post there (`owner`, `editor`,
+  /// `participant`) is left as they are, so a seat never downgrades anyone;
+  /// one who may only read (`viewer`) has that tuple replaced by the seat.
+  Future<void> insertParticipant(RebacTuplesTableCompanion entry) =>
+      transaction(() async {
+        final subjectRelation = entry.subjectRelation.present
+            ? entry.subjectRelation.value
+            : '';
+        Expression<bool> sameSubject($RebacTuplesTableTable t) =>
+            t.workspaceId.equals(entry.workspaceId.value) &
+            t.objectType.equals('space') &
+            t.objectId.equals(entry.objectId.value) &
+            t.subjectType.equals(entry.subjectType.value) &
+            t.subjectId.equals(entry.subjectId.value) &
+            t.subjectRelation.equals(subjectRelation);
+        final posts =
+            await (select(rebacTuplesTable)
+                  ..where(
+                    (t) =>
+                        sameSubject(t) &
+                        t.relation.isIn(const [
+                          'owner',
+                          'participant',
+                          'editor',
+                        ]),
+                  )
+                  ..limit(1))
+                .getSingleOrNull();
+        if (posts != null) {
+          return;
+        }
+        await (delete(
+          rebacTuplesTable,
+        )..where((t) => sameSubject(t) & t.relation.equals('viewer'))).go();
+        await into(rebacTuplesTable).insert(
+          entry,
+          mode: InsertMode.insertOrIgnore,
+        );
+      });
 
   /// Inserts a message and folds it into its conversation's activity row,
   /// in one transaction.

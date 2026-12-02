@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
@@ -92,6 +93,7 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: space.id,
       title: 'Side quest',
+      mode: Mode.chat,
     );
 
     final again = await conversations.ensure(
@@ -115,6 +117,7 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: space.id,
       title: 'Follow-up',
+      mode: Mode.chat,
       anchorMessageId: anchorId,
     );
     expect(thread.isThread, isTrue);
@@ -157,6 +160,7 @@ void main() {
         workspaceId: 'ws-1',
         spaceId: space.id,
         title: 'Follow-up',
+        mode: Mode.chat,
         anchorMessageId: anchorId,
       );
       // Close the only unanchored conversation.
@@ -198,6 +202,7 @@ void main() {
       workspaceId: 'ws-1',
       spaceId: space.id,
       title: 'Follow-up',
+      mode: Mode.chat,
       anchorMessageId: anchorId,
     );
     for (final sender in ['user-1', 'agent-1', 'user-1']) {

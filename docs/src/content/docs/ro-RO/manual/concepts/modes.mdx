@@ -1,13 +1,13 @@
 ---
 title: Moduri
-description: De ce un spațiu, nu un agent, poartă un mod; ce garantează fiecare dintre cele patru moduri; și unde acea garanție este structurală, nu doar sugerată prin prompt.
+description: De ce o conversație, nu un agent, poartă un mod; ce garantează fiecare dintre cele patru moduri; și unde acea garanție este structurală, nu doar sugerată prin prompt.
 slug: ro-RO/manual/concepte/moduri
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Ce este un mod
 
-Un mod este o proprietate a unui **spațiu**, stocată ca o singură coloană pe rândul spațiului. Fiecare conversație din interiorul unui spațiu îl împărtășește, inclusiv firele — un fir moștenește modul spațiului său ca orice altă conversație. Același agent poate așadar să fie în moduri diferite în spații diferite în același timp, iar schimbarea modului unui spațiu schimbă ce se întâmplă la următorul tur fără să atingă agentul.
+Un mod este o proprietate a unei **conversații**, stocată ca o singură coloană pe rândul conversației. Conversațiile unui spațiu împart worktree-ul acestuia, dar pot fi în moduri diferite: conversațiile de revizuire ale unui PR rămân doar pentru citire, în timp ce conversația care repară constatările lor poate edita, face commit și push. Un fir pornește în modul conversației din care a fost deschis, iar o bifurcare păstrează modul sursei sale. Același agent poate așadar să fie în moduri diferite în conversații diferite în același timp, iar schimbarea modului unei conversații schimbă ce se întâmplă la următorul tur fără să atingă agentul sau conversațiile alăturate.
 
 Există exact patru: `chat`, `review`, `plan`, `orchestrate`. Enumerarea în sine nu poartă nicio politică. Tot ce garantează un mod este declarat o singură dată, într-un **profil de capabilități**, din care proiectează fiecare strat de aplicare:
 
@@ -31,21 +31,21 @@ Reține eticheta: în zona de compunere, modul este afișat ca **„Agent"**, nu
 
 Modul plan face worktree-ul doar pentru citire și elimină complet din suprafață instrumentele de scriere, așa că restricția este structurală, nu enunțată. Agentul citește, caută și cercetează și livrează exact un singur lucru: un apel `submit_plan` care poartă un graf de dependențe tipizat — un obiectiv plus noduri cu chei, titluri, descrieri și cheile nodurilor de care depinde fiecare.
 
-Planul se afișează ca un rând compact în conversație și deschide Plan Studio într-o filă alături. Aprobarea lui compilează graful într-o orchestrare, rulează munca generată și readuce spațiul de autorat în modul agent.
+Planul se afișează ca un rând compact în conversație și deschide Plan Studio într-o filă alături. Aprobarea lui compilează graful într-o orchestrare, rulează munca generată și readuce conversația de autorat în modul agent.
 
-Dacă o rulare în modul plan se încheie fără să apeleze vreodată `submit_plan`, bucla injectează mai întâi un îndemn care spune că planul nu există până când acel apel nu reușește. Îndemnul autorizează explicit o ieșire onestă de tipul „aici nu este nevoie de niciun plan", pentru că modul plan este o setare a spațiului, iar o simplă întrebare adresată în el nu ar trebui să impună un plan fals.
+Dacă o rulare în modul plan se încheie fără să apeleze vreodată `submit_plan`, bucla injectează mai întâi un îndemn care spune că planul nu există până când acel apel nu reușește. Îndemnul autorizează explicit o ieșire onestă de tipul „aici nu este nevoie de niciun plan", pentru că modul plan este o setare a conversației, iar o simplă întrebare adresată în el nu ar trebui să impună un plan fals.
 
 :::note[Un contract neîndeplinit nu este o rulare eșuată]
 O rulare care se încheie fără planul ei este totuși înregistrată cu starea `completed` — procesul s-a încheiat curat. Adevărul se sprijină pe vitalitatea rulării (`empty`), pe familia de erori (`silentRun`) și pe un rezumat care numește ce nu a fost produs. Vezi [Ciclul de viață al trimiterii agenților](/ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii/).
 :::
 
-Există o a doua cale de ieșire, separată: `exit_plan_mode`. Este o poartă strictă de aprobare, nu un verb de ieșire — un agent care o apelează în loc de `submit_plan` nu a livrat nimic. Primul apel deschide o aprobare durabilă `plan_exit` și returnează `pending`, iar spațiul rămâne doar pentru citire; apelurile repetate rămân `pending` în loc să deschidă o a doua poartă. Abia după ce aprobarea este acordată, un apel ulterior readuce spațiul pe chat. O respingere îi permite agentului să deschidă o cerere nouă pentru un plan revizuit.
+Există o a doua cale de ieșire, separată: `exit_plan_mode`. Este o poartă strictă de aprobare, nu un verb de ieșire — un agent care o apelează în loc de `submit_plan` nu a livrat nimic. Primul apel deschide o aprobare durabilă `plan_exit` și returnează `pending`, iar conversația rămâne doar pentru citire; apelurile repetate rămân `pending` în loc să deschidă o a doua poartă. Abia după ce aprobarea este acordată, un apel ulterior readuce conversația pe chat. O respingere îi permite agentului să deschidă o cerere nouă pentru un plan revizuit.
 
 Ca să ieși singur din modul plan, schimbă lista derulantă din zona de compunere (sau Shift+Tab). `exit_plan_mode` este decis de o rulare de agent cu instrumentul MCP `decide_approval`. Rândurile „aprobare agent" din Inbox sunt altceva: solicitări de confirmare pentru fiecare tur, venite de la un agent care rulează.
 
 ### Revizuire — doar pentru citire, fără contract
 
-Modul revizuire este pentru revizuirea PR-urilor. Face worktree-ul doar pentru citire, plafonează suprafața de instrumente sub nivelul de execuție și aplică o listă de permisiuni atent selectată, cu instrumente de revizuire, de tichete și de comunicare. Un spațiu deschis pentru un pull request este creat automat în modul revizuire.
+Modul revizuire este pentru revizuirea PR-urilor. Face worktree-ul doar pentru citire, plafonează suprafața de instrumente sub nivelul de execuție și aplică o listă de permisiuni atent selectată, cu instrumente de revizuire, de tichete și de comunicare. Un spațiu deschis pentru un PR pornește cu conversația sa permanentă în modul revizuire, iar conversațiile agenților revizori sunt deschise tot în modul revizuire. Conversațiile care modifică PR-ul (repararea constatărilor, rezolvarea conflictelor de îmbinare) sunt deschise în chat.
 
 Rezultatul agentului constă în constatări structurate — **noduri de revizuire** — și, când o revizuire este finalizată, un **verdict**. Un nod poartă un tip (`bug`, `suggestion`, `recommendation`, `question` sau `ticket`), o prioritate de la P0 (blochează lansarea) la P3 (ar fi bine să existe), un nivel de încredere autoevaluat, o ancoră opțională (un fișier plus un interval de linii; notițele valabile pentru tot depozitul nu au niciuna) și o stare de ciclu de viață care trece de la `open` la `consensusReady` odată ce un coleg — niciodată autorul — o confirmă. O constatare a cărei prioritate sau încredere lipsește ori este în afara intervalului este eliminată la granița de citire, în loc să polueze verdictul.
 
@@ -69,11 +69,11 @@ Nimic din propunere nu se execută până când nu o aprobi. La aprobare, un mat
 
 ## Alegerea și schimbarea unui mod
 
-Lista derulantă de moduri din zona de compunere oferă **trei** opțiuni: Agent (chat), Plan și Orchestrează. `review` **nu poate fi selectat de utilizator** — este setat de sistem când se creează un spațiu de revizuire PR și de pașii de pipeline.
+Lista derulantă de moduri din zona de compunere oferă **trei** opțiuni: Agent (chat), Plan și Orchestrează. `review` **nu poate fi selectat de utilizator** — este setat de sistem pe conversațiile de revizuire ale unui PR și de pașii de pipeline. O conversație pe care o deschizi tu însuți pornește în modul Agent.
 
-Un nod de pipeline care **deschide un spațiu** poate fixa modul acelei camere printr-o cheie `extras['mode']` (`chat`, `review` sau `plan`). Cheia se potrivește exact: orice altă scriere — inclusiv `orchestrate` — este ignorată în tăcere, iar camera primește valoarea implicită a corpului (`review` în corpul create-space). Un pas de agent se alătură unei camere pe care nu a creat-o și nu îi schimbă permisiunile.
+Un nod de pipeline setează un mod printr-o cheie `extras['mode']` (`chat`, `review` sau `plan`). Cheia se potrivește exact: orice altă scriere — inclusiv `orchestrate` — este ignorată în tăcere. Pe nodul care **deschide un spațiu**, cheia dă modul conversației permanente a camerei și al oricărei conversații pe care un pas al rulării o deschide acolo fără un mod propriu (`review`, când nodul nu numește niciun mod). Pe un pas de agent, cheia dă modul conversației pe care pasul o deschide, așa că o cameră poate găzdui o conversație de cercetare doar pentru citire alături de una cu scriere. Un pas care deschide o conversație într-o cameră pe care rularea nu a deschis-o, cum ar fi spațiul unui PR, primește `review`, dacă nu numește un mod. Un pas care scrie într-o conversație pe care nu a deschis-o nu îi schimbă modul, iar o repornire care reutilizează conversația unui pas o readuce la modul acelui pas.
 
-Rezolvarea în sine este simplă. Dispecerul citește coloana `mode` a spațiului; o trimitere fără spațiu — o execuție punctuală, o invocare din CLI sau un id de spațiu din alt spațiu de lucru, care pur și simplu nu se află în fișierul bazei de date al acestui spațiu de lucru — se rezolvă la `chat`. Schimbarea modului intră în vigoare de la următorul tur.
+Rezolvarea în sine este simplă. Dispecerul citește coloana `mode` a conversației rulării; o trimitere fără conversație — o execuție punctuală, o invocare din CLI sau un id de conversație din alt spațiu de lucru, care pur și simplu nu se află în fișierul bazei de date al acestui spațiu de lucru — se rezolvă la `chat`. Schimbarea modului intră în vigoare de la următorul tur.
 
 ## Unde se susține de fapt garanția
 

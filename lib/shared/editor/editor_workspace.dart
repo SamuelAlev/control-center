@@ -381,7 +381,7 @@ class _EditorWorkspaceState extends State<EditorWorkspace>
                       height: d.hitRect.height,
                       child: CcResizableDivider(
                         axis: d.axis,
-                        thickness: 1,
+                        thickness: kEditorDividerThickness,
                         hitSize: kEditorDividerHitSize,
                         color: tokens.lineStrong,
                         activeColor: tokens.fgBrandPrimary,

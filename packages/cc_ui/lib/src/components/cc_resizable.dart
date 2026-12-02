@@ -235,7 +235,10 @@ class CcResizableController extends ChangeNotifier {
 ///
 /// The visible divider is a [dividerThickness] hairline in
 /// [DesignSystemTokens.lineStrong]; it sits inside a wider invisible hit area
-/// that shows a resize cursor, matching DESIGN.md's flat, hairline chrome.
+/// that shows a resize cursor, matching DESIGN.md's flat, hairline chrome. The
+/// hit area lies almost wholly over the region after the seam (see
+/// [CcResizableDivider.startOverlap]), so the scrollbar at the trailing edge of
+/// the region before it stays reachable.
 class CcResizable extends StatefulWidget {
   /// Creates a [CcResizable].
   const CcResizable({
@@ -268,7 +271,7 @@ class CcResizable extends StatefulWidget {
   /// Thickness of the visible divider line.
   final double dividerThickness;
 
-  /// Size of the invisible pointer hit area centered on each divider.
+  /// Size of the invisible pointer hit area on each divider.
   final double dividerHitSize;
 
   /// Color of the visible divider; defaults to [DesignSystemTokens.lineStrong].
@@ -381,13 +384,19 @@ class _CcResizableState extends State<CcResizable> {
               offset += extent;
             }
 
-            // Divider handles overlay each seam, centered on the boundary, so
-            // dragging sits on top of the panes rather than between them — it
-            // never pushes content. The visible hairline lands on the seam.
+            // Divider handles overlay each seam, so dragging sits on top of the
+            // panes rather than between them — it never pushes content. The
+            // visible hairline lands on the seam; the hit area reaches only
+            // [startOverlap] back over the region before it, whose trailing
+            // edge is where that region's scrollbar lives.
+            final startOverlap = CcResizableDivider.startOverlap(
+              thickness: widget.dividerThickness,
+              hitSize: widget.dividerHitSize,
+            );
             offset = 0;
             for (var i = 0; i < widget.regions.length - 1; i++) {
               offset += extents[i];
-              final start = offset - widget.dividerHitSize / 2;
+              final start = offset - startOverlap;
               children.add(
                 Positioned(
                   left: isHorizontal ? (isRtl ? null : start) : 0,
@@ -429,8 +438,15 @@ class _CcResizableState extends State<CcResizable> {
   }
 }
 
-/// The draggable separator between two regions: a hairline centered in a wider
+/// The draggable separator between two regions: a hairline inside a wider
 /// invisible hit area that shows the axis-appropriate resize cursor.
+///
+/// The hairline is not centered in the hit area. It sits [startOverlap] in from
+/// the hit area's start edge (top for a vertical split), so a parent that
+/// places that edge [startOverlap] before the seam lands the line on the seam
+/// and the rest of the hit area over the region after it. A scrollbar hugs the
+/// trailing edge of the region before the seam; a centered hit area would cover
+/// half of it with the resize cursor.
 ///
 /// On a sustained hover (after a short intent delay so a casual cursor pass does
 /// not trigger it) and while being dragged, the hairline animates thicker and
@@ -469,6 +485,23 @@ class CcResizableDivider extends StatefulWidget {
   /// How far Shift plus an arrow key moves the divider.
   static const double keyboardLargeStep = 64;
 
+  /// How much the hairline grows while hovered, dragged or focused.
+  static const double _activeGrowth = 2;
+
+  static double _activeThickness(double thickness, double hitSize) =>
+      (thickness + _activeGrowth).clamp(thickness, hitSize).toDouble();
+
+  /// How far the hit area reaches back from the seam over the region before
+  /// it: half the active hairline, so the thickened line is all grabbable and
+  /// nothing more of that region's trailing edge is taken.
+  ///
+  /// Position the divider's start edge (top for a vertical split) this far
+  /// before the seam.
+  static double startOverlap({
+    required double thickness,
+    required double hitSize,
+  }) => _activeThickness(thickness, hitSize) / 2;
+
   /// Whether the divider separates horizontally ([Axis.horizontal], vertical
   /// line) or vertically ([Axis.vertical], horizontal line).
   final Axis axis;
@@ -476,7 +509,7 @@ class CcResizableDivider extends StatefulWidget {
   /// Resting thickness of the visible hairline.
   final double thickness;
 
-  /// Size of the invisible pointer hit area centered on the seam.
+  /// Size of the invisible pointer hit area along [axis].
   final double hitSize;
 
   /// The resting hairline color.
@@ -628,9 +661,10 @@ class _CcResizableDividerState extends State<CcResizableDivider> {
     // axis — the cross-axis dimension must be infinity (not null): wrapped in
     // [Center] it receives loose constraints, so a null extent would let the
     // childless box collapse to zero and the line would never paint.
-    final activeThickness = (widget.thickness + 2)
-        .clamp(widget.thickness, widget.hitSize)
-        .toDouble();
+    final activeThickness = CcResizableDivider._activeThickness(
+      widget.thickness,
+      widget.hitSize,
+    );
     final lineThickness = _active ? activeThickness : widget.thickness;
     final lineColor = _active ? widget.activeColor : widget.color;
 
@@ -667,7 +701,18 @@ class _CcResizableDividerState extends State<CcResizableDivider> {
         child: SizedBox(
           width: isHorizontal ? widget.hitSize : null,
           height: isHorizontal ? null : widget.hitSize,
-          child: Center(child: line),
+          // The line is centered in a slot as thick as the active line, pinned
+          // to the start edge: its center is [startOverlap] in, on the seam.
+          child: Align(
+            alignment: isHorizontal
+                ? AlignmentDirectional.centerStart
+                : Alignment.topCenter,
+            child: SizedBox(
+              width: isHorizontal ? activeThickness : null,
+              height: isHorizontal ? null : activeThickness,
+              child: Center(child: line),
+            ),
+          ),
         ),
       ),
     );

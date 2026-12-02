@@ -53,6 +53,8 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 /// A run acts for the person who asked for it: it commits as them and pushes
 /// on their own sign-in. So every op a person starts or feeds a run with has
 /// to hand the session's user to the messaging port. One that does not makes
@@ -66,10 +68,17 @@ void main() {
   late _Port port;
   late RepoOpDispatcher dispatcher;
 
-  setUp(() {
+  setUp(() async {
+    final rebac = await RebacFixture.open(
+      members: _Members(),
+      agents: _Agents(),
+    );
+    addTearDown(rebac.close);
+    // The space is open to the workspace.
+    await rebac.openSpace('ws-1', 'space-1');
     port = _Port();
     dispatcher = RepoOpDispatcher(
-      registry: _catalog(port, serverOwnerUserId: owner).ops,
+      registry: _catalog(port, rebac, serverOwnerUserId: owner).ops,
       resolveServerOwner: (userId) async => userId == owner,
       resolveRole: (_, _) async => WorkspaceRole.member,
       mapException: mapAppExceptionToRpc,
@@ -207,17 +216,27 @@ class _Users with _Unused implements UserRepository {
       User(id: id, handle: id, displayName: id, createdAt: DateTime.utc(2026));
 }
 
+// Everyone is a member of `ws-1`, as the dispatcher's role says.
 class _Members with _Unused implements WorkspaceMembershipRepository {
   @override
   Future<WorkspaceMember?> getMember(String workspaceId, String userId) async =>
-      null;
+      workspaceId == 'ws-1'
+      ? WorkspaceMember(
+          id: 'm-$userId',
+          workspaceId: workspaceId,
+          userId: userId,
+          role: WorkspaceRole.member,
+          joinedAt: DateTime.utc(2026),
+        )
+      : null;
 
   @override
   Future<List<WorkspaceMember>> getForUser(String userId) async => const [];
 }
 
 RemoteRpcCatalog _catalog(
-  MessagingPort port, {
+  MessagingPort port,
+  RebacFixture rebac, {
   required String? serverOwnerUserId,
 }) => buildRemoteRpcCatalog(
   serverOwnerUserId: serverOwnerUserId,
@@ -245,7 +264,10 @@ RemoteRpcCatalog _catalog(
     members: _Members(),
     forgeRead:
         ({required workspaceId, required userId, required repoId}) async {},
+    rebac: rebac.engine,
   ),
+  rebacEngine: rebac.engine,
+  rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
   memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),

@@ -133,7 +133,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
     String? sourceId,
     MeetingMode mode = MeetingMode.remote,
   }) async {
-    if (!state.isIdle) {
+    if (!ref.mounted || !state.isIdle) {
       return;
     }
     final workspaceId = ref.read(activeWorkspaceIdProvider);
@@ -146,25 +146,45 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         final result = await ref
             .read(rpcClientProvider)
             .call('meeting.demoStart', const <String, dynamic>{});
+        if (!ref.mounted) {
+          return;
+        }
         final meetingId = result['meeting_id'] as String;
         _meetingId = meetingId;
         _workspaceId = workspaceId;
         _demoRecording = true;
         state = MeetingRecorderState.recording(meetingId, DateTime.now());
       } catch (e) {
-        state = MeetingRecorderState.failed(
-          'Could not start simulated meeting: $e',
-        );
+        if (ref.mounted) {
+          state = MeetingRecorderState.failed(
+            'Could not start simulated meeting: $e',
+          );
+        }
       }
       return;
     }
     final control = ref.read(meetingRecordingControlProvider);
+    final meetingRepo = ref.read(meetingRepositoryProvider);
+    final systemPort = mode == MeetingMode.remote
+        ? ref.read(systemAudioCapturePortProvider)
+        : null;
+    final activityGuard = ref.read(backgroundActivityGuardProvider);
+    final aecFactory = mode == MeetingMode.remote
+        ? ref.read(aecProcessorFactoryProvider)
+        : null;
+    final inputDevice = ref.read(audioInputDeviceProvider);
 
     try {
       // Microphone ("me").
       final mic = AudioRecorder();
       if (!await mic.hasPermission()) {
-        state = MeetingRecorderState.failed('Microphone permission denied.');
+        if (ref.mounted) {
+          state = MeetingRecorderState.failed('Microphone permission denied.');
+        }
+        await mic.dispose();
+        return;
+      }
+      if (!ref.mounted) {
         await mic.dispose();
         return;
       }
@@ -173,16 +193,21 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       // single shared mic, so there is no system channel to capture.
       final captureSystem = mode == MeetingMode.remote;
       SystemAudioCapturePort? system;
-      if (captureSystem) {
-        final s = ref.read(systemAudioCapturePortProvider);
-        if (!await s.requestPermission()) {
-          state = MeetingRecorderState.failed(
-            'System-audio capture permission denied.',
-          );
+      if (captureSystem && systemPort != null) {
+        if (!await systemPort.requestPermission()) {
+          if (ref.mounted) {
+            state = MeetingRecorderState.failed(
+              'System-audio capture permission denied.',
+            );
+          }
           await mic.dispose();
           return;
         }
-        system = s;
+        if (!ref.mounted) {
+          await mic.dispose();
+          return;
+        }
+        system = systemPort;
       }
 
       // Open the host recording session (the server mints the meeting id). Fails
@@ -196,9 +221,18 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         );
       } catch (e) {
         await mic.dispose();
-        state = MeetingRecorderState.failed(
-          'Could not start recording on the host: $e',
-        );
+        if (ref.mounted) {
+          state = MeetingRecorderState.failed(
+            'Could not start recording on the host: $e',
+          );
+        }
+        return;
+      }
+      if (!ref.mounted) {
+        await mic.dispose();
+        try {
+          await control.stopRecording(meetingId: meetingId);
+        } on Object catch (_) {}
         return;
       }
 
@@ -216,7 +250,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
 
       // Keep the app fully active for the whole recording (macOS App Nap would
       // otherwise stall capture delivery while we are unfocused).
-      _activityGuard = ref.read(backgroundActivityGuardProvider);
+      _activityGuard = activityGuard;
       unawaited(_activityGuard?.begin('Recording and transcribing a meeting'));
 
       // Shared clock for the signal-level AEC cross-correlation.
@@ -228,8 +262,8 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       // passthrough). In remote mode the factory THROWS when the native AEC
       // library can't load — the recording start fails loudly instead of
       // silently streaming an echo-polluted mic.
-      final AecEngine? aecEngine = captureSystem
-          ? ref.read(aecProcessorFactoryProvider)()
+      final AecEngine? aecEngine = captureSystem && aecFactory != null
+          ? aecFactory()
           : null;
       _aec = makeMicEchoCanceller(
         processor: aecEngine,
@@ -270,10 +304,22 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       // and dictation resolve through, so what you verified is what records.
       final micConfig = await withSelectedInputDevice(
         mic,
-        ref.read(audioInputDeviceProvider),
+        inputDevice,
         _micConfig,
       );
+      if (!ref.mounted) {
+        await _teardownCaptures();
+        _micUplink = null;
+        _systemUplink = null;
+        return;
+      }
       final micRaw = _logFrames(await mic.startStream(micConfig), 'mic/me');
+      if (!ref.mounted) {
+        await _teardownCaptures();
+        _micUplink = null;
+        _systemUplink = null;
+        return;
+      }
       final micClean = _aec?.cleanMic(micRaw) ?? micRaw;
       _micSub = micClean.listen(
         (pcm) => _ingest(_micUplink, meetingId, pcm),
@@ -281,7 +327,9 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
             AppLog.w('MeetingRecorder', 'mic stream error: $e'),
       );
 
-      state = MeetingRecorderState.recording(meetingId, DateTime.now());
+      if (ref.mounted) {
+        state = MeetingRecorderState.recording(meetingId, DateTime.now());
+      }
     } catch (e, s) {
       AppLog.e('MeetingRecorder', 'start failed: $e', e, s);
       await _teardownCaptures();
@@ -303,9 +351,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         }
         if (strandedWorkspaceId != null) {
           try {
-            await ref
-                .read(meetingRepositoryProvider)
-                .delete(strandedWorkspaceId, strandedId);
+            await meetingRepo.delete(strandedWorkspaceId, strandedId);
           } on Object catch (e) {
             AppLog.w(
               'MeetingRecorder',
@@ -316,7 +362,9 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       }
       _meetingId = null;
       _workspaceId = null;
-      state = MeetingRecorderState.failed('Failed to start recording: $e');
+      if (ref.mounted) {
+        state = MeetingRecorderState.failed('Failed to start recording: $e');
+      }
     }
   }
 
@@ -327,7 +375,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// a later "Re-run summary" reproduces this template even if the user switches
   /// it afterwards — summarization itself runs entirely host-side.
   Future<void> stop() async {
-    if (!state.isRecording) {
+    if (!ref.mounted || !state.isRecording) {
       return;
     }
     final meetingId = _meetingId;
@@ -340,33 +388,40 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         _demoRecording = false;
         _meetingId = null;
         _workspaceId = null;
-        state = MeetingRecorderState.idle;
+        if (ref.mounted) {
+          state = MeetingRecorderState.idle;
+        }
       } catch (e) {
         AppLog.w('MeetingRecorder', 'demoStop failed: $e');
       }
       return;
     }
+    // Capture provider-backed collaborators before async teardown/flush so
+    // finalizing the host recording still works if this notifier disposes
+    // mid-flush (otherwise touching `ref` throws UnmountedRefException).
+    final control = ref.read(meetingRecordingControlProvider);
+    final summaryInstructions = ref
+        .read(activeMeetingTemplateProvider)
+        .instructions;
     await _teardownCaptures();
     // Send the buffered tail and let in-flight batches land before the host
     // drains the transcript.
     await _flushUplinks();
     if (meetingId != null) {
       try {
-        await ref
-            .read(meetingRecordingControlProvider)
-            .stopRecording(
-              meetingId: meetingId,
-              summaryInstructions: ref
-                  .read(activeMeetingTemplateProvider)
-                  .instructions,
-            );
+        await control.stopRecording(
+          meetingId: meetingId,
+          summaryInstructions: summaryInstructions,
+        );
       } catch (e) {
         AppLog.w('MeetingRecorder', 'stopRecording failed: $e');
       }
     }
     _meetingId = null;
     _workspaceId = null;
-    state = MeetingRecorderState.idle;
+    if (ref.mounted) {
+      state = MeetingRecorderState.idle;
+    }
   }
 
   /// Toggles pause on the active recording. While paused, captured frames are
@@ -388,7 +443,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
             paused ? 'meeting.demoPause' : 'meeting.demoResume',
             {'meeting_id': id},
           );
-          if (_demoRecording && _meetingId == id) {
+          if (ref.mounted && _demoRecording && _meetingId == id) {
             _updatePauseState();
           }
         } catch (e) {
@@ -432,53 +487,54 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// meeting (the recorder no longer writes the meeting row — the host owns
   /// recorder writes).
   Future<void> resummarize(String meetingId) async {
+    if (!ref.mounted) {
+      return;
+    }
     final workspaceId = ref.read(activeWorkspaceIdProvider);
     if (workspaceId == null) {
       return;
     }
     final repo = ref.read(meetingRepositoryProvider);
+    final pipelineRunRepo = ref.read(pipelineRunRepositoryProvider);
+    final pipelineEngine = ref.read(pipelineEngineProvider);
     final meeting = await repo.getById(workspaceId, meetingId);
-    if (meeting == null) {
+    if (meeting == null || !ref.mounted) {
       return;
     }
     final segments = await repo.getSegments(workspaceId, meetingId);
     final transcript = formatMeetingTranscript(segments);
-    if (transcript.isEmpty) {
+    if (transcript.isEmpty || !ref.mounted) {
       return;
     }
 
     // A summary run for this meeting may already be in flight (the automatic run
     // from stop(), or a prior re-run). If so, do nothing: re-triggering would
     // dedup to null.
-    final active = await ref
-        .read(pipelineRunRepositoryProvider)
-        .activeForDedupKey(
-          templateId: 'meeting_summary',
-          workspaceId: workspaceId,
-          dedupKey: meetingId,
-        );
-    if (active != null) {
+    final active = await pipelineRunRepo.activeForDedupKey(
+      templateId: 'meeting_summary',
+      workspaceId: workspaceId,
+      dedupKey: meetingId,
+    );
+    if (active != null || !ref.mounted) {
       return;
     }
 
-    await ref
-        .read(pipelineEngineProvider)
-        .start(
-          'meeting_summary',
-          workspaceId: workspaceId,
-          triggerEventType: 'manual',
-          triggerPayload: {
-            'workspace_id': workspaceId,
-            'meeting_id': meetingId,
-            'title': meeting.title,
-            'user_notes': meeting.userNotes,
-            'transcript': transcript,
-            // Reproduce the template captured when the meeting was recorded,
-            // exactly as the first summary run read it.
-            'summary_instructions': meeting.summaryInstructions ?? '',
-          },
-          dedupKey: meetingId,
-        );
+    await pipelineEngine.start(
+      'meeting_summary',
+      workspaceId: workspaceId,
+      triggerEventType: 'manual',
+      triggerPayload: {
+        'workspace_id': workspaceId,
+        'meeting_id': meetingId,
+        'title': meeting.title,
+        'user_notes': meeting.userNotes,
+        'transcript': transcript,
+        // Reproduce the template captured when the meeting was recorded,
+        // exactly as the first summary run read it.
+        'summary_instructions': meeting.summaryInstructions ?? '',
+      },
+      dedupKey: meetingId,
+    );
   }
 
   /// Cancels the in-flight `meeting_summary` run for [meetingId] — the manual
@@ -488,25 +544,30 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// is live (already terminal / stranded) the host's startup reconciler is the
   /// backstop — the desktop no longer writes the meeting row directly.
   Future<void> cancelProcessing(String meetingId) async {
+    if (!ref.mounted) {
+      return;
+    }
     final workspaceId = ref.read(activeWorkspaceIdProvider);
     if (workspaceId == null) {
       return;
     }
+    final pipelineRunRepo = ref.read(pipelineRunRepositoryProvider);
+    final pipelineEngine = ref.read(pipelineEngineProvider);
     final meeting = await ref
         .read(meetingRepositoryProvider)
         .getById(workspaceId, meetingId);
-    if (meeting == null || meeting.status != MeetingStatus.processing) {
+    if (meeting == null ||
+        meeting.status != MeetingStatus.processing ||
+        !ref.mounted) {
       return;
     }
-    final active = await ref
-        .read(pipelineRunRepositoryProvider)
-        .activeForDedupKey(
-          templateId: 'meeting_summary',
-          workspaceId: workspaceId,
-          dedupKey: meetingId,
-        );
-    if (active != null) {
-      await ref.read(pipelineEngineProvider).cancel(workspaceId, active.id);
+    final active = await pipelineRunRepo.activeForDedupKey(
+      templateId: 'meeting_summary',
+      workspaceId: workspaceId,
+      dedupKey: meetingId,
+    );
+    if (active != null && ref.mounted) {
+      await pipelineEngine.cancel(workspaceId, active.id);
     }
   }
 
@@ -675,7 +736,10 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// Queues one captured [pcm] chunk on [uplink]. Dropped while paused or
   /// after the recording moved on.
   void _ingest(PcmUplink? uplink, String meetingId, Uint8List pcm) {
-    if (uplink == null || state.paused || state.meetingId != meetingId) {
+    if (!ref.mounted ||
+        uplink == null ||
+        state.paused ||
+        state.meetingId != meetingId) {
       return;
     }
     uplink.add(pcm);
@@ -729,7 +793,8 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
 
       // Audio-activity proxy: either channel showing speech-level audio keeps
       // the meeting "present" so auto-detection doesn't suggest auto-stop.
-      if (state.isRecording &&
+      if (ref.mounted &&
+          state.isRecording &&
           !state.paused &&
           chunkPeak / 32768.0 > _activityThreshold &&
           nowMs - _lastSegmentBumpMs >= _activityBumpIntervalMs) {
@@ -738,7 +803,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       }
 
       // Mic input-level meter + dead-mic warning (mic channel only, ~8 Hz.
-      if (!isSystem && nowMs - _lastLevelPushMs >= 120) {
+      if (ref.mounted && !isSystem && nowMs - _lastLevelPushMs >= 120) {
         _lastLevelPushMs = nowMs;
         final warning = _micHealth.micSilentWhileActive;
         if (state.isRecording &&

@@ -37,28 +37,46 @@ class _FakeController extends PlatformInAppWebViewController {
     : super.implementation(
         const PlatformInAppWebViewControllerCreationParams(id: 0),
       );
+
+  final List<String> loadedUrls = [];
+
+  @override
+  Future<void> loadUrl({
+    required URLRequest urlRequest,
+    @Deprecated('Use allowingReadAccessTo instead')
+    Uri? iosAllowingReadAccessTo,
+    WebUri? allowingReadAccessTo,
+  }) async {
+    loadedUrls.add(urlRequest.url.toString());
+  }
 }
 
 const _coverKey = Key('cover');
 
 void main() {
   late _FakeInAppWebViewPlatform platform;
-  final controller = InAppWebViewController.fromPlatform(
-    platform: _FakeController(),
-  );
+  late _FakeController fakeController;
+  late InAppWebViewController controller;
 
   setUp(() {
     platform = _FakeInAppWebViewPlatform();
+    fakeController = _FakeController();
+    controller = InAppWebViewController.fromPlatform(platform: fakeController);
     InAppWebViewPlatform.instance = platform;
   });
 
-  Future<void> pumpWebView(WidgetTester tester) async {
+  Future<void> pumpWebView(
+    WidgetTester tester, {
+    String url = 'http://127.0.0.1:1/proxy/vscode/sid/',
+    bool forceCovered = false,
+  }) async {
     await tester.pumpWidget(
-      const Directionality(
+      Directionality(
         textDirection: TextDirection.ltr,
         child: CodeServerWebView(
-          url: 'http://127.0.0.1:1/proxy/vscode/sid/',
-          cover: SizedBox(key: _coverKey),
+          url: url,
+          cover: const SizedBox(key: _coverKey),
+          forceCovered: forceCovered,
         ),
       ),
     );
@@ -132,5 +150,40 @@ void main() {
 
     await tester.pump(const Duration(seconds: 1));
     expect(find.byKey(_coverKey), findsNothing);
+  });
+
+  testWidgets('changing url navigates in-place and re-covers until ready', (
+    tester,
+  ) async {
+    await pumpWebView(tester);
+    platform.params!.onWebViewCreated!(controller);
+    log(codeServerEditorReadyMarker);
+    await tester.pump();
+    expect(find.byKey(_coverKey), findsNothing);
+
+    await pumpWebView(
+      tester,
+      url: 'http://127.0.0.1:1/proxy/vscode/sid/?folder=%2Fw2',
+    );
+    expect(find.byKey(_coverKey), findsOneWidget);
+    expect(fakeController.loadedUrls, [
+      'http://127.0.0.1:1/proxy/vscode/sid/?folder=%2Fw2',
+    ]);
+
+    log(codeServerEditorReadyMarker);
+    await tester.pump();
+    expect(find.byKey(_coverKey), findsNothing);
+  });
+
+  testWidgets('forceCovered keeps the cover visible even after ready', (
+    tester,
+  ) async {
+    await pumpWebView(tester);
+    log(codeServerEditorReadyMarker);
+    await tester.pump();
+    expect(find.byKey(_coverKey), findsNothing);
+
+    await pumpWebView(tester, forceCovered: true);
+    expect(find.byKey(_coverKey), findsOneWidget);
   });
 }

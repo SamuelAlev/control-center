@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 import '../../../helpers/test_wrap.dart';
 
@@ -47,5 +48,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(received, {'shown': 1, 'hidden': 0});
+  });
+
+  testWidgets('does not mount DropMonitor or DropRegion on macOS', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    await tester.pumpWidget(
+      testWrap(
+        ComposerDropTarget(
+          onDrop: (_) async {},
+          child: const SizedBox(width: 200, height: 100),
+        ),
+      ),
+    );
+
+    expect(find.byType(DropMonitor), findsNothing);
+    expect(find.byType(DropRegion), findsNothing);
+  });
+
+  testWidgets('mounts DropMonitor and DropRegion on Windows', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    await tester.pumpWidget(
+      testWrap(
+        ComposerDropTarget(
+          onDrop: (_) async {},
+          child: const SizedBox(width: 200, height: 100),
+        ),
+      ),
+    );
+
+    expect(find.byType(DropMonitor), findsOneWidget);
+    expect(find.byType(DropRegion), findsOneWidget);
   });
 }

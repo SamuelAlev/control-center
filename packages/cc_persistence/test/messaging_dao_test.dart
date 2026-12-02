@@ -156,10 +156,13 @@ void main() {
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-1',
-          spaceId: 'ch-cascade',
-          principalId: 'agent-1',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-cascade',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-1',
         ),
       );
       await seedConv('ch-cascade');
@@ -199,17 +202,23 @@ void main() {
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-a',
-          spaceId: 'ch-p',
-          principalId: 'agent-a',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-p',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-a',
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-b',
-          spaceId: 'ch-p',
-          principalId: 'agent-b',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-p',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-b',
         ),
       );
 
@@ -227,17 +236,23 @@ void main() {
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-d',
-          spaceId: 'ch-dup',
-          principalId: 'agent-d',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-dup',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-d',
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-d',
-          spaceId: 'ch-dup',
-          principalId: 'agent-d',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-dup',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-d',
         ),
       );
 
@@ -255,16 +270,19 @@ void main() {
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-1',
-          spaceId: 'ch-gp',
-          principalId: 'a1',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-gp',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'a1',
         ),
       );
 
       final pts = await db.messagingDao.getParticipants('ch-gp');
       expect(pts.length, 1);
-      expect(pts.first.principalId, 'a1');
+      expect(pts.first.subjectId, 'a1');
     });
 
     test('removeParticipant deletes participant', () async {
@@ -277,10 +295,13 @@ void main() {
         ),
       );
       await db.messagingDao.insertParticipant(
-        SpaceParticipantsTableCompanion.insert(
-          id: 'cp-x',
-          spaceId: 'ch-rm',
-          principalId: 'agent-x',
+        RebacTuplesTableCompanion.insert(
+          workspaceId: 'test-workspace',
+          objectType: 'space',
+          objectId: 'ch-rm',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-x',
         ),
       );
 

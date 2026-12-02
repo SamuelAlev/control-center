@@ -21,15 +21,6 @@ class SpacesTable extends Table {
   /// Updated at.
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
-  /// Conversation mode. Stored as the `name` of the `Mode` enum
-  /// (`chat`, `review`, `plan`, `orchestrate`). Defaults to `chat`.
-  TextColumn get mode => text()
-      .check(
-        // ignore: recursive_getters
-        mode.isIn(SpacesStoredValues.spaceMode),
-      )
-      .withDefault(const Constant('chat'))();
-
   /// Owning pipeline run when this conversation was spawned by a pipeline
   /// step. Non-null ⇒ pipeline-managed: hidden from the sidebar, surfaced only
   /// from the pipeline run / step detail. Null for user-facing conversations.
@@ -88,6 +79,11 @@ class SpacesTable extends Table {
   /// the archived-spaces dialog. Archiving deletes nothing — messages,
   /// participants and worktrees all survive.
   DateTimeColumn get archivedAt => dateTime().nullable()();
+
+  /// Whether this space is permanently hidden from user-facing space lists
+  /// and navigation (e.g. background PR review spaces whose conversations are
+  /// surfaced inline in the pipeline node sidebar / PR review tab).
+  BoolColumn get isHidden => boolean().withDefault(const Constant(false))();
 
   @override
   String get tableName => 'spaces';

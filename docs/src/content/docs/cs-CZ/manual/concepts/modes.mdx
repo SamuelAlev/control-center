@@ -1,13 +1,13 @@
 ---
 title: Režimy
-description: Proč režim nese prostor a ne agent, co každý ze čtyř režimů zaručuje a kde je ta záruka strukturální, ne jen v promptu.
+description: Proč režim nese konverzaci a ne agent, co každý ze čtyř režimů zaručuje a kde je ta záruka strukturální, ne jen v promptu.
 slug: cs-CZ/prirucka/koncepty/rezimy
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Co je režim
 
-Režim je vlastnost **prostoru**, uložená jako jeden sloupec na řádku prostoru. Sdílí ho každá konverzace v prostoru, vlákna v to počítaje — vlákno dědí režim svého prostoru jako každá jiná konverzace. Stejný agent proto může být ve stejnou chvíli v různých režimech v různých prostorech a přepnutí režimu prostoru změní, co se stane v dalším tahu, aniž by se sáhalo na agenta.
+Režim je vlastnost **konverzace**, uložená jako jeden sloupec na řádku konverzace. Konverzace prostoru sdílejí jeho worktree, a přesto mohou být v různých režimech: konverzace v režimu Review u pull requestu zůstávají jen pro čtení, zatímco konverzace, která opravuje jejich zjištění, může upravovat, commitovat a pushovat. Vlákno začíná ve stejném režimu jako konverzace, ze které vzniklo, a fork si zachovává režim svého zdroje. Stejný agent proto může být ve stejnou chvíli v různých režimech v různých konverzacích a přepnutí režimu konverzace změní, co se stane v jejím dalším tahu, aniž by se sáhalo na agenta nebo na konverzace vedle ní.
 
 Jsou přesně čtyři: `chat`, `review`, `plan`, `orchestrate`. Samotný enum žádnou politiku nenese. Všechno, co režim zaručuje, je deklarované jednou, v **profilu schopností**, a z něj každá vrstva vynucení promítá:
 
@@ -31,21 +31,21 @@ Pozor na popisek: v composeru se režim ukazuje jako **„Agent“**, ne jako �
 
 Režim Plan udělá worktree jen pro čtení a z plochy úplně sundá nástroje pro zápis, takže omezení je ve struktuře, ne v pokynu. Agent čte, hledá a zkoumá a doručí přesně jednu věc: volání `submit_plan` s typovaným grafem závislostí — cíl plus uzly s klíči, názvy, popisy a klíči uzlů, na kterých každý závisí.
 
-Plán se v konverzaci vykreslí jako kompaktní řádek a vedle něj otevře Plan Studio na záložce. Schválení zkompiluje graf do orchetrace, spustí vygenerovanou práci a prostor, ve kterém plán vznikl, přepne zpět do režimu agenta.
+Plán se v konverzaci vykreslí jako kompaktní řádek a vedle něj otevře Plan Studio na záložce. Schválení zkompiluje graf do orchetrace, spustí vygenerovanou práci a konverzace, ve které plán vznikl, přepne zpět do režimu agenta.
 
-Když běh v režimu Plan skončí, aniž by kdy zavolal `submit_plan`, smyčka nejdřív vloží pobídku: plán neexistuje, dokud to volání neuspěje. Pobídka výslovně povoluje poctivý odchod „tady plán není potřeba“, protože režim Plan je nastavení prostoru a obyčejná otázka položená uvnitř něj nemá vynutit vymyšlený plán.
+Když běh v režimu Plan skončí, aniž by kdy zavolal `submit_plan`, smyčka nejdřív vloží pobídku: plán neexistuje, dokud to volání neuspěje. Pobídka výslovně povoluje poctivý odchod „tady plán není potřeba“, protože režim Plan je nastavení konverzace a obyčejná otázka položená uvnitř něj nemá vynutit vymyšlený plán.
 
 :::note[Nesplněný kontrakt není neúspěšný běh]
 Běh, který skončí bez plánu, se pořád zapíše se stavem `completed` — proces skončil čistě. Pravdu nese liveness běhu (`empty`), rodina chyby (`silentRun`) a souhrn, který pojmenuje, co nevzniklo. Viz [Životní cyklus odeslání agenta](/cs-CZ/prirucka/koncepty/zivotni-cyklus-odeslani/).
 :::
 
-Druhá, oddělená cesta ven je `exit_plan_mode`. Je to tvrdá brána schválení, ne výstupní sloveso — agent, který ho zavolá místo `submit_plan`, nic nedodal. První volání otevře trvalé schválení `plan_exit` a vrátí `pending` a prostor zůstane jen pro čtení; opakovaná volání zůstanou `pending` a druhou bránu neotevřou. Teprve když je schválení udělené, další volání přepne prostor na chat. Zamítnutí nechá agenta otevřít novou žádost o upravený plán.
+Druhá, oddělená cesta ven je `exit_plan_mode`. Je to tvrdá brána schválení, ne výstupní sloveso — agent, který ho zavolá místo `submit_plan`, nic nedodal. První volání otevře trvalé schválení `plan_exit` a vrátí `pending` a konverzace zůstane jen pro čtení; opakovaná volání zůstanou `pending` a druhou bránu neotevřou. Teprve když je schválení udělené, další volání přepne konverzaci na chat. Zamítnutí nechá agenta otevřít novou žádost o upravený plán.
 
 Sám režim Plan opustíš přepnutím rozbalovací nabídky v composeru (nebo Shift+Tab). O `exit_plan_mode` rozhoduje běh agenta nástrojem MCP `decide_approval`. Řádky „schválení agenta“ v Doručené poště jsou něco jiného: potvrzovací výzvy z běžícího agenta, na každý tah zvlášť.
 
 ### Review — jen pro čtení, bez kontraktu
 
-Režim Review je na kontrolu PR. Worktree je jen pro čtení, plocha nástrojů je zastropovaná pod úrovní provedení a platí sestavený seznam povolených nástrojů pro kontrolu, tickety a komunikaci. Prostor otevřený pro pull request vznikne v režimu review automaticky.
+Režim Review je na kontrolu PR. Worktree je jen pro čtení, plocha nástrojů je zastropovaná pod úrovní provedení a platí sestavený seznam povolených nástrojů pro kontrolu, tickety a komunikaci. Prostor otevřený pro pull request začíná se svou trvalou konverzací v režimu review a v režimu review se otevírají i konverzace revizorů. Konverzace, které mění pull request (opravují zjištění, řeší konflikty při sloučení), se otevírají v režimu agenta.
 
 Výstupem agenta jsou strukturovaná zjištění — **uzly kontroly** — a po finalizaci kontroly **verdikt**. Uzel nese druh (`bug`, `suggestion`, `recommendation`, `question` nebo `ticket`), prioritu od P0 (blokuje vydání) po P3 (drobnost), vlastní odhad jistoty, volitelnou kotvu (soubor plus rozsah řádků; poznámky k celému repozitáři žádnou nemají) a stav životního cyklu, který přejde z `open` na `consensusReady`, jakmile ho potvrdí kolega, autor nikdy. Zjištění, kterému chybí priorita nebo jistota, nebo je mimo rozsah, se na hranici čtení zahodí, aby verdikt neznečistilo.
 
@@ -69,11 +69,11 @@ Z návrhu se nic nespustí, dokud ho neschválíš. Po schválení deterministic
 
 ## Volba a změna režimu
 
-Rozbalovací nabídka režimu v composeru nabízí **tři** možnosti: Agent (chat), Plan a Orchestrate. `review` **nejde vybrat** — nastaví ho systém, když vznikne prostor kontroly PR, a kroky pipeline.
+Rozbalovací nabídka režimu v composeru nabízí **tři** možnosti: Agent (chat), Plan a Orchestrate. `review` **nejde vybrat** — nastaví ho systém, u konverzací kontroly PR a v krocích pipeline. Konverzace, kterou otevřeš sám, začíná v režimu Agent.
 
-Uzel pipeline, který **otevírá prostor**, umí režim toho prostoru připnout klíčem `extras['mode']` (`chat`, `review` nebo `plan`). Shoda klíče je přesná: jakékoli jiné znění, včetně `orchestrate`, se potichu ignoruje a prostor dostane výchozí hodnotu těla (`review` na těle create-space). Krok agenta vstoupí do prostoru, který nezaložil, a oprávnění mu znovu nenastaví.
+Uzel pipeline nastaví režim klíčem `extras['mode']` (`chat`, `review` nebo `plan`). Shoda klíče je přesná: jakékoli jiné znění, včetně `orchestrate`, se potichu ignoruje. U uzlu, který **otevírá prostor**, klíč určí režim trvalé konverzace toho prostoru a každé konverzace, kterou krok téhož běhu v tom prostoru otevře bez vlastního režimu; když uzel režim nejmenuje, je to `review`. U kroku agenta klíč určí režim konverzace, kterou krok otevře, takže jeden prostor může obsahovat konverzaci pro výzkum jen pro čtení vedle konverzace, která může zapisovat. Krok, který otevře konverzaci v prostoru, jenž jeho běh neotevřel (například v prostoru pull requestu), dostane `review`, pokud režim nejmenuje. Krok, který zapisuje do konverzace, kterou neotevřel, režim té konverzace nemění. Opakované spuštění, které znovu použije konverzaci kroku, ji vrátí na režim kroku.
 
-Samotné rozlišení je prosté. Dispečer čte sloupec `mode` prostoru; odeslání bez prostoru — one-shot, volání z CLI, nebo id prostoru z jiného pracovního prostoru, které v databázovém souboru tohoto pracovního prostoru prostě není — se rozliší na `chat`. Změna režimu platí od dalšího tahu.
+Samotné rozlišení je prosté. Dispečer čte sloupec `mode` konverzace běhu; odeslání bez konverzace — one-shot, volání z CLI, nebo id konverzace z jiného pracovního prostoru, které v databázovém souboru tohoto pracovního prostoru prostě není — se rozliší na `chat`. Změna režimu platí od dalšího tahu.
 
 ## Kde záruka skutečně drží
 

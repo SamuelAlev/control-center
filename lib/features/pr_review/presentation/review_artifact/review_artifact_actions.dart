@@ -64,12 +64,10 @@ class _ReviewArtifactActionsState extends ConsumerState<ReviewArtifactActions> {
         // rarely do — so it submitted a verdict with nothing under it and read
         // as a button that had done nothing.
         'selection': 'all_open',
-        // Let the gravity of the findings pick the GitHub event: block →
-        // REQUEST_CHANGES, hold → COMMENT, ship → APPROVE. The conservative
-        // default existed so a review could not approve under the OPERATOR's
-        // name; it now goes out under the app's, which is the identity that
-        // actually formed the opinion.
-        'approve_on_ship': true,
+        // The server lets the gravity of the findings pick the GitHub event
+        // (block → REQUEST_CHANGES, otherwise COMMENT) and posts it under the
+        // app's name, the identity that actually formed the opinion. So it
+        // never approves: that stays the person's own act on the pull request.
       });
       if (!mounted) {
         return;
@@ -100,7 +98,11 @@ class _ReviewArtifactActionsState extends ConsumerState<ReviewArtifactActions> {
     );
     final findings = ref.watch(reviewArtifactFindingsProvider(widget.spaceId));
     final openFindings = findings
-        .where((f) => f.payload.status != ReviewNodeStatus.dismissed)
+        .where(
+          (f) =>
+              f.payload.status == ReviewNodeStatus.open ||
+              f.payload.status == ReviewNodeStatus.consensusReady,
+        )
         .length;
     final canPublish =
         assoc != null &&

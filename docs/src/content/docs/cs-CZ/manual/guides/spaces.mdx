@@ -1,8 +1,8 @@
 ---
 title: Používejte prostory
-description: Založ prostory, nastav jim režim, spravuj účastníky a autonomii a otevírej konverzace a vlákna.
+description: Založ prostory, nastav režim konverzace, spravuj účastníky a autonomii a otevírej konverzace a vlákna.
 slug: cs-CZ/prirucka/navody/prostory
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Tenhle návod ukáže, jak používat prostory. **Prostor** je plocha pro zprávy v
@@ -49,9 +49,9 @@ composeru na kteroukoli z nich dosáhneš přes `/skill:<repo>:<name>`. Viz
 Plocha žije na `/workspaces/<id>/spaces` a jeden prostor na
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Nastav režim prostoru
+## Nastav režim konverzace
 
-Nový prostor začíná ve výchozím režimu. Změníš ho v **rozbalovací nabídce
+Nová konverzace začíná ve výchozím režimu. Změníš ho v **rozbalovací nabídce
 režimu** úplně vlevo na liště composeru, ne v dialogu vytvoření (ten pole
 režimu nemá) a ne v záhlaví prostoru.
 
@@ -63,12 +63,10 @@ režimu nemá) a ne v záhlaví prostoru.
 
 Shift+Tab přepíná mezi režimem Plan a režimem agenta, aniž bys otevřel nabídku.
 
-Čtvrtý režim, **review**, existuje, ale v nabídce není. Na prostory kontroly
+Čtvrtý režim, **review**, existuje, ale v nabídce není. Na konverzace kontroly
 PR se nasadí automaticky.
 
-Režim je uložený na prostoru, takže stejný agent může být v jednom prostoru v
-režimu Plan a v jiném v režimu agenta. Každá konverzace v prostoru sdílí jeho
-režim.
+Režim je uložený na konverzaci, takže stejný agent může být v jedné konverzaci v režimu Plan a v jiné konverzaci téhož prostoru v režimu agenta. Rozbalovací nabídka mění jen konverzaci, v jejímž composeru jsi.
 
 :::caution[Sleduj odznak vynucení]
 Odznak se objeví vedle rozbalovací nabídky režimu, když agenti prostoru běží na
@@ -111,8 +109,8 @@ nabídce nové záložky editoru a založí nepojmenovanou konverzaci bez výzvy
 názvu. Agent Content synthesizer ji pojmenuje podle první zprávy. Použij ji na paralelní
 práci se stejným agentem a stejným worktree.
 
-Každá konverzace si drží vlastní historii zpráv a relace agenta a přitom sdílí
-worktree prostoru i jeho režim. Zavření záložky ji schová. **Archivovat
+Každá konverzace si drží vlastní historii zpráv, relace agenta a režim, a přitom sdílí
+worktree prostoru. Zavření záložky ji schová. **Archivovat
 konverzaci** (řádek v postranním panelu nebo kontextová nabídka záložky chatu)
 archivuje jen tu konverzaci.
 

@@ -55,6 +55,7 @@ class ContextInspectionService {
     required this._modeResolver,
     required this._filesystem,
     required this._mcpRegistry,
+    required this._mcpServers,
     required this._fileSearch,
     required this._codeRunnerAvailability,
     required this._codeModeLimits,
@@ -74,6 +75,11 @@ class ContextInspectionService {
   final ModeResolver _modeResolver;
   final WorkspaceFilesystemPort _filesystem;
   final McpToolRegistry _mcpRegistry;
+
+  /// The configured MCP servers a run nobody started may call in a
+  /// workspace (the servers open to every member): the inspection knows no
+  /// requesting human, so it shows the tools such a run would get.
+  final Future<McpServerGrant> Function(String workspaceId) _mcpServers;
   final FileSearchPort _fileSearch;
 
   /// Whether this server runs scripts, with a reason fit for a client when
@@ -158,7 +164,7 @@ class ContextInspectionService {
 
     final mode = await _modeResolver.resolveForConversation(
       workspaceId,
-      spaceId,
+      conversationId,
     );
     final slug = agentSlugFor(agent, agentId);
 
@@ -224,6 +230,7 @@ class ContextInspectionService {
       confirmationPort: _confirmationPort,
       fileSearch: _fileSearch,
       mcpRegistry: _mcpRegistry,
+      mcpServers: await _mcpServers(workspaceId),
       protectedPaths: _protectedPathsResolver == null
           ? null
           : () => _protectedPathsResolver(workspaceId),

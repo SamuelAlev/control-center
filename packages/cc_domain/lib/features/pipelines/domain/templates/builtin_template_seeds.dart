@@ -56,6 +56,13 @@ class BuiltInBodyKeys {
   /// of it — that stays the human's press. See `registerPrReviewBodies`.
   static const String prReviewFinalize = 'prReview.finalize';
 
+  /// Prepares the PR review context before specialist reviewers fan out:
+  /// computes cohorts & deterministic axes, loads `REVIEW.md` + path-scoped
+  /// guidelines, resolves incremental diff scope vs prior snapshots, builds a
+  /// compact context pack, runs deterministic static diff rules, and computes
+  /// path-aware specialist routing levels. See `registerPrReviewBodies`.
+  static const String prReviewPrepareContext = 'prReview.prepareContext';
+
   /// The named conversation the `pr_review` pipeline's consolidate step runs
   /// in — one stream beside each reviewer's, holding the walkthrough artifact
   /// and the finalizer's `review_summary`. Shared with `finalizeReviewFn`
@@ -67,6 +74,9 @@ class BuiltInBodyKeys {
 
   /// Posts a message to a messaging space via MessagingPort.
   static const String messagingPostSpace = 'messaging.postSpace';
+
+  /// Emits an explicit user-facing notification when the step finishes.
+  static const String notify = 'pipeline.notify';
 
   /// Conditional / switch routing node. Evaluates a comparison or a switch on
   /// a state key and returns a router key (`StepResult.route`). Edges out of
@@ -314,6 +324,11 @@ const String kPipelineSpaceStateKey = 'pipeline_space_id';
 /// whose agents each open their own.
 const String kPipelineConversationStateKey = 'pipeline_conversation_id';
 
+/// The state key the [BuiltInBodyKeys.createSpace] node writes its mode under
+/// (`Mode.name`): the mode the streams this run opens in its room work under,
+/// unless the step that opens one states its own (`extras['mode']`).
+const String kPipelineSpaceModeStateKey = 'pipeline_space_mode';
+
 /// The id of the space node every agent-bearing built-in opens with.
 const String _spaceStepId = 'space';
 
@@ -542,9 +557,9 @@ const String _reviewerFilingBrief =
     '\n\nRead the change in the checked-out worktree with `read` / `bash` '
     '(`git diff`, `git show`).\n'
     'Before you flag anything:\n'
-    '- use `code_impact` / `code_callers` to gauge a changed symbol\'s '
-    'cross-file blast radius, so severity reflects reach rather than '
-    'line count.\n'
+    '- use `search_code`, `code_impact` and `code_callers` on the indexed '
+    'branch to gauge a changed symbol\'s cross-file blast radius and callers, '
+    'so severity reflects reach rather than line count.\n'
     '- use `search_memory` (domain `review-suppressions`) to avoid '
     're-flagging a pattern the team has already dismissed.\n\n'
     'Record EVERY finding with `add_review_node`, always with `file_path` + '
@@ -616,13 +631,17 @@ PipelineDefinition _prReviewSeed({
   required BuiltInAgentIds agentIds,
 }) {
   const setupId = 'setup';
+  const indexBranchId = 'index_branch';
+  const prepareContextId = 'prepare_context';
   const qaId = 'qa_review';
   const archId = 'architect_review';
   const engId = 'engineer_review';
   const securityId = 'security_review';
   const perfId = 'perf_review';
+  const verifyId = 'verify_findings';
   const consolidateId = 'consolidate';
   const finalizeId = 'finalize';
+  const notifyId = 'notify';
 
   // What a reviewer's output key holds when its level gate kept it from
   // running. The consolidation prompt interpolates every reviewer's key, and an
@@ -638,6 +657,7 @@ PipelineDefinition _prReviewSeed({
     required String prompt,
     required double x,
     required double y,
+    String? gateKey,
     List<Object?>? levels,
   }) {
     return PipelineStepDefinition(
@@ -645,41 +665,42 @@ PipelineDefinition _prReviewSeed({
       kind: StepKind.listen,
       bodyKey: BuiltInBodyKeys.promptAgent,
       triggers: const [
-        StepTrigger(sourceStepIds: [setupId]),
+        StepTrigger(sourceStepIds: [prepareContextId]),
       ],
       config: PipelineNodeConfig(
         agentId: agentId,
         inputKeys: const [
           'review_space_id',
+          'review_scope_brief',
+          'review_context_pack',
           'pr_title',
           'pr_body',
           'head_ref',
           'repo_full_name',
           'pr_number',
         ],
-        // Every reviewer works in the PR's ONE space (ensured by [setupId]),
-        // each in its own named stream. The space is linked to the pull
-        // request, so its single checkout is the repo under review at the PR
-        // head — which is why these nodes carry no `repoIds`: the repo scope is
-        // the space's, not the step's, and a per-step room would clone the
-        // whole workspace once per reviewer.
+        // Every reviewer works in the PR's ONE hidden space (ensured by
+        // [setupId]), each in its own named stream. The space is linked to the
+        // pull request, so its single checkout is the repo under review at the
+        // PR head — which is why these nodes carry no `repoIds`: the repo scope
+        // is the space's, not the step's.
         extras: {
           'spaceId': '{{review_space_id}}',
           'conversationTitle': label,
-          // Absent for reviewers that run at every level. A gate is declared
-          // with `null` in its allow-list wherever the level may legitimately
-          // be missing (runs started before levels existed, manual canvas
-          // runs), which is what keeps those runs behaving as balanced.
           if (levels != null)
             'runWhen': {
-              'key': kReviewLevelStateKey,
+              'key': gateKey ?? kReviewLevelStateKey,
               'in': levels,
               'skippedOutput': notRunAtThisLevel,
             },
         },
         outputKey: '${stepId}_findings',
         label: label,
-        prompt: prompt + _reviewerFilingBrief,
+        prompt:
+            '$prompt\n\n'
+            '{{review_scope_brief}}\n\n'
+            '{{review_context_pack}}'
+            '$_reviewerFilingBrief',
       ),
       x: x,
       y: y,
@@ -700,13 +721,49 @@ PipelineDefinition _prReviewSeed({
           'pr_title',
         ],
         outputKey: 'review_space_id',
-        // `pr: true` resolves the pull request's OWN room — the same one the PR
-        // page opens — so its single checkout is the repo under review at the
-        // PR head. The node also normalizes the review level into run state,
-        // which the reviewer gates and the finalizer both read.
-        extras: {'pr': true},
+        // `pr: true` resolves the pull request's OWN hidden room so its single
+        // worktree is the repo under review at the PR head.
+        extras: {'pr': true, 'hidden': true},
       ),
       x: 0,
+      y: 120,
+    ),
+    PipelineStepDefinition(
+      id: indexBranchId,
+      kind: StepKind.listen,
+      bodyKey: BuiltInBodyKeys.indexCode,
+      triggers: const [
+        StepTrigger(sourceStepIds: [setupId]),
+      ],
+      config: const PipelineNodeConfig(
+        label: 'Index PR branch',
+        inputKeys: ['review_space_id', 'repo_id'],
+        outputKey: 'index_summary',
+        extras: {'spaceId': '{{review_space_id}}', 'bestEffort': true},
+      ),
+      x: 260,
+      y: 120,
+    ),
+    PipelineStepDefinition(
+      id: prepareContextId,
+      kind: StepKind.listen,
+      bodyKey: BuiltInBodyKeys.prReviewPrepareContext,
+      triggers: const [
+        StepTrigger(sourceStepIds: [indexBranchId]),
+      ],
+      config: const PipelineNodeConfig(
+        label: 'Prepare review context',
+        inputKeys: [
+          'review_space_id',
+          'repo_full_name',
+          'pr_number',
+          'pr_external_id',
+          'head_sha',
+          kReviewLevelStateKey,
+        ],
+        outputKey: 'review_context_pack',
+      ),
+      x: 520,
       y: 120,
     ),
     // The engineer reviewer is ungated: it is the one pass every level runs,
@@ -719,13 +776,14 @@ PipelineDefinition _prReviewSeed({
           'You are the engineer reviewer. PR #{{pr_number}} — {{pr_title}} is '
           'checked out at the PR head in `$_worktreeHint`.\n\n'
           'Focus on implementation details, correctness and obvious bugs.',
-      x: 280,
+      x: 780,
       y: 120,
     ),
     reviewer(
       stepId: qaId,
       agentId: agentIds.qa,
       label: 'QA review',
+      gateKey: 'qa_review_level',
       levels: const ['balanced', 'thorough', null],
       prompt:
           'You are a QA reviewer. PR #{{pr_number}} — {{pr_title}} is checked '
@@ -734,13 +792,14 @@ PipelineDefinition _prReviewSeed({
           '- whether the change is covered by tests, missing edge-case '
           'tests and brittle assertions.\n'
           '- regression risk in adjacent code paths.',
-      x: 280,
+      x: 780,
       y: 0,
     ),
     reviewer(
       stepId: archId,
       agentId: agentIds.architect,
       label: 'Architect review',
+      gateKey: 'architect_review_level',
       levels: const ['balanced', 'thorough', null],
       prompt:
           'You are an architecture reviewer. PR #{{pr_number}} — {{pr_title}} '
@@ -748,17 +807,16 @@ PipelineDefinition _prReviewSeed({
           'Focus on code quality, layering boundaries, dead/duplicated '
           'code and missed reuse opportunities. Call out anything that '
           'violates existing patterns in the repo.',
-      x: 280,
+      x: 780,
       y: 240,
     ),
-    // Specialists, thorough only. They share the architect/engineer agents
-    // rather than introducing new seeded ones — the specialism is the brief,
-    // and an agent per axis would be five more rows in every workspace for no
-    // additional capability.
+    // Specialists: active at `thorough` OR auto-elevated on `balanced` by
+    // `prepare_context` when changed paths touch security/performance hotspots.
     reviewer(
       stepId: securityId,
       agentId: agentIds.architect,
       label: 'Security review',
+      gateKey: 'security_review_level',
       levels: const ['thorough'],
       prompt:
           'You are a security reviewer. PR #{{pr_number}} — {{pr_title}} is '
@@ -771,13 +829,14 @@ PipelineDefinition _prReviewSeed({
           'proving the caller owns it\n'
           '- dependency changes (pubspec.lock, Cargo.lock, package-lock.json)\n'
           '- input validation gaps on anything crossing a trust boundary.',
-      x: 280,
+      x: 780,
       y: 360,
     ),
     reviewer(
       stepId: perfId,
       agentId: agentIds.engineer,
       label: 'Performance review',
+      gateKey: 'perf_review_level',
       levels: const ['thorough'],
       prompt:
           'You are a performance reviewer. PR #{{pr_number}} — {{pr_title}} is '
@@ -791,11 +850,11 @@ PipelineDefinition _prReviewSeed({
           'Quantify when you can: "per row" and "once per request" are '
           'different findings, and the number is what makes the severity '
           'defensible.',
-      x: 280,
+      x: 780,
       y: 480,
     ),
     PipelineStepDefinition(
-      id: consolidateId,
+      id: verifyId,
       kind: StepKind.join,
       bodyKey: BuiltInBodyKeys.promptAgent,
       triggers: const [
@@ -803,7 +862,7 @@ PipelineDefinition _prReviewSeed({
       ],
       waitForStepIds: const [qaId, archId, engId, securityId, perfId],
       config: PipelineNodeConfig(
-        agentId: agentIds.ceo,
+        agentId: agentIds.architect,
         inputKeys: const [
           'qa_review_findings',
           'architect_review_findings',
@@ -814,17 +873,48 @@ PipelineDefinition _prReviewSeed({
           'pr_title',
           'pr_number',
         ],
-        // Same room, same checkout — but its OWN named stream, beside one per
-        // reviewer, not the space's standing conversation: a pipeline-made
-        // space holds exactly the streams the pipeline opened (one per
-        // reviewer + this one) and no "main" one. Two properties make that
-        // safe:
-        //
-        //  - the review tab discovers the published walkthrough SPACE-WIDE
-        //    (`workProduct.watchForSpace` with no conversation id scans every
-        //    stream in the room), so the report is found wherever it lands;
-        //  - `reuseExisting` keys the stream on its title, so a rerun
-        //    continues the thread the last attempt wrote in.
+        extras: const {
+          'spaceId': '{{review_space_id}}',
+          'conversationTitle': 'Verify findings',
+        },
+        outputKey: 'verification_summary',
+        label: 'Verify findings',
+        prompt:
+            'You are the adversarial review verifier for PR #{{pr_number}} — '
+            '{{pr_title}} in `$_worktreeHint`.\n\n'
+            'Read every open `review_node` filed in space `{{review_space_id}}` '
+            '(via `get_messages`) and check each claim against the actual code '
+            'and callers (`read`, `search_code`, `code_callers`).\n\n'
+            'For any false positive, hallucinated file/line, already-handled '
+            'guard/test, or broken `fix_diff` / `fix_suggestion`, dismiss ONLY '
+            'that node via `dismiss_review_node` with `reason` prefixed by '
+            '`[verifier] ` explaining what the code actually does.\n\n'
+            'Do NOT file new findings here. Return a brief bulleted summary of '
+            'confirmed vs `[verifier]`-dismissed findings.',
+      ),
+      x: 1040,
+      y: 120,
+    ),
+    PipelineStepDefinition(
+      id: consolidateId,
+      kind: StepKind.listen,
+      bodyKey: BuiltInBodyKeys.promptAgent,
+      triggers: const [
+        StepTrigger(sourceStepIds: [verifyId]),
+      ],
+      config: PipelineNodeConfig(
+        agentId: agentIds.ceo,
+        inputKeys: const [
+          'qa_review_findings',
+          'architect_review_findings',
+          'engineer_review_findings',
+          'security_review_findings',
+          'perf_review_findings',
+          'verification_summary',
+          'review_space_id',
+          'pr_title',
+          'pr_number',
+        ],
         extras: const {
           'spaceId': '{{review_space_id}}',
           'conversationTitle':
@@ -835,6 +925,7 @@ PipelineDefinition _prReviewSeed({
         prompt:
             'You are the lead reviewer. Write the walkthrough for PR '
             '#{{pr_number}} — {{pr_title}} from the specialist findings below.\n\n'
+            '## Verification\n{{verification_summary}}\n\n'
             '## QA\n{{qa_review_findings}}\n\n'
             '## Architecture\n{{architect_review_findings}}\n\n'
             '## Engineering\n{{engineer_review_findings}}\n\n'
@@ -850,16 +941,23 @@ PipelineDefinition _prReviewSeed({
             '- A short narrative per area of the change — what moved, and why '
             'it matters. Group by concern, not by file: twelve localization '
             'files that all gained the same key are ONE line, not twelve.\n'
+            '- Several specialists reviewed the same diff in parallel with '
+            'overlapping remits. When two or more sections flag the same '
+            'issue or concern, merge them into ONE point in the narrative '
+            'and risks — never repeat the same concern under multiple '
+            'headings or bullets.\n'
             '- Cross-cutting risks worth flagging above the per-finding '
             'detail, if any.\n'
             '- When the change alters how components talk to each other '
             '(a new call path, an async flow, an event sequence), include ONE '
             '```mermaid `sequenceDiagram` showing it. Skip the diagram when '
             'the change is local — a diagram of a rename teaches nothing.\n\n'
-            'Do NOT re-list the individual findings and do NOT restate their '
-            'severities. Each one is already filed as a review node, and the '
-            'verdict, the counts and the finding table are computed from those '
-            '— a hand-written second copy is what drifts from the real one.\n\n'
+            'Do NOT call `add_review_node` and do NOT re-list the individual '
+            'findings or restate their severities. Each specialist has already '
+            'filed its findings as review nodes and duplicates are merged at '
+            'finalization — filing them again here creates duplicate findings, '
+            'and the verdict, counts and finding table are computed from the '
+            'filed nodes so a hand-written second copy drifts.\n\n'
             'Then PUBLISH the walkthrough as an artifact with '
             '`publish_artifact`, titled `Review: PR #{{pr_number}}`, '
             "`artifact_type` `report`. That artifact IS the review's output — "
@@ -870,18 +968,12 @@ PipelineDefinition _prReviewSeed({
             'Finally, return the same walkthrough as GitHub-flavoured '
             'Markdown — it becomes the editorial note on the verdict.',
       ),
-      x: 560,
+      x: 1300,
       y: 120,
     ),
     // Deterministic close-out: the reviewers' `review_node` findings become a
     // verdict + `review_summary`, and the association moves to
-    // `awaiting_approval`. This is what the PR's review tab reads, so without
-    // it a finished run left the tab empty and the Publish button inert.
-    //
-    // NOTE: the former "Post PR comment" step is intentionally gone —
-    // publishing to GitHub is user-gated through `publish_review_to_github`
-    // (the "Publish to GitHub" button), so the pipeline must not post directly
-    // or the review would double-publish.
+    // `awaiting_approval` (or auto-publishes when enabled on the workspace).
     PipelineStepDefinition(
       id: finalizeId,
       kind: StepKind.listen,
@@ -894,15 +986,40 @@ PipelineDefinition _prReviewSeed({
         inputKeys: ['review_space_id', 'consolidated_findings'],
         outputKey: 'review_verdict',
       ),
-      x: 840,
+      x: 1560,
       y: 120,
     ),
     PipelineStepDefinition(
-      id: '$finalizeId\$terminal',
-      kind: StepKind.terminal,
-      bodyKey: '_terminal_$finalizeId',
+      id: notifyId,
+      kind: StepKind.listen,
+      bodyKey: BuiltInBodyKeys.notify,
       triggers: const [
         StepTrigger(sourceStepIds: [finalizeId]),
+      ],
+      config: const PipelineNodeConfig(
+        label: 'Notify review complete',
+        inputKeys: [
+          'pr_number',
+          'pr_title',
+          'repo_full_name',
+          'review_verdict',
+        ],
+        outputKey: 'review_notification',
+        extras: {
+          'title': 'Review ready for PR #{{pr_number}}',
+          'body': '{{pr_title}}',
+          'prTab': 'pr.reviewArtifact',
+        },
+      ),
+      x: 1820,
+      y: 120,
+    ),
+    PipelineStepDefinition(
+      id: '$notifyId\$terminal',
+      kind: StepKind.terminal,
+      bodyKey: '_terminal_$notifyId',
+      triggers: const [
+        StepTrigger(sourceStepIds: [notifyId]),
       ],
     ),
   ];
@@ -912,10 +1029,10 @@ PipelineDefinition _prReviewSeed({
     workspaceId: workspaceId,
     name: 'PR review',
     description:
-        "Opens the pull request's review space (its worktree checked out at "
-        'the PR head), runs the reviewers the workspace review level calls for '
-        '— each in its own stream in that space — and consolidates their '
-        'findings into a walkthrough and a verdict.',
+        "Opens the pull request's hidden review space (worktree checked out at "
+        'the PR head), indexes the branch for semantic search, prepares review '
+        'context, runs specialist reviewers, verifies findings, and consolidates '
+        'a walkthrough and verdict.',
     isBuiltIn: true,
     inputs: [_repoFullNameInput(), _prNumberInput()],
     steps: List.unmodifiable(steps),
@@ -1180,7 +1297,10 @@ PipelineDefinition _crossReviewSeed({
             '## Security\n{{security_review_findings}}\n\n'
             '## Performance\n{{perf_review_findings}}\n\n'
             '## Accessibility\n{{a11y_review_findings}}\n\n'
-            'De-duplicate, group by file, order by severity. Output a '
+            'Merge findings that point to the same defect or adjacent lines in '
+            'the same file into ONE entry — keep the highest severity and '
+            'combine distinct context rather than listing the same issue '
+            'twice. Group by file, order by severity. Output a '
             'GitHub-flavoured Markdown comment body.',
       ),
       x: 560,

@@ -42,6 +42,7 @@ class SpaceFactory {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
     Future<void> Function(Space space)? beforeAnnounce,
   }) async {
     final space = await _repository.createSpace(
@@ -54,6 +55,7 @@ class SpaceFactory {
       kind: kind,
       repoIds: repoIds,
       repoBranches: repoBranches,
+      isHidden: isHidden,
     );
     await beforeAnnounce?.call(space);
     _eventBus?.publish(

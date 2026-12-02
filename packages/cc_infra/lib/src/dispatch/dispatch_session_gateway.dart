@@ -23,6 +23,7 @@ extension _DispatchSessionGateway on DispatchSession {
         : await _writeSignShim(gateway.client);
     final backend = deps.backendRegistry.backendFor(cliName);
     final claudeCli = backend?.transport == AdapterTransport.claudeCli;
+    final personalMcpUserId = await _personalMcpUser();
     final lease = _gatewayLease = await gateway.open(
       AgentRunGrant(
         workspaceId: ws,
@@ -51,7 +52,8 @@ extension _DispatchSessionGateway on DispatchSession {
         readOnlyWorktrees: _readOnlyWorktrees,
         runnerStateDirs: _runnerStateDirs,
         autonomy: _resolveAutonomy,
-        personalMcpUserId: await _personalMcpUser(),
+        personalMcpUserId: personalMcpUserId,
+        mcpServers: await _mcpServers(personalMcpUserId),
         runLogId: hasRunLogRow ? runLogId : null,
       ),
     );

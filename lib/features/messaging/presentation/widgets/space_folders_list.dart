@@ -345,12 +345,52 @@ class _FolderRow extends ConsumerStatefulWidget implements CcFluidHoverTarget {
 class _FolderRowState extends ConsumerState<_FolderRow> {
   bool _hovered = false;
   bool _focused = false;
+  bool _contextMenuOpen = false;
+
+  void _openContextMenu(
+    BuildContext context,
+    Offset position,
+    List<CcMenuItem> items,
+  ) {
+    setState(() => _contextMenuOpen = true);
+    showCcMenuAt(
+      context: context,
+      position: position,
+      items: items,
+      onDismissed: () {
+        if (mounted) {
+          setState(() => _contextMenuOpen = false);
+        }
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final actions = ref.read(spaceFolderActionsProvider(widget.workspaceId));
     final folder = widget.folder;
+    final menuItems = <CcMenuItem>[
+      CcMenuItem(
+        label: l10n.renameSpaceFolder,
+        icon: AppIcons.pencil,
+        onSelected: () => unawaited(_rename(context, actions)),
+      ),
+      const CcMenuItem.divider(),
+      CcMenuItem(
+        label: l10n.deleteSpaceFolder,
+        icon: AppIcons.trash2,
+        destructive: true,
+        onSelected: () => unawaited(
+          showDeleteSpaceFolderDialog(
+            context,
+            ref,
+            workspaceId: widget.workspaceId,
+            folder: folder,
+          ),
+        ),
+      ),
+    ];
     return DragTarget<_SpaceDragData>(
       onWillAcceptWithDetails: (details) =>
           details.data.workspaceId == widget.workspaceId &&
@@ -359,6 +399,7 @@ class _FolderRowState extends ConsumerState<_FolderRow> {
           unawaited(actions.move(details.data.spaceId, folder.id)),
       builder: (context, candidates, _) => DecoratedBox(
         decoration: BoxDecoration(
+          color: _contextMenuOpen ? context.ds.hover : null,
           border: Border.all(
             color: candidates.isEmpty
                 ? const Color(0x00000000)
@@ -372,81 +413,68 @@ class _FolderRowState extends ConsumerState<_FolderRow> {
           child: MouseRegion(
             onEnter: (_) => setState(() => _hovered = true),
             onExit: (_) => setState(() => _hovered = false),
-            child: Stack(
-              children: [
-                CcSidebarItem(
-                  icon: widget.expanded ? AppIcons.folderOpen : AppIcons.folder,
-                  label: folder.name,
-                  // As tall as the space cards it holds.
-                  extent: kCcSidebarItemExtent + 2 * kSpaceSidebarCardInset,
-                  onPressed: widget.onToggle,
-                  badge: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: kSpaceSidebarOverflowSlot,
-                    ),
-                    child: widget.hasSpaces
-                        ? AnimatedRotation(
-                            duration: CcMotion.resolveToggle(
-                              context,
-                              CcMotion.fast,
-                            ),
-                            turns: widget.expanded
-                                ? 0
-                                : Directionality.of(context) ==
-                                      TextDirection.rtl
-                                ? 0.25
-                                : -0.25,
-                            child: Icon(
-                              AppIcons.chevronDown,
-                              size: 14,
-                              color: context.ds.textSecondary,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-                PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  end: kSpaceSidebarPad,
-                  child: Center(
-                    // The row reveals this action, but only the trigger's
-                    // own pointer hover should paint its active wash.
-                    child: CcFluidHover.consumeTappable(
-                      SpaceRowOverflowMenu(
-                        semanticLabel: l10n.spaceFolderActions,
-                        color: context.ds.textSecondary,
-                        revealed:
-                            _hovered ||
-                            (_focused && FocusModality.instance.isKeyboard),
-                        selected: false,
-                        items: [
-                          CcMenuItem(
-                            label: l10n.renameSpaceFolder,
-                            icon: AppIcons.pencil,
-                            onSelected: () =>
-                                unawaited(_rename(context, actions)),
-                          ),
-                          const CcMenuItem.divider(),
-                          CcMenuItem(
-                            label: l10n.deleteSpaceFolder,
-                            icon: AppIcons.trash2,
-                            destructive: true,
-                            onSelected: () => unawaited(
-                              showDeleteSpaceFolderDialog(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onSecondaryTapDown: (details) =>
+                  _openContextMenu(context, details.globalPosition, menuItems),
+              child: Stack(
+                children: [
+                  CcSidebarItem(
+                    icon: widget.expanded
+                        ? AppIcons.folderOpen
+                        : AppIcons.folder,
+                    label: folder.name,
+                    // As tall as the space cards it holds.
+                    extent: kCcSidebarItemExtent + 2 * kSpaceSidebarCardInset,
+                    onPressed: widget.onToggle,
+                    badge: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        end: kSpaceSidebarOverflowSlot,
+                      ),
+                      child: widget.hasSpaces
+                          ? AnimatedRotation(
+                              duration: CcMotion.resolveToggle(
                                 context,
-                                ref,
-                                workspaceId: widget.workspaceId,
-                                folder: folder,
+                                CcMotion.fast,
                               ),
-                            ),
-                          ),
-                        ],
+                              turns: widget.expanded
+                                  ? 0
+                                  : Directionality.of(context) ==
+                                        TextDirection.rtl
+                                  ? 0.25
+                                  : -0.25,
+                              child: Icon(
+                                AppIcons.chevronDown,
+                                size: 14,
+                                color: context.ds.textSecondary,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    top: 0,
+                    bottom: 0,
+                    end: kSpaceSidebarPad,
+                    child: Center(
+                      // The row reveals this action, but only the trigger's
+                      // own pointer hover should paint its active wash.
+                      child: CcFluidHover.consumeTappable(
+                        SpaceRowOverflowMenu(
+                          semanticLabel: l10n.spaceFolderActions,
+                          color: context.ds.textSecondary,
+                          revealed:
+                              _hovered ||
+                              (_focused && FocusModality.instance.isKeyboard),
+                          selected: false,
+                          items: menuItems,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

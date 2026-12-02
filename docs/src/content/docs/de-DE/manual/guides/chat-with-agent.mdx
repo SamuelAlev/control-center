@@ -2,7 +2,7 @@
 title: Mit einem Agenten chatten
 description: So legst du einen Bereich mit einem Agenten an, schickst ihm Arbeit, steuerst ihn mitten im Lauf und stoppst ihn.
 slug: de-DE/handbuch/anleitungen/mit-agent-chatten
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Diese Anleitung zeigt, wie du mit einem Agenten in einem Bereich arbeitest.
@@ -129,7 +129,7 @@ die Unterhaltung verhält:
 
 | Befehl         | Wirkung                                                                                                                                                              |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Schaltet den Bereich in den Plan-Modus. Ein bloßes `/plan` schaltet den Modus nur scharf; `/plan <request>` schaltet ihn scharf und schickt den Rest als deine Nachricht |
+| `/plan`        | Schaltet die Unterhaltung in den Plan-Modus. Ein bloßes `/plan` schaltet den Modus nur scharf; `/plan <request>` schaltet ihn scharf und schickt den Rest als deine Nachricht |
 | `/goal <text>` | Startet ein dauerhaftes Ziel, an dem der Agent arbeitet, bis es geprüft als erledigt gilt ([Ein Ziel verfolgen](/de-DE/handbuch/anleitungen/ziel-verfolgen/)) |
 | `/loop <text>` | Weckt den Agenten mit dem Text ab und zu, in einem Intervall oder in seinem eigenen Tempo ([Zeitpläne und Weckrufe](/de-DE/handbuch/anleitungen/zeitplaene-weckrufe/)) |
 | `/schedule <when> <text>` | Weckt den Agenten später, einmal oder nach einem Cron-Ausdruck |
@@ -160,13 +160,13 @@ indem du ihn nennst.
 `/compact` und `/todo` fängt der Client ab, und sie werden nie als Nachrichten
 gespeichert — eine Zeile `/compact` im Transkript würde den Schnitt der
 nächsten Kompaktierung um einen Turn nach hinten schieben. `/plan` schaltet
-den gespeicherten Modus des Bereichs um, statt als Text mitzureisen. Keiner
+den gespeicherten Modus der Unterhaltung um, statt als Text mitzureisen. Keiner
 der drei ist also „eine Nachricht, die du dem Agenten schickst“; erwarte sie
 nicht im Verlauf.
 
 ## Zuerst einen Plan verlangen
 
-Vor einer komplexen Änderung schaltest du den Bereich mit `/plan`, dem
+Vor einer komplexen Änderung schaltest du die Unterhaltung mit `/plan`, dem
 Modus-Dropdown in der Leiste des Composers oder Umschalt+Tab in den Plan-Modus.
 Der Agent recherchiert dann nur lesend und liefert einen typisierten Plan, den
 du freigibst, bevor irgendwelche Arbeit beginnt. Siehe

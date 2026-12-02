@@ -106,6 +106,7 @@ class CcSidebar extends StatefulWidget {
     super.key,
     required this.children,
     this.pinnedChildren = const [],
+    this.childrenHeader,
     this.header,
     this.footer,
     this.headerGap = AppSpacing.md,
@@ -131,6 +132,12 @@ class CcSidebar extends StatefulWidget {
   /// having exactly one scrolling region — and never takes more than
   /// [_kPinnedMaxFraction] of the body.
   final List<Widget> pinnedChildren;
+
+  /// The heading of the scrolling [children] (a label with its actions), held
+  /// directly above them. Unlike [pinnedChildren] it never scrolls, not even on
+  /// a short window, so the list's actions stay reachable however far the list
+  /// has been scrolled.
+  final Widget? childrenHeader;
 
   /// Optional content pinned above the scrolling body (e.g. a workspace switch).
   final Widget? header;
@@ -309,46 +316,48 @@ class _CcSidebarState extends State<CcSidebar> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Expanded(
-                            child: widget.pinnedChildren.isEmpty
-                                ? _fluidList(widget.children, contentPadding)
-                                : LayoutBuilder(
-                                    builder: (context, constraints) => Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                            maxHeight:
-                                                constraints.maxHeight *
-                                                _kPinnedMaxFraction,
-                                          ),
-                                          child: ScrollConfiguration(
-                                            behavior: ScrollConfiguration.of(
-                                              context,
-                                            ).copyWith(scrollbars: false),
-                                            child: SingleChildScrollView(
-                                              padding: contentPadding,
-                                              child: _fluidCollection(
-                                                widget.pinnedChildren,
-                                                (context, registered) => Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment
-                                                          .stretch,
-                                                  children: registered,
-                                                ),
-                                              ),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) => Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (widget.pinnedChildren.isNotEmpty)
+                                    ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        maxHeight:
+                                            constraints.maxHeight *
+                                            _kPinnedMaxFraction,
+                                      ),
+                                      child: ScrollConfiguration(
+                                        behavior: ScrollConfiguration.of(
+                                          context,
+                                        ).copyWith(scrollbars: false),
+                                        child: SingleChildScrollView(
+                                          padding: contentPadding,
+                                          child: _fluidCollection(
+                                            widget.pinnedChildren,
+                                            (context, registered) => Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: registered,
                                             ),
                                           ),
                                         ),
-                                        Expanded(
-                                          child: _fluidList(
-                                            widget.children,
-                                            contentPadding,
-                                          ),
-                                        ),
-                                      ],
+                                      ),
+                                    ),
+                                  if (widget.childrenHeader != null)
+                                    Padding(
+                                      padding: contentPadding,
+                                      child: widget.childrenHeader!,
+                                    ),
+                                  Expanded(
+                                    child: _fluidList(
+                                      widget.children,
+                                      contentPadding,
                                     ),
                                   ),
+                                ],
+                              ),
+                            ),
                           ),
                           if (widget.footer != null) ...[
                             SizedBox(height: widget.footerGap),

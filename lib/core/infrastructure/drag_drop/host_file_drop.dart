@@ -17,7 +17,9 @@ import 'dart:async';
 
 import 'package:control_center/core/utils/app_log.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show HitTestResult;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 /// A drag currently moving over one of the app's views.
 @immutable
@@ -159,4 +161,44 @@ class HostFileDrop {
   static int _int(Object? value) => value is int ? value : -1;
 
   static double _double(Object? value) => value is num ? value.toDouble() : 0;
+
+  /// Returns [position] in [context]'s local coordinates when [viewId] matches
+  /// [context]'s view and a view-level hit test reaches [context]'s render box.
+  static Offset? localPositionInContext(
+    BuildContext context,
+    int viewId,
+    Offset position,
+  ) {
+    if (!context.mounted) {
+      return null;
+    }
+    final ownViewId = View.of(context).viewId;
+    if (viewId >= 0 && ownViewId != viewId) {
+      return null;
+    }
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) {
+      return null;
+    }
+    final local = box.globalToLocal(position);
+    if (!box.paintBounds.contains(local)) {
+      return null;
+    }
+    final result = HitTestResult();
+    WidgetsBinding.instance.hitTestInView(result, position, ownViewId);
+    final hit = result.path.any((entry) {
+      final target = entry.target;
+      for (
+        RenderObject? node = target is RenderObject ? target : null;
+        node != null;
+        node = node.parent
+      ) {
+        if (identical(node, box)) {
+          return true;
+        }
+      }
+      return false;
+    });
+    return hit ? local : null;
+  }
 }

@@ -46,7 +46,12 @@ Future<String?> dispatchLocalSlashCommand({
   // here is what makes the tool surface, guard preset, sandbox and prompt
   // agree for THIS turn and every turn after it.
   if (parsed.command == 'plan') {
-    await ref.read(activeSpaceModeProvider.notifier).setMode(Mode.plan);
+    await setConversationMode(
+      ref,
+      workspaceId: workspaceId,
+      conversationId: conversationId,
+      mode: Mode.plan,
+    );
     final rest = parsed.args.trim();
     if (rest.isEmpty) {
       // A bare `/plan` just arms the mode; there is nothing to say yet.

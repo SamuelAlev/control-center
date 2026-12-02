@@ -293,13 +293,16 @@ class DemoReviewService {
       session,
       (step) => step.bodyKey == BuiltInBodyKeys.createSpace,
     );
-    final consolidate = _stepWith(
-      session,
-      (step) => step.kind == StepKind.join,
-    );
+    final consolidate =
+        _stepWith(session, (step) => step.id == 'consolidate') ??
+        _stepWith(session, (step) => step.kind == StepKind.join);
     final finalize = _stepWith(
       session,
       (step) => step.bodyKey == BuiltInBodyKeys.prReviewFinalize,
+    );
+    final notify = _stepWith(
+      session,
+      (step) => step.bodyKey == BuiltInBodyKeys.notify,
     );
     final reviewers = [
       for (final step in session.template.steps)
@@ -310,6 +313,7 @@ class DemoReviewService {
       ...reviewers,
       if (consolidate != null) consolidate.id,
       if (finalize != null) finalize.id,
+      if (notify != null) notify.id,
     ];
   }
 
@@ -675,7 +679,9 @@ class DemoReviewService {
 
   bool _isReviewer(PipelineStepDefinition step) =>
       step.kind == StepKind.listen &&
-      step.bodyKey == BuiltInBodyKeys.promptAgent;
+      step.bodyKey == BuiltInBodyKeys.promptAgent &&
+      step.id != 'verify_findings' &&
+      step.id != 'consolidate';
 
   bool _runsAt(PipelineStepDefinition step, ReviewLevel level) {
     final gate = step.config.runWhen;

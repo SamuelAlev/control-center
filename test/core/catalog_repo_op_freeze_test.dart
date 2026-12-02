@@ -25,7 +25,9 @@ void main() {
     // Lowered 2026-11-24: mcp.client.servers/authorize/reconnect were deleted
     // with the server-wide personal MCP lane (servers are per workspace or per
     // member now, in catalog/workspace_mcp_server_ops.dart).
-    const freeze = 367;
+    // Lowered 2026-12-01: members.remove moved to its pack
+    // (catalog/member_removal_ops.dart) with members.removalImpact.
+    const freeze = 366;
     final root = _repoRoot();
     final file = File(
       '$root/packages/cc_server_core/lib/src/remote_rpc_catalog.dart',

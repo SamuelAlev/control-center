@@ -1,10 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
+import 'package:cc_domain/core/domain/ports/embedding_port.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_deduplicator.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
@@ -38,6 +42,7 @@ Message _finding({
   String senderId = 'agent-a',
   String? filePath = 'lib/auth.dart',
   int? lineNumber,
+  int? lineEnd,
   ReviewNodeKind kind = ReviewNodeKind.bug,
   ReviewNodePriority priority = ReviewNodePriority.p1,
   ReviewNodeStatus status = ReviewNodeStatus.open,
@@ -47,6 +52,8 @@ Message _finding({
   String? ruleId,
   double confidence = 0.8,
   ReviewFindingSeverity? severity,
+  String? duplicateOf,
+  DateTime? createdAt,
 }) => Message(
   id: id,
   spaceId: _spaceId,
@@ -55,18 +62,23 @@ Message _finding({
   senderType: SenderType.agent,
   content: title,
   messageType: MessageType.reviewNode,
-  createdAt: DateTime.utc(2024, 1, 1),
+  createdAt: createdAt ?? DateTime.utc(2024, 1, 1),
   metadata: ReviewNodePayload(
     kind: kind,
     priority: severity?.toPriority() ?? priority,
     confidence: confidence,
-    anchor: ReviewNodeAnchor(filePath: filePath, lineNumber: lineNumber),
+    anchor: ReviewNodeAnchor(
+      filePath: filePath,
+      lineNumber: lineNumber,
+      lineEnd: lineEnd,
+    ),
     status: status,
     confirmedBy: confirmedBy,
     axis: axis,
     provenance: provenance,
     ruleId: ruleId,
     severity: severity,
+    duplicateOf: duplicateOf,
   ).toMetadata(),
 );
 
@@ -75,6 +87,34 @@ class _FakeMessaging implements MessagingRepository {
 
   List<Message> messages;
   final sent = <Map<String, dynamic>>[];
+  final updated = <String, Map<String, dynamic>?>{};
+
+  @override
+  Future<void> updateMessage(
+    String workspaceId,
+    String messageId, {
+    String? content,
+    Map<String, dynamic>? metadata,
+    String? messageType,
+    String? idempotencyKey,
+  }) async {
+    updated[messageId] = metadata;
+    final index = messages.indexWhere((m) => m.id == messageId);
+    if (index >= 0) {
+      final prev = messages[index];
+      messages[index] = Message(
+        id: prev.id,
+        spaceId: prev.spaceId,
+        conversationId: prev.conversationId,
+        senderId: prev.senderId,
+        senderType: prev.senderType,
+        content: content ?? prev.content,
+        messageType: prev.messageType,
+        metadata: metadata ?? prev.metadata,
+        createdAt: prev.createdAt,
+      );
+    }
+  }
 
   @override
   Future<List<Message>> getMessages(
@@ -246,6 +286,13 @@ class _FakeSnapshots implements ReviewRunSnapshotRepository {
     appliedStatuses[nodeMessageId] = status;
     return 1;
   }
+
+  @override
+  Future<void> updatePublishedComments(
+    String workspaceId,
+    String snapshotId,
+    List<PublishedReviewComment> publishedComments,
+  ) async {}
 }
 
 void main() {
@@ -675,9 +722,218 @@ void main() {
 
     // The fan-out points several reviewers at one diff with overlapping
     // remits, so the same defect arriving twice is the system working.
-    // Publishing it twice is the system leaking its architecture at the reader.
+    // Publishing it twice or counting it twice in the verdict is not.
     group('cross-reviewer dedup', () {
-      test('collapses two findings on overlapping lines', () async {
+      test(
+        'collapses overlapping findings, marks duplicateOf, merges peer '
+        'confirmation, and excludes from verdict and nitpicks',
+        () async {
+          messaging.messages = [
+            _finding(
+              id: 'weak',
+              title: 'Guard the cast',
+              senderId: 'agent-a',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              severity: ReviewFindingSeverity.minor,
+            ),
+            _finding(
+              id: 'strong',
+              title: 'Guard the cast before dereferencing',
+              senderId: 'agent-b',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              severity: ReviewFindingSeverity.critical,
+            ),
+          ];
+          final result = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(result.duplicateMessageIds, ['weak']);
+          expect(result.nitpickMessageIds, isEmpty);
+          expect(result.consensusReadyCount, 1);
+          expect(result.needsAdjudicationCount, 0);
+          expect(result.verdict.p0Count, 1);
+          expect(result.verdict.p2Count, 0);
+
+          final weakPayload = ReviewNodePayload.fromMetadata(
+            messaging.updated['weak'],
+          )!;
+          expect(weakPayload.duplicateOf, 'strong');
+          expect(weakPayload.isDuplicate, isTrue);
+
+          final strongPayload = ReviewNodePayload.fromMetadata(
+            messaging.updated['strong'],
+          )!;
+          expect(strongPayload.confirmedBy, ['agent-a']);
+          expect(strongPayload.status, ReviewNodeStatus.consensusReady);
+
+          final meta = summaryMetadata();
+          expect(meta?['duplicateMessageIds'], ['weak']);
+          final summaryBody =
+              messaging.sent.last['content'] as String;
+          expect(summaryBody, isNot(contains('Guard the cast (`lib/a.dart')));
+          expect(summaryBody, contains('Guard the cast before dereferencing'));
+        },
+      );
+
+      test(
+        'same-sender duplicate collapses without self-confirming',
+        () async {
+          messaging.messages = [
+            _finding(
+              id: 'f1',
+              title: 'Guard the cast',
+              senderId: 'agent-a',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              severity: ReviewFindingSeverity.minor,
+            ),
+            _finding(
+              id: 'f2',
+              title: 'Guard the cast before dereferencing',
+              senderId: 'agent-a',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              severity: ReviewFindingSeverity.critical,
+            ),
+          ];
+          final result = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(result.duplicateMessageIds, ['f1']);
+          expect(result.consensusReadyCount, 0);
+          expect(result.needsAdjudicationCount, 1);
+          expect(messaging.updated.containsKey('f2'), isFalse);
+        },
+      );
+
+      test('collapses nearby non-overlapping lines and path variants', () async {
+        messaging.messages = [
+          _finding(
+            id: 'f1',
+            title: '**Validate `sessionToken` expiry before login.**',
+            senderId: 'qa',
+            filePath: './lib/auth.dart',
+            lineNumber: 40,
+            severity: ReviewFindingSeverity.minor,
+          ),
+          _finding(
+            id: 'f2',
+            title: '**Check `sessionToken` expiration before login.**',
+            senderId: 'security',
+            filePath: '/tmp/work/repos/app/lib/auth.dart',
+            lineNumber: 47,
+            severity: ReviewFindingSeverity.major,
+          ),
+        ];
+        final result = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(result.duplicateMessageIds, ['f1']);
+        expect(result.consensusReadyCount, 1);
+      });
+
+      test('collapses file-level duplicate with matching title', () async {
+        messaging.messages = [
+          _finding(
+            id: 'f1',
+            title: '**Dispose stream subscription on widget dispose.**',
+            senderId: 'qa',
+            filePath: 'lib/a.dart',
+            severity: ReviewFindingSeverity.minor,
+          ),
+          _finding(
+            id: 'f2',
+            title: '**Dispose stream subscription on widget dispose.**',
+            senderId: 'engineer',
+            filePath: 'lib/a.dart',
+            lineNumber: 88,
+            severity: ReviewFindingSeverity.major,
+          ),
+        ];
+        final result = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(result.duplicateMessageIds, ['f1']);
+      });
+
+      test(
+        'resolved finding never swallows a newly filed open finding',
+        () async {
+          messaging.messages = [
+            _finding(
+              id: 'old-resolved',
+              title: '**Validate token expiry.**',
+              senderId: 'qa',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              status: ReviewNodeStatus.resolved,
+              severity: ReviewFindingSeverity.critical,
+            ),
+            _finding(
+              id: 'new-open',
+              title: '**Validate token expiry.**',
+              senderId: 'engineer',
+              filePath: 'lib/a.dart',
+              lineNumber: 10,
+              status: ReviewNodeStatus.open,
+              severity: ReviewFindingSeverity.major,
+            ),
+          ];
+          final result = await build().finalize(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            finalizerId: 'ceo',
+          );
+          expect(result.duplicateMessageIds, isEmpty);
+          expect(result.verdict.p1Count, 1);
+        },
+      );
+
+      test('uses FindingDeduplicator embedder for semantic dedup', () async {
+        messaging.messages = [
+          _finding(
+            id: 'f1',
+            title: 'Race condition in token refresh',
+            senderId: 'qa',
+            filePath: 'lib/a.dart',
+            lineNumber: 10,
+            severity: ReviewFindingSeverity.minor,
+          ),
+          _finding(
+            id: 'f2',
+            title: 'Concurrent callers refresh OAuth credentials twice',
+            senderId: 'security',
+            filePath: 'lib/a.dart',
+            lineNumber: 20,
+            severity: ReviewFindingSeverity.major,
+          ),
+        ];
+        final finalizer = ReviewFinalizer(
+          messaging: messaging,
+          reviewSpaces: spaces,
+          reviewAxisResults: axes,
+          runSnapshots: snapshots,
+          deduplicator: FindingDeduplicator(embedder: _SemanticEmbedder()),
+        );
+        final result = await finalizer.finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(result.duplicateMessageIds, ['f1']);
+      });
+
+      test('re-finalizing is idempotent and skips already-collapsed nodes', () async {
         messaging.messages = [
           _finding(
             id: 'weak',
@@ -696,14 +952,23 @@ void main() {
             severity: ReviewFindingSeverity.critical,
           ),
         ];
-        final result = await build().finalize(
+        final first = await build().finalize(
           workspaceId: _workspaceId,
           spaceId: _spaceId,
           finalizerId: 'ceo',
         );
-        // The strongest survives; the weaker is demoted, not deleted.
-        expect(result.nitpickMessageIds, ['weak']);
-        expect(result.consensusReadyCount + result.needsAdjudicationCount, 2);
+        expect(first.duplicateMessageIds, ['weak']);
+
+        messaging.updated.clear();
+        final second = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(second.duplicateMessageIds, isEmpty);
+        expect(messaging.updated, isEmpty);
+        expect(second.consensusReadyCount, 1);
+        expect(second.verdict.p0Count, 1);
       });
 
       test('leaves findings on different lines alone', () async {
@@ -728,22 +993,23 @@ void main() {
           spaceId: _spaceId,
           finalizerId: 'ceo',
         );
+        expect(result.duplicateMessageIds, isEmpty);
         expect(result.nitpickMessageIds, isEmpty);
       });
 
-      test('never collapses two file-level findings', () async {
-        // They share a file but no position; merging them would silently drop
-        // an unrelated observation.
+      test('never collapses two unrelated file-level findings', () async {
+        // They share a file but no position or similarity; merging them would
+        // silently drop an unrelated observation.
         messaging.messages = [
           _finding(
             id: 'f1',
-            title: 'One',
+            title: 'Missing pagination limit on users query',
             filePath: 'lib/a.dart',
             severity: ReviewFindingSeverity.minor,
           ),
           _finding(
             id: 'f2',
-            title: 'Two',
+            title: 'Dispose database stream subscription',
             filePath: 'lib/a.dart',
             severity: ReviewFindingSeverity.minor,
           ),
@@ -753,6 +1019,7 @@ void main() {
           spaceId: _spaceId,
           finalizerId: 'ceo',
         );
+        expect(result.duplicateMessageIds, isEmpty);
         expect(result.nitpickMessageIds, isEmpty);
       });
     });
@@ -983,4 +1250,25 @@ void main() {
       });
     });
   });
+}
+
+class _SemanticEmbedder implements EmbeddingPort {
+  @override
+  bool get isReady => true;
+
+  @override
+  int get dimension => 3;
+
+  @override
+  Future<Float32List> embed(String text) async {
+    if (text.contains('Race condition')) {
+      return Float32List.fromList([1, 0, 0]);
+    }
+    return Float32List.fromList([0.98, 0.2, 0]);
+  }
+
+  @override
+  Future<List<Float32List>> embedAll(List<String> texts) async => [
+    for (final t in texts) await embed(t),
+  ];
 }

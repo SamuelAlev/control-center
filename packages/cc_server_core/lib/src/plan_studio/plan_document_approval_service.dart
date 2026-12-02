@@ -52,11 +52,11 @@ class PlanDocumentApprovalService {
   ///
   /// Wired to flip the authoring conversation out of plan mode: without it the
   /// plan's own room stayed read-only after approval, so the two halves of
-  /// leaving plan mode were unlinked — approving a plan did not change
-  /// `spaces.mode` and `exit_plan_mode` did not touch the plan's status.
-  /// Optional so the service stays dependency-light and testable. `spaceId`
-  /// is the room the plan's conversation belongs to — never the conversation
-  /// id, which `spaces.mode` and message sends do not accept.
+  /// leaving plan mode were unlinked — approving a plan did not change the
+  /// conversation's mode and `exit_plan_mode` did not touch the plan's
+  /// status. Optional so the service stays dependency-light and testable.
+  /// `spaceId` is the room the plan's conversation belongs to — never the
+  /// conversation id, which message sends do not accept.
   final Future<void> Function(
     PlanDocument plan,
     String spaceId,

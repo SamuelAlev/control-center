@@ -391,6 +391,7 @@ class _Messaging implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) async {
     spacesCreated++;
     return Space(

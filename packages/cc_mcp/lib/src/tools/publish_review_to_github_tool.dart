@@ -70,12 +70,6 @@ class PublishReviewToGithubTool extends McpTool {
             'peer-confirmed findings; "all_open" posts every non-dismissed, '
             'non-resolved finding.',
       },
-      'approve_on_ship': {
-        'type': 'boolean',
-        'description':
-            'When the verdict is "ship", submit an APPROVE review instead '
-            'of a COMMENT review. Defaults to false.',
-      },
     },
     'required': ['workspace_id', 'space_id'],
   };
@@ -97,14 +91,12 @@ class PublishReviewToGithubTool extends McpTool {
       'all_open' => ReviewPublishSelection.allOpen,
       _ => ReviewPublishSelection.consensus,
     };
-    final approveOnShip = arguments['approve_on_ship'] == true;
 
     try {
       final result = await _service.publish(
         workspaceId: rawWorkspaceId,
         spaceId: rawSpaceId,
         selection: selection,
-        approveOnShip: approveOnShip,
       );
       return CallResult.success(
         jsonEncode({

@@ -11,6 +11,8 @@ import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode.dart
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_call_site.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
+    show McpServerGrant;
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/tools.dart' show ActionClass;
@@ -20,14 +22,23 @@ McpCallScope runScope({
   String? runLogId = 'log-1',
   String? conversationId = 'conv-1',
   String? agentId = 'agent-1',
+  McpServerGrant mcpServers = testMcpServers,
 }) => McpCallScope(
   workspaceId: 'ws-own',
   agentId: agentId,
   conversationId: conversationId,
   spaceId: 'sp-1',
   attested: true,
+  mcpServers: mcpServers,
   runId: 'dispatch-1',
   runLogId: runLogId,
+);
+
+/// The workspace servers the tests' external tools come from, as a run may
+/// call them all.
+const testMcpServers = McpServerGrant(
+  workspace: {'acme', 'srv', 'control-center', 'builtin', 'script'},
+  personal: {},
 );
 
 /// A nested call request as the execution service builds it. [origin] is

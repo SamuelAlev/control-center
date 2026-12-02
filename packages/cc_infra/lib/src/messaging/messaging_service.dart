@@ -10,6 +10,7 @@ import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/services/active_stream_registry.dart';
 import 'package:cc_domain/core/domain/services/agent_mention_parser.dart';
 import 'package:cc_domain/core/domain/services/user_mention_parser.dart';
+import 'package:cc_domain/core/domain/value_objects/document_reference.dart';
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/file_reference.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
@@ -18,6 +19,7 @@ import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
@@ -40,6 +42,15 @@ import 'package:cc_infra/src/messaging/mention_wakes.dart';
 import 'package:cc_infra/src/messaging/person_goal_command.dart';
 import 'package:cc_infra/src/messaging/prompt_attachments.dart';
 import 'package:cc_infra/src/messaging/steering_queue_service.dart';
+
+/// Resolves `@<document>` references for a message after verifying the
+/// sender's ReBAC `view` permission.
+typedef DocumentContextResolver =
+    Future<List<MentionedDocumentContext>> Function({
+      required String workspaceId,
+      required String senderUserId,
+      required List<EntityRef> entityRefs,
+    });
 
 /// Service implementing the [MessagingPort] contract.
 class MessagingService implements MessagingPort {
@@ -65,6 +76,7 @@ class MessagingService implements MessagingPort {
     this._cancelProvisioning,
     this._dispatchReplyHints,
     this._latestPlanMessage,
+    this._resolveDocumentContexts,
   });
 
   final MessagingRepository _repo;
@@ -93,6 +105,10 @@ class MessagingService implements MessagingPort {
   /// leaves every `@[file:…]` token as written, which is what happened
   /// everywhere before this existed.
   final PromptAttachmentResolver? _promptAttachments;
+
+  /// Resolves `@<document>` references after verifying the sender's ReBAC
+  /// `view` permission. Null omits document context resolution.
+  final DocumentContextResolver? _resolveDocumentContexts;
 
   /// Resolves the space's standing conversation for a dispatch that names no
   /// conversation (a ticket, a pipeline step, the chat bridge, a review hub
@@ -234,6 +250,7 @@ class MessagingService implements MessagingPort {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   }) async {
@@ -260,6 +277,16 @@ class MessagingService implements MessagingPort {
         if (!c.isArchived &&
             !c.isThread &&
             c.title.trim().toLowerCase() == wanted) {
+          // The caller's mode, not what an earlier attempt (or a person
+          // since) left on the row: a rerun of a read-only step must not
+          // find its stream writable.
+          if (c.mode != mode) {
+            await repo.setMode(
+              workspaceId: workspaceId,
+              conversationId: c.id,
+              mode: mode,
+            );
+          }
           return c.id;
         }
       }
@@ -268,6 +295,7 @@ class MessagingService implements MessagingPort {
       workspaceId: workspaceId,
       spaceId: spaceId,
       title: title,
+      mode: mode,
       createdByPrincipalId: createdByPrincipalId,
     );
     return conversation.id;
@@ -284,6 +312,7 @@ class MessagingService implements MessagingPort {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) {
     // Through [SpaceFactory], not `_repo` directly: writing the row and
     // publishing `SpaceCreated` are one operation, and a space created without
@@ -298,6 +327,7 @@ class MessagingService implements MessagingPort {
       kind: kind,
       repoIds: repoIds,
       repoBranches: repoBranches,
+      isHidden: isHidden,
     );
   }
 
@@ -540,6 +570,46 @@ class MessagingService implements MessagingPort {
       allAgents: allAgents,
       attachments: attachments,
       promptImageRefs: promptImageRefs,
+      entityRefs: entityRefs ?? const [],
+    );
+  }
+
+  /// The documents [text] points at — each `@[doc:…]` token in it, plus the
+  /// document refs among [entityRefs] — resolved for [senderUserId].
+  ///
+  /// Every path that hands a person's words to an agent goes through here, so
+  /// a document mentioned in a reply to a plan, a queued steering card or a
+  /// refinement reaches the agent exactly as it does in a plain send. The
+  /// resolver checks the sender's `view` on each document and drops the ones
+  /// they cannot see: a token typed by hand opens nothing a pick would not.
+  /// Empty without a sender, a resolver or a reference.
+  Future<List<MentionedDocumentContext>> documentsMentionedIn({
+    required String workspaceId,
+    required String? senderUserId,
+    required String text,
+    List<EntityRef> entityRefs = const [],
+  }) async {
+    final resolve = _resolveDocumentContexts;
+    if (resolve == null || senderUserId == null || senderUserId.isEmpty) {
+      return const [];
+    }
+    final refs = <String, EntityRef>{
+      for (final r in entityRefs)
+        if (r.type == EntityRefType.document) r.id: r,
+    };
+    for (final m in findDocRefs(text)) {
+      refs.putIfAbsent(
+        m.id,
+        () => EntityRef(type: EntityRefType.document, id: m.id, label: m.label),
+      );
+    }
+    if (refs.isEmpty) {
+      return const [];
+    }
+    return resolve(
+      workspaceId: workspaceId,
+      senderUserId: senderUserId,
+      entityRefs: refs.values.toList(growable: false),
     );
   }
 
@@ -629,6 +699,11 @@ class MessagingService implements MessagingPort {
   /// rows are already persisted by then, so only the dispatch half of a normal
   /// send remains. Behaviour is identical to typing [content] as a fresh
   /// message once the run that queued it has ended.
+  ///
+  /// The documents [content] mentions (its `@[doc:…]` tokens plus the
+  /// document refs in [entityRefs]) are resolved here, for [senderUserId],
+  /// so every way a person's text reaches an agent — a send, a reply to a
+  /// pending plan, a converted steering card — hands it the same documents.
   Future<void> dispatchResponderForText({
     required String workspaceId,
     required String spaceId,
@@ -639,6 +714,7 @@ class MessagingService implements MessagingPort {
     List<Agent>? allAgents,
     List<MessageAttachment> attachments = const [],
     List<String> promptImageRefs = const [],
+    List<EntityRef> entityRefs = const [],
   }) async {
     final agentRepo = _agentRepo;
     if (agentRepo == null) {
@@ -649,6 +725,13 @@ class MessagingService implements MessagingPort {
     if (roster.isEmpty) {
       return;
     }
+
+    final mentionedDocuments = await documentsMentionedIn(
+      workspaceId: workspaceId,
+      senderUserId: senderUserId,
+      text: content,
+      entityRefs: entityRefs,
+    );
 
     final hints = await _replyHints(
       workspaceId: workspaceId,
@@ -677,11 +760,12 @@ class MessagingService implements MessagingPort {
         ),
         requestedByUserId: senderUserId,
         promptImageRefs: promptImageRefs,
+        mentionedDocuments: mentionedDocuments,
       );
       return;
     }
 
-    if (stripped.isEmpty) {
+    if (stripped.isEmpty && mentionedDocuments.isEmpty) {
       return;
     }
 
@@ -698,7 +782,7 @@ class MessagingService implements MessagingPort {
     final promptText = await withAttachmentPaths(
       workspaceId: workspaceId,
       spaceId: spaceId,
-      text: stripped,
+      text: stripped.isEmpty ? content : stripped,
       attachments: attachments,
     );
 
@@ -782,6 +866,7 @@ class MessagingService implements MessagingPort {
           wakeContext: const WakeContext.userMessage(),
           conversationId: conversationId,
           promptImageRefs: promptImageRefs,
+          mentionedDocuments: mentionedDocuments,
         ),
       );
     }
@@ -913,6 +998,11 @@ class MessagingService implements MessagingPort {
       feedback: feedback,
       requestedByUserId: senderUserId,
       plan: pendingPlan,
+      mentionedDocuments: await documentsMentionedIn(
+        workspaceId: workspaceId,
+        senderUserId: senderUserId,
+        text: feedback,
+      ),
     );
   }
 
@@ -922,12 +1012,14 @@ class MessagingService implements MessagingPort {
   ///
   /// [feedback] is prompt text — attachment references already expanded to
   /// paths — and [promptImageRefs] ride the turn as images, exactly as a
-  /// normal reply's would. [plan] skips the lookup when the caller has it.
+  /// normal reply's would, as do the [mentionedDocuments] the feedback
+  /// names. [plan] skips the lookup when the caller has it.
   Future<void> _refinePlanWithFeedback({
     required String workspaceId,
     required String spaceId,
     required String? conversationId,
     required String feedback,
+    required List<MentionedDocumentContext> mentionedDocuments,
     String? requestedByUserId,
     List<String> promptImageRefs = const [],
     Message? plan,
@@ -963,6 +1055,7 @@ class MessagingService implements MessagingPort {
           wakeContext: const WakeContext.userMessage(),
           conversationId: pendingPlan.conversationId,
           promptImageRefs: promptImageRefs,
+          mentionedDocuments: mentionedDocuments,
         ),
       );
     }
@@ -984,6 +1077,7 @@ class MessagingService implements MessagingPort {
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
     List<String> promptImageRefs = const [],
+    List<MentionedDocumentContext> mentionedDocuments = const [],
     String? modelOverride,
   }) async {
     return dispatchAgentRun(
@@ -1003,6 +1097,7 @@ class MessagingService implements MessagingPort {
       expectedOutputSchema: expectedOutputSchema,
       outputContractMode: outputContractMode,
       promptImageRefs: promptImageRefs,
+      mentionedDocuments: mentionedDocuments,
       modelOverride: modelOverride,
     );
   }
@@ -1029,6 +1124,7 @@ class MessagingService implements MessagingPort {
     int? costCapMicros,
     List<String> mentionChain = const [],
     List<String> promptImageRefs = const [],
+    List<MentionedDocumentContext> mentionedDocuments = const [],
     String? modelOverride,
     required bool freshHistory,
     required bool readOnly,
@@ -1138,6 +1234,7 @@ class MessagingService implements MessagingPort {
       mentionContext: mentionContext,
       costCapMicros: costCapMicros,
       promptImageRefs: promptImageRefs,
+      mentionedDocuments: mentionedDocuments,
       modelOverride: modelOverride,
       freshHistory: freshHistory,
       readOnly: readOnly,
@@ -1242,8 +1339,12 @@ class MessagingService implements MessagingPort {
     String runLogId,
     String message, {
     bool followUp = false,
-  }) => _agentDispatchService
-      .steerRun(runLogId, message, followUp: followUp, source: null);
+  }) => _agentDispatchService.steerRun(
+    runLogId,
+    message,
+    followUp: followUp,
+    source: null,
+  );
 
   /// The durable steering queue, wired by the runtime after construction
   /// (the queue service needs this service's dispatch tail, so the dependency
@@ -1290,7 +1391,8 @@ class MessagingService implements MessagingPort {
         messageId: messageId,
         content: content,
         callerId: await _authorUserId(null),
-      ) ?? false;
+      ) ??
+      false;
 
   @override
   Future<bool> deleteSteering({

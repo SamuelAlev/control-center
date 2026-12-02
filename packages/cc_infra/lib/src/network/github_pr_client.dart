@@ -301,9 +301,7 @@ class GitHubPrClient {
   /// Searches the non-open (merged + closed) pull requests authored by
   /// [author] in [owner]/[repo], one [_pullsPerPage]-sized [page] at a time,
   /// most-recently-updated first. `hasMore` (from the `Link` header) drives the
-  /// caller's "load more". (GitHub's search API only pages through the first
-  /// 1000 results — beyond that `hasMore` stays false; the accurate *total*
-  /// comes from `GitHubGraphqlClient.prCountsByAuthor`, not this list.)
+  /// caller's "load more" (GitHub's search API caps pagination at 1000 results).
   ///
   /// GitHub treats merged PRs as `state:closed`, so a single `state:closed`
   /// query returns both merged and unmerged-closed PRs. Results are

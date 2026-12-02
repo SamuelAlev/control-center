@@ -6,6 +6,7 @@ import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
+import 'package:control_center/features/pr_review/presentation/utils/review_finding_text.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/anchored_code_block.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_attachment.dart';
@@ -100,6 +101,7 @@ class ReviewAccordionItem extends ConsumerStatefulWidget {
 
 class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
   bool _expanded = true;
+  bool _showReply = false;
   late TextEditingController _replyController;
   late TextDraftKey _activeReplyKey;
 
@@ -120,6 +122,7 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
     super.initState();
     _activeReplyKey = _replyKey;
     _replyController = ref.read(textDraftControllerProvider(_activeReplyKey));
+    _showReply = _replyController.text.isNotEmpty;
   }
 
   @override
@@ -129,6 +132,7 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
       _activeReplyKey = _replyKey;
       _replyController = ref.read(textDraftControllerProvider(_activeReplyKey));
       _sending = false;
+      _showReply = _replyController.text.isNotEmpty;
     }
   }
 
@@ -202,8 +206,14 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
     final canComment =
         payload.anchor.filePath != null && payload.anchor.lineNumber != null;
 
+    final headline = reviewFindingHeadline(msg.content);
+    final bodyMarkdown = reviewFindingBodyWithoutHeadline(
+      msg.content,
+      headline,
+    );
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         AppSpacing.lg,
         AppSpacing.md,
         AppSpacing.lg,
@@ -218,16 +228,19 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
         children: [
           ReviewFindingMetaRow(msg: msg, payload: payload),
           const SizedBox(height: AppSpacing.md),
-          GitHubMarkdownBody(
-            data: msg.content,
-            compact: true,
-            codeFontFamily: ref.watch(codeFontFamilyProvider),
-            onSwitchToRepo: (workspaceId, repoId) async {
-              await ref
-                  .read(activeWorkspaceIdProvider.notifier)
-                  .setActive(workspaceId);
-              await ref.read(activeRepoIdProvider.notifier).setActive(repoId);
-            },
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 740),
+            child: GitHubMarkdownBody(
+              data: bodyMarkdown,
+              compact: true,
+              codeFontFamily: ref.watch(codeFontFamilyProvider),
+              onSwitchToRepo: (workspaceId, repoId) async {
+                await ref
+                    .read(activeWorkspaceIdProvider.notifier)
+                    .setActive(workspaceId);
+                await ref.read(activeRepoIdProvider.notifier).setActive(repoId);
+              },
+            ),
           ),
           if (payload.anchor.hasAnchor &&
               widget.fetchFileContent != null &&
@@ -248,6 +261,16 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
               // A proposed fix is a unified patch, so it reads as one whatever
               // language the file is in: the +/- lines carry the meaning.
               languageId: 'diff',
+            ),
+          ],
+          if (payload.fixSuggestion != null &&
+              payload.fixSuggestion!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            ReviewFindingAttachment(
+              title: AppLocalizations.of(context).reviewSuggestedChange,
+              body: payload.fixSuggestion!,
+              mono: true,
+              copyLabel: AppLocalizations.of(context).copy,
             ),
           ],
           if (payload.aiPrompt != null) ...[
@@ -283,18 +306,8 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
             const SizedBox(height: AppSpacing.xs),
             for (final reply in discussion) _ThreadReply(message: reply),
           ],
-          // The footer is a GROUP, not a second box: one rule separates reading
-          // the finding from acting on it, and the composer and the verbs sit
-          // on the same left edge underneath it. They used to be two floating
-          // bordered strips that lined up with neither the body nor each other.
           const SizedBox(height: AppSpacing.md),
           const CcDivider(),
-          const SizedBox(height: AppSpacing.md),
-          ReviewReplyComposer(
-            controller: _replyController,
-            sending: _sending,
-            onSend: _sendReply,
-          ),
           const SizedBox(height: AppSpacing.sm),
           ReviewFindingActionBar(
             status: payload.status,
@@ -303,6 +316,19 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
             canComment: canComment,
             onFix: widget.onFix,
             onComment: widget.onComment,
+            showReply: _showReply,
+            onToggleReply: () => setState(() => _showReply = !_showReply),
+          ),
+          CcCollapsible(
+            expanded: _showReply,
+            child: Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: ReviewReplyComposer(
+                controller: _replyController,
+                sending: _sending,
+                onSend: _sendReply,
+              ),
+            ),
           ),
         ],
       ),
@@ -438,7 +464,7 @@ class _ThreadReply extends ConsumerWidget {
         padding: const EdgeInsetsDirectional.only(start: AppSpacing.md),
         decoration: BoxDecoration(
           border: BorderDirectional(
-            start: BorderSide(color: tokens.borderSecondary, width: 2),
+            start: BorderSide(color: tokens.borderSecondary),
           ),
         ),
         child: Column(

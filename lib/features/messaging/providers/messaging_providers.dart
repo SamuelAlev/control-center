@@ -178,7 +178,8 @@ final archivedSpacesProvider = Provider.family<List<Space>, String>((
       ref
           .watch(workspaceSpacesProvider(workspaceId))
           .maybeWhen(
-            data: (spaces) => spaces.where((c) => c.isArchived).toList(),
+            data: (spaces) =>
+                spaces.where((c) => c.isArchived && !c.isHidden).toList(),
             orElse: () => const <Space>[],
           )
         ..sort(
@@ -432,44 +433,6 @@ final spaceParticipantsProvider = StreamProvider.autoDispose
           .watchParticipants(ref.requireWorkspaceId(), spaceId);
     });
 
-/// Notifier that exposes the [Mode] of the currently selected
-/// space and lets the UI mutate it via [setMode].
-///
-/// Reactive: changing the mode in the DB triggers a re-emission from
-/// [spacesProvider], which causes [build] to re-evaluate and the UI
-/// to rebuild with the new mode.
-class ActiveSpaceModeNotifier extends Notifier<Mode> {
-  @override
-  Mode build() {
-    final spaceId = ref.watch(selectedSpaceIdProvider);
-    if (spaceId == null) {
-      return Mode.chat;
-    }
-    final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final spaces = workspaceId != null
-        ? ref.watch(workspaceSpacesProvider(workspaceId)).value ?? const []
-        : ref.watch(spacesProvider).value ?? const [];
-    final ch = spaces.where((c) => c.id == spaceId).firstOrNull;
-    return ch?.mode ?? Mode.chat;
-  }
-
-  /// Switches the active space to the given [mode].
-  Future<void> setMode(Mode mode) async {
-    final spaceId = ref.read(selectedSpaceIdProvider);
-    if (spaceId == null) {
-      return;
-    }
-    await ref
-        .read(messagingRepositoryProvider)
-        .setSpaceMode(ref.requireWorkspaceId(), spaceId, mode);
-  }
-}
-
-/// Provides the [ActiveSpaceModeNotifier] instance.
-final activeSpaceModeProvider = NotifierProvider<ActiveSpaceModeNotifier, Mode>(
-  ActiveSpaceModeNotifier.new,
-);
-
 /// Live conversations (streams) inside a space. Conversations are flat equals;
 /// one whose `anchorMessageId` is set is a thread.
 final spaceConversationsProvider = StreamProvider.autoDispose
@@ -486,6 +449,37 @@ final spaceConversationsProvider = StreamProvider.autoDispose
           .watch(conversationRepositoryProvider)
           .watchForSpace(workspaceId: workspaceId, spaceId: spaceId);
     });
+
+/// The [Mode] one conversation's runs work under, read from the space's live
+/// conversation list, so a change made anywhere (another device, the agent
+/// leaving plan mode) reaches the composer. [Mode.chat] until the list loads
+/// and for a conversation it does not hold.
+final conversationModeProvider = Provider.autoDispose
+    .family<Mode, ({String spaceId, String conversationId})>(
+      (ref, key) =>
+          ref
+              .watch(spaceConversationsProvider(key.spaceId))
+              .asData
+              ?.value
+              .where((c) => c.id == key.conversationId)
+              .firstOrNull
+              ?.mode ??
+          Mode.chat,
+    );
+
+/// Sets the mode of [conversationId] in [workspaceId].
+Future<void> setConversationMode(
+  WidgetRef ref, {
+  required String workspaceId,
+  required String conversationId,
+  required Mode mode,
+}) => ref
+    .read(conversationRepositoryProvider)
+    .setMode(
+      workspaceId: workspaceId,
+      conversationId: conversationId,
+      mode: mode,
+    );
 
 /// Which conversations in a space are having their title generated right now
 /// (the automatic pass after the first message). The tab, header and sidebar

@@ -99,6 +99,36 @@ void main() {
     },
   );
 
+  test('deprovisioning hands over what the member owns while they are '
+      'still a member', () async {
+    final created = await service.handle(
+      method: 'POST',
+      segments: ['scim', 'v2', 'Users'],
+      query: const {},
+      body: '{"userName":"eva@example.com","externalId":"ext-e"}',
+    );
+    final id = created.body['id'] as String;
+    fakes.members.seed(id);
+    final stillMember = <bool>[];
+    service.beforeMemberRemoved = (workspaceId, userId) async {
+      stillMember.add(
+        fakes.members.all.any(
+          (m) => m.workspaceId == workspaceId && m.userId == userId,
+        ),
+      );
+    };
+
+    await service.handle(
+      method: 'DELETE',
+      segments: ['scim', 'v2', 'Users', id],
+      query: const {},
+      body: '',
+    );
+
+    expect(stillMember, [true]);
+    expect(fakes.members.all.where((m) => m.userId == id), isEmpty);
+  });
+
   test('DELETE deactivates without removing the row', () async {
     final created = await service.handle(
       method: 'POST',

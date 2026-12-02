@@ -1,3 +1,5 @@
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
+import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/ports/database_backup_port.dart';
 import 'package:cc_domain/core/domain/ports/forge_credential_port.dart';
@@ -180,6 +182,8 @@ ExtraOpsResult buildServerExtraOps({
   // Durable goals' contracts and the guided `/goal` interview.
   required AgentGoalRunRepository agentGoalRunRepository,
   required MessagingPort? guidedGoals,
+  required RebacEngine rebacEngine,
+  required RebacRepository rebacRepository,
   required GoalApproveControl goalApproveCompletion,
   // A conversation's waiting wakes and a person's controls over them.
   required WakeQueueService Function()? wakeQueue,
@@ -248,6 +252,7 @@ ExtraOpsResult buildServerExtraOps({
     ...buildAgentCreateOps(
       agentRepository: agentRepository,
       filesystem: workspaceFilesystem,
+      rebacRepository: rebacRepository,
     ),
     ...buildWorkspaceCreateOps(
       workspaceRepository: workspaceRepository,
@@ -281,7 +286,7 @@ ExtraOpsResult buildServerExtraOps({
       pairingServerUrl: pairingServerUrl,
     ),
     ...buildGifOps(klipyGifs),
-    ...buildCalendarWriteOps(calendarWrites),
+    ...buildCalendarWriteOps(calendarWrites, rebac: rebacEngine),
     ...buildSignInOps(
       signIn: providerSignIn,
       workspaces: workspaceRepository,
@@ -356,6 +361,7 @@ ExtraOpsResult buildServerExtraOps({
     ...buildConfiguredMcpServerOps(
       workspaceServers: workspaceMcpServers,
       pairingServerUrl: pairingServerUrl,
+      rebac: rebacEngine,
     ),
     ...wakeOps.ops,
     ...wakeRuleOps.ops,

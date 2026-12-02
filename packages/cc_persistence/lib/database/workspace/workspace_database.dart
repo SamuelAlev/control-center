@@ -14,6 +14,7 @@ import 'package:cc_persistence/database/daos/code_mode_dao.dart';
 import 'package:cc_persistence/database/daos/conversation_dao.dart';
 import 'package:cc_persistence/database/daos/conversation_goal_dao.dart';
 import 'package:cc_persistence/database/daos/cron_execution_dao.dart';
+import 'package:cc_persistence/database/daos/document_dao.dart';
 import 'package:cc_persistence/database/daos/environment_dao.dart';
 import 'package:cc_persistence/database/daos/episodic_edge_dao.dart';
 import 'package:cc_persistence/database/daos/evals_dao.dart';
@@ -23,7 +24,6 @@ import 'package:cc_persistence/database/daos/improvement_proposal_dao.dart';
 import 'package:cc_persistence/database/daos/isolated_repo_dao.dart';
 import 'package:cc_persistence/database/daos/mcp_server_dao.dart';
 import 'package:cc_persistence/database/daos/meeting_dao.dart';
-import 'package:cc_persistence/database/daos/memory_access_grant_dao.dart';
 import 'package:cc_persistence/database/daos/memory_belief_dao.dart';
 import 'package:cc_persistence/database/daos/memory_conflict_dao.dart';
 import 'package:cc_persistence/database/daos/memory_consolidation_log_dao.dart';
@@ -41,6 +41,7 @@ import 'package:cc_persistence/database/daos/plan_studio_dao.dart';
 import 'package:cc_persistence/database/daos/project_dao.dart';
 import 'package:cc_persistence/database/daos/provider_policy_dao.dart';
 import 'package:cc_persistence/database/daos/pull_request_dao.dart';
+import 'package:cc_persistence/database/daos/rebac_dao.dart';
 import 'package:cc_persistence/database/daos/repo_dao.dart';
 import 'package:cc_persistence/database/daos/review_dao.dart';
 import 'package:cc_persistence/database/daos/review_space_dao.dart';
@@ -97,6 +98,7 @@ import 'package:cc_persistence/database/tables/catalog_files_table.dart';
 import 'package:cc_persistence/database/tables/chat_links_tables.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
+import 'package:cc_persistence/database/tables/checks/stored_values_documents.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_platform.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_spaces.dart';
 import 'package:cc_persistence/database/tables/code_mode_tables.dart';
@@ -107,6 +109,9 @@ import 'package:cc_persistence/database/tables/conversation_messages.dart';
 import 'package:cc_persistence/database/tables/conversation_reads.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
 import 'package:cc_persistence/database/tables/cron_executions_table.dart';
+import 'package:cc_persistence/database/tables/document_revisions_table.dart';
+import 'package:cc_persistence/database/tables/document_user_prefs_table.dart';
+import 'package:cc_persistence/database/tables/documents_table.dart';
 import 'package:cc_persistence/database/tables/editor_layouts_table.dart';
 import 'package:cc_persistence/database/tables/environment_definitions.dart';
 import 'package:cc_persistence/database/tables/environment_runs.dart';
@@ -124,7 +129,6 @@ import 'package:cc_persistence/database/tables/meeting_decisions.dart';
 import 'package:cc_persistence/database/tables/meeting_speakers.dart';
 import 'package:cc_persistence/database/tables/meeting_transcript_segments.dart';
 import 'package:cc_persistence/database/tables/meetings.dart';
-import 'package:cc_persistence/database/tables/memory_access_grants.dart';
 import 'package:cc_persistence/database/tables/memory_beliefs.dart';
 import 'package:cc_persistence/database/tables/memory_conflicts.dart';
 import 'package:cc_persistence/database/tables/memory_consolidation_log.dart';
@@ -149,6 +153,7 @@ import 'package:cc_persistence/database/tables/pr_state_tables.dart';
 import 'package:cc_persistence/database/tables/projects_table.dart';
 import 'package:cc_persistence/database/tables/provider_policies.dart';
 import 'package:cc_persistence/database/tables/pull_requests.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/tables/repos.dart';
 import 'package:cc_persistence/database/tables/review_drafts.dart';
 import 'package:cc_persistence/database/tables/review_spaces.dart';
@@ -162,14 +167,12 @@ import 'package:cc_persistence/database/tables/skill_sources_table.dart';
 import 'package:cc_persistence/database/tables/space_autonomy_table.dart';
 import 'package:cc_persistence/database/tables/space_environments.dart';
 import 'package:cc_persistence/database/tables/space_notes_table.dart';
-import 'package:cc_persistence/database/tables/space_participants.dart';
 import 'package:cc_persistence/database/tables/space_repos.dart';
 import 'package:cc_persistence/database/tables/space_stack_entries.dart';
 import 'package:cc_persistence/database/tables/space_state_tables.dart';
 import 'package:cc_persistence/database/tables/spaces.dart';
 import 'package:cc_persistence/database/tables/team_activity_log_table.dart';
 import 'package:cc_persistence/database/tables/teams_table.dart';
-import 'package:cc_persistence/database/tables/ticket_collaborators_table.dart';
 import 'package:cc_persistence/database/tables/ticket_links_table.dart';
 import 'package:cc_persistence/database/tables/ticket_sync_configs_table.dart';
 import 'package:cc_persistence/database/tables/ticket_sync_links_table.dart';
@@ -187,7 +190,6 @@ import 'package:cc_persistence/database/tables/work_product_revisions_table.dart
 import 'package:cc_persistence/database/tables/work_products_table.dart';
 import 'package:cc_persistence/database/tables/working_memory_items.dart';
 import 'package:cc_persistence/database/tables/workspace_invites_table.dart';
-import 'package:cc_persistence/database/tables/workspace_member_repo_grants_table.dart';
 import 'package:cc_persistence/database/tables/workspace_members_table.dart';
 import 'package:cc_persistence/database/tables/workspace_meta_table.dart';
 import 'package:cc_persistence/database/tables/workspace_roles_table.dart';
@@ -221,7 +223,6 @@ part 'workspace_database.g.dart';
     CachesTable,
     SpacesTable,
     ConversationsTable,
-    SpaceParticipantsTable,
     SpaceReposTable,
     CatalogFilesTable,
     SpaceNotesTable,
@@ -239,7 +240,6 @@ part 'workspace_database.g.dart';
     MemoryFactsTable,
     MemoryFactEmbeddingsTable,
     MemoryPoliciesTable,
-    MemoryAccessGrantsTable,
     MemoryConflictsTable,
     EpisodicEdgesTable,
     WorkingMemoryItemsTable,
@@ -251,11 +251,9 @@ part 'workspace_database.g.dart';
     PipelineTemplatesTable,
     PipelineTriggersTable,
     TicketsTable,
-    TicketCollaboratorsTable,
     TicketLinksTable,
     ProjectsTable,
     TeamsTable,
-    TeamMembersTable,
     IsolatedReposTable,
     SpaceStackEntriesTable,
     MeetingsTable,
@@ -300,7 +298,6 @@ part 'workspace_database.g.dart';
     WorkspaceMembersTable,
     WorkspaceInvitesTable,
     UserActivityTable,
-    WorkspaceMemberRepoGrantsTable,
     SessionRecordingsTable,
     GoldenSessionsTable,
     EvalSuitesTable,
@@ -348,6 +345,10 @@ part 'workspace_database.g.dart';
     WakeRulesTable,
     PeerAsksTable,
     ImprovementProposalsTable,
+    DocumentsTable,
+    DocumentRevisionsTable,
+    DocumentUserPrefsTable,
+    RebacTuplesTable,
   ],
   daos: [
     WorkspaceSettingDao,
@@ -365,7 +366,6 @@ part 'workspace_database.g.dart';
     MemoryDomainDao,
     MemoryFactDao,
     MemoryPolicyDao,
-    MemoryAccessGrantDao,
     MemoryConflictDao,
     EpisodicEdgeDao,
     WorkingMemoryItemDao,
@@ -425,6 +425,8 @@ part 'workspace_database.g.dart';
     WakeRuleDao,
     PeerAskDao,
     ImprovementProposalDao,
+    DocumentDao,
+    RebacDao,
   ],
 )
 class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
@@ -507,7 +509,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   /// Bump it whenever the declared schema changes (a table class, an index,
   /// a constraint): the version differing is what makes an existing file
   /// converge on its next open. There are no migration steps to write.
-  static const int currentSchemaVersion = 41;
+  static const int currentSchemaVersion = 46;
 
   /// `PRAGMA application_id` of a workspace database: "CCWS".
   static const int fileApplicationId = 0x43435753;
@@ -627,6 +629,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
       final createdFts = await _createFts5Tables();
       await _rebuildStaleFtsIndexes(createdFts);
       await _createMessageRevisionTrigger();
+      await _createRebacCascadeTriggers();
       await optimize(onOpen: true);
     },
   );
@@ -659,6 +662,11 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   /// per agent. A file with neither is left untouched.
   @override
   Future<void> prepareForConverge() async {
+    await _settleGoalRunsForConverge();
+    await _migratePermissionsToRebac();
+  }
+
+  Future<void> _settleGoalRunsForConverge() async {
     if (!await _hasSchemaObject('agent_goal_runs')) {
       return;
     }
@@ -701,6 +709,319 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
         '$databaseLabel: cancelled $cancelled active goals that were not '
             "their agent's newest (one active goal per agent)",
       );
+    }
+  }
+
+  Future<bool> _hasColumn(String table, String column) async =>
+      (await customSelect(
+        'SELECT 1 FROM pragma_table_info(?) WHERE name = ?',
+        variables: [Variable.withString(table), Variable.withString(column)],
+      ).get()).isNotEmpty;
+
+  /// Migrates legacy per-feature permission tables and visibility columns into
+  /// `rebac_tuples` before `SchemaConverger` drops them. Idempotent so both
+  /// upgrades and imports from pre-v44 files preserve every grant/membership.
+  Future<void> _migratePermissionsToRebac() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS rebac_tuples (
+        workspace_id TEXT NOT NULL,
+        object_type TEXT NOT NULL,
+        object_id TEXT NOT NULL,
+        relation TEXT NOT NULL,
+        subject_type TEXT NOT NULL,
+        subject_id TEXT NOT NULL,
+        subject_relation TEXT NOT NULL DEFAULT '',
+        granted_by TEXT NULL,
+        created_at INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)),
+        UNIQUE (object_type, object_id, relation, subject_type, subject_id, subject_relation)
+      )
+    ''');
+
+    // Whether this file predates the tuples (schema 44). The defaults below
+    // that are written where "no tuple exists" are for such a file only: on a
+    // file that already lives on tuples, no tuple is an answer somebody gave
+    // (a revoked grant, an owner who left), and writing the default back
+    // would reopen what they closed on every later upgrade or import.
+    final fileVersion =
+        (await customSelect('PRAGMA user_version').getSingle()).read<int>(
+          'user_version',
+        );
+    final predatesTuples = fileVersion < 44;
+
+    if (await _hasSchemaObject('workspace_member_repo_grants')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'repo', repo_id, level, 'user', user_id, '', updated_at "
+        'FROM workspace_member_repo_grants',
+        [workspaceId],
+      );
+    }
+
+    final hasSpaceParticipants = await _hasSchemaObject('space_participants');
+    if (hasSpaceParticipants) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'space', space_id, "
+        "CASE WHEN role IN ('owner', 'viewer', 'editor') THEN role ELSE 'participant' END, "
+        "participant_type, principal_id, '', joined_at "
+        'FROM space_participants '
+        // A seat nobody cleaned up when its member left gave nothing then
+        // and must not become access if that person is invited again.
+        "WHERE participant_type <> 'user' "
+        '${await _hasSchemaObject('workspace_members') ? 'OR principal_id IN (SELECT user_id FROM workspace_members)' : ''}',
+        [workspaceId],
+      );
+      // The person who opened a space was its first human participant; they
+      // own it, so it has someone besides an admin who may share or delete
+      // it.
+      await customStatement(
+        "UPDATE OR IGNORE rebac_tuples SET relation = 'owner' "
+        "WHERE object_type = 'space' AND relation = 'participant' "
+        "AND subject_type = 'user' AND subject_relation = '' "
+        'AND subject_id = (SELECT sp.principal_id FROM space_participants sp '
+        'WHERE sp.space_id = rebac_tuples.object_id '
+        "AND sp.participant_type = 'user' "
+        'ORDER BY sp.joined_at, sp.rowid LIMIT 1) '
+        'AND NOT EXISTS (SELECT 1 FROM rebac_tuples o '
+        "WHERE o.object_type = 'space' "
+        'AND o.object_id = rebac_tuples.object_id '
+        "AND o.relation = 'owner')",
+      );
+    }
+
+    if (predatesTuples && await _hasSchemaObject('spaces')) {
+      // Every space of a file from before tuples was open to every member.
+      const notExistsCondition =
+          "r.object_type = 'space' AND r.object_id = spaces.id AND r.subject_type = 'workspace'";
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'space', id, 'editor', 'workspace', ?, 'member', created_at "
+        'FROM spaces '
+        'WHERE NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE $notExistsCondition)',
+        [workspaceId, workspaceId],
+      );
+    }
+
+    if (await _hasSchemaObject('conversations')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'conversation', id, 'space', 'space', space_id, '', created_at "
+        'FROM conversations',
+        [workspaceId],
+      );
+    }
+
+    if (await _hasSchemaObject('team_members')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation) '
+        "SELECT ?, 'team', team_id, "
+        "CASE WHEN role = 'leader' THEN 'leader' ELSE 'member' END, "
+        "'agent', agent_id, '' FROM team_members",
+        [workspaceId],
+      );
+    }
+
+    if (predatesTuples &&
+        await _hasSchemaObject('teams') &&
+        await _hasColumn('teams', 'leader_id')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'team', id, 'leader', 'agent', leader_id, '', created_at "
+        "FROM teams WHERE leader_id IS NOT NULL AND leader_id <> ''",
+        [workspaceId],
+      );
+    }
+
+    if (await _hasSchemaObject('ticket_collaborators')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'ticket', ticket_id, role, collaborator_type, principal_id, '', joined_at "
+        'FROM ticket_collaborators',
+        [workspaceId],
+      );
+    }
+
+    if (await _hasSchemaObject('memory_access_grants')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation) '
+        "SELECT ?, 'memory_domain', memory_domain, "
+        "CASE permission WHEN 'write' THEN 'writer' WHEN 'none' THEN 'denied' ELSE 'reader' END, "
+        "'agent_role', agent_role, 'member' FROM memory_access_grants",
+        [workspaceId],
+      );
+    }
+
+    if (await _hasSchemaObject('agents') &&
+        await _hasColumn('agents', 'visibility')) {
+      String? ownerUserId;
+      if (await _hasSchemaObject('workspace_members')) {
+        final ownerRow = await customSelect(
+          "SELECT user_id FROM workspace_members WHERE role = 'owner' LIMIT 1",
+        ).getSingleOrNull();
+        ownerUserId = ownerRow?.readNullable<String>('user_id');
+      }
+      if (ownerUserId != null && ownerUserId.isNotEmpty) {
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'agent', id, 'owner', 'user', ?, '', created_at "
+          "FROM agents WHERE visibility = 'private'",
+          [workspaceId, ownerUserId],
+        );
+      } else {
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'agent', id, 'owner', 'workspace', ?, 'admin', created_at "
+          "FROM agents WHERE visibility = 'private'",
+          [workspaceId, workspaceId],
+        );
+      }
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'agent', id, 'runner', 'workspace', ?, 'member', created_at "
+        "FROM agents WHERE visibility <> 'private'",
+        [workspaceId, workspaceId],
+      );
+    }
+
+    if (predatesTuples && await _hasSchemaObject('mcp_servers')) {
+      if (await _hasColumn('mcp_servers', 'user_id')) {
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'mcp_server', id, 'owner', 'workspace', ?, 'admin', created_at "
+          "FROM mcp_servers WHERE user_id = '' "
+          "AND NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'mcp_server' AND r.object_id = mcp_servers.id)",
+          [workspaceId, workspaceId],
+        );
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'mcp_server', id, 'caller', 'workspace', ?, 'member', created_at "
+          "FROM mcp_servers WHERE user_id = '' "
+          "AND NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'mcp_server' AND r.object_id = mcp_servers.id AND r.relation = 'caller')",
+          [workspaceId, workspaceId],
+        );
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'mcp_server', id, 'owner', 'user', user_id, '', created_at "
+          "FROM mcp_servers WHERE user_id <> '' "
+          "AND NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'mcp_server' AND r.object_id = mcp_servers.id)",
+          [workspaceId],
+        );
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'mcp_server', id, 'caller', 'user', user_id, '', created_at "
+          "FROM mcp_servers WHERE user_id <> '' "
+          "AND NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'mcp_server' AND r.object_id = mcp_servers.id AND r.relation = 'caller')",
+          [workspaceId],
+        );
+      } else {
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'mcp_server', id, 'owner', 'workspace', ?, 'admin', created_at "
+          'FROM mcp_servers '
+          "WHERE NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'mcp_server' AND r.object_id = mcp_servers.id)",
+          [workspaceId, workspaceId],
+        );
+        await customStatement(
+          'INSERT OR IGNORE INTO rebac_tuples '
+          '(workspace_id, object_type, object_id, relation, '
+          'subject_type, subject_id, subject_relation, created_at) '
+          "SELECT ?, 'mcp_server', id, 'caller', 'workspace', ?, 'member', created_at "
+          'FROM mcp_servers '
+          "WHERE NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'mcp_server' AND r.object_id = mcp_servers.id AND r.relation = 'caller')",
+          [workspaceId, workspaceId],
+        );
+      }
+    }
+
+    if (predatesTuples && await _hasSchemaObject('meetings')) {
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'meeting', id, 'editor', 'workspace', ?, 'member', created_at "
+        'FROM meetings '
+        "WHERE NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'meeting' AND r.object_id = meetings.id)",
+        [workspaceId, workspaceId],
+      );
+    }
+
+    if (predatesTuples && await _hasSchemaObject('calendar_accounts')) {
+      // An account connected before accounts had owners is the workspace's:
+      // its admins manage it (nobody else could disconnect it otherwise).
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'calendar_account', id, 'owner', 'workspace', ?, 'admin', created_at "
+        "FROM calendar_accounts WHERE user_id = '' "
+        "AND NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'calendar_account' AND r.object_id = calendar_accounts.id)",
+        [workspaceId, workspaceId],
+      );
+      await customStatement(
+        'INSERT OR IGNORE INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation, created_at) '
+        "SELECT ?, 'calendar_account', id, 'owner', 'user', user_id, '', created_at "
+        "FROM calendar_accounts WHERE user_id <> '' "
+        "AND NOT EXISTS (SELECT 1 FROM rebac_tuples r WHERE r.object_type = 'calendar_account' AND r.object_id = calendar_accounts.id)",
+        [workspaceId],
+      );
+    }
+
+    const entityTables = [
+      ('repo', 'repos'),
+      ('space', 'spaces'),
+      ('conversation', 'conversations'),
+      ('team', 'teams'),
+      ('ticket', 'tickets'),
+      ('project', 'projects'),
+      ('agent', 'agents'),
+      ('mcp_server', 'mcp_servers'),
+      ('meeting', 'meetings'),
+      ('calendar_account', 'calendar_accounts'),
+      ('document', 'documents'),
+    ];
+    for (final (objectType, tableName) in entityTables) {
+      if (await _hasSchemaObject(tableName)) {
+        await customStatement(
+          'DELETE FROM rebac_tuples '
+          'WHERE object_type = ? '
+          'AND NOT EXISTS (SELECT 1 FROM $tableName t WHERE t.id = rebac_tuples.object_id)',
+          [objectType],
+        );
+      }
     }
   }
 
@@ -785,6 +1106,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   static const Map<String, String> _ftsContentTables = {
     'memory_facts_fts': 'memory_facts',
     'conversation_messages_fts': 'conversation_messages',
+    'documents_fts': 'documents',
   };
 
   Future<bool> _hasSchemaObject(String name) async => (await customSelect(
@@ -834,7 +1156,37 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
     // no `workspace_id` column (they belong to a space, which does), so the
     // search RPC validates space ownership and MATCHes with `space_id = ?`.
     await _createSpaceMessagesFts();
+    await _createDocumentsFts();
     return created;
+  }
+
+  /// Creates the `documents_fts` external-content FTS5 index + sync triggers.
+  Future<void> _createDocumentsFts() async {
+    await customStatement('''
+      CREATE VIRTUAL TABLE IF NOT EXISTS documents_fts
+      USING fts5(title, content, workspace_id, content=documents, content_rowid=rowid)
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS documents_ai AFTER INSERT ON documents BEGIN
+        INSERT INTO documents_fts(rowid, title, content, workspace_id)
+        VALUES (new.rowid, new.title, new.content, new.workspace_id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS documents_ad AFTER DELETE ON documents BEGIN
+        INSERT INTO documents_fts(documents_fts, rowid, title, content, workspace_id)
+        VALUES ('delete', old.rowid, old.title, old.content, old.workspace_id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS documents_au
+      AFTER UPDATE OF title, content, workspace_id ON documents BEGIN
+        INSERT INTO documents_fts(documents_fts, rowid, title, content, workspace_id)
+        VALUES ('delete', old.rowid, old.title, old.content, old.workspace_id);
+        INSERT INTO documents_fts(rowid, title, content, workspace_id)
+        VALUES (new.rowid, new.title, new.content, new.workspace_id);
+      END
+    ''');
   }
 
   /// Creates the `conversation_messages_fts` external-content FTS5 index + its
@@ -890,6 +1242,94 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
         WHERE rowid = new.rowid;
       END
     ''');
+
+  /// Installs `AFTER DELETE` triggers that purge orphaned ReBAC tuples when
+  /// any entity or workspace member row is deleted (via Drift or raw SQL).
+  Future<void> _createRebacCascadeTriggers() async {
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_repo_ad
+      AFTER DELETE ON repos BEGIN
+        DELETE FROM rebac_tuples WHERE object_type = 'repo' AND object_id = old.id;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_space_ad
+      AFTER DELETE ON spaces BEGIN
+        DELETE FROM rebac_tuples
+        WHERE (object_type = 'space' AND object_id = old.id)
+           OR (subject_type = 'space' AND subject_id = old.id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_conversation_ad
+      AFTER DELETE ON conversations BEGIN
+        DELETE FROM rebac_tuples WHERE object_type = 'conversation' AND object_id = old.id;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_team_ad
+      AFTER DELETE ON teams BEGIN
+        DELETE FROM rebac_tuples
+        WHERE (object_type = 'team' AND object_id = old.id)
+           OR (subject_type = 'team' AND subject_id = old.id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_agent_ad
+      AFTER DELETE ON agents BEGIN
+        DELETE FROM rebac_tuples
+        WHERE (object_type = 'agent' AND object_id = old.id)
+           OR (subject_type = 'agent' AND subject_id = old.id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_ticket_ad
+      AFTER DELETE ON tickets BEGIN
+        DELETE FROM rebac_tuples WHERE object_type = 'ticket' AND object_id = old.id;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_project_ad
+      AFTER DELETE ON projects BEGIN
+        DELETE FROM rebac_tuples
+        WHERE (object_type = 'project' AND object_id = old.id)
+           OR (subject_type = 'project' AND subject_id = old.id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_document_ad
+      AFTER DELETE ON documents BEGIN
+        DELETE FROM rebac_tuples
+        WHERE (object_type = 'document' AND object_id = old.id)
+           OR (subject_type = 'document' AND subject_id = old.id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_meeting_ad
+      AFTER DELETE ON meetings BEGIN
+        DELETE FROM rebac_tuples WHERE object_type = 'meeting' AND object_id = old.id;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_calendar_account_ad
+      AFTER DELETE ON calendar_accounts BEGIN
+        DELETE FROM rebac_tuples WHERE object_type = 'calendar_account' AND object_id = old.id;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_mcp_server_ad
+      AFTER DELETE ON mcp_servers BEGIN
+        DELETE FROM rebac_tuples WHERE object_type = 'mcp_server' AND object_id = old.id;
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_workspace_member_ad
+      AFTER DELETE ON workspace_members BEGIN
+        DELETE FROM rebac_tuples
+        WHERE subject_type = 'user' AND subject_id = old.user_id AND subject_relation = '';
+      END
+    ''');
+  }
 
   /// Rebuilds the FTS indexes whose content may no longer match them.
   ///

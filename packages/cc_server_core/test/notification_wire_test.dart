@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/digest_events.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
+import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/goal_hold.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_values.dart';
@@ -333,6 +334,35 @@ void main() {
         isFalse,
         reason: "a bot's run reaches members who may not raise it",
       );
+    });
+
+    test('pipelineNotificationFrame carries PR target and requester routing', () {
+      final frame = pipelineNotificationFrame(
+        PipelineNotificationRequested(
+          workspaceId: 'ws-1',
+          pipelineRunId: 'run-1',
+          templateId: 'pr_review',
+          stepId: 'notify',
+          title: 'Review ready for PR #42',
+          body: 'Fix bug',
+          requestedByUserId: 'user-1',
+          repoOwner: 'acme',
+          repoName: 'app',
+          prNumber: 42,
+          prTab: 'pr.reviewArtifact',
+          occurredAt: DateTime.utc(2026, 12, 1),
+        ),
+      );
+      expect(frame.method, 'notifications/pipeline_notification');
+      expect(frame.params['for_user_id'], 'user-1');
+      expect(frame.params['repo_owner'], 'acme');
+      expect(frame.params['repo_name'], 'app');
+      expect(frame.params['pr_number'], 42);
+      expect(frame.params['pr_tab'], 'pr.reviewArtifact');
+      expect(frame.params['notification_kind'], 'notify');
+      expect(frame.params['quiet'], isFalse);
+      expect(notificationTargetsUser(frame.method, frame.params, 'user-1'), isTrue);
+      expect(notificationTargetsUser(frame.method, frame.params, 'user-2'), isFalse);
     });
   });
 

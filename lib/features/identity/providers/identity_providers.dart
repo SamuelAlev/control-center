@@ -106,6 +106,24 @@ final myWorkspaceRoleProvider = Provider.family<WorkspaceRole?, String>((
   return WorkspaceRole.fromWire(me?.roleIn(workspaceId));
 });
 
+/// Whether `workspaceId` has a human member other than the current person.
+/// False while either side is still loading, so team-only affordances appear
+/// once a teammate is known instead of flashing for a solo operator.
+final workspaceHasTeammatesProvider = Provider.family<bool, String>((
+  ref,
+  workspaceId,
+) {
+  final me = ref.watch(currentUserIdProvider);
+  if (me == null) {
+    return false;
+  }
+  return ref.watch(
+    workspaceMembersProvider(workspaceId).select(
+      (async) => async.asData?.value.any((m) => m.userId != me) ?? false,
+    ),
+  );
+});
+
 /// The names of `workspaceId`'s admins, for "ask an admin" copy shown to a
 /// member who cannot fix something themselves. Empty while loading.
 final workspaceAdminNamesProvider = Provider.family<List<String>, String>((

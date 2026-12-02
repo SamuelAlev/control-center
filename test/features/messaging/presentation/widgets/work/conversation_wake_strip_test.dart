@@ -5,8 +5,10 @@ import 'package:cc_domain/features/dispatch/domain/services/wake_admission.dart'
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/ide/panels/wakes_section.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/conversation_wake_strip.dart';
 import 'package:control_center/features/messaging/presentation/widgets/work/wake_card.dart';
+import 'package:control_center/features/messaging/presentation/widgets/work/wake_status_chip.dart';
 import 'package:control_center/features/messaging/providers/conversation_work_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/app_localizations_en.dart';
@@ -92,9 +94,9 @@ void main() {
     expect(find.text('Goal'), findsOneWidget);
     expect(find.text('your goal continues, segment 3'), findsOneWidget);
     expect(find.textContaining('Due '), findsOneWidget);
-    expect(tip('Deliver now'), findsOneWidget);
-    expect(tip('Cancel wake'), findsOneWidget);
-    expect(tip('Resume'), findsNothing);
+    expect(find.text('Deliver now'), findsOneWidget);
+    expect(find.text('Cancel wake'), findsOneWidget);
+    expect(find.text('Resume'), findsNothing);
   });
 
   testWidgets('origin chips name the agent a reply or message came from', (
@@ -161,9 +163,9 @@ void main() {
     expect(find.text('Held'), findsNWidgets(2));
     expect(find.text('Held because a person stopped the run.'), findsOneWidget);
     expect(find.text("Waiting at the provider's usage limit."), findsOneWidget);
-    expect(tip('Resume'), findsOneWidget);
-    expect(tip('Deliver now'), findsNothing);
-    expect(tip('Cancel wake'), findsNWidgets(2));
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Deliver now'), findsNothing);
+    expect(find.text('Cancel wake'), findsNWidgets(2));
     // Only one releasable: no Resume all.
     expect(find.text('Resume all'), findsNothing);
   });
@@ -194,9 +196,9 @@ void main() {
       ],
     );
     expect(find.text('Recovery'), findsOneWidget);
-    expect(tip('Resume'), findsOneWidget);
-    expect(tip('Dismiss'), findsOneWidget);
-    await tester.tap(tip('Dismiss'));
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Dismiss'), findsOneWidget);
+    await tester.tap(find.text('Dismiss'));
     await tester.pump();
     expect(wakes.calls, ['cancel:$kTestWorkspaceId:wk-1']);
   });
@@ -210,12 +212,12 @@ void main() {
         wakeView(id: 'h2', state: WakeState.held, stateReason: 'stopped'),
       ],
     );
-    await tester.tap(tip('Deliver now'));
+    await tester.tap(find.text('Deliver now'));
     await tester.pump();
     expect(find.text('Started a run.'), findsOneWidget);
-    await tester.tap(tip('Resume').first);
+    await tester.tap(find.text('Resume').first);
     await tester.pump();
-    await tester.tap(tip('Cancel wake').first);
+    await tester.tap(find.text('Cancel wake').first);
     await tester.pump();
     await tester.tap(find.text('Resume all'));
     await tester.pump();
@@ -249,7 +251,7 @@ void main() {
   testWidgets('refusals read by kind: not yours, settled', (tester) async {
     await pump(tester, wakeList: [wakeView(id: 'p')]);
     wakes.error = refusal('wake_not_yours');
-    await tester.tap(tip('Deliver now'));
+    await tester.tap(find.text('Deliver now'));
     await tester.pump();
     expect(
       find.text(
@@ -260,7 +262,7 @@ void main() {
     wakes
       ..error = null
       ..cancelResult = false;
-    await tester.tap(tip('Cancel wake'));
+    await tester.tap(find.text('Cancel wake'));
     await tester.pump();
     expect(find.text('This wake has already settled.'), findsOneWidget);
   });
@@ -435,15 +437,17 @@ void main() {
   });
 
   testWidgets('right to left: held groups keep their order and the Send '
-      'button sits at the start edge of the header end', (tester) async {
+      'button sits at the start edge', (tester) async {
     await pump(
       tester,
       heldCards: [_held('m1', 'try the other branch')],
       textDirection: TextDirection.rtl,
     );
     final header = tester.getCenter(find.text('1 held message'));
+    final badge = tester.getCenter(find.text('Held'));
     final send = tester.getCenter(find.text('Send held messages'));
-    expect(send.dx, lessThan(header.dx));
+    expect(badge.dx, lessThan(header.dx));
+    expect(send.dx, greaterThan(badge.dx));
   });
 
   testWidgets('right to left: the chip leads from the right edge', (
@@ -460,5 +464,159 @@ void main() {
     );
     expect(chip.dx, greaterThan(headline.dx));
     expect(find.byIcon(AppIcons.target), findsOneWidget);
+  });
+
+  testWidgets('WakeStatusChip renders compact badge and opens flyout', (
+    tester,
+  ) async {
+    Future<void> pumpChip({
+      List<WakeView> wakeList = const [],
+      List<Message> heldCards = const [],
+      TextDirection? textDirection,
+    }) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        testWrap(
+          ProviderScope(
+            overrides: [
+              ...workOverrides(wakes: wakes, held: held, wakeList: wakeList),
+              heldSteeringProvider.overrideWith((ref, key) => heldCards),
+            ],
+            child: const Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: WakeStatusChip(spaceId: 'sp-1', conversationId: 'conv-1'),
+            ),
+          ),
+          textDirection: textDirection,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await pumpChip();
+    expect(find.byType(WakeCard), findsNothing);
+    expect(find.textContaining('wake'), findsNothing);
+
+    await pumpChip(wakeList: [wakeView(), wakeView(id: 'wk-2')]);
+    expect(find.text('2 wakes'), findsOneWidget);
+
+    await tester.tap(find.text('2 wakes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wakes'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('2 wakes waiting'), findsNothing);
+    expect(find.byType(WakeCard), findsNWidgets(2));
+
+    await pumpChip(
+      wakeList: [wakeView(state: WakeState.held, stateReason: 'stopped')],
+      textDirection: TextDirection.rtl,
+    );
+    expect(find.text('1 wake'), findsOneWidget);
+    expect(find.byIcon(AppIcons.pause), findsOneWidget);
+  });
+
+  testWidgets('WakesSection renders in sidebar when wakes or held cards wait', (
+    tester,
+  ) async {
+    Future<void> pumpSection({
+      List<WakeView> wakeList = const [],
+      List<Message> heldCards = const [],
+    }) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        testWrap(
+          ProviderScope(
+            overrides: [
+              ...workOverrides(wakes: wakes, held: held, wakeList: wakeList),
+              heldSteeringProvider.overrideWith((ref, key) => heldCards),
+            ],
+            child: const SingleChildScrollView(
+              child: WakesSection(
+                workspaceId: kTestWorkspaceId,
+                spaceId: 'sp-1',
+                conversationId: 'conv-1',
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    await pumpSection();
+    expect(find.text('Wakes'), findsNothing);
+
+    await pumpSection(wakeList: [wakeView()]);
+    expect(find.text('Wakes'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('1 wake waiting'), findsNothing);
+    expect(find.byType(WakeCard), findsOneWidget);
+
+    await pumpSection(
+      wakeList: [
+        wakeView(id: 'h1', state: WakeState.held, stateReason: 'stopped'),
+        wakeView(id: 'h2', state: WakeState.held, stateReason: 'stopped'),
+      ],
+    );
+    expect(find.text('2 wakes waiting'), findsNothing);
+    expect(find.text('Resume all'), findsOneWidget);
+  });
+
+  testWidgets('narrow 240px sidebar renders held recovery wake without '
+      'overflow or truncation loss', (tester) async {
+    const headline =
+        'your earlier run stopped when the server restarted; a person asked '
+        'you to resume';
+    await tester.pumpWidget(
+      testWrap(
+        ProviderScope(
+          overrides: [
+            ...workOverrides(
+              wakes: wakes,
+              held: held,
+              wakeList: [
+                wakeView(
+                  reason: WakeReason.recovery,
+                  state: WakeState.held,
+                  stateReason: 'server_restarted',
+                  headline: headline,
+                  expiresAt: future,
+                  attempt: 1,
+                ),
+              ],
+            ),
+            heldSteeringProvider.overrideWith((ref, key) => const []),
+          ],
+          child: const Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: 240,
+              child: SingleChildScrollView(
+                child: WakesSection(
+                  workspaceId: kTestWorkspaceId,
+                  spaceId: 'sp-1',
+                  conversationId: 'conv-1',
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Recovery'), findsOneWidget);
+    expect(find.text('Held'), findsOneWidget);
+    expect(find.text(headline), findsOneWidget);
+    expect(
+      find.text("The server restarted during a person's run."),
+      findsOneWidget,
+    );
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Dismiss'), findsOneWidget);
   });
 }

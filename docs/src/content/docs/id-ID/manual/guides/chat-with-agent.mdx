@@ -2,7 +2,7 @@
 title: Chat dengan agen
 description: Buat space bersama agen, kirimkan pekerjaan kepadanya, arahkan saat sedang berjalan, lalu hentikan.
 slug: id-ID/panduan-pengguna/panduan-praktis/chat-dengan-agen
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Panduan ini menunjukkan cara bekerja dengan agen di dalam sebuah space.
@@ -126,7 +126,7 @@ perilaku percakapan:
 
 | Perintah       | Yang dilakukannya                                                                                                                    |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Mengalihkan space ke mode rencana. `/plan` saja hanya mengaktifkan mode; `/plan <request>` mengaktifkannya sekaligus mengirim sisanya sebagai pesan Anda |
+| `/plan`        | Mengalihkan percakapan ke mode rencana. `/plan` saja hanya mengaktifkan mode; `/plan <request>` mengaktifkannya sekaligus mengirim sisanya sebagai pesan Anda |
 | `/goal <text>` | Memulai tujuan tahan lama yang terus dikerjakan agen hingga terverifikasi selesai ([Kejar tujuan](/id-ID/panduan-pengguna/panduan-praktis/kejar-tujuan/)) |
 | `/loop <text>` | Membangunkan agen dengan teks itu sewaktu-waktu, dengan interval atau pada iramanya sendiri ([Jadwal dan pengingat](/id-ID/panduan-pengguna/panduan-praktis/jadwal-dan-pengingat/)) |
 | `/schedule <when> <text>` | Membangunkan agen nanti, sekali atau sesuai cron |
@@ -155,13 +155,13 @@ dengan menyebut namanya.
 
 `/compact` dan `/todo` dicegat oleh klien dan tidak pernah disimpan sebagai
 pesan — baris `/compact` di transkrip akan memundurkan batas pemadatan berikutnya
-satu giliran. `/plan` membalik mode space yang tersimpan, bukan ikut terkirim
+satu giliran. `/plan` membalik mode percakapan yang tersimpan, bukan ikut terkirim
 sebagai teks. Jadi ketiganya bukanlah “pesan yang Anda kirimkan ke agen”; jangan
 berharap melihatnya di riwayat.
 
 ## Minta rencana terlebih dahulu
 
-Sebelum perubahan yang kompleks, alihkan space ke mode rencana dengan `/plan`,
+Sebelum perubahan yang kompleks, alihkan percakapan ke mode rencana dengan `/plan`,
 dropdown mode di bilah alat composer, atau Shift+Tab. Agen kemudian meneliti
 secara hanya-baca dan memberikan rencana bertipe yang Anda setujui sebelum
 pekerjaan apa pun dimulai. Lihat

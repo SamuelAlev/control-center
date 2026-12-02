@@ -188,7 +188,7 @@ final class McpRunToolSurface {
     }
     return guard.resolveMode(
       workspaceId: workspaceId,
-      spaceId: scope.spaceId,
+      conversationId: scope.conversationId,
       agentId: scope.agentId,
     );
   }

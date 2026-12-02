@@ -253,13 +253,8 @@ class _FakeMessagingRepository implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) async => throw UnimplementedError();
-  @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    dynamic mode,
-  ) async {}
   @override
   Future<void> updateMessage(
     String workspaceId,

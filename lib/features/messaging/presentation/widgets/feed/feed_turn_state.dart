@@ -66,6 +66,18 @@ class FeedTurnState {
   /// message's content changes.
   bool get confirmed => _knownConfirmed != null;
 
+  /// True the first time it is asked, false after: the feed restarts the
+  /// finished turn's read at most once when it answered with an unfinished
+  /// copy of the message.
+  bool takeReread() {
+    if (_rereadTaken) {
+      return false;
+    }
+    return _rereadTaken = true;
+  }
+
+  bool _rereadTaken = false;
+
   List<TranscriptSegment>? _known;
   Message? _knownFor;
   List<TranscriptSegment>? _knownConfirmed;

@@ -135,9 +135,9 @@ void main() {
     addTearDown(controller.dispose);
     await pump(tester, controller);
 
-    // The bar's tally counts every non-dismissed finding; the fix verb is on
-    // the open P0–P2 subset, and publish is available.
-    expect(find.text('5 open findings'), findsOneWidget);
+    // The bar's tally counts actionable open/consensus findings (excluding
+    // resolved and dismissed); the fix verb covers open P0–P2.
+    expect(find.text('4 open findings'), findsOneWidget);
     expect(find.text('Fix 3 findings'), findsOneWidget);
     expect(find.text('Publish to GitHub'), findsOneWidget);
     expect(find.text('Clear selection'), findsNothing);

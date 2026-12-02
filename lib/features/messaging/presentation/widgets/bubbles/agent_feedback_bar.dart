@@ -39,42 +39,35 @@ class AgentFeedbackBar extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final current = message.feedback;
 
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BubbleIconButton(
-            icon: AppIcons.thumbsUp,
-            tokens: t,
-            tooltip: l10n.feedbackHelpful,
-            restColor: t.fgQuaternary,
-            activeColor: current == MessageFeedback.helpful ? t.success : null,
-            onTap: () => _set(
-              ref,
-              current == MessageFeedback.helpful
-                  ? null
-                  : MessageFeedback.helpful,
-            ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BubbleIconButton(
+          icon: AppIcons.thumbsUp,
+          tokens: t,
+          tooltip: l10n.feedbackHelpful,
+          restColor: t.fgQuaternary,
+          activeColor: current == MessageFeedback.helpful ? t.success : null,
+          onTap: () => _set(
+            ref,
+            current == MessageFeedback.helpful ? null : MessageFeedback.helpful,
           ),
-          const SizedBox(width: AppSpacing.xxs),
-          BubbleIconButton(
-            icon: AppIcons.thumbsDown,
-            tokens: t,
-            tooltip: l10n.feedbackNotHelpful,
-            restColor: t.fgQuaternary,
-            activeColor: current == MessageFeedback.notHelpful
-                ? t.danger
-                : null,
-            onTap: () => _set(
-              ref,
-              current == MessageFeedback.notHelpful
-                  ? null
-                  : MessageFeedback.notHelpful,
-            ),
+        ),
+        const SizedBox(width: AppSpacing.xxs),
+        BubbleIconButton(
+          icon: AppIcons.thumbsDown,
+          tokens: t,
+          tooltip: l10n.feedbackNotHelpful,
+          restColor: t.fgQuaternary,
+          activeColor: current == MessageFeedback.notHelpful ? t.danger : null,
+          onTap: () => _set(
+            ref,
+            current == MessageFeedback.notHelpful
+                ? null
+                : MessageFeedback.notHelpful,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

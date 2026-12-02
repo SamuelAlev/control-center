@@ -2,7 +2,7 @@
 title: Gunakan tinjauan bertenaga AI
 description: Jalankan pipeline pr_review pada sebuah PR, baca temuan dan putusannya, lalu publikasikan tinjauan ke GitHub.
 slug: id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai
-sourceHash: 0a944db246f577f4a38912383da42303e1c1ff3c
+sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
 ---
 
 Panduan ini menunjukkan cara membuat agen peninjau meninjau sebuah pull request
@@ -117,19 +117,9 @@ GitHub.
 1. Di tab **Tinjau**, tunggu hingga **Publikasikan ke GitHub** muncul
 2. Tekan **Publikasikan ke GitHub**
 
-Control Center mengirim **satu** tinjauan GitHub. Temuan yang sudah diselesaikan
-atau ditutup dilewati. Tombol ini menyertakan setiap temuan terbuka yang tersisa
-dan, pada **Ship**, mengirimkan `APPROVE`. (Alat MCP `publish_review_to_github`
-secara bawaan hanya menggunakan temuan yang dikonfirmasi rekan dan tidak pernah
-menyetujui: ia menerbitkan sebagai otomatisasi, sehingga `approve_on_ship` tidak
-berpengaruh di sana. Publikasi otomatis itu diposting oleh bot, kecuali di aplikasi Control Center Connect bersama ketika operator Connect belum mendaftarkan instalasi ini: maka publikasi dikirim melalui proses masuk GitHub pribadi orang yang bertanggung jawab, dengan nama mereka.) Temuan yang membawa anchor
-file dan baris menjadi komentar inline; sisanya dilipat ke badan ringkasan,
-masing-masing dengan footer "— Control Center AI review" agar sumbernya tidak
-ambigu. Putusan **Block** dikirim sebagai `REQUEST_CHANGES`; **Hold** sebagai
-`COMMENT`; **Ship** sebagai `APPROVE` dari tombol ini. Sebuah notifikasi kemudian
-menampilkan **Dipublikasikan**. Tinjauan diposting atas nama Anda, dengan proses masuk
-GitHub Anda sendiri: jika Anda belum masuk ke GitHub, penerbitan gagal dan meminta Anda
-masuk.
+Control Center mengirim **satu** tinjauan GitHub. Temuan yang sudah diselesaikan atau ditutup dilewati. Tombol ini menyertakan setiap temuan terbuka yang tersisa. (Alat MCP `publish_review_to_github` secara bawaan hanya menggunakan temuan yang dikonfirmasi rekan.) Temuan yang membawa anchor file dan baris menjadi komentar inline; sisanya dilipat ke badan ringkasan, masing-masing dengan footer "— Control Center AI review" agar sumbernya tidak ambigu. Putusan **Block** dikirim sebagai `REQUEST_CHANGES`; **Hold** dan **Ship** sebagai `COMMENT`. Sebuah notifikasi kemudian menampilkan **Dipublikasikan**.
+
+Tinjauan ini milik AI, sehingga diposting oleh bot Control Center, bukan oleh Anda, dan tidak pernah menyetujui pull request: untuk menyetujuinya, lakukan sendiri dari halaman PR. Bot bertindak dalam batas yang dapat Anda lakukan di repositori dan menyebut Anda dengan awalan `**Control Center** (for @login):`, serta @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, tinjauan dikirim oleh Connect sendiri, yang mengharuskan Anda memiliki akses push ke repositori.
 
 Jika GitHub menolak anchor inline karena barisnya bukan bagian dari diff,
 seluruh tinjauan dikirim ulang dengan setiap temuan dilipat ke badan, sehingga

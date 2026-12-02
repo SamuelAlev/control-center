@@ -9,6 +9,7 @@ import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/features/pr_review/presentation/notifiers/pr_diff_scope_notifier.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail/pr_sidebar_overlay.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
+import 'package:control_center/features/pr_review/providers/pr_viewed_files_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -117,6 +118,39 @@ void main() {
 
       expect(find.text('Context.php'), findsOneWidget);
       expect(find.text('InstanceEndpointTest.php'), findsOneWidget);
+    });
+
+    testWidgets('fades a viewed file, and one just toggled in the diff', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          _tree(),
+          files: [
+            _file(
+              _inCommit,
+            ).copyWith(viewerViewedState: PrFileViewedState.viewed),
+            _file(_onlyInPr),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final tokens = CcThemeData.light().tokens;
+      Color? nameColor(String name) =>
+          tester.widget<Text>(find.text(name)).style!.color;
+      expect(nameColor('Context.php'), tokens.textTertiary);
+      expect(nameColor('InstanceEndpointTest.php'), tokens.textPrimary);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TreeOverlay)),
+      );
+      container
+          .read(prViewedOverridesProvider(_prRef).notifier)
+          .set(_onlyInPr, viewed: true);
+      await tester.pump();
+
+      expect(nameColor('InstanceEndpointTest.php'), tokens.textTertiary);
     });
 
     testWidgets('lists only the selected commit\'s files', (tester) async {

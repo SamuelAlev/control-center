@@ -182,6 +182,13 @@ abstract class ReviewRunSnapshotRepository {
     String nodeMessageId,
     ReviewNodeStatus status,
   );
+
+  /// Persists the forge inline comment/thread ids published from [snapshotId].
+  Future<void> updatePublishedComments(
+    String workspaceId,
+    String snapshotId,
+    List<PublishedReviewComment> publishedComments,
+  );
 }
 
 /// Persists and streams per-axis review results (PRD 18 §7).

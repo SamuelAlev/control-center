@@ -348,6 +348,7 @@ String? categoryForPush(String method, Map<String, dynamic> params) =>
         ? 'agentAwaitingInput'
         : 'agentRunCompleted',
   'notifications/wake_rule_ended' => 'agentRunCompleted',
+  'notifications/pipeline_notification' => 'agentRunCompleted',
   'notifications/improvement_proposed' ||
   'notifications/pipeline_run_held' ||
   'notifications/waiting_digest' => 'agentAwaitingInput',
@@ -424,6 +425,7 @@ String safePushRoute(
       method == 'notifications/goal_settled' ||
       method == 'notifications/improvement_proposed' ||
       method == 'notifications/pipeline_run_held' ||
+      method == 'notifications/pipeline_notification' ||
       method == 'notifications/wake_rule_ended') {
     final space = p['space_id'];
     if (space is String && _pushRouteId.hasMatch(space)) {

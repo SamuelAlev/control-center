@@ -6,18 +6,20 @@ library;
 
 import 'package:cc_markdown/cc_markdown.dart';
 import 'package:control_center/shared/widgets/github_user_mention_link_builder.dart';
+import 'package:control_center/shared/widgets/markdown/document_reference_chip.dart';
 import 'package:control_center/shared/widgets/markdown/file_reference_chip.dart';
 import 'package:control_center/shared/widgets/markdown/markdown_builders.dart';
 import 'package:control_center/shared/widgets/markdown/mermaid_block.dart';
 
 /// Chat-register plugins: the AI block constructs LLM output can contain, plus
-/// the `@[file:…]` reference a human's own message carries (the composer writes
-/// the token, the transcript draws it as the same pill).
+/// the `@[file:…]` and `@[doc:…]` references a human's own message carries (the
+/// composer writes the token, the transcript draws it as a pill).
 final CcPluginSet chatMarkdownPlugins = CcPluginSet(const [
   CcThinkingPlugin(),
   CcArtifactPlugin(),
   CcToolCallPlugin(),
   FileRefInlinePlugin(),
+  DocRefInlinePlugin(),
 ]);
 
 /// Chat-register parse options (footnotes off, everything else GFM).
@@ -29,6 +31,7 @@ final CcBuilderRegistry chatMarkdownBuilders = CcBuilderRegistry(const {
   'details': AppDetailsBuilder(),
   'mermaid': AppMermaidBuilder(),
   kFileRefNodeType: FileRefChipBuilder(),
+  kDocRefNodeType: DocRefChipBuilder(),
 });
 
 /// GitHub-register plugins (none — PR bodies are plain GFM).

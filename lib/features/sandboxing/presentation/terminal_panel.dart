@@ -10,6 +10,7 @@ import 'dart:async';
 
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/infrastructure/clipboard/host_clipboard.dart';
+import 'package:control_center/core/infrastructure/drag_drop/host_file_drop.dart';
 import 'package:control_center/core/keybindings/text_input_surface.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/theme/app_fonts.dart';
@@ -26,12 +27,15 @@ import 'package:control_center/features/sandboxing/presentation/terminal_file_tr
 import 'package:control_center/features/sandboxing/presentation/terminal_session_controller.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/attachments/local_media.dart';
+import 'package:control_center/shared/widgets/composer/attachments/attachment_media.dart';
 import 'package:control_center/shared/widgets/demo_unavailable.dart';
 import 'package:control_center/shared/widgets/media_proxy_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 import 'package:xterm/xterm.dart';
 
@@ -248,6 +252,8 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
   /// machine again.
   bool _transferBusy = false;
 
+  StreamSubscription<HostDropEvent>? _hostDrops;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -440,6 +446,74 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
     }
   }
 
+  /// Takes a macOS host-channel file drop and types or transfers its items.
+  Future<void> _onHostDrop(HostDropEvent event) async {
+    if (!mounted ||
+        _transferBusy ||
+        !widget.controller.canDrive ||
+        HostFileDrop.localPositionInContext(
+              context,
+              event.viewId,
+              event.position,
+            ) ==
+            null) {
+      return;
+    }
+    _transferBusy = true;
+    try {
+      final bridge = _bridge;
+      if (bridge == null) {
+        if (event.paths.isEmpty) {
+          return;
+        }
+        widget.controller.terminal.paste(
+          event.paths.map(shellQuoteForPrompt).join(' '),
+        );
+        return;
+      }
+      if (mounted) {
+        CcToastScope.of(
+          context,
+        ).show(AppLocalizations.of(context).rigTerminalDropSending);
+      }
+      final files = <HostFile>[];
+      for (final path in event.paths) {
+        final bytes = await readLocalBytes(
+          path,
+          maxBytes: kMaxHostClipboardImageBytes,
+        );
+        if (bytes == null) {
+          continue;
+        }
+        final name = p.basename(path);
+        files.add(
+          HostFile(
+            name: name,
+            bytes: bytes,
+            mediaType: mediaTypeForFileName(name),
+          ),
+        );
+      }
+      if (!mounted) {
+        return;
+      }
+      if (files.isNotEmpty) {
+        _applyDrop(await sendFilesToGuest(bridge, files));
+      } else if (event.images.isNotEmpty) {
+        _applyDrop(
+          await sendImageToGuest(
+            bridge,
+            event.images.first,
+            name: pastedImageName(DateTime.now()),
+          ),
+          imagePasted: true,
+        );
+      }
+    } finally {
+      _transferBusy = false;
+    }
+  }
+
   /// Types [result] at the prompt, or reports why it could not.
   void _applyDrop(TerminalDropResult result, {bool imagePasted = false}) {
     if (!mounted) {
@@ -468,6 +542,10 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
   @override
   void initState() {
     super.initState();
+    if (HostFileDrop.isSupported) {
+      HostFileDrop.instance.start();
+      _hostDrops = HostFileDrop.instance.onDrop.listen(_onHostDrop);
+    }
     // Boot the session if it isn't already (a re-attached kept session
     // no-ops; a fresh controller spawns its shell). Never on a demo — see the
     // note in `_TerminalPanelState.initState`.
@@ -495,6 +573,7 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
 
   @override
   void dispose() {
+    unawaited(_hostDrops?.cancel());
     _transferClient?.close();
     _termCtl.dispose();
     _focusNode.dispose();
@@ -634,67 +713,72 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
     TerminalSessionController controller,
     TerminalTheme termTheme,
     String codeFont,
-  ) => CcFocusKeeper(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-      child: TextInputSurface(
-        child: DropRegion(
-          formats: Formats.standardFormats,
-          hitTestBehavior: HitTestBehavior.opaque,
-          // Copy, never move: dropping a file onto a shell must not invite the
-          // source application to delete the original.
-          onDropOver: (_) => DropOperation.copy,
-          onPerformDrop: _acceptDrop,
-          child: Actions(
-            actions: {
-              TerminalRichPasteIntent: CallbackAction<TerminalRichPasteIntent>(
-                onInvoke: (_) {
-                  unawaited(_richPaste());
-                  return null;
-                },
-              ),
-            },
-            // RTL carve-out: a terminal is a column-addressed LTR grid (shell
-            // output, prompts and cursor math are all left-to-right), so the
-            // view is pinned rather than letting an RTL app locale reach
-            // xterm's painter or its selection gestures.
-            child: Directionality(
-              textDirection: TextDirection.ltr,
-              child: Listener(
-                onPointerDown: (_) {
-                  if (!_focusNode.hasFocus) {
-                    _focusNode.requestFocus();
-                  }
-                },
-                child: TerminalView(
-                  controller.terminal,
-                  controller: _termCtl,
-                  focusNode: _focusNode,
-                  autofocus: true,
-                  // Someone else's terminal: watch and select, never type.
-                  readOnly: !controller.canDrive,
-                  onKeyEvent: controller.onKeyEvent,
-                  shortcuts: _shortcuts,
-                  theme: termTheme,
-                  backgroundOpacity: 0,
-                  // Fira Code renders visually large for its point size (tall
-                  // x-height, wide advance); 12/1.25 matches the density of native
-                  // terminal emulators (ghostty, iTerm) where 13/1.35 read ~2pt
-                  // oversized.
-                  textStyle: CcTerminalStyle(
-                    family: codeFont,
-                    fontSize: 12,
-                    height: 1.25,
-                  ),
-                  padding: const EdgeInsets.all(2),
-                ),
-              ),
+  ) {
+    final actions = Actions(
+      actions: {
+        TerminalRichPasteIntent: CallbackAction<TerminalRichPasteIntent>(
+          onInvoke: (_) {
+            unawaited(_richPaste());
+            return null;
+          },
+        ),
+      },
+      // RTL carve-out: a terminal is a column-addressed LTR grid (shell
+      // output, prompts and cursor math are all left-to-right), so the
+      // view is pinned rather than letting an RTL app locale reach
+      // xterm's painter or its selection gestures.
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Listener(
+          onPointerDown: (_) {
+            if (!_focusNode.hasFocus) {
+              _focusNode.requestFocus();
+            }
+          },
+          child: TerminalView(
+            controller.terminal,
+            controller: _termCtl,
+            focusNode: _focusNode,
+            autofocus: true,
+            // Someone else's terminal: watch and select, never type.
+            readOnly: !controller.canDrive,
+            onKeyEvent: controller.onKeyEvent,
+            shortcuts: _shortcuts,
+            theme: termTheme,
+            backgroundOpacity: 0,
+            // Fira Code renders visually large for its point size (tall
+            // x-height, wide advance); 12/1.25 matches the density of native
+            // terminal emulators (ghostty, iTerm) where 13/1.35 read ~2pt
+            // oversized.
+            textStyle: CcTerminalStyle(
+              family: codeFont,
+              fontSize: 12,
+              height: 1.25,
             ),
+            padding: const EdgeInsets.all(2),
           ),
         ),
       ),
-    ),
-  );
+    );
+    return CcFocusKeeper(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+        child: TextInputSurface(
+          child: HostFileDrop.isSupported
+              ? MetaData(behavior: HitTestBehavior.opaque, child: actions)
+              : DropRegion(
+                  formats: Formats.standardFormats,
+                  hitTestBehavior: HitTestBehavior.opaque,
+                  // Copy, never move: dropping a file onto a shell must not
+                  // invite the source application to delete the original.
+                  onDropOver: (_) => DropOperation.copy,
+                  onPerformDrop: _acceptDrop,
+                  child: actions,
+                ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Terminal text style resolved through the design-system font pipeline.

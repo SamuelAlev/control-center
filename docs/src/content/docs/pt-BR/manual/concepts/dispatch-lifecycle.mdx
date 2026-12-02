@@ -2,7 +2,7 @@
 title: Ciclo de vida do despacho de agentes
 description: O que acontece entre a chegada de uma mensagem e o fechamento de um log de execução — montagem do prompt, worktrees, identidade, o que limita uma execução e como o resultado dela é registrado com honestidade.
 slug: pt-BR/manual/conceitos/ciclo-de-vida-do-despacho
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## O que é um despacho
@@ -50,7 +50,7 @@ O prompt é montado em camadas, cada uma delas uma seção rotulada:
 O prompt em camadas começa com um bloco de contexto, então não começa com uma barra. Os comandos são analisados literalmente a partir da mensagem do usuário e depois removidos da cauda do prompt em camadas, para que todas as camadas de contexto sobrevivam.
 :::
 
-Os comandos se dividem em dois lugares. `/todo` e `/compact` são interceptados no composer e, de propósito, nunca são persistidos como mensagens nem enviados ao agente — persistir `/compact` empurraria o corte de compactação uma rodada para trás e poluiria a transcrição. `/plan` é tratado nos dois: o composer alterna o modo do espaço, e é isso que faz a superfície de ferramentas, a predefinição de guardrails e o prompt concordarem nesta rodada e em todas as seguintes. `/goal`, `/loop` e `/skill:<name>` são tratados dentro da própria execução e somente no harness integrado — `/goal` e `/loop` iniciam trabalho autônomo com um orçamento de custo, e um nome prefixado com `skill:` é procurado como uma skill cujo corpo do `SKILL.md` se torna a diretiva da rodada. O namespace mantém os dois vocabulários separados: uma skill só é acessada como `/skill:<name>`, então uma embutida nunca ofusca uma skill chamada `plan` ou `compact`. Um nome não reconhecido simplesmente passa adiante como texto simples.
+Os comandos se dividem em dois lugares. `/todo` e `/compact` são interceptados no composer e, de propósito, nunca são persistidos como mensagens nem enviados ao agente — persistir `/compact` empurraria o corte de compactação uma rodada para trás e poluiria a transcrição. `/plan` é tratado nos dois: o composer alterna o modo da conversa, e é isso que faz a superfície de ferramentas, a predefinição de guardrails e o prompt concordarem nesta rodada e em todas as seguintes. `/goal`, `/loop` e `/skill:<name>` são tratados dentro da própria execução e somente no harness integrado — `/goal` e `/loop` iniciam trabalho autônomo com um orçamento de custo, e um nome prefixado com `skill:` é procurado como uma skill cujo corpo do `SKILL.md` se torna a diretiva da rodada. O namespace mantém os dois vocabulários separados: uma skill só é acessada como `/skill:<name>`, então uma embutida nunca ofusca uma skill chamada `plan` ou `compact`. Um nome não reconhecido simplesmente passa adiante como texto simples.
 
 ## Provisionamento de worktrees
 

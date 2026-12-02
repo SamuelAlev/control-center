@@ -34,6 +34,7 @@ class _SpaceCommandSource implements CommandSource {
     final items = <CommandItem>[];
     for (final space in spaces) {
       if (space.workspaceId != workspaceId ||
+          space.isHidden ||
           space.isArchived ||
           space.pipelineRunId != null) {
         continue;

@@ -5,6 +5,7 @@ import 'package:cc_infra/cc_infra.dart'
     show
         BotConversationCandidates,
         GitHubIssueComment,
+        GitHubReaction,
         GitHubReviewComment,
         GitHubViewerPr;
 import 'package:cc_server_core/src/forge/github_clients.dart' show GitHubLane;
@@ -840,6 +841,94 @@ void main() {
       await budgeted().pollOnce();
 
       expect(sink.inbound.map((e) => e.workspaceId), ['ws-a', 'ws-b']);
+    });
+  });
+
+  group('negative reaction learning', () {
+    test('forwards -1 reaction on CC review comment once and ignores bots', () async {
+      final recorded =
+          <({String workspaceId, int commentId, String reactorLogin, int reactorId})>[];
+      associated = [
+        const AssociatedPullRequest(
+          workspaceId: 'ws-a',
+          repoFullName: 'acme/app',
+          prNumber: 7,
+        ),
+      ];
+      repoLinks['acme/app'] = ['ws-a'];
+      gateway.setReview('acme', 'app', 7, [
+        _review(
+          9001,
+          '<!-- cc-review: fingerprint=fp-abc -->\nNull check missing',
+          login: _botLogin,
+          userId: 500,
+        ),
+      ]);
+
+      final reactionsByComment = <int, List<GitHubReaction>>{
+        9001: [
+          const GitHubReaction(
+            id: 1,
+            content: '-1',
+            created: false,
+            user: GitHubUser(id: 500, login: _botLogin, avatarUrl: ''),
+          ),
+          const GitHubReaction(
+            id: 2,
+            content: '-1',
+            created: false,
+            user: GitHubUser(id: 101, login: 'octocat', avatarUrl: ''),
+          ),
+        ],
+      };
+
+      final reactionPoller = PrConversationPollingService(
+        listIdentities: _identitiesOf(() => gateway, repoLinks, () => associated),
+        bridge: sink,
+        workspacesForRepo: (repoFullName) async =>
+            repoLinks[repoFullName.toLowerCase()] ?? const [],
+        associatedPullRequests: () async => associated,
+        loadDedupeState: () async => _emptyStore,
+        saveDedupeState: (state) async => savedState = state,
+        listReviewCommentReactions: ({
+          required workspaceId,
+          required owner,
+          required repo,
+          required commentId,
+        }) async => reactionsByComment[commentId] ?? const [],
+        onFindingThumbsDown: ({
+          required workspaceId,
+          required owner,
+          required repo,
+          required prNumber,
+          required commentId,
+          required commentBody,
+          required reactorLogin,
+          required reactorId,
+        }) async {
+          recorded.add((
+            workspaceId: workspaceId,
+            commentId: commentId,
+            reactorLogin: reactorLogin,
+            reactorId: reactorId,
+          ));
+        },
+        now: tick,
+      );
+
+      await reactionPoller.pollOnce();
+      expect(recorded, [
+        (
+          workspaceId: 'ws-a',
+          commentId: 9001,
+          reactorLogin: 'octocat',
+          reactorId: 101,
+        ),
+      ]);
+
+      // A second sweep does not fire again for the same reactor+comment.
+      await reactionPoller.pollOnce();
+      expect(recorded, hasLength(1));
     });
   });
 }

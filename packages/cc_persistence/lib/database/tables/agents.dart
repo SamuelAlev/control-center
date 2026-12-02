@@ -77,14 +77,6 @@ class AgentsTable extends Table {
   IntColumn get maxConcurrentTasks =>
       integer().withDefault(const Constant(1))();
 
-  /// Agent visibility: an `AgentVisibility` name.
-  TextColumn get visibility => text()
-      .check(
-        // ignore: recursive_getters
-        visibility.isIn(AgentsStoredValues.agentVisibility),
-      )
-      .withDefault(const Constant('workspace'))();
-
   /// Governance lifecycle status: an `AgentLifecycleStatus` name (`paused`
   /// e.g. after a budget hard-stop).
   TextColumn get lifecycleStatus => text()

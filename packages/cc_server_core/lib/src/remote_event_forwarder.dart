@@ -8,6 +8,7 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/identity_events.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
+import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/events/task_lifecycle_events.dart';
@@ -153,6 +154,11 @@ class RemoteEventForwarder {
       ..add(
         _eventBus.on<PipelineRunHeld>().listen(
           (e) => _forward(pipelineRunHeldFrame(e)),
+        ),
+      )
+      ..add(
+        _eventBus.on<PipelineNotificationRequested>().listen(
+          (e) => _forward(pipelineNotificationFrame(e)),
         ),
       )
       // A rule that ended, and the daily digest of what waits.

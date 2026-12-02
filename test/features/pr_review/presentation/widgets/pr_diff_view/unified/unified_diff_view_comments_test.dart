@@ -199,10 +199,10 @@ void main() {
       await tester.tap(find.text('Please rename this.'));
       await _settle(tester);
 
-      // Expanded: the full card, with the reply box back. The thread header
-      // and the hover toolbar each offer reopen.
+      // Expanded: the full card, with the reply box back. Only the thread
+      // header offers reopen; the hover toolbar keeps it in its menu.
       expect(find.text('Reply…'), findsOneWidget);
-      expect(find.byIcon(AppIcons.rotateCcw), findsNWidgets(2));
+      expect(find.byIcon(AppIcons.rotateCcw), findsOneWidget);
     });
 
     testWidgets('an open conversation renders expanded', (tester) async {
@@ -562,7 +562,8 @@ void main() {
       final widget = tester.widget<PrCommentComposer>(composer);
       // No lines to suggest a change to, and a review takes line comments
       // only, so neither is offered.
-      expect(widget.onSuggest, isNull);
+      expect(widget.originalCode, isNull);
+      expect(find.text('Suggestion'), findsNothing);
       expect(widget.onSubmitBatched, isNull);
 
       widget.onSubmit('Why was this moved?');

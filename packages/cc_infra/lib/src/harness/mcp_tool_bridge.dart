@@ -1,4 +1,6 @@
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
+    show McpServerGrant;
 import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_harness/tools.dart';
@@ -42,10 +44,15 @@ class McpToolBridge extends HarnessTool {
   /// [runLogId] is the run these calls are made for (its run-log row), set in
   /// the attested scope so a tool that must know which run is calling
   /// (`complete_goal`) can tell. Null outside a run.
+  ///
+  /// [mcpServers] are the configured MCP servers the run may call, carried
+  /// in the attested scope so a tool that lists tools for its caller (tool
+  /// search) shows only those.
   McpToolBridge(
     this.mcpTool, {
     this.hiddenScopeParams = const {},
     this.runLogId,
+    this.mcpServers = McpServerGrant.none,
   });
 
   /// The wrapped Control Center MCP tool.
@@ -56,6 +63,9 @@ class McpToolBridge extends HarnessTool {
 
   /// The run-log id of the run whose calls this bridge carries.
   final String? runLogId;
+
+  /// The configured MCP servers the run may call.
+  final McpServerGrant mcpServers;
 
   Map<String, dynamic>? _cachedSchema;
 
@@ -152,6 +162,7 @@ class McpToolBridge extends HarnessTool {
       conversationId: context.conversationId,
       spaceId: context.spaceId,
       attested: true,
+      mcpServers: mcpServers,
       runLogId: runLogId,
     );
     final missingScope = scope.firstMissing(mcpTool.requiredScopeKeys);

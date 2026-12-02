@@ -48,8 +48,26 @@ typedef DefaultAnswererResolver = Future<String?> Function(String workspaceId);
 
 /// What an inbound bot invocation asks for, once the mention is stripped.
 enum GitHubBotCommand {
-  /// Run the AI review pipeline for the PR.
+  /// Run the AI review pipeline for the PR (incremental when prior SHA exists).
   review,
+
+  /// Run a full (non-incremental) AI review ignoring prior SHA baselines.
+  fullReview,
+
+  /// Persist a workspace/repo standing review rule (`@usectrl remember <rule>`).
+  remember,
+
+  /// Dismiss/suppress the referenced finding (`@usectrl ignore [reason]`).
+  ignore,
+
+  /// Resolve the referenced thread/finding (`@usectrl resolve`).
+  resolve,
+
+  /// Refresh the living PR summary comment (`@usectrl summary`).
+  summary,
+
+  /// Ask the agent to propose/apply a fix (`@usectrl fix ...`).
+  fix,
 
   /// Answer a question in the PR's review space.
   question,
@@ -255,8 +273,48 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     required this._ensureSpace,
     required this._defaultAnswerer,
     required this._eventBus,
+    StartAiReview? startFullReview,
+    Future<String> Function({
+      required String workspaceId,
+      required String owner,
+      required String repo,
+      required String rule,
+      required String userId,
+    })?
+    onRememberRule,
+    Future<String> Function({
+      required String workspaceId,
+      required String owner,
+      required String repo,
+      required int prNumber,
+      required InboundGitHubPrComment comment,
+      required String reason,
+      required String userId,
+    })?
+    onIgnoreFinding,
+    Future<String> Function({
+      required String workspaceId,
+      required String owner,
+      required String repo,
+      required int prNumber,
+      required InboundGitHubPrComment comment,
+      required String userId,
+    })?
+    onResolveThread,
+    Future<String> Function({
+      required String workspaceId,
+      required String owner,
+      required String repo,
+      required int prNumber,
+      required String userId,
+    })?
+    onRefreshSummary,
     this._onWarning,
-  });
+  }) : _startFullReview = startFullReview,
+       _onRememberRule = onRememberRule,
+       _onIgnoreFinding = onIgnoreFinding,
+       _onResolveThread = onResolveThread,
+       _onRefreshSummary = onRefreshSummary;
 
   /// How every automated reply begins, before the asker's login. In the
   /// Connect and user-token lanes a reply is authored by the asking person,
@@ -274,6 +332,42 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   /// turn's message id).
   final PendingPrReplyRepository _pendingReplies;
   final StartAiReview _startReview;
+  final StartAiReview? _startFullReview;
+  final Future<String> Function({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required String rule,
+    required String userId,
+  })?
+  _onRememberRule;
+  final Future<String> Function({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required InboundGitHubPrComment comment,
+    required String reason,
+    required String userId,
+  })?
+  _onIgnoreFinding;
+  final Future<String> Function({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required InboundGitHubPrComment comment,
+    required String userId,
+  })?
+  _onResolveThread;
+  final Future<String> Function({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required String userId,
+  })?
+  _onRefreshSummary;
   final EnsurePrReviewSpace _ensureSpace;
   final DefaultAnswererResolver _defaultAnswerer;
   final DomainEventBus _eventBus;
@@ -315,18 +409,44 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   static bool isAutomatedReply(String body) =>
       body.trimLeft().startsWith(attributionLead);
 
-  /// Classifies an invocation by its mention-stripped text: a bare mention
-  /// (or `review`, ignoring trailing punctuation) asks for the review
-  /// pipeline; anything else is a question for the space.
+  /// Classifies an invocation by its mention-stripped text: structured bot
+  /// commands (`review`, `full review`, `remember ...`, `ignore ...`, `resolve`,
+  /// `summary`, `fix ...`) map to typed actions; anything else is a question
+  /// for the space.
   @visibleForTesting
   static GitHubBotCommand parseCommand(String stripped) {
-    final command = stripped.trim().toLowerCase();
-    if (command.isEmpty ||
-        command == 'review' ||
-        command == 'review.' ||
-        command == 'review!' ||
-        command == 'review this pr') {
+    final trimmed = stripped.trim();
+    final command = trimmed.toLowerCase();
+    final clean = command.replaceFirst(RegExp(r'[.!]+$'), '').trim();
+    if (clean.isEmpty ||
+        clean == 'review' ||
+        clean == 'review this pr') {
       return GitHubBotCommand.review;
+    }
+    if (clean == 'full review' ||
+        clean == 'review full' ||
+        clean == 're-review full') {
+      return GitHubBotCommand.fullReview;
+    }
+    if (clean == 'resolve' || clean == 'resolved') {
+      return GitHubBotCommand.resolve;
+    }
+    if (clean == 'summary' ||
+        clean == 'summarize' ||
+        clean == 'refresh summary') {
+      return GitHubBotCommand.summary;
+    }
+    if (clean == 'remember' || clean.startsWith('remember ')) {
+      return GitHubBotCommand.remember;
+    }
+    if (clean == 'ignore' ||
+        clean.startsWith('ignore ') ||
+        clean == 'dismiss' ||
+        clean.startsWith('dismiss ')) {
+      return GitHubBotCommand.ignore;
+    }
+    if (clean == 'fix' || clean.startsWith('fix ')) {
+      return GitHubBotCommand.fix;
     }
     return GitHubBotCommand.question;
   }
@@ -422,43 +542,155 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     final question = mention
         ? stripMention(comment.body, identity.botLogin)
         : comment.body.trim();
-    // Only an explicit mention can ask for a review: a bare mention or
-    // `review`. A thread reply that did not mention the bot is always a
-    // question — treating it as a review request would re-run the pipeline
-    // on every follow-up.
-    if (mention && parseCommand(question) == GitHubBotCommand.review) {
-      final body = await _startReviewAndDescribe(
-        workspaceId: workspaceId,
-        owner: owner,
-        repo: repo,
-        prNumber: prNumber,
-        userId: member.userId,
-      );
-      await _replyTo(
-        gateway,
-        owner: owner,
-        repo: repo,
-        prNumber: prNumber,
-        comment: comment,
-        asker: asker,
-        body: body,
-      );
-      return GitHubInboundOutcome.done;
+    // Only an explicit mention can invoke structured bot commands. A thread
+    // reply without a mention stays a conversational question so natural
+    // follow-ups (e.g. "please fix this or explain why") do not accidentally
+    // trigger a full pipeline reset unless tagged.
+    final parsed = mention ? parseCommand(question) : GitHubBotCommand.question;
+    switch (parsed) {
+      case GitHubBotCommand.review:
+        final body = await _startReviewAndDescribe(
+          workspaceId: workspaceId,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          userId: member.userId,
+        );
+        await _replyTo(
+          gateway,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          comment: comment,
+          asker: asker,
+          body: body,
+        );
+        return GitHubInboundOutcome.done;
+      case GitHubBotCommand.fullReview:
+        final body = await _startReviewAndDescribe(
+          workspaceId: workspaceId,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          userId: member.userId,
+          starter: _startFullReview,
+        );
+        await _replyTo(
+          gateway,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          comment: comment,
+          asker: asker,
+          body: body,
+        );
+        return GitHubInboundOutcome.done;
+      case GitHubBotCommand.remember:
+        final rule = _argumentAfter(question, const ['remember']);
+        final body = rule.isEmpty
+            ? 'Specify a rule after `remember` (for example, `remember Require null checks on DTO parsers`).'
+            : _onRememberRule != null
+            ? await _onRememberRule(
+                workspaceId: workspaceId,
+                owner: owner,
+                repo: repo,
+                rule: rule,
+                userId: member.userId,
+              )
+            : 'Noted review guideline: "$rule".';
+        await _replyTo(
+          gateway,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          comment: comment,
+          asker: asker,
+          body: body,
+        );
+        return GitHubInboundOutcome.done;
+      case GitHubBotCommand.ignore:
+        final reason = _argumentAfter(question, const ['ignore', 'dismiss']);
+        final body = _onIgnoreFinding != null
+            ? await _onIgnoreFinding(
+                workspaceId: workspaceId,
+                owner: owner,
+                repo: repo,
+                prNumber: prNumber,
+                comment: comment,
+                reason: reason.isEmpty ? 'Ignored via GitHub mention' : reason,
+                userId: member.userId,
+              )
+            : 'Recorded ignore request.';
+        await _replyTo(
+          gateway,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          comment: comment,
+          asker: asker,
+          body: body,
+        );
+        return GitHubInboundOutcome.done;
+      case GitHubBotCommand.resolve:
+        final body = _onResolveThread != null
+            ? await _onResolveThread(
+                workspaceId: workspaceId,
+                owner: owner,
+                repo: repo,
+                prNumber: prNumber,
+                comment: comment,
+                userId: member.userId,
+              )
+            : 'Marked thread resolved.';
+        await _replyTo(
+          gateway,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          comment: comment,
+          asker: asker,
+          body: body,
+        );
+        return GitHubInboundOutcome.done;
+      case GitHubBotCommand.summary:
+        final body = _onRefreshSummary != null
+            ? await _onRefreshSummary(
+                workspaceId: workspaceId,
+                owner: owner,
+                repo: repo,
+                prNumber: prNumber,
+                userId: member.userId,
+              )
+            : 'Summary refreshed.';
+        await _replyTo(
+          gateway,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          comment: comment,
+          asker: asker,
+          body: body,
+        );
+        return GitHubInboundOutcome.done;
+      case GitHubBotCommand.fix:
+      case GitHubBotCommand.question:
+        final routedPrompt = parsed == GitHubBotCommand.fix
+            ? 'Propose a concrete minimal fix (with a `diff` patch if applicable) for this comment/thread on PR #$prNumber:\n\n$question'
+            : question;
+        await _answerQuestion(
+          gateway,
+          identity: identity,
+          workspaceId: workspaceId,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          prTitle: prTitle,
+          comment: comment,
+          asker: asker,
+          question: routedPrompt,
+        );
+        return GitHubInboundOutcome.done;
     }
-
-    await _answerQuestion(
-      gateway,
-      identity: identity,
-      workspaceId: workspaceId,
-      owner: owner,
-      repo: repo,
-      prNumber: prNumber,
-      prTitle: prTitle,
-      comment: comment,
-      asker: asker,
-      question: question,
-    );
-    return GitHubInboundOutcome.done;
   }
 
   /// Handles a PR that carries the review label — the reviewer-assignment
@@ -575,6 +807,20 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     }
   }
 
+  static String _argumentAfter(String raw, List<String> prefixes) {
+    final trimmed = raw.trim();
+    final lower = trimmed.toLowerCase();
+    for (final p in prefixes) {
+      if (lower == p) {
+        return '';
+      }
+      if (lower.startsWith('$p ')) {
+        return trimmed.substring(p.length).trim();
+      }
+    }
+    return trimmed;
+  }
+
   /// Starts the review as [userId] and returns the reply that describes the
   /// outcome.
   Future<String> _startReviewAndDescribe({
@@ -583,9 +829,10 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     required String repo,
     required int prNumber,
     required String userId,
+    StartAiReview? starter,
   }) async {
     try {
-      final result = await _startReview(
+      final result = await (starter ?? _startReview)(
         workspaceId: workspaceId,
         owner: owner,
         repo: repo,

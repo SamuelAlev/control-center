@@ -1,17 +1,23 @@
 import 'package:cc_domain/cc_domain.dart';
-import 'package:cc_persistence/database/tables/ticket_collaborators_table.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/tables/tickets_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
 part 'ticket_dao.g.dart';
 
-/// Data access for tickets + their collaborators.
-@DriftAccessor(tables: [TicketsTable, TicketCollaboratorsTable])
+/// Data access for tickets + their ReBAC-backed collaborators.
+@DriftAccessor(tables: [TicketsTable, RebacTuplesTable])
 class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$TicketDaoMixin {
   /// Creates a [TicketDao].
   TicketDao(super.db);
+
+  static const _collaboratorRelations = [
+    'assignee',
+    'collaborator',
+    'reviewer',
+  ];
 
   // --- writes ---
 
@@ -74,9 +80,22 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
   /// become roots (`ON DELETE SET NULL` on `parent_ticket_id`). Scoping by
   /// `workspaceId` means a ticket from another workspace is simply not
   /// matched. Returns the number of rows deleted.
-  Future<int> deleteTicket(String id, String workspaceId) => (delete(
-    ticketsTable,
-  )..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId))).go();
+  Future<int> deleteTicket(String id, String workspaceId) =>
+      transaction(() async {
+        final deleted = await (delete(ticketsTable)
+              ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
+            .go();
+        if (deleted > 0) {
+          await (delete(rebacTuplesTable)..where(
+                (t) =>
+                    t.workspaceId.equals(workspaceId) &
+                    t.objectType.equals('ticket') &
+                    t.objectId.equals(id),
+              ))
+              .go();
+        }
+        return deleted;
+      });
 
   /// The rows of ticket [id] and of every ticket below it in the parent
   /// tree, scoped to [workspaceId] (an empty list when [id] is not a ticket
@@ -101,9 +120,17 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
   ) => transaction(() async {
     final rows = await subtreeOf(id, workspaceId);
     if (rows.isNotEmpty) {
+      final ids = [for (final r in rows) r.id];
       await (delete(
         ticketsTable,
-      )..where((t) => t.id.isIn([for (final r in rows) r.id]))).go();
+      )..where((t) => t.id.isIn(ids))).go();
+      await (delete(rebacTuplesTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) &
+                t.objectType.equals('ticket') &
+                t.objectId.isIn(ids),
+          ))
+          .go();
     }
     return rows;
   });
@@ -208,38 +235,79 @@ class TicketDao extends DatabaseAccessor<WorkspaceDatabase>
             ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
           .watch();
 
-  // --- collaborators ---
+  // --- collaborators (ReBAC-backed) ---
 
-  /// Adds a collaborator to a ticket, ignoring duplicates.
-  Future<void> addCollaborator(TicketCollaboratorsTableCompanion c) async {
-    await into(
-      ticketCollaboratorsTable,
-    ).insert(c, mode: InsertMode.insertOrIgnore);
-  }
+  /// Adds a collaborator tuple to a ticket, ignoring duplicates for the same
+  /// `(ticketId, subjectId)`.
+  Future<void> addCollaborator(RebacTuplesTableCompanion c) =>
+      transaction(() async {
+        final existing =
+            await (select(rebacTuplesTable)
+                  ..where(
+                    (t) =>
+                        t.workspaceId.equals(c.workspaceId.value) &
+                        t.objectType.equals('ticket') &
+                        t.objectId.equals(c.objectId.value) &
+                        t.subjectType.equals(c.subjectType.value) &
+                        t.subjectId.equals(c.subjectId.value) &
+                        t.subjectRelation.equals('') &
+                        t.relation.isIn(_collaboratorRelations),
+                  )
+                  ..limit(1))
+                .getSingleOrNull();
+        if (existing != null) {
+          return;
+        }
+        await into(rebacTuplesTable).insert(
+          c,
+          mode: InsertMode.insertOrIgnore,
+        );
+      });
 
-  /// Removes a collaborator (agent or user).
+  /// Removes a collaborator (agent or user) from a ticket.
   Future<void> removeCollaborator(String ticketId, String principalId) =>
-      (delete(ticketCollaboratorsTable)..where(
+      (delete(rebacTuplesTable)..where(
             (t) =>
-                t.ticketId.equals(ticketId) & t.principalId.equals(principalId),
+                t.objectType.equals('ticket') &
+                t.objectId.equals(ticketId) &
+                t.subjectType.isIn(const ['user', 'agent']) &
+                t.subjectId.equals(principalId) &
+                t.subjectRelation.equals('') &
+                t.relation.isIn(_collaboratorRelations),
           ))
           .go();
 
   /// Watches the collaborators of a ticket.
-  Stream<List<TicketCollaboratorsTableData>> watchCollaborators(
-    String ticketId,
-  ) =>
-      (select(ticketCollaboratorsTable)
-            ..where((t) => t.ticketId.equals(ticketId))
-            ..orderBy([(t) => OrderingTerm.asc(t.joinedAt)]))
+  Stream<List<RebacTuplesTableData>> watchCollaborators(String ticketId) =>
+      (select(rebacTuplesTable)
+            ..where(
+              (t) =>
+                  t.objectType.equals('ticket') &
+                  t.objectId.equals(ticketId) &
+                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectRelation.equals('') &
+                  t.relation.isIn(_collaboratorRelations),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.subjectId),
+            ]))
           .watch();
 
   /// Reads the collaborators of a ticket.
-  Future<List<TicketCollaboratorsTableData>> getCollaborators(
-    String ticketId,
-  ) =>
-      (select(ticketCollaboratorsTable)
-            ..where((t) => t.ticketId.equals(ticketId))
-            ..orderBy([(t) => OrderingTerm.asc(t.joinedAt)]))
+  Future<List<RebacTuplesTableData>> getCollaborators(String ticketId) =>
+      (select(rebacTuplesTable)
+            ..where(
+              (t) =>
+                  t.objectType.equals('ticket') &
+                  t.objectId.equals(ticketId) &
+                  t.subjectType.isIn(const ['user', 'agent']) &
+                  t.subjectRelation.equals('') &
+                  t.relation.isIn(_collaboratorRelations),
+            )
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.createdAt),
+              (t) => OrderingTerm.asc(t.subjectId),
+            ]))
           .get();
 }

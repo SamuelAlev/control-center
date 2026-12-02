@@ -111,6 +111,20 @@ class _SpacesNavSlot extends StatelessWidget {
   }
 }
 
+/// The heading of the inline space list ([SpacesSidebarHeader]), which the
+/// sidebar holds above its scroll area. The rail has no list to head: its
+/// single Spaces icon ([_SpacesNavSlot]) stands alone. Scope-driven, so the
+/// heading leaves exactly when the list folds into that icon.
+class _SpacesHeaderSlot extends StatelessWidget {
+  const _SpacesHeaderSlot();
+
+  @override
+  Widget build(BuildContext context) {
+    final collapsed = CcSidebarScope.collapsedOf(context) ?? false;
+    return collapsed ? const SizedBox.shrink() : const SpacesSidebarHeader();
+  }
+}
+
 /// The "Tickets" entry rendered as a collapsible accordion: pressing the
 /// header navigates to all tickets, while a trailing chevron toggles the
 /// project list; the children are "All tickets", one row per (non-archived)

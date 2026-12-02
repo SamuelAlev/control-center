@@ -418,8 +418,8 @@ Future<void> _prepareDesktop(List<String> arguments) async {
         ..dispose();
       // The CURRENT session (it may have been switched). A bundled server is
       // stopped gracefully while the shutdown overlay still shows its
-      // progress; see [DesktopBackendSession.quit].
-      await switcher.current?.quit();
+      // progress; then the tree unmounts before container disposal.
+      await switcher.quitCurrent();
       return AppExitResponse.exit;
     },
   );

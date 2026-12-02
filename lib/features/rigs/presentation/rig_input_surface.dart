@@ -17,6 +17,7 @@ import 'package:cc_domain/features/rigs/domain/value_objects/rig_clipboard.dart'
 import 'package:cc_domain/features/rigs/domain/value_objects/rig_surface.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/infrastructure/clipboard/host_clipboard.dart';
+import 'package:control_center/core/infrastructure/drag_drop/host_file_drop.dart';
 import 'package:control_center/core/keybindings/text_input_surface.dart';
 import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/features/rigs/presentation/rig_action_queue.dart';
@@ -28,12 +29,15 @@ import 'package:control_center/features/rigs/providers/rig_clipboard_permissions
 import 'package:control_center/features/rigs/providers/rig_providers.dart';
 import 'package:control_center/features/rigs/providers/rig_transfer_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
+import 'package:control_center/shared/widgets/attachments/local_media.dart';
+import 'package:control_center/shared/widgets/composer/attachments/attachment_media.dart';
 import 'package:control_center/shared/widgets/media_proxy_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 part 'rig_input_clipboard.dart';
@@ -179,6 +183,10 @@ class _RigInputSurfaceState extends ConsumerState<RigInputSurface> {
     super.initState();
     // Resolved while the element is definitely alive.
     _rigs = ref.read(rigRepositoryProvider);
+    if (HostFileDrop.isSupported) {
+      HostFileDrop.instance.start();
+      _hostDrops = HostFileDrop.instance.onDrop.listen(_onHostDrop);
+    }
     if (widget.enabled && widget.active) {
       // The machine on screen owns the keyboard from the first frame — no
       // click required.
@@ -271,6 +279,9 @@ class _RigInputSurfaceState extends ConsumerState<RigInputSurface> {
   /// of its own (a paste of files).
   (int, int)? _lastGuestPoint;
 
+  StreamSubscription<HostDropEvent>? _hostDrops;
+  Size _lastCanvas = Size.zero;
+
   /// Rebinds clipboard transfers to the current workspace and live rig id.
   void _bindClipboardBridge() {
     final client = _transferClient;
@@ -307,6 +318,7 @@ class _RigInputSurfaceState extends ConsumerState<RigInputSurface> {
     // input, and the queue deliberately outlives this widget so it reaches
     // the machine.
     _keystrokes.dispose();
+    unawaited(_hostDrops?.cancel());
     _transferClient?.close();
     _focus.dispose();
     super.dispose();
@@ -360,6 +372,7 @@ class _RigInputSurfaceState extends ConsumerState<RigInputSurface> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final canvas = Size(constraints.maxWidth, constraints.maxHeight);
+        _lastCanvas = canvas;
         // TextInputSurface is load-bearing, not decoration: it tells the
         // keybinding dispatcher this focus IS typing. Without it every
         // `!textInputFocus` app binding stays active over the canvas and

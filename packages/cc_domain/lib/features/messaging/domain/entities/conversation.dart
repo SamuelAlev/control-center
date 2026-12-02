@@ -1,10 +1,11 @@
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 
 /// A conversation (message stream) inside a space.
 ///
 /// A space owns the worktree, participants, autonomy, takeover and
-/// provisioning; a [Conversation] owns a stream of messages and the agent run
-/// sessions bound to it. Conversations in a space are flat equals — there is
+/// provisioning; a [Conversation] owns a stream of messages, the agent run
+/// sessions bound to it and the [mode] its runs work under. Conversations in a space are flat equals — there is
 /// no primary stream. A conversation whose [anchorMessageId] is set is a
 /// **thread**: it is anchored to one message of a sibling conversation in the
 /// same space, starts with a fresh agent context seeded by that message, and
@@ -17,6 +18,7 @@ class Conversation {
     required this.spaceId,
     required this.title,
     this.status = ConversationStatus.active,
+    this.mode = Mode.chat,
     this.anchorMessageId,
     this.createdByPrincipalId,
     required this.createdAt,
@@ -47,6 +49,12 @@ class Conversation {
   /// Lifecycle status (active / archived).
   final ConversationStatus status;
 
+  /// The mode this conversation's runs work under: their sandbox, tool
+  /// allow-list and prompt block. Conversations of one space share its
+  /// worktree and can still differ here, so a review stays read-only beside
+  /// the conversation that fixes what it found.
+  final Mode mode;
+
   /// Id of the message this conversation is anchored to, when it is a thread.
   /// Non-null ⇒ [isThread]; the anchor lives in a sibling conversation of the
   /// same space and seeds the thread's fresh agent context.
@@ -75,6 +83,7 @@ class Conversation {
     String? spaceId,
     String? title,
     ConversationStatus? status,
+    Mode? mode,
     String? anchorMessageId,
     bool removeAnchorMessageId = false,
     String? createdByPrincipalId,
@@ -88,6 +97,7 @@ class Conversation {
       spaceId: spaceId ?? this.spaceId,
       title: title ?? this.title,
       status: status ?? this.status,
+      mode: mode ?? this.mode,
       anchorMessageId: removeAnchorMessageId
           ? null
           : (anchorMessageId ?? this.anchorMessageId),
@@ -109,6 +119,7 @@ class Conversation {
           spaceId == other.spaceId &&
           title == other.title &&
           status == other.status &&
+          mode == other.mode &&
           anchorMessageId == other.anchorMessageId &&
           createdByPrincipalId == other.createdByPrincipalId &&
           createdAt == other.createdAt &&
@@ -121,6 +132,7 @@ class Conversation {
     spaceId,
     title,
     status,
+    mode,
     anchorMessageId,
     createdByPrincipalId,
     createdAt,

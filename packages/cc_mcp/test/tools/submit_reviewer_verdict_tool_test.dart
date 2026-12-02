@@ -110,13 +110,6 @@ class _FakeMessagingRepository implements MessagingRepository {
   Stream<List<Space>> watchSpaces() => Stream.value([]);
 
   @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async {}
-
-  @override
   Future<Space> createSpace(
     String workspaceId,
     String name,
@@ -127,6 +120,7 @@ class _FakeMessagingRepository implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) async {
     throw UnimplementedError();
   }

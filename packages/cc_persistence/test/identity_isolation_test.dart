@@ -138,25 +138,22 @@ void main() {
             ReposTableCompanion.insert(id: 'r-1', name: 'one', path: '/r/1'),
           );
     }
-    for (final (id, ws) in [('g-a', 'ws-a'), ('g-b', 'ws-b')]) {
+    for (final ws in ['ws-a', 'ws-b']) {
       await dbs
           .of(ws)
           .workspaceMemberDao
           .upsertRepoGrant(
-            WorkspaceMemberRepoGrantsTableCompanion(
-              id: Value(id),
-              workspaceId: Value(ws),
-              userId: const Value('u-1'),
-              repoId: const Value('r-1'),
-              level: const Value('read'),
-            ),
+            workspaceId: ws,
+            userId: 'u-1',
+            repoId: 'r-1',
+            level: 'read',
           );
     }
     final a = await dbs
         .of('ws-a')
         .workspaceMemberDao
         .getRepoGrants('ws-a', 'u-1');
-    expect(a.map((g) => g.id), ['g-a']);
+    expect(a.map((g) => (g.workspaceId, g.objectId)), [('ws-a', 'r-1')]);
     expect(
       await dbs
           .of('ws-a')

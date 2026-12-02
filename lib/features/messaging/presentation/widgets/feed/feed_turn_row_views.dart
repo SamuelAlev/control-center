@@ -58,7 +58,11 @@ class TurnHeadRowView extends ConsumerWidget {
           hover: turn.hover,
           child: SizedBox(
             width: double.infinity,
-            child: AgentTurnHeader(message: message, collapseHeader: collapse),
+            child: AgentTurnHeader(
+              message: message,
+              collapseHeader: collapse,
+              wakeMessage: row.item.wakeMessage,
+            ),
           ),
         ),
       ),
@@ -137,15 +141,18 @@ class TurnFootRowView extends ConsumerWidget {
           messageId: message.id,
           spaceId: message.spaceId,
           copyText: message.content,
-          canRevert: true,
+          canRevert: !row.item.isNewest,
           onStartThread: onStartThread,
           groupHover: turn.hover,
+          inlineRail: true,
           child: SizedBox(
             width: double.infinity,
             child: AgentTurnFooter(
               listed: message,
               shown: message,
               canRetry: row.item.canRetry,
+              reviewFindings: row.item.reviewFindings,
+              legacyFindingTraces: row.item.legacyFindingTraces,
             ),
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
@@ -82,16 +83,19 @@ class _MessagingRepo implements MessagingRepository {
 
 class _Conversations implements ConversationRepository {
   final titles = <String>[];
+  final modes = <Mode>[];
 
   @override
   Future<Conversation> create({
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? anchorMessageId,
     String? createdByPrincipalId,
   }) async {
     titles.add(title);
+    modes.add(mode);
     final now = DateTime.utc(2026);
     return Conversation(
       id: 'conv-1',
@@ -196,6 +200,9 @@ void main() {
     expect(result['conversation_id'], 'conv-1');
     expect(result['agent_id'], 'reviewer');
     expect(conversations.titles, ['Resolve merge conflicts']);
+    // A pull request's space reviews read-only; resolving a conflict commits
+    // and pushes, so its conversation is opened writable.
+    expect(conversations.modes, [Mode.chat]);
     expect(messaging.sent.single.user, 'u1');
     expect(messaging.sent.single.conversationId, 'conv-1');
     expect(messaging.sent.single.content, contains('- `a.dart`'));

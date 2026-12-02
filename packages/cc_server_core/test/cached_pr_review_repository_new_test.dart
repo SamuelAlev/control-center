@@ -296,6 +296,26 @@ class StubGraphqlClient extends GitHubGraphQLClient {
   /// When set, the listing throws — the enrichment's failure branch.
   Object? listReviewReactionsError;
 
+  /// What `pullRequest.files` reports per path. Null leaves the call to the
+  /// real client, which fails on the null transport — the enrichment's
+  /// failure branch.
+  Map<String, GitHubPrFileState>? fileStates;
+
+  @override
+  Future<Map<String, GitHubPrFileState>> getFileStates({
+    required String owner,
+    required String repo,
+    required int number,
+    CancelToken? cancelToken,
+  }) => fileStates == null
+      ? super.getFileStates(
+          owner: owner,
+          repo: repo,
+          number: number,
+          cancelToken: cancelToken,
+        )
+      : Future.value(fileStates);
+
   /// Successive reviewer-state responses, one per read. The last entry is
   /// repeated once the script runs out, so a test only has to spell out the
   /// reads it cares about. Lets a test model GitHub's read-after-write lag:
@@ -883,8 +903,15 @@ PullRequest _domainPR({
 
 /// A wire-shaped PR for the routing/SWR calls `watchFiles` makes before it
 /// touches a diff source.
-GitHubPullRequest _ghPr({int changedFiles = 1, String headSha = 'abc123'}) =>
+GitHubPullRequest _ghPr({
+  int changedFiles = 1,
+  String headSha = 'abc123',
+  int additions = 0,
+  int deletions = 0,
+}) =>
     GitHubPullRequest(
+      additions: additions,
+      deletions: deletions,
       number: 42,
       title: 'PR',
       body: '',
@@ -2974,6 +3001,119 @@ void main() {
       final results = await repo.watchFiles(42).toList();
 
       expect(results.last.single.patch, isNotEmpty);
+    });
+
+    // -- unreported files (the listing's diff budget) -----------------------
+    //
+    // Partway through a large PR, GitHub's files endpoint stops reporting on
+    // files at all: no patch and `+0 −0`, the shape of a pure rename. The
+    // per-file state call still has the real counts.
+
+    test('restores the counts and patch of a file the listing zeroed', () async {
+      mockPr.pullRequests['o/r/42'] = _ghPr(changedFiles: 3);
+      mockPr.diffs['o/r/42'] = _rawDiff;
+      apiClient.graphqlStub.fileStates = {
+        'small.dart': (viewedState: 'VIEWED', additions: 1, deletions: 1),
+        'huge.json': (viewedState: 'UNVIEWED', additions: 1, deletions: 1),
+        'moved.dart': (viewedState: 'UNVIEWED', additions: 0, deletions: 0),
+      };
+      final apiSource = FakePrDiffSource(
+        files: [
+          PrFile(
+            filename: 'small.dart',
+            status: PrFileStatus.modified,
+            // The listing's own counts win where it reported any.
+            additions: 1,
+            deletions: 1,
+            patch: '@@ -1,2 +1,2 @@\n-old\n+new\n keep',
+          ),
+          PrFile(
+            filename: 'huge.json',
+            status: PrFileStatus.modified,
+            additions: 0,
+            deletions: 0,
+            patch: '',
+          ),
+          PrFile(
+            filename: 'moved.dart',
+            previousFilename: 'old.dart',
+            status: PrFileStatus.renamed,
+            additions: 0,
+            deletions: 0,
+            patch: '',
+          ),
+        ],
+      );
+
+      final repo = _makeRepo(
+        db: db,
+        apiClient: apiClient,
+        apiDiffSource: apiSource,
+      );
+      final results = await repo.watchFiles(42).toList();
+
+      final files = results.last;
+      expect(files[0].viewerViewedState, PrFileViewedState.viewed);
+      expect(files[1].additions, 1);
+      expect(files[1].deletions, 1);
+      // Counted again, the file reads as withheld and gets its body back.
+      expect(files[1].patch, '@@ -1,3 +1,3 @@\n {\n-  "a": 1\n+  "a": 2\n }');
+      // A real pure rename stays empty and asks for nothing.
+      expect(files[2].additions + files[2].deletions, 0);
+      expect(files[2].patch, isEmpty);
+    });
+
+    test('revalidates a cached list short of the PR totals', () async {
+      // Cached before the counts could be restored. Head and base have not
+      // moved, so only the shortfall against the PR's totals shows it is
+      // incomplete.
+      await db.cacheDao.put(
+        'ws1',
+        'prFiles',
+        'o/r#42',
+        '[{"filename":"huge.json","status":"modified","additions":0,'
+            '"deletions":0,"changes":0,"patch":""}]',
+      );
+      await db.cacheDao.put(
+        'ws1',
+        'prDetail',
+        'o/r#42',
+        '{"number":42,"title":"PR","body":"","state":"open","is_draft":false,'
+            '"author":{"login":"u","avatar_url":""},"html_url":"","external_id":"n",'
+            '"head_sha":"abc123","head_ref":"f","base_sha":"base123","base_ref":"m",'
+            '"requested_reviewers":[],"assignees":[]}',
+      );
+      mockPr.pullRequests['o/r/42'] = _ghPr(additions: 1, deletions: 1);
+      mockPr.diffs['o/r/42'] = _rawDiff;
+      apiClient.graphqlStub.fileStates = {
+        'huge.json': (viewedState: 'UNVIEWED', additions: 1, deletions: 1),
+      };
+      final apiSource = FakePrDiffSource(
+        files: [
+          PrFile(
+            filename: 'huge.json',
+            status: PrFileStatus.modified,
+            additions: 0,
+            deletions: 0,
+            patch: '',
+          ),
+        ],
+      );
+
+      final repo = _makeRepo(
+        db: db,
+        apiClient: apiClient,
+        apiDiffSource: apiSource,
+      );
+      final results = await repo.watchFiles(42).toList();
+
+      expect(apiSource.watchFilesCalls, 1);
+      expect(results.last.single.additions, 1);
+      expect(results.last.single.patch, isNotEmpty);
+
+      // Whole now, the list is served from the cache without another fetch.
+      await repo.watchFiles(42).toList();
+      expect(apiSource.watchFilesCalls, 1);
     });
 
     test('fetch error with no cache yields error', () async {

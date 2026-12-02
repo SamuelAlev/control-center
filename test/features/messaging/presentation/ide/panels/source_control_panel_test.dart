@@ -94,6 +94,7 @@ Widget _app(Widget child, _CommitHost host) => ProviderScope(
         ahead: 0,
         behind: 0,
         aheadOfBase: 0,
+        branch: null,
       ),
     ),
   ],
@@ -168,6 +169,7 @@ Widget _stackApp({
           ahead: 3,
           behind: 0,
           aheadOfBase: 3,
+          branch: null,
         ),
       ),
     ],
@@ -265,6 +267,58 @@ void main() {
       ]);
     },
   );
+
+  testWidgets('the branch chip follows a switch made outside the panel', (
+    tester,
+  ) async {
+    // What the server has recorded; its changes read moves it to the branch
+    // on disk before it answers.
+    var recorded = 'feature/space-a';
+    final host = _CommitHost()
+      ..onCall = (op, args) => {'ok': true, 'content': '', 'files': const []};
+    await tester.pumpWidget(
+      _app(
+        ProviderScope(
+          overrides: [
+            reposForWorkspaceProvider.overrideWith(
+              (ref, workspace) => Stream.value([_repo('alpha')]),
+            ),
+            spaceWorktreesProvider.overrideWith(
+              (ref, args) async => [
+                _worktree(
+                  args.workspaceId,
+                  args.spaceId,
+                  'alpha',
+                ).copyWith(branch: recorded),
+              ],
+            ),
+            spaceStackProvider.overrideWith((ref, space) async => const []),
+            repoChangesGroupedProvider.overrideWith((ref, args) async {
+              recorded = 'fix/agent';
+              return (
+                staged: <PrFile>[],
+                unstaged: <PrFile>[],
+                hasUpstream: true,
+                ahead: 0,
+                behind: 0,
+                aheadOfBase: 0,
+                branch: 'fix/agent',
+              );
+            }),
+          ],
+          child: _panel('workspace-a', 'space-a'),
+        ),
+        host,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('fix/agent'), findsOneWidget);
+    expect(find.text('feature/space-a'), findsNothing);
+  });
 
   testWidgets(
     'linked PRs remain available while worktrees load and when none exist',

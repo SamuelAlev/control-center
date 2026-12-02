@@ -2,7 +2,7 @@
 title: Chat with an agent
 description: Create a space with an agent, send it work, steer it mid-run and stop it.
 slug: en-GB/manual/guides/chat-with-agent
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 This guide shows you how to work with an agent in a space.
@@ -117,7 +117,7 @@ conversation behaves:
 
 | Command        | What it does                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Switches the space into plan mode. A bare `/plan` just arms the mode; `/plan <request>` arms it and sends the rest as your message |
+| `/plan`        | Switches the conversation into plan mode. A bare `/plan` just arms the mode; `/plan <request>` arms it and sends the rest as your message |
 | `/goal <text>` | Starts a durable goal the agent keeps working on until it is verified done ([Pursue a goal](/en-GB/manual/guides/pursue-a-goal/)) |
 | `/loop <text>` | Wakes the agent with the text now and again, on an interval or at its own pace ([Schedules and wakes](/en-GB/manual/guides/schedules-and-wakes/)) |
 | `/schedule <when> <text>` | Wakes the agent later, once or on a cron |
@@ -145,13 +145,13 @@ composer is not scoped that way: you can invoke any repo's skill by naming it.
 
 `/compact` and `/todo` are intercepted by the client and never persisted as
 messages — a `/compact` line in the transcript would push the next compaction's cut
-one turn back. `/plan` flips the space's stored mode rather than travelling as
+one turn back. `/plan` flips the conversation's stored mode rather than travelling as
 text. So none of the three is "a message you send the agent"; do not expect to see
 them in the history.
 
 ## Ask for a plan first
 
-Before a complex change, switch the space to plan mode with `/plan`, the mode
+Before a complex change, switch the conversation to plan mode with `/plan`, the mode
 dropdown on the composer toolbar, or Shift+Tab. The agent then researches
 read-only and delivers a typed plan you approve before any work starts. See
 [Use plan mode](/en-GB/manual/guides/plan-mode/).

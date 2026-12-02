@@ -76,6 +76,7 @@ class _RemoteSpaceFoldersListState
           (row) =>
               row.id == space.id &&
               row.workspaceId == widget.workspaceId &&
+              !row.isHidden &&
               row.archivedAt == null,
         )) {
       return;

@@ -250,8 +250,9 @@ void main() {
     // The report renders in the shared scroll (no viewport of its own —
     // regression: an Expanded body inside the sliver crashed the frame).
     expect(find.text('Review report'), findsOneWidget);
-    // Twice: once as the pinned row's headline, once as the finding's body.
-    expect(find.textContaining('Finding 0'), findsNWidgets(2));
+    // Once in the pinned row's headline (the duplicate leading line is stripped
+    // from the multi-line markdown body).
+    expect(find.textContaining('Finding 0'), findsOneWidget);
 
     // Scroll the one shared scroll: pinned finding headers and their
     // selectable bodies build mid-layout.

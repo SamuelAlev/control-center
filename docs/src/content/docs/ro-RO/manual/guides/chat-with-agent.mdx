@@ -2,7 +2,7 @@
 title: Discută cu un agent
 description: Creează un spațiu cu un agent, trimite-i muncă, direcționează-l în timpul rulării și oprește-l.
 slug: ro-RO/manual/ghiduri-practice/discuta-cu-agent
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Acest ghid îți arată cum să lucrezi cu un agent într-un spațiu.
@@ -127,7 +127,7 @@ comportamentul conversației:
 
 | Comandă        | Ce face                                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Comută spațiul în modul plan. Un `/plan` simplu doar armează modul; `/plan <cerere>` îl armează și trimite restul ca mesajul tău       |
+| `/plan`        | Comută conversația în modul plan. Un `/plan` simplu doar armează modul; `/plan <cerere>` îl armează și trimite restul ca mesajul tău       |
 | `/goal <text>` | Pornește un obiectiv durabil de care agentul se ocupă până când este verificat ca terminat ([Urmărește un obiectiv](/ro-RO/manual/ghiduri-practice/urmareste-obiectiv/)) |
 | `/loop <text>` | Trezește agentul cu textul din când în când, la un interval sau în ritmul lui ([Programe și treziri](/ro-RO/manual/ghiduri-practice/programe-si-treziri/)) |
 | `/schedule <when> <text>` | Trezește agentul mai târziu, o singură dată sau printr-un cron |
@@ -155,13 +155,13 @@ Composerul nu este limitat astfel: poți invoca skill-ul oricărui repo numindu-
 
 `/compact` și `/todo` sunt interceptate de client și niciodată persistate ca
 mesaje — o linie `/compact` în transcriere ar împinge tăietura următoarei
-compactări cu un tur înapoi. `/plan` comută modul stocat al spațiului în loc să
+compactări cu un tur înapoi. `/plan` comută modul stocat al conversației în loc să
 circule ca text. Deci niciuna dintre cele trei nu este „un mesaj pe care îl
 trimiți agentului”; nu te aștepta să le vezi în istoric.
 
 ## Cere mai întâi un plan
 
-Înainte de o schimbare complexă, comută spațiul în modul plan cu `/plan`, meniul
+Înainte de o schimbare complexă, comută conversația în modul plan cu `/plan`, meniul
 derulant de mod de pe bara de instrumente a composerului sau Shift+Tab. Agentul
 cercetează apoi doar în citire și livrează un plan tipizat pe care îl aprobi
 înainte să înceapă orice muncă. Vezi

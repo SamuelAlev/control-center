@@ -1,6 +1,9 @@
+import 'package:cc_domain/features/pr_review/domain/usecases/code_owners.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_code_owner_shield.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_file_tree.dart';
+import 'package:control_center/features/pr_review/providers/pr_code_owners_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -178,7 +181,96 @@ void main() {
       expect(find.text('utils.dart'), findsOneWidget);
     });
 
-    testWidgets('shows viewed path with strikethrough', (tester) async {
+    testWidgets('marks only the files the viewer is a code owner of', (
+      tester,
+    ) async {
+      final roots = [
+        _leaf(name: 'mine.dart', path: 'lib/mine.dart', fileIndex: 0),
+        _leaf(name: 'theirs.dart', path: 'lib/theirs.dart', fileIndex: 1),
+      ];
+
+      await tester.pumpWidget(
+        _wrap(
+          PrCodeOwnershipScope(
+            ownership: PrViewerCodeOwnership(
+              rules: CodeOwners.parse('/lib/mine.dart @mona'),
+              viewerLogin: 'mona',
+              viewerTeamsByOrg: const {},
+            ),
+            child: PrDiffFileTree(roots: roots, onSelectFile: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      // The prototype row is never an owned one, so one shield is one row.
+      expect(find.byIcon(AppIcons.shield), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('mine.dart.*code owner')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('theirs.dart.*code owner')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the owned-only toggle narrows the tree to owned files', (
+      tester,
+    ) async {
+      final roots = [
+        _leaf(name: 'mine.dart', path: 'lib/mine.dart', fileIndex: 0),
+        _leaf(name: 'theirs.dart', path: 'lib/theirs.dart', fileIndex: 1),
+      ];
+
+      await tester.pumpWidget(
+        _wrap(
+          PrCodeOwnershipScope(
+            ownership: PrViewerCodeOwnership(
+              rules: CodeOwners.parse('/lib/mine.dart @mona'),
+              viewerLogin: 'mona',
+              viewerTeamsByOrg: const {},
+            ),
+            child: PrDiffFileTree(roots: roots, onSelectFile: (_) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      await tester.tap(find.byIcon(AppIcons.slidersHorizontal));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.tap(find.text('Only files I own'));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      expect(find.text('mine.dart'), findsOneWidget);
+      expect(find.text('theirs.dart'), findsNothing);
+
+      await tester.tap(find.byIcon(AppIcons.slidersHorizontal));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.tap(find.text('Only files I own'));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      expect(find.text('theirs.dart'), findsOneWidget);
+    });
+
+    testWidgets('the filter menu has no owned-only row without code owners', (
+      tester,
+    ) async {
+      final roots = [_leaf(name: 'main.dart', path: 'lib/main.dart')];
+
+      await tester.pumpWidget(
+        _wrap(PrDiffFileTree(roots: roots, onSelectFile: (_) {})),
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      await tester.tap(find.byIcon(AppIcons.slidersHorizontal));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      expect(find.text('Modified'), findsOneWidget);
+      expect(find.text('Only files I own'), findsNothing);
+    });
+
+    testWidgets('fades only the name of a viewed file', (tester) async {
       final roots = [
         _leaf(name: 'old.dart', path: 'lib/old.dart'),
         _leaf(name: 'new.dart', path: 'lib/new.dart'),
@@ -195,8 +287,12 @@ void main() {
       );
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
-      expect(find.text('old.dart'), findsOneWidget);
-      expect(find.text('new.dart'), findsOneWidget);
+      final tokens = CcThemeData.light().tokens;
+      final viewed = tester.widget<Text>(find.text('old.dart')).style!;
+      final unviewed = tester.widget<Text>(find.text('new.dart')).style!;
+      expect(viewed.color, tokens.textTertiary);
+      expect(viewed.decoration, isNull);
+      expect(unviewed.color, tokens.textPrimary);
     });
 
     testWidgets('displays +/- counts on file rows', (tester) async {

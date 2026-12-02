@@ -137,8 +137,12 @@ final workspaceMcpServersProvider =
         final entries = await ref
             .watch(workspaceMcpServerControlProvider)
             .list(key.workspaceId, key.scope);
-        if (entries.any((e) => e.isConnecting)) {
-          final timer = Timer(mcpServersSettleInterval, ref.invalidateSelf);
+        if (ref.mounted && entries.any((e) => e.isConnecting)) {
+          final timer = Timer(mcpServersSettleInterval, () {
+            if (ref.mounted) {
+              ref.invalidateSelf();
+            }
+          });
           ref
             ..onDispose(timer.cancel)
             ..onCancel(timer.cancel);

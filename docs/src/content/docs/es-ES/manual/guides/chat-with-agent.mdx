@@ -2,7 +2,7 @@
 title: Chatear con un agente
 description: Crea un espacio con un agente, envíale trabajo, oriéntalo en plena ejecución y detenlo.
 slug: es-ES/manual/guias/chatear-con-agente
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Esta guía muestra cómo trabajar con un agente en un espacio.
@@ -132,7 +132,7 @@ cambian cómo se comporta la conversación:
 
 | Comando        | Qué hace                                                                                                                             |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Cambia el espacio al modo plan. Un `/plan` a secas solo arma el modo; `/plan <request>` lo arma y envía el resto como tu mensaje     |
+| `/plan`        | Cambia la conversación al modo plan. Un `/plan` a secas solo arma el modo; `/plan <request>` lo arma y envía el resto como tu mensaje     |
 | `/goal <text>` | Inicia un objetivo duradero en el que el agente sigue trabajando hasta que se verifica como terminado ([Perseguir un objetivo](/es-ES/manual/guias/perseguir-objetivo/)) |
 | `/loop <text>` | Reactiva al agente con el texto de vez en cuando, con un intervalo o a su propio ritmo ([Programaciones y reactivaciones](/es-ES/manual/guias/programaciones-reactivaciones/)) |
 | `/schedule <when> <text>` | Reactiva al agente más tarde, una vez o según un cron |
@@ -162,13 +162,13 @@ nombrándola.
 
 El cliente intercepta `/compact` y `/todo`, y nunca se persisten como mensajes:
 una línea `/compact` en la transcripción retrasaría un turno el corte de la
-siguiente compactación. `/plan` cambia el modo almacenado del espacio en lugar de
+siguiente compactación. `/plan` cambia el modo almacenado de la conversación en lugar de
 viajar como texto. Así que ninguno de los tres es «un mensaje que le envías al
 agente»; no esperes verlos en el historial.
 
 ## Pedir primero un plan
 
-Antes de un cambio complejo, cambia el espacio al modo plan con `/plan`, el
+Antes de un cambio complejo, cambia la conversación al modo plan con `/plan`, el
 desplegable de modo de la barra de herramientas del compositor o Mayús+Tabulador.
 El agente investiga entonces en solo lectura y entrega un plan tipado que
 apruebas antes de que empiece ningún trabajo. Consulta

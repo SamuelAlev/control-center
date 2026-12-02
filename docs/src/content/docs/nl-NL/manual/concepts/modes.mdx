@@ -1,13 +1,13 @@
 ---
 title: Modi
-description: Waarom een ruimte, en niet een agent, een modus draagt; wat elk van de vier modi garandeert; en waar die garantie structureel is in plaats van louter in de prompt.
+description: Waarom een gesprek, en niet een agent, een modus draagt; wat elk van de vier modi garandeert; en waar die garantie structureel is in plaats van louter in de prompt.
 slug: nl-NL/handleiding/concepten/modi
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Wat een modus is
 
-Een modus is een eigenschap van een **ruimte**, opgeslagen als één kolom in de rij van de ruimte. Elk gesprek in een ruimte deelt die eigenschap, threads inbegrepen — een thread neemt de modus van zijn ruimte over zoals elk ander gesprek. Dezelfde agent kan dus tegelijk in verschillende ruimtes in verschillende modi zitten, en het wisselen van de modus van een ruimte verandert wat er in de volgende beurt gebeurt zonder de agent aan te raken.
+Een modus is een eigenschap van een **gesprek**, opgeslagen als één kolom in de rij van dat gesprek. De gesprekken van een ruimte delen de worktree van die ruimte en kunnen toch in verschillende modi zitten: de reviewgesprekken van een pull request blijven alleen-lezen, terwijl het gesprek dat hun bevindingen oplost mag bewerken, committen en pushen. Een thread begint in de modus van het gesprek waaraan hij hangt, en een aftakking behoudt de modus van zijn bron. Dezelfde agent kan dus tegelijk in verschillende gesprekken in verschillende modi zitten, en het wisselen van de modus van een gesprek verandert wat er in de volgende beurt gebeurt, zonder de agent of de gesprekken ernaast aan te raken.
 
 Er zijn er precies vier: `chat`, `review`, `plan`, `orchestrate`. De enum zelf bevat geen beleid. Alles wat een modus garandeert, staat één keer vastgelegd in een **capaciteitsprofiel**, waaruit elke afdwingingslaag afleidt:
 
@@ -31,21 +31,21 @@ Let op het label: in de composer wordt de modus weergegeven als **"Agent"**, nie
 
 De planmodus maakt de worktree alleen-lezen en haalt de schrijftools volledig uit het aanbod, zodat de beperking structureel is in plaats van opgedragen. De agent leest, zoekt en onderzoekt, en levert precies één ding op: een `submit_plan`-aanroep met een getypeerde afhankelijkheidsgraaf — een doel plus nodes met sleutels, titels, beschrijvingen en de nodesleutels waarvan elke node afhangt.
 
-Het plan verschijnt als een compacte rij in het gesprek en opent Plan Studio in een tab ernaast. Als je het goedkeurt, wordt de graaf omgezet in een orkestratie, wordt het gegenereerde werk uitgevoerd en gaat de ruimte waarin het plan is gemaakt terug naar de agentmodus.
+Het plan verschijnt als een compacte rij in het gesprek en opent Plan Studio in een tab ernaast. Als je het goedkeurt, wordt de graaf omgezet in een orkestratie, wordt het gegenereerde werk uitgevoerd en gaat het gesprek waarin het plan is gemaakt terug naar de agentmodus.
 
-Als een run in planmodus eindigt zonder ooit `submit_plan` aan te roepen, voegt de loop eerst een aansporing toe die zegt dat het plan niet bestaat totdat die aanroep slaagt. De aansporing staat expliciet een eerlijke uitweg toe met "hier is geen plan nodig", omdat planmodus een ruimte-instelling is en een gewone vraag die daarbinnen wordt gesteld geen onzinnig plan zou moeten afdwingen.
+Als een run in planmodus eindigt zonder ooit `submit_plan` aan te roepen, voegt de loop eerst een aansporing toe die zegt dat het plan niet bestaat totdat die aanroep slaagt. De aansporing staat expliciet een eerlijke uitweg toe met "hier is geen plan nodig", omdat planmodus een gespreksinstelling is en een gewone vraag die daarbinnen wordt gesteld geen onzinnig plan zou moeten afdwingen.
 
 :::note[Een niet-nagekomen contract is geen mislukte run]
 Een run die zonder zijn plan eindigt, wordt nog steeds vastgelegd met status `completed` — het proces is netjes afgesloten. De waarheid zit in de levendigheid van de run (`empty`), de foutenfamilie (`silentRun`) en een samenvatting die benoemt wat niet is geproduceerd. Zie [Levenscyclus van agent-dispatch](/nl-NL/handleiding/concepten/dispatch-levenscyclus/).
 :::
 
-Er is een tweede, aparte uitweg: `exit_plan_mode`. Het is een harde goedkeuringspoort, geen uitvoerwerkwoord — een agent die het aanroept in plaats van `submit_plan`, heeft niets opgeleverd. De eerste aanroep opent een duurzame goedkeuring `plan_exit` en geeft `pending` terug, en de ruimte blijft alleen-lezen; herhaalde aanroepen blijven `pending` in plaats van een tweede poort te openen. Pas nadat de goedkeuring is verleend, zet een volgende aanroep de ruimte om naar chat. Bij een afwijzing kan de agent een nieuw verzoek openen voor een herzien plan.
+Er is een tweede, aparte uitweg: `exit_plan_mode`. Het is een harde goedkeuringspoort, geen uitvoerwerkwoord — een agent die het aanroept in plaats van `submit_plan`, heeft niets opgeleverd. De eerste aanroep opent een duurzame goedkeuring `plan_exit` en geeft `pending` terug, en het gesprek blijft alleen-lezen; herhaalde aanroepen blijven `pending` in plaats van een tweede poort te openen. Pas nadat de goedkeuring is verleend, zet een volgende aanroep het gesprek om naar chat. Bij een afwijzing kan de agent een nieuw verzoek openen voor een herzien plan.
 
 Om planmodus zelf te verlaten, wissel je de vervolgkeuzelijst in de composer (of Shift+Tab). `exit_plan_mode` wordt besloten door een agentrun met de MCP-tool `decide_approval`. Rijen met "agentgoedkeuring" in Postvak in zijn iets anders: bevestigingsvragen per beurt van een draaiende agent.
 
 ### Review — alleen-lezen, geen contract
 
-De reviewmodus is voor PR-reviews. Hij maakt de worktree alleen-lezen, houdt het toolaanbod onder het uitvoeringsniveau en past een samengestelde toelatingslijst toe van review-, ticket- en communicatietools. Een ruimte die voor een pull request wordt geopend, wordt automatisch in reviewmodus aangemaakt.
+De reviewmodus is voor PR-reviews. Hij maakt de worktree alleen-lezen, houdt het toolaanbod onder het uitvoeringsniveau en past een samengestelde toelatingslijst toe van review-, ticket- en communicatietools. Een ruimte die voor een pull request wordt geopend, start met het blijvende gesprek in reviewmodus, en de gesprekken van de reviewers worden ook in reviewmodus geopend. De gesprekken die de pull request wijzigen (bevindingen oplossen, mergeconflicten oplossen) worden in agentmodus geopend.
 
 De uitvoer van de agent bestaat uit gestructureerde bevindingen — **reviewnodes** — en, wanneer een review wordt afgerond, een **oordeel**. Een node heeft een soort (`bug`, `suggestion`, `recommendation`, `question` of `ticket`), een prioriteit van P0 (blokkeert de release) tot P3 (mooi meegenomen), een zelf ingeschatte zekerheid, een optioneel anker (bestand plus een regelbereik; notities voor de hele repository hebben er geen) en een levenscyclusstatus die van `open` naar `consensusReady` gaat zodra een medereviewer — nooit de auteur — die bevestigt. Een bevinding waarvan de prioriteit of zekerheid ontbreekt of buiten het bereik valt, wordt bij de leesgrens weggegooid in plaats van het oordeel te vervuilen.
 
@@ -69,11 +69,11 @@ Niets in het voorstel wordt uitgevoerd totdat je het goedkeurt. Bij goedkeuring 
 
 ## Een modus kiezen en wijzigen
 
-De modusvervolgkeuzelijst van de composer biedt **drie** opties: Agent (chat), Plan en Orkestratie. `review` is **niet door de gebruiker te selecteren** — die wordt door het systeem ingesteld wanneer een PR-reviewruimte wordt aangemaakt, en door pipelinestappen.
+De modusvervolgkeuzelijst van de composer biedt **drie** opties: Agent (chat), Plan en Orkestratie. `review` is **niet door de gebruiker te selecteren** — die wordt door het systeem ingesteld op de reviewgesprekken van een pull request, en door pipelinestappen. Een gesprek dat je zelf opent, begint in Agent.
 
-Een pipelinenode die **een ruimte opent**, kan de modus van die ruimte vastzetten met een `extras['mode']`-sleutel (`chat`, `review` of `plan`). De sleutel moet exact overeenkomen: elke andere spelling — ook `orchestrate` — wordt stil genegeerd en de ruimte krijgt de standaardwaarde van de body (`review` in de create-space-body). Een agentstap voegt zich bij een ruimte die hij niet zelf heeft gemaakt en past de rechten ervan niet aan.
+Een pipelinenode stelt een modus in met een `extras['mode']`-sleutel (`chat`, `review` of `plan`). De sleutel moet exact overeenkomen: elke andere spelling, ook `orchestrate`, wordt stil genegeerd. Op de node die **een ruimte opent** is die modus de modus van het blijvende gesprek van die ruimte en van elk gesprek dat een stap van de run daar opent zonder eigen modus (`review` wanneer de node er geen noemt). Op een agentstap is het de modus van het gesprek dat die stap opent, zodat één ruimte een alleen-lezen onderzoeksgesprek naast een gesprek met schrijfrechten kan bevatten. Een stap die een gesprek opent in een ruimte die zijn run niet heeft geopend, zoals de ruimte van een pull request, krijgt `review`, tenzij hij een modus noemt. Een stap die schrijft in een gesprek dat hij niet heeft geopend, laat de modus van dat gesprek ongemoeid, en een herhaalde run die het gesprek van een stap hergebruikt, zet het op de modus van die stap.
 
-De bepaling zelf is eenvoudig. De dispatcher leest de kolom `mode` van de ruimte; een dispatch zonder ruimte — een one-shot, een CLI-aanroep, of een ruimte-id uit een andere werkruimte, die simpelweg niet in het databasebestand van deze werkruimte staat — komt uit op `chat`. De modus wijzigen gaat in vanaf de volgende beurt.
+De bepaling zelf is eenvoudig. De dispatcher leest de kolom `mode` van het gesprek van de run; een dispatch zonder gesprek — een one-shot, een CLI-aanroep, of een gesprek-id uit een andere werkruimte, die simpelweg niet in het databasebestand van deze werkruimte staat — komt uit op `chat`. De modus wijzigen gaat in vanaf de volgende beurt.
 
 ## Waar de garantie daadwerkelijk standhoudt
 

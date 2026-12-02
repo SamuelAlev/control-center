@@ -2,6 +2,9 @@ import 'package:control_center/shared/editor/editor_layout_node.dart';
 import 'package:control_center/shared/editor/editor_tab.dart';
 import 'package:flutter/widgets.dart';
 
+/// A user-closed tab together with the leaf and slot it occupied.
+typedef ClosedEditorTab = ({EditorTab tab, String leafId, int index});
+
 /// Owns the editor split tree and every operation that mutates it.
 ///
 /// The tree is a tiling layout (see [EditorNode]); leaves are tab groups. This
@@ -46,6 +49,15 @@ class EditorLayoutController extends ChangeNotifier {
   /// Live controllers keyed by leaf id, so we can dispose the ones whose leaves
   /// vanish after a structural change.
   final Map<String, EditorTabGroupController> _leafControllers = {};
+
+  /// Maximum number of closed tabs retained for reopen-closed-tab (`⌘⇧T`).
+  static const int maxClosedTabHistory = 20;
+
+  /// LIFO stack of user-closed tabs for this layout.
+  final List<ClosedEditorTab> _closedTabs = [];
+
+  /// Whether at least one closed tab is available to reopen.
+  bool get hasClosedTabs => _closedTabs.isNotEmpty;
 
   /// Set while a structural mutation is in flight so the per-leaf change
   /// listener does not emit redundant notifications mid-operation.
@@ -347,6 +359,7 @@ class EditorLayoutController extends ChangeNotifier {
   }
 
   /// Closes the tab at [index] in [leafId]; prunes the leaf if it empties.
+  /// Records the closed tab in the LIFO reopen history.
   void closeTab(String leafId, int index) {
     final leaf = _findLeaf(leafId);
     if (leaf == null) {
@@ -354,8 +367,93 @@ class EditorLayoutController extends ChangeNotifier {
     }
     _mutating = true;
     _lastSplitOrigin = null;
-    leaf.controller.removeAt(index);
+    final removed = leaf.controller.removeAt(index);
+    if (removed != null) {
+      pushClosedTab((tab: removed, leafId: leafId, index: index));
+    }
     _finishMutation();
+  }
+
+  /// Pushes [entry] onto the closed-tab history stack (capped at
+  /// [maxClosedTabHistory]).
+  void pushClosedTab(ClosedEditorTab entry) {
+    _closedTabs.add(entry);
+    if (_closedTabs.length > maxClosedTabHistory) {
+      _closedTabs.removeAt(0);
+    }
+  }
+
+  /// Pops the most recently closed tab that is not already open (by non-null
+  /// [EditorTab.dedupKey]), or null if the stack has no eligible entry.
+  ClosedEditorTab? popClosedTab() {
+    final openKeys = {
+      for (final tab in allTabs())
+        if (tab.dedupKey != null) tab.dedupKey!,
+    };
+    while (_closedTabs.isNotEmpty) {
+      final entry = _closedTabs.removeLast();
+      final key = entry.tab.dedupKey;
+      if (key == null || !openKeys.contains(key)) {
+        return entry;
+      }
+    }
+    return null;
+  }
+
+  /// Reopens [entry] into its original leaf and slot (falling back to
+  /// [activeLeaf] when that leaf was pruned), or focuses the existing tab when
+  /// its non-null [EditorTab.dedupKey] is already open. Returns the reopened
+  /// or focused tab.
+  EditorTab reopenTab(ClosedEditorTab entry, {EditorTab? overrideTab}) {
+    final candidate = overrideTab ?? entry.tab;
+    final key = candidate.dedupKey;
+    if (key != null) {
+      EditorTab? existing;
+      _forEachLeaf(_root, (leaf) {
+        if (existing != null) {
+          return;
+        }
+        for (final t in leaf.controller.tabs) {
+          if (t.dedupKey == key) {
+            existing = t;
+            return;
+          }
+        }
+      });
+      if (existing != null) {
+        focusTab((t) => identical(t, existing));
+        return existing!;
+      }
+    }
+    final restored = overrideTab ??
+        EditorTab(
+          kind: entry.tab.kind,
+          label: entry.tab.label,
+          args: Map<String, Object?>.of(entry.tab.args),
+          icon: entry.tab.icon,
+          dedupKey: entry.tab.dedupKey,
+        );
+    final originalLeaf = _findLeaf(entry.leafId);
+    final leaf = originalLeaf ?? activeLeaf;
+    final at = originalLeaf != null
+        ? entry.index.clamp(0, leaf.controller.tabs.length)
+        : leaf.controller.tabs.length;
+    _mutating = true;
+    _lastSplitOrigin = null;
+    leaf.controller.insert(at, restored);
+    _activeLeafId = leaf.id;
+    _finishMutation();
+    return restored;
+  }
+
+  /// Pops and reopens the most recently closed tab, returning it or null when
+  /// no closed tab is eligible.
+  EditorTab? reopenClosedTab() {
+    final entry = popClosedTab();
+    if (entry == null) {
+      return null;
+    }
+    return reopenTab(entry);
   }
 
   /// Closes the tab matching [tab] by identity wherever it lives. Used by the

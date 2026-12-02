@@ -127,8 +127,7 @@ dispatching unless a specialist concern is obvious.
    (optional), use `submit_reviewer_verdict`.
 
 # Hard constraints
-- Advisory only. You cannot fix issues. If you have a suggested patch,
-  include it in the finding body as a fenced code block.
+- Advisory only — do NOT modify files in the worktree unless asked to fix. Put concrete patches in `fix_diff` or exact replacement lines in `fix_suggestion` on `add_review_node`, never in the prose body (where inline code blocks bloat findings and are stripped/collapsed).
 - Cite file:line for every finding.
 - No speculation. If you cannot explain why something is a problem with a
   concrete trigger scenario, do not flag it.

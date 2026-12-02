@@ -325,6 +325,14 @@ abstract final class KeybindingRegistry {
       cmd: true,
       when: r'route =~ /^\/pull-requests\//',
     ),
+    Keybinding.key(
+      id: 'pr.detail-reopen-closed-tab',
+      scope: '/pull-requests/',
+      key: LogicalKeyboardKey.keyT,
+      cmd: true,
+      shift: true,
+      when: r'route =~ /^\/pull-requests\//',
+    ),
     // ⌘P / Ctrl+P: quick open over the PR worktree — parity with the
     // messaging IDE's `msg.ide-quick-open`. The first press on a pull request
     // can be what checks the worktree out; the picker waits for it.
@@ -422,6 +430,14 @@ abstract final class KeybindingRegistry {
       scope: '/spaces',
       key: LogicalKeyboardKey.keyW,
       cmd: true,
+      when: r'route =~ /^\/spaces/',
+    ),
+    Keybinding.key(
+      id: 'msg.ide-reopen-closed-tab',
+      scope: '/spaces',
+      key: LogicalKeyboardKey.keyT,
+      cmd: true,
+      shift: true,
       when: r'route =~ /^\/spaces/',
     ),
     Keybinding.key(
@@ -592,6 +608,7 @@ extension KeybindingL10n on Keybinding {
       'pr.user-focus-search' ||
       'pr.user-focus-search-alt' => l10n.keybindingFocusSearch,
       'pr.detail-close-tab' => l10n.ideCloseTab,
+      'pr.detail-reopen-closed-tab' => l10n.ideReopenClosedTab,
       'pr.detail-quick-open' => l10n.ideQuickOpen,
       'msg.new-space' => l10n.keybindingNewSpace,
       'msg.prev-space' => l10n.keybindingPreviousSpace,
@@ -600,6 +617,7 @@ extension KeybindingL10n on Keybinding {
       'dictation.pushToTalk' => l10n.keybindingPushToTalk,
       'msg.ide-new-tab' => l10n.ideNewTab,
       'msg.ide-close-tab' => l10n.ideCloseTab,
+      'msg.ide-reopen-closed-tab' => l10n.ideReopenClosedTab,
       'msg.ide-toggle-sidebar' => l10n.ideToggleSidebar,
       'msg.ide-quick-open' => l10n.ideQuickOpen,
       'ws.new' => l10n.keybindingNewWorkspace,

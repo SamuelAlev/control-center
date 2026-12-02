@@ -90,13 +90,6 @@ class _FakeMessagingRepository implements MessagingRepository {
 
   @override
   @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async {}
-
-  @override
   Future<Space> createSpace(
     String workspaceId,
     String name,
@@ -108,6 +101,7 @@ class _FakeMessagingRepository implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind origin = SpaceKind.topic,
+    bool isHidden = false,
   }) async {
     throw UnimplementedError();
   }
@@ -360,6 +354,38 @@ void main() {
       expect(
         [for (final s in data['spaces'] as List) (s as Map)['id']],
         ['ch-2'],
+      );
+    });
+
+    test('leaves out spaces marked isHidden', () async {
+      repository.addSpace(
+        Space(
+          id: 'ch-visible',
+          name: 'general',
+          workspaceId: 'ws-1',
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+      repository.addSpace(
+        Space(
+          id: 'ch-hidden',
+          name: 'Review: PR #99',
+          workspaceId: 'ws-1',
+          kind: SpaceKind.pr,
+          isHidden: true,
+          createdAt: DateTime(2026, 1, 1),
+          updatedAt: DateTime(2026, 1, 1),
+        ),
+      );
+
+      final result = await tool.call({'workspace_id': 'ws-1'});
+
+      final data =
+          jsonDecode(result.content.first.text) as Map<String, dynamic>;
+      expect(
+        [for (final s in data['spaces'] as List) (s as Map)['id']],
+        ['ch-visible'],
       );
     });
 

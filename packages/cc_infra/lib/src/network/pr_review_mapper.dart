@@ -188,6 +188,8 @@ PullRequest pullRequestFromGitHub(
     reactions: reactionGroupsFromSummary(gh.reactions),
     bodyHtml: gh.bodyHtml,
     changedFiles: gh.changedFiles,
+    additions: gh.additions,
+    deletions: gh.deletions,
     commitsCount: gh.commitsCount,
     mergeableState: PrMergeableState.fromString(gh.mergeableState),
   );

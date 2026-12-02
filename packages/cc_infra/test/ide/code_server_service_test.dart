@@ -311,7 +311,6 @@ void main() {
               workspaceId: 'wsB',
               sessionId: sessionId,
               deviceId: 'device-a',
-              discardIfUnused: true,
             ),
             throwsStateError,
           );
@@ -320,7 +319,6 @@ void main() {
               workspaceId: 'wsA',
               sessionId: sessionId,
               deviceId: 'device-b',
-              discardIfUnused: true,
             ),
             throwsStateError,
           );
@@ -346,63 +344,191 @@ void main() {
           expect(service.lookup(sessionId), isNull);
         });
 
-        test('discard kills only after the last device and window close', () async {
-          final sameDevice = await service.ensureSession(
-            workspaceId: 'wsA',
-            spaceId: 'chA',
-            repoId: 'repoA',
-            deviceId: 'device-a',
-            userId: 'owner',
-          );
-          final otherDevice = await service.ensureSession(
-            workspaceId: 'wsA',
-            spaceId: 'chA',
-            repoId: 'repoA',
-            deviceId: 'device-b',
-            userId: 'owner',
-          );
-          expect(sameDevice.sessionId, sessionId);
-          expect(File('${tmp.path}/launches').readAsLinesSync(), hasLength(1));
+        test(
+          'closing the last ref keeps the workspace daemon warm until idle GC',
+          () async {
+            final sameDevice = await service.ensureSession(
+              workspaceId: 'wsA',
+              spaceId: 'chA',
+              repoId: 'repoA',
+              deviceId: 'device-a',
+              userId: 'owner',
+            );
+            final otherDevice = await service.ensureSession(
+              workspaceId: 'wsA',
+              spaceId: 'chA',
+              repoId: 'repoA',
+              deviceId: 'device-b',
+              userId: 'owner',
+            );
+            expect(sameDevice.sessionId, sessionId);
+            expect(File('${tmp.path}/launches').readAsLinesSync(), hasLength(1));
 
-          await service.closeSession(
-            workspaceId: 'wsA',
-            sessionId: sessionId,
-            deviceId: 'device-a',
-            discardIfUnused: true,
-          );
-          expect(service.lookup(sessionId), isNotNull);
-          expect(service.lookup(otherDevice.sessionId), isNotNull);
-          expect(service.lookupBridge(bridgeId), isTrue);
+            await service.closeSession(
+              workspaceId: 'wsA',
+              sessionId: sessionId,
+              deviceId: 'device-a',
+            );
+            expect(service.lookup(sessionId), isNotNull);
+            expect(service.lookup(otherDevice.sessionId), isNotNull);
+            expect(service.lookupBridge(bridgeId), isTrue);
 
-          await service.closeSession(
-            workspaceId: 'wsA',
-            sessionId: sessionId,
-            deviceId: 'device-a',
-            discardIfUnused: true,
-          );
-          expect(service.lookup(sessionId), isNull);
-          expect(service.lookup(otherDevice.sessionId), isNotNull);
-          expect(service.lookupBridge(bridgeId), isTrue);
-          expect(File('${tmp.path}/launches').readAsLinesSync(), hasLength(1));
+            await service.closeSession(
+              workspaceId: 'wsA',
+              sessionId: sessionId,
+              deviceId: 'device-a',
+            );
+            expect(service.lookup(sessionId), isNull);
+            expect(service.lookup(otherDevice.sessionId), isNotNull);
+            expect(service.lookupBridge(bridgeId), isTrue);
+            expect(File('${tmp.path}/launches').readAsLinesSync(), hasLength(1));
 
-          await service.closeSession(
-            workspaceId: 'wsA',
-            sessionId: otherDevice.sessionId,
-            deviceId: 'device-b',
-            discardIfUnused: true,
-          );
-          expect(service.lookup(otherDevice.sessionId), isNull);
-          expect(service.lookupBridge(bridgeId), isFalse);
-          final reopened = await service.ensureSession(
-            workspaceId: 'wsA',
-            spaceId: 'chA',
-            repoId: 'repoA',
-            deviceId: 'device-a',
-            userId: 'owner',
-          );
-          expect(reopened.sessionId, isNot(sessionId));
-          expect(File('${tmp.path}/launches').readAsLinesSync(), hasLength(2));
-        });
+            await service.closeSession(
+              workspaceId: 'wsA',
+              sessionId: otherDevice.sessionId,
+              deviceId: 'device-b',
+            );
+            expect(service.lookup(otherDevice.sessionId), isNull);
+            expect(service.lookupBridge(bridgeId), isFalse);
+            final reopened = await service.ensureSession(
+              workspaceId: 'wsA',
+              spaceId: 'chA',
+              repoId: 'repoA',
+              deviceId: 'device-a',
+              userId: 'owner',
+            );
+            expect(reopened.sessionId, isNot(sessionId));
+            expect(reopened.port, 45678);
+            expect(
+              File('${tmp.path}/launches').readAsLinesSync(),
+              hasLength(1),
+              reason: 'workspace daemon stays warm across brief closes',
+            );
+          },
+        );
+
+        test(
+          'one daemon serves multiple spaces/worktrees in a workspace and routes reports',
+          () async {
+            final worktreeB = Directory('${tmp.path}/wsA-chB-repoB')
+              ..createSync(recursive: true);
+            final worktreeWs2 = Directory('${tmp.path}/wsB-ch1-repo1')
+              ..createSync(recursive: true);
+            final multiService = CodeServerService(
+              isolatedRepos: _FakeIsolatedRepoRepo(
+                worktrees: {
+                  'wsA:chA:repoA': _worktree(
+                    workspaceId: 'wsA',
+                    spaceId: 'chA',
+                    repoId: 'repoA',
+                    path: worktreeDir.path,
+                  ),
+                  'wsA:chB:repoB': _worktree(
+                    workspaceId: 'wsA',
+                    spaceId: 'chB',
+                    repoId: 'repoB',
+                    path: worktreeB.path,
+                  ),
+                  'wsB:ch1:repo1': _worktree(
+                    workspaceId: 'wsB',
+                    spaceId: 'ch1',
+                    repoId: 'repo1',
+                    path: worktreeWs2.path,
+                  ),
+                },
+              ),
+              dataRoot: tmp.path,
+              attemptManagedDownload: false,
+            );
+            multiService.resolveBridgeBase = service.resolveBridgeBase;
+            addTearDown(multiService.disposeAll);
+
+            expect(
+              await multiService.warmWorkspace(workspaceId: 'wsA'),
+              CodeServerStatus.ready,
+            );
+            final launchesAfterWarm = File(
+              '${tmp.path}/launches',
+            ).readAsLinesSync().length;
+            final sA = await multiService.ensureSession(
+              workspaceId: 'wsA',
+              spaceId: 'chA',
+              repoId: 'repoA',
+              deviceId: 'device-a',
+              userId: 'owner',
+            );
+            final bridgeWsA = Uri.parse(
+              File('${tmp.path}/bridge-report-url').readAsStringSync().trim(),
+            ).pathSegments[3];
+            final sB = await multiService.ensureSession(
+              workspaceId: 'wsA',
+              spaceId: 'chB',
+              repoId: 'repoB',
+              deviceId: 'device-a',
+              userId: 'owner',
+            );
+            expect(sB.sessionId, sA.sessionId);
+            expect(sB.port, sA.port);
+            expect(sB.folderPath, worktreeB.path);
+            expect(
+              File('${tmp.path}/launches').readAsLinesSync(),
+              hasLength(launchesAfterWarm),
+              reason: 'same workspace reuses its warmed daemon across spaces',
+            );
+
+            final opens = <CodeServerOpenRequest>[];
+            final dirty = <CodeServerDirtyEvent>[];
+            final openSub = multiService
+                .watchOpenRequests('wsA')
+                .listen(opens.add);
+            final dirtySub = multiService
+                .watchDirtyState('wsA')
+                .listen(dirty.add);
+            addTearDown(openSub.cancel);
+            addTearDown(dirtySub.cancel);
+
+            multiService.reportOpen(
+              sessionId: bridgeWsA,
+              absPath: '${worktreeB.path}/lib/b.dart',
+              line: 9,
+              windowId: 'win-b',
+            );
+            multiService.reportDirty(
+              sessionId: bridgeWsA,
+              absPath: '${worktreeDir.path}/lib/a.dart',
+              dirty: true,
+            );
+            // Outside any registered worktree of wsA -> ignored.
+            multiService.reportOpen(
+              sessionId: bridgeWsA,
+              absPath: '${worktreeWs2.path}/lib/c.dart',
+              windowId: 'win-c',
+            );
+            await Future<void>.delayed(Duration.zero);
+
+            expect(opens, hasLength(1));
+            expect(opens.single.spaceId, 'chB');
+            expect(opens.single.repoId, 'repoB');
+            expect(opens.single.path, 'lib/b.dart');
+            expect(dirty, hasLength(1));
+            expect(dirty.single.spaceId, 'chA');
+            expect(dirty.single.repoId, 'repoA');
+            expect(dirty.single.path, 'lib/a.dart');
+
+            // A different workspace gets its own daemon process.
+            await multiService.ensureSession(
+              workspaceId: 'wsB',
+              spaceId: 'ch1',
+              repoId: 'repo1',
+              deviceId: 'device-a',
+              userId: 'owner',
+            );
+            expect(
+              File('${tmp.path}/launches').readAsLinesSync(),
+              hasLength(launchesAfterWarm + 1),
+            );
+          },
+        );
 
         test('simultaneous opens share one new process, not a capability', () async {
           final other = CodeServerService(

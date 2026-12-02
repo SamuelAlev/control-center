@@ -2,7 +2,7 @@
 title: Gunakan semakan berkuasa AI
 description: Jalankan pipeline pr_review pada sesuatu PR, baca penemuan dan keputusannya, kemudian terbitkan semakan itu ke GitHub.
 slug: ms-MY/manual-pengguna/panduan-cara/semakan-ai
-sourceHash: 0a944db246f577f4a38912383da42303e1c1ff3c
+sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
 ---
 
 Panduan ini menunjukkan cara membuat ejen penyemak menyemak sesuatu pull request
@@ -116,17 +116,9 @@ GitHub.
 1. Pada tab **Semakan**, tunggu sehingga **Terbitkan ke GitHub** muncul
 2. Tekan **Terbitkan ke GitHub**
 
-Control Center menghantar **satu** semakan GitHub. Penemuan yang sudah
-diselesaikan atau ditutup dilangkau. Butang itu merangkumi setiap penemuan terbuka
-yang tinggal dan, pada **Ship**, menyerahkan `APPROVE`. (Alat MCP
-`publish_review_to_github` secara lalai hanya menggunakan penemuan yang disahkan rakan sebaya dan tidak pernah
-meluluskan: ia menyiarkan sebagai automasi, jadi `approve_on_ship` tidak memberi kesan di sana. Penerbitan automatik itu disiarkan oleh bot, kecuali pada apl Control Center Connect yang dikongsi apabila operator Connect belum menyenaraikan pemasangan ini: dalam kes itu ia keluar melalui log masuk GitHub sendiri orang yang bertanggungjawab, di bawah nama mereka.) Yang membawa sauh fail dan baris menjadi komen sebaris; semua
-yang lain dilipat ke dalam badan ringkasan, masing-masing dengan pengaki
-"— Control Center AI review" supaya sumbernya tidak kabur. Keputusan **Block**
-diserahkan sebagai `REQUEST_CHANGES`; **Hold** sebagai `COMMENT`; **Ship** sebagai
-`APPROVE` daripada butang ini. Toast kemudian memaparkan **Diterbitkan**. Semakan
-itu disiarkan atas nama anda, menggunakan log masuk GitHub anda sendiri: jika anda belum log masuk ke GitHub,
-penerbitan gagal dan meminta anda log masuk.
+Control Center menghantar **satu** semakan GitHub. Penemuan yang sudah diselesaikan atau ditutup dilangkau. Butang itu merangkumi setiap penemuan terbuka yang tinggal. (Alat MCP `publish_review_to_github` secara lalai hanya menggunakan penemuan yang disahkan rakan sebaya.) Yang membawa sauh fail dan baris menjadi komen sebaris; semua yang lain dilipat ke dalam badan ringkasan, masing-masing dengan pengaki "— Control Center AI review" supaya sumbernya tidak kabur. Keputusan **Block** diserahkan sebagai `REQUEST_CHANGES`; **Hold** dan **Ship** sebagai `COMMENT`. Toast kemudian memaparkan **Diterbitkan**.
+
+Semakan ini ialah hasil AI, maka ia disiarkan oleh bot Control Center, bukan oleh anda, dan ia tidak pernah meluluskan: untuk meluluskan pull request, lakukan sendiri dari halaman PR. Bot bertindak dalam had apa yang boleh anda lakukan pada repositori dan menamakan anda dengan awalan `**Control Center** (for @login):`, dan @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, semakan dihantar oleh Connect sendiri, yang memerlukan anda mempunyai akses tolak ke repositori.
 
 Jika GitHub menolak sauh sebaris kerana baris itu bukan sebahagian daripada diff,
 seluruh semakan dihantar semula dengan setiap penemuan dilipat ke dalam badan,

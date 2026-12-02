@@ -80,14 +80,12 @@ _reviewHubStats(DaoReviewRunSnapshotRepository snapshots) =>
 
 /// The `publishReview` closure behind the client's "Publish to GitHub" button.
 ///
-/// Published as the person who pressed it, on their own GitHub sign-in: the
-/// release gate is theirs, so the review is too. Not signed in fails like any
-/// unauthenticated call.
+/// The review is the AI's, so it goes out as the bot, bounded by the person
+/// who pressed the button and attributed to them; it never approves.
 Future<Map<String, dynamic>> Function({
   required String workspaceId,
   required String spaceId,
   required String selection,
-  required bool approveOnShip,
   required String userId,
 })
 _publishReviewAsCaller(ReviewPublisherService publisher) =>
@@ -95,7 +93,6 @@ _publishReviewAsCaller(ReviewPublisherService publisher) =>
       required String workspaceId,
       required String spaceId,
       required String selection,
-      required bool approveOnShip,
       required String userId,
     }) async {
       final result = await publisher.publish(
@@ -104,7 +101,6 @@ _publishReviewAsCaller(ReviewPublisherService publisher) =>
         selection: selection == 'all_open'
             ? ReviewPublishSelection.allOpen
             : ReviewPublishSelection.consensus,
-        approveOnShip: approveOnShip,
         actingUserId: userId,
       );
       return {
@@ -116,3 +112,131 @@ _publishReviewAsCaller(ReviewPublisherService publisher) =>
         'status': 'published',
       };
     };
+
+/// What a [GitHubScopeRefused] from a Connect review proxy is to the caller
+/// of an op: a sign-in to renew, or a network failure whose `code` the
+/// clients localize.
+Exception _githubRefusalFailure(GitHubScopeRefused e) => switch (e.code) {
+  GitHubRefusal.needsSignIn || GitHubRefusal.ssoRequired =>
+    NeedsSignInException(ForgeHost.github.wire, e.message),
+  GitHubRefusal.repoReplaced => NetworkException(
+    e.message,
+    statusCode: 409,
+    responseBody: jsonEncode({
+      ForgeCredentialUnavailable.repoReplacedKey: ForgeHost.github.wire,
+    }),
+    code: kRepoReplacedCode,
+  ),
+  GitHubRefusal.suspended => NetworkException(
+    e.message,
+    statusCode: 403,
+    code: kGitHubInstallationSuspendedCode,
+  ),
+  GitHubRefusal.rateLimited => NetworkException(
+    e.message,
+    statusCode: 429,
+    code: 'rate_limited',
+  ),
+  GitHubRefusal.providerUnavailable => NetworkException(
+    e.message,
+    statusCode: 503,
+    code: 'provider_unavailable',
+  ),
+  _ => NetworkException(e.message, statusCode: 403, code: 'auth_error'),
+};
+
+/// The [ReviewLaneSubmitter] of a workspace on Control Center Connect: the
+/// review goes to Connect's `/v1/github/review`, which posts it as the
+/// shared App's bot. Null (the caller submits on its own bot client) on every
+/// other lane.
+///
+/// What Connect would refuse is not sent: comment bodies and the summary are
+/// cut to Connect's limits, and a review with more inline comments or more
+/// bytes than one request carries, or with an anchor Connect would not read,
+/// answers `unprocessable`, so the publisher folds the findings into the
+/// summary instead.
+ReviewLaneSubmitter _connectReviewSubmitter(GitHubClients github) =>
+    ({
+      required String workspaceId,
+      required String owner,
+      required String repo,
+      required int prNumber,
+      required ForgeReviewVerdict verdict,
+      required String body,
+      required List<PendingReviewComment> comments,
+      String? actingUserId,
+    }) async {
+      if (await github.laneFor(workspaceId) != GitHubLane.connect) {
+        return null;
+      }
+      final event = switch (verdict) {
+        ForgeReviewVerdict.comment => GitHubReviewEvent.comment,
+        ForgeReviewVerdict.requestChanges => GitHubReviewEvent.requestChanges,
+        ForgeReviewVerdict.approve => throw const ValidationException(
+          'Only a person can approve a pull request; Control Center '
+          'automation never does.',
+        ),
+      };
+      final inputs = [
+        for (final c in comments)
+          GitHubReviewCommentInput(
+            path: c.path,
+            line: c.line,
+            side: c.side,
+            startLine: c.isMultiLine && c.startLine! < c.line
+                ? c.startLine
+                : null,
+            startSide: c.isMultiLine && c.startLine! < c.line
+                ? c.startSide ?? c.side
+                : null,
+            body: _cutTo(c.body, connectMaxReviewCommentBodyLength),
+          ),
+      ];
+      final summary = _cutTo(body, connectMaxReviewBodyLength);
+      // Half the cap: JSON escaping and the envelope take their share.
+      final bytes = inputs.fold<int>(
+        utf8.encode(summary).length,
+        (sum, c) => sum + utf8.encode(c.body).length + c.path.length + 96,
+      );
+      if (inputs.length > connectMaxReviewCommentsPerReview ||
+          bytes > connectMaxReviewRequestBytes ~/ 2 ||
+          !inputs.every(_isSendable)) {
+        return (reviewId: null, unprocessable: true);
+      }
+      try {
+        final response = await github.submitReviewViaConnect(
+          workspaceId: workspaceId,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          event: event,
+          body: summary,
+          comments: inputs,
+          actingUserId: actingUserId,
+        );
+        return response == null
+            ? null
+            : (
+                reviewId: response.reviewId,
+                unprocessable:
+                    response.status == GitHubReviewStatus.unprocessable,
+              );
+      } on GitHubScopeRefused catch (e) {
+        throw _githubRefusalFailure(e);
+      }
+    };
+
+/// Whether Connect would read [comment]: an anchor it would refuse (a path
+/// that is not repository-relative, an empty body) must not cost the review.
+bool _isSendable(GitHubReviewCommentInput comment) {
+  try {
+    GitHubReviewCommentInput.fromJson(comment.toJson());
+    return true;
+  } on FormatException {
+    return false;
+  }
+}
+
+/// [text], or its first [max] characters ending in an ellipsis.
+String _cutTo(String text, int max) =>
+    text.length <= max ? text : '${text.substring(0, max - 1)}…';

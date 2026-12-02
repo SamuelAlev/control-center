@@ -129,30 +129,33 @@ class TicketMapper {
         TicketOriginKind.manual;
   }
 
-  /// Maps a collaborator domain entity to a companion.
-  TicketCollaboratorsTableCompanion collaboratorToCompanion(
+  /// Maps a collaborator domain entity to a ReBAC tuple companion.
+  RebacTuplesTableCompanion collaboratorToTupleCompanion(
+    String workspaceId,
     TicketCollaborator c,
   ) {
-    return TicketCollaboratorsTableCompanion(
-      id: Value(c.id),
-      ticketId: Value(c.ticketId),
-      principalId: Value(c.principalId),
-      collaboratorType: Value(c.collaboratorType.wireName),
-      role: Value(c.role.toStorageString()),
-      joinedAt: Value(c.joinedAt),
+    return RebacTuplesTableCompanion(
+      workspaceId: Value(workspaceId),
+      objectType: const Value('ticket'),
+      objectId: Value(c.ticketId),
+      relation: Value(c.role.toStorageString()),
+      subjectType: Value(c.collaboratorType.wireName),
+      subjectId: Value(c.principalId),
+      subjectRelation: const Value(''),
+      createdAt: Value(c.joinedAt),
     );
   }
 
-  /// Maps a collaborator row to a domain entity.
-  TicketCollaborator collaboratorFromRow(TicketCollaboratorsTableData row) {
+  /// Maps a ReBAC `ticket` collaborator tuple row to a domain entity.
+  TicketCollaborator collaboratorFromTuple(RebacTuplesTableData row) {
     return TicketCollaborator(
-      id: row.id,
-      ticketId: row.ticketId,
-      principalId: row.principalId,
+      id: '${row.objectId}:${row.subjectType}:${row.subjectId}',
+      ticketId: row.objectId,
+      principalId: row.subjectId,
       collaboratorType:
-          PrincipalType.fromWire(row.collaboratorType) ?? PrincipalType.agent,
-      role: TicketCollaboratorRole.fromStorage(row.role),
-      joinedAt: row.joinedAt,
+          PrincipalType.fromWire(row.subjectType) ?? PrincipalType.agent,
+      role: TicketCollaboratorRole.fromStorage(row.relation),
+      joinedAt: row.createdAt,
     );
   }
 

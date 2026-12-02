@@ -4,15 +4,27 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cc_connect_core/cc_connect_core.dart'
-    show ConnectOAuthLane, GitHubReviewCommentInput, GitHubTokenScope;
+    show
+        ConnectOAuthLane,
+        GitHubReviewCommentInput,
+        GitHubReviewEvent,
+        GitHubReviewStatus,
+        GitHubTokenScope,
+        connectMaxReviewBodyLength,
+        connectMaxReviewCommentBodyLength,
+        connectMaxReviewCommentsPerReview,
+        connectMaxReviewRequestBytes;
 import 'package:cc_domain/cc_domain.dart'
     show
         AuthException,
+        DocumentPermissionDeniedException,
         NeedsSignInException,
         NetworkException,
         NotFoundException,
         UserDto,
         ValidationException;
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart'
@@ -39,6 +51,7 @@ import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_commit_attribution.dart'
     show agentCommitAttributionSettingKey, resolveAgentCommitAttribution;
 import 'package:cc_domain/core/domain/value_objects/agent_question_metadata.dart';
+import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
@@ -52,6 +65,8 @@ import 'package:cc_domain/features/dispatch/domain/isolation/path_lock_manager.d
 import 'package:cc_domain/features/dispatch/domain/usecases/build_conversation_context_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_memory_context_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
+import 'package:cc_domain/features/documents/domain/services/document_service.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/evals/domain/services/starter_suites.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_capabilities.dart';
 import 'package:cc_domain/features/governance/domain/services/agent_presence_service.dart';
@@ -104,9 +119,12 @@ import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities
 import 'package:cc_domain/features/pr_review/domain/providers/forge_provider.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_deduplicator.dart';
 import 'package:cc_domain/features/pr_review/domain/services/pr_change_signals.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_suppression_matcher.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_walkthrough_parser.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pr_search_query.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_cohort.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
@@ -165,6 +183,7 @@ import 'package:cc_rpc/cc_rpc.dart' show RemoteControlCrypto;
 import 'package:cc_server_core/src/activity_log_persister.dart';
 import 'package:cc_server_core/src/agent_action_blocked_publisher.dart';
 import 'package:cc_server_core/src/agent_awaiting_input_publisher.dart';
+import 'package:cc_server_core/src/authz/server_rebac_membership.dart';
 import 'package:cc_server_core/src/backfill_embeddings_use_case.dart';
 import 'package:cc_server_core/src/backup/workspace_restore_invalidation.dart';
 import 'package:cc_server_core/src/backup_archive.dart';
@@ -218,6 +237,7 @@ import 'package:cc_server_core/src/demo/demo_meeting_service.dart';
 import 'package:cc_server_core/src/demo/demo_review_service.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart'
     show kDemoPipelineTemplateIds;
+import 'package:cc_server_core/src/documents/document_owner_handover.dart';
 import 'package:cc_server_core/src/dotenv.dart';
 import 'package:cc_server_core/src/environments/server_environment_adapters.dart';
 import 'package:cc_server_core/src/evals/skill_evaluation_rpc_ops.dart';
@@ -266,6 +286,7 @@ import 'package:cc_server_core/src/identity/workspace_github_app_settings.dart';
 import 'package:cc_server_core/src/identity/workspace_invite_service.dart';
 import 'package:cc_server_core/src/identity/workspace_provider_app_settings.dart';
 import 'package:cc_server_core/src/local_rpc_server.dart';
+import 'package:cc_server_core/src/mcp_servers/mcp_server_run_access.dart';
 import 'package:cc_server_core/src/mcp_servers/mcp_server_secrets.dart';
 import 'package:cc_server_core/src/mcp_servers/workspace_mcp_servers.dart';
 import 'package:cc_server_core/src/media_proxy_guard.dart'
@@ -286,6 +307,7 @@ import 'package:cc_server_core/src/pr_review/agent_pull_request_service.dart';
 import 'package:cc_server_core/src/pr_review/agent_run_pull_request_scope.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_bridge.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_gateway.dart';
+import 'package:cc_server_core/src/pr_review/github_pr_feedback_actions.dart';
 import 'package:cc_server_core/src/pr_review/multi_forge_open_pr_fetch.dart';
 import 'package:cc_server_core/src/pr_review/open_pr_polling_service.dart';
 import 'package:cc_server_core/src/pr_review/pr_conversation_polling_service.dart';
@@ -1337,11 +1359,14 @@ Future<CcServer> runCcServer({
   // whichever forge the repo actually lives on rather than assuming GitHub.
   // Null when the coordinate names no registered repo — the caller turns that
   // into "no forge is connected for this repo" rather than a wrong-forge call.
+  // [asBot] answers the bot client bounded by [actingUserId]
+  // ([forgeBotPrClientForRepo]) instead of that person's own.
   Future<ForgePrClient?> forgeClientForCoord(
     String workspaceId,
     String owner,
     String repo, {
     String? actingUserId,
+    bool asBot = false,
   }) async {
     final repos = await repoRepository.getAll(workspaceId);
     final matches = [
@@ -1361,11 +1386,17 @@ Future<CcServer> runCcServer({
         '$owner/$repo names repos on more than one forge in this workspace.',
       );
     }
-    return forgePrClientForRepo(
-      matches.first,
-      actingUserId: actingUserId,
-      workspaceId: workspaceId,
-    );
+    return asBot
+        ? forgeBotPrClientForRepo(
+            matches.first,
+            actingUserId: actingUserId,
+            workspaceId: workspaceId,
+          )
+        : forgePrClientForRepo(
+            matches.first,
+            actingUserId: actingUserId,
+            workspaceId: workspaceId,
+          );
   }
 
   // Which linked repos each member may see PRs of: admin or read grant, AND
@@ -1487,8 +1518,8 @@ Future<CcServer> runCcServer({
   // Per-conversation mode guard, built ONCE and shared: the dispatcher enforces
   // it and the discovery tools (`search_tool_bm25`, `list_my_tools`) read it to
   // report which tools are callable in the caller's conversation mode. The
-  // conversation is resolved server-side (space mode, or the agent's active
-  // run), so it cannot be spoofed by omitting `space_id`.
+  // conversation is resolved server-side (the call's own, or the agent's
+  // active run), so it cannot be spoofed by omitting `conversation_id`.
   final mcpModeGuard = ModeToolGuard(
     DbModeResolver(workspaceDbs),
     runLogs: agentRunLogRepository,
@@ -1549,6 +1580,15 @@ Future<CcServer> runCcServer({
     visibility: prRepoVisibility,
     serverOwnerUserId: ownerUserId,
   );
+  final rebacRepository = DaoRebacRepository(workspaceDbs);
+  final rebacEngine = RebacEngine(
+    repository: rebacRepository,
+    membership: ServerRebacMembershipLookup(
+      members: membershipRepository,
+      agents: agentRepository,
+      teams: teamRepository,
+    ),
+  );
   // The one space read gate (a read grant and forge read on every repository
   // a space exposes): the catalog, the agent MCP lane and every notification
   // path share this instance.
@@ -1558,6 +1598,7 @@ Future<CcServer> runCcServer({
     workspaces: workspaceRepository,
     members: membershipRepository,
     forgeRead: repoForgeRead,
+    rebac: rebacEngine,
   );
   // Web push and live frames show a notification only as the feed would.
   final notificationDelivery = notificationDeliveryCheck(
@@ -1578,6 +1619,7 @@ Future<CcServer> runCcServer({
     resolve: prRepoVisibility.resolve,
     watch: prRepoVisibility.watch,
     spaceRead: spaceRepoAccess,
+    rebacChanges: rebacRepository.watchChanges,
   );
   // Agents read spaces as their requester may (run gateway wired below).
   final agentSpaces = AgentSpaceVisibility(spaceData);
@@ -1597,8 +1639,38 @@ Future<CcServer> runCcServer({
     events: eventBus,
   );
   final codeModeSettings = codeMode.settings;
+  final documentRepository = DaoDocumentRepository(workspaceDbs);
+  final documentService = DocumentService(
+    repository: documentRepository,
+    rebac: rebacEngine,
+    rebacRepository: rebacRepository,
+    events: eventBus,
+  );
+  // A member removed with nobody to ask leaves no document ownerless.
+  scimService.beforeMemberRemoved = (workspaceId, userId) =>
+      handDocumentsToWorkspaceOwner(
+        documents: documentService,
+        members: membershipRepository,
+        workspaceId: workspaceId,
+        userId: userId,
+      );
   final mcpRegistry = buildServerMcpRegistry(
     replTool: codeMode.replTool,
+    documentService: documentService,
+    loadDocumentPreviewImage: (workspaceId, blobRef) async {
+      final hash = blobHashOf(blobRef);
+      if (hash == null) {
+        return null;
+      }
+      final bytes = await blobStore.read(workspaceId, hash);
+      if (bytes == null || bytes.isEmpty) {
+        return null;
+      }
+      return (
+        base64Data: base64Encode(bytes),
+        mediaType: await blobStore.mediaTypeFor(workspaceId, hash),
+      );
+    },
     pipelineTriggerRepository: pipelineTriggerRepository,
     hiddenSpacesForCaller: agentSpaces.hiddenFor,
     globalDb: globalDb,
@@ -1827,8 +1899,11 @@ Future<CcServer> runCcServer({
   // server owner's approval to start; until then a remote one connects only
   // to public addresses (`pinnedPermittedConnection`, the same rule as every
   // other server-side fetch of a URL someone else chose).
+  final workspaceMcpServerRepository = DaoWorkspaceMcpServerRepository(
+    workspaceDbs,
+  );
   final workspaceMcpServers = WorkspaceMcpServers(
-    repository: DaoWorkspaceMcpServerRepository(workspaceDbs),
+    repository: workspaceMcpServerRepository,
     secrets: mcpServerSecrets,
     registry: mcpRegistry,
     serverOwnerUserId: ownerUserId,
@@ -1845,6 +1920,13 @@ Future<CcServer> runCcServer({
   );
   // Gone with its workspace: connections, tools and stored values.
   workspaceGitHub.addDeletionListener(workspaceMcpServers.forgetWorkspace);
+  // Which of those servers a run may call: its starter's `call` grants, or
+  // for a run nobody started, the servers open to the whole workspace.
+  final mcpServerRunAccess = McpServerRunAccess(
+    servers: workspaceMcpServerRepository,
+    rebac: rebacEngine,
+    tuples: rebacRepository,
+  );
 
   // The headless server owns a real filesystem, so it hosts the workspace
   // on-disk layout (agents / skills / conversation dirs) rooted at its data dir
@@ -2530,6 +2612,7 @@ Future<CcServer> runCcServer({
       posture: hostExecutionPosture,
       serverOwnerUserId: ownerUserId,
       accountableHuman: githubClients.accountableHuman,
+      mcpServers: mcpServerRunAccess.forRun,
     ),
     // Asks once per worktree whether agents may run the tools a repo installs
     // for itself, then re-opens exec for exactly that tree.
@@ -3206,6 +3289,32 @@ Future<CcServer> runCcServer({
       blobStore: blobStore,
       spaceDir: workspaceFilesystem.spaceDir,
     ).resolve,
+    resolveDocumentContexts: ({
+      required workspaceId,
+      required senderUserId,
+      required entityRefs,
+    }) async {
+      final seen = <String>{};
+      final resolved = <MentionedDocumentContext>[];
+      for (final ref in entityRefs) {
+        if (ref.type != EntityRefType.document || !seen.add(ref.id)) {
+          continue;
+        }
+        try {
+          final detail = await documentService.getDetail(
+            workspaceId: workspaceId,
+            actor: RebacSubject.user(senderUserId),
+            documentId: ref.id,
+          );
+          resolved.add(MentionedDocumentContext.fromDocument(detail.document));
+        } on NotFoundException {
+          // Omitted: document does not exist, was deleted, or is hidden from sender.
+        } on DocumentPermissionDeniedException {
+          // Fail-closed: never inject documents the sender cannot view.
+        }
+      }
+      return resolved;
+    },
     // Stopping a space's preparation (the pipeline step that owned it was
     // cancelled, or a human pressed stop in the space) kills the running clone
     // rather than only stopping whoever was waiting for it.
@@ -3266,6 +3375,7 @@ Future<CcServer> runCcServer({
       posture: hostExecutionPosture,
       serverOwnerUserId: ownerUserId,
       accountableHuman: githubClients.accountableHuman,
+      mcpServers: mcpServerRunAccess.forRun,
     ),
     sandboxManager: sandboxManager,
     protectedPaths: protectedPathsResolver,
@@ -3294,7 +3404,9 @@ Future<CcServer> runCcServer({
     ..register(FailTicketTool(service: ticketWorkflow))
     ..register(AssignTicketTool(service: ticketWorkflow))
     ..register(ReassignTicketTool(service: ticketWorkflow))
-    ..register(AddTicketCollaboratorTool(service: ticketWorkflow))
+    ..register(
+      AddTicketCollaboratorTool(service: ticketWorkflow, rebac: rebacEngine),
+    )
     ..register(CloseTicketTool(service: ticketWorkflow))
     ..register(TicketPrLinkTool(service: ticketWorkflow))
     ..register(
@@ -4022,6 +4134,10 @@ Future<CcServer> runCcServer({
   })
   finalizeReviewFn;
 
+  /// Late-bound forwarder to [PrReviewContextPreparer] for the
+  /// `prReview.prepareContext` body.
+  late final PrepareReviewContextFn prepareReviewContextFn;
+
   // On-demand backup: a timestamped snapshot DIRECTORY under
   // `<dataDir>/backups/` holding global.db, one file per workspace and a
   // manifest. Backs the `server.backupNow` / `server.listBackups` ops, the
@@ -4128,6 +4244,28 @@ Future<CcServer> runCcServer({
           level: level,
           headSha: headSha,
         ),
+    prepareReviewContext:
+        ({
+          required String workspaceId,
+          required String spaceId,
+          required String repoFullName,
+          required int prNumber,
+          String? prExternalId,
+          String? headSha,
+          ReviewLevel level = ReviewLevel.balanced,
+          bool forceFullReview = false,
+          String? actingUserId,
+        }) => prepareReviewContextFn(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          repoFullName: repoFullName,
+          prNumber: prNumber,
+          prExternalId: prExternalId,
+          headSha: headSha,
+          level: level,
+          forceFullReview: forceFullReview,
+          actingUserId: actingUserId,
+        ),
     // Worktree cleanup (repos.cleanup) for ticket/PR/sweep GC.
     provisioner: conversationProvisioner,
     prWorktrees: prWorktree,
@@ -4207,12 +4345,12 @@ Future<CcServer> runCcServer({
     // the mode after its `plan_exit` approval. Previously the two exits were
     // unlinked and an approved plan's room stayed read-only.
     onApproved: (plan, spaceId, orchestrationId) async {
-      // Mode lives on the SPACE. Handing it the conversation id updated no row,
-      // so the room silently stayed in plan mode (read-only) after approval.
-      await messagingRepository.setSpaceMode(
-        plan.workspaceId,
-        spaceId,
-        Mode.chat,
+      // Mode is the conversation's own: only the one the plan was authored
+      // in leaves plan mode.
+      await conversationRepository.setMode(
+        workspaceId: plan.workspaceId,
+        conversationId: plan.conversationId,
+        mode: Mode.chat,
       );
       // An approved plan IS the conversation's goal — the objective its todos
       // work toward. Reusing the goal (rather than inventing a plan surface)
@@ -4407,6 +4545,28 @@ Future<CcServer> runCcServer({
         : '$owner/$repo#$prNumber';
   }
 
+  Future<List<ReviewGuideline>> guidelineLookupFn(
+    String workspaceId, [
+    String? repoFullName,
+  ]) async {
+    final facts = await memoryFactRepository.getActiveByWorkspace(workspaceId);
+    final reviewedRepo = repoFullName == null
+        ? null
+        : slugifyMemoryName(repoFullName);
+    return [
+      for (final f in facts)
+        if (MemoryDomainScope.bareName(f.domain) ==
+            SystemMemoryDomains.reviewGuidelines)
+          if (MemoryDomainScope.repoSlugOf(f.domain) == null ||
+              MemoryDomainScope.repoSlugOf(f.domain) == reviewedRepo)
+            ReviewGuideline(
+              instruction: f.content,
+              pathGlob: f.topic.isEmpty ? null : f.topic,
+              source: 'workspace memory',
+            ),
+    ];
+  }
+
   // The reviewer fan-out + GitHub publish services back the AI-review MCP
   // surface (dispatch_reviewers / publish_review_to_github) and the client
   // publish RPC op.
@@ -4419,30 +4579,7 @@ Future<CcServer> runCcServer({
     filesystemPort: workspaceFilesystem,
     // Standing review instructions: the fact's topic doubles as its path
     // glob, so `lib/api/**` in the topic scopes the rule to that subtree.
-    guidelineLookup: (workspaceId, [repoFullName]) async {
-      final facts = await memoryFactRepository.getActiveByWorkspace(
-        workspaceId,
-      );
-      // Guidelines are matched on the BARE domain name so a repo-scoped
-      // `repo:owner-project/review-guidelines` counts, then filtered to this
-      // repo's scope plus the workspace-wide ones. Another repo's standing
-      // instruction must not govern this review.
-      final reviewedRepo = repoFullName == null
-          ? null
-          : slugifyMemoryName(repoFullName);
-      return [
-        for (final f in facts)
-          if (MemoryDomainScope.bareName(f.domain) ==
-              SystemMemoryDomains.reviewGuidelines)
-            if (MemoryDomainScope.repoSlugOf(f.domain) == null ||
-                MemoryDomainScope.repoSlugOf(f.domain) == reviewedRepo)
-              ReviewGuideline(
-                instruction: f.content,
-                pathGlob: f.topic.isEmpty ? null : f.topic,
-                source: 'workspace memory',
-              ),
-      ];
-    },
+    guidelineLookup: guidelineLookupFn,
     changedFilesLookup:
         ({
           required String workspaceId,
@@ -4464,11 +4601,11 @@ Future<CcServer> runCcServer({
   );
   final reviewPublisherService = ReviewPublisherService(
     // On the review's own repo row, so it lands on whichever forge the repo
-    // lives on. Per acting user: the "publish" button submits as the person
-    // who pressed it; the opt-in auto-publish at the end of an agent
-    // orchestration passes no user and posts with the workspace's automation
-    // identity (on GitHub, one-repository tokens bounded by the accountable
-    // human), and never approves.
+    // lives on. Always the workspace's automation identity (on GitHub,
+    // one-repository tokens): the review is the AI's, so the "publish" button
+    // posts it as the bot bounded by the person who pressed it, and the
+    // opt-in auto-publish at the end of an agent orchestration passes no user
+    // and is bounded by the accountable human. Neither approves.
     forgeClientFor:
         (actingUserId, {required workspaceId, required repoFullName}) async {
           final parts = splitRepoFullName(repoFullName);
@@ -4479,11 +4616,18 @@ Future<CcServer> runCcServer({
                   parts.owner,
                   parts.name,
                   actingUserId: actingUserId,
+                  asBot: true,
                 );
         },
     automatedAttribution: githubAutomation.reviewAttribution,
+    // On Control Center Connect the review is submitted by Connect itself,
+    // as the shared App's bot on every installation: the server is handed
+    // no token that writes pull requests.
+    laneSubmit: demo != null ? null : _connectReviewSubmitter(githubClients),
     messaging: messagingRepository,
     reviewSpaces: reviewSpaceRepository,
+    runSnapshots: reviewRunSnapshotRepository,
+    axisResults: reviewAxisResultRepository,
   );
 
   // The deterministic finalize shared by the `finalize_review` MCP tool, the
@@ -4503,6 +4647,7 @@ Future<CcServer> runCcServer({
     // nothing until the on-device embedding model has downloaded, which is the
     // safe direction — a missing model must not become a silent reviewer.
     suppressionMatcher: ReviewSuppressionMatcher(embedder: embeddingService),
+    deduplicator: FindingDeduplicator(embedder: embeddingService),
   );
 
   // Turns the poller's raw "the head moved" into "your review is out of date",
@@ -4517,8 +4662,9 @@ Future<CcServer> runCcServer({
 
   // The ONE path a review finding's status moves along — for a person
   // pressing a button, and for an agent calling the tool. It writes through
-  // the typed payload, leaves a trace in the room, and turns a dismissal into
-  // the suppression fact that stops the finding coming back.
+  // the typed payload, records actor/reason provenance on the finding itself,
+  // and turns a dismissal into the suppression fact that stops the finding
+  // coming back.
   final reviewFindingStatusService = ReviewFindingStatusService(
     messaging: messagingRepository,
     reviewSpaces: reviewSpaceRepository,
@@ -4528,6 +4674,7 @@ Future<CcServer> runCcServer({
     runSnapshots: reviewRunSnapshotRepository,
     memoryFacts: memoryFactRepository,
     resolveDomain: resolveDomainUseCase,
+    agents: agentRepository,
   );
 
   // Close the loop for the `prReview.finalize` body wired into the pipeline
@@ -4574,16 +4721,31 @@ Future<CcServer> runCcServer({
           // review nodes by the reviewers that found them.
           finalizerId: 'system',
           editorialNote: editorialNote,
+          walkthrough: parseReviewWalkthrough(editorialNote, headSha: headSha),
           level: level,
           headSha: headSha,
           conversationId: summaryConversationId,
         );
+        try {
+          final workspace = await workspaceRepository.getById(workspaceId);
+          if (workspace?.autoPublishReview == true) {
+            await reviewPublisherService.publish(
+              workspaceId: workspaceId,
+              spaceId: spaceId,
+            );
+          }
+        } on Object catch (e) {
+          CcHostLog.warning(
+            'autoPublishReview failed for space $spaceId: $e',
+          );
+        }
         return {
           'verdict': result.verdict.overall.name,
           'confidence': result.verdict.confidence,
           'explanation': result.verdict.explanation,
           'consensus_ready': result.consensusReadyCount,
           'needs_adjudication': result.needsAdjudicationCount,
+          'duplicates_collapsed': result.duplicateMessageIds.length,
           'summary_message_id': result.summaryMessageId,
         };
       };
@@ -4703,6 +4865,37 @@ Future<CcServer> runCcServer({
     prWorktree: prWorktree,
     repoPathGuard: repoPathGuard,
   );
+
+  final prStaticScanner = PrStaticScannerService(
+    messaging: messagingRepository,
+  );
+
+  final prReviewContextPreparer = PrReviewContextPreparer(
+    githubPrClientFor: (workspaceId, owner, {actingUserId}) => githubClients
+        .forOwner(workspaceId, owner, actingUserId: actingUserId)
+        .pr,
+    reviewSpaces: reviewSpaceRepository,
+    runSnapshots: reviewRunSnapshotRepository,
+    isolatedRepos: isolatedRepoRepository,
+    computeReviewStudio: computeReviewStudioFn,
+    guidelineLookup: guidelineLookupFn,
+    cohortsRepo: reviewCohortRepository,
+    axisResultsRepo: reviewAxisResultRepository,
+    staticScanHook: ({
+      required workspaceId,
+      required spaceId,
+      required headSha,
+      required files,
+    }) => prStaticScanner.scanAndRecord(
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      patchByFile: {
+        for (final f in files)
+          if (f.patch.isNotEmpty) f.filename: f.patch,
+      },
+    ),
+  );
+  prepareReviewContextFn = prReviewContextPreparer.prepare;
 
   // Beyond-the-diff blast radius for a changed file (PRD 18 §6): resolve the
   // file's dominant (largest-span) symbol, then the reverse-dependency
@@ -5001,6 +5194,7 @@ Future<CcServer> runCcServer({
     required int prNumber,
     String? userId,
     String? level,
+    bool forceFullReview = false,
   }) async {
     // An explicit level overrides the workspace default for this run only. A
     // stored value that no longer parses falls back rather than failing the
@@ -5061,18 +5255,26 @@ Future<CcServer> runCcServer({
         // way to say which version of the code it read.
         'head_sha': pr.headSha,
         kReviewLevelStateKey: resolvedLevel.wireName,
+        if (forceFullReview) 'force_full_review': true,
       },
     );
     // A null run is the engine's duplicate guard: a review for this PR is
     // already in flight. Report that rather than a failure — it is the same
     // space either way.
-    final spaceId = await ensureReviewSpaceFn(
+    //
+    // Resolved WITHOUT waiting for the checkout: the caller needs the room's
+    // id, and the pipeline's own first step is what holds the reviewers back
+    // until the tree is there. Waiting here too kept the request open for as
+    // long as a cold checkout takes, past the client's RPC timeout, so a
+    // review that had started was reported as one that failed to.
+    final ensured = await ensurePrSpace(
       workspaceId: workspaceId,
       repoFullName: '$owner/$repo',
       prNumber: prNumber,
       prExternalId: prExternalId,
       title: pr.title,
     );
+    final spaceId = ensured['space_id'] as String?;
     return {
       'status': run == null ? 'already_running' : 'started',
       'space_id': spaceId ?? '',
@@ -5134,6 +5336,18 @@ Future<CcServer> runCcServer({
     prVisibility: prRepoVisibility,
     repoAccess: repoAccess,
   );
+  final prFeedbackActions = GitHubPrFeedbackActions(
+    reviewSpaces: reviewSpaceRepository,
+    messaging: messagingRepository,
+    runSnapshots: reviewRunSnapshotRepository,
+    findingStatus: reviewFindingStatusService,
+    memoryFacts: memoryFactRepository,
+    resolveDomain: resolveDomainUseCase,
+    publisher: reviewPublisherService,
+    githubPrClientFor: (workspaceId, owner, {actingUserId}) => githubClients
+        .forOwner(workspaceId, owner, actingUserId: actingUserId)
+        .pr,
+  );
   final prConversationBridge = GitHubPrConversationBridge(
     gatewayFor: githubAutomation.prConversationGateway,
     loginDirectory: githubLoginDirectory,
@@ -5141,6 +5355,25 @@ Future<CcServer> runCcServer({
     messagingRepository: messagingRepository,
     pendingReplies: DaoPendingPrReplyRepository(workspaceDbs),
     startReview: startPrReview,
+    startFullReview:
+        ({
+          required String workspaceId,
+          required String owner,
+          required String repo,
+          required int prNumber,
+          required String userId,
+        }) => startPrReview(
+          workspaceId: workspaceId,
+          owner: owner,
+          repo: repo,
+          prNumber: prNumber,
+          userId: userId,
+          forceFullReview: true,
+        ),
+    onRememberRule: prFeedbackActions.rememberRule,
+    onIgnoreFinding: prFeedbackActions.ignoreFinding,
+    onResolveThread: prFeedbackActions.resolveThread,
+    onRefreshSummary: prFeedbackActions.refreshSummary,
     // The bridge hands the PR number; the space seam wants the PR's node id
     // (the review-space association key), which `startPrReview` resolves the
     // same way for its own path — reuse the same resolver so a
@@ -5214,6 +5447,17 @@ Future<CcServer> runCcServer({
         globalDb.workspaceRouteDao.meta('githubPrConversationDedupe'),
     saveDedupeState: (state) =>
         globalDb.workspaceRouteDao.setMeta('githubPrConversationDedupe', state),
+    listReviewCommentReactions:
+        ({
+          required String workspaceId,
+          required String owner,
+          required String repo,
+          required int commentId,
+        }) => githubClients
+            .forOwner(workspaceId, owner)
+            .pr
+            .listReviewCommentReactions(owner, repo, commentId: commentId),
+    onFindingThumbsDown: prFeedbackActions.handleThumbsDown,
   );
   // demo: polling PR conversations is GitHub egress, and there is no forge
   // credential to poll with.
@@ -5477,6 +5721,8 @@ Future<CcServer> runCcServer({
     serverNotices: demo != null ? null : DaoServerNoticeRepository(globalDb),
     agentGoalRunRepository: agentGoalRunRepository,
     guidedGoals: messagingService,
+    rebacEngine: rebacEngine,
+    rebacRepository: rebacRepository,
     goalApproveCompletion: goalSupervisor.approveCompletion,
     wakeQueue: () => runQueues.wakeQueue,
     wakes: wakeRepository,
@@ -5533,6 +5779,11 @@ Future<CcServer> runCcServer({
       modeResolver: conversationModeResolver,
       filesystem: workspaceFilesystem,
       mcpRegistry: mcpRegistry,
+      mcpServers: (workspaceId) => mcpServerRunAccess.forRun(
+        workspaceId: workspaceId,
+        requestedByUserId: null,
+        personalUserId: null,
+      ),
       fileSearch: CcNativesFileSearchPort(fileSearch: ideFileSearch),
       codeRunnerAvailability: () => codeMode.publicAvailability,
       codeModeLimits: codeModeSettings.limitsFor,
@@ -5998,42 +6249,7 @@ Future<CcServer> runCcServer({
                 comments: comments,
               );
             } on GitHubScopeRefused catch (e) {
-              throw switch (e.code) {
-                GitHubRefusal.needsSignIn ||
-                GitHubRefusal.ssoRequired => NeedsSignInException(
-                  ForgeHost.github.wire,
-                  e.message,
-                ),
-                GitHubRefusal.repoReplaced => NetworkException(
-                  e.message,
-                  statusCode: 409,
-                  responseBody: jsonEncode({
-                    ForgeCredentialUnavailable.repoReplacedKey:
-                        ForgeHost.github.wire,
-                  }),
-                  code: kRepoReplacedCode,
-                ),
-                GitHubRefusal.suspended => NetworkException(
-                  e.message,
-                  statusCode: 403,
-                  code: kGitHubInstallationSuspendedCode,
-                ),
-                GitHubRefusal.rateLimited => NetworkException(
-                  e.message,
-                  statusCode: 429,
-                  code: 'rate_limited',
-                ),
-                GitHubRefusal.providerUnavailable => NetworkException(
-                  e.message,
-                  statusCode: 503,
-                  code: 'provider_unavailable',
-                ),
-                _ => NetworkException(
-                  e.message,
-                  statusCode: 403,
-                  code: 'auth_error',
-                ),
-              };
+              throw _githubRefusalFailure(e);
             }
           },
     automatedReviewAttribution: demo != null
@@ -6471,6 +6687,10 @@ Future<CcServer> runCcServer({
     // was complete server-side and unreachable, so a published artifact could
     // not be rendered). Read-only ops — artifacts are written by the MCP tools.
     workProductRepository: workProductRepo,
+    documentService: documentService,
+    documentRepository: documentRepository,
+    rebacRepository: rebacRepository,
+    rebacEngine: rebacEngine,
     approveOrchestrationScoped: demo != null
         ? null
         : (workspaceId, orchestrationId, nodeKeys, {approvedByUserId}) =>

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:cc_domain/core/domain/value_objects/document_reference.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/infrastructure/clipboard/host_clipboard.dart';
 import 'package:control_center/core/infrastructure/speech/dictation_controller.dart';
@@ -171,8 +172,9 @@ class Composer extends ConsumerStatefulWidget {
   /// touch the draft. An earlier version inserted a literal `/plan ` prefix,
   /// which did nothing at all: the server layers the prompt into
   /// `<context>…</context>\n\n<text>` before slash parsing, so the prefix
-  /// never matched. `spaces.mode` is the single authority every enforcement
-  /// layer (tool surface, guard preset, sandbox, prompt) already reads.
+  /// never matched. The conversation's mode is the single authority every
+  /// enforcement layer (tool surface, guard preset, sandbox, prompt) already
+  /// reads.
   final VoidCallback? onPlanToggle;
 
   /// Previously sent texts, oldest first, offered for terminal-style recall:
@@ -886,10 +888,11 @@ class _ComposerState extends ConsumerState<Composer> {
       }
     } else if (suggestion.kind == 'ticket' ||
         suggestion.kind == 'pr' ||
-        suggestion.kind == 'meeting') {
-      // `#` entity references: keep the structured pick so its payload (the
-      // real entity id) reaches the submission; the inline token alone can't be
-      // resolved back to an id.
+        suggestion.kind == 'meeting' ||
+        suggestion.kind == 'document') {
+      // `#` entity references and `@[doc:...]` document references: keep the
+      // structured pick so its payload (the real entity id) reaches the
+      // submission; the inline token alone may lack metadata like documentKind.
       _picked.add((
         mention: ResolvedMention(
           kind: suggestion.kind,
@@ -1295,6 +1298,9 @@ class _ComposerState extends ConsumerState<Composer> {
   // let `#42` linger inside a later `#420`, persisting a reference the user
   // removed.
   static bool _tokenSurvives(String text, String token) {
+    if (token.startsWith('@[doc:') && token.endsWith(']')) {
+      return text.contains(token);
+    }
     for (final word in text.split(RegExp(r'\s+'))) {
       if (word == token) {
         return true;
@@ -1308,6 +1314,19 @@ class _ComposerState extends ConsumerState<Composer> {
   /// because edits would invalidate them.
   List<ResolvedMention> _extractResolvedMentions(String text) {
     final mentions = <ResolvedMention>[];
+    for (final m in docRefPattern.allMatches(text)) {
+      final docId = m.group(1)!;
+      final label = m.group(2)!;
+      mentions.add(
+        ResolvedMention(
+          kind: 'document',
+          label: label,
+          start: m.start,
+          end: m.end,
+          payload: {'documentId': docId, 'label': label},
+        ),
+      );
+    }
     final re = RegExp(r'(?<=^|\s)([@#/])(\w[\w\-./]*)');
     for (final m in re.allMatches(text)) {
       final trigger = m.group(1)!;
@@ -1753,9 +1772,7 @@ class _ComposerState extends ConsumerState<Composer> {
           // The accent is the focus color everywhere else (it is what
           // `CcInputTokens.borderFocused` resolves to), so the composer, the
           // most-focused surface in the app, uses it too.
-          color: _composerFocused || _parked
-              ? ds.accent
-              : ds.borderSecondary,
+          color: _composerFocused || _parked ? ds.accent : ds.borderSecondary,
           width: 1,
         ),
         boxShadow: [

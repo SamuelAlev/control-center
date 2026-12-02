@@ -108,7 +108,6 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       ],
       child: ProfileDeliveryScaffold(
         header: _ProfileHeaderCard(login: login, profileAsync: profileAsync),
-        activity: activityAsync,
         queue: UserProfilePrQueue(
           login: login,
           searchFocusNode: _searchFocusNode,

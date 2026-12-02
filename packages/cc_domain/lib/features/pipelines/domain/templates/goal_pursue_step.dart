@@ -14,7 +14,7 @@ import 'package:cc_domain/features/pipelines/domain/services/template_renderer.d
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
     show kPipelineSpaceStateKey;
 import 'package:cc_domain/features/pipelines/domain/templates/dispatch_conversation_step.dart'
-    show priorStepRunSpaceId, resolveConfiguredSpaceId;
+    show priorStepRunSpaceId, resolveConfiguredSpaceId, stepConversationMode;
 import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_config.dart';
 import 'package:cc_domain/src/errors/app_exceptions.dart'
     show GoalAlreadyActiveException;
@@ -132,6 +132,11 @@ void registerGoalPursueBody(
       workspaceId: workspaceId,
       spaceId: spaceId,
       title: title,
+      mode: stepConversationMode(
+        modeName: node.modeName,
+        ctx: ctx,
+        spaceId: spaceId,
+      ),
       createdByPrincipalId: agent.id,
       reuseExisting: true,
     );

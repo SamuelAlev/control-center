@@ -1247,10 +1247,9 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
     final page = ScopedShortcuts(
       scope: '/pull-requests/',
       bindings: {
-        'pr.detail-refresh': () => unawaited(
-          ref.read(prDetailPollingProvider(widget.prRef).notifier).refreshAll(),
-        ),
+        'pr.detail-refresh': () => unawaited(ref.read(prDetailPollingProvider(widget.prRef).notifier).refreshAll()),
         'pr.detail-close-tab': () => unawaited(_closeActiveTab()),
+        'pr.detail-reopen-closed-tab': () => _layout.reopenClosedTab(),
         'pr.detail-quick-open': () => unawaited(_quickOpen()),
       },
       child: Column(

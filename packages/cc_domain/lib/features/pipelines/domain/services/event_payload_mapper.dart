@@ -178,9 +178,23 @@ class EventPayloadMapper {
         'workspace_id': event.workspaceId,
         'repo_owner': event.repoOwner,
         'repo_name': event.repoName,
+        'repo_full_name': '${event.repoOwner}/${event.repoName}',
         'pr_number': event.prNumber,
         'pr_title': event.prTitle,
         'previous_head_sha': event.previousHeadSha,
+        'head_sha': event.headSha,
+      };
+    }
+    if (event is ReviewBecameStale) {
+      return {
+        'workspace_id': event.workspaceId,
+        'space_id': event.spaceId,
+        'repo_owner': event.repoOwner,
+        'repo_name': event.repoName,
+        'repo_full_name': '${event.repoOwner}/${event.repoName}',
+        'pr_number': event.prNumber,
+        'pr_title': event.prTitle,
+        'reviewed_head_sha': event.reviewedHeadSha,
         'head_sha': event.headSha,
       };
     }
@@ -245,6 +259,7 @@ class EventPayloadMapper {
     'SpaceArchived',
     'SpaceProvisioningChanged',
     'PrHeadChanged',
+    'ReviewBecameStale',
     'EnvironmentStatusChanged',
     'EnvironmentReady',
     'EnvironmentDestroyed',
@@ -316,6 +331,10 @@ class EventPayloadMapper {
       return '${event.spaceId}:${event.status.toDbValue()}';
     }
     if (event is PrHeadChanged) {
+      return '${event.repoOwner}/${event.repoName}#${event.prNumber}:'
+          '${event.headSha}';
+    }
+    if (event is ReviewBecameStale) {
       return '${event.repoOwner}/${event.repoName}#${event.prNumber}:'
           '${event.headSha}';
     }

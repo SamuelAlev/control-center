@@ -9,19 +9,70 @@ abstract interface class ToolCatalog {
   List<ToolDef> allToolDefinitions();
 }
 
+/// The configured MCP servers one run may call, by name: those of its
+/// workspace's layer ([workspace]) and those of the starting member's own
+/// layer ([personal]). A server's name is unique within its layer and names
+/// its tools (`mcp__<name>__<tool>`).
+///
+/// Decided once per run from the servers' grants (`mcp_server#call`): a run a
+/// person started gets the servers that person may call, and a run nobody
+/// started gets only the servers open to the whole workspace. A server left
+/// out is absent from the run, whatever its layer holds.
+final class McpServerGrant {
+  /// Creates a grant of [workspace] and [personal] server names.
+  const McpServerGrant({required this.workspace, required this.personal});
+
+  /// No configured server at all.
+  static const McpServerGrant none = McpServerGrant(
+    workspace: {},
+    personal: {},
+  );
+
+  /// Names of the workspace's servers the run may call.
+  final Set<String> workspace;
+
+  /// Names of the starting member's own servers the run may call.
+  final Set<String> personal;
+
+  @override
+  bool operator ==(Object other) =>
+      other is McpServerGrant &&
+      _sameSet(other.workspace, workspace) &&
+      _sameSet(other.personal, personal);
+
+  @override
+  int get hashCode => Object.hash(
+    Object.hashAllUnordered(workspace),
+    Object.hashAllUnordered(personal),
+  );
+
+  static bool _sameSet(Set<String> a, Set<String> b) =>
+      a.length == b.length && a.containsAll(b);
+
+  @override
+  String toString() =>
+      'McpServerGrant(workspace: $workspace, personal: $personal)';
+}
+
 /// Which bridged MCP layers one caller may see, beyond the shared tools.
 ///
 /// External servers are not everyone's: a workspace's servers belong to that
 /// workspace's runs, and a member's own servers act with that member's
-/// identity. A view is decided by whoever knows the caller (the run's grant,
-/// the harness's own context), never by a request argument.
+/// identity. Within a layer, only the servers [servers] names are seen. A
+/// view is decided by whoever knows the caller (the run's grant, the
+/// harness's own context), never by a request argument.
 final class McpToolView {
   /// Creates a view. [workspaceId] adds that workspace's servers;
-  /// [personalUserId] adds that member's own servers in it.
-  const McpToolView({this.workspaceId, this.personalUserId});
+  /// [personalUserId] adds that member's own servers in it; [servers] says
+  /// which of those servers' tools the caller may use.
+  const McpToolView({
+    this.workspaceId,
+    this.personalUserId,
+    required this.servers,
+  });
 
   /// The shared tools only: no external server at all.
-  static const McpToolView shared = McpToolView();
+  static const McpToolView shared = McpToolView(servers: McpServerGrant.none);
 
   /// The workspace whose configured servers this caller may use, or null.
   final String? workspaceId;
@@ -30,18 +81,23 @@ final class McpToolView {
   /// person who started the run), or null for none.
   final String? personalUserId;
 
+  /// The servers, of the layers this view opens, whose tools it admits.
+  final McpServerGrant servers;
+
   @override
   bool operator ==(Object other) =>
       other is McpToolView &&
       other.workspaceId == workspaceId &&
-      other.personalUserId == personalUserId;
+      other.personalUserId == personalUserId &&
+      other.servers == servers;
 
   @override
-  int get hashCode => Object.hash(workspaceId, personalUserId);
+  int get hashCode => Object.hash(workspaceId, personalUserId, servers);
 
   @override
   String toString() =>
-      'McpToolView(workspace: $workspaceId, personal: $personalUserId)';
+      'McpToolView(workspace: $workspaceId, personal: $personalUserId, '
+      'servers: $servers)';
 }
 
 /// The live set of MCP tools served to agents.
@@ -242,7 +298,9 @@ class McpToolRegistry implements ToolCatalog {
 
   Map<String, McpTool>? _workspaceLayer(McpToolView view) {
     final id = view.workspaceId;
-    return id == null || id.isEmpty ? null : _workspace[id];
+    return id == null || id.isEmpty
+        ? null
+        : _admitted(_workspace[id], view.servers.workspace);
   }
 
   Map<String, McpTool>? _personalLayer(McpToolView view) {
@@ -253,7 +311,22 @@ class McpToolRegistry implements ToolCatalog {
             user == null ||
             user.isEmpty
         ? null
-        : _personal[(workspace, user)];
+        : _admitted(_personal[(workspace, user)], view.servers.personal);
+  }
+
+  /// The tools of [layer] whose server is one of [servers]; a tool that
+  /// names no server is never admitted from a layer.
+  static Map<String, McpTool>? _admitted(
+    Map<String, McpTool>? layer,
+    Set<String> servers,
+  ) {
+    if (layer == null || servers.isEmpty) {
+      return null;
+    }
+    return {
+      for (final entry in layer.entries)
+        if (servers.contains(entry.value.serverName)) entry.key: entry.value,
+    };
   }
 
   /// What [view] admits, keyed by name, in [lookup]'s precedence: a later

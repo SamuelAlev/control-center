@@ -46,9 +46,9 @@ const Duration _sessionTtl = Duration(hours: 12);
 /// for this long (cheap re-opens, surviving tab flicker) before being killed.
 const Duration _idleGrace = Duration(minutes: 10);
 
-/// One process per `(workspaceId, worktreePath)` with device-bound client
-/// capabilities and an independent server-only bridge id. The process opens
-/// only the isolated CoW worktree, never the raw checkout.
+/// One process per `workspaceId` with device-bound client capabilities and an
+/// independent server-only bridge id. Worktrees are opened via `?folder=`
+/// against the workspace daemon, never against raw checkouts.
 class CodeServerService implements CodeServerPort {
   /// Creates the service over an [isolatedRepos] resolver (worktree lookup), a
   /// `filesystem` (workspace layout) and a [_dataRoot] (managed code-server
@@ -72,8 +72,8 @@ class CodeServerService implements CodeServerPort {
 
   final DateTime Function() _now;
 
-  /// Serializes process startup for the same resolved worktree. Device
-  /// bindings remain independent for callers waiting on that startup.
+  /// Serializes process startup for the same workspace. Device bindings remain
+  /// independent for callers waiting on that startup.
   final Map<String, Future<void>> _opening = {};
 
   /// Internal bridge id → process. Never returned to an RPC client.
@@ -82,12 +82,13 @@ class CodeServerService implements CodeServerPort {
   /// Client capability → device-owned reference to an internal process.
   final Map<String, _CodeServerBinding> _bindings = {};
 
-  /// `(workspaceId, worktreePath)` → internal bridge id. A process is shared
-  /// across devices, while its client capabilities remain device-specific.
-  final Map<String, String> _byWorktree = {};
+  /// `workspaceId` → internal bridge id. One code-server daemon serves all
+  /// spaces/worktrees of a workspace while client capabilities stay device-bound.
+  final Map<String, String> _byWorkspace = {};
   Timer? _gcTimer;
   bool _disposed = false;
   final Random _rnd = Random.secure();
+  String? _cachedHostArch;
 
   /// Fans out bridge-extension "open this file as an app tab" reports to the
   /// `codeServer.watchOpenRequests` subscription. Broadcast so multiple clients
@@ -155,27 +156,71 @@ class CodeServerService implements CodeServerPort {
   }
 
   String _hostArch() {
+    if (_cachedHostArch case final cached?) {
+      return cached;
+    }
     // code-server ships no native Windows host; the Windows-local case is
     // WSL/remote-only.
     if (Platform.isWindows) {
-      return 'unsupported';
+      return _cachedHostArch = 'unsupported';
     }
     try {
-      // Synchronous, runs once per probe; cheap enough for an open-editor path.
+      // Synchronous, runs once per service instance.
       final result = ChildProcess.runSync('uname', ['-m']);
       if (result.exitCode == 0) {
         final out = (result.stdout as String).trim().toLowerCase();
         if (out.contains('arm64') || out.contains('aarch64')) {
-          return 'arm64';
+          return _cachedHostArch = 'arm64';
         }
         if (out.contains('x86_64') || out.contains('amd64')) {
-          return 'x64';
+          return _cachedHostArch = 'x64';
         }
       }
     } catch (_) {
       // Arch probe is best-effort; default to x64 below.
     }
-    return 'x64';
+    return _cachedHostArch = 'x64';
+  }
+
+  Future<T> _withWorkspaceLock<T>(
+    String workspaceId,
+    Future<T> Function() action,
+  ) async {
+    while (_opening[workspaceId] != null) {
+      await _opening[workspaceId]!;
+    }
+    if (_disposed) {
+      throw StateError('Code-server service has been disposed.');
+    }
+    final settled = Completer<void>();
+    _opening[workspaceId] = settled.future;
+    try {
+      return await action();
+    } finally {
+      unawaited(_opening.remove(workspaceId));
+      settled.complete();
+    }
+  }
+
+  @override
+  Future<CodeServerStatus> warmWorkspace({
+    required String workspaceId,
+    String autoSave = 'afterDelay',
+  }) async {
+    if (_disposed || Platform.isWindows) {
+      return CodeServerStatus.unavailable;
+    }
+    return _withWorkspaceLock(workspaceId, () async {
+      final instance = await _ensureWorkspaceInstance(
+        workspaceId: workspaceId,
+        autoSave: autoSave,
+      );
+      if (instance == null) {
+        return CodeServerStatus.unavailable;
+      }
+      instance.lastTouched = _now();
+      return CodeServerStatus.ready;
+    });
   }
 
   @override
@@ -218,12 +263,8 @@ class CodeServerService implements CodeServerPort {
       );
     }
     // The registry row can outlive the directory on disk (a worktree GC'd on
-    // conversation/PR end, or a provisioning that never materialized). Spawning
-    // code-server with a missing `workingDirectory` throws an opaque
-    // `ProcessException: No such file or directory` that looks like the binary
-    // is gone — so validate the worktree exists and fail with an actionable
-    // message instead. Re-provisioning belongs to the space-open path (never a
-    // raw checkout here — that would bypass the CoW isolation).
+    // conversation/PR end, or a provisioning that never materialized). Validate
+    // the worktree exists and fail with an actionable message instead.
     if (!Directory(worktree.path).existsSync()) {
       throw StateError(
         'The isolated worktree for this conversation is missing on disk '
@@ -232,119 +273,74 @@ class CodeServerService implements CodeServerPort {
       );
     }
 
-    final key = '${worktree.workspaceId}\x1f${worktree.path}';
-    if (_disposed) {
-      throw StateError('Code-server service has been disposed.');
-    }
-    final pending = _opening[key];
-    if (pending != null) {
-      await pending;
-      return ensureSession(
+    final resolvedWorktree = worktree;
+    return _withWorkspaceLock(workspaceId, () async {
+      final instance = await _ensureWorkspaceInstance(
         workspaceId: workspaceId,
-        spaceId: spaceId,
-        repoId: repoId,
-        deviceId: deviceId,
-        userId: userId,
-        path: path,
         autoSave: autoSave,
       );
-    }
-    final settled = Completer<void>();
-    _opening[key] = settled.future;
-    try {
-      return await _ensureResolvedSession(
-        worktree: worktree,
-        key: key,
-        workspaceId: workspaceId,
+      if (instance == null) {
+        // No code-server on this host. Return an unavailable session so the
+        // client can render guidance rather than spin forever. The capability is
+        // not entered into the proxy table (no port → nothing to proxy).
+        return CodeServerSession(
+          sessionId: _mintCapability(),
+          workspaceId: workspaceId,
+          port: 0,
+          folderPath: resolvedWorktree.path,
+          deviceId: deviceId,
+          userId: userId,
+          expiresAt: _now().add(_sessionTtl),
+          status: CodeServerStatus.unavailable,
+        );
+      }
+      final normPath = p.normalize(resolvedWorktree.path);
+      instance.worktrees[normPath] = _RegisteredWorktree(
         spaceId: spaceId,
-        deviceId: deviceId,
-        userId: userId,
-        path: path,
-        autoSave: autoSave,
+        repoId: resolvedWorktree.repoId,
+        folderPath: normPath,
       );
-    } finally {
-      unawaited(_opening.remove(key));
-      settled.complete();
-    }
+      instance.lastTouched = _now();
+      return _bind(
+        instance,
+        deviceId,
+        userId,
+        folderPath: resolvedWorktree.path,
+      );
+    });
   }
 
-  Future<CodeServerSession> _ensureResolvedSession({
-    required IsolatedRepo worktree,
-    required String key,
+  Future<_CodeServerInstance?> _ensureWorkspaceInstance({
     required String workspaceId,
-    required String spaceId,
-    required String deviceId,
-    required String userId,
-    required String? path,
     required String autoSave,
   }) async {
-    // Seed / refresh the workbench settings on EVERY open (including a reuse
-    // below) so a changed client preference — chiefly auto-save — applies to an
-    // already-running instance: VS Code hot-reloads User `settings.json`. Cheap,
-    // idempotent write of a small file; requires the user-data dir to exist.
+    // Seed / refresh the workbench settings on EVERY open/warm so a changed
+    // client preference — chiefly auto-save — applies to an already-running
+    // instance: VS Code hot-reloads User `settings.json`.
     await Directory(_userDataDir(workspaceId)).create(recursive: true);
-    // Workspace trust stays on: the server owner answers VS Code's own trust
-    // prompt per folder, and folder tasks never start automatically.
     await _ensureWorkbenchSettings(workspaceId, autoSave);
 
-    // Reuse the process across devices, never its client capability.
-    final existingId = _byWorktree[key];
+    final existingId = _byWorkspace[workspaceId];
     if (existingId != null) {
       final instance = _instances[existingId];
       if (instance != null && !instance.exited) {
-        return _bind(instance, deviceId, userId);
+        return instance;
       }
       _killAndRemove(existingId);
     }
     final binary = await _resolveBinary();
     if (binary == null) {
-      // No code-server on this host. Return an unavailable session so the
-      // client can render guidance rather than spin forever. The capability is
-      // not entered into the proxy table (no port → nothing to proxy).
-      return CodeServerSession(
-        sessionId: _mintCapability(),
-        workspaceId: workspaceId,
-        port: 0,
-        folderPath: worktree.path,
-        deviceId: deviceId,
-        userId: userId,
-        expiresAt: _now().add(_sessionTtl),
-        status: CodeServerStatus.unavailable,
-      );
+      return null;
     }
 
     await Directory(_extensionsDir).create(recursive: true);
-
-    // Pre-provision the curated language extensions (the one-LSP milestone) so
-    // the embedded editor ships Dart completions/diagnostics/hover out of the
-    // box. Best-effort + cached under --extensions-dir; runs once per server.
     await _ensureCuratedExtensions();
-
-    // The bundled bridge extension turns in-editor navigation (cmd-click "go to
-    // definition", Explorer opens) into app-tab open requests, keeping each
-    // editor window pinned on its entry file. Best-effort.
     await _ensureBridgeExtension(binary);
 
-    // Deep-link the clicked file as a second positional (VS Code opens the
-    // folder as the workspace AND the file as an editor). Confined to the
-    // worktree — a `..` path that escapes is dropped rather than opened.
-    // NOTE: do NOT use `--open` for this — code-server's `--open` means "open in
-    // the SYSTEM browser on startup", which popped a real browser window
-    // alongside the embedded editor.
-    String? fileArg;
-    if (path != null && path.isNotEmpty) {
-      final resolved = p.normalize(p.join(worktree.path, path));
-      if (p.isWithin(worktree.path, resolved)) {
-        fileArg = resolved;
-      }
-    }
-
-    // The extension's private bridge id is independent of all client tokens.
-    // It is installed in the server-side extension host before process spawn.
     final bridgeId = _mintCapability();
-
     // `--bind-addr 127.0.0.1:0` makes the kernel pick a free ephemeral port;
     // code-server prints the resolved URL (with the port) to stdout.
+    // Individual worktrees open via the client's `?folder=<worktree>` query.
     final args = <String>[
       '--auth', 'none',
       '--disable-telemetry',
@@ -354,13 +350,7 @@ class CodeServerService implements CodeServerPort {
       '--bind-addr', '127.0.0.1:0',
       '--user-data-dir', _userDataDir(workspaceId),
       '--extensions-dir', _extensionsDir,
-      worktree.path,
-      ?fileArg,
     ];
-    // Port-forward links retain code-server's proxy sub-path. Bridge reports
-    // and reverse commands use the private loopback resource listener only.
-    // The IDE (and every terminal and task inside it) gets the child
-    // allowlist plus the toolchain, never the server's own environment.
     final env = <String, String>{
       'VSCODE_PROXY_URI': '/proxy/vscode/{{session}}/{{port}}/',
     };
@@ -378,7 +368,7 @@ class CodeServerService implements CodeServerPort {
       args,
       environment: env,
       toolchain: true,
-      workingDirectory: worktree.path,
+      workingDirectory: _userDataDir(workspaceId),
     );
     final port = await _readEphemeralPort(process).timeout(
       const Duration(seconds: 30),
@@ -391,20 +381,12 @@ class CodeServerService implements CodeServerPort {
     final instance = _CodeServerInstance(
       bridgeId: bridgeId,
       workspaceId: workspaceId,
-      spaceId: spaceId,
-      // Use the RESOLVED worktree's repo id, never the (possibly empty) caller
-      // arg: a `⌘T` open passes `repoId: ''` ("server picks the first
-      // worktree"), but the open-report and dirty-report fan-outs must carry the
-      // real repo id so the client can key them to the file tabs it opened with
-      // that repo id (otherwise the dirty dot never matches).
-      repoId: worktree.repoId,
-      folderPath: worktree.path,
       port: port,
       process: process,
       lastTouched: _now(),
     );
     _instances[bridgeId] = instance;
-    _byWorktree[key] = bridgeId;
+    _byWorkspace[workspaceId] = bridgeId;
     _ensureGc();
     unawaited(
       process.exitCode.then((_) {
@@ -414,18 +396,19 @@ class CodeServerService implements CodeServerPort {
         }
       }),
     );
-
-    return _bind(instance, deviceId, userId);
+    return instance;
   }
 
-  /// Shares one client capability across tabs from the same device and user,
-  /// keeping a separate ref for each open. An expired binding, or one minted for
-  /// a different user of a reassigned device, is replaced, not revived.
+  /// Shares one workspace client capability across tabs from the same device
+  /// and user, keeping a separate ref for each open. An expired binding, or one
+  /// minted for a different user of a reassigned device, is replaced, not
+  /// revived.
   CodeServerSession _bind(
     _CodeServerInstance instance,
     String deviceId,
-    String userId,
-  ) {
+    String userId, {
+    required String folderPath,
+  }) {
     if (deviceId.isEmpty) {
       throw ArgumentError.value(deviceId, 'deviceId', 'must not be empty');
     }
@@ -436,7 +419,7 @@ class CodeServerService implements CodeServerPort {
       if (old != null && old.userId == userId && old.expiresAt.isAfter(now)) {
         old.refCount++;
         instance.refCount++;
-        return _sessionFor(old);
+        return _sessionFor(old, folderPath: folderPath);
       }
       _revokeBinding(oldId);
     }
@@ -450,7 +433,7 @@ class CodeServerService implements CodeServerPort {
     _bindings[binding.capability] = binding;
     instance.byDevice[deviceId] = binding.capability;
     instance.refCount++;
-    return _sessionFor(binding);
+    return _sessionFor(binding, folderPath: folderPath);
   }
 
   @override
@@ -458,7 +441,6 @@ class CodeServerService implements CodeServerPort {
     required String workspaceId,
     required String sessionId,
     required String deviceId,
-    bool discardIfUnused = false,
   }) async {
     final binding = _bindings[sessionId];
     if (binding == null) {
@@ -479,9 +461,6 @@ class CodeServerService implements CodeServerPort {
     if (binding.refCount == 0) {
       _revokeBinding(sessionId);
     }
-    if (discardIfUnused && instance.refCount == 0) {
-      _killAndRemove(instance.bridgeId);
-    }
   }
 
   @override
@@ -494,7 +473,7 @@ class CodeServerService implements CodeServerPort {
       _revokeBinding(sessionId);
       return null;
     }
-    return _sessionFor(binding);
+    return _sessionFor(binding, folderPath: '');
   }
 
   @override
@@ -562,13 +541,16 @@ class CodeServerService implements CodeServerPort {
   bool _warmupDone = false;
   Future<void>? _warmupInFlight;
 
-  CodeServerSession _sessionFor(_CodeServerBinding binding) {
+  CodeServerSession _sessionFor(
+    _CodeServerBinding binding, {
+    required String folderPath,
+  }) {
     final instance = binding.instance;
     return CodeServerSession(
       sessionId: binding.capability,
       workspaceId: instance.workspaceId,
       port: instance.port,
-      folderPath: instance.folderPath,
+      folderPath: folderPath,
       deviceId: binding.deviceId,
       userId: binding.userId,
       expiresAt: binding.expiresAt,
@@ -853,6 +835,33 @@ class CodeServerService implements CodeServerPort {
   Stream<CodeServerOpenRequest> watchOpenRequests(String workspaceId) =>
       _openRequests.stream.where((r) => r.workspaceId == workspaceId);
 
+  /// Resolves the registered worktree holding [absPath] (longest-prefix match),
+  /// returning the matched worktree and its relative path, or null when
+  /// [absPath] is outside every registered worktree of [instance].
+  ({String spaceId, String repoId, String rel})? _matchRegisteredWorktree(
+    _CodeServerInstance instance,
+    String absPath,
+  ) {
+    final normalized = p.normalize(absPath);
+    _RegisteredWorktree? best;
+    for (final w in instance.worktrees.values) {
+      if (p.equals(w.folderPath, normalized) ||
+          p.isWithin(w.folderPath, normalized)) {
+        if (best == null || w.folderPath.length > best.folderPath.length) {
+          best = w;
+        }
+      }
+    }
+    if (best == null) {
+      return null;
+    }
+    final rel = p.relative(normalized, from: best.folderPath);
+    if (rel.isEmpty || rel == '.') {
+      return null;
+    }
+    return (spaceId: best.spaceId, repoId: best.repoId, rel: rel);
+  }
+
   @override
   void reportOpen({
     required String sessionId,
@@ -864,23 +873,16 @@ class CodeServerService implements CodeServerPort {
     if (instance == null || !lookupBridge(sessionId)) {
       return;
     }
-    // Confine to the worktree; a report for a path outside it (e.g. an
-    // out-of-tree definition target) is ignored rather than opened.
-    final normalized = p.normalize(absPath);
-    if (!p.equals(instance.folderPath, normalized) &&
-        !p.isWithin(instance.folderPath, normalized)) {
-      return;
-    }
-    final rel = p.relative(normalized, from: instance.folderPath);
-    if (rel.isEmpty || rel == '.') {
+    final matched = _matchRegisteredWorktree(instance, absPath);
+    if (matched == null) {
       return;
     }
     _openRequests.add(
       CodeServerOpenRequest(
         workspaceId: instance.workspaceId,
-        spaceId: instance.spaceId,
-        repoId: instance.repoId,
-        path: rel,
+        spaceId: matched.spaceId,
+        repoId: matched.repoId,
+        path: matched.rel,
         line: line,
         windowId: windowId,
       ),
@@ -901,23 +903,16 @@ class CodeServerService implements CodeServerPort {
     if (instance == null || !lookupBridge(sessionId)) {
       return;
     }
-    // Confine to the worktree (same guard as [reportOpen]): a report for a path
-    // outside it is ignored rather than surfaced.
-    final normalized = p.normalize(absPath);
-    if (!p.equals(instance.folderPath, normalized) &&
-        !p.isWithin(instance.folderPath, normalized)) {
-      return;
-    }
-    final rel = p.relative(normalized, from: instance.folderPath);
-    if (rel.isEmpty || rel == '.') {
+    final matched = _matchRegisteredWorktree(instance, absPath);
+    if (matched == null) {
       return;
     }
     _dirtyEvents.add(
       CodeServerDirtyEvent(
         workspaceId: instance.workspaceId,
-        spaceId: instance.spaceId,
-        repoId: instance.repoId,
-        path: rel,
+        spaceId: matched.spaceId,
+        repoId: matched.repoId,
+        path: matched.rel,
         dirty: dirty,
       ),
     );
@@ -932,10 +927,10 @@ class CodeServerService implements CodeServerPort {
     return instance.commands.stream;
   }
 
-  /// The running code-server for the conversation's worktree, keyed the same
-  /// way [ensureSession] keys instances. Null when the worktree doesn't resolve
-  /// or no instance is running for it.
-  Future<_CodeServerInstance?> _runningInstance({
+  /// The running code-server for [workspaceId] paired with the resolved
+  /// worktree for `(spaceId, repoId)`, or null when either is absent.
+  Future<({_CodeServerInstance instance, IsolatedRepo worktree, String spaceId})?>
+  _runningInstance({
     required String workspaceId,
     required String spaceId,
     required String repoId,
@@ -950,25 +945,30 @@ class CodeServerService implements CodeServerPort {
     if (worktree == null) {
       return null;
     }
-    final key = '${worktree.workspaceId}\x1f${worktree.path}';
-    final bridgeId = _byWorktree[key];
+    final bridgeId = _byWorkspace[workspaceId];
     final instance = bridgeId == null ? null : _instances[bridgeId];
     if (instance == null || !lookupBridge(bridgeId!)) {
       return null;
     }
-    // Cross-workspace guard: the resolved worktree is workspace-scoped, but
-    // assert the instance too (defence in depth against a stale reverse index).
+    // Cross-workspace guard: assert workspace ownership on the instance.
     _assertOwned(instance, workspaceId);
-    return instance;
+    final normPath = p.normalize(worktree.path);
+    instance.worktrees.putIfAbsent(
+      normPath,
+      () => _RegisteredWorktree(
+        spaceId: spaceId,
+        repoId: worktree!.repoId,
+        folderPath: normPath,
+      ),
+    );
+    return (instance: instance, worktree: worktree, spaceId: spaceId);
   }
 
-  /// [path] resolved against [instance]'s worktree as the ABSOLUTE path the
-  /// bridge matches on (`TextDocument.uri.fsPath`), or null when it escapes the
-  /// worktree.
-  String? _confinedPath(_CodeServerInstance instance, String path) {
-    final abs = p.normalize(p.join(instance.folderPath, path));
-    if (!p.equals(instance.folderPath, abs) &&
-        !p.isWithin(instance.folderPath, abs)) {
+  /// [path] resolved against [folderPath] as the ABSOLUTE path the bridge
+  /// matches on (`TextDocument.uri.fsPath`), or null when it escapes it.
+  String? _confinedPath(String folderPath, String path) {
+    final abs = p.normalize(p.join(folderPath, path));
+    if (!p.equals(folderPath, abs) && !p.isWithin(folderPath, abs)) {
       return null;
     }
     return abs;
@@ -983,16 +983,18 @@ class CodeServerService implements CodeServerPort {
     required String path,
     int? line,
   }) async {
-    final instance = await _runningInstance(
+    final resolved = await _runningInstance(
       workspaceId: workspaceId,
       spaceId: spaceId,
       repoId: repoId,
     );
-    final abs = instance == null ? null : _confinedPath(instance, path);
-    if (instance == null || abs == null || windowId.isEmpty) {
+    final abs = resolved == null
+        ? null
+        : _confinedPath(resolved.worktree.path, path);
+    if (resolved == null || abs == null || windowId.isEmpty) {
       return false;
     }
-    instance.commands.add({
+    resolved.instance.commands.add({
       'cmd': 'open',
       'window': windowId,
       'path': abs,
@@ -1009,16 +1011,22 @@ class CodeServerService implements CodeServerPort {
     required String path,
     bool revert = false,
   }) async {
-    final instance = await _runningInstance(
+    final resolved = await _runningInstance(
       workspaceId: workspaceId,
       spaceId: spaceId,
       repoId: repoId,
     );
-    final abs = instance == null ? null : _confinedPath(instance, path);
-    if (instance == null || abs == null) {
+    final abs = resolved == null
+        ? null
+        : _confinedPath(resolved.worktree.path, path);
+    if (resolved == null || abs == null) {
       return false;
     }
-    instance.commands.add({'cmd': 'close', 'path': abs, 'revert': revert});
+    resolved.instance.commands.add({
+      'cmd': 'close',
+      'path': abs,
+      'revert': revert,
+    });
     return true;
   }
 
@@ -1030,29 +1038,35 @@ class CodeServerService implements CodeServerPort {
     required String path,
   }) async {
     // No running instance → nothing to save.
-    final instance = await _runningInstance(
+    final resolved = await _runningInstance(
       workspaceId: workspaceId,
       spaceId: spaceId,
       repoId: repoId,
     );
-    final abs = instance == null ? null : _confinedPath(instance, path);
-    if (instance == null || abs == null) {
+    final abs = resolved == null
+        ? null
+        : _confinedPath(resolved.worktree.path, path);
+    if (resolved == null || abs == null) {
       return false;
     }
 
     // The extension acks by reporting the file clean; wait for that (bounded) so
     // the caller can close the tab only once the write has landed. Subscribe
     // BEFORE pushing the command to avoid missing a fast ack.
-    final rel = p.relative(abs, from: instance.folderPath);
+    final rel = p.relative(abs, from: resolved.worktree.path);
     final ack = _dirtyEvents.stream
         .firstWhere(
-          (e) => e.spaceId == instance.spaceId && e.path == rel && !e.dirty,
+          (e) =>
+              e.workspaceId == workspaceId &&
+              e.spaceId == resolved.spaceId &&
+              e.path == rel &&
+              !e.dirty,
         )
         .then((_) => true)
         // The stream closes on service teardown before a match → best-effort
         // true rather than a thrown StateError propagating out of saveFile.
         .catchError((_) => true);
-    instance.commands.add({'cmd': 'save', 'path': abs});
+    resolved.instance.commands.add({'cmd': 'save', 'path': abs});
     return ack.timeout(
       const Duration(seconds: 3),
       // Timeout is not a failure to write — the extension may have no listener
@@ -1345,9 +1359,8 @@ class CodeServerService implements CodeServerPort {
     for (final id in instance.byDevice.values.toList()) {
       _revokeBinding(id);
     }
-    final key = '${instance.workspaceId}\x1f${instance.folderPath}';
-    if (_byWorktree[key] == bridgeId) {
-      _byWorktree.remove(key);
+    if (_byWorkspace[instance.workspaceId] == bridgeId) {
+      _byWorkspace.remove(instance.workspaceId);
     }
     // Close the reverse command space so any live SSE handler ends cleanly.
     unawaited(instance.commands.close());
@@ -1396,20 +1409,30 @@ class CodeServerService implements CodeServerPort {
     }
     _instances.clear();
     _bindings.clear();
-    _byWorktree.clear();
+    _byWorkspace.clear();
     await _openRequests.close();
     await _dirtyEvents.close();
   }
 }
 
-/// One running code-server process + its bookkeeping. NOT exposed via the port.
+class _RegisteredWorktree {
+  const _RegisteredWorktree({
+    required this.spaceId,
+    required this.repoId,
+    required this.folderPath,
+  });
+
+  final String spaceId;
+  final String repoId;
+  final String folderPath;
+}
+
+/// One running workspace code-server process + its bookkeeping. NOT exposed
+/// via the port.
 class _CodeServerInstance {
   _CodeServerInstance({
     required this.bridgeId,
     required this.workspaceId,
-    required this.spaceId,
-    required this.repoId,
-    required this.folderPath,
     required this.port,
     required this.process,
     required this.lastTouched,
@@ -1417,21 +1440,13 @@ class _CodeServerInstance {
 
   final String bridgeId;
   final String workspaceId;
-
-  /// The conversation this worktree belongs to — carried on bridge open-reports
-  /// so the client can scope them to the right IDE surface.
-  final String spaceId;
-
-  /// The repo whose worktree this is (may be empty when the server picked the
-  /// conversation's first linked worktree).
-  final String repoId;
-  final String folderPath;
   final int port;
   final Process process;
   bool exited = false;
   int refCount = 0;
   DateTime lastTouched;
   final Map<String, String> byDevice = {};
+  final Map<String, _RegisteredWorktree> worktrees = {};
 
   /// Reverse command space to the bridge extension: `{cmd, …}` maps the proxy
   /// relays over this session's `/__cc_commands__` SSE endpoint (e.g. a `save`

@@ -1,6 +1,6 @@
 ---
 title: Use plan mode
-description: Switch a space into plan mode, get a typed plan and approve it into running work.
+description: Switch a conversation into plan mode, get a typed plan and approve it into running work.
 ---
 
 This guide shows you how to get a structured plan out of an agent before it writes
@@ -11,9 +11,9 @@ plan**: a dependency graph of steps you approve, which Control Center then compi
 into real work. Use it when you want to see the scope of a change, get the steps
 broken down, or have risks and dependencies named before anything is touched.
 
-## Switch a space into plan mode
+## Switch a conversation into plan mode
 
-Any of these flips the space's mode and the change is persisted:
+Any of these flips the conversation's mode and the change is persisted:
 
 - Pick **Plan** from the mode dropdown on the far left of the composer toolbar
 - Press **Shift+Tab**
@@ -24,8 +24,8 @@ Any of these flips the space's mode and the change is persisted:
 tool surface, the guard preset and the prompt all read. So the mode holds for this
 turn and every turn after it, until you change it back.
 
-The mode is stored on the space, so the same agent can be in plan mode here and
-in agent mode elsewhere.
+The mode is stored on the conversation, so the same agent can be in plan mode
+here and in agent mode in another conversation of the same space.
 
 ## What the agent produces
 
@@ -99,8 +99,8 @@ Then:
 If you would rather stay in this conversation than approve the plan, the agent can
 call `exit_plan_mode`. That is the only sanctioned exit: it opens a durable
 approval request linked to the conversation and returns `pending` — the
-space stays in plan mode and the agent must not act. Once the request is
-approved, the agent's next `exit_plan_mode` call flips the space from plan
+conversation stays in plan mode and the agent must not act. Once the request is
+approved, the agent's next `exit_plan_mode` call flips the conversation from plan
 to agent mode and unlocks its mutating tools. A rejection lets it open a fresh
 request against a revised plan.
 
@@ -115,11 +115,12 @@ A `messaging.createSpace` pipeline node reads the conversation mode from the nod
 config's `mode` **extra** — `extras['mode']: 'plan'`. The key is exact-match: any
 other spelling, including `conversationMode` or `dispatchMode`, is silently
 ignored and the room falls back to the body's default, which is **review** mode,
-not chat. A `promptAgent` step joins a room it did not create and does not
-re-permission it. The node config editor's **Dispatch mode** select
+not chat. That mode is the room's standing conversation's and that of every
+conversation a step of the run opens there, unless the step names its own with
+the same `extras['mode']` key. The node config editor's **Dispatch mode** select
 (`allParallel` / `manager`) is for team-dispatch nodes. Set conversation mode
-with `extras['mode']` on a template that opens the space, or on that node's
-config through the API.
+with `extras['mode']` on a template that opens the space or on the step that
+opens the conversation, or on that node's config through the API.
 
 ## Related guides
 

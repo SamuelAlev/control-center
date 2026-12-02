@@ -1,8 +1,8 @@
 ---
 title: Gunakan space
-description: Buat space, atur modenya, kelola peserta dan otonomi, lalu buka percakapan dan thread.
+description: Buat space, atur mode percakapan, kelola peserta dan otonomi, lalu buka percakapan dan thread.
 slug: id-ID/panduan-pengguna/panduan-praktis/space
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Panduan ini menunjukkan cara menggunakan space. **Space** adalah permukaan
@@ -53,9 +53,9 @@ composer Anda dapat menjangkau semuanya dengan `/skill:<repo>:<name>`. Lihat
 Permukaannya berada di `/workspaces/<id>/spaces`, dan satu space di
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Atur mode space
+## Atur mode percakapan
 
-Space baru dimulai dalam mode bawaan. Ubah modenya dari **dropdown mode** di
+Percakapan baru dimulai dalam mode bawaan. Ubah modenya dari **dropdown mode** di
 sisi paling kiri bilah alat composer — bukan dari dialog pembuatan (yang tidak
 memiliki kolom mode) dan bukan dari header space.
 
@@ -68,11 +68,9 @@ memiliki kolom mode) dan bukan dari header space.
 Shift+Tab mengalihkan antara mode rencana dan mode agen tanpa membuka dropdown.
 
 Mode keempat, **review**, ada tetapi tidak ditawarkan di dropdown — mode itu
-diterapkan secara otomatis pada space tinjauan PR.
+diterapkan secara otomatis pada percakapan tinjauan sebuah pull request.
 
-Mode disimpan pada space, sehingga agen yang sama bisa berada dalam mode rencana
-di satu space dan mode agen di space lain. Setiap percakapan di dalam sebuah
-space berbagi mode space tersebut.
+Mode disimpan pada percakapan, sehingga agen yang sama bisa berada dalam mode rencana di satu percakapan dan mode agen di percakapan lain, dalam space yang sama. Dropdown hanya mengubah percakapan yang penyusun pesannya sedang Anda pakai.
 
 :::caution[Perhatikan lencana penegakan]
 Lencana muncul di samping dropdown mode saat agen space tersebut berjalan pada
@@ -118,8 +116,8 @@ pemberian judul — agen Content synthesizer menamainya berdasarkan pesan pertam
 percakapan untuk menjalankan pekerjaan paralel dengan agen dan worktree yang
 sama.
 
-Setiap percakapan menyimpan riwayat pesannya sendiri dan sesi agennya sendiri
-sambil berbagi worktree dan mode space tersebut. Menutup tab akan
+Setiap percakapan menyimpan riwayat pesannya sendiri, sesi agennya sendiri, dan mode-nya sendiri
+sambil berbagi worktree space tersebut. Menutup tab akan
 menyembunyikannya; **Arsipkan percakapan** (baris di bilah sisi atau menu konteks
 tab chat) hanya mengarsipkan percakapan itu.
 

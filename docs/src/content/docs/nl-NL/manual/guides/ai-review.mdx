@@ -2,7 +2,7 @@
 title: AI-gestuurde review gebruiken
 description: Voer de pr_review-pipeline uit op een PR, lees de bevindingen en het oordeel en publiceer de review vervolgens naar GitHub.
 slug: nl-NL/handleiding/gidsen/ai-review
-sourceHash: 0a944db246f577f4a38912383da42303e1c1ff3c
+sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
 ---
 
 Deze gids laat zien hoe je reviewer-agenten een pull request laat reviewen en hoe
@@ -117,18 +117,9 @@ GitHub gepost.
 1. Wacht op het tabblad **Review** totdat **Publiceren naar GitHub** verschijnt
 2. Druk op **Publiceren naar GitHub**
 
-Control Center verstuurt **één** GitHub-review. Bevindingen die al zijn opgelost
-of verworpen, worden overgeslagen. De knop neemt elke resterende open bevinding
-mee en dient bij **Ship** `APPROVE` in. (De MCP-tool `publish_review_to_github`
-gebruikt standaard alleen door peers bevestigde bevindingen en keurt nooit goed:
-die publiceert als automatisering, dus `approve_on_ship` heeft daar geen effect. Die geautomatiseerde publicatie wordt geplaatst door de bot, behalve op de gedeelde Control Center Connect-app als de Connect-operator deze installatie niet heeft opgenomen: dan gaat ze via de eigen GitHub-aanmelding van de verantwoordelijke persoon, onder hun naam.) Bevindingen met een anker naar
-een bestand en regel worden inline reacties; al het overige komt in de
-samenvattingstekst terecht, elk met een voettekst "— Control Center AI review",
-zodat de bron ondubbelzinnig is. Een **Block**-oordeel wordt ingediend als
-`REQUEST_CHANGES`; **Hold** als `COMMENT`; **Ship** als `APPROVE` vanaf deze
-knop. Een melding luidt dan **Gepubliceerd**. De review wordt geplaatst als jij,
-met je eigen GitHub-aanmelding: als je niet bij GitHub bent aangemeld, mislukt
-het publiceren en wordt je gevraagd je aan te melden.
+Control Center verstuurt **één** GitHub-review. Bevindingen die al zijn opgelost of verworpen, worden overgeslagen. De knop neemt elke resterende open bevinding mee. (De MCP-tool `publish_review_to_github` gebruikt standaard alleen door peers bevestigde bevindingen.) Bevindingen met een anker naar een bestand en regel worden inline reacties; al het overige komt in de samenvattingstekst terecht, elk met een voettekst "— Control Center AI review", zodat de bron ondubbelzinnig is. Een **Block**-oordeel wordt ingediend als `REQUEST_CHANGES`; **Hold** en **Ship** als `COMMENT`. Een melding luidt dan **Gepubliceerd**.
+
+De review is van de AI, dus wordt ze geplaatst door het Control Center-botaccount, niet door jou, en keurt ze nooit goed: om de pull request goed te keuren, doe dat zelf vanaf de PR-pagina. De bot handelt binnen wat jij op de repository mag en zet het voorvoegsel `**Control Center** (for @login):` voor je naam; @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app wordt de review door Connect zelf ingediend; daarvoor heb je push-toegang tot de repository nodig.
 
 Als GitHub een inline anker weigert omdat de regel geen deel uitmaakt van de
 diff, wordt de hele review opnieuw verstuurd met elke bevinding in de tekst

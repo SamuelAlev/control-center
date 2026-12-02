@@ -2,7 +2,7 @@
 title: Ajan gönderim yaşam döngüsü
 description: Bir mesajın gelmesiyle bir çalıştırma günlüğünün kapanması arasında olanlar — istem birleştirme, çalışma ağaçları, kimlik, bir çalıştırmayı neyin sınırladığı ve sonucunun dürüstçe nasıl kaydedildiği.
 slug: tr-TR/kilavuz/kavramlar/gonderim-yasam-dongusu
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Gönderim nedir
@@ -50,7 +50,7 @@ Uyandırma bağlamı, nedene eşlik eden ID'leri taşır — bilet, alan, mesaj,
 Katmanlı istem bir bağlam bloğuyla başlar, bu yüzden eğik çizgiyle başlamaz. Komutlar kullanıcının mesajından birebir ayrıştırılır ve ardından katmanlı istemin kuyruğundan çıkarılır; böylece her bağlam katmanı korunur.
 :::
 
-Komutlar iki yere dağılmıştır. `/todo` ve `/compact` yazı alanında yakalanır ve kasıtlı olarak hiçbir zaman mesaj olarak kalıcılaştırılmaz ya da ajana gönderilmez — `/compact` kalıcılaştırılsaydı sıkıştırma kesimini bir tur geriye iter ve transkripti kirletirdi. `/plan` her ikisinde de ele alınır: yazı alanı alanın modunu değiştirir; araç yüzeyinin, koruma ön ayarının ve istemin bu turda ve sonraki her turda uyuşmasını sağlayan şey budur. `/goal`, `/loop` ve `/skill:<name>` ise çalıştırmanın kendi içinde ve yalnızca yerleşik harness üzerinde ele alınır — `/goal` ve `/loop` bir maliyet bütçesiyle özerk iş başlatır ve `skill:` önekli bir ad, `SKILL.md` gövdesi turun yönergesi hâline gelen bir beceri olarak aranır. İki sözlüğü ayrı tutan şey ad alanıdır: bir beceriye yalnızca `/skill:<name>` olarak ulaşılır; böylece yerleşik bir komut `plan` ya da `compact` adlı bir beceriyi asla gölgelemez. Tanınmayan bir ad ise düz metin olarak geçip gider.
+Komutlar iki yere dağılmıştır. `/todo` ve `/compact` yazı alanında yakalanır ve kasıtlı olarak hiçbir zaman mesaj olarak kalıcılaştırılmaz ya da ajana gönderilmez — `/compact` kalıcılaştırılsaydı sıkıştırma kesimini bir tur geriye iter ve transkripti kirletirdi. `/plan` her ikisinde de ele alınır: yazı alanı konuşmanın modunu değiştirir; araç yüzeyinin, koruma ön ayarının ve istemin bu turda ve sonraki her turda uyuşmasını sağlayan şey budur. `/goal`, `/loop` ve `/skill:<name>` ise çalıştırmanın kendi içinde ve yalnızca yerleşik harness üzerinde ele alınır — `/goal` ve `/loop` bir maliyet bütçesiyle özerk iş başlatır ve `skill:` önekli bir ad, `SKILL.md` gövdesi turun yönergesi hâline gelen bir beceri olarak aranır. İki sözlüğü ayrı tutan şey ad alanıdır: bir beceriye yalnızca `/skill:<name>` olarak ulaşılır; böylece yerleşik bir komut `plan` ya da `compact` adlı bir beceriyi asla gölgelemez. Tanınmayan bir ad ise düz metin olarak geçip gider.
 
 ## Çalışma ağacı hazırlığı
 

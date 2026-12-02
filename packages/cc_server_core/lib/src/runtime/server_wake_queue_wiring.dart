@@ -33,10 +33,7 @@ import 'package:cc_infra/cc_infra.dart'
         WakeRunDispatcher,
         kRunStoppedPersonRemovedSummary;
 import 'package:cc_persistence/cc_persistence.dart'
-    show
-        DaoAgentRunLogRepository,
-        DaoMessagingRepository,
-        WorkspaceRegistryDao;
+    show DaoAgentRunLogRepository, DaoMessagingRepository, WorkspaceRegistryDao;
 import 'package:uuid/uuid.dart';
 
 /// The run queues of the server: the durable steering queue (a person's
@@ -114,6 +111,9 @@ class ServerRunQueues {
       // Queue edits and run-start replay only need the queued cards.
       queuedSteering: messagingRepository.queuedSteeringMessages,
       resolveAttachmentPaths: messagingService.withAttachmentPaths,
+      // A card injected mid-run carries the documents it mentions, resolved
+      // for its writer, as a sent message's turn does.
+      resolveCardDocuments: messagingService.documentsMentionedIn,
       // Every queue write is a state-conditional merge onto the current row.
       patchSteering: messagingRepository.patchSteering,
       // A run-end send that failed is said in the conversation, not just

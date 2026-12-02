@@ -311,6 +311,8 @@ class RiftRepoIsolationAdapter implements RepoIsolationPort {
       );
       return;
     }
+    await _setAsideUntrackedDirectories(worktree, cancel: cancel);
+    cancel?.throwIfCancelled();
     final res = await _git.run(
       [..._noCred, 'clean', '-ffdx'],
       workdir: worktree,
@@ -323,6 +325,72 @@ class RiftRepoIsolationAdapter implements RepoIsolationPort {
         'pristine clean failed for $worktree: ${res.stderr.trim()}',
       );
     }
+  }
+
+  /// Moves every untracked or ignored DIRECTORY of [worktree] out of the tree
+  /// and deletes it in the background, so the `git clean` that follows has
+  /// only loose files left to remove.
+  ///
+  /// A CoW copy inherits the source's dependency and build directories, and
+  /// `git clean` unlinks them one file at a time while the space waits: a few
+  /// gigabytes of `node_modules` held a PR checkout for minutes, long past
+  /// what the callers waiting on it allow. A rename is instant whatever the
+  /// directory holds. They go under the copy's own `.git`, which is on the
+  /// same volume, invisible to git and to the tree a reviewer reads, and is
+  /// removed with the copy if the server stops before the delete finishes.
+  ///
+  /// Purely an accelerator: anything not moved (a failed rename, a checkout
+  /// whose `.git` is a file) is still removed by `git clean`.
+  Future<void> _setAsideUntrackedDirectories(
+    String worktree, {
+    CancellationToken? cancel,
+  }) async {
+    final gitDir = p.join(worktree, '.git');
+    if (FileSystemEntity.typeSync(gitDir, followLinks: false) !=
+        FileSystemEntityType.directory) {
+      return;
+    }
+    // Unlike `git clean`, this lists an untracked directory without walking
+    // it, so it costs the same however much the directory holds.
+    final listed = await _git.run(
+      [..._noCred, 'ls-files', '--others', '--directory', '-z'],
+      workdir: worktree,
+      env: _baseEnv,
+      cancel: cancel,
+    );
+    if (!listed.isSuccess) {
+      return;
+    }
+    final directories = [
+      for (final entry in listed.stdout.split('\x00'))
+        if (entry.endsWith('/')) p.normalize(p.join(worktree, entry)),
+    ].where((path) => p.isWithin(worktree, path) && !p.isWithin(gitDir, path));
+    if (directories.isEmpty) {
+      return;
+    }
+    final aside = Directory(
+      p.join(gitDir, 'cc-scrub-${DateTime.now().microsecondsSinceEpoch}'),
+    );
+    try {
+      await aside.create();
+      var index = 0;
+      for (final path in directories) {
+        try {
+          await Directory(path).rename(p.join(aside.path, '${index++}'));
+        } on FileSystemException {
+          // Left where it is for `git clean`.
+        }
+      }
+    } on FileSystemException {
+      return;
+    }
+    unawaited(
+      aside.delete(recursive: true).then<void>((_) {}).catchError((Object e) {
+        CcInfraLog.warning(
+          'could not delete the directories set aside from $worktree: $e',
+        );
+      }),
+    );
   }
 
   /// True when [path] is the root of its own checkout, not a directory that

@@ -59,6 +59,10 @@ typedef RepoChanges = ({
   int ahead,
   int behind,
   int aheadOfBase,
+
+  /// The branch checked out on disk, empty for a detached HEAD, null when the
+  /// server could not say.
+  String? branch,
 });
 
 /// Empty buckets and a branch in step with its remote — the value the panel
@@ -71,6 +75,7 @@ const RepoChanges kEmptyRepoChanges = (
   ahead: 0,
   behind: 0,
   aheadOfBase: 0,
+  branch: null,
 );
 
 /// The staged/unstaged split for a repo's worktree, computed on the SERVER
@@ -98,6 +103,7 @@ final repoChangesGroupedProvider = FutureProvider.autoDispose
           ahead: (data['ahead'] as num).toInt(),
           behind: (data['behind'] as num).toInt(),
           aheadOfBase: (data['aheadOfBase'] as num).toInt(),
+          branch: data['branch'] as String?,
         );
       } on RemoteRpcException catch (e) {
         if (e.code == RpcErrorCodes.opUnknown) {

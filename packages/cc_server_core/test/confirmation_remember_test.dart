@@ -66,6 +66,8 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 /// "Approve for 8 hours" writes an expiring, narrow standing approval, no
 /// wider than the responder may write, and clears out the expired ones.
 void main() {
@@ -76,12 +78,20 @@ void main() {
   late _Policies policies;
   late RepoOpDispatcher dispatcher;
 
-  setUp(() {
+  setUp(() async {
+    final rebac = await RebacFixture.open(
+      members: _Members(),
+      agents: _Agents(),
+    );
+    addTearDown(rebac.close);
+    // The card's space is open to the workspace.
+    await rebac.openSpace('ws-1', 'space-1');
     registry = PendingConfirmationRegistry();
     policies = _Policies();
     dispatcher = RepoOpDispatcher(
       registry: _catalog(
         _Port(),
+        rebac,
         serverOwnerUserId: null,
         pendingConfirmationRegistry: registry,
         actionPolicyRepository: policies,
@@ -434,7 +444,8 @@ class _Members with _Unused implements WorkspaceMembershipRepository {
 }
 
 RemoteRpcCatalog _catalog(
-  MessagingPort port, {
+  MessagingPort port,
+  RebacFixture rebac, {
   required String? serverOwnerUserId,
   required PendingConfirmationRegistry pendingConfirmationRegistry,
   required ActionPolicyRepository actionPolicyRepository,
@@ -466,7 +477,10 @@ RemoteRpcCatalog _catalog(
     members: _Members(),
     forgeRead:
         ({required workspaceId, required userId, required repoId}) async {},
+    rebac: rebac.engine,
   ),
+  rebacEngine: rebac.engine,
+  rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
   memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),

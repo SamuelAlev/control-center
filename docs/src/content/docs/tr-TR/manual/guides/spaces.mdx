@@ -1,8 +1,8 @@
 ---
 title: Alanları kullanma
-description: Alanlar oluşturun, modlarını ayarlayın, katılımcıları ve özerkliği yönetin, konuşmaları ve konuları açın.
+description: Alanlar oluşturun, bir konuşmanın modunu ayarlayın, katılımcıları ve özerkliği yönetin, konuşmaları ve konuları açın.
 slug: tr-TR/kilavuz/nasil-yapilir/alanlar
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Bu kılavuz alanları nasıl kullanacağınızı gösterir. **Alan**, Control Center'daki
@@ -50,9 +50,9 @@ Yazı alanından herhangi birine `/skill:<repo>:<name>` ile ulaşabilirsiniz. Bk
 Yüzey `/workspaces/<id>/spaces` adresinde, tek bir alan ise
 `/workspaces/<id>/spaces/<spaceId>` adresinde yaşar.
 
-## Alanın modunu ayarlama
+## Bir konuşmanın modunu ayarlama
 
-Yeni bir alan varsayılan modda başlar. Modu, yazı alanı araç çubuğunun en
+Yeni bir konuşma varsayılan modda başlar. Modu, yazı alanı araç çubuğunun en
 solundaki **mod açılır menüsünden** değiştirin — oluşturma iletişim kutusundan
 (mod alanı yoktur) veya alan başlığından değil.
 
@@ -64,11 +64,9 @@ solundaki **mod açılır menüsünden** değiştirin — oluşturma iletişim k
 
 Shift+Tab, açılır menüyü açmadan plan modu ile ajan modu arasında geçiş yapar.
 
-Dördüncü bir mod olan **review** vardır ama açılır menüde sunulmaz — PR inceleme
-alanlarına otomatik olarak uygulanır.
+Dördüncü bir mod olan **review** vardır ama açılır menüde sunulmaz — pull request'in inceleme konuşmalarına otomatik olarak uygulanır.
 
-Mod alanda saklanır; böylece aynı ajan bir alanda plan modunda, başka bir alanda
-ajan modunda olabilir. Bir alanın içindeki her konuşma, o alanın modunu paylaşır.
+Mod konuşmada saklanır; böylece aynı ajan aynı alanın bir konuşmasında plan modunda, başka bir konuşmasında ajan modunda olabilir. Açılır menü yalnızca yazı alanında bulunduğunuz konuşmanın modunu değiştirir.
 
 :::caution[Uygulama rozetine dikkat edin]
 Alanın ajanları, seçtiğiniz modu uygulayamayan bir adaptörde çalıştığında mod
@@ -114,8 +112,8 @@ düzenleyicinin yeni sekme menüsünde bulunur ve başlık sorulmadan adsız bir
 konuşma oluşturur — Content synthesizer ajanı ona ilk iletiye göre ad verir. Aynı ajan ve
 worktree ile paralel iş yürütmek için bir tane kullanın.
 
-Her konuşma kendi ileti geçmişini ve ajan oturumlarını korur, bununla birlikte
-alanın worktree'lerini ve modunu paylaşır. Bir sekmeyi kapatmak onu gizler;
+Her konuşma kendi ileti geçmişini ve ajan oturumlarını ve modunu korur, bununla birlikte
+alanın worktree'lerini paylaşır. Bir sekmeyi kapatmak onu gizler;
 **Sohbeti arşivle** (kenar çubuğu satırı veya sohbet sekmesinin bağlam menüsü)
 yalnızca o konuşmayı arşivler.
 

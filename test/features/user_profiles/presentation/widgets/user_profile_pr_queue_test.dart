@@ -56,16 +56,7 @@ PullRequest _pr({
 GitHubProfileActivity _activity(
   List<({Repo repo, List<PullRequest> prs})> groups,
 ) {
-  final prs = [for (final group in groups) ...group.prs];
   return GitHubProfileActivity(
-    metrics: GitHubProfileMetrics(
-      open: prs.where((pr) => pr.state == PrState.open).length,
-      draft: 0,
-      merged: prs.where((pr) => pr.state == PrState.merged).length,
-      closed: prs.where((pr) => pr.state == PrState.closed).length,
-      analyzedPullRequests: prs.length,
-      resultsTruncated: false,
-    ),
     repos: [
       for (final group in groups)
         GitHubProfileRepoPullRequests(repoId: group.repo.id, prs: group.prs),
@@ -151,7 +142,7 @@ void main() {
     _useLargeViewport(tester);
     await tester.pumpWidget(
       _wrapWidget(
-        _queue(AsyncValue.data(GitHubProfileActivity.empty)),
+        _queue(const AsyncValue.data(GitHubProfileActivity.empty)),
         const [],
       ),
     );

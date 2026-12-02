@@ -9,6 +9,12 @@ import 'package:cc_host/cc_host.dart' show RepoOp;
 List<RepoOp> buildMobileSpaceOps({
   required MessagingRepository messaging,
   required WorkspaceMembershipRepository members,
+  required Future<void> Function(
+    String workspaceId,
+    String userId,
+    String spaceId,
+  )
+  requireShare,
 }) => [
   RepoOp(
     name: 'messaging.addUserParticipant',
@@ -21,6 +27,9 @@ List<RepoOp> buildMobileSpaceOps({
       if (!await messaging.spaceExists(workspaceId, spaceId)) {
         throw const NotFoundException('Space not found');
       }
+      // Seating a person gives them the space: only someone who may share
+      // it (its owner, a workspace admin) can.
+      await requireShare(workspaceId, ctx.userId, spaceId);
       if (await members.getMember(workspaceId, userId) == null) {
         throw const NotFoundException('Workspace member not found');
       }

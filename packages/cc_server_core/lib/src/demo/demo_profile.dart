@@ -285,7 +285,6 @@ class DemoProfile {
     'messaging.archiveSpace',
     'messaging.unarchiveSpace',
     'messaging.updateSpaceName',
-    'messaging.setSpaceMode',
     'messaging.addParticipant',
     // Human participants must already belong to this workspace and the
     // target space must exist here. On a demo, that is the visitor in their
@@ -302,6 +301,7 @@ class DemoProfile {
     'conversation.create',
     'conversation.ensure',
     'conversation.rename',
+    'conversation.setMode',
     'conversation.archive',
     'conversation_read.markRead',
     'stack.cut',
@@ -421,6 +421,18 @@ class DemoProfile {
     'pipeline_trigger.insert',
     'pipeline_trigger.update',
     'workProduct.restoreRevision',
+    // Documents + Zanzibar ReBAC (workspace-scoped, per-visitor DB).
+    'documents.create',
+    'documents.update',
+    'documents.updatePreview',
+    'documents.move',
+    'documents.duplicate',
+    'documents.delete',
+    'documents.restore',
+    'documents.restoreRevision',
+    'documents.setPrefs',
+    'rebac.grant',
+    'rebac.revoke',
     // Meetings. The demo seeds finished meetings with transcripts, speakers,
     // decisions and action items; these are the edits a visitor can make to
     // them, and every one is a local database write.
@@ -906,6 +918,9 @@ class DemoProfile {
     'voice_profile.watchForWorkspace',
     'workProduct.watchById',
     'workProduct.watchForSpace',
+    'documents.watchList',
+    'documents.watchOne',
+    'rebac.watchGrants',
     'workspace.watchAll',
     'workspace.watchReposForWorkspace',
     'workspace_settings.watchForWorkspace',

@@ -1,8 +1,8 @@
 ---
 title: Bruk områder
-description: Opprett områder, sett modusen deres, administrer deltakere og autonomi, og åpne samtaler og tråder.
+description: Opprett områder, sett modusen for en samtale, administrer deltakere og autonomi, og åpne samtaler og tråder.
 slug: nb-NO/handbok/slik-gjor-du/omrader
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Denne veiledningen viser hvordan du bruker områder. Et **område** er
@@ -52,9 +52,9 @@ nå hvilken som helst av dem med `/skill:<repo>:<name>`. Se
 Flaten ligger på `/workspaces/<id>/spaces`, og et enkelt område på
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Sett modusen for området
+## Sett modusen for en samtale
 
-Et nytt område starter i standardmodusen. Du endrer den fra
+En ny samtale starter i standardmodusen. Du endrer den fra
 **modusnedtrekksmenyen** helt til venstre på verktøylinjen i skrivefeltet — ikke
 fra opprettingsdialogen (som ikke har noe modusfelt) og ikke fra toppteksten til
 området.
@@ -68,11 +68,9 @@ området.
 Shift+Tab veksler mellom planmodus og agentmodus uten å åpne nedtrekksmenyen.
 
 En fjerde modus, **gjennomgang**, finnes, men den tilbys ikke i
-nedtrekksmenyen — den brukes automatisk på områder for PR-gjennomgang.
+nedtrekksmenyen — den brukes automatisk på gjennomgangssamtalene til en pull request.
 
-Modusen lagres på området, så den samme agenten kan være i planmodus i ett
-område og i agentmodus i et annet. Hver samtale inne i et område deler områdets
-modus.
+Modusen lagres på samtalen, så den samme agenten kan være i planmodus i én samtale og i agentmodus i en annen, i samme område. Nedtrekksmenyen endrer bare samtalen du skriver i.
 
 :::caution[Se opp for håndhevingsmerket]
 Et merke vises ved siden av modusnedtrekksmenyen når områdets agenter kjører på
@@ -117,8 +115,8 @@ meny for nye faner og oppretter en samtale uten tittel, uten å spørre om titte
 — Content synthesizer-agenten navngir den etter den første meldingen. Bruk én til å kjøre
 parallelt arbeid med samme agent og samme worktree.
 
-Hver samtale beholder sin egen meldingshistorikk og sine egne agentsesjoner,
-samtidig som den deler områdets worktrees og modus. Å lukke en fane skjuler den;
+Hver samtale beholder sin egen meldingshistorikk og sine egne agentsesjoner og sin egen modus,
+samtidig som den deler områdets worktrees. Å lukke en fane skjuler den;
 **Arkiver samtale** (rad i sidestolpen eller kontekstmenyen til chatfanen)
 arkiverer bare den samtalen.
 

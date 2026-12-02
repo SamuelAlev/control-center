@@ -9,9 +9,7 @@ import 'package:cc_domain/features/governance/domain/repositories/approval_repos
 import 'package:cc_domain/features/governance/domain/services/approval_workflow_service.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_kind.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
-import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
-import 'package:cc_domain/features/messaging/domain/entities/space.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_mcp/src/tools/exit_plan_mode_tool.dart';
 import 'package:test/test.dart';
 
@@ -92,46 +90,23 @@ class _FakeRunLogs implements AgentRunLogRepository {
 }
 
 /// Records every mode flip the tool performs.
-class _RecordingMessaging implements MessagingRepository {
-  @override
-  Future<Space?> getSpaceById(String workspaceId, String spaceId) async => null;
-
-  final List<({String workspaceId, String spaceId, Mode mode})> flips = [];
+class _RecordingConversations implements ConversationRepository {
+  final List<({String workspaceId, String conversationId, Mode mode})> flips =
+      [];
 
   @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async =>
-      flips.add((workspaceId: workspaceId, spaceId: spaceId, mode: mode));
+  Future<void> setMode({
+    required String workspaceId,
+    required String conversationId,
+    required Mode mode,
+  }) async => flips.add((
+    workspaceId: workspaceId,
+    conversationId: conversationId,
+    mode: mode,
+  ));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-
-  /// The tree is not exercised by this fake — a branch it silently accepted
-  /// would be a pointer move nothing could observe, so it refuses instead.
-  @override
-  Future<ConversationTree> conversationTree({
-    required String workspaceId,
-    required String conversationId,
-  }) async => throw UnimplementedError();
-
-  @override
-  Future<void> branchConversationAt({
-    required String workspaceId,
-    required String conversationId,
-    required String messageId,
-  }) async => throw UnimplementedError();
-
-  @override
-  Future<String> forkConversation({
-    required String workspaceId,
-    required String spaceId,
-    required String conversationId,
-    String? messageId,
-    String? title,
-  }) async => throw UnimplementedError();
 }
 
 AgentRunLog _run({
@@ -141,7 +116,7 @@ AgentRunLog _run({
   id: 'run-1',
   agentId: 'a1',
   workspaceId: workspaceId,
-  spaceId: conversationId,
+  spaceId: 'space-1',
   conversationId: conversationId,
   startedAt: DateTime.utc(2026, 6, 30),
   status: RunStatus.running,
@@ -150,19 +125,19 @@ AgentRunLog _run({
 void main() {
   late _InMemoryApprovals approvals;
   late ApprovalWorkflowService workflow;
-  late _RecordingMessaging messaging;
+  late _RecordingConversations conversations;
 
   ExitPlanModeTool build(AgentRunLog? run) => ExitPlanModeTool(
     runLogRepository: _FakeRunLogs(run),
     approvalWorkflow: workflow,
     approvalRepository: approvals,
-    messagingRepository: messaging,
+    conversationRepository: conversations,
   );
 
   setUp(() {
     approvals = _InMemoryApprovals();
     workflow = ApprovalWorkflowService(repository: approvals);
-    messaging = _RecordingMessaging();
+    conversations = _RecordingConversations();
   });
 
   test(
@@ -186,7 +161,7 @@ void main() {
       expect(approval.requestedById, 'a1');
 
       // The conversation has NOT left plan mode.
-      expect(messaging.flips, isEmpty);
+      expect(conversations.flips, isEmpty);
     },
   );
 
@@ -200,7 +175,7 @@ void main() {
       final json = jsonDecode(again.content.first.text) as Map<String, dynamic>;
       expect(json['status'], 'pending');
       expect(approvals.rows, hasLength(1), reason: 'no duplicate approval');
-      expect(messaging.flips, isEmpty);
+      expect(conversations.flips, isEmpty);
     },
   );
 
@@ -220,11 +195,12 @@ void main() {
       final json =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(json['status'], 'approved');
-      expect(messaging.flips, hasLength(1));
-      // The flip is applied in the run's own workspace database.
-      expect(messaging.flips.single.workspaceId, 'ws1');
-      expect(messaging.flips.single.spaceId, 'chan-1');
-      expect(messaging.flips.single.mode, Mode.chat);
+      expect(conversations.flips, hasLength(1));
+      // The flip is applied in the run's own workspace database, to the
+      // run's conversation and not to its space.
+      expect(conversations.flips.single.workspaceId, 'ws1');
+      expect(conversations.flips.single.conversationId, 'chan-1');
+      expect(conversations.flips.single.mode, Mode.chat);
     },
   );
 

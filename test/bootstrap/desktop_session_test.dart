@@ -97,14 +97,25 @@ void main() {
     );
     final session = DesktopBackendSession.forTesting(backend, container);
 
-    await session.quit(nextFrame: () async => order.add('frame'));
+    await session.quit(
+      nextFrame: () async => order.add('frame'),
+      beforeDispose: () async {
+        order.add('beforeDispose');
+        expect(() => container.read(shutdownProgressProvider), returnsNormally);
+      },
+    );
 
     expect(order, [
       'frame',
       'stop server',
       'overlay active=true',
+      'beforeDispose',
       'dispose backend',
     ]);
+    expect(
+      () => container.read(shutdownProgressProvider),
+      throwsStateError,
+    );
   });
 
   test(

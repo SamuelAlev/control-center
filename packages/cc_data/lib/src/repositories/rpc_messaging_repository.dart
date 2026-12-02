@@ -50,7 +50,7 @@ class RpcMessagingRepository
   final RemoteRpcClient _client;
 
   /// Rebuilds a [Space] from its wire DTO. Missing timestamps fall back to
-  /// the epoch; a missing/unknown mode falls back to chat. Public so the
+  /// the epoch. Public so the
   /// sibling [RpcMessagingPort] (space-lifecycle dispatch) reuses the exact
   /// same DTO→entity mapping rather than duplicating it.
   static Space spaceFromDto(SpaceDto d) => Space(
@@ -60,7 +60,6 @@ class RpcMessagingRepository
     createdAt: d.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
     updatedAt:
         d.updatedAt ?? d.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
-    mode: Mode.fromDbValue(d.mode),
     provisioningStatus: SpaceProvisioningStatus.fromDbValue(
       d.provisioningStatus,
     ),
@@ -68,6 +67,7 @@ class RpcMessagingRepository
     pipelineRunId: d.pipelineRunId,
     kind: SpaceKind.fromWire(d.kind),
     archivedAt: d.archivedAt,
+    isHidden: d.isHidden,
   );
 
   /// Rebuilds a [Message] from its wire DTO. The DTO carries the parent
@@ -506,10 +506,6 @@ class RpcMessagingRepository
       );
 
   @override
-  Future<void> setSpaceMode(String workspaceId, String spaceId, Mode mode) =>
-      _remote.setSpaceMode(workspaceId, spaceId, mode.toDbValue());
-
-  @override
   Future<void> addParticipant(
     String workspaceId,
     String spaceId,
@@ -531,7 +527,8 @@ class RpcMessagingRepository
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
-  }) => throw UnsupportedError('createChannel is host-side only');
+    bool isHidden = false,
+  }) async => throw UnsupportedError('createChannel is host-side only');
 
   @override
   Future<Map<String, String>> spaceRepoBranches(

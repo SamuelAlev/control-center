@@ -232,8 +232,9 @@ double _messageItemExtent(
   return extent;
 }
 
-/// Trailer line, feedback bar and the hover rail's reserved strip.
-const double _footExtent = 72;
+/// One line: the trailer, the feedback thumbs and the hover rail's reserved
+/// strip.
+const double _footExtent = 26;
 
 /// Collapsed tool call: a single summary line.
 const double _toolRowExtent = 32;

@@ -4,11 +4,11 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/text_draft_provider.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_comment_field.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/comment_send_row.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_blocks.dart';
 import 'package:control_center/features/pr_review/providers/comment_composer_mode_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_comment_draft_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/focus_on_mount.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,7 +36,9 @@ class PrCommentComposer extends ConsumerStatefulWidget {
     this.onSubmitBatched,
     this.onSendToAgent,
     this.reviewInProgress = false,
-    this.onSuggest,
+    this.filePath,
+    this.originalCode,
+    this.originalStartLine,
     this.placeholder,
     this.autofocus = true,
     this.initialText,
@@ -54,9 +56,15 @@ class PrCommentComposer extends ConsumerStatefulWidget {
   /// host closes it on success. Null hides the destination.
   final Future<void> Function(String body)? onSendToAgent;
 
-  /// Switches this anchored comment to an editable code suggestion, preserving
-  /// the comment draft already entered by the reviewer.
-  final ValueChanged<String>? onSuggest;
+  /// Diff file path used to highlight ` ```suggestion ` blocks and preview diffs.
+  final String? filePath;
+
+  /// Original diff lines inserted when adding a ` ```suggestion ` block. Null
+  /// hides the suggestion button (e.g. file-level comments with no line range).
+  final String? originalCode;
+
+  /// Starting source line number for previewing ` ```suggestion ` mini-diffs.
+  final int? originalStartLine;
 
   /// Whether comments are already queued, which is the difference between
   /// "start a review" and "add to the one you started".
@@ -252,8 +260,13 @@ class _PrCommentComposerState extends ConsumerState<PrCommentComposer> {
   }
 
   void _suggest() {
+    final code = widget.originalCode;
+    if (code == null) {
+      return;
+    }
     _closeSlashMenu();
-    widget.onSuggest?.call(_ctrl.text);
+    _ctrl.value = insertSuggestionBlock(_ctrl.value, code);
+    _focus.requestFocus();
   }
 
   @override
@@ -303,12 +316,16 @@ class _PrCommentComposerState extends ConsumerState<PrCommentComposer> {
                   commentComposerHint(AppLocalizations.of(context), mode),
               owner: repo?.remoteOwner ?? '',
               repo: repo?.remoteName ?? '',
+              prRef: widget.prRef,
+              suggestionFilePath: widget.filePath,
+              suggestionOriginalCode: widget.originalCode,
+              suggestionStartLine: widget.originalStartLine,
               autofocus: widget.autofocus,
               minLines: 2,
-              maxLines: 8,
+              maxLines: 12,
               onSubmitted: (_) => _submitCurrent(),
               toolbarLeading: [
-                if (widget.onSuggest != null)
+                if (widget.originalCode != null)
                   CcButton(
                     onPressed: _suggest,
                     variant: CcButtonVariant.ghost,
@@ -331,85 +348,6 @@ class _PrCommentComposerState extends ConsumerState<PrCommentComposer> {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Pr selection toolbar.
-class PrSelectionToolbar extends StatelessWidget {
-  /// Creates a [PrSelectionToolbar].
-  const PrSelectionToolbar({
-    super.key,
-    required this.onComment,
-    required this.onSuggest,
-    required this.onReact,
-  });
-
-  /// Called when the user taps the comment action.
-  final VoidCallback onComment;
-
-  /// Called when the user taps the suggest action.
-  final VoidCallback onSuggest;
-
-  /// Called when the user taps the react action.
-  final VoidCallback onReact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        decoration: const BoxDecoration(
-          color: DesignSystemPalette.gray900,
-          borderRadius: BorderRadius.all(Radius.circular(999)),
-          boxShadow: AppShadows.golden,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _ToolbarIcon(
-              icon: AppIcons.messageSquare,
-              tooltip: AppLocalizations.of(context).addAComment,
-
-              onPressed: onComment,
-            ),
-            _ToolbarIcon(
-              icon: AppIcons.diff,
-              tooltip: AppLocalizations.of(context).addASuggestion,
-
-              onPressed: onSuggest,
-            ),
-            _ToolbarIcon(
-              icon: AppIcons.smile,
-              tooltip: AppLocalizations.of(context).addAReaction,
-              onPressed: onReact,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToolbarIcon extends StatelessWidget {
-  const _ToolbarIcon({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return CcIconButton(
-      icon: icon,
-      size: CcButtonSize.sm,
-      color: const Color(0xFFFFFFFF),
-      tooltip: tooltip,
-      onPressed: onPressed,
     );
   }
 }

@@ -2,7 +2,7 @@
 title: Vòng đời điều phối agent
 description: Điều gì diễn ra giữa lúc một tin nhắn đến và lúc một log lượt chạy khép lại — việc lắp ghép prompt, worktree, danh tính, điều gì giới hạn một lượt chạy và cách ghi lại kết quả của nó một cách trung thực.
 slug: vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Một lần điều phối là gì
@@ -50,7 +50,7 @@ Prompt được dựng theo từng lớp, mỗi lớp là một phần có nhãn
 Prompt phân lớp bắt đầu bằng một khối ngữ cảnh, nên nó không mở đầu bằng dấu gạch chéo. Các lệnh được phân tích nguyên văn từ tin nhắn của người dùng rồi được cắt ra khỏi phần đuôi của prompt phân lớp để mọi lớp ngữ cảnh còn nguyên vẹn.
 :::
 
-Các lệnh được chia về hai nơi. `/todo` và `/compact` bị chặn ngay trong trình soạn và cố ý không bao giờ được lưu thành tin nhắn hay gửi tới agent — lưu `/compact` sẽ đẩy mốc cắt nén lùi lại một lượt và làm bẩn bản ghi hội thoại. `/plan` được xử lý ở cả hai: trình soạn đổi chế độ của space, và chính điều đó khiến bề mặt công cụ, preset rào chắn và prompt khớp nhau trong lượt này cùng mọi lượt sau. `/goal`, `/loop` và `/skill:<name>` được xử lý bên trong chính lượt chạy và chỉ trên harness tích hợp — `/goal` và `/loop` bắt đầu công việc tự chủ với một ngân sách chi phí, còn một tên có tiền tố `skill:` được tra như một skill mà phần thân `SKILL.md` trở thành chỉ thị của lượt. Không gian tên giữ hai bộ từ vựng tách rời nhau: một skill chỉ được truy cập dưới dạng `/skill:<name>`, nên một lệnh tích hợp không bao giờ che khuất một skill tên `plan` hay `compact`. Một tên không được nhận diện chỉ đơn giản rơi xuống thành văn bản thuần.
+Các lệnh được chia về hai nơi. `/todo` và `/compact` bị chặn ngay trong trình soạn và cố ý không bao giờ được lưu thành tin nhắn hay gửi tới agent — lưu `/compact` sẽ đẩy mốc cắt nén lùi lại một lượt và làm bẩn bản ghi hội thoại. `/plan` được xử lý ở cả hai: trình soạn đổi chế độ của cuộc hội thoại, và chính điều đó khiến bề mặt công cụ, preset rào chắn và prompt khớp nhau trong lượt này cùng mọi lượt sau. `/goal`, `/loop` và `/skill:<name>` được xử lý bên trong chính lượt chạy và chỉ trên harness tích hợp — `/goal` và `/loop` bắt đầu công việc tự chủ với một ngân sách chi phí, còn một tên có tiền tố `skill:` được tra như một skill mà phần thân `SKILL.md` trở thành chỉ thị của lượt. Không gian tên giữ hai bộ từ vựng tách rời nhau: một skill chỉ được truy cập dưới dạng `/skill:<name>`, nên một lệnh tích hợp không bao giờ che khuất một skill tên `plan` hay `compact`. Một tên không được nhận diện chỉ đơn giản rơi xuống thành văn bản thuần.
 
 ## Chuẩn bị worktree
 

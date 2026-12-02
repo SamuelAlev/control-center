@@ -1,8 +1,8 @@
 ---
 title: Bruk planmodus
-description: Bytt et område til planmodus, få en typet plan og godkjenn den til arbeid som kjører.
+description: Bytt en samtale til planmodus, få en typet plan og godkjenn den til arbeid som kjører.
 slug: nb-NO/handbok/slik-gjor-du/planmodus
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Denne veiledningen viser deg hvordan du får en strukturert plan ut av en agent før
@@ -14,9 +14,9 @@ deretter kompilerer til virkelig arbeid. Bruk den når du vil se omfanget av en
 endring, få stegene brutt ned, eller få risikoer og avhengigheter navngitt før noe
 røres.
 
-## Bytt et område til planmodus
+## Bytt en samtale til planmodus
 
-Hvilken som helst av disse bytter modusen til området, og endringen lagres:
+Hvilken som helst av disse bytter modusen til samtalen, og endringen lagres:
 
 - Velg **Plan** i modusnedtrekksmenyen helt til venstre på verktøylinjen i
   skrivefeltet
@@ -28,8 +28,8 @@ Hvilken som helst av disse bytter modusen til området, og endringen lagres:
 verktøyflaten, forhåndsvalget av tillatelsesregler og prompten alle leser. Modusen
 holder derfor for denne turen og hver tur etter den, til du bytter den tilbake.
 
-Modusen lagres på området, så den samme agenten kan være i planmodus her og i
-agentmodus et annet sted.
+Modusen lagres på samtalen, så den samme agenten kan være i planmodus her og i
+agentmodus i en annen samtale i samme område.
 
 ## Hva agenten produserer
 
@@ -104,9 +104,9 @@ Deretter:
 
 Hvis du heller vil bli i denne samtalen enn å godkjenne planen, kan agenten kalle
 `exit_plan_mode`. Det er den eneste godkjente utveien: den åpner en varig
-godkjenningsforespørsel knyttet til samtalen og returnerer `pending` – området
+godkjenningsforespørsel knyttet til samtalen og returnerer `pending` – samtalen
 forblir i planmodus, og agenten må ikke handle. Når forespørselen er godkjent,
-bytter agentens neste `exit_plan_mode`-kall området fra plan- til agentmodus og
+bytter agentens neste `exit_plan_mode`-kall samtalen fra plan- til agentmodus og
 låser opp de muterende verktøyene. En avvisning lar den åpne en ny forespørsel mot
 en revidert plan.
 
@@ -114,15 +114,7 @@ For å forlate planmodus bytter du nedtrekksmenyen i skrivefeltet (eller Shift+T
 
 ## Planmodus i et pipeline-steg
 
-En `messaging.createSpace`-pipeline-node leser samtalemodusen fra
-**extras**-oppføringen `mode` i nodekonfigurasjonen – `extras['mode']: 'plan'`.
-Nøkkelen krever eksakt samsvar: enhver annen stavemåte, inkludert `conversationMode`
-eller `dispatchMode`, ignoreres i stillhet, og rommet faller tilbake til kroppens
-standard, som er **gjennomgang**, ikke chat. Et `promptAgent`-steg blir med i et rom
-det ikke opprettet, og gir det ikke nye tillatelser. **Dispatch-modus**-velgeren i
-nodekonfigurasjonseditoren (`allParallel` / `manager`) gjelder noder for
-teamutsending. Angi samtalemodus med `extras['mode']` på en mal som åpner området,
-eller på konfigurasjonen til den noden via API-et.
+En `messaging.createSpace`-pipeline-node leser samtalemodusen fra **extras**-oppføringen `mode` i nodekonfigurasjonen – `extras['mode']: 'plan'`. Nøkkelen krever eksakt samsvar: enhver annen stavemåte, inkludert `conversationMode` eller `dispatchMode`, ignoreres i stillhet, og rommet faller tilbake til kroppens standard, som er **gjennomgang**, ikke chat. Modusen gjelder rommets varige samtale og hver samtale et steg i kjøringen åpner der, med mindre steget angir sin egen med samme `extras['mode']`-nøkkel. **Dispatch-modus**-velgeren i nodekonfigurasjonseditoren (`allParallel` / `manager`) gjelder noder for teamutsending. Angi samtalemodus med `extras['mode']` på en mal som åpner området, på steget som åpner samtalen, eller på konfigurasjonen til den noden via API-et.
 
 ## Relaterte guider
 

@@ -16,16 +16,10 @@ Repo _repo(String id, String owner, String name) => Repo(
   updatedAt: DateTime(2026),
 );
 
-GitHubProfileActivity _activity(int open) => GitHubProfileActivity(
-  metrics: GitHubProfileMetrics(
-    open: open,
-    draft: 0,
-    merged: 0,
-    closed: 0,
-    analyzedPullRequests: 0,
-    resultsTruncated: false,
-  ),
-  repos: const [],
+GitHubProfileActivity _activity(int id) => GitHubProfileActivity(
+  repos: [
+    GitHubProfileRepoPullRequests(repoId: 'r$id', prs: const []),
+  ],
 );
 
 GitHubTeamProfile _team(String slug) => GitHubTeamProfile(
@@ -141,9 +135,9 @@ void main() {
       );
 
       expect(loads, 2);
-      expect(first.metrics.open, 1);
-      expect(forced.metrics.open, 2);
-      expect(after.metrics.open, 2);
+      expect(first.repos.single.repoId, 'r1');
+      expect(forced.repos.single.repoId, 'r2');
+      expect(after.repos.single.repoId, 'r2');
     });
 
     test(
@@ -229,7 +223,7 @@ void main() {
         );
 
         expect(loads, 2);
-        expect(fresh.metrics.open, 9);
+        expect(fresh.repos.single.repoId, 'r9');
       },
     );
 

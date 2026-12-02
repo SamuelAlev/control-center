@@ -3,10 +3,10 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
 
-/// MCP-layer per-mode tool allow-list guard (keys off `spaces.mode`).
+/// MCP-layer per-mode tool allow-list guard (keys off `conversations.mode`).
 ///
-/// Mode is server-authoritative: missing `space_id` falls back to the agent's
-/// active run via [AgentRunLogRepository]. Allow-lists live in [ModeToolPolicy]
+/// Mode is server-authoritative: a call that names no conversation falls back
+/// to the agent's active run via [AgentRunLogRepository]. Allow-lists live in [ModeToolPolicy]
 /// (shared with the harness); new mutating tools default to denied.
 class ModeToolGuard {
   /// Creates a new [ModeToolGuard].
@@ -20,20 +20,20 @@ class ModeToolGuard {
   /// to the calling agent so the model adapts rather than silently swallowing
   /// the failure.
   ///
-  /// Mode is resolved server-side: from [spaceId] when supplied, otherwise
-  /// from the calling agent's active run (via [agentId]). An agent cannot
-  /// escape its mode by omitting `space_id`. [workspaceId] scopes both
-  /// lookups, so a space or agent id from another workspace resolves to no
-  /// mode rather than that workspace's mode.
+  /// Mode is resolved server-side: from [conversationId] when supplied,
+  /// otherwise from the calling agent's active run (via [agentId]). An agent
+  /// cannot escape its mode by omitting the conversation. [workspaceId]
+  /// scopes both lookups, so a conversation or agent id from another
+  /// workspace resolves to no mode rather than that workspace's mode.
   Future<String?> rejectIfDisallowed(
     String toolName, {
     required String workspaceId,
-    String? spaceId,
+    String? conversationId,
     String? agentId,
   }) async {
     final mode = await resolveMode(
       workspaceId: workspaceId,
-      spaceId: spaceId,
+      conversationId: conversationId,
       agentId: agentId,
     );
     if (mode == null || isAllowed(toolName, mode)) {
@@ -49,18 +49,18 @@ class ModeToolGuard {
   /// exactly once instead of per tool. [workspaceId] scopes every lookup.
   Future<Mode?> resolveMode({
     required String workspaceId,
-    String? spaceId,
+    String? conversationId,
     String? agentId,
   }) async {
-    final resolvedSpaceId = await _resolveConversationId(
+    final resolved = await _resolveConversationId(
       workspaceId,
-      spaceId,
+      conversationId,
       agentId,
     );
-    if (resolvedSpaceId == null) {
+    if (resolved == null) {
       return null;
     }
-    return _resolver.resolveForConversation(workspaceId, resolvedSpaceId);
+    return _resolver.resolveForConversation(workspaceId, resolved);
   }
 
   /// Whether [toolName] is permitted in [mode]. Pure and in-memory; delegates
@@ -95,20 +95,20 @@ class ModeToolGuard {
   };
 
   /// Resolves the conversation a call belongs to. Prefers an explicit
-  /// [spaceId]; otherwise falls back to the calling agent's active run so
-  /// an agent cannot dodge its mode by omitting `space_id`.
+  /// [conversationId]; otherwise falls back to the calling agent's active run
+  /// so an agent cannot dodge its mode by omitting it.
   Future<String?> _resolveConversationId(
     String workspaceId,
-    String? spaceId,
+    String? conversationId,
     String? agentId,
   ) async {
-    if (spaceId != null && spaceId.isNotEmpty) {
-      return spaceId;
+    if (conversationId != null && conversationId.isNotEmpty) {
+      return conversationId;
     }
     if (agentId == null || agentId.isEmpty || _runLogs == null) {
       return null;
     }
     final activeRun = await _runLogs.activeRunForAgent(workspaceId, agentId);
-    return activeRun?.conversationId ?? activeRun?.spaceId;
+    return activeRun?.conversationId;
   }
 }

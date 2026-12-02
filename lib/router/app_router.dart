@@ -1,8 +1,12 @@
+import 'package:cc_domain/features/documents/domain/services/document_service.dart'
+    show DocumentListFilter;
 import 'package:control_center/features/auth/presentation/screens/api_keys_screen.dart';
 import 'package:control_center/features/auth/presentation/screens/onboarding_screen.dart';
 import 'package:control_center/features/auth/providers/onboarding_providers.dart';
 import 'package:control_center/features/calendar/presentation/screens/calendar_screen.dart';
 import 'package:control_center/features/code_mode/presentation/screens/code_executions_screen.dart';
+import 'package:control_center/features/documents/presentation/screens/document_detail_screen.dart';
+import 'package:control_center/features/documents/presentation/screens/documents_hub_screen.dart';
 import 'package:control_center/features/inbox/presentation/inbox_screen.dart';
 import 'package:control_center/features/meetings/presentation/screens/meeting_detail_screen.dart';
 import 'package:control_center/features/meetings/presentation/screens/meeting_record_screen.dart';
@@ -204,6 +208,31 @@ class _AdaptiveNoTransitionRoute<T> extends PageRoute<T> {
 /// locations.
 Page<void> buildPage(GoRouterState state, Widget child, {ValueKey? key}) =>
     AdaptivePage<void>(key: key ?? state.pageKey, child: child);
+
+/// The Documents hub's lists: Recent, My documents, Shared with me and
+/// Recently deleted. SIBLINGS sharing one page key (see [memoryRoutes]), so the
+/// one [DocumentsHubScreen] updates in place and its search survives a tab
+/// change. Listed before the `:documentId` route, which their static segments
+/// would otherwise match.
+List<GoRoute> documentsHubRoutes() {
+  const pageKey = ValueKey('documents_hub_screen');
+  return [
+    for (final filter in DocumentListFilter.values)
+      GoRoute(
+        path: documentsListRoute(workspaceIdParam, filter),
+        pageBuilder: (context, state) => buildPage(
+          state,
+          _absorb(
+            DocumentsHubScreen(
+              workspaceId: state.pathParameters['workspaceId']!,
+              filter: filter,
+            ),
+          ),
+          key: pageKey,
+        ),
+      ),
+  ];
+}
 
 /// The Memory screen's list and record locations. SIBLINGS sharing one page key,
 /// like the tickets and calendar routes: the one [MemoryScreen] updates in place,
@@ -472,6 +501,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                 },
               ),
             ],
+          ),
+          ...documentsHubRoutes(),
+          GoRoute(
+            path: '${documentsRoute(workspaceIdParam)}/:documentId',
+            pageBuilder: (context, state) => buildPage(
+              state,
+              _absorb(
+                DocumentDetailScreen(
+                  workspaceId: state.pathParameters['workspaceId']!,
+                  documentId: state.pathParameters['documentId']!,
+                ),
+              ),
+            ),
           ),
           GoRoute(
             path: spacesRoute(workspaceIdParam),

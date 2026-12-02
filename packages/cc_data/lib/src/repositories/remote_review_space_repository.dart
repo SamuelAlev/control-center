@@ -46,6 +46,17 @@ class RemoteReviewSpaceRepository {
         'status': status,
       });
 
+  /// Records the forge issue-comment id of the living summary comment.
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) => _client.call('review_space.updateSummaryCommentId', {
+    'workspace_id': workspaceId,
+    'id': id,
+    'summary_comment_id': summaryCommentId,
+  });
+
   /// Live association for [prExternalId] in [workspaceId] — a fresh snapshot on
   /// every change, or null when none exists.
   Stream<ReviewSpaceAssociationDto?> watchByPr(

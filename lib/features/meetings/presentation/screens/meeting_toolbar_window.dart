@@ -60,7 +60,7 @@ class _MeetingToolbarWindowState extends ConsumerState<MeetingToolbarWindow> {
 
   @override
   void dispose() {
-    _controller.destroy();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _controller.destroy());
     super.dispose();
   }
 

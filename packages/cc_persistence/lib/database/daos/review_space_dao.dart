@@ -85,4 +85,13 @@ class ReviewSpaceDao extends DatabaseAccessor<WorkspaceDatabase>
           updatedAt: Value(DateTime.now()),
         ),
       );
+
+  /// Records the forge issue-comment id of the living summary comment.
+  Future<void> updateSummaryCommentId(String id, int? summaryCommentId) =>
+      (update(reviewSpacesTable)..where((t) => t.id.equals(id))).write(
+        ReviewSpacesTableCompanion(
+          summaryCommentId: Value(summaryCommentId),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
 }

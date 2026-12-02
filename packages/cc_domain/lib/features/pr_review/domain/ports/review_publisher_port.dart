@@ -29,7 +29,7 @@ class PublishReviewResult {
   /// verdict is not one addressable record (GitLab, Bitbucket).
   final int? reviewId;
 
-  /// The submitted event (`APPROVE` / `REQUEST_CHANGES` / `COMMENT`).
+  /// The submitted event (`REQUEST_CHANGES` / `COMMENT`; never an approval).
   final String event;
 
   /// Total findings published (inline + body).
@@ -51,16 +51,15 @@ abstract class ReviewPublisherPort {
   /// enforced — a space owned by another workspace must be rejected, never
   /// leaked across the boundary.
   ///
-  /// [actingUserId] names the human who asked for it, and decides whose name
-  /// the review carries on the host: a person pressing "publish to GitHub"
-  /// publishes as themselves, while an agent auto-publishing its own review
-  /// passes null and lands as the server's app identity. That split is the
-  /// point — a review nobody clicked must not borrow somebody's account.
+  /// The review is the AI's, so it lands as the server's bot identity
+  /// whoever asked, and never approves. [actingUserId] names the human who
+  /// pressed "publish to GitHub": they bound what the bot may do and are
+  /// named in its attribution. An agent auto-publishing its own review
+  /// passes null.
   Future<PublishReviewResult> publish({
     required String workspaceId,
     required String spaceId,
     ReviewPublishSelection selection = ReviewPublishSelection.consensus,
-    bool approveOnShip = false,
     String? actingUserId,
   });
 }

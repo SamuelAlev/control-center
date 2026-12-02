@@ -146,7 +146,7 @@ abstract interface class OpenPrListRepository {
   Future<List<RepoOpenPrs>> closedByAuthorForWorkspace(String workspaceId);
 
   /// All-state GitHub PR activity authored by [login] across [workspaceId]'s
-  /// linked repositories, including exact outcome counts and delivery metrics.
+  /// linked repositories.
   Future<GitHubProfileActivity> profileActivityForUser(
     String workspaceId,
     String login, {

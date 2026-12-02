@@ -61,7 +61,13 @@ abstract final class AppLocalizationsLoader {
           _loaded[key] = l10n;
           return l10n;
         })
-        .whenComplete(() => _pending.remove(key));
+        // A block body, never `=> _pending.remove(key)`: that returns the
+        // removed value, which is this very future, and `whenComplete` waits
+        // for a future its callback returns. It would wait on itself forever
+        // and the web client would never leave its splash.
+        .whenComplete(() {
+          _pending.remove(key);
+        });
   }
 
   /// Loads every shipped locale. The desktop and the widget tests call this

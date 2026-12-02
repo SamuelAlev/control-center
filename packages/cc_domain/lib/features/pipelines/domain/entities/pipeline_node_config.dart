@@ -197,13 +197,15 @@ class PipelineNodeConfig {
   /// Note the KEY: a node that writes any other spelling is silently ignored,
   /// which is how a generated orchestration step ends up read-only.
   ///
-  /// It governs on the node that OPENS a room (`messaging.createSpace`). An
-  /// agent step joins a room it did not create, and a room's mode belongs to
-  /// whoever opened it — a step ending is no reason to re-permission a
-  /// conversation its siblings are still working in. So a content-generating
-  /// agent step needs `chat` on its SPACE node: `review`/`plan` map to
-  /// Claude's read-only `--permission-mode plan`, and a step that must submit
-  /// output cannot run under it.
+  /// Mode belongs to a conversation. On the node that OPENS a room
+  /// (`messaging.createSpace`) it is the mode of the room's standing
+  /// conversation and of every stream a step of the run opens there without
+  /// stating its own. On an agent step it is the mode of the stream that
+  /// step opens, so one room holds a read-only research stream beside a
+  /// read-write work stream. A step that writes into a conversation it did
+  /// not open (the room's standing one) leaves that conversation's mode
+  /// alone. `review`/`plan` map to Claude's read-only
+  /// `--permission-mode plan`, so a content-generating step needs `chat`.
   String? get modeName {
     final raw = extras['mode'];
     return raw is String && raw.isNotEmpty ? raw : null;

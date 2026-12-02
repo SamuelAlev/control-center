@@ -254,10 +254,15 @@ class DaoWorkspaceMembershipRepository
     String userId,
   ) async {
     final rows = await _dao(workspaceId).getRepoGrants(workspaceId, userId);
-    return {
-      for (final row in rows)
-        row.repoId: RepoGrantLevel.fromWire(row.level) ?? RepoGrantLevel.none,
-    };
+    final grants = <String, RepoGrantLevel>{};
+    for (final row in rows) {
+      final level = RepoGrantLevel.fromWire(row.relation) ?? RepoGrantLevel.none;
+      final existing = grants[row.objectId] ?? RepoGrantLevel.none;
+      if (level.atLeast(existing)) {
+        grants[row.objectId] = level;
+      }
+    }
+    return grants;
   }
 
   @override
@@ -272,14 +277,11 @@ class DaoWorkspaceMembershipRepository
       return;
     }
     await _dao(workspaceId).upsertRepoGrant(
-      WorkspaceMemberRepoGrantsTableCompanion(
-        id: Value('$workspaceId:$userId:$repoId'),
-        workspaceId: Value(workspaceId),
-        userId: Value(userId),
-        repoId: Value(repoId),
-        level: Value(level.wireName),
-        updatedAt: Value(DateTime.now()),
-      ),
+      workspaceId: workspaceId,
+      userId: userId,
+      repoId: repoId,
+      level: level.wireName,
+      updatedAt: DateTime.now().toUtc(),
     );
   }
 }

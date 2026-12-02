@@ -40,7 +40,7 @@ class _StreamContext {
     this.conversationId,
     this.workingDirectory,
     this.snapshotStartFuture,
-    this.spaceKind,
+    this.spaceMeta,
     this.requestedByUserId,
     this.onTurnCompleted,
   });
@@ -81,10 +81,10 @@ class _StreamContext {
   /// In-flight capture of the pre-turn git snapshot, awaited at finalization.
   final Future<String?>? snapshotStartFuture;
 
-  /// The kind of [spaceId], looked up when the turn starts so the finished
-  /// turn's notification can say it landed in an agent-only space without a
-  /// read on the finalization path. Null when it could not be resolved.
-  final Future<SpaceKind?>? spaceKind;
+  /// Kind + hidden flag of [spaceId], looked up when the turn starts so the
+  /// finished turn's notification stays silent for agent-only and hidden spaces
+  /// without an extra read on the finalization path. Null when unresolved.
+  final Future<({SpaceKind? kind, bool isHidden})?>? spaceMeta;
 
   /// Called once with the final text when a turn finishes CLEANLY with real
   /// content — the seam the owning service reacts to (waking the teammates the
@@ -237,7 +237,7 @@ class AgentStreamProcessor {
       dispatchResult: dispatchResult,
       workingDirectory: workingDirectory,
       snapshotStartFuture: snapshotStartFuture,
-      spaceKind: _spaceKindOf(workspaceId, spaceId),
+      spaceMeta: _spaceMetaOf(workspaceId, spaceId),
       requestedByUserId: requestedByUserId,
       onTurnCompleted: onTurnCompleted,
     );
@@ -856,10 +856,17 @@ class AgentStreamProcessor {
     }
   }
 
-  /// The kind of the space a turn streams into; never throws.
-  Future<SpaceKind?> _spaceKindOf(String workspaceId, String spaceId) async {
+  /// Kind + hidden state of the space a turn streams into; never throws.
+  Future<({SpaceKind? kind, bool isHidden})?> _spaceMetaOf(
+    String workspaceId,
+    String spaceId,
+  ) async {
     try {
-      return (await _repo.getSpaceById(workspaceId, spaceId))?.kind;
+      final space = await _repo.getSpaceById(workspaceId, spaceId);
+      if (space == null) {
+        return null;
+      }
+      return (kind: space.kind, isHidden: space.isHidden);
     } on Object {
       return null;
     }
@@ -874,7 +881,13 @@ class AgentStreamProcessor {
     if (bus == null) {
       return;
     }
-    final kind = await ctx.spaceKind;
+    final meta = await ctx.spaceMeta;
+    // Hidden spaces (e.g. PR review rooms) never surface intermediate
+    // agent-turn notifications; dedicated pipeline notification nodes announce
+    // completion instead.
+    if (meta?.isHidden ?? false) {
+      return;
+    }
 
     // Stored content includes every progress update. Completion previews use
     // the last visible answer, not the opening narration; both terminal paths
@@ -914,7 +927,8 @@ class AgentStreamProcessor {
         workspaceId: ctx.dispatchResult.agent?.workspaceId,
         requestedByUserId: ctx.requestedByUserId,
         conversationId: ctx.conversationId,
-        inAgentOnlySpace: kind?.isAgentOnly ?? false,
+        inAgentOnlySpace:
+            (meta?.isHidden ?? false) || (meta?.kind?.isAgentOnly ?? false),
         quietRun: quiet,
         occurredAt: DateTime.now(),
       ),

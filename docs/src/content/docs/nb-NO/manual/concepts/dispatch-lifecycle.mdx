@@ -2,7 +2,7 @@
 title: Livssyklus for agentutsending
 description: Hva som skjer fra en melding kommer inn til en kjøringslogg lukkes — sammensetting av prompten, worktrees, identitet, hva som begrenser en kjøring, og hvordan resultatet registreres ærlig.
 slug: nb-NO/handbok/konsepter/livssyklus-agentutsending
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Hva en utsending er
@@ -50,7 +50,7 @@ Prompten bygges i lag, hvert av dem en merket seksjon:
 Den lagdelte prompten starter med en kontekstblokk, så den begynner ikke med en skråstrek. Kommandoer analyseres ordrett fra brukerens melding og skjæres deretter ut fra halen av den lagdelte prompten, slik at hvert kontekstlag overlever.
 :::
 
-Kommandoer er delt mellom to steder. `/todo` og `/compact` fanges opp i skrivefeltet og lagres bevisst aldri som meldinger eller sendes til agenten — å lagre `/compact` ville flytte komprimeringskuttet en tur tilbake og forurense transkriptet. `/plan` håndteres begge steder: skrivefeltet bytter modusen til området, og det er det som gjør at verktøyflaten, forhåndsvalget av tillatelsesregler og prompten stemmer overens for denne turen og hver tur etter den. `/goal`, `/loop` og `/skill:<name>` håndteres inne i selve kjøringen, og bare på det innebygde harnesset — `/goal` og `/loop` starter autonomt arbeid med et kostnadsbudsjett, og et navn med prefikset `skill:` slås opp som en ferdighet der kroppen i `SKILL.md` blir turens direktiv. Navnerommet holder de to vokabularene fra hverandre: en ferdighet nås bare som `/skill:<name>`, så en innebygd kommando skygger aldri for en ferdighet som heter `plan` eller `compact`. Et ukjent navn faller bare gjennom som ren tekst.
+Kommandoer er delt mellom to steder. `/todo` og `/compact` fanges opp i skrivefeltet og lagres bevisst aldri som meldinger eller sendes til agenten — å lagre `/compact` ville flytte komprimeringskuttet en tur tilbake og forurense transkriptet. `/plan` håndteres begge steder: skrivefeltet bytter modusen til samtalen, og det er det som gjør at verktøyflaten, forhåndsvalget av tillatelsesregler og prompten stemmer overens for denne turen og hver tur etter den. `/goal`, `/loop` og `/skill:<name>` håndteres inne i selve kjøringen, og bare på det innebygde harnesset — `/goal` og `/loop` starter autonomt arbeid med et kostnadsbudsjett, og et navn med prefikset `skill:` slås opp som en ferdighet der kroppen i `SKILL.md` blir turens direktiv. Navnerommet holder de to vokabularene fra hverandre: en ferdighet nås bare som `/skill:<name>`, så en innebygd kommando skygger aldri for en ferdighet som heter `plan` eller `compact`. Et ukjent navn faller bare gjennom som ren tekst.
 
 ## Klargjøring av worktree
 

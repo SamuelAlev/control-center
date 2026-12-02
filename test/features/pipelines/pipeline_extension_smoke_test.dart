@@ -217,7 +217,9 @@ void main() {
         BuiltInBodyKeys.createSpace,
         BuiltInBodyKeys.prReviewComment,
         BuiltInBodyKeys.prReviewFinalize,
+        BuiltInBodyKeys.prReviewPrepareContext,
         BuiltInBodyKeys.messagingPostSpace,
+        BuiltInBodyKeys.notify,
         BuiltInBodyKeys.condition,
         BuiltInBodyKeys.teamDispatch,
         BuiltInBodyKeys.humanGate,
@@ -266,12 +268,17 @@ void main() {
   });
 
   group('NodeTypeLibrary', () {
-    test('contains messaging.postSpace node type', () {
+    test('contains messaging.postSpace and pipeline.notify node types', () {
       final lib = defaultNodeTypeLibrary();
       final node = lib.byId('messaging.postSpace');
       expect(node, isNotNull);
       expect(node!.defaultBodyKey, BuiltInBodyKeys.messagingPostSpace);
       expect(node.defaultKind, StepKind.listen);
+
+      final notifyNode = lib.byId('pipeline.notify');
+      expect(notifyNode, isNotNull);
+      expect(notifyNode!.defaultBodyKey, BuiltInBodyKeys.notify);
+      expect(notifyNode.defaultKind, StepKind.listen);
     });
   });
 }

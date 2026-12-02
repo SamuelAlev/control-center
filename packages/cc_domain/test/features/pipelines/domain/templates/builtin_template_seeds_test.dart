@@ -216,38 +216,52 @@ void main() {
       }
     });
 
-    test('pr_review fans out its reviewers then joins', () {
+    test('pr_review indexes branch, prepares context, fans out reviewers, verifies, then consolidates', () {
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
-      final listenersOfSetup = pr.listenersOf('setup');
+      expect(
+        pr.listenersOf('setup').map((s) => s.id).toSet(),
+        {'index_branch'},
+      );
+      expect(
+        pr.listenersOf('index_branch').map((s) => s.id).toSet(),
+        {'prepare_context'},
+      );
+      final reviewers = pr.listenersOf('prepare_context');
+      final verify = pr.steps.firstWhere((s) => s.id == 'verify_findings');
       final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
-      expect(listenersOfSetup.map((s) => s.id).toSet(), {
+      expect(reviewers.map((s) => s.id).toSet(), {
         'qa_review',
         'architect_review',
         'engineer_review',
         'security_review',
         'perf_review',
       });
-      expect(consolidate.kind, StepKind.join);
-      // The join waits on EVERY reviewer, including the ones a given level
-      // gates off — a join resolves on completed-or-skipped, so waiting on a
-      // gated reviewer is what lets one template serve every level.
-      expect(consolidate.waitForStepIds, [
+      expect(verify.kind, StepKind.join);
+      expect(verify.waitForStepIds, [
         'qa_review',
         'architect_review',
         'engineer_review',
         'security_review',
         'perf_review',
       ]);
-      // The pipeline no longer posts to GitHub directly — publishing is
-      // user-gated via publish_review_to_github, so there is no comment step.
-      // Consolidation is followed by the deterministic close-out, which turns
-      // the filed `review_node` findings into the verdict the PR's review tab
-      // reads; the DAG terminates after THAT, not after consolidation.
+      expect(consolidate.kind, StepKind.listen);
+      expect(
+        consolidate.triggers.expand((t) => t.sourceStepIds).toSet(),
+        {'verify_findings'},
+      );
+      // Publishing stays separate from the review DAG; finalize feeds notify,
+      // which terminates the workflow.
       expect(pr.step('comment'), isNull);
       expect(pr.step('finalize'), isNotNull);
+      final notify = pr.step('notify');
+      expect(notify, isNotNull);
+      expect(notify!.bodyKey, BuiltInBodyKeys.notify);
+      expect(notify.triggers.expand((t) => t.sourceStepIds).toSet(), {
+        'finalize',
+      });
       final terminal = pr.steps.firstWhere((s) => s.kind == StepKind.terminal);
       expect(terminal.triggers.expand((t) => t.sourceStepIds).toSet(), {
-        'finalize',
+        'notify',
       });
       expect(pr.inputs.map((i) => i.key).toList(), [
         'repo_full_name',
@@ -255,7 +269,7 @@ void main() {
       ]);
     });
 
-    test('pr_review gates its reviewers by review level', () {
+    test('pr_review gates its reviewers by per-specialist level keys', () {
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
       List<Object?>? gateOf(String stepId) =>
           pr.step(stepId)?.config.runWhen?.allowed;
@@ -263,8 +277,6 @@ void main() {
       // The engineer reviewer is ungated: a light review is still a review.
       expect(pr.step('engineer_review')?.config.runWhen, isNull);
 
-      // A null entry is what keeps runs that carry no level — started before
-      // levels existed, or off the pipeline canvas — behaving as balanced.
       expect(gateOf('qa_review'), ['balanced', 'thorough', null]);
       expect(gateOf('architect_review'), ['balanced', 'thorough', null]);
       expect(gateOf('security_review'), ['thorough']);
@@ -276,7 +288,7 @@ void main() {
       // ran as before levels existed.
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
       final active = pr
-          .listenersOf('setup')
+          .listenersOf('prepare_context')
           .where((s) {
             final gate = s.config.runWhen;
             return gate == null || gate.allows('balanced');
@@ -287,27 +299,22 @@ void main() {
     });
 
     test('every gated pr_review reviewer declares a skipped output', () {
-      // Without one, a downstream `{{placeholder}}` naming a skipped
-      // reviewer's output would not resolve, and an unresolved placeholder
-      // fails its step — taking consolidation down with it.
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
-      for (final step in pr.listenersOf('setup')) {
+      for (final step in pr.listenersOf('prepare_context')) {
         final gate = step.config.runWhen;
         if (gate == null) {
           continue;
         }
         expect(gate.skippedOutput, isNotNull, reason: step.id);
-        expect(gate.key, 'review_level', reason: step.id);
+        expect(gate.key, endsWith('_review_level'), reason: step.id);
         expect(step.config.outputKey, isNotNull, reason: step.id);
       }
     });
 
     test('consolidate reads every reviewer output key', () {
-      // A reviewer whose output the consolidation never reads is a reviewer
-      // whose findings silently do not reach the report.
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
       final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
-      for (final step in pr.listenersOf('setup')) {
+      for (final step in pr.listenersOf('prepare_context')) {
         expect(
           consolidate.config.inputKeys,
           contains(step.config.outputKey),
@@ -330,7 +337,9 @@ void main() {
       // into the standing stream and mints it.
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
       final inSpace = pr.steps.where(
-        (s) => s.config.extras['spaceId'] == '{{review_space_id}}',
+        (s) =>
+            s.bodyKey == BuiltInBodyKeys.promptAgent &&
+            s.config.extras['spaceId'] == '{{review_space_id}}',
       );
       expect(inSpace, isNotEmpty);
       for (final step in inSpace) {
@@ -344,6 +353,14 @@ void main() {
       expect(
         consolidate.config.extras['conversationTitle'],
         BuiltInBodyKeys.reviewConsolidateConversationTitle,
+      );
+      expect(
+        consolidate.config.prompt,
+        contains('Do NOT call `add_review_node`'),
+      );
+      expect(
+        consolidate.config.prompt,
+        contains('merge them into ONE point'),
       );
     });
 
@@ -915,6 +932,7 @@ void main() {
         BuiltInBodyKeys.promptAgent,
         BuiltInBodyKeys.prReviewComment,
         BuiltInBodyKeys.messagingPostSpace,
+        BuiltInBodyKeys.notify,
         BuiltInBodyKeys.condition,
         BuiltInBodyKeys.teamDispatch,
         BuiltInBodyKeys.humanGate,

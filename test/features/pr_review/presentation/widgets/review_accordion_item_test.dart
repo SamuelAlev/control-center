@@ -124,6 +124,8 @@ void main() {
       ),
     );
     await tester.pump();
+    await tester.tap(find.widgetWithText(CcButton, 'Reply'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(CcTextField), 'reply to first finding');
     target.value = null;
     await tester.pump();
@@ -134,13 +136,10 @@ void main() {
       'reply to first finding',
     );
     target.value = 'msg-2';
-    await tester.pump();
-    expect(
-      tester.widget<CcTextField>(find.byType(CcTextField)).controller?.text,
-      isEmpty,
-    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CcTextField), findsNothing);
     target.value = 'msg-1';
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(
       tester.widget<CcTextField>(find.byType(CcTextField)).controller?.text,
       'reply to first finding',
@@ -153,15 +152,10 @@ void main() {
     expect(find.text('Bug'), findsOneWidget);
   });
 
-  testWidgets('collapsed row renders priority', (tester) async {
+  testWidgets('collapsed row renders severity label', (tester) async {
     await tester.pumpWidget(_buildTestApp(_buildWidget()));
     await tester.pump();
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is Text && (w.data?.contains('P0') ?? false),
-      ),
-      findsWidgets,
-    );
+    expect(find.text('Critical'), findsOneWidget);
   });
 
   testWidgets('row renders file path', (tester) async {
@@ -218,8 +212,8 @@ void main() {
   ) async {
     await tester.pumpWidget(_buildTestApp(_buildWidget()));
     await tester.pump();
-    // Priority, confidence and status live on the row exactly once.
-    expect(find.text('P0'), findsOneWidget);
+    // Severity, confidence and status live on the row exactly once.
+    expect(find.text('Critical'), findsOneWidget);
     expect(find.text('90%'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
   });
@@ -318,5 +312,50 @@ void main() {
     final decoration =
         tester.widget<Container>(row).decoration! as BoxDecoration;
     expect(decoration.color!.a, 1.0);
+  });
+
+  testWidgets('multi-line finding strips duplicate headline and shows fixSuggestion', (
+    tester,
+  ) async {
+    const payload = ReviewNodePayload(
+      kind: ReviewNodeKind.bug,
+      priority: ReviewNodePriority.p1,
+      confidence: 0.85,
+      anchor: ReviewNodeAnchor(filePath: 'lib/foo.dart', lineNumber: 12),
+      status: ReviewNodeStatus.open,
+      fixSuggestion: 'if (user == null) return;',
+    );
+    final message = Message(
+      id: 'msg-multi',
+      spaceId: 'ch-1',
+      conversationId: 'ch-1',
+      senderId: 'agent-1',
+      senderType: SenderType.agent,
+      content: '**Guard null user**\n\nDereferencing `user` panics when signed out.',
+      messageType: MessageType.reviewNode,
+      metadata: const {},
+      createdAt: DateTime(2024, 1, 1),
+    );
+    await tester.pumpWidget(
+      _buildTestApp(_buildWidget(payload: payload, message: message)),
+    );
+    await tester.pump();
+
+    // Appears only once in the pinned header, not duplicated inside body markdown.
+    expect(find.text('Guard null user'), findsOneWidget);
+    expect(find.text('Suggested change'), findsOneWidget);
+  });
+
+  testWidgets('renders cleanly under RTL', (tester) async {
+    await tester.pumpWidget(
+      _buildTestApp(
+        Directionality(
+          textDirection: TextDirection.rtl,
+          child: SingleChildScrollView(child: _buildWidget()),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 }

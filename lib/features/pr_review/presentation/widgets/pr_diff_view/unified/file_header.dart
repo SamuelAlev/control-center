@@ -1,7 +1,9 @@
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_code_owner_shield.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/file_unresolved_badge.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/left_truncated_text.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_view/unified/outdated_comments.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -125,11 +127,13 @@ class _FastFileHeaderState extends State<FastFileHeader> {
     // truncated from the start), what changed, and whether it is viewed. A
     // heading, so the screen reader's headings rotor walks file by file;
     // the expanded state says what Enter/Space on the row will do.
-    final label = fileHeaderSemanticsLabel(
+    final owned = PrCodeOwnershipScope.owns(context, widget.file.filename);
+    final fileLabel = fileHeaderSemanticsLabel(
       l10n,
       widget.file,
       isViewed: widget.isViewed,
     );
+    final label = owned ? '$fileLabel, ${l10n.codeOwnerOfFile}' : fileLabel;
     final onToggle = widget.onToggleExpanded;
     final row = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -165,6 +169,10 @@ class _FastFileHeaderState extends State<FastFileHeader> {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (owned) ...[
+                  const PrCodeOwnerShield(),
+                  const SizedBox(width: 6),
+                ],
                 Flexible(
                   child: ExcludeSemantics(
                     child: FileHeaderPath(
@@ -393,62 +401,6 @@ class FileHeaderPath extends StatelessWidget {
           child: LeftTruncatedText(text: filename, style: style),
         ),
       ],
-    );
-  }
-}
-
-/// Single-line text that truncates from the LEFT (keeping the filename tail
-/// visible) when it overflows.
-class LeftTruncatedText extends StatelessWidget {
-  /// Creates a left-truncated text.
-  const LeftTruncatedText({super.key, required this.text, required this.style});
-
-  static const String _ellipsis = '…';
-
-  /// Full text.
-  final String text;
-
-  /// Text style.
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxW = constraints.maxWidth;
-        if (!maxW.isFinite || maxW <= 0 || text.isEmpty) {
-          return Text(text, style: style, maxLines: 1, softWrap: false);
-        }
-        final direction = Directionality.of(context);
-        double widthOf(String s) {
-          final tp = TextPainter(
-            text: TextSpan(text: s, style: style),
-            textDirection: direction,
-            maxLines: 1,
-          )..layout();
-          return tp.size.width;
-        }
-
-        if (widthOf(text) <= maxW) {
-          return Text(text, style: style, maxLines: 1, softWrap: false);
-        }
-
-        var lo = 1;
-        var hi = text.length;
-        var best = text.length;
-        while (lo <= hi) {
-          final mid = (lo + hi) ~/ 2;
-          final probe = '$_ellipsis${text.substring(mid)}';
-          if (widthOf(probe) <= maxW) {
-            best = mid;
-            hi = mid - 1;
-          } else {
-            lo = mid + 1;
-          }
-        }
-        final display = '$_ellipsis${text.substring(best)}';
-        return Text(display, style: style, maxLines: 1, softWrap: false);
-      },
     );
   }
 }

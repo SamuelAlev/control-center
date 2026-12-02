@@ -259,6 +259,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the list heading stays put, even when the pinned nav scrolls', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ccTestApp(
+        SizedBox(
+          // Too short for the pinned nav, so that block scrolls on its own.
+          height: 300,
+          child: CcSidebar(
+            pinnedChildren: [
+              for (var i = 0; i < 20; i++)
+                CcSidebarItem(icon: CcIcons.house, label: 'Nav $i'),
+            ],
+            childrenHeader: const Text('Spaces'),
+            children: [
+              for (var i = 0; i < 40; i++)
+                CcSidebarItem(icon: CcIcons.bot, label: 'Space $i'),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final headingTop = tester.getTopLeft(find.text('Spaces')).dy;
+    final navTop = tester.getTopLeft(find.text('Nav 0')).dy;
+    await tester.drag(find.text('Space 1'), const Offset(0, -200));
+    await tester.drag(find.text('Nav 1'), const Offset(0, -100));
+    await tester.pump();
+
+    // Both scrolling regions moved; the heading between them did not.
+    expect(find.text('Space 0'), findsNothing);
+    expect(tester.getTopLeft(find.text('Nav 0')).dy, lessThan(navTop));
+    expect(tester.getTopLeft(find.text('Spaces')).dy, headingTop);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pinned children hold their place while the body scrolls', (
     tester,
   ) async {

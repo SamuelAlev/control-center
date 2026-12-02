@@ -29,6 +29,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart'
     show wakeRunIsQuiet;
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/observability/domain/doom_loop_detector.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
@@ -241,6 +242,7 @@ class AgentDispatchService {
     int? costCapMicros,
     String? claudeAccountId,
     List<String> promptImageRefs = const [],
+    List<MentionedDocumentContext> mentionedDocuments = const [],
     String? modelOverride,
   }) async {
     // A read-only run needs the sandbox: refused here, before any run row,
@@ -458,7 +460,9 @@ class AgentDispatchService {
         // delta it sends instead of the full prompt. A runner with no matching
         // stored session falls back to `prompt`, so this can never lose
         // context.
-        promptParts: prepared.promptParts,
+        promptParts: mentionedDocuments.isEmpty
+            ? prepared.promptParts
+            : prepared.promptParts.withMentionedDocuments(mentionedDocuments),
         // The run's own start, the SAME instant the run log persists as
         // `startedAt`, so stage timings from an adapter that launches later
         // still measure from the run's beginning.

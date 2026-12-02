@@ -1,9 +1,12 @@
+import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
 import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
+import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
@@ -174,6 +177,17 @@ class _FakeGrants implements MemoryAccessGrantRepository {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _FakeAgents implements AgentRepository {
+  _FakeAgents(this.byId);
+  final Map<String, Agent> byId;
+
+  @override
+  Future<Agent?> getById(String workspaceId, String id) async => byId[id];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Message _finding({
   String id = 'find-1',
   String conversationId = 'conv-reviewer-qa',
@@ -221,6 +235,7 @@ void main() {
       List<Message>? messages,
       bool inReviewSpace = true,
       bool withMemory = true,
+      AgentRepository? agents,
     }) {
       messaging = _FakeMessaging(messages ?? [_finding()]);
       snapshots = _FakeSnapshots();
@@ -237,6 +252,7 @@ void main() {
                 grantRepository: _FakeGrants(),
               )
             : null,
+        agents: agents,
       );
     }
 
@@ -244,13 +260,14 @@ void main() {
       ReviewFindingStatusService s,
       ReviewNodeStatus status, {
       String id = 'find-1',
+      String actorLabel = 'Sam',
       String? reason,
     }) => s.setStatus(
       workspaceId: _ws,
       spaceId: _space,
       nodeMessageId: id,
       status: status,
-      actorLabel: 'Sam',
+      actorLabel: actorLabel,
       reason: reason,
     );
 
@@ -298,16 +315,50 @@ void main() {
       expect(snapshots.applied, isEmpty);
     });
 
-    test('the trace lands in the reviewer stream that filed it', () async {
-      // Not the standing conversation: a trace in a thread nobody reading the
-      // finding is looking at explains nothing.
+    test('stores provenance on the finding without posting a system trace', () async {
       final s = build();
-      await set(s, ReviewNodeStatus.resolved);
+      await set(
+        s,
+        ReviewNodeStatus.resolved,
+        reason: 'Fixed in commit abc123',
+      );
 
-      expect(messaging.sent, hasLength(1));
-      expect(messaging.sent.single['conversationId'], 'conv-reviewer-qa');
-      expect(messaging.sent.single['messageType'], 'system');
-      expect(messaging.sent.single['content'], contains('Sam'));
+      expect(messaging.sent, isEmpty);
+      final written = ReviewNodePayload.fromMetadata(
+        messaging.updatedMetadata['find-1'],
+      )!;
+      expect(written.statusUpdatedBy, 'Sam');
+      expect(written.statusReason, 'Fixed in commit abc123');
+      expect(written.statusUpdatedAt, isNotNull);
+    });
+
+    test('resolves an agent UUID actor to the agent display name', () async {
+      final s = build(
+        agents: _FakeAgents({
+          '585f2ace-0ab6-4c2a-b30a-448692cace8f': Agent(
+            id: '585f2ace-0ab6-4c2a-b30a-448692cace8f',
+            name: 'Builder',
+            title: 'Build Engineer',
+            agentMdPath: '/path',
+            workspaceId: _ws,
+            skills: AgentSkills(const []),
+            createdAt: DateTime.utc(2026),
+          ),
+        }),
+      );
+      await set(
+        s,
+        ReviewNodeStatus.dismissed,
+        actorLabel: '585f2ace-0ab6-4c2a-b30a-448692cace8f',
+        reason: 'Handled upstream.',
+      );
+
+      final written = ReviewNodePayload.fromMetadata(
+        messaging.updatedMetadata['find-1'],
+      )!;
+      expect(written.statusUpdatedBy, 'Builder');
+      expect(written.statusReason, 'Handled upstream.');
+      expect(facts.stored.single.authoredByAgentId, 'Builder');
     });
 
     test('a no-op status change leaves no trace', () async {
@@ -416,7 +467,13 @@ void main() {
         )!.status,
         ReviewNodeStatus.open,
       );
-      expect(messaging.sent.single['content'], contains('reopened'));
+      expect(messaging.sent, isEmpty);
+      expect(
+        ReviewNodePayload.fromMetadata(
+          messaging.updatedMetadata['find-1'],
+        )!.statusUpdatedBy,
+        'Sam',
+      );
     });
 
     test('a dismissal outside a review space still lands', () async {
@@ -433,6 +490,18 @@ void main() {
       );
       await set(s, ReviewNodeStatus.dismissed, reason: 'Known.');
       expect(facts.stored.single.topic, contains('Broad design concern'));
+    });
+
+    test('automated [verifier] dismissal skips review-suppressions memory', () async {
+      final s = build();
+      final change = await set(
+        s,
+        ReviewNodeStatus.dismissed,
+        reason: '[verifier] Hallucinated line range: helper is already guarded.',
+      );
+      expect(change.status, ReviewNodeStatus.dismissed);
+      expect(change.suppressionRecorded, isFalse);
+      expect(facts.stored, isEmpty);
     });
   });
 }

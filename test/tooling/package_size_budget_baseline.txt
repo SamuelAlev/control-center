@@ -214,13 +214,19 @@
 # chunk the profile search; cc_server_runtime.dart
 # (+139), remote_rpc_catalog.dart (+72), cached_pr_review_repository.dart (+23),
 # builtin_template_seeds.dart (+9), catalog_wire.dart (+8) and dtos.dart (+6)
+# Raised 2026-11-30 (mode per conversation): remote_rpc_catalog.dart (+15)
+# gains conversation.setMode and the mode of conversation.create in place of
+# messaging.setSpaceMode; messaging_service.dart (+12) sets a stream it reuses
+# to the caller's mode; builtin_template_seeds.dart (+5) names the state key of
+# a run room's mode; demo_seeder.dart (+5) states each seeded conversation's
+# mode; cc_server_runtime.dart (+2).
 # grew with them.
-packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2743
+packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2748
 packages/cc_domain/lib/src/dtos/dtos.dart  3336
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1550
 packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2196
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1618
-packages/cc_infra/lib/src/messaging/messaging_service.dart  1626
+packages/cc_infra/lib/src/messaging/messaging_service.dart  1638
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1736
 packages/cc_infra/lib/src/network/github_graphql_client.dart  2722
 packages/cc_infra/lib/src/network/github_pr_client.dart  2290
@@ -232,9 +238,9 @@ packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2831
 packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2887
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8377
-packages/cc_server_core/lib/src/demo/demo_seeder.dart  2865
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8379
+packages/cc_server_core/lib/src/demo/demo_seeder.dart  2870
 packages/cc_server_core/lib/src/local_rpc_server.dart  2509
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14389
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14404
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2365

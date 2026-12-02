@@ -10,6 +10,7 @@ import 'package:cc_domain/core/domain/events/calendar_events.dart';
 import 'package:cc_domain/core/domain/events/digest_events.dart';
 import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
+import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
@@ -652,6 +653,29 @@ NotificationFrame pipelineRunHeldFrame(PipelineRunHeld event) => (
     'for_user_id': ?event.requestedByUserId,
     if (event.requestedByUserId != null) 'can_raise_cap': true,
     notificationKindKey: NotificationKind.review.wire,
+    notificationQuietKey: false,
+  },
+);
+
+/// Explicit completion or status notification emitted by a `pipeline.notify` step.
+NotificationFrame pipelineNotificationFrame(
+  PipelineNotificationRequested event,
+) => (
+  method: 'notifications/pipeline_notification',
+  params: {
+    'workspace_id': event.workspaceId,
+    'pipeline_run_id': event.pipelineRunId,
+    'template_id': event.templateId,
+    'step_id': event.stepId,
+    'title': event.title,
+    'body': event.body,
+    'for_user_id': ?event.requestedByUserId,
+    'repo_owner': ?event.repoOwner,
+    'repo_name': ?event.repoName,
+    'pr_number': ?event.prNumber,
+    'pr_tab': ?event.prTab,
+    'space_id': ?event.spaceId,
+    notificationKindKey: NotificationKind.notify.wire,
     notificationQuietKey: false,
   },
 );

@@ -52,6 +52,7 @@ class ReviewSpaceAssociation {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.summaryCommentId,
   });
 
   /// Unique identifier.
@@ -80,6 +81,9 @@ class ReviewSpaceAssociation {
 
   /// Last update timestamp.
   final DateTime updatedAt;
+
+  /// Forge issue-comment id of the living summary comment, when published.
+  final int? summaryCommentId;
 
   /// Whether the review has been requested but not started.
   bool get isRequested => status == ReviewSpaceStatus.requested;
@@ -118,7 +122,8 @@ class ReviewSpaceAssociation {
           repoFullName == other.repoFullName &&
           status == other.status &&
           createdAt == other.createdAt &&
-          updatedAt == other.updatedAt;
+          updatedAt == other.updatedAt &&
+          summaryCommentId == other.summaryCommentId;
 
   @override
   int get hashCode => Object.hash(
@@ -131,6 +136,7 @@ class ReviewSpaceAssociation {
     status,
     createdAt,
     updatedAt,
+    summaryCommentId,
   );
 
   /// Returns a copy with optional overrides.
@@ -144,6 +150,8 @@ class ReviewSpaceAssociation {
     ReviewSpaceStatus? status,
     DateTime? createdAt,
     DateTime? updatedAt,
+    int? summaryCommentId,
+    bool clearSummaryCommentId = false,
   }) {
     return ReviewSpaceAssociation(
       id: id ?? this.id,
@@ -155,6 +163,9 @@ class ReviewSpaceAssociation {
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      summaryCommentId: clearSummaryCommentId
+          ? null
+          : (summaryCommentId ?? this.summaryCommentId),
     );
   }
 }

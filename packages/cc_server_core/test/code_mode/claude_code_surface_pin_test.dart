@@ -66,6 +66,7 @@ void main() {
     conversationId: 'conv-1',
     spaceId: 'space-1',
     attested: true,
+    mcpServers: McpServerGrant(workspace: {'tracker'}, personal: {}),
     runId: 'dispatch-1',
     runLogId: 'log-1',
   );
@@ -148,6 +149,7 @@ void main() {
       conversationId: 'conv-1',
       spaceId: 'space-1',
       attested: true,
+      mcpServers: McpServerGrant(workspace: {'tracker'}, personal: {}),
       runId: 'dispatch-1',
     );
     final entries = [

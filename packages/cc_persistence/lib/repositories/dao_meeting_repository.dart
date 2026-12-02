@@ -3,6 +3,7 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_action_item.
 import 'package:cc_domain/features/meetings/domain/entities/meeting_decision.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_speaker_label.dart';
+import 'package:cc_domain/features/meetings/domain/repositories/meeting_item_locator.dart';
 import 'package:cc_domain/features/meetings/domain/repositories/meeting_repository.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_diarization.dart';
 import 'package:cc_persistence/database/cross_workspace_queries.dart';
@@ -21,7 +22,7 @@ import 'package:uuid/uuid.dart';
 /// speakers, action items and decisions all live in the workspace's own
 /// database file, so the workspace id picks the file before any SQL runs.
 /// [getUnfinalized] is the one read that spans files.
-class DaoMeetingRepository implements MeetingRepository {
+class DaoMeetingRepository implements MeetingRepository, MeetingItemLocator {
   /// Creates a [DaoMeetingRepository] over the per-workspace databases.
   DaoMeetingRepository(this._dbs) : _cross = CrossWorkspaceQueries(_dbs);
 
@@ -66,26 +67,50 @@ class DaoMeetingRepository implements MeetingRepository {
 
   @override
   Future<void> upsert(Meeting meeting) =>
-      _dao(meeting.workspaceId).upsertMeeting(
-        db.MeetingsTableCompanion(
-          id: Value(meeting.id),
-          workspaceId: Value(meeting.workspaceId),
-          title: Value(meeting.title),
-          titleIsCustom: Value(meeting.titleIsCustom),
-          status: Value(meeting.status.toStorage()),
-          mode: Value(meeting.mode.toStorage()),
-          sourceApp: Value.absentIfNull(meeting.sourceApp),
-          userNotes: Value(meeting.userNotes),
-          enhancedNotes: Value.absentIfNull(meeting.enhancedNotes),
-          summary: Value.absentIfNull(meeting.summary),
-          summaryInstructions: Value.absentIfNull(meeting.summaryInstructions),
-          audioPath: Value.absentIfNull(meeting.audioPath),
-          startedAt: Value(meeting.startedAt),
-          endedAt: Value.absentIfNull(meeting.endedAt),
-          createdAt: Value(meeting.createdAt),
-          updatedAt: Value(meeting.updatedAt),
-        ),
-      );
+      _dbs.of(meeting.workspaceId).transaction(() async {
+        // A new meeting is open to the workspace. A later save of the same
+        // meeting (its status, its summary) must not reopen one whose access
+        // somebody narrowed.
+        final isNew =
+            await _dao(meeting.workspaceId).getById(
+              meeting.workspaceId,
+              meeting.id,
+            ) ==
+            null;
+        await _dao(meeting.workspaceId).upsertMeeting(
+          db.MeetingsTableCompanion(
+            id: Value(meeting.id),
+            workspaceId: Value(meeting.workspaceId),
+            title: Value(meeting.title),
+            titleIsCustom: Value(meeting.titleIsCustom),
+            status: Value(meeting.status.toStorage()),
+            mode: Value(meeting.mode.toStorage()),
+            sourceApp: Value.absentIfNull(meeting.sourceApp),
+            userNotes: Value(meeting.userNotes),
+            enhancedNotes: Value.absentIfNull(meeting.enhancedNotes),
+            summary: Value.absentIfNull(meeting.summary),
+            summaryInstructions: Value.absentIfNull(meeting.summaryInstructions),
+            audioPath: Value.absentIfNull(meeting.audioPath),
+            startedAt: Value(meeting.startedAt),
+            endedAt: Value.absentIfNull(meeting.endedAt),
+            createdAt: Value(meeting.createdAt),
+            updatedAt: Value(meeting.updatedAt),
+          ),
+        );
+        if (isNew) {
+          await _dbs.of(meeting.workspaceId).rebacDao.insertTupleIfAbsent(
+            db.RebacTuplesTableCompanion.insert(
+              workspaceId: meeting.workspaceId,
+              objectType: 'meeting',
+              objectId: meeting.id,
+              relation: 'editor',
+              subjectType: 'workspace',
+              subjectId: meeting.workspaceId,
+              subjectRelation: const Value('member'),
+            ),
+          );
+        }
+      });
 
   @override
   Future<void> updateTitle({
@@ -168,6 +193,18 @@ class DaoMeetingRepository implements MeetingRepository {
     String segmentId,
     String label,
   ) => _dao(workspaceId).setSegmentSpeakerLabel(workspaceId, segmentId, label);
+
+  @override
+  Future<String?> meetingOfSegment(String workspaceId, String segmentId) =>
+      _dao(workspaceId).meetingOfSegment(workspaceId, segmentId);
+
+  @override
+  Future<String?> meetingOfActionItem(String workspaceId, String itemId) =>
+      _dao(workspaceId).meetingOfActionItem(workspaceId, itemId);
+
+  @override
+  Future<String?> meetingOfDecision(String workspaceId, String decisionId) =>
+      _dao(workspaceId).meetingOfDecision(workspaceId, decisionId);
 
   @override
   Future<void> setSegmentSpeakerName(

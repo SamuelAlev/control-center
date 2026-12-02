@@ -1,8 +1,8 @@
 ---
 title: Använd planläge
-description: Växla en yta till planläge, få en typad plan och godkänn den till arbete som körs.
+description: Växla ett samtal till planläge, få en typad plan och godkänn den till arbete som körs.
 slug: sv-SE/handbok/how-to-guider/planlage
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Den här guiden visar hur du får fram en strukturerad plan från en agent innan
@@ -14,9 +14,9 @@ kompilerar till verkligt arbete. Använd det när du vill se omfånget för en
 ändring, få stegen nedbrutna eller få risker och beroenden namngivna innan något
 rörs.
 
-## Växla en yta till planläge
+## Växla ett samtal till planläge
 
-Vilket som helst av följande växlar ytans läge, och ändringen sparas:
+Vilket som helst av följande växlar samtalets läge, och ändringen sparas:
 
 - Välj **Plan** i lägesmenyn längst till vänster i composerns verktygsfält
 - Tryck på **Shift+Tab**
@@ -28,8 +28,8 @@ auktoritet som verktygsytan, räckesförinställningen och prompten alla läser.
 Läget gäller därför för den här turen och varje tur efter den, tills du ändrar
 tillbaka det.
 
-Läget lagras på ytan, så samma agent kan vara i planläge här och i agentläge
-någon annanstans.
+Läget lagras på samtalet, så samma agent kan vara i planläge här och i agentläge
+i ett annat samtal i samma yta.
 
 ## Vad agenten producerar
 
@@ -105,24 +105,16 @@ Sedan:
 
 Om du hellre stannar i det här samtalet än godkänner planen kan agenten anropa
 `exit_plan_mode`. Det är den enda sanktionerade utgången: den öppnar en varaktig
-godkännandebegäran kopplad till samtalet och returnerar `pending` – ytan förblir i
+godkännandebegäran kopplad till samtalet och returnerar `pending` – samtalet förblir i
 planläge och agenten får inte agera. När begäran har godkänts växlar agentens nästa
-`exit_plan_mode`-anrop ytan från planläge till agentläge och låser upp dess muterande
+`exit_plan_mode`-anrop samtalet från planläge till agentläge och låser upp dess muterande
 verktyg. En avvisning låter den öppna en ny begäran mot en reviderad plan.
 
 För att lämna planläget växlar du composerns dropdown-meny (eller Shift+Tab), eller godkänner den inskickade planen. `exit_plan_mode` öppnar ett varaktigt godkännande, som en agentkörning avgör med MCP-verktyget `decide_approval`. Överlägget för räcken för blockerade verktygsanrop är en annan kö i minnet och bär inte planutgångsbegäranden.
 
 ## Planläge i ett pipelinesteg
 
-En pipelinenod av typen `messaging.createSpace` läser samtalets läge från
-nodkonfigurationens **extra** `mode` – `extras['mode']: 'plan'`. Nyckeln kräver
-exakt matchning: varje annan stavning, inklusive `conversationMode` eller
-`dispatchMode`, ignoreras tyst och ytan faller tillbaka på bodyns standardvärde,
-vilket är läget **granskning**, inte chatt. Ett `promptAgent`-steg ansluter till en
-yta som det inte skapade och ändrar inte dess behörigheter. Nodkonfigurationsredigerarens
-**Utskicksläge**-väljare (`allParallel` / `manager`) är till för noder som skickar ut
-team. Ange samtalets läge med `extras['mode']` på en mall som öppnar ytan, eller på
-den nodens konfiguration via API:et.
+En pipelinenod av typen `messaging.createSpace` läser samtalets läge från nodkonfigurationens **extra** `mode` – `extras['mode']: 'plan'`. Nyckeln kräver exakt matchning: varje annan stavning, inklusive `conversationMode` eller `dispatchMode`, ignoreras tyst och ytan faller tillbaka på bodyns standardvärde, vilket är läget **granskning**, inte chatt. Det läget gäller ytans bestående samtal och varje samtal som ett steg i körningen öppnar där, om inte steget anger sitt eget med samma nyckel `extras['mode']`. Nodkonfigurationsredigerarens **Utskicksläge**-väljare (`allParallel` / `manager`) är till för noder som skickar ut team. Ange samtalets läge med `extras['mode']` på en mall som öppnar ytan eller på steget som öppnar samtalet, eller på nodens konfiguration via API:et.
 
 ## Relaterade guider
 

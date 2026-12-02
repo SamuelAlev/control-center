@@ -1,6 +1,7 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_activity.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_rpc/cc_rpc.dart';
@@ -32,10 +33,14 @@ class SpaceManagementCommands {
     return space.id;
   }
 
+  /// [standing] is the space's standing conversation as the form loaded it
+  /// (null: none opened yet); [mode] is set on it, opening it first when the
+  /// space has none and [mode] is not the chat it would start in.
   Future<void> save(
     String workspaceId,
     SpaceDto space, {
     required String name,
+    required Conversation? standing,
     required Mode mode,
     required List<String>? repoIds,
     required List<String>? originalRepos,
@@ -46,10 +51,19 @@ class SpaceManagementCommands {
       await dispatch.updateSpaceName(workspaceId, space.id, name);
     }
     if (!stillCurrent()) return;
-    if (Mode.fromDbValue(space.mode) != mode) {
-      await RemoteMessagingRepository(
-        client,
-      ).setSpaceMode(workspaceId, space.id, mode.toDbValue());
+    if ((standing?.mode ?? Mode.chat) != mode) {
+      final conversations = RpcConversationRepository(client);
+      final target =
+          standing ??
+          await conversations.ensure(
+            workspaceId: workspaceId,
+            spaceId: space.id,
+          );
+      await conversations.setMode(
+        workspaceId: workspaceId,
+        conversationId: target.id,
+        mode: mode,
+      );
     }
     if (!stillCurrent()) return;
     if (originalRepos == null
@@ -168,6 +182,24 @@ final remoteSpaceParticipantsProvider = StreamProvider.autoDispose
       return RemoteMessagingRepository(
         client,
       ).watchParticipants(key.$1, key.$2);
+    });
+
+/// The space's standing conversation (its oldest active one that is no
+/// thread), or null when none has been opened yet. Mode belongs to a
+/// conversation; this is the one the space form's mode names.
+final remoteSpaceStandingConversationProvider = FutureProvider.autoDispose
+    .family<Conversation?, (String, String)>((ref, key) async {
+      final client = ref.watch(rpcClientProvider).value;
+      if (ref.watch(activeWorkspaceIdProvider).value != key.$1 ||
+          client == null) {
+        return null;
+      }
+      final conversations = await RpcConversationRepository(
+        client,
+      ).listForSpace(workspaceId: key.$1, spaceId: key.$2);
+      return conversations
+          .where((c) => !c.isArchived && !c.isThread)
+          .firstOrNull;
     });
 
 /// Repo selection is tri-state: null inherits all; [] explicitly selects none.

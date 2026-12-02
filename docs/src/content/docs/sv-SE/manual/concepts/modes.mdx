@@ -1,13 +1,13 @@
 ---
 title: Lägen
-description: Varför en yta, inte en agent, bär ett läge; vad vart och ett av de fyra lägena garanterar; och var den garantin är strukturell i stället för att bara stå i prompten.
+description: Varför ett samtal, inte en agent, bär ett läge; vad vart och ett av de fyra lägena garanterar; och var den garantin är strukturell i stället för att bara stå i prompten.
 slug: sv-SE/handbok/koncept/lagen
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Vad ett läge är
 
-Ett läge är en egenskap hos en **yta** och lagras som en kolumn på ytans rad. Varje samtal inuti en yta delar det, trådar inräknade – en tråd ärver sin ytas läge precis som alla andra samtal. Samma agent kan därför vara i olika lägen i olika ytor samtidigt, och att växla en ytas läge ändrar vad som händer på nästa tur utan att röra agenten.
+Ett läge är en egenskap hos ett **samtal** och lagras som en kolumn på samtalets rad. Samtalen i en yta delar dess worktree men kan ändå vara i olika lägen: granskningssamtalen för en pull request förblir skrivskyddade medan samtalet som åtgärdar deras fynd får redigera, göra commits och pusha. En tråd startar i samma läge som samtalet den hänger på, och en fork behåller läget från sin källa. Samma agent kan därför vara i olika lägen i olika samtal samtidigt, och att växla ett samtals läge ändrar vad som händer på nästa tur utan att röra agenten eller samtalen bredvid.
 
 Det finns exakt fyra: `chat`, `review`, `plan`, `orchestrate`. Själva enumen bär ingen policy. Allt ett läge garanterar deklareras en gång, i en **kapacitetsprofil**, som varje upprätthållandelager projicerar från:
 
@@ -31,21 +31,21 @@ Notera etiketten: i composern visas läget som **"Agent"**, inte "Chatt".
 
 Planläget gör worktreen skrivskyddad och tar bort skrivverktygen från ytan helt och hållet, så begränsningen är strukturell i stället för påbjuden. Agenten läser, söker och researchar och levererar exakt en sak: ett `submit_plan`-anrop som bär en typad beroendegraf – ett mål plus noder med nycklar, titlar, beskrivningar och de nodnycklar som var och en är beroende av.
 
-Planen visas som en kompakt rad i samtalet och öppnar Plan Studio i en flik bredvid. Att godkänna den kompilerar grafen till en orkestrering, kör det genererade arbetet och ställer tillbaka ytan där planen skapades till agentläge.
+Planen visas som en kompakt rad i samtalet och öppnar Plan Studio i en flik bredvid. Att godkänna den kompilerar grafen till en orkestrering, kör det genererade arbetet och ställer tillbaka samtalet där planen skapades till agentläge.
 
-Om en körning i planläge avslutas utan att någonsin anropa `submit_plan`, injicerar loopen först en puff som säger att planen inte finns förrän det anropet lyckas. Puffen tillåter uttryckligen en ärlig utgång av typen "här behövs ingen plan", eftersom planläget är en inställning på ytan och en enkel fråga som ställs i det inte bör tvinga fram en falsk plan.
+Om en körning i planläge avslutas utan att någonsin anropa `submit_plan`, injicerar loopen först en puff som säger att planen inte finns förrän det anropet lyckas. Puffen tillåter uttryckligen en ärlig utgång av typen "här behövs ingen plan", eftersom planläget är en inställning på samtalet och en enkel fråga som ställs i det inte bör tvinga fram en falsk plan.
 
 :::note[Ett ouppfyllt kontrakt är inte en misslyckad körning]
 En körning som slutar utan sin plan registreras fortfarande med statusen `completed` – processen avslutades rent. Sanningen ligger i körningens livsstatus (`empty`), felfamilj (`silentRun`) och en sammanfattning som namnger det som inte producerades. Se [Livscykel för agentdispatch](/sv-SE/handbok/koncept/livscykel-agentdispatch/).
 :::
 
-Det finns en andra, separat väg ut: `exit_plan_mode`. Det är en hård godkännandegrind, inte ett utdataverb – en agent som anropar det i stället för `submit_plan` har inte levererat något. Det första anropet öppnar ett varaktigt `plan_exit`-godkännande och returnerar `pending`, och ytan förblir skrivskyddad; upprepade anrop stannar i `pending` i stället för att öppna en andra grind. Först när godkännandet har beviljats växlar ett efterföljande anrop ytan till chatt. En avvisning låter agenten öppna en ny begäran om en reviderad plan.
+Det finns en andra, separat väg ut: `exit_plan_mode`. Det är en hård godkännandegrind, inte ett utdataverb – en agent som anropar det i stället för `submit_plan` har inte levererat något. Det första anropet öppnar ett varaktigt `plan_exit`-godkännande och returnerar `pending`, och samtalet förblir skrivskyddat; upprepade anrop stannar i `pending` i stället för att öppna en andra grind. Först när godkännandet har beviljats växlar ett efterföljande anrop samtalet till chatt. En avvisning låter agenten öppna en ny begäran om en reviderad plan.
 
 För att själv lämna planläget växlar du dropdown-menyn i composern (eller Shift+Tab). `exit_plan_mode` avgörs av en agentkörning med MCP-verktyget `decide_approval`. Rader för "agentgodkännande" i inkorgen är något annat: bekräftelseprompter per tur från en körande agent.
 
 ### Granskning – skrivskyddat, inget kontrakt
 
-Granskningsläget är till för PR-granskning. Det gör worktreen skrivskyddad, kapar verktygsytan nedanför utförandenivån och tillämpar en kurerad tillåtelselista med gransknings-, ärende- och kommunikationsverktyg. En yta som öppnas för en pull request skapas automatiskt i granskningsläge.
+Granskningsläget är till för PR-granskning. Det gör worktreen skrivskyddad, kapar verktygsytan nedanför utförandenivån och tillämpar en kurerad tillåtelselista med gransknings-, ärende- och kommunikationsverktyg. En yta som öppnas för en pull request startar med sitt bestående samtal i granskningsläge, och granskarnas samtal öppnas också i granskningsläge. Samtalen som ändrar pull requesten (åtgärdar fynd, löser mergekonflikter) öppnas i chatt.
 
 Agentens utdata är strukturerade fynd – **granskningsnoder** – och, när en granskning finaliseras, ett **utfall**. En nod bär en typ (`bug`, `suggestion`, `recommendation`, `question` eller `ticket`), en prioritet från P0 (blockerar release) till P3 (trevligt att ha), en självskattad konfidens, ett valfritt ankare (fil plus ett radintervall; anteckningar som gäller hela repot har inget) och en livscykelstatus som går från `open` till `consensusReady` när en kollega – aldrig författaren – bekräftar den. Ett fynd vars prioritet eller konfidens saknas eller ligger utanför intervallet släpps vid läggränsen i stället för att förorena utfallet.
 
@@ -69,11 +69,11 @@ Inget i förslaget körs förrän du godkänner det. Vid godkännande anställer
 
 ## Att välja och byta läge
 
-Lägesmenyn i composern erbjuder **tre** alternativ: Agent (chatt), Plan och Orkestrera. `review` är **inte valbart av användaren** – det sätts av systemet när en PR-granskningsyta skapas och av pipelinesteg.
+Lägesmenyn i composern erbjuder **tre** alternativ: Agent (chatt), Plan och Orkestrera. `review` är **inte valbart av användaren** – det sätts av systemet på en pull requests granskningssamtal och av pipelinesteg. Ett samtal du öppnar själv startar i Agent.
 
-En pipelinenod som **öppnar en yta** kan låsa ytans läge med nyckeln `extras['mode']` (`chat`, `review` eller `plan`). Nyckeln kräver exakt matchning: varje annan stavning – inklusive `orchestrate` – ignoreras tyst och ytan får bodyns standardvärde (`review` i bodyn som skapar ytan). Ett agentsteg ansluter till en yta som det inte skapade och ändrar inte dess behörigheter.
+En pipelinenod sätter ett läge med nyckeln `extras['mode']` (`chat`, `review` eller `plan`). Nyckeln kräver exakt matchning: varje annan stavning – inklusive `orchestrate` – ignoreras tyst. På noden som **öppnar en yta** anger nyckeln läget för ytans bestående samtal och för varje samtal som ett steg i samma körning öppnar i ytan utan ett eget läge (`review` när noden inte anger något). På ett agentsteg är nyckeln läget för samtalet som steget öppnar, så en yta kan rymma ett skrivskyddat researchsamtal bredvid ett skrivbart. Ett steg som öppnar ett samtal i en yta som dess körning inte öppnade, till exempel en yta för en pull request, får `review` om det inte anger ett läge. Ett steg som skriver i ett samtal det inte öppnade lämnar det samtalets läge orört, och en omkörning som återanvänder ett stegs samtal sätter det tillbaka till stegets läge.
 
-Själva upplösningen är enkel. Dispatcharen läser ytans `mode`-kolumn; en dispatch utan yta – en engångskörning, ett CLI-anrop eller ett yt-id från en annan arbetsyta, som helt enkelt inte finns i den här arbetsytans databasfil – löses upp till `chat`. Ett lägesbyte gäller från nästa tur.
+Själva upplösningen är enkel. Dispatcharen läser `mode`-kolumnen på körningens samtal; en dispatch utan samtal – en engångskörning, ett CLI-anrop eller ett samtals-id från en annan arbetsyta, som helt enkelt inte finns i den här arbetsytans databasfil – löses upp till `chat`. Ett lägesbyte gäller från nästa tur.
 
 ## Var garantin faktiskt håller
 

@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_step.dart';
@@ -12,12 +11,12 @@ class Space {
     this.workspaceId,
     required this.createdAt,
     required this.updatedAt,
-    this.mode = Mode.chat,
     this.provisioningStatus = SpaceProvisioningStatus.ready,
     this.provisioningStep,
     this.pipelineRunId,
     this.kind = SpaceKind.topic,
     this.archivedAt,
+    this.isHidden = false,
   });
 
   /// Unique identifier.
@@ -44,9 +43,6 @@ class Space {
   /// [SpaceProvisioningStatus.provisioning].
   final SpaceProvisioningStep? provisioningStep;
 
-  /// Conversation mode (sandbox + tool-allowlist + system-prompt scope).
-  final Mode mode;
-
   /// Owning pipeline run when this conversation was spawned by a pipeline
   /// step. Non-null ⇒ pipeline-managed: hidden from the sidebar, surfaced only
   /// from the pipeline run / step detail. Null for user-facing conversations.
@@ -67,6 +63,10 @@ class Space {
   /// Whether this space is archived (soft-hidden).
   bool get isArchived => archivedAt != null;
 
+  /// Whether this space is permanently hidden from user-facing space lists
+  /// and navigation (e.g. background PR review spaces).
+  final bool isHidden;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -79,10 +79,10 @@ class Space {
           updatedAt == other.updatedAt &&
           provisioningStatus == other.provisioningStatus &&
           provisioningStep == other.provisioningStep &&
-          mode == other.mode &&
           pipelineRunId == other.pipelineRunId &&
           kind == other.kind &&
-          archivedAt == other.archivedAt;
+          archivedAt == other.archivedAt &&
+          isHidden == other.isHidden;
 
   @override
   int get hashCode => Object.hash(
@@ -93,10 +93,10 @@ class Space {
     updatedAt,
     provisioningStatus,
     provisioningStep,
-    mode,
     pipelineRunId,
     kind,
     archivedAt,
+    isHidden,
   );
 
   /// Returns a copy with optional overrides.
@@ -110,12 +110,12 @@ class Space {
     SpaceProvisioningStatus? provisioningStatus,
     SpaceProvisioningStep? provisioningStep,
     bool removeProvisioningStep = false,
-    Mode? mode,
     String? pipelineRunId,
     bool removePipelineRunId = false,
     SpaceKind? kind,
     DateTime? archivedAt,
     bool removeArchivedAt = false,
+    bool? isHidden,
   }) {
     return Space(
       id: id ?? this.id,
@@ -127,12 +127,12 @@ class Space {
       provisioningStep: removeProvisioningStep
           ? null
           : (provisioningStep ?? this.provisioningStep),
-      mode: mode ?? this.mode,
       pipelineRunId: removePipelineRunId
           ? null
           : (pipelineRunId ?? this.pipelineRunId),
       kind: kind ?? this.kind,
       archivedAt: removeArchivedAt ? null : (archivedAt ?? this.archivedAt),
+      isHidden: isHidden ?? this.isHidden,
     );
   }
 }

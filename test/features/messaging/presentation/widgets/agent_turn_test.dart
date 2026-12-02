@@ -8,12 +8,15 @@ import 'package:cc_domain/core/domain/value_objects/transcript_update.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/agent_turn.dart';
+import 'package:control_center/features/messaging/presentation/widgets/bubbles/turn_findings_chip.dart';
 import 'package:control_center/features/messaging/providers/live_turn_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,6 +88,78 @@ void main() {
     expect(find.text('Architect'), findsOneWidget);
     expect(find.text('Answer here'), findsOneWidget);
     expect(find.byType(GitHubUserAvatar), findsNothing);
+  });
+
+  testWidgets('timestamp, totals, thumbs and actions share one line, and the '
+      'controls drop together when the column is narrow', (tester) async {
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    tester.view.devicePixelRatio = 1.0;
+    final done = _msg().copyWith(
+      metadata: const {
+        'outcome': 'completed',
+        'turn': {
+          'durationMs': 533000,
+          'costMicros': 2850000,
+          'totalTokens': 5632500,
+        },
+        'streamComplete': true,
+      },
+    );
+
+    Future<void> pumpAt(double width) async {
+      tester.view.physicalSize = Size(width, 400);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
+            activeStreamRegistryProvider.overrideWithValue(
+              ActiveStreamRegistry(),
+            ),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: _wrap(AgentTurn(message: done, codeFont: 'monospace')),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await gesture.moveTo(tester.getCenter(find.text('Answer here')));
+      await tester.pumpAndSettle();
+    }
+
+    final totals = find.textContaining('5.6M tok');
+
+    await pumpAt(800);
+    expect(totals, findsOneWidget);
+    final wideLine = tester.getRect(totals).center.dy;
+    expect(
+      tester.getRect(find.byIcon(AppIcons.thumbsUp)).center.dy,
+      closeTo(wideLine, 1),
+    );
+    expect(
+      tester.getRect(find.byIcon(AppIcons.copy)).center.dy,
+      closeTo(wideLine, 1),
+    );
+
+    await pumpAt(260);
+    expect(tester.takeException(), isNull);
+    final narrowLine = tester.getRect(totals).center.dy;
+    final thumbs = tester.getRect(find.byIcon(AppIcons.thumbsUp)).center.dy;
+    expect(thumbs, greaterThan(narrowLine + 10));
+    expect(
+      tester.getRect(find.byIcon(AppIcons.copy)).center.dy,
+      closeTo(thumbs, 1),
+    );
   });
 
   testWidgets('collapseHeader omits the name header but keeps the answer', (
@@ -419,6 +494,93 @@ void main() {
       find.textContaining('Hello, edited', findRichText: true),
       findsWidgets,
     );
+  });
+
+  testWidgets('renders inline Woke by chip and TurnFindingsChip when paired', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final wake = Message(
+      id: 'wk-row',
+      spaceId: 'c1',
+      conversationId: 'c1',
+      senderId: 'system',
+      senderType: SenderType.system,
+      content: 'Woke Architect',
+      messageType: MessageType.system,
+      metadata: const {
+        'kind': 'wake',
+        'wakeIds': ['w1', 'w2'],
+        'wakeReason': 'schedule',
+        'wakeHeadline': 'Nightly check',
+        'wakeRunId': 't1',
+        'wakeAgentId': 'agent-1',
+      },
+      createdAt: DateTime(2024),
+    );
+    final finding = Message(
+      id: 'rn-1',
+      spaceId: 'c1',
+      conversationId: 'c1',
+      senderId: 'agent-1',
+      senderType: SenderType.agent,
+      content: 'Guard null input',
+      messageType: MessageType.reviewNode,
+      metadata: const {
+        'nodeType': 'bug',
+        'priority': 'p1',
+        'confidence': 0.9,
+        'status': 'resolved',
+      },
+      createdAt: DateTime(2024),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdProvider.overrideWith(
+            () => _TestActiveWorkspaceNotifier('ws-1'),
+          ),
+          agentDetailProvider('agent-1').overrideWith((ref) async => _agent),
+          activeStreamRegistryProvider.overrideWithValue(
+            ActiveStreamRegistry(),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: _wrap(
+              AgentTurn(
+                message: _msg(),
+                codeFont: 'monospace',
+                wakeMessage: wake,
+                reviewFindings: [finding],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Woke by Schedule (+1)'), findsOneWidget);
+    final tooltip = tester.widget<CcTooltip>(
+      find.ancestor(
+        of: find.text('Woke by Schedule (+1)'),
+        matching: find.byType(CcTooltip),
+      ),
+    );
+    expect(tooltip.message, 'Nightly check');
+    expect(find.byType(TurnFindingsChip), findsOneWidget);
+    expect(find.text('1 bug · Resolved'), findsOneWidget);
   });
 }
 

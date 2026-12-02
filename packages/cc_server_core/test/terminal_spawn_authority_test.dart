@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
+import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/calendar/domain/repositories/calendar_repository.dart';
@@ -49,6 +51,8 @@ import 'package:cc_server_core/src/paired_device_secrets_port.dart';
 import 'package:cc_server_core/src/remote_rpc_catalog.dart';
 import 'package:test/test.dart';
 
+import 'helpers/rebac_fixture.dart';
+
 /// Only the server's owner opens a shell on the host outside a sandbox; for
 /// everyone else `terminal.spawn` is a sandboxed shell in the workspace's own
 /// directories, and every session op is the opener's alone. A workspace role
@@ -58,9 +62,10 @@ void main() {
 
   late _Terminals recorded;
   late RemoteRpcCatalog catalog;
+  late RebacFixture rebac;
 
   RemoteRpcCatalog build(TerminalSessionPort terminals) =>
-      _catalog(terminals, serverOwnerUserId: owner);
+      _catalog(terminals, rebac, serverOwnerUserId: owner);
 
   Future<Map<String, dynamic>> call(
     RemoteRpcCatalog catalog,
@@ -80,7 +85,10 @@ void main() {
     );
   }
 
-  setUp(() {
+  setUp(() async {
+    // No grant is asked about: a host shell is no space's.
+    rebac = await RebacFixture.open(members: _NoMembers(), agents: _Agents());
+    addTearDown(rebac.close);
     recorded = _Terminals();
     catalog = build(recorded);
   });
@@ -102,7 +110,7 @@ void main() {
 
     test('with no server owner recorded, nobody may', () async {
       final terminals = _Terminals();
-      final bare = _catalog(terminals, serverOwnerUserId: null);
+      final bare = _catalog(terminals, rebac, serverOwnerUserId: null);
       await call(bare, 'terminal.spawn', owner, {'rows': 24, 'cols': 80});
       expect(terminals.spawns.single, (owner, false));
     });
@@ -328,7 +336,8 @@ class _Fs implements WorkspaceFilesystemPort {
 }
 
 RemoteRpcCatalog _catalog(
-  TerminalSessionPort terminals, {
+  TerminalSessionPort terminals,
+  RebacFixture rebac, {
   required String? serverOwnerUserId,
 }) => buildRemoteRpcCatalog(
   serverOwnerUserId: serverOwnerUserId,
@@ -350,7 +359,10 @@ RemoteRpcCatalog _catalog(
     members: null,
     forgeRead:
         ({required workspaceId, required userId, required repoId}) async {},
+    rebac: rebac.engine,
   ),
+  rebacEngine: rebac.engine,
+  rebacRepository: rebac.tuples,
   memoryDomainRepository: _MemoryDomains(),
   memoryAccessGrantRepository: _MemoryGrants(),
   agentWorkingMemoryRepository: _WorkingMemory(),
@@ -401,6 +413,13 @@ class _Workspaces with _Unused implements WorkspaceRepository {}
 class _Newsfeed with _Unused implements NewsfeedRepository {}
 
 class _Agents with _Unused implements AgentRepository {}
+
+/// Nobody is a member of any workspace here.
+class _NoMembers with _Unused implements WorkspaceMembershipRepository {
+  @override
+  Future<WorkspaceMember?> getMember(String workspaceId, String userId) async =>
+      null;
+}
 
 class _Repos with _Unused implements RepoRepository {}
 

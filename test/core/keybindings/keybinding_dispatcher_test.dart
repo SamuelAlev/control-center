@@ -926,6 +926,40 @@ void main() {
       },
     );
   });
+
+  group('⌘⇧T reopen closed tab precedence', () {
+    test('⌘⇧T dispatches reopen on IDE routes and toggle-theme elsewhere', () {
+      final d = dispatcher(KeybindingRegistry.all);
+      final fired = <String>[];
+      d.registerScope({
+        'sys.toggle-theme': () => fired.add('sys.toggle-theme'),
+        'msg.ide-reopen-closed-tab': () =>
+            fired.add('msg.ide-reopen-closed-tab'),
+        'pr.detail-reopen-closed-tab': () =>
+            fired.add('pr.detail-reopen-closed-tab'),
+      });
+
+      const cmdShiftT = KeyStroke(
+        LogicalKeyboardKey.keyT,
+        cmd: true,
+        shift: true,
+      );
+
+      d.setRoute('/spaces/s1');
+      d.debugDispatchStroke(cmdShiftT);
+      expect(fired, ['msg.ide-reopen-closed-tab']);
+
+      fired.clear();
+      d.setRoute('/pull-requests/42');
+      d.debugDispatchStroke(cmdShiftT);
+      expect(fired, ['pr.detail-reopen-closed-tab']);
+
+      fired.clear();
+      d.setRoute('/inbox');
+      d.debugDispatchStroke(cmdShiftT);
+      expect(fired, ['sys.toggle-theme']);
+    });
+  });
 }
 
 /// Runs [onInit] from `initState`, reproducing the build-phase construction of

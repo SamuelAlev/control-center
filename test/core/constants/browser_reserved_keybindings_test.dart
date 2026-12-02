@@ -98,11 +98,12 @@ void main() {
       'sys.workspace-1', 'sys.workspace-2', 'sys.workspace-3',
       'sys.workspace-4', 'sys.workspace-5', 'sys.workspace-6',
       'sys.workspace-7', 'sys.workspace-8', 'sys.workspace-9',
-      // ⌘N new space, ⌘T IDE new tab, ⌘W IDE close tab.
+      // ⌘N new space, ⌘T IDE new tab, ⌘W IDE close tab, ⌘⇧T reopen closed tab.
       'msg.new-space', 'msg.ide-new-tab', 'msg.ide-close-tab',
-      // ⌘W close the active tab in the PR workbench (desktop-only, like the
-      // messaging IDE's ⌘W).
-      'pr.detail-close-tab',
+      'msg.ide-reopen-closed-tab',
+      // ⌘W close / ⌘⇧T reopen the active tab in the PR workbench (desktop-only,
+      // like the messaging IDE).
+      'pr.detail-close-tab', 'pr.detail-reopen-closed-tab',
       // ⌘N new workspace / new agent / add repo.
       'ws.new', 'settings.agents-new', 'settings.repos-add',
     };

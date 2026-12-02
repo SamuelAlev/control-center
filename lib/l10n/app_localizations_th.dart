@@ -5106,9 +5106,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get superseded => 'ถูกแทนที่';
 
   @override
-  String get synced => 'ซิงค์แล้ว';
-
-  @override
   String get systemDefault => 'ค่าเริ่มต้นของระบบ';
 
   @override
@@ -7496,6 +7493,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get requiredByCodeOwners => 'จำเป็นตาม code owners';
 
   @override
+  String get codeOwnerOfFile => 'คุณเป็น code owner ของไฟล์นี้';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'เฉพาะไฟล์ที่ฉันเป็น code owner';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'ผ่าน $login';
   }
@@ -8547,6 +8550,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get ideCloseTab => 'ปิดแท็บ';
 
   @override
+  String get ideReopenClosedTab => 'เปิดแท็บที่ปิดอีกครั้ง';
+
+  @override
   String get ideSplitEditor => 'แยกตัวแก้ไข';
 
   @override
@@ -8949,6 +8955,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get folderName => 'ชื่อโฟลเดอร์';
 
   @override
+  String get spaceFolderNone => 'ไม่มีโฟลเดอร์';
+
+  @override
+  String get spaceFolderField => 'โฟลเดอร์';
+
+  @override
   String get renameSpaceFolder => 'เปลี่ยนชื่อโฟลเดอร์';
 
   @override
@@ -9276,6 +9288,26 @@ class AppLocalizationsTh extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'นำ $name ออกจากเวิร์กสเปซนี้หรือไม่? พวกเขาจะเสียสิทธิ์ทันที';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name เป็นเจ้าของเอกสาร $count ฉบับเพียงผู้เดียว เลือกว่าใครจะรับช่วงต่อ',
+      one:
+          '$name เป็นเจ้าของเอกสาร 1 ฉบับเพียงผู้เดียว เลือกว่าใครจะรับช่วงต่อ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'เจ้าของคนใหม่';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'ไม่สามารถตรวจสอบเอกสารที่สมาชิกคนนี้เป็นเจ้าของได้';
 
   @override
   String get transferOwnershipAction => 'โอนความเป็นเจ้าของ';
@@ -14602,67 +14634,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'รองรับความพยายามในการคิด';
-
-  @override
-  String get profileDeliveryMetrics => 'เมตริกการส่งมอบ';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'PR ที่วิเคราะห์: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'อัตราการผสาน';
-
-  @override
-  String get profileReviewCoverage => 'ความครอบคลุมของการตรวจสอบ';
-
-  @override
-  String get profilePrSize => 'ขนาด PR';
-
-  @override
-  String get profileTimeToMerge => 'เวลาจนถึงการผสาน';
-
-  @override
-  String get profileMergeTimeTrend => 'แนวโน้มเวลาในการผสาน';
-
-  @override
-  String get profileWeeklyMedian => 'ค่ามัธยฐานรายสัปดาห์, สเกลลอการิทึม';
-
-  @override
-  String get profilePrOpeningPattern => 'วันในสัปดาห์ × ชั่วโมง, เวลาท้องถิ่น';
-
-  @override
-  String get profileFirstReview => 'เวลาจนถึงการตรวจสอบครั้งแรก';
-
-  @override
-  String get profileMetricsTruncated =>
-      'ค่าเปอร์เซ็นไทล์คำนวณจากตัวอย่างคำขอพูลที่มีอยู่ในจำนวนจำกัด';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count บรรทัด';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count นาที';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count ชม.';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days วัน $hours ชม.';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -21793,4 +21764,847 @@ class AppLocalizationsTh extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'ย้อนกลับไปยังเวอร์ชัน $version';
   }
+
+  @override
+  String get generalSectionWakes => 'การปลุก';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count การปลุก',
+      one: '1 การปลุก',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ค้างอยู่',
+      one: '1 ค้างอยู่',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'ปลุกโดย $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ข้อค้นพบ',
+      one: '1 ข้อค้นพบ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count บั๊ก',
+      one: '1 บั๊ก',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return 'เปิดอยู่ $count';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status โดย $actor';
+  }
+
+  @override
+  String get documents => 'เอกสาร';
+
+  @override
+  String get documentsRecent => 'ล่าสุด';
+
+  @override
+  String get documentsMine => 'เอกสารของฉัน';
+
+  @override
+  String get documentsSharedWithMe => 'แชร์กับฉัน';
+
+  @override
+  String get documentsRecentlyDeleted => 'ที่เพิ่งลบ';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'เอกสารใหม่';
+
+  @override
+  String get documentsNewCanvas => 'แคนวาสใหม่';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'ปักหมุดแล้ว';
+
+  @override
+  String get documentsKindText => 'ข้อความ';
+
+  @override
+  String get documentsKindCanvas => 'แคนวาส';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'แชร์';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'ลบ';
+
+  @override
+  String get documentRestore => 'กู้คืน';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'แก้ไข';
+
+  @override
+  String get documentEditorSplit => 'แบ่งหน้าจอ';
+
+  @override
+  String get documentEditorPreview => 'ตัวอย่าง';
+
+  @override
+  String get documentSaving => 'กำลังบันทึก…';
+
+  @override
+  String get documentSaved => 'บันทึกแล้ว';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'เลือก';
+
+  @override
+  String get documentCanvasToolHand => 'มือ';
+
+  @override
+  String get documentCanvasToolDraw => 'วาด';
+
+  @override
+  String get documentCanvasToolEraser => 'ยางลบ';
+
+  @override
+  String get documentCanvasToolArrow => 'ลูกศร';
+
+  @override
+  String get documentCanvasToolText => 'ข้อความ';
+
+  @override
+  String get documentCanvasToolRectangle => 'สี่เหลี่ยมผืนผ้า';
+
+  @override
+  String get documentCanvasToolEllipse => 'วงรี';
+
+  @override
+  String get documentCanvasToolDiamond => 'สี่เหลี่ยมข้าวหลามตัด';
+
+  @override
+  String get documentCanvasToolLine => 'เส้นตรง';
+
+  @override
+  String get documentCanvasToolLaser => 'เลเซอร์พอยน์เตอร์';
+
+  @override
+  String get documentCanvasToolLock => 'คงเครื่องมือไว้หลังวาด';
+
+  @override
+  String get documentCanvasMoreTools => 'เครื่องมือเพิ่มเติม';
+
+  @override
+  String get documentCanvasMoreActions => 'การดำเนินการเพิ่มเติม';
+
+  @override
+  String get documentCanvasStyle => 'สไตล์';
+
+  @override
+  String get documentCanvasOrder => 'ลำดับชั้น';
+
+  @override
+  String get documentCanvasBringToFront => 'นำไปไว้ด้านหน้าสุด';
+
+  @override
+  String get documentCanvasBringForward => 'เลื่อนขึ้นหนึ่งชั้น';
+
+  @override
+  String get documentCanvasSendBackward => 'เลื่อนลงหนึ่งชั้น';
+
+  @override
+  String get documentCanvasSendToBack => 'นำไปไว้ด้านหลังสุด';
+
+  @override
+  String get documentCanvasAlign => 'จัดแนว';
+
+  @override
+  String get documentCanvasAlignLeft => 'จัดชิดซ้าย';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'จัดกึ่งกลางแนวนอน';
+
+  @override
+  String get documentCanvasAlignRight => 'จัดชิดขวา';
+
+  @override
+  String get documentCanvasAlignTop => 'จัดชิดบน';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'จัดกึ่งกลางแนวตั้ง';
+
+  @override
+  String get documentCanvasAlignBottom => 'จัดชิดล่าง';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'กระจายแนวนอน';
+
+  @override
+  String get documentCanvasDistributeVertical => 'กระจายแนวตั้ง';
+
+  @override
+  String get documentCanvasGroup => 'จัดกลุ่ม';
+
+  @override
+  String get documentCanvasUngroup => 'ยกเลิกการจัดกลุ่ม';
+
+  @override
+  String get documentCanvasLink => 'ลิงก์';
+
+  @override
+  String get documentCanvasEditPoints => 'แก้ไขจุด';
+
+  @override
+  String get documentCanvasLock => 'ล็อก';
+
+  @override
+  String get documentCanvasUnlock => 'ปลดล็อก';
+
+  @override
+  String get documentCanvasStrokeColor => 'สีเส้น';
+
+  @override
+  String get documentCanvasBackgroundColor => 'สีพื้นหลัง';
+
+  @override
+  String get documentCanvasColorTransparent => 'โปร่งใส';
+
+  @override
+  String get documentCanvasOpacity => 'ความทึบ';
+
+  @override
+  String get documentCanvasFill => 'การเติม';
+
+  @override
+  String get documentCanvasSolid => 'ทึบ';
+
+  @override
+  String get documentCanvasFillHachure => 'เส้นขนาน';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'เส้นตัดกัน';
+
+  @override
+  String get documentCanvasFillZigzag => 'ซิกแซก';
+
+  @override
+  String get documentCanvasStrokeWidth => 'ความหนาเส้น';
+
+  @override
+  String get documentCanvasWidthThin => 'บาง';
+
+  @override
+  String get documentCanvasWidthMedium => 'กลาง';
+
+  @override
+  String get documentCanvasWidthBold => 'หนา';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'หนาพิเศษ';
+
+  @override
+  String get documentCanvasStrokeStyle => 'รูปแบบเส้น';
+
+  @override
+  String get documentCanvasStrokeDashed => 'เส้นประ';
+
+  @override
+  String get documentCanvasStrokeDotted => 'เส้นจุด';
+
+  @override
+  String get documentCanvasSloppiness => 'ระดับความร่าง';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'สถาปนิก';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'ศิลปิน';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'นักวาดการ์ตูน';
+
+  @override
+  String get documentCanvasEdges => 'มุม';
+
+  @override
+  String get documentCanvasSharp => 'คม';
+
+  @override
+  String get documentCanvasRound => 'มน';
+
+  @override
+  String get documentCanvasBreakPolygon => 'เปิดรูปหลายเหลี่ยม';
+
+  @override
+  String get documentCanvasArrowType => 'ประเภทลูกศร';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'ข้อศอกคม';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'ข้อศอกมน';
+
+  @override
+  String get documentCanvasArrowheadStart => 'หัวลูกศรเริ่มต้น';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'หัวลูกศรสิ้นสุด';
+
+  @override
+  String get documentCanvasArrowheadNone => 'ไม่มี';
+
+  @override
+  String get documentCanvasArrowheadBar => 'แถบ';
+
+  @override
+  String get documentCanvasArrowheadDot => 'จุด';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'สามเหลี่ยม';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'สามเหลี่ยมโครงร่าง';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'วงกลม';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'วงกลมโครงร่าง';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'ข้าวหลามตัดโครงร่าง';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Crow\'s foot: one';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Crow\'s foot: many';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Crow\'s foot: one or many';
+
+  @override
+  String get documentCanvasFont => 'แบบอักษร';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'ลายมือ';
+
+  @override
+  String get documentCanvasFontNormal => 'ปกติ';
+
+  @override
+  String get documentCanvasFontCode => 'โค้ด';
+
+  @override
+  String get documentCanvasFontSize => 'ขนาดตัวอักษร';
+
+  @override
+  String get documentCanvasSizeSmall => 'เล็ก';
+
+  @override
+  String get documentCanvasSizeMedium => 'กลาง';
+
+  @override
+  String get documentCanvasSizeLarge => 'ใหญ่';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'ใหญ่พิเศษ';
+
+  @override
+  String get documentCanvasTextAlign => 'การจัดข้อความ';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'จัดกึ่งกลาง';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'จัดกึ่งกลางแนวตั้ง';
+
+  @override
+  String get documentCanvasLinkToElement => 'ลิงก์ไปยังองค์ประกอบ';
+
+  @override
+  String get documentCanvasLinkPickElement => 'คลิกองค์ประกอบที่ต้องการลิงก์';
+
+  @override
+  String get documentCanvasLinkedElement => 'องค์ประกอบอื่นบนกระดานนี้';
+
+  @override
+  String get documentCanvasLinkEdit => 'แก้ไขลิงก์';
+
+  @override
+  String get documentCanvasLinkRemove => 'ลบลิงก์';
+
+  @override
+  String get documentCanvasFindHint => 'ค้นหาบนผืนผ้าใบ';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current จาก $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'ไม่พบผลลัพธ์';
+
+  @override
+  String get documentCanvasFindPrevious => 'รายการก่อนหน้า';
+
+  @override
+  String get documentCanvasFindNext => 'รายการถัดไป';
+
+  @override
+  String get documentCanvasMinimap => 'แผนที่ย่อ';
+
+  @override
+  String get documentCanvasMinimapShow => 'แสดงแผนที่ย่อ';
+
+  @override
+  String get documentCanvasMinimapHide => 'ซ่อนแผนที่ย่อ';
+
+  @override
+  String get documentCanvasExitZenMode => 'ออกจากโหมด Zen';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'เจ้าของ';
+
+  @override
+  String get documentRoleEditor => 'ผู้แก้ไข';
+
+  @override
+  String get documentRoleViewer => 'ผู้ดู';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'เอกสารนี้ถูกเปลี่ยนแปลงที่อื่นระหว่างที่คุณกำลังแก้ไข เลือกเวอร์ชันที่ต้องการเก็บไว้';
+
+  @override
+  String get documentConflictKeepMine => 'เก็บเวอร์ชันของฉัน';
+
+  @override
+  String get documentConflictLoadLatest => 'โหลดเวอร์ชันล่าสุด';
+
+  @override
+  String get documentSaveFailed => 'ยังไม่ได้บันทึก';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'หัวข้อ $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'กล่องข้อความเด่น';
+
+  @override
+  String get documentImagesFileType => 'ภาพ';
+
+  @override
+  String get documentIconFileText => 'เอกสาร';
+
+  @override
+  String get documentIconWorkflow => 'โฟลว์';
+
+  @override
+  String get documentIconRocket => 'เปิดตัว';
+
+  @override
+  String get documentIconLayers => 'สถาปัตยกรรม';
+
+  @override
+  String get documentIconCode => 'โค้ด';
+
+  @override
+  String get documentIconTerminal => 'เทอร์มินัล';
+
+  @override
+  String get documentIconCpu => 'การประมวลผล';
+
+  @override
+  String get documentIconNetwork => 'เครือข่าย';
+
+  @override
+  String get documentIconBug => 'บั๊ก';
+
+  @override
+  String get documentIconShield => 'ความปลอดภัย';
+
+  @override
+  String get documentIconKeyRound => 'กุญแจ';
+
+  @override
+  String get documentIconCompass => 'โรดแมป';
+
+  @override
+  String get documentIconBookMarked => 'คู่มือ';
+
+  @override
+  String get documentIconNotebookText => 'บันทึก';
+
+  @override
+  String get documentIconLightbulb => 'ไอเดีย';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'เอเจนต์';
+
+  @override
+  String get documentIconTarget => 'เป้าหมาย';
+
+  @override
+  String get documentIconFlag => 'เหตุการณ์สำคัญ';
+
+  @override
+  String get documentIconFlame => 'มาแรง';
+
+  @override
+  String get documentIconTrophy => 'ชนะ';
+
+  @override
+  String get documentIconUsers => 'ทีม';
+
+  @override
+  String get documentIconFolder => 'คอลเลกชัน';
+
+  @override
+  String get documentIconGlobe => 'สาธารณะ';
+
+  @override
+  String get triggerEventReviewBecameStale => 'การตรวจสอบล้าสมัย';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'คอมมิตใหม่ทำให้การตรวจสอบ PR ที่ใช้งานอยู่ไม่เป็นปัจจุบัน';
+
+  @override
+  String get reviewSeverityCritical => 'วิกฤต';
+
+  @override
+  String get reviewSeverityMajor => 'สำคัญ';
+
+  @override
+  String get reviewSeverityMinor => 'เล็กน้อย';
+
+  @override
+  String get reviewSeverityTrivial => 'ปลีกย่อย';
+
+  @override
+  String get reviewSeverityInfo => 'ข้อมูล';
+
+  @override
+  String get reviewVerdictShip => 'อนุมัติ';
+
+  @override
+  String get reviewVerdictHold => 'รอดำเนินการ';
+
+  @override
+  String get reviewVerdictBlock => 'บล็อก';
+
+  @override
+  String get reviewSuggestedChange => 'การแก้ไขที่แนะนำ';
+
+  @override
+  String get reviewFilters => 'ตัวกรอง';
+
+  @override
+  String get reviewClearFilters => 'ล้าง';
+
+  @override
+  String get reviewFindingReply => 'ตอบกลับ';
 }

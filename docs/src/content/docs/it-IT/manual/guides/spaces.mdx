@@ -1,8 +1,8 @@
 ---
 title: Usa gli spazi
-description: Crea spazi, impostane la modalità, gestisci partecipanti e autonomia e apri conversazioni e thread.
+description: Crea spazi, imposta la modalità di una conversazione, gestisci partecipanti e autonomia e apri conversazioni e thread.
 slug: it-IT/manuale/guide/spazi
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Questa guida mostra come usare gli spazi. Uno **spazio** è la superficie di
@@ -53,9 +53,9 @@ si sposta. Dal composer puoi raggiungerle tutte con `/skill:<repo>:<name>`. Vedi
 La superficie si trova in `/workspaces/<id>/spaces`, e un singolo spazio in
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Imposta la modalità dello spazio
+## Imposta la modalità di una conversazione
 
-Uno spazio nuovo parte con la modalità predefinita. Cambiala dal **menu a discesa
+Una conversazione nuova parte con la modalità predefinita. Cambiala dal **menu a discesa
 della modalità**, all'estrema sinistra della barra degli strumenti del composer —
 non dalla finestra di creazione (che non ha alcun campo per la modalità) e non
 dall'intestazione dello spazio.
@@ -70,11 +70,9 @@ Shift+Tab passa dalla modalità piano a quella agente senza aprire il menu a
 discesa.
 
 Esiste una quarta modalità, **Revisione**, ma non è offerta nel menu a discesa:
-viene applicata automaticamente agli spazi di revisione delle PR.
+viene applicata automaticamente alle conversazioni di revisione di una PR.
 
-La modalità è memorizzata sullo spazio, quindi lo stesso agente può trovarsi in
-modalità piano in uno spazio e in modalità agente in un altro. Ogni conversazione
-all'interno di uno spazio condivide la modalità di quello spazio.
+La modalità è memorizzata sulla conversazione, quindi lo stesso agente può trovarsi in modalità piano in una conversazione e in modalità agente in un'altra, nello stesso spazio. Il menu a discesa cambia solo la conversazione nel cui composer stai scrivendo.
 
 :::caution[Fai attenzione al badge di applicazione]
 Accanto al menu a discesa della modalità compare un badge quando gli agenti dello
@@ -122,8 +120,7 @@ al primo messaggio. Usane una per svolgere lavoro in parallelo con lo stesso
 agente e lo stesso worktree.
 
 Ogni conversazione mantiene la propria cronologia dei messaggi e le proprie
-sessioni degli agenti, condividendo al tempo stesso i worktree dello spazio e la
-sua modalità. Chiudere una scheda la nasconde; **Archivia conversazione** (la
+sessioni degli agenti e la propria modalità, condividendo al tempo stesso i worktree dello spazio. Chiudere una scheda la nasconde; **Archivia conversazione** (la
 riga nella barra laterale o il menu contestuale della scheda della chat) archivia
 solo quella conversazione.
 

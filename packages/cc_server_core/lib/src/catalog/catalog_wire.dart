@@ -775,12 +775,12 @@ Map<String, dynamic> spaceToWire(Space c) => {
   'id': c.id,
   'name': c.name,
   'workspace_id': c.workspaceId ?? '',
-  'mode': c.mode.toDbValue(),
   'provisioning_status': c.provisioningStatus.toDbValue(),
   'provisioning_step': ?c.provisioningStep?.toDbValue(),
   'kind': c.kind.wire,
   'pipeline_run_id': ?c.pipelineRunId,
   'archived_at': ?c.archivedAt?.toIso8601String(),
+  if (c.isHidden) 'is_hidden': true,
   'created_at': c.createdAt.toIso8601String(),
   'updated_at': c.updatedAt.toIso8601String(),
 };
@@ -792,6 +792,7 @@ Map<String, dynamic> conversationToWire(Conversation c) => {
   'space_id': c.spaceId,
   'title': c.title,
   'status': c.status.wire,
+  'mode': c.mode.toDbValue(),
   'anchor_message_id': ?c.anchorMessageId,
   'created_by_principal_id': ?c.createdByPrincipalId,
   'created_at': c.createdAt.toIso8601String(),
@@ -1398,6 +1399,7 @@ Map<String, dynamic> reviewSpaceToWire(ReviewSpaceAssociation a) => {
   'status': a.status.name,
   'created_at': a.createdAt.toIso8601String(),
   'updated_at': a.updatedAt.toIso8601String(),
+  if (a.summaryCommentId != null) 'summary_comment_id': a.summaryCommentId,
 };
 
 /// Maps an [IsolatedRepo] to the `IsolatedRepoDto` wire shape (enum `backend`
@@ -2557,7 +2559,8 @@ typedef RepoChangesFetcher =
 /// back to commits the remote default does not contain. `aheadOfBase` is
 /// commits the default branch does not contain, which stays non-zero after
 /// the branch is published and in sync with itself. Computed from local refs
-/// only; a fetch is `worktree.syncBranch`.
+/// only; a fetch is `worktree.syncBranch`. `branch` is what is checked out on
+/// disk: empty for a detached HEAD, null when git could not say.
 typedef RepoChangesGroupedFetcher =
     Future<
       ({
@@ -2567,6 +2570,7 @@ typedef RepoChangesGroupedFetcher =
         int ahead,
         int behind,
         int aheadOfBase,
+        String? branch,
       })
     >
     Function(

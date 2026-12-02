@@ -50,7 +50,14 @@ final forgeConnectionsProvider = FutureProvider<List<ForgeConnection>>((
   ref,
 ) async {
   void refreshIn(Duration delay) {
-    final timer = Timer(delay, ref.invalidateSelf);
+    if (!ref.mounted) {
+      return;
+    }
+    final timer = Timer(delay, () {
+      if (ref.mounted) {
+        ref.invalidateSelf();
+      }
+    });
     ref.onDispose(timer.cancel);
   }
 

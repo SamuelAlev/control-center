@@ -482,4 +482,103 @@ void main() {
       expect(identical(c.tabs.first, live), isTrue);
     });
   });
+
+  group('closed-tab history', () {
+    EditorTab keyed(String label, String key) =>
+        EditorTab(kind: 'file', label: label, dedupKey: key);
+
+    test('closeTab records LIFO history capped at maxClosedTabHistory', () {
+      final ctl = _single([
+        for (var i = 0; i < EditorLayoutController.maxClosedTabHistory + 5; i++)
+          _tab('T$i'),
+      ]);
+      for (var i = 0; i < EditorLayoutController.maxClosedTabHistory + 5; i++) {
+        ctl.closeTab('leaf-0', 0);
+      }
+      expect(ctl.hasClosedTabs, isTrue);
+
+      final popped = <String>[];
+      while (true) {
+        final entry = ctl.popClosedTab();
+        if (entry == null) {
+          break;
+        }
+        popped.add(entry.tab.label);
+      }
+      expect(popped, hasLength(EditorLayoutController.maxClosedTabHistory));
+      expect(popped.first, 'T24');
+      expect(popped.last, 'T5');
+      expect(ctl.hasClosedTabs, isFalse);
+    });
+
+    test('closeTabByIdentity and moveTab do not record closed-tab history', () {
+      final a = _tab('A');
+      final b = _tab('B');
+      final ctl = _single([a, b]);
+      ctl.splitWithTab('leaf-0', DropEdge.right, _drag('leaf-0', 0, a));
+      final leaves = <EditorLeafNode>[];
+      void walk(EditorNode n) {
+        if (n is EditorLeafNode) {
+          leaves.add(n);
+        } else if (n is EditorSplitNode) {
+          for (final c in n.children) {
+            walk(c);
+          }
+        }
+      }
+
+      walk(ctl.root);
+      ctl.moveTab(_drag(leaves[1].id, 0, a), leaves[0].id, 1);
+      ctl.closeTabByIdentity(a);
+      expect(ctl.hasClosedTabs, isFalse);
+    });
+
+    test('popClosedTab skips entries whose dedupKey is already open', () {
+      final t1 = keyed('one.dart', 'file:one');
+      final t2 = keyed('two.dart', 'file:two');
+      final ctl = _single([t1, t2]);
+
+      ctl.closeTab('leaf-0', 0); // closes one.dart
+      ctl.closeTab('leaf-0', 0); // closes two.dart
+      // Reopen two.dart elsewhere so its dedupKey is open again.
+      ctl.openInActiveLeaf(keyed('two.dart', 'file:two'));
+
+      final next = ctl.popClosedTab();
+      expect(next?.tab.dedupKey, 'file:one');
+    });
+
+    test(
+      'reopenTab restores original leaf and slot or falls back to activeLeaf',
+      () {
+        final a = keyed('A', 'k:a');
+        final b = keyed('B', 'k:b');
+        final c = keyed('C', 'k:c');
+        final ctl = _single([a, b, c]);
+        ctl.splitWithTab('leaf-0', DropEdge.right, _drag('leaf-0', 2, c));
+        final split = ctl.root as EditorSplitNode;
+        final rightLeaf = split.children[1] as EditorLeafNode;
+
+        // Close middle tab B in leaf-0 at index 1.
+        ctl.closeTab('leaf-0', 1);
+        expect(_labels(split.children[0]), ['A']);
+
+        final reopenedB = ctl.reopenClosedTab();
+        expect(reopenedB?.label, 'B');
+        expect(_labels(split.children[0]), ['A', 'B']);
+        expect(ctl.activeLeafId, 'leaf-0');
+        expect((split.children[0] as EditorLeafNode).controller.selectedIndex, 1);
+
+        // Close C in the right leaf (which prunes the right leaf).
+        ctl.closeTab(rightLeaf.id, 0);
+        expect(ctl.leafCount, 1);
+        final reopenedC = ctl.reopenClosedTab();
+        expect(reopenedC?.label, 'C');
+        expect(ctl.activeLeaf.controller.tabs.map((t) => t.label), [
+          'A',
+          'B',
+          'C',
+        ]);
+      },
+    );
+  });
 }

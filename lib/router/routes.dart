@@ -13,6 +13,8 @@
 library;
 
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/features/documents/domain/services/document_service.dart'
+    show DocumentListFilter;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
@@ -63,6 +65,23 @@ String pullRequestsRoute(String workspaceId, {String? repo}) {
   }
   return '$base?repo=${Uri.encodeQueryComponent(repo)}';
 }
+
+/// Workspace Documents hub route.
+String documentsRoute(String workspaceId) => '/workspaces/$workspaceId/documents';
+
+/// The Documents hub's list for [filter]. Recent is the hub itself; `mine`,
+/// `shared` and `trash` are static segments, matched before the document id.
+String documentsListRoute(String workspaceId, DocumentListFilter filter) =>
+    switch (filter) {
+      DocumentListFilter.recent => documentsRoute(workspaceId),
+      DocumentListFilter.mine => '${documentsRoute(workspaceId)}/mine',
+      DocumentListFilter.shared => '${documentsRoute(workspaceId)}/shared',
+      DocumentListFilter.trash => '${documentsRoute(workspaceId)}/trash',
+    };
+
+/// Individual Document / Canvas detail route.
+String documentDetailRoute(String workspaceId, String documentId) =>
+    '/workspaces/$workspaceId/documents/$documentId';
 
 /// Compose-a-new-pull-request screen. Static segment, matched before the
 /// `:prNumber` detail route so "compose" isn't parsed as a PR number.

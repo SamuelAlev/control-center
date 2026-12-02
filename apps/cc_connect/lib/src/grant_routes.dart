@@ -132,6 +132,33 @@ final class _SealedLane {
   renew;
 }
 
+/// The shared App's bot on one repository's pull requests, for as long as
+/// one request lasts (see `GrantRoutes._asReviewBot`).
+final class _ReviewBot {
+  const _ReviewBot({
+    required this.api,
+    required this.token,
+    required this.login,
+    required this.updatedSeal,
+    required this.logFields,
+  });
+
+  /// GitHub.
+  final GitHubApi api;
+
+  /// The single-repository installation token. Never leaves Connect.
+  final String token;
+
+  /// The verified GitHub login of the person the bot acts for.
+  final String login;
+
+  /// A rotated parent seal the server must persist, when refreshed.
+  final String updatedSeal;
+
+  /// What a log line says about this token: ids and a hash, never the token.
+  final Map<String, Object?> logFields;
+}
+
 /// `/v1/{github,google,slack}/refresh`, `/v1/github/scope`, the GitHub
 /// install and authorization routes, and both revokes.
 final class GrantRoutes {
@@ -1052,25 +1079,145 @@ final class GrantRoutes {
   Future<Object?> _githubReviewComments(
     ConnectCaller caller,
     GitHubReviewCommentsRequest request,
+  ) => _asReviewBot(
+    caller,
+    seal: request.seal,
+    workspaceId: request.workspaceId,
+    repoId: request.repoId,
+    repoOwner: request.repoOwner,
+    repoName: request.repoName,
+    (bot) async {
+      var postedCount = 0;
+      final outcomes = <GitHubReviewCommentOutcome>[];
+      for (var i = 0; i < request.comments.length; i++) {
+        final item = request.comments[i];
+        final result = await bot.api.postPullRequestReviewComment(
+          installationToken: bot.token,
+          owner: request.repoOwner,
+          name: request.repoName,
+          prNumber: request.prNumber,
+          commitSha: request.commitSha,
+          path: item.path,
+          line: item.line,
+          side: item.side,
+          body: attributeConnectBotComment(bot.login, item.body),
+          startLine: item.startLine,
+          startSide: item.startSide,
+        );
+        if (result.status == GitHubReviewCommentStatus.posted) {
+          postedCount++;
+        }
+        outcomes.add(
+          GitHubReviewCommentOutcome(
+            index: i,
+            status: result.status,
+            commentId: result.commentId,
+          ),
+        );
+      }
+      ctx.log.event('github.review_comments', {
+        'outcome': 'ok',
+        ...bot.logFields,
+        'count': postedCount,
+      });
+      return GitHubReviewCommentsResponse(
+        results: outcomes,
+        updatedSeal: bot.updatedSeal,
+      ).toJson();
+    },
+  );
+
+  /// `POST /v1/github/review`: submits one pull-request review (summary
+  /// body, inline comments and a verdict that is never an approval) through
+  /// a short-lived single-repo `pull_requests: write` installation token that
+  /// never leaves Connect and is revoked as soon as the review is answered.
+  Future<Object?> githubReview(
+    ConnectCaller caller,
+    Map<String, Object?> body,
   ) async {
+    final request = _parse(() => GitHubReviewRequest.fromJson(body));
+    try {
+      return await _asReviewBot(
+        caller,
+        seal: request.seal,
+        workspaceId: request.workspaceId,
+        repoId: request.repoId,
+        repoOwner: request.repoOwner,
+        repoName: request.repoName,
+        (bot) async {
+          final result = await bot.api.submitPullRequestReview(
+            installationToken: bot.token,
+            owner: request.repoOwner,
+            name: request.repoName,
+            prNumber: request.prNumber,
+            event: request.event,
+            body: attributeConnectBotComment(bot.login, request.body),
+            comments: [
+              for (final item in request.comments)
+                GitHubReviewCommentInput(
+                  path: item.path,
+                  line: item.line,
+                  side: item.side,
+                  startLine: item.startLine,
+                  startSide: item.startSide,
+                  body: attributeConnectBotComment(bot.login, item.body),
+                ),
+            ],
+          );
+          ctx.log.event('github.review', {
+            'outcome': result.status.wire,
+            ...bot.logFields,
+            'event': request.event.wire,
+            'count': request.comments.length,
+          });
+          return GitHubReviewResponse(
+            status: result.status,
+            reviewId: result.reviewId,
+            updatedSeal: bot.updatedSeal,
+          ).toJson();
+        },
+      );
+    } on ConnectException catch (error) {
+      ctx.log.event('github.review', {
+        'outcome': 'refused',
+        'error': error.code.wire,
+        if (error.reason.isNotEmpty) 'reason': error.reason,
+      }, ConnectLogLevel.warn);
+      rethrow;
+    }
+  }
+
+  /// Runs [act] as the shared App's bot on one repository's pull requests,
+  /// for the person behind [seal]: the one way a `pull_requests: write`
+  /// installation token is made for an install nobody listed.
+  ///
+  /// The person's own fresh reads decide it: the repository must be the one
+  /// [repoId] names, of an allowed owner, and theirs to push to; their GitHub
+  /// account must be the seal's. The token covers that one repository, is
+  /// handed to [act] only, and is revoked when [act] ends, however it ends.
+  Future<T> _asReviewBot<T>(
+    ConnectCaller caller,
+    Future<T> Function(_ReviewBot bot) act, {
+    required String seal,
+    required String workspaceId,
+    required int repoId,
+    required String repoOwner,
+    required String repoName,
+  }) async {
     final lane = await ctx.githubLane();
     final (_, _, api) = lane;
     final grant = await resolveGitHub(
       caller,
-      request.workspaceId,
-      request.seal,
+      workspaceId,
+      seal,
       lane: lane,
       minRemaining: const Duration(minutes: 5),
       admit: (opened) => ctx.quotas.admit(
         ctx.githubAppMintQuotas(caller, opened.header.accountId),
       ),
     );
-    final repo = await api.repo(
-      grant.parent,
-      request.repoOwner,
-      request.repoName,
-    );
-    if (repo.id != request.repoId) {
+    final repo = await api.repo(grant.parent, repoOwner, repoName);
+    if (repo.id != repoId) {
       throw _denied;
     }
     final allowedOwners = ctx.config.githubAllowedOwners;
@@ -1094,8 +1241,8 @@ final class GrantRoutes {
     }
     final installation = await _requireRepoInstallation(
       api,
-      request.repoOwner,
-      request.repoName,
+      repoOwner,
+      repoName,
       expectedOwnerId: repo.ownerId,
     );
     final mint = await api.installationToken(
@@ -1103,51 +1250,25 @@ final class GrantRoutes {
       repoId: repo.id,
       permissions: const {'metadata': 'read', 'pull_requests': 'write'},
     );
-    var postedCount = 0;
-    final outcomes = <GitHubReviewCommentOutcome>[];
     try {
-      for (var i = 0; i < request.comments.length; i++) {
-        final item = request.comments[i];
-        final result = await api.postPullRequestReviewComment(
-          installationToken: mint.token,
-          owner: request.repoOwner,
-          name: request.repoName,
-          prNumber: request.prNumber,
-          commitSha: request.commitSha,
-          path: item.path,
-          line: item.line,
-          side: item.side,
-          body: attributeConnectBotComment(viewer.login, item.body),
-          startLine: item.startLine,
-          startSide: item.startSide,
-        );
-        if (result.status == GitHubReviewCommentStatus.posted) {
-          postedCount++;
-        }
-        outcomes.add(
-          GitHubReviewCommentOutcome(
-            index: i,
-            status: result.status,
-            commentId: result.commentId,
-          ),
-        );
-      }
+      return await act(
+        _ReviewBot(
+          api: api,
+          token: mint.token,
+          login: viewer.login,
+          updatedSeal: grant.updatedSeal,
+          logFields: {
+            'installation_id': installation.id,
+            'repo_id': repo.id,
+            'github_user_id': grant.accountId,
+            'hashed_token': githubHashedToken(mint.token),
+            'github_request_id': mint.requestId,
+          },
+        ),
+      );
     } finally {
       await api.revokeInstallationToken(mint.token);
     }
-    ctx.log.event('github.review_comments', {
-      'outcome': 'ok',
-      'installation_id': installation.id,
-      'repo_id': repo.id,
-      'github_user_id': grant.accountId,
-      'count': postedCount,
-      'hashed_token': githubHashedToken(mint.token),
-      'github_request_id': mint.requestId,
-    });
-    return GitHubReviewCommentsResponse(
-      results: outcomes,
-      updatedSeal: grant.updatedSeal,
-    ).toJson();
   }
 
   static String _childKey(String token) => 'child:${sealDigest(token)}';

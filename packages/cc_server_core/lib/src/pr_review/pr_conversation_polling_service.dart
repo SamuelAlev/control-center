@@ -7,7 +7,11 @@ import 'package:cc_domain/core/domain/entities/repo.dart'
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart';
 import 'package:cc_host/cc_host.dart' show CcHostLog;
 import 'package:cc_infra/cc_infra.dart'
-    show BotConversationCandidates, GitHubReviewComment, GitHubViewerPr;
+    show
+        BotConversationCandidates,
+        GitHubReaction,
+        GitHubReviewComment,
+        GitHubViewerPr;
 import 'package:cc_server_core/src/forge/github_clients.dart' show GitHubLane;
 import 'package:cc_server_core/src/forge/github_rate_budget.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_bridge.dart';
@@ -101,6 +105,8 @@ class PrConversationPollingService {
     this.rateBudget,
     this.loadDedupeState,
     this.saveDedupeState,
+    this.listReviewCommentReactions,
+    this.onFindingThumbsDown,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -137,6 +143,29 @@ class PrConversationPollingService {
 
   /// Persists the dedupe state after each pass that changed it.
   final Future<void> Function(String state)? saveDedupeState;
+
+  /// Optional reader returning reactions on inline review comments.
+  final Future<List<GitHubReaction>> Function({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int commentId,
+  })?
+  listReviewCommentReactions;
+
+  /// Called when a non-bot user adds a `-1` (`👎`) reaction on a Control Center
+  /// review comment (`<!-- cc-review: ... -->`).
+  final Future<void> Function({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required int commentId,
+    required String commentBody,
+    required String reactorLogin,
+    required int reactorId,
+  })?
+  onFindingThumbsDown;
 
   final DateTime Function() _now;
 
@@ -605,6 +634,81 @@ class PrConversationPollingService {
           isBotThread: inBotThread,
         ),
       );
+    }
+
+    await _sweepThumbsDownReactions(
+      workspaceId: workspaceId,
+      botLogin: botLogin,
+      target: target,
+      reviewComments: reviewComments,
+      silent: silent,
+    );
+  }
+
+  Future<void> _sweepThumbsDownReactions({
+    required String workspaceId,
+    required String botLogin,
+    required _SweepTarget target,
+    required List<GitHubReviewComment> reviewComments,
+    required bool silent,
+  }) async {
+    final listReactions = listReviewCommentReactions;
+    final onThumbsDown = onFindingThumbsDown;
+    if (listReactions == null || onThumbsDown == null) {
+      return;
+    }
+    for (final comment in reviewComments) {
+      if (!comment.body.contains('<!-- cc-review:')) {
+        continue;
+      }
+      final List<GitHubReaction> reactions;
+      try {
+        reactions = await listReactions(
+          workspaceId: workspaceId,
+          owner: target.owner,
+          repo: target.repo,
+          commentId: comment.id,
+        );
+      } on Object catch (e) {
+        CcHostLog.warning(
+          'pr_conversation: reactions read failed for ${comment.id}: $e',
+        );
+        continue;
+      }
+      for (final reaction in reactions) {
+        if (reaction.content != '-1') {
+          continue;
+        }
+        final reactorLogin = reaction.user?.login ?? '';
+        if (_isBot(reactorLogin, botLogin)) {
+          continue;
+        }
+        final seenKey = 'td:$workspaceId:${comment.id}:${reaction.id}';
+        if (_seen.contains(seenKey)) {
+          continue;
+        }
+        _seen.add(seenKey);
+        _dedupeDirty = true;
+        if (silent) {
+          continue;
+        }
+        try {
+          await onThumbsDown(
+            workspaceId: workspaceId,
+            owner: target.owner,
+            repo: target.repo,
+            prNumber: target.prNumber,
+            commentId: comment.id,
+            commentBody: comment.body,
+            reactorLogin: reactorLogin,
+            reactorId: reaction.user?.id ?? 0,
+          );
+        } on Object catch (e) {
+          CcHostLog.warning(
+            'pr_conversation: thumbs-down handler failed for ${comment.id}: $e',
+          );
+        }
+      }
     }
   }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_remote/app_icons.dart';
@@ -84,6 +85,7 @@ class _DirectoryState extends ConsumerState<ConversationDirectoryScreen> {
           workspaceId: workspace,
           spaceId: widget.spaceId,
           title: name,
+          mode: Mode.chat,
         );
         if (mounted && ref.read(activeWorkspaceIdProvider).value == workspace) {
           unawaited(

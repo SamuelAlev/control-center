@@ -90,9 +90,15 @@ void main() {
 
     test('dynamic bridged tools are personal: listed and resolvable only '
         'when asked for', () {
-      const mine = McpToolView(workspaceId: 'ws', personalUserId: 'u1');
+      const mine = McpToolView(
+        workspaceId: 'ws',
+        personalUserId: 'u1',
+        servers: _srv,
+      );
       final registry = McpToolRegistry([_TestTool('native')]);
-      registry.setPersonalTools('ws', 'u1', [_TestTool('mcp__srv__x')]);
+      registry.setPersonalTools('ws', 'u1', [
+        _TestTool('mcp__srv__x', serverName: 'srv'),
+      ]);
       expect(
         registry.toolNames(view: mine),
         containsAll(['native', 'mcp__srv__x']),
@@ -111,12 +117,14 @@ void main() {
     test('a member\'s own tools reach neither another member nor the same '
         'member in another workspace', () {
       final registry = McpToolRegistry([_TestTool('native')]);
-      registry.setPersonalTools('ws', 'u1', [_TestTool('mcp__srv__x')]);
+      registry.setPersonalTools('ws', 'u1', [
+        _TestTool('mcp__srv__x', serverName: 'srv'),
+      ]);
       for (final view in const [
-        McpToolView(workspaceId: 'ws', personalUserId: 'u2'),
-        McpToolView(workspaceId: 'other', personalUserId: 'u1'),
-        McpToolView(workspaceId: 'ws'),
-        McpToolView(personalUserId: 'u1'),
+        McpToolView(workspaceId: 'ws', personalUserId: 'u2', servers: _srv),
+        McpToolView(workspaceId: 'other', personalUserId: 'u1', servers: _srv),
+        McpToolView(workspaceId: 'ws', servers: _srv),
+        McpToolView(personalUserId: 'u1', servers: _srv),
       ]) {
         expect(
           registry.lookup('mcp__srv__x', view: view),
@@ -130,22 +138,30 @@ void main() {
 
     test('a member\'s own tool resolves before the workspace\'s of the same '
         'name, and only for that member', () {
-      final own = _TestTool('mcp__srv__x');
-      final shared = _TestTool('mcp__srv__x');
+      final own = _TestTool('mcp__srv__x', serverName: 'srv');
+      final shared = _TestTool('mcp__srv__x', serverName: 'srv');
       final registry = McpToolRegistry([])
         ..setWorkspaceTools('ws', [shared])
         ..setPersonalTools('ws', 'u1', [own]);
       expect(
         registry.lookup(
           'mcp__srv__x',
-          view: const McpToolView(workspaceId: 'ws', personalUserId: 'u1'),
+          view: const McpToolView(
+            workspaceId: 'ws',
+            personalUserId: 'u1',
+            servers: _srv,
+          ),
         ),
         same(own),
       );
       expect(
         registry.lookup(
           'mcp__srv__x',
-          view: const McpToolView(workspaceId: 'ws', personalUserId: 'u2'),
+          view: const McpToolView(
+            workspaceId: 'ws',
+            personalUserId: 'u2',
+            servers: _srv,
+          ),
         ),
         same(shared),
       );
@@ -153,10 +169,54 @@ void main() {
       expect(
         registry.lookup(
           'mcp__srv__x',
-          view: const McpToolView(workspaceId: 'ws', personalUserId: 'u1'),
+          view: const McpToolView(
+            workspaceId: 'ws',
+            personalUserId: 'u1',
+            servers: _srv,
+          ),
         ),
         same(shared),
       );
+    });
+
+    test('a view admits only the servers its grant names, per layer', () {
+      final registry = McpToolRegistry([_TestTool('native')])
+        ..setWorkspaceTools('ws', [
+          _TestTool('mcp__open__a', serverName: 'open'),
+          _TestTool('mcp__closed__b', serverName: 'closed'),
+          // A tool in a layer that names no server is never admitted.
+          _TestTool('nameless'),
+        ])
+        ..setPersonalTools('ws', 'u1', [
+          _TestTool('mcp__mine__c', serverName: 'mine'),
+        ]);
+      const grant = McpServerGrant(workspace: {'open'}, personal: {'mine'});
+      const view = McpToolView(
+        workspaceId: 'ws',
+        personalUserId: 'u1',
+        servers: grant,
+      );
+      expect(registry.toolNames(view: view).toSet(), {
+        'native',
+        'mcp__open__a',
+        'mcp__mine__c',
+      });
+      expect(registry.lookup('mcp__closed__b', view: view), isNull);
+      expect(registry.isExternal('mcp__closed__b', view: view), isFalse);
+      // A workspace grant does not open a personal server of the same name.
+      const crossed = McpToolView(
+        workspaceId: 'ws',
+        personalUserId: 'u1',
+        servers: McpServerGrant(workspace: {'mine'}, personal: {}),
+      );
+      expect(registry.lookup('mcp__mine__c', view: crossed), isNull);
+      // No grant, no configured server at all.
+      const none = McpToolView(
+        workspaceId: 'ws',
+        personalUserId: 'u1',
+        servers: McpServerGrant.none,
+      );
+      expect(registry.toolNames(view: none), ['native']);
     });
 
     test('a personal tool never stands in for a shared one', () {
@@ -169,7 +229,9 @@ void main() {
     test('personal tools do not change the shared revision', () {
       final registry = McpToolRegistry([_TestTool('native')]);
       final before = registry.toolsetRevision;
-      registry.setPersonalTools('ws', 'u1', [_TestTool('mcp__srv__x')]);
+      registry.setPersonalTools('ws', 'u1', [
+        _TestTool('mcp__srv__x', serverName: 'srv'),
+      ]);
       expect(registry.toolsetRevision, before);
     });
 
@@ -218,11 +280,16 @@ void main() {
   });
 }
 
+/// Both layers' `srv` server.
+const _srv = McpServerGrant(workspace: {'srv'}, personal: {'srv'});
+
 class _TestTool extends McpTool {
-  _TestTool(this.name, {this._approval});
+  _TestTool(this.name, {this._approval, this.serverName});
   final bool? _approval;
   @override
   final String name;
+  @override
+  final String? serverName;
   @override
   String get description => 'test tool $name';
   @override

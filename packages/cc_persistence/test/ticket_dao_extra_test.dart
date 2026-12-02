@@ -183,18 +183,24 @@ void main() {
       () async {
         await seed(id: 't-1');
         await db.ticketDao.addCollaborator(
-          TicketCollaboratorsTableCompanion.insert(
-            id: 'col-1',
-            ticketId: 't-1',
-            principalId: 'p-1',
+          RebacTuplesTableCompanion.insert(
+            workspaceId: 'w-1',
+            objectType: 'ticket',
+            objectId: 't-1',
+            relation: 'collaborator',
+            subjectType: 'agent',
+            subjectId: 'p-1',
           ),
         );
         // duplicate ignored
         await db.ticketDao.addCollaborator(
-          TicketCollaboratorsTableCompanion.insert(
-            id: 'col-2',
-            ticketId: 't-1',
-            principalId: 'p-1',
+          RebacTuplesTableCompanion.insert(
+            workspaceId: 'w-1',
+            objectType: 'ticket',
+            objectId: 't-1',
+            relation: 'collaborator',
+            subjectType: 'agent',
+            subjectId: 'p-1',
           ),
         );
         expect(await db.ticketDao.getCollaborators('t-1'), hasLength(1));

@@ -32,8 +32,53 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData alignBottom = IconData(
+    0xe506,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignBottomSimple = IconData(
+    0xeb0c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignCenterHorizontal = IconData(
+    0xe50a,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignCenterVertical = IconData(
+    0xe50c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignCenterVerticalSimple = IconData(
+    0xeb10,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData alignJustify = IconData(
     0xe482,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignLeft = IconData(
+    0xe50e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignRight = IconData(
+    0xe510,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignTop = IconData(
+    0xe512,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData alignTopSimple = IconData(
+    0xeb14,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -72,6 +117,16 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
     matchTextDirection: true,
+  );
+  static const IconData arrowLineDown = IconData(
+    0xe05c,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData arrowLineUp = IconData(
+    0xe066,
+    fontFamily: _family,
+    fontPackage: _package,
   );
   static const IconData arrowRight = IconData(
     0xe06c,
@@ -442,8 +497,23 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData diamond = IconData(
+    0xe1ec,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData diff = IconData(
     0xe3d8,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData distributeHorizontal = IconData(
+    0xe534,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData distributeVertical = IconData(
+    0xe536,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -464,6 +534,11 @@ abstract final class AppIcons {
   );
   static const IconData ellipsis = IconData(
     0xe1fe,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData eraser = IconData(
+    0xe21e,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -544,6 +619,11 @@ abstract final class AppIcons {
   );
   static const IconData flame = IconData(
     0xe624,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData flashlight = IconData(
+    0xe246,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -652,6 +732,11 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData hand = IconData(
+    0xe298,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData hash = IconData(
     0xe2a2,
     fontFamily: _family,
@@ -732,6 +817,16 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData lineSegment = IconData(
+    0xe6d2,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData lineSegments = IconData(
+    0xe6d4,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData link = IconData(
     0xe2e2,
     fontFamily: _family,
@@ -769,6 +864,11 @@ abstract final class AppIcons {
   );
   static const IconData lock = IconData(
     0xe2fa,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData lockOpen = IconData(
+    0xe306,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -888,6 +988,11 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData mousePointer = IconData(
+    0xe1dc,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData move = IconData(
     0xe0a4,
     fontFamily: _family,
@@ -998,6 +1103,11 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData polygon = IconData(
+    0xe6d0,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData power = IconData(
     0xe3da,
     fontFamily: _family,
@@ -1015,6 +1125,16 @@ abstract final class AppIcons {
   );
   static const IconData radio = IconData(
     0xe77e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData rectangle = IconData(
+    0xe3f0,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData redo2 = IconData(
+    0xe08c,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -1091,6 +1211,16 @@ abstract final class AppIcons {
   );
   static const IconData searchX = IconData(
     0xe30e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData selectionAll = IconData(
+    0xe746,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData selectionSlash = IconData(
+    0xe69e,
     fontFamily: _family,
     fontPackage: _package,
   );
@@ -1202,6 +1332,21 @@ abstract final class AppIcons {
   );
   static const IconData terminal = IconData(
     0xe47e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData textAlignCenter = IconData(
+    0xe480,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData textAlignLeft = IconData(
+    0xe484,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
+  static const IconData textAlignRight = IconData(
+    0xe486,
     fontFamily: _family,
     fontPackage: _package,
   );

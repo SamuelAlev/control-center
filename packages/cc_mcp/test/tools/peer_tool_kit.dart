@@ -152,6 +152,7 @@ class KitMessaging implements MessagingRepository {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) async {
     createdWithRepoIds = repoIds;
     return space(

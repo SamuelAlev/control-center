@@ -1,20 +1,22 @@
-import 'package:cc_persistence/database/tables/workspace_member_repo_grants_table.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/tables/workspace_members_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
 part 'workspace_member_dao.g.dart';
 
-/// Data access object for [WorkspaceMembersTable] and
-/// [WorkspaceMemberRepoGrantsTable].
+/// Data access object for [WorkspaceMembersTable] and ReBAC-backed per-repo
+/// grants in [RebacTuplesTable].
 ///
 /// Membership is the workspace access boundary; every query here is scoped by
 /// `workspaceId` or `userId`. There is deliberately no unscoped listing.
-@DriftAccessor(tables: [WorkspaceMembersTable, WorkspaceMemberRepoGrantsTable])
+@DriftAccessor(tables: [WorkspaceMembersTable, RebacTuplesTable])
 class WorkspaceMemberDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$WorkspaceMemberDaoMixin {
   /// Creates a [WorkspaceMemberDao] for the given database.
   WorkspaceMemberDao(super.attachedDatabase);
+
+  static const _repoRelations = ['read', 'review', 'write'];
 
   /// Members of [workspaceId], oldest first.
   Future<List<WorkspaceMembersTableData>> getForWorkspace(String workspaceId) =>
@@ -97,51 +99,100 @@ class WorkspaceMemberDao extends DatabaseAccessor<WorkspaceDatabase>
             ),
           );
 
-  /// Removes [userId] from [workspaceId], along with their repo grants.
-  Future<void> remove(String workspaceId, String userId) async {
-    await (delete(workspaceMemberRepoGrantsTable)..where(
-          (t) => t.workspaceId.equals(workspaceId) & t.userId.equals(userId),
+  /// Removes [userId] from [workspaceId], along with all their ReBAC tuples.
+  Future<void> remove(String workspaceId, String userId) => transaction(() async {
+    await (delete(rebacTuplesTable)..where(
+          (t) =>
+              t.workspaceId.equals(workspaceId) &
+              t.subjectType.equals('user') &
+              t.subjectId.equals(userId) &
+              t.subjectRelation.equals(''),
         ))
         .go();
     await (delete(workspaceMembersTable)..where(
           (t) => t.workspaceId.equals(workspaceId) & t.userId.equals(userId),
         ))
         .go();
-  }
+  });
 
-  /// Per-repo grants of [userId] in [workspaceId].
-  Future<List<WorkspaceMemberRepoGrantsTableData>> getRepoGrants(
+  /// Per-repo ReBAC tuples of [userId] in [workspaceId].
+  Future<List<RebacTuplesTableData>> getRepoGrants(
     String workspaceId,
     String userId,
   ) =>
-      (select(workspaceMemberRepoGrantsTable)..where(
-            (t) => t.workspaceId.equals(workspaceId) & t.userId.equals(userId),
+      (select(rebacTuplesTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) &
+                t.objectType.equals('repo') &
+                t.subjectType.equals('user') &
+                t.subjectId.equals(userId) &
+                t.subjectRelation.equals('') &
+                t.relation.isIn(_repoRelations),
           ))
           .get();
 
-  /// Watches per-repo grants of [userId] in [workspaceId].
-  Stream<List<WorkspaceMemberRepoGrantsTableData>> watchRepoGrants(
+  /// Watches per-repo ReBAC tuples of [userId] in [workspaceId].
+  Stream<List<RebacTuplesTableData>> watchRepoGrants(
     String workspaceId,
     String userId,
   ) =>
-      (select(workspaceMemberRepoGrantsTable)..where(
-            (t) => t.workspaceId.equals(workspaceId) & t.userId.equals(userId),
+      (select(rebacTuplesTable)..where(
+            (t) =>
+                t.workspaceId.equals(workspaceId) &
+                t.objectType.equals('repo') &
+                t.subjectType.equals('user') &
+                t.subjectId.equals(userId) &
+                t.subjectRelation.equals('') &
+                t.relation.isIn(_repoRelations),
           ))
           .watch();
 
-  /// Inserts or updates the grant of the entry's member on its repo: one
-  /// statement on the unique `(userId, repoId)`.
-  Future<void> upsertRepoGrant(WorkspaceMemberRepoGrantsTableCompanion entry) =>
-      into(workspaceMemberRepoGrantsTable).insert(
-        entry,
-        onConflict: DoUpdate(
-          (_) => entry.copyWith(id: const Value.absent()),
-          target: [
-            workspaceMemberRepoGrantsTable.userId,
-            workspaceMemberRepoGrantsTable.repoId,
-          ],
+  /// Atomically sets [userId]'s repo grant level (`read` | `review` | `write`)
+  /// on [repoId] in [workspaceId].
+  Future<void> upsertRepoGrant({
+    required String workspaceId,
+    required String userId,
+    required String repoId,
+    required String level,
+    DateTime? updatedAt,
+  }) => transaction(() async {
+    await (delete(rebacTuplesTable)..where(
+          (t) =>
+              t.workspaceId.equals(workspaceId) &
+              t.objectType.equals('repo') &
+              t.objectId.equals(repoId) &
+              t.subjectType.equals('user') &
+              t.subjectId.equals(userId) &
+              t.subjectRelation.equals('') &
+              t.relation.isIn(_repoRelations),
+        ))
+        .go();
+    await into(rebacTuplesTable).insert(
+      RebacTuplesTableCompanion.insert(
+        workspaceId: workspaceId,
+        objectType: 'repo',
+        objectId: repoId,
+        relation: level,
+        subjectType: 'user',
+        subjectId: userId,
+        subjectRelation: const Value(''),
+        createdAt: Value(updatedAt ?? DateTime.now().toUtc()),
+      ),
+      onConflict: DoUpdate(
+        (_) => RebacTuplesTableCompanion(
+          createdAt: Value(updatedAt ?? DateTime.now().toUtc()),
         ),
-      );
+        target: [
+          rebacTuplesTable.objectType,
+          rebacTuplesTable.objectId,
+          rebacTuplesTable.relation,
+          rebacTuplesTable.subjectType,
+          rebacTuplesTable.subjectId,
+          rebacTuplesTable.subjectRelation,
+        ],
+      ),
+    );
+  });
 
   /// Removes [userId]'s grant on [repoId] in [workspaceId].
   Future<int> removeRepoGrant(
@@ -149,11 +200,15 @@ class WorkspaceMemberDao extends DatabaseAccessor<WorkspaceDatabase>
     String userId,
     String repoId,
   ) =>
-      (delete(workspaceMemberRepoGrantsTable)..where(
+      (delete(rebacTuplesTable)..where(
             (t) =>
                 t.workspaceId.equals(workspaceId) &
-                t.userId.equals(userId) &
-                t.repoId.equals(repoId),
+                t.objectType.equals('repo') &
+                t.objectId.equals(repoId) &
+                t.subjectType.equals('user') &
+                t.subjectId.equals(userId) &
+                t.subjectRelation.equals('') &
+                t.relation.isIn(_repoRelations),
           ))
           .go();
 }

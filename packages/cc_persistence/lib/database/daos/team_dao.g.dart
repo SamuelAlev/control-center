@@ -10,8 +10,8 @@ mixin _$TeamDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $TeamsTableTable get teamsTable => attachedDatabase.teamsTable;
-  $TeamMembersTableTable get teamMembersTable =>
-      attachedDatabase.teamMembersTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   TeamDaoManager get managers => TeamDaoManager(this);
 }
 
@@ -32,9 +32,9 @@ class TeamDaoManager {
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
   $$TeamsTableTableTableManager get teamsTable =>
       $$TeamsTableTableTableManager(_db.attachedDatabase, _db.teamsTable);
-  $$TeamMembersTableTableTableManager get teamMembersTable =>
-      $$TeamMembersTableTableTableManager(
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
         _db.attachedDatabase,
-        _db.teamMembersTable,
+        _db.rebacTuplesTable,
       );
 }

@@ -30,7 +30,30 @@ typedef CodeServerDirtyReporter =
 typedef CodeServerCommandStreamResolver =
     Stream<Map<String, Object?>> Function(String sessionId);
 
+/// One pooled upstream [HttpClient] per [LocalRpcServer] so proxied code-server
+/// asset fetches reuse loopback TCP connections instead of opening and tearing
+/// down a client on every JS/CSS/font file.
+final Expando<HttpClient> _codeServerHttpClients = Expando<HttpClient>(
+  'codeServerHttpClient',
+);
+
 extension _CodeServerMethods on LocalRpcServer {
+  HttpClient get _codeServerHttpClient => _codeServerHttpClients[this] ??=
+      HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10)
+        ..autoUncompress = false
+        ..userAgent = 'control-center-vscode-proxy'
+        ..maxConnectionsPerHost = 16
+        ..idleTimeout = const Duration(seconds: 30);
+
+  void _closeCodeServerResources() {
+    for (final socket in _editorCommandSockets) {
+      socket.destroy();
+    }
+    _editorCommandSockets.clear();
+    _codeServerHttpClients[this]?.close(force: true);
+    _codeServerHttpClients[this] = null;
+  }
   Future<void> _serveCodeServerProxy(HttpRequest request) async {
     final res = request.response;
     final lookup = codeServerLookup;
@@ -211,22 +234,24 @@ extension _CodeServerMethods on LocalRpcServer {
     HttpResponse res,
     Uri target,
   ) async {
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 10)
-      ..autoUncompress = false
-      ..userAgent = 'control-center-vscode-proxy';
+    final client = _codeServerHttpClient;
+    HttpClientRequest? upstreamReq;
     final transfer = _resourceTransfers[request];
     if (transfer != null) {
       unawaited(
         transfer.cancelled.then((_) {
           if (transfer.isCancelled) {
-            client.close(force: true);
+            upstreamReq?.abort();
           }
         }),
       );
     }
     try {
-      final upstreamReq = await client.openUrl(request.method, target);
+      upstreamReq = await client.openUrl(request.method, target);
+      if (transfer?.isCancelled ?? false) {
+        upstreamReq.abort();
+        return;
+      }
       upstreamReq.followRedirects = false;
       request.headers.forEach((name, values) {
         if (_isHopByHopHeader(name) ||
@@ -234,7 +259,7 @@ extension _CodeServerMethods on LocalRpcServer {
             name.startsWith('x-cc-')) {
           return;
         }
-        upstreamReq.headers.set(name, values.join(', '));
+        upstreamReq!.headers.set(name, values.join(', '));
       });
       upstreamReq.headers.set('X-Forwarded-Proto', 'http');
       upstreamReq.headers.set(
@@ -247,6 +272,7 @@ extension _CodeServerMethods on LocalRpcServer {
       final upstream = await upstreamReq.close().timeout(
         const Duration(seconds: 30),
       );
+      upstreamReq = null;
 
       res.statusCode = upstream.statusCode;
       upstream.headers.forEach((name, values) {
@@ -273,8 +299,6 @@ extension _CodeServerMethods on LocalRpcServer {
       }
       _w('VS Code proxy HTTP forward failed for $target: $e');
       await _closeProxy(res, HttpStatus.badGateway);
-    } finally {
-      client.close(force: true);
     }
   }
 

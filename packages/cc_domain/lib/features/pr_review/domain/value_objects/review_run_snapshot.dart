@@ -111,6 +111,90 @@ class ReviewRunStats {
       Object.hash(findingsTotal, resolved, dismissed, stillOpen, newCount);
 }
 
+/// Records a published inline comment on a forge PR so future passes can
+/// deduplicate against it and auto-resolve its thread when fixed.
+class PublishedReviewComment {
+  /// Creates a [PublishedReviewComment].
+  const PublishedReviewComment({
+    required this.fingerprint,
+    this.commentId,
+    this.threadId,
+    this.filePath,
+    this.lineNumber,
+    this.messageId,
+  });
+
+  /// Stable finding fingerprint.
+  final String fingerprint;
+
+  /// Forge inline review comment numeric id, when returned by the forge.
+  final int? commentId;
+
+  /// Forge GraphQL review thread node id, when available.
+  final String? threadId;
+
+  /// Anchored repository-relative file path.
+  final String? filePath;
+
+  /// Anchored line number.
+  final int? lineNumber;
+
+  /// Local `review_node` message id.
+  final String? messageId;
+
+  /// Builds from a stored JSON map, or returns null when invalid.
+  static PublishedReviewComment? fromJson(Map<String, dynamic>? json) {
+    if (json == null) {
+      return null;
+    }
+    final fp = json['fingerprint'];
+    if (fp is! String || fp.isEmpty) {
+      return null;
+    }
+    return PublishedReviewComment(
+      fingerprint: fp,
+      commentId: (json['commentId'] as num?)?.toInt(),
+      threadId: json['threadId'] is String ? json['threadId'] as String : null,
+      filePath: json['filePath'] is String ? json['filePath'] as String : null,
+      lineNumber: (json['lineNumber'] as num?)?.toInt(),
+      messageId:
+          json['messageId'] is String ? json['messageId'] as String : null,
+    );
+  }
+
+  /// Serializes to JSON.
+  Map<String, dynamic> toJson() => {
+    'fingerprint': fingerprint,
+    if (commentId != null) 'commentId': commentId,
+    if (threadId != null) 'threadId': threadId,
+    if (filePath != null) 'filePath': filePath,
+    if (lineNumber != null) 'lineNumber': lineNumber,
+    if (messageId != null) 'messageId': messageId,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PublishedReviewComment &&
+          runtimeType == other.runtimeType &&
+          fingerprint == other.fingerprint &&
+          commentId == other.commentId &&
+          threadId == other.threadId &&
+          filePath == other.filePath &&
+          lineNumber == other.lineNumber &&
+          messageId == other.messageId;
+
+  @override
+  int get hashCode => Object.hash(
+    fingerprint,
+    commentId,
+    threadId,
+    filePath,
+    lineNumber,
+    messageId,
+  );
+}
+
 /// A finalized review pass.
 class ReviewRunSnapshot {
   /// Creates a [ReviewRunSnapshot].
@@ -124,6 +208,7 @@ class ReviewRunSnapshot {
     this.verdict,
     this.fingerprints = const [],
     this.stats = const ReviewRunStats(),
+    this.publishedComments = const [],
   });
 
   /// Row id.
@@ -152,6 +237,9 @@ class ReviewRunSnapshot {
 
   /// The pass's counts.
   final ReviewRunStats stats;
+
+  /// Inline comments published to the forge during or after this pass.
+  final List<PublishedReviewComment> publishedComments;
 
   /// Fingerprints the pass left outstanding — the input to the next delta.
   List<FindingFingerprint> get openFingerprints => [

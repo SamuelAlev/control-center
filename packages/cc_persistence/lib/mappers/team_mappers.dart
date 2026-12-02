@@ -29,20 +29,28 @@ Team teamFromRow(TeamsTableData row) {
   );
 }
 
-/// Converts a [TeamMember] entity to a Drift companion for persistence.
-TeamMembersTableCompanion teamMemberToCompanion(TeamMember m) {
-  return TeamMembersTableCompanion(
-    teamId: Value(m.teamId),
-    agentId: Value(m.agentId),
-    role: Value(m.role.toStorageString()),
+/// Converts a [TeamMember] entity to a ReBAC tuple companion.
+RebacTuplesTableCompanion teamMemberToTupleCompanion(
+  String workspaceId,
+  TeamMember m, {
+  String subjectType = 'agent',
+}) {
+  return RebacTuplesTableCompanion(
+    workspaceId: Value(workspaceId),
+    objectType: const Value('team'),
+    objectId: Value(m.teamId),
+    relation: Value(m.role.toStorageString()),
+    subjectType: Value(subjectType),
+    subjectId: Value(m.agentId),
+    subjectRelation: const Value(''),
   );
 }
 
-/// Reconstructs a [TeamMember] from a database row.
-TeamMember teamMemberFromRow(TeamMembersTableData row) {
+/// Reconstructs a [TeamMember] from a ReBAC tuple row.
+TeamMember teamMemberFromTuple(RebacTuplesTableData row) {
   return TeamMember(
-    teamId: row.teamId,
-    agentId: row.agentId,
-    role: TeamMemberRole.fromString(row.role),
+    teamId: row.objectId,
+    agentId: row.subjectId,
+    role: TeamMemberRole.fromString(row.relation),
   );
 }

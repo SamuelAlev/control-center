@@ -2,7 +2,7 @@
 title: Conversar com um agente
 description: Crie um espaço com um agente, envie-lhe trabalho, oriente-o a meio de uma execução e pare-o.
 slug: pt-PT/manual/guias/conversar-com-agente
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Este guia mostra-lhe como trabalhar com um agente num espaço.
@@ -128,7 +128,7 @@ comportamento da conversa:
 
 | Comando        | O que faz                                                                                                                            |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Coloca o espaço em modo plano. Um `/plan` isolado apenas ativa o modo; `/plan <request>` ativa-o e envia o resto como a sua mensagem |
+| `/plan`        | Coloca a conversa em modo plano. Um `/plan` isolado apenas ativa o modo; `/plan <request>` ativa-o e envia o resto como a sua mensagem |
 | `/goal <text>` | Inicia um objetivo durável em que o agente continua a trabalhar até ser verificado como concluído ([Perseguir um objetivo](/pt-PT/manual/guias/perseguir-objetivo/)) |
 | `/loop <text>` | Desperta o agente com o texto de vez em quando, a um intervalo ou ao seu próprio ritmo ([Programações e despertares](/pt-PT/manual/guias/programacoes-despertares/)) |
 | `/schedule <when> <text>` | Desperta o agente mais tarde, uma única vez ou com um cron |
@@ -156,13 +156,13 @@ O compositor não tem esse âmbito: pode invocar a skill de qualquer repo nomean
 
 O `/compact` e o `/todo` são intercetados pelo cliente e nunca são persistidos como
 mensagens — uma linha `/compact` na transcrição faria o corte da compactação
-seguinte recuar um turno. O `/plan` alterna o modo guardado do espaço em vez de
+seguinte recuar um turno. O `/plan` alterna o modo guardado da conversa em vez de
 viajar como texto. Por isso, nenhum dos três é «uma mensagem que envia ao agente»;
 não conte com eles no histórico.
 
 ## Pedir primeiro um plano
 
-Antes de uma alteração complexa, coloque o espaço em modo plano com `/plan`, com a
+Antes de uma alteração complexa, coloque a conversa em modo plano com `/plan`, com a
 lista pendente de modos na barra de ferramentas do compositor ou com Shift+Tab. O
 agente investiga então só de leitura e apresenta um plano tipado que aprova antes
 de começar qualquer trabalho. Consulte

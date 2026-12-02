@@ -56,6 +56,8 @@ import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_storage_state.dart';
 import 'package:cc_domain/features/calendar/domain/repositories/calendar_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/agent_goal_run_repository.dart';
+import 'package:cc_domain/features/documents/domain/repositories/document_repository.dart';
+import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/environments/domain/ports/environment_port.dart';
 import 'package:cc_domain/features/governance/domain/repositories/approval_repository.dart';
 import 'package:cc_domain/features/governance/domain/repositories/goal_repository.dart';
@@ -83,6 +85,7 @@ import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repo
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/space_stack_port.dart';
@@ -114,7 +117,6 @@ import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_s
 import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
 import 'package:cc_domain/features/plan_studio/domain/entities/playbook.dart';
 import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
-import 'package:cc_domain/features/pr_review/domain/entities/github_profile_activity.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
@@ -182,12 +184,14 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart';
 import 'package:cc_server_core/src/catalog/code_server_file_ops.dart';
 import 'package:cc_server_core/src/catalog/conversation_scope.dart';
 import 'package:cc_server_core/src/catalog/demo_review_ops.dart';
+import 'package:cc_server_core/src/catalog/document_ops.dart';
 import 'package:cc_server_core/src/catalog/editor_layout_cache_ops.dart';
 import 'package:cc_server_core/src/catalog/environment_ops.dart';
 import 'package:cc_server_core/src/catalog/file_discard_ops.dart';
 import 'package:cc_server_core/src/catalog/granted_repos.dart';
 import 'package:cc_server_core/src/catalog/meeting_ops.dart';
 import 'package:cc_server_core/src/catalog/meeting_wire.dart';
+import 'package:cc_server_core/src/catalog/member_removal_ops.dart';
 import 'package:cc_server_core/src/catalog/memory_ops.dart';
 import 'package:cc_server_core/src/catalog/mobile_space_ops.dart';
 import 'package:cc_server_core/src/catalog/model_control_ops.dart';
@@ -204,6 +208,7 @@ import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_repo_visibility.dart';
 import 'package:cc_server_core/src/catalog/pr_review_ops.dart';
 import 'package:cc_server_core/src/catalog/presence_visibility.dart';
+import 'package:cc_server_core/src/catalog/rebac_ops.dart';
 import 'package:cc_server_core/src/catalog/reemit_on.dart';
 import 'package:cc_server_core/src/catalog/repo_forge_read.dart';
 import 'package:cc_server_core/src/catalog/repo_link_ops.dart';
@@ -217,6 +222,7 @@ import 'package:cc_server_core/src/catalog/space_stack_ops.dart';
 import 'package:cc_server_core/src/catalog/steering_force_ops.dart';
 import 'package:cc_server_core/src/catalog/terminal_port_ops.dart';
 import 'package:cc_server_core/src/catalog/terminal_watch_queries.dart';
+import 'package:cc_server_core/src/catalog/ticket_collaborator_access.dart';
 import 'package:cc_server_core/src/catalog/user_profile_ops.dart';
 import 'package:cc_server_core/src/catalog/workspace_settings_ops.dart';
 import 'package:cc_server_core/src/catalog/worktree_branch_ops.dart';
@@ -997,6 +1003,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // empty rather than half-wired). Workspace-scoped through the repository,
   // which requires `workspaceId` on every read.
   WorkProductRepository? workProductRepository,
+  DocumentService? documentService,
+  DocumentRepository? documentRepository,
+  required RebacRepository rebacRepository,
+  required RebacEngine rebacEngine,
   Future<void> Function(
     String workspaceId,
     String orchestrationId,
@@ -1104,14 +1114,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // host that owns the GitHub PR client. Declares `prPublish`, so the guardrail
   // chokepoint gates it like any mutating action.
   //
-  // Takes the caller: a person pressing the button publishes the review under
-  // their own GitHub account. The agent-side auto-publish reaches the port
-  // directly with no user and stays on the server's app identity.
+  // Takes the caller: the review goes out as the bot, bounded by and
+  // attributed to the person who pressed the button. The agent-side
+  // auto-publish reaches the port directly with no user.
   Future<Map<String, dynamic>> Function({
     required String workspaceId,
     required String spaceId,
     required String selection,
-    required bool approveOnShip,
     required String userId,
   })?
   publishReview,
@@ -1240,6 +1249,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     watch: (ws, user) =>
         prRepoVisibility?.watch(ws, user) ?? Stream.value(RepoVisibility.empty),
     spaceRead: spaceRepoAccess,
+    rebacChanges: rebacRepository.watchChanges,
   );
 
   /// An indexed point lookup, NOT a materialize-then-scan.
@@ -1845,6 +1855,110 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       );
     }
     await prData.requireSpace(ws, user, spaceId);
+  }
+
+  // One of the space's own permissions: reading a space (`view`) is not
+  // posting to it (`post`), handing it to someone (`share`) or removing it
+  // (`delete`).
+  //
+  // Posting is also reading, so it passes the whole space gate first.
+  // Managing is not: a workspace admin may hand over or remove a private
+  // space they cannot read (the schema gives them `share` and `delete`, not
+  // `view`), and neither op returns the space's content.
+  Future<void> assertSpacePermission(
+    String ws,
+    String spaceId,
+    String user,
+    String permission,
+  ) async {
+    if (permission == 'share' || permission == 'delete') {
+      if (!await spaceInWorkspace(ws, spaceId)) {
+        throw const WorkspaceMismatchException(
+          'Space belongs to a different workspace',
+        );
+      }
+    } else {
+      await assertSpaceOwned(ws, spaceId, user);
+    }
+    await spaceRepoAccess.requirePermission(ws, user, spaceId, permission);
+  }
+
+  // Who is on a team decides what its members reach (anything shared with
+  // `team#member`), so changing a team is its manager's or an admin's.
+  Future<void> requireTeamManage(String ws, String teamId, String user) async {
+    if (!await rebacEngine.check(
+      ws,
+      RebacSubject.user(user),
+      RebacObject(type: 'team', id: teamId),
+      'manage',
+    )) {
+      throw const AuthException('Only a team manager can change this team.');
+    }
+  }
+
+  // One meeting's live rows, for as long as [ctx]'s person may open the
+  // meeting: checked when the watch opens and again whenever a grant moves.
+  Stream<Map<String, dynamic>> watchMeeting(
+    WatchQueryContext ctx,
+    Stream<Map<String, dynamic>> Function(String meetingId) rows,
+  ) {
+    final meetingId = ctx.args['meeting_id'] as String?;
+    if (meetingId == null) {
+      throw const NotFoundException('Missing meeting_id');
+    }
+    final ws = ctx.workspaceId!;
+    return reemitOn(rows(meetingId), rebacRepository.watchChanges(ws)).asyncMap(
+      (frame) async {
+        if (!await rebacEngine.check(
+          ws,
+          RebacSubject.user(ctx.userId),
+          RebacObject.meeting(meetingId),
+          'view',
+        )) {
+          throw const AuthException('Permission denied for this meeting.');
+        }
+        return frame;
+      },
+    );
+  }
+
+  // Per-meeting totals, without the meetings the caller may not open.
+  Stream<Map<String, T>> visibleMeetingTotals<T>(
+    String ws,
+    String userId,
+    Stream<Map<String, T>> totals,
+  ) {
+    return reemitOn(totals, rebacRepository.watchChanges(ws)).asyncMap((
+      all,
+    ) async {
+      if (all.isEmpty) {
+        return all;
+      }
+      final visible = await rebacEngine.listAccessibleIds(
+        ws,
+        RebacSubject.user(userId),
+        'meeting',
+        'view',
+        candidateIds: all.keys.toList(),
+      );
+      return {
+        for (final e in all.entries)
+          if (visible.contains(e.key)) e.key: e.value,
+      };
+    });
+  }
+
+  // Putting an agent to work needs `run` on it: a private agent is its
+  // owner's (and the admins'), not something to seat by knowing its id.
+  Future<void> requireAgentRun(String ws, String agentId, String user) async {
+    if (!await rebacEngine.check(
+      ws,
+      RebacSubject.user(user),
+      RebacObject.agent(agentId),
+      'run',
+    )) {
+      throw const AuthException('You cannot run this agent.');
+    }
   }
 
   // Steering a live run that acts for someone else needs the write grant.
@@ -3173,45 +3287,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           return {'ok': true};
         },
       ),
-      // Remove a member (their repo grants go with them). Admin-gated; the
-      // owner cannot be removed. Denial of further access is immediate: the
-      // role gate re-resolves membership on every op.
-      RepoOp(
-        name: 'members.remove',
-        kind: RepoOpKind.mutate,
-        requiredArgs: ['user_id'],
-        minRole: WorkspaceRole.admin,
-        handler: (ctx) async {
-          final workspaceId = ctx.workspaceId!;
-          final targetUserId = ctx.args['user_id'] as String;
-          final target = await identityMembers.getMember(
-            workspaceId,
-            targetUserId,
-          );
-          if (target == null) {
-            throw const NotFoundException('Member not found');
-          }
-          if (target.role == WorkspaceRole.owner) {
-            throw const AuthException('The workspace owner cannot be removed');
-          }
-          // Same peer-admin protection as `members.setRole`: removing a
-          // fellow admin is governance, not housekeeping.
-          if (target.role == WorkspaceRole.admin &&
-              ctx.role != WorkspaceRole.owner) {
-            throw const AuthException(
-              'Removing an admin requires the workspace owner',
-            );
-          }
-          await identityMembers.remove(workspaceId, targetUserId);
-          eventBus?.publish(
-            WorkspaceMemberRemoved(
-              workspaceId: workspaceId,
-              userId: targetUserId,
-              occurredAt: DateTime.now(),
-            ),
-          );
-          return {'ok': true};
-        },
+      ...buildMemberRemovalOps(
+        members: identityMembers,
+        documents: documentService,
+        eventBus: eventBus,
       ),
       // Transfer workspace ownership to an existing ADMIN. Owner-only — SCIM
       // deprovisioning refuses to remove an owner with "transfer ownership
@@ -3693,10 +3772,21 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           ticketId,
           ctx.workspaceId!,
         );
-        await ticketRepository.addCollaborator(
-          ctx.workspaceId!,
-          collaboratorFromWire(ctx.args.cast<String, dynamic>()),
+        await requireTicketCollaboratorChange(
+          rebacEngine,
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          ticketId: ticketId,
         );
+        final collaborator = ticketCollaboratorFromArgs(
+          ctx.args.cast<String, dynamic>(),
+        );
+        await validateTicketCollaborator(
+          rebacEngine,
+          ctx.workspaceId!,
+          collaborator,
+        );
+        await ticketRepository.addCollaborator(ctx.workspaceId!, collaborator);
         return {'ok': true};
       },
     ),
@@ -3710,6 +3800,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           ticketRepository,
           ticketId,
           ctx.workspaceId!,
+        );
+        await requireTicketCollaboratorChange(
+          rebacEngine,
+          workspaceId: ctx.workspaceId!,
+          userId: ctx.userId,
+          ticketId: ticketId,
         );
         await ticketRepository.removeCollaborator(
           ctx.workspaceId!,
@@ -3842,6 +3938,14 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Agent belongs to a different workspace',
           );
         }
+        if (!await rebacEngine.check(
+          ctx.workspaceId!,
+          RebacSubject.user(ctx.userId),
+          RebacObject.agent(agent.id),
+          'view',
+        )) {
+          return const {'agent': null};
+        }
         return {'agent': agentToWire(agent)};
       },
     ),
@@ -3854,6 +3958,15 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           ctx.workspaceId!,
           ctx.args['name'] as String,
         );
+        if (agent != null &&
+            !await rebacEngine.check(
+              ctx.workspaceId!,
+              RebacSubject.user(ctx.userId),
+              RebacObject.agent(agent.id),
+              'view',
+            )) {
+          return const {'agent': null};
+        }
         return {'agent': agent == null ? null : agentToWire(agent)};
       },
     ),
@@ -3881,6 +3994,14 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Create agents via agents.create — agents.upsert updates an '
             'existing row only.',
           );
+        }
+        if (!await rebacEngine.check(
+          ctx.workspaceId!,
+          RebacSubject.user(ctx.userId),
+          RebacObject.agent(agent.id),
+          'manage',
+        )) {
+          throw const AuthException('Permission denied to manage this agent.');
         }
         // The agent file's directory is the agent's writable working
         // directory, so it moves only to the file the server keeps for the
@@ -3912,6 +4033,14 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           throw const WorkspaceMismatchException(
             'Agent belongs to a different workspace',
           );
+        }
+        if (!await rebacEngine.check(
+          ctx.workspaceId!,
+          RebacSubject.user(ctx.userId),
+          RebacObject.agent(id),
+          'manage',
+        )) {
+          throw const AuthException('Permission denied to manage this agent.');
         }
         await agentRepository.delete(ctx.workspaceId!, id);
         return {'ok': true};
@@ -4514,6 +4643,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'ahead': grouped.ahead,
             'behind': grouped.behind,
             'aheadOfBase': grouped.aheadOfBase,
+            'branch': grouped.branch,
           };
         },
       ),
@@ -5611,7 +5741,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         return {
           'spaces': [
             for (final s in spaces)
-              if (!hidden.contains(s.id)) spaceToWire(s),
+              if (!s.isHidden && !hidden.contains(s.id)) spaceToWire(s),
           ],
         };
       },
@@ -5685,7 +5815,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id', 'content'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'post',
+        );
         // Attribution is stamped server-side. Human messages are authored as
         // the session's USER (not its device: three devices, one author).
         //
@@ -5785,6 +5920,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           // message must live in a conversation OF THIS space, and that
           // conversation must itself be unanchored — threads never nest.
           final anchorMessageId = ctx.args['anchor_message_id'];
+          // The mode the caller names. Without one a thread works under the
+          // conversation it hangs off (a thread in a review stays read-only)
+          // and any other conversation starts in chat.
+          final modeArg = ctx.args['mode'];
+          var mode = modeArg is String ? _modeNamed(modeArg) : Mode.chat;
           if (anchorMessageId is String) {
             final anchor = await messagingRepository.getMessageById(
               ctx.workspaceId!,
@@ -5807,15 +5947,39 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             if (parent.anchorMessageId != null) {
               throw const ValidationException('Threads cannot nest.');
             }
+            if (modeArg is! String) {
+              mode = parent.mode;
+            }
           }
           final conv = await conversationRepository.create(
             workspaceId: ctx.workspaceId!,
             spaceId: spaceId,
             title: ctx.args['title'] as String,
+            mode: mode,
             anchorMessageId: anchorMessageId is String ? anchorMessageId : null,
             createdByPrincipalId: ctx.userId,
           );
           return {'conversation': conversationToWire(conv)};
+        },
+      ),
+      RepoOp(
+        name: 'conversation.setMode',
+        kind: RepoOpKind.mutate,
+        requiredArgs: ['conversation_id', 'mode'],
+        handler: (ctx) async {
+          final conversationId = ctx.args['conversation_id'] as String;
+          // Scope-load the conversation (bound workspace, its space's gate).
+          await assertConversationOwned(
+            ctx.workspaceId!,
+            conversationId,
+            ctx.userId,
+          );
+          await conversationRepository.setMode(
+            workspaceId: ctx.workspaceId!,
+            conversationId: conversationId,
+            mode: _modeNamed(ctx.args['mode'] as String),
+          );
+          return {'ok': true};
         },
       ),
       RepoOp(
@@ -5970,27 +6134,22 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       },
     ),
     RepoOp(
-      name: 'messaging.setSpaceMode',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['space_id', 'mode'],
-      handler: (ctx) async {
-        final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
-        await messagingRepository.setSpaceMode(
-          ctx.workspaceId!,
-          spaceId,
-          Mode.fromDbValue(ctx.args['mode'] as String),
-        );
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
       name: 'messaging.addParticipant',
       kind: RepoOpKind.mutate,
       requiredArgs: ['space_id', 'agent_id'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'post',
+        );
+        await requireAgentRun(
+          ctx.workspaceId!,
+          ctx.args['agent_id'] as String,
+          ctx.userId,
+        );
         await messagingRepository.addParticipant(
           ctx.workspaceId!,
           spaceId,
@@ -6197,6 +6356,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       ...buildMobileSpaceOps(
         messaging: messagingRepository,
         members: identityMembers,
+        requireShare: (workspaceId, userId, spaceId) =>
+            assertSpacePermission(workspaceId, spaceId, userId, 'share'),
       ),
     // Opening a DM, creating a group, deleting/clearing a space and removing
     // a participant are pure persistence — they need no dispatch engine — so
@@ -6225,8 +6386,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         // operation. A space created without the event never provisions its
         // checkout: the room sits behind the "preparing workspace" gate forever
         // and the composer's sends stay parked.
-        final space =
-            await SpaceFactory(
+        for (final agentId in (ctx.args['agent_ids'] as List).cast<String>()) {
+          await requireAgentRun(ctx.workspaceId!, agentId, ctx.userId);
+        }
+        final isPrivate = ctx.args['is_private'] == true;
+        Future<Space> createSpace() =>
+            SpaceFactory(
               repository: messagingRepository,
               eventBus: eventBus,
             ).create(
@@ -6245,7 +6410,23 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               // keyed by repo id. Absent → the repo's own default branch.
               repoBranches: (ctx.args['repo_branches'] as Map?)
                   ?.cast<String, String>(),
+              isHidden: ctx.args['is_hidden'] == true,
             );
+        // One unit with the row: a private space is never, not even for the
+        // length of a second write, listed to the whole workspace, and a
+        // failure leaves no public space behind.
+        final space = !isPrivate
+            ? await createSpace()
+            : await rebacRepository.transaction(ctx.workspaceId!, () async {
+                final created = await createSpace();
+                await rebacRepository.deleteTuple(
+                  ctx.workspaceId!,
+                  RebacObject.space(created.id),
+                  'editor',
+                  RebacSubject.workspaceMembers(ctx.workspaceId!),
+                );
+                return created;
+              });
         return {'space': spaceToWire(space)};
       },
     ),
@@ -6255,7 +6436,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'delete',
+        );
         await messagingRepository.deleteSpace(ctx.workspaceId!, spaceId);
         // Mirror MessagingService.deleteSpace: let listeners (e.g. worktree
         // GC) tear down per-conversation resources.
@@ -6275,7 +6461,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'post',
+        );
         await messagingRepository.archiveSpace(ctx.workspaceId!, spaceId);
         // Deliberately no SpaceDeleted: archiving is a reversible hide, so
         // nothing (worktree GC, retention sweeps) may tear the space's
@@ -6297,7 +6488,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'post',
+        );
         await messagingRepository.unarchiveSpace(ctx.workspaceId!, spaceId);
         return {'ok': true};
       },
@@ -6308,7 +6504,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id', 'name'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'post',
+        );
         await messagingRepository.updateSpaceName(
           ctx.workspaceId!,
           spaceId,
@@ -6388,7 +6589,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'delete',
+        );
         await messagingRepository.clearSpaceMessages(ctx.workspaceId!, spaceId);
         return {'ok': true};
       },
@@ -6399,11 +6605,35 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       requiredArgs: ['space_id', 'agent_id'],
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
-        await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await assertSpacePermission(
+          ctx.workspaceId!,
+          spaceId,
+          ctx.userId,
+          'post',
+        );
+        final principalId = ctx.args['agent_id'] as String;
+        // An agent's seat goes with `post`. A person's seat is their access:
+        // taking someone else's away is sharing in reverse.
+        if (principalId != ctx.userId) {
+          final seats = await rebacRepository.tuplesForObject(
+            ctx.workspaceId!,
+            RebacObject.space(spaceId),
+          );
+          if (seats.any(
+            (t) => t.subject.type == 'user' && t.subject.id == principalId,
+          )) {
+            await spaceRepoAccess.requirePermission(
+              ctx.workspaceId!,
+              ctx.userId,
+              spaceId,
+              'share',
+            );
+          }
+        }
         await messagingRepository.removeParticipant(
           ctx.workspaceId!,
           spaceId,
-          ctx.args['agent_id'] as String,
+          principalId,
         );
         return {'ok': true};
       },
@@ -6563,7 +6793,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         requiredArgs: ['space_id', 'content'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await assertSpacePermission(
+            ctx.workspaceId!,
+            spaceId,
+            ctx.userId,
+            'post',
+          );
           final metadata = ctx.args['metadata'];
           await claimMessageFiles(ctx, metadata);
           await dispatch.sendUserMessage(
@@ -6584,7 +6819,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         requiredArgs: ['space_id', 'agent_id'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await assertSpacePermission(
+            ctx.workspaceId!,
+            spaceId,
+            ctx.userId,
+            'post',
+          );
+          await requireAgentRun(
+            ctx.workspaceId!,
+            ctx.args['agent_id'] as String,
+            ctx.userId,
+          );
           await dispatch.addAgentToSpace(
             ctx.workspaceId!,
             spaceId,
@@ -6600,7 +6845,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         requiredArgs: ['space_id', 'content'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await assertSpacePermission(
+            ctx.workspaceId!,
+            spaceId,
+            ctx.userId,
+            'post',
+          );
           await claimMessageFiles(ctx, ctx.args['metadata']);
           await dispatch.sendAndDispatch(
             ctx.workspaceId!,
@@ -6631,7 +6881,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         repoAccessVia: reposExposedBySpaceArg,
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await assertSpacePermission(
+            ctx.workspaceId!,
+            spaceId,
+            ctx.userId,
+            'post',
+          );
+          await requireAgentRun(
+            ctx.workspaceId!,
+            ctx.args['agent_id'] as String,
+            ctx.userId,
+          );
           final goal = await startPersonGoalIfAsked(
             ctx,
             command: personGoalCommand,
@@ -6845,19 +7105,21 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                   senderUserId: ctx.userId,
                   attachments: attachments,
                 )
-              : await queue.enqueue(
-                  workspaceId: ctx.workspaceId!,
-                  spaceId: spaceId,
-                  conversationId: conversationId,
-                  content: ctx.args['message'] as String,
-                  senderUserId: ctx.userId, // identity, never a client arg
-                  writerMayDirect: mayDirect,
-                  attachments: attachments,
-                ).then(
-                  (r) => r == null
-                      ? null
-                      : (messageId: r.messageId, steerable: r.steerable),
-                );
+              : await queue
+                    .enqueue(
+                      workspaceId: ctx.workspaceId!,
+                      spaceId: spaceId,
+                      conversationId: conversationId,
+                      content: ctx.args['message'] as String,
+                      senderUserId: ctx.userId, // identity, never a client arg
+                      writerMayDirect: mayDirect,
+                      attachments: attachments,
+                    )
+                    .then(
+                      (r) => r == null
+                          ? null
+                          : (messageId: r.messageId, steerable: r.steerable),
+                    );
           if (result == null) {
             // No run is live: nothing to steer. The client treats this as
             // "fall through to a normal send".
@@ -7015,7 +7277,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         requiredArgs: ['agent_id', 'prompt', 'space_id'],
         handler: (ctx) async {
           final spaceId = ctx.args['space_id'] as String;
-          await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await assertSpacePermission(
+            ctx.workspaceId!,
+            spaceId,
+            ctx.userId,
+            'post',
+          );
+          await requireAgentRun(
+            ctx.workspaceId!,
+            ctx.args['agent_id'] as String,
+            ctx.userId,
+          );
           final conversationId = ctx.args['conversation_id'];
           await reviewDispatcher(
             workspaceId: ctx.workspaceId!,
@@ -9018,7 +9290,26 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Team belongs to a different workspace',
           );
         }
-        await teamRepository.insertTeam(team);
+        if (await teamRepository.getTeam(ctx.workspaceId!, team.id) != null) {
+          // Never a second insert over a team somebody else manages.
+          throw const ValidationException('A team with this id exists.');
+        }
+        Future<void> insert() async {
+          await teamRepository.insertTeam(team);
+          // Whoever made the team runs it.
+          await rebacRepository.writeTuple(
+            RebacTuple(
+              workspaceId: ctx.workspaceId!,
+              object: RebacObject(type: 'team', id: team.id),
+              relation: 'manager',
+              subject: RebacSubject.user(ctx.userId),
+              grantedBy: ctx.userId,
+              createdAt: DateTime.now().toUtc(),
+            ),
+          );
+        }
+
+        await rebacRepository.transaction(ctx.workspaceId!, insert);
         return {'ok': true};
       },
     ),
@@ -9046,6 +9337,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Team belongs to a different workspace',
           );
         }
+        if (existing == null) {
+          throw const NotFoundException('Team not found');
+        }
+        await requireTeamManage(ctx.workspaceId!, team.id, ctx.userId);
         await teamRepository.updateTeam(team);
         return {'ok': true};
       },
@@ -9063,6 +9358,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Team belongs to a different workspace',
           );
         }
+        await requireTeamManage(ctx.workspaceId!, id, ctx.userId);
         await teamRepository.deleteTeam(ctx.workspaceId!, id);
         return {'ok': true};
       },
@@ -9116,6 +9412,11 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Team belongs to a different workspace',
           );
         }
+        await requireTeamManage(ctx.workspaceId!, member.teamId, ctx.userId);
+        if (await agentRepository.getById(ctx.workspaceId!, member.agentId) ==
+            null) {
+          throw const ValidationException('Agent not found in workspace.');
+        }
         await teamRepository.addMember(ctx.workspaceId!, member);
         return {'ok': true};
       },
@@ -9132,6 +9433,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             'Team belongs to a different workspace',
           );
         }
+        await requireTeamManage(ctx.workspaceId!, teamId, ctx.userId);
         await teamRepository.removeMember(
           ctx.workspaceId!,
           teamId,
@@ -9358,6 +9660,16 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       meetingRecording: meetingRecording,
       demoMeeting: demoMeeting,
       dictationService: dictationService,
+      rebac: rebacEngine,
+      rebacRepository: rebacRepository,
+    ),
+    if (documentService != null)
+      ...buildDocumentOps(service: documentService, blobStore: blobStore),
+    ...buildRebacOps(
+      rebac: rebacEngine,
+      rebacRepository: rebacRepository,
+      documentRepository: documentRepository,
+      eventBus: eventBus,
     ),
     ...buildDemoReviewOps(demoReview),
     // READ surface only. Every read sources `ctx.workspaceId!` (the bound
@@ -9371,7 +9683,23 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       kind: RepoOpKind.read,
       handler: (ctx) async {
         final accounts = await calendarRepository.getAccounts(ctx.workspaceId!);
-        return {'accounts': accounts.map(calendarAccountToWire).toList()};
+        if (accounts.isEmpty) {
+          return const {'accounts': <Map<String, dynamic>>[]};
+        }
+        final allowed = await rebacEngine.listAccessibleIds(
+          ctx.workspaceId!,
+          RebacSubject.user(ctx.userId),
+          'calendar_account',
+          'view',
+          candidateIds: [for (final a in accounts) a.id],
+        );
+        return {
+          'accounts': [
+            for (final a in accounts)
+              if (allowed.contains(a.id) || a.userId.isEmpty)
+                calendarAccountToWire(a),
+          ],
+        };
       },
     ),
     RepoOp(
@@ -9462,9 +9790,20 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         kind: RepoOpKind.mutate,
         requiredArgs: ['account_id'],
         handler: (ctx) async {
+          final accountId = ctx.args['account_id'] as String;
+          if (!await rebacEngine.check(
+            ctx.workspaceId!,
+            RebacSubject.user(ctx.userId),
+            RebacObject.calendarAccount(accountId),
+            'write',
+          )) {
+            throw const AuthException(
+              'Permission denied to disconnect this calendar account.',
+            );
+          }
           await calendarAccounts.disconnect(
             workspaceId: ctx.workspaceId!,
-            accountId: ctx.args['account_id'] as String,
+            accountId: accountId,
             userId: ctx.userId,
           );
           return {'ok': true};
@@ -9873,10 +10212,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       handler: (ctx) async {
         final read = githubRead;
         if (read == null) {
-          return {
-            'metrics': GitHubProfileActivity.empty.metrics.toWire(),
-            'repos': <Map<String, dynamic>>[],
-          };
+          return {'repos': <Map<String, dynamic>>[]};
         }
         // Only the repos the caller may see feed their profile: another
         // member's view of the workspace never widens theirs.
@@ -9950,7 +10286,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           force: force,
         );
         return {
-          'metrics': activity.metrics.toWire(),
           'repos': [
             for (final group in activity.repos)
               {
@@ -11078,7 +11413,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             workspaceId: ctx.workspaceId!,
             spaceId: ctx.args['space_id'] as String,
             selection: selection is String ? selection : 'consensus',
-            approveOnShip: ctx.args['approve_on_ship'] == true,
             userId: ctx.userId,
           );
         },
@@ -12536,9 +12870,31 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       ),
     WatchQuery(
       name: 'agents.watchForWorkspace',
-      handler: (ctx) => agentRepository
-          .watchByWorkspace(ctx.workspaceId!)
-          .map((list) => {'agents': list.map(agentToWire).toList()}),
+      handler: (ctx) {
+        final ws = ctx.workspaceId!;
+        final source = reemitOn(
+          agentRepository.watchByWorkspace(ws),
+          rebacRepository.watchChanges(ws),
+        );
+        return source.asyncMap((list) async {
+          if (list.isEmpty) {
+            return {'agents': list.map(agentToWire).toList()};
+          }
+          final allowed = await rebacEngine.listAccessibleIds(
+            ws,
+            RebacSubject.user(ctx.userId),
+            'agent',
+            'view',
+            candidateIds: [for (final a in list) a.id],
+          );
+          return {
+            'agents': [
+              for (final a in list)
+                if (allowed.contains(a.id)) agentToWire(a),
+            ],
+          };
+        });
+      },
     ),
     // The dashboard's global all-agents view — membership-scoped via
     // [visibleRows]: "all" is all workspaces the SUBSCRIBER belongs to; a
@@ -12546,11 +12902,38 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     WatchQuery(
       name: 'agents.watchAll',
       workspaceScoped: false,
-      handler: (ctx) => visibleRows(
-        ctx,
-        agentRepository.watchAll(),
-        (a) => a.workspaceId,
-      ).map((list) => {'agents': list.map(agentToWire).toList()}),
+      handler: (ctx) =>
+          visibleRows(
+            ctx,
+            agentRepository.watchAll(),
+            (a) => a.workspaceId,
+          ).asyncMap((list) async {
+            if (list.isEmpty) {
+              return {'agents': list.map(agentToWire).toList()};
+            }
+            final actor = RebacSubject.user(ctx.userId);
+            final byWs = <String, List<String>>{};
+            for (final a in list) {
+              byWs.putIfAbsent(a.workspaceId, () => []).add(a.id);
+            }
+            final allowedByWs = <String, Set<String>>{};
+            for (final entry in byWs.entries) {
+              allowedByWs[entry.key] = await rebacEngine.listAccessibleIds(
+                entry.key,
+                actor,
+                'agent',
+                'view',
+                candidateIds: entry.value,
+              );
+            }
+            return {
+              'agents': [
+                for (final a in list)
+                  if (allowedByWs[a.workspaceId]?.contains(a.id) ?? false)
+                    agentToWire(a),
+              ],
+            };
+          }),
     ),
     // A workspace's repos, in the operator's manual order, narrowed to the
     // caller's grants (admins: all), live, each with the reason its path is
@@ -13200,25 +13583,44 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     ),
     WatchQuery(
       name: 'meeting.watchByWorkspace',
-      handler: (ctx) => meetingRepository
-          .watchByWorkspace(ctx.workspaceId!)
-          .map((list) => {'meetings': list.map(meetingToWire).toList()}),
+      handler: (ctx) {
+        final ws = ctx.workspaceId!;
+        final source = reemitOn(
+          meetingRepository.watchByWorkspace(ws),
+          rebacRepository.watchChanges(ws),
+        );
+        return source.asyncMap((list) async {
+          if (list.isEmpty) {
+            return {'meetings': list.map(meetingToWire).toList()};
+          }
+          final allowed = await rebacEngine.listAccessibleIds(
+            ws,
+            RebacSubject.user(ctx.userId),
+            'meeting',
+            'view',
+            candidateIds: [for (final m in list) m.id],
+          );
+          return {
+            'meetings': [
+              for (final m in list)
+                if (allowed.contains(m.id)) meetingToWire(m),
+            ],
+          };
+        });
+      },
     ),
     WatchQuery(
       name: 'meeting.watchSegments',
-      handler: (ctx) {
-        final meetingId = ctx.args['meeting_id'] as String?;
-        if (meetingId == null) {
-          throw const NotFoundException('Missing meeting_id');
-        }
-        // Scoped by (workspaceId, meetingId) at the DAO — a foreign meeting's
-        // segments never stream through.
-        return meetingRepository
+      // Scoped by (workspaceId, meetingId) at the DAO — a foreign meeting's
+      // segments never stream through.
+      handler: (ctx) => watchMeeting(
+        ctx,
+        (meetingId) => meetingRepository
             .watchSegments(ctx.workspaceId!, meetingId)
             .map(
               (list) => {'segments': list.map(meetingSegmentToWire).toList()},
-            );
-      },
+            ),
+      ),
     ),
     if (dictationService != null)
       WatchQuery(
@@ -13237,63 +13639,58 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       ),
     WatchQuery(
       name: 'meeting.watchSpeakers',
-      handler: (ctx) {
-        final meetingId = ctx.args['meeting_id'] as String?;
-        if (meetingId == null) {
-          throw const NotFoundException('Missing meeting_id');
-        }
-        return meetingRepository
+      handler: (ctx) => watchMeeting(
+        ctx,
+        (meetingId) => meetingRepository
             .watchSpeakers(ctx.workspaceId!, meetingId)
             .map(
               (list) => {
                 'speakers': list.map(meetingSpeakerLabelToWire).toList(),
               },
-            );
-      },
+            ),
+      ),
     ),
     WatchQuery(
       name: 'meeting.watchActionItems',
-      handler: (ctx) {
-        final meetingId = ctx.args['meeting_id'] as String?;
-        if (meetingId == null) {
-          throw const NotFoundException('Missing meeting_id');
-        }
-        return meetingRepository
+      handler: (ctx) => watchMeeting(
+        ctx,
+        (meetingId) => meetingRepository
             .watchActionItems(ctx.workspaceId!, meetingId)
             .map(
               (list) => {'items': list.map(meetingActionItemToWire).toList()},
-            );
-      },
+            ),
+      ),
     ),
     WatchQuery(
       name: 'meeting.watchDecisions',
-      handler: (ctx) {
-        final meetingId = ctx.args['meeting_id'] as String?;
-        if (meetingId == null) {
-          throw const NotFoundException('Missing meeting_id');
-        }
-        return meetingRepository
+      handler: (ctx) => watchMeeting(
+        ctx,
+        (meetingId) => meetingRepository
             .watchDecisions(ctx.workspaceId!, meetingId)
             .map(
               (list) => {'decisions': list.map(meetingDecisionToWire).toList()},
-            );
-      },
+            ),
+      ),
     ),
     // Per-meeting action-item stats, keyed by meeting id — serialized as a JSON
     // object `{meetingId: {total, done}}`.
     WatchQuery(
       name: 'meeting.watchActionItemStats',
-      handler: (ctx) => meetingRepository
-          .watchActionItemStats(ctx.workspaceId!)
-          .map((stats) => {'stats': meetingActionItemStatsToWire(stats)}),
+      handler: (ctx) => visibleMeetingTotals(
+        ctx.workspaceId!,
+        ctx.userId,
+        meetingRepository.watchActionItemStats(ctx.workspaceId!),
+      ).map((stats) => {'stats': meetingActionItemStatsToWire(stats)}),
     ),
     // Per-meeting decision counts, keyed by meeting id — serialized as a JSON
     // object `{meetingId: count}`.
     WatchQuery(
       name: 'meeting.watchDecisionCounts',
-      handler: (ctx) => meetingRepository
-          .watchDecisionCounts(ctx.workspaceId!)
-          .map((counts) => {'counts': counts}),
+      handler: (ctx) => visibleMeetingTotals(
+        ctx.workspaceId!,
+        ctx.userId,
+        meetingRepository.watchDecisionCounts(ctx.workspaceId!),
+      ).map((counts) => {'counts': counts}),
     ),
     // Every watch sources `ctx.workspaceId!` (the bound session, never a client
     // arg) as the leading `workspaceId`; the impl scopes every query by it, so a
@@ -13301,17 +13698,29 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     // `from`/`to`; the single-event watch reads the `event_id` from the args.
     WatchQuery(
       name: 'calendar.watchAccounts',
-      handler: (ctx) => calendarRepository
-          .watchAccounts(ctx.workspaceId!)
-          .map(
-            (list) => {
-              'accounts': [
-                for (final a in list)
-                  if (a.userId == ctx.userId || a.userId.isEmpty)
-                    calendarAccountToWire(a),
-              ],
-            },
-          ),
+      handler: (ctx) {
+        final ws = ctx.workspaceId!;
+        final source = reemitOn(
+          calendarRepository.watchAccounts(ws),
+          rebacRepository.watchChanges(ws),
+        );
+        return source.asyncMap((list) async {
+          final allowed = await rebacEngine.listAccessibleIds(
+            ws,
+            RebacSubject.user(ctx.userId),
+            'calendar_account',
+            'view',
+            candidateIds: [for (final a in list) a.id],
+          );
+          return {
+            'accounts': [
+              for (final a in list)
+                if (allowed.contains(a.id) || a.userId.isEmpty)
+                  calendarAccountToWire(a),
+            ],
+          };
+        });
+      },
     ),
     WatchQuery(
       name: 'calendar.watchSources',
@@ -13320,11 +13729,22 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         if (accountId == null) {
           throw const NotFoundException('Missing account_id');
         }
-        return calendarRepository
-            .watchSources(ctx.workspaceId!, accountId)
-            .map(
-              (list) => {'sources': list.map(calendarSourceToWire).toList()},
-            );
+        final ws = ctx.workspaceId!;
+        final source = reemitOn(
+          calendarRepository.watchSources(ws, accountId),
+          rebacRepository.watchChanges(ws),
+        );
+        return source.asyncMap((list) async {
+          if (!await rebacEngine.check(
+            ws,
+            RebacSubject.user(ctx.userId),
+            RebacObject.calendarAccount(accountId),
+            'view',
+          )) {
+            return const {'sources': <Object>[]};
+          }
+          return {'sources': list.map(calendarSourceToWire).toList()};
+        });
       },
     ),
     WatchQuery(
@@ -13405,63 +13825,69 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       name: 'pipeline_run.watchRun',
       // ID-only watch is not a boundary — drop a run owned by another
       // workspace (or about a PR the caller cannot see), live.
-      handler: (ctx) => prData.rows(
-        ctx.workspaceId!,
-        ctx.userId,
-        pipelineRunRepository
-            .watchRun(ctx.args['id'] as String)
-            .map((r) => [?r]),
-        (v, r) => r.workspaceId == ctx.workspaceId && v.canSeeRun(r),
-        (l) => {
-          'run': l.isEmpty
-              ? null
-              : pipelineRunToWire(l.first, withSnapshot: true),
-        },
-      ).asyncMap(
-        (f) => withCanRaiseCap(
-          f,
-          userId: ctx.userId,
-          isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
-        ),
-      ),
+      handler: (ctx) => prData
+          .rows(
+            ctx.workspaceId!,
+            ctx.userId,
+            pipelineRunRepository
+                .watchRun(ctx.args['id'] as String)
+                .map((r) => [?r]),
+            (v, r) => r.workspaceId == ctx.workspaceId && v.canSeeRun(r),
+            (l) => {
+              'run': l.isEmpty
+                  ? null
+                  : pipelineRunToWire(l.first, withSnapshot: true),
+            },
+          )
+          .asyncMap(
+            (f) => withCanRaiseCap(
+              f,
+              userId: ctx.userId,
+              isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
+            ),
+          ),
     ),
     // The global all-runs view — membership-scoped via [visibleRows].
     WatchQuery(
       name: 'pipeline_run.watchAll',
       workspaceScoped: false,
-      handler: (ctx) => prData.rowsAcrossWorkspaces(
-        visibleRows(
-          ctx,
-          pipelineRunRepository.watchAll(),
-          (r) => r.workspaceId,
-        ),
-        (r) => r.workspaceId,
-        (ws) => prData.watchView(ws, ctx.userId),
-        (v, r) => v.canSeeRun(r),
-        (list) => {'runs': list.map(pipelineRunToWire).toList()},
-      ).asyncMap(
-        (f) => withCanRaiseCap(
-          f,
-          userId: ctx.userId,
-          isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
-        ),
-      ),
+      handler: (ctx) => prData
+          .rowsAcrossWorkspaces(
+            visibleRows(
+              ctx,
+              pipelineRunRepository.watchAll(),
+              (r) => r.workspaceId,
+            ),
+            (r) => r.workspaceId,
+            (ws) => prData.watchView(ws, ctx.userId),
+            (v, r) => v.canSeeRun(r),
+            (list) => {'runs': list.map(pipelineRunToWire).toList()},
+          )
+          .asyncMap(
+            (f) => withCanRaiseCap(
+              f,
+              userId: ctx.userId,
+              isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
+            ),
+          ),
     ),
     WatchQuery(
       name: 'pipeline_run.watchForWorkspace',
-      handler: (ctx) => prData.rows(
-        ctx.workspaceId!,
-        ctx.userId,
-        pipelineRunRepository.watchForWorkspace(ctx.workspaceId!),
-        (v, r) => v.canSeeRun(r),
-        (list) => {'runs': list.map(pipelineRunToWire).toList()},
-      ).asyncMap(
-        (f) => withCanRaiseCap(
-          f,
-          userId: ctx.userId,
-          isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
-        ),
-      ),
+      handler: (ctx) => prData
+          .rows(
+            ctx.workspaceId!,
+            ctx.userId,
+            pipelineRunRepository.watchForWorkspace(ctx.workspaceId!),
+            (v, r) => v.canSeeRun(r),
+            (list) => {'runs': list.map(pipelineRunToWire).toList()},
+          )
+          .asyncMap(
+            (f) => withCanRaiseCap(
+              f,
+              userId: ctx.userId,
+              isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
+            ),
+          ),
     ),
     WatchQuery(
       name: 'pipeline_run.watchStepRunsForPipeline',
@@ -13607,6 +14033,17 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             .watchForWorkspace(ctx.workspaceId!)
             .map((list) => {'playbooks': list.map(playbookToWire).toList()}),
       ),
+    if (documentService != null && documentRepository != null)
+      ...buildDocumentWatches(
+        service: documentService,
+        documentRepository: documentRepository,
+        rebacRepository: rebacRepository,
+      ),
+    ...buildRebacWatches(
+      rebac: rebacEngine,
+      rebacRepository: rebacRepository,
+      documentRepository: documentRepository,
+    ),
 
     // Each watch validates the workspace owns (owner, repo) before streaming
     // (isolation), then keys by the synthetic PR node key.
@@ -14387,3 +14824,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
 
   return (ops: ops, watch: watch);
 }
+
+/// The mode a client names. A name that is no mode is refused: read as the
+/// default it would open a conversation for writing that was meant read-only.
+Mode _modeNamed(String name) =>
+    Mode.values.asNameMap()[name] ??
+    (throw ValidationException('Unknown mode "$name".'));

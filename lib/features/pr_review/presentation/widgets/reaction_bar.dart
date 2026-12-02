@@ -5,11 +5,14 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
-/// Shared pill geometry: reaction chips and the add-reaction pill must render
-/// at exactly the same height, so both containers fix it here instead of
-/// deriving it from their (differently sized) contents.
-const double _kChipHeight = 22;
-const EdgeInsets _kChipPadding = EdgeInsets.symmetric(horizontal: 7);
+/// The add-reaction pill sits beside [CcChip] reaction chips and must render
+/// at exactly their height, so it carries the chip's padding and an empty
+/// line of the chip's label style: the font decides the height for both.
+const EdgeInsets _kChipPadding = EdgeInsets.symmetric(
+  horizontal: AppSpacing.sm,
+  vertical: AppSpacing.xs,
+);
+const TextStyle _kChipLabelStrut = TextStyle(fontSize: 12, height: 1.4);
 
 /// A bar of reaction chips with an add-reaction button.
 class ReactionBar extends StatefulWidget {
@@ -241,101 +244,21 @@ class _ReactionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final accent = tokens.fgBrandPrimary;
     final tooltip = prReactionChipTooltip(
       AppLocalizations.of(context),
       group.content,
       group.usernames,
     );
 
-    // One node: the reaction, who reacted and how many, plus whether the
-    // viewer's own reaction is on (pressing toggles it) — the accent tint
-    // alone says that only visually.
-    return MergeSemantics(
-      child: Semantics(
-        toggled: group.userReacted,
-        child: CcTooltip(
-          message: tooltip,
-          child: CcTappable(
-            onPressed: onTap,
-            borderRadius: AppRadii.brSm,
-            semanticLabel: '$tooltip, ${group.count}',
-            builder: (context, states) {
-              final hovered = states.contains(WidgetState.hovered);
-              final pressed = states.contains(WidgetState.pressed);
-
-              final Color bg;
-              final Color fg;
-              final Color border;
-              if (group.userReacted) {
-                bg = accent.withValues(
-                  alpha: pressed
-                      ? 0.24
-                      : hovered
-                      ? 0.18
-                      : 0.12,
-                );
-                fg = accent;
-                border = accent.withValues(
-                  alpha: hovered || pressed ? 0.6 : 0.4,
-                );
-              } else {
-                bg = pressed
-                    ? tokens.hoverStrong
-                    : hovered
-                    ? tokens.hover
-                    : tokens.borderSecondary.withValues(alpha: 0.5);
-                fg = hovered || pressed ? tokens.fg : tokens.muted;
-                // Alpha-0 border (not null) so the AnimatedContainer lerps.
-                border = const Color(0x00000000);
-              }
-
-              Widget child = AnimatedContainer(
-                duration: CcMotion.resolve(context, CcMotion.fast),
-                curve: CcMotion.standard,
-                height: _kChipHeight,
-                padding: _kChipPadding,
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius: AppRadii.brSm,
-                  border: Border.all(color: border),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // 12px emoji ≈ the optical size of the 14px outline icon in
-                    // the add-reaction pill (emoji glyphs overshoot their point
-                    // size); height 1 keeps the line box from inflating the pill.
-                    Text(
-                      group.emoji,
-                      style: const TextStyle(fontSize: 12, height: 1),
-                    ),
-                    const SizedBox(width: 3),
-                    Text(
-                      '${group.count}',
-                      style: CcTypography.caption.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11,
-                        height: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-
-              if (pressed) {
-                child = Transform.translate(
-                  offset: const Offset(0, 1),
-                  child: child,
-                );
-              }
-
-              return ExcludeSemantics(child: child);
-            },
-          ),
-        ),
+    // A toggle chip: selected is the viewer's own reaction, and pressing
+    // flips it. The label names the reaction, who reacted and how many.
+    return CcTooltip(
+      message: tooltip,
+      child: CcChip(
+        label: '${group.emoji} ${group.count}',
+        selected: group.userReacted,
+        onPressed: onTap,
+        semanticLabel: '$tooltip, ${group.count}',
       ),
     );
   }
@@ -365,25 +288,27 @@ class _AddReactionChipBody extends StatelessWidget {
         ? tokens.hover
         // Alpha-0 (not transparent-black) so the AnimatedContainer lerps.
         : const Color(0x00000000);
-    final Color border = active
-        ? tokens.lineStrong
-        : tokens.borderSecondary.withValues(alpha: 0.5);
+    final Color border = active ? tokens.lineStrong : tokens.borderSecondary;
     final Color fg = active ? tokens.fg : tokens.muted;
 
     Widget child = AnimatedContainer(
       duration: CcMotion.resolve(context, CcMotion.fast),
       curve: CcMotion.standard,
-      height: _kChipHeight,
       padding: _kChipPadding,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: AppRadii.brSm,
         border: Border.all(color: border),
       ),
-      // No alignment: a positioned child expands to the max constraint, and
-      // this pill sits in a stretched column, so the smiley would span the
-      // whole row.
-      child: Icon(AppIcons.smile, size: 14, color: fg),
+      // Shrink-wrapped: this pill sits in a stretched column, and anything
+      // that expands would span the whole row.
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(AppIcons.smile, size: 14, color: fg),
+          const Text('', style: _kChipLabelStrut),
+        ],
+      ),
     );
 
     // Flat 1px press nudge, same vocabulary as CcButton.

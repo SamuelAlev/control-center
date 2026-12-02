@@ -83,6 +83,8 @@ class ReviewFindingHeader extends StatelessWidget {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     final decor = reviewItemDecor(context, payload.kind, payload.priority);
+    final severity = payload.effectiveSeverity;
+    final severityLabel = reviewSeverityLabel(context, severity);
     final statusLabel = reviewStatusLabel(context, payload.status);
     final path = payload.anchor.filePath;
     final lineSuffix = payload.anchor.lineNumber != null
@@ -104,6 +106,7 @@ class ReviewFindingHeader extends StatelessWidget {
         onPressed: onToggle,
         semanticLabel: [
           decor.label,
+          severityLabel,
           payload.priority.name.toUpperCase(),
           if (summary.isNotEmpty) summary,
           if (path != null) '$path$lineSuffix',
@@ -146,10 +149,13 @@ class ReviewFindingHeader extends StatelessWidget {
                   style: CcTypography.label.copyWith(color: decor.accent),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  payload.priority.name.toUpperCase(),
-                  style: CcTypography.label.copyWith(
-                    color: reviewPriorityColor(payload.priority, context),
+                CcTooltip(
+                  message: payload.priority.name.toUpperCase(),
+                  child: Text(
+                    severityLabel,
+                    style: CcTypography.label.copyWith(
+                      color: reviewSeverityColor(severity, context),
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -199,11 +205,17 @@ class ReviewFindingHeader extends StatelessWidget {
                       constraints: const BoxConstraints(
                         maxWidth: _anchorMaxWidth,
                       ),
-                      child: Text(
-                        anchorLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: pathCaption.copyWith(color: tokens.textTertiary),
+                      // RTL carve-out: file path and line stay LTR.
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          anchorLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: pathCaption.copyWith(
+                            color: tokens.textTertiary,
+                          ),
+                        ),
                       ),
                     ),
                   ),

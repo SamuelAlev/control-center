@@ -194,10 +194,6 @@ class RpcOpenPrListRepository implements OpenPrListRepository {
       arguments,
       const {},
     );
-    final metricsRaw = data['metrics'];
-    final metrics = metricsRaw is Map
-        ? GitHubProfileMetrics.fromWire(metricsRaw.cast<String, dynamic>())
-        : GitHubProfileActivity.empty.metrics;
     final repos = <GitHubProfileRepoPullRequests>[];
     for (final raw in (data['repos'] as List?) ?? const []) {
       if (raw is! Map) {
@@ -211,7 +207,7 @@ class RpcOpenPrListRepository implements OpenPrListRepository {
         GitHubProfileRepoPullRequests(repoId: repoId, prs: _prsOf(raw)),
       );
     }
-    return GitHubProfileActivity(metrics: metrics, repos: repos);
+    return GitHubProfileActivity(repos: repos);
   }
 
   /// Maps a per-repo group's `prs` wire list to domain [PullRequest]s.

@@ -102,6 +102,7 @@ void main() {
       expect(await ftsTables(db), {
         'memory_facts_fts',
         'conversation_messages_fts',
+        'documents_fts',
       });
       expect(await ftsTables(codeIndex), {'code_symbols_fts'});
     });

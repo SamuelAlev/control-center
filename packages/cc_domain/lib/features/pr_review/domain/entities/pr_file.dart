@@ -179,12 +179,17 @@ class PrFile {
   }
 
   /// Returns a copy of this [PrFile] with the given fields replaced.
-  PrFile copyWith({String? patch, PrFileViewedState? viewerViewedState}) {
+  PrFile copyWith({
+    int? additions,
+    int? deletions,
+    String? patch,
+    PrFileViewedState? viewerViewedState,
+  }) {
     return PrFile(
       filename: filename,
       status: status,
-      additions: additions,
-      deletions: deletions,
+      additions: additions ?? this.additions,
+      deletions: deletions ?? this.deletions,
       patch: patch ?? this.patch,
       previousFilename: previousFilename,
       viewerViewedState: viewerViewedState ?? this.viewerViewedState,

@@ -2,7 +2,7 @@
 title: "Revisión con IA"
 description: "Cómo una pull request pasa a estar revisada: espacios de revisión, nodos de revisión y consenso entre pares, cohortes y ejes, el veredicto Ship/Hold/Block y por qué publicar sigue siendo un paso que das tú."
 slug: es-ES/manual/conceptos/revision-con-ia
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## La forma de una revisión
@@ -214,21 +214,8 @@ usuario, así que una revisión nunca puede publicarse dos veces. Cuando pulsas
   destruye la confianza que puede dejar un revisor; si GitHub rechaza igualmente
   un ancla en línea, se reenvía toda la revisión con todos los hallazgos
   integrados en el cuerpo para que nada se descarte en silencio.
-- Un veredicto **Block** se envía como `REQUEST_CHANGES`; **Hold** como
-  `COMMENT`; **Ship** como `APPROVE` desde el botón (`approve_on_ship: true`).
-  La herramienta MCP publica como automatización y siempre deja Ship como
-  `COMMENT`.
-- El botón **Publicar en GitHub** publica la revisión en nombre de quien lo
-  pulsó, con su propio inicio de sesión de GitHub: la decisión de publicar es
-  suya, así que la revisión también. Una publicación sin una persona detrás
-  es automatización, que nunca aprueba: Ship sale entonces como `COMMENT`, y las
-  menciones @ de los hallazgos quedan inertes para que la publicación no notifique
-  a nadie. La publica el bot, salvo en la app compartida de Control Center Connect
-  cuando el operador de Connect no ha dado de alta esta instalación: entonces sale
-  con el inicio de sesión propio de la persona responsable, con su nombre, y se atribuye con el prefijo `**Control Center** (for @login):`.
-  Un servidor o un espacio de trabajo con su propia app de GitHub publica siempre
-  como bot. Un agente que llama a la herramienta MCP solo puede publicar la revisión
-  de su propio espacio.
+- Un veredicto **Block** se envía como `REQUEST_CHANGES`; **Hold** y **Ship** como `COMMENT`. Una revisión publicada nunca aprueba: aprobarla te corresponde a ti, como tú mismo, en la página del PR.
+- La revisión es de la IA, así que la publica el bot, tanto si pulsaste **Publicar en GitHub** como si un agente la publicó: la decisión de publicar es tuya, la opinión no. El bot actúa dentro de lo que la persona que pulsó el botón puede hacer en el repositorio y la nombra con el prefijo `**Control Center** (for @login):`; una publicación que nadie pulsó queda limitada por la persona responsable. Las menciones @ de los hallazgos quedan inertes para que la publicación no notifique a nadie. En la app compartida de Control Center Connect, Connect envía la revisión como el bot: la persona responsable necesita acceso de escritura al repositorio y siempre aparece nombrada en el prefijo. Un agente que llama a la herramienta MCP solo puede publicar la revisión de su propio espacio.
 
 Publicar declara la clase de acción `prPublish`, así que el punto de control de
 las barandillas lo condiciona como cualquier acción que muta: pide aprobación de

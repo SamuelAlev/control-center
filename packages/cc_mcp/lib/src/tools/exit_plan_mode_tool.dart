@@ -8,7 +8,7 @@ import 'package:cc_domain/features/governance/domain/services/approval_workflow_
 import 'package:cc_domain/features/governance/domain/value_objects/approval_kind.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 
 /// The link metadata that ties a `plan_exit` [Approval] to its conversation.
 const String _planExitLinkType = 'conversation';
@@ -26,16 +26,16 @@ class ExitPlanModeTool extends McpTool {
     required AgentRunLogRepository runLogRepository,
     required ApprovalWorkflowService approvalWorkflow,
     required ApprovalRepository approvalRepository,
-    required MessagingRepository messagingRepository,
+    required ConversationRepository conversationRepository,
   }) : _runLogs = runLogRepository,
        _workflow = approvalWorkflow,
        _approvals = approvalRepository,
-       _messaging = messagingRepository;
+       _conversations = conversationRepository;
 
   final AgentRunLogRepository _runLogs;
   final ApprovalWorkflowService _workflow;
   final ApprovalRepository _approvals;
-  final MessagingRepository _messaging;
+  final ConversationRepository _conversations;
 
   @override
   String get name => 'exit_plan_mode';
@@ -124,19 +124,15 @@ class ExitPlanModeTool extends McpTool {
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final latest = planExits.isEmpty ? null : planExits.first;
 
-    // Approved → consume the gate: flip the SPACE out of plan mode so the mode
-    // guard now permits execution tools. Mode is one column on the space row
-    // (every conversation in the space shares it), so it is applied with the
-    // run's space id, never a conversation id.
+    // Approved → consume the gate: flip the run's conversation out of plan
+    // mode so the mode guard now permits execution tools. Mode is the
+    // conversation's own, so the other conversations of the space keep theirs.
     if (latest != null && latest.status == ApprovalStatus.approved) {
-      final spaceId = run.spaceId;
-      if (spaceId == null || spaceId.isEmpty) {
-        return CallResult.error(
-          'Your active run is not tied to a space, so its mode cannot be '
-          'changed.',
-        );
-      }
-      await _messaging.setSpaceMode(workspaceId, spaceId, Mode.chat);
+      await _conversations.setMode(
+        workspaceId: workspaceId,
+        conversationId: conversationId,
+        mode: Mode.chat,
+      );
       return CallResult.success(
         jsonEncode({
           'status': 'approved',

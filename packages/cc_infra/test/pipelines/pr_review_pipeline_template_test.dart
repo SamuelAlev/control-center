@@ -153,6 +153,59 @@ void main() {
     });
   });
 
+  group('prReview.prepareContext', () {
+    test('returns safe defaults when no callback is wired', () async {
+      final res = await registry.body(BuiltInBodyKeys.prReviewPrepareContext)(
+        ctx(state: {'review_level': 'light'}),
+      );
+      expect(res.isFailed, isFalse);
+      expect(res.mutatedState?['qa_review_level'], 'light');
+      expect(res.mutatedState?['review_context_pack'], '');
+      expect(res.mutatedState?['review_scope_brief'], '');
+    });
+
+    test('delegates to prepareReviewContext callback when wired', () async {
+      final localRegistry = PipelineBodyRegistry();
+      registerPrReviewBodies(
+        localRegistry,
+        githubPrClientFor: (_, _, {actingUserId}) => prClient,
+        prepareReviewContext: ({
+          required workspaceId,
+          required spaceId,
+          required repoFullName,
+          required prNumber,
+          prExternalId,
+          headSha,
+          level = ReviewLevel.balanced,
+          forceFullReview = false,
+          actingUserId,
+        }) async => {
+          'qa_review_level': 'skip',
+          'security_review_level': 'thorough',
+          'review_scope_brief': 'Incremental diff from abc..def',
+          'review_context_pack': '## Context pack',
+        },
+      );
+
+      final res = await localRegistry.body(
+        BuiltInBodyKeys.prReviewPrepareContext,
+      )(
+        ctx(
+          state: {'review_space_id': 'sp-1', 'head_sha': 'def'},
+          trigger: {'repo_full_name': 'acme/app', 'pr_number': 7},
+        ),
+      );
+
+      expect(res.isFailed, isFalse);
+      expect(res.mutatedState?['qa_review_level'], 'skip');
+      expect(res.mutatedState?['security_review_level'], 'thorough');
+      expect(
+        res.mutatedState?['review_scope_brief'],
+        'Incremental diff from abc..def',
+      );
+    });
+  });
+
   const pr = {'repo_full_name': 'o/r', 'pr_number': 1};
   const z = '​';
 

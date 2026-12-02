@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/di/providers.dart';
@@ -23,7 +24,12 @@ Future<String?> createUntitledConversation(
   }
   final conv = await ref
       .read(conversationRepositoryProvider)
-      .create(workspaceId: workspaceId, spaceId: spaceId, title: '');
+      .create(
+        workspaceId: workspaceId,
+        spaceId: spaceId,
+        title: '',
+        mode: Mode.chat,
+      );
   ref.track(
     AnalyticsEvents.conversationCreated(
       workspaceId: workspaceId,

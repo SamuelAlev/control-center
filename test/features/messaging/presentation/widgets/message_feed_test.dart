@@ -963,6 +963,136 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
+  testWidgets('a turn that streamed here ignores an unfinished copy of the '
+      'finished message', (tester) async {
+    // The detail read replays the client snapshot cache before the server
+    // answers. A copy cached mid-run is shorter than the relay snapshot; the
+    // feed used to take it as the finished transcript and stop reading, so
+    // the end of the turn vanished until the conversation was reopened.
+    final streaming = Message(
+      id: 'turn-1',
+      spaceId: 'ch-1',
+      conversationId: 'ch-1',
+      senderId: 'agent-1',
+      senderType: SenderType.agent,
+      content: '',
+      messageType: MessageType.agentTurn,
+      metadata: const {
+        'agentName': 'Architect',
+        'streamComplete': false,
+        'segments_elided': true,
+      },
+      createdAt: DateTime(2024),
+    );
+    final finished = streaming.copyWith(
+      content: 'Final answer.',
+      metadata: const {
+        'agentName': 'Architect',
+        'streamComplete': true,
+        'segments_elided': true,
+      },
+    );
+    Message detailWith(String text, {required bool complete}) =>
+        finished.copyWith(
+          metadata: {
+            'agentName': 'Architect',
+            'streamComplete': complete,
+            'segments': encodeTranscript([
+              TextSegment(
+                text: text,
+                startedAt: DateTime(2024),
+                durationMs: 10,
+              ),
+            ]),
+          },
+        );
+    final midRun = detailWith('Early progress.', complete: false);
+    final persisted = detailWith('Final answer.', complete: true);
+    final window =
+        StreamController<({List<Message> messages, bool hasMore})>.broadcast();
+    addTearDown(window.close);
+    final registry = ActiveStreamRegistry();
+    final transcripts = TranscriptLruCache();
+    final reads = <StreamController<Message?>>[];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdOverride(),
+          activeStreamRegistryProvider.overrideWithValue(registry),
+          transcriptCacheProvider.overrideWithValue(transcripts),
+          spaceFeedWindowedProvider((
+            spaceId: 'ch-1',
+            conversationId: 'ch-1',
+          )).overrideWith((ref) async* {
+            yield (messages: [streaming], hasMore: false);
+            yield* window.stream;
+          }),
+          messageDetailProvider('turn-1').overrideWith((ref) {
+            final read = StreamController<Message?>();
+            ref.onDispose(read.close);
+            reads.add(read);
+            return read.stream;
+          }),
+          spaceTurnRelayProvider('ch-1').overrideWith((ref) {}),
+          codeFontFamilyProvider.overrideWith((ref) => 'monospace'),
+          conversationLastReadProvider((
+            spaceId: 'ch-1',
+            conversationId: 'ch-1',
+          )).overrideWithValue(AsyncData(null)),
+          conversationReadRepositoryProvider.overrideWithValue(
+            FakeConversationReadRepository(),
+          ),
+          agentDetailProvider('agent-1').overrideWith((ref) async => null),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: _wrap(
+            const SpaceMessageFeed(spaceId: 'ch-1', conversationId: 'ch-1'),
+          ),
+        ),
+      ),
+    );
+    registry
+      ..register('turn-1', spaceId: 'ch-1')
+      ..apply(
+        'turn-1',
+        SegmentOpened(0, TextSegment(text: '', startedAt: DateTime(2024))),
+      )
+      ..apply('turn-1', const SegmentDelta(0, 'Final answer.'));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.byType(TurnPartRowView), findsWidgets);
+
+    transcripts.put('turn-1', registry.snapshot('turn-1')!);
+    await registry.unregister('turn-1');
+    window.add((messages: [finished], hasMore: false));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    // The cached mid-run copy lands first: the turn keeps its full transcript
+    // and the read is restarted rather than trusted.
+    final opened = reads.length;
+    reads.last.add(midRun);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.text('Final answer.', findRichText: true), findsOneWidget);
+    expect(find.text('Early progress.', findRichText: true), findsNothing);
+    expect(reads.length, opened + 1);
+
+    // The restarted read replays the same copy, then the server answers.
+    reads.last.add(midRun);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(reads.length, opened + 1);
+    expect(find.text('Final answer.', findRichText: true), findsOneWidget);
+    reads.last.add(persisted);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Final answer.', findRichText: true), findsOneWidget);
+    expect(find.text('Early progress.', findRichText: true), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
   testWidgets('opening a permalink (notification tap) throws nothing', (
     tester,
   ) async {

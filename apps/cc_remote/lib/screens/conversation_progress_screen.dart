@@ -35,7 +35,9 @@ class ConversationProgressScreen extends ConsumerWidget {
         workspaceId != null &&
         spaces.value?.any(
               (space) =>
-                  space.id == spaceId && space.workspaceId == workspaceId,
+                  space.id == spaceId &&
+                  space.workspaceId == workspaceId &&
+                  !space.isHidden,
             ) ==
             true;
     final scope = workspaceId == null

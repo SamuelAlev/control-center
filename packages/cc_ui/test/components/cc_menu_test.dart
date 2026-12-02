@@ -1,4 +1,4 @@
-import 'dart:ui' show CheckedState, Tristate;
+import 'dart:ui' show CheckedState, PointerDeviceKind, Tristate;
 
 import 'package:cc_ui/src/components/cc_icons.dart';
 import 'package:cc_ui/src/components/cc_menu.dart';
@@ -65,6 +65,133 @@ void main() {
 
       expect(selected, 1);
       expect(find.text('Rename'), findsNothing);
+    });
+  });
+
+  group('CcMenu submenu', () {
+    Widget build({required VoidCallback onPng, VoidCallback? onRename}) =>
+        ccTestApp(
+          Center(
+            child: CcMenu(
+              target: const Text('Menu'),
+              items: [
+                CcMenuItem(label: 'Rename', onSelected: onRename ?? () {}),
+                CcMenuItem.submenu(
+                  label: 'Download',
+                  children: [
+                    CcMenuItem(label: 'PNG', onSelected: onPng),
+                    CcMenuItem(label: 'SVG', onSelected: () {}),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+
+    testWidgets('a click opens the flyout and a child selection closes the '
+        'whole menu', (tester) async {
+      var png = 0;
+      await tester.pumpWidget(build(onPng: () => png++));
+
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('PNG'), findsNothing);
+
+      await tester.tap(find.text('Download'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('PNG'),
+        findsOneWidget,
+        reason:
+            'A submenu row in the dropdown used to draw its chevron and do '
+            'nothing: the document Download and Copy link rows were dead.',
+      );
+      expect(find.text('Rename'), findsOneWidget);
+
+      await tester.tap(find.text('PNG'));
+      await tester.pumpAndSettle();
+      expect(png, 1);
+      expect(find.text('Download'), findsNothing);
+      expect(find.text('PNG'), findsNothing);
+    });
+
+    testWidgets('hover opens the flyout beside its row', (tester) async {
+      await tester.pumpWidget(build(onPng: () {}));
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.text('Download')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('PNG'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('PNG')).dx,
+        greaterThan(tester.getTopLeft(find.text('Download')).dx),
+      );
+    });
+
+    testWidgets('keyboard: arrow opens, Enter selects a child, the other '
+        'arrow and Escape step back out one level', (tester) async {
+      var png = 0;
+      await tester.pumpWidget(build(onPng: () => png++));
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.text('PNG'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pumpAndSettle();
+      expect(find.text('PNG'), findsNothing);
+      expect(find.text('Download'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('PNG'), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('PNG'), findsNothing);
+      expect(
+        find.text('Download'),
+        findsOneWidget,
+        reason: 'Escape closes the flyout first, not the whole menu.',
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(png, 1);
+      expect(find.text('Download'), findsNothing);
+    });
+
+    testWidgets('a reopened menu does not come back with its flyout', (
+      tester,
+    ) async {
+      await tester.pumpWidget(build(onPng: () {}));
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Download'));
+      await tester.pumpAndSettle();
+      expect(find.text('PNG'), findsOneWidget);
+
+      // Outside the panel and the flyout: the dismiss barrier.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.text('Download'), findsNothing);
+      expect(find.text('PNG'), findsNothing);
+
+      await tester.tap(find.text('Menu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Download'), findsOneWidget);
+      expect(find.text('PNG'), findsNothing);
     });
   });
 

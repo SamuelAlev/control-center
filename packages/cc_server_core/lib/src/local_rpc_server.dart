@@ -867,10 +867,7 @@ class LocalRpcServer implements McpHostServer {
     final server = _server;
     _server = null;
     _startedAt = null;
-    for (final socket in _editorCommandSockets) {
-      socket.destroy();
-    }
-    _editorCommandSockets.clear();
+    _closeCodeServerResources();
     await _deviceWatch?.cancel();
     _deviceWatch = null;
     await _memberWatch?.cancel();

@@ -5197,9 +5197,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get superseded => 'Înlocuit';
 
   @override
-  String get synced => 'Sincronizat';
-
-  @override
   String get systemDefault => 'Implicit sistem';
 
   @override
@@ -7640,6 +7637,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get requiredByCodeOwners => 'Obligatoriu de code owners';
 
   @override
+  String get codeOwnerOfFile => 'Ești code owner al acestui fișier';
+
+  @override
+  String get prFilterOwnedFilesOnly =>
+      'Doar fișierele pentru care sunt code owner';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'prin $login';
   }
@@ -8712,6 +8716,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get ideCloseTab => 'Închide fila';
 
   @override
+  String get ideReopenClosedTab => 'Redeschide fila închisă';
+
+  @override
   String get ideSplitEditor => 'Împarte editorul';
 
   @override
@@ -9122,6 +9129,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get folderName => 'Numele dosarului';
 
   @override
+  String get spaceFolderNone => 'Fără dosar';
+
+  @override
+  String get spaceFolderField => 'Dosar';
+
+  @override
   String get renameSpaceFolder => 'Redenumește dosarul';
 
   @override
@@ -9459,6 +9472,28 @@ class AppLocalizationsRo extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Elimini pe $name din acest spațiu de lucru? Pierde accesul imediat.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name este singurul proprietar pentru $count de documente. Alegeți cine le preia.',
+      few:
+          '$name este singurul proprietar pentru $count documente. Alegeți cine le preia.',
+      one:
+          '$name este singurul proprietar al unui document. Alegeți cine îl preia.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Proprietar nou';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Nu s-a putut verifica ce deține acest membru.';
 
   @override
   String get transferOwnershipAction => 'Transferă proprietatea';
@@ -14899,67 +14934,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Acceptă efort de raționament';
-
-  @override
-  String get profileDeliveryMetrics => 'Indicatori de livrare';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'PR-uri analizate: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Rată de îmbinare';
-
-  @override
-  String get profileReviewCoverage => 'Acoperirea revizuirii';
-
-  @override
-  String get profilePrSize => 'Dimensiune PR';
-
-  @override
-  String get profileTimeToMerge => 'Timp până la îmbinare';
-
-  @override
-  String get profileMergeTimeTrend => 'Tendința timpului de îmbinare';
-
-  @override
-  String get profileWeeklyMedian => 'Mediană săptămânală, scară logaritmică';
-
-  @override
-  String get profilePrOpeningPattern => 'Ziua săptămânii × ora, ora locală';
-
-  @override
-  String get profileFirstReview => 'Timp până la prima revizuire';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Percentilele folosesc un eșantion limitat din solicitările de extragere disponibile.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count linii';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count h';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '${days}z ${hours}h';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22240,4 +22214,854 @@ class AppLocalizationsRo extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Revino la versiunea $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Treziri';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de treziri',
+      few: '$count treziri',
+      one: '1 trezire',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de reținute',
+      few: '$count reținute',
+      one: '1 reținut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Trezit de $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de observații',
+      few: '$count observații',
+      one: '1 observație',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de erori',
+      few: '$count erori',
+      one: '1 eroare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count deschise';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status de $actor';
+  }
+
+  @override
+  String get documents => 'Documente';
+
+  @override
+  String get documentsRecent => 'Recente';
+
+  @override
+  String get documentsMine => 'Documentele mele';
+
+  @override
+  String get documentsSharedWithMe => 'Partajate cu mine';
+
+  @override
+  String get documentsRecentlyDeleted => 'Șterse recent';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Document nou';
+
+  @override
+  String get documentsNewCanvas => 'Canva nouă';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Fixate';
+
+  @override
+  String get documentsKindText => 'Text';
+
+  @override
+  String get documentsKindCanvas => 'Canva';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Partajează';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Șterge';
+
+  @override
+  String get documentRestore => 'Restaurează';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Editează';
+
+  @override
+  String get documentEditorSplit => 'Împărțit';
+
+  @override
+  String get documentEditorPreview => 'Previzualizare';
+
+  @override
+  String get documentSaving => 'Se salvează…';
+
+  @override
+  String get documentSaved => 'Salvat';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Selectare';
+
+  @override
+  String get documentCanvasToolHand => 'Mână';
+
+  @override
+  String get documentCanvasToolDraw => 'Desen';
+
+  @override
+  String get documentCanvasToolEraser => 'Radieră';
+
+  @override
+  String get documentCanvasToolArrow => 'Săgeată';
+
+  @override
+  String get documentCanvasToolText => 'Text';
+
+  @override
+  String get documentCanvasToolRectangle => 'Dreptunghi';
+
+  @override
+  String get documentCanvasToolEllipse => 'Elipsă';
+
+  @override
+  String get documentCanvasToolDiamond => 'Romb';
+
+  @override
+  String get documentCanvasToolLine => 'Linie';
+
+  @override
+  String get documentCanvasToolLaser => 'Indicator laser';
+
+  @override
+  String get documentCanvasToolLock =>
+      'Păstrează instrumentul activ după desenare';
+
+  @override
+  String get documentCanvasMoreTools => 'Mai multe instrumente';
+
+  @override
+  String get documentCanvasMoreActions => 'Mai multe acțiuni';
+
+  @override
+  String get documentCanvasStyle => 'Stil';
+
+  @override
+  String get documentCanvasOrder => 'Ordine';
+
+  @override
+  String get documentCanvasBringToFront => 'Adu în prim-plan';
+
+  @override
+  String get documentCanvasBringForward => 'Mută înainte';
+
+  @override
+  String get documentCanvasSendBackward => 'Mută înapoi';
+
+  @override
+  String get documentCanvasSendToBack => 'Trimite în fundal';
+
+  @override
+  String get documentCanvasAlign => 'Aliniere';
+
+  @override
+  String get documentCanvasAlignLeft => 'Aliniază la stânga';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Centrează orizontal';
+
+  @override
+  String get documentCanvasAlignRight => 'Aliniază la dreapta';
+
+  @override
+  String get documentCanvasAlignTop => 'Aliniază sus';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Centrează vertical';
+
+  @override
+  String get documentCanvasAlignBottom => 'Aliniază jos';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Distribuie orizontal';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Distribuie vertical';
+
+  @override
+  String get documentCanvasGroup => 'Grupează';
+
+  @override
+  String get documentCanvasUngroup => 'Dezgrupează';
+
+  @override
+  String get documentCanvasLink => 'Link';
+
+  @override
+  String get documentCanvasEditPoints => 'Editează punctele';
+
+  @override
+  String get documentCanvasLock => 'Blochează';
+
+  @override
+  String get documentCanvasUnlock => 'Deblochează';
+
+  @override
+  String get documentCanvasStrokeColor => 'Culoare contur';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Culoare fundal';
+
+  @override
+  String get documentCanvasColorTransparent => 'Transparent';
+
+  @override
+  String get documentCanvasOpacity => 'Opacitate';
+
+  @override
+  String get documentCanvasFill => 'Umplere';
+
+  @override
+  String get documentCanvasSolid => 'Plin';
+
+  @override
+  String get documentCanvasFillHachure => 'Hașurare';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Hașurare încrucișată';
+
+  @override
+  String get documentCanvasFillZigzag => 'Zigzag';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Grosime contur';
+
+  @override
+  String get documentCanvasWidthThin => 'Subțire';
+
+  @override
+  String get documentCanvasWidthMedium => 'Mediu';
+
+  @override
+  String get documentCanvasWidthBold => 'Gros';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Foarte gros';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Stil contur';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Liniat';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Punctat';
+
+  @override
+  String get documentCanvasSloppiness => 'Imprecizie';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Arhitect';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Artist';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Desenator';
+
+  @override
+  String get documentCanvasEdges => 'Colțuri';
+
+  @override
+  String get documentCanvasSharp => 'Ascuțite';
+
+  @override
+  String get documentCanvasRound => 'Rotunjite';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Deschide poligonul';
+
+  @override
+  String get documentCanvasArrowType => 'Tip de săgeată';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Cot ascuțit';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Cot rotunjit';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Vârf de început';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Vârf de sfârșit';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Fără';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Bară';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Punct';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Triunghi';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Triunghi (contur)';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Cerc';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Cerc (contur)';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Romb (contur)';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Picior de cioară: unul';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany =>
+      'Picior de cioară: mai mulți';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Picior de cioară: unul sau mai mulți';
+
+  @override
+  String get documentCanvasFont => 'Font';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Scris de mână';
+
+  @override
+  String get documentCanvasFontNormal => 'Normal';
+
+  @override
+  String get documentCanvasFontCode => 'Monospațiat';
+
+  @override
+  String get documentCanvasFontSize => 'Dimensiune font';
+
+  @override
+  String get documentCanvasSizeSmall => 'Mic';
+
+  @override
+  String get documentCanvasSizeMedium => 'Mediu';
+
+  @override
+  String get documentCanvasSizeLarge => 'Mare';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Foarte mare';
+
+  @override
+  String get documentCanvasTextAlign => 'Aliniere text';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Centrat';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Centrat vertical';
+
+  @override
+  String get documentCanvasLinkToElement => 'Link către element';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Dă clic pe un element pentru a crea linkul';
+
+  @override
+  String get documentCanvasLinkedElement => 'Alt element de pe tablă';
+
+  @override
+  String get documentCanvasLinkEdit => 'Editează linkul';
+
+  @override
+  String get documentCanvasLinkRemove => 'Șterge linkul';
+
+  @override
+  String get documentCanvasFindHint => 'Caută pe tablă';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current din $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Niciun rezultat';
+
+  @override
+  String get documentCanvasFindPrevious => 'Potrivirea anterioară';
+
+  @override
+  String get documentCanvasFindNext => 'Potrivirea următoare';
+
+  @override
+  String get documentCanvasMinimap => 'Minimapă';
+
+  @override
+  String get documentCanvasMinimapShow => 'Afișează minimapa';
+
+  @override
+  String get documentCanvasMinimapHide => 'Ascunde minimapa';
+
+  @override
+  String get documentCanvasExitZenMode => 'Ieși din modul zen';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Proprietar';
+
+  @override
+  String get documentRoleEditor => 'Editor';
+
+  @override
+  String get documentRoleViewer => 'Cititor';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Documentul a fost modificat în altă parte cât timp editai. Alege ce versiune să păstrezi.';
+
+  @override
+  String get documentConflictKeepMine => 'Păstrează versiunea mea';
+
+  @override
+  String get documentConflictLoadLatest => 'Încarcă ultima versiune';
+
+  @override
+  String get documentSaveFailed => 'Nesalvat';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Titlu $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Notă evidențiată';
+
+  @override
+  String get documentImagesFileType => 'Imagini';
+
+  @override
+  String get documentIconFileText => 'Document';
+
+  @override
+  String get documentIconWorkflow => 'Flux';
+
+  @override
+  String get documentIconRocket => 'Lansare';
+
+  @override
+  String get documentIconLayers => 'Arhitectură';
+
+  @override
+  String get documentIconCode => 'Cod';
+
+  @override
+  String get documentIconTerminal => 'Terminal';
+
+  @override
+  String get documentIconCpu => 'Calcul';
+
+  @override
+  String get documentIconNetwork => 'Rețea';
+
+  @override
+  String get documentIconBug => 'Bug';
+
+  @override
+  String get documentIconShield => 'Securitate';
+
+  @override
+  String get documentIconKeyRound => 'Chei';
+
+  @override
+  String get documentIconCompass => 'Roadmap';
+
+  @override
+  String get documentIconBookMarked => 'Manual';
+
+  @override
+  String get documentIconNotebookText => 'Notițe';
+
+  @override
+  String get documentIconLightbulb => 'Idee';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Agent';
+
+  @override
+  String get documentIconTarget => 'Obiectiv';
+
+  @override
+  String get documentIconFlag => 'Etapă';
+
+  @override
+  String get documentIconFlame => 'Popular';
+
+  @override
+  String get documentIconTrophy => 'Realizare';
+
+  @override
+  String get documentIconUsers => 'Echipă';
+
+  @override
+  String get documentIconFolder => 'Colecție';
+
+  @override
+  String get documentIconGlobe => 'Public';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Revizuirea a devenit învechită';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Commit-uri noi au invalidat o revizuire PR activă.';
+
+  @override
+  String get reviewSeverityCritical => 'Critică';
+
+  @override
+  String get reviewSeverityMajor => 'Majoră';
+
+  @override
+  String get reviewSeverityMinor => 'Minoră';
+
+  @override
+  String get reviewSeverityTrivial => 'Trivială';
+
+  @override
+  String get reviewSeverityInfo => 'Informație';
+
+  @override
+  String get reviewVerdictShip => 'Aprobă';
+
+  @override
+  String get reviewVerdictHold => 'Reține';
+
+  @override
+  String get reviewVerdictBlock => 'Blochează';
+
+  @override
+  String get reviewSuggestedChange => 'Modificare sugerată';
+
+  @override
+  String get reviewFilters => 'Filtre';
+
+  @override
+  String get reviewClearFilters => 'Șterge';
+
+  @override
+  String get reviewFindingReply => 'Răspunde';
 }

@@ -5050,9 +5050,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get superseded => '대체됨';
 
   @override
-  String get synced => '동기화됨';
-
-  @override
   String get systemDefault => '시스템 기본값';
 
   @override
@@ -7408,6 +7405,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get requiredByCodeOwners => '코드 오너 필수';
 
   @override
+  String get codeOwnerOfFile => '이 파일의 코드 오너입니다';
+
+  @override
+  String get prFilterOwnedFilesOnly => '내가 코드 오너인 파일만';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return '$login 대신';
   }
@@ -8444,6 +8447,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get ideCloseTab => '탭 닫기';
 
   @override
+  String get ideReopenClosedTab => '닫힌 탭 다시 열기';
+
+  @override
   String get ideSplitEditor => '편집기 분할';
 
   @override
@@ -8840,6 +8846,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get folderName => '폴더 이름';
 
   @override
+  String get spaceFolderNone => '폴더 없음';
+
+  @override
+  String get spaceFolderField => '폴더';
+
+  @override
   String get renameSpaceFolder => '폴더 이름 변경';
 
   @override
@@ -9162,6 +9174,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return '$name님을 이 워크스페이스에서 제거할까요? 즉시 접근 권한이 사라집니다.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name은(는) 문서 $count개의 유일한 소유자입니다. 소유권을 넘겨받을 사람을 선택하세요.',
+      one: '$name은(는) 문서 1개의 유일한 소유자입니다. 소유권을 넘겨받을 사람을 선택하세요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => '새 소유자';
+
+  @override
+  String get removeMemberCheckFailed => '이 멤버가 소유한 문서를 확인하지 못했습니다.';
 
   @override
   String get transferOwnershipAction => '소유권 이전';
@@ -14418,67 +14447,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => '추론 강도 지원';
-
-  @override
-  String get profileDeliveryMetrics => '배포 지표';
-
-  @override
-  String profileMetricsSample(int count) {
-    return '분석한 PR: $count';
-  }
-
-  @override
-  String get profileMergeRate => '병합률';
-
-  @override
-  String get profileReviewCoverage => '리뷰 적용률';
-
-  @override
-  String get profilePrSize => 'PR 크기';
-
-  @override
-  String get profileTimeToMerge => '병합 소요 시간';
-
-  @override
-  String get profileMergeTimeTrend => '병합 시간 추이';
-
-  @override
-  String get profileWeeklyMedian => '주간 중앙값, 로그 스케일';
-
-  @override
-  String get profilePrOpeningPattern => '요일 × 시간, 현지 시간';
-
-  @override
-  String get profileFirstReview => '첫 리뷰 소요 시간';
-
-  @override
-  String get profileMetricsTruncated =>
-      '백분위수는 사용 가능한 풀 리퀘스트의 제한된 표본을 기준으로 합니다.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count줄';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count분';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count시간';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days일 $hours시간';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -21437,4 +21405,845 @@ class AppLocalizationsKo extends AppLocalizations {
   String planVersionRewind(int version) {
     return '$version 버전으로 되돌리기';
   }
+
+  @override
+  String get generalSectionWakes => '깨우기';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '깨우기 $count건',
+      one: '깨우기 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '보류 $count건',
+      one: '보류 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return '$origin(으)로 깨어남';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '발견 항목 $count건',
+      one: '발견 항목 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '버그 $count건',
+      one: '버그 1건',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count건 미해결';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$actor님이 $status 처리';
+  }
+
+  @override
+  String get documents => '문서';
+
+  @override
+  String get documentsRecent => '최근';
+
+  @override
+  String get documentsMine => '내 문서';
+
+  @override
+  String get documentsSharedWithMe => '나와 공유됨';
+
+  @override
+  String get documentsRecentlyDeleted => '최근 삭제됨';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => '새 문서';
+
+  @override
+  String get documentsNewCanvas => '새 캔버스';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => '고정됨';
+
+  @override
+  String get documentsKindText => '텍스트';
+
+  @override
+  String get documentsKindCanvas => '캔버스';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => '공유';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => '삭제';
+
+  @override
+  String get documentRestore => '복원';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => '편집';
+
+  @override
+  String get documentEditorSplit => '분할';
+
+  @override
+  String get documentEditorPreview => '미리보기';
+
+  @override
+  String get documentSaving => '저장 중…';
+
+  @override
+  String get documentSaved => '저장됨';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => '선택';
+
+  @override
+  String get documentCanvasToolHand => '손 도구';
+
+  @override
+  String get documentCanvasToolDraw => '그리기';
+
+  @override
+  String get documentCanvasToolEraser => '지우개';
+
+  @override
+  String get documentCanvasToolArrow => '화살표';
+
+  @override
+  String get documentCanvasToolText => '텍스트';
+
+  @override
+  String get documentCanvasToolRectangle => '사각형';
+
+  @override
+  String get documentCanvasToolEllipse => '타원';
+
+  @override
+  String get documentCanvasToolDiamond => '마름모';
+
+  @override
+  String get documentCanvasToolLine => '선';
+
+  @override
+  String get documentCanvasToolLaser => '레이저 포인터';
+
+  @override
+  String get documentCanvasToolLock => '그린 후에도 도구 유지';
+
+  @override
+  String get documentCanvasMoreTools => '더 많은 도구';
+
+  @override
+  String get documentCanvasMoreActions => '더 많은 작업';
+
+  @override
+  String get documentCanvasStyle => '스타일';
+
+  @override
+  String get documentCanvasOrder => '순서';
+
+  @override
+  String get documentCanvasBringToFront => '맨 앞으로 가져오기';
+
+  @override
+  String get documentCanvasBringForward => '앞으로 가져오기';
+
+  @override
+  String get documentCanvasSendBackward => '뒤로 보내기';
+
+  @override
+  String get documentCanvasSendToBack => '맨 뒤로 보내기';
+
+  @override
+  String get documentCanvasAlign => '정렬';
+
+  @override
+  String get documentCanvasAlignLeft => '왼쪽 정렬';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => '가로 가운데 정렬';
+
+  @override
+  String get documentCanvasAlignRight => '오른쪽 정렬';
+
+  @override
+  String get documentCanvasAlignTop => '위쪽 정렬';
+
+  @override
+  String get documentCanvasAlignCenterVertical => '세로 가운데 정렬';
+
+  @override
+  String get documentCanvasAlignBottom => '아래쪽 정렬';
+
+  @override
+  String get documentCanvasDistributeHorizontal => '가로 간격 균등 분배';
+
+  @override
+  String get documentCanvasDistributeVertical => '세로 간격 균등 분배';
+
+  @override
+  String get documentCanvasGroup => '그룹화';
+
+  @override
+  String get documentCanvasUngroup => '그룹 해제';
+
+  @override
+  String get documentCanvasLink => '링크';
+
+  @override
+  String get documentCanvasEditPoints => '점 편집';
+
+  @override
+  String get documentCanvasLock => '잠그기';
+
+  @override
+  String get documentCanvasUnlock => '잠금 해제';
+
+  @override
+  String get documentCanvasStrokeColor => '선 색';
+
+  @override
+  String get documentCanvasBackgroundColor => '배경색';
+
+  @override
+  String get documentCanvasColorTransparent => '투명';
+
+  @override
+  String get documentCanvasOpacity => '불투명도';
+
+  @override
+  String get documentCanvasFill => '채우기';
+
+  @override
+  String get documentCanvasSolid => '단색';
+
+  @override
+  String get documentCanvasFillHachure => '해칭';
+
+  @override
+  String get documentCanvasFillCrossHatch => '교차 해칭';
+
+  @override
+  String get documentCanvasFillZigzag => '지그재그';
+
+  @override
+  String get documentCanvasStrokeWidth => '선 두께';
+
+  @override
+  String get documentCanvasWidthThin => '얇게';
+
+  @override
+  String get documentCanvasWidthMedium => '보통';
+
+  @override
+  String get documentCanvasWidthBold => '두껍게';
+
+  @override
+  String get documentCanvasWidthExtraBold => '아주 두껍게';
+
+  @override
+  String get documentCanvasStrokeStyle => '선 스타일';
+
+  @override
+  String get documentCanvasStrokeDashed => '파선';
+
+  @override
+  String get documentCanvasStrokeDotted => '점선';
+
+  @override
+  String get documentCanvasSloppiness => '스케치 정도';
+
+  @override
+  String get documentCanvasSloppinessArchitect => '건축가';
+
+  @override
+  String get documentCanvasSloppinessArtist => '화가';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => '만화가';
+
+  @override
+  String get documentCanvasEdges => '모서리';
+
+  @override
+  String get documentCanvasSharp => '날카롭게';
+
+  @override
+  String get documentCanvasRound => '둥글게';
+
+  @override
+  String get documentCanvasBreakPolygon => '다각형 열기';
+
+  @override
+  String get documentCanvasArrowType => '화살표 유형';
+
+  @override
+  String get documentCanvasArrowSharpElbow => '날카로운 직각 꺾임';
+
+  @override
+  String get documentCanvasArrowRoundElbow => '둥근 직각 꺾임';
+
+  @override
+  String get documentCanvasArrowheadStart => '시작 화살촉';
+
+  @override
+  String get documentCanvasArrowheadEnd => '끝 화살촉';
+
+  @override
+  String get documentCanvasArrowheadNone => '없음';
+
+  @override
+  String get documentCanvasArrowheadBar => '막대';
+
+  @override
+  String get documentCanvasArrowheadDot => '점';
+
+  @override
+  String get documentCanvasArrowheadTriangle => '삼각형';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => '삼각형 윤곽선';
+
+  @override
+  String get documentCanvasArrowheadCircle => '원';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => '원 윤곽선';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => '마름모 윤곽선';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => '까마귀발: 하나';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => '까마귀발: 여러 개';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany => '까마귀발: 하나 또는 여러 개';
+
+  @override
+  String get documentCanvasFont => '글꼴';
+
+  @override
+  String get documentCanvasFontHandDrawn => '손글씨';
+
+  @override
+  String get documentCanvasFontNormal => '기본';
+
+  @override
+  String get documentCanvasFontCode => '코드';
+
+  @override
+  String get documentCanvasFontSize => '글자 크기';
+
+  @override
+  String get documentCanvasSizeSmall => '작게';
+
+  @override
+  String get documentCanvasSizeMedium => '보통';
+
+  @override
+  String get documentCanvasSizeLarge => '크게';
+
+  @override
+  String get documentCanvasSizeExtraLarge => '아주 크게';
+
+  @override
+  String get documentCanvasTextAlign => '텍스트 정렬';
+
+  @override
+  String get documentCanvasTextAlignCenter => '가운데 정렬';
+
+  @override
+  String get documentCanvasTextAlignMiddle => '세로 가운데 정렬';
+
+  @override
+  String get documentCanvasLinkToElement => '요소에 링크';
+
+  @override
+  String get documentCanvasLinkPickElement => '링크할 요소를 클릭하세요';
+
+  @override
+  String get documentCanvasLinkedElement => '이 보드의 다른 요소';
+
+  @override
+  String get documentCanvasLinkEdit => '링크 편집';
+
+  @override
+  String get documentCanvasLinkRemove => '링크 제거';
+
+  @override
+  String get documentCanvasFindHint => '캔버스에서 찾기';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$total개 중 $current번째';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => '결과 없음';
+
+  @override
+  String get documentCanvasFindPrevious => '이전 일치 항목';
+
+  @override
+  String get documentCanvasFindNext => '다음 일치 항목';
+
+  @override
+  String get documentCanvasMinimap => '미니맵';
+
+  @override
+  String get documentCanvasMinimapShow => '미니맵 표시';
+
+  @override
+  String get documentCanvasMinimapHide => '미니맵 숨기기';
+
+  @override
+  String get documentCanvasExitZenMode => 'Zen 모드 종료';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => '소유자';
+
+  @override
+  String get documentRoleEditor => '편집자';
+
+  @override
+  String get documentRoleViewer => '뷰어';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      '편집하는 동안 이 문서가 다른 곳에서 변경되었습니다. 유지할 버전을 선택하세요.';
+
+  @override
+  String get documentConflictKeepMine => '내 버전 유지';
+
+  @override
+  String get documentConflictLoadLatest => '최신 버전 불러오기';
+
+  @override
+  String get documentSaveFailed => '저장되지 않음';
+
+  @override
+  String documentBlockHeading(int level) {
+    return '제목 $level';
+  }
+
+  @override
+  String get documentBlockCallout => '콜아웃';
+
+  @override
+  String get documentImagesFileType => '이미지';
+
+  @override
+  String get documentIconFileText => '문서';
+
+  @override
+  String get documentIconWorkflow => '워크플로';
+
+  @override
+  String get documentIconRocket => '출시';
+
+  @override
+  String get documentIconLayers => '아키텍처';
+
+  @override
+  String get documentIconCode => '코드';
+
+  @override
+  String get documentIconTerminal => '터미널';
+
+  @override
+  String get documentIconCpu => '컴퓨팅';
+
+  @override
+  String get documentIconNetwork => '네트워크';
+
+  @override
+  String get documentIconBug => '버그';
+
+  @override
+  String get documentIconShield => '보안';
+
+  @override
+  String get documentIconKeyRound => '액세스 키';
+
+  @override
+  String get documentIconCompass => '로드맵';
+
+  @override
+  String get documentIconBookMarked => '핸드북';
+
+  @override
+  String get documentIconNotebookText => '노트';
+
+  @override
+  String get documentIconLightbulb => '아이디어';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => '에이전트';
+
+  @override
+  String get documentIconTarget => '목표';
+
+  @override
+  String get documentIconFlag => '마일스톤';
+
+  @override
+  String get documentIconFlame => '인기';
+
+  @override
+  String get documentIconTrophy => '성과';
+
+  @override
+  String get documentIconUsers => '팀';
+
+  @override
+  String get documentIconFolder => '컬렉션';
+
+  @override
+  String get documentIconGlobe => '공개';
+
+  @override
+  String get triggerEventReviewBecameStale => '리뷰가 오래됨';
+
+  @override
+  String get triggerReviewBecameStaleHelp => '새 커밋으로 인해 활성 PR 리뷰가 무효화되었습니다.';
+
+  @override
+  String get reviewSeverityCritical => '치명적';
+
+  @override
+  String get reviewSeverityMajor => '주요';
+
+  @override
+  String get reviewSeverityMinor => '경미';
+
+  @override
+  String get reviewSeverityTrivial => '사소';
+
+  @override
+  String get reviewSeverityInfo => '정보';
+
+  @override
+  String get reviewVerdictShip => '승인';
+
+  @override
+  String get reviewVerdictHold => '보류';
+
+  @override
+  String get reviewVerdictBlock => '차단';
+
+  @override
+  String get reviewSuggestedChange => '제안된 변경 사항';
+
+  @override
+  String get reviewFilters => '필터';
+
+  @override
+  String get reviewClearFilters => '지우기';
+
+  @override
+  String get reviewFindingReply => '답글';
 }

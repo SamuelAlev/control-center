@@ -42,6 +42,7 @@ class _Messaging implements MessagingPort {
     String? createdByUserId,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     final id = 'sp-routed-${created.length + 1}';
     created.add(id);

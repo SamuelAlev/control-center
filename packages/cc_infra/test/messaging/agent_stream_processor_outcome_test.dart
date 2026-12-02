@@ -11,6 +11,7 @@ import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_domain/features/observability/domain/run_verification.dart';
@@ -248,6 +249,50 @@ void main() {
 
       expect(notifications, isEmpty);
     });
+
+    test('suppresses agent-finished notifications in hidden spaces', () async {
+      repo.stubSpace = Space(
+        id: 'chan-1',
+        name: 'PR #42',
+        workspaceId: 'ws-1',
+        isHidden: true,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
+      final hiddenNotifications = <MessageReceived>[];
+      final hiddenSub = eventBus.on<MessageReceived>().listen(
+        hiddenNotifications.add,
+      );
+      addTearDown(hiddenSub.cancel);
+      final hiddenEvents = StreamController<AgentProcessEvent>();
+      registry.register('msg-hidden', spaceId: 'chan-1');
+      processor.processStream(
+        workspaceId: 'ws-1',
+        stream: hiddenEvents.stream,
+        dispatchResult: AgentDispatchResult(
+          stream: const Stream.empty(),
+          dispatchId: 'dispatch-hidden',
+          runLog: AgentRunLog(
+            id: 'run-hidden',
+            workspaceId: 'ws-1',
+            agentId: 'agent-1',
+            status: RunStatus.running,
+            startedAt: DateTime.utc(2026, 7, 25),
+          ),
+        ),
+        spaceId: 'chan-1',
+        agentId: 'agent-1',
+        agentName: 'engineer',
+        messageId: 'msg-hidden',
+      );
+      hiddenEvents.add(TextEvent(content: 'Reviewer finished.'));
+      await Future<void>.delayed(Duration.zero);
+      hiddenEvents.add(DoneEvent());
+      await hiddenEvents.close();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(hiddenNotifications, isEmpty);
+    });
   });
 
   group('context reading', () {
@@ -320,6 +365,7 @@ void main() {
 class FakeMessagingRepository implements MessagingRepository {
   Map<String, dynamic>? lastMetadata;
   String? lastContent;
+  Space? stubSpace;
 
   /// Workspace the transcript write was scoped to.
   String? lastWorkspaceId;
@@ -327,6 +373,10 @@ class FakeMessagingRepository implements MessagingRepository {
   /// When set, every write is refused the way the database manager refuses a
   /// deleted workspace.
   bool workspaceDeleted = false;
+
+  @override
+  Future<Space?> getSpaceById(String workspaceId, String spaceId) async =>
+      stubSpace;
 
   @override
   Future<void> updateMessage(

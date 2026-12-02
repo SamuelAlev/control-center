@@ -54,6 +54,11 @@ class ScimService {
   final DateTime Function() _now;
   static const _uuid = Uuid();
 
+  /// Runs before a deprovisioned user's membership of a workspace (and every
+  /// grant they hold there) is removed: the moment to hand over what only
+  /// they own. Late-bound by the documents side; must not throw.
+  Future<void> Function(String workspaceId, String userId)? beforeMemberRemoved;
+
   /// Handles a routed SCIM request; returns `(status, body)` with RFC 7644
   /// error shapes. Throws nothing — every failure maps onto a SCIM error.
   Future<({int status, Map<String, Object?> body})> handle({
@@ -362,6 +367,7 @@ class ScimService {
       await _devices.remove(device.id);
     }
     for (final membership in memberships) {
+      await beforeMemberRemoved?.call(membership.workspaceId, user.id);
       await _members.remove(membership.workspaceId, user.id);
       _eventBus?.publish(
         WorkspaceMemberRemoved(

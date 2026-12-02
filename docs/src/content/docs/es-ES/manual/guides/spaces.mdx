@@ -1,8 +1,8 @@
 ---
 title: Usar espacios
-description: Crea espacios, define su modo, gestiona los participantes y la autonomía y abre conversaciones e hilos.
+description: Crea espacios, define el modo de una conversación, gestiona los participantes y la autonomía y abre conversaciones e hilos.
 slug: es-ES/manual/guias/espacios
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Esta guía muestra cómo usar los espacios. Un **espacio** es la superficie de
@@ -51,9 +51,9 @@ se mueve. Desde el compositor puedes llegar a cualquiera de ellas con
 La superficie vive en `/workspaces/<id>/spaces`, y un espacio concreto en
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Definir el modo del espacio
+## Definir el modo de una conversación
 
-Un espacio nuevo empieza en el modo predeterminado. Cámbialo desde el
+Una conversación nueva empieza en el modo predeterminado. Cámbialo desde el
 **desplegable de modo**, en el extremo izquierdo de la barra de herramientas del
 compositor; no desde el diálogo de creación (que no tiene campo de modo) ni desde
 la cabecera del espacio.
@@ -68,11 +68,9 @@ Mayús+Tabulador alterna entre el modo plan y el modo agente sin abrir el
 desplegable.
 
 Existe un cuarto modo, **review**, pero no se ofrece en el desplegable: se aplica
-automáticamente a los espacios de revisión de PR.
+automáticamente a las conversaciones de revisión de una pull request.
 
-El modo se almacena en el espacio, así que un mismo agente puede estar en modo
-plan en un espacio y en modo agente en otro. Todas las conversaciones de un
-espacio comparten el modo de ese espacio.
+El modo se almacena en la conversación, así que un mismo agente puede estar en modo plan en una conversación y en modo agente en otra, dentro del mismo espacio. El desplegable cambia solo la conversación en cuyo compositor estás.
 
 :::caution[Atento a la insignia de aplicación]
 Aparece una insignia junto al desplegable de modo cuando los agentes del espacio
@@ -118,8 +116,8 @@ sin ningún aviso para ponerlo: el agente Content synthesizer la nombra a partir
 mensaje. Usa una para ejecutar trabajo en paralelo con el mismo agente y el mismo
 worktree.
 
-Cada conversación conserva su propio historial de mensajes y sus sesiones de
-agente, pero comparte los worktrees del espacio y su modo. Cerrar una pestaña la
+Cada conversación conserva su propio historial de mensajes, sus sesiones de
+agente y su modo, mientras comparte los worktrees del espacio. Cerrar una pestaña la
 oculta; **Archivar conversación** (en la fila de la barra lateral o en el menú
 contextual de la pestaña de chat) archiva solo esa conversación.
 

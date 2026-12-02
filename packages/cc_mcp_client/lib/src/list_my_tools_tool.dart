@@ -65,7 +65,7 @@ class ListMyToolsTool extends McpTool {
         'type': 'string',
         'description': 'Your agent id (auto-injected).',
       },
-      'space_id': {
+      'conversation_id': {
         'type': 'string',
         'description': 'The conversation id (auto-injected).',
       },
@@ -76,7 +76,7 @@ class ListMyToolsTool extends McpTool {
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
     final agentId = arguments['agent_id'];
-    final spaceId = arguments['space_id'];
+    final conversationId = arguments['conversation_id'];
     final workspaceId = arguments['workspace_id'];
     final withRepl = callerHasRepl(_replAvailable, workspaceId: workspaceId);
     final definitions = [
@@ -84,7 +84,7 @@ class ListMyToolsTool extends McpTool {
         if (withRepl || def.name != ReplToolDescription.toolName) def,
     ];
     final guard = _modeGuard;
-    // The space whose mode gates the catalogue lives in one workspace's
+    // The conversation whose mode gates the catalogue lives in one workspace's
     // database, so without a workspace there is no mode to resolve. Listing then
     // reports every tool as callable, which is honest: this tool only *describes*
     // the catalogue and each tool it names enforces its own workspace and gate
@@ -93,7 +93,7 @@ class ListMyToolsTool extends McpTool {
         ? await guard?.resolveMode(
             workspaceId: workspaceId,
             agentId: agentId is String ? agentId : null,
-            spaceId: spaceId is String ? spaceId : null,
+            conversationId: conversationId is String ? conversationId : null,
           )
         : null;
 

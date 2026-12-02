@@ -522,7 +522,7 @@ class GitLabForgePrClient
   /// GitLab has no per-file "viewed" state at all, so there is nothing to
   /// read. The app still tracks viewed state locally; it just never syncs.
   @override
-  Future<Map<String, PrFileViewedState>> getFileViewedStates(
+  Future<Map<String, PrFileForgeState>> getFileStates(
     int prNumber, {
     ForgeCancelToken? cancelToken,
   }) async =>

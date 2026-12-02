@@ -1,8 +1,8 @@
 ---
 title: Planmodus nutzen
-description: Schalte einen Bereich in den Plan-Modus, hol einen typisierten Plan und gib ihn frei, damit daraus laufende Arbeit wird.
+description: Schalte eine Unterhaltung in den Plan-Modus, hol einen typisierten Plan und gib ihn frei, damit daraus laufende Arbeit wird.
 slug: de-DE/handbuch/anleitungen/planmodus
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Diese Anleitung zeigt, wie du von einem Agenten einen strukturierten Plan
@@ -15,9 +15,9 @@ kompiliert. Nimm ihn, wenn du den Umfang einer Änderung sehen, die Schritte
 zerlegt haben oder Risiken und Abhängigkeiten benannt haben willst, bevor
 irgendetwas angefasst wird.
 
-## Einen Bereich in den Plan-Modus schalten
+## Eine Unterhaltung in den Plan-Modus schalten
 
-Jedes davon schaltet den Modus des Bereichs um, und die Änderung wird
+Jedes davon schaltet den Modus der Unterhaltung um, und die Änderung wird
 gespeichert:
 
 - Wähle **Plan** im Modus-Dropdown ganz links in der Leiste des Composers
@@ -30,8 +30,8 @@ lesen die Werkzeugfläche, die Modus-Voreinstellung der Schutzregeln und der
 Prompt. Der Modus gilt für diesen Zug und für jeden Zug danach, bis du ihn
 wieder umschaltest.
 
-Der Modus liegt am Bereich. Derselbe Agent kann hier im Plan-Modus und
-anderswo im Agent-Modus sein.
+Der Modus liegt an der Unterhaltung. Derselbe Agent kann hier im Plan-Modus und
+in einer anderen Unterhaltung desselben Bereichs im Agent-Modus sein.
 
 ## Was der Agent liefert
 
@@ -117,9 +117,9 @@ Danach:
 Willst du in dieser Unterhaltung bleiben, statt den Plan freizugeben, kann
 der Agent `exit_plan_mode` aufrufen. Das ist der einzige vorgesehene Ausgang:
 er öffnet eine dauerhafte Freigabeanfrage, die an der Unterhaltung hängt, und
-gibt `pending` zurück. Der Bereich bleibt im Plan-Modus, und der Agent darf
+gibt `pending` zurück. Die Unterhaltung bleibt im Plan-Modus, und der Agent darf
 nicht handeln. Ist die Anfrage freigegeben, schaltet der nächste Aufruf von
-`exit_plan_mode` den Bereich vom Plan-Modus in den Agent-Modus und gibt seine
+`exit_plan_mode` die Unterhaltung vom Plan-Modus in den Agent-Modus und gibt seine
 verändernden Werkzeuge frei. Eine Ablehnung lässt ihn eine neue Anfrage gegen
 einen überarbeiteten Plan öffnen.
 
@@ -127,17 +127,7 @@ Den Plan-Modus verlässt du über das Dropdown im Composer (oder Umschalt+Tab) o
 
 ## Plan-Modus in einem Pipeline-Schritt
 
-Ein Pipeline-Knoten `messaging.createSpace` liest den Unterhaltungsmodus aus
-dem **Extra** `mode` der Knotenkonfiguration: `extras['mode']: 'plan'`. Der
-Schlüssel muss exakt passen. Jede andere Schreibweise, auch
-`conversationMode` oder `dispatchMode`, wird stillschweigend ignoriert, und
-der Raum fällt auf die Vorgabe des Bodys zurück. Das ist der Modus
-**review**, nicht Chat. Ein Schritt `promptAgent` tritt einem Raum bei, den
-er nicht angelegt hat, und setzt dessen Berechtigungen nicht neu. Die Auswahl
-**Verteilungsmodus** im Editor der Knotenkonfiguration (`allParallel` /
-`manager`) gilt für Knoten **Team dispatch**. Den Unterhaltungsmodus setzt du
-mit `extras['mode']` an einer Vorlage, die den Bereich öffnet, oder über die
-API an der Konfiguration dieses Knotens.
+Ein Pipeline-Knoten `messaging.createSpace` liest den Unterhaltungsmodus aus dem **Extra** `mode` der Knotenkonfiguration: `extras['mode']: 'plan'`. Der Schlüssel muss exakt passen. Jede andere Schreibweise, auch `conversationMode` oder `dispatchMode`, wird stillschweigend ignoriert, und der Raum fällt auf die Vorgabe des Bodys zurück. Das ist der Modus **review**, nicht Chat. Dieser Modus gilt für die dauerhafte Unterhaltung des Raums und für jede Unterhaltung, die ein Schritt des Laufs dort öffnet, sofern der Schritt nicht selbst einen Modus mit demselben Schlüssel `extras['mode']` nennt. Die Auswahl **Verteilungsmodus** im Editor der Knotenkonfiguration (`allParallel` / `manager`) gilt für Knoten **Team dispatch**. Den Unterhaltungsmodus setzt du mit `extras['mode']` an einer Vorlage, die den Bereich öffnet, oder am Schritt, der die Unterhaltung öffnet, oder über die API an der Konfiguration dieses Knotens.
 
 ## Verwandte Anleitungen
 

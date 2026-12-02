@@ -139,9 +139,19 @@ extension _AcpMethods on DispatchSession {
         mcpConfigPath: mcpConfigPath,
       );
       acpSessionId = sessionId;
+      final formattedDocs = (promptParts?.mentionedDocuments.isEmpty ?? true)
+          ? null
+          : formatMentionedDocumentsForPrompt(
+              promptParts!.mentionedDocuments,
+              supportsImageInput: false,
+            );
+      final effectiveAcpPrompt =
+          (formattedDocs != null && formattedDocs.textBlock.isNotEmpty)
+          ? '$prompt\n\n${formattedDocs.textBlock}'
+          : prompt;
       await client.sessionPrompt(
         sessionId: sessionId,
-        prompt: acpTurnPrompt(prompt),
+        prompt: acpTurnPrompt(effectiveAcpPrompt),
       );
       exitCode = 0;
       addEvent(DebugEvent(content: '[acp] $cliName turn complete'));

@@ -29,6 +29,22 @@ class SpaceFolder {
 
 String _preferenceKey(String workspaceId) => 'space_folders.$workspaceId';
 
+String _lastFolderKey(String workspaceId) => 'space_last_folder.$workspaceId';
+
+/// The folder the user last filed a new space under in this workspace, or null
+/// when they last left one unfiled (or never chose).
+final lastSpaceFolderProvider = Provider.family<String?, String>((
+  ref,
+  workspaceId,
+) {
+  final raw = ref.watch(
+    ownServerPrefsProvider.select(
+      (prefs) => prefs.value?[_lastFolderKey(workspaceId)],
+    ),
+  );
+  return raw == null || raw.isEmpty ? null : raw;
+});
+
 List<SpaceFolder> _decodeFolders(String? raw) {
   if (raw == null) {
     return const [];
@@ -109,7 +125,8 @@ Future<void> archiveSpaceAndUnlink(
 class SpaceFolderActions {
   /// Binds mutations to the caller's personal preference for one workspace.
   SpaceFolderActions(this._ref, String workspaceId)
-    : _key = _preferenceKey(workspaceId) {
+    : _key = _preferenceKey(workspaceId),
+      _lastKey = _lastFolderKey(workspaceId) {
     _ref.listen(ownServerPrefsProvider, (previous, next) {
       final prefs = next.value;
       if (prefs == null) {
@@ -126,6 +143,7 @@ class SpaceFolderActions {
 
   final Ref _ref;
   final String _key;
+  final String _lastKey;
   Future<void> _queued = Future<void>.value();
   List<SpaceFolder>? _folders;
   final Set<String> _ownWriteEchoes = {};
@@ -194,6 +212,11 @@ class SpaceFolderActions {
     );
     return id;
   }
+
+  /// Remembers [folderId] as the default for the next new space; null records
+  /// that the last one was left unfiled.
+  Future<void> rememberLast(String? folderId) =>
+      _ref.read(identityRepositoryProvider).prefsSet(_lastKey, folderId ?? '');
 
   /// Changes a folder's name without changing its position or spaces.
   Future<void> rename(String folderId, String name) => _mutate((folders) {

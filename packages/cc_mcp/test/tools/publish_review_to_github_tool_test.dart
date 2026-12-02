@@ -16,7 +16,6 @@ class _FakeReviewPublisher implements ReviewPublisherPort {
   String? lastWorkspaceId;
   String? lastSpaceId;
   ReviewPublishSelection? lastSelection;
-  bool? lastApproveOnShip;
   String? lastActingUserId;
 
   @override
@@ -24,13 +23,11 @@ class _FakeReviewPublisher implements ReviewPublisherPort {
     required String workspaceId,
     required String spaceId,
     ReviewPublishSelection selection = ReviewPublishSelection.consensus,
-    bool approveOnShip = false,
     String? actingUserId,
   }) async {
     lastWorkspaceId = workspaceId;
     lastSpaceId = spaceId;
     lastSelection = selection;
-    lastApproveOnShip = approveOnShip;
     lastActingUserId = actingUserId;
 
     if (_stubError != null) {
@@ -68,14 +65,12 @@ void main() {
         expect(required, contains('space_id'));
       });
 
-      test('inputSchema properties include selection and approve_on_ship', () {
+      test('inputSchema offers the selection and no way to approve', () {
         final props = tool.inputSchema['properties'] as Map<String, dynamic>;
         final selectionProp = props['selection'] as Map<String, dynamic>;
         expect(selectionProp['type'], 'string');
         expect(selectionProp['enum'], ['consensus', 'all_open']);
-
-        final approveProp = props['approve_on_ship'] as Map<String, dynamic>;
-        expect(approveProp['type'], 'boolean');
+        expect(props.containsKey('approve_on_ship'), isFalse);
       });
 
       test('definition matches name', () {
@@ -215,62 +210,6 @@ void main() {
 
         expect(service.lastSelection, ReviewPublishSelection.allOpen);
       });
-
-      test('approve_on_ship defaults to false', () async {
-        service.stubResult(
-          const PublishReviewResult(
-            reviewId: 4,
-            event: 'COMMENT',
-            findingCount: 0,
-            inlineCount: 0,
-            usedFallback: false,
-          ),
-        );
-
-        await tool.call({'workspace_id': 'ws-1', 'space_id': 'ch-1'});
-
-        expect(service.lastApproveOnShip, isFalse);
-      });
-
-      test('approve_on_ship true is forwarded', () async {
-        service.stubResult(
-          const PublishReviewResult(
-            reviewId: 5,
-            event: 'APPROVE',
-            findingCount: 0,
-            inlineCount: 0,
-            usedFallback: false,
-          ),
-        );
-
-        await tool.call({
-          'workspace_id': 'ws-1',
-          'space_id': 'ch-1',
-          'approve_on_ship': true,
-        });
-
-        expect(service.lastApproveOnShip, isTrue);
-      });
-
-      test('approve_on_ship false (explicit) is forwarded as false', () async {
-        service.stubResult(
-          const PublishReviewResult(
-            reviewId: 6,
-            event: 'COMMENT',
-            findingCount: 0,
-            inlineCount: 0,
-            usedFallback: false,
-          ),
-        );
-
-        await tool.call({
-          'workspace_id': 'ws-1',
-          'space_id': 'ch-1',
-          'approve_on_ship': false,
-        });
-
-        expect(service.lastApproveOnShip, isFalse);
-      });
     });
 
     group('success', () {
@@ -278,7 +217,7 @@ void main() {
         service.stubResult(
           const PublishReviewResult(
             reviewId: 42,
-            event: 'APPROVE',
+            event: 'COMMENT',
             findingCount: 7,
             inlineCount: 5,
             usedFallback: false,
@@ -295,7 +234,7 @@ void main() {
             jsonDecode(result.content.first.text) as Map<String, dynamic>;
         expect(data['status'], 'published');
         expect(data['review_id'], 42);
-        expect(data['event'], 'APPROVE');
+        expect(data['event'], 'COMMENT');
         expect(data['finding_count'], 7);
         expect(data['inline_count'], 5);
         expect(data['used_body_fallback'], false);

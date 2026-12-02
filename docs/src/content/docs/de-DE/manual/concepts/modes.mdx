@@ -1,13 +1,13 @@
 ---
 title: Modi
-description: Warum ein Bereich und nicht ein Agent einen Modus trägt, was jeder der vier Modi zusichert und wo diese Zusicherung strukturell gilt, statt nur im Prompt zu stehen.
+description: Warum eine Unterhaltung und nicht ein Agent einen Modus trägt, was jeder der vier Modi zusichert und wo diese Zusicherung strukturell gilt, statt nur im Prompt zu stehen.
 slug: de-DE/handbuch/konzepte/modi
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## Was ein Modus ist
 
-Ein Modus ist eine Eigenschaft eines **Bereichs**, gespeichert als eine Spalte der Bereichszeile. Jedes Gespräch in einem Bereich teilt ihn, Threads eingeschlossen: Ein Thread erbt den Modus seines Bereichs wie jedes andere Gespräch. Derselbe Agent kann deshalb in verschiedenen Bereichen gleichzeitig in verschiedenen Modi sein. Wechselst du den Modus eines Bereichs, ändert das den nächsten Zug, ohne den Agenten anzufassen.
+Ein Modus ist eine Eigenschaft einer **Unterhaltung**, gespeichert als eine Spalte der Unterhaltungszeile. Die Unterhaltungen eines Bereichs teilen dessen Worktree und können dennoch in verschiedenen Modi sein: Die Review-Unterhaltungen eines Pull Requests bleiben schreibgeschützt, während die Unterhaltung, die deren Befunde behebt, bearbeiten, committen und pushen darf. Ein Thread beginnt im Modus der Unterhaltung, an der er hängt, und ein Fork behält den Modus seiner Quelle. Derselbe Agent kann deshalb in verschiedenen Unterhaltungen gleichzeitig in verschiedenen Modi sein. Wechselst du den Modus einer Unterhaltung, ändert das den nächsten Zug dieser Unterhaltung, ohne den Agenten oder die anderen Unterhaltungen des Bereichs anzufassen.
 
 Es gibt genau vier: `chat`, `review`, `plan`, `orchestrate`. Das Enum selbst trägt keine Richtlinie. Was ein Modus zusichert, steht einmal in einem **Fähigkeitsprofil**, und jede Durchsetzungsschicht projiziert daraus:
 
@@ -31,21 +31,21 @@ Zur Bezeichnung: Im Composer erscheint der Modus als **„Agent“**, nicht als 
 
 Der Plan-Modus macht den Worktree schreibgeschützt und nimmt die Schreibwerkzeuge vollständig aus der Fläche. Die Einschränkung ist damit strukturell und nicht bloß eine Anweisung. Der Agent liest, sucht und recherchiert und liefert genau eines: einen `submit_plan`-Aufruf, der einen typisierten Abhängigkeitsgraphen trägt, ein Ziel plus Knoten mit Schlüsseln, Titeln, Beschreibungen und den Knotenschlüsseln, von denen jeder abhängt.
 
-Der Plan erscheint als kompakte Zeile im Gespräch und öffnet Plan Studio in einem Tab daneben. Die Freigabe kompiliert den Graphen zu einer Orchestrierung, führt die erzeugte Arbeit aus und schaltet den Bereich, in dem der Plan entstand, zurück auf den Agent-Modus.
+Der Plan erscheint als kompakte Zeile im Gespräch und öffnet Plan Studio in einem Tab daneben. Die Freigabe kompiliert den Graphen zu einer Orchestrierung, führt die erzeugte Arbeit aus und schaltet die Unterhaltung, in der der Plan entstand, zurück auf den Agent-Modus.
 
-Endet ein Lauf im Plan-Modus, ohne je `submit_plan` aufzurufen, schiebt die Schleife zuerst einen Hinweis ein: Der Plan existiert erst, wenn dieser Aufruf gelingt. Der Hinweis erlaubt ausdrücklich den ehrlichen Ausstieg „hier ist kein Plan nötig“, denn der Plan-Modus ist eine Einstellung des Bereichs, und eine schlichte Frage darin soll keinen Scheinplan erzwingen.
+Endet ein Lauf im Plan-Modus, ohne je `submit_plan` aufzurufen, schiebt die Schleife zuerst einen Hinweis ein: Der Plan existiert erst, wenn dieser Aufruf gelingt. Der Hinweis erlaubt ausdrücklich den ehrlichen Ausstieg „hier ist kein Plan nötig“, denn der Plan-Modus ist eine Einstellung der Unterhaltung, und eine schlichte Frage darin soll keinen Scheinplan erzwingen.
 
 :::note[Ein unerfüllter Vertrag ist kein fehlgeschlagener Lauf]
 Ein Lauf, der ohne seinen Plan endet, wird trotzdem mit dem Status `completed` aufgezeichnet. Der Prozess ist sauber beendet. Was wirklich gilt, steht in der Lebendigkeit des Laufs (`empty`), der Fehlerfamilie (`silentRun`) und einer Zusammenfassung, die benennt, was nicht entstanden ist. Siehe [Lebenszyklus der Agenten-Ausführung](/de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus/).
 :::
 
-Es gibt einen zweiten, getrennten Ausgang: `exit_plan_mode`. Es ist ein hartes Freigabetor und kein Ausgabe-Verb. Ein Agent, der es statt `submit_plan` aufruft, hat nichts geliefert. Der erste Aufruf öffnet eine dauerhafte `plan_exit`-Freigabe, gibt `pending` zurück, und der Bereich bleibt schreibgeschützt. Weitere Aufrufe bleiben `pending` und öffnen kein zweites Tor. Erst nach erteilter Freigabe schaltet ein folgender Aufruf den Bereich auf Chat. Eine Ablehnung lässt den Agenten eine neue Anfrage für einen überarbeiteten Plan öffnen.
+Es gibt einen zweiten, getrennten Ausgang: `exit_plan_mode`. Es ist ein hartes Freigabetor und kein Ausgabe-Verb. Ein Agent, der es statt `submit_plan` aufruft, hat nichts geliefert. Der erste Aufruf öffnet eine dauerhafte `plan_exit`-Freigabe, gibt `pending` zurück, und die Unterhaltung bleibt schreibgeschützt. Weitere Aufrufe bleiben `pending` und öffnen kein zweites Tor. Erst nach erteilter Freigabe schaltet ein folgender Aufruf die Unterhaltung auf Chat. Eine Ablehnung lässt den Agenten eine neue Anfrage für einen überarbeiteten Plan öffnen.
 
 Den Plan-Modus verlässt du selbst über das Dropdown im Composer (oder Umschalt+Tab). Über `exit_plan_mode` wird von einem Agentenlauf mit dem MCP-Tool `decide_approval` entschieden. Zeilen „Agentenfreigabe“ im Posteingang sind etwas anderes: Bestätigungsfragen pro Zug von einem laufenden Agenten.
 
 ### Review – schreibgeschützt, kein Vertrag
 
-Der Review-Modus dient der PR-Prüfung. Er macht den Worktree schreibgeschützt, begrenzt die Werkzeugfläche auf unterhalb der Ausführungsstufe und setzt eine kuratierte Zulassungsliste aus Review-, Ticket- und Kommunikationswerkzeugen. Ein Bereich, der für einen Pull Request geöffnet wird, entsteht automatisch im Review-Modus.
+Der Review-Modus dient der PR-Prüfung. Er macht den Worktree schreibgeschützt, begrenzt die Werkzeugfläche auf unterhalb der Ausführungsstufe und setzt eine kuratierte Zulassungsliste aus Review-, Ticket- und Kommunikationswerkzeugen. Ein Bereich, der für einen Pull Request geöffnet wird, beginnt mit seiner dauerhaften Unterhaltung im Review-Modus, und die Unterhaltungen der Reviewer werden ebenfalls darin geöffnet. Die Unterhaltungen, die den Pull Request ändern (Befunde beheben, Merge-Konflikte lösen), werden im Agent-Modus geöffnet.
 
 Die Ausgabe des Agenten sind strukturierte Befunde, **Review-Knoten**, und, sobald ein Review abgeschlossen wird, ein **Verdikt**. Ein Knoten trägt eine Art (`bug`, `suggestion`, `recommendation`, `question` oder `ticket`), eine Priorität von P0 (blockiert die Veröffentlichung) bis P3 (wünschenswert), eine selbst eingeschätzte Konfidenz, einen optionalen Anker (Datei plus Zeilenbereich; Notizen über das ganze Repository haben keinen) und einen Lebenszyklusstatus, der von `open` zu `consensusReady` wechselt, sobald eine andere Person, nie der Autor, ihn bestätigt. Fehlt die Priorität oder die Konfidenz, oder liegt sie außerhalb des zulässigen Wertebereichs, wird der Befund an der Lesegrenze verworfen, bevor er das Verdikt verfälscht.
 
@@ -69,11 +69,11 @@ Nichts im Vorschlag läuft, bis du ihn freigibst. Bei der Freigabe stellt ein de
 
 ## Einen Modus wählen und wechseln
 
-Das Modus-Dropdown im Composer bietet **drei** Optionen: Agent (chat), Plan und Orchestrate. `review` ist **nicht wählbar**. Das System setzt es, wenn ein PR-Review-Bereich entsteht, und Pipeline-Schritte tun dasselbe.
+Das Modus-Dropdown im Composer bietet **drei** Optionen: Agent (chat), Plan und Orchestrate. `review` ist **nicht wählbar**. Das System setzt es, auf die Review-Unterhaltungen eines Pull Requests, und Pipeline-Schritte tun dasselbe. Eine Unterhaltung, die du selbst öffnest, startet im Agent-Modus.
 
-Ein Pipeline-Knoten, der **einen Bereich öffnet**, kann den Modus dieses Bereichs mit dem Schlüssel `extras['mode']` festlegen (`chat`, `review` oder `plan`). Der Schlüssel muss exakt passen. Jede andere Schreibweise, auch `orchestrate`, wird stillschweigend ignoriert, und der Bereich erhält die Vorgabe des Bodys (`review` im Body, der den Bereich anlegt). Ein Agenten-Schritt tritt einem Bereich bei, den er nicht angelegt hat, und setzt dessen Berechtigungen nicht neu.
+Ein Pipeline-Knoten legt den Modus mit dem Schlüssel `extras['mode']` fest (`chat`, `review` oder `plan`). Der Schlüssel muss exakt passen. Jede andere Schreibweise, auch `orchestrate`, wird stillschweigend ignoriert. Auf dem Knoten, der **einen Bereich öffnet**, ist das der Modus der dauerhaften Unterhaltung dieses Bereichs und jeder Unterhaltung, die ein Schritt des Laufs dort ohne eigenen Modus öffnet (`review`, wenn der Knoten keinen nennt). Auf einem Agenten-Schritt ist er der Modus der Unterhaltung, die dieser Schritt öffnet, sodass ein Bereich eine nur lesende Recherche-Unterhaltung neben einer schreibenden enthalten kann. Ein Schritt, der eine Unterhaltung in einem Bereich öffnet, den sein Lauf nicht geöffnet hat, etwa dem Bereich eines Pull Requests, erhält `review`, sofern er keinen Modus nennt. Ein Schritt, der in eine Unterhaltung schreibt, die er nicht geöffnet hat, lässt deren Modus unberührt, und ein erneuter Lauf, der die Unterhaltung eines Schritts wiederverwendet, setzt sie auf den Modus des Schritts zurück.
 
-Die Auflösung selbst ist einfach. Der Dispatcher liest die Spalte `mode` des Bereichs. Eine Ausführung ohne Bereich löst zu `chat` auf: ein One-Shot, ein CLI-Aufruf oder eine Bereichs-ID aus einem anderen Arbeitsbereich, die in der Datenbankdatei dieses Arbeitsbereichs schlicht nicht vorkommt. Ein Moduswechsel gilt ab dem nächsten Zug.
+Die Auflösung selbst ist einfach. Der Dispatcher liest die Spalte `mode` der Unterhaltung des Laufs. Eine Ausführung ohne Unterhaltung löst zu `chat` auf: ein One-Shot, ein CLI-Aufruf oder eine Unterhaltungs-ID aus einem anderen Arbeitsbereich, die in der Datenbankdatei dieses Arbeitsbereichs schlicht nicht vorkommt. Ein Moduswechsel gilt ab dem nächsten Zug.
 
 ## Wo die Zusicherung wirklich gilt
 

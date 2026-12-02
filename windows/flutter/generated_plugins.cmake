@@ -15,6 +15,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   sentry_flutter
   super_native_extensions
   system_audio_capture
+  url_launcher_windows
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

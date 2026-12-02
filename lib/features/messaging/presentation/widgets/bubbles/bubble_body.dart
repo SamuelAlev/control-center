@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cc_markdown/cc_markdown.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/widgets/bubbles/message_document_refs.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/utils/format_utils.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
@@ -61,16 +62,21 @@ class BubbleBody extends StatelessWidget {
             codeBuilder: codeBuilder,
           )
         else if (content.isNotEmpty)
-          CcMarkdown(
-            data: content,
-            selectable: true,
-            style: style,
-            plugins: chatMarkdownPlugins,
-            options: chatMarkdownOptions,
-            builders: chatMarkdownBuilders,
-            imageBuilder: appMarkdownImageBuilder,
-            onTapLink: openMarkdownLink,
-            codeBuilder: codeBuilder,
+          // A `@[doc:…]` reference draws as the document's title chip, which
+          // opens the document when the reader can see it.
+          MessageDocumentRefs(
+            content: content,
+            child: CcMarkdown(
+              data: content,
+              selectable: true,
+              style: style,
+              plugins: chatMarkdownPlugins,
+              options: chatMarkdownOptions,
+              builders: chatMarkdownBuilders,
+              imageBuilder: appMarkdownImageBuilder,
+              onTapLink: openMarkdownLink,
+              codeBuilder: codeBuilder,
+            ),
           ),
         const SizedBox(height: 6),
         AppTimestamp(

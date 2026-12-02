@@ -1,4 +1,4 @@
-/// The kind of domain entity referenced from a conversation via `#` tagging.
+/// The kind of domain entity referenced from a conversation via `#` or `@` tagging.
 enum EntityRefType {
   /// A ticket / work item.
   ticket,
@@ -7,7 +7,10 @@ enum EntityRefType {
   pullRequest,
 
   /// A recorded meeting.
-  meeting;
+  meeting,
+
+  /// A workspace document (text or canvas).
+  document;
 
   /// Parses a serialized [EntityRefType] name, or null if unrecognized.
   static EntityRefType? tryParse(String? raw) {
@@ -20,8 +23,8 @@ enum EntityRefType {
   }
 }
 
-/// A reference to a domain entity (ticket, pull request, or meeting) tagged
-/// inside a conversation message via the composer's `#` trigger.
+/// A reference to a domain entity (ticket, pull request, meeting, or document)
+/// tagged inside a conversation message via the composer's `#` or `@` trigger.
 ///
 /// Stored on a message's `metadata['entityRefs']` and rendered as a
 /// live-resolving chip beneath the message. Kept deliberately small and
@@ -34,6 +37,7 @@ class EntityRef {
     required this.id,
     this.label,
     this.repoFullName,
+    this.documentKind,
   }) : assert(id != '', 'EntityRef id must not be empty');
 
   /// Builds an [EntityRef] from its JSON map, or null when the payload is not a
@@ -49,13 +53,14 @@ class EntityRef {
       id: id,
       label: json['label'] as String?,
       repoFullName: json['repoFullName'] as String?,
+      documentKind: json['documentKind'] as String?,
     );
   }
 
   /// The kind of entity referenced.
   final EntityRefType type;
 
-  /// The entity's identity: ticket id, meeting id, or PR number (as a string).
+  /// The entity's identity: ticket id, meeting id, document id, or PR number (as a string).
   final String id;
 
   /// Human-readable label captured at tag time — a display fallback while the
@@ -66,12 +71,16 @@ class EntityRef {
   /// resolve a PR across repositories.
   final String? repoFullName;
 
+  /// `'text'`, `'canvas'`, or `'blocks'` for [EntityRefType.document]; null otherwise.
+  final String? documentKind;
+
   /// Serializes this reference to a JSON map for message metadata.
   Map<String, dynamic> toJson() => {
     'type': type.name,
     'id': id,
     if (label != null) 'label': label,
     if (repoFullName != null) 'repoFullName': repoFullName,
+    if (documentKind != null) 'documentKind': documentKind,
   };
 
   @override
@@ -81,8 +90,9 @@ class EntityRef {
           type == other.type &&
           id == other.id &&
           label == other.label &&
-          repoFullName == other.repoFullName;
+          repoFullName == other.repoFullName &&
+          documentKind == other.documentKind;
 
   @override
-  int get hashCode => Object.hash(type, id, label, repoFullName);
+  int get hashCode => Object.hash(type, id, label, repoFullName, documentKind);
 }

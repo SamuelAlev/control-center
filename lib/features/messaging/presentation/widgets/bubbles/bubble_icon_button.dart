@@ -71,6 +71,8 @@ class BubbleIconButton extends StatelessWidget {
     if (label == null) {
       return button;
     }
-    return CcTooltip(message: label, child: button);
+    // No dwell: these are bare glyphs, and the label is the only thing that
+    // names them. They sit in a rail the pointer already had to reveal.
+    return CcTooltip(message: label, showDelay: Duration.zero, child: button);
   }
 }

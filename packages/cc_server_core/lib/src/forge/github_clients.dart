@@ -14,6 +14,8 @@ import 'package:cc_infra/cc_infra.dart'
         createHttpClient;
 import 'package:cc_server_core/src/connect/connect_client.dart';
 import 'package:cc_server_core/src/connect/connect_error_messages.dart';
+import 'package:cc_server_core/src/connect/connect_settings.dart'
+    show ConnectTarget;
 import 'package:cc_server_core/src/forge/forge_audit.dart';
 import 'package:cc_server_core/src/forge/forge_automation_request_policy.dart'
     show forgeRequestPathTemplate;
@@ -286,51 +288,20 @@ class GitHubClients {
     if (comments.isEmpty) {
       return const [];
     }
-    if (await laneFor(workspaceId) != GitHubLane.connect) {
+    final bot = await _connectReviewBot(
+      workspaceId,
+      owner,
+      repo,
+      actingUserId: actingUserId,
+    );
+    if (bot == null) {
       return null;
     }
-    if (!isGitHubSegment(owner) || !isGitHubSegment(repo)) {
-      throw const GitHubScopeRefused(
-        GitHubRefusal.invalidRequest,
-        'That is not a GitHub repository name.',
-      );
-    }
-    if (!await _isLinked(workspaceId, owner, repo)) {
-      await forgetRepo(workspaceId, owner, repo);
-      throw GitHubScopeRefused(
-        GitHubRefusal.accessDenied,
-        '$owner/$repo is not linked to this workspace.',
-      );
-    }
-    final human = await accountableHuman(
-      workspaceId,
-      actingUserId: actingUserId,
-      owner: owner,
-      repo: repo,
-    );
-    if (human == null) {
-      throw GitHubScopeRefused(
-        GitHubRefusal.accessDenied,
-        'The person this is for has no access to $owner/$repo in this '
-        'workspace.',
-      );
-    }
-    final target = await connect.targetFor(workspaceId);
-    final seals = GitHubSeals(credentials);
-    var seal = await seals.sealFor(human, workspaceId, target);
-    final facts = await _minter.repoFacts(workspaceId, human, owner, repo);
-    if (clampGitHubScope(
-          requested: GitHubTokenScope.bot,
-          role: facts.role,
-          repoIsPublic: facts.isPublic,
-        ) !=
-        GitHubTokenScope.bot) {
-      throw GitHubScopeRefused(
-        GitHubRefusal.accessDenied,
-        'Commenting on pull requests on $owner/$repo through the GitHub App '
-        'needs push access or more.',
-      );
-    }
+    final human = bot.human;
+    final target = bot.target;
+    final seals = bot.seals;
+    final facts = bot.facts;
+    var seal = bot.seal;
 
     const maxChunkPayloadBytes = 192 * 1024;
     final chunks = <({int offset, List<GitHubReviewCommentInput> items})>[];
@@ -373,17 +344,7 @@ class GitHubClients {
           ),
         );
       } on ConnectException catch (e) {
-        if (e.code.clearsGrant) {
-          await credentials.clearToken(
-            ForgeHost.github,
-            userId: human,
-            workspaceId: seal.scope == globalWorkspaceScope ? null : seal.scope,
-          );
-        }
-        throw GitHubScopeRefused(
-          GitHubRefusal.fromConnect(e.code),
-          connectErrorMessage(e.code, ConnectErrorContext.githubMint(owner)),
-        );
+        throw await _connectReviewRefusal(e, human, seal.scope, owner);
       }
       if (response.updatedSeal.isNotEmpty) {
         await seals.adopt(human, seal.scope, response.updatedSeal);
@@ -400,6 +361,157 @@ class GitHubClients {
       }
     }
     return outcomes;
+  }
+
+  /// Submits one pull-request review (a summary [body], its inline
+  /// [comments] and [event], never an approval) through Connect's
+  /// `/v1/github/review` proxy when [workspaceId] uses [GitHubLane.connect],
+  /// or returns `null` on own-App lanes, whose bot the server holds itself.
+  ///
+  /// The bot posts it for whoever is accountable: [actingUserId] while they
+  /// are a member, else the workspace owner. A review GitHub refused as
+  /// unprocessable (typically an inline anchor outside the diff) answers
+  /// [GitHubReviewStatus.unprocessable] with nothing posted.
+  ///
+  /// Throws [GitHubScopeRefused] when the repo is unlinked, nobody
+  /// accountable has `push` access, the durable repo pin fails, or Connect
+  /// refuses the call.
+  Future<GitHubReviewResponse?> submitReviewViaConnect({
+    required String workspaceId,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required GitHubReviewEvent event,
+    required String body,
+    required List<GitHubReviewCommentInput> comments,
+    String? actingUserId,
+  }) async {
+    final bot = await _connectReviewBot(
+      workspaceId,
+      owner,
+      repo,
+      actingUserId: actingUserId,
+    );
+    if (bot == null) {
+      return null;
+    }
+    final GitHubReviewResponse response;
+    try {
+      response = await connect.githubReview(
+        bot.target,
+        GitHubReviewRequest(
+          seal: bot.seal.seal,
+          workspaceId: bot.seal.scope,
+          repoId: bot.facts.id,
+          repoOwner: bot.facts.owner,
+          repoName: bot.facts.name,
+          prNumber: prNumber,
+          event: event,
+          body: body,
+          comments: comments,
+        ),
+      );
+    } on ConnectException catch (e) {
+      throw await _connectReviewRefusal(e, bot.human, bot.seal.scope, owner);
+    }
+    if (response.updatedSeal.isNotEmpty) {
+      await bot.seals.adopt(bot.human, bot.seal.scope, response.updatedSeal);
+    }
+    return response;
+  }
+
+  /// What the Connect review proxies need before they are asked: the
+  /// accountable human's seal and the pinned facts of a linked repository
+  /// that human can push to. Null when [workspaceId] is not on
+  /// [GitHubLane.connect]; a refusal throws [GitHubScopeRefused].
+  Future<
+    ({
+      String human,
+      ConnectTarget target,
+      GitHubSeals seals,
+      ({String seal, String scope}) seal,
+      GitHubRepoFacts facts,
+    })?
+  >
+  _connectReviewBot(
+    String workspaceId,
+    String owner,
+    String repo, {
+    required String? actingUserId,
+  }) async {
+    if (await laneFor(workspaceId) != GitHubLane.connect) {
+      return null;
+    }
+    if (!isGitHubSegment(owner) || !isGitHubSegment(repo)) {
+      throw const GitHubScopeRefused(
+        GitHubRefusal.invalidRequest,
+        'That is not a GitHub repository name.',
+      );
+    }
+    if (!await _isLinked(workspaceId, owner, repo)) {
+      await forgetRepo(workspaceId, owner, repo);
+      throw GitHubScopeRefused(
+        GitHubRefusal.accessDenied,
+        '$owner/$repo is not linked to this workspace.',
+      );
+    }
+    final human = await accountableHuman(
+      workspaceId,
+      actingUserId: actingUserId,
+      owner: owner,
+      repo: repo,
+    );
+    if (human == null) {
+      throw GitHubScopeRefused(
+        GitHubRefusal.accessDenied,
+        'The person this is for has no access to $owner/$repo in this '
+        'workspace.',
+      );
+    }
+    final target = await connect.targetFor(workspaceId);
+    final seals = GitHubSeals(credentials);
+    final seal = await seals.sealFor(human, workspaceId, target);
+    final facts = await _minter.repoFacts(workspaceId, human, owner, repo);
+    if (clampGitHubScope(
+          requested: GitHubTokenScope.bot,
+          role: facts.role,
+          repoIsPublic: facts.isPublic,
+        ) !=
+        GitHubTokenScope.bot) {
+      throw GitHubScopeRefused(
+        GitHubRefusal.accessDenied,
+        'Reviewing pull requests on $owner/$repo through the GitHub App '
+        'needs push access or more.',
+      );
+    }
+    return (
+      human: human,
+      target: target,
+      seals: seals,
+      seal: seal,
+      facts: facts,
+    );
+  }
+
+  /// The refusal a Connect review proxy's [error] is, after dropping the
+  /// sign-in of [human] in [scope] when Connect says it is spent.
+  Future<GitHubScopeRefused> _connectReviewRefusal(
+    ConnectException error,
+    String human,
+    String scope,
+    String owner,
+  ) async {
+    if (error.code.clearsGrant) {
+      await credentials.clearToken(
+        ForgeHost.github,
+        userId: human,
+        workspaceId: scope == globalWorkspaceScope ? null : scope,
+      );
+    }
+    return GitHubScopeRefused(
+      GitHubRefusal.fromConnect(error.code),
+      connectErrorMessage(error.code, ConnectErrorContext.githubMint(owner)),
+    );
   }
 
   // --- Installations -------------------------------------------------------
@@ -419,11 +531,7 @@ class GitHubClients {
     String workspaceId,
     String userId, {
     bool refresh = false,
-  }) => _installations.installationsFor(
-    workspaceId,
-    userId,
-    refresh: refresh,
-  );
+  }) => _installations.installationsFor(workspaceId, userId, refresh: refresh);
 
   // --- People --------------------------------------------------------------
 

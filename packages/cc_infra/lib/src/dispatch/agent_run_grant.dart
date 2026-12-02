@@ -24,6 +24,7 @@ class AgentRunGrant {
     this.runnerStateDirs = const [],
     this.autonomy,
     this.personalMcpUserId,
+    this.mcpServers = McpServerGrant.none,
     this.runLogId,
   });
 
@@ -53,6 +54,11 @@ class AgentRunGrant {
   /// Center MCP endpoint: the person who started it, decided once, when the
   /// run starts (`HostExecutionGate.startedBy`). Null for none.
   final String? personalMcpUserId;
+
+  /// The configured MCP servers the run may call through the Control Center
+  /// MCP endpoint, decided once, when the run starts
+  /// (`HostExecutionGate.mcpServers`).
+  final McpServerGrant mcpServers;
 
   /// The dispatch id. It names the run's nested-call events
   /// (`McpCallScope.runId`) and its log lines; it names no row, so the guard

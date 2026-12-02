@@ -11,6 +11,7 @@ import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/limit_park.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/message_lifecycle_states.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/steering_texts.dart';
@@ -60,6 +61,16 @@ typedef AttachmentPathResolver =
       required String spaceId,
       required String text,
       required List<MessageAttachment> attachments,
+    });
+
+/// The documents a card's text mentions (`@[doc:…]`), resolved for its
+/// writer — see `MessagingService.documentsMentionedIn`. A live run reads a
+/// card as text, so a document it only names is one it never reads.
+typedef CardDocumentResolver =
+    Future<List<MentionedDocumentContext>> Function({
+      required String workspaceId,
+      required String? senderUserId,
+      required String text,
     });
 
 /// Makes the cards held at run `runId`'s usage limit agree with its pause
@@ -169,6 +180,7 @@ class SteeringQueueService {
     required this._writerName,
     this._queuedSteering,
     this._resolveAttachmentPaths,
+    this._resolveCardDocuments,
     this._patchSteering,
     this._postNotice,
   }) : _messaging = messagingRepository,
@@ -216,6 +228,11 @@ class SteeringQueueService {
   /// stored text as-is.
   final AttachmentPathResolver? _resolveAttachmentPaths;
 
+  /// Resolves the documents a card mentions for live injection. Null injects
+  /// the card's text without them. A card that converts at run end needs
+  /// none of this: the responder resolves its tokens like any message's.
+  final CardDocumentResolver? _resolveCardDocuments;
+
   /// The conditional write behind every queue mutation. Null falls back to
   /// a fresh read + check + [MessagingRepository.updateMessage] (tests); the
   /// server wires the transactional DAO primitive.
@@ -258,10 +275,7 @@ class SteeringQueueService {
     if ((text.isEmpty && stored.isEmpty) || senderUserId.trim().isEmpty) {
       return null;
     }
-    final active = await _liveRuns(
-      workspaceId,
-      conversationId,
-    );
+    final active = await _liveRuns(workspaceId, conversationId);
     if (active.isEmpty) {
       return null;
     }
@@ -283,6 +297,7 @@ class SteeringQueueService {
     final laneText = await _laneText(
       workspaceId: workspaceId,
       spaceId: spaceId,
+      writer: senderUserId,
       content: text,
       attachments: stored,
     );
@@ -348,6 +363,7 @@ class SteeringQueueService {
     final laneText = await _laneText(
       workspaceId: workspaceId,
       spaceId: row.spaceId,
+      writer: row.senderId,
       content: content.trim(),
       attachments: row.attachments,
     );
@@ -484,12 +500,7 @@ class SteeringQueueService {
       queue.removeByRef(row.id);
       queue.pushFront(
         SteeringMessage(
-          content: await _textFor(
-            workspaceId,
-            session,
-            row.senderId,
-            laneText,
-          ),
+          content: await _textFor(workspaceId, session, row.senderId, laneText),
           channel: SteeringChannel.steering,
           enqueuedAt: DateTime.now(),
           ref: row.id,
@@ -619,10 +630,7 @@ class SteeringQueueService {
             DateTime.now().difference(markedAt) > _stopAndSendWindow) {
           _stopAndSend.remove(key);
         } else if (markedAt != null) {
-          final active = await _liveRuns(
-            workspaceId,
-            conversationId,
-          );
+          final active = await _liveRuns(workspaceId, conversationId);
           if (active.isNotEmpty) {
             return; // The last of the stopped runs sends the queue.
           }
@@ -687,8 +695,7 @@ class SteeringQueueService {
   ) async {
     final goesOn = goalContinues;
     try {
-      if (goesOn == null ||
-          await goesOn(event.workspaceId, conversationId)) {
+      if (goesOn == null || await goesOn(event.workspaceId, conversationId)) {
         return;
       }
     } on Object catch (e) {
@@ -741,10 +748,7 @@ class SteeringQueueService {
   }) async {
     var held = 0;
     try {
-      final active = await _liveRuns(
-        workspaceId,
-        conversationId,
-      );
+      final active = await _liveRuns(workspaceId, conversationId);
       if (active.isNotEmpty) {
         return 0;
       }
@@ -806,10 +810,7 @@ class SteeringQueueService {
     if (released.isEmpty) {
       return 0;
     }
-    final active = await _liveRuns(
-      workspaceId,
-      conversationId,
-    );
+    final active = await _liveRuns(workspaceId, conversationId);
     if (active.isEmpty) {
       // Only these cards, as their writer: never the generic conversion,
       // which would take other people's leftover queued cards along.
@@ -919,18 +920,18 @@ class SteeringQueueService {
     String heldBy,
   ) async =>
       (await _messaging.getMessages(
-          workspaceId,
-          spaceId,
-          conversationId: conversationId,
-        ))
-        .where(
-          (m) =>
-              m.isSteeringHeld &&
-              m.conversationId == conversationId &&
-              m.metadata?[heldByKey] == heldBy,
-        )
-        .toList()
-      ..sort((a, b) => a.steerOrder.compareTo(b.steerOrder));
+            workspaceId,
+            spaceId,
+            conversationId: conversationId,
+          ))
+          .where(
+            (m) =>
+                m.isSteeringHeld &&
+                m.conversationId == conversationId &&
+                m.metadata?[heldByKey] == heldBy,
+          )
+          .toList()
+        ..sort((a, b) => a.steerOrder.compareTo(b.steerOrder));
 
   static String _conversationKey(String workspaceId, String conversationId) =>
       '$workspaceId/$conversationId';
@@ -954,10 +955,7 @@ class SteeringQueueService {
       if (queued.isEmpty) {
         return;
       }
-      final active = await _liveRuns(
-        workspaceId,
-        conversationId,
-      );
+      final active = await _liveRuns(workspaceId, conversationId);
       if (active.isNotEmpty) {
         // Another run carries the conversation; its turn boundaries (or the
         // harness-start flush, when it has not reached the harness yet) are
@@ -1100,10 +1098,7 @@ class SteeringQueueService {
     if (card.senderId != callerId) {
       throw const SteeringNotYoursException(othersHeld: 1);
     }
-    final runs = await _liveRuns(
-      workspaceId,
-      conversationId,
-    );
+    final runs = await _liveRuns(workspaceId, conversationId);
     if (runs.isEmpty) {
       // Only the caller's own cards, the pressed one first, as the caller.
       await _promote(workspaceId, spaceId, conversationId, messageId);
@@ -1222,15 +1217,55 @@ class SteeringQueueService {
   }
 
   /// What a live run is handed for [row]: its text with attachment
-  /// references resolved to paths.
+  /// references resolved to paths, followed by the documents it mentions.
   Future<String> _rowLaneText(String workspaceId, Message row) => _laneText(
     workspaceId: workspaceId,
     spaceId: row.spaceId,
+    writer: row.senderId,
     content: row.content,
     attachments: row.attachments,
   );
 
   Future<String> _laneText({
+    required String workspaceId,
+    required String spaceId,
+    required String writer,
+    required String content,
+    required List<MessageAttachment> attachments,
+  }) async {
+    final text = await _attachmentLaneText(
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      content: content,
+      attachments: attachments,
+    );
+    final resolveDocs = _resolveCardDocuments;
+    if (resolveDocs == null || !content.contains('@[doc:')) {
+      return text;
+    }
+    List<MentionedDocumentContext> docs;
+    try {
+      docs = await resolveDocs(
+        workspaceId: workspaceId,
+        senderUserId: writer,
+        text: content,
+      );
+    } on Object catch (e) {
+      CcInfraLog.warning('SteeringQueueService: card documents unread: $e');
+      return text;
+    }
+    if (docs.isEmpty) {
+      return text;
+    }
+    // Text only: a lane carries no images, so a canvas goes as its source.
+    final block = formatMentionedDocumentsForPrompt(
+      docs,
+      supportsImageInput: false,
+    ).textBlock;
+    return text.isEmpty ? block : '$text\n\n$block';
+  }
+
+  Future<String> _attachmentLaneText({
     required String workspaceId,
     required String spaceId,
     required String content,
@@ -1278,9 +1313,7 @@ class SteeringQueueService {
   ];
 
   static bool _takesCards(SteeringSessionView s, String workspaceId) =>
-      s.acceptsSteering &&
-      s.workspaceId == workspaceId &&
-      !s.readOnly;
+      s.acceptsSteering && s.workspaceId == workspaceId && !s.readOnly;
 
   /// Pushes the card [ref] of [writer] into every live harness session of
   /// the conversation it may enter ([_mayEnter]), each with the text that
@@ -1317,7 +1350,8 @@ class SteeringQueueService {
     bool writerWrite,
   ) => writerWrite || s.requestedByUserId == writer;
 
-  static bool _writerWrite(Message row) => row.metadata?[writerWriteKey] == true;
+  static bool _writerWrite(Message row) =>
+      row.metadata?[writerWriteKey] == true;
 
   /// What [s] reads for a card of [writer] whose text is [laneText]: the
   /// text itself when the run acts for its writer, else the text after a
@@ -1397,10 +1431,7 @@ class SteeringQueueService {
 
   /// Resolves the space that owns [conversationId] from its active run logs.
   Future<String?> _spaceIdFor(String workspaceId, String conversationId) async {
-    final active = await _liveRuns(
-      workspaceId,
-      conversationId,
-    );
+    final active = await _liveRuns(workspaceId, conversationId);
     return active.firstOrNull?.spaceId;
   }
 

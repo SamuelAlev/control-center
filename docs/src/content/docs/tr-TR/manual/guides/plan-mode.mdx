@@ -1,8 +1,8 @@
 ---
 title: Plan modunu kullanma
-description: Bir alanı plan moduna geçirin, tipli bir plan alın ve onu çalışan işe onaylayın.
+description: Bir konuşmayı plan moduna geçirin, tipli bir plan alın ve onu çalışan işe onaylayın.
 slug: tr-TR/kilavuz/nasil-yapilir/plan-modu
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Bu kılavuz, bir ajan daha hiç kod yazmadan ondan yapılandırılmış bir plan almayı
@@ -14,9 +14,9 @@ bunu daha sonra gerçek işe derler. Bir değişikliğin kapsamını görmek, ad
 bölünmesini sağlamak ya da herhangi bir şeye dokunulmadan önce risklerin ve
 bağımlılıkların adlandırılmasını istediğinizde bunu kullanın.
 
-## Bir alanı plan moduna geçirme
+## Bir konuşmayı plan moduna geçirme
 
-Aşağıdakilerden herhangi biri alanın modunu değiştirir ve değişiklik kalıcı olarak
+Aşağıdakilerden herhangi biri konuşmanın modunu değiştirir ve değişiklik kalıcı olarak
 saklanır:
 
 - İleti alanı araç çubuğunun en solundaki mod açılır menüsünden **Plan**'ı seçin
@@ -28,7 +28,7 @@ saklanır:
 koruyucu ön ayarının ve istemin hepsinin temel aldığı yetkili kaynak budur. Böylece
 mod bu tur ve siz onu geri değiştirene kadar sonraki her tur için geçerli kalır.
 
-Mod alanda saklanır; dolayısıyla aynı ajan burada plan modunda, başka bir yerde ise
+Mod konuşmada saklanır; dolayısıyla aynı ajan burada plan modunda, aynı alanın başka bir konuşmasında ise
 ajan modunda olabilir.
 
 ## Ajanın ne ürettiği
@@ -105,8 +105,8 @@ Sonra:
 
 Planı onaylamak yerine bu konuşmada kalmayı tercih ediyorsanız ajan `exit_plan_mode`
 çağırabilir. İzin verilen tek çıkış budur: konuşmaya bağlı kalıcı bir onay isteği açar
-ve `pending` döndürür — alan plan modunda kalır ve ajan eylemde bulunmamalıdır. İstek
-onaylandığında ajanın bir sonraki `exit_plan_mode` çağrısı alanı plan modundan ajan
+ve `pending` döndürür — konuşma plan modunda kalır ve ajan eylemde bulunmamalıdır. İstek
+onaylandığında ajanın bir sonraki `exit_plan_mode` çağrısı konuşmayı plan modundan ajan
 moduna çevirir ve değişiklik yapan araçlarının kilidini açar. Bir ret, revize edilmiş
 bir plan için yeni bir istek açmasına izin verir.
 
@@ -114,15 +114,7 @@ Plan modundan çıkmak için ileti alanındaki açılır menüyü (veya Shift+Ta
 
 ## Bir pipeline adımında plan modu
 
-Bir `messaging.createSpace` pipeline düğümü, konuşma modunu düğüm yapılandırmasının
-`mode` **extra** alanından okur — `extras['mode']: 'plan'`. Anahtar tam eşleşmelidir:
-`conversationMode` veya `dispatchMode` dahil başka herhangi bir yazım sessizce yok
-sayılır ve oda gövdenin varsayılanına düşer; bu, sohbet değil **inceleme** modudur.
-Bir `promptAgent` adımı, kendi oluşturmadığı bir odaya katılır ve odaya yeniden izin
-vermez. Düğüm yapılandırması düzenleyicisindeki **Gönderim kipi** seçimi
-(`allParallel` / `manager`) ekip gönderim düğümleri içindir. Konuşma modunu, alanı
-açan bir şablonda `extras['mode']` ile ya da API üzerinden o düğümün
-yapılandırmasında ayarlayın.
+Bir `messaging.createSpace` pipeline düğümü, konuşma modunu düğüm yapılandırmasının `mode` **extra** alanından okur — `extras['mode']: 'plan'`. Anahtar tam eşleşmelidir: `conversationMode` veya `dispatchMode` dahil başka herhangi bir yazım sessizce yok sayılır ve oda gövdenin varsayılanına düşer; bu, sohbet değil **inceleme** modudur. Bu mod, odanın kalıcı konuşmasının ve çalıştırmanın bu odada açtığı her konuşmanın modudur; adım aynı `extras['mode']` anahtarıyla kendi modunu belirtmediği sürece. Düğüm yapılandırması düzenleyicisindeki **Gönderim kipi** seçimi (`allParallel` / `manager`) ekip gönderim düğümleri içindir. Konuşma modunu, alanı açan bir şablonda ya da konuşmayı açan adımda `extras['mode']` ile ya da API üzerinden o düğümün yapılandırmasında ayarlayın.
 
 ## İlgili kılavuzlar
 

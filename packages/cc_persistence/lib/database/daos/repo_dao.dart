@@ -2,6 +2,7 @@ import 'package:cc_persistence/cc_persistence.dart' show CodeGraphDao;
 import 'package:cc_persistence/database/daos/code_graph_dao.dart'
     show CodeGraphDao;
 import 'package:cc_persistence/database/daos/daos.dart' show CodeGraphDao;
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/tables/repos.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
@@ -16,7 +17,7 @@ part 'repo_dao.g.dart';
 /// accidentally read. The old server-global `repos` table plus its
 /// `workspace_repos` join collapsed into this one table, so the link/unlink/
 /// reorder methods that used to live on `WorkspaceDao` are here now.
-@DriftAccessor(tables: [ReposTable])
+@DriftAccessor(tables: [ReposTable, RebacTuplesTable])
 class RepoDao extends DatabaseAccessor<WorkspaceDatabase> with _$RepoDaoMixin {
   /// Creates a [RepoDao] bound to one workspace's database.
   RepoDao(super.attachedDatabase);
@@ -107,14 +108,19 @@ class RepoDao extends DatabaseAccessor<WorkspaceDatabase> with _$RepoDaoMixin {
     return (row?.read(maxPos) ?? -1) + 1;
   }
 
-  /// Removes [repoId] from this workspace.
+  /// Removes [repoId] from this workspace along with its ReBAC tuples.
   ///
   /// The repo's code index lives in another file (`code_index.db`), which no
   /// foreign key reaches: the repository that calls this removes it first
   /// with [CodeGraphDao.deleteByRepo], checkpoint included, so a re-add's
   /// first run cannot short-circuit as "unchanged" over an empty graph.
-  Future<int> deleteRepo(String repoId) =>
-      (delete(reposTable)..where((t) => t.id.equals(repoId))).go();
+  Future<int> deleteRepo(String repoId) => transaction(() async {
+    await (delete(rebacTuplesTable)..where(
+          (t) => t.objectType.equals('repo') & t.objectId.equals(repoId),
+        ))
+        .go();
+    return (delete(reposTable)..where((t) => t.id.equals(repoId))).go();
+  });
 
   /// Re-sequences this workspace's repos so each named row's
   /// [ReposTable.position] is its index in [repoIds].

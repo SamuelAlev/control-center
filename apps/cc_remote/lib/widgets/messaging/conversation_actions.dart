@@ -1,5 +1,6 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
@@ -38,6 +39,13 @@ Future<void> openRemoteThread(
         workspaceId: workspace,
         spaceId: space,
         title: title.isEmpty ? l.thread : title.characters.take(80).toString(),
+        // A thread works under the conversation it hangs off.
+        mode:
+            conversations
+                .where((c) => c.id == message.conversationId)
+                .firstOrNull
+                ?.mode ??
+            Mode.chat,
         anchorMessageId: message.id,
       );
   if (context.mounted &&

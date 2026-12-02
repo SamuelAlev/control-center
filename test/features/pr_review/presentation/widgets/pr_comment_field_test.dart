@@ -2,7 +2,10 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_comment_field.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/comment_composer_widget.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_renderer.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
+import 'package:control_center/shared/syntax/shiki_tokenizers.dart';
+import 'package:control_center/shared/widgets/composer/composer_text_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -232,9 +235,9 @@ void main() {
           PrCommentComposer(
             prRef: null,
             autofocus: false,
+            originalCode: 'const x = 1;',
             onSubmit: (_) {},
             onSubmitBatched: (_) {},
-            onSuggest: (_) {},
             onCancel: () {},
           ),
         ),
@@ -246,6 +249,60 @@ void main() {
       expect(suggestion.right, lessThanOrEqualTo(bold.left));
       expect(suggestion.center.dy, closeTo(bold.center.dy, 1));
     });
+
+    testWidgets(
+      'Suggestion inserts a syntax-highlighted block and previews mini-diff',
+      (tester) async {
+        debugDisableShikiAsync = true;
+        addTearDown(() => debugDisableShikiAsync = false);
+
+        const original = "const isIp = (h: string): boolean => h.startsWith('[');";
+        await tester.pumpWidget(
+          _host(
+            PrCommentComposer(
+              prRef: null,
+              autofocus: false,
+              filePath: 'src/ip.ts',
+              originalCode: original,
+              originalStartLine: 12,
+              onSubmit: (_) {},
+              onCancel: () {},
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.text('Suggestion'));
+        await tester.pump();
+        await tester.pump();
+
+        final field = tester.widget<CcTextField>(find.byType(CcTextField));
+        final ctl = field.controller as ComposerTextController;
+        expect(ctl.text, '```suggestion\n$original\n```');
+        expect(ctl.selection.textInside(ctl.text), original);
+        expect(ctl.suggestionLanguageId, 'typescript');
+
+        final span = ctl.buildTextSpan(
+          context: tester.element(find.byType(CcTextField)),
+          style: const TextStyle(fontSize: 14),
+          withComposing: false,
+        );
+        final colors = <Color>{};
+        span.visitChildren((child) {
+          if (child is TextSpan && child.style?.color != null) {
+            colors.add(child.style!.color!);
+          }
+          return true;
+        });
+        expect(colors.length, greaterThan(1));
+
+        await tester.tap(find.text('Preview'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(SuggestionAwareMarkdown), findsOneWidget);
+        expect(find.text('Suggested change'), findsOneWidget);
+      },
+    );
 
     testWidgets('the submit row stays reachable from Preview', (tester) async {
       var submitted = '';

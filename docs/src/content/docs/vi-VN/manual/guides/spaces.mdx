@@ -1,8 +1,8 @@
 ---
 title: Dùng space
-description: Tạo space, đặt chế độ cho chúng, quản lý người tham gia và quyền tự chủ, rồi mở cuộc trò chuyện và luồng.
+description: Tạo space, đặt chế độ cho một cuộc trò chuyện, quản lý người tham gia và quyền tự chủ, rồi mở cuộc trò chuyện và luồng.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/space
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Hướng dẫn này chỉ cho bạn cách dùng space. Một **space** là bề mặt nhắn tin trong
@@ -42,9 +42,9 @@ thể truy cập bất kỳ skill nào trong số đó với `/skill:<repo>:<nam
 Bề mặt này nằm tại `/workspaces/<id>/spaces`, và một space đơn lẻ tại
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Đặt chế độ cho space
+## Đặt chế độ cho một cuộc trò chuyện
 
-Một space mới bắt đầu ở chế độ mặc định. Hãy đổi chế độ từ **hộp chọn chế độ** ở
+Một cuộc trò chuyện mới bắt đầu ở chế độ mặc định. Hãy đổi chế độ từ **hộp chọn chế độ** ở
 tận cùng bên trái thanh công cụ của trình soạn — không phải từ hộp thoại tạo (vốn
 không có trường chế độ) và cũng không phải từ tiêu đề space.
 
@@ -58,11 +58,9 @@ Shift+Tab chuyển đổi giữa chế độ kế hoạch và chế độ agent 
 chọn.
 
 Có một chế độ thứ tư, **rà soát**, tồn tại nhưng không được đưa ra trong hộp chọn —
-nó được áp dụng tự động cho các space xem xét PR.
+nó được áp dụng tự động cho các cuộc trò chuyện rà soát của một pull request.
 
-Chế độ được lưu trên space, nên cùng một agent có thể ở chế độ kế hoạch trong space
-này và chế độ agent trong space khác. Mọi cuộc trò chuyện bên trong một space đều
-dùng chung chế độ của space đó.
+Chế độ được lưu trên cuộc trò chuyện, nên cùng một agent có thể ở chế độ kế hoạch trong cuộc trò chuyện này và chế độ agent trong cuộc trò chuyện khác, ngay trong cùng một space. Hộp chọn chế độ chỉ đổi cuộc trò chuyện mà bạn đang soạn tin trong đó.
 
 :::caution[Coi chừng huy hiệu cưỡng chế]
 Một huy hiệu xuất hiện bên cạnh hộp chọn chế độ khi các agent của space chạy trên
@@ -108,8 +106,8 @@ có tiêu đề mà không hỏi tiêu đề — agent Content synthesizer sẽ 
 nhắn đầu tiên. Hãy dùng nó để chạy công việc song song với cùng một agent và
 worktree.
 
-Mỗi cuộc trò chuyện giữ lịch sử tin nhắn và các phiên agent riêng, đồng thời dùng
-chung worktree và chế độ của space. Đóng một tab sẽ ẩn nó đi; **Lưu trữ cuộc trò
+Mỗi cuộc trò chuyện giữ lịch sử tin nhắn, các phiên agent và chế độ riêng, đồng thời dùng
+chung worktree của space. Đóng một tab sẽ ẩn nó đi; **Lưu trữ cuộc trò
 chuyện** (hàng trên thanh bên hoặc menu ngữ cảnh của tab chat) chỉ lưu trữ cuộc trò
 chuyện đó.
 

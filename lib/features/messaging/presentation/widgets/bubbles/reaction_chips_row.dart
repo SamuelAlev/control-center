@@ -1,6 +1,5 @@
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
-import 'package:control_center/features/messaging/presentation/widgets/bubbles/bubble_shared.dart';
 import 'package:control_center/features/messaging/providers/space_reactions_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -63,10 +62,11 @@ class _ReactionChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = resolveTokens(context);
     final l10n = AppLocalizations.of(context);
 
-    return CcTappable(
+    return CcChip(
+      label: '${chip.emoji} ${chip.count}',
+      selected: chip.mine,
       onPressed: () => toggleSpaceReaction(
         ref.read(rpcClientProvider),
         spaceId: spaceId,
@@ -74,23 +74,6 @@ class _ReactionChip extends ConsumerWidget {
         emoji: chip.emoji,
       ),
       semanticLabel: l10n.reactionToggleTooltip(chip.emoji),
-      borderRadius: AppRadii.brMd,
-      builder: (context, states) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        decoration: BoxDecoration(
-          color: chip.mine ? t.accentSoft : t.hover,
-          borderRadius: AppRadii.brMd,
-          border: Border.all(color: chip.mine ? t.accent : t.borderSecondary),
-        ),
-        child: Text(
-          '${chip.emoji} ${chip.count}',
-          style: TextStyle(
-            fontSize: 12,
-            color: chip.mine ? t.accent : t.textSecondary,
-            decoration: TextDecoration.none,
-          ),
-        ),
-      ),
     );
   }
 }

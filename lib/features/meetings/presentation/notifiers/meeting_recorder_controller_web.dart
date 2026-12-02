@@ -47,7 +47,14 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   int _lastLevelPushMs = 0;
 
   @override
-  MeetingRecorderState build() => MeetingRecorderState.idle;
+  MeetingRecorderState build() {
+    ref.onDispose(() {
+      unawaited(_micSub?.cancel());
+      unawaited(_systemSub?.cancel());
+      unawaited(_capture?.stop());
+    });
+    return MeetingRecorderState.idle;
+  }
 
   /// Starts a web recording: captures the mic + system (screenshare) audio in
   /// the browser and streams 16 kHz PCM16 to the host, which transcribes and
@@ -61,7 +68,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
     String? sourceId,
     MeetingMode mode = MeetingMode.remote,
   }) async {
-    if (state.isRecording) {
+    if (!ref.mounted || state.isRecording) {
       return;
     }
     final workspaceId = ref.read(activeWorkspaceIdProvider);
@@ -76,14 +83,19 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         final result = await ref
             .read(rpcClientProvider)
             .call('meeting.demoStart', const <String, dynamic>{});
+        if (!ref.mounted) {
+          return;
+        }
         final meetingId = result['meeting_id'] as String;
         _meetingId = meetingId;
         _demoRecording = true;
         state = MeetingRecorderState.recording(meetingId, DateTime.now());
       } catch (e) {
-        state = MeetingRecorderState.failed(
-          'Could not start simulated meeting: $e',
-        );
+        if (ref.mounted) {
+          state = MeetingRecorderState.failed(
+            'Could not start simulated meeting: $e',
+          );
+        }
       }
       return;
     }
@@ -96,11 +108,21 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       await capture.start();
     } on MeetingCaptureException catch (e) {
       await capture.stop();
-      state = MeetingRecorderState.failed(e.message);
+      if (ref.mounted) {
+        state = MeetingRecorderState.failed(e.message);
+      }
       return;
     } catch (e) {
       await capture.stop();
-      state = MeetingRecorderState.failed('Could not start audio capture: $e');
+      if (ref.mounted) {
+        state = MeetingRecorderState.failed(
+          'Could not start audio capture: $e',
+        );
+      }
+      return;
+    }
+    if (!ref.mounted) {
+      await capture.stop();
       return;
     }
 
@@ -113,9 +135,18 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
       );
     } catch (e) {
       await capture.stop();
-      state = MeetingRecorderState.failed(
-        'Could not start recording on the host: $e',
-      );
+      if (ref.mounted) {
+        state = MeetingRecorderState.failed(
+          'Could not start recording on the host: $e',
+        );
+      }
+      return;
+    }
+    if (!ref.mounted) {
+      await capture.stop();
+      try {
+        await control.stopRecording(meetingId: meetingId);
+      } on Object catch (_) {}
       return;
     }
 
@@ -137,7 +168,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// Stops capture, drains pending sends and tells the host to finalize
   /// (which fires the summary pipeline). Returns the recorder to idle.
   Future<void> stop() async {
-    if (!state.isRecording) {
+    if (!ref.mounted || !state.isRecording) {
       return;
     }
     final meetingId = _meetingId;
@@ -149,12 +180,15 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
         });
         _demoRecording = false;
         _meetingId = null;
-        state = MeetingRecorderState.idle;
+        if (ref.mounted) {
+          state = MeetingRecorderState.idle;
+        }
       } catch (e) {
         AppLog.w('MeetingRecorder', 'demoStop failed: $e');
       }
       return;
     }
+    final control = ref.read(meetingRecordingControlProvider);
     await _micSub?.cancel();
     await _systemSub?.cancel();
     _micSub = null;
@@ -171,15 +205,15 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
     _systemUplink = null;
     if (meetingId != null) {
       try {
-        await ref
-            .read(meetingRecordingControlProvider)
-            .stopRecording(meetingId: meetingId);
+        await control.stopRecording(meetingId: meetingId);
       } catch (e) {
         AppLog.w('MeetingRecorder', 'stopRecording failed: $e');
       }
     }
     _meetingId = null;
-    state = MeetingRecorderState.idle;
+    if (ref.mounted) {
+      state = MeetingRecorderState.idle;
+    }
   }
 
   /// Toggles pause. While paused, captured frames are dropped (not sent to the
@@ -201,7 +235,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
             paused ? 'meeting.demoPause' : 'meeting.demoResume',
             {'meeting_id': id},
           );
-          if (_demoRecording && _meetingId == id) {
+          if (ref.mounted && _demoRecording && _meetingId == id) {
             _updatePauseState();
           }
         } catch (e) {
@@ -247,7 +281,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
     required bool isMic,
     required Uint8List pcm,
   }) {
-    if (state.paused || state.meetingId != meetingId) {
+    if (!ref.mounted || state.paused || state.meetingId != meetingId) {
       return;
     }
     if (isMic) {
@@ -261,7 +295,7 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   /// Pushes a throttled, normalized RMS level (0–1) from a mic [pcm] frame.
   void _pushLevel(Uint8List pcm) {
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - _lastLevelPushMs < _levelPushIntervalMs) {
+    if (!ref.mounted || now - _lastLevelPushMs < _levelPushIntervalMs) {
       return;
     }
     _lastLevelPushMs = now;

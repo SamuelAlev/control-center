@@ -11,6 +11,8 @@ mixin _$ConversationDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.conversationsTable;
   $ConversationMessagesTableTable get conversationMessagesTable =>
       attachedDatabase.conversationMessagesTable;
+  $RebacTuplesTableTable get rebacTuplesTable =>
+      attachedDatabase.rebacTuplesTable;
   ConversationDaoManager get managers => ConversationDaoManager(this);
 }
 
@@ -33,5 +35,10 @@ class ConversationDaoManager {
       $$ConversationMessagesTableTableTableManager(
         _db.attachedDatabase,
         _db.conversationMessagesTable,
+      );
+  $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
+      $$RebacTuplesTableTableTableManager(
+        _db.attachedDatabase,
+        _db.rebacTuplesTable,
       );
 }

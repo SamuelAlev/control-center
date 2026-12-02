@@ -90,6 +90,10 @@ typedef RepoChangeGroups = ({
   int ahead,
   int behind,
   int aheadOfBase,
+
+  /// The branch checked out on disk, empty for a detached HEAD, null when
+  /// git could not say.
+  String? branch,
 });
 
 /// A GitHub token for git against one linked repository: `actingUserId`'s
@@ -261,18 +265,28 @@ class RepoIdeDataService with _WorktreeChangeGate {
         int ahead,
         int behind,
         int aheadOfBase,
+        String? branch,
       })
     >
     pack(String root, {bool autoFetch = false}) async {
       // Forge-derived state only for a named viewer; without one, local refs
       // alone decide (fail closed).
       final published = viewerId == null ? null : _publishedBranchHead;
+      final headRead = await _hostGit(
+        p.normalize(root),
+        const ['rev-parse', '--abbrev-ref', 'HEAD'],
+        environment: const {'GIT_TERMINAL_PROMPT': '0', 'GIT_ASKPASS': 'echo'},
+      );
+      final head = headRead.exitCode == 0
+          ? (headRead.stdout as String).trim()
+          : '';
       // Independent reads of one worktree; the panel polls this, so run them
       // side by side.
       final (grouped, sync) = await (
         _diff.groupedChanges(root),
         _branchSync(
           p.normalize(root),
+          headBranch: head,
           publishedHeadSha: published == null
               ? null
               : (branch) => published(
@@ -296,6 +310,7 @@ class RepoIdeDataService with _WorktreeChangeGate {
         ahead: sync.ahead,
         behind: sync.behind,
         aheadOfBase: sync.aheadOfBase,
+        branch: head.isEmpty ? null : (head == 'HEAD' ? '' : head),
       );
     }
 
@@ -304,7 +319,14 @@ class RepoIdeDataService with _WorktreeChangeGate {
       if (worktree == null) {
         return _emptyGrouped();
       }
-      return pack(worktree.path, autoFetch: true);
+      final generation = _mutationGeneration;
+      final packed = await pack(worktree.path, autoFetch: true);
+      await _followCheckedOutBranch(
+        worktree,
+        packed.branch,
+        readAtGeneration: generation,
+      );
+      return packed;
     }
     final repo = await _linkedRepo(workspaceId, repoId);
     if (repo == null) {
@@ -320,6 +342,7 @@ class RepoIdeDataService with _WorktreeChangeGate {
     int ahead,
     int behind,
     int aheadOfBase,
+    String? branch,
   })
   _emptyGrouped() => (
     staged: const <PrFile>[],
@@ -328,7 +351,32 @@ class RepoIdeDataService with _WorktreeChangeGate {
     ahead: 0,
     behind: 0,
     aheadOfBase: 0,
+    branch: null,
   );
+
+  /// Records [branch] on the worktree row when the checkout moved without the
+  /// server: an agent or a terminal ran `git switch`. Publish, sync and the
+  /// pull request lookup all read the row, so a stale one pushes HEAD to the
+  /// branch the worktree left.
+  ///
+  /// Skipped when a mutation ran since [readAtGeneration]: a checkout that
+  /// started after the read records its own branch, and this one is older.
+  Future<void> _followCheckedOutBranch(
+    IsolatedRepo worktree,
+    String? branch, {
+    required int readAtGeneration,
+  }) async {
+    if (branch == null ||
+        branch == worktree.branch ||
+        readAtGeneration != _mutationGeneration) {
+      return;
+    }
+    try {
+      await _isolated.upsert(worktree.copyWith(branch: branch));
+    } on Object {
+      // The next poll tries again; the read itself still answers.
+    }
+  }
 
   /// Ahead/behind from local refs. No network: the poll that reads this runs
   /// every few seconds, and a fetch belongs on [syncBranch].
@@ -346,15 +394,13 @@ class RepoIdeDataService with _WorktreeChangeGate {
   Future<({bool hasUpstream, int ahead, int behind, int aheadOfBase})>
   _branchSync(
     String root, {
+    required String headBranch,
     Future<String?> Function(String branch)? publishedHeadSha,
   }) async {
     const env = {'GIT_TERMINAL_PROMPT': '0', 'GIT_ASKPASS': 'echo'};
     Future<ProcessResult> git(List<String> args) =>
         _hostGit(root, args, environment: env);
 
-    final headBranch =
-        ((await git(['rev-parse', '--abbrev-ref', 'HEAD'])).stdout as String)
-            .trim();
     final bases = <String>[
       'origin/HEAD',
       'origin/main',

@@ -2,6 +2,7 @@ import 'package:cc_persistence/database/tables/calendar_accounts.dart';
 import 'package:cc_persistence/database/tables/calendar_events.dart';
 import 'package:cc_persistence/database/tables/calendar_sources.dart';
 import 'package:cc_persistence/database/tables/meeting_calendar_links.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
@@ -13,6 +14,7 @@ part 'calendar_dao.g.dart';
     CalendarEventsTable,
     CalendarSourcesTable,
     MeetingCalendarLinksTable,
+    RebacTuplesTable,
   ],
 )
 /// Data access for the calendar feature: connected accounts, synced events,
@@ -110,10 +112,23 @@ class CalendarDao extends DatabaseAccessor<WorkspaceDatabase>
     });
   }
 
-  /// Deletes an account (cascades to its events), scoped to [workspaceId].
-  Future<void> deleteAccount(String workspaceId, String id) => (delete(
-    calendarAccountsTable,
-  )..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId))).go();
+  /// Deletes an account (cascades to its events and ReBAC tuples), scoped to
+  /// [workspaceId].
+  Future<void> deleteAccount(String workspaceId, String id) =>
+      transaction(() async {
+        final deleted = await (delete(calendarAccountsTable)
+              ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
+            .go();
+        if (deleted > 0) {
+          await (delete(rebacTuplesTable)..where(
+                (t) =>
+                    t.workspaceId.equals(workspaceId) &
+                    t.objectType.equals('calendar_account') &
+                    t.objectId.equals(id),
+              ))
+              .go();
+        }
+      });
 
   // ── Sources ──
 

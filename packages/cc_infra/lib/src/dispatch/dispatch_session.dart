@@ -39,6 +39,8 @@ import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart'
     show nonCommandTurnInput;
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_commit_identity.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_approval_copy.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart'
     show ActionGuardService, kProposeOnlyReason, kUnansweredCardReason;
@@ -47,6 +49,8 @@ import 'package:cc_domain/features/guardrails/domain/services/autonomy_compositi
 import 'package:cc_domain/features/guardrails/domain/services/shell_action_classifier.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
 import 'package:cc_domain/features/guardrails/domain/value_objects/action_request.dart';
+import 'package:cc_domain/features/mcp/domain/services/mcp_tool_registry.dart'
+    show McpServerGrant;
 import 'package:cc_domain/features/mcp/domain/value_objects/mode_tool_policy.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/tool_taxonomy.dart'
     show groupToolsByCategory;
@@ -123,23 +127,23 @@ import 'package:uuid/uuid.dart';
 
 export 'package:cc_infra/src/dispatch/dispatch_session_deps.dart';
 
+part 'dispatch_session_account_pool.dart';
 part 'dispatch_session_acp.dart';
-part 'dispatch_session_harness.dart';
-part 'dispatch_session_subagent.dart';
-part 'dispatch_session_scripts.dart';
 part 'dispatch_session_claude_cli.dart';
 part 'dispatch_session_claude_control.dart';
 part 'dispatch_session_claude_credentials.dart';
 part 'dispatch_session_environment.dart';
 part 'dispatch_session_gateway.dart';
-part 'dispatch_session_sandbox.dart';
-part 'dispatch_session_repo_grants.dart';
-part 'dispatch_session_run_log.dart';
-part 'dispatch_session_run_context.dart';
-part 'dispatch_session_account_pool.dart';
-part 'dispatch_session_run_end.dart';
-part 'dispatch_session_park.dart';
+part 'dispatch_session_harness.dart';
 part 'dispatch_session_overlay_layout.dart';
+part 'dispatch_session_park.dart';
+part 'dispatch_session_repo_grants.dart';
+part 'dispatch_session_run_context.dart';
+part 'dispatch_session_run_end.dart';
+part 'dispatch_session_run_log.dart';
+part 'dispatch_session_sandbox.dart';
+part 'dispatch_session_scripts.dart';
+part 'dispatch_session_subagent.dart';
 
 /// The most one goal segment may spend, in micro-dollars (5 USD): the goal
 /// supervisor caps every segment's [DispatchSession.costCapMicros] at it.
@@ -1119,6 +1123,28 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
         'dispatch $dispatchId: member check failed, no personal MCP: $e',
       );
       return null;
+    }
+  }
+
+  /// The configured MCP servers this run may call, with [personalUserId]
+  /// ([_personalMcpUser]) the member whose own servers it is handed
+  /// (`HostExecutionGate.mcpServers`). No answer, or a failed one, is none.
+  Future<McpServerGrant> _mcpServers(String? personalUserId) async {
+    final resolve = deps.hostExecution.mcpServers;
+    if (resolve == null) {
+      return McpServerGrant.none;
+    }
+    try {
+      return await resolve(
+        workspaceId: workspaceId,
+        requestedByUserId: requestedByUserId,
+        personalUserId: personalUserId,
+      );
+    } on Object catch (e) {
+      CcInfraLog.warning(
+        'dispatch $dispatchId: MCP server grant check failed, none: $e',
+      );
+      return McpServerGrant.none;
     }
   }
 

@@ -5148,9 +5148,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get superseded => 'Ersatt';
 
   @override
-  String get synced => 'Synkad';
-
-  @override
   String get systemDefault => 'Systemstandard';
 
   @override
@@ -7563,6 +7560,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get requiredByCodeOwners => 'Krävs av code owners';
 
   @override
+  String get codeOwnerOfFile => 'Du är code owner för den här filen';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'Bara filer där jag är code owner';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'via $login';
   }
@@ -8624,6 +8627,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get ideCloseTab => 'Stäng flik';
 
   @override
+  String get ideReopenClosedTab => 'Öppna stängd flik igen';
+
+  @override
   String get ideSplitEditor => 'Dela redigerare';
 
   @override
@@ -9032,6 +9038,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get folderName => 'Mappnamn';
 
   @override
+  String get spaceFolderNone => 'Ingen mapp';
+
+  @override
+  String get spaceFolderField => 'Mapp';
+
+  @override
   String get renameSpaceFolder => 'Byt namn på mapp';
 
   @override
@@ -9365,6 +9377,26 @@ class AppLocalizationsSv extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Ta bort $name från den här arbetsytan? De förlorar åtkomsten omedelbart.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name är enda ägare till $count dokument. Välj vem som tar över dem.',
+      one:
+          '$name är enda ägare till $count dokument. Välj vem som tar över det.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Ny ägare';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Det gick inte att kontrollera vad medlemmen äger.';
 
   @override
   String get transferOwnershipAction => 'Överför ägarskap';
@@ -14740,67 +14772,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Stöder resonemangsinsats';
-
-  @override
-  String get profileDeliveryMetrics => 'Leveransmått';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'Analyserade PR: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Sammanslagningsgrad';
-
-  @override
-  String get profileReviewCoverage => 'Granskningsgrad';
-
-  @override
-  String get profilePrSize => 'PR-storlek';
-
-  @override
-  String get profileTimeToMerge => 'Tid till sammanslagning';
-
-  @override
-  String get profileMergeTimeTrend => 'Trend för sammanslagningstid';
-
-  @override
-  String get profileWeeklyMedian => 'Veckomedian, logaritmisk skala';
-
-  @override
-  String get profilePrOpeningPattern => 'Veckodag × timme, lokal tid';
-
-  @override
-  String get profileFirstReview => 'Tid till första granskning';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Percentilerna använder ett begränsat urval av de tillgängliga pull-begärandena.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count rader';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count min';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count tim';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days d $hours tim';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22014,4 +21985,849 @@ class AppLocalizationsSv extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Återställ till version $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Väckningar';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count väckningar',
+      one: '1 väckning',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tillbakahållna',
+      one: '1 tillbakahållen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Väckt av $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fynd',
+      one: '1 fynd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buggar',
+      one: '1 bugg',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count öppna';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status av $actor';
+  }
+
+  @override
+  String get documents => 'Dokument';
+
+  @override
+  String get documentsRecent => 'Senaste';
+
+  @override
+  String get documentsMine => 'Mina dokument';
+
+  @override
+  String get documentsSharedWithMe => 'Delat med mig';
+
+  @override
+  String get documentsRecentlyDeleted => 'Nyligen raderade';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Nytt dokument';
+
+  @override
+  String get documentsNewCanvas => 'Ny arbetsyta';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Fästa';
+
+  @override
+  String get documentsKindText => 'Text';
+
+  @override
+  String get documentsKindCanvas => 'Arbetsyta';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Dela';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Radera';
+
+  @override
+  String get documentRestore => 'Återställ';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Redigera';
+
+  @override
+  String get documentEditorSplit => 'Delad';
+
+  @override
+  String get documentEditorPreview => 'Förhandsgranskning';
+
+  @override
+  String get documentSaving => 'Sparar…';
+
+  @override
+  String get documentSaved => 'Sparad';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Markera';
+
+  @override
+  String get documentCanvasToolHand => 'Hand';
+
+  @override
+  String get documentCanvasToolDraw => 'Rita';
+
+  @override
+  String get documentCanvasToolEraser => 'Sudd';
+
+  @override
+  String get documentCanvasToolArrow => 'Pil';
+
+  @override
+  String get documentCanvasToolText => 'Text';
+
+  @override
+  String get documentCanvasToolRectangle => 'Rektangel';
+
+  @override
+  String get documentCanvasToolEllipse => 'Ellips';
+
+  @override
+  String get documentCanvasToolDiamond => 'Romb';
+
+  @override
+  String get documentCanvasToolLine => 'Linje';
+
+  @override
+  String get documentCanvasToolLaser => 'Laserpekare';
+
+  @override
+  String get documentCanvasToolLock => 'Behåll verktyget aktivt efter ritning';
+
+  @override
+  String get documentCanvasMoreTools => 'Fler verktyg';
+
+  @override
+  String get documentCanvasMoreActions => 'Fler åtgärder';
+
+  @override
+  String get documentCanvasStyle => 'Stil';
+
+  @override
+  String get documentCanvasOrder => 'Ordning';
+
+  @override
+  String get documentCanvasBringToFront => 'Flytta längst fram';
+
+  @override
+  String get documentCanvasBringForward => 'Flytta framåt';
+
+  @override
+  String get documentCanvasSendBackward => 'Flytta bakåt';
+
+  @override
+  String get documentCanvasSendToBack => 'Flytta längst bak';
+
+  @override
+  String get documentCanvasAlign => 'Justera';
+
+  @override
+  String get documentCanvasAlignLeft => 'Justera till vänster';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Centrera horisontellt';
+
+  @override
+  String get documentCanvasAlignRight => 'Justera till höger';
+
+  @override
+  String get documentCanvasAlignTop => 'Justera upptill';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Centrera vertikalt';
+
+  @override
+  String get documentCanvasAlignBottom => 'Justera nedtill';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Fördela horisontellt';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Fördela vertikalt';
+
+  @override
+  String get documentCanvasGroup => 'Gruppera';
+
+  @override
+  String get documentCanvasUngroup => 'Avgruppera';
+
+  @override
+  String get documentCanvasLink => 'Länk';
+
+  @override
+  String get documentCanvasEditPoints => 'Redigera punkter';
+
+  @override
+  String get documentCanvasLock => 'Lås';
+
+  @override
+  String get documentCanvasUnlock => 'Lås upp';
+
+  @override
+  String get documentCanvasStrokeColor => 'Linjefärg';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Bakgrundsfärg';
+
+  @override
+  String get documentCanvasColorTransparent => 'Transparent';
+
+  @override
+  String get documentCanvasOpacity => 'Opacitet';
+
+  @override
+  String get documentCanvasFill => 'Fyllning';
+
+  @override
+  String get documentCanvasSolid => 'Heltäckande';
+
+  @override
+  String get documentCanvasFillHachure => 'Hatchning';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Korshatchning';
+
+  @override
+  String get documentCanvasFillZigzag => 'Sicksack';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Linjebredd';
+
+  @override
+  String get documentCanvasWidthThin => 'Tunn';
+
+  @override
+  String get documentCanvasWidthMedium => 'Medel';
+
+  @override
+  String get documentCanvasWidthBold => 'Tjock';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Extra tjock';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Linjestil';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Streckad';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Prickad';
+
+  @override
+  String get documentCanvasSloppiness => 'Skissstil';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Arkitekt';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Konstnär';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Tecknare';
+
+  @override
+  String get documentCanvasEdges => 'Hörn';
+
+  @override
+  String get documentCanvasSharp => 'Vass';
+
+  @override
+  String get documentCanvasRound => 'Rund';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Öppna polygon';
+
+  @override
+  String get documentCanvasArrowType => 'Piltyp';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Vass vinkel';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Rund vinkel';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Pilspets i början';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Pilspets i slutet';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Ingen';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Streck';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Prick';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Triangel';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Triangel (kontur)';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Cirkel';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Cirkel (kontur)';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Romb (kontur)';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Kråkfot: ett';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Kråkfot: många';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Kråkfot: ett eller många';
+
+  @override
+  String get documentCanvasFont => 'Typsnitt';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Handskriven';
+
+  @override
+  String get documentCanvasFontNormal => 'Normal';
+
+  @override
+  String get documentCanvasFontCode => 'Kod';
+
+  @override
+  String get documentCanvasFontSize => 'Teckenstorlek';
+
+  @override
+  String get documentCanvasSizeSmall => 'Liten';
+
+  @override
+  String get documentCanvasSizeMedium => 'Medel';
+
+  @override
+  String get documentCanvasSizeLarge => 'Stor';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Extra stor';
+
+  @override
+  String get documentCanvasTextAlign => 'Textjustering';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Centrera';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Mitten';
+
+  @override
+  String get documentCanvasLinkToElement => 'Länka till element';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Klicka på ett element för att länka till det';
+
+  @override
+  String get documentCanvasLinkedElement =>
+      'Ett annat element på den här tavlan';
+
+  @override
+  String get documentCanvasLinkEdit => 'Redigera länk';
+
+  @override
+  String get documentCanvasLinkRemove => 'Ta bort länk';
+
+  @override
+  String get documentCanvasFindHint => 'Sök på arbetsytan';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current av $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Inga resultat';
+
+  @override
+  String get documentCanvasFindPrevious => 'Föregående träff';
+
+  @override
+  String get documentCanvasFindNext => 'Nästa träff';
+
+  @override
+  String get documentCanvasMinimap => 'Minikarta';
+
+  @override
+  String get documentCanvasMinimapShow => 'Visa minikarta';
+
+  @override
+  String get documentCanvasMinimapHide => 'Dölj minikarta';
+
+  @override
+  String get documentCanvasExitZenMode => 'Avsluta zenläge';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Ägare';
+
+  @override
+  String get documentRoleEditor => 'Redigerare';
+
+  @override
+  String get documentRoleViewer => 'Läsare';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Dokumentet ändrades någon annanstans medan du redigerade. Välj vilken version du vill behålla.';
+
+  @override
+  String get documentConflictKeepMine => 'Behåll min version';
+
+  @override
+  String get documentConflictLoadLatest => 'Läs in senaste versionen';
+
+  @override
+  String get documentSaveFailed => 'Ej sparad';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Rubrik $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Callout';
+
+  @override
+  String get documentImagesFileType => 'Bilder';
+
+  @override
+  String get documentIconFileText => 'Dokument';
+
+  @override
+  String get documentIconWorkflow => 'Flöde';
+
+  @override
+  String get documentIconRocket => 'Lansering';
+
+  @override
+  String get documentIconLayers => 'Arkitektur';
+
+  @override
+  String get documentIconCode => 'Kod';
+
+  @override
+  String get documentIconTerminal => 'Terminal';
+
+  @override
+  String get documentIconCpu => 'Beräkning';
+
+  @override
+  String get documentIconNetwork => 'Nätverk';
+
+  @override
+  String get documentIconBug => 'Bugg';
+
+  @override
+  String get documentIconShield => 'Säkerhet';
+
+  @override
+  String get documentIconKeyRound => 'Nycklar';
+
+  @override
+  String get documentIconCompass => 'Färdplan';
+
+  @override
+  String get documentIconBookMarked => 'Handbok';
+
+  @override
+  String get documentIconNotebookText => 'Anteckningar';
+
+  @override
+  String get documentIconLightbulb => 'Idé';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Agent';
+
+  @override
+  String get documentIconTarget => 'Mål';
+
+  @override
+  String get documentIconFlag => 'Milstolpe';
+
+  @override
+  String get documentIconFlame => 'Populärt';
+
+  @override
+  String get documentIconTrophy => 'Framgång';
+
+  @override
+  String get documentIconUsers => 'Team';
+
+  @override
+  String get documentIconFolder => 'Samling';
+
+  @override
+  String get documentIconGlobe => 'Offentlig';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Granskningen blev inaktuell';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Nya commits ogiltigförklarade en aktiv PR-granskning.';
+
+  @override
+  String get reviewSeverityCritical => 'Kritisk';
+
+  @override
+  String get reviewSeverityMajor => 'Allvarlig';
+
+  @override
+  String get reviewSeverityMinor => 'Mindre';
+
+  @override
+  String get reviewSeverityTrivial => 'Triviell';
+
+  @override
+  String get reviewSeverityInfo => 'Info';
+
+  @override
+  String get reviewVerdictShip => 'Godkänn';
+
+  @override
+  String get reviewVerdictHold => 'Avvakta';
+
+  @override
+  String get reviewVerdictBlock => 'Blockera';
+
+  @override
+  String get reviewSuggestedChange => 'Föreslagen ändring';
+
+  @override
+  String get reviewFilters => 'Filter';
+
+  @override
+  String get reviewClearFilters => 'Rensa';
+
+  @override
+  String get reviewFindingReply => 'Svara';
 }

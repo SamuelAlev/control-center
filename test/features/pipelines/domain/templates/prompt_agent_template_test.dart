@@ -120,6 +120,7 @@ class _FakeMessagingPort implements MessagingPort {
     required String workspaceId,
     required String spaceId,
     required String title,
+    required Mode mode,
     String? createdByPrincipalId,
     bool reuseExisting = false,
   }) async => null;
@@ -137,6 +138,7 @@ class _FakeMessagingPort implements MessagingPort {
     String? pipelineRunId,
     String? createdByUserId,
     SpaceKind kind = SpaceKind.topic,
+    bool isHidden = false,
   }) async {
     _n++;
     return Space(

@@ -476,7 +476,7 @@ class BitbucketForgePrClient
   /// Always throws: Bitbucket has no per-file viewed state.
   /// Capability: `viewedStateSync`.
   @override
-  Future<Map<String, PrFileViewedState>> getFileViewedStates(
+  Future<Map<String, PrFileForgeState>> getFileStates(
     int prNumber, {
     ForgeCancelToken? cancelToken,
   }) =>

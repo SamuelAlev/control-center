@@ -21,10 +21,10 @@ void main() {
         workspaceId: 'ws-1',
         createdAt: now,
         updatedAt: now,
-        mode: 'chat',
         provisioningStatus: 'ready',
         kind: 'user',
         noRepos: false,
+        isHidden: false,
       );
 
       final space = mapper.spaceToDomain(row);
@@ -44,10 +44,10 @@ void main() {
         workspaceId: 'ws-1',
         createdAt: now,
         updatedAt: now,
-        mode: 'chat',
         provisioningStatus: 'ready',
         kind: 'user',
         noRepos: false,
+        isHidden: false,
       );
 
       final space = mapper.spaceToDomain(row);
@@ -67,10 +67,10 @@ void main() {
           workspaceId: 'ws-1',
           createdAt: now,
           updatedAt: now,
-          mode: 'chat',
           provisioningStatus: 'ready',
           kind: 'user',
           noRepos: false,
+          isHidden: false,
         ),
         SpacesTableData(
           id: 'ch-2',
@@ -78,10 +78,10 @@ void main() {
           workspaceId: 'ws-1',
           createdAt: now,
           updatedAt: now,
-          mode: 'chat',
           provisioningStatus: 'ready',
           kind: 'user',
           noRepos: false,
+          isHidden: false,
         ),
       ];
 
@@ -97,21 +97,24 @@ void main() {
     });
   });
 
-  group('participantToDomain', () {
+  group('participantFromTuple', () {
     test('maps participant correctly', () {
       final now = DateTime(2026, 5, 18);
-      final row = SpaceParticipantsTableData(
-        id: 'p-1',
-        spaceId: 'ch-1',
-        principalId: 'agent-1',
-        participantType: 'agent',
-        role: 'member',
-        joinedAt: now,
+      final row = RebacTuplesTableData(
+        workspaceId: 'ws-1',
+        objectType: 'space',
+        objectId: 'ch-1',
+        relation: 'participant',
+        subjectType: 'agent',
+        subjectId: 'agent-1',
+        subjectRelation: '',
+        grantedBy: null,
+        createdAt: now,
       );
 
-      final participant = mapper.participantToDomain(row);
+      final participant = mapper.participantFromTuple(row);
 
-      expect(participant.id, 'p-1');
+      expect(participant.id, 'ch-1:agent:agent-1');
       expect(participant.spaceId, 'ch-1');
       expect(participant.principalId, 'agent-1');
       expect(participant.participantType, PrincipalType.agent);
@@ -121,54 +124,64 @@ void main() {
 
     test('maps user participant', () {
       final now = DateTime(2026, 5, 18);
-      final row = SpaceParticipantsTableData(
-        id: 'p-2',
-        spaceId: 'ch-1',
-        principalId: 'user-1',
-        participantType: 'user',
-        role: 'owner',
-        joinedAt: now,
+      final row = RebacTuplesTableData(
+        workspaceId: 'ws-1',
+        objectType: 'space',
+        objectId: 'ch-1',
+        relation: 'owner',
+        subjectType: 'user',
+        subjectId: 'user-1',
+        subjectRelation: '',
+        grantedBy: null,
+        createdAt: now,
       );
 
-      final participant = mapper.participantToDomain(row);
+      final participant = mapper.participantFromTuple(row);
 
       expect(participant.principalId, 'user-1');
       expect(participant.participantType, PrincipalType.user);
+      expect(participant.role, 'owner');
       expect(participant.isUser, isTrue);
     });
   });
 
-  group('participantsToDomain', () {
-    test('maps list of participants', () {
+  group('participantsFromTuples', () {
+    test('maps and deduplicates list of participants', () {
       final now = DateTime(2026, 5, 18);
       final rows = [
-        SpaceParticipantsTableData(
-          id: 'p-1',
-          spaceId: 'ch-1',
-          principalId: 'user-1',
-          participantType: 'user',
-          role: 'owner',
-          joinedAt: now,
+        RebacTuplesTableData(
+          workspaceId: 'ws-1',
+          objectType: 'space',
+          objectId: 'ch-1',
+          relation: 'owner',
+          subjectType: 'user',
+          subjectId: 'user-1',
+          subjectRelation: '',
+          grantedBy: null,
+          createdAt: now,
         ),
-        SpaceParticipantsTableData(
-          id: 'p-2',
-          spaceId: 'ch-1',
-          principalId: 'agent-1',
-          participantType: 'agent',
-          role: 'member',
-          joinedAt: now,
+        RebacTuplesTableData(
+          workspaceId: 'ws-1',
+          objectType: 'space',
+          objectId: 'ch-1',
+          relation: 'participant',
+          subjectType: 'agent',
+          subjectId: 'agent-1',
+          subjectRelation: '',
+          grantedBy: null,
+          createdAt: now,
         ),
       ];
 
-      final participants = mapper.participantsToDomain(rows);
+      final participants = mapper.participantsFromTuples(rows);
 
       expect(participants.length, 2);
-      expect(participants[0].id, 'p-1');
-      expect(participants[1].id, 'p-2');
+      expect(participants[0].principalId, 'user-1');
+      expect(participants[1].principalId, 'agent-1');
     });
 
     test('returns empty list for empty input', () {
-      expect(mapper.participantsToDomain([]), isEmpty);
+      expect(mapper.participantsFromTuples([]), isEmpty);
     });
   });
 

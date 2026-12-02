@@ -1,4 +1,7 @@
-import 'package:cc_domain/cc_domain.dart' show RepoOpKind, ValidationException;
+import 'package:cc_domain/cc_domain.dart'
+    show AuthException, RepoOpKind, ValidationException;
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event_draft.dart';
 import 'package:cc_domain/features/calendar/domain/entities/calendar_event_reschedule.dart';
 import 'package:cc_host/cc_host.dart' show RepoOp;
@@ -14,7 +17,10 @@ import 'package:cc_server_core/src/google_calendar_server.dart'
 /// caller's own sign-in. Event ids are LOCAL ids, looked up in the bound
 /// workspace, so a foreign id is simply not found. A null [writes] (bare
 /// catalogs) leaves the ops out.
-List<RepoOp> buildCalendarWriteOps(ServerCalendarWrites? writes) => [
+List<RepoOp> buildCalendarWriteOps(
+  ServerCalendarWrites? writes, {
+  required RebacEngine rebac,
+}) => [
   if (writes != null) ...[
     RepoOp(
       name: 'calendar.rsvp',
@@ -40,6 +46,17 @@ List<RepoOp> buildCalendarWriteOps(ServerCalendarWrites? writes) => [
           draft = CalendarEventDraft.fromArgs(ctx.args);
         } on ArgumentError catch (e) {
           throw ValidationException('${e.name ?? 'event'} ${e.message}');
+        }
+        final accountId = ctx.args['account_id'] as String;
+        if (!await rebac.check(
+          ctx.workspaceId!,
+          RebacSubject.user(ctx.userId),
+          RebacObject.calendarAccount(accountId),
+          'write',
+        )) {
+          throw const AuthException(
+            'Permission denied to write to this calendar account.',
+          );
         }
         final id = await writes.create(
           workspaceId: ctx.workspaceId!,

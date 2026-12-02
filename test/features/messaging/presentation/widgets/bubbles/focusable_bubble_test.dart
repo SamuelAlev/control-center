@@ -1,6 +1,8 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/focusable_bubble.dart';
 import 'package:control_center/features/messaging/providers/space_reactions_provider.dart';
+import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -12,7 +14,18 @@ import 'package:material_ui/material_ui.dart';
 /// The wrapped bubble content, big enough to hover unambiguously.
 const Key _bubbleKey = Key('bubble-content');
 
-Widget _host(Widget child) => ProviderScope(
+class _ActiveWorkspace extends ActiveWorkspaceIdNotifier {
+  @override
+  String? build() => 'ws-1';
+}
+
+/// [teammates] is whether the workspace has another human in it: the rail
+/// offers reactions only then.
+Widget _host(Widget child, {bool teammates = true}) => ProviderScope(
+  overrides: [
+    activeWorkspaceIdProvider.overrideWith(_ActiveWorkspace.new),
+    workspaceHasTeammatesProvider('ws-1').overrideWithValue(teammates),
+  ],
   child: MaterialApp(
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -491,6 +504,84 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(kReactionPalette.first), findsOneWidget);
+    });
+
+    testWidgets('alone in the workspace, the rail offers no reaction', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const FocusableBubble(
+            messageId: 'm-1',
+            spaceId: 'ch-1',
+            copyText: 'hello',
+            child: SizedBox(key: _bubbleKey, width: 200, height: 28),
+          ),
+          teammates: false,
+        ),
+      );
+
+      await _hover(tester, find.byKey(_bubbleKey));
+
+      expect(find.byIcon(AppIcons.copy), findsOneWidget);
+      expect(find.byIcon(AppIcons.smile), findsNothing);
+    });
+
+    testWidgets('an action names itself the moment the pointer lands', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const FocusableBubble(
+            copyText: 'hello',
+            child: SizedBox(key: _bubbleKey, width: 200, height: 28),
+          ),
+        ),
+      );
+      final gesture = await _hover(tester, find.byKey(_bubbleKey));
+      expect(find.text('Copy'), findsNothing);
+
+      await gesture.moveTo(tester.getCenter(find.byIcon(AppIcons.copy)));
+      // No dwell: one frame for the zero-length timer, one for the overlay.
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Copy'), findsOneWidget);
+    });
+
+    testWidgets('an inline rail sits where the child puts it, at full width '
+        'before it shows', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          FocusableBubble(
+            copyText: 'hello',
+            onEdit: () {},
+            inlineRail: true,
+            child: const Row(
+              key: _bubbleKey,
+              children: [
+                SizedBox(width: 100, height: 28),
+                BubbleRailSlot(key: Key('slot')),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      // Two actions' worth of width is held before any reveal, and nothing
+      // is laid out under the child.
+      final slotBefore = tester.getRect(find.byKey(const Key('slot')));
+      expect(slotBefore.width, 44);
+      expect(
+        tester.getSize(find.byType(FocusableBubble)).height,
+        tester.getSize(find.byKey(_bubbleKey)).height,
+      );
+
+      await _hover(tester, find.byKey(_bubbleKey));
+
+      expect(tester.getRect(find.byKey(const Key('slot'))), slotBefore);
+      final copy = tester.getRect(find.byIcon(AppIcons.copy));
+      expect(slotBefore.contains(copy.center), isTrue);
     });
   });
 }

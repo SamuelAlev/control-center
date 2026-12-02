@@ -98,6 +98,21 @@ class _EntityRefChip extends ConsumerWidget {
         );
       case EntityRefType.pullRequest:
         return _buildPr(context, ref, l10n);
+      case EntityRefType.document:
+        final label = reference.label?.isNotEmpty == true
+            ? reference.label!
+            : reference.id;
+        final targetWs = workspaceId ?? context.currentWorkspaceId;
+        return _chip(
+          context,
+          icon: reference.documentKind == 'canvas'
+              ? AppIcons.workflow
+              : AppIcons.fileText,
+          text: label,
+          onTap: targetWs == null
+              ? null
+              : () => context.go(documentDetailRoute(targetWs, reference.id)),
+        );
     }
   }
 

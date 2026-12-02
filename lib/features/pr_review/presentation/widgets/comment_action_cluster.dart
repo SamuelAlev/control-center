@@ -7,9 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Hover toolbar for one comment: react, copy link when the comment has a
-/// permalink, resolve when this is a thread, and the overflow menu. Null
-/// callbacks are omitted, so a top-level comment does not grow a resolve
-/// action and a comment you cannot delete does not offer it.
+/// permalink, and the overflow menu. Resolve lives in the menu only: the
+/// thread header carries the button. Null callbacks are omitted, so a
+/// top-level comment does not grow a resolve row and a comment you cannot
+/// delete does not offer it.
 class CommentActionCluster extends StatefulWidget {
   /// Creates a [CommentActionCluster].
   const CommentActionCluster({
@@ -213,28 +214,7 @@ class _CommentActionClusterState extends State<CommentActionCluster> {
               tooltip: l10n.commentCopyLink,
             ),
           ],
-          if (widget.onResolve != null) ...[
-            if (hasReaction || hasLink) _hairline(tokens),
-            if (widget.resolveBusy)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                child: SizedBox(
-                  width: 14,
-                  height: 14,
-                  child: CcSpinner(size: 14),
-                ),
-              )
-            else
-              CcIconButton(
-                onPressed: widget.onResolve,
-                icon: widget.resolved ? AppIcons.rotateCcw : AppIcons.check,
-                size: CcButtonSize.sm,
-                tooltip: widget.resolved
-                    ? l10n.commentReopenThread
-                    : l10n.commentResolveThread,
-              ),
-          ],
-          _hairline(tokens),
+          if (hasReaction || hasLink) _hairline(tokens),
           CcIconButton(
             onPressed: widget.sending ? null : _openMenu,
             icon: AppIcons.moreHorizontal,

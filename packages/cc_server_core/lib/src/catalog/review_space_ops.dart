@@ -77,6 +77,34 @@ List<RepoOp> buildReviewSpaceOps({
       return {'ok': true};
     },
   ),
+  RepoOp(
+    name: 'review_space.updateSummaryCommentId',
+    kind: RepoOpKind.mutate,
+    requiredArgs: ['id'],
+    handler: (ctx) async {
+      final id = ctx.args['id'] as String;
+      final owned = await reviewSpaces.watchByWorkspace(ctx.workspaceId!).first;
+      final association = owned.where((a) => a.id == id).firstOrNull;
+      if (association == null) {
+        throw const WorkspaceMismatchException(
+          'Review space association belongs to a different workspace',
+        );
+      }
+      await requirePrRepo(
+        ctx.workspaceId!,
+        association.repoFullName,
+        userId: ctx.userId,
+      );
+      final rawCommentId = ctx.args['summary_comment_id'];
+      final summaryCommentId = rawCommentId is num ? rawCommentId.toInt() : null;
+      await reviewSpaces.updateSummaryCommentId(
+        ctx.workspaceId!,
+        id,
+        summaryCommentId,
+      );
+      return {'ok': true};
+    },
+  ),
 ];
 
 /// The `review_space.watch*` queries, re-filtered live by

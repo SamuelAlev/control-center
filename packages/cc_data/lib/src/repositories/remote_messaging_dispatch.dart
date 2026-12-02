@@ -137,6 +137,7 @@ class RemoteMessagingDispatch {
     String? pipelineRunId,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     final data = await _client.call('messaging.createSpace', {
       'workspace_id': workspaceId,
@@ -146,6 +147,7 @@ class RemoteMessagingDispatch {
       'pipeline_run_id': ?pipelineRunId,
       'repo_ids': ?repoIds,
       'repo_branches': ?repoBranches,
+      if (isHidden) 'is_hidden': true,
     });
     return SpaceDto.fromJson((data['space'] as Map).cast<String, dynamic>());
   }

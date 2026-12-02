@@ -2,6 +2,7 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
@@ -109,15 +110,22 @@ class _ReviewFindingAttachmentState extends State<ReviewFindingAttachment> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (widget.mono)
-                      HighlightedCodeLines(
-                        code: widget.body,
-                        languageId: widget.languageId,
-                        builder: (context, lines) => Text.rich(
-                          TextSpan(
-                            style: CcFonts.code(
-                              textStyle: CcTypography.caption,
-                            ).copyWith(color: tokens.textPrimary, height: 1.5),
-                            children: joinCodeLineSpans(lines),
+                      // RTL carve-out: code block stays LTR.
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: HighlightedCodeLines(
+                          code: widget.body,
+                          languageId: widget.languageId,
+                          builder: (context, lines) => Text.rich(
+                            TextSpan(
+                              style: CcFonts.code(
+                                textStyle: CcTypography.caption,
+                              ).copyWith(
+                                color: tokens.textPrimary,
+                                height: 1.5,
+                              ),
+                              children: joinCodeLineSpans(lines),
+                            ),
                           ),
                         ),
                       )
@@ -221,6 +229,67 @@ class ReviewFindingMetaRow extends ConsumerWidget {
             ).copyWith(color: tokens.textTertiary),
           ),
       ],
+    );
+  }
+}
+
+/// Quiet resolution/dismissal attribution rendered inside an expanded finding,
+/// folding actor and reason onto the finding rather than emitting a separate
+/// system row into the conversation.
+class ReviewFindingStatusAttribution extends StatelessWidget {
+  /// Creates a [ReviewFindingStatusAttribution].
+  const ReviewFindingStatusAttribution({
+    super.key,
+    required this.payload,
+    this.legacyTrace,
+  });
+
+  /// The finding payload carrying status provenance.
+  final ReviewNodePayload payload;
+
+  /// Legacy folded system-message trace when metadata provenance is absent.
+  final String? legacyTrace;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designSystem ?? DesignSystemTokens.light();
+    final l10n = AppLocalizations.of(context);
+    final headline = payload.statusUpdatedBy != null
+        ? l10n.findingStatusByActor(
+            reviewStatusLabel(context, payload.status),
+            payload.statusUpdatedBy!,
+          )
+        : payload.statusReason ?? legacyTrace;
+    if (headline == null) {
+      return const SizedBox.shrink();
+    }
+    final detail = payload.statusUpdatedBy != null
+        ? payload.statusReason
+        : null;
+    return Container(
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.sm),
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(color: tokens.borderSecondary, width: 2),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            headline,
+            style: CcTypography.caption.copyWith(color: tokens.textSecondary),
+          ),
+          if (detail != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              detail,
+              style: CcTypography.caption.copyWith(color: tokens.textTertiary),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

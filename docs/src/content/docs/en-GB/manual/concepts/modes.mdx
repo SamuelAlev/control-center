@@ -1,13 +1,13 @@
 ---
 title: Modes
-description: Why a space, not an agent, carries a mode; what each of the four modes guarantees; and where that guarantee is structural rather than merely prompted.
+description: Why a conversation, not an agent, carries a mode; what each of the four modes guarantees; and where that guarantee is structural rather than merely prompted.
 slug: en-GB/manual/concepts/modes
-sourceHash: 4450ebc86d95efb0366bc3f0ab4ddebc6d3a3adb
+sourceHash: 4bd6f4cf393fad587c675198e7e572af3872875e
 ---
 
 ## What a mode is
 
-A mode is a property of a **space**, stored as one column on the space row. Every conversation inside a space shares it, threads included — a thread inherits its space's mode like any other conversation. The same agent can therefore be in different modes in different spaces at the same time and switching a space's mode changes what happens on the next turn without touching the agent.
+A mode is a property of a **conversation**, stored as one column on the conversation row. The conversations of a space share its worktree and can still be in different modes: a pull request's review conversations stay read-only while the conversation that fixes their findings can edit, commit and push. A thread starts in the mode of the conversation it hangs off, and a fork keeps the mode of its source. The same agent can therefore be in different modes in different conversations at the same time and switching a conversation's mode changes what happens on its next turn without touching the agent or the conversations beside it.
 
 There are exactly four: `chat`, `review`, `plan`, `orchestrate`. The enum itself carries no policy. Everything a mode guarantees is declared once, in a **capability profile**, which every enforcement layer projects from:
 
@@ -31,21 +31,21 @@ Note the label: in the composer the mode is shown as **"Agent"**, not "Chat".
 
 Plan mode makes the worktree read-only and strips the write tools from the surface entirely, so the restriction is structural rather than instructed. The agent reads, searches and researches and delivers exactly one thing: a `submit_plan` call carrying a typed dependency graph — a goal plus nodes with keys, titles, descriptions and the node keys each depends on.
 
-The plan renders as a compact row in the conversation and opens Plan Studio in a tab beside it. Approving it compiles the graph into an orchestration, runs the generated work and flips the authoring space back to agent mode.
+The plan renders as a compact row in the conversation and opens Plan Studio in a tab beside it. Approving it compiles the graph into an orchestration, runs the generated work and flips the authoring conversation back to agent mode.
 
-If a plan-mode run ends without ever calling `submit_plan`, the loop first injects a nudge saying the plan does not exist until that call succeeds. The nudge explicitly authorises an honest "no plan is needed here" exit, because plan mode is a space setting and a plain question asked inside it should not force a bogus plan.
+If a plan-mode run ends without ever calling `submit_plan`, the loop first injects a nudge saying the plan does not exist until that call succeeds. The nudge explicitly authorises an honest "no plan is needed here" exit, because plan mode is a conversation setting and a plain question asked inside it should not force a bogus plan.
 
 :::note[An unmet contract is not a failed run]
 A run that ends without its plan is still recorded with status `completed` — the process exited cleanly. The truth rides on the run's liveness (`empty`), error family (`silentRun`) and a summary that names what was not produced. See [Agent dispatch lifecycle](/en-GB/manual/concepts/dispatch-lifecycle/).
 :::
 
-There is a second, separate way out: `exit_plan_mode`. It is a hard approval gate, not an output verb — an agent that calls it instead of `submit_plan` has delivered nothing. The first call opens a durable `plan_exit` approval and returns `pending` and the space stays read-only; repeat calls stay `pending` rather than opening a second gate. Only once the approval is granted does a subsequent call flip the space to chat. A rejection lets the agent open a fresh request for a revised plan.
+There is a second, separate way out: `exit_plan_mode`. It is a hard approval gate, not an output verb — an agent that calls it instead of `submit_plan` has delivered nothing. The first call opens a durable `plan_exit` approval and returns `pending` and the conversation stays read-only; repeat calls stay `pending` rather than opening a second gate. Only once the approval is granted does a subsequent call flip the conversation to chat. A rejection lets the agent open a fresh request for a revised plan.
 
 To leave plan mode yourself, switch the composer dropdown (or Shift+Tab). `exit_plan_mode` is decided by an agent run with the `decide_approval` MCP tool. Inbox "agent approval" rows are a different thing: per-turn confirmation prompts from a running agent.
 
 ### Review — read-only, no contract
 
-Review mode is for PR review. It makes the worktree read-only, caps the tool surface below the execution tier and applies a curated allow-list of review, ticketing and communication tools. A space opened for a pull request is created in review mode automatically.
+Review mode is for PR review. It makes the worktree read-only, caps the tool surface below the execution tier and applies a curated allow-list of review, ticketing and communication tools. A space opened for a pull request starts with its standing conversation in review mode, and the reviewers' conversations are opened in it too. The conversations that change the pull request (fixing findings, resolving merge conflicts) are opened in chat.
 
 The agent's output is structured findings — **review nodes** — and, when a review is finalised, a **verdict**. A node carries a kind (`bug`, `suggestion`, `recommendation`, `question`, or `ticket`), a priority from P0 (blocks release) to P3 (nice-to-have), a self-assessed confidence, an optional anchor (file plus a line range; repository-wide notes have none) and a lifecycle status that moves from `open` to `consensusReady` once a peer — never the author — confirms it. A finding whose priority or confidence is missing or out of range is dropped at the read boundary rather than polluting the verdict.
 
@@ -69,11 +69,11 @@ Nothing in the proposal executes until you approve it. On approval a determinist
 
 ## Choosing and changing a mode
 
-The composer's mode dropdown offers **three** options: Agent (chat), Plan and Orchestrate. `review` is **not user-selectable** — it is set by the system when a PR review space is created and by pipeline steps.
+The composer's mode dropdown offers **three** options: Agent (chat), Plan and Orchestrate. `review` is **not user-selectable** — it is set by the system on a pull request's review conversations and by pipeline steps. A conversation you open yourself starts in Agent.
 
-A pipeline node that **opens a space** can pin that room's mode with an `extras['mode']` key (`chat`, `review`, or `plan`). The key is exact-match: any other spelling — including `orchestrate` — is silently ignored and the room gets the body's default (`review` on the create-space body). An agent step joins a room it did not create and does not re-permission it.
+A pipeline node sets a mode with an `extras['mode']` key (`chat`, `review`, or `plan`). The key is exact-match: any other spelling — including `orchestrate` — is silently ignored. On the node that **opens a space** it is the mode of the room's standing conversation and of every conversation a step of the run opens there without a mode of its own (`review` when the node names none). On an agent step it is the mode of the conversation that step opens, so one room can hold a read-only research conversation beside a read-write one. A step that opens a conversation in a room its run did not open, such as a pull request's space, gets `review` unless it names a mode. A step that writes into a conversation it did not open leaves that conversation's mode alone, and a rerun that reuses a step's conversation sets it back to the step's mode.
 
-Resolution itself is simple. The dispatcher reads the space's `mode` column; a dispatch with no space — a one-shot, a CLI invocation, or a space id from another workspace, which is simply not in this workspace's database file — resolves to `chat`. Changing the mode takes effect from the next turn.
+Resolution itself is simple. The dispatcher reads the `mode` column of the run's conversation; a dispatch with no conversation — a one-shot, a CLI invocation, or a conversation id from another workspace, which is simply not in this workspace's database file — resolves to `chat`. Changing the mode takes effect from the next turn.
 
 ## Where the guarantee actually holds
 

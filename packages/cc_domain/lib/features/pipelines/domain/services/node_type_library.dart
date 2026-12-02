@@ -242,6 +242,19 @@ NodeTypeLibrary defaultNodeTypeLibrary() {
       ),
     ),
     NodeType(
+      id: 'pipeline.notify',
+      displayName: 'Send notification',
+      description:
+          'Sends a notification to the requester or workspace when the step '
+          'completes.',
+      defaultKind: StepKind.listen,
+      defaultBodyKey: BuiltInBodyKeys.notify,
+      defaultConfig: PipelineNodeConfig(
+        label: 'Notify',
+        extras: {'title': 'Pipeline complete', 'body': ''},
+      ),
+    ),
+    NodeType(
       id: 'pipeline.condition',
       displayName: 'Condition / switch (router)',
       description:

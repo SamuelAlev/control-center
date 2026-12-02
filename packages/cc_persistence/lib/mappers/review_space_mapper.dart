@@ -13,6 +13,7 @@ ReviewSpaceAssociation toDomain(ReviewSpacesTableData row) =>
       status: parseStatus(row.status),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      summaryCommentId: row.summaryCommentId,
     );
 
 /// Maps a list of review space database rows to domain entities.

@@ -73,25 +73,51 @@ class DaoCalendarRepository implements CalendarRepository {
   }
 
   @override
-  Future<void> upsertAccount(CalendarAccount account) {
+  Future<void> upsertAccount(CalendarAccount account) async {
     // The account carries its own workspace, so the file is picked from the
     // entity rather than from a parameter that could disagree with it.
-    return _dao(account.workspaceId).upsertAccount(
-      CalendarAccountsTableCompanion(
-        id: Value(account.id),
-        workspaceId: Value(account.workspaceId),
-        userId: Value(account.userId),
-        providerId: Value(account.providerId),
-        accountEmail: Value(account.accountEmail),
-        displayName: Value(account.displayName),
-        lastSyncedAt: Value(account.lastSyncedAt),
-        // Reconnect passes a default (null) entity, so this overwrites any
-        // stale "needs reauth" flag on the existing row — fresh tokens, clean
-        // slate.
-        authExpiredAt: Value(account.authExpiredAt),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
+    final db = _dbs.of(account.workspaceId);
+    await db.transaction(() async {
+      await db.calendarDao.upsertAccount(
+        CalendarAccountsTableCompanion(
+          id: Value(account.id),
+          workspaceId: Value(account.workspaceId),
+          userId: Value(account.userId),
+          providerId: Value(account.providerId),
+          accountEmail: Value(account.accountEmail),
+          displayName: Value(account.displayName),
+          lastSyncedAt: Value(account.lastSyncedAt),
+          // Reconnect passes a default (null) entity, so this overwrites any
+          // stale "needs reauth" flag on the existing row — fresh tokens, clean
+          // slate.
+          authExpiredAt: Value(account.authExpiredAt),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+      if (account.userId.isNotEmpty) {
+        final accounts = await db.calendarDao.getAccounts(account.workspaceId);
+        final persistedId = accounts
+                .where(
+                  (a) =>
+                      a.userId == account.userId &&
+                      a.accountEmail == account.accountEmail,
+                )
+                .firstOrNull
+                ?.id ??
+            account.id;
+        await db.rebacDao.insertTupleIfAbsent(
+          RebacTuplesTableCompanion.insert(
+            workspaceId: account.workspaceId,
+            objectType: 'calendar_account',
+            objectId: persistedId,
+            relation: 'owner',
+            subjectType: 'user',
+            subjectId: account.userId,
+            subjectRelation: const Value(''),
+          ),
+        );
+      }
+    });
   }
 
   @override

@@ -7,6 +7,7 @@ import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/permission_providers.dart';
 import 'package:cc_remote/providers.dart';
+import 'package:cc_remote/space_management_providers.dart';
 import 'package:cc_remote/widgets/permission_audit.dart';
 import 'package:cc_remote/widgets/permission_policy_matrix.dart';
 import 'package:cc_remote/widgets/permission_scope_selector.dart';
@@ -77,7 +78,9 @@ class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
               data: (spaces) => (
                 <CcSelectOption<String>>[
                   for (final s in spaces)
-                    if (s.workspaceId == widget.workspaceId)
+                    if (s.workspaceId == widget.workspaceId &&
+                        !s.isHidden &&
+                        s.archivedAt == null)
                       CcSelectOption(value: s.id, label: s.name),
                 ],
                 null,
@@ -169,7 +172,20 @@ class _WorkspacePermissionsState extends ConsumerState<WorkspacePermissions> {
                     scopeType: _scope,
                     scopeId: scopeId,
                     agentContextId: agentContextId,
-                    mode: Mode.fromDbValue(space?.mode),
+                    mode:
+                        (space == null
+                            ? null
+                            : ref
+                                  .watch(
+                                    remoteSpaceStandingConversationProvider((
+                                      widget.workspaceId,
+                                      space.id,
+                                    )),
+                                  )
+                                  .asData
+                                  ?.value
+                                  ?.mode) ??
+                        Mode.chat,
                     rules: rules,
                     canEdit:
                         value == WorkspaceRole.owner ||

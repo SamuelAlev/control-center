@@ -2,7 +2,7 @@
 title: Semakan AI
 description: Bagaimana satu pull request menjadi pull request yang telah disemak — ruang semakan, nod semakan dan konsensus rakan sebaya, kohort dan paksi, keputusan Ship/Hold/Block, dan sebab penerbitan kekal sebagai langkah yang anda ambil.
 slug: ms-MY/manual-pengguna/konsep/semakan-ai
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## Bentuk satu semakan
@@ -207,10 +207,8 @@ supaya sesuatu semakan tidak pernah diterbitkan dua kali. Apabila anda menekan
   boleh ditinggalkan oleh penyemak; jika GitHub tetap menolak sauh sebaris,
   seluruh semakan dihantar semula dengan setiap penemuan dilipat ke dalam badan
   supaya tiada apa-apa digugurkan secara senyap.
-- Keputusan **Block** diserahkan sebagai `REQUEST_CHANGES`; **Hold** sebagai
-  `COMMENT`; **Ship** sebagai `APPROVE` daripada butang itu
-  (`approve_on_ship: true`). Alat MCP menyiarkan sebagai automasi dan sentiasa membiarkan Ship sebagai `COMMENT`.
-- Butang **Terbitkan ke GitHub** menghantar semakan sebagai orang yang menekannya, menggunakan log masuk GitHub mereka sendiri: pintu keluaran ialah milik mereka, maka semakan itu juga. Penerbitan tanpa orang di belakangnya ialah automasi, dan automasi tidak pernah meluluskan: Ship dihantar sebagai `COMMENT`, dan @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Siaran itu dihantar oleh bot, kecuali pada apl bersama Control Center Connect apabila pengendali Connect belum menyenaraikan pemasangan ini: maka ia dihantar menggunakan log masuk GitHub orang yang bertanggungjawab sendiri, atas nama mereka, dan dikreditkan dengan awalan `**Control Center** (for @login):`. Pelayan atau ruang kerja dengan Apl GitHub sendiri sentiasa menyiarkannya sebagai bot. Ejen yang memanggil alat MCP hanya boleh menerbitkan semakan ruangnya sendiri.
+- Keputusan **Block** diserahkan sebagai `REQUEST_CHANGES`; **Hold** dan **Ship** sebagai `COMMENT`. Semakan yang diterbitkan tidak pernah meluluskan: meluluskan ialah tugas anda sendiri, sebagai diri anda, di halaman PR.
+- Semakan ini ialah hasil AI, maka bot menyiarkannya, sama ada anda menekan **Terbitkan ke GitHub** atau ejen menerbitkannya: pintu keluaran ialah milik anda, pendapat tidak. Bot bertindak dalam had apa yang orang yang menekan butang itu boleh lakukan pada repositori dan menamakan mereka dengan awalan `**Control Center** (for @login):`; penerbitan yang tidak ditekan sesiapa terikat kepada orang yang bertanggungjawab. @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, Connect sendiri menghantar semakan sebagai bot: orang yang bertanggungjawab perlu mempunyai akses tolak ke repositori dan sentiasa dinamakan dalam awalan. Ejen yang memanggil alat MCP hanya boleh menerbitkan semakan ruangnya sendiri.
 
 Penerbitan mengisytiharkan kelas tindakan `prPublish`, jadi titik kawalan
 guardrail mengawalnya seperti sebarang tindakan yang mengubah keadaan — ia

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_picker_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
@@ -166,19 +165,6 @@ class SpaceSidebarItem extends ConsumerWidget implements CcFluidHoverTarget {
               showMoveSpaceToFolderDialog(
                 context,
                 ref,
-                workspaceId: workspaceId,
-                spaceId: space.id,
-              ),
-            ),
-          ),
-        if (workspaceId != null &&
-            (space.workspaceId == null || space.workspaceId == workspaceId))
-          CcMenuItem(
-            label: l10n.archivedConversations,
-            icon: AppIcons.archiveRestore,
-            onSelected: () => unawaited(
-              showArchivedConversationsDialog(
-                context,
                 workspaceId: workspaceId,
                 spaceId: space.id,
               ),

@@ -197,11 +197,28 @@ class RemoteIdentityRepository {
         'role': role,
       });
 
-  /// Removes [userId] from [workspaceId] (admin-gated server-side).
-  Future<void> removeMember(String workspaceId, String userId) => _client.call(
-    'members.remove',
-    {'workspace_id': workspaceId, 'user_id': userId},
-  );
+  /// How many documents only [userId] owns in [workspaceId]: removing them
+  /// needs someone to take those over (admin-gated server-side).
+  Future<int> documentsNeedingOwner(String workspaceId, String userId) async {
+    final result = await _client.call('members.removalImpact', {
+      'workspace_id': workspaceId,
+      'user_id': userId,
+    });
+    return (result['documents'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Removes [userId] from [workspaceId] (admin-gated server-side). The
+  /// documents only they own go to [documentOwnerId]; the server refuses
+  /// (`documents_need_owner`) when there are some and nobody is named.
+  Future<void> removeMember(
+    String workspaceId,
+    String userId, {
+    required String? documentOwnerId,
+  }) => _client.call('members.remove', {
+    'workspace_id': workspaceId,
+    'user_id': userId,
+    'document_owner_id': ?documentOwnerId,
+  });
 
   /// Hands ownership of [workspaceId] to [userId], who must already be an
   /// admin (owner-gated server-side; the caller is demoted to admin in the

@@ -1,8 +1,8 @@
 ---
 title: Folosește spațiile
-description: Creează spații, setează-le modul, gestionează participanții și autonomia și deschide conversații și fire.
+description: Creează spații, setează modul unei conversații, gestionează participanții și autonomia și deschide conversații și fire.
 slug: ro-RO/manual/ghiduri-practice/spatii
-sourceHash: 831656bd9bddc725a85b15b9f9e3c7c28c8cb54a
+sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
 ---
 
 Acest ghid îți arată cum să folosești spațiile. Un **spațiu** este suprafața de
@@ -50,9 +50,9 @@ composer le poți atinge pe oricare cu `/skill:<repo>:<name>`. Vezi
 Suprafața se află la `/workspaces/<id>/spaces`, iar un singur spațiu la
 `/workspaces/<id>/spaces/<spaceId>`.
 
-## Setează modul spațiului
+## Setează modul unei conversații
 
-Un spațiu nou pornește în modul implicit. Schimbă-l din **lista derulantă de
+O conversație nouă pornește în modul implicit. Schimbă-l din **lista derulantă de
 moduri** din extrema stângă a barei de instrumente a composerului — nu din
 dialogul de creare (care nu are câmp de mod) și nu din antetul spațiului.
 
@@ -65,11 +65,9 @@ dialogul de creare (care nu are câmp de mod) și nu din antetul spațiului.
 Shift+Tab comută între modul plan și modul agent fără să deschidă lista derulantă.
 
 Un al patrulea mod, **revizuire**, există, dar nu este oferit în lista derulantă —
-este aplicat automat spațiilor de revizuire PR.
+este aplicat automat conversațiilor de revizuire ale unui PR.
 
-Modul este stocat pe spațiu, așa că același agent poate fi în modul plan într-un
-spațiu și în modul agent în altul. Fiecare conversație din interiorul unui spațiu
-împărtășește modul acelui spațiu.
+Modul este stocat pe conversație, așa că același agent poate fi în modul plan într-o conversație și în modul agent în alta, în același spațiu. Lista derulantă schimbă doar conversația în a cărei zonă de compunere ești.
 
 :::caution[Atenție la insigna de aplicare]
 O insignă apare lângă lista derulantă de moduri când agenții spațiului rulează pe un
@@ -114,8 +112,8 @@ nou al editorului și creează o conversație fără titlu, fără nicio solicit
 titlu — agentul Content synthesizer o denumește după primul mesaj. Folosește una pentru a
 rula muncă în paralel cu același agent și același worktree.
 
-Fiecare conversație își păstrează propriul istoric de mesaje și propriile sesiuni
-de agent, împărțind în schimb worktree-urile spațiului și modul acestuia.
+Fiecare conversație își păstrează propriul istoric de mesaje, propriile sesiuni
+de agent și propriul mod, împărțind în schimb worktree-urile spațiului.
 Închiderea unei file o ascunde; **Arhivează conversația** (rândul din bara
 laterală sau meniul contextual al filei de chat) arhivează doar acea conversație.
 

@@ -1,0 +1,178 @@
+diff --git a/lib/src/editor/tools/freedraw_tool.dart b/lib/src/editor/tools/freedraw_tool.dart
+index 7e6bada6fa015ae943566deec160469d337be1c6..b1ebf064cbc88cfc5d8c806b425c6d4f8d91a360 100644
+--- a/lib/src/editor/tools/freedraw_tool.dart
++++ b/lib/src/editor/tools/freedraw_tool.dart
+@@ -56,11 +56,9 @@ class FreedrawTool implements Tool {
+     );
+ 
+     reset();
+-    return CompoundResult([
+-      AddElementResult(element),
+-      SetSelectionResult({element.id}),
+-      SwitchToolResult(ToolType.select),
+-    ]);
++    // Control Center patch: the pen stays active after a stroke, so strokes
++    // can follow one another; only the user switches back to select.
++    return AddElementResult(element);
+   }
+ 
+   @override
+diff --git a/lib/src/ui/markdraw_file_handler.dart b/lib/src/ui/markdraw_file_handler.dart
+index 45fd1407407b5abd3a1c06ca084e9104d1352a32..858ab60bdef6b0c76e477607f22ffe8bb267386d 100644
+--- a/lib/src/ui/markdraw_file_handler.dart
++++ b/lib/src/ui/markdraw_file_handler.dart
+@@ -41,38 +41,30 @@ class MarkdrawFileHandler {
+     if (kIsWeb) {
+       downloadFile('drawing.markdraw', content);
+     } else {
+-      final path = await FilePicker.platform.saveFile(
++      // Control Center patch: file_picker 13 has a static API and its
++      // saveFile writes the bytes itself, returning the saved file's Uri.
++      final uri = await FilePicker.saveFile(
+         dialogTitle: 'Save drawing',
+         fileName: 'drawing.markdraw',
+-        type: FileType.custom,
+-        allowedExtensions: ['markdraw', 'excalidraw'],
++        bytes: utf8.encode(content),
+       );
+-      if (path != null) {
+-        await writeStringToFile(path, content);
+-        currentFilePath = path;
+-      }
++      final path = _filePath(uri);
++      if (path != null) currentFilePath = path;
+     }
+   }
+ 
+   /// Shows a file picker and loads the selected drawing.
+   Future<void> open() async {
+-    final result = await FilePicker.platform.pickFiles(
++    final file = await FilePicker.pickFile(
+       dialogTitle: 'Open drawing',
+       type: FileType.any,
+-      withData: true,
+     );
+-    if (result == null) return;
++    if (file == null) return;
+ 
+-    final file = result.files.single;
+     final ext = file.name.split('.').last.toLowerCase();
+     if (!{'markdraw', 'excalidraw', 'json'}.contains(ext)) return;
+ 
+-    final content = file.bytes != null
+-        ? utf8.decode(file.bytes!)
+-        : !kIsWeb
+-            ? await readStringFromFile(file.path!)
+-            : null;
+-    if (content == null) return;
++    final content = utf8.decode(await file.readAsBytes());
+ 
+     controller.loadFromContent(content, file.name);
+     currentFilePath = kIsWeb ? null : file.path;
+@@ -86,12 +78,12 @@ class MarkdrawFileHandler {
+     if (kIsWeb) {
+       downloadBytes('drawing.png', bytes, mimeType: 'image/png');
+     } else {
+-      final path = await FilePicker.platform.saveFile(
++      await FilePicker.saveFile(
+         dialogTitle: 'Export PNG',
+         fileName: 'drawing.png',
+-        type: FileType.any,
++        bytes: bytes,
++        mimeType: 'image/png',
+       );
+-      if (path != null) await writeBytesToFile(path, bytes);
+     }
+   }
+ 
+@@ -103,12 +95,12 @@ class MarkdrawFileHandler {
+     if (kIsWeb) {
+       downloadFile('drawing.svg', svg);
+     } else {
+-      final path = await FilePicker.platform.saveFile(
++      await FilePicker.saveFile(
+         dialogTitle: 'Export SVG',
+         fileName: 'drawing.svg',
+-        type: FileType.any,
++        bytes: utf8.encode(svg),
++        mimeType: 'image/svg+xml',
+       );
+-      if (path != null) await writeStringToFile(path, svg);
+     }
+   }
+ 
+@@ -116,39 +108,29 @@ class MarkdrawFileHandler {
+   ///
+   /// [context] is used to determine screen size for centering.
+   Future<void> importImage(BuildContext context) async {
+-    final result = await FilePicker.platform.pickFiles(
++    final file = await FilePicker.pickFile(
+       dialogTitle: 'Import Image',
+       type: FileType.image,
+-      withData: true,
+     );
+-    if (result == null) return;
+-
+-    final file = result.files.single;
+-    if (file.bytes == null) return;
++    if (file == null) return;
++    final bytes = await file.readAsBytes();
+ 
+     if (!context.mounted) return;
+     final renderBox = context.findRenderObject() as RenderBox?;
+     final screenSize = renderBox?.size ?? const Size(800, 600);
+-    await controller.importImage(file.bytes!, file.name, screenSize);
++    await controller.importImage(bytes, file.name, screenSize);
+   }
+ 
+   /// Shows a file picker and imports a library file.
+   Future<void> importLibrary() async {
+-    final result = await FilePicker.platform.pickFiles(
++    final picked = await FilePicker.pickFile(
+       dialogTitle: 'Import Library',
+       type: FileType.custom,
+       allowedExtensions: ['excalidrawlib', 'markdrawlib'],
+-      withData: kIsWeb,
+     );
+-    if (result == null || result.files.isEmpty) return;
++    if (picked == null) return;
+ 
+-    final picked = result.files.first;
+-    final content = kIsWeb && picked.bytes != null
+-        ? utf8.decode(picked.bytes!)
+-        : picked.path != null
+-            ? await readStringFromFile(picked.path!)
+-            : null;
+-    if (content == null) return;
++    final content = utf8.decode(await picked.readAsBytes());
+ 
+     controller.importLibraryFromContent(content, picked.name);
+   }
+@@ -161,17 +143,23 @@ class MarkdrawFileHandler {
+     if (kIsWeb) {
+       downloadFile('library.excalidrawlib', content);
+     } else {
+-      final path = await FilePicker.platform.saveFile(
++      final uri = await FilePicker.saveFile(
+         dialogTitle: 'Export Library',
+         fileName: 'library.excalidrawlib',
+-        allowedExtensions: ['excalidrawlib', 'markdrawlib'],
+-        type: FileType.custom,
++        bytes: utf8.encode(content),
+       );
++      // The format follows the name the user chose, which is only known once
++      // the dialog has written the default one: rewrite when it differs.
++      final path = _filePath(uri);
+       if (path != null) {
+         final format = DocumentService.detectFormat(path);
+         final output = controller.exportLibraryContent(format: format);
+-        await writeStringToFile(path, output);
++        if (output != content) await writeStringToFile(path, output);
+       }
+     }
+   }
++
++  /// The local path behind a saved file's [uri], when it has one.
++  static String? _filePath(Uri? uri) =>
++      uri != null && uri.scheme == 'file' ? uri.toFilePath() : null;
+ }

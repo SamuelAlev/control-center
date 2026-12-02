@@ -6,6 +6,7 @@ import 'package:cc_domain/features/messaging/domain/repositories/conversation_re
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
+import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -82,14 +83,30 @@ GoRouter _router() {
   Widget content(BuildContext context, GoRouterState state) => Scaffold(
     body: Align(
       alignment: Alignment.topLeft,
-      child: SizedBox(
-        width: 360,
-        child: SpaceSidebarItem(
-          space: _space,
-          selected: false,
-          onPress: () {},
-          menuRevealed: true,
-        ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 360,
+            child: SpaceSidebarItem(
+              space: _space,
+              selected: false,
+              onPress: () {},
+              menuRevealed: true,
+            ),
+          ),
+          CcButton(
+            onPressed: () => unawaited(
+              showArchivedConversationsDialog(
+                context,
+                workspaceId: _workspaceId,
+                spaceId: _spaceId,
+              ),
+            ),
+            child: const Text('Open archive'),
+          ),
+        ],
       ),
     ),
   );
@@ -130,15 +147,7 @@ Widget _wrap(
 
 Future<void> _openArchive(WidgetTester tester) async {
   await tester.pump();
-  await tester.tap(
-    find.byWidgetPredicate(
-      (widget) => widget is CcIcon && widget.icon == AppIcons.moreVertical,
-    ),
-  );
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
-  final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-  await tester.tap(find.text(l10n.archivedConversations));
+  await tester.tap(find.text('Open archive'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
 }
@@ -149,7 +158,27 @@ Finder _restoreButton() => find.ancestor(
 );
 
 void main() {
-  testWidgets('space menu opens even when its conversation archive is empty', (
+  testWidgets(
+    'space overflow menu keeps Archive space and omits Archived conversations',
+    (tester) async {
+      final repository = _ConversationRepository();
+      final router = _router();
+      await tester.pumpWidget(_wrap(router, repository, Stream.value(const [])));
+      await tester.pump();
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is CcIcon && widget.icon == AppIcons.moreVertical,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      expect(find.text(l10n.archiveSpace), findsOneWidget);
+      expect(find.text(l10n.archivedConversations), findsNothing);
+    },
+  );
+
+  testWidgets('archive dialog shows empty message when no conversations archived', (
     tester,
   ) async {
     final repository = _ConversationRepository();

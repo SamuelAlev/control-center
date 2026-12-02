@@ -1,4 +1,5 @@
 import 'package:cc_persistence/database/tables/mcp_servers.dart';
+import 'package:cc_persistence/database/tables/rebac_tuples_table.dart';
 import 'package:cc_persistence/database/utils/storage_errors.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
@@ -10,7 +11,7 @@ part 'mcp_server_dao.g.dart';
 ///
 /// Every method is scoped by hanging off a [WorkspaceDatabase]: the isolation
 /// boundary is the database file.
-@DriftAccessor(tables: [McpServersTable])
+@DriftAccessor(tables: [McpServersTable, RebacTuplesTable])
 class McpServerDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$McpServerDaoMixin {
   /// Creates an [McpServerDao] bound to one workspace's database.
@@ -64,7 +65,16 @@ class McpServerDao extends DatabaseAccessor<WorkspaceDatabase>
     }
   }
 
-  /// Deletes one server. Returns whether there was one.
-  Future<bool> deleteById(String id) async =>
-      await (delete(mcpServersTable)..where((t) => t.id.equals(id))).go() > 0;
+  /// Deletes one server and its ReBAC tuples. Returns whether there was one.
+  Future<bool> deleteById(String id) => transaction(() async {
+    final deleted =
+        await (delete(mcpServersTable)..where((t) => t.id.equals(id))).go() > 0;
+    if (deleted) {
+      await (delete(rebacTuplesTable)..where(
+            (t) => t.objectType.equals('mcp_server') & t.objectId.equals(id),
+          ))
+          .go();
+    }
+    return deleted;
+  });
 }

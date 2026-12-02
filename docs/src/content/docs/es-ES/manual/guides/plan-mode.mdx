@@ -1,8 +1,8 @@
 ---
 title: Usar el modo plan
-description: Cambia un espacio al modo plan, consigue un plan tipado y apruébalo para convertirlo en trabajo en ejecución.
+description: Cambia una conversación al modo plan, consigue un plan tipado y apruébalo para convertirlo en trabajo en ejecución.
 slug: es-ES/manual/guias/modo-plan
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Esta guía te muestra cómo conseguir de un agente un plan estructurado antes de que
@@ -14,9 +14,9 @@ Center compila después en trabajo real. Úsalo cuando quieras ver el alcance de
 cambio, tener los pasos desglosados o conocer los riesgos y las dependencias antes
 de tocar nada.
 
-## Cambiar un espacio al modo plan
+## Cambiar una conversación al modo plan
 
-Cualquiera de estas acciones cambia el modo del espacio y el cambio se guarda:
+Cualquiera de estas acciones cambia el modo de la conversación y el cambio se guarda:
 
 - Elige **Plan** en el desplegable de modo, en el extremo izquierdo de la barra de
   herramientas del compositor
@@ -29,8 +29,8 @@ leen la superficie de herramientas, el preajuste de barandillas y el prompt. As�
 que el modo se mantiene durante este turno y todos los siguientes, hasta que lo
 vuelvas a cambiar.
 
-El modo se almacena en el espacio, así que un mismo agente puede estar en modo
-plan aquí y en modo agente en otro sitio.
+El modo se almacena en la conversación, así que un mismo agente puede estar en modo
+plan aquí y en modo agente en otra conversación del mismo espacio.
 
 ## Qué produce el agente
 
@@ -115,9 +115,9 @@ Después:
 
 Si prefieres quedarte en esta conversación en lugar de aprobar el plan, el agente
 puede llamar a `exit_plan_mode`. Es la única salida autorizada: abre una solicitud
-de aprobación duradera vinculada a la conversación y devuelve `pending`: el espacio
+de aprobación duradera vinculada a la conversación y devuelve `pending`: la conversación
 sigue en modo plan y el agente no debe actuar. Una vez aprobada la solicitud, la
-siguiente llamada del agente a `exit_plan_mode` pasa el espacio del modo plan al
+siguiente llamada del agente a `exit_plan_mode` pasa la conversación del modo plan al
 modo agente y desbloquea sus herramientas que mutan. Un rechazo le permite abrir
 una solicitud nueva contra un plan revisado.
 
@@ -125,16 +125,7 @@ Para salir del modo plan, cambia el desplegable del compositor (o Mayús+Tabulad
 
 ## El modo plan en un paso de pipeline
 
-Un nodo de pipeline `messaging.createSpace` lee el modo de conversación del
-**extra** `mode` de la configuración del nodo: `extras['mode']: 'plan'`. La clave
-debe coincidir exactamente: cualquier otra grafía, incluida `conversationMode` o
-`dispatchMode`, se ignora en silencio y la sala recibe el valor predeterminado del
-cuerpo, que es el modo **review**, no el de chat. Un paso `promptAgent` se une a
-una sala que no ha creado y no le vuelve a definir los permisos. El selector
-**Modo de despacho** del editor de configuración de nodos (`allParallel` /
-`manager`) es para los nodos de despacho de equipo. Define el modo de conversación
-con `extras['mode']` en una plantilla que abra el espacio, o en la configuración
-de ese nodo a través de la API.
+Un nodo de pipeline `messaging.createSpace` lee el modo de conversación del **extra** `mode` de la configuración del nodo: `extras['mode']: 'plan'`. La clave debe coincidir exactamente: cualquier otra grafía, incluida `conversationMode` o `dispatchMode`, se ignora en silencio y la sala recibe el valor predeterminado del cuerpo, que es el modo **review**, no el de chat. Ese modo es el de la conversación permanente de la sala y el de cada conversación que un paso de la ejecución abre allí, salvo que el paso indique el suyo con la misma clave `extras['mode']`. El selector **Modo de despacho** del editor de configuración de nodos (`allParallel` / `manager`) es para los nodos de despacho de equipo. Define el modo de conversación con `extras['mode']` en una plantilla que abra el espacio, o en el paso que abre la conversación, o en la configuración de ese nodo a través de la API.
 
 ## Guías relacionadas
 

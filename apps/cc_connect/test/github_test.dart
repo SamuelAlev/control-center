@@ -1962,4 +1962,209 @@ void main() {
       );
     });
   });
+
+  group('review proxy (/v1/github/review)', () {
+    Map<String, Object?> review(
+      String seal, {
+      String event = 'COMMENT',
+      int repoId = 9001,
+      String repoName = 'api',
+    }) => GitHubReviewRequest(
+      seal: seal,
+      workspaceId: 'ws1',
+      repoId: repoId,
+      repoOwner: 'acme',
+      repoName: repoName,
+      prNumber: 42,
+      event: GitHubReviewEvent.fromWire(event)!,
+      body: 'Verdict: hold, cc @acme/security.',
+      comments: const [
+        GitHubReviewCommentInput(
+          path: 'lib/a.dart',
+          line: 15,
+          startLine: 12,
+          startSide: 'RIGHT',
+          body: 'Check @alice here.',
+        ),
+      ],
+    ).toJson();
+
+    void scriptViewer() => harness.upstream.json(
+      'GET',
+      'https://api.github.com/user',
+      200,
+      {'id': 1001, 'login': 'octo', 'type': 'User'},
+    );
+
+    const reviewsUrl = 'https://api.github.com/repos/acme/api/pulls/42/reviews';
+
+    test(
+      'submits one review as the shared App bot for an unlisted install, '
+      'attributed, with inert mentions, and revokes the ghs_ token',
+      () async {
+        _scriptInstallations(harness.upstream);
+        _scriptAppMint(harness.upstream);
+        final grant = await signInGitHub(harness, a);
+        scriptViewer();
+        harness.upstream.json('POST', reviewsUrl, 200, {'id': 8001});
+
+        final response = await harness.call(
+          a,
+          'POST',
+          '/v1/github/review',
+          body: review(grant.seal, event: 'REQUEST_CHANGES'),
+        );
+
+        expect(response.status, 200, reason: response.body);
+        expect(response.body, isNot(contains('ghs_')));
+        final parsed = GitHubReviewResponse.fromJson(response.json);
+        expect(parsed.status, GitHubReviewStatus.posted);
+        expect(parsed.reviewId, 8001);
+
+        final mint = harness.upstream.callsTo(
+          'POST',
+          'https://api.github.com/app/installations/77/access_tokens',
+        );
+        expect(mint.single.json['permissions'], {
+          'metadata': 'read',
+          'pull_requests': 'write',
+        });
+        expect(mint.single.json['repository_ids'], [9001]);
+
+        final post = harness.upstream.callsTo('POST', reviewsUrl).single;
+        expect(post.request.headers['authorization'], 'Bearer ghs_bot_[9001]');
+        expect(post.json['event'], 'REQUEST_CHANGES');
+        expect(
+          post.json['body'],
+          '**Control Center** (for @octo): Verdict: hold, cc '
+          '@$connectMentionBreak'
+          'acme/security.',
+        );
+        final comment = (post.json['comments']! as List).single as Map;
+        expect(comment['path'], 'lib/a.dart');
+        expect(comment['line'], 15);
+        expect(comment['start_line'], 12);
+        expect(comment['start_side'], 'RIGHT');
+        expect(
+          comment['body'],
+          '**Control Center** (for @octo): Check @$connectMentionBreak'
+          'alice here.',
+        );
+
+        expect(
+          harness.upstream
+              .callsTo('DELETE', 'https://api.github.com/installation/token')
+              .single
+              .request
+              .headers['authorization'],
+          'Bearer ghs_bot_[9001]',
+        );
+
+        final allLogs = harness.logs.join('\n');
+        expect(allLogs, contains('"event":"github.review"'));
+        expect(allLogs, isNot(contains('Verdict: hold')));
+        expect(allLogs, isNot(contains('lib/a.dart')));
+      },
+    );
+
+    test('never approves: APPROVE is not a review this route reads', () async {
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review',
+        body: {...review('s'), 'event': 'APPROVE'},
+      );
+      expect(response.status, 400);
+      expect(response.json, {'error': 'invalid_request'});
+      expect(harness.upstream.callsTo('POST', reviewsUrl), isEmpty);
+    });
+
+    test('a review GitHub cannot process answers unprocessable, posts '
+        'nothing more and still revokes the token', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      scriptViewer();
+      harness.upstream.json('POST', reviewsUrl, 422, {
+        'message': 'Unprocessable Entity',
+        'errors': ['Line could not be resolved'],
+      });
+
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review',
+        body: review(grant.seal),
+      );
+
+      expect(response.status, 200, reason: response.body);
+      final parsed = GitHubReviewResponse.fromJson(response.json);
+      expect(parsed.status, GitHubReviewStatus.unprocessable);
+      expect(parsed.reviewId, isNull);
+      expect(harness.upstream.callsTo('POST', reviewsUrl), hasLength(1));
+      expect(
+        harness.upstream.callsTo(
+          'DELETE',
+          'https://api.github.com/installation/token',
+        ),
+        hasLength(1),
+      );
+    });
+
+    test(
+      'refuses a person who can only pull, before any token is minted',
+      () async {
+        _scriptInstallations(harness.upstream);
+        _scriptAppMint(harness.upstream);
+        final grant = await signInGitHub(harness, a);
+
+        final response = await harness.call(
+          a,
+          'POST',
+          '/v1/github/review',
+          body: review(grant.seal, repoId: 9002, repoName: 'docs'),
+        );
+
+        expect(response.status, 403);
+        expect(response.json, {'error': 'access_denied'});
+        expect(
+          harness.upstream.callsTo(
+            'POST',
+            'https://api.github.com/app/installations/77/access_tokens',
+          ),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'a rate-limited GitHub is rate_limited, and the token is revoked',
+      () async {
+        _scriptInstallations(harness.upstream);
+        _scriptAppMint(harness.upstream);
+        final grant = await signInGitHub(harness, a);
+        scriptViewer();
+        harness.upstream.json('POST', reviewsUrl, 429, {
+          'message': 'rate limit',
+        });
+
+        final response = await harness.call(
+          a,
+          'POST',
+          '/v1/github/review',
+          body: review(grant.seal),
+        );
+
+        expect(response.status, 429);
+        expect(response.json, {'error': 'rate_limited'});
+        expect(
+          harness.upstream.callsTo(
+            'DELETE',
+            'https://api.github.com/installation/token',
+          ),
+          hasLength(1),
+        );
+      },
+    );
+  });
 }

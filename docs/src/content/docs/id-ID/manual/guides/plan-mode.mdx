@@ -1,8 +1,8 @@
 ---
 title: Gunakan mode rencana
-description: Alihkan sebuah space ke mode rencana, dapatkan rencana bertipe, lalu setujui menjadi pekerjaan yang berjalan.
+description: Alihkan sebuah percakapan ke mode rencana, dapatkan rencana bertipe, lalu setujui menjadi pekerjaan yang berjalan.
 slug: id-ID/panduan-pengguna/panduan-praktis/mode-rencana
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Panduan ini menunjukkan cara mendapatkan rencana terstruktur dari agen sebelum agen
@@ -14,9 +14,9 @@ Anda setujui, yang kemudian dikompilasi Control Center menjadi pekerjaan nyata.
 Gunakan saat Anda ingin melihat cakupan sebuah perubahan, melihat langkah-langkahnya
 terurai, atau mengetahui risiko dan dependensi sebelum ada yang disentuh.
 
-## Alihkan sebuah space ke mode rencana
+## Alihkan sebuah percakapan ke mode rencana
 
-Salah satu dari tindakan berikut mengubah mode space dan perubahannya disimpan:
+Salah satu dari tindakan berikut mengubah mode percakapan dan perubahannya disimpan:
 
 - Pilih **Plan** dari dropdown mode di ujung kiri bilah alat penyusun pesan
 - Tekan **Shift+Tab**
@@ -28,8 +28,8 @@ yang menjadi acuan permukaan alat, preset pagar pengaman, dan prompt. Jadi mode 
 berlaku untuk giliran ini dan setiap giliran setelahnya, sampai Anda mengubahnya
 kembali.
 
-Mode disimpan pada space, sehingga agen yang sama dapat berada dalam mode rencana di
-sini dan dalam mode agen di tempat lain.
+Mode disimpan pada percakapan, sehingga agen yang sama dapat berada dalam mode rencana di
+sini dan dalam mode agen di percakapan lain dalam space yang sama.
 
 ## Apa yang dihasilkan agen
 
@@ -110,9 +110,9 @@ Lalu:
 Jika Anda lebih memilih tetap berada di percakapan ini daripada menyetujui rencana,
 agen dapat memanggil `exit_plan_mode`. Itulah satu-satunya jalan keluar yang
 disahkan: perintah itu membuka permintaan persetujuan yang tahan lama yang tertaut ke
-percakapan dan mengembalikan `pending` — space tetap dalam mode rencana dan agen
+percakapan dan mengembalikan `pending` — percakapan tetap dalam mode rencana dan agen
 tidak boleh bertindak. Setelah permintaan itu disetujui, panggilan `exit_plan_mode`
-berikutnya dari agen mengalihkan space dari mode rencana ke mode agen dan membuka
+berikutnya dari agen mengalihkan percakapan dari mode rencana ke mode agen dan membuka
 alat-alat pemutasinya. Penolakan memungkinkan agen membuka permintaan baru untuk
 rencana yang direvisi.
 
@@ -120,15 +120,7 @@ Untuk keluar dari mode rencana, alihkan dropdown penyusun pesan (atau Shift+Tab)
 
 ## Mode rencana dalam langkah pipeline
 
-Node pipeline `messaging.createSpace` membaca mode percakapan dari **extra** `mode`
-pada konfigurasi node — `extras['mode']: 'plan'`. Key tersebut harus cocok persis:
-ejaan lain apa pun, termasuk `conversationMode` atau `dispatchMode`, diabaikan
-diam-diam dan ruangan itu kembali ke default bodinya, yaitu mode **tinjauan**, bukan
-chat. Langkah `promptAgent` bergabung ke ruangan yang tidak dibuatnya dan tidak
-mengubah izinnya. Pemilih **Mode dispatch** di editor konfigurasi node (`allParallel`
-/ `manager`) adalah untuk node pengiriman tim. Tetapkan mode percakapan dengan
-`extras['mode']` pada templat yang membuka space, atau pada konfigurasi node tersebut
-melalui API.
+Node pipeline `messaging.createSpace` membaca mode percakapan dari **extra** `mode` pada konfigurasi node, yaitu `extras['mode']: 'plan'`. Key tersebut harus cocok persis: ejaan lain apa pun, termasuk `conversationMode` atau `dispatchMode`, diabaikan diam-diam dan ruangan itu kembali ke default bodinya, yaitu mode **tinjauan**, bukan chat. Mode itu berlaku untuk percakapan tetap ruangan itu dan untuk setiap percakapan yang dibuka langkah dari run tersebut di sana, kecuali langkah itu menyatakan modenya sendiri dengan key `extras['mode']` yang sama. Pemilih **Mode dispatch** di editor konfigurasi node (`allParallel` / `manager`) adalah untuk node pengiriman tim. Tetapkan mode percakapan dengan `extras['mode']` pada templat yang membuka space atau pada langkah yang membuka percakapan tersebut, atau pada konfigurasi node itu melalui API.
 
 ## Panduan terkait
 

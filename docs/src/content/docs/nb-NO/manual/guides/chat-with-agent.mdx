@@ -2,7 +2,7 @@
 title: Chat med en agent
 description: Opprett et område med en agent, send den arbeid, styr den midt i en kjøring og stopp den.
 slug: nb-NO/handbok/slik-gjor-du/chat-med-agent
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 Denne veiledningen viser hvordan du jobber med en agent i et område.
@@ -126,7 +126,7 @@ oppfører seg:
 
 | Kommando       | Hva den gjør                                                                                                                        |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `/plan`        | Bytter området til planmodus. En bar `/plan` armer bare modusen; `/plan <request>` armer den og sender resten som meldingen din |
+| `/plan`        | Bytter samtalen til planmodus. En bar `/plan` armer bare modusen; `/plan <request>` armer den og sender resten som meldingen din |
 | `/goal <text>` | Starter et varig mål som agenten fortsetter å arbeide med til det er verifisert ferdig ([Forfølg et mål](/nb-NO/handbok/slik-gjor-du/forfolg-et-mal/)) |
 | `/loop <text>` | Vekker agenten med teksten nå og da, med et intervall eller i sitt eget tempo ([Tidsplaner og vekkinger](/nb-NO/handbok/slik-gjor-du/tidsplaner-vekkinger/)) |
 | `/schedule <when> <text>` | Vekker agenten senere, én gang eller etter et cron-uttrykk |
@@ -155,13 +155,13 @@ som helst repo ved å navngi den.
 
 `/compact` og `/todo` fanges opp av klienten og lagres aldri som meldinger — en
 `/compact`-linje i transkriptet ville dyttet kuttet for neste komprimering én
-tur tilbake. `/plan` vipper områdets lagrede modus i stedet for å reise som
+tur tilbake. `/plan` vipper samtalens lagrede modus i stedet for å reise som
 tekst. Så ingen av de tre er «en melding du sender agenten»; ikke forvent å se
 dem i historikken.
 
 ## Be om en plan først
 
-Før en kompleks endring kan du bytte området til planmodus med `/plan`,
+Før en kompleks endring kan du bytte samtalen til planmodus med `/plan`,
 modusnedtrekksmenyen på verktøylinjen i skrivefeltet eller Shift+Tab. Agenten
 undersøker da i skrivebeskyttet modus og leverer en typet plan som du godkjenner
 før noe arbeid starter. Se [Bruk planmodus](/nb-NO/handbok/slik-gjor-du/planmodus/).

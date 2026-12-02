@@ -1,5 +1,6 @@
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/bubble_icon_button.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/bubble_shared.dart';
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/reaction_chips_row.dart';
@@ -33,6 +34,7 @@ class FocusableBubble extends ConsumerStatefulWidget {
     this.onDelete,
     this.onStartThread,
     this.groupHover,
+    this.inlineRail = false,
   });
 
   /// The wrapped child widget.
@@ -71,6 +73,11 @@ class FocusableBubble extends ConsumerStatefulWidget {
   /// several feed rows (a long agent turn) and this bubble wraps only its last
   /// one: the rail reveals while any of those rows is hovered.
   final ValueListenable<bool>? groupHover;
+
+  /// When true the rail is not laid out under [child]: [child] places it
+  /// itself with a [BubbleRailSlot], on the line it wants the actions to share
+  /// (an agent turn puts them beside its timestamp and totals).
+  final bool inlineRail;
 
   @override
   ConsumerState<FocusableBubble> createState() => _FocusableBubbleState();
@@ -203,7 +210,16 @@ class _FocusableBubbleState extends ConsumerState<FocusableBubble>
     final showEdit = widget.onEdit != null;
     final showDelete = widget.onDelete != null;
     final showThread = widget.onStartThread != null;
-    final showReactions = widget.messageId != null && widget.spaceId != null;
+    final hasReactionTarget =
+        widget.messageId != null && widget.spaceId != null;
+    // A reaction is a signal to someone else. Alone in the workspace there is
+    // nobody to read it, so the action is not offered; reactions already on
+    // the message still show.
+    final workspaceId = ref.watch(activeWorkspaceIdProvider);
+    final showAddReaction =
+        hasReactionTarget &&
+        workspaceId != null &&
+        ref.watch(workspaceHasTeammatesProvider(workspaceId));
 
     final actions = <Widget>[
       if (showCopy)
@@ -227,7 +243,7 @@ class _FocusableBubbleState extends ConsumerState<FocusableBubble>
           tooltip: AppLocalizations.of(context).startThread,
           onTap: widget.onStartThread!,
         ),
-      if (showReactions)
+      if (showAddReaction)
         _AddReactionButton(
           spaceId: widget.spaceId!,
           messageId: widget.messageId!,
@@ -263,6 +279,14 @@ class _FocusableBubbleState extends ConsumerState<FocusableBubble>
         ),
     ];
 
+    final rail = actions.isEmpty
+        ? null
+        : _Rail(
+            revealed: _revealed,
+            actions: actions,
+            reserveWidth: widget.inlineRail,
+          );
+
     return MouseRegion(
       onEnter: (_) => _setHoverBubble(true),
       onExit: (_) => _setHoverBubble(false),
@@ -278,16 +302,21 @@ class _FocusableBubbleState extends ConsumerState<FocusableBubble>
             FocusRing(
               focusNode: _focusNode,
               borderRadius: AppRadii.brMd,
-              child: widget.child,
+              child: widget.inlineRail
+                  ? _RailScope(rail: rail, child: widget.child)
+                  : widget.child,
             ),
-            if (showReactions)
+            if (hasReactionTarget)
               ReactionChipsRow(
                 spaceId: widget.spaceId!,
                 messageId: widget.messageId!,
                 alignEnd: widget.alignRight,
               ),
-            if (actions.isNotEmpty)
-              _Rail(revealed: _revealed, actions: actions),
+            if (rail != null && !widget.inlineRail)
+              Padding(
+                padding: const EdgeInsets.only(top: _railTopGap),
+                child: rail,
+              ),
           ],
         ),
       ),

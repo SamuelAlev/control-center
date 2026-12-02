@@ -18,12 +18,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../helpers/test_wrap.dart';
 
-/// `flutter test` has no web view platform; this one renders nothing.
+/// `flutter test` has no web view platform; this one renders nothing and keeps
+/// the latest creation params so tests can fire controller/console callbacks.
 class _FakeInAppWebViewPlatform extends InAppWebViewPlatform {
+  PlatformInAppWebViewWidgetCreationParams? params;
+  final fakeController = _FakeController();
+
   @override
   PlatformInAppWebViewWidget createPlatformInAppWebViewWidget(
     PlatformInAppWebViewWidgetCreationParams params,
-  ) => _FakeInAppWebViewWidget(params);
+  ) {
+    this.params = params;
+    return _FakeInAppWebViewWidget(params);
+  }
 }
 
 class _FakeInAppWebViewWidget extends PlatformInAppWebViewWidget {
@@ -40,19 +47,43 @@ class _FakeInAppWebViewWidget extends PlatformInAppWebViewWidget {
   void dispose() {}
 }
 
+class _FakeController extends PlatformInAppWebViewController {
+  _FakeController()
+    : super.implementation(
+        const PlatformInAppWebViewControllerCreationParams(id: 0),
+      );
+
+  final List<String> loadedUrls = [];
+
+  @override
+  Future<void> loadUrl({
+    required URLRequest urlRequest,
+    @Deprecated('Use allowingReadAccessTo instead')
+    Uri? iosAllowingReadAccessTo,
+    WebUri? allowingReadAccessTo,
+  }) async {
+    loadedUrls.add(urlRequest.url.toString());
+  }
+}
+
 const _kind = 'codeServer';
 
-EditorTab _file(String path) =>
-    EditorTab(kind: _kind, label: path, args: {'spaceId': 's1', 'path': path});
+EditorTab _file(String path, {String spaceId = 's1'}) => EditorTab(
+  kind: _kind,
+  label: path,
+  args: {'spaceId': spaceId, 'path': path},
+);
 
 void main() {
   late EditorLayoutController layout;
   late CodeServerWindowPool pool;
+  late _FakeInAppWebViewPlatform platform;
   final opens = <String>[];
   var resolutions = 0;
 
   setUp(() {
-    InAppWebViewPlatform.instance = _FakeInAppWebViewPlatform();
+    platform = _FakeInAppWebViewPlatform();
+    InAppWebViewPlatform.instance = platform;
     opens.clear();
     resolutions = 0;
   });
@@ -66,7 +97,10 @@ void main() {
     layout = EditorLayoutController.single(controller: group);
     pool = CodeServerWindowPool(
       targetOf: (tab) => tab.kind == _kind
-          ? CodeServerTarget(spaceId: 's1', path: tab.args['path'] as String?)
+          ? CodeServerTarget(
+              spaceId: tab.args['spaceId']! as String,
+              path: tab.args['path'] as String?,
+            )
           : null,
       openFile: (worktree, windowId, path, line) async =>
           opens.add('$windowId:$path'),
@@ -89,9 +123,9 @@ void main() {
             overrides: [
               codeServerSessionProvider.overrideWith((ref, request) async {
                 resolutions++;
-                return const CodeServerSessionResult(
+                return CodeServerSessionResult(
                   sessionId: 'sid',
-                  url: '/proxy/vscode/sid/',
+                  url: '/proxy/vscode/sid/?folder=%2F${request.spaceId}',
                   status: CodeServerStatus.ready,
                 );
               }),
@@ -109,7 +143,7 @@ void main() {
                     background: const Color(0xFFFFFFFF),
                     buildContent: () => tab.kind == _kind
                         ? CodeServerPane(
-                            spaceId: 's1',
+                            spaceId: tab.args['spaceId']! as String,
                             path: tab.args['path'] as String?,
                             tab: tab,
                             pool: pool,
@@ -179,64 +213,28 @@ void main() {
   });
 
   testWidgets(
-    'preloaded webview paints behind chat, moves into first file unchanged, then parks offstage',
+    'switching spaces retargets the warm webview in-place via loadUrl',
     (tester) async {
-      const chat = EditorTab(kind: 'chat', label: 'chat');
-      await pumpWorkbench(tester, [chat]);
-      const target = CodeServerTarget(spaceId: 's1');
-      pool.setPreloadTarget(target);
-
-      bool webviewIsOffstage() => tester
-          .widgetList<Offstage>(
-            find.ancestor(
-              of: find.byType(CodeServerWebView, skipOffstage: false),
-              matching: find.byType(Offstage, skipOffstage: false),
-            ),
-          )
-          .any((slot) => slot.offstage);
-      await tester.pump(const Duration(milliseconds: 999));
-      expect(find.byType(CodeServerWebView, skipOffstage: false), findsNothing);
-      await tester.pump(const Duration(milliseconds: 1));
-      await tester.pump();
-      await tester.pump();
-      final window = pool.parked.single;
-      expect(window.boot.path, isNull);
-      expect(window.isBooting, isTrue);
-      expect(find.text('chat'), findsWidgets);
-      expect(find.byType(CodeServerWebView), findsOneWidget);
-      expect(tester.getSize(find.byType(CodeServerWebView)).isEmpty, isFalse);
-      expect(webviewIsOffstage(), isFalse);
+      final a = _file('lib/a.dart', spaceId: 's1');
+      final b = _file('lib/b.dart', spaceId: 's2');
+      await pumpWorkbench(tester, [a, b]);
+      final controller = InAppWebViewController.fromPlatform(
+        platform: platform.fakeController,
+      );
+      platform.params!.onWebViewCreated!(controller);
       final webview = webviewState(tester);
+      pool.bridgeReady(pool.windowOf(a)!, 'w1');
+      pool.windowReady(pool.windowOf(a)!);
       expect(resolutions, 1);
 
-      final first = _file('lib/first.dart');
-      layout.focusOrOpenInLeaf(layout.activeLeafId, (_) => false, () => first);
+      select(b);
       await tester.pump();
-      expect(pool.windowOf(first), same(window));
-      expect(pool.parked, isEmpty);
-      expect(webviewState(tester), same(webview));
-      expect(
-        resolutions,
-        1,
-        reason: 'adoption must not request a second session',
-      );
-      expect(
-        opens,
-        isEmpty,
-        reason: 'the first file waits for bridge readiness',
-      );
-      pool.bridgeReady(window, 'w1');
-      expect(opens, ['w1:lib/first.dart']);
-
-      pool.windowReady(window);
-      select(chat);
       await tester.pump();
-      expect(pool.parked, [window]);
-      expect(window.isBooting, isFalse);
-      expect(find.byType(CodeServerWebView), findsNothing);
       expect(webviewState(tester), same(webview));
-      expect(webviewIsOffstage(), isTrue);
-      expect(resolutions, 1);
+      expect(resolutions, 2);
+      expect(platform.fakeController.loadedUrls, [
+        'http://127.0.0.1:4100/_cc_resource/cap/proxy/vscode/sid/?folder=%2Fs2',
+      ]);
       await tester.pumpWidget(const SizedBox());
     },
   );

@@ -42,6 +42,11 @@ abstract interface class SpaceReadGate {
 
   /// The repositories space [spaceId] of [workspaceId] exposes.
   Future<List<String>> exposedBy(String workspaceId, String? spaceId);
+
+  /// The spaces of [workspaceId] a caller with no person behind it may not
+  /// read: those agent [agentId] holds no grant on, or, when the agent is
+  /// unknown too, every space that is not open to all members.
+  Future<Set<String>> hiddenFromAgent(String workspaceId, String? agentId);
 }
 
 /// What of a workspace's PR-derived data one person may see.
@@ -157,10 +162,12 @@ class PrDataGate {
     required this._resolve,
     required this._watch,
     this._spaceRead,
+    this._rebacChanges,
   });
 
   final ReviewSpaceRepository _reviewSpaces;
   final SpaceReadGate? _spaceRead;
+  final Stream<void> Function(String workspaceId)? _rebacChanges;
 
   /// [view] with the spaces [_spaceRead] withholds from [userId] hidden too.
   Future<PrDataView> _withSpaceRead(
@@ -223,6 +230,12 @@ class PrDataGate {
       ...?await _spaceRead?.unreadable(workspaceId, userId),
     };
   }
+
+  /// The spaces of [workspaceId] withheld from a run nobody is accountable
+  /// for ([SpaceReadGate.hiddenFromAgent]).
+  Future<Set<String>> hiddenFromAgent(String workspaceId, String? agentId) =>
+      _spaceRead?.hiddenFromAgent(workspaceId, agentId) ??
+      Future.value(const <String>{});
 
   /// Every review space of [workspaceId] (what an unidentified caller is
   /// refused).
@@ -287,8 +300,14 @@ class PrDataGate {
           associations = a;
           emit();
         }, onError: out.addError);
+        final rebacSub = _spaceRead != null
+            ? _rebacChanges
+                  ?.call(workspaceId)
+                  .listen((_) => emit(), onError: out.addError)
+            : null;
         out.onCancel = () async {
           await assocSub.cancel();
+          await rebacSub?.cancel();
           await visSub?.cancel();
         };
       });
@@ -374,6 +393,7 @@ class PrDataGate {
     StreamSubscription<T>? sourceSub;
     StreamSubscription<List<ReviewSpaceAssociation>>? assocSub;
     StreamSubscription<RepoVisibility>? visSub;
+    StreamSubscription<void>? grantSub;
     var associations = const <ReviewSpaceAssociation>[];
     RepoVisibility? visibility;
     var closed = false;
@@ -383,6 +403,33 @@ class PrDataGate {
       await sourceSub?.cancel();
       await assocSub?.cancel();
       await visSub?.cancel();
+      await grantSub?.cancel();
+    }
+
+    // A grant moved: ask the space again. Without this an open stream of a
+    // space kept delivering to someone whose access was just taken away.
+    var regrant = Future<void>.value();
+    void recheckGrant() {
+      final gate = _spaceRead;
+      if (closed || gate == null) {
+        return;
+      }
+      regrant = regrant.then((_) async {
+        if (closed) {
+          return;
+        }
+        try {
+          await gate.require(workspaceId, userId, spaceId);
+        } on AuthException catch (error) {
+          if (!closed) {
+            out.addError(error);
+            await shut();
+            await out.close();
+          }
+        } on Object {
+          // A forge or lookup failure is not a revocation.
+        }
+      });
     }
 
     void check() {
@@ -421,6 +468,13 @@ class PrDataGate {
       associations = list;
       check();
     }, onError: out.addError);
+    if (_spaceRead != null) {
+      // The first event is the watch opening, not a change.
+      grantSub = _rebacChanges
+          ?.call(workspaceId)
+          .skip(1)
+          .listen((_) => recheckGrant(), onError: (Object _) {});
+    }
     out.onCancel = shut;
   });
 
@@ -643,13 +697,29 @@ class AgentSpaceVisibility {
             conversationId: callerConversationId,
           );
     if (runs.isEmpty) {
-      return _gate.reviewSpaceIds(workspaceId);
+      return {
+        ...await _gate.reviewSpaceIds(workspaceId),
+        ...await _gate.hiddenFromAgent(workspaceId, null),
+      };
     }
     final hidden = <String>{};
     for (final person in {for (final r in runs) r.grant.actingUserId}) {
       if (person != null) {
         hidden.addAll(await _gate.hiddenSpaces(workspaceId, person));
       }
+    }
+    // A run nobody is accountable for (a schedule, a wake) reads as its
+    // agent: the space it runs in, and what that agent was seated in or every
+    // member may open. Never someone's private space it has no grant on.
+    for (final run in runs) {
+      if (run.grant.actingUserId != null) {
+        continue;
+      }
+      final withheld = await _gate.hiddenFromAgent(
+        workspaceId,
+        run.grant.agentId,
+      );
+      hidden.addAll(withheld.where((id) => id != run.grant.spaceId));
     }
     return hidden;
   }

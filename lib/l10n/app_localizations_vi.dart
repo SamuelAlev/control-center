@@ -5141,9 +5141,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get superseded => 'Đã thay thế';
 
   @override
-  String get synced => 'Đã đồng bộ';
-
-  @override
   String get systemDefault => 'Mặc định hệ thống';
 
   @override
@@ -7555,6 +7552,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get requiredByCodeOwners => 'Bắt buộc theo code owners';
 
   @override
+  String get codeOwnerOfFile => 'Bạn là code owner của tệp này';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'Chỉ các tệp mà tôi là code owner';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'qua $login';
   }
@@ -8611,6 +8614,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ideCloseTab => 'Đóng tab';
 
   @override
+  String get ideReopenClosedTab => 'Mở lại tab đã đóng';
+
+  @override
   String get ideSplitEditor => 'Chia trình soạn thảo';
 
   @override
@@ -9019,6 +9025,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get folderName => 'Tên thư mục';
 
   @override
+  String get spaceFolderNone => 'Không có thư mục';
+
+  @override
+  String get spaceFolderField => 'Thư mục';
+
+  @override
   String get renameSpaceFolder => 'Đổi tên thư mục';
 
   @override
@@ -9349,6 +9361,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Gỡ $name khỏi không gian làm việc này? Họ sẽ mất quyền truy cập ngay.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$name là chủ sở hữu duy nhất của $count tài liệu. Chọn người sẽ tiếp nhận các tài liệu này.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Chủ sở hữu mới';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Không thể kiểm tra các tài liệu mà thành viên này sở hữu.';
 
   @override
   String get transferOwnershipAction => 'Chuyển quyền sở hữu';
@@ -14713,67 +14743,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Hỗ trợ mức suy luận';
-
-  @override
-  String get profileDeliveryMetrics => 'Chỉ số phân phối';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'PR đã phân tích: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Tỷ lệ hợp nhất';
-
-  @override
-  String get profileReviewCoverage => 'Mức độ bao phủ đánh giá';
-
-  @override
-  String get profilePrSize => 'Kích thước PR';
-
-  @override
-  String get profileTimeToMerge => 'Thời gian đến khi hợp nhất';
-
-  @override
-  String get profileMergeTimeTrend => 'Xu hướng thời gian hợp nhất';
-
-  @override
-  String get profileWeeklyMedian => 'Trung vị hằng tuần, thang logarit';
-
-  @override
-  String get profilePrOpeningPattern => 'Thứ trong tuần × giờ, giờ địa phương';
-
-  @override
-  String get profileFirstReview => 'Thời gian đến lần đánh giá đầu tiên';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Các phân vị sử dụng một mẫu giới hạn trong số các yêu cầu kéo hiện có.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count dòng';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count phút';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count giờ';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$days ngày $hours giờ';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -21990,4 +21959,849 @@ class AppLocalizationsVi extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Khôi phục về phiên bản $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Lượt đánh thức';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lượt đánh thức',
+      one: '1 lượt đánh thức',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đang giữ',
+      one: '1 đang giữ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Đánh thức bởi $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count phát hiện',
+      one: '1 phát hiện',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lỗi',
+      one: '1 lỗi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count đang mở';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status bởi $actor';
+  }
+
+  @override
+  String get documents => 'Tài liệu';
+
+  @override
+  String get documentsRecent => 'Gần đây';
+
+  @override
+  String get documentsMine => 'Tài liệu của tôi';
+
+  @override
+  String get documentsSharedWithMe => 'Được chia sẻ với tôi';
+
+  @override
+  String get documentsRecentlyDeleted => 'Đã xóa gần đây';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Tài liệu mới';
+
+  @override
+  String get documentsNewCanvas => 'Bảng vẽ mới';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Đã ghim';
+
+  @override
+  String get documentsKindText => 'Văn bản';
+
+  @override
+  String get documentsKindCanvas => 'Bảng vẽ';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Chia sẻ';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Xóa';
+
+  @override
+  String get documentRestore => 'Khôi phục';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Chỉnh sửa';
+
+  @override
+  String get documentEditorSplit => 'Chia đôi';
+
+  @override
+  String get documentEditorPreview => 'Xem trước';
+
+  @override
+  String get documentSaving => 'Đang lưu…';
+
+  @override
+  String get documentSaved => 'Đã lưu';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Chọn';
+
+  @override
+  String get documentCanvasToolHand => 'Kéo';
+
+  @override
+  String get documentCanvasToolDraw => 'Vẽ';
+
+  @override
+  String get documentCanvasToolEraser => 'Tẩy';
+
+  @override
+  String get documentCanvasToolArrow => 'Mũi tên';
+
+  @override
+  String get documentCanvasToolText => 'Văn bản';
+
+  @override
+  String get documentCanvasToolRectangle => 'Hình chữ nhật';
+
+  @override
+  String get documentCanvasToolEllipse => 'Hình elip';
+
+  @override
+  String get documentCanvasToolDiamond => 'Hình thoi';
+
+  @override
+  String get documentCanvasToolLine => 'Đường thẳng';
+
+  @override
+  String get documentCanvasToolLaser => 'Con trỏ laser';
+
+  @override
+  String get documentCanvasToolLock => 'Giữ công cụ sau khi vẽ';
+
+  @override
+  String get documentCanvasMoreTools => 'Thêm công cụ';
+
+  @override
+  String get documentCanvasMoreActions => 'Thêm thao tác';
+
+  @override
+  String get documentCanvasStyle => 'Kiểu';
+
+  @override
+  String get documentCanvasOrder => 'Thứ tự';
+
+  @override
+  String get documentCanvasBringToFront => 'Đưa lên trên cùng';
+
+  @override
+  String get documentCanvasBringForward => 'Đưa lên trên một lớp';
+
+  @override
+  String get documentCanvasSendBackward => 'Đưa xuống dưới một lớp';
+
+  @override
+  String get documentCanvasSendToBack => 'Đưa xuống dưới cùng';
+
+  @override
+  String get documentCanvasAlign => 'Căn chỉnh';
+
+  @override
+  String get documentCanvasAlignLeft => 'Căn trái';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Căn giữa theo chiều ngang';
+
+  @override
+  String get documentCanvasAlignRight => 'Căn phải';
+
+  @override
+  String get documentCanvasAlignTop => 'Căn trên';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Căn giữa theo chiều dọc';
+
+  @override
+  String get documentCanvasAlignBottom => 'Căn dưới';
+
+  @override
+  String get documentCanvasDistributeHorizontal =>
+      'Phân bố đều theo chiều ngang';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Phân bố đều theo chiều dọc';
+
+  @override
+  String get documentCanvasGroup => 'Nhóm';
+
+  @override
+  String get documentCanvasUngroup => 'Bỏ nhóm';
+
+  @override
+  String get documentCanvasLink => 'Liên kết';
+
+  @override
+  String get documentCanvasEditPoints => 'Chỉnh sửa điểm';
+
+  @override
+  String get documentCanvasLock => 'Khóa';
+
+  @override
+  String get documentCanvasUnlock => 'Mở khóa';
+
+  @override
+  String get documentCanvasStrokeColor => 'Màu nét';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Màu nền';
+
+  @override
+  String get documentCanvasColorTransparent => 'Trong suốt';
+
+  @override
+  String get documentCanvasOpacity => 'Độ mờ đục';
+
+  @override
+  String get documentCanvasFill => 'Kiểu tô';
+
+  @override
+  String get documentCanvasSolid => 'Đặc';
+
+  @override
+  String get documentCanvasFillHachure => 'Gạch chéo song song';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Gạch chéo giao nhau';
+
+  @override
+  String get documentCanvasFillZigzag => 'Ziczac';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Độ dày nét';
+
+  @override
+  String get documentCanvasWidthThin => 'Mỏng';
+
+  @override
+  String get documentCanvasWidthMedium => 'Vừa';
+
+  @override
+  String get documentCanvasWidthBold => 'Dày';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Rất dày';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Kiểu nét';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Nét đứt';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Nét chấm';
+
+  @override
+  String get documentCanvasSloppiness => 'Độ phác thảo';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Kiến trúc sư';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Họa sĩ';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Họa sĩ hoạt hình';
+
+  @override
+  String get documentCanvasEdges => 'Góc';
+
+  @override
+  String get documentCanvasSharp => 'Sắc';
+
+  @override
+  String get documentCanvasRound => 'Bo tròn';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Mở đa giác';
+
+  @override
+  String get documentCanvasArrowType => 'Loại mũi tên';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Khuỷu vuông góc sắc';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Khuỷu vuông góc bo tròn';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Đầu mũi tên bắt đầu';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Đầu mũi tên kết thúc';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Không có';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Vạch';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Chấm';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Tam giác';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Tam giác viền';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Hình tròn';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Hình tròn viền';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Hình thoi viền';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Chân quạ: một';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Chân quạ: nhiều';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Chân quạ: một hoặc nhiều';
+
+  @override
+  String get documentCanvasFont => 'Phông chữ';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Viết tay';
+
+  @override
+  String get documentCanvasFontNormal => 'Thường';
+
+  @override
+  String get documentCanvasFontCode => 'Mã';
+
+  @override
+  String get documentCanvasFontSize => 'Cỡ chữ';
+
+  @override
+  String get documentCanvasSizeSmall => 'Nhỏ';
+
+  @override
+  String get documentCanvasSizeMedium => 'Vừa';
+
+  @override
+  String get documentCanvasSizeLarge => 'Lớn';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Rất lớn';
+
+  @override
+  String get documentCanvasTextAlign => 'Căn chỉnh văn bản';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Căn giữa';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Căn giữa dọc';
+
+  @override
+  String get documentCanvasLinkToElement => 'Liên kết tới phần tử';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Nhấp vào một phần tử để liên kết tới';
+
+  @override
+  String get documentCanvasLinkedElement => 'Phần tử khác trên bảng này';
+
+  @override
+  String get documentCanvasLinkEdit => 'Sửa liên kết';
+
+  @override
+  String get documentCanvasLinkRemove => 'Xóa liên kết';
+
+  @override
+  String get documentCanvasFindHint => 'Tìm trên bảng';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current trên $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Không có kết quả';
+
+  @override
+  String get documentCanvasFindPrevious => 'Kết quả trước';
+
+  @override
+  String get documentCanvasFindNext => 'Kết quả tiếp theo';
+
+  @override
+  String get documentCanvasMinimap => 'Bản đồ thu nhỏ';
+
+  @override
+  String get documentCanvasMinimapShow => 'Hiện bản đồ thu nhỏ';
+
+  @override
+  String get documentCanvasMinimapHide => 'Ẩn bản đồ thu nhỏ';
+
+  @override
+  String get documentCanvasExitZenMode => 'Thoát chế độ Zen';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Chủ sở hữu';
+
+  @override
+  String get documentRoleEditor => 'Người chỉnh sửa';
+
+  @override
+  String get documentRoleViewer => 'Người xem';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Tài liệu này đã được thay đổi ở nơi khác trong lúc bạn đang chỉnh sửa. Hãy chọn phiên bản muốn giữ.';
+
+  @override
+  String get documentConflictKeepMine => 'Giữ phiên bản của tôi';
+
+  @override
+  String get documentConflictLoadLatest => 'Tải phiên bản mới nhất';
+
+  @override
+  String get documentSaveFailed => 'Chưa lưu';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Tiêu đề $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Khối ghi chú';
+
+  @override
+  String get documentImagesFileType => 'Hình ảnh';
+
+  @override
+  String get documentIconFileText => 'Tài liệu';
+
+  @override
+  String get documentIconWorkflow => 'Luồng';
+
+  @override
+  String get documentIconRocket => 'Ra mắt';
+
+  @override
+  String get documentIconLayers => 'Kiến trúc';
+
+  @override
+  String get documentIconCode => 'Mã';
+
+  @override
+  String get documentIconTerminal => 'Terminal';
+
+  @override
+  String get documentIconCpu => 'Điện toán';
+
+  @override
+  String get documentIconNetwork => 'Mạng';
+
+  @override
+  String get documentIconBug => 'Lỗi';
+
+  @override
+  String get documentIconShield => 'Bảo mật';
+
+  @override
+  String get documentIconKeyRound => 'Khóa truy cập';
+
+  @override
+  String get documentIconCompass => 'Lộ trình';
+
+  @override
+  String get documentIconBookMarked => 'Sổ tay';
+
+  @override
+  String get documentIconNotebookText => 'Ghi chú';
+
+  @override
+  String get documentIconLightbulb => 'Ý tưởng';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Tác nhân';
+
+  @override
+  String get documentIconTarget => 'Mục tiêu';
+
+  @override
+  String get documentIconFlag => 'Cột mốc';
+
+  @override
+  String get documentIconFlame => 'Nổi bật';
+
+  @override
+  String get documentIconTrophy => 'Thành tích';
+
+  @override
+  String get documentIconUsers => 'Nhóm';
+
+  @override
+  String get documentIconFolder => 'Bộ sưu tập';
+
+  @override
+  String get documentIconGlobe => 'Công khai';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Đánh giá đã lỗi thời';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Các commit mới đã làm mất hiệu lực một đánh giá PR đang hoạt động.';
+
+  @override
+  String get reviewSeverityCritical => 'Nghiêm trọng';
+
+  @override
+  String get reviewSeverityMajor => 'Lớn';
+
+  @override
+  String get reviewSeverityMinor => 'Nhỏ';
+
+  @override
+  String get reviewSeverityTrivial => 'Không đáng kể';
+
+  @override
+  String get reviewSeverityInfo => 'Thông tin';
+
+  @override
+  String get reviewVerdictShip => 'Chấp thuận';
+
+  @override
+  String get reviewVerdictHold => 'Tạm giữ';
+
+  @override
+  String get reviewVerdictBlock => 'Chặn';
+
+  @override
+  String get reviewSuggestedChange => 'Thay đổi được đề xuất';
+
+  @override
+  String get reviewFilters => 'Bộ lọc';
+
+  @override
+  String get reviewClearFilters => 'Xóa';
+
+  @override
+  String get reviewFindingReply => 'Trả lời';
 }

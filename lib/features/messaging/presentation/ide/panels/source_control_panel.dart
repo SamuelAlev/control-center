@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/core/domain/entities/ide_editor.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
@@ -370,6 +371,9 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
   ) {
     final before = prev?.value;
     final after = next.value;
+    if (after != null && !identical(before, after)) {
+      _followBranch(after.branch);
+    }
     if (before == null || after == null || identical(before, after)) {
       return;
     }
@@ -378,6 +382,23 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
       return;
     }
     ref.invalidate(repoChangesProvider(_args));
+  }
+
+  /// Rereads the worktree rows when the server reports another branch on disk
+  /// than the one this section was built with: an agent or a terminal switched
+  /// it. The server has already recorded the new branch by the time it answers.
+  void _followBranch(String? onDisk) {
+    if (onDisk == null || onDisk == widget.branch || _busy) {
+      return;
+    }
+    ref
+      ..invalidate(
+        spaceWorktreesProvider((
+          workspaceId: widget.workspaceId,
+          spaceId: widget.spaceId,
+        )),
+      )
+      ..invalidate(spaceBranchPullRequestsProvider(widget.spaceId));
   }
 
   /// [PrFile] equality is the filename alone; a re-edit keeps the name.
@@ -701,6 +722,8 @@ class _RepoSectionState extends ConsumerState<_RepoSection>
           workspaceId: widget.workspaceId,
           spaceId: widget.spaceId,
           title: '',
+          // Resolving a conflict edits the worktree.
+          mode: Mode.chat,
         );
     await ref
         .read(messagingServiceProvider)

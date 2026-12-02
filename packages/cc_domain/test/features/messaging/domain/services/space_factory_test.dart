@@ -33,6 +33,7 @@ class _FakeMessagingRepository implements MessagingRepository {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async {
     created.add((
       workspaceId: workspaceId,
@@ -50,7 +51,6 @@ class _FakeMessagingRepository implements MessagingRepository {
       workspaceId: workspaceId,
       createdAt: now,
       updatedAt: now,
-      mode: mode,
       kind: kind,
     );
   }

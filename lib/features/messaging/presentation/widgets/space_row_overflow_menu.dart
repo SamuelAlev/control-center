@@ -17,7 +17,7 @@ class SpaceRowOverflowMenu extends StatefulWidget {
     required this.selected,
   });
 
-  /// Actions listed in the dropdown (the former right-click menu).
+  /// Actions listed in the dropdown (shared with the row's right-click menu).
   final List<CcMenuItem> items;
 
   /// Accessible name for the icon-only trigger.

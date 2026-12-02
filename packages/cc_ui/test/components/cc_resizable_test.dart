@@ -187,6 +187,85 @@ void main() {
     expect(tester.getSize(line).width, 1); // back to the resting hairline
   });
 
+  // A scrollbar hugs the trailing edge of the region before the seam. A hit
+  // area centered on the seam put the resize cursor over half of an 8px thumb.
+  testWidgets('the hit area leaves the trailing edge of the region before '
+      'the seam alone, and the line stays on the seam', (tester) async {
+    await tester.pumpWidget(
+      harness(CcResizable(axis: Axis.horizontal, regions: regions())),
+    );
+    final left = tester.getRect(find.text('left'));
+    final seam = left.left + 200;
+    final hit = tester.getRect(find.byType(MouseRegion).first);
+    final line = tester.getRect(
+      find.descendant(
+        of: find.byType(MouseRegion).first,
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+
+    expect(hit.width, 8);
+    expect(seam - hit.left, 1.5);
+    expect(line.center.dx, seam);
+  });
+
+  testWidgets('under RTL the hit area extends toward the following region', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ccTestApp(
+        textDirection: TextDirection.rtl,
+        Center(
+          child: SizedBox(
+            width: 400,
+            height: 200,
+            child: CcResizable(axis: Axis.horizontal, regions: regions()),
+          ),
+        ),
+      ),
+    );
+    // The first region is on the right; its trailing edge is the seam's
+    // right side.
+    final seam = tester.getRect(find.text('left')).right - 200;
+    final hit = tester.getRect(find.byType(MouseRegion).first);
+    final line = tester.getRect(
+      find.descendant(
+        of: find.byType(MouseRegion).first,
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+
+    expect(hit.right - seam, 1.5);
+    expect(line.center.dx, seam);
+  });
+
+  testWidgets('a vertical divider leaves the bottom edge of the region above '
+      'the seam alone', (tester) async {
+    await tester.pumpWidget(
+      ccTestApp(
+        Center(
+          child: SizedBox(
+            width: 200,
+            height: 400,
+            child: CcResizable(axis: Axis.vertical, regions: regions()),
+          ),
+        ),
+      ),
+    );
+    final seam = tester.getRect(find.text('left')).top + 200;
+    final hit = tester.getRect(find.byType(MouseRegion).first);
+    final line = tester.getRect(
+      find.descendant(
+        of: find.byType(MouseRegion).first,
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+
+    expect(hit.height, 8);
+    expect(seam - hit.top, 1.5);
+    expect(line.center.dy, seam);
+  });
+
   testWidgets('dragging the divider transfers extent and fires onResize', (
     tester,
   ) async {
@@ -276,44 +355,41 @@ void main() {
       expect(c.available, 300);
     });
 
-    test(
-      'a capped trailing rail does not absorb window slack — the unbounded '
-      'pane does',
-      () {
-        // Overview: flex body + sidebar capped at 380. Parent-width jitter
-        // used to dump leftover on the last region, so the rail breathed
-        // between min and max on every rebuild.
-        final c = CcResizableController([
-          CcResizableRegion.child(
-            child: const Text('body'),
-            initialExtent: 700,
-            minExtent: 420,
-          ),
-          CcResizableRegion.child(
-            child: const Text('rail'),
-            initialExtent: 300,
-            minExtent: 240,
-            maxExtent: 380,
-          ),
-        ]);
-        addTearDown(c.dispose);
-        expect(c.setAvailable(1000), isFalse);
-        expect(c.extents, [700, 300]);
+    test('a capped trailing rail does not absorb window slack — the unbounded '
+        'pane does', () {
+      // Overview: flex body + sidebar capped at 380. Parent-width jitter
+      // used to dump leftover on the last region, so the rail breathed
+      // between min and max on every rebuild.
+      final c = CcResizableController([
+        CcResizableRegion.child(
+          child: const Text('body'),
+          initialExtent: 700,
+          minExtent: 420,
+        ),
+        CcResizableRegion.child(
+          child: const Text('rail'),
+          initialExtent: 300,
+          minExtent: 240,
+          maxExtent: 380,
+        ),
+      ]);
+      addTearDown(c.dispose);
+      expect(c.setAvailable(1000), isFalse);
+      expect(c.extents, [700, 300]);
 
-        expect(c.setAvailable(1100), isTrue);
-        expect(c.extents[1], 300, reason: 'capped rail stays put on grow');
-        expect(c.extents[0], 800);
+      expect(c.setAvailable(1100), isTrue);
+      expect(c.extents[1], 300, reason: 'capped rail stays put on grow');
+      expect(c.extents[0], 800);
 
-        expect(c.setAvailable(900), isTrue);
-        expect(c.extents[1], 300, reason: 'capped rail stays put on shrink');
-        expect(c.extents[0], 600);
+      expect(c.setAvailable(900), isTrue);
+      expect(c.extents[1], 300, reason: 'capped rail stays put on shrink');
+      expect(c.extents[0], 600);
 
-        // Only once the flex pane is at its min does the rail shrink.
-        expect(c.setAvailable(680), isTrue);
-        expect(c.extents[0], 420);
-        expect(c.extents[1], 260);
-      },
-    );
+      // Only once the flex pane is at its min does the rail shrink.
+      expect(c.setAvailable(680), isTrue);
+      expect(c.extents[0], 420);
+      expect(c.extents[1], 260);
+    });
 
     test('setExtents clamps to per-region bounds and re-fits the total', () {
       final c = CcResizableController(regions());

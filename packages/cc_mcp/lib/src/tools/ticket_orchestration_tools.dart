@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:cc_domain/cc_domain.dart' show ValidationException;
+import 'package:cc_domain/core/domain/authz/rebac_engine.dart';
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
@@ -192,10 +195,15 @@ class ReassignTicketTool extends McpTool {
 }
 
 /// MCP tool to invite a collaborator onto a ticket.
+///
+/// The collaborator is a grant on the ticket, so only an agent of the
+/// workspace, in a relation the schema takes there, is seated
+/// (`RebacSchema.validateGrantSubject`, [RebacEngine.isWorkspaceMember]).
 class AddTicketCollaboratorTool extends McpTool {
   /// Creates an [AddTicketCollaboratorTool].
-  AddTicketCollaboratorTool({required this._service});
+  AddTicketCollaboratorTool({required this._service, required this._rebac});
   final TicketWorkflowService _service;
+  final RebacEngine _rebac;
 
   @override
   String get name => 'add_ticket_collaborator';
@@ -234,11 +242,36 @@ class AddTicketCollaboratorTool extends McpTool {
     if (missing != null) {
       return missing;
     }
+    final TicketCollaboratorRole role;
+    try {
+      role = TicketCollaboratorRole.fromStorage(arguments['role'] as String?);
+    } on ArgumentError {
+      return CallResult.error('Unknown role: ${arguments['role']}.');
+    }
+    if (agentId.isEmpty) {
+      return CallResult.error('Missing ticket_id or agent_id.');
+    }
+    final subject = RebacSubject.agent(agentId);
+    try {
+      _rebac.schema.validateGrantSubject(
+        workspaceId,
+        RebacObject.ticket(ticketId).type,
+        role.toStorageString(),
+        subject,
+      );
+    } on ValidationException catch (e) {
+      return CallResult.error(e.message);
+    }
+    if (!await _rebac.isWorkspaceMember(workspaceId, subject)) {
+      return CallResult.error(
+        'Agent $agentId is not an agent of this workspace.',
+      );
+    }
     await _service.addCollaborator(
       ticketId,
       workspaceId: workspaceId,
       principalId: agentId,
-      role: TicketCollaboratorRole.fromStorage(arguments['role'] as String?),
+      role: role,
     );
     return CallResult.success(
       jsonEncode({'ticket_id': ticketId, 'status': 'collaborator_added'}),

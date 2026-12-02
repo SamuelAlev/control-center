@@ -194,6 +194,10 @@ const Map<String, PipelineNodeVisual> kPipelineNodeTypeVisuals = {
     icon: AppIcons.messageSquare,
     category: PipelineNodeCategory.messaging,
   ),
+  'pipeline.notify': PipelineNodeVisual(
+    icon: AppIcons.bell,
+    category: PipelineNodeCategory.messaging,
+  ),
   'pipeline.condition': PipelineNodeVisual(
     icon: AppIcons.gitCompareArrows,
     category: PipelineNodeCategory.flow,

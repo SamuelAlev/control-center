@@ -4,6 +4,7 @@ import 'package:control_center/features/messaging/presentation/ide/ide_conversat
 import 'package:control_center/features/messaging/presentation/ide/ide_rig_host.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_terminal_sessions.dart';
 import 'package:control_center/features/messaging/presentation/ide/messaging_ide_tabs.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
 import 'package:control_center/features/rigs/presentation/rig_tab_surfaces.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/editor/editor_tab.dart';
@@ -84,6 +85,8 @@ List<CcMenuItem> messagingNewTabMenu({
   required bool Function() mounted,
   required void Function(String leafId, EditorTab tab) openNextFrame,
   required VoidCallback onNewConversation,
+  required VoidCallback onArchivedConversations,
+  int archivedConversationCount = 0,
 }) => [
   // Conversations are tabs and every one of them opens with the space, so
   // there is no "Open chat" entry — only the affordance to create the next
@@ -94,6 +97,15 @@ List<CcMenuItem> messagingNewTabMenu({
     icon: AppIcons.messagesSquare,
     enabled: spaceId != null,
     onSelected: onNewConversation,
+  ),
+  CcMenuItem(
+    label: l10n.archivedConversations,
+    icon: AppIcons.archiveRestore,
+    enabled: spaceId != null,
+    trailingChild: archivedConversationCount > 0
+        ? SpaceCountChip(count: archivedConversationCount, selected: false)
+        : null,
+    onSelected: onArchivedConversations,
   ),
   // Deliberately ABOVE the first heading rather than inside a group of its
   // own: it is the one row that makes the thing the others open something

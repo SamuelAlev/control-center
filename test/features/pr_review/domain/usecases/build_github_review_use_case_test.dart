@@ -69,17 +69,11 @@ void main() {
       expect(plan.event, 'COMMENT');
     });
 
-    test('ship verdict → COMMENT by default, APPROVE when opted in', () {
+    test('ship verdict → COMMENT, never an approval', () {
       final ship = _verdict(ReviewVerdictOverall.ship);
       expect(
         useCase.execute(findings: const [], verdict: ship).event,
         'COMMENT',
-      );
-      expect(
-        useCase
-            .execute(findings: const [], verdict: ship, approveOnShip: true)
-            .event,
-        'APPROVE',
       );
     });
   });

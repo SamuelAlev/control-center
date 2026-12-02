@@ -1,8 +1,8 @@
 ---
 title: Gunakan modus pelan
-description: Tukar ruang kepada modus pelan, dapatkan pelan bertaip dan luluskannya menjadi kerja yang berjalan.
+description: Tukar perbualan kepada modus pelan, dapatkan pelan bertaip dan luluskannya menjadi kerja yang berjalan.
 slug: ms-MY/manual-pengguna/panduan-cara/modus-pelan
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Panduan ini menunjukkan cara mendapatkan pelan berstruktur daripada ejen sebelum ia
@@ -14,9 +14,9 @@ kemudiannya disusun oleh Control Center menjadi kerja sebenar. Gunakannya apabil
 anda ingin melihat skop sesuatu perubahan, melihat langkahnya terurai, atau
 mendapatkan risiko dan kebergantungan dinamakan sebelum apa-apa disentuh.
 
-## Tukar ruang kepada modus pelan
+## Tukar perbualan kepada modus pelan
 
-Mana-mana satu daripada ini menukar modus ruang itu dan perubahannya disimpan:
+Mana-mana satu daripada ini menukar modus perbualan itu dan perubahannya disimpan:
 
 - Pilih **Rancang** daripada menu lungsur modus di hujung paling kiri bar alat
   penggubah mesej
@@ -29,8 +29,8 @@ menjadi autoriti yang dibaca oleh permukaan alat, praset guardrail dan prompt. J
 modus itu kekal untuk giliran ini dan setiap giliran selepasnya, sehingga anda
 menukarnya kembali.
 
-Modus disimpan pada ruang, jadi ejen yang sama boleh berada dalam modus pelan di
-sini dan dalam modus ejen di tempat lain.
+Modus disimpan pada perbualan, jadi ejen yang sama boleh berada dalam modus pelan di
+sini dan dalam modus ejen dalam perbualan lain dalam ruang yang sama.
 
 ## Apa yang dihasilkan ejen
 
@@ -111,9 +111,9 @@ Kemudian:
 Jika anda lebih suka kekal dalam perbualan ini daripada meluluskan pelan itu, ejen
 boleh memanggil `exit_plan_mode`. Itulah satu-satunya jalan keluar yang dibenarkan:
 ia membuka permintaan kelulusan berkekalan yang berpaut pada perbualan dan
-memulangkan `pending` — ruang itu kekal dalam modus pelan dan ejen tidak boleh
+memulangkan `pending` — perbualan itu kekal dalam modus pelan dan ejen tidak boleh
 bertindak. Setelah permintaan itu diluluskan, panggilan `exit_plan_mode` seterusnya
-oleh ejen menukar ruang itu daripada modus pelan kepada modus ejen dan membuka alat
+oleh ejen menukar perbualan itu daripada modus pelan kepada modus ejen dan membuka alat
 mutasinya. Penolakan membolehkannya membuka permintaan baharu terhadap pelan yang
 disemak semula.
 
@@ -121,15 +121,7 @@ Untuk keluar daripada modus pelan, tukar menu lungsur komposer (atau Shift+Tab),
 
 ## Modus pelan dalam langkah pipeline
 
-Nod pipeline `messaging.createSpace` membaca modus perbualan daripada **extra**
-`mode` pada konfigurasi nod — `extras['mode']: 'plan'`. Kunci itu padanan tepat:
-sebarang ejaan lain, termasuk `conversationMode` atau `dispatchMode`, diabaikan
-secara senyap dan bilik itu kembali kepada nilai lalai badan berkenaan, iaitu modus
-**semakan**, bukan sembang. Langkah `promptAgent` menyertai bilik yang tidak
-diciptakannya dan tidak menetapkan semula kebenarannya. Pemilih **Modus
-penghantaran** dalam editor konfigurasi nod (`allParallel` / `manager`) adalah untuk
-nod penghantaran pasukan. Tetapkan modus perbualan dengan `extras['mode']` pada
-templat yang membuka ruang itu, atau pada konfigurasi nod tersebut melalui API.
+Nod pipeline `messaging.createSpace` membaca modus perbualan daripada **extra** `mode` pada konfigurasi nod — `extras['mode']: 'plan'`. Kunci itu padanan tepat: sebarang ejaan lain, termasuk `conversationMode` atau `dispatchMode`, diabaikan secara senyap dan bilik itu kembali kepada nilai lalai badan berkenaan, iaitu modus **semakan**, bukan sembang. Modus itu ialah modus bagi perbualan kekal bilik itu dan bagi setiap perbualan yang dibuka oleh langkah larian itu di sana, kecuali langkah itu menamakan modusnya sendiri dengan kunci `extras['mode']` yang sama. Pemilih **Modus penghantaran** dalam editor konfigurasi nod (`allParallel` / `manager`) adalah untuk nod penghantaran pasukan. Tetapkan modus perbualan dengan `extras['mode']` pada templat yang membuka ruang itu, pada langkah yang membuka perbualan itu, atau pada konfigurasi nod tersebut melalui API.
 
 ## Panduan berkaitan
 

@@ -27,6 +27,7 @@ IconData iconForTriggerEventType(String eventType) {
     'SpaceArchived' => AppIcons.archive,
     'SpaceProvisioningChanged' => AppIcons.loader,
     'PrHeadChanged' => AppIcons.gitCommitHorizontal,
+    'ReviewBecameStale' => AppIcons.triangleAlert,
     'EnvironmentStatusChanged' => AppIcons.activity,
     'EnvironmentReady' => AppIcons.circleCheck,
     'EnvironmentDestroyed' => AppIcons.boxes,

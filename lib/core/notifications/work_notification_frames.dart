@@ -26,6 +26,7 @@ const Set<String> workNotificationMethods = {
   'notifications/waiting_digest',
   'notifications/improvement_proposed',
   'notifications/pipeline_run_held',
+  'notifications/pipeline_notification',
 };
 
 /// Whether the server marked a frame quiet (`quiet: true`): recorded in the
@@ -126,6 +127,31 @@ AppNotification? mapWorkNotificationFrame(
         ),
         _conversation(workspaceId, p),
       );
+    case 'notifications/pipeline_notification':
+      final rawTitle = _plain(p['title']);
+      final title = rawTitle.isNotEmpty ? rawTitle : l10n.pipelinesScreenTitle;
+      final body = _plain(p['body']);
+      final owner = p['repo_owner'] as String?;
+      final repo = p['repo_name'] as String?;
+      final prNumber = (p['pr_number'] as num?)?.toInt();
+      final prTab = p['pr_tab'] as String?;
+      final route =
+          owner != null &&
+                  owner.isNotEmpty &&
+                  repo != null &&
+                  repo.isNotEmpty &&
+                  prNumber != null &&
+                  prNumber > 0
+              ? pullRequestDetailRoute(
+                  workspaceId,
+                  '$owner/$repo',
+                  prNumber,
+                  tab: prTab,
+                )
+              : (spaceId != null && spaceId.isNotEmpty
+                    ? _conversation(workspaceId, p)
+                    : pipelinesRoute(workspaceId));
+      return note(title, body, route);
   }
   return null;
 }

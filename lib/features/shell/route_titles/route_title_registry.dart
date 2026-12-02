@@ -1,3 +1,5 @@
+import 'package:cc_domain/features/documents/domain/services/document_service.dart'
+    show DocumentListFilter;
 import 'package:control_center/features/pr_review/providers/pr_ref_route.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/settings/settings_nav.dart';
@@ -43,6 +45,15 @@ final Map<String, RouteTitleBuilder> routeTitleRegistry = {
   spacesRoute(workspaceIdParam): (_, _, l10n) => l10n.navConversations,
   '${spacesRoute(workspaceIdParam)}/:spaceId': (_, _, l10n) =>
       l10n.navConversations,
+  documentsRoute(workspaceIdParam): (_, _, l10n) => l10n.documents,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.mine):
+      (_, _, l10n) => l10n.documents,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.shared):
+      (_, _, l10n) => l10n.documents,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.trash):
+      (_, _, l10n) => l10n.documentsRecentlyDeleted,
+  '${documentsRoute(workspaceIdParam)}/:documentId': (_, _, l10n) =>
+      l10n.documents,
   ticketsRoute(workspaceIdParam): (_, _, l10n) => l10n.navTickets,
   '${ticketsRoute(workspaceIdParam)}/:ticketId': (_, _, l10n) =>
       l10n.navTickets,

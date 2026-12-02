@@ -1,4 +1,7 @@
 import 'package:cc_domain/cc_domain.dart' show RepoOpKind;
+import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
+import 'package:cc_domain/core/domain/authz/rebac_repository.dart';
+import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/features/agents/domain/usecases/create_agent.dart';
@@ -14,6 +17,7 @@ import 'package:cc_server_core/src/remote_rpc_catalog.dart' show agentToWire;
 List<RepoOp> buildAgentCreateOps({
   required AgentRepository agentRepository,
   required WorkspaceFilesystemPort filesystem,
+  required RebacRepository rebacRepository,
 }) => [
   RepoOp(
     name: 'agents.create',
@@ -43,6 +47,26 @@ List<RepoOp> buildAgentCreateOps({
           contextSize: (ctx.args['contextSize'] as num?)?.toInt(),
         ),
       );
+      final ws = ctx.workspaceId!;
+      final actor = RebacSubject.user(ctx.userId);
+      await rebacRepository.writeTuple(
+        RebacTuple(
+          workspaceId: ws,
+          object: RebacObject.agent(agent.id),
+          relation: 'owner',
+          subject: actor,
+          grantedBy: actor.canonical,
+          createdAt: DateTime.now().toUtc(),
+        ),
+      );
+      if (ctx.args['visibility'] == 'private') {
+        await rebacRepository.deleteTuple(
+          ws,
+          RebacObject.agent(agent.id),
+          'runner',
+          RebacSubject.workspaceMembers(ws),
+        );
+      }
       return {'agent': agentToWire(agent)};
     },
   ),

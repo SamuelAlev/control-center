@@ -31,7 +31,8 @@ part 'cc_menu_rows.dart';
 /// [destructive] last, after a [CcMenuItem.divider].
 ///
 /// [selected]: leading check; reserve check gutter for the whole column when any
-/// sibling is selectable. [trailing]: only for a bound shortcut.
+/// sibling is selectable; [marker] fills that gutter on an unselected row.
+/// [trailing]: only for a bound shortcut.
 /// [trailingChild]: a short status chip in that same slot, used instead of
 /// [trailing]. [searchText]: extra match terms (e.g. words lifted into a
 /// [CcMenuItem.section] heading).
@@ -45,6 +46,7 @@ class CcMenuItem {
     required this.onSelected,
     this.icon,
     this.leading,
+    this.marker,
     this.trailing,
     this.trailingChild,
     this.searchText,
@@ -64,6 +66,7 @@ class CcMenuItem {
     this.searchText,
     this.enabled = true,
   }) : onSelected = _noop,
+       marker = null,
        trailing = null,
        trailingChild = null,
        selected = false,
@@ -78,6 +81,7 @@ class CcMenuItem {
       onSelected = _noop,
       icon = null,
       leading = null,
+      marker = null,
       trailing = null,
       trailingChild = null,
       searchText = null,
@@ -103,6 +107,7 @@ class CcMenuItem {
     : onSelected = _noop,
       icon = null,
       leading = null,
+      marker = null,
       trailing = null,
       trailingChild = null,
       searchText = null,
@@ -130,6 +135,12 @@ class CcMenuItem {
   /// builder receives the row's resolved label color so the widget can tint
   /// itself like an icon.
   final Widget Function(Color color)? leading;
+
+  /// Optional glyph drawn in the check gutter while the row is not
+  /// [selected] (a status dot on a selectable row). The check takes its place
+  /// when the row is selected, so the menu keeps one leading column instead
+  /// of a check column beside a [leading] column.
+  final Widget? marker;
 
   /// Optional right-aligned keyboard-shortcut hint (e.g. `⌘W`). Purely visual.
   final String? trailing;
@@ -275,9 +286,10 @@ List<CcMenuItem> _filterItems(List<CcMenuItem> items, String query) {
 /// jump to the ends; Enter activates (Space too when not [searchable]); typed
 /// letters jump to a matching row when not [searchable]; Esc dismisses and
 /// focus returns to the trigger. Index (not focus) so [searchable] can keep
-/// focus in the search field. Flat only — no [CcMenuItem.submenu]; use [showCcMenuAt]
-/// for cascading menus. Panel ≥ trigger width, grows to [maxWidth], then
-/// truncates with tooltip.
+/// focus in the search field. A [CcMenuItem.submenu] row opens a flyout beside
+/// it on hover, click, Enter/Space or the arrow key pointing at it; the other
+/// arrow key or Esc steps back out. Panel ≥ trigger width, grows to
+/// [maxWidth], then truncates with tooltip.
 class CcMenu extends StatefulWidget {
   /// Creates a [CcMenu].
   const CcMenu({
@@ -395,6 +407,23 @@ class _CcMenuState extends State<CcMenu> {
 
   int _highlight = -1;
 
+  // The one open flyout (a [CcMenuItem.submenu] row's children). It lives in
+  // a portal of its own above the panel and its dismiss barrier, while the
+  // keys stay on the panel's focus node.
+  final OverlayPortalController _flyout = OverlayPortalController();
+  List<CcMenuItem> _flyoutItems = const [];
+  int _flyoutRow = -1;
+  int _flyoutHighlight = -1;
+
+  /// Global rect of the row the flyout hangs off.
+  Rect? _flyoutAnchor;
+
+  // Grace for diagonal travel from the parent row to its flyout across a
+  // sibling row: the flyout outlives the sibling's hover by a beat.
+  Timer? _flyoutCloseTimer;
+
+  bool get _flyoutOpen => _flyoutRow >= 0;
+
   @override
   void initState() {
     super.initState();
@@ -416,6 +445,7 @@ class _CcMenuState extends State<CcMenu> {
     // An externally supplied controller is the caller's to dispose; only the
     // lazily created internal one is ours.
     _controller.removeListener(_onOpenChanged);
+    _flyoutCloseTimer?.cancel();
     _internal?.dispose();
     _panelScope.dispose();
     _query.dispose();
@@ -430,6 +460,7 @@ class _CcMenuState extends State<CcMenu> {
   /// so the trigger reports it collapsed.
   void _onOpenChanged() {
     _typeahead.reset();
+    _resetFlyout();
     if (!_controller.isOpen) {
       if (mounted) {
         setState(() {});
@@ -459,7 +490,185 @@ class _CcMenuState extends State<CcMenu> {
     item.onSelected();
   }
 
+  /// A click or Enter on row [index]: a submenu row opens its flyout with the
+  /// first child highlighted, any other row is selected.
+  void _activate(List<CcMenuItem> items, int index) {
+    final item = items[index];
+    if (item.hasChildren) {
+      _openFlyout(items, index, highlightFirst: true);
+      return;
+    }
+    _select(item);
+  }
+
+  void _hoverRow(List<CcMenuItem> items, int index) {
+    if (_highlight != index) {
+      setState(() => _highlight = index);
+    }
+    final item = items[index];
+    if (item.hasChildren && item.enabled) {
+      _openFlyout(items, index);
+    } else if (_flyoutOpen) {
+      _flyoutCloseTimer?.cancel();
+      _flyoutCloseTimer = Timer(const Duration(milliseconds: 220), () {
+        if (mounted) {
+          _closeFlyout();
+        }
+      });
+    }
+  }
+
+  Rect? _rowRect(int index) {
+    final box = _rows.keyAt(index).currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) {
+      return null;
+    }
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  void _openFlyout(
+    List<CcMenuItem> items,
+    int index, {
+    bool highlightFirst = false,
+  }) {
+    final item = items[index];
+    final anchor = _rowRect(index);
+    if (!item.hasChildren || !item.enabled || anchor == null) {
+      return;
+    }
+    _flyoutCloseTimer?.cancel();
+    setState(() {
+      _highlight = index;
+      if (_flyoutRow != index) {
+        _flyoutHighlight = -1;
+      }
+      _flyoutRow = index;
+      _flyoutItems = item.children;
+      _flyoutAnchor = anchor;
+      if (highlightFirst) {
+        _flyoutHighlight = _firstSelectable(item.children);
+      }
+    });
+    if (!_flyout.isShowing) {
+      _flyout.show();
+    }
+  }
+
+  void _resetFlyout() {
+    _flyoutCloseTimer?.cancel();
+    if (_flyout.isShowing) {
+      _flyout.hide();
+    }
+    _flyoutItems = const [];
+    _flyoutRow = -1;
+    _flyoutHighlight = -1;
+    _flyoutAnchor = null;
+  }
+
+  void _closeFlyout() {
+    if (_flyoutOpen) {
+      setState(_resetFlyout);
+    }
+  }
+
+  void _setFlyoutHighlight(int next) {
+    if (next >= 0 && next != _flyoutHighlight) {
+      setState(() => _flyoutHighlight = next);
+    }
+  }
+
+  /// Keys while the flyout is open: it is the active column until the arrow
+  /// pointing back at the panel, or Escape, closes it.
+  KeyEventResult _onFlyoutKey(KeyEvent event) {
+    final key = event.logicalKey;
+    final items = _flyoutItems;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    if (key == LogicalKeyboardKey.escape ||
+        key ==
+            (isRtl
+                ? LogicalKeyboardKey.arrowRight
+                : LogicalKeyboardKey.arrowLeft)) {
+      _closeFlyout();
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowDown) {
+      _setFlyoutHighlight(_moveHighlight(items, _flyoutHighlight, 1));
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowUp) {
+      _setFlyoutHighlight(_moveHighlight(items, _flyoutHighlight, -1));
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.home) {
+      _setFlyoutHighlight(_firstSelectable(items));
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.end) {
+      _setFlyoutHighlight(_lastSelectable(items));
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.enter ||
+        key == LogicalKeyboardKey.numpadEnter ||
+        key == LogicalKeyboardKey.space) {
+      if (_flyoutHighlight >= 0 && _flyoutHighlight < items.length) {
+        _select(items[_flyoutHighlight]);
+      }
+      return KeyEventResult.handled;
+    }
+    final typed = _typeahead.match(
+      event,
+      count: items.length,
+      current: _flyoutHighlight,
+      labelAt: (index) => _typeaheadLabel(items, index),
+    );
+    if (typed != null) {
+      _setFlyoutHighlight(typed);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  Widget _buildFlyout(BuildContext overlayContext) {
+    final anchor = _flyoutAnchor;
+    if (anchor == null) {
+      return const SizedBox.shrink();
+    }
+    // The anchor is a global rect; the delegate lays out in the host
+    // overlay's own coordinates.
+    final overlayBox = Overlay.of(overlayContext).context.findRenderObject();
+    final origin = overlayBox is RenderBox && overlayBox.attached
+        ? overlayBox.localToGlobal(Offset.zero)
+        : Offset.zero;
+    return CustomSingleChildLayout(
+      delegate: _SubmenuLayoutDelegate(
+        anchor.shift(-origin),
+        Directionality.of(overlayContext),
+      ),
+      child: PointerInterceptor(
+        child: _CcMenuColumn(
+          items: _flyoutItems,
+          minWidth: widget.minWidth,
+          maxWidth: math.max(widget.maxWidth, widget.minWidth),
+          highlight: _flyoutHighlight,
+          expandedRow: -1,
+          onRowHover: (row, _) {
+            _flyoutCloseTimer?.cancel();
+            if (_flyoutHighlight != row || _highlight != _flyoutRow) {
+              setState(() {
+                _flyoutHighlight = row;
+                // The pointer may have crossed a sibling on its way here.
+                _highlight = _flyoutRow;
+              });
+            }
+          },
+          onRowActivate: (row, _) => _select(_flyoutItems[row]),
+        ),
+      ),
+    );
+  }
+
   void _onQueryChanged(String _) {
+    _closeFlyout();
     setState(() => _highlight = _firstSelectable(_visibleItems));
     // A re-filtered list is a new list: show it from its first match rather
     // than from wherever the previous list was scrolled to.
@@ -486,6 +695,9 @@ class _CcMenuState extends State<CcMenu> {
     }
     final key = event.logicalKey;
 
+    if (_flyoutOpen) {
+      return _onFlyoutKey(event);
+    }
     if (key == LogicalKeyboardKey.escape) {
       // Two-stage: a typed query is the thing Escape undoes first. Only an
       // already-empty field closes the menu, so a mistyped search never costs
@@ -527,6 +739,20 @@ class _CcMenuState extends State<CcMenu> {
         _moveTo(typed);
         return KeyEventResult.handled;
       }
+      // The arrow pointing at the flyout side opens a submenu row. In a
+      // search field that arrow moves the caret instead.
+      final isRtl = Directionality.of(context) == TextDirection.rtl;
+      if (key ==
+          (isRtl
+              ? LogicalKeyboardKey.arrowLeft
+              : LogicalKeyboardKey.arrowRight)) {
+        if (_highlight >= 0 &&
+            _highlight < items.length &&
+            items[_highlight].hasChildren) {
+          _openFlyout(items, _highlight, highlightFirst: true);
+        }
+        return KeyEventResult.handled;
+      }
     }
     // Space activates only in a plain dropdown — in a search field it is a
     // character, and swallowing it would make two-word queries impossible.
@@ -534,7 +760,7 @@ class _CcMenuState extends State<CcMenu> {
         key == LogicalKeyboardKey.numpadEnter ||
         (key == LogicalKeyboardKey.space && !widget.searchable)) {
       if (_highlight >= 0 && _highlight < items.length) {
-        _select(items[_highlight]);
+        _activate(items, _highlight);
       }
       return KeyEventResult.handled;
     }
@@ -588,10 +814,7 @@ class _CcMenuState extends State<CcMenu> {
             if (localIndex == null) {
               return;
             }
-            final index = indices[localIndex];
-            if (_highlight != index) {
-              setState(() => _highlight = index);
-            }
+            _hoverRow(items, indices[localIndex]);
           },
           itemBuilder: (context, localIndex) {
             final index = indices[localIndex];
@@ -601,8 +824,9 @@ class _CcMenuState extends State<CcMenu> {
                 item: items[index],
                 showCheckGutter: showCheckGutter,
                 highlighted: index == _highlight,
+                expanded: index == _flyoutRow,
                 focusable: false,
-                onActivate: () => _select(items[index]),
+                onActivate: () => _activate(items, index),
               ),
             );
           },
@@ -640,7 +864,7 @@ class _CcMenuState extends State<CcMenu> {
     final maxWidth = math.max(widget.maxWidth, minWidth);
     final items = _visibleItems;
     _rows.resize(items.length);
-    final showCheckGutter = items.any((i) => i.selected);
+    final showCheckGutter = items.any((i) => i.selected || i.marker != null);
 
     return CcFocusTrap(
       node: _panelScope,
@@ -649,37 +873,41 @@ class _CcMenuState extends State<CcMenu> {
         // one, otherwise this node does so the arrow keys have a listener.
         autofocus: !widget.searchable,
         onKeyEvent: _onKey,
-        child: _MenuSurface(
-          minWidth: minWidth,
-          maxWidth: maxWidth,
-          definiteWidth: widget.searchable,
-          scrollController: widget.searchable ? _scroll : null,
-          header: widget.searchable
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CcPanelSearchField(
-                      controller: _query,
-                      focusNode: _field,
-                      hintText: widget.searchHint,
-                      autofocus: true,
-                      onChanged: _onQueryChanged,
-                    ),
-                    const _CcMenuDivider(flush: true),
-                  ],
-                )
-              : null,
-          // Edge-to-edge rows: no panel padding, so the hover wash and the row
-          // divider run the full width of the menu.
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (items.isEmpty && widget.emptySearchLabel != null)
-                _CcMenuEmpty(label: widget.emptySearchLabel!),
-              ..._buildItemRuns(items, showCheckGutter: showCheckGutter),
-            ],
+        child: OverlayPortal(
+          controller: _flyout,
+          overlayChildBuilder: _buildFlyout,
+          child: _MenuSurface(
+            minWidth: minWidth,
+            maxWidth: maxWidth,
+            definiteWidth: widget.searchable,
+            scrollController: widget.searchable ? _scroll : null,
+            header: widget.searchable
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CcPanelSearchField(
+                        controller: _query,
+                        focusNode: _field,
+                        hintText: widget.searchHint,
+                        autofocus: true,
+                        onChanged: _onQueryChanged,
+                      ),
+                      const _CcMenuDivider(flush: true),
+                    ],
+                  )
+                : null,
+            // Edge-to-edge rows: no panel padding, so the hover wash and the row
+            // divider run the full width of the menu.
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (items.isEmpty && widget.emptySearchLabel != null)
+                  _CcMenuEmpty(label: widget.emptySearchLabel!),
+                ..._buildItemRuns(items, showCheckGutter: showCheckGutter),
+              ],
+            ),
           ),
         ),
       ),
@@ -1142,7 +1370,9 @@ class _CcMenuColumnState extends State<_CcMenuColumn> {
   @override
   Widget build(BuildContext context) {
     _ensureKeys(widget.items.length);
-    final showCheckGutter = widget.items.any((i) => i.selected);
+    final showCheckGutter = widget.items.any(
+      (i) => i.selected || i.marker != null,
+    );
     return _MenuSurface(
       minWidth: widget.minWidth,
       maxWidth: widget.maxWidth,

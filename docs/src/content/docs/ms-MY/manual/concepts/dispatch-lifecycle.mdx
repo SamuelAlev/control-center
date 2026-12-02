@@ -2,7 +2,7 @@
 title: Kitaran hayat penghantaran ejen
 description: Apa yang berlaku antara ketibaan mesej dan penutupan log larian — pemasangan prompt, worktree, identiti, apa yang membatasi larian dan bagaimana hasilnya direkodkan secara jujur.
 slug: ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Apakah itu penghantaran
@@ -50,7 +50,7 @@ Prompt dibina secara berlapis, setiap satu bahagian berlabel:
 Prompt berlapis bermula dengan blok konteks, jadi ia tidak bermula dengan slash. Perintah dihuraikan daripada mesej pengguna secara verbatim dan kemudian dikeluarkan daripada hujung prompt berlapis supaya setiap lapisan konteks terpelihara.
 :::
 
-Perintah terbahagi kepada dua tempat. `/todo` dan `/compact` dipintas dalam penggubah mesej dan sengaja tidak pernah disimpan sebagai mesej atau dihantar kepada ejen — menyimpan `/compact` akan menolak potongan pemampatan ke belakang satu pusingan dan mencemarkan transkrip. `/plan` dikendalikan di kedua-dua tempat: penggubah mesej menukar modus ruang itu, yang menjadikan permukaan alat, praset guardrail dan prompt selaras untuk pusingan ini dan setiap pusingan selepasnya. `/goal`, `/loop` dan `/skill:<name>` dikendalikan di dalam larian itu sendiri dan hanya pada harness terbina — `/goal` dan `/loop` memulakan kerja autonomi dengan belanjawan kos, dan nama berawalan `skill:` dicari sebagai kemahiran yang badan `SKILL.md`-nya menjadi arahan pusingan itu. Ruang nama itulah yang memisahkan dua perbendaharaan kata ini: kemahiran hanya dicapai sebagai `/skill:<name>`, jadi perintah terbina tidak pernah mengatasi kemahiran bernama `plan` atau `compact`. Nama yang tidak dikenali hanya jatuh melalui sebagai teks biasa.
+Perintah terbahagi kepada dua tempat. `/todo` dan `/compact` dipintas dalam penggubah mesej dan sengaja tidak pernah disimpan sebagai mesej atau dihantar kepada ejen — menyimpan `/compact` akan menolak potongan pemampatan ke belakang satu pusingan dan mencemarkan transkrip. `/plan` dikendalikan di kedua-dua tempat: penggubah mesej menukar modus perbualan itu, yang menjadikan permukaan alat, praset guardrail dan prompt selaras untuk pusingan ini dan setiap pusingan selepasnya. `/goal`, `/loop` dan `/skill:<name>` dikendalikan di dalam larian itu sendiri dan hanya pada harness terbina — `/goal` dan `/loop` memulakan kerja autonomi dengan belanjawan kos, dan nama berawalan `skill:` dicari sebagai kemahiran yang badan `SKILL.md`-nya menjadi arahan pusingan itu. Ruang nama itulah yang memisahkan dua perbendaharaan kata ini: kemahiran hanya dicapai sebagai `/skill:<name>`, jadi perintah terbina tidak pernah mengatasi kemahiran bernama `plan` atau `compact`. Nama yang tidak dikenali hanya jatuh melalui sebagai teks biasa.
 
 ## Penyediaan worktree
 

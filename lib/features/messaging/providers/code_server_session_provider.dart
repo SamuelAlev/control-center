@@ -100,7 +100,6 @@ final codeServerSessionProvider = FutureProvider.autoDispose
           await client.call('codeServer.close', {
             'workspace_id': workspaceId,
             'session_id': id,
-            'discard_if_unused': true,
           });
         } on Exception {
           // Cleanup cannot be sent after connection teardown.
@@ -250,6 +249,24 @@ final codeServerDirtyStateProvider = StreamProvider.autoDispose
             ),
           );
     });
+
+/// Warms the workspace's single code-server daemon in the background (without
+/// spawning a WebView or language server). Best-effort: ignores `opUnknown`,
+/// owner refusal, or transport failures.
+Future<void> warmCodeServerWorkspace(
+  RemoteRpcClient rpcClient, {
+  required String workspaceId,
+  required String autoSave,
+}) async {
+  try {
+    await rpcClient.call('codeServer.warm', {
+      'workspace_id': workspaceId,
+      'auto_save': autoSave,
+    });
+  } catch (_) {
+    // opUnknown, owner-only refusal, or transient disconnect: best-effort.
+  }
+}
 
 /// Asks the server to save a dirty worktree-relative [path] to disk by relaying
 /// a save command to the embedded editor (the only holder of the unsaved

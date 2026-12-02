@@ -168,7 +168,10 @@ class DesktopBackendSession {
   ///
   /// [nextFrame] defaults to the binding's `endOfFrame`; it gives the overlay
   /// one painted frame before the child is signalled.
-  Future<void> quit({Future<void> Function()? nextFrame}) async {
+  Future<void> quit({
+    Future<void> Function()? nextFrame,
+    Future<void> Function()? beforeDispose,
+  }) async {
     if (backend.isLocal) {
       container.read(shutdownProgressProvider.notifier).begin();
       await (nextFrame ?? () => WidgetsBinding.instance.endOfFrame)();
@@ -178,6 +181,7 @@ class DesktopBackendSession {
         AppLog.w('cc_server', 'graceful local shutdown failed: $e');
       }
     }
+    await beforeDispose?.call();
     await dispose();
   }
 

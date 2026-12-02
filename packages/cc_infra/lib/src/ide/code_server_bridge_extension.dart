@@ -3,7 +3,7 @@ import 'package:cc_domain/features/ide/domain/code_server_session.dart';
 /// Version of the bundled bridge extension. Bump it (here + in the package.json
 /// and .vsix manifest below) to force a reinstall of the shipped source; the
 /// installer skips work once `extensions.json` lists this version.
-const String codeServerBridgeExtensionVersion = '0.0.12';
+const String codeServerBridgeExtensionVersion = '0.0.13';
 
 /// `package.json` for the bundled bridge extension. It runs in code-server's
 /// SERVER-SIDE Node extension host (`main`, activated on startup), so it has
@@ -14,9 +14,14 @@ const String codeServerBridgeExtensionPackageJson = '''
   "displayName": "Control Center IDE Bridge",
   "description": "Hands in-editor file navigation back to the Control Center app shell so it owns the tabs.",
   "publisher": "control-center",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "engines": { "vscode": "^1.80.0" },
   "extensionKind": ["workspace"],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "categories": ["Other"],
   "main": "./extension.js",
   "activationEvents": ["*"]
@@ -42,7 +47,7 @@ const String codeServerBridgeVsixManifest = '''
 <?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Language="en-US" Id="cc-ide-bridge" Version="0.0.12" Publisher="control-center"/>
+    <Identity Language="en-US" Id="cc-ide-bridge" Version="0.0.13" Publisher="control-center"/>
     <DisplayName>Control Center IDE Bridge</DisplayName>
     <Description xml:space="preserve">Hands in-editor file navigation to the Control Center app shell.</Description>
     <Tags>__ext_control-center</Tags>
@@ -356,14 +361,13 @@ function closeChrome() {
 async function hideChromeOnBoot() {
   // Opening a folder (?folder=) restores the Explorer as the workbench finishes
   // booting, the secondary side bar can reappear once a view (e.g. chat)
-  // resolves into it, and the panel can pop for a diagnostic. A couple of
-  // retries cover that; each is harmless. Later reappearances (Cmd+B, a view
-  // resolving after the retries) are handled by the selection listener below.
-  closeChrome();
-  setTimeout(closeChrome, 250);
-  await new Promise(function (resolve) { setTimeout(resolve, 800); });
+  // resolves into it, and the panel can pop for a diagnostic. Log the marker
+  // right after the initial close, then keep two non-blocking retries for late
+  // reappearances (later ones are also handled by the selection listener).
   await closeChrome();
   console.log(CHROME_HIDDEN_MARKER);
+  setTimeout(closeChrome, 250);
+  setTimeout(closeChrome, 800);
 }
 
 function shouldHideFromSelection(e) {

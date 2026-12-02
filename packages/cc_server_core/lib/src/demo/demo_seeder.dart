@@ -21,6 +21,7 @@ import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_isolation_backend.dart';
 import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
@@ -666,6 +667,7 @@ class DemoSeeder {
           workspaceId: workspaceId,
           spaceId: space.id,
           title: 'Release gate · Shared run groups',
+          mode: Mode.chat,
           createdByPrincipalId: maya.id,
         );
         await _messaging.sendMessage(
@@ -694,6 +696,7 @@ class DemoSeeder {
             workspaceId: workspaceId,
             spaceId: space.id,
             title: 'Diego’s release timing',
+            mode: Mode.chat,
             anchorMessageId: firstMessageId,
             createdByPrincipalId: diego.id,
           );
@@ -712,6 +715,7 @@ class DemoSeeder {
           workspaceId: workspaceId,
           spaceId: space.id,
           title: 'HX-124 · Shared run-group walkthrough',
+          mode: Mode.chat,
           createdByPrincipalId: maya.id,
         );
         await _messaging.sendMessage(
@@ -730,6 +734,7 @@ class DemoSeeder {
           workspaceId: workspaceId,
           spaceId: space.id,
           title: 'Retriever #88 · Hybrid recall',
+          mode: Mode.chat,
           createdByPrincipalId: priya.id,
         );
         await _messaging.sendMessage(

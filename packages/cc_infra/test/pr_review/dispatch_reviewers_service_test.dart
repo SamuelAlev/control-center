@@ -226,6 +226,13 @@ class _FakeReviewSpaceRepo implements ReviewSpaceRepository {
   ) async {
     updates.add((workspaceId, id, status));
   }
+
+  @override
+  Future<void> updateSummaryCommentId(
+    String workspaceId,
+    String id,
+    int? summaryCommentId,
+  ) async {}
 }
 
 class _FakeMessagingRepo implements MessagingRepository {

@@ -1179,4 +1179,217 @@ void main() {
       expect(File(source).existsSync(), isFalse);
     });
   });
+
+  group('to schema 44 (unified ReBAC migration)', () {
+    void seed39ForRebac(sqlite3.Database db) {
+      db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws', 'install-1', 39)",
+        )
+        ..execute(
+          'INSERT INTO workspace_members (id, workspace_id, user_id, role) '
+          "VALUES ('wm-1', 'ws', 'u-owner', 'owner')",
+        )
+        ..execute(
+          'INSERT INTO repos (id, name, path) '
+          "VALUES ('r-1', 'app', '/repos/app')",
+        )
+        ..execute(
+          'INSERT INTO workspace_member_repo_grants '
+          '(id, workspace_id, user_id, repo_id, level) '
+          "VALUES ('rg-1', 'ws', 'u-dev', 'r-1', 'write')",
+        )
+        ..execute(
+          'INSERT INTO spaces (id, name, workspace_id) '
+          "VALUES ('s-1', 'General', 'ws')",
+        )
+        ..execute(
+          'INSERT INTO conversations (id, workspace_id, space_id) '
+          "VALUES ('conv-1', 'ws', 's-1')",
+        )
+        ..execute(
+          'INSERT INTO agents (id, name, title, agent_md_path, workspace_id, '
+          'skills, visibility) VALUES '
+          "('a-priv', 'Secret', 'Sec', '/a1.md', 'ws', '', 'private'), "
+          "('a-ws', 'Shared', 'Dev', '/a2.md', 'ws', '', 'workspace')",
+        )
+        ..execute(
+          'INSERT INTO space_participants '
+          '(id, space_id, principal_id, participant_type, role) '
+          "VALUES ('sp-1', 's-1', 'a-ws', 'agent', 'member'), "
+          "('sp-2', 's-1', 'u-owner', 'user', 'owner')",
+        )
+        ..execute(
+          'INSERT INTO teams (id, workspace_id, name, leader_id) '
+          "VALUES ('t-1', 'ws', 'Core', 'a-priv')",
+        )
+        ..execute(
+          'INSERT INTO team_members (team_id, agent_id, role) '
+          "VALUES ('t-1', 'a-ws', 'member')",
+        )
+        ..execute(
+          'INSERT INTO tickets (id, workspace_id, title) '
+          "VALUES ('tk-1', 'ws', 'Fix auth')",
+        )
+        ..execute(
+          'INSERT INTO ticket_collaborators '
+          '(id, ticket_id, principal_id, collaborator_type, role) '
+          "VALUES ('tc-1', 'tk-1', 'a-ws', 'agent', 'reviewer')",
+        )
+        ..execute(
+          'INSERT INTO memory_access_grants '
+          '(workspace_id, agent_role, memory_domain, permission) '
+          "VALUES ('ws', 'coder', 'infra', 'write'), "
+          "('ws', 'qa', 'secrets', 'none')",
+        )
+        ..execute(
+          'INSERT INTO mcp_servers '
+          '(id, name, transport, created_at, updated_at) '
+          "VALUES ('mcp-1', 'linear', 'http', 1000, 1000)",
+        )
+        ..execute(
+          'INSERT INTO meetings (id, workspace_id, title) '
+          "VALUES ('mt-1', 'ws', 'Standup')",
+        )
+        ..execute(
+          'INSERT INTO calendar_accounts '
+          '(id, workspace_id, user_id, account_email) '
+          "VALUES ('ca-1', 'ws', 'u-owner', 'o@example.com')",
+        );
+    }
+
+    test('migrates all legacy tables/columns into rebac_tuples, drops them, '
+        'and fires cascade triggers on delete', () async {
+      SchemaFixture.load(
+        'workspace_v39',
+      ).writeTo(file.path, seed: seed39ForRebac);
+
+      final db = open();
+      await db.customSelect('SELECT 1').get();
+
+      expect(await db.schemaDifferences(), isEmpty);
+      expect(
+        await pragma(db, 'user_version'),
+        WorkspaceDatabase.currentSchemaVersion,
+      );
+
+      for (final dropped in [
+        'workspace_member_repo_grants',
+        'space_participants',
+        'team_members',
+        'ticket_collaborators',
+        'memory_access_grants',
+      ]) {
+        expect(
+          await column(
+            db,
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '$dropped'",
+          ),
+          isEmpty,
+        );
+      }
+      expect(
+        await column(db, "SELECT name FROM pragma_table_info('agents')"),
+        isNot(contains('visibility')),
+      );
+
+      final tuples = await db.select(db.rebacTuplesTable).get();
+      bool hasTuple(
+        String objectType,
+        String objectId,
+        String relation,
+        String subjectType,
+        String subjectId, [
+        String subjectRelation = '',
+      ]) => tuples.any(
+        (t) =>
+            t.objectType == objectType &&
+            t.objectId == objectId &&
+            t.relation == relation &&
+            t.subjectType == subjectType &&
+            t.subjectId == subjectId &&
+            t.subjectRelation == subjectRelation,
+      );
+
+      expect(hasTuple('repo', 'r-1', 'write', 'user', 'u-dev'), isTrue);
+      expect(hasTuple('space', 's-1', 'participant', 'agent', 'a-ws'), isTrue);
+      expect(hasTuple('space', 's-1', 'owner', 'user', 'u-owner'), isTrue);
+      expect(
+        hasTuple('space', 's-1', 'editor', 'workspace', 'ws', 'member'),
+        isTrue,
+      );
+      expect(hasTuple('conversation', 'conv-1', 'space', 'space', 's-1'), isTrue);
+      expect(hasTuple('team', 't-1', 'member', 'agent', 'a-ws'), isTrue);
+      expect(hasTuple('team', 't-1', 'leader', 'agent', 'a-priv'), isTrue);
+      expect(hasTuple('ticket', 'tk-1', 'reviewer', 'agent', 'a-ws'), isTrue);
+      expect(
+        hasTuple('memory_domain', 'infra', 'writer', 'agent_role', 'coder', 'member'),
+        isTrue,
+      );
+      expect(
+        hasTuple('memory_domain', 'secrets', 'denied', 'agent_role', 'qa', 'member'),
+        isTrue,
+      );
+      expect(hasTuple('agent', 'a-priv', 'owner', 'user', 'u-owner'), isTrue);
+      expect(
+        hasTuple('agent', 'a-ws', 'runner', 'workspace', 'ws', 'member'),
+        isTrue,
+      );
+      expect(
+        hasTuple('mcp_server', 'mcp-1', 'owner', 'workspace', 'ws', 'admin'),
+        isTrue,
+      );
+      expect(
+        hasTuple('mcp_server', 'mcp-1', 'caller', 'workspace', 'ws', 'member'),
+        isTrue,
+      );
+      expect(
+        hasTuple('meeting', 'mt-1', 'editor', 'workspace', 'ws', 'member'),
+        isTrue,
+      );
+      expect(
+        hasTuple('calendar_account', 'ca-1', 'owner', 'user', 'u-owner'),
+        isTrue,
+      );
+
+      // Cascade delete triggers clean up both object and subject tuples.
+      await db.customStatement("DELETE FROM teams WHERE id = 't-1'");
+      expect(
+        await column(
+          db,
+          "SELECT object_id FROM rebac_tuples WHERE object_type = 'team' AND object_id = 't-1'",
+        ),
+        isEmpty,
+      );
+
+      await db.customStatement("DELETE FROM repos WHERE id = 'r-1'");
+      expect(
+        await column(
+          db,
+          "SELECT object_id FROM rebac_tuples WHERE object_type = 'repo' AND object_id = 'r-1'",
+        ),
+        isEmpty,
+      );
+
+      await db.customStatement("DELETE FROM spaces WHERE id = 's-1'");
+      expect(
+        await column(
+          db,
+          "SELECT object_id FROM rebac_tuples WHERE object_type = 'space' AND object_id = 's-1'",
+        ),
+        isEmpty,
+      );
+      expect(
+        await column(
+          db,
+          "SELECT object_id FROM rebac_tuples WHERE object_type = 'conversation' AND object_id = 'conv-1'",
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

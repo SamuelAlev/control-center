@@ -793,6 +793,80 @@ final class GitHubApi {
     return (status: GitHubReviewCommentStatus.failed, commentId: null);
   }
 
+  /// Submits one pull-request review with an installation token
+  /// (`POST /repos/{owner}/{name}/pulls/{prNumber}/reviews`): [body], its
+  /// inline [comments] and [event], which is never an approval.
+  ///
+  /// A 422 answers [GitHubReviewStatus.unprocessable] (GitHub refuses the
+  /// whole review when one inline anchor is outside the diff). Throws
+  /// [ConnectErrorCode.rateLimited] on GitHub rate-limit answers,
+  /// [ConnectErrorCode.providerUnavailable] on an outage and
+  /// [ConnectErrorCode.accessDenied] on any other refusal.
+  Future<({GitHubReviewStatus status, int? reviewId})> submitPullRequestReview({
+    required String installationToken,
+    required String owner,
+    required String name,
+    required int prNumber,
+    required GitHubReviewEvent event,
+    required String body,
+    required List<GitHubReviewCommentInput> comments,
+  }) async {
+    final payload = <String, Object?>{
+      'event': event.wire,
+      'body': body,
+      if (comments.isNotEmpty)
+        'comments': [
+          for (final c in comments)
+            {
+              'path': c.path,
+              'line': c.line,
+              'side': c.side,
+              'body': c.body,
+              'start_line': ?c.startLine,
+              if (c.startLine != null) 'start_side': c.startSide ?? c.side,
+            },
+        ],
+    };
+    final UpstreamResponse response;
+    try {
+      response = await _http.send(
+        UpstreamRequest.json(
+          'POST',
+          Uri.https(
+            'api.github.com',
+            '/repos/$owner/$name/pulls/$prNumber/reviews',
+          ),
+          payload,
+          headers: _apiHeaders(installationToken),
+        ),
+      );
+    } on UpstreamUnavailable {
+      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+    }
+    if (response.status == 200 || response.status == 201) {
+      final id = response.jsonObject?['id'];
+      return (
+        status: GitHubReviewStatus.posted,
+        reviewId: id is int ? id : null,
+      );
+    }
+    if ((response.status == 403 &&
+            response.headers['x-ratelimit-remaining'] == '0') ||
+        response.status == 429) {
+      throw const ConnectException(ConnectErrorCode.rateLimited);
+    }
+    if (response.status >= 500) {
+      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+    }
+    if (response.status == 422) {
+      return (status: GitHubReviewStatus.unprocessable, reviewId: null);
+    }
+    throw const ConnectException(
+      ConnectErrorCode.accessDenied,
+      reason: 'github_review_refused',
+    );
+  }
+
   /// Revokes one token (`DELETE /applications/{client_id}/token`). Never the
   /// whole authorization: on a shared App that would sign the person out of
   /// every other server too.

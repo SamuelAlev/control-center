@@ -391,11 +391,18 @@ void main() {
       await seedTeam(db, 'team');
       await seedAgent(db, 'agent');
       await db.customStatement(
-        'INSERT INTO team_members (team_id, agent_id) '
-        "VALUES ('team', 'agent')",
+        'INSERT INTO rebac_tuples '
+        '(workspace_id, object_type, object_id, relation, '
+        'subject_type, subject_id, subject_relation) '
+        "VALUES ('ws', 'team', 'team', 'member', 'agent', 'agent', '')",
       );
       await db.customStatement("DELETE FROM teams WHERE id = 'team'");
-      expect(await count('team_members'), 0);
+      final remaining = await db
+          .customSelect(
+            "SELECT COUNT(*) AS n FROM rebac_tuples WHERE object_type = 'team'",
+          )
+          .getSingle();
+      expect(remaining.read<int>('n'), 0);
       expect(await count('agents'), 1);
     });
 

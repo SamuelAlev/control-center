@@ -58,9 +58,9 @@ class CodeServerWindow {
   /// Keeps the window's element, and so its platform view, across moves.
   final GlobalKey key = GlobalKey();
 
-  /// The target the window was minted for: its session request and the file
-  /// its URL opens at boot.
-  final CodeServerTarget boot;
+  /// The target the window was minted (or retargeted) for: its session request
+  /// and the file its URL opens at boot.
+  CodeServerTarget boot;
 
   /// The session request the window's view resolves (stable for its life).
   CodeServerSessionRequest get request => CodeServerSessionRequest(
@@ -85,21 +85,23 @@ class CodeServerWindow {
   String? _leafId;
   int _lastUsed = 0;
   ({String path, int? line})? _pendingOpen;
+
+  void _retarget(CodeServerTarget target) {
+    boot = target;
+    isBooting = true;
+    bridgeId = null;
+    shownPath = target.path;
+    _pendingOpen = null;
+  }
 }
 
-/// Shares one code-server window per worktree across an editor layout's tabs.
+/// Shares embedded editor windows across tabs and across space switches.
 ///
-/// Every code-server tab used to boot its own VS Code window: a workbench load
-/// plus a fresh extension host (and its language servers) per tab. Now each
-/// selected code-server tab borrows a window of its worktree. A tab switch moves
-/// the window to the newly selected tab and asks its bridge extension to show
-/// that tab's file; a window no visible tab needs waits in [parked]. A worktree
-/// only gets a second window while two of its tabs are visible side by side.
-///
-/// Assignments change only in [reconcile], which runs from layout notifications
-/// (outside build) and notifies every pane plus the parking slot at once, so a
-/// window's [GlobalKey] leaves its old place and lands in its new one within
-/// the same frame.
+/// Within a worktree, tabs share one window via bridge `open` commands.
+/// When switching to another space/worktree on a native platform, a parked
+/// window is retargeted in-place instead of tearing down and recreating the
+/// native webview, while keeping at most [maxIdleWindows] parked windows alive
+/// for [idleWindowTtl] so RAM stays strictly bounded.
 class CodeServerWindowPool extends ChangeNotifier {
   /// Creates a pool. [targetOf] maps a tab to what it shows (null for other
   /// kinds); [openFile] and [closeFile] reach the bridge through the server.
@@ -107,6 +109,8 @@ class CodeServerWindowPool extends ChangeNotifier {
     required this.targetOf,
     required this.openFile,
     required this.closeFile,
+    this.idleWindowTtl = const Duration(minutes: 2),
+    this.maxIdleWindows = 1,
   });
 
   /// Whether this platform shares windows. Sharing moves a native webview
@@ -130,6 +134,12 @@ class CodeServerWindowPool extends ChangeNotifier {
   /// Closes a file whose last tab closed.
   final CodeServerCloseFile closeFile;
 
+  /// How long an unowned parked window stays alive before eviction.
+  final Duration idleWindowTtl;
+
+  /// Maximum number of parked windows retained across tabs/spaces.
+  final int maxIdleWindows;
+
   EditorLayoutController? _layout;
   final List<CodeServerWindow> _windows = [];
   Map<EditorTab, CodeServerTarget> _liveTargets = Map.identity();
@@ -137,68 +147,20 @@ class CodeServerWindowPool extends ChangeNotifier {
   bool _reconcileScheduled = false;
   bool _disposed = false;
   bool _windowsChanged = false;
-  CodeServerTarget? _preloadTarget;
-  CodeServerWindow? _preloadedWindow;
-  Timer? _preloadDelay;
-  Timer? _preloadExpiry;
-  int _preloadEpoch = 0;
+  Timer? _idleExpiry;
 
-  /// Speculates once per target, only after a stable second and scheduler idle.
-  /// An unclaimed window expires after a minute; expiry never starts another.
-  void setPreloadTarget(CodeServerTarget? target) {
+  /// Drops all unowned parked windows immediately (e.g. on memory pressure or
+  /// workspace switch).
+  void evictParked() {
+    _idleExpiry?.cancel();
+    _idleExpiry = null;
     if (_disposed) {
       return;
     }
-    if (!sharesWindows) {
-      target = null;
-    }
-    if (_preloadTarget?.worktreeKey == target?.worktreeKey) {
-      return;
-    }
-    _preloadDelay?.cancel();
-    _preloadExpiry?.cancel();
-    final epoch = ++_preloadEpoch;
-    final unused = _preloadedWindow;
-    _preloadedWindow = null;
-    if (unused != null) {
-      _windowsChanged = _windows.remove(unused) || _windowsChanged;
-    }
-    _preloadTarget = target;
-    if (target != null) {
-      // Never deep-link a speculative window: the user's first tab supplies
-      // its file through the bridge, without rebuilding the workbench.
-      final boot = CodeServerTarget(
-        spaceId: target.spaceId,
-        repoId: target.repoId,
-      );
-      _preloadDelay = Timer(const Duration(seconds: 1), () {
-        unawaited(
-          SchedulerBinding.instance.scheduleTask<void>(() {
-            if (_disposed || epoch != _preloadEpoch || _layout == null) {
-              return;
-            }
-            if (_windows.any((w) => w.boot.worktreeKey == boot.worktreeKey) ||
-                _liveTargets.values.any((t) => t.spaceId == boot.spaceId)) {
-              return;
-            }
-            final window = _create(boot);
-            _preloadedWindow = window;
-            _preloadExpiry = Timer(const Duration(seconds: 60), () {
-              if (_disposed || !identical(_preloadedWindow, window)) {
-                return;
-              }
-              _preloadedWindow = null;
-              _windowsChanged = _windows.remove(window) || _windowsChanged;
-              _onLayoutChanged();
-            });
-            _windowsChanged = true;
-            _onLayoutChanged();
-          }, Priority.idle),
-        );
-      });
-    }
-    if (_windowsChanged) {
-      _onLayoutChanged();
+    final before = _windows.length;
+    _windows.removeWhere((w) => w.owner == null);
+    if (_windows.length != before) {
+      notifyListeners();
     }
   }
 
@@ -236,7 +198,6 @@ class CodeServerWindowPool extends ChangeNotifier {
     if (identical(_layout, layout)) {
       return;
     }
-    setPreloadTarget(null);
     _layout?.removeListener(_onLayoutChanged);
     _layout = layout;
     // A swapped layout is another conversation: its tabs never closed, so no
@@ -363,10 +324,6 @@ class CodeServerWindowPool extends ChangeNotifier {
         continue;
       }
       final window = _pick(v.target, v.leafId) ?? _create(v.target);
-      if (identical(window, _preloadedWindow)) {
-        _preloadExpiry?.cancel();
-        _preloadedWindow = null;
-      }
       window
         ..owner = v.tab
         .._leafId = v.leafId
@@ -398,29 +355,40 @@ class CodeServerWindowPool extends ChangeNotifier {
     }
   }
 
-  /// The parked window of [target]'s worktree to reuse: the one last shown in
-  /// [leafId] (a tab switch in the same pane), else one already showing the
-  /// file, else the most recently used.
+  /// Picks a parked window to show [target]: first a same-worktree window
+  /// (same pane, then same file, then most recently used) for instant 0 ms
+  /// switching; otherwise retargets the most recently used parked window from
+  /// another worktree/space so the native webview stays warm.
   CodeServerWindow? _pick(CodeServerTarget target, String leafId) {
-    final free = [
+    final parked = [
       for (final w in _windows)
-        if (w.owner == null && w.boot.worktreeKey == target.worktreeKey) w,
+        if (w.owner == null) w,
     ];
-    if (free.isEmpty) {
+    if (parked.isEmpty) {
       return null;
     }
-    for (final w in free) {
-      if (w._leafId == leafId) {
-        return w;
+    final sameWorktree = [
+      for (final w in parked)
+        if (w.boot.worktreeKey == target.worktreeKey) w,
+    ];
+    if (sameWorktree.isNotEmpty) {
+      for (final w in sameWorktree) {
+        if (w._leafId == leafId) {
+          return w;
+        }
       }
-    }
-    for (final w in free) {
-      if (target.path != null && w.shownPath == target.path) {
-        return w;
+      for (final w in sameWorktree) {
+        if (target.path != null && w.shownPath == target.path) {
+          return w;
+        }
       }
+      sameWorktree.sort((a, b) => b._lastUsed.compareTo(a._lastUsed));
+      return sameWorktree.first;
     }
-    free.sort((a, b) => b._lastUsed.compareTo(a._lastUsed));
-    return free.first;
+    parked.sort((a, b) => b._lastUsed.compareTo(a._lastUsed));
+    final reused = parked.first;
+    reused._retarget(target);
+    return reused;
   }
 
   CodeServerWindow _create(CodeServerTarget target) {
@@ -429,27 +397,40 @@ class CodeServerWindowPool extends ChangeNotifier {
     return window;
   }
 
-  /// Keeps one parked window per worktree that still has a tab, so the next
-  /// switch to it is instant; drops the rest.
+  /// Keeps at most [maxIdleWindows] parked windows (preferring those whose
+  /// worktree still has a tab in the active layout, then most recently used)
+  /// and arms [idleWindowTtl] eviction while any remain parked.
   bool _pruneParked(Iterable<CodeServerTarget> live) {
-    final liveKeys = {
-      for (final t in live) t.worktreeKey,
-      if (_preloadedWindow != null) _preloadedWindow!.boot.worktreeKey,
-    };
-    final kept = <String>{};
-    final byRecency = [..._windows]
-      ..sort((a, b) => b._lastUsed.compareTo(a._lastUsed));
-    final drop = <CodeServerWindow>[];
-    for (final w in byRecency) {
-      if (w.owner != null) {
-        continue;
-      }
-      final key = w.boot.worktreeKey;
-      if (!liveKeys.contains(key) || !kept.add(key)) {
-        drop.add(w);
-      }
+    final liveKeys = {for (final t in live) t.worktreeKey};
+    final parked = [
+      for (final w in _windows)
+        if (w.owner == null) w,
+    ];
+    if (parked.isEmpty) {
+      _idleExpiry?.cancel();
+      _idleExpiry = null;
+      return false;
     }
-    _windows.removeWhere(drop.contains);
+    parked.sort((a, b) {
+      final aLive = liveKeys.contains(a.boot.worktreeKey) ? 1 : 0;
+      final bLive = liveKeys.contains(b.boot.worktreeKey) ? 1 : 0;
+      if (aLive != bLive) {
+        return bLive.compareTo(aLive);
+      }
+      return b._lastUsed.compareTo(a._lastUsed);
+    });
+    final drop = parked.skip(maxIdleWindows).toSet();
+    if (drop.isNotEmpty) {
+      _windows.removeWhere(drop.contains);
+    }
+    final hasRemainingParked = _windows.any((w) => w.owner == null);
+    if (hasRemainingParked) {
+      _idleExpiry?.cancel();
+      _idleExpiry = Timer(idleWindowTtl, evictParked);
+    } else {
+      _idleExpiry?.cancel();
+      _idleExpiry = null;
+    }
     return drop.isNotEmpty;
   }
 
@@ -478,9 +459,8 @@ class CodeServerWindowPool extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    ++_preloadEpoch;
-    _preloadDelay?.cancel();
-    _preloadExpiry?.cancel();
+    _idleExpiry?.cancel();
+    _idleExpiry = null;
     _layout?.removeListener(_onLayoutChanged);
     _layout = null;
     super.dispose();

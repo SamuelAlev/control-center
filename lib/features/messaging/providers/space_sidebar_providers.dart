@@ -18,7 +18,8 @@ bool sameSidebarSpace(Space a, Space b) =>
         a.kind == b.kind &&
         a.workspaceId == b.workspaceId &&
         a.pipelineRunId == b.pipelineRunId &&
-        a.isArchived == b.isArchived);
+        a.isArchived == b.isArchived &&
+        a.isHidden == b.isHidden);
 
 /// A space list compared by what the sidebar renders of it ([sameSidebarSpace]
 /// per row, in order), so a `.select` over the raw stream drops the
@@ -103,7 +104,13 @@ final visibleSpacesProvider = Provider<List<Space>>((ref) {
     return const [];
   }
   return spaces
-      .where((c) => c.pipelineRunId == null && !c.kind.isPr && !c.isArchived)
+      .where(
+        (c) =>
+            c.pipelineRunId == null &&
+            !c.kind.isPr &&
+            !c.isArchived &&
+            !c.isHidden,
+      )
       .toList();
 });
 
@@ -143,7 +150,7 @@ final workspaceVisibleSpacesProvider = Provider.family<List<Space>, String>((
     return const [];
   }
   return spaces.where((c) {
-    if (c.isArchived) {
+    if (c.isHidden || c.isArchived) {
       return false;
     }
     if (c.pipelineRunId != null) {

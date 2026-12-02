@@ -617,6 +617,70 @@ void main() {
     });
   });
 
+  group('seating a person who already holds a relation', () {
+    Future<void> grant(String spaceId, String userId, String relation) =>
+        db.rebacDao.insertTupleIfAbsent(
+          RebacTuplesTableCompanion.insert(
+            workspaceId: 'ws-1',
+            objectType: 'space',
+            objectId: spaceId,
+            relation: relation,
+            subjectType: 'user',
+            subjectId: userId,
+          ),
+        );
+
+    Future<List<String>> relationsOf(String spaceId, String userId) async => [
+      for (final t in await db.rebacDao.tuplesForObjectType('ws-1', 'space'))
+        if (t.objectId == spaceId &&
+            t.subjectType == 'user' &&
+            t.subjectId == userId)
+          t.relation,
+    ]..sort();
+
+    Future<void> seat(String spaceId, String userId) => repo.addParticipant(
+      'ws-1',
+      spaceId,
+      userId,
+      participantType: PrincipalType.user,
+    );
+
+    test('a viewer is upgraded to a participant seat', () async {
+      final space = await repo.createSpace('ws-1', 'Chat', []);
+      await grant(space.id, 'user-v', 'viewer');
+
+      await seat(space.id, 'user-v');
+
+      expect(await relationsOf(space.id, 'user-v'), ['participant']);
+    });
+
+    test('an owner keeps the owner relation and gets no seat', () async {
+      final space = await repo.createSpace('ws-1', 'Chat', []);
+      await grant(space.id, 'user-o', 'owner');
+
+      await seat(space.id, 'user-o');
+
+      expect(await relationsOf(space.id, 'user-o'), ['owner']);
+    });
+
+    test('an editor keeps the editor relation and gets no seat', () async {
+      final space = await repo.createSpace('ws-1', 'Chat', []);
+      await grant(space.id, 'user-e', 'editor');
+
+      await seat(space.id, 'user-e');
+
+      expect(await relationsOf(space.id, 'user-e'), ['editor']);
+    });
+
+    test('seating a participant again changes nothing', () async {
+      final space = await repo.createSpace('ws-1', 'Chat', []);
+      await seat(space.id, 'user-p');
+      await seat(space.id, 'user-p');
+
+      expect(await relationsOf(space.id, 'user-p'), ['participant']);
+    });
+  });
+
   group('watch streams', () {
     test('watchSpaces emits spaces', () async {
       await repo.createSpace('ws-1', 'A', []);
@@ -972,13 +1036,42 @@ void main() {
   });
 
   group('space mutations', () {
-    test('setSpaceMode updates the mode', () async {
+    test('createSpace in chat opens no conversation', () async {
       final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
-      await repo.setSpaceMode('ws-1', space.id, Mode.orchestrate);
+      final rows = await (db.select(
+        db.conversationsTable,
+      )..where((t) => t.spaceId.equals(space.id))).get();
+      expect(rows, isEmpty);
+    });
+
+    test('createSpace in another mode opens the standing conversation in '
+        'it, and ensure returns that one', () async {
+      final space = await repo.createSpace('ws-1', 'Review', [
+        'agent-1',
+      ], mode: Mode.review);
       final row = await (db.select(
-        db.spacesTable,
-      )..where((t) => t.id.equals(space.id))).getSingle();
-      expect(row.mode, Mode.orchestrate.toDbValue());
+        db.conversationsTable,
+      )..where((t) => t.spaceId.equals(space.id))).getSingle();
+      expect(row.mode, Mode.review.toDbValue());
+      expect(row.title, '');
+      expect(row.anchorMessageId, isNull);
+      expect(await repo.ensureStandingConversation('ws-1', space.id), row.id);
+    });
+
+    test('forkConversation keeps the source conversation\'s mode', () async {
+      final space = await repo.createSpace('ws-1', 'Plan', [
+        'agent-1',
+      ], mode: Mode.plan);
+      final source = await repo.ensureStandingConversation('ws-1', space.id);
+      final forkId = await repo.forkConversation(
+        workspaceId: 'ws-1',
+        spaceId: space.id,
+        conversationId: source,
+      );
+      final fork = await (db.select(
+        db.conversationsTable,
+      )..where((t) => t.id.equals(forkId))).getSingle();
+      expect(fork.mode, Mode.plan.toDbValue());
     });
 
     test('createSpace forwards origin + workspaceId + pipelineRunId', () async {
@@ -1001,7 +1094,10 @@ void main() {
       expect(row.workspaceId, 'ws-77');
       expect(row.pipelineRunId, 'run-1');
       expect(row.kind, SpaceKind.agentPeer.wire);
-      expect(row.mode, Mode.orchestrate.toDbValue());
+      final standing = await (ws77.select(
+        ws77.conversationsTable,
+      )..where((t) => t.spaceId.equals(space.id))).getSingle();
+      expect(standing.mode, Mode.orchestrate.toDbValue());
     });
   });
 

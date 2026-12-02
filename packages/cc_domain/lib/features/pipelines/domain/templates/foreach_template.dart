@@ -94,6 +94,7 @@ void registerForEachBody(
       outputSchema: config.outputSchema,
       spaceId: config.spaceId,
       conversationTitle: config.conversationTitle,
+      modeName: config.modeName,
     );
     return result;
   });

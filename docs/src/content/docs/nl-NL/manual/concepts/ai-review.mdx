@@ -2,7 +2,7 @@
 title: AI-review
 description: Hoe een pull request een gereviewde pull request wordt — reviewruimtes, reviewnodes en consensus tussen peers, cohorten en assen, het oordeel Ship/Hold/Block, en waarom publiceren een stap blijft die je zelf zet.
 slug: nl-NL/handleiding/concepten/ai-review
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## De vorm van een review
@@ -211,13 +211,8 @@ GitHub** drukt:
   meest vertrouwenvernietigende dat een reviewer kan achterlaten; als GitHub een
   inline anker toch weigert, wordt de hele review opnieuw verstuurd met elke
   bevinding in de tekst opgenomen, zodat niets stilzwijgend verdwijnt.
-- Een **Block**-oordeel wordt ingediend als `REQUEST_CHANGES`; **Hold** als
-  `COMMENT`; **Ship** als `APPROVE` vanaf de knop (`approve_on_ship: true`). De
-  MCP-tool publiceert als automatisering en laat Ship altijd als `COMMENT`.
-- De knop **Publiceren naar GitHub** plaatst de review als de persoon die erop
-  drukte, met diens eigen GitHub-aanmelding: de releasepoort is van die persoon,
-  dus de review ook. Een publicatie zonder persoon erachter is automatisering, en
-  die keurt nooit goed: Ship gaat dan uit als `COMMENT`, en @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand noemt. Het bericht wordt geplaatst door de bot, behalve op de gedeelde Control Center Connect-app wanneer de Connect-beheerder deze installatie niet heeft opgenomen: dan gaat het uit op de eigen aanmelding van de verantwoordelijke persoon, onder diens naam, met het voorvoegsel `**Control Center** (for @login):`. Een server of werkruimte met een eigen GitHub-app plaatst het altijd als bot. Een agent die de MCP-tool aanroept, kan alleen de review van zijn eigen ruimte publiceren.
+- Een **Block**-oordeel wordt ingediend als `REQUEST_CHANGES`; **Hold** en **Ship** als `COMMENT`. Een gepubliceerde review keurt nooit goed: goedkeuren doe jij zelf, als jezelf, op de PR-pagina.
+- De review is van de AI, dus plaatst de bot haar, of je nu op **Publiceren naar GitHub** drukte of een agent haar publiceerde: de releasepoort is van jou, de mening niet. De bot handelt binnen wat de persoon die op de knop drukte op de repository mag, en noemt die persoon met het voorvoegsel `**Control Center** (for @login):`; een publicatie die niemand heeft ingedrukt, wordt begrensd door de verantwoordelijke persoon. @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app dient Connect de review zelf als de bot in: de verantwoordelijke persoon heeft push-toegang tot de repository nodig en wordt altijd in het voorvoegsel genoemd. Een agent die de MCP-tool aanroept, kan alleen de review van zijn eigen ruimte publiceren.
 
 Publiceren declareert de actieklasse `prPublish`, dus het controlepunt van de
 beveiligingen houdt het net als elke muterende actie tegen — het vraagt standaard

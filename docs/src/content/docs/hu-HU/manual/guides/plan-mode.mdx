@@ -1,8 +1,8 @@
 ---
 title: Tervmód használata
-description: Váltsa a teret tervmódba, kérjen típusos tervet, majd hagyja jóvá, hogy futó munkává váljon.
+description: Váltsa a beszélgetést tervmódba, kérjen típusos tervet, majd hagyja jóvá, hogy futó munkává váljon.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/tervmod
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Ez az útmutató bemutatja, hogyan kérhet strukturált tervet egy ügynöktől, még
@@ -14,9 +14,9 @@ Center ezután valódi munkává fordít. Akkor érdemes használni, ha látni s
 egy változtatás hatókörét, szeretné a lépéseket lebontva megkapni, vagy szeretné,
 hogy a kockázatok és a függőségek még bármi érintése előtt nevet kapjanak.
 
-## Tér átváltása tervmódba
+## Beszélgetés átváltása tervmódba
 
-Az alábbiak bármelyike átváltja a tér módját, és a változás megmarad:
+Az alábbiak bármelyike átváltja a beszélgetés módját, és a változás megmarad:
 
 - Válassza a **Terv** lehetőséget az üzenetszerkesztő eszköztárának bal szélén
   lévő módválasztóból
@@ -29,7 +29,7 @@ mérvadó forrás, amelyet az eszközfelület, a módkészlet és a prompt egyar
 olvas. A mód tehát erre a körre és minden utána következőre érvényben marad,
 amíg vissza nem váltja.
 
-A mód a téren van tárolva, így ugyanaz az ügynök itt tervmódban, máshol pedig
+A mód a beszélgetésen van tárolva, így ugyanaz az ügynök itt tervmódban, ugyanezen tér másik beszélgetésében pedig
 ügynökmódban lehet.
 
 ## Mit állít elő az ügynök
@@ -115,9 +115,9 @@ Ezután:
 Ha inkább ebben a beszélgetésben maradna a terv jóváhagyása helyett, az ügynök
 meghívhatja az `exit_plan_mode`-ot. Ez az egyetlen engedélyezett kivezető út:
 megnyit egy, a beszélgetéshez kapcsolt tartós jóváhagyási kérést, és `pending`
-értékkel tér vissza — a tér tervmódban marad, és az ügynöknek nem szabad
+értékkel tér vissza — a beszélgetés tervmódban marad, és az ügynöknek nem szabad
 cselekednie. Amint a kérést jóváhagyják, az ügynök következő `exit_plan_mode`
-hívása tervmódból ügynökmódba váltja a teret, és feloldja a módosító eszközeit.
+hívása tervmódból ügynökmódba váltja a beszélgetést, és feloldja a módosító eszközeit.
 Elutasítás esetén új kérést nyithat egy módosított tervhez.
 
 A tervmódból való kilépéshez váltson az üzenetszerkesztő legördülő menüjében (vagy nyomjon Shift+Tab-ot), vagy hagyja jóvá a benyújtott tervet. Az `exit_plan_mode` egy tartós jóváhagyást nyit meg, amelyről egy ügynökfuttatás dönt a `decide_approval` MCP-eszközzel. A blokkolt eszközhívásokhoz tartozó műveletőr-overlay egy másik, memóriabeli sor, és nem hordoz tervkilépési kéréseket.
@@ -128,12 +128,10 @@ A `messaging.createSpace` pipeline-csomópont a beszélgetés módját a
 csomópontkonfiguráció `mode` **extra** bejegyzéséből olvassa — `extras['mode']:
 'plan'`. A kulcs pontos egyezést vár: minden más írásmódot, a `conversationMode`-ot
 vagy a `dispatchMode`-ot is beleértve, csendben figyelmen kívül hagy, és a szoba a
-törzs alapértelmezettjére esik vissza, ami **Átnézés** mód, nem csevegés. Egy
-`promptAgent` lépés olyan szobába lép be, amelyet nem ő hozott létre, és nem
-állítja be újra annak jogosultságait. A csomópontkonfiguráció-szerkesztő
+törzs alapértelmezettjére esik vissza, ami **Átnézés** mód, nem csevegés. Ez a mód a szoba állandó beszélgetésének, valamint a futtatás valamely lépése által ott megnyitott minden beszélgetésnek a módja, kivéve ha a lépés a saját módját ugyanazzal az `extras['mode']` kulccsal adja meg. A csomópontkonfiguráció-szerkesztő
 **Kiosztási mód** választója (`allParallel` / `manager`) csapatkiosztó
 csomópontokhoz való. A beszélgetés módját az `extras['mode']` beállítással adhatja
-meg egy tért nyitó sablonon, vagy az adott csomópont konfigurációján az API-n
+meg a teret megnyitó sablonon vagy azon a lépésen, amely a beszélgetést megnyitja, vagy az adott csomópont konfigurációján az API-n
 keresztül.
 
 ## Kapcsolódó útmutatók

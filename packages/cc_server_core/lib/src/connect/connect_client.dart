@@ -543,6 +543,22 @@ class ConnectClient {
     GitHubReviewCommentsResponse.fromJson,
   );
 
+  /// Submits one pull-request review through the shared App's bot
+  /// (`POST /v1/github/review`).
+  Future<GitHubReviewResponse> githubReview(
+    ConnectTarget target,
+    GitHubReviewRequest request,
+  ) async => _parse(
+    await _send(
+      target,
+      'POST',
+      '/v1/github/review',
+      body: request.toJson(),
+      overrideTimeout: _multiCall,
+    ),
+    GitHubReviewResponse.fromJson,
+  );
+
   /// The installations of the shared app the person can see.
   Future<GitHubInstallationsResponse> githubInstallations(
     ConnectTarget target,
@@ -634,17 +650,16 @@ class ConnectClient {
     final limit = overrideTimeout ?? timeout;
     String? requestId;
     int? status;
-    void failed(String error) =>
-        forgeAudit(ForgeAuditEvent.connectCallFailed, {
-          'origin': target.origin,
-          'method': method,
-          'path': path,
-          'status': status,
-          'error': error,
-          // Connect answers every request with one; it finds the call in
-          // Connect's own log.
-          'connect_request_id': requestId,
-        });
+    void failed(String error) => forgeAudit(ForgeAuditEvent.connectCallFailed, {
+      'origin': target.origin,
+      'method': method,
+      'path': path,
+      'status': status,
+      'error': error,
+      // Connect answers every request with one; it finds the call in
+      // Connect's own log.
+      'connect_request_id': requestId,
+    });
     try {
       final http = target.guarded ? _guardedHttp : _http;
       final request = await http.openUrl(method, url).timeout(limit);

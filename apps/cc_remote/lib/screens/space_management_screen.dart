@@ -1,4 +1,5 @@
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
@@ -33,7 +34,10 @@ class SpaceManagementScreen extends ConsumerWidget {
     final space = editing && workspaceId != null
         ? (spaces.value ?? const <SpaceDto>[])
               .where(
-                (item) => item.id == spaceId && item.workspaceId == workspaceId,
+                (item) =>
+                    item.id == spaceId &&
+                    item.workspaceId == workspaceId &&
+                    !item.isHidden,
               )
               .firstOrNull
         : null;
@@ -50,6 +54,9 @@ class SpaceManagementScreen extends ConsumerWidget {
     final autonomy = key == null
         ? const AsyncValue<Map<String, String>>.data({})
         : ref.watch(remoteSpaceAutonomyProvider(key));
+    final standing = key == null
+        ? const AsyncValue<Conversation?>.data(null)
+        : ref.watch(remoteSpaceStandingConversationProvider(key));
     final loading =
         workspaceId == null ||
         client == null ||
@@ -61,6 +68,7 @@ class SpaceManagementScreen extends ConsumerWidget {
         selection.isLoading ||
         baseBranches.isLoading ||
         autonomy.isLoading ||
+        (standing.isLoading && !standing.hasValue) ||
         roleAsync.isLoading;
     final loadError =
         spaces.error ??
@@ -71,6 +79,7 @@ class SpaceManagementScreen extends ConsumerWidget {
         selection.error ??
         baseBranches.error ??
         autonomy.error ??
+        standing.error ??
         roleAsync.error;
     return SafeArea(
       child: ColoredBox(
@@ -117,6 +126,9 @@ class SpaceManagementScreen extends ConsumerWidget {
                               ref.invalidate(remoteSpaceReposProvider(key));
                               ref.invalidate(remoteSpaceBranchesProvider(key));
                               ref.invalidate(remoteSpaceAutonomyProvider(key));
+                              ref.invalidate(
+                                remoteSpaceStandingConversationProvider(key),
+                              );
                             }
                           },
                           child: Text(l10n.mobileSpacesRetry),
@@ -140,6 +152,7 @@ class SpaceManagementScreen extends ConsumerWidget {
                   selectedRepos: selection.value,
                   baseBranches: baseBranches.value!,
                   autonomy: autonomy.value!,
+                  standingConversation: standing.value,
                 ),
               ),
           ],

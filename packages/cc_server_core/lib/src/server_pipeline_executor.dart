@@ -27,6 +27,7 @@ import 'package:cc_domain/features/pipelines/domain/templates/foreach_template.d
 import 'package:cc_domain/features/pipelines/domain/templates/goal_pursue_step.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/human_gate_template.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/messaging_post_space_template.dart';
+import 'package:cc_domain/features/pipelines/domain/templates/notify_template.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/prompt_agent_template.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/register_cleanup_repos_body.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/register_create_space_body.dart';
@@ -122,6 +123,21 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     String? headSha,
   })?
   finalizeReview,
+  // Backs `prReview.prepareContext`: precomputes cohorts/axes, resolves
+  // guidelines & incremental diff scope, runs static pre-pass rules and
+  // sets path-aware specialist routing levels before reviewers launch.
+  Future<Map<String, dynamic>> Function({
+    required String workspaceId,
+    required String spaceId,
+    required String repoFullName,
+    required int prNumber,
+    String? prExternalId,
+    String? headSha,
+    ReviewLevel level,
+    bool forceFullReview,
+    String? actingUserId,
+  })?
+  prepareReviewContext,
   // Worktree cleanup body (repos.cleanup) used by pr_merged_cleanup.
   required RepoWorkspaceProvisionerPort provisioner,
   required PrWorktreePort prWorktrees,
@@ -168,6 +184,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     githubPrClientFor: githubPrClientFor,
     automatedAttribution: automatedReviewAttribution,
     finalizeReview: finalizeReview,
+    prepareReviewContext: prepareReviewContext,
   );
   // The `messaging.createSpace` entry node every agent-bearing template opens
   // with: one visible conversation per run, scoped to exactly the repos and
@@ -197,6 +214,11 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     runRepository: runRepository,
   );
   registerMessagingPostSpaceBody(registry, messagingPort: messagingPort);
+  registerNotifyBody(
+    registry,
+    eventBus: eventBus,
+    templateRepository: templateRepository,
+  );
   registerGoalPursueBody(
     registry,
     templateRepository: templateRepository,
@@ -256,6 +278,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     servedRepos: servedRepos,
     runRepository: runRepository,
     stepProcessRegistry: stepProcess,
+    isolatedRepoRepository: isolatedRepoRepository,
   );
   // Skills antivirus (skills.analyze) — scans installed skills' on-disk bytes
   // and enforces quarantines. Deterministic and agentless; the same work the

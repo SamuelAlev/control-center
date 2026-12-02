@@ -2,7 +2,7 @@
 title: Tinjauan AI
 description: Bagaimana sebuah pull request menjadi pull request yang sudah ditinjau — space tinjauan, node tinjauan dan konsensus sesama peninjau, kohort dan sumbu, putusan Ship/Hold/Block, dan mengapa publikasi tetap menjadi langkah yang Anda ambil.
 slug: id-ID/panduan-pengguna/konsep/tinjauan-ai
-sourceHash: 2173babe1d7000736d4474090f46237a38f26fe8
+sourceHash: d9bee94cb2ef948235961532319110f18fed284c
 ---
 
 ## Bentuk sebuah tinjauan
@@ -207,13 +207,8 @@ menekan **Publikasikan ke GitHub**:
   merusak kepercayaan yang bisa ditinggalkan seorang peninjau; jika GitHub tetap
   menolak anchor inline, seluruh tinjauan dikirim ulang dengan setiap temuan
   dilipat ke badan agar tidak ada yang hilang diam-diam.
-- Putusan **Block** dikirim sebagai `REQUEST_CHANGES`; **Hold** sebagai
-  `COMMENT`; **Ship** sebagai `APPROVE` dari tombol (`approve_on_ship: true`).
-  Alat MCP menerbitkan sebagai otomatisasi dan selalu membiarkan Ship sebagai `COMMENT`.
-- Tombol **Publikasikan ke GitHub** memposting tinjauan atas nama orang yang menekan
-  tombol itu, dengan proses masuk GitHub mereka sendiri: gerbang rilis adalah milik
-  mereka, jadi tinjauannya juga. Penerbitan tanpa orang di belakangnya adalah otomatisasi,
-  dan otomatisasi tidak pernah menyetujui: Ship dikirim sebagai `COMMENT`, dan @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Posting dilakukan oleh bot, kecuali pada aplikasi bersama Control Center Connect ketika operator Connect belum mencantumkan instalasi ini: maka posting dikirim lewat proses masuk orang yang bertanggung jawab atasnya, atas nama mereka, dan diberi atribusi dengan awalan `**Control Center** (for @login):`. Server atau ruang kerja dengan aplikasi GitHub sendiri selalu memposting sebagai bot. Agen yang memanggil alat MCP hanya dapat mempublikasikan tinjauan milik space-nya sendiri.
+- Putusan **Block** dikirim sebagai `REQUEST_CHANGES`; **Hold** dan **Ship** sebagai `COMMENT`. Tinjauan yang diterbitkan tidak pernah menyetujui: menyetujui adalah hal yang harus Anda lakukan sendiri, atas nama Anda, di halaman PR.
+- Tinjauan ini milik AI, sehingga bot yang memposting, baik Anda menekan **Publikasikan ke GitHub** maupun agen yang menerbitkannya: gerbang rilis adalah milik Anda, opininya bukan. Bot bertindak dalam batas yang dapat dilakukan orang yang menekan tombol itu di repositori, dan menyebut mereka dengan awalan `**Control Center** (for @login):`; publikasi yang tidak ditekan siapa pun dibatasi oleh orang yang bertanggung jawab. @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, Connect sendiri yang mengirimkan tinjauan sebagai bot: orang yang bertanggung jawab harus memiliki akses push ke repositori dan selalu disebut dalam awalan. Agen yang memanggil alat MCP hanya dapat mempublikasikan tinjauan milik space-nya sendiri.
 
 Publikasi mendeklarasikan kelas tindakan `prPublish`, sehingga titik pengunci
 pagar pengaman menggerbanginya seperti tindakan yang mengubah data lainnya — ia

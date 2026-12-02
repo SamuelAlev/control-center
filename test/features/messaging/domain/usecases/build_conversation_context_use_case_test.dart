@@ -212,13 +212,6 @@ class _FakeMessagingRepository implements MessagingRepository {
   ) => const Stream.empty();
 
   @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async {}
-
-  @override
   Future<Space> createSpace(
     String workspaceId,
     String name,
@@ -229,6 +222,7 @@ class _FakeMessagingRepository implements MessagingRepository {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) => throw UnimplementedError();
 
   @override

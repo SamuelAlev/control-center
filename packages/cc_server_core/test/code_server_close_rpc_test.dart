@@ -78,11 +78,7 @@ void main() {
       ).singleWhere((op) => op.name == 'codeServer.close');
       RepoOpContext request(String workspace, String device, String session) =>
           RepoOpContext(
-            args: {
-              'workspace_id': workspace,
-              'session_id': session,
-              'discard_if_unused': true,
-            },
+            args: {'workspace_id': workspace, 'session_id': session},
             workspaceId: workspace,
             deviceId: device,
             userId: 'user-a',
@@ -115,7 +111,11 @@ void main() {
         deviceId: 'device-a',
         userId: 'owner',
       );
-      expect(File('${tmp.path}/launches').readAsLinesSync(), hasLength(2));
+      expect(
+        File('${tmp.path}/launches').readAsLinesSync(),
+        hasLength(1),
+        reason: 'closing capabilities leaves the workspace daemon warm',
+      );
     },
     skip: Platform.isWindows ? 'the stand-in is a POSIX shell script' : null,
   );

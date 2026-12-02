@@ -1,8 +1,22 @@
 import 'package:cc_domain/features/pr_review/domain/services/diff_anchor_index.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/github_review_plan.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_walkthrough_summary.dart';
+
+/// HTML comment marker identifying the single living PR review summary comment.
+const String kReviewSummaryCommentMarker = '<!-- cc-review-summary -->';
+
+/// Extracts the `fingerprint=<fp>` value embedded inside a Control Center
+/// `<!-- cc-review: ... -->` metadata marker, or null if absent.
+String? parseReviewCommentFingerprint(String body) {
+  final match = RegExp(
+    r'<!--\s*cc-review:[^>]*\bfingerprint=([^\s>]+)',
+  ).firstMatch(body);
+  return match?.group(1);
+}
 
 /// A review finding ready to be turned into GitHub output: its structured
 /// [payload] (kind / priority / confidence / anchor) plus the human-readable
@@ -38,22 +52,41 @@ class ReviewFindingDraft {
 /// plan and submits it to GitHub.
 class BuildGitHubReviewUseCase {
   /// Creates a [BuildGitHubReviewUseCase].
-  const BuildGitHubReviewUseCase();
+  const BuildGitHubReviewUseCase({
+    FindingFingerprinter? fingerprinter,
+  }) : _fingerprinter = fingerprinter ?? const FindingFingerprinter();
+
+  final FindingFingerprinter _fingerprinter;
 
   /// Footer appended to every inline comment so the source is unambiguous.
   static const String inlineFooter = '— Control Center AI review';
 
-  /// Builds the plan. [approveOnShip] → `APPROVE` on clean verdict (default
-  /// `COMMENT`). [walkthrough] renders narrative at body top.
+  /// Computes the stable fingerprint for [finding].
+  String fingerprintOf(ReviewFindingDraft finding) {
+    final p = finding.payload;
+    final headline = finding.content.trim().split('\n').first;
+    return _fingerprinter.fingerprintOf(
+      filePath: p.anchor.filePath,
+      kind: p.kind,
+      title: headline,
+      ruleId: p.ruleId ?? '',
+    );
+  }
+
+  /// Builds the plan. A clean verdict is a `COMMENT`, never an approval: the
+  /// review is the AI's. [walkthrough] renders narrative at body top.
   /// [nitpickMessageIds]: demoted findings → collapsed body group, not inline.
+  /// [alreadyPublishedFingerprints]: fingerprints already posted inline on the
+  /// PR — skipped so incremental re-reviews do not repost active inline
+  /// comments.
   /// [anchors]: off-diff findings move to body; default
   /// [DiffAnchorIndex.permissive] publishes all if no diff.
   GitHubReviewPlan execute({
     required List<ReviewFindingDraft> findings,
     required ReviewVerdict verdict,
     ReviewWalkthroughSummary? walkthrough,
-    bool approveOnShip = false,
     Set<String> nitpickMessageIds = const {},
+    Set<String> alreadyPublishedFingerprints = const {},
     DiffAnchorIndex anchors = DiffAnchorIndex.permissive,
   }) {
     final inline = <GitHubInlineComment>[];
@@ -69,12 +102,6 @@ class BuildGitHubReviewUseCase {
       }
       promoted.add(finding);
       final anchor = finding.payload.anchor;
-      // Anchored AND still on changed code. The second half is checked against
-      // the diff as it stands right now, which is both the admission test
-      // ("tied to the changed code") and the re-verification against head: a
-      // finding about a line the author has since rewritten is the most
-      // trust-destroying comment a reviewer can leave, and GitHub would reject
-      // it at submit time anyway.
       final placeable =
           anchor.filePath != null &&
           anchor.lineNumber != null &&
@@ -84,16 +111,19 @@ class BuildGitHubReviewUseCase {
             lineEnd: anchor.lineEnd,
           );
       if (placeable) {
-        inline.add(
-          _toInlineComment(finding, anchor.filePath!, anchor.lineNumber!),
-        );
+        final fp = fingerprintOf(finding);
+        if (!alreadyPublishedFingerprints.contains(fp)) {
+          inline.add(
+            _toInlineComment(finding, anchor.filePath!, anchor.lineNumber!, fp),
+          );
+        }
       } else {
         unanchored.add(finding);
       }
     }
 
     return GitHubReviewPlan(
-      event: _eventFor(verdict.overall, approveOnShip: approveOnShip),
+      event: _eventFor(verdict.overall),
       body: _renderBody(
         verdict: verdict,
         unanchored: unanchored,
@@ -109,6 +139,7 @@ class BuildGitHubReviewUseCase {
     ReviewFindingDraft finding,
     String path,
     int lineNumber,
+    String fingerprint,
   ) {
     final anchor = finding.payload.anchor;
     final isRange = anchor.lineEnd != null && anchor.lineEnd! > lineNumber;
@@ -118,7 +149,7 @@ class BuildGitHubReviewUseCase {
       // start.
       line: isRange ? anchor.lineEnd! : lineNumber,
       startLine: isRange ? lineNumber : null,
-      body: _renderFindingBody(finding),
+      body: _renderFindingBody(finding, fingerprint: fingerprint),
     );
   }
 
@@ -130,7 +161,10 @@ class BuildGitHubReviewUseCase {
   /// title; then the optional fix and agent prompt, both collapsed, because a
   /// diff and a paragraph of instructions inline would bury the sentence that
   /// explains why any of it is needed.
-  String _renderFindingBody(ReviewFindingDraft finding) {
+  String _renderFindingBody(
+    ReviewFindingDraft finding, {
+    required String fingerprint,
+  }) {
     final p = finding.payload;
     final conf = (p.confidence * 100).round();
     final buf = StringBuffer()
@@ -191,9 +225,90 @@ class BuildGitHubReviewUseCase {
       ..writeln(
         '<!-- cc-review: confidence=${p.confidence.toStringAsFixed(2)}'
         '${p.category != null ? ' category=${p.category!.wireName}' : ''}'
-        ' severity=${p.effectiveSeverity.wireName} -->',
+        ' severity=${p.effectiveSeverity.wireName}'
+        ' fingerprint=$fingerprint -->',
       );
     return buf.toString().trimRight();
+  }
+
+  /// Renders the single living PR summary comment maintained via edits across
+  /// pushes (prefixed by [kReviewSummaryCommentMarker]).
+  String buildLivingSummaryBody({
+    required ReviewVerdict verdict,
+    ReviewWalkthroughSummary? walkthrough,
+    String? editorialNote,
+    List<ReviewAxisResult> axes = const [],
+    int resolvedSinceLastCount = 0,
+    int findingCount = 0,
+  }) {
+    final buf = StringBuffer()
+      ..writeln(kReviewSummaryCommentMarker)
+      ..writeln(_renderVerdictBanner(verdict));
+
+    final headSha = walkthrough?.headSha;
+    if (headSha != null && headSha.isNotEmpty) {
+      final shortSha = headSha.length > 8 ? headSha.substring(0, 8) : headSha;
+      buf
+        ..writeln()
+        ..writeln('**Reviewed commit** — `$shortSha`');
+    }
+
+    if (resolvedSinceLastCount > 0) {
+      buf
+        ..writeln()
+        ..writeln(
+          '✅ **$resolvedSinceLastCount finding(s)** resolved since the previous review pass.',
+        );
+    }
+
+    if (axes.isNotEmpty) {
+      buf
+        ..writeln()
+        ..writeln('### Deterministic checks');
+      for (final a in axes) {
+        final note = a.note.trim().isEmpty ? '' : ' — ${a.note.trim()}';
+        buf.writeln(
+          '- **${a.axis.name}**: `${a.verdict.name}` (${a.findingsCount} signal(s))$note',
+        );
+      }
+    }
+
+    if (walkthrough != null && !walkthrough.isAbsent) {
+      buf
+        ..writeln()
+        ..writeln(_renderWalkthrough(walkthrough));
+    }
+
+    // Preserve any Mermaid sequenceDiagram block authored in the consolidated
+    // walkthrough note so architecture flows render live on GitHub.
+    final mermaid = _extractFirstMermaidBlock(editorialNote);
+    if (mermaid != null) {
+      buf
+        ..writeln()
+        ..writeln(mermaid);
+    }
+
+    if (findingCount == 0 && verdict.overall == ReviewVerdictOverall.ship) {
+      buf
+        ..writeln()
+        ..writeln('**No open issues found.**');
+    }
+
+    buf
+      ..writeln()
+      ..writeln('_${inlineFooter}_');
+    return buf.toString().trimRight();
+  }
+
+  String? _extractFirstMermaidBlock(String? markdown) {
+    if (markdown == null || markdown.isEmpty) {
+      return null;
+    }
+    final match = RegExp(
+      r'```mermaid[\s\S]*?```',
+      multiLine: true,
+    ).firstMatch(markdown);
+    return match?.group(0)?.trim();
   }
 
   /// The three-axis triage line. Severity always renders (every finding has
@@ -447,17 +562,8 @@ class BuildGitHubReviewUseCase {
         'Minor: ${v.p2Count} · Trivial: ${v.p3Count}';
   }
 
-  String _eventFor(
-    ReviewVerdictOverall overall, {
-    required bool approveOnShip,
-  }) {
-    switch (overall) {
-      case ReviewVerdictOverall.block:
-        return 'REQUEST_CHANGES';
-      case ReviewVerdictOverall.hold:
-        return 'COMMENT';
-      case ReviewVerdictOverall.ship:
-        return approveOnShip ? 'APPROVE' : 'COMMENT';
-    }
-  }
+  String _eventFor(ReviewVerdictOverall overall) => switch (overall) {
+    ReviewVerdictOverall.block => 'REQUEST_CHANGES',
+    ReviewVerdictOverall.hold || ReviewVerdictOverall.ship => 'COMMENT',
+  };
 }

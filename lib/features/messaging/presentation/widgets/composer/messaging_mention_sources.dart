@@ -11,11 +11,14 @@ library;
 
 import 'package:cc_domain/cc_domain.dart' show UserDto, WorkspaceMemberDto;
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
+import 'package:cc_domain/features/documents/domain/entities/document_access.dart'
+    show DocumentSummary;
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/enriched_pull_request.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_harness/slash_command.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/documents/providers/document_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/meetings/providers/meeting_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/composer/messaging_slash_commands.dart';
@@ -30,6 +33,7 @@ import 'package:control_center/features/ticketing/providers/ticketing_providers.
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:control_center/shared/widgets/composer/mention/mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/agent_mention_source.dart';
+import 'package:control_center/shared/widgets/composer/mention/sources/document_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/file_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/meeting_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/pr_mention_source.dart';
@@ -126,6 +130,10 @@ List<MentionSource> buildMessagingMentionSources(
       : ref.watch(meetingsProvider(workspaceId)).value ?? const [];
   final List<RepoPullRequests> prGroups =
       ref.watch(prsByRepoProvider).value?.repos ?? const [];
+  final List<DocumentSummary> docRows = workspaceId == null
+      ? const <DocumentSummary>[]
+      : ref.watch(mentionableDocumentsProvider(workspaceId)).value ??
+            const <DocumentSummary>[];
   final skills = workspaceId == null
       ? const <SkillInfo>[]
       : ref.watch(skillListProvider(workspaceId)).value ?? const <SkillInfo>[];
@@ -145,6 +153,15 @@ List<MentionSource> buildMessagingMentionSources(
       for (final c in spaces) SpaceMentionItem(id: c.id, name: c.name),
     ]),
     if (workspaceId != null) ScratchpadMentionSource(workspaceId: workspaceId),
+    if (docRows.isNotEmpty)
+      DocumentMentionSource([
+        for (final d in docRows)
+          DocumentMentionItem(
+            id: d.document.id,
+            title: d.document.title,
+            kind: d.document.kind.storageName,
+          ),
+      ]),
     ?fileMentionSource,
     if (ticketRows.isNotEmpty)
       TicketMentionSource([
@@ -224,6 +241,12 @@ List<EntityRef> entityRefsFromMentions(List<ResolvedMention> mentions) {
         type: EntityRefType.meeting,
         id: m.payload!['meetingId'] as String,
         label: m.payload?['label'] as String?,
+      ),
+      'document' when m.payload?['documentId'] is String => EntityRef(
+        type: EntityRefType.document,
+        id: m.payload!['documentId'] as String,
+        label: m.payload?['label'] as String?,
+        documentKind: m.payload?['documentKind'] as String?,
       ),
       _ => null,
     };

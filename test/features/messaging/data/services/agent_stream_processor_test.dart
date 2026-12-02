@@ -21,6 +21,7 @@ import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.
     hide ThinkingEvent;
 import 'package:cc_domain/features/dispatch/domain/value_objects/mention_context.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
+import 'package:cc_domain/features/documents/domain/value_objects/mentioned_document_context.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -176,13 +177,8 @@ class _FakeMessagingRepo implements MessagingRepository {
     SpaceKind kind = SpaceKind.topic,
     List<String>? repoIds,
     Map<String, String>? repoBranches,
+    bool isHidden = false,
   }) async => throw UnimplementedError();
-  @override
-  Future<void> setSpaceMode(
-    String workspaceId,
-    String spaceId,
-    Mode mode,
-  ) async {}
   @override
   Future<void> addParticipant(
     String workspaceId,
@@ -361,8 +357,9 @@ class _FakeAgentDispatchService implements AgentDispatchService {
     String? requestedByUserId,
     Map<String, dynamic>? expectedOutputSchema,
     OutputContractMode outputContractMode = OutputContractMode.strict,
-    WakeContext? wakeContext,
+    required WakeContext wakeContext,
     MentionContext? mentionContext,
+    List<MentionedDocumentContext> mentionedDocuments = const [],
     AgentRunRole role = AgentRunRole.main,
     String? parentAgentId,
     int? costCapMicros,

@@ -5196,9 +5196,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get superseded => 'Αντικαταστάθηκε';
 
   @override
-  String get synced => 'Συγχρονίστηκε';
-
-  @override
   String get systemDefault => 'Προεπιλογή συστήματος';
 
   @override
@@ -7633,6 +7630,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get requiredByCodeOwners => 'Απαιτείται από code owners';
 
   @override
+  String get codeOwnerOfFile => 'Είσαι code owner αυτού του αρχείου';
+
+  @override
+  String get prFilterOwnedFilesOnly => 'Μόνο αρχεία όπου είμαι code owner';
+
+  @override
   String reviewedOnBehalfOf(String login) {
     return 'μέσω ⁨$login⁩';
   }
@@ -8703,6 +8706,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get ideCloseTab => 'Κλείσιμο καρτέλας';
 
   @override
+  String get ideReopenClosedTab => 'Επανάνοιγμα κλειστής καρτέλας';
+
+  @override
   String get ideSplitEditor => 'Διαχωρισμός επεξεργαστή';
 
   @override
@@ -9117,6 +9123,12 @@ class AppLocalizationsEl extends AppLocalizations {
   String get folderName => 'Όνομα φακέλου';
 
   @override
+  String get spaceFolderNone => 'Χωρίς φάκελο';
+
+  @override
+  String get spaceFolderField => 'Φάκελος';
+
+  @override
   String get renameSpaceFolder => 'Μετονομασία φακέλου';
 
   @override
@@ -9452,6 +9464,26 @@ class AppLocalizationsEl extends AppLocalizations {
   String removeMemberConfirm(String name) {
     return 'Αφαίρεση του/της $name από αυτόν τον χώρο εργασίας; Χάνει αμέσως την πρόσβαση.';
   }
+
+  @override
+  String removeMemberDocumentsNotice(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ο $name είναι ο μοναδικός κάτοχος $count εγγράφων. Επιλέξτε ποιος θα τα αναλάβει.',
+      one:
+          'Ο $name είναι ο μοναδικός κάτοχος 1 εγγράφου. Επιλέξτε ποιος θα το αναλάβει.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeMemberNewOwnerLabel => 'Νέος κάτοχος';
+
+  @override
+  String get removeMemberCheckFailed =>
+      'Δεν ήταν δυνατός ο έλεγχος των εγγράφων που κατέχει αυτό το μέλος.';
 
   @override
   String get transferOwnershipAction => 'Μεταβίβαση ιδιοκτησίας';
@@ -14869,67 +14901,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get modelSupportsReasoning => 'Υποστηρίζει προσπάθεια συλλογισμού';
-
-  @override
-  String get profileDeliveryMetrics => 'Μετρικές παράδοσης';
-
-  @override
-  String profileMetricsSample(int count) {
-    return 'PR που αναλύθηκαν: $count';
-  }
-
-  @override
-  String get profileMergeRate => 'Ποσοστό συγχώνευσης';
-
-  @override
-  String get profileReviewCoverage => 'Κάλυψη ανασκόπησης';
-
-  @override
-  String get profilePrSize => 'Μέγεθος PR';
-
-  @override
-  String get profileTimeToMerge => 'Χρόνος έως τη συγχώνευση';
-
-  @override
-  String get profileMergeTimeTrend => 'Τάση χρόνου συγχώνευσης';
-
-  @override
-  String get profileWeeklyMedian => 'Εβδομαδιαία διάμεσος, λογαριθμική κλίμακα';
-
-  @override
-  String get profilePrOpeningPattern => 'Ημέρα εβδομάδας × ώρα, τοπική ώρα';
-
-  @override
-  String get profileFirstReview => 'Χρόνος έως την πρώτη ανασκόπηση';
-
-  @override
-  String get profileMetricsTruncated =>
-      'Τα εκατοστημόρια χρησιμοποιούν ένα περιορισμένο δείγμα από τα διαθέσιμα αιτήματα ενσωμάτωσης.';
-
-  @override
-  String profileLinesChanged(String count) {
-    return '$count γραμμές';
-  }
-
-  @override
-  String profileDurationMinutes(int count) {
-    return '$count λεπ';
-  }
-
-  @override
-  String profileDurationHours(int count) {
-    return '$count ώρ';
-  }
-
-  @override
-  String profileDurationDaysHours(int days, int hours) {
-    return '$daysη $hoursώρ';
-  }
-
-  @override
-  String profilePercentiles(String median, String p90) {
-    return 'p50 $median · p90 $p90';
-  }
 
   @override
   String profileTeamMembers(int count) {
@@ -22213,4 +22184,849 @@ class AppLocalizationsEl extends AppLocalizations {
   String planVersionRewind(int version) {
     return 'Επαναφορά στην έκδοση $version';
   }
+
+  @override
+  String get generalSectionWakes => 'Αφυπνίσεις';
+
+  @override
+  String wakeHeaderChip(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count αφυπνίσεις',
+      one: '1 αφύπνιση',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wakeHeaderChipHeld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count σε αναμονή',
+      one: '1 σε αναμονή',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wokeByLabel(String origin) {
+    return 'Αφύπνιση από $origin';
+  }
+
+  @override
+  String turnFindingsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ευρήματα',
+      one: '1 εύρημα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnBugsSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count σφάλματα',
+      one: '1 σφάλμα',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String turnFindingsOpenCount(int count) {
+    return '$count ανοιχτά';
+  }
+
+  @override
+  String findingStatusByActor(String status, String actor) {
+    return '$status από $actor';
+  }
+
+  @override
+  String get documents => 'Έγγραφα';
+
+  @override
+  String get documentsRecent => 'Πρόσφατα';
+
+  @override
+  String get documentsMine => 'Τα έγγραφά μου';
+
+  @override
+  String get documentsSharedWithMe => 'Κοινόχρηστα μαζί μου';
+
+  @override
+  String get documentsRecentlyDeleted => 'Διαγράφηκαν πρόσφατα';
+
+  @override
+  String get documentsViewRecentlyDeleted => 'View recently deleted documents';
+
+  @override
+  String get documentsNewDocument => 'Νέο έγγραφο';
+
+  @override
+  String get documentsNewCanvas => 'Νέος καμβάς';
+
+  @override
+  String get documentsSearchHint => 'Search documents…';
+
+  @override
+  String get documentsEmptyTitle => 'No documents yet';
+
+  @override
+  String get documentsEmptySubtitle =>
+      'Create a text document or canvas board, or ask an agent to draft one for you.';
+
+  @override
+  String get documentsEmptyTrash => 'No recently deleted documents';
+
+  @override
+  String get documentsPinned => 'Καρφιτσωμένα';
+
+  @override
+  String get documentsKindText => 'Κείμενο';
+
+  @override
+  String get documentsKindCanvas => 'Καμβάς';
+
+  @override
+  String get documentsSubpages => 'Pages';
+
+  @override
+  String get documentsAddPage => 'Add page';
+
+  @override
+  String get documentsUntitled => 'New document';
+
+  @override
+  String get documentsUntitledCanvas => 'New canvas';
+
+  @override
+  String get documentsSharedBadge => 'Shared';
+
+  @override
+  String get documentsWorkspaceSharedBadge => 'Workspace';
+
+  @override
+  String documentsChildCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pages',
+      one: '1 page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get documentMoveTo => 'Move to';
+
+  @override
+  String get documentSetParent => 'Set parent document';
+
+  @override
+  String get documentRemoveParent => 'Remove from parent document';
+
+  @override
+  String get documentAddSubpage => 'Add document page';
+
+  @override
+  String get documentRename => 'Rename…';
+
+  @override
+  String get documentDuplicate => 'Duplicate';
+
+  @override
+  String get documentShare => 'Κοινοποίηση';
+
+  @override
+  String get documentShareMenu => 'Share…';
+
+  @override
+  String get documentCopyLink => 'Copy link';
+
+  @override
+  String get documentCopyMarkdown => 'Copy source';
+
+  @override
+  String get documentPinToDocuments => 'Pin to Documents';
+
+  @override
+  String get documentUnpinFromDocuments => 'Unpin from Documents';
+
+  @override
+  String get documentFavorite => 'Favorite';
+
+  @override
+  String get documentUnfavorite => 'Remove favorite';
+
+  @override
+  String get documentShowHistory => 'Show document history';
+
+  @override
+  String get documentShowAuthorNames => 'Show author names';
+
+  @override
+  String get documentDownload => 'Download';
+
+  @override
+  String get documentDownloadMarkdown => 'Download Markdown (.md)';
+
+  @override
+  String get documentDownloadMarkdraw => 'Download Markdraw (.markdraw)';
+
+  @override
+  String get documentDownloadPng => 'Export PNG (.png)';
+
+  @override
+  String get documentDownloadSvg => 'Export SVG (.svg)';
+
+  @override
+  String get documentDownloadPdf => 'Export PDF (.pdf)';
+
+  @override
+  String get documentDelete => 'Διαγραφή';
+
+  @override
+  String get documentRestore => 'Επαναφορά';
+
+  @override
+  String get documentDeletePermanently => 'Delete permanently';
+
+  @override
+  String get documentDeleteConfirmTitle => 'Delete document permanently?';
+
+  @override
+  String documentDeleteConfirmBody(String title) {
+    return 'This permanently deletes \"$title\" and its revision history.';
+  }
+
+  @override
+  String get documentEditorEdit => 'Επεξεργασία';
+
+  @override
+  String get documentEditorSplit => 'Διαίρεση';
+
+  @override
+  String get documentEditorPreview => 'Προεπισκόπηση';
+
+  @override
+  String get documentSaving => 'Αποθήκευση…';
+
+  @override
+  String get documentSaved => 'Αποθηκεύτηκε';
+
+  @override
+  String get documentUnsaved => 'Unsaved';
+
+  @override
+  String get documentReadOnly => 'Read-only';
+
+  @override
+  String get documentStartWriting => 'Start writing…';
+
+  @override
+  String get documentInsertImage => 'Insert image';
+
+  @override
+  String get documentZoomToFit => 'Zoom to fit';
+
+  @override
+  String get documentImportImage => 'Import image';
+
+  @override
+  String get documentCanvasToolSelect => 'Επιλογή';
+
+  @override
+  String get documentCanvasToolHand => 'Χέρι';
+
+  @override
+  String get documentCanvasToolDraw => 'Σχέδιο';
+
+  @override
+  String get documentCanvasToolEraser => 'Γόμα';
+
+  @override
+  String get documentCanvasToolArrow => 'Βέλος';
+
+  @override
+  String get documentCanvasToolText => 'Κείμενο';
+
+  @override
+  String get documentCanvasToolRectangle => 'Ορθογώνιο';
+
+  @override
+  String get documentCanvasToolEllipse => 'Έλλειψη';
+
+  @override
+  String get documentCanvasToolDiamond => 'Ρόμβος';
+
+  @override
+  String get documentCanvasToolLine => 'Γραμμή';
+
+  @override
+  String get documentCanvasToolLaser => 'Δείκτης λέιζερ';
+
+  @override
+  String get documentCanvasToolLock =>
+      'Διατήρηση ενεργού εργαλείου μετά το σχέδιο';
+
+  @override
+  String get documentCanvasMoreTools => 'Περισσότερα εργαλεία';
+
+  @override
+  String get documentCanvasMoreActions => 'Περισσότερες ενέργειες';
+
+  @override
+  String get documentCanvasStyle => 'Στυλ';
+
+  @override
+  String get documentCanvasOrder => 'Σειρά';
+
+  @override
+  String get documentCanvasBringToFront => 'Μεταφορά μπροστά';
+
+  @override
+  String get documentCanvasBringForward => 'Μεταφορά μία θέση μπροστά';
+
+  @override
+  String get documentCanvasSendBackward => 'Μεταφορά μία θέση πίσω';
+
+  @override
+  String get documentCanvasSendToBack => 'Μεταφορά πίσω';
+
+  @override
+  String get documentCanvasAlign => 'Στοίχιση';
+
+  @override
+  String get documentCanvasAlignLeft => 'Στοίχιση αριστερά';
+
+  @override
+  String get documentCanvasAlignCenterHorizontal => 'Οριζόντιο κέντρο';
+
+  @override
+  String get documentCanvasAlignRight => 'Στοίχιση δεξιά';
+
+  @override
+  String get documentCanvasAlignTop => 'Στοίχιση επάνω';
+
+  @override
+  String get documentCanvasAlignCenterVertical => 'Κατακόρυφο κέντρο';
+
+  @override
+  String get documentCanvasAlignBottom => 'Στοίχιση κάτω';
+
+  @override
+  String get documentCanvasDistributeHorizontal => 'Οριζόντια κατανομή';
+
+  @override
+  String get documentCanvasDistributeVertical => 'Κατακόρυφη κατανομή';
+
+  @override
+  String get documentCanvasGroup => 'Ομαδοποίηση';
+
+  @override
+  String get documentCanvasUngroup => 'Κατάργηση ομαδοποίησης';
+
+  @override
+  String get documentCanvasLink => 'Σύνδεσμος';
+
+  @override
+  String get documentCanvasEditPoints => 'Επεξεργασία σημείων';
+
+  @override
+  String get documentCanvasLock => 'Κλείδωμα';
+
+  @override
+  String get documentCanvasUnlock => 'Ξεκλείδωμα';
+
+  @override
+  String get documentCanvasStrokeColor => 'Χρώμα γραμμής';
+
+  @override
+  String get documentCanvasBackgroundColor => 'Χρώμα φόντου';
+
+  @override
+  String get documentCanvasColorTransparent => 'Διαφανές';
+
+  @override
+  String get documentCanvasOpacity => 'Αδιαφάνεια';
+
+  @override
+  String get documentCanvasFill => 'Γέμισμα';
+
+  @override
+  String get documentCanvasSolid => 'Συμπαγής';
+
+  @override
+  String get documentCanvasFillHachure => 'Γραμμοσκίαση';
+
+  @override
+  String get documentCanvasFillCrossHatch => 'Διασταυρούμενη γραμμοσκίαση';
+
+  @override
+  String get documentCanvasFillZigzag => 'Ζιγκ-ζαγκ';
+
+  @override
+  String get documentCanvasStrokeWidth => 'Πάχος γραμμής';
+
+  @override
+  String get documentCanvasWidthThin => 'Λεπτή';
+
+  @override
+  String get documentCanvasWidthMedium => 'Μεσαία';
+
+  @override
+  String get documentCanvasWidthBold => 'Παχιά';
+
+  @override
+  String get documentCanvasWidthExtraBold => 'Πολύ παχιά';
+
+  @override
+  String get documentCanvasStrokeStyle => 'Στυλ γραμμής';
+
+  @override
+  String get documentCanvasStrokeDashed => 'Διακεκομμένη';
+
+  @override
+  String get documentCanvasStrokeDotted => 'Εστιγμένη';
+
+  @override
+  String get documentCanvasSloppiness => 'Χειρογραφία';
+
+  @override
+  String get documentCanvasSloppinessArchitect => 'Αρχιτέκτονας';
+
+  @override
+  String get documentCanvasSloppinessArtist => 'Καλλιτέχνης';
+
+  @override
+  String get documentCanvasSloppinessCartoonist => 'Σκιτσογράφος';
+
+  @override
+  String get documentCanvasEdges => 'Γωνίες';
+
+  @override
+  String get documentCanvasSharp => 'Αιχμηρές';
+
+  @override
+  String get documentCanvasRound => 'Στρογγυλές';
+
+  @override
+  String get documentCanvasBreakPolygon => 'Άνοιγμα πολυγώνου';
+
+  @override
+  String get documentCanvasArrowType => 'Τύπος βέλους';
+
+  @override
+  String get documentCanvasArrowSharpElbow => 'Αιχμηρός αγκώνας';
+
+  @override
+  String get documentCanvasArrowRoundElbow => 'Στρογγυλός αγκώνας';
+
+  @override
+  String get documentCanvasArrowheadStart => 'Αρχική άκρη βέλους';
+
+  @override
+  String get documentCanvasArrowheadEnd => 'Τελική άκρη βέλους';
+
+  @override
+  String get documentCanvasArrowheadNone => 'Καμία';
+
+  @override
+  String get documentCanvasArrowheadBar => 'Ράβδος';
+
+  @override
+  String get documentCanvasArrowheadDot => 'Κουκκίδα';
+
+  @override
+  String get documentCanvasArrowheadTriangle => 'Τρίγωνο';
+
+  @override
+  String get documentCanvasArrowheadTriangleOutline => 'Τρίγωνο περίγραμμα';
+
+  @override
+  String get documentCanvasArrowheadCircle => 'Κύκλος';
+
+  @override
+  String get documentCanvasArrowheadCircleOutline => 'Κύκλος περίγραμμα';
+
+  @override
+  String get documentCanvasArrowheadDiamondOutline => 'Ρόμβος περίγραμμα';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOne => 'Πόδι κόρακα: ένα';
+
+  @override
+  String get documentCanvasArrowheadCrowfootMany => 'Πόδι κόρακα: πολλά';
+
+  @override
+  String get documentCanvasArrowheadCrowfootOneOrMany =>
+      'Πόδι κόρακα: ένα ή πολλά';
+
+  @override
+  String get documentCanvasFont => 'Γραμματοσειρά';
+
+  @override
+  String get documentCanvasFontHandDrawn => 'Χειρόγραφη';
+
+  @override
+  String get documentCanvasFontNormal => 'Κανονική';
+
+  @override
+  String get documentCanvasFontCode => 'Κώδικας';
+
+  @override
+  String get documentCanvasFontSize => 'Μέγεθος γραμματοσειράς';
+
+  @override
+  String get documentCanvasSizeSmall => 'Μικρό';
+
+  @override
+  String get documentCanvasSizeMedium => 'Μεσαίο';
+
+  @override
+  String get documentCanvasSizeLarge => 'Μεγάλο';
+
+  @override
+  String get documentCanvasSizeExtraLarge => 'Πολύ μεγάλο';
+
+  @override
+  String get documentCanvasTextAlign => 'Στοίχιση κειμένου';
+
+  @override
+  String get documentCanvasTextAlignCenter => 'Στοίχιση στο κέντρο';
+
+  @override
+  String get documentCanvasTextAlignMiddle => 'Στοίχιση στη μέση';
+
+  @override
+  String get documentCanvasLinkToElement => 'Σύνδεση με στοιχείο';
+
+  @override
+  String get documentCanvasLinkPickElement =>
+      'Κάντε κλικ σε ένα στοιχείο για σύνδεση';
+
+  @override
+  String get documentCanvasLinkedElement => 'Άλλο στοιχείο σε αυτόν τον καμβά';
+
+  @override
+  String get documentCanvasLinkEdit => 'Επεξεργασία συνδέσμου';
+
+  @override
+  String get documentCanvasLinkRemove => 'Αφαίρεση συνδέσμου';
+
+  @override
+  String get documentCanvasFindHint => 'Αναζήτηση στον καμβά';
+
+  @override
+  String documentCanvasFindCount(int current, int total) {
+    return '$current από $total';
+  }
+
+  @override
+  String get documentCanvasFindNoResults => 'Δεν υπάρχουν αποτελέσματα';
+
+  @override
+  String get documentCanvasFindPrevious => 'Προηγούμενο αποτέλεσμα';
+
+  @override
+  String get documentCanvasFindNext => 'Επόμενο αποτέλεσμα';
+
+  @override
+  String get documentCanvasMinimap => 'Minimap';
+
+  @override
+  String get documentCanvasMinimapShow => 'Εμφάνιση minimap';
+
+  @override
+  String get documentCanvasMinimapHide => 'Απόκρυψη minimap';
+
+  @override
+  String get documentCanvasExitZenMode => 'Έξοδος από τη λειτουργία zen';
+
+  @override
+  String get documentCopied => 'Copied to clipboard';
+
+  @override
+  String get documentFormatBold => 'Bold';
+
+  @override
+  String get documentFormatItalic => 'Italic';
+
+  @override
+  String get documentFormatCode => 'Inline code';
+
+  @override
+  String get documentFormatHeading => 'Heading';
+
+  @override
+  String get documentFormatBulletList => 'Bullet list';
+
+  @override
+  String get documentFormatNumberedList => 'Numbered list';
+
+  @override
+  String get documentFormatChecklist => 'Checklist';
+
+  @override
+  String get documentFormatQuote => 'Blockquote';
+
+  @override
+  String get documentFormatCodeBlock => 'Code block';
+
+  @override
+  String get documentFormatTable => 'Table';
+
+  @override
+  String get documentFormatLink => 'Link';
+
+  @override
+  String get documentFormatDivider => 'Divider';
+
+  @override
+  String get documentIconsTab => 'Icons';
+
+  @override
+  String get documentEmojisTab => 'Emojis';
+
+  @override
+  String get documentSearchIcons => 'Search icons…';
+
+  @override
+  String get documentRemoveIcon => 'Reset icon';
+
+  @override
+  String documentShareTitle(String title) {
+    return 'Share \"$title\"';
+  }
+
+  @override
+  String get documentShareSubtitle =>
+      'Private by default. Only people, agents, teams, or workspace groups granted below can open this document.';
+
+  @override
+  String get documentRoleOwner => 'Κάτοχος';
+
+  @override
+  String get documentRoleEditor => 'Συντάκτης';
+
+  @override
+  String get documentRoleViewer => 'Αναγνώστης';
+
+  @override
+  String get documentShareWithWorkspace => 'Workspace members';
+
+  @override
+  String get documentShareWorkspaceDesc =>
+      'Allow everyone in this workspace to access';
+
+  @override
+  String get documentShareAddAccess => 'Add access';
+
+  @override
+  String get documentShareSelectSubject => 'Select person, agent, or team';
+
+  @override
+  String get documentSharePeopleGroup => 'People';
+
+  @override
+  String get documentShareAgentsGroup => 'Agents';
+
+  @override
+  String get documentShareTeamsGroup => 'Teams';
+
+  @override
+  String documentShareInheritedFrom(String parentTitle) {
+    return 'Inherited from $parentTitle';
+  }
+
+  @override
+  String get documentShareRevoke => 'Revoke access';
+
+  @override
+  String get documentShareAccessList => 'Who has access';
+
+  @override
+  String get documentShareNoAccess => 'Private to you';
+
+  @override
+  String get documentMoveTitle => 'Move document';
+
+  @override
+  String get documentMoveRoot => 'My documents (top level)';
+
+  @override
+  String get documentHistoryTitle => 'Document history';
+
+  @override
+  String get documentHistoryEmpty => 'No revisions recorded yet.';
+
+  @override
+  String get documentHistoryRestore => 'Restore revision';
+
+  @override
+  String documentHistoryRevision(int number) {
+    return 'Revision $number';
+  }
+
+  @override
+  String documentAuthorCreated(String author) {
+    return 'Created by $author';
+  }
+
+  @override
+  String documentUpdatedBy(String author) {
+    return 'Updated by $author';
+  }
+
+  @override
+  String get documentPermissionDenied =>
+      'You do not have permission to perform this action on the document.';
+
+  @override
+  String get documentNotFound => 'Document not found or access was removed.';
+
+  @override
+  String get documentConflictMessage =>
+      'Αυτό το έγγραφο άλλαξε κάπου αλλού ενώ το επεξεργαζόσασταν. Επιλέξτε ποια έκδοση θα κρατήσετε.';
+
+  @override
+  String get documentConflictKeepMine => 'Διατήρηση της έκδοσής μου';
+
+  @override
+  String get documentConflictLoadLatest => 'Φόρτωση της τελευταίας έκδοσης';
+
+  @override
+  String get documentSaveFailed => 'Δεν αποθηκεύτηκε';
+
+  @override
+  String documentBlockHeading(int level) {
+    return 'Επικεφαλίδα $level';
+  }
+
+  @override
+  String get documentBlockCallout => 'Επισήμανση';
+
+  @override
+  String get documentImagesFileType => 'Εικόνες';
+
+  @override
+  String get documentIconFileText => 'Έγγραφο';
+
+  @override
+  String get documentIconWorkflow => 'Ροή';
+
+  @override
+  String get documentIconRocket => 'Εκκίνηση';
+
+  @override
+  String get documentIconLayers => 'Αρχιτεκτονική';
+
+  @override
+  String get documentIconCode => 'Κώδικας';
+
+  @override
+  String get documentIconTerminal => 'Τερματικό';
+
+  @override
+  String get documentIconCpu => 'Υπολογισμός';
+
+  @override
+  String get documentIconNetwork => 'Δίκτυο';
+
+  @override
+  String get documentIconBug => 'Σφάλμα';
+
+  @override
+  String get documentIconShield => 'Ασφάλεια';
+
+  @override
+  String get documentIconKeyRound => 'Κλειδιά';
+
+  @override
+  String get documentIconCompass => 'Οδικός χάρτης';
+
+  @override
+  String get documentIconBookMarked => 'Εγχειρίδιο';
+
+  @override
+  String get documentIconNotebookText => 'Σημειώσεις';
+
+  @override
+  String get documentIconLightbulb => 'Ιδέα';
+
+  @override
+  String get documentIconSparkles => 'AI';
+
+  @override
+  String get documentIconBot => 'Πράκτορας';
+
+  @override
+  String get documentIconTarget => 'Στόχος';
+
+  @override
+  String get documentIconFlag => 'Ορόσημο';
+
+  @override
+  String get documentIconFlame => 'Δημοφιλές';
+
+  @override
+  String get documentIconTrophy => 'Επίτευγμα';
+
+  @override
+  String get documentIconUsers => 'Ομάδα';
+
+  @override
+  String get documentIconFolder => 'Φάκελος';
+
+  @override
+  String get documentIconGlobe => 'Δημόσιο';
+
+  @override
+  String get triggerEventReviewBecameStale => 'Η αναθεώρηση παλιώθηκε';
+
+  @override
+  String get triggerReviewBecameStaleHelp =>
+      'Νέα commits ακύρωσαν μια ενεργή αναθεώρηση PR.';
+
+  @override
+  String get reviewSeverityCritical => 'Κρίσιμο';
+
+  @override
+  String get reviewSeverityMajor => 'Σημαντικό';
+
+  @override
+  String get reviewSeverityMinor => 'Μικρό';
+
+  @override
+  String get reviewSeverityTrivial => 'Ασήμαντο';
+
+  @override
+  String get reviewSeverityInfo => 'Πληροφορία';
+
+  @override
+  String get reviewVerdictShip => 'Έγκριση';
+
+  @override
+  String get reviewVerdictHold => 'Αναμονή';
+
+  @override
+  String get reviewVerdictBlock => 'Αποκλεισμός';
+
+  @override
+  String get reviewSuggestedChange => 'Προτεινόμενη αλλαγή';
+
+  @override
+  String get reviewFilters => 'Φίλτρα';
+
+  @override
+  String get reviewClearFilters => 'Εκκαθάριση';
+
+  @override
+  String get reviewFindingReply => 'Απάντηση';
 }

@@ -2,7 +2,7 @@
 title: Czatuj z agentem
 description: Utwórz przestrzeń z agentem, zleć mu pracę, steruj nim w trakcie uruchomienia i zatrzymaj go.
 slug: pl-PL/podrecznik/poradniki/czat-z-agentem
-sourceHash: 3e899c417e120a7cc741e802d577d0182210115b
+sourceHash: a5a0a97249e32b174f91931b8d475a498d4bae7a
 ---
 
 W tym poradniku pokazano, jak pracować z agentem w przestrzeni.
@@ -127,7 +127,7 @@ zachowanie rozmowy:
 
 | Polecenie      | Co robi                                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `/plan`        | Przełącza przestrzeń w tryb planu. Samo `/plan` tylko uzbraja tryb; `/plan <request>` uzbraja go i wysyła resztę jako Twoją wiadomość |
+| `/plan`        | Przełącza rozmowę w tryb planu. Samo `/plan` tylko uzbraja tryb; `/plan <request>` uzbraja go i wysyła resztę jako Twoją wiadomość |
 | `/goal <text>` | Rozpoczyna trwały cel, nad którym agent pracuje, aż zostanie zweryfikowany jako gotowy ([Realizuj cel](/pl-PL/podrecznik/poradniki/realizuj-cel/)) |
 | `/loop <text>` | Wybudza agenta z podanym tekstem od czasu do czasu, co interwał albo we własnym tempie ([Harmonogramy i wybudzenia](/pl-PL/podrecznik/poradniki/harmonogramy-i-wybudzenia/)) |
 | `/schedule <when> <text>` | Wybudza agenta później, raz albo cyklicznie według crona |
@@ -157,12 +157,12 @@ repozytorium, nazywając go.
 `/compact` i `/todo` są przechwytywane przez klienta i nigdy nie są zapisywane
 jako wiadomości — wiersz `/compact` w transkrypcie przesunąłby punkt odcięcia
 następnej kompakcji o jedną turę wstecz. `/plan` przełącza zapisany tryb
-przestrzeni, zamiast podróżować jako tekst. Żadne z tej trójki nie jest więc
+rozmowy, zamiast podróżować jako tekst. Żadne z tej trójki nie jest więc
 „wiadomością wysyłaną agentowi”; nie oczekuj, że zobaczysz je w historii.
 
 ## Najpierw poproś o plan
 
-Przed złożoną zmianą przełącz przestrzeń w tryb planu za pomocą `/plan`, listy
+Przed złożoną zmianą przełącz rozmowę w tryb planu za pomocą `/plan`, listy
 trybów na pasku narzędzi kompozytora albo Shift+Tab. Agent prowadzi wtedy badania
 tylko do odczytu i dostarcza typowany plan, który zatwierdzasz, zanim zacznie się
 jakakolwiek praca. Zob.

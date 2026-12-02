@@ -440,7 +440,7 @@ class RepoDto {
 }
 
 /// Space wire DTO: `{id, name, workspace_id, provisioning_status, kind,
-/// mode?, pipeline_run_id?, created_at?, updated_at?}`.
+/// pipeline_run_id?, created_at?, updated_at?}`.
 class SpaceDto {
   SpaceDto({
     required this.id,
@@ -448,19 +448,18 @@ class SpaceDto {
     required this.workspaceId,
     required this.provisioningStatus,
     required this.kind,
-    this.mode,
     this.provisioningStep,
     this.pipelineRunId,
     this.createdAt,
     this.updatedAt,
     this.archivedAt,
+    this.isHidden = false,
   });
 
   factory SpaceDto.fromJson(Map<String, dynamic> json) => SpaceDto(
     id: json['id'] as String,
     name: json['name'] as String? ?? '',
     workspaceId: json['workspace_id'] as String? ?? '',
-    mode: json['mode'] as String?,
     provisioningStatus: json['provisioning_status'] as String,
     provisioningStep: json['provisioning_step'] as String?,
     pipelineRunId: json['pipeline_run_id'] as String?,
@@ -474,14 +473,12 @@ class SpaceDto {
     archivedAt: json['archived_at'] is String
         ? DateTime.tryParse(json['archived_at'] as String)
         : null,
+    isHidden: json['is_hidden'] as bool? ?? false,
   );
 
   final String id;
   final String name;
   final String workspaceId;
-
-  /// Conversation mode (`Mode.toDbValue()` string); null ⇒ default.
-  final String? mode;
 
   /// Provisioning status (`SpaceProvisioningStatus.toDbValue()` string).
   final String provisioningStatus;
@@ -503,11 +500,13 @@ class SpaceDto {
   /// Soft-archive stamp (`Space.archivedAt`); null ⇒ active.
   final DateTime? archivedAt;
 
+  /// Whether this space is permanently hidden from user-facing space lists.
+  final bool isHidden;
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
     'workspace_id': workspaceId,
-    if (mode != null) 'mode': mode,
     'provisioning_status': provisioningStatus,
     if (provisioningStep != null) 'provisioning_step': provisioningStep,
     if (pipelineRunId != null) 'pipeline_run_id': pipelineRunId,
@@ -515,6 +514,7 @@ class SpaceDto {
     if (createdAt != null) 'created_at': createdAt!.toIso8601String(),
     if (updatedAt != null) 'updated_at': updatedAt!.toIso8601String(),
     if (archivedAt != null) 'archived_at': archivedAt!.toIso8601String(),
+    if (isHidden) 'is_hidden': true,
   };
 }
 
@@ -1165,6 +1165,7 @@ class ReviewSpaceAssociationDto {
     required this.status,
     this.createdAt,
     this.updatedAt,
+    this.summaryCommentId,
   });
 
   factory ReviewSpaceAssociationDto.fromJson(Map<String, dynamic> json) =>
@@ -1178,6 +1179,7 @@ class ReviewSpaceAssociationDto {
         status: json['status'] as String? ?? '',
         createdAt: json['created_at'] as String?,
         updatedAt: json['updated_at'] as String?,
+        summaryCommentId: (json['summary_comment_id'] as num?)?.toInt(),
       );
 
   final String id;
@@ -1191,6 +1193,7 @@ class ReviewSpaceAssociationDto {
   /// ISO-8601 timestamps, when the host includes them.
   final String? createdAt;
   final String? updatedAt;
+  final int? summaryCommentId;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -1202,6 +1205,7 @@ class ReviewSpaceAssociationDto {
     'status': status,
     'created_at': ?createdAt,
     'updated_at': ?updatedAt,
+    if (summaryCommentId != null) 'summary_comment_id': summaryCommentId,
   };
 }
 

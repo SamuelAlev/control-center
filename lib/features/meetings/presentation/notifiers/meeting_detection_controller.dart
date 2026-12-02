@@ -93,12 +93,15 @@ class MeetingDetectionController extends Notifier<MeetingDetectionUiState> {
 
   Future<void> _tick() async {
     final machine = _machine;
-    if (machine == null) {
+    if (machine == null || !ref.mounted) {
       return;
     }
     final now = DateTime.now();
     final collector = ref.read(meetingSignalCollectorProvider);
     final signals = await collector.sample(now);
+    if (!ref.mounted || _machine != machine) {
+      return;
+    }
     // While recording, ongoing transcription is itself proof the meeting is
     // live — fold it in so the no-signal auto-stop gap only opens once speech
     // has genuinely stopped, not just because no external collector matched
@@ -109,6 +112,9 @@ class MeetingDetectionController extends Notifier<MeetingDetectionUiState> {
       now: now,
     );
     final action = machine.update(candidate: candidate, now: now);
+    if (!ref.mounted) {
+      return;
+    }
     switch (action) {
       case MeetingDetectionAction.showPrompt:
         state = MeetingDetectionUiState(candidate: candidate, showPrompt: true);
@@ -144,18 +150,27 @@ class MeetingDetectionController extends Notifier<MeetingDetectionUiState> {
 
   /// The user accepted the prompt — a recording is starting.
   void accept() {
+    if (!ref.mounted) {
+      return;
+    }
     _machine?.accept();
     state = MeetingDetectionUiState.idle;
   }
 
   /// The user dismissed the prompt — suppress this candidate until it clears.
   void dismiss() {
+    if (!ref.mounted) {
+      return;
+    }
     _machine?.dismiss(state.candidate?.label);
     state = MeetingDetectionUiState.idle;
   }
 
   /// Acknowledge the auto-stop suggestion (whether or not the user stopped).
   void clearAutoStop() {
+    if (!ref.mounted) {
+      return;
+    }
     state = state.copyWith(suggestAutoStop: false);
   }
 }

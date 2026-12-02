@@ -2,6 +2,7 @@
 // physical clip alignments after mirroring horizontal split order for RTL.
 import 'dart:math' as math;
 
+import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/shared/editor/editor_layout_node.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -9,8 +10,23 @@ import 'package:flutter/widgets.dart';
 /// Minimum extent along the split axis for a pane in an editor workspace.
 const double kEditorMinPaneExtent = 120;
 
-/// Hit-target thickness centered on each split seam.
+/// Hit-target thickness on each split seam.
 const double kEditorDividerHitSize = 8;
+
+/// Thickness of the hairline drawn on each split seam.
+const double kEditorDividerThickness = 1;
+
+/// Where a divider's hit area begins along the split axis for a seam at
+/// [seam]. The hit area reaches only [CcResizableDivider.startOverlap] back
+/// over the pane before the seam, so that pane's trailing scrollbar stays
+/// reachable; under RTL the pane before the seam is on the right.
+double _dividerHitStart(double seam, double hitSize, {required bool isRtl}) {
+  final overlap = CcResizableDivider.startOverlap(
+    thickness: kEditorDividerThickness,
+    hitSize: hitSize,
+  );
+  return isRtl ? seam - (hitSize - overlap) : seam - overlap;
+}
 
 /// Placement metadata for one draggable divider seam between two siblings of
 /// an [EditorSplitNode].
@@ -171,14 +187,14 @@ EditorWorkspaceLayout solveEditorWorkspaceLayout(
       final seam = seams[i];
       final hitRect = isHorizontal
           ? Rect.fromLTWH(
-              seam - dividerHitSize / 2,
+              _dividerHitStart(seam, dividerHitSize, isRtl: isRtl),
               rect.top,
               dividerHitSize,
               rect.height,
             )
           : Rect.fromLTWH(
               rect.left,
-              seam - dividerHitSize / 2,
+              _dividerHitStart(seam, dividerHitSize, isRtl: false),
               rect.width,
               dividerHitSize,
             );
@@ -287,7 +303,7 @@ List<EditorDividerPlacement> computeAnimatedDividers(
       if (isHorizontal) {
         seam = isRtl ? (a.left + b.right) / 2 : (a.right + b.left) / 2;
         hitRect = Rect.fromLTWH(
-          seam - dividerHitSize / 2,
+          _dividerHitStart(seam, dividerHitSize, isRtl: isRtl),
           union.top,
           dividerHitSize,
           union.height,
@@ -296,7 +312,7 @@ List<EditorDividerPlacement> computeAnimatedDividers(
         seam = (a.bottom + b.top) / 2;
         hitRect = Rect.fromLTWH(
           union.left,
-          seam - dividerHitSize / 2,
+          _dividerHitStart(seam, dividerHitSize, isRtl: false),
           union.width,
           dividerHitSize,
         );

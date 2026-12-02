@@ -1185,4 +1185,174 @@ void main() {
       expect(await _readPending(dbs, 'run-1'), isNull);
     });
   });
+
+  group('extended bot commands', () {
+    test('parseCommand recognizes fullReview, remember, ignore, resolve, summary, and fix', () {
+      expect(
+        GitHubPrConversationBridge.parseCommand('full review'),
+        GitHubBotCommand.fullReview,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('review full'),
+        GitHubBotCommand.fullReview,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('re-review full'),
+        GitHubBotCommand.fullReview,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('remember always validate input'),
+        GitHubBotCommand.remember,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('ignore intentional fallback'),
+        GitHubBotCommand.ignore,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('resolve'),
+        GitHubBotCommand.resolve,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('summary'),
+        GitHubBotCommand.summary,
+      );
+      expect(
+        GitHubPrConversationBridge.parseCommand('fix this null check'),
+        GitHubBotCommand.fix,
+      );
+    });
+
+    test('dispatches fullReview, remember, ignore, resolve, summary, and fix callbacks', () async {
+      final fullReviews = <int>[];
+      final rememberedRules = <String>[];
+      final ignoredFindings = <({int id, String reason})>[];
+      final resolvedThreads = <int>[];
+      final refreshedSummaries = <int>[];
+
+      final cmdBridge = GitHubPrConversationBridge(
+        gatewayFor: (_) => gateway,
+        loginDirectory: directory,
+        messaging: messaging,
+        messagingRepository: messagingRepository,
+        pendingReplies: DaoPendingPrReplyRepository(dbs),
+        startReview:
+            ({
+              required workspaceId,
+              required owner,
+              required repo,
+              required prNumber,
+              required userId,
+            }) async => {'status': 'started', 'space_id': _spaceId},
+        startFullReview:
+            ({
+              required workspaceId,
+              required owner,
+              required repo,
+              required prNumber,
+              required userId,
+            }) async {
+              fullReviews.add(prNumber);
+              return {'status': 'started', 'space_id': _spaceId};
+            },
+        onRememberRule:
+            ({
+              required workspaceId,
+              required owner,
+              required repo,
+              required rule,
+              required userId,
+            }) async {
+              rememberedRules.add(rule);
+              return 'Saved rule.';
+            },
+        onIgnoreFinding:
+            ({
+              required workspaceId,
+              required owner,
+              required repo,
+              required prNumber,
+              required comment,
+              required reason,
+              required userId,
+            }) async {
+              ignoredFindings.add((id: comment.id, reason: reason));
+              return 'Ignored finding.';
+            },
+        onResolveThread:
+            ({
+              required workspaceId,
+              required owner,
+              required repo,
+              required prNumber,
+              required comment,
+              required userId,
+            }) async {
+              resolvedThreads.add(comment.id);
+              return 'Resolved thread.';
+            },
+        onRefreshSummary:
+            ({
+              required workspaceId,
+              required owner,
+              required repo,
+              required prNumber,
+              required userId,
+            }) async {
+              refreshedSummaries.add(prNumber);
+              return 'Refreshed summary.';
+            },
+        ensureSpace:
+            ({
+              required workspaceId,
+              required repoFullName,
+              required prNumber,
+              required title,
+            }) async => _spaceId,
+        defaultAnswerer: (workspaceId) async => 'agent-ceo',
+        eventBus: eventBus,
+        onWarning: warnings.add,
+      )..start();
+      addTearDown(cmdBridge.stop);
+
+      Future<void> send(InboundGitHubPrComment c) =>
+          cmdBridge.handleInboundComment(
+            workspaceId: _workspaceId,
+            owner: 'acme',
+            repo: 'app',
+            prNumber: 7,
+            prTitle: 'T',
+            comment: c,
+          );
+
+      await send(_issueComment(101, '@usectrl full review'));
+      await send(_issueComment(102, '@usectrl remember check dispose order'));
+      await send(_reviewComment(103, '@usectrl ignore false positive'));
+      await send(_reviewComment(104, '@usectrl resolve'));
+      await send(_issueComment(105, '@usectrl summary'));
+      await send(_reviewComment(106, '@usectrl fix add null guard'));
+
+      expect(fullReviews, [7]);
+      expect(rememberedRules, ['check dispose order']);
+      expect(ignoredFindings, [(id: 103, reason: 'false positive')]);
+      expect(resolvedThreads, [104]);
+      expect(refreshedSummaries, [7]);
+      expect(
+        gateway.conversationComments.map((c) => c.body),
+        containsAll([
+          contains('Saved rule.'),
+          contains('Refreshed summary.'),
+        ]),
+      );
+      expect(
+        gateway.reviewReplies.firstWhere((r) => r.parentId == 103).body,
+        contains('Ignored finding.'),
+      );
+      expect(
+        gateway.reviewReplies.firstWhere((r) => r.parentId == 104).body,
+        contains('Resolved thread.'),
+      );
+      // `fix` dispatches a conversational agent run in the PR space.
+      expect(messaging.dispatches.single.prompt, contains('add null guard'));
+    });
+  });
 }

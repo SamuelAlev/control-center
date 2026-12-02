@@ -2,7 +2,7 @@
 title: Az ügynökindítás életciklusa
 description: Mi történik egy üzenet megérkezésétől egy futtatási napló lezárásáig — a prompt összeállítása, a worktree-k, az identitás, mi korlátoz egy futtatást, és hogyan rögzítjük annak kimenetelét őszintén.
 slug: hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa
-sourceHash: 07c46e22e30f1a10e64b7fb949c78bdae9747efa
+sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
 ---
 
 ## Mi az indítás
@@ -50,7 +50,7 @@ A prompt rétegekben épül fel, mindegyik egy címkézett szakasz:
 A rétegzett prompt egy kontextusblokkal kezdődik, ezért nem perjellel indul. A parancsok a felhasználó üzenetéből szó szerint kerülnek feldolgozásra, majd kivágódnak a rétegzett prompt végéből, így minden kontextusréteg megmarad.
 :::
 
-A parancsok kezelése két helyen történik. A `/todo` és a `/compact` a beviteli mezőben kerül elfogásra, és szándékosan soha nem perzisztálódnak üzenetként, illetve nem kerülnek elküldésre az ügynöknek — a `/compact` perzisztálása egy körrel hátrébb tolná a tömörítési határt, és beszennyezné az átiratot. A `/plan` mindkét helyen kezelve van: a beviteli mező átállítja a tér módját, ettől lesz összhangban az eszközfelszín, a korlát-előbeállítás és a prompt ebben a körben és minden utána következő körben. A `/goal`, a `/loop` és a `/skill:<name>` magában a futtatásban kerül kezelésre, és csak a beépített harness esetén — a `/goal` és a `/loop` költségkerettel autonóm munkát indít, a `skill:` előtaggal ellátott nevet pedig készségként keressük ki, amelynek `SKILL.md` törzse lesz a kör utasítása. A névtér az, ami szétválasztja a két szókincset: a készséget csak `/skill:<name>` alakban lehet elérni, így a beépített parancs soha nem takarja el a `plan` vagy `compact` nevű készséget. Egy ismeretlen név egyszerűen sima szövegként megy tovább.
+A parancsok kezelése két helyen történik. A `/todo` és a `/compact` a beviteli mezőben kerül elfogásra, és szándékosan soha nem perzisztálódnak üzenetként, illetve nem kerülnek elküldésre az ügynöknek — a `/compact` perzisztálása egy körrel hátrébb tolná a tömörítési határt, és beszennyezné az átiratot. A `/plan` mindkét helyen kezelve van: a beviteli mező átállítja a beszélgetés módját, ettől lesz összhangban az eszközfelszín, a korlát-előbeállítás és a prompt ebben a körben és minden utána következő körben. A `/goal`, a `/loop` és a `/skill:<name>` magában a futtatásban kerül kezelésre, és csak a beépített harness esetén — a `/goal` és a `/loop` költségkerettel autonóm munkát indít, a `skill:` előtaggal ellátott nevet pedig készségként keressük ki, amelynek `SKILL.md` törzse lesz a kör utasítása. A névtér az, ami szétválasztja a két szókincset: a készséget csak `/skill:<name>` alakban lehet elérni, így a beépített parancs soha nem takarja el a `plan` vagy `compact` nevű készséget. Egy ismeretlen név egyszerűen sima szövegként megy tovább.
 
 ## Worktree-k létrehozása
 

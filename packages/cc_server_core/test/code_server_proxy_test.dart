@@ -372,6 +372,33 @@ void main() {
       expect(_header(resp, 'content-length'), isNull);
       expect(utf8.decode(bytes), payload);
     });
+
+    test('pooled upstream HttpClient serves concurrent and cancelled requests cleanly', () async {
+      final results = await Future.wait([
+        for (var i = 0; i < 4; i++)
+          client.resources.request('GET', Uri.parse('/proxy/vscode/$knownSid/')),
+      ]);
+      for (final resp in results) {
+        final bytes = await resp.body.expand((c) => c).toList();
+        expect(resp.statusCode, HttpStatus.ok);
+        expect(utf8.decode(bytes), payload);
+      }
+
+      // Cancelling one transfer must not close the pooled client for later ones.
+      final cancelledResp = await client.resources.request(
+        'GET',
+        Uri.parse('/proxy/vscode/$knownSid/'),
+      );
+      await cancelledResp.close();
+
+      final after = await client.resources.request(
+        'GET',
+        Uri.parse('/proxy/vscode/$knownSid/'),
+      );
+      final afterBytes = await after.body.expand((c) => c).toList();
+      expect(after.statusCode, HttpStatus.ok);
+      expect(utf8.decode(afterBytes), payload);
+    });
   });
 
   group('code-server reverse proxy bridge report endpoint', () {

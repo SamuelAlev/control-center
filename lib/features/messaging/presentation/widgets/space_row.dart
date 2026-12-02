@@ -20,7 +20,7 @@ export 'package:control_center/features/messaging/presentation/widgets/space_row
 /// and padding. It can't be a [CcSidebarItem] because that widget's icon-only
 /// API hosts no [leading] widget. Implements [CcFluidHoverTarget] so a
 /// [CcSidebarGroup] of space rows shares the travelling hover wash.
-class SpaceRow extends StatelessWidget implements CcFluidHoverTarget {
+class SpaceRow extends StatefulWidget implements CcFluidHoverTarget {
   /// Creates a [SpaceRow].
   const SpaceRow({
     super.key,
@@ -117,7 +117,14 @@ class SpaceRow extends StatelessWidget implements CcFluidHoverTarget {
   @override
   bool get fluidHoverEnabled => true;
 
-  bool get _filled => selected && !quietSelection;
+  @override
+  State<SpaceRow> createState() => _SpaceRowState();
+}
+
+class _SpaceRowState extends State<SpaceRow> {
+  bool _contextMenuOpen = false;
+
+  bool get _filled => widget.selected && !widget.quietSelection;
 
   bool _overflowRevealed(Set<WidgetState> states) {
     if (states.contains(WidgetState.hovered)) {
@@ -141,12 +148,30 @@ class SpaceRow extends StatelessWidget implements CcFluidHoverTarget {
     return t.hover.withValues(alpha: 0);
   }
 
-  /// What [signal] says, carried by the row's own node: the spinner and dot
-  /// are hidden from semantics where they are painted (SpaceRowLabel), so
-  /// the spinner's generic "loading" and live region never reach the row.
+  void _openContextMenu(BuildContext context, Offset position) {
+    final items = widget.menuItems;
+    if (items == null || items.isEmpty) {
+      return;
+    }
+    setState(() => _contextMenuOpen = true);
+    showCcMenuAt(
+      context: context,
+      position: position,
+      items: items,
+      onDismissed: () {
+        if (mounted) {
+          setState(() => _contextMenuOpen = false);
+        }
+      },
+    );
+  }
+
+  /// What [SpaceRow.signal] says, carried by the row's own node: the spinner
+  /// and dot are hidden from semantics where they are painted (SpaceRowLabel),
+  /// so the spinner's generic "loading" and live region never reach the row.
   String? _signalValue(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return switch (signal) {
+    return switch (widget.signal) {
       CcSpinner() || SpaceLeadingIcon(running: true) => l10n.agentResponding,
       AttentionDot() || SpaceLeadingIcon() => l10n.inboxNeedsYourAttention,
       _ => null,
@@ -158,19 +183,30 @@ class SpaceRow extends StatelessWidget implements CcFluidHoverTarget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final fg = _filled
         ? t.accentOn
-        : (muted ? t.textTertiary : t.textSecondary);
+        : (widget.muted ? t.textTertiary : t.textSecondary);
     // At 0.72 the caption fell to 3.9:1 on the brand fill.
     final caption = _filled
         ? t.accentOn.withValues(alpha: 0.9)
         : t.textTertiary;
     final transitioning = CcSidebarScope.transitioningOf(context) ?? false;
     final hasMenu =
-        menuItems != null &&
-        menuItems!.isNotEmpty &&
-        menuSemanticLabel != null &&
+        widget.menuItems != null &&
+        widget.menuItems!.isNotEmpty &&
+        widget.menuSemanticLabel != null &&
         !transitioning;
 
     Widget painted(Set<WidgetState> states) {
+      final hoverColor = _contextMenuOpen && !_filled
+          ? t.hover
+          : (widget.onPress == null
+                ? t.hover.withValues(alpha: 0)
+                : _hoverFill(
+                    t,
+                    states,
+                    fluidActive:
+                        CcFluidHover.controlsTappable(context) &&
+                        CcFluidHover.isItemActive(context),
+                  ));
       return TweenAnimationBuilder<Color?>(
         // Selecting snaps with the fill (see [SpaceRowLayout]); the row being
         // left fades back over CcMotion.fast.
@@ -180,59 +216,64 @@ class SpaceRow extends StatelessWidget implements CcFluidHoverTarget {
         builder: (context, animatedFg, _) {
           return SpaceRowLayout(
             tokens: t,
-            leading: leading,
-            signal: signal,
-            label: label,
-            labelScrambling: labelScrambling,
+            leading: widget.leading,
+            signal: widget.signal,
+            label: widget.label,
+            labelScrambling: widget.labelScrambling,
             contentColor: animatedFg ?? fg,
             caption: caption,
             filled: _filled,
-            indent: indent,
-            cardInset: cardInset,
+            indent: widget.indent,
+            cardInset: widget.cardInset,
             transitioning: transitioning,
-            titleNamesRow: onPress != null,
+            titleNamesRow: widget.onPress != null,
             hasMenu: hasMenu,
-            showMenu: hasMenu && (menuRevealed || _overflowRevealed(states)),
-            markSlot: markSlot,
-            markGap: markGap,
-            labelFontSize: labelFontSize,
-            extent: extent,
-            hoverColor: onPress == null
-                ? t.hover.withValues(alpha: 0)
-                : _hoverFill(
-                    t,
-                    states,
-                    fluidActive:
-                        CcFluidHover.controlsTappable(context) &&
-                        CcFluidHover.isItemActive(context),
-                  ),
-            subtitle: subtitle,
-            trailingLabel: trailingLabel,
-            count: count,
-            menuItems: menuItems,
-            menuSemanticLabel: menuSemanticLabel,
+            showMenu:
+                hasMenu && (widget.menuRevealed || _overflowRevealed(states)),
+            markSlot: widget.markSlot,
+            markGap: widget.markGap,
+            labelFontSize: widget.labelFontSize,
+            extent: widget.extent,
+            hoverColor: hoverColor,
+            subtitle: widget.subtitle,
+            trailingLabel: widget.trailingLabel,
+            count: widget.count,
+            menuItems: widget.menuItems,
+            menuSemanticLabel: widget.menuSemanticLabel,
           );
         },
       );
     }
 
     final signalValue = _signalValue(context);
-    final press = onPress;
+    final press = widget.onPress;
+    final Widget row;
     if (press == null) {
       // The surface that owns the press takes the label; the signal's state
       // merges up into it the same way.
-      return signalValue == null
+      row = signalValue == null
           ? painted(const {})
           : Semantics(value: signalValue, child: painted(const {}));
+    } else {
+      row = CcTappable(
+        onPressed: press,
+        borderRadius: AppRadii.brSm,
+        semanticLabel: widget.label,
+        semanticValue: signalValue,
+        semanticSelected: widget.selected ? true : null,
+        focusRingColor: _filled ? t.accentOn : null,
+        builder: (context, states) => painted(states),
+      );
     }
-    return CcTappable(
-      onPressed: press,
-      borderRadius: AppRadii.brSm,
-      semanticLabel: label,
-      semanticValue: signalValue,
-      semanticSelected: selected ? true : null,
-      focusRingColor: _filled ? t.accentOn : null,
-      builder: (context, states) => painted(states),
+    if (!hasMenu) {
+      return row;
+    }
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onSecondaryTapDown: (details) =>
+          _openContextMenu(context, details.globalPosition),
+      child: row,
     );
   }
 }

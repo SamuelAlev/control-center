@@ -50,10 +50,13 @@ const _workspaceTool = 'mcp__linear__create_issue';
 const _sharedTool = 'list_things';
 
 class _Tool extends McpTool {
-  _Tool(this.name);
+  _Tool(this.name, {this.serverName});
 
   @override
   final String name;
+
+  @override
+  final String? serverName;
 
   @override
   String get description => 'Test tool $name.';
@@ -173,8 +176,30 @@ class _RecordingLoop implements AgentLoop {
 }
 
 McpToolRegistry _registry() => McpToolRegistry([_Tool(_sharedTool)])
-  ..setPersonalTools('ws-owner', _member, [_Tool(_personalTool)])
-  ..setWorkspaceTools('ws-owner', [_Tool(_workspaceTool)]);
+  ..setPersonalTools('ws-owner', _member, [
+    _Tool(_personalTool, serverName: 'home'),
+  ])
+  ..setWorkspaceTools('ws-owner', [
+    _Tool(_workspaceTool, serverName: 'linear'),
+  ]);
+
+/// Every configured server of the fixtures, as if the run's starter may call
+/// all of them: what is left out below is left out by layer, not by grant.
+const _everything = McpServerGrant(
+  workspace: {'linear', 'x'},
+  personal: {'home', 'x'},
+);
+
+/// The servers' grants answering as if every server were open to everyone:
+/// the workspace's for any run, a member's own when the run is theirs.
+Future<McpServerGrant> _allCallable({
+  required String? workspaceId,
+  required String? requestedByUserId,
+  required String? personalUserId,
+}) async => McpServerGrant(
+  workspace: _everything.workspace,
+  personal: personalUserId == null ? const {} : _everything.personal,
+);
 
 /// The server's gate, owned by [serverOwner], answering membership the way the
 /// agent run gateway does: the acting user while a member, else the
@@ -186,6 +211,7 @@ HostExecutionGate _gate({required String? serverOwner}) => hostExecutionGate(
       actingUserId != null && _members.contains(actingUserId)
       ? actingUserId
       : _workspaceOwners[workspaceId],
+  mcpServers: _allCallable,
 );
 
 void main() {
@@ -315,6 +341,7 @@ void main() {
           // Nobody is a member any more: the workspace owner answers.
           accountableHuman: (workspaceId, {actingUserId}) async =>
               _workspaceOwners[workspaceId],
+          mcpServers: _allCallable,
         ),
         workspaceId: 'ws-owner',
         requestedBy: _member,
@@ -432,6 +459,7 @@ void main() {
       agentId: 'agent-1',
       conversationId: 'conv-1',
       attested: true,
+      mcpServers: _everything,
     );
 
     test('reach a Claude Code run of that workspace through the MCP '
@@ -443,7 +471,11 @@ void main() {
 
     test('are neither listed nor callable for a run of another '
         'workspace', () async {
-      const other = McpCallScope(workspaceId: 'ws-member', attested: true);
+      const other = McpCallScope(
+        workspaceId: 'ws-member',
+        attested: true,
+        mcpServers: _everything,
+      );
       expect(await listed(other), isNot(contains(_workspaceTool)));
       final response = await called(_workspaceTool, other);
       expect(
@@ -468,18 +500,21 @@ void main() {
         workspaceId: 'ws-owner',
         attested: true,
         personalMcpUserId: _owner,
+        mcpServers: _everything,
       );
       expect(await listed(another), isNot(contains(_personalTool)));
       const elsewhere = McpCallScope(
         workspaceId: 'ws-member',
         attested: true,
         personalMcpUserId: _member,
+        mcpServers: _everything,
       );
       expect(await listed(elsewhere), isNot(contains(_personalTool)));
       const mine = McpCallScope(
         workspaceId: 'ws-owner',
         attested: true,
         personalMcpUserId: _member,
+        mcpServers: _everything,
       );
       expect(await listed(mine), contains(_personalTool));
       final response = await called(_personalTool, mine);
@@ -488,19 +523,55 @@ void main() {
 
     test('a workspace server never shadows a member\'s own of the same name '
         'in that member\'s run', () async {
-      final own = _Tool('mcp__x__t');
+      final own = _Tool('mcp__x__t', serverName: 'x');
       final registry = McpToolRegistry(const [])
         ..setPersonalTools('ws-owner', _member, [own])
-        ..setWorkspaceTools('ws-owner', [_Tool('mcp__x__t')]);
+        ..setWorkspaceTools('ws-owner', [_Tool('mcp__x__t', serverName: 'x')]);
       expect(
         registry.lookup(
           'mcp__x__t',
           view: const McpToolView(
             workspaceId: 'ws-owner',
             personalUserId: _member,
+            servers: _everything,
           ),
         ),
         same(own),
+      );
+    });
+
+    test('a configured server the run may not call reaches neither the '
+        'harness nor the MCP endpoint', () async {
+      final tools = await handedToHarness(
+        gate: hostExecutionGate(
+          posture: HostExecutionPosture.offByOwner,
+          serverOwnerUserId: _owner,
+          accountableHuman: (workspaceId, {actingUserId}) async => actingUserId,
+          mcpServers:
+              ({
+                required workspaceId,
+                required requestedByUserId,
+                required personalUserId,
+              }) async => McpServerGrant.none,
+        ),
+        workspaceId: 'ws-owner',
+        requestedBy: _member,
+      );
+      expect(tools, isNot(contains(_workspaceTool)));
+      expect(tools, isNot(contains(_personalTool)));
+
+      const barred = McpCallScope(
+        workspaceId: 'ws-owner',
+        attested: true,
+        personalMcpUserId: _member,
+        mcpServers: McpServerGrant(workspace: {'other'}, personal: {}),
+      );
+      expect(await listed(barred), isNot(contains(_workspaceTool)));
+      expect(await listed(barred), isNot(contains(_personalTool)));
+      final response = await called(_workspaceTool, barred);
+      expect(
+        (response['error'] as Map<String, dynamic>)['message'],
+        contains('Unknown tool'),
       );
     });
   });

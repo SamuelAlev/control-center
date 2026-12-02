@@ -148,6 +148,39 @@ class PrMergeOutcome {
   int get hashCode => Object.hash(merged, message, sha);
 }
 
+/// What a forge keeps about one changed file beyond its listing entry.
+class PrFileForgeState {
+  /// Creates a [PrFileForgeState].
+  const PrFileForgeState({
+    required this.viewedState,
+    required this.additions,
+    required this.deletions,
+  });
+
+  /// The current viewer's viewed state for the file.
+  final PrFileViewedState viewedState;
+
+  /// Lines added, as the forge counts them for the whole pull request.
+  ///
+  /// Authoritative where the listing is not: GitHub's files endpoint stops
+  /// reporting counts (and patches) once a large pull request exhausts its
+  /// diff budget, and such a file reads `0`/`0` there.
+  final int additions;
+
+  /// Lines removed; see [additions].
+  final int deletions;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PrFileForgeState &&
+      other.viewedState == viewedState &&
+      other.additions == additions &&
+      other.deletions == deletions;
+
+  @override
+  int get hashCode => Object.hash(viewedState, additions, deletions);
+}
+
 /// A pull request's changed files as the forge listed them.
 class PrFileListing {
   /// Creates a [PrFileListing].
@@ -447,9 +480,10 @@ abstract interface class ForgePrClient {
     ForgeCancelToken? cancelToken,
   });
 
-  /// Per-file viewed state for the current viewer, keyed by path.
+  /// What the forge keeps per file beyond the listing, keyed by path: the
+  /// current viewer's viewed state and the file's line counts.
   /// Capability: `viewedStateSync`.
-  Future<Map<String, PrFileViewedState>> getFileViewedStates(
+  Future<Map<String, PrFileForgeState>> getFileStates(
     int prNumber, {
     ForgeCancelToken? cancelToken,
   });

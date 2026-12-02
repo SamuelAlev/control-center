@@ -1,8 +1,8 @@
 ---
 title: Usa la modalità piano
-description: Porta uno spazio in modalità piano, ottieni un piano tipizzato e approvalo per trasformarlo in lavoro in esecuzione.
+description: Porta una conversazione in modalità piano, ottieni un piano tipizzato e approvalo per trasformarlo in lavoro in esecuzione.
 slug: it-IT/manuale/guide/modalita-piano
-sourceHash: accf49606e5e8597d3ea76e3274f08d3854996dc
+sourceHash: 098a1780cc189fb2006674d2193e756335933f98
 ---
 
 Questa guida mostra come ottenere da un agente un piano strutturato prima che scriva
@@ -14,9 +14,9 @@ approvi e che Control Center compila poi in lavoro reale. Usala quando vuoi vede
 l'ambito di una modifica, farti scomporre i passaggi o farti nominare rischi e
 dipendenze prima che venga toccato qualcosa.
 
-## Porta uno spazio in modalità piano
+## Porta una conversazione in modalità piano
 
-Ognuna di queste azioni cambia la modalità dello spazio e la modifica viene
+Ognuna di queste azioni cambia la modalità della conversazione e la modifica viene
 salvata:
 
 - Scegli **Piano** dal menu a discesa della modalità, all'estrema sinistra della
@@ -30,8 +30,8 @@ l'autorità da cui leggono la superficie degli strumenti, la preimpostazione del
 guardia e il prompt. La modalità vale quindi per questo turno e per ogni turno
 successivo, finché non la cambi di nuovo.
 
-La modalità è memorizzata sullo spazio, quindi lo stesso agente può trovarsi in
-modalità piano qui e in modalità agente altrove.
+La modalità è memorizzata sulla conversazione, quindi lo stesso agente può trovarsi in
+modalità piano qui e in modalità agente in un'altra conversazione dello stesso spazio.
 
 ## Che cosa produce l'agente
 
@@ -116,9 +116,9 @@ Poi:
 
 Se preferisci restare in questa conversazione invece di approvare il piano, l'agente
 può chiamare `exit_plan_mode`. È l'unica uscita consentita: apre una richiesta di
-approvazione durevole collegata alla conversazione e restituisce `pending` — lo
-spazio resta in modalità piano e l'agente non deve agire. Una volta approvata la
-richiesta, la successiva chiamata a `exit_plan_mode` dell'agente porta lo spazio
+approvazione durevole collegata alla conversazione e restituisce `pending` — la
+conversazione resta in modalità piano e l'agente non deve agire. Una volta approvata la
+richiesta, la successiva chiamata a `exit_plan_mode` dell'agente porta la conversazione
 dalla modalità piano alla modalità agente e sblocca i suoi strumenti che mutano. Un
 rifiuto gli permette di aprire una nuova richiesta su un piano rivisto.
 
@@ -126,16 +126,7 @@ Per uscire dalla modalità piano, cambia il menu a discesa del composer (oppure 
 
 ## La modalità piano in un passaggio di pipeline
 
-Un nodo di pipeline `messaging.createSpace` legge la modalità della conversazione
-dall'**extra** `mode` della configurazione del nodo: `extras['mode']: 'plan'`. La
-chiave richiede una corrispondenza esatta: qualsiasi altra grafia, comprese
-`conversationMode` o `dispatchMode`, viene ignorata in silenzio e la stanza ricade
-sul valore predefinito del body, che è la modalità **Revisione**, non chat. Un
-passaggio `promptAgent` entra in una stanza che non ha creato e non ne ridefinisce
-i permessi. Il select **Modalità di invio** dell'editor di configurazione del nodo
-(`allParallel` / `manager`) serve per i nodi che inviano un team. Imposta la
-modalità della conversazione con `extras['mode']` su un modello che apre lo spazio,
-oppure sulla configurazione di quel nodo tramite l'API.
+Un nodo di pipeline `messaging.createSpace` legge la modalità della conversazione dall'**extra** `mode` della configurazione del nodo: `extras['mode']: 'plan'`. La chiave richiede una corrispondenza esatta: qualsiasi altra grafia, comprese `conversationMode` o `dispatchMode`, viene ignorata in silenzio e la stanza ricade sul valore predefinito del body, che è la modalità **Revisione**, non chat. Quella modalità vale per la conversazione permanente della stanza e per ogni conversazione che un passaggio dell'esecuzione apre lì, a meno che il passaggio non indichi una propria modalità con la stessa chiave `extras['mode']`. Il select **Modalità di invio** dell'editor di configurazione del nodo (`allParallel` / `manager`) serve per i nodi che inviano un team. Imposta la modalità della conversazione con `extras['mode']` su un modello che apre lo spazio, sul passaggio che apre la conversazione, oppure sulla configurazione di quel nodo tramite l'API.
 
 ## Guide correlate
 

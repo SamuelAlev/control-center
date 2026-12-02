@@ -591,7 +591,7 @@ void main() {
       expect(find.text('Posting…'), findsOneWidget);
     });
 
-    testWidgets('shows sync badge for synced state', (tester) async {
+    testWidgets('shows no sync badge for synced state', (tester) async {
       final controller = _createController(_prRef);
       final thread = _thread(syncState: PrInlineSyncState.synced);
 
@@ -600,7 +600,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Synced'), findsOneWidget);
+      expect(find.byIcon(AppIcons.cloud), findsNothing);
+      expect(find.byIcon(AppIcons.cloudOff), findsNothing);
     });
 
     testWidgets('shows sync badge for error state', (tester) async {
@@ -1014,7 +1015,7 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CcTooltip), findsWidgets);
-      // The header and the hover toolbar both offer reopen.
+      // The header offers reopen.
       final reopen = find.byIcon(AppIcons.rotateCcw);
       await tester.ensureVisible(reopen.first);
       await tester.tap(reopen.first);
@@ -1026,17 +1027,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     });
 
-    testWidgets('synced badge is clickable for retry', (tester) async {
-      final controller = _createController(_prRef);
-      final thread = _thread(syncState: PrInlineSyncState.synced);
-
-      await tester.pumpWidget(
-        _wrap(PrInlineThreadBlock(thread: thread, controller: controller)),
-      );
-      await tester.pump();
-
-      expect(find.text('Synced'), findsOneWidget);
-    });
     testWidgets('reply adds entry to controller thread', (tester) async {
       final controller = _makeController();
       controller.create(
@@ -1178,18 +1168,6 @@ void main() {
       await tester.pump();
 
       expect(find.byIcon(AppIcons.loader), findsOneWidget);
-    });
-
-    testWidgets('synced badge has cloud icon', (tester) async {
-      final controller = _createController(_prRef);
-      final thread = _thread(syncState: PrInlineSyncState.synced);
-
-      await tester.pumpWidget(
-        _wrap(PrInlineThreadBlock(thread: thread, controller: controller)),
-      );
-      await tester.pump();
-
-      expect(find.byIcon(AppIcons.cloud), findsOneWidget);
     });
 
     testWidgets('error badge has alertCircle icon', (tester) async {
@@ -1584,8 +1562,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('👍'), findsOneWidget);
-      expect(find.text('2'), findsOneWidget);
+      expect(find.text('👍 2'), findsOneWidget);
       expect(find.byIcon(AppIcons.smile), findsOneWidget);
       expect(find.text('React'), findsNothing);
     });

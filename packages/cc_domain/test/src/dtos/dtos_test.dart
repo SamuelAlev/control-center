@@ -281,7 +281,6 @@ void main() {
         'id': 'c',
         'name': 'n',
         'workspace_id': 'w',
-        'mode': 'pair',
         'provisioning_status': 'ready',
         'kind': 'topic',
         'pipeline_run_id': 'pr',
@@ -289,11 +288,9 @@ void main() {
         'created_at': '2025-01-01T00:00:00',
         'updated_at': '2025-01-02T00:00:00',
       });
-      expect(dto.mode, 'pair');
       expect(dto.createdAt, DateTime(2025, 1, 1));
       expect(dto.archivedAt, DateTime(2025, 1, 3));
       final out = dto.toJson();
-      expect(out['mode'], 'pair');
       expect(out['created_at'], '2025-01-01T00:00:00.000');
       expect(out['archived_at'], '2025-01-03T00:00:00.000');
     });
@@ -306,7 +303,6 @@ void main() {
         'provisioning_status': 'ready',
         'kind': 'topic',
       }).toJson();
-      expect(out.containsKey('mode'), isFalse);
       expect(out.containsKey('created_at'), isFalse);
       expect(out.containsKey('archived_at'), isFalse);
     });

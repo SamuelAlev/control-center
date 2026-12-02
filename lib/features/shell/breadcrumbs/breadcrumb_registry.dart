@@ -1,5 +1,11 @@
+import 'package:cc_domain/features/documents/domain/services/document_service.dart'
+    show DocumentListFilter;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/calendar/presentation/providers/calendar_ui_providers.dart';
+import 'package:control_center/features/documents/presentation/widgets/document_favorite_button.dart';
+import 'package:control_center/features/documents/presentation/widgets/document_icon_badge.dart';
+import 'package:control_center/features/documents/providers/document_providers.dart';
+import 'package:control_center/features/documents/providers/document_trail_provider.dart';
 import 'package:control_center/features/meetings/providers/meeting_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/newsfeed/providers/newsfeed_providers.dart';
@@ -38,6 +44,14 @@ final Map<String, BreadcrumbBuilder> breadcrumbRegistry = {
   pullRequestsRoute(workspaceIdParam): _pullRequestsListCrumbs,
   '${pullRequestsRoute(workspaceIdParam)}/:owner/:repo/:prNumber':
       _pullRequestDetailCrumbs,
+  documentsRoute(workspaceIdParam): _documentsCrumbs,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.mine):
+      _documentsCrumbs,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.shared):
+      _documentsCrumbs,
+  documentsListRoute(workspaceIdParam, DocumentListFilter.trash):
+      _documentsTrashCrumbs,
+  '${documentsRoute(workspaceIdParam)}/:documentId': _documentDetailCrumbs,
   spacesRoute(workspaceIdParam): _spacesCrumbs,
   '${spacesRoute(workspaceIdParam)}/:spaceId': _spacesCrumbs,
   ticketsRoute(workspaceIdParam): _ticketsCrumbs,
@@ -473,6 +487,116 @@ List<CcBreadcrumbItem> _pipelineRunDetailCrumbs(
       ),
     ),
   ];
+}
+
+List<CcBreadcrumbItem> _documentsCrumbs(
+  WidgetRef ref,
+  BuildContext context,
+  GoRouterState state,
+  AppLocalizations l10n,
+) => [CcBreadcrumbItem(current: true, child: Text(l10n.documents))];
+
+List<CcBreadcrumbItem> _documentsTrashCrumbs(
+  WidgetRef ref,
+  BuildContext context,
+  GoRouterState state,
+  AppLocalizations l10n,
+) => [
+  CcBreadcrumbItem(
+    onPress: () =>
+        context.go(documentsRoute(state.pathParameters['workspaceId']!)),
+    child: Text(l10n.documents),
+  ),
+  CcBreadcrumbItem(current: true, child: Text(l10n.documentsRecentlyDeleted)),
+];
+
+List<CcBreadcrumbItem> _documentDetailCrumbs(
+  WidgetRef ref,
+  BuildContext context,
+  GoRouterState state,
+  AppLocalizations l10n,
+) {
+  final documentId = state.pathParameters['documentId'] ?? '';
+  final base = CcBreadcrumbItem(
+    onPress: () =>
+        context.go(documentsRoute(state.pathParameters['workspaceId']!)),
+    child: Text(l10n.documents),
+  );
+  final workspaceId = ref.watch(activeWorkspaceIdProvider);
+  if (documentId.isEmpty || workspaceId == null) {
+    return [base, const CcBreadcrumbItem(current: true, child: Text('…'))];
+  }
+  final routeWorkspaceId = state.pathParameters['workspaceId'] ?? workspaceId;
+  final docRef = (workspaceId: routeWorkspaceId, documentId: documentId);
+  final detailAsync = ref.watch(documentDetailProvider(docRef));
+  final ancestors = ref.watch(documentAncestorsProvider(docRef));
+  return detailAsync.maybeWhen(
+    data: (watch) {
+      final doc = watch.detail?.document;
+      final title = (doc != null && doc.title.isNotEmpty)
+          ? doc.title
+          : l10n.documentsUntitled;
+      // The bar has room for the two nearest parents; a deeper nesting folds
+      // the rest into one inert segment.
+      const shown = 2;
+      final nearest = ancestors.length > shown
+          ? ancestors.sublist(ancestors.length - shown)
+          : ancestors;
+      return [
+        base,
+        if (ancestors.length > shown) const CcBreadcrumbItem(child: Text('…')),
+        for (final parent in nearest)
+          CcBreadcrumbItem(
+            onPress: () =>
+                context.go(documentDetailRoute(routeWorkspaceId, parent.id)),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: Text(
+                parent.title.isNotEmpty ? parent.title : l10n.documentsUntitled,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        CcBreadcrumbItem(
+          current: true,
+          // The document page has no trail of its own, so its icon and
+          // favorite star ride on this segment. Both come from the live
+          // detail stream, so an icon picked here or elsewhere shows at once.
+          // The title flexes so it ellipsizes rather than pushing the star
+          // off the bar.
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (doc != null) ...[
+                DocumentIconBadge(icon: doc.icon, kind: doc.kind, size: 14),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (doc != null) ...[
+                const SizedBox(width: 4),
+                DocumentFavoriteButton(
+                  workspaceId: routeWorkspaceId,
+                  documentId: doc.id,
+                  favorited: watch.detail?.prefs?.favorited ?? false,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ];
+    },
+    orElse: () => [
+      base,
+      const CcBreadcrumbItem(current: true, child: Text('…')),
+    ],
+  );
 }
 
 List<CcBreadcrumbItem> _pullRequestsListCrumbs(
