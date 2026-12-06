@@ -2215,6 +2215,27 @@ class RepoIdeDataService with _WorktreeChangeGate {
     if (fetch.exitCode != 0) {
       return {'ok': false, 'error': (fetch.stderr as String).trim()};
     }
+    // Already there: a clean tree on [branch] at the PR head has nothing to
+    // move. Clients follow the head on their own (every diff refresh), and
+    // the scrub below would otherwise wipe ignored files (an installed
+    // `node_modules`) each time for no new commit.
+    final fetched = await git(['rev-parse', '--verify', 'FETCH_HEAD^{commit}']);
+    final head = await git(['rev-parse', '--verify', 'HEAD^{commit}']);
+    final current = await git(['symbolic-ref', '--quiet', '--short', 'HEAD']);
+    final fetchedSha = (fetched.stdout as String).trim();
+    if (fetched.exitCode == 0 &&
+        head.exitCode == 0 &&
+        current.exitCode == 0 &&
+        fetchedSha.isNotEmpty &&
+        fetchedSha == (head.stdout as String).trim() &&
+        (current.stdout as String).trim() == branch) {
+      return {
+        'ok': true,
+        'synced': false,
+        'upToDate': true,
+        'headSha': fetchedSha,
+      };
+    }
     // `-B` (re)creates [branch] at FETCH_HEAD even if it's the current branch,
     // guaranteeing the working tree matches the PR head.
     final checkout = await git([

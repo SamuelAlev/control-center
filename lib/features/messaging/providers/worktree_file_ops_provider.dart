@@ -333,12 +333,18 @@ Future<WorktreeCheckoutResult?> checkoutWorktreeBranch(
 /// and two records with one name across a repo is a trap for whoever greps
 /// next — as well as a false positive for the ratchet that keeps rig
 /// infrastructure out of the client.
-typedef PrWorktreeSyncOutcome = ({bool synced, bool dirty, String? error});
+typedef PrWorktreeSyncOutcome = ({
+  bool synced,
+  bool upToDate,
+  bool dirty,
+  String? error,
+});
 
 /// Re-syncs the PR space worktree to the latest PR head via the SERVER-side
 /// `worktree.syncToPrHead` op. Returns `synced` when the tree advanced,
-/// `dirty` when it was skipped because of uncommitted edits, or null when the
-/// op is unavailable / the space owns no worktree.
+/// `upToDate` when it was already there, `dirty` when it was skipped because
+/// of uncommitted edits, or null when the op is unavailable / the space owns
+/// no worktree.
 ///
 /// The fetch runs on the caller's own GitHub sign-in, so a `needs_sign_in`
 /// refusal is rethrown for the caller to offer that sign-in.
@@ -355,10 +361,16 @@ Future<PrWorktreeSyncOutcome?> syncWorktreeToPrHead(
       'repo_id': repoId,
     });
     if (data['ok'] != true) {
-      return (synced: false, dirty: false, error: data['error'] as String?);
+      return (
+        synced: false,
+        upToDate: false,
+        dirty: false,
+        error: data['error'] as String?,
+      );
     }
     return (
       synced: data['synced'] == true,
+      upToDate: data['upToDate'] == true,
       dirty: data['dirty'] == true,
       error: null,
     );

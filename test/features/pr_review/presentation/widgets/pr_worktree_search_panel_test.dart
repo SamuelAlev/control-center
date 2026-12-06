@@ -105,6 +105,22 @@ void main() {
       expect(find.text('Search in this pull request'), findsOneWidget);
     });
 
+    testWidgets('a search that failed does not read as no results', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          _panel(onOpenResult: (_, {int? line}) {}),
+          search: (args) => throw StateError('boom'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _search(tester, 'needle');
+
+      expect(find.text("Couldn't search in files"), findsOneWidget);
+      expect(find.text('No results found'), findsNothing);
+    });
+
     testWidgets('tapping an in-PR match reports path and line', (tester) async {
       String? openedPath;
       int? openedLine;

@@ -112,7 +112,11 @@ class PrSuffixIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.active = false,
+    this.badged = false,
   });
+
+  /// Key of the dot drawn while [badged].
+  static const badgeKey = ValueKey<String>('pr-suffix-icon-button-badge');
 
   /// Glyph, drawn at 13px.
   final IconData icon;
@@ -125,6 +129,10 @@ class PrSuffixIconButton extends StatelessWidget {
 
   /// Pressed/selected fill, for toggles that stay on.
   final bool active;
+
+  /// Draws a dot on the top end corner: something set behind this button is
+  /// in effect while what it opens is closed.
+  final bool badged;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +148,7 @@ class PrSuffixIconButton extends StatelessWidget {
           final hovered = states.contains(WidgetState.hovered);
           final pressed = states.contains(WidgetState.pressed);
           final lit = active || hovered;
-          return Container(
+          final button = Container(
             width: 20,
             height: 20,
             margin: const EdgeInsets.all(2),
@@ -157,6 +165,27 @@ class PrSuffixIconButton extends StatelessWidget {
                   ? tokens.fg
                   : (hovered ? tokens.textSecondary : tokens.textTertiary),
             ),
+          );
+          if (!badged) {
+            return button;
+          }
+          return Stack(
+            children: [
+              button,
+              PositionedDirectional(
+                top: 2,
+                end: 2,
+                child: Container(
+                  key: badgeKey,
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: tokens.accent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),

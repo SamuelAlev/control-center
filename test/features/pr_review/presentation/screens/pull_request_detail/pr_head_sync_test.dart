@@ -90,4 +90,18 @@ void main() {
     expect(find.text('Synced to the latest PR commits'), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
   });
+
+  testWidgets('a tree already at the head says so, with nothing to reload', (
+    tester,
+  ) async {
+    final outcomes = await pumpSync(
+      tester,
+      (op, args) => {'ok': true, 'synced': false, 'upToDate': true},
+    );
+
+    expect(outcomes, [false]);
+    expect(find.text('Synced to the latest PR commits'), findsOneWidget);
+    expect(find.text("Couldn't sync to the PR head"), findsNothing);
+    await tester.pump(const Duration(seconds: 10));
+  });
 }

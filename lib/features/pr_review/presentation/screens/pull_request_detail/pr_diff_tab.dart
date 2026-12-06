@@ -7,6 +7,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/notifiers/pr_diff_scope_notifier.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail/pr_files_tab.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail/pr_sidebar_overlay.dart';
+import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail/pr_worktree_head_follow.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_status_palette.dart';
 import 'package:control_center/features/pr_review/presentation/utils/scoped_diff_files.dart';
 import 'package:control_center/features/pr_review/presentation/utils/server_review_threads.dart';
@@ -300,29 +301,34 @@ class _PrDiffTabState extends ConsumerState<PrDiffTab> {
     }
     final treeVisible = ref.watch(prTreeVisibleProvider);
     final splitView = ref.watch(prDiffSplitViewProvider);
-    return Column(
-      children: [
-        // Toolbar, file tree and diff are separate panes for the keyboard:
-        // arrow keys stay within the focused pane and Tab finishes one pane
-        // before the next (see [ConfinedDirectionalFocus]).
-        ConfinedDirectionalFocus(
-          child: _buildToolbar(
-            context,
-            treeVisible: treeVisible,
-            splitView: splitView,
-          ),
-        ),
-        Expanded(
-          child: PrCodeOwnershipHost(
-            prRef: widget.prRef,
-            child: _buildFiles(
+    return PrWorktreeHeadFollow(
+      pr: widget.pr,
+      diffIsCurrent:
+          widget.isVisible && !widget.hasDiffUpdate && !widget.isRefreshingDiff,
+      child: Column(
+        children: [
+          // Toolbar, file tree and diff are separate panes for the keyboard:
+          // arrow keys stay within the focused pane and Tab finishes one pane
+          // before the next (see [ConfinedDirectionalFocus]).
+          ConfinedDirectionalFocus(
+            child: _buildToolbar(
               context,
               treeVisible: treeVisible,
               splitView: splitView,
             ),
           ),
-        ),
-      ],
+          Expanded(
+            child: PrCodeOwnershipHost(
+              prRef: widget.prRef,
+              child: _buildFiles(
+                context,
+                treeVisible: treeVisible,
+                splitView: splitView,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -61,6 +61,11 @@ Future<bool> syncPrWorktreeToHead(
     toast?.show(l10n.syncPrHeadDirty, variant: CcToastVariant.warning);
     return false;
   }
+  if (res.upToDate) {
+    // Nothing moved, so the caller has nothing to reload.
+    toast?.show(l10n.syncedToPrHead, variant: CcToastVariant.success);
+    return false;
+  }
   if (!res.synced) {
     toast?.show(
       res.error ?? l10n.syncPrHeadFailed,
