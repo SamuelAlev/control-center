@@ -228,8 +228,8 @@ class _CcMultiSelectState<T> extends State<CcMultiSelect<T>> {
   }
 
   /// The options in display order: while the panel is open, the options that
-  /// were selected when it opened come first (alphanumeric by label), the
-  /// rest keep their given order.
+  /// were selected when it opened come first. Both groups keep the caller's
+  /// order, so a list the user arranged by hand stays in that arrangement.
   List<CcSelectOption<T>> get _displayOptions {
     final pinnedTo = _openSelection;
     if (pinnedTo == null || pinnedTo.isEmpty) {
@@ -240,9 +240,6 @@ class _CcMultiSelectState<T> extends State<CcMultiSelect<T>> {
     for (final option in widget.options) {
       (pinnedTo.contains(option.value) ? pinned : rest).add(option);
     }
-    pinned.sort(
-      (a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()),
-    );
     return [...pinned, ...rest];
   }
 
