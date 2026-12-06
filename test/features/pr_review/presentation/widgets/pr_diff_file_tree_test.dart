@@ -3,6 +3,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_code_owner_shield.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_file_tree.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_filter_controls.dart';
 import 'package:control_center/features/pr_review/providers/pr_code_owners_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -237,6 +238,9 @@ void main() {
       );
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
+      // No filter applied: the trigger carries no dot.
+      expect(find.byKey(PrSuffixIconButton.badgeKey), findsNothing);
+
       await tester.tap(find.byIcon(AppIcons.slidersHorizontal));
       await tester.pumpAndSettle(const Duration(seconds: 5));
       await tester.tap(find.text('Only files I own'));
@@ -244,6 +248,7 @@ void main() {
 
       expect(find.text('mine.dart'), findsOneWidget);
       expect(find.text('theirs.dart'), findsNothing);
+      expect(find.byKey(PrSuffixIconButton.badgeKey), findsOneWidget);
 
       await tester.tap(find.byIcon(AppIcons.slidersHorizontal));
       await tester.pumpAndSettle(const Duration(seconds: 5));
@@ -251,6 +256,7 @@ void main() {
       await tester.pumpAndSettle(const Duration(seconds: 5));
 
       expect(find.text('theirs.dart'), findsOneWidget);
+      expect(find.byKey(PrSuffixIconButton.badgeKey), findsNothing);
     });
 
     testWidgets('the filter menu has no owned-only row without code owners', (

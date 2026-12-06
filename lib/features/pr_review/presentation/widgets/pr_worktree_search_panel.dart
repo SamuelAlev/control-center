@@ -4,6 +4,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/ide/search_line_preview.dart';
 import 'package:control_center/features/messaging/providers/repo_content_search_provider.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_filter_controls.dart';
+import 'package:control_center/features/pr_review/providers/pr_worktree_follow_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_worktree_search_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -296,7 +297,17 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
     final pathsKey = paths == null || paths.isEmpty
         ? ''
         : (paths.toList()..sort()).join('\n');
-    final waitingForFiles = _query.isNotEmpty && !_wholeRepo && !filesReady;
+    // The tree is being pulled to the head the diff shows: a query now would
+    // answer from the commits before it, and run again once it lands.
+    final pulling = ref.watch(
+      prWorktreeFollowProvider((
+        workspaceId: widget.workspaceId,
+        spaceId: widget.spaceId,
+        repoId: widget.repoId,
+      )).select((follow) => follow.syncing),
+    );
+    final waitingForFiles =
+        _query.isNotEmpty && (pulling || (!_wholeRepo && !filesReady));
     final async = _query.isEmpty || waitingForFiles
         ? const AsyncValue<List<FileContentMatch>>.data([])
         : ref.watch(
@@ -325,6 +336,9 @@ class _PrWorktreeSearchPanelState extends ConsumerState<PrWorktreeSearchPanel> {
       body = _Hint(message: l10n.searchInFilesHint);
     } else if (waitingForFiles) {
       body = const Center(child: CcSpinner());
+    } else if (async.hasError && !loading) {
+      // A search that did not run is not a search that found nothing.
+      body = _Hint(message: l10n.ideContentSearchFailed);
     } else if (results.isEmpty && !loading) {
       body = Column(
         children: [

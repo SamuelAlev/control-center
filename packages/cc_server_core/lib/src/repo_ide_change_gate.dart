@@ -272,7 +272,10 @@ mixin _WorktreeChangeGate {
   /// later don't show up. This re-fetches [headRef] (e.g. `refs/pull/42/head`)
   /// and, when the worktree is CLEAN, hard-resets it to those commits ([branch]
   /// recreated at `FETCH_HEAD`) then scrubs untracked cruft (`git clean -ffdx`),
-  /// so the review tree tracks the latest PR commits.
+  /// so the review tree tracks the latest PR commits. A tree already on
+  /// [branch] at those commits is left as it is (`{synced: false, upToDate:
+  /// true}`), ignored files included, so a client can follow the head on
+  /// every diff refresh.
   ///
   /// When the worktree is DIRTY it no-ops and returns `{dirty: true}` — it never
   /// clobbers uncommitted edits; the client asks the user to commit/discard

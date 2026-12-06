@@ -217,6 +217,7 @@ class _PrDiffTreeFilterBarState extends State<PrDiffTreeFilterBar> {
                         // Lit while a filter is applied, so one hidden behind
                         // the closed menu still shows it is on.
                         active: selected != null || ownedOnly || _menu.isOpen,
+                        badged: selected != null || ownedOnly,
                         onPressed: _menu.toggle,
                       ),
                     ),

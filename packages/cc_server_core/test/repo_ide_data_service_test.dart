@@ -2123,6 +2123,25 @@ void main() {
         );
       });
 
+      test('a tree already at the PR head keeps its ignored files', () async {
+        final svc = syncing((user) async => 'token-of-$user');
+        expect((await sync(svc))?['synced'], isTrue);
+        // What a scrub (`git clean -ffdx`) would delete.
+        File(p.join(wt, '.gitignore')).writeAsStringSync('deps/\n');
+        await git(['add', '.gitignore'], wt);
+        await git(['commit', '-qm', 'ignore deps'], wt);
+        await git(['push', '-q', 'origin', 'HEAD:refs/pull/1/head'], wt);
+        final installed = File(p.join(wt, 'deps', 'installed'))
+          ..createSync(recursive: true);
+
+        final res = await sync(svc);
+
+        expect(res?['ok'], isTrue, reason: '$res');
+        expect(res?['synced'], isFalse, reason: '$res');
+        expect(res?['upToDate'], isTrue, reason: '$res');
+        expect(installed.existsSync(), isTrue);
+      });
+
       test('without a usable sign-in no fetch is attempted', () async {
         await expectLater(
           sync(
