@@ -487,6 +487,29 @@ void main() {
             'the whole calendar is unseedable',
       );
 
+      // The client keeps only the caller's OWN accounts and offers the Google
+      // connect prompt when there are none, so an ownerless seeded account
+      // hides the whole seeded week behind that prompt.
+      final watchedAccounts = await client
+          .subscribe('calendar.watchAccounts', const {})
+          .first
+          .timeout(const Duration(seconds: 20));
+      expect(
+        [
+          for (final a in watchedAccounts['accounts'] as List)
+            (a as Map)['user_id'],
+        ],
+        contains((envelope['user'] as Map)['id']),
+        reason: 'the seeded calendar account must belong to the visitor',
+      );
+
+      // Documents render through the subscription lane.
+      final documents = await client
+          .subscribe('documents.watchList', const {})
+          .first
+          .timeout(const Duration(seconds: 20));
+      expect(documents['documents'], isA<List<dynamic>>());
+
       final facts = await client.call('memory_fact.getByWorkspace', const {});
       expect(facts['facts'] as List, isNotEmpty);
       final policies = await client.call(

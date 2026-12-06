@@ -1564,6 +1564,39 @@ class DemoSeeder {
     }
   }
 
+  static const _demoCalendarAccountId = 'demo-calendar-account';
+
+  /// Hands the seeded calendar account to the visitor who claimed the
+  /// workspace.
+  ///
+  /// A calendar account is personal: the client shows only the caller's own
+  /// accounts, and with none it offers the Google connect prompt instead of
+  /// the calendar. The warm pool seeds the account before any visitor exists,
+  /// so it is ownerless until the claim. The owner tuple is the same one a
+  /// real connect writes, which is what `calendar.watchAccounts` checks.
+  Future<void> _claimCalendar(String userId, String workspaceId) async {
+    final db = _dbs.of(workspaceId);
+    await db.transaction(() async {
+      await (db.update(db.calendarAccountsTable)..where(
+            (t) =>
+                t.id.equals(_demoCalendarAccountId) &
+                t.workspaceId.equals(workspaceId),
+          ))
+          .write(CalendarAccountsTableCompanion(userId: drift.Value(userId)));
+      await db.rebacDao.insertTupleIfAbsent(
+        RebacTuplesTableCompanion.insert(
+          workspaceId: workspaceId,
+          objectType: 'calendar_account',
+          objectId: _demoCalendarAccountId,
+          relation: 'owner',
+          subjectType: 'user',
+          subjectId: userId,
+          subjectRelation: const drift.Value(''),
+        ),
+      );
+    });
+  }
+
   /// A working week around today.
   ///
   /// The account is `providerId: 'local'` and there is exactly one — a source
@@ -1573,7 +1606,7 @@ class DemoSeeder {
   /// anyway.
   Future<void> _seedCalendar(String workspaceId) async {
     final repo = DaoCalendarRepository(_dbs);
-    const accountId = 'demo-calendar-account';
+    const accountId = _demoCalendarAccountId;
     const calendarId = 'demo-calendar-primary';
 
     await repo.upsertAccount(
@@ -2464,6 +2497,7 @@ class DemoSeeder {
   /// dropping a visitor's workspace file cannot reach it — the reaper deletes
   /// these rows explicitly (and the `users` FK cascades as a second net).
   Future<void> seedUser(String userId, String workspaceId) async {
+    await _claimCalendar(userId, workspaceId);
     // Folders are personal sidebar organization, not workspace state. The
     // warm pool has no visitor user yet, so create these ONLY after claim and
     // resolve the IDs from that visitor's own workspace.
