@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="assets/logo_with_background.svg" alt="" width="64" valign="middle" /> Control Center
+  <img src="linux/icons/hicolor/128x128/apps/control_center.png" alt="" width="64" valign="middle" /> Control Center
 </h1>
 
 <p align="center">
