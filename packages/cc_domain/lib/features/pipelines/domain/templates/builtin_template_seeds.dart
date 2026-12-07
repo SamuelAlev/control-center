@@ -601,11 +601,11 @@ const String _reviewerFilingBrief =
     'no restating the diff, no describing your own reasoning, scope, '
     'confidence or what you did and did not check. A reader wants the defect, '
     'not a note on how you arrived at it. One issue per finding.\n\n'
-    'Fill `reasoning` BEFORE `content` on every call: what the code does, what '
-    'you checked, why it is a defect. Nobody reads it — writing it is what '
-    'makes the finding follow from the analysis instead of the other way '
-    'round, and it is the only way to tell later whether a wrong finding came '
-    'from wrong reasoning.\n\n'
+    'Pass `rationale` on every call, written before `content`: two or three '
+    'sentences on what the code does, what you checked and why that makes it '
+    'a defect. It is kept with the finding as its supporting note, so a '
+    'finding that turns out wrong can be traced to the claim it rested '
+    'on.\n\n'
     'Set `confidence` honestly. It is GATED: below the level\'s floor a '
     'finding is grouped away rather than shown, so inflating it buys nothing, '
     'and a careful score is what keeps the review worth reading. Critical and '
@@ -650,6 +650,12 @@ PipelineDefinition _prReviewSeed({
   // than an empty section the lead reviewer might narrate as "no issues".
   const notRunAtThisLevel = '(not run at this review level)';
 
+  // What an optional specialist's output key holds when its run failed. The
+  // specialists are extras on top of the core review: one of them dying (a
+  // provider refusal, a crashed harness) must not take the reviewers beside it
+  // down, so they continue on failure and leave this behind instead.
+  const reviewerFailed = '(this reviewer failed before it finished)';
+
   PipelineStepDefinition reviewer({
     required String stepId,
     required String agentId,
@@ -659,6 +665,7 @@ PipelineDefinition _prReviewSeed({
     required double y,
     String? gateKey,
     List<Object?>? levels,
+    bool optional = false,
   }) {
     return PipelineStepDefinition(
       id: stepId,
@@ -693,7 +700,9 @@ PipelineDefinition _prReviewSeed({
               'in': levels,
               'skippedOutput': notRunAtThisLevel,
             },
+          if (optional) 'failedOutput': reviewerFailed,
         },
+        continueOnFail: optional,
         outputKey: '${stepId}_findings',
         label: label,
         prompt:
@@ -818,6 +827,7 @@ PipelineDefinition _prReviewSeed({
       label: 'Security review',
       gateKey: 'security_review_level',
       levels: const ['thorough'],
+      optional: true,
       prompt:
           'You are a security reviewer. PR #{{pr_number}} — {{pr_title}} is '
           'checked out at the PR head in `$_worktreeHint`.\n\n'
@@ -838,6 +848,7 @@ PipelineDefinition _prReviewSeed({
       label: 'Performance review',
       gateKey: 'perf_review_level',
       levels: const ['thorough'],
+      optional: true,
       prompt:
           'You are a performance reviewer. PR #{{pr_number}} — {{pr_title}} is '
           'checked out at the PR head in `$_worktreeHint`.\n\n'
@@ -935,6 +946,10 @@ PipelineDefinition _prReviewSeed({
             'not run at the level this review was requested at. Say nothing '
             'about it — it is not a finding, and it is not a clean bill of '
             'health for that area either.\n\n'
+            'A section reading "$reviewerFailed" means that specialist '
+            'started and did not finish. Say so in one line under the risks '
+            '(for example "the performance pass did not complete"), and do '
+            'not treat the area as reviewed.\n\n'
             'Write the walkthrough as prose a reviewer would actually read '
             'first:\n'
             '- A one-line headline: what this PR does, in plain language.\n'

@@ -216,58 +216,60 @@ void main() {
       }
     });
 
-    test('pr_review indexes branch, prepares context, fans out reviewers, verifies, then consolidates', () {
-      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
-      expect(
-        pr.listenersOf('setup').map((s) => s.id).toSet(),
-        {'index_branch'},
-      );
-      expect(
-        pr.listenersOf('index_branch').map((s) => s.id).toSet(),
-        {'prepare_context'},
-      );
-      final reviewers = pr.listenersOf('prepare_context');
-      final verify = pr.steps.firstWhere((s) => s.id == 'verify_findings');
-      final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
-      expect(reviewers.map((s) => s.id).toSet(), {
-        'qa_review',
-        'architect_review',
-        'engineer_review',
-        'security_review',
-        'perf_review',
-      });
-      expect(verify.kind, StepKind.join);
-      expect(verify.waitForStepIds, [
-        'qa_review',
-        'architect_review',
-        'engineer_review',
-        'security_review',
-        'perf_review',
-      ]);
-      expect(consolidate.kind, StepKind.listen);
-      expect(
-        consolidate.triggers.expand((t) => t.sourceStepIds).toSet(),
-        {'verify_findings'},
-      );
-      // Publishing stays separate from the review DAG; finalize feeds notify,
-      // which terminates the workflow.
-      expect(pr.step('comment'), isNull);
-      expect(pr.step('finalize'), isNotNull);
-      final notify = pr.step('notify');
-      expect(notify, isNotNull);
-      expect(notify!.bodyKey, BuiltInBodyKeys.notify);
-      expect(notify.triggers.expand((t) => t.sourceStepIds).toSet(), {
-        'finalize',
-      });
-      final terminal = pr.steps.firstWhere((s) => s.kind == StepKind.terminal);
-      expect(terminal.triggers.expand((t) => t.sourceStepIds).toSet(), {
-        'notify',
-      });
-      expect(pr.inputs.map((i) => i.key).toList(), [
-        'repo_full_name',
-        'pr_number',
-      ]);
-    });
+    test(
+      'pr_review indexes branch, prepares context, fans out reviewers, verifies, then consolidates',
+      () {
+        final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+        expect(pr.listenersOf('setup').map((s) => s.id).toSet(), {
+          'index_branch',
+        });
+        expect(pr.listenersOf('index_branch').map((s) => s.id).toSet(), {
+          'prepare_context',
+        });
+        final reviewers = pr.listenersOf('prepare_context');
+        final verify = pr.steps.firstWhere((s) => s.id == 'verify_findings');
+        final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
+        expect(reviewers.map((s) => s.id).toSet(), {
+          'qa_review',
+          'architect_review',
+          'engineer_review',
+          'security_review',
+          'perf_review',
+        });
+        expect(verify.kind, StepKind.join);
+        expect(verify.waitForStepIds, [
+          'qa_review',
+          'architect_review',
+          'engineer_review',
+          'security_review',
+          'perf_review',
+        ]);
+        expect(consolidate.kind, StepKind.listen);
+        expect(consolidate.triggers.expand((t) => t.sourceStepIds).toSet(), {
+          'verify_findings',
+        });
+        // Publishing stays separate from the review DAG; finalize feeds notify,
+        // which terminates the workflow.
+        expect(pr.step('comment'), isNull);
+        expect(pr.step('finalize'), isNotNull);
+        final notify = pr.step('notify');
+        expect(notify, isNotNull);
+        expect(notify!.bodyKey, BuiltInBodyKeys.notify);
+        expect(notify.triggers.expand((t) => t.sourceStepIds).toSet(), {
+          'finalize',
+        });
+        final terminal = pr.steps.firstWhere(
+          (s) => s.kind == StepKind.terminal,
+        );
+        expect(terminal.triggers.expand((t) => t.sourceStepIds).toSet(), {
+          'notify',
+        });
+        expect(pr.inputs.map((i) => i.key).toList(), [
+          'repo_full_name',
+          'pr_number',
+        ]);
+      },
+    );
 
     test('pr_review gates its reviewers by per-specialist level keys', () {
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
@@ -308,6 +310,35 @@ void main() {
         expect(gate.skippedOutput, isNotNull, reason: step.id);
         expect(gate.key, endsWith('_review_level'), reason: step.id);
         expect(step.config.outputKey, isNotNull, reason: step.id);
+      }
+    });
+
+    test('a failed pr_review specialist does not fail the review', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
+      for (final id in ['security_review', 'perf_review']) {
+        final config = pr.steps.firstWhere((s) => s.id == id).config;
+        expect(config.continueOnFail, isTrue, reason: id);
+        expect(config.failedOutput, isNotNull, reason: id);
+        expect(consolidate.config.prompt, contains(config.failedOutput));
+      }
+      // The core passes stay strict: a review whose engineer pass died is not
+      // a review.
+      for (final id in ['engineer_review', 'qa_review', 'architect_review']) {
+        final config = pr.steps.firstWhere((s) => s.id == id).config;
+        expect(config.continueOnFail, isFalse, reason: id);
+      }
+    });
+
+    test('the reviewer brief asks for a rationale, not for reasoning', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      for (final step in pr.listenersOf('prepare_context')) {
+        expect(step.config.prompt, contains('`rationale`'), reason: step.id);
+        expect(
+          step.config.prompt,
+          isNot(contains('`reasoning`')),
+          reason: step.id,
+        );
       }
     });
 
@@ -358,10 +389,7 @@ void main() {
         consolidate.config.prompt,
         contains('Do NOT call `add_review_node`'),
       );
-      expect(
-        consolidate.config.prompt,
-        contains('merge them into ONE point'),
-      );
+      expect(consolidate.config.prompt, contains('merge them into ONE point'));
     });
 
     test('external_pr_welcome greets through the server comment step', () {

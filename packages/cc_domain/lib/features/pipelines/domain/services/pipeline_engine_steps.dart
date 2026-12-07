@@ -498,14 +498,16 @@ extension _PipelineStepExecution on PipelineEngine {
     // that template `{{<outputKey>}}` are exactly the ones continueOnFail keeps
     // alive; without the key they failed on an unresolved placeholder instead
     // of seeing — and reporting — the upstream failure. Same `{failed: true}`
-    // shape the orchestration join writes for a node that produced nothing.
+    // shape the orchestration join writes for a node that produced nothing,
+    // unless the node declares the sentence it wants read instead.
     final outputKey = stepDef.config.outputKey;
     await _mergeState(run.id, {
       kStepErrorsKey: errors,
       if (outputKey != null &&
           outputKey.isNotEmpty &&
           fresh.state[outputKey] == null)
-        outputKey: {'failed': true, 'error': error},
+        outputKey:
+            stepDef.config.failedOutput ?? {'failed': true, 'error': error},
     });
     await repository.updateStepRun(
       run.workspaceId,

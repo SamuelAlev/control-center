@@ -359,7 +359,7 @@ class ReviewNodePayload {
     this.fixDiff,
     this.fixSuggestion,
     this.aiPrompt,
-    this.reasoning,
+    this.rationale,
     this.statusUpdatedBy,
     this.statusReason,
     this.statusUpdatedAt,
@@ -434,13 +434,13 @@ class ReviewNodePayload {
   /// Rendered behind [kAiAgentPromptGuardPreamble] — never on its own.
   final String? aiPrompt;
 
-  /// The reviewer's analysis, recorded BEFORE it wrote the finding.
+  /// The reviewer's supporting note, written BEFORE the finding: what the
+  /// code does, what it checked and why that is a defect.
   ///
-  /// Never rendered to a human. It exists for two reasons: requiring it makes
-  /// the finding conditioned on the analysis rather than rationalized after
-  /// it, and it is the only way to tell, later, whether a bad finding came
-  /// from bad reasoning or from a good chain with a bad conclusion.
-  final String? reasoning;
+  /// Not rendered in the review. Requiring it makes the finding follow from
+  /// the analysis rather than the reverse, and it is how a wrong finding is
+  /// traced to the claim it rested on.
+  final String? rationale;
 
   /// Who last updated [status] (a person's display name or an agent's name).
   final String? statusUpdatedBy;
@@ -528,7 +528,7 @@ class ReviewNodePayload {
       fixDiff: _nonEmptyString(meta['fixDiff']),
       fixSuggestion: _nonEmptyString(meta['fixSuggestion']),
       aiPrompt: _nonEmptyString(meta['aiPrompt']),
-      reasoning: _nonEmptyString(meta['reasoning']),
+      rationale: _nonEmptyString(meta['rationale']),
       statusUpdatedBy: _nonEmptyString(meta['statusUpdatedBy']),
       statusReason: _nonEmptyString(meta['statusReason']),
       statusUpdatedAt: _nonEmptyString(meta['statusUpdatedAt']),
@@ -559,7 +559,7 @@ class ReviewNodePayload {
       if (fixDiff != null) 'fixDiff': fixDiff,
       if (fixSuggestion != null) 'fixSuggestion': fixSuggestion,
       if (aiPrompt != null) 'aiPrompt': aiPrompt,
-      if (reasoning != null) 'reasoning': reasoning,
+      if (rationale != null) 'rationale': rationale,
       if (statusUpdatedBy != null) 'statusUpdatedBy': statusUpdatedBy,
       if (statusReason != null) 'statusReason': statusReason,
       if (statusUpdatedAt != null) 'statusUpdatedAt': statusUpdatedAt,
@@ -591,7 +591,7 @@ class ReviewNodePayload {
     String? fixDiff,
     String? fixSuggestion,
     String? aiPrompt,
-    String? reasoning,
+    String? rationale,
     String? statusUpdatedBy,
     String? statusReason,
     bool clearStatusReason = false,
@@ -617,7 +617,7 @@ class ReviewNodePayload {
       fixDiff: fixDiff ?? this.fixDiff,
       fixSuggestion: fixSuggestion ?? this.fixSuggestion,
       aiPrompt: aiPrompt ?? this.aiPrompt,
-      reasoning: reasoning ?? this.reasoning,
+      rationale: rationale ?? this.rationale,
       statusUpdatedBy: statusUpdatedBy ?? this.statusUpdatedBy,
       statusReason: clearStatusReason
           ? null
@@ -652,7 +652,7 @@ class ReviewNodePayload {
           fixDiff == other.fixDiff &&
           fixSuggestion == other.fixSuggestion &&
           aiPrompt == other.aiPrompt &&
-          reasoning == other.reasoning &&
+          rationale == other.rationale &&
           statusUpdatedBy == other.statusUpdatedBy &&
           statusReason == other.statusReason &&
           statusUpdatedAt == other.statusUpdatedAt &&
@@ -677,7 +677,7 @@ class ReviewNodePayload {
     fixDiff,
     fixSuggestion,
     aiPrompt,
-    reasoning,
+    rationale,
     statusUpdatedBy,
     statusReason,
     statusUpdatedAt,

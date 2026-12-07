@@ -224,6 +224,17 @@ class PipelineNodeConfig {
         : null;
   }
 
+  /// The value a `continueOnFail` node leaves under its `outputKey` when it
+  /// fails (`extras['failedOutput']`), or null for the engine's
+  /// `{failed: true, error: …}` marker.
+  ///
+  /// For a node whose output a downstream prompt interpolates as prose: a
+  /// sentence the reader can act on, instead of a map and a provider error.
+  String? get failedOutput {
+    final raw = extras['failedOutput'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
   /// JSON-encodes this config.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};

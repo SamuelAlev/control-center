@@ -902,6 +902,34 @@ void main() {
       expect(stepBRan, isFalse);
     });
 
+    test('continueOnFail leaves the declared failedOutput under the output '
+        'key', () async {
+      final def = _linearDefinition(
+        configA: const PipelineNodeConfig(
+          continueOnFail: true,
+          outputKey: 'a_findings',
+          extras: {'failedOutput': '(failed)'},
+        ),
+      );
+      templateRepo.seed(def);
+
+      bodies.registerBody('pipeline.trigger', (_) async => StepResult.ok());
+      bodies.registerBody(
+        'bodyA',
+        (_) async => StepResult.failed('provider refused'),
+      );
+      bodies.registerBody('bodyB', (_) async => StepResult.ok());
+
+      final run = await engine.start('tpl', workspaceId: 'ws');
+
+      await _waitFor(
+        () => runRepo.runs[run!.id]?.status == PipelineRunStatus.completed,
+        reason: 'Run should complete despite the failed optional step',
+      );
+
+      expect(runRepo.runs[run!.id]!.state['a_findings'], '(failed)');
+    });
+
     test('continueOnFail marks step completed and keeps run alive', () async {
       final def = _linearDefinition(
         configA: const PipelineNodeConfig(continueOnFail: true),

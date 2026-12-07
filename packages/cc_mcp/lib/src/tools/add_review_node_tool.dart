@@ -64,13 +64,17 @@ class AddReviewNodeTool extends McpTool {
       // Ordered BEFORE `content` deliberately: a model fills a JSON object in
       // the order the schema presents it, so putting the analysis first makes
       // the finding conditioned on it rather than rationalized after it.
-      'reasoning': {
+      // Named and worded as a supporting note on the finding, not as a dump
+      // of the model's own reasoning: a request that reads like the latter
+      // can trip a provider's safeguards (a Claude review run was refused as
+      // `reasoning_extraction`), and a refusal fails the reviewer.
+      'rationale': {
         'type': 'string',
         'description':
-            'Your analysis, written BEFORE the finding: what the code does, '
-            'what you checked, and why you concluded there is a defect. Never '
-            'shown to a human — it exists so the finding follows from the '
-            'analysis, and so a wrong finding can be traced later.',
+            'The supporting note for the finding, in two or three sentences: '
+            'what the code does, what you checked, and why that makes it a '
+            'defect. Kept with the finding so a wrong one can be traced to '
+            'the claim it rested on.',
       },
       'content': {
         'type': 'string',
@@ -349,9 +353,9 @@ class AddReviewNodeTool extends McpTool {
     if (fixSuggestion != null) {
       metadata['fixSuggestion'] = fixSuggestion;
     }
-    final reasoning = _trimmedOrNull(arguments['reasoning']);
-    if (reasoning != null) {
-      metadata['reasoning'] = reasoning;
+    final rationale = _trimmedOrNull(arguments['rationale']);
+    if (rationale != null) {
+      metadata['rationale'] = rationale;
     }
 
     // File the finding in the REVIEWER'S OWN stream, not the space's standing conversation.

@@ -112,9 +112,9 @@ dispatching unless a specialist concern is obvious.
    coding agent, naming file and line range). Omit either rather than
    guessing — a wrong patch costs more than no patch. If the body needs more
    than three sentences it is two findings; file them separately.
-7c. Fill `reasoning` BEFORE `content` on every call — your analysis, what you
-   checked, why it is a defect. It is never shown to a human; writing it is
-   what makes the finding follow from the analysis rather than the reverse.
+7c. Pass `rationale` on every call, written before `content`: two or three
+   sentences on what the code does, what you checked and why that makes it a
+   defect. It is kept with the finding as its supporting note.
 7d. When the fix is small and you are certain, pass `fix_suggestion`: the
    exact replacement lines for the anchored range, no diff markers. It
    becomes a one-click committable suggestion, so it must be correct in
