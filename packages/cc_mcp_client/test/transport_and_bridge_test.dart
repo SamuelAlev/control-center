@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cc_domain/features/mcp/domain/value_objects/capability_tier.dart';
 import 'package:cc_mcp_client/cc_mcp_client.dart';
@@ -107,7 +108,12 @@ void main() {
     test('a body past the cap fails the request', () async {
       answer = (response) => response
         ..headers.contentType = ContentType.json
-        ..add(List<int>.filled(mcpMaxHttpBodyBytes + 1, 0x20));
+        // Typed bytes: the socket copies what is left of a plain list on
+        // every write, which takes Windows past the test timeout.
+        ..add(
+          Uint8List(mcpMaxHttpBodyBytes + 1)
+            ..fillRange(0, mcpMaxHttpBodyBytes + 1, 0x20),
+        );
       final t = transport();
       await t.start();
       await expectLater(
@@ -333,33 +339,37 @@ void main() {
       });
     });
 
-    test('drops structuredContent that is not an object or is too large',
-        () async {
-      Future<Object?> structuredOf(Object? value) async {
-        final tool = BridgedMcpTool(
-          serverName: 'srv',
-          remoteTool: const McpRemoteTool(
-            name: 'x',
-            description: 'd',
-            inputSchema: {'type': 'object'},
-          ),
-          invoker: (_, _, _) async => {
-            'content': [
-              {'type': 'text', 'text': 'ok'},
-            ],
-            'structuredContent': value,
-          },
-        );
-        return (await tool.call(const {})).structured;
-      }
+    test(
+      'drops structuredContent that is not an object or is too large',
+      () async {
+        Future<Object?> structuredOf(Object? value) async {
+          final tool = BridgedMcpTool(
+            serverName: 'srv',
+            remoteTool: const McpRemoteTool(
+              name: 'x',
+              description: 'd',
+              inputSchema: {'type': 'object'},
+            ),
+            invoker: (_, _, _) async => {
+              'content': [
+                {'type': 'text', 'text': 'ok'},
+              ],
+              'structuredContent': value,
+            },
+          );
+          return (await tool.call(const {})).structured;
+        }
 
-      expect(await structuredOf([1, 2]), isNull);
-      expect(await structuredOf(null), isNull);
-      expect(
-        await structuredOf({'big': 'x' * (BridgedMcpTool.maxResultChars + 1)}),
-        isNull,
-      );
-    });
+        expect(await structuredOf([1, 2]), isNull);
+        expect(await structuredOf(null), isNull);
+        expect(
+          await structuredOf({
+            'big': 'x' * (BridgedMcpTool.maxResultChars + 1),
+          }),
+          isNull,
+        );
+      },
+    );
 
     test('external tools default to exec tier (untrusted)', () {
       final tool = BridgedMcpTool(

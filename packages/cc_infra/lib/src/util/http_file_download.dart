@@ -70,25 +70,29 @@ Future<void> downloadToFile(
         },
       );
 
-  final sink = File(destination).openWrite();
+  // A file handle rather than an IOSink: when its stream fails, an IOSink
+  // closes the file without waiting, so the failure reaches the caller while
+  // Windows still holds the file open and the partial cannot be removed.
+  final file = await File(destination).open(mode: FileMode.write);
   try {
-    await sink.addStream(
-      _withReceiveIdleDeadline(
-        response.body,
-        idleTimeout,
-        response.request,
-        () => unawaited(token.cancel()),
-      ),
+    final chunks = _withReceiveIdleDeadline(
+      response.body,
+      idleTimeout,
+      response.request,
+      () => unawaited(token.cancel()),
     );
+    await for (final chunk in chunks) {
+      await file.writeFrom(chunk);
+    }
   } catch (_) {
     // Close before the caller removes a partial file, including on Windows.
     // A close error must not mask the transfer failure.
     try {
-      await sink.close();
+      await file.close();
     } catch (_) {}
     rethrow;
   }
-  await sink.close();
+  await file.close();
 }
 
 /// Applies a receive-idle deadline while preserving downstream backpressure.

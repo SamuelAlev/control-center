@@ -92,7 +92,9 @@ void main() {
       'surface': 'space',
       'target': 'space-1',
     });
-    final cached = await db
+    // The cache is its own file (cache.db) beside the workspace's database.
+    final cached = await dbs
+        .cacheOf('ws-1')
         .customSelect(
           'SELECT COUNT(*) AS n FROM caches WHERE kind = ?',
           variables: [Variable.withString(EditorLayoutCacheKinds.space)],

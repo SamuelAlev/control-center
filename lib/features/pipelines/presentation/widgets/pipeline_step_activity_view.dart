@@ -1,17 +1,13 @@
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/ports/run_transcript_relay_port.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/core/utils/money_format.dart';
 import 'package:control_center/features/agents/providers/run_activity_providers.dart';
-import 'package:control_center/features/code_mode/presentation/widgets/code_execution_record_link.dart';
-import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
 import 'package:control_center/features/observability/presentation/widgets/run_activity_stats.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_formatting.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_activity_timeline.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
-import 'package:control_center/shared/widgets/transcript/widgets/script_record_link.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -220,7 +216,12 @@ class _PipelineStepActivityViewState
           ],
           if (_expanded && canExpand) ...[
             const SizedBox(height: AppSpacing.sm),
-            _timeline(transcript, segments),
+            PipelineStepActivityTimeline(
+              workspaceId: widget.workspaceId,
+              log: log,
+              tokens: tokens,
+              transcript: transcript,
+            ),
           ],
           if (canExpand) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -236,80 +237,6 @@ class _PipelineStepActivityViewState
       ),
     );
   }
-
-  /// The run's timeline, or the reason there is none to show.
-  Widget _timeline(
-    AsyncValue<List<TranscriptSegment>> transcript,
-    List<TranscriptSegment> segments,
-  ) {
-    final l10n = widget.l10n;
-    // Dispatched by hand rather than through `when`: a stream that errors
-    // before its first value reports AsyncLoading WITH the error attached and
-    // `when` would send that to `loading` — a spinner that never resolves.
-    if (transcript.hasError) {
-      if (transcript.error is RunActivityUnsupportedException) {
-        // Not "this run recorded nothing": the server has no such op, which
-        // in practice means the app is talking to a stale server binary.
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _note(l10n.agentActivityUnsupported),
-            _note(l10n.agentActivityUnsupportedHint),
-          ],
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _note(l10n.agentActivityLoadFailed),
-          const SizedBox(height: AppSpacing.xs),
-          CcButton(
-            size: CcButtonSize.sm,
-            onPressed: () => ref.invalidate(
-              runTranscriptProvider((
-                workspaceId: widget.workspaceId,
-                runId: widget.log.id,
-              )),
-            ),
-            child: Text(l10n.retry),
-          ),
-        ],
-      );
-    }
-    if (!transcript.hasValue) {
-      return const CcSpinner(size: 14, strokeWidth: 2);
-    }
-    if (segments.isEmpty) {
-      // A terminal run with nothing recorded IS "not recorded".
-      return _note(
-        widget.log.isActive
-            ? l10n.agentActivityWaiting
-            : l10n.agentActivityNotRecorded,
-      );
-    }
-    return ScriptRecordLinkScope(
-      builder: codeExecutionRecordLinkBuilder(
-        workspaceId: widget.workspaceId,
-        runId: widget.log.id,
-      ),
-      // `live: null` is the supported persisted path: rows render from
-      // `segments` directly instead of re-reading a delta registry.
-      child: TranscriptFlow(
-        segments: segments,
-        codeFont: ref.watch(codeFontFamilyProvider),
-        isLive: widget.log.isActive,
-      ),
-    );
-  }
-
-  Widget _note(String text) => Text(
-    text,
-    style: TextStyle(
-      color: widget.tokens.textTertiary,
-      fontSize: 12,
-      height: 1.4,
-    ),
-  );
 
   String? _latestNarrative(
     List<TranscriptSegment> segments,

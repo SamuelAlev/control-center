@@ -257,13 +257,26 @@
 # dao_messaging_repository.dart at 1502 (+2: its whitespace RegExp hoisted to a
 # static final). cc_menu.dart +6: its dismiss barrier gives a screen reader the
 # same close as a tap.
+# Raised 2026-12-09 after a363eba5c and 1d8957c6b, each by its measured growth:
+# messaging_service.dart +39 (a retry hands its run the message as the first
+# send did: mentions stripped, file tokens resolved, pictures as images),
+# cached_pr_review_repository.dart +51 (it holds no database, so it outlives
+# an idle close; review drafts are kept per member), catalog_wire.dart +1,
+# cc_server_runtime.dart +40 (one address policy for every newsfeed fetch, the
+# folder tools for the person a run acts for, a failed changed-files read is
+# not an empty list), repo_ide_data_service.dart +28 (git's ignore answers are
+# read while its stdin is written; a file over the read cap answers as binary).
+# workspace_database_manager.dart went past the budget in the same commit and
+# was split instead: its executors are the part workspace_database_executors.dart.
+# Lowered remote_rpc_catalog.dart by 75: the calendar ops moved to
+# catalog/calendar_read_ops.dart.
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2929
 packages/cc_domain/lib/src/dtos/dtos.dart  3340
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
 packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2280
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1638
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
-packages/cc_infra/lib/src/messaging/messaging_service.dart  1728
+packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1742
 packages/cc_infra/lib/src/network/github_graphql_client.dart  2510
 packages/cc_infra/lib/src/network/github_pr_client.dart  2293
@@ -274,13 +287,13 @@ packages/cc_infra/lib/src/rigs/rig_service.dart  2298
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
-packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2835
-packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2927
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8657
+packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2886
+packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2928
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8697
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1569
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14832
-packages/cc_server_core/lib/src/repo_ide_data_service.dart  2411
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14757
+packages/cc_server_core/lib/src/repo_ide_data_service.dart  2439
 packages/cc_ui/lib/src/components/cc_menu.dart  1538

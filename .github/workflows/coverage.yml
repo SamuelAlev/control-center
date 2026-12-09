@@ -14,12 +14,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  report:
-    name: line coverage (informational)
+  measure:
+    name: line coverage (${{ matrix.part.label }})
     runs-on: ubuntu-26.04
     timeout-minutes: 90
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { label: cc_infra, selection: packages/cc_infra }
+          - { label: cc_server_core, selection: packages/cc_server_core }
+          - { label: rest, selection: rest }
+          - { label: root app, selection: root }
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -63,12 +71,47 @@ jobs:
 
       # A failing suite does not fail this job; ci.yml already reports it.
       - name: Measure
-        run: scripts/ci/coverage_report.sh build/coverage
+        env:
+          SELECTION: ${{ matrix.part.selection }}
+        run: scripts/ci/coverage_report.sh build/coverage "$SELECTION"
 
       - name: Upload lcov
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: coverage-lcov
+          name: coverage-lcov-${{ strategy.job-index }}
           path: build/coverage/*.lcov
           if-no-files-found: warn
           retention-days: 30
+
+  report:
+    name: line coverage (informational)
+    needs: measure
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          # Azure blobs: actions/download-artifact.
+          allowed-endpoints: >
+            *.blob.core.windows.net:443
+            github.com:443
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download lcov
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-lcov-*
+          path: build/coverage
+          merge-multiple: true
+
+      - name: Total
+        run: scripts/ci/coverage_report.sh --total build/coverage

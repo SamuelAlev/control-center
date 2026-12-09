@@ -255,13 +255,23 @@ class StreamableHttpTransport implements McpTransport {
   /// untrusted, so a larger one fails the request instead of being buffered.
   Future<String> _readBody(HttpClientResponse response) async {
     final bytes = BytesBuilder(copy: false);
-    await for (final chunk in response) {
-      if (bytes.length + chunk.length > mcpMaxHttpBodyBytes) {
-        throw McpTransportException(
-          'response from ${config.url} exceeds $mcpMaxHttpBodyBytes bytes',
-        );
+    try {
+      await for (final chunk in response) {
+        if (bytes.length + chunk.length > mcpMaxHttpBodyBytes) {
+          throw McpTransportException(
+            'response from ${config.url} exceeds $mcpMaxHttpBodyBytes bytes',
+          );
+        }
+        bytes.add(chunk);
       }
-      bytes.add(chunk);
+    } on McpTransportException {
+      rethrow;
+    } on Object catch (e) {
+      // A connection that drops mid-body is a transport failure like any other.
+      throw McpTransportException(
+        'reading the response from ${config.url} failed',
+        cause: e,
+      );
     }
     return utf8.decode(bytes.takeBytes(), allowMalformed: true);
   }

@@ -27,7 +27,10 @@ void main() {
     // member now, in catalog/workspace_mcp_server_ops.dart).
     // Lowered 2026-12-01: members.remove moved to its pack
     // (catalog/member_removal_ops.dart) with members.removalImpact.
-    const freeze = 366;
+    // Lowered 2026-12-09: the five calendar ops (getAccounts,
+    // getEventForMeeting, getMeetingIdForEvent, linkMeetingToEvent,
+    // unlinkMeeting) moved to catalog/calendar_read_ops.dart.
+    const freeze = 361;
     final root = _repoRoot();
     final file = File(
       '$root/packages/cc_server_core/lib/src/remote_rpc_catalog.dart',
