@@ -103,6 +103,12 @@ class BashOutputTool extends HarnessTool implements BackgroundCommandTool {
         'Background commands are not available in this run.',
       );
     }
+    final wrongType = wrongArgumentType(args, const {
+      'handle': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     final handle = (args['handle'] as String?)?.trim() ?? '';
     final command = registry.byHandle(handle);
     if (command == null) {
@@ -222,6 +228,12 @@ class BashKillTool extends HarnessTool implements BackgroundCommandTool {
       return HarnessToolResult.error(
         'Background commands are not available in this run.',
       );
+    }
+    final wrongType = wrongArgumentType(args, const {
+      'handle': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
     }
     final handle = (args['handle'] as String?)?.trim() ?? '';
     final wasLive = registry.byHandle(handle)?.isLive ?? false;

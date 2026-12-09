@@ -244,7 +244,7 @@ void main() {
     });
 
     test('handles missing search nodes gracefully (returns empty)', () async {
-      final client = _client(() => {'data': {}});
+      final client = _client(() => {'data': <String, Object?>{}});
       final adapter = GitHubPrSearchAdapter(client);
 
       final result = await adapter.search(

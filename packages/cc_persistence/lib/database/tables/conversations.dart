@@ -80,6 +80,10 @@ class ConversationsTable extends Table {
     'REFERENCES conversation_messages(id) ON DELETE SET NULL',
   )();
 
+  /// When the conversation was archived; null while it is active. Stamped
+  /// and cleared with `status` (`ConversationDao.updateStatus`).
+  DateTimeColumn get archivedAt => dateTime().nullable()();
+
   /// Created at.
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

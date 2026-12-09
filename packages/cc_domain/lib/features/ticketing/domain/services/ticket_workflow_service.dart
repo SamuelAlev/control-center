@@ -226,14 +226,6 @@ class TicketWorkflowService {
       'Delegation refused: parent ticket $parentTicketId does not exist in '
       'this workspace.';
 
-  /// Marks a ticket in-progress (no-op if terminal/missing/already started).
-  Future<void> startTicket(
-    String ticketId, {
-    required String workspaceId,
-  }) async {
-    await tryStart(ticketId, workspaceId: workspaceId);
-  }
-
   /// Transitions an `open`/`backlog` ticket to `in_progress`.
   ///
   /// Returns `true` only when *this* call performed the transition, so the
@@ -267,108 +259,6 @@ class TicketWorkflowService {
             ticketId: ticketId,
             from: before.status.toStorageString(),
             to: TicketStatus.inProgress.toStorageString(),
-            workspaceId: workspaceId,
-            occurredAt: after.updatedAt,
-          ),
-        );
-      },
-    );
-  }
-
-  /// Atomically checks out a ticket to [agentId] for exclusive work.
-  ///
-  /// Single-assignee lock: a checkout succeeds only when the ticket is not
-  /// terminal and is not owned by a *different* agent. On success the ticket is
-  /// assigned to [agentId] and transitioned to `inProgress`. The optimistic-lock
-  /// chokepoint guarantees that of two agents racing for the same ticket exactly
-  /// one wins; the loser sees fresh state on re-read and is rejected with a
-  /// [CheckoutConflictException].
-  ///
-  /// Returns true when [agentId] now holds the ticket (including an idempotent
-  /// re-checkout by the same agent). Returns false when the ticket is missing or
-  /// already terminal. Throws [CheckoutConflictException] when a different agent
-  /// holds it.
-  Future<bool> tryCheckout(
-    String ticketId, {
-    required String workspaceId,
-    required String agentId,
-  }) {
-    return _mutate(
-      ticketId,
-      workspaceId: workspaceId,
-      mutate: (ticket) {
-        if (ticket.isTerminal) {
-          return null;
-        }
-        final holder = ticket.assignedAgentId;
-        if (holder != null && holder != agentId) {
-          throw CheckoutConflictException(
-            'Ticket $ticketId is already checked out by agent $holder.',
-            holderAgentId: holder,
-          );
-        }
-        final now = DateTime.now();
-        // Idempotent re-checkout by the same in-progress holder: just touch.
-        if (ticket.status == TicketStatus.inProgress && holder == agentId) {
-          return ticket.copyWith(version: ticket.version + 1, updatedAt: now);
-        }
-        return ticket.copyWith(
-          version: ticket.version + 1,
-          assignedAgentId: agentId,
-          status: TicketStatus.inProgress,
-          startedAt: ticket.startedAt ?? now,
-          updatedAt: now,
-        );
-      },
-      onApplied: (before, after) {
-        if (before.assignedAgentId != after.assignedAgentId) {
-          _publishAssigned(after, byRunId: null);
-        }
-        if (before.status != after.status) {
-          eventBus.publish(
-            TicketStatusChanged(
-              ticketId: ticketId,
-              from: before.status.toStorageString(),
-              to: after.status.toStorageString(),
-              workspaceId: workspaceId,
-              occurredAt: after.updatedAt,
-            ),
-          );
-        }
-      },
-    );
-  }
-
-  /// Releases a checkout, returning the ticket to `open` so another agent can
-  /// claim it. Only the current holder ([agentId]) may release; a mismatch is a
-  /// no-op. Used when an agent abandons work without completing it.
-  Future<bool> releaseCheckout(
-    String ticketId, {
-    required String workspaceId,
-    required String agentId,
-  }) {
-    return _mutate(
-      ticketId,
-      workspaceId: workspaceId,
-      mutate: (ticket) {
-        if (ticket.status != TicketStatus.inProgress ||
-            ticket.assignedAgentId != agentId) {
-          return null;
-        }
-        final now = DateTime.now();
-        return ticket.copyWith(
-          version: ticket.version + 1,
-          status: TicketStatus.open,
-          removeAssignedAgentId: true,
-          updatedAt: now,
-        );
-      },
-      onApplied: (before, after) {
-        eventBus.publish(
-          TicketStatusChanged(
-            ticketId: ticketId,
-            from: before.status.toStorageString(),
-            to: after.status.toStorageString(),
             workspaceId: workspaceId,
             occurredAt: after.updatedAt,
           ),

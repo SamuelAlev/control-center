@@ -88,9 +88,11 @@ class CcMultiSelect<T> extends StatefulWidget {
   /// clears the filter without touching the selection.
   final bool filterable;
 
-  /// Builds the summary text from the count when [showChips] is false.
-  /// Defaults to `"<n> selected"`.
-  final String Function(int count)? countLabel;
+  /// Builds the closed summary when [showChips] is false, from how many
+  /// values are selected and how many options there are (selected values
+  /// with no option left are not counted), so a caller can say "10 of 14 on".
+  /// Defaults to `"<selected> selected"`.
+  final String Function(int selected, int total)? countLabel;
 
   /// When non-null, pins a parent select-all checkbox row with this label at
   /// the top of the panel: unchecked selects every option, checked or

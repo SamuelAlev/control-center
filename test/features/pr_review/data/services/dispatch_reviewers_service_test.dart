@@ -281,8 +281,15 @@ class _FakeMessaging implements MessagingRepository {
   Future<void> updateMessageEmbedding(String _, String _, Uint8List _) =>
       throw UnimplementedError();
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(String _, String _) =>
-      throw UnimplementedError();
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
+    String workspaceId,
+    List<String> ids,
+  ) async => const [];
   @override
   Future<void> updateMessage(
     String _,
@@ -536,6 +543,12 @@ Workspace _workspace({
   );
 }
 
+Future<List<String>> _noChangedFiles({
+  required String workspaceId,
+  required String repoFullName,
+  required int prNumber,
+}) async => const [];
+
 ReviewSpaceAssociation _assoc({
   String id = 'assoc-1',
   String spaceId = 'ch-1',
@@ -591,6 +604,7 @@ void main() {
       messagingPort: messagingPort,
       workspaces: workspaces,
       filesystemPort: fs,
+      changedFilesLookup: _noChangedFiles,
       matching: matching,
     );
   }
@@ -1113,6 +1127,7 @@ void main() {
           messagingPort: messagingPort,
           workspaces: localWorkspaces,
           filesystemPort: convFs,
+          changedFilesLookup: _noChangedFiles,
         );
 
         await sut.dispatch(
@@ -1143,6 +1158,7 @@ void main() {
         messagingPort: throwingPort,
         workspaces: workspaces,
         filesystemPort: fs,
+        changedFilesLookup: _noChangedFiles,
       );
 
       await expectLater(
@@ -1232,6 +1248,7 @@ void main() {
           messagingPort: messagingPort,
           workspaces: localWorkspaces,
           filesystemPort: convFs,
+          changedFilesLookup: _noChangedFiles,
         );
 
         await sut.dispatch(
@@ -1889,6 +1906,7 @@ void main() {
         messagingPort: messagingPort,
         workspaces: workspaces,
         filesystemPort: throwingFs,
+        changedFilesLookup: _noChangedFiles,
       );
 
       // Should not throw — exception caught and repo path returned as null.
@@ -1936,6 +1954,7 @@ void main() {
         messagingPort: messagingPort,
         workspaces: workspaces,
         filesystemPort: fs,
+        changedFilesLookup: _noChangedFiles,
       );
 
       await sut.dispatch(
@@ -1990,6 +2009,7 @@ void main() {
         messagingPort: messagingPort,
         workspaces: workspaces,
         filesystemPort: fs,
+        changedFilesLookup: _noChangedFiles,
       );
 
       await sut2.dispatch(

@@ -1,5 +1,7 @@
+import 'dart:async';
+
 import 'package:cc_data/cc_data.dart'
-    show EnvironmentSourceUpdate, SpaceEnvironmentsFrame;
+    show EnvironmentLogLine, EnvironmentSourceUpdate, SpaceEnvironmentsFrame;
 import 'package:cc_domain/cc_domain.dart' show RpcErrorCodes;
 import 'package:cc_domain/features/environments/domain/entities/environment_definition_record.dart';
 import 'package:cc_domain/features/environments/domain/entities/environment_run.dart';
@@ -265,26 +267,93 @@ final environmentInstancesProvider = StreamProvider.autoDispose
 /// and nothing else, so it can never start anything. Lines the server numbered
 /// are kept once: a reconnect replays the tail, and anything at or below the
 /// highest number already shown is a repeat.
+///
+/// The server sends one event per line, and a busy process prints thousands a
+/// second. Lines that arrive within one event-loop turn go out as a single
+/// snapshot, so the copy and the rebuild are paid per batch, not per line.
+///
+/// A paused listener (a logs tab kept alive but hidden) pauses the server's
+/// stream too, and gets the one latest snapshot when it resumes.
 final environmentLogLinesProvider = StreamProvider.autoDispose
-    .family<List<String>, EnvironmentLogKey>((ref, key) async* {
+    .family<List<String>, EnvironmentLogKey>((ref, key) {
       final lines = <String>[];
       int? lastSeq;
-      yield const [];
-      final stream = ref
-          .watch(environmentRepositoryProvider)
-          .watchLogs(key.workspaceId, key.spaceId, target: key.target);
-      await for (final event in _translated(stream)) {
-        final seq = event.seq;
-        if (seq != null) {
-          if (lastSeq != null && seq <= lastSeq) {
-            continue;
-          }
-          lastSeq = seq;
-        }
-        lines.add(event.line);
+      Timer? flush;
+      var paused = false;
+      var pending = false;
+      late final StreamSubscription<EnvironmentLogLine> subscription;
+
+      late final StreamController<List<String>> controller;
+      void emit() {
+        flush?.cancel();
+        flush = null;
         if (lines.length > kEnvironmentLogLines) {
           lines.removeRange(0, lines.length - kEnvironmentLogLines);
         }
-        yield List<String>.unmodifiable(lines);
+        if (paused) {
+          pending = true;
+          return;
+        }
+        pending = false;
+        if (!controller.isClosed) {
+          controller.add(List<String>.unmodifiable(lines));
+        }
       }
+
+      controller = StreamController<List<String>>(
+        onPause: () {
+          paused = true;
+          subscription.pause();
+        },
+        onResume: () {
+          paused = false;
+          subscription.resume();
+          if (pending) {
+            emit();
+          }
+        },
+      );
+      controller.add(const []);
+      final stream = ref
+          .watch(environmentRepositoryProvider)
+          .watchLogs(key.workspaceId, key.spaceId, target: key.target);
+      subscription = _translated(stream).listen(
+        (event) {
+          final seq = event.seq;
+          if (seq != null) {
+            final last = lastSeq;
+            if (last != null && seq <= last) {
+              return;
+            }
+            lastSeq = seq;
+          }
+          lines.add(event.line);
+          // Keeps a burst that outruns the flush bounded, at one shift per
+          // cap's worth of lines.
+          if (lines.length >= 2 * kEnvironmentLogLines) {
+            lines.removeRange(0, lines.length - kEnvironmentLogLines);
+          }
+          flush ??= Timer(Duration.zero, emit);
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (flush != null) {
+            emit();
+          }
+          controller.addError(error, stackTrace);
+          unawaited(controller.close());
+        },
+        onDone: () {
+          if (flush != null) {
+            emit();
+          }
+          unawaited(controller.close());
+        },
+        cancelOnError: true,
+      );
+      ref.onDispose(() {
+        flush?.cancel();
+        unawaited(subscription.cancel());
+        unawaited(controller.close());
+      });
+      return controller.stream;
     });

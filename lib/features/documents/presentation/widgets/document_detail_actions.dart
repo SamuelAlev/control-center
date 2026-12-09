@@ -4,7 +4,7 @@ import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/documents/presentation/editor/document_markdown_io.dart'
-    show documentFileSlug;
+    show DocumentImageUploadFn, documentFileSlug;
 import 'package:control_center/features/documents/presentation/widgets/document_move_dialog.dart';
 import 'package:control_center/features/documents/providers/document_providers.dart';
 import 'package:control_center/features/messaging/providers/space_attachment_upload_provider.dart';
@@ -48,22 +48,27 @@ class DocumentDetailActions {
   }
 
   /// Uploads an image or preview PNG blob to the workspace BlobStore.
-  Future<String?> uploadBlob(Uint8List bytes, String name, String mime) async {
-    try {
-      final svc = ref.read(spaceAttachmentUploadServiceProvider(workspaceId));
-      final res = await svc.upload(
-        ComposerAttachment(
-          id: 'doc-${DateTime.now().microsecondsSinceEpoch}',
-          kind: mime.startsWith('image/') ? 'image' : 'file',
-          label: name,
-          bytes: bytes,
-          mimeType: mime,
-        ),
-      );
-      return res.blobRef;
-    } on Object {
-      return null;
-    }
+  ///
+  /// The service is taken now, not when the upload runs: a board uploads its
+  /// last picture after its screen is gone, when [ref] refuses to be read.
+  DocumentImageUploadFn get uploadBlob {
+    final svc = ref.read(spaceAttachmentUploadServiceProvider(workspaceId));
+    return (bytes, name, mime) async {
+      try {
+        final res = await svc.upload(
+          ComposerAttachment(
+            id: 'doc-${DateTime.now().microsecondsSinceEpoch}',
+            kind: mime.startsWith('image/') ? 'image' : 'file',
+            label: name,
+            bytes: bytes,
+            mimeType: mime,
+          ),
+        );
+        return res.blobRef;
+      } on Object {
+        return null;
+      }
+    };
   }
 
   /// Copies [text] to clipboard and shows a confirmation toast.

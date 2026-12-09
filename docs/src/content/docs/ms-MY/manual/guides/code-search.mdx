@@ -2,7 +2,7 @@
 title: Cari kod dengan graf kod
 description: Indeks repo dan gunakan alat graf kod untuk mencari simbol dan melihat apa yang akan dipecahkan oleh sesuatu perubahan.
 slug: ms-MY/manual-pengguna/panduan-cara/cari-kod
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Panduan ini menunjukkan cara memasukkan repo ke dalam graf kod dan kemudian menggunakannya untuk menjawab soalan yang sebenarnya anda hadapi sebelum refaktor: apa yang bergantung pada ini?
@@ -98,7 +98,7 @@ Minta ejen menjalankan `code_impact` (atau `review_studio.blastRadius`) apabila 
 
 Simbol dan fakta dibenamkan pada masa penulisan dan hanya apabila model pembenaman pada peranti dipasang. Sehingga itu, `mode: "semantic"` dan separuh semantik bagi hibrid tiada apa-apa untuk dipadankan dan carian pada praktiknya hanya berdasarkan kata kunci.
 
-Pasang model itu di **Tetapan → Pelayan → Diagnostik & privasi → Carian semantik** sebelum anda mengindeks. Simbol mendapat vektor apabila failnya diinges.
+Pasang model itu di **Tetapan → Pelayan → Penyelenggaraan → Carian semantik** sebelum anda mengindeks. Simbol mendapat vektor apabila failnya diinges.
 
 Perhatikan juga bahawa sebarang pembinaan semula binari pelayan akan menempatkan semula dylib tatabahasa dan mengubah mtime-nya, yang membatalkan setiap titik semak indeks dan memaksa satu laluan semula penuh bagi setiap checkout pada larian seterusnya. Ia mengira semula hash, tetapi ia tidak mengekstrak semula fail yang tidak berubah.
 

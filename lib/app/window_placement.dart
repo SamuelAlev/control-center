@@ -65,7 +65,10 @@ Rect resolveMainWindowBounds({
   Size defaultSize = defaultMainWindowSize,
   Size minSize = mainWindowMinSize,
 }) {
-  if (saved != null) {
+  // A frame read from preferences can hold "NaN" or "Infinity"; that is no
+  // frame at all, not one to clamp.
+  final finiteSaved = saved != null && saved.isFinite ? saved : null;
+  if (finiteSaved case final saved?) {
     if (_isFullyVisible(saved, workAreas)) {
       return saved;
     }
@@ -74,7 +77,11 @@ Rect resolveMainWindowBounds({
       return _fitInto(saved.size, saved.topLeft, host, minSize);
     }
   }
-  final size = _clampSize(saved?.size ?? defaultSize, primaryWorkArea, minSize);
+  final size = _clampSize(
+    finiteSaved?.size ?? defaultSize,
+    primaryWorkArea,
+    minSize,
+  );
   return _centerIn(size, primaryWorkArea);
 }
 
@@ -93,7 +100,7 @@ Offset resolveHudPosition({
   required List<Rect> workAreas,
   required Rect primaryWorkArea,
 }) {
-  if (saved != null) {
+  if (saved != null && saved.isFinite) {
     final host = _hostFor(saved & hudSize, workAreas, _hudMinVisible);
     if (host != null) {
       return _fitInto(hudSize, saved, host, Size.zero).topLeft;

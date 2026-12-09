@@ -1,8 +1,8 @@
 ---
 title: Terek használata
-description: Hozzon létre tereket, állítsa be egy beszélgetés módját, kezelje a résztvevőket és az autonómiát, valamint nyisson beszélgetéseket és szálakat.
+description: Terek létrehozása, a beszélgetés módjának beállítása, a résztvevők és az autonómia kezelése, beszélgetések és szálak megnyitása, valamint terek rendezése mappákba.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/terek
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Ez az útmutató bemutatja, hogyan használhatja a tereket. A **tér** a Control
@@ -139,6 +139,38 @@ archiválása pedig nem akadályozza a meglévő szálait.
 ## Olvasottsági állapot
 
 Az olvasottsági állapot minden beszélgetéshez tartozik, és Önhöz: egy beszélgetés olvasása a tér többi beszélgetését olvasatlanul hagyja, és ha egy másik tag olvassa, az Önnek nem törli. Egy beszélgetés akkor olvasott, amikor eléri a legújabb üzenetét. A tér olvasatlan pontot mutat, amíg bármelyik beszélgetése olvasatlan; az archivált beszélgetések soha nem számítanak bele. Amikor a beszélgetések a tér alatt vannak felsorolva, a pont azon a beszélgetésen ül, amelyben láthatatlan munka van, nem a szülősoron.
+
+## Terek rendezése mappákba
+
+A mappák az oldalsávon csoportosítják a tereket aszerint, ami az Ön munkájához illik: egy projekt, egy funkció, egy repó vagy egy ág szerint. Kattintson jobb gombbal a lista egyik üres részére, és válassza az **Új mappa** lehetőséget, vagy húzzon egy teret egy másikra. Egy tér egyszerre csak egy mappában lehet, és ez mindenki számára ugyanígy van, aki a mappát látja.
+
+Kattintson jobb gombbal egy mappára (vagy használja a kurzor ráhelyezésekor megjelenő vezérlőt), hogy:
+
+- **Mappa kitűzése**, hogy a lista tetején maradjon.
+- **Mappa átnevezése** vagy **Testreszabás…**, hogy ikont, emodzsit vagy egy- vagy kétbetűs monogramot és színt adjon neki.
+- **Megosztás…**, hogy személyeknek vagy az egész munkaterületnek hozzáférést adjon.
+- **Feljebb** / **Lejjebb**, hogy átrendezze.
+- **Mappa törlése**. A benne lévő terek megmaradnak, mappa nélkül, kivéve, ha bejelöli a jelölőnégyzetet, amely őket is törli.
+
+### Mappa megosztása
+
+Az új mappa az Ön számára privát. A megosztás szerepkört ad egy személynek vagy a munkaterület minden tagjának a mappán, és ez a szerepkör érvényes a mappába helyezett terekre is:
+
+| Mappaszerep | A mappában | A terekben |
+|---|---|---|
+| Megtekintő | Látja | Olvassa őket |
+| Szerkesztő | Átnevezi, testreszabja, teret helyez a mappába és onnan kiveszi | Olvassa és írja |
+| Tulajdonos | Ezenfelül megosztja és törli | Olvassa és írja |
+
+Egy privát tér megosztott mappába helyezése tehát megnyitja a teret a mappa személyei előtt, ezért ahhoz a jog kell, hogy meg lehessen osztani az adott teret. Ha kiveszi onnan, vagy törli a mappát, a tér ismét zárva lesz előttük. Egy mappa soha nem nyit meg kódot: a repókat tartalmazó térhez minden olvasónak saját [repóhozzáférés](/hu-HU/kezikonyv/fogalmak/jogosultsag/#a-terek-a-tárolóikat-követik) kell.
+
+### Az oldalsáv rendezése
+
+A lista felett található rendezőgomb a tereket mappánként és a mappák alatt a következők szerint rendezi: **Személy utolsó üzenete**, **Létrehozás dátuma** vagy **Kézi**. Egy tér fel vagy le mozgatása **Kézi** rendezésre vált, a képernyőn látható sorrendből kiindulva. A rendezés, a kitűzött mappái és a mappák sorrendje kizárólag az Öné, és az eszközök között is Önt követi; a munkatársai a sajátjukat tartják meg.
+
+### Hagyja, hogy egy ügynök rendezze
+
+Kérjen egy ügynököt bármelyik beszélgetésben, például: „csoportosítsa a tereit repó szerint, és tűzze ki a release mappát”. Az ügynök a `list_space_folders` és az `organize_space_folders` eszközökkel hoz létre mappákat, módosítja a mappák ikonját és színét, töröl mappákat, tereket helyez el, és beállítja az Ön rendezését és sorrendjét; az oldalsáv a munka közben frissül. Az ügynök az Ön jogaival jár el a mappákon, saját két korlátozással: soha nem oszt meg mappát, és nem végezhet olyan áthelyezést, amely megváltoztatná, ki olvashat egy teret. Ezek a döntések Önnél maradnak.
 
 ## Ügynök–ügynök terek
 

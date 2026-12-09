@@ -197,7 +197,7 @@ class _WorkflowCard extends StatelessWidget {
                   bottom: expanded ? Radius.zero : const Radius.circular(4),
                 ),
                 builder: (context, states) => Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                  padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
                   child: Row(
                     children: [
                       WorkflowStatusIcon(status: workflow.status, size: 18),
@@ -770,7 +770,7 @@ class _JobTileState extends ConsumerState<_JobTile> {
                   ? () => setState(() => _expanded = !_expanded)
                   : null,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
                 child: Row(
                   children: [
                     widget.job.status == CheckRunStatus.inProgress
@@ -855,7 +855,7 @@ class _JobTileState extends ConsumerState<_JobTile> {
               ),
             if (widget.job.isFailing && widget.job.output.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 12, 12),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 12, 12),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(10),

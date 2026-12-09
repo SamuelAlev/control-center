@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 /// A wake goes with its conversation and its agent (`CASCADE`): it can never
 /// be delivered without them. Its space is not a key: the conversation
 /// already goes with the space. The run it was delivered to is a value, not
-/// a key: retention deletes settled wakes after 14 days, long before runs.
+/// a key: a settled wake and the run's log age out on their own clocks.
 ///
 /// [dedupKey] is unique: a producer inserts with `ON CONFLICT DO NOTHING`, so
 /// a retry never writes a second wake. The due scan walks `(state,
@@ -31,6 +31,10 @@ import 'package:drift/drift.dart';
   columns: {#conversationId, #agentId, #state},
 )
 @TableIndex(name: 'idx_agent_wakes_agent_state', columns: {#agentId, #state})
+@TableIndex(
+  name: 'idx_agent_wakes_state_settled',
+  columns: {#state, #settledAt},
+)
 class AgentWakesTable extends Table {
   /// Unique wake id.
   TextColumn get id => text()();
@@ -165,6 +169,10 @@ class AgentWakesTable extends Table {
 )
 @TableIndex(name: 'idx_wake_rules_goal', columns: {#goalId})
 @TableIndex(name: 'idx_wake_rules_root_rule', columns: {#rootRuleId})
+@TableIndex(
+  name: 'idx_wake_rules_status_updated',
+  columns: {#status, #updatedAt},
+)
 class WakeRulesTable extends Table {
   /// Unique rule id.
   TextColumn get id => text()();

@@ -1,8 +1,8 @@
 ---
 title: Usa gli spazi
-description: Crea spazi, imposta la modalità di una conversazione, gestisci partecipanti e autonomia e apri conversazioni e thread.
+description: Crea spazi, imposta la modalità di una conversazione, gestisci partecipanti e autonomia, apri conversazioni e thread e organizza gli spazi in cartelle.
 slug: it-IT/manuale/guide/spazi
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Questa guida mostra come usare gli spazi. Uno **spazio** è la superficie di
@@ -148,6 +148,38 @@ conversazione madre non blocca i thread esistenti.
 ## Stato di lettura
 
 Lo stato di lettura appartiene a ogni conversazione, e a te: leggere una conversazione lascia le altre dello spazio non lette, e se un altro membro la legge non la segna come letta per te. Una conversazione è letta quando raggiungi il suo messaggio più recente. Uno spazio mostra il punto dei non letti finché una delle sue conversazioni è non letta; le conversazioni archiviate non contano mai. Quando le conversazioni sono elencate sotto lo spazio, il punto si trova sulla conversazione che ha lavoro non visto, anziché sulla riga madre.
+
+## Organizza gli spazi in cartelle
+
+Le cartelle raggruppano gli spazi nella barra laterale secondo ciò che serve al tuo lavoro: un progetto, una funzionalità, un repository, un ramo. Fai clic con il tasto destro su una parte vuota dell'elenco e scegli **Nuova cartella**, oppure trascina uno spazio su un altro. Uno spazio sta in una sola cartella alla volta, ed è lo stesso per chiunque possa vedere la cartella.
+
+Fai clic con il tasto destro su una cartella (o usa il controllo che compare al passaggio del mouse) per:
+
+- **Fissa cartella** per tenerla in cima alla lista.
+- **Rinomina cartella** o **Personalizza…** per assegnarle un'icona, un'emoji o un monogramma di una o due lettere, e un colore.
+- **Condividi…** per aprirla alle persone o a tutto lo spazio di lavoro.
+- **Sposta su** / **Sposta giù** per riordinarla.
+- **Elimina cartella**. I suoi spazi restano, senza cartella, a meno che tu non selezioni la casella che elimina anche quelli.
+
+### Condividi una cartella
+
+Una nuova cartella è privata per te. Condividerla assegna a una persona, o a tutti i membri dello spazio di lavoro, un ruolo sulla cartella, e il ruolo si estende agli spazi inseriti al suo interno:
+
+| Ruolo nella cartella | Nella cartella | Negli spazi della cartella |
+|---|---|---|
+| Lettore | La vede | Li legge |
+| Editor | Rinomina, personalizza, inserisce e rimuove spazi | Li legge e vi scrive |
+| Proprietario | Inoltre la condivide e la elimina | Li legge e vi scrive |
+
+Inserire uno spazio privato in una cartella condivisa lo apre quindi alle persone della cartella, perciò serve il diritto di condividere quello spazio. Rimuoverlo dalla cartella, o eliminare la cartella, glielo toglie di nuovo. Una cartella non apre mai il codice: uno spazio con repository richiede comunque l'[accesso ai repository](/it-IT/manuale/concetti/autorizzazione/#gli-spazi-seguono-i-loro-repository) personale di ciascun lettore.
+
+### Ordina la barra laterale
+
+Il pulsante di ordinamento sopra l'elenco ordina gli spazi, all'interno di ogni cartella e sotto di esse, per **Ultimo messaggio utente**, **Data di creazione** o **Manuale**. Spostare uno spazio su o giù passa a **Manuale**, partendo dall'ordine visibile sullo schermo. L'ordinamento, le cartelle fissate e l'ordine delle cartelle sono solo tuoi e ti seguono tra i dispositivi; i colleghi mantengono i propri.
+
+### Lascia che un agente le organizzi
+
+Chiedi a un agente in una qualsiasi conversazione, per esempio «raggruppa i miei spazi per repository e fissa la cartella release». Usa `list_space_folders` e `organize_space_folders` per creare, cambiare l'aspetto ed eliminare cartelle, inserire spazi e impostare il tuo ordinamento e il tuo ordine, e la barra laterale si aggiorna man mano che lavora. Un agente agisce con i tuoi diritti sulle cartelle e con due limiti propri: non condivide mai una cartella e non può fare uno spostamento che cambierebbe chi può leggere uno spazio. Queste decisioni restano di tua competenza.
 
 ## Spazi agente-agente
 

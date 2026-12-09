@@ -12,6 +12,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
+import 'package:control_center/features/messaging/providers/space_composer_draft_provider.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -106,6 +107,23 @@ class _RecordingConversations implements ConversationRepository {
     );
   }
 
+  /// The space already holds an empty conversation, in review mode.
+  @override
+  Stream<List<Conversation>> watchForSpace({
+    required String workspaceId,
+    required String spaceId,
+  }) => Stream.value([
+    Conversation(
+      id: 'conv-review',
+      workspaceId: workspaceId,
+      spaceId: spaceId,
+      title: 'Consolidate findings',
+      mode: Mode.review,
+      createdAt: DateTime(2025),
+      updatedAt: DateTime(2025),
+    ),
+  ]);
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -158,10 +176,12 @@ ReviewAccordionList _buildWidget({
   String spaceId = 'ch-1',
   PullRequest? pr,
   ReviewAccordionController? controller,
+  ValueChanged<String>? onFixConversation,
 }) {
   return ReviewAccordionList(
     spaceId: spaceId,
     pr: pr ?? _pr(),
+    onFixConversation: onFixConversation ?? (_) {},
     controller: controller,
   );
 }
@@ -257,17 +277,23 @@ void main() {
     expect(controller.selectedIds, isEmpty);
   });
 
-  testWidgets('Fix opens its conversation in agent mode, not the review '
-      'mode of the conversations beside it', (tester) async {
+  testWidgets('Fix drafts its prompt into an agent-mode conversation and '
+      'sends nothing', (tester) async {
     // A pull request's review conversations are read-only. The fix edits the
     // worktree, commits and pushes: opened in review mode it could do none of
     // that and the run ended on a push it was never allowed to make.
     final conversations = _RecordingConversations();
     final controller = ReviewAccordionController();
     addTearDown(controller.dispose);
+    final shown = <String>[];
     await tester.pumpWidget(
       _buildTestApp(
-        CcToastScope(child: _buildWidget(controller: controller)),
+        CcToastScope(
+          child: _buildWidget(
+            controller: controller,
+            onFixConversation: shown.add,
+          ),
+        ),
         messages: Stream.value([_makeMessage()]),
         overrides: [
           activeWorkspaceProvider.overrideWithValue(
@@ -286,13 +312,28 @@ void main() {
     await tester.pump();
 
     controller.fixFindings(['msg-1']);
-    await tester.pump();
-    await tester.pump();
+    for (var i = 0; i < 6; i++) {
+      await tester.pump();
+    }
 
     expect(conversations.created.single.spaceId, 'ch-1');
     expect(conversations.created.single.mode, Mode.chat);
-    // Let the dispatch that follows fail and its toast run out.
-    await tester.pump(const Duration(seconds: 10));
+    // The host is handed the conversation to open, and its composer already
+    // holds the prompt: the reader checks it and presses enter. Nothing was
+    // dispatched behind a toast.
+    expect(shown, ['conv-fix']);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(ReviewAccordionList)),
+    );
+    final draft = container.read(
+      spaceComposerDraftProvider((
+        workspaceId: 'ws',
+        spaceId: 'ch-1',
+        conversationId: 'conv-fix',
+      )),
+    );
+    expect(draft.controller.text, contains('finding id: msg-1'));
+    expect(draft.controller.text, contains('resolve_review_node'));
   });
 
   testWidgets('clearSelection returns the verbs to their default scope', (

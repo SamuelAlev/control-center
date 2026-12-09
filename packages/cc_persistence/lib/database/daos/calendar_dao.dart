@@ -368,6 +368,38 @@ class CalendarDao extends DatabaseAccessor<WorkspaceDatabase>
         .go();
   }
 
+  /// Deletes [workspaceId]'s events that lie wholly outside `[from, to)`, the
+  /// complement of [watchEventsInRange]'s overlap. An event inside a [keep]
+  /// range of its account stays, and so does one a meeting is linked to: the
+  /// link cascades with its event, and the meeting would lose it. Returns the
+  /// number of rows removed.
+  Future<int> deleteEventsOutside({
+    required String workspaceId,
+    required DateTime from,
+    required DateTime to,
+    required List<({String accountId, DateTime from, DateTime to})> keep,
+  }) {
+    final linked = selectOnly(meetingCalendarLinksTable)
+      ..addColumns([meetingCalendarLinksTable.calendarEventId]);
+    return (delete(calendarEventsTable)..where((t) {
+          var predicate =
+              t.workspaceId.equals(workspaceId) &
+              (t.endTime.isSmallerOrEqualValue(from) |
+                  t.startTime.isBiggerOrEqualValue(to)) &
+              t.id.isNotInQuery(linked);
+          for (final range in keep) {
+            predicate =
+                predicate &
+                (t.accountId.equals(range.accountId) &
+                        t.startTime.isSmallerThanValue(range.to) &
+                        t.endTime.isBiggerThanValue(range.from))
+                    .not();
+          }
+          return predicate;
+        }))
+        .go();
+  }
+
   /// Watches a single event by id, scoped to [workspaceId] (null when absent).
   /// Unlike [watchEventsInRange] there is no time window, so the detail panel
   /// can resolve an event no matter how far in the past it lies.

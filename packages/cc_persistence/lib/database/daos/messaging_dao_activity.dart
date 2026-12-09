@@ -53,6 +53,8 @@ mixin _ConversationActivity
     final folded = await customUpdate(
       'UPDATE conversation_activity SET '
       'last_message_at = MAX(last_message_at, ?1), '
+      'last_user_message_at = CASE WHEN ?3 THEN last_user_message_at '
+      'ELSE MAX(COALESCE(last_user_message_at, ?1), ?1) END, '
       'last_agent_message_at = CASE WHEN $_newestAgentCondition '
       'THEN ?1 ELSE last_agent_message_at END, '
       'last_agent_message_seq = CASE WHEN $_newestAgentCondition '
@@ -147,6 +149,7 @@ mixin _ConversationActivity
         String spaceId,
         String conversationId,
         DateTime lastMessageAt,
+        DateTime? lastUserMessageAt,
         FeedPosition? lastAgentMessage,
         int openQuestionCount,
       })
@@ -172,6 +175,12 @@ mixin _ConversationActivity
                     lastMessageAt: _fromSeconds(
                       row.read<int>('last_message_at'),
                     ),
+                    lastUserMessageAt: switch (row.readNullable<int>(
+                      'last_user_message_at',
+                    )) {
+                      final seconds? => _fromSeconds(seconds),
+                      null => null,
+                    },
                     lastAgentMessage: _positionOf(
                       row.readNullable<int>('last_agent_message_at'),
                       row.readNullable<int>('last_agent_message_seq'),

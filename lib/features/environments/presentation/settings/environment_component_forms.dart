@@ -1,5 +1,6 @@
 import 'package:cc_domain/features/environments/domain/value_objects/environment_component.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/environments/presentation/settings/environment_advanced.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_compose_form.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_form_fields.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_tool_forms.dart';
@@ -11,6 +12,10 @@ import 'package:flutter/widgets.dart';
 const SizedBox _gap = environmentFieldGap;
 
 /// The form for one component.
+///
+/// Its last row is one Advanced holding the rare fields every kind shares
+/// (condition, order, working directory, variables) plus the kind's own rare
+/// fields: a tool's optional verbs, a process's restart rules.
 class EnvironmentComponentForm extends StatelessWidget {
   /// Creates an [EnvironmentComponentForm].
   const EnvironmentComponentForm({
@@ -57,47 +62,58 @@ class EnvironmentComponentForm extends StatelessWidget {
           _ => const SizedBox.shrink(),
         },
         _gap,
-        SettingsDisclosure(
-          title: l10n.advanced,
-          dense: true,
-          childPadding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              EnvironmentTextField(
-                form: form,
-                path: [...path, 'enabledWhen'],
-                label: l10n.environmentsEnabledWhen,
-                hint: 'opt.seed',
-                mono: true,
-              ),
-              _gap,
-              // An app opens on Launch, once the stack is up: it has no order.
-              if (kind != 'app') ...[
-                EnvironmentLinesField(
-                  form: form,
-                  path: [...path, 'after'],
-                  label: l10n.environmentsAfter,
-                ),
-                _gap,
-              ],
-              EnvironmentTextField(
-                form: form,
-                path: [...path, 'cwd', 'role'],
-                label: l10n.environmentsCwdRole,
-                mono: true,
-              ),
-              _gap,
-              EnvironmentTextField(
-                form: form,
-                path: [...path, 'cwd', 'path'],
-                label: l10n.environmentsCwdPath,
-                mono: true,
-              ),
-              _gap,
-              EnvironmentVariablesField(form: form, path: [...path, 'env']),
+        EnvironmentAdvanced(
+          form: form,
+          values: [
+            if (kind == 'cli') ...environmentCliOptionalVerbValues(path),
+            if (kind == 'process') ...[
+              ([...path, 'restart'], EnvironmentRestartPolicy.onFailure.wire),
+              ([...path, 'restartOn'], null),
             ],
-          ),
+            ([...path, 'enabledWhen'], null),
+            if (kind != 'app') ([...path, 'after'], null),
+            ([...path, 'cwd', 'role'], null),
+            ([...path, 'cwd', 'path'], null),
+            ([...path, 'env'], null),
+          ],
+          children: [
+            if (kind == 'cli') ...environmentCliOptionalVerbFields(form, path),
+            if (kind == 'process') ...[
+              _RestartPolicyField(form: form, path: path),
+              EnvironmentLinesField(
+                form: form,
+                path: [...path, 'restartOn'],
+                label: l10n.environmentsRestartOn,
+              ),
+            ],
+            EnvironmentTextField(
+              form: form,
+              path: [...path, 'enabledWhen'],
+              label: l10n.environmentsEnabledWhen,
+              hint: 'opt.seed',
+              mono: true,
+            ),
+            // An app opens on Launch, once the stack is up: it has no order.
+            if (kind != 'app')
+              EnvironmentLinesField(
+                form: form,
+                path: [...path, 'after'],
+                label: l10n.environmentsAfter,
+              ),
+            EnvironmentTextField(
+              form: form,
+              path: [...path, 'cwd', 'role'],
+              label: l10n.environmentsCwdRole,
+              mono: true,
+            ),
+            EnvironmentTextField(
+              form: form,
+              path: [...path, 'cwd', 'path'],
+              label: l10n.environmentsCwdPath,
+              mono: true,
+            ),
+            EnvironmentVariablesField(form: form, path: [...path, 'env']),
+          ],
         ),
       ],
     );
@@ -150,32 +166,38 @@ class _ProcessForm extends StatelessWidget {
           hint: 'http://127.0.0.1:{port.web}/',
           mono: true,
         ),
-        _gap,
-        EnvironmentSelectField(
-          form: form,
-          path: [...path, 'restart'],
-          label: l10n.environmentsRestartPolicy,
-          fallback: EnvironmentRestartPolicy.onFailure.wire,
-          options: [
-            CcSelectOption(
-              value: EnvironmentRestartPolicy.onFailure.wire,
-              label: l10n.environmentsRestartOnFailure,
-            ),
-            CcSelectOption(
-              value: EnvironmentRestartPolicy.always.wire,
-              label: l10n.environmentsRestartAlways,
-            ),
-            CcSelectOption(
-              value: EnvironmentRestartPolicy.never.wire,
-              label: l10n.environmentsRestartNever,
-            ),
-          ],
+      ],
+    );
+  }
+}
+
+/// How a process comes back after it exits.
+class _RestartPolicyField extends StatelessWidget {
+  const _RestartPolicyField({required this.form, required this.path});
+
+  final EnvironmentForm form;
+  final List<Object> path;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return EnvironmentSelectField(
+      form: form,
+      path: [...path, 'restart'],
+      label: l10n.environmentsRestartPolicy,
+      fallback: EnvironmentRestartPolicy.onFailure.wire,
+      options: [
+        CcSelectOption(
+          value: EnvironmentRestartPolicy.onFailure.wire,
+          label: l10n.environmentsRestartOnFailure,
         ),
-        _gap,
-        EnvironmentLinesField(
-          form: form,
-          path: [...path, 'restartOn'],
-          label: l10n.environmentsRestartOn,
+        CcSelectOption(
+          value: EnvironmentRestartPolicy.always.wire,
+          label: l10n.environmentsRestartAlways,
+        ),
+        CcSelectOption(
+          value: EnvironmentRestartPolicy.never.wire,
+          label: l10n.environmentsRestartNever,
         ),
       ],
     );

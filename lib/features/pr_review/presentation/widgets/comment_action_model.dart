@@ -1,3 +1,6 @@
+import 'package:control_center/features/pr_review/providers/pr_review_providers.dart'
+    show RepoPermission;
+
 /// Whether [viewerLogin] wrote [authorLogin].
 ///
 /// GitHub logins compare case-insensitively. A mismatched case would hide
@@ -20,12 +23,12 @@ bool commentIsAuthor(String? authorLogin, String? viewerLogin) {
 bool canDeleteComment({
   required bool isAuthor,
   required bool published,
-  String? permission,
+  RepoPermission? permission,
 }) {
   if (!published || isAuthor) {
     return true;
   }
-  return permission == 'write' || permission == 'admin';
+  return permission?.canWrite ?? false;
 }
 
 /// Whether the viewer may rewrite this comment.

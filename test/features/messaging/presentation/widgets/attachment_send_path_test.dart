@@ -1,7 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
-import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
-import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
 import 'package:control_center/shared/widgets/composer/composer_models.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,16 +28,9 @@ void main() {
     late PendingSpaceSendsNotifier queue;
 
     setUp(() {
-      // The notifier's `build` watches the space's provisioning status, so it
-      // needs a real container; the status is pinned to `provisioning` so the
-      // queue never auto-flushes mid-assertion.
-      container = ProviderContainer(
-        overrides: [
-          spaceProvisioningStatusProvider.overrideWith(
-            (ref, _) => SpaceProvisioningStatus.provisioning,
-          ),
-        ],
-      );
+      // Nothing listens to the flush sink here, so a parked message stays
+      // parked for the assertions.
+      container = ProviderContainer();
       queue = container.read(pendingSpaceSendsProvider('space-1').notifier);
     });
 
@@ -48,6 +39,7 @@ void main() {
     test('keeps attachments on the parked send', () {
       queue.enqueue(
         workspaceId: 'workspace-a',
+        conversationId: 'conv-1',
         content: 'what is wrong here',
         attachments: [_image('a.png'), _image('b.png')],
       );
@@ -68,6 +60,7 @@ void main() {
     test('a picture with no words is still a message worth parking', () {
       queue.enqueue(
         workspaceId: 'workspace-a',
+        conversationId: 'conv-1',
         content: '   ',
         attachments: [_image('a.png')],
       );
@@ -76,13 +69,18 @@ void main() {
     });
 
     test('nothing at all is still dropped', () {
-      queue.enqueue(workspaceId: 'workspace-a', content: '   ');
+      queue.enqueue(
+        workspaceId: 'workspace-a',
+        conversationId: 'conv-1',
+        content: '   ',
+      );
       expect(queue.state, isEmpty);
     });
 
     test('carries mentions and refs alongside', () {
       queue.enqueue(
         workspaceId: 'workspace-a',
+        conversationId: 'conv-1',
         content: 'ship it',
         structuredMentions: [
           const StructuredMention(agentId: 'a1', raw: '@dev'),

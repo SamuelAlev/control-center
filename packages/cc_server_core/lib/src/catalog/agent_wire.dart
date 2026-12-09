@@ -31,7 +31,6 @@ Map<String, dynamic> agentToWire(Agent a) => {
   'visibility': a.visibility.name,
   'lifecycle_status': a.lifecycleStatus.name,
   'budget_policy_id': ?a.budgetPolicyId,
-  'runtime_profile_id': ?a.runtimeProfileId,
   'created_at': a.createdAt.toIso8601String(),
 };
 
@@ -64,7 +63,6 @@ Agent agentFromWire(Map<String, dynamic> w) {
       w['lifecycle_status'] as String?,
     ),
     budgetPolicyId: w['budget_policy_id'] as String?,
-    runtimeProfileId: w['runtime_profile_id'] as String?,
     createdAt: w['created_at'] is String
         ? DateTime.parse(w['created_at'] as String)
         : DateTime.fromMillisecondsSinceEpoch(0),

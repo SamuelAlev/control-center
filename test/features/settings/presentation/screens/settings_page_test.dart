@@ -79,9 +79,9 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: testWrap(
-          const SettingsPage(
+          SettingsPage(
             title: 'Page',
-            sections: [],
+            sections: const [],
             slot: SettingsSlot.userAccounts,
           ),
         ),
@@ -124,11 +124,16 @@ void main() {
         ProviderScope(
           overrides: [settingsRegistryProvider.overrideWithValue(registry)],
           child: testWrap(
-            SettingsPage(
+            SettingsPage.subjects(
               title: 'Page',
-              sections: [card('own')],
-              slot: SettingsSlot.userAccounts,
-              slotHeading: const SettingsPageHeading(title: 'Contributed'),
+              subjects: [
+                SettingsSubject(sections: [card('own')]),
+                const SettingsSubject(
+                  id: 'contributed',
+                  heading: SettingsPageHeading(title: 'Contributed'),
+                  slot: SettingsSlot.userAccounts,
+                ),
+              ],
             ),
           ),
         ),
@@ -146,6 +151,71 @@ void main() {
     await pumpWith(const SettingsRegistry());
     expect(find.text('Contributed'), findsNothing);
     expect(find.byKey(const ValueKey('own')), findsOneWidget);
+  });
+
+  testWidgets('a link to a subject opens the page there, with the subjects '
+      'above it one scroll away', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1200, 600)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> pumpAt(String? openAt) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          // A fresh page per link, as a route change gives.
+          key: ValueKey(openAt),
+          overrides: [
+            settingsRegistryProvider.overrideWithValue(
+              const SettingsRegistry(),
+            ),
+          ],
+          child: testWrap(
+            SettingsPage.subjects(
+              title: 'Page',
+              openAt: openAt,
+              subjects: [
+                SettingsSubject(
+                  sections: [
+                    SizedBox(
+                      key: const ValueKey('tall'),
+                      height: 900,
+                      child: const Text('tall'),
+                    ),
+                  ],
+                ),
+                SettingsSubject(
+                  id: 'second',
+                  heading: const SettingsPageHeading(title: 'Second'),
+                  sections: [card('second.card')],
+                ),
+                SettingsSubject(
+                  id: 'third',
+                  heading: const SettingsPageHeading(title: 'Third'),
+                  sections: [card('third.card')],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pumpAt(null);
+    expect(find.text('Second').hitTestable(), findsNothing);
+
+    await pumpAt('second');
+    final list = tester.getRect(find.byType(CustomScrollView));
+    final heading = tester.getRect(find.text('Second'));
+    expect(heading.top - list.top, lessThan(40));
+    expect(find.text('Third'), findsOneWidget);
+    // What is above is still there to scroll back to.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('tall'), findsOneWidget);
+
+    await pumpAt('nowhere');
+    expect(find.byKey(const ValueKey('tall')).hitTestable(), findsOneWidget);
   });
 
   testWidgets('the page follows the predicate as its answer changes', (

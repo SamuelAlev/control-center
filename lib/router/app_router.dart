@@ -29,7 +29,6 @@ import 'package:control_center/features/plan_studio/presentation/screens/plans_s
 import 'package:control_center/features/pr_review/presentation/screens/compose_pull_request_screen.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_detail_screen.dart';
 import 'package:control_center/features/pr_review/presentation/screens/pull_request_list_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/about_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/account_profile_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/adapters_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/agent_permissions_settings_screen.dart';
@@ -37,16 +36,15 @@ import 'package:control_center/features/settings/presentation/screens/agents_set
 import 'package:control_center/features/settings/presentation/screens/appearance_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/audio_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/audit_log_settings_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/backup_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/commits_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/desktop_app_settings_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/diagnostics_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/environments_settings_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/links_settings_screen.dart';
+import 'package:control_center/features/settings/presentation/screens/general_settings_screen.dart';
+import 'package:control_center/features/settings/presentation/screens/labs_settings_screen.dart';
+import 'package:control_center/features/settings/presentation/screens/maintenance_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/mcp_servers_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/meetings_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/members_settings_screen.dart';
-import 'package:control_center/features/settings/presentation/screens/newsfeed_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/notifications_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/profile_settings_screen.dart';
 import 'package:control_center/features/settings/presentation/screens/remote_control_settings_screen.dart';
@@ -90,13 +88,13 @@ bool get _platformWantsNoTransition {
   if (kIsWeb) {
     return true;
   }
-  switch (defaultTargetPlatform) {
-    case TargetPlatform.iOS:
-    case TargetPlatform.android:
-      return false;
-    default:
-      return true;
-  }
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.iOS || TargetPlatform.android => false,
+    TargetPlatform.fuchsia ||
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+  };
 }
 
 /// A go_router [Page] that adapts transitions to the platform.
@@ -206,8 +204,11 @@ class _AdaptiveNoTransitionRoute<T> extends PageRoute<T> {
 /// [_absorb]). Falls back to [GoRouterState.pageKey] when no explicit [key] is
 /// supplied (the common case); pass one to share a page across master–detail
 /// locations.
-Page<void> buildPage(GoRouterState state, Widget child, {ValueKey? key}) =>
-    AdaptivePage<void>(key: key ?? state.pageKey, child: child);
+Page<void> buildPage(
+  GoRouterState state,
+  Widget child, {
+  ValueKey<String>? key,
+}) => AdaptivePage<void>(key: key ?? state.pageKey, child: child);
 
 /// The Documents hub's lists: Recent, My documents, Shared with me and
 /// Recently deleted. SIBLINGS sharing one page key (see [memoryRoutes]), so the
@@ -605,9 +606,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Paths are namespaced by SCOPE (`you/`, `workspace/`, `server/`) so
           // the blast radius of a change is legible in the URL and the route
           // registry, not just in the sidebar grouping. The IA itself lives in
-          // `kSettingsNav` and `settings_nav_test.dart` asserts every route
-          // registered here appears there exactly once — a page cannot be
-          // half-wired.
+          // `kSettingsNav`; a page that holds several subjects takes the one
+          // a link asked for from `?section=`.
           GoRoute(
             path: settingsRoute(workspaceIdParam),
             redirect: (_, state) =>
@@ -620,7 +620,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               state,
               _absorb(
                 AccountProfileSettingsScreen(
-                  openAtAccounts: opensAtConnectedAccounts(state.uri),
+                  openAt: settingsSectionOf(state.uri),
                 ),
               ),
             ),
@@ -656,14 +656,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 buildPage(state, _absorb(const RemoteControlSettingsScreen())),
           ),
           GoRoute(
-            path: settingsNewsfeedRoute(workspaceIdParam),
-            pageBuilder: (context, state) =>
-                buildPage(state, _absorb(const NewsfeedSettingsScreen())),
+            path: settingsGeneralRoute(workspaceIdParam),
+            pageBuilder: (context, state) => buildPage(
+              state,
+              _absorb(
+                GeneralSettingsScreen(openAt: settingsSectionOf(state.uri)),
+              ),
+            ),
           ),
           GoRoute(
-            path: settingsLinksRoute(workspaceIdParam),
+            path: settingsLabsRoute(workspaceIdParam),
             pageBuilder: (context, state) =>
-                buildPage(state, _absorb(const LinksSettingsScreen())),
+                buildPage(state, _absorb(const LabsSettingsScreen())),
           ),
           // Workspace — this workspace's identity, policy and roster.
           GoRoute(
@@ -769,11 +773,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 buildPage(state, _absorb(const VoiceMeetingsSettingsScreen())),
           ),
           GoRoute(
-            path: settingsDiagnosticsRoute(workspaceIdParam),
-            pageBuilder: (context, state) =>
-                buildPage(state, _absorb(const DiagnosticsSettingsScreen())),
-          ),
-          GoRoute(
             path: settingsServerPeopleRoute(workspaceIdParam),
             pageBuilder: (context, state) =>
                 buildPage(state, _absorb(const ServerPeopleSettingsScreen())),
@@ -784,14 +783,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 buildPage(state, _absorb(const AuditLogSettingsScreen())),
           ),
           GoRoute(
-            path: settingsBackupRoute(workspaceIdParam),
-            pageBuilder: (context, state) =>
-                buildPage(state, _absorb(const BackupSettingsScreen())),
-          ),
-          GoRoute(
-            path: settingsAboutRoute(workspaceIdParam),
-            pageBuilder: (context, state) =>
-                buildPage(state, _absorb(const AboutSettingsScreen())),
+            path: settingsMaintenanceRoute(workspaceIdParam),
+            pageBuilder: (context, state) => buildPage(
+              state,
+              _absorb(
+                MaintenanceSettingsScreen(
+                  openAt: settingsSectionOf(state.uri),
+                ),
+              ),
+            ),
           ),
           GoRoute(
             path: observabilityRoute(workspaceIdParam),

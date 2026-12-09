@@ -60,7 +60,7 @@ class RemoteAgentRunLogRepository {
       'run_id': runId,
     });
     final events = ((data['events'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((e) => e.cast<String, dynamic>())
         .toList();
     return (events: events, truncated: data['truncated'] == true);
@@ -189,7 +189,7 @@ class RemoteAgentRunLogRepository {
 
   List<AgentRunLogDto> _logs(Map<String, dynamic> data) =>
       ((data['logs'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((l) => AgentRunLogDto.fromJson(l.cast<String, dynamic>()))
           .toList();
 }

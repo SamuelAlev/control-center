@@ -125,7 +125,6 @@
   "agent": "代理",
   "attachFile": "附加檔案",
   "messageHint": "訊息",
-  "removeAttachment": "移除 {name}",
   "articlesLoadFailed": "無法載入文章",
   "noArticles": "沒有文章",
   "articlesEmptyDescription": "摘要更新時，新文章會顯示在這裡。",

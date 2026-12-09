@@ -539,30 +539,6 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('a screen reader opens the quick-insert picker', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpWidget(
-        testWrap(
-          Center(
-            child: PipelineQuickInsert(library: library, onInsert: (_) {}),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(
-        tester.getSemantics(find.bySemanticsLabel(l10n.pipelineAddStep)),
-        isSemantics(label: l10n.pipelineAddStep, isButton: true),
-      );
-      tester.semantics.tap(find.semantics.byLabel(l10n.pipelineAddStep));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byType(PipelineNodeTypePicker), findsOneWidget);
-      handle.dispose();
-    });
-
     testWidgets('sidebar drag of a trigger entry fires onAddTrigger', (
       tester,
     ) async {
@@ -762,13 +738,6 @@ void main() {
   });
 
   group('connect drop', () {
-    testWidgets('no per-node plus — palette and handle-drop create nodes', (
-      tester,
-    ) async {
-      await pumpEditor(tester, definition: _graph(), selectedStepId: 'work');
-      expect(find.byType(PipelineQuickInsert), findsNothing);
-    });
-
     testWidgets('handle drag sticks on pointer down, not after slop', (
       tester,
     ) async {

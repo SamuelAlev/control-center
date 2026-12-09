@@ -470,11 +470,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get messageHint => 'Nachricht';
 
   @override
-  String removeAttachment(String name) {
-    return '$name entfernen';
-  }
-
-  @override
   String get articlesLoadFailed => 'Artikel konnten nicht geladen werden';
 
   @override

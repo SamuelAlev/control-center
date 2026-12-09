@@ -2,7 +2,7 @@
 title: Đánh giá bằng AI
 description: Cách một pull request trở thành một bản đã được đánh giá — space đánh giá, node đánh giá và đồng thuận ngang hàng, cohort và trục, kết luận Ship/Hold/Block, và vì sao xuất bản vẫn là bước do bạn thực hiện.
 slug: vi-VN/so-tay/khai-niem/danh-gia-ai
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Hình dạng của một lượt đánh giá
@@ -51,7 +51,7 @@ gian làm việc**:
 | ---------- | --------------------------------------------- | ---------------------------------------------- |
 | `light`    | Chỉ kỹ sư                                     | Chỉ những gì thực sự quan trọng                |
 | `balanced` | Kỹ sư, QA, kiến trúc sư (mặc định)            | Lượt đánh giá tiêu chuẩn                       |
-| `thorough` | Cả năm, gồm bảo mật và hiệu năng              | Không hạ mức phát hiện nào                     |
+| `thorough` | Cả năm, gồm bảo mật và hiệu năng | Chỉ hạ mức những phát hiện mà chính người đánh giá nghi ngờ |
 
 Mức này điều khiển hai núm cùng lúc: những người đánh giá nào được triển khai,
 được thi hành bằng cổng trạng thái `runWhen` của mẫu quy trình chứ không phải
@@ -85,12 +85,12 @@ Mỗi node mang:
 | Điểm neo         | Đường dẫn tệp, dòng bắt đầu và kết thúc                                     |
 | Bản sửa kèm theo | Các dòng thay thế được đề xuất, một diff tùy chọn, một prompt sửa tùy chọn |
 | Độ tin cậy       | Điểm trong [0, 1]                                                           |
-| Lập luận         | Phần phân tích, được viết trước phát hiện                                   |
+| Cơ sở            | Phần phân tích, được viết trước phát hiện                                   |
 
 Hai chi tiết là có chủ đích. Gợi ý GitHub một cú nhấp chỉ được đưa ra khi người
 đánh giá cung cấp các dòng thay thế chính xác — suy ra chúng từ một diff hợp
 nhất sẽ sai một cách âm thầm, và một cú nhấp commit một suy luận sai còn tệ hơn
-là không có nút nào. Và lược đồ `add_review_node` trình bày `reasoning` trước
+là không có nút nào. Và lược đồ `add_review_node` trình bày `rationale` trước
 phát hiện, nên một mô hình điền đối tượng theo thứ tự lược đồ sẽ viết phần phân
 tích trước. Trường này là tùy chọn: bỏ qua nó không làm node bị từ chối. Một
 node có payload sai định dạng sẽ biến mất thay vì làm bẩn lượt đánh giá.
@@ -100,9 +100,13 @@ node có payload sai định dạng sẽ biến mất thay vì làm bẩn lượ
 Một node đi qua `open` → `consensus-ready` → `resolved` hoặc `dismissed`. Bước
 giữa là trái tim của mô hình: **một phát hiện chỉ được nâng cấp khi một người
 đánh giá ngang hàng xác nhận nó, và một agent không bao giờ có thể xác nhận phát
-hiện của chính mình.** Công cụ MCP `publish_review_to_github` và mặc định của
-RPC vẫn chỉ xuất bản các phát hiện đã được xác nhận ngang hàng. Nút **Xuất bản
-lên GitHub** trên tab Đánh giá thì gửi mọi phát hiện đang mở còn lại.
+hiện của chính mình.** Sau khi người đánh giá hoàn tất, agent chủ trì, vốn không
+tự đưa ra phát hiện nào, kiểm tra từng phát hiện đang mở đối chiếu với mã: xác
+nhận những phát hiện đúng, bỏ qua những phát hiện sai, và đánh dấu là đã xử lý
+những phát hiện mà một commit sau đó đã sửa. Công cụ MCP
+`publish_review_to_github` chỉ xuất bản các phát hiện đã được xác nhận ngang hàng
+trừ khi có chỉ định khác. Ngược lại, nút **Xuất bản lên GitHub** trên tab Đánh
+giá và việc xuất bản tự động gửi mọi phát hiện đang mở còn lại.
 
 Quy tắc được thi hành ở ba nơi độc lập — công cụ xác nhận, bộ hoàn thiện và bộ
 xuất bản — nên nó vẫn đứng vững dù một trong số đó có lỗi. Mọi thay đổi trạng
@@ -116,8 +120,13 @@ hai bậc trở lên, hoặc một người gọi đó là `bug` còn người k
 kiến của những người đánh giá rẽ khác nhau và phán đoán của con người có giá
 trị nhất.
 
-Bỏ qua một phát hiện cũng ghi một dữ kiện ức chế mềm vào miền bộ nhớ, ở độ tin
-cậy thấp — một lần bỏ qua là một sở thích, không phải một quy tắc.
+Khi một người bỏ qua một phát hiện, một dữ kiện ức chế mềm cũng được ghi vào miền
+bộ nhớ, ở độ tin cậy thấp — một lần bỏ qua là một sở thích, không phải một quy
+tắc. Việc agent bỏ qua chỉ sửa lại lượt đánh giá đang diễn ra, nên người đánh giá
+không bao giờ học từ những cảnh báo sai của chính mình. Một 👎 trên bình luận đã
+xuất bản chỉ được tính là bỏ qua khi đến từ thành viên không gian làm việc có vai
+trò cho phép thay đổi, và việc ức chế không bao giờ làm im một phát hiện nghiêm
+trọng hoặc mức lớn.
 
 ## Cohort: thứ mà lượt đánh giá được gom quanh
 
@@ -149,7 +158,10 @@ Kết luận của một trục là `pass`, `warn`, `fail`, `partial` hoặc `un
 và chỉ `pass` hoặc `warn` mới mở được cổng. Sự khác biệt giữa `fail`, `partial`
 và `unavailable` là phần chịu lực: một trục có cổng nhưng không thể hoàn tất
 hoặc hoàn toàn không chạy được sẽ giữ kết luận tổng lại thay vì cho qua.
-**Thiếu bằng chứng không bao giờ biến thành một cổng xanh.**
+**Thiếu bằng chứng không bao giờ biến thành một cổng xanh.** Điều tương tự áp dụng
+cho một lượt đánh giá chuyên biệt đã bắt đầu nhưng chưa hoàn tất: với lượt đánh giá
+đó, trục của nó được ghi là `partial` và có cổng, nên một lượt bảo mật bị lỗi sẽ
+giữ kết luận thay vì được xem như đánh giá sạch.
 
 Một số trục cố ý chỉ mang tính tham khảo. Trục khoảng trống kiểm thử suy ra từ
 cohort không thể thấy được mức bao phủ của dependency injection hay factory —
@@ -178,7 +190,8 @@ trỏ vào một diff với phạm vi phụ trách cố ý chồng lấn, nên c
 đến tay bộ hoàn thiện ba lần nghĩa là hệ thống đang chạy đúng; xuất bản nó ba
 lần mới là hệ thống đang rò rỉ kiến trúc của chính nó vào hộp thư của người đọc.
 Ở một lượt đánh giá lại, các phát hiện được lấy dấu vân tay và đối chiếu khác
-biệt với vòng trước, nên phần chênh lệch mới là thứ hiện ra.
+biệt với vòng trước, nên phần chênh lệch mới là thứ hiện ra. Người đánh giá được
+cung cấp các phát hiện còn đang mở, nên họ chỉ báo cáo những gì các commit mới đưa vào.
 
 Cuối cùng các trục được gộp vào, và chúng chỉ có thể khiến kết luận **nghiêm
 trọng hơn**: một trục có cổng bị lỗi buộc phải Block — nó không thể bị các phát
@@ -193,16 +206,29 @@ GitHub**:
 - Một lượt đánh giá GitHub được gửi đi. Các phát hiện đã được xử lý hoặc bỏ qua
   sẽ bị bỏ qua. Nút này xuất bản mọi phát hiện đang mở còn lại
   (`selection: all_open`). Công cụ MCP `publish_review_to_github` vẫn mặc định
-  chỉ với các phát hiện đã được xác nhận ngang hàng (`consensus`).
-- Các phát hiện neo vào một tệp và dòng trở thành bình luận nội tuyến; mọi thứ
-  khác gộp vào phần thân tóm tắt, mỗi mục mang một chân trang “— Control Center
-  AI review” để nguồn không còn mơ hồ.
-- Các điểm neo được xác minh lại dựa trên diff _hiện tại_ của PR vào lúc xuất
-  bản. Một bình luận trên đoạn mã đã bị viết lại là thứ phá hủy lòng tin mạnh
-  nhất mà một người đánh giá có thể để lại; nếu GitHub vẫn từ chối một điểm neo
-  nội tuyến, toàn bộ lượt đánh giá sẽ được gửi lại với mọi phát hiện gộp vào
-  phần thân để không thứ gì bị âm thầm bỏ đi.
-- Kết luận **Block** được gửi dưới dạng `REQUEST_CHANGES`; **Hold** và **Ship** là `COMMENT`. Một đánh giá đã xuất bản không bao giờ phê duyệt: việc phê duyệt là việc của bạn, với tư cách chính bạn, trên trang PR.
+  chỉ với các phát hiện đã được xác nhận ngang hàng (`consensus`). Một phát hiện
+  đã được đăng sẽ không được đăng lại, ngay cả sau khi ai đó đã giải quyết chuỗi
+  thảo luận của nó.
+- Mọi phát hiện có một dòng trong diff của pull request đều trở thành bình
+  luận nội tuyến trên dòng đó, kể cả các nhận xét vặt. Phần thân của lượt
+  đánh giá chỉ chứa những gì các bình luận đó không thể chứa: kết luận, số
+  lượng, và đầy đủ các phát hiện không có dòng nào trong diff. Phát hiện trùng
+  với một phát hiện bạn đã bác bỏ trước đó vẫn được gấp lại trong phần thân
+  (nhấp để mở), thay vì được ghim lại vào đoạn mã.
+- Các điểm neo được xác minh lại dựa trên diff _hiện tại_ của PR tại thời
+  điểm xuất bản. Bình luận trên đoạn mã đã bị viết lại là thứ làm mất lòng tin
+  nhất mà một người đánh giá có thể để lại. Phát hiện có dòng vượt quá khối đã
+  thay đổi được neo vào phần nằm trong khối đó. Nếu GitHub vẫn từ chối một điểm
+  neo, mỗi bình luận nhiều dòng sẽ được thử lại trên dòng cuối cùng của nó, và
+  chỉ khi cách đó cũng thất bại thì lượt đánh giá mới được gửi lại với mọi phát
+  hiện gộp vào phần thân, để không có gì bị âm thầm bỏ sót. Một phát hiện trong
+  tệp đã thay đổi sau commit mà lượt đánh giá đọc được sẽ được liệt kê trong phần
+  thân mà không có dòng: số dòng của nó thuộc về mã cũ hơn.
+- Mọi kết luận đều được gửi dưới dạng `COMMENT`. Một đánh giá đã xuất bản không
+  bao giờ phê duyệt và cũng không bao giờ yêu cầu thay đổi: một đánh giá yêu cầu
+  thay đổi sẽ chặn merge cho đến khi ai đó có quyền ghi bỏ qua nó, điều mà bot
+  không thể làm, nên một đánh giá sạch về sau không thể tự gỡ chặn của nó. Việc
+  phê duyệt là việc của bạn, với tư cách chính bạn, trên trang PR.
 - Đánh giá là của AI, nên bot đăng nó, dù bạn đã nhấn **Xuất bản lên GitHub** hay một agent đã xuất bản: cổng phát hành thuộc về bạn, còn ý kiến thì không. Bot hành động trong phạm vi những gì người đã nhấn nút có thể làm trên kho lưu trữ và ghi tên họ bằng tiền tố `**Control Center** (for @login):`; một lần xuất bản không có ai nhấn nút thì bị giới hạn bởi người chịu trách nhiệm. Các lượt nhắc @ trong phát hiện được vô hiệu hóa để bài đăng không thông báo cho ai. Trên ứng dụng Control Center Connect dùng chung, chính Connect gửi đánh giá dưới dạng bot: người chịu trách nhiệm cần có quyền push vào kho lưu trữ và luôn được ghi tên trong tiền tố. Một agent gọi công cụ MCP chỉ có thể đăng đánh giá của không gian của chính nó.
 
 Xuất bản khai báo lớp hành động `prPublish`, nên điểm chặn của rào chắn kiểm

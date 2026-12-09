@@ -2,7 +2,7 @@
 title: Diagnostiquer un agent
 description: Passez en revue le journal d’exécution, la sonde de l’adaptateur, l’état du serveur et les diagnostics de l’hôte lorsqu’un agent cesse de produire des exécutions.
 slug: fr-CA/manuel/guides/diagnostiquer-agent
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Ce guide montre comment déterminer pourquoi un agent ne produit pas d’exécutions.
@@ -58,13 +58,15 @@ Deux choses à savoir lorsqu’une modification « fonctionne dans les tests mai
 
 ## 4. Vérifier l’hôte
 
-**Paramètres → Serveur → Diagnostics et confidentialité** (`/settings/server/diagnostics`) est la page de l’hôte. Elle contient :
+**Paramètres → Serveur → Maintenance** s’ouvre sur **Diagnostics et confidentialité** (`/settings/server/maintenance?section=diagnostics`), la partie de la page propre à l’hôte. Elle contient :
 
-- **Bac à sable** — l’interrupteur principal, le backend détecté et un indice d’installation. Seul le backend détecté provient du serveur ; voir l’avertissement ci-dessous. Il n’y a aucune commande de réinitialisation.
+- **Bac à sable** — l’interrupteur principal, le backend détecté et un indice d’installation. Seul le backend détecté provient du serveur ; voir l’avertissement ci-dessous.
 - **Recherche sémantique** — le cycle de vie du modèle d’embedding sur l’appareil : installé, en téléchargement avec un pourcentage, non installé ou en erreur d’installation. Tant qu’il n’est pas installé, la mémoire et la recherche de code restent limitées aux mots-clés.
 - **Comportement du système** — garder l’ordinateur éveillé pendant l’exécution des agents.
 - **Niveau de journalisation** — augmentez-le avant de reproduire une défaillance.
 - **Confidentialité** — si le contenu brut des diffs peut être transmis au modèle de l’agent et si des rapports de plantage sont envoyés.
+
+**Rétablir les valeurs par défaut de l'appareil**, à côté du titre, rétablit ce que cet appareil conserve pour cette partie de la page : le bac à sable activé avec le back-end choisi automatiquement, garder l’ordinateur éveillé activé, la journalisation désactivée. Il laisse les deux interrupteurs de confidentialité tels que vous les avez réglés, et il est désactivé tant que rien ne diffère des valeurs par défaut.
 
 :::caution[Cette section décrit l’hôte, et ses commandes sont côté client]
 Détection et application concordent : là où le détecteur signale un backend natif, les exécutions d’agents sur cet hôte y sont réellement enveloppées. Mais le détecteur est la seule chose active dans cette section. L’interrupteur principal et le sélecteur de backend sont des préférences enregistrées sur votre appareil, et le serveur n’en lit aucune — l’interrupteur propre au serveur est `--sandbox` (`on` par défaut, `off` pour s’en retirer).
@@ -86,7 +88,7 @@ Lisez ce que git ou l’agent a affiché. `Control Center policy: …` signifie 
 
 ### La recherche sémantique ne renvoie rien d’utile
 
-Vérifiez **Paramètres → Serveur → Diagnostics et confidentialité → Recherche sémantique**. Tant que le modèle d’embedding n’est pas installé, la recherche se limite aux mots-clés. Les lignes écrites avant l’installation du modèle ne sont jamais remplies rétroactivement ; elles restent donc limitées aux mots-clés même après.
+Vérifiez **Paramètres → Serveur → Maintenance → Recherche sémantique**. Tant que le modèle d’embedding n’est pas installé, la recherche se limite aux mots-clés. Les lignes écrites avant l’installation du modèle ne sont jamais remplies rétroactivement ; elles restent donc limitées aux mots-clés même après.
 
 ### Le serveur refuse de démarrer
 

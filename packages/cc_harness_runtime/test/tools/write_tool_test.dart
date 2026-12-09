@@ -68,6 +68,22 @@ void main() {
       expect(result.content, contains('outside the workspace'));
     });
 
+    test('refuses to write through a dangling link to outside', () async {
+      final outside = Directory.systemTemp.createTempSync('write_tool_out_');
+      addTearDown(() => outside.deleteSync(recursive: true));
+      final target = File('${outside.path}/planted.txt');
+      Link('${temp.path}/evil').createSync(target.path);
+
+      final result = await WriteTool().execute({
+        'path': 'evil',
+        'content': 'x',
+      }, _ctx(temp.path));
+
+      expect(result.isError, isTrue);
+      expect(result.content, contains('outside the workspace'));
+      expect(target.existsSync(), isFalse);
+    });
+
     test('creates a new file and reports the line count', () async {
       final tool = WriteTool();
       final result = await tool.execute({

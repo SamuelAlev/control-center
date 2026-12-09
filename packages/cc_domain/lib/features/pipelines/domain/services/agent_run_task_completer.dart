@@ -186,6 +186,12 @@ class AgentRunTaskCompleter {
       if (m.senderType != SenderType.agent) {
         continue;
       }
+      // What the agent said, not a row one of its tools posted in its name
+      // (an artifact announcement lands after the turn that published it).
+      if (m.messageType != MessageType.text &&
+          m.messageType != MessageType.agentTurn) {
+        continue;
+      }
       if (best == null || m.createdAt.isAfter(best.createdAt)) {
         best = m;
       }

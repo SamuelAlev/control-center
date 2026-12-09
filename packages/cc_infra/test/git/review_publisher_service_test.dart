@@ -9,6 +9,7 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.d
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_review_thread_state.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_publisher_port.dart';
@@ -16,6 +17,7 @@ import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_snapshot.dart';
 import 'package:cc_infra/src/git/review_publisher_service.dart';
@@ -100,11 +102,17 @@ void main() {
     ReviewNodePriority priority = ReviewNodePriority.p0,
     double confidence = 0.9,
     String? filePath = 'lib/a.dart',
+    int line = 10,
+    int? lineEnd,
   }) => ReviewNodePayload(
     kind: ReviewNodeKind.bug,
     priority: priority,
     confidence: confidence,
-    anchor: ReviewNodeAnchor(filePath: filePath, lineNumber: 10),
+    anchor: ReviewNodeAnchor(
+      filePath: filePath,
+      lineNumber: line,
+      lineEnd: lineEnd,
+    ),
     status: status,
     confirmedBy: confirmedBy,
   );
@@ -113,7 +121,7 @@ void main() {
     test('throws ArgumentError when the space has no association', () async {
       reviewSpaces.association = null;
       await expectLater(
-        service.publish(workspaceId: 'ws1', spaceId: 'ch1'),
+        service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1'),
         throwsA(isA<ArgumentError>()),
       );
     });
@@ -123,7 +131,7 @@ void main() {
       () async {
         reviewSpaces.association = association(workspaceId: 'other');
         await expectLater(
-          service.publish(workspaceId: 'ws1', spaceId: 'ch1'),
+          service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1'),
           throwsA(isA<WorkspaceMismatchException>()),
         );
       },
@@ -132,7 +140,7 @@ void main() {
     test('refuses a repo the workspace does not link', () async {
       reviewSpaces.association = association(repoFullName: 'other/repo');
       await expectLater(
-        service.publish(workspaceId: 'ws1', spaceId: 'ch1'),
+        service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1'),
         throwsA(isA<StateError>()),
       );
       expect(github.submits, isEmpty);
@@ -224,10 +232,14 @@ void main() {
       );
       expect(result.event, 'COMMENT');
       expect(guarded, isEmpty);
-      final posts = http.requests
-          .where((r) => r.method == HttpMethod.post)
+      final reviews = http.requests
+          .where(
+            (r) =>
+                r.method == HttpMethod.post &&
+                r.url.toString().endsWith('/reviews'),
+          )
           .toList();
-      expect(posts, hasLength(1));
+      expect(reviews, hasLength(1));
       expect(reviewSpaces.updatedStatus, ReviewSpaceStatus.completed);
     });
   });
@@ -316,7 +328,7 @@ void main() {
       github
         ..firstSubmitThrows422 = true
         ..reviewId = 999;
-      final result = await service.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      final result = await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(result.usedFallback, isTrue);
       expect(result.inlineCount, 0); // fallback → no inline comments
       expect(result.reviewId, 999);
@@ -326,6 +338,141 @@ void main() {
       expect(github.submits.first.comments, isNotEmpty);
       expect(github.submits.last.comments, isEmpty);
     });
+
+    test(
+      'a refused span is retried on one line before anything is folded',
+      () async {
+        reviewSpaces.association = association();
+        messaging.messages = [
+          nodeMessage(
+            'm1',
+            payload: payload(filePath: 'lib/x.dart', line: 10, lineEnd: 14),
+            senderId: 'a1',
+          ),
+        ];
+        github.firstSubmitThrows422 = true;
+        final result = await service.publish(
+          selection: ReviewPublishSelection.consensus,
+          workspaceId: 'ws1',
+          spaceId: 'ch1',
+        );
+        // The comment kept its place: one line instead of five, not a
+        // paragraph in the body.
+        expect(result.usedFallback, isFalse);
+        expect(result.inlineCount, 1);
+        expect(github.submits, hasLength(2));
+        expect(github.submits.first.comments.single.startLine, 10);
+        expect(github.submits.last.comments.single.startLine, isNull);
+        expect(github.submits.last.comments.single.line, 14);
+      },
+    );
+
+    test('folds the findings into the body when one line is refused too', () async {
+      reviewSpaces.association = association();
+      messaging.messages = [
+        nodeMessage(
+          'm1',
+          payload: payload(filePath: 'lib/x.dart', line: 10, lineEnd: 14),
+          senderId: 'a1',
+          content: 'Close the client.',
+        ),
+      ];
+      github.submitsThrowing422 = 2;
+      final result = await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
+      expect(result.usedFallback, isTrue);
+      expect(github.submits, hasLength(3));
+      expect(github.submits.last.comments, isEmpty);
+      expect(github.submits.last.body, contains('#### `lib/x.dart:10-14`'));
+      expect(github.submits.last.body, contains('Close the client.'));
+    });
+
+    test(
+      'a span that starts between two hunks does not cost the review its '
+      'inline comments',
+      () async {
+        // The shape that used to fold a whole review into its body: GitHub
+        // refuses every comment when one of them starts on a line the diff
+        // does not carry.
+        reviewSpaces.association = association();
+        github.files = [
+          _file(
+            'lib/rows.dart',
+            '@@ -101,2 +101,3 @@\n   a();\n+  b();\n   c();\n'
+                '@@ -125,2 +126,3 @@\n   d();\n+  e();\n   f();\n',
+          ),
+          _file('lib/other.dart', '@@ -1,1 +1,2 @@\n   x();\n+  y();\n'),
+        ];
+        messaging.messages = [
+          nodeMessage(
+            'm1',
+            payload: payload(filePath: 'lib/rows.dart', line: 104, lineEnd: 128),
+            senderId: 'a1',
+          ),
+          nodeMessage(
+            'm2',
+            payload: payload(filePath: 'lib/other.dart', line: 2),
+            senderId: 'a1',
+            content: 'another finding',
+          ),
+        ];
+        final result = await service.publish(
+          selection: ReviewPublishSelection.consensus,
+          workspaceId: 'ws1',
+          spaceId: 'ch1',
+        );
+        expect(result.usedFallback, isFalse);
+        expect(result.inlineCount, 2);
+        final comments = github.submits.single.comments;
+        expect(comments.first.path, 'lib/rows.dart');
+        expect(comments.first.startLine, 126);
+        expect(comments.first.line, 128);
+        // The body counts the comments; it does not repeat them.
+        expect(github.submits.single.body, isNot(contains('another finding')));
+        expect(
+          github.submits.single.body,
+          contains('2 comments are posted inline on the diff.'),
+        );
+      },
+    );
+
+    test(
+      'a demoted finding is inline unless it echoes an earlier dismissal',
+      () async {
+        reviewSpaces.association = association();
+        ReviewNodePayload nit(String path) => payload(
+          filePath: path,
+          priority: ReviewNodePriority.p3,
+        );
+        messaging.messages = [
+          nodeMessage('n1', payload: nit('lib/a.dart'), senderId: 'a1'),
+          nodeMessage(
+            'n2',
+            payload: nit('lib/b.dart'),
+            senderId: 'a1',
+            content: 'Rename the local.',
+          ),
+          Message(
+            id: 'summary',
+            spaceId: 'ch1',
+            conversationId: 'ch1',
+            senderId: 'system',
+            senderType: SenderType.agent,
+            content: '# Review summary',
+            messageType: MessageType.reviewSummary,
+            metadata: const {
+              'nitpickMessageIds': ['n1', 'n2'],
+              'suppressedMessageIds': ['n2'],
+            },
+            createdAt: DateTime.utc(2026, 1, 2),
+          ),
+        ];
+        await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
+        final review = github.submits.single;
+        expect(review.comments.single.path, 'lib/a.dart');
+        expect(review.body, contains('<summary>Nitpicks (1)</summary>'));
+        expect(review.body, contains('Rename the local.'));
+      },
+    );
 
     test('rethrows non-422 NetworkException from inline submit', () async {
       reviewSpaces.association = association();
@@ -341,7 +488,7 @@ void main() {
         statusCode: 403,
       );
       await expectLater(
-        service.publish(workspaceId: 'ws1', spaceId: 'ch1'),
+        service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1'),
         throwsA(isA<NetworkException>()),
       );
     });
@@ -357,7 +504,7 @@ void main() {
           senderId: 'a1',
         ),
       ];
-      await service.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(reviewSpaces.updatedStatus, ReviewSpaceStatus.completed);
       expect(reviewSpaces.watchedWorkspaceId, 'ws1');
       expect(reviewSpaces.updatedWorkspaceId, 'ws1');
@@ -375,7 +522,7 @@ void main() {
           senderId: 'a1',
         ),
       ];
-      await service.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(reviewSpaces.updatedStatus, isNull);
     });
   });
@@ -390,7 +537,7 @@ void main() {
           reviewSpaces: reviewSpaces,
           automatedAttribution:
               ({required workspaceId, required owner, actingUserId}) async =>
-                  asPerson ? (body) => '[cc for @octo] $body' : null,
+                  asPerson ? (String body) => '[cc for @octo] $body' : null,
         );
 
     setUp(() {
@@ -409,7 +556,7 @@ void main() {
         'comments included', () async {
       await attributing(
         asPerson: true,
-      ).publish(workspaceId: 'ws1', spaceId: 'ch1');
+      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       final submit = github.submits.single;
       expect(submit.body, startsWith('[cc for @octo] '));
       expect(submit.comments, isNotEmpty);
@@ -421,7 +568,7 @@ void main() {
     test('a bot account needs no prefix', () async {
       await attributing(
         asPerson: false,
-      ).publish(workspaceId: 'ws1', spaceId: 'ch1');
+      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       final submit = github.submits.single;
       expect(submit.body, isNot(startsWith('[cc for @octo]')));
       for (final comment in submit.comments) {
@@ -440,9 +587,9 @@ void main() {
         automatedAttribution:
             ({required workspaceId, required owner, actingUserId}) async {
               asked.add(actingUserId);
-              return (body) => '[cc for @octo] $body';
+              return (String body) => '[cc for @octo] $body';
             },
-      ).publish(workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
+      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
       expect(asked, ['alice']);
       final submit = github.submits.single;
       expect(submit.body, startsWith('[cc for @octo] '));
@@ -462,10 +609,16 @@ void main() {
         ),
       ];
       for (final asPerson in [true, false]) {
-        github.submits.clear();
+        // A fresh pull request each time: on the same one the second publish
+        // would have nothing new to post.
+        github
+          ..submits.clear()
+          ..storedReviewComments.clear()
+          ..storedThreads.clear()
+          ..storedIssueComments.clear();
         await attributing(
           asPerson: asPerson,
-        ).publish(workspaceId: 'ws1', spaceId: 'ch1');
+        ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
         final submit = github.submits.single;
         final bodies = [submit.body, for (final c in submit.comments) c.body];
         expect(bodies.join(), contains('null check missing'));
@@ -491,7 +644,7 @@ void main() {
       ];
       await attributing(
         asPerson: true,
-      ).publish(workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
+      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
       final submit = github.submits.single;
       final bodies = [submit.body, for (final c in submit.comments) c.body];
       expect(bodies.join(), contains('null check missing'));
@@ -504,7 +657,7 @@ void main() {
       github.forge = ForgeHost.gitlab;
       await attributing(
         asPerson: true,
-      ).publish(workspaceId: 'ws1', spaceId: 'ch1');
+      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(github.submits.single.body, isNot(startsWith('[cc for @octo]')));
     });
   });
@@ -530,7 +683,7 @@ void main() {
       reviewSpaces: reviewSpaces,
       automatedAttribution:
           ({required workspaceId, required owner, actingUserId}) async =>
-              (body) => '[cc for @octo] $body',
+              (String body) => '[cc for @octo] $body',
       laneSubmit:
           ({
             required workspaceId,
@@ -571,6 +724,7 @@ void main() {
         'mentions inert itself), and the forge client is never asked', () async {
       answers = [(reviewId: 55, unprocessable: false)];
       final result = await viaLane().publish(
+        selection: ReviewPublishSelection.consensus,
         workspaceId: 'ws1',
         spaceId: 'ch1',
         actingUserId: 'alice',
@@ -582,7 +736,8 @@ void main() {
       expect(call.repo, 'owner/repo');
       expect(call.prNumber, 42);
       expect(call.actingUserId, 'alice');
-      expect(call.verdict, ForgeReviewVerdict.requestChanges);
+      // A critical finding, and still a comment: the app never blocks.
+      expect(call.verdict, ForgeReviewVerdict.comment);
       expect(call.body, isNot(startsWith('[cc for @octo]')));
       expect(call.comments.single.path, 'lib/a.dart');
       expect(call.comments.single.body, contains('@mallory'));
@@ -595,7 +750,7 @@ void main() {
         (reviewId: null, unprocessable: true),
         (reviewId: 56, unprocessable: false),
       ];
-      final result = await viaLane().publish(workspaceId: 'ws1', spaceId: 'ch1');
+      final result = await viaLane().publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(result.usedFallback, isTrue);
       expect(result.reviewId, 56);
       expect(sent, hasLength(2));
@@ -609,6 +764,7 @@ void main() {
         'forge client, attributed there', () async {
       answers = [null];
       await viaLane().publish(
+        selection: ReviewPublishSelection.consensus,
         workspaceId: 'ws1',
         spaceId: 'ch1',
         actingUserId: 'alice',
@@ -622,7 +778,7 @@ void main() {
     test('only GitHub has such a lane: another forge is never asked', () async {
       github.forge = ForgeHost.gitlab;
       answers = [];
-      await viaLane().publish(workspaceId: 'ws1', spaceId: 'ch1');
+      await viaLane().publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(sent, isEmpty);
       expect(github.submits, hasLength(1));
     });
@@ -645,14 +801,29 @@ void main() {
       github.reviewId = null;
       reviewSpaces.association = association();
       final result = await service.publish(
+        selection: ReviewPublishSelection.consensus,
         workspaceId: 'ws1',
         spaceId: 'ch1',
         actingUserId: 'alice',
       );
       expect(resolved.single.actingUserId, 'alice');
-      expect(github.submits.single.verdict, ForgeReviewVerdict.requestChanges);
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
       expect(result.reviewId, isNull);
       expect(github.filesRead, 1);
+    });
+
+    test('a critical finding is still posted as a comment review', () async {
+      // Changes requested blocks the merge until someone with write access
+      // dismisses it, and the app never holds write: a later clean review
+      // could not take its own block back.
+      reviewSpaces.association = association();
+      final result = await service.publish(
+        selection: ReviewPublishSelection.consensus,
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+      );
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
+      expect(result.event, 'COMMENT');
     });
 
     test('a forge without "changes requested" gets a comment review', () async {
@@ -660,9 +831,142 @@ void main() {
         ..forge = ForgeHost.local
         ..caps = const ForgeCapabilities(forge: ForgeHost.local, supported: {});
       reviewSpaces.association = association();
-      final result = await service.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      final result = await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
       expect(result.event, 'COMMENT');
+    });
+  });
+
+  group('ReviewPublisherService.publish — what is already on the PR', () {
+    Message summaryAt(String sha) => Message(
+      id: 'summary',
+      spaceId: 'ch1',
+      conversationId: 'ch1',
+      senderId: 'system',
+      senderType: SenderType.agent,
+      content: '# Review summary',
+      messageType: MessageType.reviewSummary,
+      metadata: {'summaryHeadSha': sha, 'verdict': 'hold'},
+      createdAt: DateTime.utc(2026, 1, 2),
+    );
+
+    setUp(() {
+      reviewSpaces.association = association();
+      github.files = [
+        _file('lib/a.dart', '@@ -9,1 +9,2 @@\n keep();\n+added();\n'),
+        _file('lib/b.dart', '@@ -9,1 +9,2 @@\n keep();\n+added();\n'),
+      ];
+      messaging.messages = [
+        nodeMessage(
+          'm1',
+          payload: payload(filePath: 'lib/a.dart'),
+          senderId: 'a1',
+          content: 'Finding in the file that moved',
+        ),
+        nodeMessage(
+          'm2',
+          payload: payload(filePath: 'lib/b.dart'),
+          senderId: 'a1',
+          content: 'Finding in the file that stayed',
+        ),
+        summaryAt('sha-reviewed'),
+      ];
+    });
+
+    test('a finding in a file changed since the reviewed commit is listed '
+        'without a line', () async {
+      github
+        ..commits = ['sha-reviewed', 'sha-later']
+        ..commitFiles = {
+          'sha-later': [_file('lib/a.dart', '@@ -1 +1 @@\n+x\n')],
+        };
+      await service.publish(
+        selection: ReviewPublishSelection.allOpen,
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+      );
+      final review = github.submits.single;
+      expect(review.comments.single.path, 'lib/b.dart');
+      expect(review.body, contains('Finding in the file that moved'));
+      expect(review.body, contains('changed since this review read'));
+    });
+
+    test('everything is pinned when the head is the reviewed commit', () async {
+      github.commits = ['sha-older', 'sha-reviewed'];
+      await service.publish(
+        selection: ReviewPublishSelection.allOpen,
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+      );
+      expect(github.submits.single.comments, hasLength(2));
+    });
+
+    test('a reviewed commit that is gone (force-push) pins nothing', () async {
+      github.commits = ['sha-rewritten'];
+      await service.publish(
+        selection: ReviewPublishSelection.allOpen,
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+      );
+      expect(github.submits.single.comments, isEmpty);
+      expect(
+        github.submits.single.body,
+        contains('Finding in the file that stayed'),
+      );
+    });
+
+    test('a finding whose thread a person resolved is not posted again', () async {
+      github.commits = ['sha-reviewed'];
+      await service.publish(
+        selection: ReviewPublishSelection.allOpen,
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+      );
+      expect(github.submits.single.comments, hasLength(2));
+
+      // Someone resolves both threads on GitHub; the findings stay open here.
+      for (var i = 0; i < github.storedThreads.length; i++) {
+        final t = github.storedThreads[i];
+        github.storedThreads[i] = PrReviewThreadState(
+          id: t.id,
+          commentIds: t.commentIds,
+          isResolved: true,
+        );
+      }
+      await service.publish(
+        selection: ReviewPublishSelection.allOpen,
+        workspaceId: 'ws1',
+        spaceId: 'ch1',
+      );
+      expect(
+        github.submits,
+        hasLength(1),
+        reason: 'nothing new to say, so no second review',
+      );
+    });
+
+    test('the summary comment is written only once the review is on the PR', () async {
+      github
+        ..commits = ['sha-reviewed']
+        ..firstSubmitThrows = const NetworkException('boom', statusCode: 500);
+      await expectLater(
+        service.publish(
+          selection: ReviewPublishSelection.allOpen,
+          workspaceId: 'ws1',
+          spaceId: 'ch1',
+        ),
+        throwsA(anything),
+      );
+      expect(github.postedIssueComments, isEmpty);
+      expect(github.resolvedThreads, isEmpty);
+    });
+
+    test('refreshing the summary posts no review', () async {
+      github.commits = ['sha-reviewed'];
+      await service.refreshSummary(workspaceId: 'ws1', spaceId: 'ch1');
+      expect(github.submits, isEmpty);
+      expect(github.postedIssueComments, hasLength(1));
+      expect(github.postedIssueComments.single, contains('cc-review-summary'));
     });
   });
 
@@ -708,7 +1012,7 @@ void main() {
       );
 
       // Pass 1: posts living summary + 2 inline comments + stores comment IDs.
-      await localService.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      await localService.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(github.postedIssueComments, hasLength(1));
       expect(github.postedIssueComments.single, contains(kReviewSummaryCommentMarker));
       expect(reviewSpaces.updatedSummaryCommentId, 501);
@@ -730,7 +1034,7 @@ void main() {
 
       // Pass 2: edits summary #501 (never posts a second), auto-resolves B's thread,
       // and skips re-submitting A inline because A is still open on GitHub.
-      await localService.publish(workspaceId: 'ws1', spaceId: 'ch1');
+      await localService.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(github.postedIssueComments, hasLength(1));
       expect(github.updatedIssueComments.keys, contains('501'));
       expect(github.updatedIssueComments['501'], contains('1 finding(s)** resolved'));
@@ -739,6 +1043,14 @@ void main() {
     });
   });
 }
+
+PrFile _file(String filename, String patch) => PrFile(
+  filename: filename,
+  status: PrFileStatus.modified,
+  additions: 1,
+  deletions: 0,
+  patch: patch,
+);
 
 class _SubmitCall {
   _SubmitCall(this.prNumber, this.verdict, this.comments, this.body);
@@ -775,7 +1087,34 @@ class _FakeForge implements ForgePrClient {
   int? reviewId = 1;
   int filesRead = 0;
   bool firstSubmitThrows422 = false;
+
+  /// How many submits, from the first, the forge refuses as unprocessable.
+  int submitsThrowing422 = 0;
+
+  /// The PR's changed files. Empty answers the diff read empty.
+  List<PrFile> files = const [];
   NetworkException? firstSubmitThrows;
+
+  /// The PR's commits, oldest first.
+  List<String> commits = const [];
+
+  /// The files each commit changed.
+  Map<String, List<PrFile>> commitFiles = const {};
+
+  @override
+  Future<List<PrCommit>> listCommits(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) async => [
+    for (final sha in commits)
+      PrCommit(sha: sha, message: '', author: null, date: null),
+  ];
+
+  @override
+  Future<List<PrFile>> listCommitFiles(
+    String sha, {
+    ForgeCancelToken? cancelToken,
+  }) async => commitFiles[sha] ?? const [];
 
   @override
   Future<List<IssueComment>> listIssueComments(
@@ -841,7 +1180,7 @@ class _FakeForge implements ForgePrClient {
     ForgeCancelToken? cancelToken,
   }) async {
     filesRead++;
-    return const PrFileListing([]);
+    return PrFileListing(files);
   }
 
   @override
@@ -857,6 +1196,9 @@ class _FakeForge implements ForgePrClient {
       throw ForgeUnsupportedError(forge, 'requestChanges');
     }
     submits.add(_SubmitCall(prNumber, verdict, comments, body));
+    if (submits.length <= submitsThrowing422) {
+      throw const NetworkException('unprocessable', statusCode: 422);
+    }
     if (submits.length == 1) {
       if (firstSubmitThrows != null) {
         throw firstSubmitThrows!;

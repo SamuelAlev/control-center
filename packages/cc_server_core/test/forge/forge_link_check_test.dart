@@ -43,7 +43,7 @@ void main() {
         );
       },
     );
-    final db = createTestDatabase(workspaceId: ws);
+    final db = createTestCacheDatabase(workspaceId: ws);
     addTearDown(db.close);
     registry = RepoAccessRegistry(cacheFor: (_) => db.cacheDao);
   });

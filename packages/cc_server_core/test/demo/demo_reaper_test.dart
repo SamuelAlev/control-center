@@ -293,7 +293,7 @@ void main() {
       stateFile.writeAsStringSync(
         jsonEncode({
           'pool': [legacyId],
-          'visitors': const [],
+          'visitors': const <Object?>[],
         }),
       );
 

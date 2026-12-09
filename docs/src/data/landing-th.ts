@@ -344,7 +344,7 @@ export const th: LandingCopy = {
     resources: "ทรัพยากร",
     source: "ซอร์สบน GitHub",
     compare: "เปรียบเทียบ",
-    changelog: "บันทึกการเปลี่ยนแปลง",
+    blog: "บล็อก",
     about: "เกี่ยวกับ",
     contact: "ติดต่อ",
     privacy: "ความเป็นส่วนตัว",

@@ -9,17 +9,60 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Reports hover over one row of a turn into its [TurnHover] group.
-class _TurnHoverRegion extends StatelessWidget {
+class _TurnHoverRegion extends StatefulWidget {
   const _TurnHoverRegion({required this.hover, required this.child});
 
   final TurnHover hover;
   final Widget child;
 
   @override
+  State<_TurnHoverRegion> createState() => _TurnHoverRegionState();
+}
+
+class _TurnHoverRegionState extends State<_TurnHoverRegion> {
+  /// Whether this row reported an enter its group has not seen the exit of.
+  /// A row leaving the tree under the pointer gets no exit, so it settles
+  /// the count itself in [dispose].
+  bool _inside = false;
+
+  void _enter() {
+    if (!_inside) {
+      _inside = true;
+      widget.hover.enter();
+    }
+  }
+
+  void _exit() {
+    if (_inside) {
+      _inside = false;
+      widget.hover.exit();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_TurnHoverRegion oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Moved to another group mid-hover: settle the old one. The new group
+    // hears from this row from its next enter, never an unmatched exit.
+    if (_inside && !identical(oldWidget.hover, widget.hover)) {
+      _inside = false;
+      oldWidget.hover.leaveUnmounted();
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_inside) {
+      widget.hover.leaveUnmounted();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => MouseRegion(
-    onEnter: (_) => hover.enter(),
-    onExit: (_) => hover.exit(),
-    child: child,
+    onEnter: (_) => _enter(),
+    onExit: (_) => _exit(),
+    child: widget.child,
   );
 }
 

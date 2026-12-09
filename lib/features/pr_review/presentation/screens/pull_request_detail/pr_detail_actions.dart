@@ -64,7 +64,7 @@ class PrDetailActions extends ConsumerWidget {
     // `.value`, not `whenOrNull(data:)`: a refetch must not read as "no
     // access" and blink the merge/close actions out.
     final permission = permissionAsync.value;
-    final hasWriteAccess = permission == 'admin' || permission == 'write';
+    final hasWriteAccess = permission?.canWrite ?? false;
 
     final checksAsync = ref.watch(prCheckRunsProvider(prRef));
     final reviewsAsync = ref.watch(prReviewsProvider(prRef));

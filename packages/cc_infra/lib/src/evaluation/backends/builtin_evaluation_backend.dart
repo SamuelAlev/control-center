@@ -421,6 +421,8 @@ class BuiltinEvaluationBackend implements EvaluationBackendPort {
         providerId: parsed.providerId,
         model: parsed.model,
         credential: credential,
+        // No model info: false keeps the pre-pass plain-string turn.
+        supportsImageInput: false,
       );
       servedDefaultModel = base.defaultModel;
       final observed = ObservedLlmProvider(

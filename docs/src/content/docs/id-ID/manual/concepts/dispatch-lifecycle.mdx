@@ -2,7 +2,7 @@
 title: Siklus hidup pengiriman agen
 description: Apa yang terjadi antara pesan yang masuk dan penutupan log run — perakitan prompt, worktree, identitas, apa yang membatasi sebuah run, dan bagaimana hasilnya dicatat secara jujur.
 slug: id-ID/panduan-pengguna/konsep/siklus-hidup-pengiriman
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Apa itu pengiriman
@@ -44,7 +44,7 @@ Prompt dibangun berlapis-lapis, masing-masing merupakan bagian berlabel:
 - **Konteks kebangkitan** dan **konteks penyebutan**: siapa yang memanggil agen dan daftar kehadiran di sekitarnya.
 - **Blok mode** — dihasilkan dari profil kemampuan mode _beserta daftar alatnya yang diwujudkan_, sehingga prompt tidak akan pernah menyebut alat yang sebenarnya tidak dimiliki run tersebut.
 - **Konteks memori** — fakta yang diambil untuk tugas tersebut.
-- **Konteks percakapan** — riwayat space terbaru, dibatasi pada jendela verbatim 50.000 karakter, berapa pun ukuran konteks yang dikonfigurasi agen. Riwayat yang lebih lama tidak dipotong: agen mengambilnya sesuai kebutuhan dengan `get_messages`, dan pesan lama yang relevan secara semantik tetap muncul.
+- **Konteks percakapan** — riwayat terbaru dari percakapan run itu sendiri, tidak pernah percakapan lain di space yang sama, dibatasi pada jendela verbatim 50.000 karakter, berapa pun ukuran konteks yang dikonfigurasi agen. Riwayat yang lebih lama tidak dipotong: agen mengambilnya sesuai kebutuhan dengan `get_messages`, dan pesan lama yang relevan secara semantik tetap muncul.
 
 :::note[Perintah slash diurai dari teks mentah pengguna]
 Prompt berlapis diawali dengan blok konteks, jadi tidak dimulai dengan slash. Perintah diurai verbatim dari pesan pengguna lalu dikeluarkan dari ekor prompt berlapis agar setiap lapisan konteks tetap bertahan.

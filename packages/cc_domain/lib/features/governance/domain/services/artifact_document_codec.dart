@@ -387,8 +387,8 @@ class ArtifactDocumentCodec {
 
   static String _typeName(Object? value) => switch (value) {
     null => 'null',
-    final List _ => 'a list',
-    final Map _ => 'an object',
+    final List<Object?> _ => 'a list',
+    final Map<Object?, Object?> _ => 'an object',
     final String _ => 'a string',
     final num _ => 'a number',
     final bool _ => 'a boolean',

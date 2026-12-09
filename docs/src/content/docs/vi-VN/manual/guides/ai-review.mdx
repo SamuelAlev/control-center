@@ -2,7 +2,7 @@
 title: Dùng đánh giá hỗ trợ AI
 description: Chạy quy trình pr_review trên một PR, đọc các phát hiện và kết luận, rồi xuất bản đánh giá lên GitHub.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Hướng dẫn này chỉ cho bạn cách để các agent đánh giá xem xét một pull request và
@@ -25,7 +25,9 @@ PR để bạn theo dõi. Quy trình này:
 2. Triển khai những người đánh giá theo mức đánh giá của không gian làm việc —
    mặc định là ba (các agent **qa**, **architect** và **engineer** được tạo sẵn,
    chạy song song). Không có bước phát hiện ngôn ngữ hay lĩnh vực nào
-3. Cho agent chủ trì (CEO) hợp nhất các phát hiện của họ thành một bản dẫn dắt
+3. Cho agent chủ trì (CEO) kiểm tra từng phát hiện đối chiếu với mã — xác nhận,
+   bỏ qua hoặc đánh dấu đã sửa — rồi hợp nhất những phát hiện còn lại thành một
+   bản dẫn dắt
 4. Hoàn tất: phân loại các phát hiện vào các nhóm đồng thuận và tính ra kết
    luận. Khi liên kết đạt `awaiting approval`, **Xuất bản lên GitHub** xuất hiện
    trên tab Đánh giá
@@ -116,7 +118,14 @@ không đăng lên GitHub.
 1. Trên tab **Đánh giá**, chờ cho đến khi **Xuất bản lên GitHub** xuất hiện
 2. Nhấn **Xuất bản lên GitHub**
 
-Control Center gửi **một** đánh giá GitHub duy nhất. Những phát hiện đã được giải quyết hoặc đã bỏ qua sẽ bị bỏ qua. Nút này bao gồm mọi phát hiện đang mở còn lại. (Công cụ MCP `publish_review_to_github` mặc định chỉ dùng các phát hiện đã được xác nhận ngang hàng.) Những phát hiện có neo tệp và dòng sẽ trở thành bình luận nội tuyến; mọi thứ còn lại được gộp vào phần thân tóm tắt, mỗi mục kèm một chân trang "— Control Center AI review" để nguồn gốc rõ ràng. Một kết luận **Block** được gửi dưới dạng `REQUEST_CHANGES`; **Hold** và **Ship** là `COMMENT`. Sau đó một thông báo nổi hiện **Đã xuất bản**.
+Control Center gửi **một** đánh giá GitHub duy nhất. Những phát hiện đã được xử lý
+hoặc đã bỏ qua sẽ bị bỏ qua. Nút này bao gồm mọi phát hiện đang mở còn lại. (Công
+cụ MCP `publish_review_to_github` mặc định chỉ dùng các phát hiện đã được xác nhận
+ngang hàng.) Những phát hiện có neo tệp và dòng sẽ trở thành bình luận nội tuyến;
+mọi thứ còn lại được gộp vào phần thân tóm tắt, mỗi mục kèm một chân trang
+"— Control Center AI review" để nguồn gốc rõ ràng. Mọi kết luận được gửi dưới dạng
+`COMMENT`: đánh giá không bao giờ phê duyệt và không bao giờ yêu cầu thay đổi. Sau
+đó một thông báo nổi hiện **Đã xuất bản**.
 
 Đánh giá là của AI, nên bot đăng nó, không phải bạn, và nó không bao giờ phê duyệt: để phê duyệt pull request, hãy tự làm trên trang PR. Bot hành động trong phạm vi những gì bạn có thể làm trên kho lưu trữ và ghi tên bạn bằng tiền tố `**Control Center** (for @login):`; các lượt nhắc @ trong phát hiện được vô hiệu hóa để bài đăng không thông báo cho ai. Trên ứng dụng Control Center Connect dùng chung, chính Connect gửi đánh giá, và điều đó cần bạn có quyền push vào kho lưu trữ.
 

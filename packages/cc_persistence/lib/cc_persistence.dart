@@ -14,6 +14,7 @@ library;
 // direct `package:drift` dependency — the desktop/web app must NOT import drift.
 export 'package:drift/drift.dart' show Value;
 
+export 'database/cache/cache_database.dart';
 export 'database/code_index/code_index_database.dart';
 export 'database/cross_workspace_queries.dart';
 export 'database/daos/daos.dart';

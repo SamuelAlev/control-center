@@ -82,6 +82,78 @@ void main() {
     );
   });
 
+  test('a small subject shares a page and is still found by its own '
+      'link', () {
+    final ids = kSettingsNavItems.map((e) => e.id);
+    for (final gone in const [
+      'you.newsfeed',
+      'you.links',
+      'server.diagnostics',
+      'server.backup',
+      'server.about',
+    ]) {
+      expect(ids, isNot(contains(gone)));
+    }
+    final links = {
+      'you.general': {
+        'newsfeed': settingsNewsfeedRoute(workspaceId),
+        'links': settingsLinksRoute(workspaceId),
+      },
+      'server.maintenance': {
+        'diagnostics': settingsDiagnosticsRoute(workspaceId),
+        'backup': settingsBackupRoute(workspaceId),
+        'about': settingsAboutRoute(workspaceId),
+      },
+      'you.profile': {'accounts': settingsAccountsRoute(workspaceId)},
+    };
+    for (final MapEntry(key: id, value: sections) in links.entries) {
+      final page = kSettingsNavItems.firstWhere((e) => e.id == id);
+      expect(page.sections.map((s) => s.id), sections.keys, reason: id);
+      for (final MapEntry(key: section, value: link) in sections.entries) {
+        expect(
+          link,
+          settingsSectionRoute(page.route(workspaceId), section),
+          reason: '$id → $section',
+        );
+      }
+    }
+    // Only the pages above hold more than one subject.
+    expect(
+      kSettingsNavItems.where((e) => e.sections.isNotEmpty).map((e) => e.id),
+      unorderedEquals(links.keys),
+    );
+  });
+
+  test('the J/K cycle walks only the pages the sidebar lists', () {
+    final member = settingsNavItemsShownTo(
+      isServerOwner: false,
+      isWorkspaceAdmin: false,
+    );
+    expect(member.where((e) => e.ownerOnly), isEmpty);
+    expect(member.map((e) => e.id), isNot(contains('server.sso')));
+    expect(member.map((e) => e.id), contains('server.maintenance'));
+
+    final admin = settingsNavItemsShownTo(
+      isServerOwner: false,
+      isWorkspaceAdmin: true,
+    );
+    expect(
+      admin.where((e) => e.ownerOnly).every((e) => e.workspaceAdminsToo),
+      isTrue,
+    );
+
+    expect(
+      settingsNavItemsShownTo(isServerOwner: true, isWorkspaceAdmin: false),
+      kAvailableSettingsNavItems,
+    );
+  });
+
+  test('labs is the last personal page', () {
+    final you = kSettingsNav.firstWhere((g) => g.scope == SettingScope.user);
+    expect(you.items.last.id, 'you.labs');
+    expect(you.items.last.route(workspaceId), settingsLabsRoute(workspaceId));
+  });
+
   test('commits is a personal page', () {
     final commits = kSettingsNav
         .firstWhere((g) => g.scope == SettingScope.user)

@@ -298,16 +298,26 @@ class SandboxManager {
     if (session == null) {
       return;
     }
+    // The session is already out of the table, so nothing retries this: a
+    // step that fails is logged and the rest still run.
     for (final path in session.profilePaths) {
       final f = File(path);
       if (f.existsSync()) {
         try {
           f.deleteSync();
-        } catch (_) {}
+        } on Object catch (e) {
+          CcInfraLog.warning('sandbox: could not remove profile $path: $e');
+        }
       }
     }
     for (final h in session.linuxBridges) {
-      await h.dispose();
+      try {
+        await h.dispose();
+      } on Object catch (e) {
+        CcInfraLog.warning(
+          'sandbox: could not stop a socket bridge of $sessionId: $e',
+        );
+      }
     }
     session.deleteTmpDir();
     // Closing matters: each proxy owns a listener AND a long-lived upstream

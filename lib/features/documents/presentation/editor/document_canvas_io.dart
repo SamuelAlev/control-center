@@ -217,3 +217,51 @@ Future<bool> captureAndUploadCanvasPreview({
   await onPreviewReady(blobRef, revisionId);
   return true;
 }
+
+/// Ends a board's [controller] as its editor closes, leaving the head
+/// revision with its picture.
+///
+/// A save clears the stored picture, and the editor only takes a new one a
+/// moment after the save lands. Someone who draws and leaves at once would
+/// leave a board with no picture until it is opened again. So the board is
+/// rendered here, before the controller goes, and filed once [saved] (the
+/// editor's last save) has landed, under what [headRevisionId] then answers:
+/// null when that save failed, and nothing is filed.
+///
+/// A null [uploadPreviewBytes] or [onPreviewReady] only disposes.
+Future<void> leaveCanvasWithPreview({
+  required MarkdrawController controller,
+  required Future<void> saved,
+  required String? Function() headRevisionId,
+  required DocumentImageUploadFn? uploadPreviewBytes,
+  required Future<void> Function(String blobRef, String revisionId)?
+  onPreviewReady,
+}) async {
+  Uint8List? bytes;
+  try {
+    if (uploadPreviewBytes != null && onPreviewReady != null) {
+      bytes = await controller.exportPng(scale: 2, selectedOnly: false);
+    }
+  } on Object {
+    // A picture is a convenience; the save below is not.
+  } finally {
+    controller.dispose();
+  }
+  await saved;
+  final revisionId = headRevisionId();
+  if (bytes == null || bytes.isEmpty || revisionId == null) {
+    return;
+  }
+  try {
+    final blobRef = await uploadPreviewBytes!(
+      bytes,
+      'canvas-preview.png',
+      'image/png',
+    );
+    if (blobRef != null) {
+      await onPreviewReady!(blobRef, revisionId);
+    }
+  } on Object {
+    // The server refuses a picture of a revision that is no longer head.
+  }
+}

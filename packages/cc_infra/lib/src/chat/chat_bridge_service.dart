@@ -191,6 +191,7 @@ class ChatBridgeService {
   StreamSubscription<MessageReceived>? _mirrorSub;
   StreamSubscription<SpaceProvisioningChanged>? _setupSub;
   StreamSubscription<ChatInboundEvent>? _inboundSub;
+  StreamSubscription<SpaceDeleted>? _deletedSub;
   bool _started = false;
 
   /// The command as this app spells it. The descriptor's default is what the
@@ -242,6 +243,8 @@ class ChatBridgeService {
     );
     // ignore: cancel_subscriptions
     _setupSub = _eventBus?.on<SpaceProvisioningChanged>().listen(_onSetup);
+    // ignore: cancel_subscriptions
+    _deletedSub = _eventBus?.on<SpaceDeleted>().listen(_onSpaceDeleted);
     await _adapter.start();
   }
 
@@ -256,6 +259,8 @@ class ChatBridgeService {
     _mirrorSub = null;
     await _setupSub?.cancel();
     _setupSub = null;
+    await _deletedSub?.cancel();
+    _deletedSub = null;
     for (final sub in _spaceSubs.values) {
       await sub.cancel();
     }
@@ -892,6 +897,52 @@ class ChatBridgeService {
           .spaceUpdates(ccSpaceId)
           .listen((update) => _onTurnUpdate(ccSpaceId, update)),
     );
+  }
+
+  /// Lets go of a bridged space that was deleted: its turn feed, where its
+  /// replies went and any card still open for it. The link row stays; it just
+  /// points at nothing now.
+  void _onSpaceDeleted(SpaceDeleted event) {
+    if (event.workspaceId != workspaceId) {
+      return;
+    }
+    final spaceId = event.spaceId;
+    _targets.remove(spaceId);
+    _awaitingRequest.remove(spaceId);
+    unawaited(_spaceSubs.remove(spaceId)?.cancel());
+    final orphaned = <_TurnRelay>[];
+    final setup = _setupRelays.remove(spaceId);
+    if (setup != null) {
+      orphaned.add(setup);
+    }
+    _relays.removeWhere((_, relay) {
+      if (relay.ccSpaceId != spaceId) {
+        return false;
+      }
+      orphaned.add(relay);
+      return true;
+    });
+    for (final relay in orphaned) {
+      unawaited(_closeOrphanedCard(relay));
+    }
+  }
+
+  /// Finishes a card whose space is gone. One the reader already saw is
+  /// closed as failed rather than left spinning on an open stream, as
+  /// [_closeUnclaimedSetupCard] does for a setup card no turn adopted.
+  Future<void> _closeOrphanedCard(_TurnRelay relay) async {
+    relay.cancelFlush();
+    try {
+      if (relay.handle != null || relay.hasCardUpdate) {
+        await relay.sequence(
+          () => _flush(relay, finish: true, outcome: TurnOutcome.failed),
+        );
+      }
+    } on Object catch (e) {
+      _warn('closing a card of a deleted space failed: $e');
+    } finally {
+      relay.dispose();
+    }
   }
 
   void _onTurnUpdate(String ccSpaceId, SpaceTurnUpdate event) {

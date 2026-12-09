@@ -125,7 +125,6 @@
   "agent": "เอเจนต์",
   "attachFile": "แนบไฟล์",
   "messageHint": "ข้อความ",
-  "removeAttachment": "นำ {name} ออก",
   "articlesLoadFailed": "โหลดบทความไม่ได้",
   "noArticles": "ไม่มีบทความ",
   "articlesEmptyDescription": "บทความใหม่จะปรากฏที่นี่เมื่อฟีดอัปเดต",

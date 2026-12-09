@@ -234,9 +234,13 @@ class ConnectionManager {
 
     final completer = Completer<void>();
     conn.pendingConnect = completer.future;
+    // Held outside the try: a dial that fails before `conn.client` is set
+    // still owns a started transport (a spawned stdio process, an open HTTP
+    // client) that `conn.teardown()` cannot see.
+    McpClient? client;
     try {
       final transport = await _transportFactory(config);
-      final client = McpClient(transport);
+      client = McpClient(transport);
       await client.initialize(timeout: config.timeout);
       conn.client = client;
       conn.lastError = null;
@@ -253,6 +257,14 @@ class ConnectionManager {
         'connected to "${config.name}" (${conn.tools.length} tools)',
       );
     } on Object catch (e) {
+      if (client != null && !identical(client, conn.client)) {
+        try {
+          await client.close();
+        } on Object catch (closeError) {
+          // The dial already failed; its own error is the one reported.
+          _log('warn', 'closing "${config.name}" failed: $closeError');
+        }
+      }
       conn.lastError = e.toString();
       if (_looksLikeAuthError(e)) {
         conn.lifecycle = McpServerLifecycle.needsAuth;
@@ -319,6 +331,14 @@ class ConnectionManager {
     if (client.capabilities.prompts) {
       conn.prompts = await client.listPrompts(timeout: conn.config.timeout);
     }
+    for (final method in client.truncatedLists) {
+      _log(
+        'warn',
+        '"${conn.config.name}" answered $method with more than '
+            '${McpClient.maxListPages} pages; using the first '
+            '${McpClient.maxListPages}',
+      );
+    }
   }
 
   void _wireNotifications(_ServerConnection conn) {
@@ -332,17 +352,31 @@ class ConnectionManager {
           await _refreshTools(conn);
         case McpProtocol.resourceListChanged:
           if (client.capabilities.resources) {
-            conn.resources = await client.listResources(
-              timeout: conn.config.timeout,
-            );
-            _emitToolsChanged();
+            try {
+              conn.resources = await client.listResources(
+                timeout: conn.config.timeout,
+              );
+              _emitToolsChanged();
+            } on Object catch (e) {
+              _log(
+                'warn',
+                'resource refresh failed for "${conn.config.name}": $e',
+              );
+            }
           }
         case McpProtocol.promptListChanged:
           if (client.capabilities.prompts) {
-            conn.prompts = await client.listPrompts(
-              timeout: conn.config.timeout,
-            );
-            _emitToolsChanged();
+            try {
+              conn.prompts = await client.listPrompts(
+                timeout: conn.config.timeout,
+              );
+              _emitToolsChanged();
+            } on Object catch (e) {
+              _log(
+                'warn',
+                'prompt refresh failed for "${conn.config.name}": $e',
+              );
+            }
           }
       }
     });

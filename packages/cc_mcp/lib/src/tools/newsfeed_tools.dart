@@ -304,7 +304,10 @@ class RefreshFeedsTool extends McpTool {
   String get description => 'Re-fetches every enabled RSS/Atom feed now.';
 
   @override
-  Map<String, dynamic> get inputSchema => {'type': 'object', 'properties': {}};
+  Map<String, dynamic> get inputSchema => {
+    'type': 'object',
+    'properties': <String, Object?>{},
+  };
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {

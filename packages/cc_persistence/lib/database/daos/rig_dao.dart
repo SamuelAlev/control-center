@@ -20,9 +20,8 @@ class RigDao extends DatabaseAccessor<WorkspaceDatabase> with _$RigDaoMixin {
 
   /// One session by id within [workspaceId], or null.
   Future<RigSessionsTableData?> sessionById(String workspaceId, String id) =>
-      (select(rigSessionsTable)..where(
-            (t) => t.workspaceId.equals(workspaceId) & t.id.equals(id),
-          ))
+      (select(rigSessionsTable)
+            ..where((t) => t.workspaceId.equals(workspaceId) & t.id.equals(id)))
           .getSingleOrNull();
 
   /// Sessions in [workspaceId], newest first.
@@ -57,10 +56,9 @@ class RigDao extends DatabaseAccessor<WorkspaceDatabase> with _$RigDaoMixin {
   /// hypervisor process on the host — an orphaned VM does not care which
   /// workspace opened it. The workspace-scoped alternative is [liveSessions]
   /// and that is what all feature code uses.
-  Future<List<RigSessionsTableData>> allLiveSessions() =>
-      (select(rigSessionsTable)
-            ..where((t) => t.phase.isNotIn(_terminalPhases)))
-          .get();
+  Future<List<RigSessionsTableData>> allLiveSessions() => (select(
+    rigSessionsTable,
+  )..where((t) => t.phase.isNotIn(_terminalPhases))).get();
 
   /// Live view of [workspaceId]'s sessions, newest first.
   Stream<List<RigSessionsTableData>> watchSessions(String workspaceId) =>
@@ -125,38 +123,20 @@ class RigDao extends DatabaseAccessor<WorkspaceDatabase> with _$RigDaoMixin {
             ..limit(limit))
           .watch();
 
-  /// Deletes closed sessions (and their actions) created before [before].
-  /// Returns the number of sessions removed.
-  Future<int> purgeClosedBefore(String workspaceId, DateTime before) async {
-    final stale =
-        await (select(rigSessionsTable)..where(
-              (t) =>
-                  t.workspaceId.equals(workspaceId) &
-                  t.phase.isIn(_terminalPhases) &
-                  t.createdAt.isSmallerThanValue(before),
-            ))
-            .get();
-    if (stale.isEmpty) {
-      return 0;
-    }
-    final ids = [for (final s in stale) s.id];
-    await transaction(() async {
-      // Chunked so a long-running workspace with thousands of stale rigs does
-      // not build one enormous `IN` list.
-      for (var i = 0; i < ids.length; i += 200) {
-        final chunk = ids.sublist(i, (i + 200).clamp(0, ids.length));
-        await (delete(rigActionLogTable)..where(
-              (t) => t.workspaceId.equals(workspaceId) & t.rigId.isIn(chunk),
-            ))
-            .go();
-        await (delete(rigSessionsTable)..where(
-              (t) => t.workspaceId.equals(workspaceId) & t.id.isIn(chunk),
-            ))
-            .go();
-      }
-    });
-    return ids.length;
-  }
+  /// Deletes the sessions whose machine is gone (closed or failed) and that
+  /// closed, or were last used, before [before]; their action log goes with
+  /// them by its foreign key. Returns the number of sessions removed. A
+  /// session in any other phase is somebody's machine and is never taken.
+  Future<int> purgeClosedBefore(DateTime before) =>
+      (delete(rigSessionsTable)..where(
+            (t) =>
+                t.phase.isIn(_terminalPhases) &
+                coalesce([
+                  t.closedAt,
+                  t.lastActivityAt,
+                ]).isSmallerThanValue(before),
+          ))
+          .go();
 
   /// Phases that mean the machine is gone.
   static const List<String> _terminalPhases = ['closed', 'failed'];

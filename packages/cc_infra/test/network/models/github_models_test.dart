@@ -196,7 +196,7 @@ void main() {
       expect(json['diff_hunk'], '@@');
       expect(json['line'], 5);
       expect((json['user'] as Map)['login'], 'sam');
-      expect(json['reactions'], isA<Map>());
+      expect(json['reactions'], isA<Map<Object?, Object?>>());
       expect(json['body_html'], '<p>x</p>');
     });
 

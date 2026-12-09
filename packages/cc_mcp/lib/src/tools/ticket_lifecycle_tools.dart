@@ -102,6 +102,17 @@ class DelegateTicketTool extends McpScopedTool {
     McpCallContext context, {
     Future<void>? abandoned,
   }) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'workspace_id': ArgShape.string,
+      'title': ArgShape.string,
+      'assigned_agent_id': ArgShape.string,
+      'parent_ticket_id': ArgShape.string,
+      'space_id': ArgShape.string,
+      'description': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'] as String?;
     final title = arguments['title'] as String?;
     final assignedAgentId = arguments['assigned_agent_id'] as String?;
@@ -196,6 +207,14 @@ class FailTicketTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'workspace_id': ArgShape.string,
+      'ticket_id': ArgShape.string,
+      'error_message': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'] as String?;
     final ticketId = arguments['ticket_id'] as String?;
     final errorMessage = arguments['error_message'] as String?;

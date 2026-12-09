@@ -48,22 +48,6 @@ class FleetDao extends DatabaseAccessor<GlobalDatabase> with _$FleetDaoMixin {
         WorkersTableCompanion(lastHeartbeatAt: Value(now)),
       );
 
-  /// Sets a worker's status (drain/offline/revoke/incompatible).
-  Future<void> setWorkerStatus(
-    String workerId,
-    String status, {
-    DateTime? drainedAt,
-    DateTime? revokedAt,
-    String? lastError,
-  }) => (update(workersTable)..where((t) => t.id.equals(workerId))).write(
-    WorkersTableCompanion(
-      status: Value(status),
-      drainedAt: drainedAt == null ? const Value.absent() : Value(drainedAt),
-      revokedAt: revokedAt == null ? const Value.absent() : Value(revokedAt),
-      lastError: lastError == null ? const Value.absent() : Value(lastError),
-    ),
-  );
-
   /// Removes a worker row entirely (operator "remove" control).
   Future<void> deleteWorker(String workerId) =>
       (delete(workersTable)..where((t) => t.id.equals(workerId))).go();

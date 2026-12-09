@@ -174,7 +174,11 @@ class ReviewAxisService {
         axis: ReviewAxis.visual,
         verdict: ReviewAxisVerdict.unavailable,
         findingsCount: 0,
-        gated: true,
+        // Reported, not gated. A check that has nothing to render (no
+        // Widgetbook app in the repo, no Flutter SDK on the host) cannot be
+        // cleared by anything the author does, so as a gate it held every
+        // review of every repository that is not a Flutter app.
+        gated: false,
         confidence: 1,
         note: 'unavailable — ${outcome.reason}',
       );

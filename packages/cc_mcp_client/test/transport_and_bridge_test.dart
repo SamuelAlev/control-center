@@ -33,6 +33,101 @@ void main() {
       ).transform(sseTransformer()).toList();
       expect(events.single.data, 'line1\nline2');
     });
+
+    test('accepts CRLF line endings', () async {
+      const raw =
+          'event: endpoint\r\n'
+          'data: /mcp\r\n'
+          '\r\n'
+          'data: a\r\n'
+          'data: b\r\n'
+          '\r\n';
+      final events = await Stream<List<int>>.value(
+        utf8.encode(raw),
+      ).transform(sseTransformer()).toList();
+      expect(events, hasLength(2));
+      expect(events[0].event, 'endpoint');
+      expect(events[0].data, '/mcp');
+      expect(events[1].data, 'a\nb');
+    });
+
+    test('a line past the cap fails the stream', () async {
+      final raw = 'data: ${'x' * mcpMaxSseLineChars}\n\n';
+      await expectLater(
+        Stream<List<int>>.value(
+          utf8.encode(raw),
+        ).transform(sseTransformer()).toList(),
+        throwsA(isA<McpTransportException>()),
+      );
+    });
+
+    test('an event whose data passes the cap fails the stream', () async {
+      final line = 'data: ${'x' * (1 << 20)}\n';
+      final chunks = [
+        for (var i = 0; i <= mcpMaxSseEventChars >> 20; i++) utf8.encode(line),
+      ];
+      await expectLater(
+        Stream<List<int>>.fromIterable(
+          chunks,
+        ).transform(sseTransformer()).toList(),
+        throwsA(isA<McpTransportException>()),
+      );
+    });
+  });
+
+  group('Streamable HTTP limits', () {
+    late HttpServer local;
+    late List<String?> sessionHeaders;
+    late void Function(HttpResponse response) answer;
+
+    setUp(() async {
+      sessionHeaders = [];
+      local = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      local.listen((request) async {
+        await request.drain<void>();
+        if (request.method != 'POST') {
+          request.response.statusCode = HttpStatus.methodNotAllowed;
+          await request.response.close();
+          return;
+        }
+        sessionHeaders.add(request.headers.value('mcp-session-id'));
+        answer(request.response);
+        await request.response.close();
+      });
+    });
+    tearDown(() => local.close(force: true));
+
+    StreamableHttpTransport transport() => StreamableHttpTransport(
+      McpServerConfig.http(
+        name: 'ws',
+        url: 'http://127.0.0.1:${local.port}/mcp',
+      ),
+    );
+
+    test('a body past the cap fails the request', () async {
+      answer = (response) => response
+        ..headers.contentType = ContentType.json
+        ..add(List<int>.filled(mcpMaxHttpBodyBytes + 1, 0x20));
+      final t = transport();
+      await t.start();
+      await expectLater(
+        t.send({'jsonrpc': '2.0', 'id': 1, 'method': 'ping'}),
+        throwsA(isA<McpTransportException>()),
+      );
+      await t.close();
+    });
+
+    test('a session id that is not visible ASCII is not echoed', () async {
+      answer = (response) => response
+        ..statusCode = HttpStatus.accepted
+        ..headers.set('mcp-session-id', 'has space');
+      final t = transport();
+      await t.start();
+      await t.send({'jsonrpc': '2.0', 'method': 'notifications/x'});
+      await t.send({'jsonrpc': '2.0', 'method': 'notifications/y'});
+      expect(sessionHeaders, [null, null]);
+      await t.close();
+    });
   });
 
   group('a public-only server', () {

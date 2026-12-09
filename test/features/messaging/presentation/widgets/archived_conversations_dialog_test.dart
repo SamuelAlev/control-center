@@ -14,6 +14,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -35,12 +36,14 @@ Conversation _conversation(
   String workspaceId = _workspaceId,
   String spaceId = _spaceId,
   ConversationStatus status = ConversationStatus.archived,
+  DateTime? archivedAt,
 }) => Conversation(
   id: id,
   workspaceId: workspaceId,
   spaceId: spaceId,
   title: title,
   status: status,
+  archivedAt: archivedAt,
   createdAt: DateTime(2024),
   updatedAt: DateTime(2024),
 );
@@ -163,7 +166,9 @@ void main() {
     (tester) async {
       final repository = _ConversationRepository();
       final router = _router();
-      await tester.pumpWidget(_wrap(router, repository, Stream.value(const [])));
+      await tester.pumpWidget(
+        _wrap(router, repository, Stream.value(const [])),
+      );
       await tester.pump();
       await tester.tap(
         find.byWidgetPredicate(
@@ -178,18 +183,21 @@ void main() {
     },
   );
 
-  testWidgets('archive dialog shows empty message when no conversations archived', (
-    tester,
-  ) async {
-    final repository = _ConversationRepository();
-    final router = _router();
-    await tester.pumpWidget(_wrap(router, repository, Stream.value(const [])));
-    await _openArchive(tester);
-    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-    expect(find.text(l10n.archivedConversations), findsOneWidget);
-    expect(find.text(l10n.archivedConversationsEmpty), findsOneWidget);
-    expect(_restoreButton(), findsNothing);
-  });
+  testWidgets(
+    'archive dialog shows empty message when no conversations archived',
+    (tester) async {
+      final repository = _ConversationRepository();
+      final router = _router();
+      await tester.pumpWidget(
+        _wrap(router, repository, Stream.value(const [])),
+      );
+      await _openArchive(tester);
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      expect(find.text(l10n.archivedConversations), findsOneWidget);
+      expect(find.text(l10n.archivedConversationsEmpty), findsOneWidget);
+      expect(_restoreButton(), findsNothing);
+    },
+  );
 
   testWidgets('conversation stream loading and errors are not shown as empty', (
     tester,
@@ -248,6 +256,48 @@ void main() {
       expect(repository.calls, isEmpty);
     },
   );
+
+  testWidgets('each row says when it was archived, the latest first', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    await tester.pumpWidget(
+      _wrap(
+        _router(),
+        _ConversationRepository(),
+        Stream.value([
+          _conversation(
+            'old',
+            'Older',
+            archivedAt: now.subtract(const Duration(days: 3)),
+          ),
+          _conversation(
+            'new',
+            'Newer',
+            archivedAt: now.subtract(const Duration(hours: 2)),
+          ),
+          // Archived before the time was kept: listed, with no time.
+          _conversation('none', 'Undated'),
+        ]),
+      ),
+    );
+    await _openArchive(tester);
+    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+    final context = tester.element(find.byType(ArchivedConversationsDialog));
+    for (final age in [const Duration(days: 3), const Duration(hours: 2)]) {
+      expect(
+        find.text(
+          l10n.archivedWhen(formatRelativeTime(context, now.subtract(age))),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(
+      tester.getTopLeft(find.text('Newer')).dy,
+      lessThan(tester.getTopLeft(find.text('Older')).dy),
+    );
+    expect(find.text('Undated'), findsOneWidget);
+  });
 
   testWidgets('switching workspace cannot restore the former space', (
     tester,

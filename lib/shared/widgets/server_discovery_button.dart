@@ -96,9 +96,9 @@ class _ServerDiscoveryButtonState extends State<ServerDiscoveryButton> {
       clipBehavior: Clip.none,
       children: [
         button,
-        Positioned(
+        PositionedDirectional(
           top: -4,
-          right: -4,
+          end: -4,
           child: IgnorePointer(
             child: CcBadge(label: '$count', variant: CcBadgeVariant.brand),
           ),

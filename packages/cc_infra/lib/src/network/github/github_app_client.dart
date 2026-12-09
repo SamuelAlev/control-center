@@ -327,7 +327,7 @@ class GitHubAppClient {
             'GitHub answered an unreadable installation list.',
           );
         }
-        for (final entry in data.whereType<Map>()) {
+        for (final entry in data.whereType<Map<Object?, Object?>>()) {
           final installation = GitHubInstallation(
             id: (entry['id'] as num?)?.toInt() ?? 0,
             account: (entry['account'] as Map?)?['login'] as String? ?? '',

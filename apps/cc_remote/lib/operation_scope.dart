@@ -52,7 +52,7 @@ final workspaceRoleProvider = StreamProvider<WorkspaceRole?>((ref) {
       .subscribe('members.watchForWorkspace', {'workspace_id': workspaceId})
       .map((result) {
         final members = (result['members'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (row) => WorkspaceMemberDto.fromJson(row.cast<String, dynamic>()),
             );

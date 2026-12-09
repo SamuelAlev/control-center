@@ -129,8 +129,11 @@ class _MonthGridState extends State<CalendarMonthGrid> {
 
     final today = dayKey(DateTime.now());
     final gridStart = startOfMonthGrid(_displayMonth);
+    // Calendar days, not 24-hour steps: across a daylight-saving change an
+    // elapsed day lands on 23:00 or 01:00 and a cell repeats or skips a date.
     final days = [
-      for (var i = 0; i < 42; i++) gridStart.add(Duration(days: i)),
+      for (var i = 0; i < 42; i++)
+        DateTime(gridStart.year, gridStart.month, gridStart.day + i),
     ];
     final tabStop = _tabStop(today);
 
@@ -227,7 +230,9 @@ class _MonthGridState extends State<CalendarMonthGrid> {
     final monday = startOfWeek(DateTime.now());
     return [
       for (var i = 0; i < 7; i++)
-        DateFormat.E().format(monday.add(Duration(days: i))),
+        DateFormat.E().format(
+          DateTime(monday.year, monday.month, monday.day + i),
+        ),
     ];
   }
 }

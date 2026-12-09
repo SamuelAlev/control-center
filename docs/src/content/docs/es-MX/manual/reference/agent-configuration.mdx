@@ -2,7 +2,7 @@
 title: Configuración de agentes
 description: Todos los campos de la entidad de agente y las enumeraciones que usa.
 slug: es-MX/manual/referencia/configuracion-de-agentes
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Esta referencia enumera todos los campos de la entidad de agente, además de las enumeraciones y los indicadores que usa. Para ver un recorrido paso a paso de cómo crear o editar un agente en la aplicación, consulta [Crear y configurar un agente](/es-MX/manual/guias/crear-agente/).
@@ -32,7 +32,6 @@ Esta referencia enumera todos los campos de la entidad de agente, además de las
 | `visibility`            | `AgentVisibility`      | No            | Predeterminado `workspace`                                                                                                                                                                         |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | No            | Estado de gobernanza (predeterminado `active`). Lo escribe la parada forzosa del presupuesto y se muestra en el organigrama y en la lista de presencia. El despacho aún acepta trabajo de un agente `paused` |
 | `budgetPolicyId`        | `String?`              | No            | Id de la política de presupuesto compartida; cuando es nulo, `monthlyBudgetMicros` se aplica directamente                                                                                            |
-| `runtimeProfileId`      | `String?`              | No            | Id del perfil de tiempo de ejecución personalizado                                                                                                                                                 |
 | `createdAt`             | `DateTime`             | Sí            | Marca de tiempo de creación                                                                                                                                                                        |
 
 `name` y `title` deben ser ambos no vacíos (validado en el constructor). El valor

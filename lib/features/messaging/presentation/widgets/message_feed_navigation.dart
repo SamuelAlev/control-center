@@ -16,7 +16,7 @@ extension _NavigationMethods on _SpaceMessageFeedState {
       final item = switch (row) {
         ItemRow(:final item) => item is MessageItem ? item : null,
         TurnHeadRow(:final item) => item,
-        _ => null,
+        TurnPartRow() || TurnFootRow() || PlaceholderRow() => null,
       };
       if (item != null &&
           (item.message.id == messageId ||

@@ -287,6 +287,24 @@ void main() {
       },
     );
 
+    test(
+      'a consent form with a broken escape is refused, not a crash',
+      () async {
+        final (harness, _) = await start();
+        final login = await _authorized(harness, a, ConnectOAuthLane.github);
+        final refused = await harness.consent(
+          ConnectOAuthLane.github,
+          '%zz',
+          cookie: login.cookie,
+        );
+        expect(refused.status, 400);
+        expect(confirmCodeFrom(refused.body), isNull);
+        expect(_lines(harness, 'oauth.done_refused').map((l) => l['reason']), [
+          'action',
+        ]);
+      },
+    );
+
     test('a cross-site, cookieless or unknown post shows nothing and spends '
         'nothing', () async {
       final (harness, _) = await start();

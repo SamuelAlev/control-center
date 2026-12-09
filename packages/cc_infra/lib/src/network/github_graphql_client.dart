@@ -2447,7 +2447,7 @@ GitHubUserProfile _profileFromGitHubApp(
 /// GitHub puts `NOT_FOUND` in the errors array whenever `repositoryOwner`
 /// (or the older `user(login:)`) does not match that type — orgs, apps,
 /// and unknown logins all look like this. Only *that* miss is silent.
-bool _graphqlErrorsAreNotFound(List? errors) {
+bool _graphqlErrorsAreNotFound(List<Object?>? errors) {
   if (errors == null || errors.isEmpty) {
     return false;
   }

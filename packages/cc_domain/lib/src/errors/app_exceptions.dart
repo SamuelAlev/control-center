@@ -395,29 +395,6 @@ class OrchestrationCapRefusedException extends AppException {
   String toString() => message;
 }
 
-/// Thrown when an agent attempts to check out (claim for exclusive work) a task
-/// that is already held by a different agent.
-///
-/// A task is assigned to exactly one agent; checkout is atomic, so of two
-/// agents racing for the same task exactly one wins and the other is rejected
-/// with this exception. The MCP layer surfaces the message verbatim, so the
-/// losing agent learns who holds the task and can pick up other work instead.
-class CheckoutConflictException extends AppException {
-  /// Creates a [CheckoutConflictException]. [holderAgentId] is the agent that
-  /// currently holds the task, when known.
-  const CheckoutConflictException(
-    super.message, {
-    this.holderAgentId,
-    super.code,
-  });
-
-  /// The agent currently holding the task, if known.
-  final String? holderAgentId;
-
-  @override
-  String toString() => message;
-}
-
 /// Thrown when an agent's `complete_ticket` output does not satisfy the
 /// ticket's declared `expectedOutputSchema` (strict contract mode).
 ///

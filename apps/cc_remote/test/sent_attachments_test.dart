@@ -2,7 +2,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
@@ -11,6 +10,7 @@ import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/widgets/messaging/sent_attachments.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -124,6 +124,10 @@ void main() {
     );
     await _pumpUntil(tester, _decodedImage());
     expect(find.byType(CcExpandableImage), findsOneWidget);
+    // The thumbnail keeps a column-sized raster, not the full photo.
+    final thumbnail = tester.widgetList<Image>(find.byType(Image)).first;
+    final dpr = tester.view.devicePixelRatio;
+    expect((thumbnail.image as ResizeImage).width, (220 * dpr).round());
     expect(requestedMethod, 'GET');
     expect(requested?.path, '/blob');
     expect(requested?.queryParameters['w'], 'message-workspace');
@@ -196,7 +200,10 @@ void main() {
     );
     await _pumpUntil(tester, find.text('Retry'));
     expect(find.byType(CcExpandableImage), findsNothing);
-    await tester.tap(find.text('Retry'));
+    // The retry chip is a real control: reachable by Tab, fired by Enter.
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await _pumpUntil(tester, _decodedImage());
     expect(attempts, 2);
     expect(find.byType(CcExpandableImage), findsOneWidget);

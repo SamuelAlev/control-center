@@ -1,6 +1,8 @@
 import 'package:cc_domain/features/newsfeed/domain/entities/rss_feed.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/demo_providers.dart';
+import 'package:control_center/features/newsfeed/presentation/settings/newsfeed_add_feed_form.dart';
+import 'package:control_center/features/newsfeed/presentation/settings/newsfeed_feeds_actions.dart';
 import 'package:control_center/features/newsfeed/presentation/widgets/feed_favicon.dart';
 import 'package:control_center/features/newsfeed/providers/newsfeed_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_hover_reveal.dart';
@@ -10,7 +12,7 @@ import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings → You → Newsfeed: the signed-in user's feed registry — enable,
+/// Settings → You → General, under Newsfeed: the signed-in user's feed registry — enable,
 /// remove and add feeds, and refresh them all. The list is per-user; another user's feeds
 /// are never visible here.
 class NewsfeedFeedsSection extends ConsumerWidget {
@@ -53,18 +55,7 @@ class _FeedsCard extends ConsumerWidget {
       padding: const EdgeInsets.only(top: AppSpacing.md),
       headerPadding: const EdgeInsetsDirectional.fromSTEB(16, 0, 8, 0),
       headerAlignment: CrossAxisAlignment.center,
-      trailing: CcButton(
-        variant: CcButtonVariant.secondary,
-        size: CcButtonSize.sm,
-        loading: refreshing,
-        icon: AppIcons.refreshCw,
-        onPressed: refreshing
-            ? null
-            : () => ref
-                  .read(newsfeedRefreshControllerProvider.notifier)
-                  .refreshAll(),
-        child: Text(l10n.refreshAll),
-      ),
+      trailing: NewsfeedFeedsActions(refreshing: refreshing),
       child: feeds.isEmpty
           ? Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -298,13 +289,13 @@ Future<void> showAddFeedDialog(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) {
     return;
   }
-  final result = await showCcDialog<_AddFeedResult?>(
+  final result = await showCcDialog<NewsfeedAddFeedResult?>(
     context: context,
     builder: (dialogContext) => CcDialog(
       title: l10n.addFeed,
       content: SizedBox(
         width: 420,
-        child: _AddFeedForm(
+        child: NewsfeedAddFeedForm(
           existingFeeds: existingFeeds,
           onSubmit: (r) => Navigator.pop(dialogContext, r),
           onCancel: () => Navigator.pop(dialogContext),
@@ -324,196 +315,4 @@ Future<void> showAddFeedDialog(BuildContext context, WidgetRef ref) async {
     userAgent: result.userAgent,
   );
   await repo.refreshFeed(feed.id);
-}
-
-/// Result payload from the add-feed dialog.
-class _AddFeedResult {
-  const _AddFeedResult({
-    required this.name,
-    required this.url,
-    required this.userAgent,
-  });
-
-  final String name;
-  final String url;
-  final String userAgent;
-}
-
-class _AddFeedForm extends ConsumerStatefulWidget {
-  const _AddFeedForm({
-    required this.existingFeeds,
-    required this.onSubmit,
-    required this.onCancel,
-  });
-
-  final List<RssFeed> existingFeeds;
-  final void Function(_AddFeedResult result) onSubmit;
-  final VoidCallback onCancel;
-
-  @override
-  ConsumerState<_AddFeedForm> createState() => _AddFeedFormState();
-}
-
-class _AddFeedFormState extends ConsumerState<_AddFeedForm> {
-  late final TextEditingController _nameCtrl;
-  late final TextEditingController _urlCtrl;
-  late final TextEditingController _uaCtrl;
-  bool _showAdvanced = false;
-  bool _submitting = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _nameCtrl = TextEditingController();
-    _urlCtrl = TextEditingController();
-    _uaCtrl = TextEditingController();
-  }
-
-  @override
-  void dispose() {
-    _nameCtrl.dispose();
-    _urlCtrl.dispose();
-    _uaCtrl.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    final name = _nameCtrl.text.trim();
-    final l10n = AppLocalizations.of(context);
-    final url = _urlCtrl.text.trim();
-    final userAgent = _uaCtrl.text.trim();
-
-    if (name.isEmpty || url.isEmpty) {
-      setState(() => _error = l10n.nameAndUrlRequired);
-      return;
-    }
-
-    final normalizedUrl = url.toLowerCase();
-    final alreadyExists = widget.existingFeeds.any(
-      (f) => f.url.toLowerCase() == normalizedUrl,
-    );
-    if (alreadyExists) {
-      if (mounted) {
-        CcToastScope.of(context).show(l10n.feedAlreadyExists);
-      }
-      return;
-    }
-
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-
-    widget.onSubmit(_AddFeedResult(name: name, url: url, userAgent: userAgent));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = context.designSystem;
-    final l10n = AppLocalizations.of(context);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.nameLabel),
-            const SizedBox(height: 6),
-            CcTextField(
-              autofocus: true,
-              hintText: l10n.egTheVerge,
-              controller: _nameCtrl,
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.feedUrlLabel),
-            const SizedBox(height: 6),
-            CcTextField(hintText: l10n.feedUrlExample, controller: _urlCtrl),
-          ],
-        ),
-        const SizedBox(height: 8),
-        CcTappable(
-          onPressed: () => setState(() => _showAdvanced = !_showAdvanced),
-          semanticExpanded: _showAdvanced,
-          builder: (context, _) => Row(
-            children: [
-              Icon(
-                _showAdvanced ? AppIcons.chevronDown : AppIcons.chevronRight,
-                size: 16,
-                color: tokens?.fgTertiary ?? theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                l10n.advancedLabel,
-                style: CcTypography.caption.copyWith(
-                  color:
-                      tokens?.textTertiary ??
-                      theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        CcCollapsible(
-          expanded: _showAdvanced,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(top: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(l10n.userAgent),
-                const SizedBox(height: 6),
-                CcTextField(
-                  hintText: l10n.mozillaUserAgent,
-                  controller: _uaCtrl,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.userAgentDescription,
-                  style: CcTypography.caption.copyWith(
-                    color:
-                        tokens?.textTertiary ??
-                        theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            _error!,
-            style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
-          ),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            CcButton(
-              onPressed: _submitting ? null : widget.onCancel,
-              variant: CcButtonVariant.ghost,
-              child: Text(l10n.cancel),
-            ),
-            const SizedBox(width: 12),
-            CcButton(
-              onPressed: _submitting ? null : _submit,
-              child: Text(_submitting ? l10n.addingEllipsis : l10n.addFeed),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
 }

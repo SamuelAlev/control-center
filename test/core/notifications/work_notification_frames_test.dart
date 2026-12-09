@@ -103,38 +103,6 @@ void main() {
     expect(n.title, '4 things wait for you');
     expect(n.body, 'Release goal\nTighten the prompt');
     expect(n.route, '/workspaces/ws/inbox');
-    expect(
-      waitingDigestItemRoute('ws', {
-        'type': 'goal_review',
-        'id': 'g1',
-        'space_id': 's1',
-      }),
-      spaceRoute('ws', 's1', tab: goalTabKey('g1')),
-    );
-    expect(
-      waitingDigestItemRoute('ws', {'type': 'goal_review', 'id': 'g1'}),
-      inboxRoute('ws'),
-    );
-    expect(
-      waitingDigestItemRoute('ws', {'type': 'improvement', 'id': 'p1'}),
-      memoryImprovementRoute('ws', 'p1'),
-    );
-    // A request (an approval or question of a run the server started) is
-    // answered where it was asked: its conversation.
-    expect(
-      waitingDigestItemRoute('ws', {
-        'type': 'request',
-        'id': 'wait-1',
-        'space_id': 's1',
-        'conversation_id': 'c1',
-        'expires_at': '2026-11-20T10:00:00.000Z',
-      }),
-      spaceRoute('ws', 's1', tab: conversationTabKey('c1')),
-    );
-    expect(
-      waitingDigestItemRoute('ws', {'type': 'request', 'id': 'wait-2'}),
-      '/workspaces/ws/inbox',
-    );
   });
 
   test('proposals open the one proposal, or the memory improvements tab', () {
@@ -166,43 +134,46 @@ void main() {
     expect(n.spaceId, 'sp');
   });
 
-  test('pipeline_notification deep-links to the PR review tab when PR coords are set', () {
-    final pr = map('notifications/pipeline_notification', {
-      'workspace_id': 'ws',
-      'pipeline_run_id': 'run-1',
-      'template_id': 'pr_review',
-      'step_id': 'notify',
-      'title': 'Review ready for PR #42',
-      'body': 'Fix auth bug',
-      'repo_owner': 'acme',
-      'repo_name': 'app',
-      'pr_number': 42,
-      'pr_tab': 'pr.reviewArtifact',
-      'notification_kind': 'notify',
-      'quiet': false,
-    })!;
-    expect(pr.title, 'Review ready for PR #42');
-    expect(pr.body, 'Fix auth bug');
-    expect(pr.category, NotificationCategory.agentRunCompleted);
-    expect(pr.presentation, NotificationPresentation.notification);
-    expect(
-      pr.route,
-      pullRequestDetailRoute('ws', 'acme/app', 42, tab: 'pr.reviewArtifact'),
-    );
+  test(
+    'pipeline_notification deep-links to the PR review tab when PR coords are set',
+    () {
+      final pr = map('notifications/pipeline_notification', {
+        'workspace_id': 'ws',
+        'pipeline_run_id': 'run-1',
+        'template_id': 'pr_review',
+        'step_id': 'notify',
+        'title': 'Review ready for PR #42',
+        'body': 'Fix auth bug',
+        'repo_owner': 'acme',
+        'repo_name': 'app',
+        'pr_number': 42,
+        'pr_tab': 'pr.reviewArtifact',
+        'notification_kind': 'notify',
+        'quiet': false,
+      })!;
+      expect(pr.title, 'Review ready for PR #42');
+      expect(pr.body, 'Fix auth bug');
+      expect(pr.category, NotificationCategory.agentRunCompleted);
+      expect(pr.presentation, NotificationPresentation.notification);
+      expect(
+        pr.route,
+        pullRequestDetailRoute('ws', 'acme/app', 42, tab: 'pr.reviewArtifact'),
+      );
 
-    final fallback = map('notifications/pipeline_notification', {
-      'workspace_id': 'ws',
-      'pipeline_run_id': 'run-2',
-      'template_id': 'custom',
-      'step_id': 'notify',
-      'title': '',
-      'body': 'Done',
-      'notification_kind': 'notify',
-      'quiet': false,
-    })!;
-    expect(fallback.title, l10n.pipelinesScreenTitle);
-    expect(fallback.route, pipelinesRoute('ws'));
-  });
+      final fallback = map('notifications/pipeline_notification', {
+        'workspace_id': 'ws',
+        'pipeline_run_id': 'run-2',
+        'template_id': 'custom',
+        'step_id': 'notify',
+        'title': '',
+        'body': 'Done',
+        'notification_kind': 'notify',
+        'quiet': false,
+      })!;
+      expect(fallback.title, l10n.pipelinesScreenTitle);
+      expect(fallback.route, pipelinesRoute('ws'));
+    },
+  );
 
   test(
     'a frame without a workspace, or an unknown method, maps to nothing',

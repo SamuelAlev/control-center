@@ -2,7 +2,7 @@
 title: Diagnosis ejen
 description: Telusuri log larian, pemeriksaan penyesuai, status pelayan dan diagnostik hos apabila ejen berhenti menghasilkan larian.
 slug: ms-MY/manual-pengguna/panduan-cara/diagnosis-ejen
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Panduan ini menunjukkan cara mengetahui mengapa sesuatu ejen tidak menghasilkan larian.
@@ -58,13 +58,15 @@ Dua perkara yang wajar diketahui apabila sesuatu perubahan "berfungsi dalam ujia
 
 ## 4. Semak hos
 
-**Tetapan → Pelayan → Diagnostik & privasi** (`/settings/server/diagnostics`) ialah halaman peringkat hos. Ia membawa:
+**Tetapan → Pelayan → Penyelenggaraan** dibuka pada **Diagnostik & privasi** (`/settings/server/maintenance?section=diagnostics`), iaitu bahagian peringkat hos bagi halaman itu. Ia membawa:
 
-- **Kotak pasir** — togel induk, bahagian belakang yang dikesan dan petunjuk pemasangan. Hanya bahagian belakang yang dikesan datang daripada pelayan; lihat amaran di bawah. Tiada kawalan set semula.
+- **Kotak pasir** — togel induk, bahagian belakang yang dikesan dan petunjuk pemasangan. Hanya bahagian belakang yang dikesan datang daripada pelayan; lihat amaran di bawah.
 - **Carian semantik** — kitaran hayat model pembenaman pada peranti: dipasang, sedang memuat turun dengan peratusan, tidak dipasang, atau ralat pemasangan. Sehingga ia dipasang, carian memori dan kod kekal berasaskan kata kunci sahaja.
 - **Tingkah laku sistem** — kekalkan komputer terjaga semasa ejen berjalan.
 - **Tahap log** — naikkannya sebelum menghasilkan semula sesuatu kegagalan.
 - **Privasi** — sama ada kandungan diff mentah boleh diteruskan kepada model ejen dan sama ada laporan ranap dihantar.
+
+**Pulihkan lalai peranti**, di sebelah tajuk, memulihkan apa yang disimpan peranti ini untuk bahagian halaman ini: kotak pasir dihidupkan dengan bahagian belakang dipilih secara automatik, kekal terjaga dihidupkan, pengelogan dimatikan. Ia membiarkan dua togol privasi seperti yang anda tetapkan, dan ia dilumpuhkan apabila tiada apa berbeza daripada lalai.
 
 :::caution[Bahagian ini melaporkan hos dan kawalannya berada di pihak klien]
 Pengesanan dan penguatkuasaan sependapat: apabila pengesan melaporkan bahagian belakang natif, larian ejen pada hos itu memang benar-benar dibalut dengannya. Tetapi pengesan ialah satu-satunya perkara yang langsung dalam bahagian ini. Togel induk dan pemilih bahagian belakang ialah keutamaan yang disimpan pada peranti anda dan pelayan tidak membaca mana-mana daripadanya — suis pelayan sendiri ialah `--sandbox` (`on` secara lalai, `off` untuk menarik diri).
@@ -86,7 +88,7 @@ Baca apa yang dicetak oleh git atau ejen. `Control Center policy: …` bermakna 
 
 ### Carian semantik tidak mengembalikan apa-apa yang berguna
 
-Semak **Tetapan → Pelayan → Diagnostik & privasi → Carian semantik**. Sehingga model pembenaman dipasang, carian hanyalah berasaskan kata kunci. Baris yang ditulis sebelum model dipasang tidak pernah diisi semula, jadi ia kekal berasaskan kata kunci sahaja walaupun selepas itu.
+Semak **Tetapan → Pelayan → Penyelenggaraan → Carian semantik**. Sehingga model pembenaman dipasang, carian hanyalah berasaskan kata kunci. Baris yang ditulis sebelum model dipasang tidak pernah diisi semula, jadi ia kekal berasaskan kata kunci sahaja walaupun selepas itu.
 
 ### Pelayan langsung tidak but
 

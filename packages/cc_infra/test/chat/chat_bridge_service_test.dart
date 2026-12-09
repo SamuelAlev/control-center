@@ -721,6 +721,35 @@ void main() {
       expect(h.adapter.posted, isEmpty);
       expect(h.adapter.calls, isNot(contains('startStream')));
     });
+
+    test('a deleted space is no longer watched', () async {
+      h.link('U1', 'user-1');
+      await h.bridge.start();
+      await h.mention('U1', text: 'explain');
+      final spaceId = h.messaging.dispatched.single.spaceId;
+      expect(h.adapter.startedStreams, 1);
+
+      h.eventBus.publish(
+        SpaceDeleted(
+          spaceId: spaceId,
+          workspaceId: 'ws-1',
+          occurredAt: DateTime(2026),
+        ),
+      );
+      await pumpEventQueue();
+      // The card the mention opened is closed, not left spinning.
+      expect(h.adapter.calls.where((c) => c == 'stopStream'), hasLength(1));
+      final calls = h.adapter.calls.length;
+      final appended = h.adapter.appended.length;
+
+      h.registry.register('msg-1', spaceId: spaceId);
+      h.registry.apply('msg-1', SegmentOpened(0, _text('Too late.')));
+      h.registry.apply('msg-1', const TurnFinished(0, TurnOutcome.completed));
+      await pumpEventQueue();
+
+      expect(h.adapter.appended, hasLength(appended));
+      expect(h.adapter.calls, hasLength(calls));
+    });
   });
 
   group('task cards', () {

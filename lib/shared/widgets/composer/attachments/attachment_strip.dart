@@ -196,7 +196,7 @@ class _AttachmentCardState extends State<_AttachmentCard> {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 6, 4, 6),
+          padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 4, 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

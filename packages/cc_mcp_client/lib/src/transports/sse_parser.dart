@@ -1,5 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
+
+import 'package:cc_mcp_client/src/transports/bounded_lines.dart';
+import 'package:cc_mcp_client/src/transports/mcp_transport.dart';
 
 /// One parsed Server-Sent-Event (`event:` + accumulated `data:` lines + `id:`).
 class SseEvent {
@@ -16,18 +18,42 @@ class SseEvent {
   final String? id;
 }
 
+/// The longest SSE line kept, in characters (16 MiB). A tool result can carry
+/// a base64 image of several megabytes on one `data:` line.
+const int mcpMaxSseLineChars = 16 << 20;
+
+/// The most `data:` characters one SSE event may accumulate (16 MiB).
+const int mcpMaxSseEventChars = 16 << 20;
+
 /// A `StreamTransformer` that turns a raw byte stream into [SseEvent]s,
-/// following the WHATWG event-stream framing (fields separated by `\n`, events
-/// separated by a blank line). Comment lines (`:`-prefixed, e.g. heartbeats)
-/// are ignored.
+/// following the WHATWG event-stream framing (fields separated by `\n` or
+/// `\r\n`, events separated by a blank line). Comment lines (`:`-prefixed,
+/// e.g. heartbeats) are ignored.
+///
+/// The server is untrusted, so the stream is bounded: a line longer than
+/// [mcpMaxSseLineChars], or an event whose data passes [mcpMaxSseEventChars],
+/// ends the stream with an [McpTransportException] instead of growing the
+/// client's heap without limit. Malformed UTF-8 is replaced, not fatal.
 StreamTransformer<List<int>, SseEvent> sseTransformer() {
   String eventType = 'message';
   final dataLines = <String>[];
+  var dataChars = 0;
   String? lastId;
 
   return StreamTransformer<List<int>, SseEvent>.fromBind((byteStream) {
     final controller = StreamController<SseEvent>();
     late StreamSubscription<String> sub;
+    var failed = false;
+
+    void fail(String reason) {
+      if (failed) {
+        return;
+      }
+      failed = true;
+      controller.addError(McpTransportException(reason));
+      unawaited(sub.cancel());
+      unawaited(controller.close());
+    }
 
     void dispatch() {
       if (dataLines.isEmpty && eventType == 'message') {
@@ -42,9 +68,14 @@ StreamTransformer<List<int>, SseEvent> sseTransformer() {
       }
       eventType = 'message';
       dataLines.clear();
+      dataChars = 0;
     }
 
-    void onLine(String line) {
+    void onLine(String raw) {
+      if (failed) {
+        return;
+      }
+      final line = raw.endsWith('\r') ? raw.substring(0, raw.length - 1) : raw;
       if (line.isEmpty) {
         dispatch();
         return;
@@ -62,6 +93,11 @@ StreamTransformer<List<int>, SseEvent> sseTransformer() {
         case 'event':
           eventType = value;
         case 'data':
+          dataChars += value.length + 1;
+          if (dataChars > mcpMaxSseEventChars) {
+            fail('SSE event exceeds $mcpMaxSseEventChars characters');
+            return;
+          }
           dataLines.add(value);
         case 'id':
           lastId = value;
@@ -70,15 +106,25 @@ StreamTransformer<List<int>, SseEvent> sseTransformer() {
       }
     }
 
-    sub = byteStream
-        .transform(utf8.decoder)
-        .transform(const LineSplitter())
-        .listen(
+    sub =
+        boundedLines(
+          byteStream,
+          maxLineChars: mcpMaxSseLineChars,
+          onOverflow: (_) =>
+              fail('SSE line exceeds $mcpMaxSseLineChars characters'),
+        ).listen(
           onLine,
-          onError: controller.addError,
+          onError: (Object error, StackTrace stack) {
+            if (!failed) {
+              controller.addError(error, stack);
+            }
+          },
           onDone: () {
+            if (failed) {
+              return;
+            }
             dispatch();
-            controller.close();
+            unawaited(controller.close());
           },
           cancelOnError: false,
         );

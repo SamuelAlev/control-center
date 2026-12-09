@@ -178,6 +178,7 @@ Future<void> submitSpaceComposer({
         .enqueue(
           content: content,
           workspaceId: workspaceId,
+          conversationId: conversationId,
           structuredMentions: structured,
           entityRefs: entityRefs,
           attachments: submission.attachments,

@@ -534,7 +534,10 @@ class EnvironmentStatusReport {
         detail: text.trim(),
       );
     }
-    final state = EnvironmentReportedState.tryParse(json['state'] as String?);
+    final state = switch (json['state']) {
+      final String raw => EnvironmentReportedState.tryParse(raw),
+      _ => null,
+    };
     return EnvironmentStatusReport(
       state: state ?? EnvironmentReportedState.degraded,
       detail: json['detail'] is String ? json['detail'] as String : null,

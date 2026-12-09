@@ -2,12 +2,12 @@
 title: Konfigurer sandkassepolicyer
 description: Hva som begrenser en agentkjøring, hvordan du ser om OS-sandkassen pakker den inn, og hvordan handlingsreglene avgjør hva en agent får pushe eller nå.
 slug: nb-NO/handbok/slik-gjor-du/sandkassepolicyer
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Om en agentkjøring er sandkasset, avgjøres på serveren, ved oppstart
 (`--sandbox`). Bryteren **Slå på sandkasse** og velgeren **Backend** under
-**Innstillinger → Server → Diagnostikk og personvern** er innstillinger som
+**Innstillinger → Server → Vedlikehold** er innstillinger som
 lagres på enheten din. Sonderingen av verten i **Sandkasse**-kortet rapporterer
 hva serververten kan pakke inn.
 
@@ -111,7 +111,7 @@ uten, og notatene forklarer hvorfor.
 To ting avgjør det, begge på serveren: om verten tilbyr en backend, og om
 `--sandbox` er på. Sjekk dem i den rekkefølgen.
 
-1. Gå til **Innstillinger → Server → Diagnostikk og personvern**
+1. Gå til **Innstillinger → Server → Vedlikehold**
 2. Les **Sandkasse**-kortet. Opplysningen **Vert** er maskinen `cc_server`
    kjører på, ikke maskinen du ser på. Feltet **Backend** viser **Innebygd
    sandkasse** (Seatbelt på macOS, bubblewrap på Linux og WSL2) eller **Ingen

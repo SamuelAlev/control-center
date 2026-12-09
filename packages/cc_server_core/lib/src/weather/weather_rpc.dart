@@ -41,9 +41,12 @@ List<RepoOp> buildWeatherOps(WeatherRepository weather) => [
     handler: (ctx) async {
       await weather.setManualLocation(
         ctx.workspaceId!,
-        latitude: (ctx.args['latitude'] as num).toDouble(),
-        longitude: (ctx.args['longitude'] as num).toDouble(),
-        label: ctx.args['label'] as String?,
+        latitude: _coordinate(ctx.args['latitude'], 'latitude', -90, 90),
+        longitude: _coordinate(ctx.args['longitude'], 'longitude', -180, 180),
+        label: switch (ctx.args['label']) {
+          final String label => label,
+          _ => null,
+        },
       );
       return {'ok': true};
     },
@@ -83,11 +86,11 @@ List<RepoOp> buildWeatherOps(WeatherRepository weather) => [
 
 double _coordinate(Object? raw, String name, double min, double max) {
   if (raw is! num) {
-    throw ArgumentError('$name must be a number.');
+    throw ValidationException('$name must be a number.');
   }
   final value = raw.toDouble();
   if (value.isNaN || value < min || value > max) {
-    throw ArgumentError('$name must be between $min and $max.');
+    throw ValidationException('$name must be between $min and $max.');
   }
   return value;
 }

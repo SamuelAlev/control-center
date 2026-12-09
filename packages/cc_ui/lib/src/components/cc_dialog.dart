@@ -1,13 +1,13 @@
 import 'dart:ui' as ui;
 
 import 'package:cc_ui/src/components/cc_button.dart';
+import 'package:cc_ui/src/components/cc_icon_button.dart';
 import 'package:cc_ui/src/components/cc_icons.dart';
 import 'package:cc_ui/src/components/cc_text_field.dart';
 import 'package:cc_ui/src/components/cc_toaster.dart';
 import 'package:cc_ui/src/components/cc_type_to_confirm.dart';
 import 'package:cc_ui/src/foundation/cc_elevation.dart';
 import 'package:cc_ui/src/foundation/cc_motion.dart';
-import 'package:cc_ui/src/foundation/cc_tappable.dart';
 import 'package:cc_ui/src/foundation/cc_typography.dart';
 import 'package:cc_ui/src/theme/cc_fonts.dart';
 import 'package:cc_ui/src/theme/cc_theme.dart';
@@ -169,7 +169,8 @@ class _DialogFooter extends StatelessWidget {
   }
 }
 
-/// The small dismiss control for a [CcDialog] header.
+/// The dismiss control for a [CcDialog] header: a ghost icon button, like
+/// every other icon action.
 class _DialogCloseButton extends StatelessWidget {
   const _DialogCloseButton({required this.onClose});
 
@@ -177,22 +178,12 @@ class _DialogCloseButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.ds;
-    return CcTappable(
+    return CcIconButton(
+      icon: CcIcons.x,
+      size: CcButtonSize.sm,
+      variant: CcButtonVariant.ghost,
+      tooltip: context.ccStrings.close,
       onPressed: onClose,
-      semanticLabel: context.ccStrings.close,
-      borderRadius: AppRadii.brSm,
-      builder: (context, states) {
-        final hovered = states.contains(WidgetState.hovered);
-        return Padding(
-          padding: const EdgeInsets.all(2),
-          child: Icon(
-            CcIcons.x,
-            size: 16,
-            color: hovered ? t.textSecondary : t.textTertiary,
-          ),
-        );
-      },
     );
   }
 }

@@ -172,10 +172,15 @@ class _FakeMessaging implements MessagingRepository {
     Uint8List embedding,
   ) async {}
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) async => [];
+    List<String> ids,
+  ) async => const [];
   @override
   Stream<List<Space>> watchSpacesByWorkspace(String workspaceId) =>
       const Stream.empty();
@@ -430,7 +435,7 @@ void main() {
         reviewSpaces: reviews,
       );
 
-      final result = await service.publish(workspaceId: 'ws', spaceId: 'ch-1');
+      final result = await service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws', spaceId: 'ch-1');
 
       expect(github.calls, hasLength(1));
       expect(github.calls.single.comments, hasLength(1));
@@ -451,7 +456,7 @@ void main() {
       );
 
       expect(
-        () => service.publish(workspaceId: 'ws-B', spaceId: 'ch-1'),
+        () => service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws-B', spaceId: 'ch-1'),
         throwsA(isA<WorkspaceMismatchException>()),
       );
     });
@@ -477,6 +482,7 @@ void main() {
         );
 
         final result = await service.publish(
+          selection: ReviewPublishSelection.consensus,
           workspaceId: 'ws',
           spaceId: 'ch-1',
         );
@@ -486,7 +492,7 @@ void main() {
         expect(github.calls.last.comments, anyOf(isNull, isEmpty));
         expect(result.usedFallback, isTrue);
         expect(result.inlineCount, 0);
-        expect(github.calls.last.body, contains('Inline findings'));
+        expect(github.calls.last.body, contains('### Findings'));
       },
     );
 
@@ -507,6 +513,7 @@ void main() {
       );
 
       final consensus = await service.publish(
+        selection: ReviewPublishSelection.consensus,
         workspaceId: 'ws',
         spaceId: 'ch-1',
       );
@@ -531,7 +538,7 @@ void main() {
       );
 
       expect(
-        () => service.publish(workspaceId: 'ws', spaceId: 'ch-1'),
+        () => service.publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws', spaceId: 'ch-1'),
         throwsA(isA<ArgumentError>()),
       );
     });

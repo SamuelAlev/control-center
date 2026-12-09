@@ -1,8 +1,9 @@
 import 'package:cc_domain/features/environments/domain/entities/environment_definition_record.dart';
-import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/di/demo_providers.dart';
+import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/environments/presentation/widgets/environment_attended_start.dart';
 import 'package:control_center/features/environments/presentation/widgets/environment_feedback.dart';
 import 'package:control_center/features/environments/presentation/widgets/environment_section.dart';
@@ -11,11 +12,12 @@ import 'package:control_center/features/environments/providers/environment_actio
 import 'package:control_center/features/environments/providers/environment_pr_providers.dart';
 import 'package:control_center/features/environments/providers/environment_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
-import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+const _tag = 'PrEnvironment';
 
 /// The environment of a pull request.
 ///
@@ -61,51 +63,53 @@ mixin PrEnvironmentStarting<T extends ConsumerStatefulWidget>
     required String definitionId,
     required Map<String, dynamic> options,
   }) async {
+    // Everything used after an await is taken now: the person can leave the
+    // pull request mid-start, and the start they pressed still goes through.
     final toasts = CcToastScope.maybeOf(context);
     final l10n = AppLocalizations.of(context);
     final owner = ref.read(canUseHostProvider);
     final attendance = AttendedStart.of(context, ref);
+    final repository = ref.read(environmentRepositoryProvider);
+    final space = ref.read(prSpaceProvider(PrSpaceKey.of(pr)).future);
+    final provisioned = ref.read(prSpaceProvisionedProvider);
     setState(() => starting = true);
     try {
-      final spaceId = await ref.read(prSpaceProvider(PrSpaceKey.of(pr)).future);
+      final spaceId = await space;
       final key = (workspaceId: workspaceId, spaceId: spaceId);
-      await _provisioned(spaceId);
-      final actions = ref.read(environmentActionsProvider(key).notifier);
+      if (!await provisioned(workspaceId, spaceId)) {
+        AppLog.w(_tag, 'Start of $definitionId in $spaceId dropped');
+        return;
+      }
+      Future<void> ensure() => repository.ensure(
+        key.workspaceId,
+        key.spaceId,
+        definitionId: definitionId,
+        options: options,
+        attended: attendance.attended,
+      );
       await attendance.follow(
         key,
-        () => actions.run(
-          'start',
-          (repository) => repository.ensure(
-            key.workspaceId,
-            key.spaceId,
-            definitionId: definitionId,
-            options: options,
-            attended: attendance.attended,
-          ),
-        ),
+        // Only a section still on screen shows the start as in flight.
+        () => mounted
+            ? ref
+                  .read(environmentActionsProvider(key).notifier)
+                  .run('start', (_) => ensure())
+            : ensure(),
       );
-    } on Object catch (error) {
-      toasts?.show(
-        environmentRefusalMessage(l10n, error, owner: owner),
-        variant: CcToastVariant.danger,
-      );
+    } on Object catch (error, stackTrace) {
+      // A refusal nobody can see is logged, not toasted.
+      if (mounted) {
+        toasts?.show(
+          environmentRefusalMessage(l10n, error, owner: owner),
+          variant: CcToastVariant.danger,
+        );
+      } else {
+        AppLog.e(_tag, 'Start of $definitionId refused', error, stackTrace);
+      }
     } finally {
       if (mounted) {
         setState(() => starting = false);
       }
-    }
-  }
-
-  /// Completes once the space's worktree has left provisioning, or the budget
-  /// has gone. The server refuses a Start it can't honour, so giving up here
-  /// surfaces its error rather than a spinner that never ends.
-  Future<void> _provisioned(String spaceId) async {
-    final provider = spaceProvisioningStatusProvider(spaceId);
-    final deadline = DateTime.now().add(const Duration(minutes: 5));
-    while (mounted &&
-        DateTime.now().isBefore(deadline) &&
-        ref.read(provider) == SpaceProvisioningStatus.provisioning) {
-      await Future<void>.delayed(const Duration(milliseconds: 500));
     }
   }
 }

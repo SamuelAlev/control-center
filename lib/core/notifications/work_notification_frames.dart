@@ -94,7 +94,9 @@ AppNotification? mapWorkNotificationFrame(
             : scheduleRoute(workspaceId, ruleId),
       );
     case 'notifications/waiting_digest':
-      final items = p['items'] is List ? p['items'] as List : const [];
+      final items = p['items'] is List
+          ? p['items'] as List
+          : const <Object?>[];
       final count = (p['count'] as num?)?.toInt() ?? items.length;
       return note(
         l10n.notifWaitingDigest(count),
@@ -107,7 +109,7 @@ AppNotification? mapWorkNotificationFrame(
     case 'notifications/improvement_proposed':
       final ids = p['proposal_ids'] is List
           ? p['proposal_ids'] as List
-          : const [];
+          : const <Object?>[];
       final count = (p['count'] as num?)?.toInt() ?? ids.length;
       return note(
         l10n.notifImprovementProposed(count),
@@ -154,33 +156,6 @@ AppNotification? mapWorkNotificationFrame(
       return note(title, body, route);
   }
   return null;
-}
-
-/// The route a digest item opens: the goal's page for a goal waiting on a
-/// person, the improvement for a proposal, the conversation for a held wake
-/// and for a `request` (an approval or question of a run the server started,
-/// answered where it was asked); any other type also opens its conversation.
-String waitingDigestItemRoute(String workspaceId, Map<String, dynamic> item) {
-  final id = item['id'] as String? ?? '';
-  return switch (item['type']) {
-    'goal_review' ||
-    'goal_person' when id.isNotEmpty => _goalInSpace(workspaceId, item, id),
-    'improvement' when id.isNotEmpty => memoryImprovementRoute(workspaceId, id),
-    'held_wake' || 'request' => _conversation(workspaceId, item),
-    _ => _conversation(workspaceId, item),
-  };
-}
-
-String _goalInSpace(
-  String workspaceId,
-  Map<String, dynamic> item,
-  String goalId,
-) {
-  final spaceId = item['space_id'] as String?;
-  if (spaceId == null || spaceId.isEmpty) {
-    return _conversation(workspaceId, item);
-  }
-  return spaceRoute(workspaceId, spaceId, tab: goalTabKey(goalId));
 }
 
 String _conversation(String workspaceId, Map<String, dynamic> p) {

@@ -9,7 +9,7 @@ import LandingNav from '../components/landing/LandingNav.astro';
 import LandingFooter from '../components/landing/LandingFooter.astro';
 import { landingCopy } from '../data/landing';
 import { cdn } from '../data/cdn';
-import { siteLanguageDefaults, siteLocales, siteRtl, type SiteLocale } from '../data/locales';
+import { hreflangLocales, indexedSiteLocales, isIndexedLocale, siteLanguageDefaults, siteLocales, siteRtl, type SiteLocale } from '../data/locales';
 
 interface Props {
   title: string;
@@ -38,6 +38,7 @@ const {
 const isLanding = landingLocale !== undefined;
 const locale = landingLocale ?? 'en-US';
 const copy = landingCopy[locale];
+const alternates = hreflangLocales();
 
 // Absolute URLs for canonical + social cards. Astro.site comes from
 // astro.config.mjs (`site`).
@@ -47,7 +48,7 @@ const siteHref = new URL('/', Astro.site).href;
 
 // JSON-LD structured data. Organization + WebSite ship on every marketing
 // page; SoftwareApplication is the landing-only product card; BreadcrumbList
-// is emitted for the legal/changelog leaves. Starlight doc pages get their
+// is emitted for the legal/blog leaves. Starlight doc pages get their
 // own TechArticle/BreadcrumbList via the Head override.
 const SITE_NAME = 'Control Center';
 const schemas: Record<string, unknown>[] = [
@@ -77,7 +78,7 @@ const schemas: Record<string, unknown>[] = [
     name: SITE_NAME,
     alternateName: ['ctrl', 'usectrl.dev'],
     url: siteHref,
-    inLanguage: siteLocales.map(language => language.id),
+    inLanguage: [...indexedSiteLocales],
   },
 ];
 
@@ -120,17 +121,19 @@ if (breadcrumbName) {
   <title>{title}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
-  {isLanding && siteLocales.map(language => <>
+  {/* A translated landing page outside indexedSiteLocales is for readers, not search. */}
+  {!isIndexedLocale(locale) && <meta name="robots" content="noindex, follow" />}
+  {isLanding && alternates.map(language => <>
     <link rel="alternate" hreflang={language.id} href={new URL(language.path, Astro.site).href} />
     {siteLanguageDefaults.has(language.id) && <link rel="alternate" hreflang={language.id.split('-')[0]} href={new URL(language.path, Astro.site).href} />}
   </>)}
-  {isLanding && <link rel="alternate" hreflang="x-default" href={siteHref} />}
+  {isLanding && alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={siteHref} />}
   <link rel="icon" href={cdn.favicon} type="image/svg+xml" />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <link
     rel="alternate"
     type="application/rss+xml"
-    title="Control Center changelog"
+    title="Control Center blog"
     href="/rss.xml"
   />
 

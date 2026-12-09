@@ -96,20 +96,6 @@ void main() {
       expect((await repo.me()).memberships, isEmpty);
     });
 
-    test('listUsers maps the users array', () async {
-      host.callResults['users.list'] = {
-        'users': [
-          {'id': 'u-1', 'display_name': 'Sam'},
-          {'id': 'u-2', 'display_name': 'Jo'},
-        ],
-      };
-      final repo = RemoteIdentityRepository(client);
-      final users = await repo.listUsers();
-      expect(users.length, 2);
-      expect(users[0].id, 'u-1');
-      expect(users[1].displayName, 'Jo');
-    });
-
     test('watchUsers streams the users array', () async {
       host.snapshotFor('users.watchAll', {
         'users': [
@@ -503,22 +489,6 @@ void main() {
   });
 
   group('RemoteIdentityRepository prefs', () {
-    test('prefsGetAll returns the prefs map', () async {
-      host.callResults['prefs.getAll'] = {
-        'prefs': {'theme': 'dark', 'lang': 'en'},
-      };
-      final repo = RemoteIdentityRepository(client);
-      final prefs = await repo.prefsGetAll();
-      expect(prefs['theme'], 'dark');
-      expect(prefs['lang'], 'en');
-    });
-
-    test('prefsGetAll returns empty when prefs is absent', () async {
-      host.callResults['prefs.getAll'] = const {};
-      final repo = RemoteIdentityRepository(client);
-      expect(await repo.prefsGetAll(), isEmpty);
-    });
-
     test('prefsSet sends key + value', () async {
       final repo = RemoteIdentityRepository(client);
       await repo.prefsSet('theme', 'dark');

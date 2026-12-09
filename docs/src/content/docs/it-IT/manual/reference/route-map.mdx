@@ -2,7 +2,7 @@
 title: Mappa delle route
 description: Ogni route registrata da Control Center, con la sua schermata e i suoi parametri di query.
 slug: it-IT/manuale/riferimento/mappa-delle-route
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Shell dell'app
@@ -81,8 +81,8 @@ I percorsi delle impostazioni sono suddivisi per **ambito** — `you/`, `workspa
 | `/settings/you/commits`       | Chi viene accreditato nei commit del lavoro che avvii, e la tua chiave di firma dei commit |
 | `/settings/you/desktop`       | Solo app desktop: l'icona nell'area di notifica, la chiusura della finestra e l'apertura all'accesso |
 | `/settings/you/devices`       | Telefoni associati e controllo remoto |
-| `/settings/you/newsfeed`      | Gestione dei feed: sorgenti, aggiornamento, stato di lettura |
-| `/settings/you/links`         | Dove si aprono i link provenienti da fuori Control Center |
+| `/settings/you/general`       | Due sezioni, ciascuna con il proprio titolo. `?section=newsfeed`: feed, apertura degli articoli, blocco dei contenuti. `?section=links`: dove si aprono i link provenienti da fuori Control Center |
+| `/settings/you/labs`          | Funzioni da provare prima che siano complete. Vuota quando la versione non ne ha |
 
 ### Spazio di lavoro
 
@@ -116,13 +116,15 @@ I percorsi delle impostazioni sono suddivisi per **ambito** — `you/`, `workspa
 | `/settings/server/voice`       | Modelli vocali e per riunioni (ASR, diarizzazione)                                    |
 | `/settings/server/rigs`        | Rig: cosa può avviare questo host, immagini di base, immagini personalizzate, macchine in esecuzione |
 | `/settings/server/sandbox`     | Concessioni di esecuzione nel sandbox: programmi che gli agenti possono avviare dalla loro copia di lavoro dei tuoi repository |
-| `/settings/server/diagnostics` | Diagnostica e privacy: sandbox, embedding, logging, segnalazione degli arresti anomali |
 | `/settings/server/people`      | Persone su questo server e se ciascun indirizzo è confermato (solo proprietario del server)       |
 | `/settings/server/audit`       | Registro di audit: quello del server e quello degli spazi di lavoro che amministri                            |
-| `/settings/server/backup`      | Backup e ripristino: istantanee dell'installazione, esportazione per spazio di lavoro, importazione ed eliminazione |
-| `/settings/server/about`       | Informazioni e aggiornamenti                                                          |
+| `/settings/server/maintenance` | Tre sezioni, ciascuna con il proprio titolo. `?section=diagnostics`: sandbox, embedding, registrazione dei log, segnalazione dei crash. `?section=backup`: istantanee dell'installazione, esportazione, importazione ed eliminazione per spazio di lavoro. `?section=about`: la build e i suoi aggiornamenti |
 
-`kSettingsNav` in `lib/features/settings/settings_nav.dart` è l'unica fonte di verità per questo elenco. `settings_nav_test.dart` fissa id univoci, route univoche, l'ordine J/K appiattito e i tre ambiti. Non percorre ogni `GoRoute` registrata.
+Una pagina che contiene più sezioni si apre su una di esse tramite `?section=<id>`; senza, la pagina si apre dall'inizio. La palette dei comandi elenca ogni sezione con il proprio nome, quindi **Backup e ripristino** o **Notizie** trova comunque la sua posizione.
+
+Il campo di ricerca in cima alla barra laterale delle impostazioni (premi `/`) trova una pagina per nome, per una delle sue sezioni o per una scheda o riga che contiene: scrivere il nome di un modello vocale elenca **Modelli vocali e per riunioni**.
+
+`kSettingsNav` in `lib/features/settings/settings_nav.dart` è l'unica fonte di verità per questo elenco, incluse le sezioni di ogni pagina. `settings_nav_test.dart` fissa id univoci, route univoche, l'ordine J/K appiattito, i tre ambiti e i collegamenti alle sezioni. Non percorre ogni `GoRoute` registrata.
 
 ## Configurazione delle route
 

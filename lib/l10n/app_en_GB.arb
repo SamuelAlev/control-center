@@ -49,6 +49,9 @@
     }
   },
   "chatCustomizeBot": "Customise bot",
+  "spaceFolderCustomize": "Customise…",
+  "spaceFolderCustomizeTitle": "Customise folder",
+  "spaceFolderColor": "Colour",
   "chatSetupLinkNotManageable": "{provider} does not report which app it created, so customising the bot from here needs an app configuration token later.",
   "@chatSetupLinkNotManageable": {
     "description": "Warns that an app created by link cannot be customized from Control Center",

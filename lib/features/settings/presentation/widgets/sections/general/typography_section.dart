@@ -5,14 +5,22 @@ import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/features/pr_review/providers/diff_view_settings_provider.dart';
 import 'package:control_center/features/settings/presentation/widgets/font_picker.dart';
 import 'package:control_center/features/settings/presentation/widgets/font_preview_card.dart';
-import 'package:control_center/features/settings/presentation/widgets/sections/general/settings_shared.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/general/typography_diff_specimen.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/general/typography_font_specimens.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/general/typography_preview_pane.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/general/typography_terminal_specimen.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Settings section for font family and diff overflow mode.
+/// Settings section for the app and code fonts, ligatures and how diffs lay
+/// out long lines, each with a live preview beside the rows that drive it.
+///
+/// The previews read the same providers as the controls, so a change shows
+/// the moment it is made: the fonts under the font rows, the diff and the
+/// terminal under the line display row.
 class TypographySection extends ConsumerWidget {
   /// Creates a [TypographySection].
   const TypographySection({super.key});
@@ -20,22 +28,24 @@ class TypographySection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final fontSettings = ref.watch(fontSettingsProvider);
+    final fonts = ref.watch(fontSettingsProvider);
     final notifier = ref.read(fontSettingsProvider.notifier);
     final overflowMode = ref.watch(diffOverflowModeProvider);
+    final codeFont = fonts.codeFontSelection;
+    final t = context.designSystem ?? DesignSystemTokens.light();
 
     return SectionCard(
       label: l10n.typography,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FontTile(
-            icon: AppIcons.type,
+          _FontField(
             label: l10n.appFont,
-            selection: fontSettings.appFontSelection,
+            selection: fonts.appFontSelection,
             onTap: () async {
               final result = await showFontPicker(
                 context: context,
-                currentSelection: fontSettings.appFontSelection,
+                currentSelection: fonts.appFontSelection,
                 contextType: FontContext.app,
               );
               if (result != null) {
@@ -43,15 +53,14 @@ class TypographySection extends ConsumerWidget {
               }
             },
           ),
-          const SizedBox(height: 8),
-          _FontTile(
-            icon: AppIcons.code,
+          const SizedBox(height: AppSpacing.md),
+          _FontField(
             label: l10n.codeFont,
-            selection: fontSettings.codeFontSelection,
+            selection: codeFont,
             onTap: () async {
               final result = await showFontPicker(
                 context: context,
-                currentSelection: fontSettings.codeFontSelection,
+                currentSelection: codeFont,
                 contextType: FontContext.code,
               );
               if (result != null) {
@@ -59,41 +68,77 @@ class TypographySection extends ConsumerWidget {
               }
             },
           ),
-          const SizedBox(height: 8),
-          SettingsRow(
-            icon: AppIcons.link,
+          const SizedBox(height: AppSpacing.xs),
+          SettingsToggle(
             title: l10n.codeFontLigatures,
-            subtitle: l10n.codeFontLigaturesDescription,
-            trailing: CcSwitch(
-              value: fontSettings.codeFontLigatures,
-              onChanged: (v) => notifier.setCodeFontLigatures(enabled: v),
-              semanticLabel: l10n.codeFontLigatures,
+            description: l10n.codeFontLigaturesDescription,
+            value: fonts.codeFontLigatures,
+            onChanged: (v) => notifier.setCodeFontLigatures(enabled: v),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TypographyPreviewPair(
+            start: TypographyPreviewPane(
+              label: AppFonts.displayName(fonts.appFontSelection.family),
+              child: AppFontSpecimen(font: fonts.appFontSelection),
+            ),
+            end: TypographyPreviewPane(
+              label: AppFonts.displayName(codeFont.family),
+              child: CodeFontSpecimen(
+                font: codeFont,
+                ligatures: fonts.codeFontLigatures,
+              ),
             ),
           ),
-          const SizedBox(height: 8),
-          SettingsRow(
-            icon: AppIcons.wrapText,
-            title: l10n.diffLineDisplay,
-            subtitle: l10n.diffLineDisplayDescription,
-            trailing: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 200),
-              child: CcSelect<DiffOverflowMode>(
-                semanticLabel: l10n.diffLineDisplay,
-                options: [
-                  CcSelectOption(
-                    value: DiffOverflowMode.wrap,
-                    label: l10n.diffLineWrap,
-                  ),
-                  CcSelectOption(
-                    value: DiffOverflowMode.scroll,
-                    label: l10n.diffLineScroll,
-                  ),
-                ],
-                value: overflowMode,
-                onChanged: (v) {
-                  ref.read(diffOverflowModeProvider.notifier).setMode(v);
-                },
+          const SizedBox(height: AppSpacing.xl),
+          SettingsField(
+            label: l10n.diffLineDisplay,
+            description: l10n.diffLineDisplayDescription,
+            trailingControl: true,
+            controlWidth: 200,
+            child: CcSelect<DiffOverflowMode>(
+              semanticLabel: l10n.diffLineDisplay,
+              options: [
+                CcSelectOption(
+                  value: DiffOverflowMode.wrap,
+                  label: l10n.diffLineWrap,
+                ),
+                CcSelectOption(
+                  value: DiffOverflowMode.scroll,
+                  label: l10n.diffLineScroll,
+                ),
+              ],
+              value: overflowMode,
+              onChanged: (v) =>
+                  ref.read(diffOverflowModeProvider.notifier).setMode(v),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TypographyPreviewPair(
+            startFlex: 3,
+            endFlex: 2,
+            start: TypographyPreviewPane(
+              label: l10n.diff,
+              trailing: Text(
+                kDiffSpecimenPath,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: TextDirection.ltr,
+                style: typographySpecimenStyle(
+                  codeFont,
+                  CcTypography.caption.copyWith(color: t.textTertiary),
+                  code: true,
+                ),
               ),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: DiffSpecimen(
+                font: codeFont,
+                ligatures: fonts.codeFontLigatures,
+                mode: overflowMode,
+              ),
+            ),
+            end: TerminalSpecimenPane(
+              label: l10n.terminal,
+              codeFontFamily: codeFont.family,
             ),
           ),
         ],
@@ -102,15 +147,14 @@ class TypographySection extends ConsumerWidget {
   }
 }
 
-class _FontTile extends StatelessWidget {
-  const _FontTile({
-    required this.icon,
+/// A font row: the family's name and the button that opens the picker.
+class _FontField extends StatelessWidget {
+  const _FontField({
     required this.label,
     required this.selection,
     required this.onTap,
   });
 
-  final IconData icon;
   final String label;
   final FontSelection selection;
   final VoidCallback onTap;
@@ -118,24 +162,15 @@ class _FontTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final mutedColor = context.designSystem?.textTertiary;
-    final previewBase = TextStyle(fontSize: 13, color: mutedColor);
-    // Downloadable families resolve through CcFontRegistry, which fetches the
-    // needed variant from the host (bundled host families like Manrope / Fira
-    // Code resolve verbatim, never over the network); system fonts are
-    // pre-loaded via FontLoader and applied by name.
-    final preview = selection.source == FontSource.google
-        ? AppFonts.uiDynamic(selection.family, textStyle: previewBase)
-        : previewBase.copyWith(fontFamily: selection.family);
-    return SettingsRow(
-      icon: icon,
-      title: label,
-      subtitle: AppFonts.displayName(selection.family),
-      subtitleStyle: preview,
-      trailing: CcButton(
+    return SettingsField(
+      label: label,
+      description: AppFonts.displayName(selection.family),
+      trailingControl: true,
+      controlWidth: 160,
+      child: CcButton(
         onPressed: onTap,
         variant: CcButtonVariant.secondary,
-        trailing: const Icon(AppIcons.chevronRight, size: 14),
+        size: CcButtonSize.sm,
         child: Text(l10n.change),
       ),
     );

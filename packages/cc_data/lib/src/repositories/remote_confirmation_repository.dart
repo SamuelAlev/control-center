@@ -55,7 +55,7 @@ class RemoteConfirmationRepository {
 
   static List<ConfirmationRequestDto> _pending(Map<String, dynamic> data) =>
       ((data['pending'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map(
             (m) => ConfirmationRequestDto.fromJson(m.cast<String, dynamic>()),
           )

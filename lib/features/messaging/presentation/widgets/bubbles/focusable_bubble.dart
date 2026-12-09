@@ -165,6 +165,8 @@ class _FocusableBubbleState extends ConsumerState<FocusableBubble>
   Future<void> _confirmAndRevert() async {
     final l10n = AppLocalizations.of(context);
     final toast = CcToastScope.maybeOf(context);
+    final checkpoints = ref.read(conversationCheckpointControllerProvider);
+    final (spaceId, messageId) = (widget.spaceId!, widget.messageId!);
     final confirmed = await showCcDialog<bool>(
       context: context,
       builder: (ctx) => CcDialog(
@@ -187,9 +189,7 @@ class _FocusableBubbleState extends ConsumerState<FocusableBubble>
     if (confirmed != true) {
       return;
     }
-    final count = await ref
-        .read(conversationCheckpointControllerProvider)
-        .revertTo(widget.spaceId!, widget.messageId!);
+    final count = await checkpoints.revertTo(spaceId, messageId);
     if (!mounted) {
       return;
     }

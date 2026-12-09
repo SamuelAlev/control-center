@@ -3,7 +3,7 @@ title: Kurera ditt nyhetsflöde
 description: Lägg till och hantera RSS/Atom-flöden, läs artiklar med innehållsblockering och var trygg med att dina flöden följer med dig till varje arbetsyta.
 dateModified: 2026-09-19
 slug: sv-SE/handbok/how-to-guider/nyhetsflode
-sourceHash: 4b5a28e185c6f36bb101f1ae9fed9882d0b09c8e
+sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
 ---
 
 Den här guiden visar hur du formar nyhetsflödet: vilka källor det hämtar från,
@@ -33,9 +33,9 @@ Layoutvalet finns kvar mellan starter.
 
 ## Lägg till ett flöde
 
-1. Öppna **Inställningar → Du → Nyhetsflöde** (inställningsikonen i
-   nyhetsflödets sidhuvud tar dig direkt dit)
-2. Tryck på **Lägg till flöde**
+1. Öppna **Inställningar → Du → Allmänt** (inställningsikonen i
+   nyhetsflödets sidhuvud öppnar den på **Nyhetsflöde**)
+2. Under kortet **Flöden** trycker du på **Lägg till flöde**
 3. Fyll i **namn** och **flödes-URL** (RSS eller Atom)
 4. Expandera eventuellt **Avancerat** och ange en egen **User-Agent** — vissa
    utgivare svarar annorlunda mot en standardklient
@@ -73,15 +73,14 @@ användningen för konton som skapas senare), därefter var 30:e minut.
 
 ## Blockera annonser och spårare i läsaren
 
-1. Leta upp **Läsarpreferenser** i Inställningar → Du → Nyhetsflöde
+1. Leta upp **Läsarpreferenser** i Inställningar → Du → Allmänt, under Nyhetsflöde
 2. Låt **Öppna artiklar i appen** vara på för att använda den inbyggda läsaren,
    eller stäng av den för att lämna över artiklarna till systemwebbläsaren
 3. Låt **Blockera annonser, spårare och cookie-rutor** vara på
 
 Blockering är på som standard. Den inbäddade läsaren finns bara på macOS och
 Windows: i webbversionen och på Linux _är_ systemwebbläsaren läsaren och en
-artikel öppnas där (i en ny flik på webben). På webben är blockeringsväxeln,
-korten **Filterlistor** och **Betrodda sajter** dolda.
+artikel öppnas där (i en ny flik på webben). På webben visas blockeringsväxeln och korten **Filterlistor** och **Betrodda sajter**, men de går inte att ändra. Vardera säger att innehållsblockering fungerar i skrivbordsappen. Med blockeringen avstängd finns de två korten kvar på samma sätt och säger att du ska slå på den.
 
 Läsaren i appen formaterar inte om artikeln. Den renderar utgivarens sida i en
 inbäddad webview och döljer annonser, spårare och cookie-rutor med hjälp av
@@ -105,7 +104,7 @@ standarduppsättning.
 
 Vissa sajter slutar fungera när blockeringen är på.
 
-1. Gå till **Betrodda sajter** i Inställningar → Du → Nyhetsflöde
+1. Gå till **Betrodda sajter** i Inställningar → Du → Allmänt, under Nyhetsflöde
 2. Tryck på **Lägg till betrodd sajt** och ange domänen
 
 Blockeringen hoppas över där.

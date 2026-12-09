@@ -23,7 +23,7 @@ class RpcAcpModelRepository implements AcpModelRepository {
         'adapter_id': adapterId,
       });
       return ((data['models'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => e.cast<String, dynamic>())
           .map(AcpModel.fromJson)
           .where((m) => m.id.isNotEmpty)

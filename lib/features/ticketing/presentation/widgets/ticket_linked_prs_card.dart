@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/enriched_pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
@@ -6,6 +8,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_status_badge.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pull_request_list/pr_list_shared.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
+import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
@@ -105,13 +108,17 @@ class TicketLinkedPrsCard extends ConsumerWidget {
                         byNodeId[externalId]!.repo,
                         byNodeId[externalId]!.pr.number,
                       ),
-                onRemove: () => ref
-                    .read(ticketWorkflowServiceProvider)
-                    .unlinkPullRequest(
-                      ticket.id,
-                      externalId,
-                      workspaceId: workspaceId,
-                    ),
+                onRemove: () => unawaited(
+                  runTicketWrite(
+                    () => ref
+                        .read(ticketWorkflowServiceProvider)
+                        .unlinkPullRequest(
+                          ticket.id,
+                          externalId,
+                          workspaceId: workspaceId,
+                        ),
+                  ),
+                ),
               ),
         ],
       ),
@@ -237,16 +244,24 @@ class _AddLinkedPrButtonState extends ConsumerState<_AddLinkedPrButton> {
   void _toggleLink(PullRequest pr) {
     final workflow = ref.read(ticketWorkflowServiceProvider);
     if (widget.ticket.linkedPrIds.contains(pr.externalId)) {
-      workflow.unlinkPullRequest(
-        widget.ticket.id,
-        pr.externalId,
-        workspaceId: widget.workspaceId,
+      unawaited(
+        runTicketWrite(
+          () => workflow.unlinkPullRequest(
+            widget.ticket.id,
+            pr.externalId,
+            workspaceId: widget.workspaceId,
+          ),
+        ),
       );
     } else {
-      workflow.linkPullRequest(
-        widget.ticket.id,
-        pr.externalId,
-        workspaceId: widget.workspaceId,
+      unawaited(
+        runTicketWrite(
+          () => workflow.linkPullRequest(
+            widget.ticket.id,
+            pr.externalId,
+            workspaceId: widget.workspaceId,
+          ),
+        ),
       );
     }
   }

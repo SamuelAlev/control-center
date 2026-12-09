@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_connect_core/cc_connect_core.dart' show constantTimeEquals;
 import 'package:cc_domain/features/ticketing/domain/sync/ticket_sync_engine.dart';
 import 'package:cc_domain/features/ticketing/domain/sync/ticket_sync_repositories.dart';
 import 'package:cc_domain/features/ticketing/domain/webhook/vendor_webhook_payload.dart';
@@ -107,7 +108,7 @@ class TicketSyncWebhookHandler {
       sha256,
       utf8.encode(secret),
     ).convert(utf8.encode(body)).toString();
-    return _constantTimeEquals(provided.toLowerCase(), expected.toLowerCase());
+    return constantTimeEquals(provided.toLowerCase(), expected.toLowerCase());
   }
 
   static String? _firstHeader(Map<String, String> headers, List<String> keys) {
@@ -118,16 +119,5 @@ class TicketSyncWebhookHandler {
       }
     }
     return null;
-  }
-
-  static bool _constantTimeEquals(String a, String b) {
-    if (a.length != b.length) {
-      return false;
-    }
-    var result = 0;
-    for (var i = 0; i < a.length; i++) {
-      result |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-    }
-    return result == 0;
   }
 }

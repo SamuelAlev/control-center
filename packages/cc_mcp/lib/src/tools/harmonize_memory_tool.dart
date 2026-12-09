@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/memory/domain/usecases/harmonize_memory_use_case.dart';
 
-/// MCP tool that runs cross-agent SHMR belief harmonization: clusters
-/// semantically-similar facts across agents, emits corroborated beliefs and
-/// flags cross-agent contradictions as conflicts.
+/// MCP tool that runs cross-agent SHMR memory harmonization: clusters
+/// semantically-similar facts across agents and flags cross-agent
+/// contradictions as conflicts.
 class HarmonizeMemoryTool extends McpTool {
   /// Creates a [HarmonizeMemoryTool].
   HarmonizeMemoryTool({required this._useCase});
@@ -17,9 +17,9 @@ class HarmonizeMemoryTool extends McpTool {
 
   @override
   String get description =>
-      'Runs cross-agent belief harmonization (SHMR): clusters similar facts '
-      'across agents, emits corroborated beliefs and flags cross-agent '
-      'contradictions so two agents never act on conflicting conclusions.';
+      'Runs cross-agent memory harmonization (SHMR): clusters similar facts '
+      'across agents and flags cross-agent contradictions so two agents never '
+      'act on conflicting conclusions.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -39,7 +39,6 @@ class HarmonizeMemoryTool extends McpTool {
     final summary = await _useCase.harmonize(workspaceId);
     return CallResult.success(
       jsonEncode({
-        'beliefs_emitted': summary.beliefsEmitted,
         'contradictions_flagged': summary.contradictionsFlagged,
       }),
     );

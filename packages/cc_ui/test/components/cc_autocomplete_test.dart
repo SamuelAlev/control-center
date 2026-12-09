@@ -860,6 +860,83 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       }
     });
+
+    testWidgets('a swapped controller still filters as the user types', (
+      tester,
+    ) async {
+      final first = TextEditingController();
+      final second = TextEditingController();
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      var controller = first;
+      late StateSetter swap;
+      // The harness overlay builds its entry once, so the swap happens in a
+      // StatefulBuilder below it rather than by pumping a new tree.
+      await tester.pumpWidget(
+        ccTestApp(
+          Center(
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                swap = setState;
+                return CcAutocomplete<String>(
+                  options: _options,
+                  hintText: 'Search fruit',
+                  controller: controller,
+                  onSelected: (_) {},
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      swap(() => controller = second);
+      await tester.pump();
+      await tester.tap(find.text('Search fruit'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), 'an');
+      await tester.pumpAndSettle();
+
+      expect(second.text, 'an');
+      expect(find.text('Banana'), findsOneWidget);
+      expect(find.text('Cherry'), findsNothing);
+    });
+
+    testWidgets('a swapped focus node still opens the list on focus', (
+      tester,
+    ) async {
+      final first = FocusNode();
+      final second = FocusNode();
+      addTearDown(first.dispose);
+      addTearDown(second.dispose);
+      var focusNode = first;
+      late StateSetter swap;
+      await tester.pumpWidget(
+        ccTestApp(
+          Center(
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                swap = setState;
+                return CcAutocomplete<String>(
+                  options: _options,
+                  hintText: 'Search fruit',
+                  focusNode: focusNode,
+                  onSelected: (_) {},
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      swap(() => focusNode = second);
+      await tester.pump();
+      second.requestFocus();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Apple'), findsOneWidget);
+      expect(find.text('Cherry'), findsOneWidget);
+    });
   });
 }
 

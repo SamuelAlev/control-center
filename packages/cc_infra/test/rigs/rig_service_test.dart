@@ -121,9 +121,6 @@ class _FakeRigRepository implements RigRepository {
     String rigId, {
     int limit = 200,
   }) => Stream.value(actionLog.where((a) => a.rigId == rigId).toList());
-
-  @override
-  Future<int> purgeClosedBefore(String workspaceId, DateTime before) async => 0;
 }
 
 /// A backend that hands out inert machines, optionally holding `launch` open.

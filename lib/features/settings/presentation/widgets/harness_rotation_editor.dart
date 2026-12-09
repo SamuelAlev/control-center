@@ -116,9 +116,10 @@ class HarnessRotationEditor extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scope = AccountPoolScope(lane: AccountPoolLanes.harness(info.id));
-    if (!watchAccountPoolEditorVisible(ref, scope, [
-      for (final c in info.credentials) c.credentialId,
-    ])) {
+    // A provider with no stored key is not set up at all: nothing to rotate,
+    // nothing to explain. From one key on, the editor shows, inert until a
+    // second key gives it something to choose between.
+    if (info.credentials.isEmpty) {
       return const SizedBox.shrink();
     }
     final all = ref.watch(subscriptionUsageProvider).value ?? const [];

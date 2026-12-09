@@ -2,7 +2,7 @@
 title: Revisão com IA
 description: Como uma pull request se torna uma pull request revista — espaços de revisão, nós de revisão e consenso entre pares, coortes e eixos, o veredicto Ship/Hold/Block e porque é que a publicação continua a ser um passo teu.
 slug: pt-PT/manual/conceitos/revisao-com-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## A forma de uma revisão
@@ -52,7 +52,7 @@ definida em **Configurações → Espaço de trabalho → Geral**, no cartão
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Apenas engenheiro                             | Só o que importa de facto                     |
 | `balanced`  | Engenheiro, QA, arquiteto (a predefinição)    | A passagem habitual                           |
-| `thorough`  | Todos os cinco, incluindo segurança e desempenho | Nada rebaixado                             |
+| `thorough`  | Todos os cinco, incluindo segurança e desempenho | Apenas o que o próprio revisor duvida é rebaixado |
 
 O nível move dois controlos ao mesmo tempo: quais revisores são distribuídos,
 imposto pelos portões de estado `runWhen` do modelo de pipeline e não pelo
@@ -87,13 +87,13 @@ Cada nó transporta:
 | Âncora                | Caminho do ficheiro, início e fim da linha                                  |
 | Transporte da correção | Linhas de substituição sugeridas, um diff opcional, um prompt de correção opcional |
 | Confiança             | Uma pontuação [0, 1]                                                        |
-| Raciocínio            | A análise, escrita antes da constatação                                     |
+| Fundamentação         | A análise, escrita antes da constatação                                     |
 
 Dois detalhes são intencionais. Uma sugestão do GitHub com um clique só é
 oferecida quando o revisor forneceu linhas de substituição exatas — inferi-las a
 partir de um diff unificado corre mal em silêncio, e um commit com um clique de
 uma inferência errada é pior do que não existir botão nenhum. E o esquema de
-`add_review_node` apresenta `reasoning` antes da constatação, para que um modelo
+`add_review_node` apresenta `rationale` antes da constatação, para que um modelo
 que preenche o objeto pela ordem do esquema escreva primeiro a análise. O campo
 é opcional: omiti-lo não rejeita o nó. Um nó cujo payload esteja malformado
 desaparece em vez de poluir a revisão.
@@ -102,10 +102,14 @@ desaparece em vez de poluir a revisão.
 
 Um nó percorre `open` → `consensus-ready` → `resolved` ou `dismissed`. O passo
 intermédio é o cerne do modelo: **uma constatação só progride quando um revisor
-par a confirma, e um agente nunca pode confirmar a sua própria constatação.** A
-ferramenta MCP `publish_review_to_github` e a predefinição do RPC continuam a
-publicar apenas constatações confirmadas por pares. Já o botão **Publicar no
-GitHub** do separador Revisão envia todas as constatações abertas restantes.
+par a confirma, e um agente nunca pode confirmar a sua própria constatação.**
+Quando os revisores terminam, o agente líder, que não emite constatações próprias,
+verifica cada constatação aberta contra o código: confirma as que se mantêm,
+descarta as que não se mantêm e marca como resolvidas as que um commit posterior
+já corrigiu. A ferramenta MCP `publish_review_to_github` publica apenas
+constatações confirmadas por pares, salvo indicação em contrário. Já o botão
+**Publicar no GitHub** do separador Revisão e a publicação automática enviam todas
+as constatações abertas restantes.
 
 A regra é aplicada em três locais independentes — a ferramenta de confirmação, o
 finalizador e o publicador —, por isso sobrevive a um chamador com bugs em
@@ -118,8 +122,12 @@ mais níveis de diferença, ou um a chamar-lhe `bug` enquanto o outro lhe chama
 `suggestion` —, a discordância é apresentada acima da lista de constatações. É
 aí que as opiniões dos revisores divergem e o julgamento humano vale mais.
 
-Descartar uma constatação também grava um facto de supressão suave no domínio da
-memória, com baixa confiança — um descarte é uma preferência, não uma regra.
+Quando uma pessoa descarta uma constatação, é também gravado um facto de supressão
+suave no domínio da memória, com baixa confiança — um descarte é uma preferência,
+não uma regra. O descarte de um agente só corrige a revisão em curso, pelo que os
+revisores nunca aprendem com o seu próprio ruído. Um 👎 num comentário publicado só
+conta como descarte quando vem de um membro do espaço de trabalho que pode
+escrever, e uma supressão nunca silencia uma constatação crítica ou grave.
 
 ## Coortes: aquilo em torno do que a revisão é agrupada
 
@@ -152,7 +160,10 @@ O veredicto de um eixo é `pass`, `warn`, `fail`, `partial` ou `unavailable` —
 só `pass` ou `warn` abre um portão. A distinção entre `fail`, `partial` e
 `unavailable` é essencial: um eixo com portão que não conseguiu concluir-se ou
 que não conseguiu sequer ser executado retém o veredicto global em vez de o
-libertar. **A ausência de provas nunca se converte num portão verde.**
+libertar. **A ausência de provas nunca se converte num portão verde.** O mesmo
+vale para uma passagem especializada que começou e não terminou: nessa revisão, o
+eixo fica registado como `partial` e com portão, pelo que uma passagem de
+segurança que falhou retém o veredicto em vez de parecer uma revisão limpa.
 
 Alguns eixos são consultivos de propósito. O eixo de lacunas de testes derivado
 das coortes não consegue ver cobertura de injeção de dependências ou de fábricas
@@ -182,7 +193,9 @@ deliberadamente sobrepostos, por isso o mesmo defeito a chegar três vezes ao
 finalizador é o sistema a funcionar; publicá-lo três vezes é o sistema a deixar
 escapar a sua própria arquitetura para a caixa de entrada de quem lê. Numa nova
 revisão, as constatações recebem uma impressão digital e são comparadas com a
-ronda anterior, pelo que o que aparece é o delta.
+ronda anterior, pelo que o que aparece é o delta. Os revisores recebem as
+constatações que continuam abertas, pelo que só registam o que os commits novos
+introduzem.
 
 Por fim, os eixos entram em jogo, e só podem tornar o veredicto **mais** severo:
 um eixo com portão em falha força Block — não pode ser derrotado por votos das
@@ -199,16 +212,29 @@ primes **Publicar no GitHub**:
   descartadas são ignoradas. O botão publica todas as constatações abertas
   restantes (`selection: all_open`). A ferramenta MCP `publish_review_to_github`
   continua a usar por predefinição apenas constatações confirmadas por pares
-  (`consensus`).
-- As constatações ancoradas a um ficheiro e a uma linha tornam-se comentários em
-  linha; tudo o resto é integrado no corpo do resumo, transportando cada uma um
-  rodapé "— Control Center AI review" para que a origem seja inequívoca.
-- As âncoras são reverificadas em relação ao diff _atual_ da PR no momento da
-  publicação. Um comentário sobre código que já foi reescrito é a coisa que mais
-  destrói a confiança que um revisor pode deixar; se, mesmo assim, o GitHub
-  rejeitar uma âncora em linha, toda a revisão é reenviada com cada constatação
-  integrada no corpo, para que nada seja descartado em silêncio.
-- Um veredicto **Block** é submetido como `REQUEST_CHANGES`; **Hold** e **Ship** como `COMMENT`. Uma revisão publicada nunca aprova: aprovar cabe-lhe a si, em nome próprio, na página do PR.
+  (`consensus`). Uma constatação já publicada não volta a ser publicada, mesmo
+  depois de alguém ter resolvido o seu thread.
+- Cada constatação com uma linha no diff do pull request torna-se um
+  comentário em linha nessa linha, incluindo as nitpicks (observações
+  menores). O corpo da revisão contém apenas o que esses comentários não
+  podem conter: o veredito, as contagens e, por extenso, as constatações
+  sem linha no diff. Uma constatação que repete uma já descartada antes
+  fica recolhida no corpo, em vez de voltar a ser fixada ao código.
+- As âncoras são reverificadas em relação ao diff _atual_ da PR no momento
+  da publicação. Um comentário sobre código que já foi reescrito é a coisa
+  que mais destrói a confiança que um revisor pode deixar. Uma constatação
+  cujas linhas ultrapassam o bloco alterado fica ancorada à parte que está
+  dentro dele. Se, mesmo assim, o GitHub rejeitar uma âncora, cada
+  comentário de várias linhas é repetido na sua última linha, e só se também
+  isso falhar é que a revisão é reenviada com cada constatação integrada no
+  corpo, para que nada seja descartado em silêncio. Uma constatação num
+  ficheiro que mudou depois do commit que a revisão leu aparece no corpo sem
+  linha: o número da linha pertence a código mais antigo.
+- Todos os veredictos são submetidos como `COMMENT`. Uma revisão publicada nunca
+  aprova nem pede alterações: uma revisão com alterações pedidas bloqueia a fusão
+  até que alguém com acesso de escrita a descarte, o que o bot não consegue fazer,
+  pelo que uma revisão limpa posterior não conseguiria retirar o próprio bloqueio.
+  Aprovar cabe-lhe a si, em nome próprio, na página do PR.
 - A revisão é da IA, por isso o bot a publica, quer tenha premido **Publicar no GitHub**, quer a tenha publicado um agente: o portão de lançamento é seu, a opinião não. O bot age dentro do que a pessoa que premiu o botão pode fazer no repositório e identifica-a com o prefixo `**Control Center** (for @login):`; uma publicação que ninguém premiu fica limitada à pessoa responsável. As @-menções nas constatações ficam neutralizadas para que a publicação não notifique ninguém. Na app partilhada Control Center Connect, o próprio Connect submete a revisão como o bot: a pessoa responsável precisa de acesso de envio (push) ao repositório e é sempre identificada no prefixo. Um agente que chama a ferramenta MCP só pode publicar a revisão do seu próprio espaço.
 
 A publicação declara a classe de ação `prPublish`, por isso o ponto de

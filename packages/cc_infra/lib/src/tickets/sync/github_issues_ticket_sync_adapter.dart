@@ -76,7 +76,7 @@ class GitHubIssuesTicketSyncAdapter implements TicketSyncAdapter {
       },
     );
     final decoded = httpJsonBody(response);
-    final items = decoded is List ? decoded : const [];
+    final items = decoded is List ? decoded : const <Object?>[];
     return items
         .whereType<Map<String, dynamic>>()
         // Exclude PRs: the issues endpoint returns PRs too, flagged by a
@@ -195,7 +195,7 @@ class GitHubIssuesTicketSyncAdapter implements TicketSyncAdapter {
     final state = i['state'] as String? ?? 'open';
     final labels =
         (i['labels'] as List?)
-            ?.whereType<Map>()
+            ?.whereType<Map<Object?, Object?>>()
             .map((l) => '${l['name']}')
             .where((s) => s.isNotEmpty)
             .toList() ??

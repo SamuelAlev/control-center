@@ -7,7 +7,6 @@ import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
 import 'package:cc_domain/features/memory/domain/entities/memory_domain.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
 import 'package:cc_domain/features/memory/domain/usecases/promote_facts_to_policy_use_case.dart';
@@ -17,11 +16,6 @@ import 'package:cc_mcp/src/tools/propose_policy_tool.dart';
 import 'package:test/test.dart';
 
 // Dummy repos — never called, only satisfy constructor types.
-class _D implements MemoryFactRepository {
-  @override
-  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
-}
-
 class _P implements MemoryPolicyRepository {
   @override
   dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
@@ -40,7 +34,6 @@ class _M implements MemoryDomainRepository {
 class _FakePromoteFactsToPolicyUseCase extends PromoteFactsToPolicyUseCase {
   _FakePromoteFactsToPolicyUseCase()
     : super(
-        factRepository: _D(),
         policyRepository: _P(),
         grantRepository: _G(),
         accessPolicy: const MemoryAccessPolicy(),
@@ -108,7 +101,6 @@ class _FakeResolveOrCreateDomainUseCase extends ResolveOrCreateDomainUseCase {
 class _ThrowingPromoteUseCase extends PromoteFactsToPolicyUseCase {
   _ThrowingPromoteUseCase()
     : super(
-        factRepository: _D(),
         policyRepository: _P(),
         grantRepository: _G(),
         accessPolicy: const MemoryAccessPolicy(),

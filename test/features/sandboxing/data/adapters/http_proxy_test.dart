@@ -386,7 +386,7 @@ void main() {
         await req.close();
 
         // Wait a moment for the request to be captured
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
 
         expect(upstream.requests.length, 1);
         final captured = upstream.requests.first;
@@ -427,7 +427,7 @@ void main() {
         req.headers.add('x-custom', 'keep');
         await req.close();
 
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future<void>.delayed(const Duration(milliseconds: 200));
 
         expect(upstream.requests.length, 1);
         expect(upstream.requests.first.header('connection'), isNull);

@@ -2,7 +2,7 @@
 title: Hubungkan Google Calendar
 description: Hubungkan Google Calendar ke ruang kerja, kelola beberapa akun, dan hubungkan ulang saat proses masuk kedaluwarsa.
 slug: id-ID/panduan-pengguna/panduan-praktis/hubungkan-kalender
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Panduan ini menunjukkan cara menghubungkan Google Calendar ke ruang kerja. Koneksinya
@@ -57,11 +57,17 @@ ruang kerja setiap dua menit dan menuliskan acara ke basis data ruang kerja.
 Klien tidak pernah berbicara ke Google — klien membaca apa yang ditulis server.
 
 Penyapuannya bersifat inkremental. Lintasan pertama per kalender mengambil jendela
-bergulir (60 hari ke belakang, 90 hari ke depan) dan menangkap token sinkronisasi
+bergulir (90 hari ke belakang, 90 hari ke depan) dan menangkap token sinkronisasi
 Google; lintasan berikutnya menyodorkan token itu dan hanya menerima apa yang
 berubah, itulah yang membuat irama dua menit terjangkau. Jendela ditambatkan
 ulang dengan sinkronisasi penuh setiap 24 jam dan setiap kali Google membatalkan
 token tersebut.
+
+Hanya jendela itu yang disimpan. Sekali sehari server menghapus acara di luar
+jendela tersebut, kecuali acara yang tertaut dengan rapat yang direkam. Saat
+Anda membuka bulan di luar jendela, server mengambilnya dari Google untuk akun
+Anda sendiri, sehingga bulan sebelumnya dan sesudahnya tetap tampil; hanya
+saja butuh sejenak untuk muncul.
 
 Kredensial disimpan di sisi server dalam `secrets.json` di bawah direktori data server,
 ditulis hanya untuk pemiliknya (`0600`) — bukan di keychain OS dan tidak pernah di perangkat

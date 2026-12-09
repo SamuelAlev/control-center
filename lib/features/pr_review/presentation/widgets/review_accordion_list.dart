@@ -1,19 +1,17 @@
 import 'dart:async';
 
-import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_disagreement.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
-import 'package:control_center/di/providers.dart';
-import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_item.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/review_dispatch_bindings.dart';
 import 'package:control_center/features/pr_review/providers/review_filter_providers.dart';
+import 'package:control_center/features/pr_review/providers/send_comment_to_agent.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
+import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/failure_message.dart';
@@ -107,6 +105,7 @@ class ReviewAccordionList extends ConsumerStatefulWidget {
     super.key,
     required this.spaceId,
     required this.pr,
+    required this.onFixConversation,
     this.fetchFileContent,
     this.findingsFilter,
     this.controller,
@@ -123,6 +122,11 @@ class ReviewAccordionList extends ConsumerStatefulWidget {
 
   /// The pull request being reviewed.
   final PullRequest pr;
+
+  /// Called with the conversation whose composer now holds the fix prompt,
+  /// so the host can open it. Nothing has been sent yet: the reader reviews
+  /// the prompt there and starts the run.
+  final ValueChanged<String> onFixConversation;
 
   /// Optional callback to fetch file content for anchored code blocks.
   final Future<String> Function(String path)? fetchFileContent;
@@ -354,62 +358,23 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
         'Leave anything you neither fixed nor rejected alone — an open finding '
         'is the honest state for work you did not do.';
 
+    // Nothing is dispatched from here. The prompt goes into the composer of
+    // the pull request's chat and the host opens it: the reader sees exactly
+    // what the agent will be asked, can change it, and starts the run with
+    // enter. A run started behind a toast was a press with no visible effect.
     try {
-      final firstSender = findings.first.message.senderId;
-      final agent = await ref.read(agentDetailProvider(firstSender).future);
-      final workspace = ref.read(activeWorkspaceProvider);
-      final fsPort = ref.read(workspaceFilesystemPortProvider);
-
-      String workingDir = '/tmp';
-      if (workspace != null) {
-        try {
-          workingDir = await fsPort.workspaceDir(workspace.id);
-        } catch (_) {
-          // Fall back to the /tmp default set above.
-        }
-      }
-
-      // Branch the fix into a fresh conversation (N3) so it stays off the main
-      // review conversation — the user can watch/steer it in the PR chat tab's
-      // conversation switcher. Falls back to main if the workspace is unknown.
-      String? conversationId;
-      if (workspace != null) {
-        final anchor = findings.first.payload.anchor.filePath;
-        final loc = anchor != null
-            ? anchor.split('/').last
-            : l10n.reviewFindings;
-        final title = l10n.fixFindingTitle(loc);
-        final conv = await ref
-            .read(conversationRepositoryProvider)
-            .create(
-              workspaceId: workspace.id,
-              spaceId: widget.spaceId,
-              title: title,
-              // The space's review conversations are read-only; this one
-              // edits the worktree, commits and pushes.
-              mode: Mode.chat,
-            );
-        conversationId = conv.id;
-      }
-
-      // Agent dispatch is desktop-only (spawns a local sandboxed process); the
-      // seam throws an honest "not available on web" on the web target.
-      await dispatchReviewFeedbackAgent(
+      final conversationId = await draftPromptForAgent(
         ref,
-        agentId: agent?.id ?? firstSender,
-        prompt: prompt,
-        workingDir: workingDir,
-        workspaceId: workspace?.id,
+        workspaceId: ref.requireWorkspaceId(),
         spaceId: widget.spaceId,
-        conversationId: conversationId,
+        prompt: prompt,
       );
-
-      toaster.show(
-        l10n.sentFindingsToAgent(findings.length),
-        variant: CcToastVariant.success,
-      );
+      if (!mounted) {
+        return;
+      }
+      widget.onFixConversation(conversationId);
     } catch (e) {
-      toaster.show(l10n.failedToDispatch('$e'), variant: CcToastVariant.danger);
+      toaster.show(failureMessage(l10n, e), variant: CcToastVariant.danger);
     }
   }
 

@@ -21,6 +21,7 @@ class Conversation {
     this.mode = Mode.chat,
     this.anchorMessageId,
     this.createdByPrincipalId,
+    this.archivedAt,
     required this.createdAt,
     required this.updatedAt,
   }) {
@@ -63,6 +64,9 @@ class Conversation {
   /// Principal that opened this conversation, when known.
   final String? createdByPrincipalId;
 
+  /// When the conversation was archived; null while it is active.
+  final DateTime? archivedAt;
+
   /// Creation timestamp.
   final DateTime createdAt;
 
@@ -88,6 +92,8 @@ class Conversation {
     bool removeAnchorMessageId = false,
     String? createdByPrincipalId,
     bool removeCreatedByPrincipalId = false,
+    DateTime? archivedAt,
+    bool removeArchivedAt = false,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -104,6 +110,7 @@ class Conversation {
       createdByPrincipalId: removeCreatedByPrincipalId
           ? null
           : (createdByPrincipalId ?? this.createdByPrincipalId),
+      archivedAt: removeArchivedAt ? null : (archivedAt ?? this.archivedAt),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -122,6 +129,7 @@ class Conversation {
           mode == other.mode &&
           anchorMessageId == other.anchorMessageId &&
           createdByPrincipalId == other.createdByPrincipalId &&
+          archivedAt == other.archivedAt &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
 
@@ -135,6 +143,7 @@ class Conversation {
     mode,
     anchorMessageId,
     createdByPrincipalId,
+    archivedAt,
     createdAt,
     updatedAt,
   );

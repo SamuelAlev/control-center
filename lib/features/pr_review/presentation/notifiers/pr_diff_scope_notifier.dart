@@ -1,47 +1,20 @@
-import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
-import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Pr diff scope state.
 class PrDiffScopeState {
   /// PrDiffScopeState({.
-  const PrDiffScopeState({
-    this.selectedShas = const {},
-    this.scopedFiles = const [],
-    this.isLoading = false,
-    this.error,
-  });
+  const PrDiffScopeState({this.selectedShas = const {}});
 
   /// SHAs of commits selected for scoped diff view.
   final Set<String> selectedShas;
-
-  /// Files touched by the selected commit range.
-  final List<PrFile> scopedFiles;
-
-  /// Whether scoped files are being computed.
-  final bool isLoading;
-
-  /// Object?.
-  final Object? error;
 
   /// Whether any commits are selected for scoping.
   bool get isScoped => selectedShas.isNotEmpty;
 
   /// Copy with.
-  PrDiffScopeState copyWith({
-    Set<String>? selectedShas,
-    List<PrFile>? scopedFiles,
-    bool? isLoading,
-    Object? error,
-    bool clearError = false,
-  }) {
-    return PrDiffScopeState(
-      selectedShas: selectedShas ?? this.selectedShas,
-      scopedFiles: scopedFiles ?? this.scopedFiles,
-      isLoading: isLoading ?? this.isLoading,
-      error: clearError ? null : (error ?? this.error),
-    );
+  PrDiffScopeState copyWith({Set<String>? selectedShas}) {
+    return PrDiffScopeState(selectedShas: selectedShas ?? this.selectedShas);
   }
 }
 
@@ -56,42 +29,6 @@ class PrDiffScopeNotifier extends Notifier<PrDiffScopeState> {
       return;
     }
     state = state.copyWith(selectedShas: Set<String>.of(shas));
-  }
-
-  /// Derive scoped files from commit file maps.
-  void computeScopedFilesFromCommits(
-    List<PrCommit> commits,
-    Map<String, List<PrFile>?> commitFilesMap,
-  ) {
-    if (state.selectedShas.isEmpty) {
-      state = const PrDiffScopeState();
-      return;
-    }
-
-    final byPath = <String, PrFile>{};
-    var anyLoading = false;
-    Object? scopedError;
-
-    for (final commit in commits) {
-      if (!state.selectedShas.contains(commit.sha)) {
-        continue;
-      }
-
-      final files = commitFilesMap[commit.sha];
-      if (files == null) {
-        anyLoading = true;
-        continue;
-      }
-      for (final f in files) {
-        byPath[f.filename] = f;
-      }
-    }
-
-    state = state.copyWith(
-      scopedFiles: byPath.values.toList(),
-      isLoading: anyLoading,
-      error: scopedError,
-    );
   }
 }
 

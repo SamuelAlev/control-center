@@ -2,10 +2,10 @@
 title: Scorciatoie da tastiera
 description: L'intero registro delle associazioni di tasti, per ambito, con le condizioni in cui ciascuna scorciatoia si attiva.
 slug: it-IT/manuale/riferimento/scorciatoie-da-tastiera
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Le scorciatoie provengono da un unico registro `const`, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Contiene **49 associazioni**. La finestra di dialogo **Scorciatoie da tastiera** (premi `?` oppure aprila dal menu Aiuto) mostra le scorciatoie globali e quelle della schermata corrente. È un **riferimento di sola lettura**: non esiste un'interfaccia per riassegnare i tasti né un file di scorciatoie utente.
+Le scorciatoie provengono da un unico registro `const`, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Contiene **50 associazioni**. La finestra di dialogo **Scorciatoie da tastiera** (premi `?` oppure aprila dal menu Aiuto) mostra le scorciatoie globali e quelle della schermata corrente. È un **riferimento di sola lettura**: non esiste un'interfaccia per riassegnare i tasti né un file di scorciatoie utente.
 
 Nel seguito `Cmd` indica il modificatore di comando principale: ⌘ su macOS, Ctrl su Windows e Linux. Un'associazione si attiva solo quando il suo comando ha un gestore registrato nella schermata corrente e la sua clausola `when` è soddisfatta; `!textInputFocus` significa invece che il tasto viene passato a un campo di testo attivo.
 
@@ -103,12 +103,13 @@ Ambito `/workspaces`, attive solo nel selettore stesso.
 
 `Enter` richiede che non ci sia un campo di testo attivo.
 
-## Impostazioni (5)
+## Impostazioni (6)
 
 | Scorciatoia    | Azione                            | Schermata                                 |
 | -------------- | --------------------------------- | ----------------------------------------- |
 | `J`            | Pagina delle impostazioni successiva | Qualsiasi route `/settings`, non stai digitando |
 | `K`            | Pagina delle impostazioni precedente | Qualsiasi route `/settings`, non stai digitando |
+| `/`            | Cerca nelle impostazioni | Qualsiasi route `/settings`, quando non stai digitando |
 | `Cmd/Ctrl + N` | Nuovo agente                      | Impostazioni → Spazio di lavoro → Agenti  |
 | `Cmd/Ctrl + N` | Aggiungi repository               | Impostazioni → Spazio di lavoro → Repository |
 | `R`            | Riscansiona gli adattatori        | Impostazioni → Server → Fornitori di modelli |

@@ -2,7 +2,7 @@
 title: Een agent diagnosticeren
 description: Loop het runlog, de adapterdetectie, de serverstatus en de hostdiagnose door wanneer een agent geen runs meer produceert.
 slug: nl-NL/handleiding/gidsen/agent-diagnosticeren
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Deze gids laat zien hoe je erachter komt waarom een agent geen runs produceert.
@@ -102,12 +102,11 @@ de app":
 
 ## 4. Controleer de host
 
-**Instellingen → Server → Diagnose en privacy** (`/settings/server/diagnostics`)
-is de pagina op hostniveau. Die bevat:
+**Instellingen → Server → Onderhoud** opent op **Diagnose en privacy** (`/settings/server/maintenance?section=diagnostics`)
+is het deel op hostniveau van de pagina. Die bevat:
 
 - **Sandboxing** — de hoofdschakelaar, de gedetecteerde backend en een installatiehint. Alleen de
-  gedetecteerde backend komt van de server; zie de waarschuwing hieronder. Er is
-  geen resetknop.
+  gedetecteerde backend komt van de server; zie de waarschuwing hieronder.
 - **Semantisch zoeken** — de levenscyclus van het embeddingmodel op het apparaat:
   geïnstalleerd, bezig met downloaden met een percentage, niet geïnstalleerd of
   een installatiefout. Tot het is geïnstalleerd, blijven geheugen en codezoeken
@@ -116,6 +115,8 @@ is de pagina op hostniveau. Die bevat:
 - **Logniveau** — verhoog het voordat je een fout reproduceert.
 - **Privacy** — of ruwe diffinhoud naar het model van de agent mag worden
   doorgestuurd en of crashrapporten worden verzonden.
+
+**Apparaatstandaarden herstellen**, naast de kop, zet terug wat dit apparaat opslaat voor dit deel van de pagina: sandboxing aan met de automatisch gekozen backend, wakker blijven aan, logging uit. De twee privacyschakelaars blijven staan zoals je ze hebt ingesteld, en de knop is uitgeschakeld zolang niets afwijkt van de standaarden.
 
 :::caution[Deze sectie rapporteert de host; de bedieningselementen zijn client-side]
 Detectie en handhaving komen overeen: waar de detector een native backend
@@ -154,7 +155,7 @@ op die repo of koppel GitHub.
 
 ### Semantisch zoeken levert niets bruikbaars op
 
-Controleer **Instellingen → Server → Diagnose en privacy → Semantisch zoeken**. Tot
+Controleer **Instellingen → Server → Onderhoud → Semantisch zoeken**. Tot
 het embeddingmodel is geïnstalleerd, gebeurt zoeken alleen op trefwoorden. Rijen
 die zijn geschreven voordat het model was geïnstalleerd, worden nooit bijgevuld en
 blijven dus ook daarna alleen op trefwoorden doorzoekbaar.

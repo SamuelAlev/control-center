@@ -448,7 +448,6 @@
   "calendarSettingsDescription": "Collega un account Google per sincronizzare gli eventi in questo spazio. Questi calendari sono tuoi qui.",
   "calendarSyncNow": "Sincronizza ora",
   "calendarNoWorkspace": "Seleziona uno spazio di lavoro per vedere il suo calendario",
-  "calendarConnectError": "Impossibile collegare Google Calendar",
   "notificationMeetingStartsSoon": "Riunione in arrivo",
   "notifyMeetingStartsSoon": "Quando una riunione del calendario sta per iniziare",
   "notificationCalendarAuthExpiredTitle": "Calendario disconnesso",
@@ -559,7 +558,6 @@
   "countSelected": "{count, plural, =1{1 selezionata} other{{count} selezionate}}",
   "summary": "Riepilogo",
   "kbMove": "muovi",
-  "kbTabs": "schede",
   "kbSearch": "cerca",
   "kbViewed": "visto",
   "kbCollapse": "comprimi",
@@ -668,7 +666,6 @@
   "activityPreviousPage": "Pagina precedente",
   "activityNextPage": "Pagina successiva",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Cancella filtro",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -965,7 +962,6 @@
   "@addingEllipsis": {
     "description": "Locale string for addingEllipsis"
   },
-  "advancedLabel": "Avanzate",
   "agent": "Agente",
   "@agent": {
     "description": "Agent"
@@ -1082,18 +1078,8 @@
   "audioInput": "Ingresso audio",
   "audioOutput": "Uscita audio",
   "authenticationToken": "Token di autenticazione",
-  "authoredByLabel": "Di: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Automatico (consigliato)",
   "available": "Disponibile",
-  "awaitingYourReview": "In attesa della tua revisione",
   "back": "Indietro",
   "backLabel": "Indietro",
   "backend": "Backend",
@@ -1238,15 +1224,6 @@
   "createOrSelectWorkspace": "Crea o seleziona uno spazio di lavoro prima di aggiungere repository.",
   "createPullRequest": "Crea pull request",
   "createdByMe": "Create da me",
-  "createdLabel": "Creato: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Partecipanti attuali",
   "@currentParticipants": {
     "description": "Current participants"
@@ -1434,7 +1411,6 @@
     }
   },
   "failed": "Non riuscito",
-  "failedToDispatch": "Invio non riuscito: {error}",
   "failedToLoad": "Caricamento non riuscito",
   "failedToLoadAgents": "Caricamento agenti non riuscito: {error}",
   "failedToLoadFeeds": "Caricamento feed non riuscito: {error}",
@@ -1788,14 +1764,6 @@
   },
   "neutral": "Neutrale",
   "newCommitsPushed": "Nuovi commit sono stati caricati — clicca per ricaricare il diff",
-  "newFact": "Nuovo fatto",
-  "@newFact": {
-    "description": "Dialog title for creating a new fact"
-  },
-  "newPolicy": "Nuova politica",
-  "@newPolicy": {
-    "description": "Dialog title for creating a new policy"
-  },
   "newsfeed": "Notizie",
   "newsfeedLabel": "Notizie",
   "newsfeedSettingsDescription": "Gestisci i feed a cui sei iscritto e le preferenze del lettore.",
@@ -2292,15 +2260,6 @@
   "requestChanges": "Richiedi modifiche",
   "requested": "Richiesto",
   "requestedChanges": "Modifiche richieste",
-  "requiredRoleLabel": "Ruolo richiesto: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Ruolo richiesto (opzionale)",
   "@requiredRoleOptional": {
     "description": "Label for required role dropdown in policy edit"
@@ -2461,7 +2420,6 @@
   "send": "Invia",
   "sendFirstMessage": "Invia il primo messaggio",
   "sendMessage": "Invia messaggio",
-  "sentFindingsToAgent": "Inviati {count} riscontri all'agente.",
   "setGithubLinkDescription": "Imposta il proprietario GitHub e il nome della repository per {name}. Questo viene usato per risolvere riferimenti a PR e issue come #123 nei contenuti markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2479,10 +2437,6 @@
   "settingsLanguage": "Lingua",
   "settingsLanguageDescription": "Scegli la lingua dell'app.",
   "showNativeNotifications": "Mostra notifiche di sistema per gli eventi.",
-  "showSuperseded": "Mostra sostituiti",
-  "@showSuperseded": {
-    "description": "Checkbox label to show superseded facts"
-  },
   "signedIn": "Autenticato.",
   "signedInAs": "Autenticato come {username}.",
   "skillNameRequired": "Il nome della competenza è obbligatorio.",
@@ -2721,10 +2675,6 @@
       }
     }
   },
-  "sourceFacts": "Fatti di origine:",
-  "@sourceFacts": {
-    "description": "Label for source fact IDs in policy detail"
-  },
   "splitDiff": "Diff affiancato",
   "startLabel": "Avvia",
   "startOnAppLaunch": "Avvia all'apertura dell'app",
@@ -2781,7 +2731,6 @@
   "ticketLabel": "Ticket",
   "titleLabel": "Titolo",
   "todayLabel": "Oggi",
-  "toggleTheme": "Cambia tema",
   "topic": "Argomento",
   "topicHint": "es: Tech Stack, Design System",
   "@topicHint": {
@@ -3291,10 +3240,6 @@
   "@pipelineStepDurationLabel": {
     "description": "Step detail label: run duration"
   },
-  "pipelineStepViewConversation": "Vedi conversazione",
-  "@pipelineStepViewConversation": {
-    "description": "Button opening the hidden pipeline-spawned conversation from the step detail"
-  },
   "pipelineStepError": "Errore",
   "@pipelineStepError": {
     "description": "Step detail section header: error"
@@ -3439,7 +3384,6 @@
   "editorEmptyCanvas": "Trascina un nodo dalla libreria per iniziare.",
   "pipelineWhenThisHappens": "Quando succede questo",
   "pipelineDoThis": "Fai questo",
-  "pipelineAddStep": "Aggiungi passaggio",
   "pipelineTidyUp": "Riordina il layout",
   "pipelineEditorHint": "Trascina i passaggi per disporli · trascina una maniglia per collegare",
   "pipelineRemoveConnection": "Rimuovi connessione",
@@ -3546,7 +3490,6 @@
   "triggerDisabledTag": "disattivato",
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Ancora nessun repository in questo workspace.",
-  "ticketingApiKey": "Chiave API ticketing",
   "ticketingProvider": "Provider di ticket",
   "connectGitHubAndTicketing": "Connetti un code host così Control Center può leggere le tue pull request, issue e revisioni. Connetti facoltativamente un provider di ticket. Le credenziali le tiene il tuo server, mai questa macchina.",
   "triggerEventTicketAssigned": "Ticket assegnato",
@@ -3636,7 +3579,6 @@
   "assignTo": "Assegna a…",
   "sectionMembers": "Membri",
   "sectionAgents": "Agenti",
-  "sidebarGroupWorkspace": "Spazio di lavoro",
   "notificationsTitle": "Notifiche",
   "notificationsTooltip": "Notifiche",
   "notificationsEmpty": "Sei al passo con tutto",
@@ -4081,9 +4023,6 @@
   "goalRunStatusFailed": "Non riuscito",
   "goalRunStatusCancelled": "Annullato",
   "goalRunStatusBudgetExhausted": "Budget esaurito",
-  "goalRunProgress": "Esecuzione {run} di {max} · {cost} di {cap}",
-  "goalRunProgressNoCap": "Esecuzione {run} · {cost} di {cap}",
-  "goalRunDeadline": "Scadenza: {deadline}",
   "goalRunPause": "Metti in pausa l'obiettivo",
   "goalRunResume": "Riprendi l'obiettivo",
   "goalRunResumeRaise": "Riprendi · aumenta limite a {cap}",
@@ -4144,7 +4083,6 @@
   "ideToggleSidebar": "Mostra/nascondi barra laterale",
   "ideNewTab": "Apri editor",
   "ideNewTabMenu": "Nuova scheda",
-  "ideReviewCode": "Rivedi codice",
   "ideReviewCodeInRepo": "Rivedi codice ({repo})",
   "ideRevertConfirmTitle": "Ripristina modifiche",
   "ideRevertUntracked": "I file non tracciati non possono essere ripristinati",
@@ -4270,6 +4208,45 @@
   "deleteFolderAndSpaces": "Elimina cartella e spazi",
   "keepSpacesInFolder": "Altrimenti gli spazi rimarranno fuori dalle cartelle.",
   "noSpaceFoldersYet": "Nessuna cartella per ora",
+  "spaceFolderPin": "Fissa cartella",
+  "spaceFolderUnpin": "Annulla fissaggio cartella",
+  "spaceFolderCustomize": "Personalizza…",
+  "spaceFolderCustomizeTitle": "Personalizza cartella",
+  "spaceFolderIconKindIcon": "Icona",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogramma",
+  "spaceFolderEmojiHint": "Digita o incolla un'emoji",
+  "spaceFolderMonogramHint": "Da una a tre lettere",
+  "spaceFolderRemoveIcon": "Rimuovi icona",
+  "spaceFolderNoIconsMatch": "Nessuna icona corrisponde",
+  "spaceFolderColor": "Colore",
+  "spaceFolderColorNeutral": "Predefinito",
+  "spaceFolderColorRed": "Rosso",
+  "spaceFolderColorOrange": "Arancione",
+  "spaceFolderColorAmber": "Ambra",
+  "spaceFolderColorGreen": "Verde",
+  "spaceFolderColorTeal": "Verde acqua",
+  "spaceFolderColorBlue": "Blu",
+  "spaceFolderColorPurple": "Viola",
+  "spaceFolderColorPink": "Rosa",
+  "spaceFolderPinnedTooltip": "Fissata",
+  "spaceFolderSharedTooltip": "Condivisa",
+  "spaceFolderShareTitle": "Condividi \"{name}\"",
+  "spaceFolderShareSubtitle": "Privata finché non la condividi. Le persone con cui la condividi possono aprire gli spazi al suo interno, nei limiti del loro accesso ai repository.",
+  "spaceFolderShareWorkspaceDesc": "Tutti in questo spazio di lavoro vedono questa cartella",
+  "spaceFolderShareAddPerson": "Aggiungi persona",
+  "spaceFolderShareRole": "Ruolo",
+  "sidebarMoveUp": "Sposta su",
+  "sidebarMoveDown": "Sposta giù",
+  "spaceSortTooltip": "Ordina spazi",
+  "spaceSortSection": "Ordina per",
+  "spaceSortLastUserMessage": "Ultimo messaggio utente",
+  "spaceSortCreatedAt": "Data di creazione",
+  "spaceSortManual": "Manuale",
+  "spaceFolderDenied": "Non puoi modificare questa cartella.",
+  "spaceFolderLocked": "Solo chi può modificare questa cartella o condividere lo spazio può spostarlo fuori.",
+  "spaceFolderNeedsShare": "Spostare questo spazio cambierebbe chi può leggerlo. Può farlo solo chi può condividere lo spazio.",
+  "spaceFolderActionFailed": "Impossibile aggiornare la cartella.",
   "ideSourceControl": "Controllo del codice sorgente",
   "stagedChanges": "Modifiche in staging",
   "changes": "Modifiche",
@@ -4566,7 +4543,6 @@
   "deviceNeverSeen": "Mai connesso",
   "deviceAwaitingApproval": "In attesa di approvazione",
   "profileSectionLabel": "Profilo",
-  "profileSectionDescription": "Come appari al team e nella paternità dei commit git in questo spazio. I campi vuoti ereditano nome ed e-mail dell'account.",
   "displayNameLabel": "Nome visualizzato",
   "emailLabel": "E-mail",
   "gitAuthorNameLabel": "Nome autore git",
@@ -5295,7 +5271,6 @@
   "commitFailed": "Commit non riuscito",
   "moreCommitActions": "Altre azioni di commit",
   "sourceControl": "Controllo del codice",
-  "fixFindingTitle": "Correggi: {location}",
   "openInEditor": "Apri nell'editor",
   "regexTesterTitle": "Prova l'espressione regolare",
   "regexTesterHint": "Scrivi un esempio",
@@ -5312,7 +5287,6 @@
   "pushFailed": "Push non riuscito",
   "reviewFindings": "Risultati",
   "treeLabel": "Albero",
-  "toggleFileTree": "Mostra o nascondi l'albero dei file",
   "diffViewSettings": "Impostazioni vista diff",
   "splitViewLabel": "Affiancata",
   "unifiedViewLabel": "Unificata",
@@ -6515,7 +6489,6 @@
   "@chatStepInstallHint": {
     "description": "Hint for the install-the-app step"
   },
-  "aboutTitle": "Informazioni",
   "aboutAppVersion": "Versione dell'app",
   "aboutServerVersion": "Server connesso",
   "aboutRpcCatalog": "Catalogo RPC",
@@ -6633,7 +6606,6 @@
   "ssoScimTokenAbsent": "Nessun token: genera uno per attivare SCIM",
   "ssoScimTokenOnce": "Token SCIM (mostrato una volta)",
   "ssoSignInWith": "Accedi con {provider}",
-  "ssoProbeFailed": "Impossibile raggiungere quel server per il single sign-on",
   "ssoOpensBrowser": "Apre il browser per completare l'accesso",
   "ssoWaitingForBrowser": "In attesa che il browser completi l'accesso…",
   "ssoBrowserOpenFailed": "Impossibile aprire il browser per l'accesso single sign-on",
@@ -6736,7 +6708,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Correggi {count} rilievi",
+  "reviewArtifactFixAll": "Invia {count} rilievi all'agente",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -6745,7 +6717,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Correggi {count} selezionati",
+  "reviewArtifactFixSelected": "Invia {count} selezionati all'agente",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -6779,7 +6751,6 @@
   "failedToCreateWorkspace": "Creazione dello spazio di lavoro non riuscita: {error}",
   "committedRelative": "commit effettuato {relative}",
   "selectAgents": "Seleziona agenti",
-  "agentCountPlural": "{count, plural, =1{1 agente} other{{count} agenti}}",
   "newConversation": "Nuova conversazione",
   "untitledConversation": "Conversazione senza titolo",
   "conversationTitleOptionalHint": "Facoltativo: lascialo vuoto e il modello dei titoli la nomina automaticamente",
@@ -6793,7 +6764,6 @@
   "threadTabTitle": "Discussione: {title}",
   "threadReplyCount": "{count, plural, =1{1 risposta} other{{count} risposte}}",
   "threadLastReply": "Ultima risposta {time}",
-  "signInWithProvider": "Accedi con {provider}",
   "signInAgain": "Accedi di nuovo",
   "forgeSignInBannerTitle": "L'hosting del codice non è collegato in questo workspace",
   "forgeSignInBannerBody": "Un accesso è scaduto o è stato revocato, oppure questo workspace usa una propria GitHub App. Pull request, revisioni e sincronizzazione dei repository sono in pausa finché non accedi.",
@@ -6892,7 +6862,6 @@
   "ssoRoleMapGroupHint": "Nome del gruppo presso il tuo provider",
   "ssoRoleMapAdd": "Aggiungi mappatura",
   "ssoRoleMapEmpty": "Nessuna mappatura: tutti ricevono il ruolo predefinito.",
-  "ssoAdvancedSummary": "Scarto di orologio, accesso avviato dall’IdP, criterio di firma",
   "ssoClockSkewShortLabel": "Scarto di orologio",
   "ssoClockSkewDescription": "Secondi di tolleranza sui timestamp delle asserzioni. 90 va bene per quasi tutti i provider.",
   "ssoScimGenerate": "Genera token",
@@ -7278,10 +7247,6 @@
   "@spaceActions": {
     "description": "Accessible name for the space row overflow menu trigger"
   },
-  "conversationActions": "Azioni conversazione",
-  "@conversationActions": {
-    "description": "Accessible name for the conversation row overflow menu trigger"
-  },
   "editSpaceRepos": "Modifica repository",
   "@editSpaceRepos": {
     "description": "Edit a space's repository selection — sidebar row menu item"
@@ -7630,14 +7595,6 @@
   "rigClipboardAlwaysPasteDescription": "Invia gli appunti di questo dispositivo a qualsiasi ambiente senza chiedere.",
   "rigClipboardAlwaysCopyTitle": "Consenti sempre di copiare dagli ambienti",
   "rigClipboardAlwaysCopyDescription": "Inserisci contenuti degli appunti da qualsiasi ambiente su questo dispositivo senza chiedere.",
-  "imageDiffBefore": "Prima",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Dopo",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Affiancati",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -7692,12 +7649,10 @@
   "stackPartNameTitle": "Nome della parte",
   "stackPartNameHint": "es. migrazione",
   "stackPublish": "Pubblica lo stack",
-  "stackCurrentPart": "Attuale",
   "stackSwitchDirty": "Esegui il commit o annulla le modifiche prima di cambiare parte",
   "stackCutFailed": "Impossibile iniziare la parte successiva",
   "stackPublishFailed": "Impossibile pubblicare lo stack",
   "stackPublished": "Lo stack è stato pubblicato come bozze",
-  "stackOpenPullRequest": "Apri la pull request",
   "stackSection": "Stack",
   "mergeConflictsButton": "Conflitti",
   "mergeConflictsFileCount": "{count, plural, =1{1 file è in conflitto con {base}} other{{count} file sono in conflitto con {base}}}",
@@ -7801,8 +7756,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} ripetizioni",
   "skillEvalCoverageComplete": "Tutte le prove previste sono state osservate",
   "skillEvalCurrentHash": "Hash del pacchetto corrente: {hash}",
-  "skillEvalDisableUpdates": "Disattiva le valutazioni degli aggiornamenti",
-  "skillEvalEnableUpdates": "Attiva le valutazioni degli aggiornamenti",
   "skillEvalExport": "Copia JSON oscurato",
   "skillEvalFailed": "Non riuscita",
   "skillEvalForced": "Caricamento forzato vs assente",
@@ -7918,8 +7871,6 @@
   "focusModeRemaining": "{minutes} min rimanenti",
   "demoUnavailableEnvironments": "Gli ambienti eseguono processi reali sull'host, quindi la demo non ne ha.",
   "environmentChecksFailing": "Alcuni controlli non riescono sul server",
-  "environmentCliEndpoints": "Endpoint: {names}",
-  "environmentCliServices": "Servizi: {names}",
   "environmentCopied": "Copiato",
   "environmentCopyCommand": "Copia comando",
   "environmentCopyUrl": "Copia URL",
@@ -8180,7 +8131,6 @@
   "trayMenuOpen": "Apri Control Center",
   "trayMenuSettings": "Impostazioni…",
   "trayMenuQuit": "Esci da Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Apri Control Center per scegliere uno spazio di lavoro.",
   "trayPanelOpenApp": "Apri Control Center",
   "trayPanelSettings": "Impostazioni dell'app desktop",
@@ -9248,7 +9198,6 @@
   "raiseCapNewCap": "Nuovo limite in dollari",
   "raiseCapMustExceed": "Inserisci un valore superiore a {cap}.",
   "raiseCapConfirm": "Aumenta limite",
-  "goalsBackToList": "Tutti gli obiettivi",
   "goalPursuedBy": "Perseguito da {agent}",
   "goalOpenConversation": "Apri la conversazione",
   "goalStarted": "Avviato alle {time}",
@@ -9288,13 +9237,6 @@
   "goalPendingWakes": "Risvegli in attesa",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Questo obiettivo non esiste, oppure si trova in uno spazio che non puoi aprire.",
-  "goalsTitle": "Obiettivi",
-  "goalsSubtitle": "Il lavoro che un agente porta avanti finché non si soddisfa ciò che significa completato.",
-  "goalsEmpty": "Ancora nessun obiettivo",
-  "goalsEmptyHint": "Avviane uno con /goal in una conversazione.",
-  "goalsGroupReview": "In attesa di revisione",
-  "goalsGroupOpen": "Aperti",
-  "goalsGroupEnded": "Terminati",
   "scheduleStatusActive": "Attiva",
   "scheduleStatusPaused": "In pausa",
   "scheduleStatusEnded": "Terminata",
@@ -9389,7 +9331,6 @@
   "scheduleChainLeft": "{runs, plural, =1{1 esecuzione rimanente} other{{runs} esecuzioni rimanenti}} nella catena, che termina {time}",
   "scheduleFactCreated": "Creata",
   "scheduleSectionHistory": "Risvegli ed esecuzioni recenti",
-  "scheduleNoRuns": "Nessuna esecuzione ancora.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "In attesa di avvio",
   "scheduleRunRunning": "In esecuzione",
@@ -9469,7 +9410,6 @@
   "dispatchDigestHourHelp": "Alle {zone}, il fuso indicato sopra.",
   "dispatchDigestHourRange": "Da 0 a 23",
   "goalRecordCrumb": "Obiettivo",
-  "improvementRecordCrumb": "Proposta",
   "goalNodeNeedsAgent": "Scegli l'agente che persegue l'obiettivo.",
   "goalNodeNeedsObjective": "Scrivi l'obiettivo.",
   "goalNodeContractInvalid": "Il contratto ha un campo oltre il limite; non viene salvato finché non lo correggi.",
@@ -9637,9 +9577,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Fissati",
-  "documentsKindText": "Testo",
-  "documentsKindCanvas": "Lavagna",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -9647,13 +9584,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Condividi",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Condividi…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -9810,7 +9746,6 @@
   "documentRoleViewer": "Lettore",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -9876,5 +9811,44 @@
   "reviewSuggestedChange": "Modifica suggerita",
   "reviewFilters": "Filtri",
   "reviewClearFilters": "Cancella",
-  "reviewFindingReply": "Rispondi"
+  "reviewFindingReply": "Rispondi",
+  "settingsUserGeneral": "Generali",
+  "settingsUserGeneralDescription": "Il feed di notizie e il punto in cui si aprono i link esterni a Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Funzionalità da provare prima che siano complete. Ogni voce indica cosa succede al lavoro mentre è disattivata.",
+  "settingsLabsEmptyTitle": "Niente da provare al momento",
+  "settingsLabsEmptyDescription": "Qui compare una funzionalità ancora in test, con il proprio interruttore. Tutto ciò che è in questa versione è già attivo per tutti.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Manutenzione",
+  "settingsMaintenanceDescription": "Diagnostica e privacy, backup e la build su cui gira questo server.",
+  "settingsChangedCount": "{count} modificati",
+  "settingsRestoreDeviceDefaults": "Ripristina predefiniti del dispositivo",
+  "settingsRestoreDeviceDefaultsTitle": "Ripristinare i predefiniti del dispositivo?",
+  "settingsRestoreDeviceDefaultsConfirm": "Ripristina predefiniti",
+  "settingsRestoreDeviceDefaultsNothing": "Ogni impostazione qui è già sul valore predefinito.",
+  "settingsDiagnosticsRestoreMessage": "Il sandboxing torna attivo con il backend scelto automaticamente, il computer resta sveglio mentre gli agenti lavorano e il logging si disattiva. La segnalazione dei crash e la condivisione dei diff restano come impostate. Cambia solo questo dispositivo.",
+  "desktopRestoreDefaultsMessage": "L'icona nella barra di sistema torna visibile, chiudere la finestra mantiene l'app in esecuzione e l'avvio al login apre la finestra. Non cambia se l'app si avvia al login. Cambia solo questo dispositivo.",
+  "settingsDesktopAppOnly": "Disponibile nell'app desktop.",
+  "settingsAudioOutputNeedsLibmpv": "Installa libmpv su questo computer e riavvia l'app per scegliere dove riprodurre l'audio.",
+  "settingsUpdatesComeWithSite": "Il browser esegue la versione offerta da questo sito, quindi gli aggiornamenti arrivano quando il sito viene aggiornato.",
+  "newsfeedContentBlockingDesktopOnly": "Il blocco dei contenuti funziona nel lettore integrato dell'app desktop.",
+  "newsfeedFilterListsNeedBlocking": "Attiva il blocco di pubblicità e tracker per usare le liste di filtri.",
+  "newsfeedTrustedSitesNeedBlocking": "Attiva il blocco di pubblicità e tracker per scegliere i siti attendibili.",
+  "notificationsOffSoundReason": "Attiva le notifiche per scegliere un suono.",
+  "notificationsOffScheduleReason": "Attiva le notifiche per impostare quando arrivano.",
+  "notificationsOffEventsReason": "Attiva le notifiche per scegliere quali eventi generano una notifica.",
+  "notificationsMutedReposOfTotal": "{muted} su {total} silenziati",
+  "notificationsQuietHoursWindow": "Orari",
+  "notificationsQuietHoursWindowHint": "Inizio e fine, in formato 24 ore.",
+  "settingsMembersInviteAdminOnly": "Solo un admin del workspace può invitare membri.",
+  "accountPoolNeedsSecondAccount": "Aggiungi un secondo account per impostare la rotazione.",
+  "settingsCountOfTotalOn": "{count} su {total} attivi",
+  "settingsSandboxBackendNeedsSandboxing": "Attiva il sandboxing per scegliere un backend.",
+  "settingsPreviewSampleHeading": "Pull request pronta per la revisione",
+  "settingsPreviewSampleBody": "Due agenti hanno completato le modifiche e tutti i controlli sono passati.",
+  "settingsPreviewSampleCaption": "In attesa di un revisore",
+  "settingsSearchHint": "Cerca nelle impostazioni",
+  "settingsSearchNoResults": "Nessuna impostazione corrisponde a “{query}”.",
+  "settingsSearchClear": "Cancella ricerca"
 }

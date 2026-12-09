@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update_codec.dart';
 import 'package:cc_remote/app_connection.dart';
+import 'package:cc_remote/debug_log.dart';
 import 'package:cc_remote/l10n/remote_locales.dart';
 import 'package:cc_remote/live_turns.dart';
 import 'package:cc_remote/media_proxy.dart';
@@ -22,7 +23,10 @@ export 'package:cc_remote/live_turns.dart';
 /// supervisor + the stable [RemoteRpcClient] facade). Constructed once;
 /// [RemoteSession.start] is kicked off in `main`.
 final remoteSessionProvider = Provider<RemoteSession>((ref) {
-  final session = RemoteSession();
+  final session = RemoteSession(
+    openSupervisor: pairedSupervisor,
+    openResourceProxy: createLocalResourceProxy,
+  );
   ref.onDispose(session.dispose);
   return session;
 });
@@ -256,12 +260,20 @@ final phoneTurnRelayProvider = Provider.autoDispose
       if (client != null) {
         final sub = RemoteMessagingRepository(client)
             .watchSpaceTurns(spaceId, workspaceId: workspaceId)
-            .listen((frame) {
-              final event = spaceTurnEventFromWire(frame);
-              if (event != null) {
-                relay.applyEvent(event);
-              }
-            }, onError: (Object _, StackTrace _) {});
+            .listen(
+              (frame) {
+                final event = spaceTurnEventFromWire(frame);
+                if (event != null) {
+                  relay.applyEvent(event);
+                }
+              },
+              onError: (Object e, StackTrace s) => rlog(
+                'turns',
+                'relay for $spaceId failed',
+                error: e,
+                stack: s,
+              ),
+            );
         ref.onDispose(() {
           unawaited(sub.cancel());
         });

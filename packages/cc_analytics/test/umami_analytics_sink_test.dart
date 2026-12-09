@@ -85,6 +85,27 @@ void main() {
     expect(sink.queued, 0);
   });
 
+  test('a cache token that is not a header value is not echoed', () async {
+    final requests = <http.Request>[];
+    final sink =
+        UmamiAnalyticsSink(
+            host: Uri.parse('https://analytics.example/'),
+            websiteId: 'site',
+            client: MockClient((request) async {
+              requests.add(request);
+              return http.Response(
+                jsonEncode({'cache': 'tok\r\nx-injected: 1'}),
+                200,
+              );
+            }),
+          )
+          ..record(_event('a'))
+          ..record(_event('b'));
+    await sink.flush();
+    expect(requests, hasLength(2));
+    expect(requests.last.headers.containsKey('x-umami-cache'), isFalse);
+  });
+
   test('keeps a record across a transient failure, drops a 4xx', () async {
     var calls = 0;
     final sink = UmamiAnalyticsSink(

@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "حساب گوگل را وصل کنید تا رویدادها به این فضا همگام شوند. این تقویم‌ها اینجا مال شماست.",
   "calendarSyncNow": "همگام‌سازی اکنون",
   "calendarNoWorkspace": "یک فضای کاری انتخاب کنید تا تقویمش را ببینید",
-  "calendarConnectError": "اتصال Google Calendar ممکن نشد",
   "notificationMeetingStartsSoon": "جلسه به‌زودی شروع می‌شود",
   "notifyMeetingStartsSoon": "وقتی جلسه‌ای در تقویم نزدیک شروع است",
   "notificationCalendarAuthExpiredTitle": "تقویم قطع شد",
@@ -747,7 +746,6 @@
   },
   "summary": "خلاصه",
   "kbMove": "جابه‌جایی",
-  "kbTabs": "زبانه‌ها",
   "kbSearch": "جستجو",
   "kbViewed": "دیده‌شده",
   "kbCollapse": "جمع کردن",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "صفحهٔ قبلی",
   "activityNextPage": "صفحهٔ بعدی",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "پاک کردن فیلتر",
   "activityFilterIp": "IP ⁨{ip}⁩",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "افزودن فضای کاری…",
   "added": "افزوده شد",
   "addingEllipsis": "در حال افزودن…",
-  "advancedLabel": "پیشرفته",
   "agent": "عامل",
   "conversationCount": "{count, plural, =1{1 گفتگو} other{{count} گفتگو}}",
   "agentCount": "{count, plural, =1{1 عامل} other{{count} عامل‌ها}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "ورودی صدا",
   "audioOutput": "خروجی صدا",
   "authenticationToken": "توکن احراز هویت",
-  "authoredByLabel": "توسط: ⁨{role}⁩",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "خودکار (پیشنهادی)",
   "available": "در دسترس",
-  "awaitingYourReview": "در انتظار بازبینی شما",
   "back": "بازگشت",
   "backLabel": "بازگشت",
   "backend": "بک‌اند",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "پیش از افزودن مخزن، یک فضای کاری ایجاد یا انتخاب کنید.",
   "createPullRequest": "ایجاد pull request",
   "createdByMe": "ایجادشده توسط من",
-  "createdLabel": "ایجادشده: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "مشارکت‌کنندگان فعلی",
   "customSystemPrompt": "پرامپت سیستم سفارشی برای این عامل…",
   "daysAgo": "{count, plural, =1{1 روز پیش} other{{count} روز پیش}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "ناموفق",
-  "failedToDispatch": "اعزام ناموفق: ⁨{error}⁩",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "بارگذاری ناموفق بود",
   "failedToLoadAgents": "بارگذاری عامل‌ها ناموفق: ⁨{error}⁩",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "خنثی",
   "newCommitsPushed": "کامیت‌های جدید پوش شد — برای بارگذاری دوبارهٔ دیف کلیک کنید",
-  "newFact": "واقعیت جدید",
-  "newPolicy": "سیاست جدید",
   "newsfeed": "خوراک خبری",
   "newsfeedLabel": "خوراک خبری",
   "newsfeedSettingsDescription": "خوراک‌های اشتراک‌شده و ترجیحات خواننده را مدیریت کنید.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "درخواست تغییرات",
   "requested": "درخواست‌شده",
   "requestedChanges": "تغییرات درخواست‌شده",
-  "requiredRoleLabel": "نقش لازم: ⁨{role}⁩",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "نقش لازم (اختیاری)",
   "requirements": "الزامات",
   "reset": "بازنشانی",
@@ -2782,15 +2739,6 @@
   "send": "ارسال",
   "sendFirstMessage": "اولین پیام را بفرستید",
   "sendMessage": "ارسال پیام",
-  "sentFindingsToAgent": "{count} یافته به عامل فرستاده شد.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "مالک GitHub و نام مخزن را برای ⁨{name}⁩ تنظیم کنید. برای حل ارجاع‌های PR و ایشو مثل ⁨#123⁩ در محتوای Markdown استفاده می‌شود.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "زبان",
   "settingsLanguageDescription": "زبان برنامه را انتخاب کنید.",
   "showNativeNotifications": "اعلان‌های سیستم را برای رویدادها نشان بده.",
-  "showSuperseded": "نمایش منسوخ‌شده‌ها",
   "signedIn": "وارد شده‌اید.",
   "signedInAs": "وارد شده به‌عنوان ⁨{username}⁩.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "واقعیت‌های منبع:",
   "splitDiff": "دیف شکافته (کنار هم)",
   "startLabel": "شروع",
   "startOnAppLaunch": "شروع هنگام راه‌اندازی برنامه",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "تیکت",
   "titleLabel": "عنوان",
   "todayLabel": "امروز",
-  "toggleTheme": "تغییر تم",
   "topic": "موضوع",
   "topicHint": "مثلاً پشتهٔ فنی، نظام طراحی",
   "totalRuns": "کل اجراها",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "شروع‌شده",
   "pipelineStepFinished": "تمام‌شده",
   "pipelineStepDurationLabel": "مدت",
-  "pipelineStepViewConversation": "نمایش گفتگو",
   "pipelineStepError": "خطا",
   "pipelineStepInput": "ورودی",
   "pipelineStepOutput": "خروجی",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "گرهی از کتابخانه بکشید تا شروع کنید.",
   "pipelineWhenThisHappens": "وقتی این رخ می‌دهد",
   "pipelineDoThis": "این کار را بکن",
-  "pipelineAddStep": "افزودن گام",
   "pipelineTidyUp": "مرتب‌سازی چیدمان",
   "pipelineEditorHint": "گام‌ها را بکشید تا بچینید · دستگیره‌ای بکشید تا وصل کنید",
   "pipelineRemoveConnection": "برداشتن اتصال",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "خاموش",
   "pipelineInputTypeRepo": "مخزن",
   "pipelineRunNoRepos": "هنوز مخزنی در این فضای کاری نیست.",
-  "ticketingApiKey": "کلید API تیکتینگ",
   "ticketingProvider": "ارائه‌دهندهٔ تیکتینگ",
   "connectGitHubAndTicketing": "یک میزبان کد وصل کنید تا Control Center بتواند pull requestها، ایشوها و بازبینی‌ها را بخواند. اختیاری یک ارائه‌دهندهٔ تیکتینگ وصل کنید. اعتبارنامه‌ها نزد سرور شماست، نه این ماشین.",
   "triggerEventTicketAssigned": "تیکت تخصیص یافت",
@@ -3830,7 +3772,6 @@
   "assignTo": "تخصیص به…",
   "sectionMembers": "اعضا",
   "sectionAgents": "عامل‌ها",
-  "sidebarGroupWorkspace": "فضای کاری",
   "notificationsTitle": "اعلان‌ها",
   "notificationsTooltip": "اعلان‌ها",
   "notificationsEmpty": "همه را دیده‌اید",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "ناموفق",
   "goalRunStatusCancelled": "لغوشده",
   "goalRunStatusBudgetExhausted": "بودجه تمام شد",
-  "goalRunProgress": "اجرای {run} از {max} · {cost} از {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "اجرای {run} · {cost} از {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "موعد {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "مکث هدف",
   "goalRunResume": "ازسرگیری هدف",
   "goalRunResumeRaise": "ازسرگیری · سقف تا ⁨{cap}⁩",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "تغییر وضعیت نوار کناری",
   "ideNewTab": "باز کردن ویرایشگر",
   "ideNewTabMenu": "زبانهٔ جدید",
-  "ideReviewCode": "بازبینی کد",
   "ideReviewCodeInRepo": "بازبینی کد (⁨{repo}⁩)",
   "ideRevertConfirmTitle": "بازگردانی تغییرات",
   "ideRevertUntracked": "فایل‌های ردیابی‌نشده قابل بازگردانی نیستند",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "حذف پوشه و فضاها",
   "keepSpacesInFolder": "در غیر این صورت، فضاها خارج از پوشه باقی می‌مانند.",
   "noSpaceFoldersYet": "هنوز پوشه‌ای وجود ندارد",
+  "spaceFolderPin": "سنجاق کردن پوشه",
+  "spaceFolderUnpin": "برداشتن سنجاق پوشه",
+  "spaceFolderCustomize": "سفارشی‌سازی…",
+  "spaceFolderCustomizeTitle": "سفارشی‌سازی پوشه",
+  "spaceFolderIconKindIcon": "نماد",
+  "spaceFolderIconKindEmoji": "ایموجی",
+  "spaceFolderIconKindMonogram": "مونوگرام",
+  "spaceFolderEmojiHint": "تایپ یا چسباندن یک ایموجی",
+  "spaceFolderMonogramHint": "یک تا سه حرف",
+  "spaceFolderRemoveIcon": "حذف نماد",
+  "spaceFolderNoIconsMatch": "نمادی پیدا نشد",
+  "spaceFolderColor": "رنگ",
+  "spaceFolderColorNeutral": "پیش‌فرض",
+  "spaceFolderColorRed": "قرمز",
+  "spaceFolderColorOrange": "نارنجی",
+  "spaceFolderColorAmber": "کهربایی",
+  "spaceFolderColorGreen": "سبز",
+  "spaceFolderColorTeal": "سبز‌آبی",
+  "spaceFolderColorBlue": "آبی",
+  "spaceFolderColorPurple": "بنفش",
+  "spaceFolderColorPink": "صورتی",
+  "spaceFolderPinnedTooltip": "سنجاق‌شده",
+  "spaceFolderSharedTooltip": "به‌اشتراک‌گذاشته‌شده",
+  "spaceFolderShareTitle": "اشتراک‌گذاری «{name}»",
+  "spaceFolderShareSubtitle": "تا وقتی به اشتراک نگذاشته‌اید خصوصی است. افرادی که با آنها به اشتراک می‌گذارید می‌توانند فضاهای داخل آن را، تا جایی که دسترسی‌شان به مخزن‌ها اجازه می‌دهد، باز کنند.",
+  "spaceFolderShareWorkspaceDesc": "همه در این فضای کاری این پوشه را می‌بینند",
+  "spaceFolderShareAddPerson": "افزودن فرد",
+  "spaceFolderShareRole": "نقش",
+  "sidebarMoveUp": "انتقال به بالا",
+  "sidebarMoveDown": "انتقال به پایین",
+  "spaceSortTooltip": "مرتب‌سازی فضاها",
+  "spaceSortSection": "مرتب‌سازی بر اساس",
+  "spaceSortLastUserMessage": "آخرین پیام کاربر",
+  "spaceSortCreatedAt": "تاریخ ایجاد",
+  "spaceSortManual": "دستی",
+  "spaceFolderDenied": "شما نمی‌توانید این پوشه را تغییر دهید.",
+  "spaceFolderLocked": "فقط کسی که می‌تواند این پوشه را ویرایش کند یا فضا را به اشتراک بگذارد، می‌تواند آن را از پوشه خارج کند.",
+  "spaceFolderNeedsShare": "انتقال این فضا تغییر می‌دهد که چه کسی می‌تواند آن را بخواند. فقط کسی که می‌تواند فضا را به اشتراک بگذارد، می‌تواند این کار را انجام دهد.",
+  "spaceFolderActionFailed": "به‌روزرسانی پوشه انجام نشد.",
   "ideSourceControl": "کنترل منبع",
   "stagedChanges": "تغییرات مرحله‌بندی‌شده",
   "changes": "تغییرات",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "هرگز متصل نشده",
   "deviceAwaitingApproval": "در انتظار تأیید",
   "profileSectionLabel": "نمایه",
-  "profileSectionDescription": "چگونه در این فضا برای تیم و نویسندگی commit گیت دیده می‌شوید. فیلدهای خالی نام و ایمیل حساب را به ارث می‌برند.",
   "displayNameLabel": "نام نمایشی",
   "emailLabel": "ایمیل",
   "gitAuthorNameLabel": "نام نویسندهٔ Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "کامیت ناموفق",
   "moreCommitActions": "کنش‌های بیشتر کامیت",
   "sourceControl": "کنترل منبع",
-  "fixFindingTitle": "رفع: ⁨{location}⁩",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "باز کردن در ویرایشگر",
   "regexTesterTitle": "آزمایش عبارت منظم",
   "regexTesterHint": "یک نمونه بنویسید",
@@ -6111,7 +6039,6 @@
   "pushFailed": "پوش ناموفق",
   "reviewFindings": "یافته‌ها",
   "treeLabel": "درخت",
-  "toggleFileTree": "نمایش یا پنهان کردن درخت فایل",
   "diffViewSettings": "تنظیمات نمای دیف",
   "splitViewLabel": "شکافته",
   "unifiedViewLabel": "یکپارچه",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "⁨Basic information⁩ ← توکن‌های سطح برنامه، با محدودهٔ ⁨connections:write⁩.",
   "chatStepInstallHint": "⁨Install app⁩ ← توکن OAuth کاربر ربات را کپی کنید.",
-  "aboutTitle": "درباره",
   "aboutAppVersion": "نسخهٔ برنامه",
   "aboutServerVersion": "سرور متصل",
   "aboutRpcCatalog": "کاتالوگ RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "دسترسی به آن سرور برای ورود یکپارچه ممکن نشد",
   "ssoOpensBrowser": "مرورگر را برای اتمام ورود باز می‌کند",
   "ssoWaitingForBrowser": "منتظر اتمام ورود در مرورگر…",
   "ssoBrowserOpenFailed": "باز کردن مرورگر برای ورود یکپارچه ممکن نشد",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "رفع {count} یافته",
+  "reviewArtifactFixAll": "ارسال {count} یافته به عامل",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "رفع {count} انتخاب‌شده",
+  "reviewArtifactFixSelected": "ارسال {count} انتخاب‌شده به عامل",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "انتخاب عامل‌ها",
-  "agentCountPlural": "{count, plural, =1{1 عامل} other{{count} عامل}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "گفتگوی جدید",
   "untitledConversation": "گفتگوی بدون عنوان",
   "conversationTitleOptionalHint": "اختیاری — خالی بگذارید تا مدل عنوان خودش نام‌گذاری کند",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "ورود با ⁨{provider}⁩",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "نام گروه از ارائه‌دهندهٔ شما",
   "ssoRoleMapAdd": "افزودن نگاشت",
   "ssoRoleMapEmpty": "بدون نگاشت — همه نقش پیش‌فرض می‌گیرند.",
-  "ssoAdvancedSummary": "انحراف ساعت، ورود آغازشده از IdP، سیاست امضا",
   "ssoClockSkewShortLabel": "انحراف ساعت",
   "ssoClockSkewDescription": "ثانیهٔ تحمل روی برچسب زمانی assertion. 90 برای بیشتر ارائه‌دهندگان مناسب است.",
   "ssoScimGenerate": "تولید توکن",
@@ -8052,7 +7958,6 @@
   "renameSpace": "تغییر نام فضا",
   "renameConversation": "تغییر نام گفتگو",
   "spaceActions": "کنش‌های فضا",
-  "conversationActions": "کنش‌های گفتگو",
   "editSpaceRepos": "ویرایش مخزن‌ها",
   "editSpaceReposTitle": "مخزن‌های فضا",
   "editSpaceReposWarning": "افزودن مخزن آن را در این فضا checkout می‌کند؛ برداشتن یکی پوشه‌اش را حذف می‌کند.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "بریده‌دان این دستگاه را بدون پرسش به هر محیطی بفرستد.",
   "rigClipboardAlwaysCopyTitle": "همیشه کپی از محیط‌ها مجاز باشد",
   "rigClipboardAlwaysCopyDescription": "محتوای بریده‌دان را از هر محیطی بدون پرسش روی این دستگاه قرار دهد.",
-  "imageDiffBefore": "قبل",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "بعد",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "دو ستونه",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "نام بخش",
   "stackPartNameHint": "مثلاً migration",
   "stackPublish": "انتشار پشته",
-  "stackCurrentPart": "فعلی",
   "stackSwitchDirty": "پیش از جابه‌جایی بخش‌ها تغییرات را ثبت یا کنار بگذارید",
   "stackCutFailed": "بخش بعدی شروع نشد",
   "stackPublishFailed": "پشته منتشر نشد",
   "stackPublished": "پشته به‌صورت پیش‌نویس منتشر شد",
-  "stackOpenPullRequest": "باز کردن پول‌ریکوئست",
   "stackSection": "پشته",
   "mergeConflictsButton": "تعارض‌ها",
   "mergeConflictsFileCount": "{count, plural, =1{۱ فایل با {base} تعارض دارد} other{{count} فایل با {base} تعارض دارند}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} تکرار",
   "skillEvalCoverageComplete": "همهٔ آزمون‌های برنامه‌ریزی‌شده مشاهده شدند",
   "skillEvalCurrentHash": "هش بستهٔ فعلی: {hash}",
-  "skillEvalDisableUpdates": "غیرفعال‌کردن ارزیابی به‌روزرسانی‌ها",
-  "skillEvalEnableUpdates": "فعال‌کردن ارزیابی به‌روزرسانی‌ها",
   "skillEvalExport": "کپی JSON با اطلاعات پوشانده‌شده",
   "skillEvalFailed": "ناموفق",
   "skillEvalForced": "بارگذاری اجباری در برابر غیاب",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "{minutes} دقیقه مانده",
   "demoUnavailableEnvironments": "محیط‌ها فرایندهای واقعی را روی میزبان اجرا می‌کنند، بنابراین نسخهٔ نمایشی هیچ محیطی ندارد.",
   "environmentChecksFailing": "برخی بررسی‌ها روی سرور ناموفق هستند",
-  "environmentCliEndpoints": "نقاط پایانی: {names}",
-  "environmentCliServices": "سرویس‌ها: {names}",
   "environmentCopied": "کپی شد",
   "environmentCopyCommand": "کپی فرمان",
   "environmentCopyUrl": "کپی نشانی URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "باز کردن Control Center",
   "trayMenuSettings": "تنظیمات…",
   "trayMenuQuit": "خروج از Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "برای انتخاب فضای کاری، Control Center را باز کنید.",
   "trayPanelOpenApp": "باز کردن Control Center",
   "trayPanelSettings": "تنظیمات برنامهٔ دسکتاپ",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "سقف جدید به دلار",
   "raiseCapMustExceed": "بیشتر از {cap} وارد کنید.",
   "raiseCapConfirm": "افزایش سقف",
-  "goalsBackToList": "همه اهداف",
   "goalPursuedBy": "پیگیری‌شده توسط {agent}",
   "goalOpenConversation": "باز کردن گفتگو",
   "goalStarted": "شروع شد {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "بیدارباش‌های در انتظار",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "این هدف وجود ندارد، یا در فضایی است که شما نمی‌توانید بازش کنید.",
-  "goalsTitle": "اهداف",
-  "goalsSubtitle": "کاری که عامل تا برآورده شدن معنای انجام‌شدن ادامه می‌دهد.",
-  "goalsEmpty": "هنوز هدفی نیست",
-  "goalsEmptyHint": "در یک گفتگو با /goal یکی شروع کنید.",
-  "goalsGroupReview": "در انتظار بازبینی",
-  "goalsGroupOpen": "باز",
-  "goalsGroupEnded": "پایان‌یافته",
   "scheduleStatusActive": "فعال",
   "scheduleStatusPaused": "مکث‌شده",
   "scheduleStatusEnded": "پایان‌یافته",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{1 اجرای باقی‌مانده} other{{runs} اجرای باقی‌مانده}} در زنجیره، که در {time} پایان می‌یابد",
   "scheduleFactCreated": "ایجادشده",
   "scheduleSectionHistory": "بیدارباش‌ها و اجراهای اخیر",
-  "scheduleNoRuns": "هنوز اجرایی نیست.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "در انتظار شروع",
   "scheduleRunRunning": "در حال اجرا",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "در {zone}، منطقه زمانی بالا.",
   "dispatchDigestHourRange": "0 تا 23",
   "goalRecordCrumb": "هدف",
-  "improvementRecordCrumb": "پیشنهاد",
   "goalNodeNeedsAgent": "عاملی را که هدف را پیگیری می‌کند انتخاب کنید.",
   "goalNodeNeedsObjective": "هدف را بنویسید.",
   "goalNodeContractInvalid": "قرارداد یک فیلد بیشتر از حد مجاز دارد؛ تا رفع نشود ذخیره نمی‌شود.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "سنجاق‌شده",
-  "documentsKindText": "متن",
-  "documentsKindCanvas": "بوم",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "اشتراک‌گذاری",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "اشتراک‌گذاری…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "بیننده",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "تغییر پیشنهادی",
   "reviewFilters": "فیلترها",
   "reviewClearFilters": "پاک کردن",
-  "reviewFindingReply": "پاسخ"
+  "reviewFindingReply": "پاسخ",
+  "settingsUserGeneral": "عمومی",
+  "settingsUserGeneralDescription": "فید خبری شما و جایی که پیوندهای بیرون از Control Center باز می‌شوند.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "قابلیت‌هایی که پیش از تکمیل شدن می‌توانید امتحان کنید. هر کدام نشان می‌دهد وقتی خاموش است، کارتان چه می‌شود.",
+  "settingsLabsEmptyTitle": "فعلاً چیزی برای امتحان نیست",
+  "settingsLabsEmptyDescription": "قابلیتی که هنوز در حال آزمایش است، اینجا با کلید مخصوص خودش نشان داده می‌شود. هر چیزی که در این نسخه است از قبل برای همه روشن است.",
+  "settingsLabsStageAlpha": "آلفا",
+  "settingsLabsStageBeta": "بتا",
+  "settingsMaintenance": "نگهداری",
+  "settingsMaintenanceDescription": "تشخیص و حریم خصوصی، پشتیبان‌گیری و نسخه‌ای که این سرور اجرا می‌کند.",
+  "settingsChangedCount": "{count} تغییر",
+  "settingsRestoreDeviceDefaults": "بازگردانی پیش‌فرض‌های این دستگاه",
+  "settingsRestoreDeviceDefaultsTitle": "پیش‌فرض‌های این دستگاه بازگردانی شود؟",
+  "settingsRestoreDeviceDefaultsConfirm": "بازگردانی پیش‌فرض‌ها",
+  "settingsRestoreDeviceDefaultsNothing": "همه تنظیمات این بخش از قبل روی پیش‌فرض هستند.",
+  "settingsDiagnosticsRestoreMessage": "sandboxing با بک‌اند انتخاب‌شده به‌طور خودکار دوباره روشن می‌شود، رایانه هنگام اجرای عامل‌ها بیدار می‌ماند و ثبت وقایع خاموش می‌شود. گزارش خطاها و اشتراک‌گذاری diff مانند تنظیماتتان باقی می‌مانند. فقط این دستگاه تغییر می‌کند.",
+  "desktopRestoreDefaultsMessage": "نماد سینی سیستم دوباره نشان داده می‌شود، بستن پنجره برنامه را در حال اجرا نگه می‌دارد و اجرا هنگام ورود به سیستم، پنجره را باز می‌کند. اینکه برنامه هنگام ورود باز شود تغییر نمی‌کند. فقط این دستگاه تغییر می‌کند.",
+  "settingsDesktopAppOnly": "در برنامه دسکتاپ موجود است.",
+  "settingsAudioOutputNeedsLibmpv": "libmpv را روی این رایانه نصب کنید و برنامه را دوباره راه‌اندازی کنید تا محل پخش صدا را انتخاب کنید.",
+  "settingsUpdatesComeWithSite": "مرورگر نسخه‌ای را اجرا می‌کند که این سایت ارائه می‌دهد، بنابراین به‌روزرسانی‌ها وقتی سایت به‌روز شود می‌رسند.",
+  "newsfeedContentBlockingDesktopOnly": "مسدودسازی محتوا در خواننده داخلی برنامه دسکتاپ کار می‌کند.",
+  "newsfeedFilterListsNeedBlocking": "برای استفاده از فهرست‌های فیلتر، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.",
+  "newsfeedTrustedSitesNeedBlocking": "برای انتخاب سایت‌های مطمئن، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.",
+  "notificationsOffSoundReason": "برای انتخاب صدا، اعلان‌ها را روشن کنید.",
+  "notificationsOffScheduleReason": "برای تعیین زمان رسیدن اعلان‌ها، آن‌ها را روشن کنید.",
+  "notificationsOffEventsReason": "برای انتخاب رویدادهایی که اعلان می‌دهند، اعلان‌ها را روشن کنید.",
+  "notificationsMutedReposOfTotal": "{muted} از {total} بی‌صدا",
+  "notificationsQuietHoursWindow": "ساعت‌ها",
+  "notificationsQuietHoursWindowHint": "شروع و پایان، با قالب ۲۴ ساعته.",
+  "settingsMembersInviteAdminOnly": "فقط مدیر فضای کاری می‌تواند عضو دعوت کند.",
+  "accountPoolNeedsSecondAccount": "برای تنظیم چرخش، یک حساب دوم اضافه کنید.",
+  "settingsCountOfTotalOn": "{count} از {total} روشن",
+  "settingsSandboxBackendNeedsSandboxing": "برای انتخاب بک‌اند، sandboxing را روشن کنید.",
+  "settingsPreviewSampleHeading": "pull request آماده بررسی است",
+  "settingsPreviewSampleBody": "دو عامل تغییراتشان را تمام کردند و همه بررسی‌ها موفق بودند.",
+  "settingsPreviewSampleCaption": "در انتظار یک بازبین",
+  "settingsSearchHint": "جستجو در تنظیمات",
+  "settingsSearchNoResults": "هیچ تنظیمی با «{query}» مطابقت ندارد.",
+  "settingsSearchClear": "پاک کردن جستجو"
 }

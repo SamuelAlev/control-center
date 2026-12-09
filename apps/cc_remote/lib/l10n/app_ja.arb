@@ -125,7 +125,6 @@
   "agent": "エージェント",
   "attachFile": "ファイルを添付",
   "messageHint": "メッセージ",
-  "removeAttachment": "{name}を削除",
   "articlesLoadFailed": "記事を読み込めませんでした",
   "noArticles": "記事はありません",
   "articlesEmptyDescription": "フィードが更新されると、新しい記事がここに表示されます。",

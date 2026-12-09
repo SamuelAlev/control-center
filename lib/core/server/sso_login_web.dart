@@ -96,7 +96,8 @@ Future<SsoPairPayload?> startSsoLoginImpl({
     }
     final server = raw['server'];
     final envelope = raw['envelope'];
-    if (server != origin ||
+    if (server is! String ||
+        server != origin ||
         envelope is! Map ||
         _recipientServer != origin ||
         _recipientPrivateKey == null) {

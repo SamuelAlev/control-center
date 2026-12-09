@@ -25,7 +25,6 @@ class AgentDto {
     this.visibility = 'workspace',
     this.lifecycleStatus = 'active',
     this.budgetPolicyId,
-    this.runtimeProfileId,
     this.createdAt,
   });
 
@@ -53,7 +52,6 @@ class AgentDto {
     visibility: json['visibility'] as String? ?? 'workspace',
     lifecycleStatus: json['lifecycle_status'] as String? ?? 'active',
     budgetPolicyId: json['budget_policy_id'] as String?,
-    runtimeProfileId: json['runtime_profile_id'] as String?,
     createdAt: json['created_at'] as String?,
   );
 
@@ -80,7 +78,6 @@ class AgentDto {
   final String visibility;
   final String lifecycleStatus;
   final String? budgetPolicyId;
-  final String? runtimeProfileId;
 
   /// ISO-8601 creation timestamp, when the host includes it.
   final String? createdAt;
@@ -107,7 +104,6 @@ class AgentDto {
     'visibility': visibility,
     'lifecycle_status': lifecycleStatus,
     'budget_policy_id': ?budgetPolicyId,
-    'runtime_profile_id': ?runtimeProfileId,
     'created_at': ?createdAt,
   };
 }

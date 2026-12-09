@@ -52,7 +52,7 @@ void main() {
   );
 
   test(
-    'renders the walkthrough summary before findings',
+    'leads with the verdict and folds the walkthrough away',
     () {
       const walkthrough = ReviewWalkthroughSummary(
         headline: 'Adds token refresh',
@@ -72,69 +72,83 @@ void main() {
         walkthrough: walkthrough,
       );
 
-      expect(plan.body, contains('## Summary'));
+      // The headline is what the PR does; it reads in the open. The per-area
+      // narrative is a fold away, under the verdict.
+      expect(plan.body, startsWith('**⏸️ Hold** · 1 finding · 🟡 1 minor'));
       expect(plan.body, contains('Adds token refresh'));
+      expect(plan.body, contains('<summary>Walkthrough</summary>'));
       expect(plan.body, contains('**Auth flow**'));
       expect(plan.body, contains('- New refresh endpoint'));
       expect(plan.body, contains('**Risks**'));
       expect(plan.body, contains('- Refresh token is now long-lived'));
-      // Verdict banner still leads the body.
       expect(
-        plan.body.indexOf('## Verdict'),
-        lessThan(plan.body.indexOf('## Summary')),
+        plan.body.indexOf('Adds token refresh'),
+        lessThan(plan.body.indexOf('<summary>Walkthrough</summary>')),
       );
     },
   );
 
-  test('groups findings by file, most severe first', () {
+  test('does not list the findings it posts inline a second time', () {
     final plan = useCase.execute(
       findings: [
         _draft(
           filePath: 'lib/b.dart',
           line: 3,
           priority: ReviewNodePriority.p2,
+          content: 'Guard the empty list.',
         ),
         _draft(
           filePath: 'lib/a.dart',
           line: 1,
           priority: ReviewNodePriority.p1,
+          content: 'Close the stream.',
         ),
         _draft(
           filePath: 'lib/a.dart',
           line: 9,
           priority: ReviewNodePriority.p0,
+          content: 'Check the signature.',
         ),
       ],
       verdict: verdict,
     );
 
-    expect(plan.body, contains('## Findings by file (3)'));
-    expect(plan.body, contains('### `lib/a.dart`'));
-    expect(plan.body, contains('### `lib/b.dart`'));
-    final aSection = plan.body.substring(
-      plan.body.indexOf('### `lib/a.dart`'),
-      plan.body.indexOf('### `lib/b.dart`'),
-    );
-    // Severity names, not P-tags: the published review speaks one vocabulary.
-    // p0 renders as Critical, p1 as Major — and Critical must come first.
+    expect(plan.inlineComments, hasLength(3));
+    // The body counts them, in the severity words the comments are labelled
+    // with, and says where they are. It does not repeat them.
     expect(
-      aSection.indexOf('Critical'),
-      lessThan(aSection.indexOf('Major')),
+      plan.body,
+      startsWith(
+        '**⏸️ Hold** · 3 findings · 🔴 1 critical · 🟠 1 major · 🟡 1 minor',
+      ),
     );
+    expect(plan.body, contains('3 comments are posted inline on the diff.'));
+    expect(plan.body, isNot(contains('lib/a.dart')));
+    expect(plan.body, isNot(contains('Guard the empty list.')));
+    expect(plan.body, isNot(contains('P0')));
   });
 
-  test('unanchored findings stay in their own section, out of by-file', () {
+  test('a finding with no line is carried in the body, in full', () {
     final plan = useCase.execute(
       findings: [
         _draft(filePath: 'lib/a.dart', line: 1),
-        _draft(content: 'Repository-wide architecture note.'),
+        _draft(
+          content: 'Repository-wide architecture note.\n\nThe second paragraph.',
+          fixDiff: '- old\n+ new',
+        ),
       ],
       verdict: verdict,
     );
 
-    expect(plan.body, contains('## Findings not tied to a line (1)'));
+    expect(plan.inlineComments, hasLength(1));
+    expect(plan.body, contains('<summary>Outside the diff (1)</summary>'));
+    // The body is the only place this finding appears: all of it, not its
+    // first line.
     expect(plan.body, contains('Repository-wide architecture note.'));
-    expect(plan.body, contains('## Findings by file (2)'));
+    expect(plan.body, contains('The second paragraph.'));
+    expect(plan.body, contains('<summary>Proposed fix</summary>'));
+    // Never read back, so it carries no machine marker.
+    expect(plan.body, isNot(contains('cc-review:')));
   });
 
   test('inline comments are unaffected by the walkthrough', () {
@@ -265,37 +279,56 @@ void main() {
       ),
     ];
 
-    test('keeps demoted findings out of the inline comments', () {
-      // An inline comment is the most intrusive thing a review can do to a
-      // diff; the level decides what earns one.
+    test('a demoted finding with a line in the diff is still inline', () {
+      // Every finding that can be pinned to its line is: a reader should not
+      // have to open a fold in the summary to learn where a nit points. Its
+      // label says how little it weighs.
       final plan = useCase.execute(
         findings: drafts(),
         verdict: verdict,
         nitpickMessageIds: const {'nit'},
+      );
+      expect(plan.inlineComments, hasLength(2));
+      expect(plan.inlineComments.last.path, 'lib/b.dart');
+      expect(plan.inlineComments.last.body, contains('Trivial'));
+      expect(plan.body, isNot(contains('Nitpicks')));
+      expect(plan.body, contains('2 findings · 🟡 1 minor · 🔵 1 trivial'));
+      expect(plan.body, contains('2 comments are posted inline on the diff.'));
+    });
+
+    test('one matching an earlier dismissal stays collapsed in the body', () {
+      // Someone already said this kind of finding does not apply. It is
+      // reported once, quietly, and never pinned to their code again.
+      final plan = useCase.execute(
+        findings: drafts(),
+        verdict: verdict,
+        nitpickMessageIds: const {'nit'},
+        suppressedMessageIds: const {'nit'},
       );
       expect(plan.inlineComments, hasLength(1));
       expect(plan.inlineComments.single.path, 'lib/a.dart');
-    });
-
-    test('renders them in a collapsed, counted group in the body', () {
-      final plan = useCase.execute(
-        findings: drafts(),
-        verdict: verdict,
-        nitpickMessageIds: const {'nit'},
-      );
       expect(plan.body, contains('<summary>Nitpicks (1)</summary>'));
       // Published in full — demoted, not dropped.
       expect(plan.body, contains('Rename the local for clarity.'));
       expect(plan.body, contains('lib/b.dart:20'));
+      expect(plan.body, contains('1 comment is posted inline on the diff.'));
     });
 
-    test('demoted findings are excluded from the by-file listing', () {
+    test('a demoted finding with no line stays collapsed, not in the open', () {
       final plan = useCase.execute(
-        findings: drafts(),
+        findings: [
+          _draft(
+            messageId: 'nit',
+            content: 'Prefer one naming scheme.',
+            severity: ReviewFindingSeverity.trivial,
+          ),
+        ],
         verdict: verdict,
         nitpickMessageIds: const {'nit'},
       );
-      expect(plan.body, contains('Findings by file (1)'));
+      expect(plan.inlineComments, isEmpty);
+      expect(plan.body, contains('<summary>Nitpicks (1)</summary>'));
+      expect(plan.body, isNot(contains('Outside the diff')));
     });
 
     test('publishes everything inline when nothing is demoted', () {
@@ -342,8 +375,33 @@ void main() {
       expect(plan.body, contains('Auth flow'));
       expect(plan.body, contains('Refreshes the token before expiry.'));
       expect(plan.body, contains('Estimated review effort'));
+      expect(plan.body, contains('<summary>Walkthrough</summary>'));
       expect(plan.body, isNot(contains('| Area | Files | Summary |')));
       expect(plan.body, isNot(contains('lib/token.dart')));
+    });
+
+    test('skips a stored artifact announcement and bare area titles', () {
+      // What a review finalized from an artifact-publishing lead reviewer
+      // holds: the announcement as its headline, areas that only list files.
+      final plan = useCase.execute(
+        findings: [_draft(filePath: 'lib/a.dart', line: 3)],
+        verdict: verdict,
+        walkthrough: const ReviewWalkthroughSummary(
+          headline: 'Published an artifact: Review: PR #7 (3 blocks)',
+          effortScore: 5,
+          effortMinutes: 110,
+          areas: [
+            ReviewWalkthroughArea(
+              cohortKey: 'modules',
+              title: 'Modules',
+              files: ['lib/a.dart'],
+            ),
+          ],
+        ),
+      );
+      expect(plan.body, isNot(contains('Published an artifact')));
+      expect(plan.body, isNot(contains('Modules')));
+      expect(plan.body, isNot(contains('Walkthrough')));
     });
 
     test('a clean, shipping review is one line', () {
@@ -363,9 +421,7 @@ void main() {
           .where((l) => l.trim().isNotEmpty)
           .toList();
       expect(plan.body, contains('No issues found.'));
-      expect(plan.body, isNot(contains('Verdict')));
-      expect(plan.body, isNot(contains('Findings by file')));
-      expect(lines, hasLength(2)); // the line, and the attribution footer
+      expect(lines, hasLength(1));
     });
 
     test('a blocked review with no findings still explains itself', () {
@@ -376,12 +432,24 @@ void main() {
         verdict: const ReviewVerdict(
           overall: ReviewVerdictOverall.block,
           confidence: 0.9,
-          explanation: 'The API contract axis is failing.',
+          explanation: 'Ready to ship (P0=0, P1=0, P2=0, P3=0).',
           counts: {},
+          axisResults: [
+            ReviewAxisResult(
+              axis: ReviewAxis.apiContract,
+              verdict: ReviewAxisVerdict.fail,
+              findingsCount: 1,
+              gated: true,
+              confidence: 1,
+            ),
+          ],
         ),
       );
-      expect(plan.body, contains('Verdict'));
-      expect(plan.body, contains('The API contract axis is failing.'));
+      expect(plan.body, startsWith('**⛔ Block** · no findings'));
+      expect(plan.body, contains('A required check failed: `apiContract`.'));
+      // The stored explanation describes the findings alone and speaks the
+      // app's P-scale; over an escalated verdict it contradicts the verdict.
+      expect(plan.body, isNot(contains('Ready to ship')));
       expect(plan.body, isNot(contains('No issues found')));
     });
 
@@ -390,8 +458,9 @@ void main() {
         findings: [_draft(filePath: 'lib/b.dart', line: 2, messageId: 'nit')],
         verdict: verdict,
         nitpickMessageIds: const {'nit'},
+        suppressedMessageIds: const {'nit'},
       );
-      expect(plan.body, contains('Verdict'));
+      expect(plan.body, startsWith('**⏸️ Hold** · 1 finding'));
       expect(plan.body, contains('Nitpicks (1)'));
     });
   });
@@ -442,6 +511,93 @@ void main() {
     });
   });
 
+  group('code that moved since the review read it', () {
+    final anchors = DiffAnchorIndex.fromPatches({
+      'lib/a.dart': '@@ -8,2 +8,3 @@\n   keep();\n+  added();\n',
+      'lib/b.dart': '@@ -1,1 +1,2 @@\n   keep();\n+  added();\n',
+    });
+
+    test('a finding in a file changed since is listed without a line', () {
+      // Its line number was read at an older commit. Pinned to today's diff
+      // it lands on whatever sits there now, and a committable suggestion
+      // would replace the wrong lines.
+      final plan = useCase.execute(
+        findings: [
+          _draft(
+            filePath: 'lib/a.dart',
+            line: 9,
+            content: '**Moved one.**',
+            fixSuggestion: 'fixed();',
+          ),
+          _draft(filePath: 'lib/b.dart', line: 2, content: '**Steady one.**'),
+        ],
+        verdict: verdict,
+        anchors: anchors,
+        movedFiles: const {'lib/a.dart'},
+        reviewedSha: 'abcdef1234567890',
+      );
+      expect(plan.inlineComments.single.path, 'lib/b.dart');
+      expect(plan.body, contains('On code changed since this review read'));
+      expect(plan.body, contains('`abcdef1`'));
+      expect(plan.body, contains('Moved one.'));
+      expect(plan.body, isNot(contains('```suggestion')));
+    });
+  });
+
+  group('untrusted text inside fenced blocks', () {
+    test('a fence inside a proposed fix cannot close ours', () {
+      final plan = useCase.execute(
+        findings: [
+          _draft(
+            filePath: 'lib/a.dart',
+            line: 9,
+            fixDiff: '+ok\n```\n</details>\n# Injected heading\n```',
+          ),
+        ],
+        verdict: verdict,
+      );
+      final body = plan.inlineComments.single.body;
+      final fences = RegExp(r'^(`{3,})', multiLine: true)
+          .allMatches(body)
+          .map((m) => m.group(1)!.length)
+          .toList();
+      expect(fences.first, greaterThan(3));
+      expect(fences.last, fences.first);
+    });
+
+    test('the review body stays under the forge limit', () {
+      final plan = useCase.execute(
+        findings: [
+          for (var i = 0; i < 40; i++)
+            _draft(content: '**Finding $i.**\n\n${'x' * 6000}'),
+        ],
+        verdict: verdict,
+      );
+      expect(
+        plan.body.length,
+        lessThanOrEqualTo(BuildGitHubReviewUseCase.maxBodyChars),
+      );
+      expect(plan.body, contains('Finding 39.'));
+    });
+  });
+
+  group('event', () {
+    test('is a comment whatever the verdict', () {
+      for (final overall in ReviewVerdictOverall.values) {
+        final plan = useCase.execute(
+          findings: const [],
+          verdict: ReviewVerdict(
+            overall: overall,
+            confidence: 0.9,
+            explanation: '',
+            counts: const {},
+          ),
+        );
+        expect(plan.event, 'COMMENT');
+      }
+    });
+  });
+
   group('anchors verified against the current diff', () {
     // Publishing can happen long after the review ran. A comment on a line the
     // author has since rewritten is the most trust-destroying thing a reviewer
@@ -467,7 +623,8 @@ void main() {
       );
       expect(plan.inlineComments, isEmpty);
       // Moved, not dropped — it may still be true.
-      expect(plan.body, contains('Findings not tied to a line (1)'));
+      expect(plan.body, contains('Outside the diff (1)'));
+      expect(plan.body, contains('#### `lib/a.dart:400`'));
     });
 
     test('a finding on a file the PR never touched moves into the body', () {
@@ -477,7 +634,88 @@ void main() {
         anchors: anchors,
       );
       expect(plan.inlineComments, isEmpty);
-      expect(plan.body, contains('Findings not tied to a line (1)'));
+      expect(plan.body, contains('Outside the diff (1)'));
+    });
+
+    group('a span that reaches past its hunk', () {
+      // Two hunks, new-side lines 101-103 and 126-128, with a gap between.
+      final twoHunks = DiffAnchorIndex.fromPatches({
+        'lib/rows.dart':
+            '@@ -101,2 +101,3 @@\n   a();\n+  b();\n   c();\n'
+            '@@ -125,2 +126,3 @@\n   d();\n+  e();\n   f();\n',
+        'lib/other.dart': '@@ -1,1 +1,2 @@\n   x();\n+  y();\n',
+      });
+
+      test('is cut to the hunk, so GitHub takes the whole review', () {
+        // GitHub refuses a review when one comment starts on a line the diff
+        // does not carry, and every other comment loses its place with it.
+        final plan = useCase.execute(
+          findings: [
+            _draft(filePath: 'lib/rows.dart', line: 104, lineEnd: 128),
+            _draft(filePath: 'lib/other.dart', line: 2),
+          ],
+          verdict: verdict,
+          anchors: twoHunks,
+        );
+        expect(plan.inlineComments, hasLength(2));
+        final cut = plan.inlineComments.first;
+        expect(cut.startLine, 126);
+        expect(cut.line, 128);
+        expect(cut.body, contains('_Covers lines 104-128._'));
+      });
+
+      test('collapses to one line when only one is in the diff', () {
+        final plan = useCase.execute(
+          findings: [_draft(filePath: 'lib/rows.dart', line: 90, lineEnd: 101)],
+          verdict: verdict,
+          anchors: twoHunks,
+        );
+        final comment = plan.inlineComments.single;
+        expect(comment.line, 101);
+        expect(comment.startLine, isNull);
+        expect(comment.toJson().containsKey('start_line'), isFalse);
+      });
+
+      test('keeps its replacement, but not as a committable suggestion', () {
+        // GitHub would apply the suggestion to the lines the comment sits on,
+        // which are no longer the lines it was written to replace.
+        final plan = useCase.execute(
+          findings: [
+            _draft(
+              filePath: 'lib/rows.dart',
+              line: 99,
+              lineEnd: 102,
+              fixSuggestion: 'replaced();',
+            ),
+          ],
+          verdict: verdict,
+          anchors: twoHunks,
+        );
+        final body = plan.inlineComments.single.body;
+        expect(body, isNot(contains('```suggestion')));
+        expect(body, contains('<summary>Replacement for lines 99-102</summary>'));
+        expect(body, contains('replaced();'));
+      });
+
+      test('a span inside one hunk is left exactly as filed', () {
+        final plan = useCase.execute(
+          findings: [
+            _draft(
+              filePath: 'lib/rows.dart',
+              line: 101,
+              lineEnd: 103,
+              fixSuggestion: 'replaced();',
+            ),
+          ],
+          verdict: verdict,
+          anchors: twoHunks,
+        );
+        final comment = plan.inlineComments.single;
+        expect(comment.startLine, 101);
+        expect(comment.line, 103);
+        expect(comment.body, contains('```suggestion'));
+        expect(comment.body, isNot(contains('Covers')));
+      });
     });
 
     test('everything posts inline when the diff could not be read', () {
@@ -520,6 +758,56 @@ void main() {
       );
 
       expect(plan.inlineComments, isEmpty);
+    });
+
+    test('a fingerprint survives a path with spaces, an @ and a mention '
+        'guard', () {
+      final finding = _draft(
+        filePath: 'packages/@scope/my lib/a.dart',
+        line: 3,
+        content: '**Validate token expiry.**',
+      );
+      final fp = useCase.fingerprintOf(finding);
+      final body = useCase.execute(
+        findings: [finding],
+        verdict: verdict,
+      ).inlineComments.single.body;
+      expect(parseReviewCommentFingerprint(body), fp);
+      // What the mention guard does to a bot comment on its way out.
+      final guarded = body.replaceAll('@', '@\u200B');
+      expect(parseReviewCommentFingerprint(guarded), fp);
+    });
+
+    test('a finding with no line that was already posted is not repeated', () {
+      final finding = _draft(content: '**Design concern across the module.**');
+      final plan = useCase.execute(
+        findings: [finding],
+        verdict: verdict,
+        alreadyPublishedFingerprints: {useCase.fingerprintOf(finding)},
+      );
+      expect(plan.carriesNewFindings, isFalse);
+      expect(plan.body, isNot(contains('Design concern across the module')));
+    });
+
+    test('a body finding counts as something new to post', () {
+      final plan = useCase.execute(
+        findings: [_draft(content: '**Design concern across the module.**')],
+        verdict: verdict,
+      );
+      expect(plan.inlineComments, isEmpty);
+      expect(plan.carriesNewFindings, isTrue);
+    });
+
+    test('the single-finding comment carries the same marker', () {
+      final finding = _draft(
+        filePath: 'lib/auth.dart',
+        line: 14,
+        content: '**Validate token expiry.**',
+      );
+      expect(
+        parseReviewCommentFingerprint(useCase.renderInlineComment(finding)),
+        useCase.fingerprintOf(finding),
+      );
     });
 
     test('buildLivingSummaryBody includes marker, axes, resolved count and mermaid diagram', () {

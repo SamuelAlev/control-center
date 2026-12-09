@@ -28,7 +28,8 @@ final pendingQuestionsProvider = StreamProvider<List<PendingQuestion>>((ref) {
       .map(
         (frame) => [
           for (final row
-              in (frame['questions'] as List? ?? const []).whereType<Map>())
+              in (frame['questions'] as List? ?? const [])
+                  .whereType<Map<Object?, Object?>>())
             PendingQuestion(
               MessageDto.fromJson({
                 ...row.cast<String, dynamic>(),

@@ -107,7 +107,14 @@ class _FakeMessagingRepository implements MessagingRepository {
     String workspaceId,
     String spaceId, {
     String? conversationId,
-  }) async => _messages[spaceId] ?? [];
+  }) async => conversationId == null
+      ? _messages[spaceId] ?? []
+      // As stored: a named conversation is read by its id alone.
+      : [
+          for (final rows in _messages.values)
+            for (final m in rows)
+              if (m.conversationId == conversationId) m,
+        ];
 
   @override
   Stream<List<Space>> watchSpaces() => Stream.value([]);
@@ -234,10 +241,15 @@ class _FakeMessagingRepository implements MessagingRepository {
   ) async {}
 
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) async => [];
+    List<String> ids,
+  ) async => const [];
 
   /// The tree is not exercised by this fake — a branch it silently accepted
   /// would be a pointer move nothing could observe, so it refuses instead.
@@ -369,6 +381,85 @@ void main() {
             as Map<String, dynamic>)['sender_id'],
         'agent-1',
       );
+    });
+
+    group('which conversation', () {
+      Message said(String id, String conversationId, {String space = 'ch-1'}) =>
+          Message(
+            id: id,
+            spaceId: space,
+            conversationId: conversationId,
+            senderId: 'user-1',
+            senderType: SenderType.user,
+            content: id,
+            messageType: MessageType.text,
+            createdAt: DateTime(2026, 1, 1),
+          );
+
+      Future<List<String>> ids(Map<String, dynamic> arguments) async {
+        final result = await tool.call({
+          'workspace_id': 'ws-1',
+          'space_id': 'ch-1',
+          ...arguments,
+        });
+        final data =
+            jsonDecode(result.content.first.text) as Map<String, dynamic>;
+        return [
+          for (final m in data['messages'] as List<dynamic>)
+            (m as Map<String, dynamic>)['id'] as String,
+        ];
+      }
+
+      test("the calling run's own, when it is in this space", () async {
+        repository.setMessages('ch-1', [
+          said('standing-1', 'conv-standing'),
+          said('own-1', 'conv-run'),
+        ]);
+
+        expect(await ids({McpCallScope.callerConversationKey: 'conv-run'}), [
+          'own-1',
+        ]);
+      });
+
+      test('the one named, over the caller\'s own', () async {
+        repository.setMessages('ch-1', [
+          said('standing-1', 'conv-standing'),
+          said('own-1', 'conv-run'),
+        ]);
+
+        expect(
+          await ids({
+            'conversation_id': 'conv-standing',
+            McpCallScope.callerConversationKey: 'conv-run',
+          }),
+          ['standing-1'],
+        );
+      });
+
+      test(
+        'the space\'s standing one for a caller working elsewhere',
+        () async {
+          repository.setSpaces('ws-1', [
+            repository._space('ch-1', 'ws-1'),
+            repository._space('ch-3', 'ws-1'),
+          ]);
+          repository
+            ..setMessages('ch-1', [said('standing-1', 'conv-standing')])
+            ..setMessages('ch-3', [said('far-1', 'conv-run', space: 'ch-3')]);
+
+          expect(await ids({McpCallScope.callerConversationKey: 'conv-run'}), [
+            'standing-1',
+          ]);
+        },
+      );
+
+      test('never a named conversation of another space', () async {
+        repository
+          ..setMessages('ch-1', [said('standing-1', 'conv-standing')])
+          ..setMessages('ch-3', [said('far-1', 'conv-far', space: 'ch-3')]);
+
+        expect(await ids({'conversation_id': 'conv-far'}), isEmpty);
+      });
     });
 
     test('refuses a review space the run requester cannot see', () async {

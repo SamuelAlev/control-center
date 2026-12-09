@@ -211,14 +211,6 @@ class PrListFiltersNotifier extends Notifier<PrListFilters> {
   /// Builds the initial filter state (unfiltered).
   PrListFilters build() => defaultPrListFilters;
 
-  /// Toggles the "awaiting review" filter.
-  void toggleAwaitingReview() =>
-      state = state.copyWith(awaitingReview: !state.awaitingReview);
-
-  /// Toggles the "created by me" filter.
-  void toggleCreatedByMe() =>
-      state = state.copyWith(createdByMe: !state.createdByMe);
-
   /// Toggles the "reviewed by me" filter.
   void toggleReviewedByMe() =>
       state = state.copyWith(reviewedByMe: !state.reviewedByMe);

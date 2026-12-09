@@ -92,6 +92,8 @@ Future<StagedWorkspace> prepareStagedWorkspace({
   var db = _open(stagedPath, workspaceId);
   var closed = false;
   try {
+    final int held;
+    final List<WorkspaceRoute> routes;
     try {
       await db.customSelect('SELECT 1').get();
       // Unconditionally: a file already at the current version is exactly
@@ -116,19 +118,21 @@ Future<StagedWorkspace> prepareStagedWorkspace({
           'The file holds rows whose references point nowhere',
         );
       }
+      // Inside the refusal mapping too: the file is data, so a value of the
+      // wrong type in a row these read is a refusal, not a crash.
+      held = await _stripAuthority(
+        db,
+        workspaceId: workspaceId,
+        importedBy: importedBy,
+        sourceInstallId: meta.installId,
+        now: now,
+      );
+      routes = await routesOf(db, webhookSecrets);
     } on WorkspaceImportRefusedException {
       rethrow;
     } on Object catch (error) {
       throw _refusalOf(error);
     }
-    final held = await _stripAuthority(
-      db,
-      workspaceId: workspaceId,
-      importedBy: importedBy,
-      sourceInstallId: meta.installId,
-      now: now,
-    );
-    final routes = await routesOf(db, webhookSecrets);
     await db.rebuildFtsIndexes();
     await db.checkpoint();
     await db.close();

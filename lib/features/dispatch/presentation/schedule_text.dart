@@ -61,9 +61,6 @@ String? scheduleTriggerSentence(BuildContext context, WakeRuleView rule) {
   };
 }
 
-/// Whether [rule] is a watch (fires on an event, not on a clock).
-bool isWatchRule(WakeRuleView rule) => ruleTrigger(rule) is OnEvent;
-
 /// The fire times the server sent for [rule] (`next_fires`: a cron rule's
 /// next slots, computed with the server's zone rules) that are still ahead
 /// of [nowUtc].

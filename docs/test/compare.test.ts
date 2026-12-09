@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { cellLabel, columns, tools, vsTools, hasVsPage, trackedUrl } from '../src/data/compare.ts';
+import { cellLabel, columns, tools, vsTools, hasVsPage, isOpenSourceAlternativeTo, trackedUrl } from '../src/data/compare.ts';
 
 const byId = new Map(tools.map((t) => [t.id, t]));
 
@@ -93,5 +93,18 @@ describe('comparison data', () => {
     const ids = tools.map((t) => t.id);
     assert.equal(new Set(ids).size, ids.length, 'duplicate tool id');
     for (const id of ids) assert.match(id, /^[a-z0-9-]+$/, `id is not url-safe: ${id}`);
+  });
+});
+
+describe('open-source alternative pages', () => {
+  it('never calls Control Center an open-source alternative to a tool that is open source', () => {
+    for (const tool of tools) {
+      if (tool.openSourceAlternative) {
+        assert.equal(tool.cells.openSource, 'no', `${tool.name} is flagged openSourceAlternative but is not closed source`);
+        assert.ok(hasVsPage(tool), `${tool.name} has no vs-page to carry the claim`);
+      }
+    }
+    assert.equal(isOpenSourceAlternativeTo(tools.find((t) => t.id === 'conductor')!), true);
+    assert.equal(isOpenSourceAlternativeTo(tools.find((t) => t.id === 'orca')!), false);
   });
 });

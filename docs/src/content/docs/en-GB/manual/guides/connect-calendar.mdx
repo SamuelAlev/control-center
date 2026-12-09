@@ -2,7 +2,7 @@
 title: Connect a Google Calendar
 description: Connect Google Calendar to a workspace, manage multiple accounts and reconnect when a sign-in expires.
 slug: en-GB/manual/guides/connect-calendar
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 This guide shows you how to connect Google Calendar to a workspace. It's
@@ -58,10 +58,12 @@ every two minutes and writes the events into the workspace's database. Clients
 never talk to Google — they read what the server wrote.
 
 The sweep is incremental. The first pass per calendar fetches a rolling window
-(60 days back, 90 days ahead) and captures Google's sync token; later passes
+(90 days back, 90 days ahead) and captures Google's sync token; later passes
 present that token and receive only what changed, which is what makes a
 two-minute cadence affordable. The window is re-anchored with a full sync every
 24 hours and whenever Google invalidates the token.
+
+Only that window is stored. Once a day the server removes events outside it, except an event a recorded meeting is linked to. When you open a month outside the window, the server fetches it from Google for your own accounts, so older and later months still show; they just take a moment to appear.
 
 Credentials live server-side in `secrets.json` under the server's data
 directory, written owner-only (`0600`) — not in the OS keychain and never on a

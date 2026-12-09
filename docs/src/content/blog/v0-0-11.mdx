@@ -1,0 +1,55 @@
+---
+title: "The phone app grows up"
+description: "The phone app can now manage conversations, spaces, runs, plans, tickets, permissions and pull request discussions, and it sends background notifications. On desktop, agent runs wait for an expired Claude sign-in instead of failing, approved plans run reliably, and opening spaces is smoother."
+date: 2026-10-27
+version: "v0.0.11"
+tag: "Patch release"
+---
+## New
+
+- **Phone conversations.** Browse, create, rename, archive and restore conversations and threads, search and page through history, and copy links to a message. Text and attachment drafts are kept for each conversation, and failed uploads can be retried or removed.
+- **Phone runs and progress.** A Progress view shows the conversation goal, editable tasks, agent runs with cost and health, context usage and recent outputs. Stop, retry, pause and resume runs, and edit, reorder or steer queued messages.
+- **Phone spaces and work.** Create and manage spaces with their people, agents, linked repositories, base branch and mode. Create and edit tickets, discuss pull requests in inline review threads, review, approve, reject or stop plans, and start supervised goals within cost caps.
+- **Phone inbox and permissions.** Activity history with read state, plus inbox lanes for questions, approvals and credentials that block runs. See effective allow, ask and deny rules; workspace admins can edit rules, view history and verify the audit chain.
+- **Phone connections and notifications.** Connect personal forge and Linear accounts, and, as the server owner, model-provider keys. Background notifications have categories and a quiet mode, show only “Control Center” and open the inbox or space when tapped.
+- Pull request diffs on the phone are syntax-highlighted with the desktop themes. The highlighter loads only when you open the first diff.
+- When a Claude sign-in expires, the turn shows a sign-in notice instead of a raw error. A sign-in dialog lists each affected account with its status and a copyable `claude auth login` command.
+- On macOS, sandboxed agents can create SSH-signed commits, including with 1Password, when your global Git configuration signs with SSH. Signing happens on the host and only for the server owner’s runs.
+- A plan whose run failed can be approved again, which rebuilds the run from the plan.
+- Opening or switching to a chat tab places the cursor in the message box.
+
+## Improved
+
+- If a Claude sign-in expires partway through a turn, the run waits for you to sign in again and then continues. Retrying no longer replays the prompt and repeats the work.
+- Each step of an approved plan runs in its own conversation in the space.
+- Approving a pushing shell command also covers that run’s follow-up push check for 15 minutes, limited to the branches the command named; deny rules still apply. Push approvals can be remembered for a limited time when the destination branch is known, and a push to several branches lists every branch.
+- The desktop app decrypts server traffic in the background, so opening spaces and loading media no longer blocks the interface.
+- Code blocks in a language seen for the first time render plain for a moment instead of freezing the interface while highlighting loads.
+- Launching with a saved server opens straight into the main window. Switching servers keeps the window’s position, size and full-screen state.
+- Images an agent reads appear inline in the transcript and open in an editor tab beside the chat.
+- Transcript error rows show up to three lines, and stacks of linked pull requests start collapsed.
+- On the phone, all six tabs fit a 320 px screen in both reading directions, content stays above the on-screen keyboard, and the language setting is a single select that includes the system language.
+- Saving or removing model-provider keys, custom providers, model overrides and provider sign-ins now requires the server owner.
+- The notification feed only shows items for repositories and spaces you can access.
+- Updated the built-in code editor (code-server 4.143.1), speech recognition (sherpa-onnx 2.0) and the PDF viewer engine (PDFium 158).
+
+## Fixed
+
+- Sandboxed Claude Code accounts on macOS are no longer signed out about once a day when a token refresh was lost.
+- Approving a plan no longer leaves the space stuck in read-only plan mode, and its steps no longer fail with “no conversation to work in”.
+- Plan steps that wait on several earlier steps no longer run twice, plan summaries report failed steps, and plan drift detection works.
+- Replying to a pending plan stores the message once, keeps its attachments and refines the plan in that conversation.
+- A permission request appears only in the conversation that asked for it, opens that tab from the inbox and stays in the floating approval panel while the tab is in the background.
+- Remote connections no longer reconnect repeatedly under heavy update traffic.
+- On macOS, new main, setup and error windows no longer appear invisible or black at launch.
+- Opening a conversation with highlighted code no longer makes the sidebar stutter.
+- In multi-select dropdowns, Enter and Space toggle the highlighted row.
+- Dragging the focus, meeting or soundscape window moves that window instead of the main one.
+- Answers to agent questions are validated, the first answer wins, and the phone’s “Needs your input” ignores questions whose agent is no longer waiting.
+- Reopening a pairing link that matches the saved pairing reconnects without asking again.
+- New audit decisions are hashed at the timestamp precision SQLite stores, so a chain verifies immediately after it is written. Chains still report a break at the first decision written before this release; those hashes are not rewritten.
+- On the phone, notification permission is requested directly from the Enable button and never prompts again after being denied. Sent images load and open in a zoomable viewer with a retry option.
+
+## Platform notes
+
+The phone app is the installed web app (PWA). Background notifications use Web Push through FCM, Mozilla or Apple push services. Background decryption of server traffic applies to the desktop app; the web and phone apps still decrypt inline. Host-side SSH commit signing for sandboxed agents is macOS only. Building cc\_server from source now requires CMake on `PATH`.

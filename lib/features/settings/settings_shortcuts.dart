@@ -1,5 +1,6 @@
 import 'package:control_center/core/keybindings/keybinding_dispatcher.dart';
 import 'package:control_center/core/keybindings/keybinding_providers.dart';
+import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/settings/settings_nav.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/router/app_router.dart';
@@ -69,7 +70,10 @@ class _SettingsShortcutsState extends ConsumerState<SettingsShortcuts> {
       // sidebar but missing from the old hardcoded list, so J/K silently
       // skipped it.
       final routes = [
-        for (final entry in kAvailableSettingsNavItems)
+        for (final entry in settingsNavItemsShownTo(
+          isServerOwner: ref.read(isServerOwnerProvider),
+          isWorkspaceAdmin: ref.read(isWorkspaceAdminAnywhereProvider),
+        ))
           entry.route(workspaceId),
       ];
       // Match against the concrete (prefixed) current location.

@@ -100,7 +100,7 @@ void main() {
   const workspaceId = 'ws';
 
   setUp(() {
-    final db = createTestDatabase(workspaceId: workspaceId);
+    final db = createTestCacheDatabase(workspaceId: workspaceId);
     addTearDown(db.close);
     repoAccess = RepoAccessRegistry(cacheFor: (_) => db.cacheDao);
     dir = Directory.systemTemp.createTempSync('cc_github_clients_');

@@ -82,6 +82,62 @@ class _DomainTile extends k.KalenderEvent {
       );
 }
 
+/// What a tile draws from an event. `CalendarEvent.==` leaves out the RSVP and
+/// the calendar, and the tile shows both: an unanswered invitation is dashed,
+/// the fill is the calendar's colour. `movable` is the drag permission, which
+/// follows the calendar's write access and the attendee list.
+typedef _TileInputs = ({
+  String id,
+  String title,
+  DateTime start,
+  DateTime end,
+  bool allDay,
+  CalendarEventStatus status,
+  String accountId,
+  String calendarId,
+  String? response,
+  bool movable,
+});
+
+_TileInputs _tileInputs(
+  CalendarEvent e,
+  bool Function(CalendarEvent event)? canMove,
+) => (
+  id: e.id,
+  title: e.title,
+  start: e.startTime,
+  end: e.endTime,
+  allDay: e.isAllDay,
+  status: e.status,
+  accountId: e.accountId,
+  calendarId: e.calendarId,
+  response: e.myResponseStatus,
+  movable: canMove?.call(e) ?? false,
+);
+
+/// Whether [a] under [canA] and [b] under [canB] draw the same tiles, in the
+/// same order. The screen hands a fresh `canMove` closure on every rebuild, so
+/// its answers are compared, not its identity.
+bool _sameTiles(
+  List<CalendarEvent> a,
+  bool Function(CalendarEvent event)? canA,
+  List<CalendarEvent> b,
+  bool Function(CalendarEvent event)? canB,
+) {
+  if (identical(a, b) && identical(canA, canB)) {
+    return true;
+  }
+  if (a.length != b.length) {
+    return false;
+  }
+  for (var i = 0; i < a.length; i++) {
+    if (_tileInputs(a[i], canA) != _tileInputs(b[i], canB)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 /// Hosts the `kalender` month / week views, fed from our domain events and
 /// styled to the design system. With [onCreate] set, dragging across empty
 /// time draws a new event's span; with [onMove] set, the tiles [canMove]
@@ -228,6 +284,7 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
   @override
   void dispose() {
     _calendarController.dispose();
+    _eventsController.dispose();
     super.dispose();
   }
 
@@ -255,9 +312,15 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
         }
       });
     }
-    if (!identical(oldWidget.events, widget.events) ||
-        oldWidget.composing != widget.composing ||
-        (oldWidget.canMove == null) != (widget.canMove == null)) {
+    // The screen hands a fresh filtered list on every rebuild; compare what
+    // the tiles draw so only a real change rebuilds every tile.
+    if (!_sameTiles(
+          oldWidget.events,
+          oldWidget.canMove,
+          widget.events,
+          widget.canMove,
+        ) ||
+        oldWidget.composing != widget.composing) {
       _syncEvents();
     }
   }
@@ -297,15 +360,16 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
       start: days ? dayKey(start) : start,
       // kalender ends a day span on the last day's midnight or on the next;
       // either way Google wants the day after the last one.
-      end: days
-          ? dayKey(
-              end.subtract(const Duration(seconds: 1)),
-            ).add(const Duration(days: 1))
-          : end,
+      end: days ? _dayAfter(end.subtract(const Duration(seconds: 1))) : end,
       allDay: days,
       anchor: _createAnchor,
     );
   }
+
+  /// Midnight starting the day after [date]'s, by the calendar rather than 24
+  /// elapsed hours, so a span across a daylight-saving change ends at midnight.
+  DateTime _dayAfter(DateTime date) =>
+      DateTime(date.year, date.month, date.day + 1);
 
   /// The event behind kalender's [event], at the times kalender holds (a
   /// dragged or just-dropped tile has moved before the host confirms it), or

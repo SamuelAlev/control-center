@@ -2,7 +2,7 @@
 title: Use AI-powered review
 description: Run the pr_review pipeline on a PR, read the findings and verdict, then publish the review to GitHub.
 slug: en-GB/manual/guides/ai-review
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 This guide shows you how to have reviewer agents review a pull request and how to
@@ -25,7 +25,9 @@ Control Center starts the seeded `pr_review` pipeline and opens the PR's
 2. Fans out the reviewers for the workspace's review level — three by default
    (the seeded **qa**, **architect** and **engineer** agents, in parallel).
    There is no language or domain detection
-3. Has the lead (CEO) agent consolidate their findings into a walkthrough
+3. Has the lead (CEO) agent check every finding against the code — confirming
+   it, dismissing it or marking it fixed — and then consolidate what is left
+   into a walkthrough
 4. Finalises: sorts the findings into consensus buckets and computes the
    verdict. When the association reaches `awaiting approval`, **Publish to
    GitHub** appears on the Review tab
@@ -108,7 +110,14 @@ keeps the review in Control Center; it does not post to GitHub.
 1. On the **Review** tab, wait until **Publish to GitHub** appears
 2. Press **Publish to GitHub**
 
-Control Center sends **one** GitHub review. Findings already resolved or dismissed are skipped. The button includes every remaining open finding. (The MCP tool `publish_review_to_github` defaults to peer-confirmed findings only.) Those that carry a file and line anchor become inline comments; everything else folds into the summary body, each with a "— Control Center AI review" footer so the source is unambiguous. A **Block** verdict is submitted as `REQUEST_CHANGES`; **Hold** and **Ship** as `COMMENT`. A toast then reads **Published**.
+Control Center sends **one** GitHub review. Findings already resolved or dismissed
+are skipped. The button includes every remaining open finding. (The MCP tool
+`publish_review_to_github` defaults to peer-confirmed findings only.) Those
+that carry a file and line anchor become inline
+comments; everything else folds into the summary body, each with a
+"— Control Center AI review" footer so the source is unambiguous. Every
+verdict is submitted as `COMMENT`: the review never approves and never
+requests changes. A toast then reads **Published**.
 
 The review is the AI's, so it is posted by the Control Center bot, not by you, and it never approves: to approve the pull request, do it yourself from the PR page. The bot acts within what you can do on the repository and names you with a `**Control Center** (for @login):` prefix, and @-mentions in the findings are made inert so the post notifies no one. On the shared Control Center Connect app the review is submitted by Connect itself, which needs you to have push access to the repository.
 

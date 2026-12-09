@@ -162,10 +162,7 @@ class DapClient {
       case 'event':
         final name = message['event'];
         if (name is String && !_events.isClosed) {
-          _events.add((
-            event: name,
-            body: (message['body'] as Map?)?.cast<String, dynamic>() ?? const {},
-          ));
+          _events.add((event: name, body: _mapOf(message['body'])));
         }
       case 'response':
         final requestSeq = message['request_seq'];
@@ -177,13 +174,12 @@ class DapClient {
           return;
         }
         if (message['success'] == true) {
-          completer.complete(
-            (message['body'] as Map?)?.cast<String, dynamic>() ?? const {},
-          );
+          completer.complete(_mapOf(message['body']));
         } else {
+          final command = message['command'];
           completer.completeError(
             DapException(
-              message['command'] as String? ?? 'request',
+              command is String ? command : 'request',
               _errorText(message),
             ),
           );
@@ -194,14 +190,18 @@ class DapClient {
         if (command is String && seq is int && !_reverseRequests.isClosed) {
           _reverseRequests.add((
             command: command,
-            arguments:
-                (message['arguments'] as Map?)?.cast<String, dynamic>() ??
-                const {},
+            arguments: _mapOf(message['arguments']),
             seq: seq,
           ));
         }
     }
   }
+
+  /// [value] as a JSON object, or an empty one for anything else: the
+  /// adapter runs in the sandbox, so a field of the wrong shape is its
+  /// mistake to absorb, not a dispatch to abort.
+  static Map<String, dynamic> _mapOf(Object? value) =>
+      value is Map ? value.cast<String, dynamic>() : const {};
 
   /// The most specific text an adapter offers for a failure.
   ///

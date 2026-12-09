@@ -10,6 +10,16 @@ library;
 
 import 'package:cc_markdown/src/ast/nodes.dart';
 
+/// Scanning work done by the inline pass: emphasis opener candidates
+/// inspected, plus the code units walked by the bounded scans (entities,
+/// reference labels, autolink parens) and by the close-tag searches.
+///
+/// Only tests read it, to prove the pass stays linear in its input with a
+/// count rather than a clock. Reset it before the parse being measured. The
+/// parser files bump it, so it cannot be `@visibleForTesting`; it is not
+/// exported from the package barrel.
+int debugInlineScanSteps = 0;
+
 /// A delimiter run in the inline work list (an entry that is either this or a
 /// finished [CcInlineNode]).
 final class CcDelimiterRun {
@@ -105,19 +115,34 @@ CcDelimiterRun classifyDelimiterRun({
 /// via [flattenInlineItems] so partially-consumed runs keep their remaining
 /// literal characters.
 void processEmphasis(List<Object> items, int stackBottom) {
+  // CommonMark's `openers_bottom`: per closer kind, an index below which no
+  // opener can match that kind. Whether a candidate matches depends on the
+  // closer only through its char, whether it can also open, and its length
+  // mod 3 (tilde runs are always 2), so one failed search answers every later
+  // closer of the same kind for the items it covered. Those items only lose
+  // delimiter characters from here on, so the answer stays true. Without it a
+  // paragraph of close-only runs (`a* a* …`) rescans the whole list per closer.
+  final openersBottom = <(int, bool, int), int>{};
+
   var closerIndex = stackBottom;
   while (closerIndex < items.length) {
     final closerItem = items[closerIndex];
-    if (closerItem is! CcDelimiterRun || !closerItem.canClose) {
+    if (closerItem is! CcDelimiterRun ||
+        !closerItem.canClose ||
+        closerItem.count <= 0) {
       closerIndex++;
       continue;
     }
     final closer = closerItem;
+    final kind = (closer.char, closer.canOpen, closer.originalCount % 3);
+    final known = openersBottom[kind];
+    final bottom = known != null && known > stackBottom ? known : stackBottom;
 
     // Find the nearest matching opener below the closer.
     var openerIndex = closerIndex - 1;
     CcDelimiterRun? opener;
-    while (openerIndex >= stackBottom) {
+    while (openerIndex >= bottom) {
+      debugInlineScanSteps++;
       final candidate = items[openerIndex];
       if (candidate is CcDelimiterRun &&
           candidate.char == closer.char &&
@@ -136,6 +161,7 @@ void processEmphasis(List<Object> items, int stackBottom) {
     if (opener == null) {
       // No opener: if this run can't open either, it will never pair — leave
       // it to flatten as text. Either way move on.
+      openersBottom[kind] = closerIndex;
       closerIndex++;
       continue;
     }
@@ -160,20 +186,32 @@ void processEmphasis(List<Object> items, int stackBottom) {
     opener.count -= use;
     closer.count -= use;
 
-    // Replace the inner span with the single wrapped node.
-    items.removeRange(openerIndex + 1, closerIndex);
-    items.insert(openerIndex + 1, node);
-    closerIndex = openerIndex + 2; // position of the closer now
-
-    if (opener.count <= 0) {
-      items.removeAt(openerIndex);
-      closerIndex--;
+    // Replace the inner span with the single wrapped node. The span is
+    // usually one item, which this rewrites in place; a spent opener or
+    // closer stays in the list as an empty run (it flattens to nothing and
+    // never pairs again) rather than shifting the rest of the list.
+    final removed = closerIndex - openerIndex - 2;
+    if (removed < 0) {
+      // Adjacent runs (nothing between them): the node goes in between.
+      items.insert(openerIndex + 1, node);
+    } else {
+      items[openerIndex + 1] = node;
+      if (removed > 0) {
+        items.removeRange(openerIndex + 2, closerIndex);
+        // Keep the bounds on the same items: past the span they shift down;
+        // inside it, the node that replaced the span is not an opener.
+        openersBottom.updateAll(
+          (_, bound) => bound <= openerIndex + 2
+              ? bound
+              : bound >= closerIndex
+              ? bound - removed
+              : openerIndex + 2,
+        );
+      }
     }
-    if (closer.count <= 0) {
-      items.removeAt(closerIndex);
-    }
-    // Re-scan from the closer position: the same closer may pair again with
-    // an earlier opener (e.g. ***a*** consuming 2 then 1).
+    // Re-scan from the closer, now right after the node: the same closer may
+    // pair again with an earlier opener (e.g. ***a*** consuming 2 then 1).
+    closerIndex = openerIndex + 2;
   }
 }
 

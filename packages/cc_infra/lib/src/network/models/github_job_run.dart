@@ -86,7 +86,7 @@ class GitHubJobRun {
       startedAt: parseDate(json['started_at']),
       completedAt: parseDate(json['completed_at']),
       steps: ((json['steps'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((s) => GitHubJobStep.fromJson(s.cast<String, dynamic>()))
           .toList(growable: false),
     );

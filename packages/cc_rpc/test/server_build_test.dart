@@ -60,7 +60,7 @@ void main() {
       // The default is the CI-stamped identity, not a hand-typed constant.
       expect(seenVersion, BuildInfo.buildVersion);
       expect(seenName, 'cc-client');
-      expect(result['capabilities'], isA<Map>());
+      expect(result['capabilities'], isA<Map<String, dynamic>>());
 
       final build = client.serverBuild;
       expect(build, isNotNull);

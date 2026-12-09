@@ -85,6 +85,10 @@ class FindTool extends HarnessTool {
     if (pattern is! String || pattern.isEmpty) {
       return HarnessToolResult.error('Missing or invalid argument: pattern');
     }
+    final wrongType = wrongArgumentType(args, const {'path': ArgShape.string});
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     final rawPath = args['path'] as String? ?? '.';
     final base = resolveInsideWorkspace(
       context.workingDirectory,
@@ -152,6 +156,7 @@ class FindTool extends HarnessTool {
       entities = listWorkspaceTree(
         base,
         workspaceRoot: workspaceRoot,
+        skipDirNames: ignoredWorkspaceDirNames,
         sharedRoots: sharedRoots,
       );
     } on FileSystemException catch (e) {
@@ -166,16 +171,18 @@ class FindTool extends HarnessTool {
         continue;
       }
       if (regex.hasMatch(rel)) {
-        matches.add((rel, entity.statSync().modified));
+        try {
+          matches.add((rel, entity.statSync().modified));
+        } on FileSystemException {
+          continue; // deleted or unreadable since the listing
+        }
       }
     }
     return (matches, null);
   }
 
-  static bool _isIgnored(String relativePath) {
-    const ignored = {'.git', 'node_modules', '.dart_tool', 'build', '.fvm'};
-    return p.split(relativePath).any(ignored.contains);
-  }
+  static bool _isIgnored(String relativePath) =>
+      p.split(relativePath).any(ignoredWorkspaceDirNames.contains);
 
   /// Translates a glob to a regex, with `**` matching across path separators
   /// and `*`/`?` matching within a segment.

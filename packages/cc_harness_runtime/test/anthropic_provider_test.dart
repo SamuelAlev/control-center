@@ -30,8 +30,55 @@ class _FakeHttp extends ProviderHttp {
   }
 }
 
+/// A [ProviderHttp] that replays raw SSE `data:` payloads verbatim.
+class _RawHttp extends ProviderHttp {
+  _RawHttp(this.payloads);
+
+  final List<String> payloads;
+
+  @override
+  Stream<SseMessage> postSse(
+    Uri uri, {
+    required Map<String, String> headers,
+    required Map<String, dynamic> body,
+    void Function()? onRequestSent,
+    void Function()? onFirstBodyByte,
+  }) async* {
+    for (final payload in payloads) {
+      yield SseMessage(event: null, data: payload);
+    }
+  }
+}
+
 void main() {
   group('AnthropicProvider', () {
+    test('skips well-formed JSON that is not an event object', () async {
+      final http = _RawHttp([
+        '[]',
+        '"ping"',
+        jsonEncode({
+          'type': 'content_block_delta',
+          'index': 0,
+          'delta': {'type': 'text_delta', 'text': 'Hello'},
+        }),
+        jsonEncode({
+          'type': 'message_delta',
+          'delta': {'stop_reason': 'end_turn'},
+        }),
+        jsonEncode({'type': 'message_stop'}),
+      ]);
+      final provider = AnthropicProvider(apiKey: 'k', http: http);
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList();
+      expect(events.whereType<LlmError>(), isEmpty);
+      expect(events.whereType<LlmTextDelta>().single.text, 'Hello');
+      expect(
+        events.whereType<LlmDone>().single.stopReason,
+        LlmStopReason.endTurn,
+      );
+    });
+
     test('streams text + tool-use + usage + done from the SSE flow', () async {
       final http = _FakeHttp([
         {

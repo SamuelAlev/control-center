@@ -745,22 +745,21 @@ class TerminalSessionController extends ChangeNotifier {
     }
     _disposed = true;
     _pendingInputTimer?.cancel();
-    await _stopOutput();
-    await _titleSub?.cancel();
-    _titleSub = null;
     final repo = _repo;
     final id = _sessionId;
     _repo = null;
     _sessionId = null;
-    // A terminal this person may only watch is not theirs to end.
-    if (repo != null && id != null && _canDrive) {
-      try {
-        // Best-effort: tell the server to tear the PTY down.
-        await repo.kill(id);
-      } catch (_) {
-        // Session may already be gone; disposal is best-effort.
-      }
-    }
+    // Best-effort: tell the server to tear the PTY down, before anything else
+    // is awaited, so a teardown that closes the connection next comes after
+    // it. A terminal this person may only watch is not theirs to end, and
+    // one that is already gone is not an error.
+    final kill = repo != null && id != null && _canDrive
+        ? repo.kill(id).then<void>((_) {}, onError: (Object _) {})
+        : null;
+    await _stopOutput();
+    await _titleSub?.cancel();
+    _titleSub = null;
+    await kill;
     super.dispose();
   }
 }

@@ -119,32 +119,33 @@ final meetingIdForEventProvider =
 
 /// The date range the calendar should load for a given [mode] focused on
 /// [selected]. Month loads the full 6-week grid; week loads the Monday-started
-/// 7-day span; agenda loads the next 30 days from [selected].
+/// 7-day span; agenda loads the next 30 days from [selected]. Ends are calendar
+/// days (midnight), not elapsed time, across a daylight-saving change too.
 DateTimeRange visibleRangeFor(CalendarViewMode mode, DateTime selected) {
   switch (mode) {
     case CalendarViewMode.month:
       final start = startOfMonthGrid(selected);
       return DateTimeRange(
         start: start,
-        end: start.add(const Duration(days: 42)),
+        end: DateTime(start.year, start.month, start.day + 42),
       );
     case CalendarViewMode.week:
       final start = startOfWeek(selected);
       return DateTimeRange(
         start: start,
-        end: start.add(const Duration(days: 7)),
+        end: DateTime(start.year, start.month, start.day + 7),
       );
     case CalendarViewMode.day:
       final start = dayKey(selected);
       return DateTimeRange(
         start: start,
-        end: start.add(const Duration(days: 1)),
+        end: DateTime(start.year, start.month, start.day + 1),
       );
     case CalendarViewMode.agenda:
       final start = dayKey(selected);
       return DateTimeRange(
         start: start,
-        end: start.add(const Duration(days: 30)),
+        end: DateTime(start.year, start.month, start.day + 30),
       );
   }
 }

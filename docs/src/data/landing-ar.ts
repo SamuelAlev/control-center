@@ -341,7 +341,7 @@ export const ar: LandingCopy = {
     resources: "الموارد",
     source: "المصدر على GitHub",
     compare: "مقارنة",
-    changelog: "سجل التغييرات",
+    blog: "المدونة",
     about: "حول",
     contact: "اتصال",
     privacy: "الخصوصية",

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_consolidation_service.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 /// MCP tool that runs a memory consolidation (`sleep`) pass: TTL/count eviction
 /// of the hot working tier, then rolling consolidatable items into durable
@@ -38,6 +39,12 @@ class ConsolidateMemoryTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'agent_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');

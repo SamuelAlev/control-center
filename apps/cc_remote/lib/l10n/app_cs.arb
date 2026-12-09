@@ -204,15 +204,6 @@
   "agent": "Agent",
   "attachFile": "Přiložit soubor",
   "messageHint": "Zpráva",
-  "removeAttachment": "Odebrat {name}",
-  "@removeAttachment": {
-    "description": "Semantic label of the remove button on a pending attachment chip.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "articlesLoadFailed": "Články se nepodařilo načíst",
   "noArticles": "Žádné články",
   "articlesEmptyDescription": "Nové články se tu objeví, jak se kanály aktualizují.",

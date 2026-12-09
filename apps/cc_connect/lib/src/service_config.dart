@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_connect/src/log_push.dart';
 import 'package:cc_connect/src/secrets.dart';
 import 'package:cc_connect/src/sentry_reporter.dart';
 import 'package:cc_connect_core/cc_connect_core.dart';
@@ -440,6 +441,9 @@ final class ConnectServiceConfig {
     this.logHmacKey,
     this.sentryDsn,
     this.sentryEnvironment = '',
+    this.logPushTarget,
+    this.logPushAuthorization,
+    this.logPushFormat = LogPushFormat.json,
     this.rateLimits = const ConnectRateLimits(),
   }) : publicBaseUrl = _checkedBaseUrl(publicUrl) {
     basePath = Uri.parse(publicBaseUrl).path;
@@ -566,6 +570,17 @@ final class ConnectServiceConfig {
   /// `CONNECT_SENTRY_ENVIRONMENT`; empty derives `hosted` (a signed config)
   /// or `self-hosted`.
   final String sentryEnvironment;
+
+  /// Where every log line is also posted (`CONNECT_LOG_PUSH_URL`); null
+  /// posts nothing.
+  final LogPushTarget? logPushTarget;
+
+  /// The `Authorization` header sent with each batch
+  /// (`CONNECT_LOG_PUSH_AUTHORIZATION`).
+  final SecretSource? logPushAuthorization;
+
+  /// `CONNECT_LOG_PUSH_FORMAT`.
+  final LogPushFormat logPushFormat;
 
   /// Whether this Connect serves an offline-signed config (hosted).
   bool get servesSignedConfig =>
@@ -990,6 +1005,42 @@ ConnectServiceConfig _fromEnvironment(
     );
   }
 
+  final logPushUrl = text('CONNECT_LOG_PUSH_URL');
+  final logPushTarget = logPushUrl.isEmpty
+      ? null
+      : LogPushTarget.tryParse(logPushUrl);
+  if (logPushUrl.isNotEmpty && logPushTarget == null) {
+    throw const ConnectConfigException(
+      'CONNECT_LOG_PUSH_URL must be an https URL without credentials or a '
+      'fragment (plain http only on loopback or a .internal host)',
+    );
+  }
+  final logPushAuthorization = secret('CONNECT_LOG_PUSH_AUTHORIZATION');
+  if (logPushAuthorization != null) {
+    final value = logPushAuthorization.value;
+    if (logPushTarget == null) {
+      throw ConnectConfigException(
+        '${logPushAuthorization.name} is set but CONNECT_LOG_PUSH_URL is not',
+      );
+    }
+    // One header value: printable ASCII, so nothing can add a header.
+    if (!RegExp(r'^[\x21-\x7e][\x20-\x7e]{0,4095}$').hasMatch(value)) {
+      throw ConnectConfigException(
+        '${logPushAuthorization.name} could not be read or is not one '
+        'Authorization header value',
+      );
+    }
+  }
+  final logPushFormatRaw = text('CONNECT_LOG_PUSH_FORMAT').toLowerCase();
+  final logPushFormat = logPushFormatRaw.isEmpty
+      ? LogPushFormat.json
+      : LogPushFormat.fromWire(logPushFormatRaw);
+  if (logPushFormat == null) {
+    throw const ConnectConfigException(
+      'CONNECT_LOG_PUSH_FORMAT must be json or ndjson',
+    );
+  }
+
   final accountShare = integer(
     'CONNECT_RATE_GITHUB_TOKENS_ACCOUNT_PER_HOUR',
     30,
@@ -1031,6 +1082,9 @@ ConnectServiceConfig _fromEnvironment(
     logHmacKey: logHmacKey,
     sentryDsn: sentryDsn,
     sentryEnvironment: sentryEnvironment,
+    logPushTarget: logPushTarget,
+    logPushAuthorization: logPushAuthorization,
+    logPushFormat: logPushFormat,
     rateLimits: ConnectRateLimits(
       perInstallPerMinute: integer(
         'CONNECT_RATE_INSTALL_PER_MINUTE',

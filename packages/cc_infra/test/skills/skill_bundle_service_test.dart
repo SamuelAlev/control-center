@@ -850,6 +850,70 @@ void main() {
       expect(updates.first.latestRef, 'newsha');
     });
 
+    test(
+      'asks for a repository default branch once, keeping lock order',
+      () async {
+        final branchLookups = <String>[];
+        final svc = _service(
+          temp,
+          fetch:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required path,
+                String? ref,
+                String? actingUserId,
+              }) async => _files('', ref),
+          latestCommit:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                required path,
+                branch,
+                String? actingUserId,
+              }) async => 'new-$path@$branch',
+          defaultBranch:
+              ({
+                required workspaceId,
+                required owner,
+                required repo,
+                String? actingUserId,
+              }) async {
+                branchLookups.add('$owner/$repo');
+                return 'main';
+              },
+        );
+        SkillLockEntry entry(String slug) => SkillLockEntry(
+          slug: slug,
+          source: 'o/r',
+          sourceType: SkillOrigin.github,
+          skillPath: slug,
+          computedHash: 'h',
+          ref: 'old',
+        );
+        await svc.writeLock(
+          'ws',
+          SkillLock(
+            skills: {
+              for (final s in ['a', 'b', 'c']) s: entry(s),
+            },
+          ),
+        );
+
+        final updates = await svc.checkUpdates('ws');
+
+        expect(branchLookups, ['o/r']);
+        expect(updates.map((u) => u.slug), ['a', 'b', 'c']);
+        expect(updates.map((u) => u.latestRef), [
+          'new-a@main',
+          'new-b@main',
+          'new-c@main',
+        ]);
+      },
+    );
+
     test('skips non-github entries', () async {
       final svc = _service(
         temp,

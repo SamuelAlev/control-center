@@ -29,7 +29,8 @@ class PublishReviewResult {
   /// verdict is not one addressable record (GitLab, Bitbucket).
   final int? reviewId;
 
-  /// The submitted event (`REQUEST_CHANGES` / `COMMENT`; never an approval).
+  /// The submitted event: always `COMMENT`. The app neither approves nor
+  /// requests changes; both stay a person's own act.
   final String event;
 
   /// Total findings published (inline + body).
@@ -59,7 +60,7 @@ abstract class ReviewPublisherPort {
   Future<PublishReviewResult> publish({
     required String workspaceId,
     required String spaceId,
-    ReviewPublishSelection selection = ReviewPublishSelection.consensus,
+    required ReviewPublishSelection selection,
     String? actingUserId,
   });
 }

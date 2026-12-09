@@ -62,6 +62,44 @@ void main() {
     expect(find.text('Saved'), findsNothing);
   });
 
+  testWidgets('the scope tears down cleanly with toasts gone and live', (
+    tester,
+  ) async {
+    late CcToastHandle toaster;
+    await tester.pumpWidget(
+      ccTestApp(
+        CcToastScope(
+          child: Builder(
+            builder: (context) {
+              toaster = CcToastScope.of(context);
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      ),
+    );
+
+    final baseline = debugLiveToastDismissControllers;
+    final dismiss = toaster.show('Gone', duration: const Duration(minutes: 1));
+    toaster.show('Live', duration: const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+    expect(debugLiveToastDismissControllers, baseline + 2);
+
+    // Removing a toast disposes its controller once its widget is gone.
+    dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Gone'), findsNothing);
+    expect(find.text('Live'), findsOneWidget);
+    expect(debugLiveToastDismissControllers, baseline + 1);
+
+    // The scope disposes the live toast's controller while its widget is
+    // still mounted; the widget then lets go of it without an error.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(debugLiveToastDismissControllers, baseline);
+  });
+
   for (final autoDismiss in [true, false]) {
     testWidgets(
       'toast dismissed ${autoDismiss ? 'by timeout' : 'by handle'} before '

@@ -2,7 +2,7 @@
 title: Rota haritası
 description: Control Center'ın kaydettiği her rota, ekranı ve sorgu parametreleriyle birlikte.
 slug: tr-TR/kilavuz/referans/rota-haritasi
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Uygulama kabuğu
@@ -81,8 +81,8 @@ Ayarlar yolları **kapsama** göre ad alanına ayrılır — `you/`, `workspace/
 | `/settings/you/commits`       | Sizin başlattığınız işlerden yapılan commit'lerde kimin kredilendirildiği ve commit imzalama anahtarınız |
 | `/settings/you/desktop`       | Yalnızca masaüstü uygulaması: tepsi simgesi, pencereyi kapatma ve oturum açılışında başlatma |
 | `/settings/you/devices`       | Eşleştirilmiş telefonlar ve uzaktan kontrol                        |
-| `/settings/you/newsfeed`      | Akış yönetimi: kaynaklar, yenileme, okundu durumu                  |
-| `/settings/you/links`         | Control Center dışındaki bağlantıların açıldığı yer                |
+| `/settings/you/general`       | Başlıkları kendi altında olan iki bölüm. `?section=newsfeed`: akışlar, makalelerin nasıl açıldığı, içerik engelleme. `?section=links`: Control Center dışındaki bağlantıların açıldığı yer |
+| `/settings/you/labs`          | Bitirilmeden önce deneyebileceğiniz özellikler. Sürümde özellik yoksa boş |
 
 ### Çalışma alanı
 
@@ -116,13 +116,15 @@ Ayarlar yolları **kapsama** göre ad alanına ayrılır — `you/`, `workspace/
 | `/settings/server/voice`       | Ses ve toplantı modelleri (ASR, konuşmacı ayırma)                                             |
 | `/settings/server/rigs`        | Rigs: bu ana makinenin açabildikleri, temel imajlar, özel imajlar, çalışan makineler            |
 | `/settings/server/sandbox`     | Sandbox çalıştırma izinleri: ajanların depolarınızın çalışma kopyasından çalıştırabileceği programlar |
-| `/settings/server/diagnostics` | Tanılama ve gizlilik: sandbox, gömme, günlükleme, çökme raporlama             |
 | `/settings/server/people`      | Bu sunucudaki kişiler ve her adresin onaylı olup olmadığı (yalnızca sunucu sahibi)       |
 | `/settings/server/audit`       | Denetim kaydı: sunucunun ve yönettiğiniz çalışma alanlarının                            |
-| `/settings/server/backup`      | Yedekleme ve geri yükleme: kurulum anlık görüntüleri, çalışma alanı başına dışa aktarma, içe aktarma ve silme |
-| `/settings/server/about`       | Hakkında ve güncellemeler                                                                     |
+| `/settings/server/maintenance` | Başlıkları kendi altında olan üç bölüm. `?section=diagnostics`: korumalı alan, gömme, günlükleme, çökme raporlama. `?section=backup`: kurulum anlık görüntüleri, çalışma alanı başına dışa aktarma, içe aktarma ve silme. `?section=about`: derleme ve güncellemeleri |
 
-`lib/features/settings/settings_nav.dart` içindeki `kSettingsNav`, bu listenin tek doğruluk kaynağıdır. `settings_nav_test.dart` benzersiz kimlikleri, benzersiz rotaları, düzleştirilmiş J/K sırasını ve üç kapsamı sabitler. Kayıtlı her `GoRoute`'u dolaşmaz.
+Birden çok bölüm içeren bir sayfa, bunlardan biriyle `?section=<id>` ile açılır; bu olmadan sayfa en üstten açılır. Komut paleti her bölümü kendi adıyla listeler; bu yüzden **Yedekleme ve geri yükleme** ya da **Haber akışı** yine yerini bulur.
+
+Ayarlar kenar çubuğunun üstündeki arama alanı (`/` tuşuna basın) bir sayfayı adına, bölümlerinden birine ya da üzerindeki bir karta veya satıra göre bulur: bir ses modelinin adını yazmak **Ses ve toplantı modelleri** bölümünü listeler.
+
+`kSettingsNav`, `lib/features/settings/settings_nav.dart` içinde, bu listenin tek doğruluk kaynağıdır; her sayfanın bölümlerini de içerir. `settings_nav_test.dart` benzersiz kimlikleri, benzersiz rotaları, düzleştirilmiş J/K sırasını, üç kapsamı ve bölüm bağlantılarını sabitler. Kayıtlı her `GoRoute`'u dolaşmaz.
 
 ## Rota yapılandırması
 

@@ -47,6 +47,22 @@ void main() {
       expect(out, ['a']);
     });
 
+    test('a TypeError from a wire cast drops only that row', () {
+      // A field the server left out, or sent as another type, fails the
+      // decoder's cast: that is a bad row, not a decoder bug.
+      final out = decodeRows<String>(
+        [
+          row('a'),
+          {'name': null},
+          {'name': 1},
+          row('b'),
+        ],
+        (r) => r['name'] as String,
+        what: 'thing',
+      );
+      expect(out, ['a', 'b']);
+    });
+
     test('any OTHER error is rethrown, not swallowed', () {
       // A bug in the decoder must not present as a permanently short list —
       // that is a silent failure nobody would ever chase.

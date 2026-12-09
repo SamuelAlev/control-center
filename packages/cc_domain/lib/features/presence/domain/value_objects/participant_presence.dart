@@ -47,9 +47,17 @@ class SoftClaim {
   const SoftClaim({required this.entityType, required this.entityId});
 
   /// Parses from wire.
+  ///
+  /// A client sends this: a field of the wrong type reads as missing.
   factory SoftClaim.fromWire(Map<String, dynamic> wire) => SoftClaim(
-    entityType: wire['t'] as String? ?? '',
-    entityId: wire['id'] as String? ?? '',
+    entityType: switch (wire['t']) {
+      final String type => type,
+      _ => '',
+    },
+    entityId: switch (wire['id']) {
+      final String id => id,
+      _ => '',
+    },
   );
 
   /// Entity kind: `ticket` | `note` | `worktree` | `plan`.

@@ -2,7 +2,7 @@
 title: Cari kode dengan graf kode
 description: Indekskan repo dan gunakan alat graf kode untuk menemukan simbol serta melihat apa yang akan rusak akibat suatu perubahan.
 slug: id-ID/panduan-pengguna/panduan-praktis/cari-kode
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Panduan ini menunjukkan cara memasukkan repo ke dalam graf kode, lalu memakainya untuk menjawab pertanyaan yang sebenarnya Anda hadapi sebelum refaktor: apa yang bergantung pada ini?
@@ -98,7 +98,7 @@ Minta agen menjalankan `code_impact` (atau `review_studio.blastRadius`) saat And
 
 Simbol dan fakta di-embed pada saat penulisan, dan hanya jika model embedding di perangkat sudah terpasang. Sebelum itu, `mode: "semantic"` dan bagian semantik dari hybrid tidak punya apa pun untuk dicocokkan, sehingga pencarian praktis hanya berbasis kata kunci.
 
-Pasang modelnya di **Pengaturan → Server → Diagnostik & privasi → Pencarian semantik** sebelum Anda mengindeks. Simbol memperoleh vektor saat filenya dicerna.
+Pasang modelnya di **Pengaturan → Server → Pemeliharaan → Pencarian semantik** sebelum Anda mengindeks. Simbol memperoleh vektor saat filenya dicerna.
 
 Perhatikan juga bahwa pembangunan ulang biner server akan menyiapkan ulang dylib grammar dan mengubah mtime-nya, yang membatalkan setiap checkpoint indeks dan memaksa satu penelusuran ulang penuh atas setiap checkout pada eksekusi berikutnya. File akan di-hash ulang, tetapi file yang tidak berubah tidak diekstrak ulang.
 

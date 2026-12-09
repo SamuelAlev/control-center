@@ -186,6 +186,12 @@ class _CommandPaletteBodyState extends ConsumerState<_CommandPaletteBody> {
   late List<_PaletteEntry> _entries;
   late List<CommandItem> _filteredCommands;
 
+  /// The command list and query [_entries] were ranked for. A selection
+  /// change (an arrow key, the pointer entering a row) rebuilds the results
+  /// with neither changed, and must not re-run the fuzzy ranking.
+  List<CommandItem>? _rankedCommands;
+  String? _rankedQuery;
+
   @override
   void initState() {
     super.initState();
@@ -209,6 +215,11 @@ class _CommandPaletteBodyState extends ConsumerState<_CommandPaletteBody> {
   }
 
   void _rebuildEntries(List<CommandItem> commands, String query) {
+    if (identical(commands, _rankedCommands) && query == _rankedQuery) {
+      return;
+    }
+    _rankedCommands = commands;
+    _rankedQuery = query;
     final q = query.trim();
     final recency = ref.read(commandRecencyProvider.notifier);
     // One fuzzy pass ranks everything from the warm in-memory command list
@@ -270,11 +281,17 @@ class _CommandPaletteBodyState extends ConsumerState<_CommandPaletteBody> {
     _entries = entries;
   }
 
+  /// [_selectedIndex] kept inside the current list: a build can shrink the
+  /// list under it (a watched provider emitting fewer commands while the
+  /// palette is open), and the stored index then points past the end.
+  int get _selectedInRange =>
+      _selectedIndex.clamp(0, _filteredCommands.length - 1);
+
   void _executeSelected() {
     if (_filteredCommands.isEmpty) {
       return;
     }
-    _execute(_filteredCommands[_selectedIndex]);
+    _execute(_filteredCommands[_selectedInRange]);
   }
 
   void _move(int delta) {
@@ -307,11 +324,14 @@ class _CommandPaletteBodyState extends ConsumerState<_CommandPaletteBody> {
 
   void _scrollSelectedIntoView() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scrollController.hasClients || _filteredCommands.isEmpty) {
+      if (!mounted ||
+          !_scrollController.hasClients ||
+          _filteredCommands.isEmpty) {
         return;
       }
-      final offset = _offsetForCmdIndex(_selectedIndex);
-      final cmd = _filteredCommands[_selectedIndex];
+      final selected = _selectedInRange;
+      final offset = _offsetForCmdIndex(selected);
+      final cmd = _filteredCommands[selected];
       final position = _scrollController.position;
       final viewport = position.viewportDimension;
       final current = position.pixels;
@@ -448,7 +468,7 @@ class _CommandPaletteBodyState extends ConsumerState<_CommandPaletteBody> {
       return _CategoryHeader(label: e.header!);
     }
     final cmd = e.command!;
-    final selected = e.cmdIndex == _selectedIndex;
+    final selected = e.cmdIndex == _selectedInRange;
     return _CommandRow(
       cmd: cmd,
       selected: selected,

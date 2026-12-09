@@ -4,11 +4,14 @@ import 'package:control_center/features/plan_studio/presentation/widgets/plan_ca
 import 'package:control_center/features/plan_studio/presentation/widgets/plan_node_visuals.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/shared/widgets/canvas/canvas_zoom_controls.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/test_wrap.dart';
 
 /// The longest realistic plan title: a full task sentence, which is what the
 /// planner actually emits ("Add partial staging (hunk/line) to Source Control
@@ -127,6 +130,71 @@ void main() {
           .whereType<double>()
           .toSet();
       expect(lefts.length, greaterThan(1));
+    });
+
+    testWidgets('a tile is a button that says when it is selected', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap(
+          PlanGraph(
+            nodes: [
+              _n('a', title: 'First'),
+              _n('b', title: 'Second'),
+            ],
+          ),
+          selected: 'a',
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^First'))),
+        isSemantics(
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(RegExp('^Second'))),
+        isSemantics(
+          isButton: true,
+          isSelected: false,
+          hasSelectedState: true,
+          hasTapAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('the zoom controls sit at the end edge under RTL', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        testWrap(
+          PlanCanvas(
+            graph: PlanGraph(nodes: [_n('a')]),
+            selectedKey: null,
+            onSelect: (_) {},
+            runStateOf: (_) => PlanNodeRunState.none,
+            estimateOf: (_) => null,
+            divergedKeys: const {},
+            readOnlyKeys: const {},
+            editable: true,
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pump();
+
+      final controls = tester.getRect(find.byType(CanvasZoomControls));
+      expect(controls.center.dx, lessThan(400));
     });
 
     testWidgets('every state pairs its colour with a shape', (tester) async {

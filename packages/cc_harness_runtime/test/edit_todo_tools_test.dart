@@ -19,6 +19,22 @@ void main() {
     File write(String name, String content) =>
         File(p.join(dir.path, name))..writeAsStringSync(content);
 
+    test('refuses a file over the size cap without loading it', () async {
+      final raf = File(
+        p.join(dir.path, 'huge.log'),
+      ).openSync(mode: FileMode.write)..setPositionSync(64 * 1024 * 1024);
+      raf
+        ..writeStringSync('x')
+        ..closeSync();
+      final r = await EditTool().execute({
+        'path': 'huge.log',
+        'old_text': 'x',
+        'new_text': 'y',
+      }, ctx);
+      expect(r.isError, isTrue);
+      expect(r.content, contains('64 MiB'));
+    });
+
     test('single edit replaces a unique section', () async {
       write('a.txt', 'hello world');
       final r = await EditTool().execute({

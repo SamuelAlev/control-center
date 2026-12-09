@@ -67,6 +67,86 @@ void main() {
     });
   });
 
+  group('ReverseMuxHost stream table', () {
+    // The guest end of the mux runs inside the VM, so every OPEN it sends is
+    // untrusted: it names the stream id and decides how many to ask for.
+    late ServerSocket target;
+    late StreamController<List<int>> guest;
+    late List<ReverseMuxFrame> replies;
+    late List<Socket> accepted;
+    late StreamController<List<int>> frames;
+    late IOSink toGuest;
+    var dials = 0;
+
+    setUp(() async {
+      dials = 0;
+      accepted = [];
+      replies = [];
+      target = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      target.listen(accepted.add);
+      guest = StreamController<List<int>>();
+    });
+
+    tearDown(() async {
+      for (final socket in accepted) {
+        socket.destroy();
+      }
+      await target.close();
+      await guest.close();
+      await toGuest.close();
+      await frames.close();
+    });
+
+    void startHost({required int maxStreams}) {
+      frames = StreamController<List<int>>();
+      final reader = ReverseMuxReader();
+      frames.stream.listen((chunk) => replies.addAll(reader.add(chunk)));
+      toGuest = IOSink(frames.sink);
+      final host = ReverseMuxHost(
+        stdin: toGuest,
+        stdout: guest.stream,
+        dialTarget: () {
+          dials++;
+          return Socket.connect(InternetAddress.loopbackIPv4, target.port);
+        },
+        maxStreams: maxStreams,
+      );
+      addTearDown(host.close);
+    }
+
+    void open(int streamId) => guest.add(
+      encodeReverseMuxFrame(type: kReverseMuxOpen, streamId: streamId),
+    );
+
+    Iterable<int> resets() =>
+        replies.where((f) => f.type == kReverseMuxReset).map((f) => f.streamId);
+
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 200));
+
+    test('a second OPEN for a live stream is reset, not re-dialled', () async {
+      startHost(maxStreams: 8);
+      open(1);
+      await settle();
+      open(1);
+      await settle();
+
+      expect(dials, 1);
+      expect(resets(), [1]);
+    });
+
+    test('an OPEN past the stream cap is reset without dialling', () async {
+      startHost(maxStreams: 2);
+      open(1);
+      open(2);
+      open(3);
+      await settle();
+
+      expect(dials, 2);
+      expect(resets(), [3]);
+    });
+  });
+
   group('ReverseMuxHost over a local perl mux', () {
     test('many parallel connections and keep-alive reuse survive', () async {
       final perl = await Process.run('perl', ['-c', '-e', '1']);
@@ -110,6 +190,7 @@ void main() {
           target.port,
           timeout: const Duration(seconds: 2),
         ),
+        maxStreams: 64,
       );
       addTearDown(host.close);
 

@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/pr_review/domain/usecases/compute_review_verdict_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_walkthrough_summary.dart';
@@ -143,10 +144,32 @@ final reviewArtifactProvider = Provider.autoDispose
         return null;
       }
       final latest = summaries.first;
-      final verdict = ReviewVerdict.fromMetadata(latest.metadata);
-      if (verdict == null) {
+      final finalized = ReviewVerdict.fromMetadata(latest.metadata);
+      if (finalized == null) {
         return null;
       }
+      // The verdict of the findings as they stand now, under the checks the
+      // review finalized with. The stored one is frozen at finalize time: it
+      // went on saying "Block" after the blocking finding was dismissed, and
+      // it is not what publishing posts.
+      final open = <ReviewNodePayload>[];
+      for (final m in messages) {
+        if (m.messageType != MessageType.reviewNode) {
+          continue;
+        }
+        final payload = ReviewNodePayload.fromMetadata(m.metadata);
+        if (payload == null ||
+            payload.isDuplicate ||
+            (payload.status != ReviewNodeStatus.open &&
+                payload.status != ReviewNodeStatus.consensusReady)) {
+          continue;
+        }
+        open.add(payload);
+      }
+      final fromFindings = const ComputeReviewVerdictUseCase().execute(open);
+      final verdict = finalized.axisResults.isEmpty
+          ? fromFindings
+          : fromFindings.withAxisResults(finalized.axisResults);
       return ReviewArtifact(
         verdict: verdict,
         markdown: latest.content,
@@ -157,7 +180,7 @@ final reviewArtifactProvider = Provider.autoDispose
         walkthrough: ReviewWalkthroughSummary.fromMetadata(latest.metadata),
         delta: ReviewDelta.fromMetadata(latest.metadata),
         nitpickMessageIds: switch (latest.metadata?['nitpickMessageIds']) {
-          final List raw => raw.whereType<String>().toSet(),
+          final List<Object?> raw => raw.whereType<String>().toSet(),
           _ => const <String>{},
         },
       );

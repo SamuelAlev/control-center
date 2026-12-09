@@ -83,13 +83,12 @@ GrepResult parseGrepOutput(String raw) {
       continue;
     }
     final m = _matchLine.firstMatch(trimmed);
-    if (m != null && m.group(1)!.isNotEmpty) {
+    // A line number past the int range is not one; the line falls through to
+    // the bare-path shape instead of throwing out of the widget's build.
+    final lineNumber = m == null ? null : int.tryParse(m.group(2)!);
+    if (m != null && lineNumber != null && m.group(1)!.isNotEmpty) {
       matches.add(
-        GrepMatch(
-          path: m.group(1)!,
-          line: int.parse(m.group(2)!),
-          content: m.group(3)!,
-        ),
+        GrepMatch(path: m.group(1)!, line: lineNumber, content: m.group(3)!),
       );
       continue;
     }

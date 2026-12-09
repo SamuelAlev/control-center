@@ -2,7 +2,7 @@
 title: Google Calendar csatlakoztatása
 description: Csatlakoztassa a Google Calendar naptárat egy munkaterülethez, kezeljen több fiókot, és csatlakozzon újra, amikor egy bejelentkezés lejár.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/naptar-csatlakoztatasa
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Ez az útmutató bemutatja, hogyan csatlakoztathat Google Calendar naptárat egy
@@ -76,12 +76,18 @@ munkaterületek csatlakoztatott fiókjait, és beírja az eseményeket a munkate
 adatbázisába. A kliensek soha nem beszélnek a Google-lel — azt olvassák, amit a
 szerver írt.
 
-A bejárás inkrementális. Naptáranként az első kör egy gördülő ablakot húz be (60
+A bejárás inkrementális. Naptáranként az első kör egy gördülő ablakot húz be (90
 nappal visszamenőleg, 90 nappal előre), és elmenti a Google szinkrontokenjét; a
 későbbi körök bemutatják ezt a tokent, és csak a megváltozott adatokat kapják
 meg — ez teszi megfizethetővé a kétperces ütemet. Az ablak 24 óránként, valamint
 minden alkalommal, amikor a Google érvényteleníti a tokent, egy teljes
 szinkronizálással horgonyzódik újra.
+
+Csak ez az ablak van tárolva. Naponta egyszer a szerver eltávolítja az ablakon
+kívüli eseményeket, kivéve azt az eseményt, amelyhez rögzített megbeszélés
+kapcsolódik. Ha az ablakon kívüli hónapot nyitod meg, a szerver a saját
+fiókjaidhoz tartozóan lekéri azt a Google-től, így a korábbi és a későbbi
+hónapok is megjelennek; csak egy pillanatba telik, mire feltűnnek.
 
 A hitelesítő adatok a szerveroldalon, a szerver adatkönyvtárában lévő
 `secrets.json` fájlban élnek, amely csak tulajdonosi jogosultsággal (`0600`)

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_palette.dart';
@@ -72,7 +73,7 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
 
   /// Status filter — null = "show all". Otherwise filter to files with this
   /// status (added / modified / removed / renamed).
-  String? _statusFilter;
+  PrFileStatus? _statusFilter;
 
   /// Whether only the files the viewer is a code owner of are shown. Applies
   /// only while [_ownership] is known.
@@ -101,7 +102,7 @@ class _PrDiffFileTreeState extends State<PrDiffFileTree> {
   List<DiffTreeNode>? _filteredCache;
   List<DiffTreeNode>? _filteredCacheRoots;
   String? _filteredCacheFilter;
-  String? _filteredCacheStatus;
+  PrFileStatus? _filteredCacheStatus;
   PrViewerCodeOwnership? _filteredCacheOwnership;
 
   List<_FlatRowSpec>? _flatCache;
@@ -622,18 +623,21 @@ class _TreeRow extends StatelessWidget {
     }
 
     final accent = switch (node.status) {
-      'added' => palette.additionAccent,
-      'removed' => palette.deletionAccent,
-      _ => palette.modifiedAccent,
+      PrFileStatus.added => palette.additionAccent,
+      PrFileStatus.removed => palette.deletionAccent,
+      PrFileStatus.modified ||
+      PrFileStatus.renamed ||
+      PrFileStatus.unchanged ||
+      null => palette.modifiedAccent,
     };
     final path = node.path;
     final viewed = viewedPaths.contains(node.path);
     final owned = PrCodeOwnershipScope.owns(context, path);
     final status = switch (node.status) {
-      'added' => l10n.added,
-      'removed' => l10n.removed,
-      'renamed' => l10n.renamed,
-      _ => l10n.modified,
+      PrFileStatus.added => l10n.added,
+      PrFileStatus.removed => l10n.removed,
+      PrFileStatus.renamed => l10n.renamed,
+      PrFileStatus.modified || PrFileStatus.unchanged || null => l10n.modified,
     };
     final rowLabel = viewed
         ? l10n.diffTreeFileSemanticsViewed(node.name, status)

@@ -101,13 +101,13 @@ class RemoteTeamRepository {
 
   List<TeamDto> _teams(Map<String, dynamic> data) =>
       ((data['teams'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((t) => TeamDto.fromJson(t.cast<String, dynamic>()))
           .toList();
 
   List<TeamMemberDto> _members(Map<String, dynamic> data) =>
       ((data['members'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => TeamMemberDto.fromJson(m.cast<String, dynamic>()))
           .toList();
 }

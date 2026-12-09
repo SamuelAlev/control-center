@@ -97,7 +97,7 @@ class HarnessModelOverrideCache {
       return resolved;
     }
     if (resolved == null) {
-      return ModelInfo(
+      return OverrideOnlyModelInfo(
         id: ref.modelId,
         providerId: ref.providerId,
         name: ref.modelId,
@@ -113,6 +113,7 @@ class HarnessModelOverrideCache {
         outputModalities: override.outputModalities.isEmpty
             ? const [ModelModality.text]
             : _modalities(override.outputModalities),
+        inputModalitiesStated: override.inputModalities.isNotEmpty,
       );
     }
     return resolved.copyWith(

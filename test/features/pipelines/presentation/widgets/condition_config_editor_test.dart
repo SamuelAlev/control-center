@@ -217,7 +217,7 @@ void main() {
       final last = captured.last;
       final p = last['predicate'] as Map;
       expect(p['type'], 'fileExists');
-      expect(p['paths'], isA<List>());
+      expect(p['paths'], isA<List<Object?>>());
       expect(p['baseKey'], 'repo_local_path');
     });
 
@@ -290,7 +290,7 @@ void main() {
       final last = captured.last;
       final p = last['predicate'] as Map;
       expect(p['type'], 'and');
-      expect(p['of'], isA<List>());
+      expect(p['of'], isA<List<Object?>>());
       final of = p['of'] as List;
       expect(of, isNotEmpty);
       expect((of.first as Map)['type'], 'fileExists');
@@ -468,7 +468,7 @@ void main() {
 
       final last = captured.last;
       expect(last['switchKey'], isNotNull);
-      expect(last['cases'], isA<List>());
+      expect(last['cases'], isA<List<Object?>>());
       expect(last['default'], 'standard');
     });
 
@@ -529,7 +529,7 @@ void main() {
       final last = captured.last;
       expect(last['idempotent'], 'abc-123');
       expect(last['customKey'], 42);
-      expect(last['predicate'], isA<Map>());
+      expect(last['predicate'], isA<Map<Object?, Object?>>());
     });
 
     testWidgets('old condition keys are stripped on emit', (tester) async {
@@ -552,7 +552,7 @@ void main() {
       expect(last.containsKey('switchKey'), isFalse);
       expect(last.containsKey('cases'), isFalse);
       expect(last.containsKey('default'), isFalse);
-      expect(last['predicate'], isA<Map>());
+      expect(last['predicate'], isA<Map<Object?, Object?>>());
     });
 
     // ── Path parsing variants ─────────────────────────────────────────

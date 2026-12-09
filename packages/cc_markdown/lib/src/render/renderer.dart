@@ -502,7 +502,9 @@ final class CcRenderer {
 
 /// Strips HTML tags from tolerated raw HTML, decoding nothing — a plain
 /// "don't garble" fallback for [CcHtmlBlock].
-String stripHtmlTags(String raw) => raw.replaceAll(RegExp('<[^>]*>'), '');
+String stripHtmlTags(String raw) => raw.replaceAll(_htmlTag, '');
+
+final RegExp _htmlTag = RegExp('<[^>]*>');
 
 final RegExp _htmlBlockAnchor = RegExp(
   r'''<a\s[^<>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s<>]+))[^<>]*>([\s\S]*?)</a\s*>''',

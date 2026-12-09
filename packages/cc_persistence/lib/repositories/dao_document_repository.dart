@@ -1,5 +1,6 @@
 import 'package:cc_domain/cc_domain.dart' show ConcurrencyConflictException;
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
+import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_user_prefs.dart';
 import 'package:cc_domain/features/documents/domain/repositories/document_repository.dart';
@@ -34,17 +35,21 @@ class DaoDocumentRepository implements DocumentRepository {
   }
 
   @override
-  Future<List<Document>> listByWorkspace(
+  Future<List<DocumentHead>> listByWorkspace(
     String workspaceId, {
     bool includeDeleted = false,
     bool onlyDeleted = false,
-  }) async => _mapper.toDomainList(
-    await _dao(workspaceId).listByWorkspace(
+  }) async => [
+    for (final head in await _dao(workspaceId).listHeadsByWorkspace(
       workspaceId,
       includeDeleted: includeDeleted,
       onlyDeleted: onlyDeleted,
-    ),
-  );
+    ))
+      DocumentHead(
+        document: _mapper.toDomain(head.row),
+        bodyHead: head.bodyHead,
+      ),
+  ];
 
   @override
   Future<List<Document>> listChildren(
@@ -99,7 +104,9 @@ class DaoDocumentRepository implements DocumentRepository {
     String workspaceId,
     String revisionId,
   ) async {
-    final row = await _dao(workspaceId).getRevisionById(workspaceId, revisionId);
+    final row = await _dao(
+      workspaceId,
+    ).getRevisionById(workspaceId, revisionId);
     return row == null ? null : _mapper.revisionToDomain(row);
   }
 
@@ -153,9 +160,7 @@ class DaoDocumentRepository implements DocumentRepository {
     final rows = await _dao(
       workspaceId,
     ).getUserPrefsForWorkspace(workspaceId, userId);
-    return {
-      for (final r in rows) r.documentId: _mapper.prefsToDomain(r),
-    };
+    return {for (final r in rows) r.documentId: _mapper.prefsToDomain(r)};
   }
 
   @override

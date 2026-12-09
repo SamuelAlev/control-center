@@ -751,6 +751,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
   final Map<String, List<ServerThreadSpan>> _serverSpansMemo = {};
   final Map<String, Map<String, ServerThreadSpan>> _serverSpanByLineMemo = {};
   final Map<String, List<ServerReviewThread>> _fileLevelServerMemo = {};
+  final Map<String, List<PrCodeReviewComment>> _outdatedServerMemo = {};
   Map<String, List<ServerReviewThread>>? _serverThreadsByPathMemo;
   Object? _serverSpansMemoSource;
 
@@ -762,6 +763,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     _serverSpansMemo.clear();
     _serverSpanByLineMemo.clear();
     _fileLevelServerMemo.clear();
+    _outdatedServerMemo.clear();
     _serverThreadsByPathMemo = null;
     _serverSpansMemoSource = widget.serverComments;
   }
@@ -815,8 +817,13 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
   /// Server review comments for [filename] whose diff line no longer exists
   /// ("outdated"). Surfaced in a collapsed group in the file header instead of
   /// being dropped from the review.
-  List<PrCodeReviewComment> _outdatedServerComments(String filename) =>
-      partitionServerCommentsForFile(widget.serverComments, filename).outdated;
+  List<PrCodeReviewComment> _outdatedServerComments(String filename) {
+    _invalidateServerSpansIfStale();
+    return _outdatedServerMemo[filename] ??= partitionServerCommentsForFile(
+      widget.serverComments,
+      filename,
+    ).outdated;
+  }
 
   /// Forge conversations on [filename] as a whole, oldest first.
   List<ServerReviewThread> _fileLevelServerThreads(String filename) {

@@ -2,7 +2,7 @@
 title: Mapa de rotas
 description: Todas as rotas que o Control Center regista, com o respetivo ecrã e parâmetros de consulta.
 slug: pt-PT/manual/referencia/mapa-de-rotas
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Shell da aplicação
@@ -81,8 +81,8 @@ Os caminhos das definições estão organizados por **âmbito** — `you/`, `wor
 | `/settings/you/commits`       | Quem é creditado nos commits de trabalho que inicia, e a sua chave de assinatura de commits |
 | `/settings/you/desktop`       | Apenas a app de ambiente de trabalho: o ícone na barra, fechar a janela e abrir ao iniciar sessão |
 | `/settings/you/devices`       | Telemóveis emparelhados e controlo remoto                                  |
-| `/settings/you/newsfeed`      | Gestão do feed: fontes, atualização, estado de leitura                     |
-| `/settings/you/links`         | Onde abrem as ligações vindas do exterior do Control Center                |
+| `/settings/you/general`       | Dois assuntos, cada um sob o seu próprio título. `?section=newsfeed`: feeds, como abrem os artigos, bloqueio de conteúdo. `?section=links`: onde abrem as ligações vindas do exterior do Control Center |
+| `/settings/you/labs`          | Funcionalidades que pode experimentar antes de estarem concluídas. Vazio quando a versão não tem nenhuma |
 
 ### Espaço de trabalho
 
@@ -116,13 +116,15 @@ Os caminhos das definições estão organizados por **âmbito** — `you/`, `wor
 | `/settings/server/voice`       | Modelos de voz e de reuniões (ASR, diarização)                                        |
 | `/settings/server/rigs`        | Rigs: o que este anfitrião pode arrancar, imagens base, imagens personalizadas, máquinas em execução |
 | `/settings/server/sandbox`     | Concessões de execução em sandbox: programas que os agentes podem executar a partir da sua cópia de trabalho dos seus repositórios |
-| `/settings/server/diagnostics` | Diagnóstico e privacidade: sandbox, embeddings, registo, relatórios de falhas |
 | `/settings/server/people`      | Pessoas neste servidor e se cada endereço está confirmado (apenas o proprietário do servidor)       |
 | `/settings/server/audit`       | Registo de auditoria: o do servidor e o dos espaços de trabalho que administra                            |
-| `/settings/server/backup`      | Cópia de segurança e restauro: instantâneos da instalação, exportação por espaço de trabalho, importação e eliminação |
-| `/settings/server/about`       | Sobre e atualizações                                                                  |
+| `/settings/server/maintenance` | Três assuntos, cada um sob o seu próprio título. `?section=diagnostics`: sandbox, embedding, registo, relatórios de falhas. `?section=backup`: instantâneos da instalação, exportação por espaço de trabalho, importação e eliminação. `?section=about`: a versão e as atualizações |
 
-`kSettingsNav` em `lib/features/settings/settings_nav.dart` é a única fonte de verdade para esta lista. `settings_nav_test.dart` fixa ids únicos, rotas únicas, a ordem achatada J/K e os três âmbitos. Não percorre todas as `GoRoute` registadas.
+Uma página com vários assuntos abre num deles com `?section=<id>`; sem isso, a página abre no topo. A paleta de comandos lista cada assunto pelo nome próprio, por isso **Backup e restauração** ou **Notícias** continuam a encontrar o seu lugar.
+
+A caixa de pesquisa no topo da barra lateral das definições (prima `/`) encontra uma página pelo nome, por um dos seus assuntos ou por um cartão ou linha nela: escrever o nome de um modelo de voz lista **Modelos de voz e reunião**.
+
+`kSettingsNav` em `lib/features/settings/settings_nav.dart` é a única fonte de verdade para esta lista, incluindo os assuntos de cada página. `settings_nav_test.dart` fixa ids únicos, rotas únicas, a ordem J/K achatada, os três âmbitos e as ligações dos assuntos. Não percorre todas as `GoRoute` registadas.
 
 ## Configuração de rotas
 

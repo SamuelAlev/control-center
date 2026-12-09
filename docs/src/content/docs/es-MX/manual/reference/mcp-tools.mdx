@@ -2,7 +2,7 @@
 title: Herramientas MCP
 description: Catálogo completo de las herramientas MCP que registra cc_server, por familia.
 slug: es-MX/manual/referencia/herramientas-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` aloja un único registro de herramientas MCP (JSON-RPC 2.0), servido en el puerto principal del servidor (`9030` de forma predeterminada) en `POST /mcp` y `GET /sse`, con la versión de protocolo `2024-11-05`. Todos los clientes llegan al mismo registro: el escritorio, la versión web, los clientes MCP externos y el entorno de ejecución de agentes integrado. Los servidores MCP externos se conectan al mismo registro, cada uno en su propio nivel: uno por espacio de trabajo, para los servidores que configuran sus administradores, y otro para los servidores propios de cada miembro de ese espacio de trabajo. Este endpoint los lista, llama y busca solo para una ejecución de agente: los del propio espacio de trabajo y, además, los propios del miembro que inició la ejecución. El token de MCP y los dispositivos emparejados nunca los ven (consulta [Los servidores MCP que usan tus agentes](/es-MX/manual/guias/servidor-mcp/#los-servidores-mcp-que-usan-tus-agentes)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Medida                                                                   | Recuento |
 | ------------------------------------------------------------------------- | -------- |
-| Herramientas registradas por `cc_server`                                 | 116      |
-| De `packages/cc_mcp`                                                      | 114      |
+| Herramientas registradas por `cc_server`                                 | 118      |
+| De `packages/cc_mcp`                                                      | 116      |
 | De `packages/cc_mcp_client` (descubrimiento de herramientas)              | 2        |
 | Registradas en el registro base (`server_mcp_registry.dart`)              | 64       |
-| Registradas después del arranque, a medida que se levantan sus servicios (`cc_server_runtime.dart`) | 52 |
+| Registradas después del arranque, a medida que se levantan sus servicios (`cc_server_runtime.dart`) | 54 |
 | De las 64 del registro base, condicionadas a un repositorio de grafo de código | 5    |
 | De las 64 del registro base, condicionada al ejecutor del modo código (`repl`) | 1 |
 
-Las cinco herramientas del grafo de código solo se registran cuando el host pasa un repositorio de grafo de código a `buildServerMcpRegistry`, y `repl` solo cuando pasa el ejecutor del modo código. `cc_server` siempre pasa ambos (no arranca sin el ejecutor), así que las 111 están registradas en el binario distribuido; el servidor de demostración público no registra `repl`.
+Las cinco herramientas del grafo de código solo se registran cuando el host pasa un repositorio de grafo de código a `buildServerMcpRegistry`, y `repl` solo cuando pasa el ejecutor del modo código. `cc_server` siempre pasa ambos (no arranca sin el ejecutor), así que las 118 están registradas en el binario distribuido; el servidor de demostración público no registra `repl`.
 
 El registro completo se anuncia en `tools/list` sin ninguna compuerta de descubrimiento, salvo por una ejecución de agente que puede ejecutar scripts (más abajo). Las ediciones de tickets son herramientas con tipo.
 
@@ -142,6 +142,17 @@ Toda instalación y actualización pasa por una compuerta de análisis fail-clos
 | `update_space_notes` | Reemplaza el documento de traspaso compartido de un espacio                 |
 | `todo_write`         | Reemplaza la lista de tareas de esta conversación en una sola llamada (pasa la lista completa) |
 
+### Carpetas de la barra lateral
+
+Las carpetas agrupan los espacios en la barra lateral. Ambas herramientas actúan en nombre de la persona que inició la ejecución y rechazan una ejecución que no actúa en nombre de una sola persona. Cada cambio se muestra en la aplicación de esa persona conforme se hace.
+
+| Herramienta | Descripción |
+|---|---|
+| `list_space_folders` | Lista las carpetas de la persona con los espacios que contienen, los espacios sin carpeta, y su propio orden, fijados y posición |
+| `organize_space_folders` | Aplica cambios de carpetas en orden (crear, renombrar y cambiar icono y color, eliminar, colocar un espacio) y define el orden, las carpetas fijadas y la posición propios de la persona |
+
+`organize_space_folders` se detiene en la primera operación rechazada e informa cuáles se aplicaron. Una carpeta que crea es privada para la persona. Nunca comparte una carpeta ni borra un espacio, y rechaza un movimiento que cambiaría quién puede leer un espacio: agregar un espacio privado a una carpeta compartida, o quitarlo de una, es una decisión de la persona en la aplicación.
+
 ## Herramientas de revisión
 
 | Herramienta                | Descripción                                                                                            |
@@ -198,8 +209,6 @@ Toda instalación y actualización pasa por una compuerta de análisis fail-clos
 | `save_work_product_revision` | Guarda una revisión nueva; pasa `base_revision_id` para que se rechace ante una edición concurrente   |
 | `list_work_products`         | Enumera los productos de trabajo, con filtro opcional a un solo ticket                                |
 | `get_work_product`           | Lee un producto de trabajo con su historial de revisiones                                             |
-| `create_runtime_profile`     | Define un perfil de ejecución reutilizable (familia de protocolo, comando de CLI, argumentos de lanzamiento fijos) |
-| `list_runtime_profiles`      | Enumera los perfiles de ejecución del espacio de trabajo                                              |
 
 ## Herramientas de grafo de código
 
@@ -315,7 +324,7 @@ Estar en una lista de permitidos no hace que una herramienta se pueda llamar, y 
 
 Una herramienta puede declarar `requiresApproval`. El despachador entonces crea un `ApprovalPayload` y lo expone a través del `ConfirmationPort` antes de que se ejecute la herramienta; `cc_server` conecta ese puerto, así que la compuerta está activa.
 
-Herramientas registradas que lo declaran: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Herramientas registradas que lo declaran: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 De forma independiente, las barandillas unificadas de acciones condicionan cualquier herramienta que declare un conjunto no vacío de `ActionClass`. Una decisión `prompt` sin ningún aprobador conectado se deniega. Consulta [Barandillas](/es-MX/manual/conceptos/barandillas/).
 

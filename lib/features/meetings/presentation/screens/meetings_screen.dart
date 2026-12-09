@@ -3,7 +3,6 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
 import 'package:cc_ui/cc_ui.dart';
 
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_controller.dart';
-import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_state.dart';
 import 'package:control_center/features/meetings/presentation/utils/meeting_format.dart';
 import 'package:control_center/features/meetings/presentation/utils/meeting_theme.dart';
 import 'package:control_center/features/meetings/presentation/widgets/meeting_detection_banner.dart';
@@ -120,7 +119,17 @@ class _MeetingsScreenState extends ConsumerState<MeetingsScreen> {
     }
 
     final meetingsAsync = ref.watch(meetingsProvider(workspaceId));
-    final recorder = ref.watch(meetingRecorderControllerProvider);
+    // Only what the list shows: the recorder pushes its input level several
+    // times a second, which must not rebuild the whole page.
+    final recorder = ref.watch(
+      meetingRecorderControllerProvider.select(
+        (r) => (
+          meetingId: r.meetingId,
+          error: r.error,
+          isRecording: r.isRecording,
+        ),
+      ),
+    );
     final meetings = meetingsAsync.hasError
         ? const <Meeting>[]
         : meetingsAsync.value ?? const <Meeting>[];
@@ -141,7 +150,7 @@ class _MeetingsScreenState extends ConsumerState<MeetingsScreen> {
       actions: [
         if (processingCount > 0) _ProcessingPill(count: processingCount),
         _RecordButton(
-          recorder: recorder,
+          recording: recorder.isRecording,
           onRecord: _startRecording,
           onResume: _openRecording,
         ),
@@ -162,7 +171,7 @@ class _MeetingsScreenState extends ConsumerState<MeetingsScreen> {
     AppLocalizations l10n,
     String workspaceId,
     List<Meeting> meetings,
-    MeetingRecorderState recorder,
+    ({String? meetingId, String? error, bool isRecording}) recorder,
   ) {
     final now = DateTime.now();
     final query = _query.trim().toLowerCase();
@@ -240,7 +249,7 @@ class _MeetingsScreenState extends ConsumerState<MeetingsScreen> {
           meetings.isEmpty
               ? _FirstMeetingState(
                   l10n: l10n,
-                  recorder: recorder,
+                  recording: recorder.isRecording,
                   onRecord: _startRecording,
                   onResume: _openRecording,
                 )
@@ -414,12 +423,13 @@ class _DayCount extends StatelessWidget {
 
 class _RecordButton extends StatelessWidget {
   const _RecordButton({
-    required this.recorder,
+    required this.recording,
     required this.onRecord,
     required this.onResume,
   });
 
-  final MeetingRecorderState recorder;
+  /// Whether a capture is in flight.
+  final bool recording;
   final VoidCallback onRecord;
   final VoidCallback onResume;
 
@@ -429,7 +439,7 @@ class _RecordButton extends StatelessWidget {
     // Summarization runs as a pipeline now, so the recorder never sits in a
     // "processing" state — it returns to idle right after stop. The "N
     // processing now" pill (driven by meeting-row status) shows that progress.
-    if (recorder.isRecording) {
+    if (recording) {
       return CcButton(
         variant: CcButtonVariant.primary,
         size: CcButtonSize.sm,
@@ -507,13 +517,15 @@ class _ProcessingPill extends StatelessWidget {
 class _FirstMeetingState extends StatelessWidget {
   const _FirstMeetingState({
     required this.l10n,
-    required this.recorder,
+    required this.recording,
     required this.onRecord,
     required this.onResume,
   });
 
   final AppLocalizations l10n;
-  final MeetingRecorderState recorder;
+
+  /// Whether a capture is in flight.
+  final bool recording;
   final VoidCallback onRecord;
   final VoidCallback onResume;
 
@@ -531,7 +543,7 @@ class _FirstMeetingState extends StatelessWidget {
         message: l10n.meetingsEmpty,
         description: l10n.meetingsEmptyHint,
         action: _RecordButton(
-          recorder: recorder,
+          recording: recording,
           onRecord: onRecord,
           onResume: onResume,
         ),

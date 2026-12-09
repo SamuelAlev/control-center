@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_domain/features/settings/domain/repositories/harness_provider_repository.dart';
 import 'package:cc_harness/provider.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -6,6 +8,7 @@ import 'package:control_center/features/settings/providers/harness_providers_pro
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,16 +36,18 @@ void main() {
           locale: const Locale('en'),
           home: CcTheme(
             data: CcThemeData.light(),
-            child: Scaffold(
-              // Scrollable, because that is the only context the panel ever
-              // renders in: a CcDialog's content or a settings tile inside the
-              // scrolling settings page. Pinned bare in an 800x600 body it
-              // overflows as soon as a provider has more than one stored
-              // credential — a failure of the harness, not of the panel.
-              body: SingleChildScrollView(
-                child: HarnessProviderLoginPanel(
-                  info: info,
-                  onConnected: onConnected,
+            child: CcToastScope(
+              child: Scaffold(
+                // Scrollable, because that is the only context the panel ever
+                // renders in: a CcDialog's content or a settings tile inside
+                // the scrolling settings page. Pinned bare in an 800x600 body
+                // it overflows as soon as a provider has more than one stored
+                // credential — a failure of the harness, not of the panel.
+                body: SingleChildScrollView(
+                  child: HarnessProviderLoginPanel(
+                    info: info,
+                    onConnected: onConnected,
+                  ),
                 ),
               ),
             ),
@@ -95,6 +100,27 @@ void main() {
       expect(connected, isTrue);
     });
 
+    testWidgets('a refused key is said, not dropped', (tester) async {
+      var connected = false;
+      repository.saveError = StateError('key refused');
+      await pumpPanel(
+        tester,
+        _FakeHarnessProviderRepository.anthropicKey,
+        onConnected: () => connected = true,
+      );
+
+      await tester.enterText(find.byType(CcTextField), 'sk-bad-key');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(CcButton, 'Save'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('key refused'), findsOneWidget);
+      expect(connected, isFalse);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
     testWidgets('an empty key never reaches the repository', (tester) async {
       var connected = false;
       await pumpPanel(
@@ -137,6 +163,22 @@ void main() {
       expect(repository.removedCredentialIds, ['key:aaa111']);
     });
 
+    testWidgets('a refused removal is said, not dropped', (tester) async {
+      repository.removeError = StateError('removal refused');
+      await pumpPanel(tester, _FakeHarnessProviderRepository.anthropicMultiKey);
+
+      await tester.tap(find.byIcon(AppIcons.trash2).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.widgetWithText(CcButton, 'Remove'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('removal refused'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 10));
+    });
+
     testWidgets(
       'an OAuth-connected provider still offers to add another account',
       (tester) async {
@@ -163,6 +205,75 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(repository.startedOAuth, ['cursor']);
+    });
+  });
+
+  group('pollHarnessOAuthStatus', () {
+    test('a slow status call is not stacked by later ticks', () {
+      fakeAsync((async) {
+        var calls = 0;
+        var inFlight = 0;
+        var maxInFlight = 0;
+        final answer = Completer<HarnessOAuthStatus>();
+        HarnessOAuthStatus? settled;
+        final timer = pollHarnessOAuthStatus(
+          status: () async {
+            calls++;
+            inFlight++;
+            maxInFlight = inFlight > maxInFlight ? inFlight : maxInFlight;
+            try {
+              return await answer.future;
+            } finally {
+              inFlight--;
+            }
+          },
+          onSettled: (status) => settled = status,
+          onExpired: () {},
+        );
+
+        // Five ticks while the first answer is still out.
+        async.elapse(const Duration(seconds: 10));
+        expect(calls, 1);
+        expect(maxInFlight, 1);
+
+        answer.complete(
+          const HarnessOAuthStatus(state: HarnessOAuthState.completed),
+        );
+        async.flushMicrotasks();
+        expect(settled?.state, HarnessOAuthState.completed);
+        expect(timer.isActive, isFalse);
+      });
+    });
+
+    test('a pending answer polls again on the next tick', () {
+      fakeAsync((async) {
+        var calls = 0;
+        final timer = pollHarnessOAuthStatus(
+          status: () async {
+            calls++;
+            return const HarnessOAuthStatus(state: HarnessOAuthState.pending);
+          },
+          onSettled: (_) {},
+          onExpired: () {},
+        );
+        async.elapse(const Duration(seconds: 6));
+        expect(calls, 3);
+        timer.cancel();
+      });
+    });
+
+    test('gives up after its tick budget', () {
+      fakeAsync((async) {
+        var expired = false;
+        pollHarnessOAuthStatus(
+          status: () => Completer<HarnessOAuthStatus>().future,
+          onSettled: (_) {},
+          onExpired: () => expired = true,
+          maxTicks: 3,
+        );
+        async.elapse(const Duration(seconds: 8));
+        expect(expired, isTrue);
+      });
     });
   });
 
@@ -309,6 +420,12 @@ class _FakeHarnessProviderRepository implements HarnessProviderRepository {
   );
 
   final savedKeys = <String, String>{};
+
+  /// Thrown by [saveApiKey] when set: the server refused the key.
+  Object? saveError;
+
+  /// Thrown by [removeCredential] when set: the server refused the removal.
+  Object? removeError;
   final startedOAuth = <String>[];
   final removedCredentialIds = <String>[];
 
@@ -326,6 +443,9 @@ class _FakeHarnessProviderRepository implements HarnessProviderRepository {
     String? baseUrl,
     String? accountLabel,
   }) async {
+    if (saveError case final error?) {
+      throw error;
+    }
     savedKeys[providerId] = apiKey;
   }
 
@@ -335,6 +455,9 @@ class _FakeHarnessProviderRepository implements HarnessProviderRepository {
     String? accountLabel,
     String? credentialId,
   }) async {
+    if (removeError case final error?) {
+      throw error;
+    }
     if (credentialId != null) {
       removedCredentialIds.add(credentialId);
     }

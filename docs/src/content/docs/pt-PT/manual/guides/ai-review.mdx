@@ -2,7 +2,7 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review numa PR, leia as constatações e o veredicto e publique depois a revisão no GitHub.
 slug: pt-PT/manual/guias/revisao-com-ia
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Este guia mostra como pôr agentes revisores a rever uma pull request e como
@@ -25,8 +25,9 @@ O Control Center inicia o pipeline `pr_review` predefinido e abre o separador
 2. Distribui os revisores de acordo com o nível de revisão do espaço de trabalho
    — três por predefinição (os agentes predefinidos **qa**, **architect** e
    **engineer**, em paralelo). Não há deteção de linguagem nem de domínio
-3. Faz com que o agente líder (CEO) consolide as suas constatações num percurso
-   guiado
+3. Faz com que o agente líder (CEO) verifique cada constatação contra o código
+   (confirmando-a, descartando-a ou marcando-a como corrigida) e depois consolide
+   o que restar num percurso guiado
 4. Finaliza: agrupa as constatações em categorias de consenso e calcula o
    veredicto. Quando a associação atinge `awaiting approval`, **Publicar no
    GitHub** aparece no separador Revisão
@@ -117,7 +118,14 @@ pipeline `pr_review` mantém a revisão no Control Center; não a publica no Git
 1. No separador **Revisão**, aguarde até aparecer **Publicar no GitHub**
 2. Carregue em **Publicar no GitHub**
 
-O Control Center envia **uma** revisão do GitHub. As constatações já resolvidas ou descartadas são ignoradas. O botão inclui todas as constatações abertas restantes. (A ferramenta MCP `publish_review_to_github` usa por predefinição apenas constatações confirmadas por pares.) As que têm uma âncora de ficheiro e linha tornam-se comentários em linha; tudo o resto é integrado no corpo do resumo, cada uma com um rodapé "— Control Center AI review" para que a origem seja inequívoca. Um veredicto **Block** é submetido como `REQUEST_CHANGES`; **Hold** e **Ship** como `COMMENT`. Surge então uma notificação **Publicada**.
+O Control Center envia **uma** revisão do GitHub. As constatações já resolvidas ou
+descartadas são ignoradas. O botão inclui todas as constatações abertas
+restantes. (A ferramenta MCP `publish_review_to_github` usa por predefinição apenas
+constatações confirmadas por pares.) As que têm uma âncora de ficheiro e linha
+tornam-se comentários em linha; tudo o resto é integrado no corpo do resumo, cada
+uma com um rodapé "— Control Center AI review" para que a origem seja inequívoca.
+Todos os veredictos são submetidos como `COMMENT`: a revisão nunca aprova nem pede
+alterações. Surge então uma notificação **Publicada**.
 
 A revisão é da IA, por isso é publicada pelo bot Control Center, não por si, e nunca aprova: para aprovar o pull request, faça-o você mesmo a partir da página do PR. O bot age dentro do que pode fazer no repositório e identifica-o com o prefixo `**Control Center** (for @login):`, e as @-menções nas constatações ficam neutralizadas para que a publicação não notifique ninguém. Na app partilhada Control Center Connect, a revisão é submetida pelo próprio Connect, o que exige que tenha acesso de envio (push) ao repositório.
 

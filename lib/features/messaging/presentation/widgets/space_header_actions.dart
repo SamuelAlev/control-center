@@ -153,11 +153,14 @@ Future<void> beginSpaceTakeoverAndOpenEditor(
 ) async {
   final l10n = AppLocalizations.of(context);
   final toast = CcToastScope.maybeOf(context);
+  // Read before the call: the header can be gone when the takeover lands,
+  // and the editor tab is still asked for.
+  final tabRequests = ref.read(codeServerTabRequestProvider(spaceId).notifier);
   try {
     await beginSpaceTakeover(ref.read(rpcClientProvider), spaceId);
   } on RemoteRpcException catch (e) {
     toast?.show(l10n.takeoverFailed(e.message), variant: CcToastVariant.danger);
     return;
   }
-  ref.read(codeServerTabRequestProvider(spaceId).notifier).request();
+  tabRequests.request();
 }

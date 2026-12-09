@@ -6,6 +6,7 @@ import 'package:control_center/features/agents/presentation/widgets/agent_run_vi
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,13 +27,13 @@ class AgentRunRow extends ConsumerWidget {
   CcBadgeVariant get _variant => switch (log.status) {
     RunStatus.completed => CcBadgeVariant.success,
     RunStatus.error => CcBadgeVariant.danger,
-    _ => CcBadgeVariant.neutral,
+    RunStatus.pending || RunStatus.running => CcBadgeVariant.neutral,
   };
 
   IconData get _icon => switch (log.status) {
     RunStatus.completed => AppIcons.checkCircle,
     RunStatus.error => AppIcons.xCircle,
-    _ => AppIcons.loader,
+    RunStatus.pending || RunStatus.running => AppIcons.loader,
   };
 
   String _durationText() {
@@ -57,17 +58,25 @@ class AgentRunRow extends ConsumerWidget {
 
   /// Asks the host to stop the run. A not-found answer means the run is gone
   /// (it already ended, or it is in a space this viewer may no longer read):
-  /// the list refreshes and nothing is reported as a failure.
-  Future<void> _stop(WidgetRef ref) async {
+  /// the list refreshes and nothing is reported as a failure. Any other
+  /// refusal is shown, like every other failed action.
+  Future<void> _stop(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final toasts = CcToastScope.maybeOf(context);
     try {
       await ref
           .read(remoteAgentRunLogOpsProvider)
           .stop(log.workspaceId ?? workspaceId, log.id);
     } on RemoteRpcException catch (e) {
       if (e.code != RpcErrorCodes.notFound) {
-        rethrow;
+        toasts?.show(failureMessage(l10n, e), variant: CcToastVariant.danger);
+        return;
       }
-      ref.invalidate(agentRunLogsProvider);
+      if (context.mounted) {
+        ref.invalidate(agentRunLogsProvider);
+      }
+    } on Object catch (e) {
+      toasts?.show(failureMessage(l10n, e), variant: CcToastVariant.danger);
     }
   }
 
@@ -194,7 +203,7 @@ class AgentRunRow extends ConsumerWidget {
                   size: CcButtonSize.sm,
                   // The host stops the process and settles the run as
                   // stopped by a person; the client writes no run log.
-                  onPressed: () => _stop(ref),
+                  onPressed: () => _stop(context, ref),
                   icon: AppIcons.square,
                   child: Text(l10n.stop),
                 ),

@@ -6,6 +6,7 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_decision.dar
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_markdown_export.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/features/calendar/presentation/providers/calendar_ui_providers.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_controller.dart';
 import 'package:control_center/features/meetings/presentation/utils/meeting_file_export.dart';
@@ -72,24 +73,80 @@ class _MeetingDetailScreenState extends ConsumerState<MeetingDetailScreen> {
   bool _notesInitialized = false;
   bool _saving = false;
 
+  /// The notes edit still debouncing, with the meeting it was typed in: the
+  /// router keeps this State when the page moves to another meeting, and a
+  /// close or a move must neither drop the edit nor save it to the wrong one.
+  ({String workspaceId, String meetingId, String notes})? _pendingNotes;
+
+  /// Held from [initState] so a save flushed from [dispose] needs no `ref`.
+  late final MeetingRecorderController _recorder;
+
+  @override
+  void initState() {
+    super.initState();
+    _recorder = ref.read(meetingRecorderControllerProvider.notifier);
+  }
+
+  @override
+  void didUpdateWidget(MeetingDetailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.meetingId == widget.meetingId) {
+      return;
+    }
+    // Another meeting in the same page: save the old one's edit, then start
+    // over as a fresh visit would.
+    _debounce?.cancel();
+    unawaited(_flushNotes());
+    _notesInitialized = false;
+    _saving = false;
+    _tab = MeetingDetailTab.notes;
+    _notesMode = MeetingNotesMode.enhanced;
+  }
+
   @override
   void dispose() {
     _debounce?.cancel();
+    unawaited(_flushNotes());
     _notesController.dispose();
     super.dispose();
   }
 
-  void _onNotesChanged(String value) {
+  void _onNotesChanged(String workspaceId, String value) {
     setState(() => _saving = true);
     _debounce?.cancel();
+    _pendingNotes = (
+      workspaceId: workspaceId,
+      meetingId: widget.meetingId,
+      notes: value,
+    );
     _debounce = Timer(const Duration(milliseconds: 600), () async {
-      await ref
-          .read(meetingRecorderControllerProvider.notifier)
-          .updateNotes(widget.meetingId, value);
-      if (mounted) {
-        setState(() => _saving = false);
+      try {
+        await _flushNotes();
+      } finally {
+        if (mounted) {
+          setState(() => _saving = false);
+        }
       }
     });
+  }
+
+  /// Saves the edit still debouncing, if any, to the meeting it was typed in.
+  Future<void> _flushNotes() async {
+    final pending = _pendingNotes;
+    if (pending == null) {
+      return;
+    }
+    _pendingNotes = null;
+    // Also runs from dispose, so a refusal is logged, never shown or thrown.
+    try {
+      await _recorder.updateNotes(
+        workspaceId: pending.workspaceId,
+        meetingId: pending.meetingId,
+        notes: pending.notes,
+      );
+    } on Object catch (e, st) {
+      AppLog.e('Meetings', 'Saving the meeting notes failed', e, st);
+    }
   }
 
   Future<void> _reRun(Meeting meeting, List<MeetingSegment> segments) async {
@@ -120,7 +177,11 @@ class _MeetingDetailScreenState extends ConsumerState<MeetingDetailScreen> {
         onSubmit: (value) {
           ref
               .read(meetingRecorderControllerProvider.notifier)
-              .updateTitle(meeting.id, value);
+              .updateTitle(
+                workspaceId: meeting.workspaceId,
+                meetingId: meeting.id,
+                title: value,
+              );
         },
       ),
     );
@@ -330,7 +391,8 @@ class _MeetingDetailScreenState extends ConsumerState<MeetingDetailScreen> {
                       mode: _notesMode,
                       onModeChanged: (m) => setState(() => _notesMode = m),
                       notesController: _notesController,
-                      onNotesChanged: _onNotesChanged,
+                      onNotesChanged: (v) =>
+                          _onNotesChanged(meeting.workspaceId, v),
                       savingLabel: _saving
                           ? l10n.meetingNotesSaving
                           : l10n.meetingNotesSavedLocally,
@@ -568,7 +630,11 @@ class _DetailMeta extends StatelessWidget {
     final whenPrefix = switch (bucket) {
       MeetingDayBucket.today => l10n.meetingsBucketToday,
       MeetingDayBucket.yesterday => l10n.meetingsBucketYesterday,
-      _ => DateFormat.MMMd(locale).format(meeting.startedAt),
+      MeetingDayBucket.earlierThisWeek ||
+      MeetingDayBucket.lastWeek ||
+      MeetingDayBucket.older => DateFormat.MMMd(
+        locale,
+      ).format(meeting.startedAt),
     };
     final when =
         '$whenPrefix · ${DateFormat.Hm(locale).format(meeting.startedAt)}';

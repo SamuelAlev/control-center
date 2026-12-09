@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "連結 Google 帳號，將活動同步到此工作區。這些日曆在這裡屬於你。",
   "calendarSyncNow": "立即同步",
   "calendarNoWorkspace": "請選取工作區以檢視其日曆",
-  "calendarConnectError": "無法連線 Google Calendar",
   "notificationMeetingStartsSoon": "會議即將開始",
   "notifyMeetingStartsSoon": "日曆會議即將開始時",
   "notificationCalendarAuthExpiredTitle": "日曆已中斷連線",
@@ -747,7 +746,6 @@
   },
   "summary": "摘要",
   "kbMove": "移動",
-  "kbTabs": "分頁",
   "kbSearch": "搜尋",
   "kbViewed": "已檢視",
   "kbCollapse": "收合",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "上一頁",
   "activityNextPage": "下一頁",
   "activityNetworkLocal": "本機",
-  "activityClearFilter": "清除篩選",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "新增工作區…",
   "added": "已新增",
   "addingEllipsis": "正在新增…",
-  "advancedLabel": "進階",
   "agent": "代理",
   "conversationCount": "{count, plural, =1{1 個對話} other{{count} 個對話}}",
   "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "音訊輸入",
   "audioOutput": "音訊輸出",
   "authenticationToken": "驗證權杖",
-  "authoredByLabel": "由：{role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "自動（建議）",
   "available": "可用",
-  "awaitingYourReview": "等待你的審查",
   "back": "返回",
   "backLabel": "返回",
   "backend": "後端",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "新增儲存庫前，請先建立或選取工作區。",
   "createPullRequest": "建立 pull request",
   "createdByMe": "由我建立",
-  "createdLabel": "建立時間：{date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "目前參與者",
   "customSystemPrompt": "此代理的自訂系統提示…",
   "daysAgo": "{count, plural, =1{1 天前} other{{count} 天前}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "失敗",
-  "failedToDispatch": "派送失敗：{error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "載入失敗",
   "failedToLoadAgents": "載入代理失敗：{error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "中性",
   "newCommitsPushed": "有新 commit 已推送 — 點選以重新載入 diff",
-  "newFact": "新事實",
-  "newPolicy": "新政策",
   "newsfeed": "Newsfeed",
   "newsfeedLabel": "Newsfeed",
   "newsfeedSettingsDescription": "管理你訂閱的動態來源與閱讀偏好。",
@@ -2695,15 +2661,6 @@
   "requestChanges": "要求變更",
   "requested": "已請求",
   "requestedChanges": "請求的變更",
-  "requiredRoleLabel": "必要角色：{role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "必要角色（選填）",
   "requirements": "需求",
   "reset": "重設",
@@ -2782,15 +2739,6 @@
   "send": "傳送",
   "sendFirstMessage": "傳送第一則訊息",
   "sendMessage": "傳送訊息",
-  "sentFindingsToAgent": "已將 {count} 項發現傳送給代理。",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "設定 {name} 的 GitHub 擁有者與儲存庫名稱。用於解析 Markdown 內容中像 #123 這樣的 PR 與 issue 參照。",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "語言",
   "settingsLanguageDescription": "選擇應用程式語言。",
   "showNativeNotifications": "事件發生時顯示系統通知。",
-  "showSuperseded": "顯示已被取代者",
   "signedIn": "已登入。",
   "signedInAs": "已登入為 {username}。",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "來源事實：",
   "splitDiff": "分割 diff（並排）",
   "startLabel": "開始",
   "startOnAppLaunch": "應用程式啟動時開始",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "工單",
   "titleLabel": "標題",
   "todayLabel": "今天",
-  "toggleTheme": "切換主題",
   "topic": "主題",
   "topicHint": "例如 Tech Stack、Design System",
   "totalRuns": "總執行次數",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "已開始",
   "pipelineStepFinished": "已結束",
   "pipelineStepDurationLabel": "時長",
-  "pipelineStepViewConversation": "檢視對話",
   "pipelineStepError": "錯誤",
   "pipelineStepInput": "輸入",
   "pipelineStepOutput": "輸出",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "從節點庫拖放一個節點開始。",
   "pipelineWhenThisHappens": "當發生以下情況",
   "pipelineDoThis": "執行此操作",
-  "pipelineAddStep": "新增步驟",
   "pipelineTidyUp": "整理版面",
   "pipelineEditorHint": "拖曳步驟以排列 · 拖曳控制點以連接",
   "pipelineRemoveConnection": "移除連線",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "關閉",
   "pipelineInputTypeRepo": "儲存庫",
   "pipelineRunNoRepos": "此工作區尚無儲存庫。",
-  "ticketingApiKey": "工單 API 金鑰",
   "ticketingProvider": "工單供應商",
   "connectGitHubAndTicketing": "連接程式碼託管平台，讓 Control Center 能讀取你的 pull request、issue 與審查。也可以選擇連接工單供應商。憑證由你的伺服器保管，絕不會存放在這台機器上。",
   "triggerEventTicketAssigned": "工單已指派",
@@ -3830,7 +3772,6 @@
   "assignTo": "指派給…",
   "sectionMembers": "成員",
   "sectionAgents": "代理",
-  "sidebarGroupWorkspace": "工作區",
   "notificationsTitle": "通知",
   "notificationsTooltip": "通知",
   "notificationsEmpty": "已全部讀完",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "已失敗",
   "goalRunStatusCancelled": "已取消",
   "goalRunStatusBudgetExhausted": "預算已用盡",
-  "goalRunProgress": "第 {run} 次（共 {max} 次）· {cost} / {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "第 {run} 次 · {cost} / {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "期限 {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "暫停目標",
   "goalRunResume": "繼續目標",
   "goalRunResumeRaise": "繼續 · 上限提高至 {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "切換側邊欄",
   "ideNewTab": "開啟編輯器",
   "ideNewTabMenu": "新增分頁",
-  "ideReviewCode": "審查程式碼",
   "ideReviewCodeInRepo": "審查程式碼 ({repo})",
   "ideRevertConfirmTitle": "還原變更",
   "ideRevertUntracked": "未追蹤的檔案無法還原",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "刪除資料夾和空間",
   "keepSpacesInFolder": "否則，空間將不屬於任何資料夾。",
   "noSpaceFoldersYet": "還沒有資料夾",
+  "spaceFolderPin": "釘選資料夾",
+  "spaceFolderUnpin": "取消釘選資料夾",
+  "spaceFolderCustomize": "自訂…",
+  "spaceFolderCustomizeTitle": "自訂資料夾",
+  "spaceFolderIconKindIcon": "圖示",
+  "spaceFolderIconKindEmoji": "表情符號",
+  "spaceFolderIconKindMonogram": "字母標誌",
+  "spaceFolderEmojiHint": "輸入或貼上表情符號",
+  "spaceFolderMonogramHint": "一到三個字母",
+  "spaceFolderRemoveIcon": "移除圖示",
+  "spaceFolderNoIconsMatch": "沒有符合的圖示",
+  "spaceFolderColor": "顏色",
+  "spaceFolderColorNeutral": "預設",
+  "spaceFolderColorRed": "紅色",
+  "spaceFolderColorOrange": "橘色",
+  "spaceFolderColorAmber": "琥珀色",
+  "spaceFolderColorGreen": "綠色",
+  "spaceFolderColorTeal": "藍綠色",
+  "spaceFolderColorBlue": "藍色",
+  "spaceFolderColorPurple": "紫色",
+  "spaceFolderColorPink": "粉紅色",
+  "spaceFolderPinnedTooltip": "已釘選",
+  "spaceFolderSharedTooltip": "已共用",
+  "spaceFolderShareTitle": "共用「{name}」",
+  "spaceFolderShareSubtitle": "在你共用之前，此資料夾都是私人的。你共用的對象可以開啟其中的空間，但仍以其儲存庫的存取權限為準。",
+  "spaceFolderShareWorkspaceDesc": "此工作區的所有成員都能看到此資料夾",
+  "spaceFolderShareAddPerson": "新增成員",
+  "spaceFolderShareRole": "角色",
+  "sidebarMoveUp": "上移",
+  "sidebarMoveDown": "下移",
+  "spaceSortTooltip": "排序空間",
+  "spaceSortSection": "排序依據",
+  "spaceSortLastUserMessage": "最近使用者訊息",
+  "spaceSortCreatedAt": "建立時間",
+  "spaceSortManual": "手動",
+  "spaceFolderDenied": "你無法變更此資料夾。",
+  "spaceFolderLocked": "只有可以編輯此資料夾，或可以共用空間的人，才能將其移出。",
+  "spaceFolderNeedsShare": "移動此空間會改變可以讀取它的對象。只有可以共用此空間的人才能這樣做。",
+  "spaceFolderActionFailed": "無法更新資料夾。",
   "ideSourceControl": "原始檔控制",
   "stagedChanges": "已暫存的變更",
   "changes": "變更",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "從未連線",
   "deviceAwaitingApproval": "等待核准",
   "profileSectionLabel": "個人資料",
-  "profileSectionDescription": "你在此工作區對同事和 git 提交作者資訊中的顯示方式。空白欄位繼承帳戶的名稱和電子郵件。",
   "displayNameLabel": "顯示名稱",
   "emailLabel": "電子郵件",
   "gitAuthorNameLabel": "Git 作者名稱",
@@ -6087,14 +6023,6 @@
   "commitFailed": "提交失敗",
   "moreCommitActions": "更多提交動作",
   "sourceControl": "原始檔控制",
-  "fixFindingTitle": "修正：{location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "在編輯器中開啟",
   "regexTesterTitle": "測試正規表示式",
   "regexTesterHint": "輸入範例",
@@ -6111,7 +6039,6 @@
   "pushFailed": "推送失敗",
   "reviewFindings": "發現項",
   "treeLabel": "樹",
-  "toggleFileTree": "顯示或隱藏檔案樹",
   "diffViewSettings": "差異檢視設定",
   "splitViewLabel": "並排",
   "unifiedViewLabel": "整合",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens，並勾選 connections:write 範圍。",
   "chatStepInstallHint": "Install app → 複製 bot user OAuth token。",
-  "aboutTitle": "關於",
   "aboutAppVersion": "應用程式版本",
   "aboutServerVersion": "已連線的伺服器",
   "aboutRpcCatalog": "RPC 目錄",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "無法連上該伺服器進行單一登入",
   "ssoOpensBrowser": "會開啟你的瀏覽器以完成登入",
   "ssoWaitingForBrowser": "正在等待你的瀏覽器完成登入…",
   "ssoBrowserOpenFailed": "無法開啟瀏覽器進行單一登入",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "修正 {count} 項發現",
+  "reviewArtifactFixAll": "傳送 {count} 項發現給代理",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "修正 {count} 個所選項目",
+  "reviewArtifactFixSelected": "傳送所選 {count} 項給代理",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "選擇代理",
-  "agentCountPlural": "{count, plural, =1{1 個代理} other{{count} 個代理}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "新對話",
   "untitledConversation": "未命名對話",
   "conversationTitleOptionalHint": "選填——留空時，標題模型會自動命名",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "以 {provider} 登入",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "來自你供應商的群組名稱",
   "ssoRoleMapAdd": "新增對應",
   "ssoRoleMapEmpty": "沒有任何對應——所有人都會取得預設角色。",
-  "ssoAdvancedSummary": "時鐘偏差、IdP 起始登入、簽章政策",
   "ssoClockSkewShortLabel": "時鐘偏差",
   "ssoClockSkewDescription": "判斷提示時間戳記的容許秒數。90 適用於大多數供應商。",
   "ssoScimGenerate": "產生 token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "重新命名空間",
   "renameConversation": "重新命名對話",
   "spaceActions": "空間操作",
-  "conversationActions": "對話操作",
   "editSpaceRepos": "編輯儲存庫",
   "editSpaceReposTitle": "空間儲存庫",
   "editSpaceReposWarning": "新增儲存庫會將它檢出至此空間；移除則會刪除其資料夾。",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "不經詢問，將此裝置的剪貼簿傳送到任何環境。",
   "rigClipboardAlwaysCopyTitle": "一律允許從環境複製",
   "rigClipboardAlwaysCopyDescription": "不經詢問，將任何環境中的剪貼簿內容放到此裝置上。",
-  "imageDiffBefore": "變更前",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "變更後",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "並排",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "部分名稱",
   "stackPartNameHint": "例如 migration",
   "stackPublish": "發布堆疊",
-  "stackCurrentPart": "目前",
   "stackSwitchDirty": "切換部分前請提交或捨棄變更",
   "stackCutFailed": "無法開始下一部分",
   "stackPublishFailed": "無法發布堆疊",
   "stackPublished": "已將堆疊發布為草稿",
-  "stackOpenPullRequest": "開啟拉取請求",
   "stackSection": "堆疊",
   "mergeConflictsButton": "衝突",
   "mergeConflictsFileCount": "{count, plural, other{{count} 個檔案與 {base} 衝突}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · 重複 {repeats} 次",
   "skillEvalCoverageComplete": "已觀察所有預定試驗",
   "skillEvalCurrentHash": "目前套件雜湊值: {hash}",
-  "skillEvalDisableUpdates": "停用更新評估",
-  "skillEvalEnableUpdates": "啟用更新評估",
   "skillEvalExport": "複製已遮蔽資訊的 JSON",
   "skillEvalFailed": "失敗",
   "skillEvalForced": "強制載入與未提供",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "還剩 {minutes} 分鐘",
   "demoUnavailableEnvironments": "環境會在主機上執行真實處理程序,所以示範版沒有環境。",
   "environmentChecksFailing": "部分檢查在伺服器上失敗",
-  "environmentCliEndpoints": "端點:{names}",
-  "environmentCliServices": "服務:{names}",
   "environmentCopied": "已複製",
   "environmentCopyCommand": "複製指令",
   "environmentCopyUrl": "複製 URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "開啟 Control Center",
   "trayMenuSettings": "設定…",
   "trayMenuQuit": "結束 Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "開啟 Control Center 以選擇工作區。",
   "trayPanelOpenApp": "開啟 Control Center",
   "trayPanelSettings": "桌面應用程式設定",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "新的上限（美元）",
   "raiseCapMustExceed": "請輸入高於 {cap} 的金額。",
   "raiseCapConfirm": "提高上限",
-  "goalsBackToList": "所有目標",
   "goalPursuedBy": "由 {agent} 執行",
   "goalOpenConversation": "開啟對話",
   "goalStarted": "開始於 {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "等待中的喚醒",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "此目標不存在，或位於你無法開啟的空間中。",
-  "goalsTitle": "目標",
-  "goalsSubtitle": "讓代理持續推進，直到達成完成的標準。",
-  "goalsEmpty": "尚無目標",
-  "goalsEmptyHint": "在對話中使用 /goal 即可開始一個目標。",
-  "goalsGroupReview": "等待檢閱",
-  "goalsGroupOpen": "進行中",
-  "goalsGroupEnded": "已結束",
   "scheduleStatusActive": "進行中",
   "scheduleStatusPaused": "已暫停",
   "scheduleStatusEnded": "已結束",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "連鎖中還剩 {runs, plural, =1{1 次執行} other{{runs} 次執行}}，於 {time} 結束",
   "scheduleFactCreated": "建立時間",
   "scheduleSectionHistory": "最近的喚醒與執行",
-  "scheduleNoRuns": "尚無執行。",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "等待啟動",
   "scheduleRunRunning": "執行中",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "以上方的 {zone} 時區計算。",
   "dispatchDigestHourRange": "0 到 23",
   "goalRecordCrumb": "目標",
-  "improvementRecordCrumb": "提案",
   "goalNodeNeedsAgent": "請選擇負責執行此目標的代理。",
   "goalNodeNeedsObjective": "請寫下目標。",
   "goalNodeContractInvalid": "合約中有欄位超過上限；修正前不會儲存。",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "建立文字文件或畫布，或請代理程式為你起草。",
   "documentsEmptyTrash": "沒有最近刪除的文件",
   "documentsPinned": "已釘選",
-  "documentsKindText": "文字",
-  "documentsKindCanvas": "畫布",
-  "documentsSubpages": "子頁面",
   "documentsAddPage": "新增頁面",
   "documentsUntitled": "新增文件",
   "documentsUntitledCanvas": "新增畫布",
@@ -10571,7 +10448,6 @@
   "documentsWorkspaceSharedBadge": "工作區",
   "documentsChildCount": "{count} 個頁面",
   "documentMoveTo": "移至",
-  "documentSetParent": "設定上層文件",
   "documentRemoveParent": "從上層文件移除",
   "documentAddSubpage": "新增子頁面",
   "documentRename": "重新命名…",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "檢視者",
   "documentShareWithWorkspace": "工作區成員",
   "documentShareWorkspaceDesc": "允許此工作區中的所有成員存取",
-  "documentShareAddAccess": "新增權限",
   "documentShareSelectSubject": "選擇成員、代理程式或團隊",
   "documentSharePeopleGroup": "成員",
   "documentShareAgentsGroup": "代理程式",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "建議變更",
   "reviewFilters": "篩選條件",
   "reviewClearFilters": "清除",
-  "reviewFindingReply": "回覆"
+  "reviewFindingReply": "回覆",
+  "settingsUserGeneral": "一般",
+  "settingsUserGeneralDescription": "你的動態消息，以及 Control Center 外的連結要在哪裡開啟。",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "可以在完成前先試用的功能。每項都會說明功能關閉時，你的工作會受到什麼影響。",
+  "settingsLabsEmptyTitle": "目前沒有可以試用的功能",
+  "settingsLabsEmptyDescription": "仍在測試中的功能會顯示在這裡，並附上自己的開關。這個版本的所有內容都已為所有人開啟。",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "維護",
+  "settingsMaintenanceDescription": "診斷與隱私、備份，以及這台伺服器執行的版本。",
+  "settingsChangedCount": "{count} 項已變更",
+  "settingsRestoreDeviceDefaults": "還原裝置預設值",
+  "settingsRestoreDeviceDefaultsTitle": "要還原裝置預設值嗎？",
+  "settingsRestoreDeviceDefaultsConfirm": "還原預設值",
+  "settingsRestoreDeviceDefaultsNothing": "這裡的所有設定都已是預設值。",
+  "settingsDiagnosticsRestoreMessage": "沙箱功能會重新開啟，後端由系統自動選擇，代理程式執行時電腦會保持喚醒，記錄功能則會關閉。當機回報與程式碼差異分享維持你的設定。只會變更這部裝置。",
+  "desktopRestoreDefaultsMessage": "系統匣圖示會重新顯示，關閉視窗時應用程式會繼續執行，登入時啟動則會開啟視窗。應用程式是否在登入時開啟不會變更。只會變更這部裝置。",
+  "settingsDesktopAppOnly": "只能在桌面應用程式中使用。",
+  "settingsAudioOutputNeedsLibmpv": "請在這台電腦安裝 libmpv 並重新啟動應用程式，才能選擇聲音播放的裝置。",
+  "settingsUpdatesComeWithSite": "瀏覽器會執行這個網站提供的版本，因此網站更新時才會收到更新。",
+  "newsfeedContentBlockingDesktopOnly": "內容封鎖功能可在桌面應用程式的內建閱讀器中使用。",
+  "newsfeedFilterListsNeedBlocking": "請先開啟廣告與追蹤器封鎖，才能使用過濾清單。",
+  "newsfeedTrustedSitesNeedBlocking": "請先開啟廣告與追蹤器封鎖，才能選擇信任的網站。",
+  "notificationsOffSoundReason": "請先開啟通知，才能選擇音效。",
+  "notificationsOffScheduleReason": "請先開啟通知，才能設定通知的送達時間。",
+  "notificationsOffEventsReason": "請先開啟通知，才能選擇要通知你的事件。",
+  "notificationsMutedReposOfTotal": "已靜音 {muted} 個（共 {total} 個）",
+  "notificationsQuietHoursWindow": "時段",
+  "notificationsQuietHoursWindowHint": "開始與結束時間，採 24 小時制。",
+  "settingsMembersInviteAdminOnly": "只有工作區管理員可以邀請成員。",
+  "accountPoolNeedsSecondAccount": "請新增第二個帳號，才能設定輪替。",
+  "settingsCountOfTotalOn": "{total} 項中已開啟 {count} 項",
+  "settingsSandboxBackendNeedsSandboxing": "請先開啟沙箱功能，才能選擇後端。",
+  "settingsPreviewSampleHeading": "Pull request 已準備好審查",
+  "settingsPreviewSampleBody": "兩個代理程式已完成變更，所有檢查都已通過。",
+  "settingsPreviewSampleCaption": "正在等待一位審查者",
+  "settingsSearchHint": "搜尋設定",
+  "settingsSearchNoResults": "沒有符合「{query}」的設定。",
+  "settingsSearchClear": "清除搜尋"
 }

@@ -7,6 +7,7 @@ import 'package:cc_domain/features/memory/domain/repositories/memory_fact_reposi
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 /// MCP tool that lists all memory domains in a workspace with fact and
 /// policy counts.
@@ -55,6 +56,12 @@ class ListMemoryDomainsTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'repo': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');

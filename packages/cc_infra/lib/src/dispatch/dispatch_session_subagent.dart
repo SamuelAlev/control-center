@@ -514,7 +514,12 @@ extension _DispatchSessionSubagent on DispatchSession {
                           '$reason.',
               ),
             );
-          default:
+          // The parent's own loop reports these; a subagent's stay inside it.
+          case LoopAdvisorNote() ||
+              LoopToolsActivated() ||
+              LoopNotice() ||
+              LoopCompaction() ||
+              LoopCompacting():
             break;
         }
       }

@@ -148,8 +148,36 @@ void main() {
         expect(resolved.limits.context, 131072);
         expect(resolved.cost, isNull);
         expect(resolved.isTextCapable, isTrue);
+        // The override says nothing about image input, so the row does not
+        // claim an answer it does not have.
+        expect(
+          resolved,
+          isA<OverrideOnlyModelInfo>().having(
+            (m) => m.inputModalitiesStated,
+            'inputModalitiesStated',
+            isFalse,
+          ),
+        );
       },
     );
+
+    test('an override that states input modalities is a known answer', () {
+      cache.setEntry(
+        'anthropic',
+        'claude-new',
+        const ProviderModelOverride(inputModalities: ['text']),
+      );
+      final resolved = cache.resolve(base, 'anthropic/claude-new')!;
+      expect(resolved.supportsImageInput, isFalse);
+      expect(
+        resolved,
+        isA<OverrideOnlyModelInfo>().having(
+          (m) => m.inputModalitiesStated,
+          'inputModalitiesStated',
+          isTrue,
+        ),
+      );
+    });
 
     test('setEntry updates the cache without a store round-trip', () {
       cache.setEntry(

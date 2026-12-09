@@ -208,6 +208,19 @@ class DaoCalendarRepository implements CalendarRepository {
   );
 
   @override
+  Future<int> deleteEventsOutside({
+    required String workspaceId,
+    required DateTime from,
+    required DateTime to,
+    required List<({String accountId, DateTime from, DateTime to})> keep,
+  }) => _dao(workspaceId).deleteEventsOutside(
+    workspaceId: workspaceId,
+    from: from,
+    to: to,
+    keep: keep,
+  );
+
+  @override
   Future<void> deleteEventsByExternalIds({
     required String workspaceId,
     required String accountId,

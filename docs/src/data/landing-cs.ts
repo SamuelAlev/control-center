@@ -353,7 +353,7 @@ export const cs: LandingCopy = {
     resources: "Zdroje",
     source: "Zdrojový kód na GitHubu",
     compare: "Porovnání",
-    changelog: "Seznam změn",
+    blog: "Blog",
     about: "O aplikaci",
     contact: "Kontakt",
     privacy: "Soukromí",

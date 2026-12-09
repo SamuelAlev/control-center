@@ -2,7 +2,7 @@
 title: Referentie voor Control Center Connect
 description: Wat Connect wel en nooit ziet, de drie modi, de eigen keuze van een werkruimte, de installatie-identiteit, verzegelde inloggegevens, het vertrouwen in de configuratie en elke instelling, bewerking en statuscode.
 slug: nl-NL/handleiding/referentie/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect voert provider-aanmeldingen uit voor servers die geen
@@ -43,7 +43,7 @@ nooit een stille terugval op Connect. Een werkruimte op **Mijn eigen apps gebrui
 | GIF-zoektermen, wanneer het als proxy voor Klipy dient                                        | Wachtwoorden, koppelsleutels of sleutels van modelproviders           |
 | Verwijzingen naar Slack-gebeurtenissen (team, kanaal, bericht-ID) en de tekst van slash-commando's | De tekst van Slack-berichten: Connect gooit die bij aankomst weg en de server leest het bericht zelf uit Slack |
 
-Connect bewaart lopende aanmeldingen, nonces en caches hoogstens 10 minuten, en uursgewijze gebruikstellers hoogstens twee uur. Een token voor één repository dat als persoon is uitgegeven, blijft vastgelegd, verzegeld aan de aanmelding die erom vroeg, tot het verloopt (hoogstens 8 uur), zodat Connect het opnieuw kan uitgeven en intrekken bij het verbreken van de verbinding. De enige blijvende gegevens zijn Slack-bindingen (aan welke server elk Slack-team is gebonden) en ingetrokken installatie-ID's. Fouten bevatten een code, nooit het antwoord van de provider. Logs leggen installatie-ID's alleen vast als hashes met een sleutel, en een GitHub-token alleen als de `hashed_token` die het auditlog van de GitHub-organisatie ervoor toont, zodat een organisatie-eigenaar de twee kan koppelen.
+Connect bewaart lopende aanmeldingen, nonces en caches hoogstens 10 minuten, en uursgewijze gebruikstellers hoogstens twee uur. Een token voor één repository dat als persoon is uitgegeven, blijft vastgelegd, verzegeld aan de aanmelding die erom vroeg, tot het verloopt (hoogstens 8 uur), zodat Connect het opnieuw kan uitgeven en intrekken bij het verbreken van de verbinding. De enige blijvende gegevens zijn Slack-bindingen (aan welke server elk Slack-team is gebonden), ingetrokken installatie-ID's en, als hashes in plaats van ID's, welke servers en accounts zich hebben aangemeld. Fouten bevatten een code, nooit het antwoord van de provider. Logs leggen installatie-ID's alleen vast als hashes met een sleutel, en een GitHub-token alleen als de `hashed_token` die het auditlog van de GitHub-organisatie ervoor toont, zodat een organisatie-eigenaar de twee kan koppelen.
 
 ## Modi
 

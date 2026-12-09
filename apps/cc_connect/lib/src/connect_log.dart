@@ -17,9 +17,25 @@ enum ConnectLogLevel {
   /// Refused or degraded, handled.
   warn,
 
-  /// Unexpected; reported to Sentry when a DSN is set.
+  /// Unexpected, or a security signal; reported to Sentry when a DSN is
+  /// set.
   error,
 }
+
+/// The prefix of the security signals: lines that are reported to Sentry at
+/// their own level (see [ConnectLog.reporter]).
+const String securityEventPrefix = 'security.';
+
+/// The fields of a security signal that go to the error reporter with it:
+/// what kind of thing happened and how often, never who (no install tag,
+/// address or account id).
+const Set<String> securitySignalFields = {
+  'source_event',
+  'reason',
+  'bucket',
+  'provider',
+  'count',
+};
 
 /// Structured JSON logging with an allowlist: only these fields are ever
 /// written, and only short identifier-shaped values. Codes, tokens, seals,
@@ -115,8 +131,8 @@ final class ConnectRequestScope {
   R run<R>(R Function() body) => runZoned(body, zoneValues: {_zoneKey: this});
 }
 
-/// What an error line hands to the error reporter: these values and nothing
-/// else.
+/// What a reported line hands to the error reporter: these values and
+/// nothing else.
 final class ConnectFailure {
   /// Creates the failure.
   const ConnectFailure({
@@ -126,6 +142,7 @@ final class ConnectFailure {
     this.route,
     this.requestId,
     this.error,
+    this.signal = const {},
   });
 
   /// The exception's runtime type, or the event name for an error line.
@@ -145,6 +162,13 @@ final class ConnectFailure {
 
   /// The wire error code, when the line carries one.
   final String? error;
+
+  /// For a security signal ([securityEventPrefix]), its
+  /// [securitySignalFields]; empty for every other line.
+  final Map<String, Object> signal;
+
+  /// Whether this is a security signal rather than an unexpected error.
+  bool get isSecuritySignal => type.startsWith(securityEventPrefix);
 }
 
 final class _Sample {
@@ -175,9 +199,34 @@ final class ConnectLog {
   final DateTime Function() _clock;
   final Map<String, _Sample> _samples = {};
 
-  /// Receives every error-level line (the Sentry reporter). It must not
-  /// throw and must not block.
+  /// Receives every error-level line and every security signal, whatever
+  /// its level (the Sentry reporter). It must not throw and must not block.
   void Function(ConnectFailure failure)? reporter;
+
+  /// Sees every line this logger is asked for, before sampling holds any
+  /// back, with the fields its caller gave: `SecurityWatch.observe`, which
+  /// counts refusals. Not called for security signals or the logger's own
+  /// `log.` lines, so what it writes never reaches it again. It must not
+  /// throw.
+  void Function(String name, Map<String, Object?> fields)? observer;
+
+  /// Receives every line as written, after the sink (the log push). It must
+  /// not throw and must not block.
+  void Function(String line)? pusher;
+
+  void _observe(String name, Map<String, Object?> fields) {
+    final observe = observer;
+    if (observe == null ||
+        name.startsWith(securityEventPrefix) ||
+        name.startsWith('log.')) {
+      return;
+    }
+    try {
+      observe(name, fields);
+    } on Object {
+      // Counting never affects the caller.
+    }
+  }
 
   /// A stable, unlinkable tag for an opaque id (install id, team id).
   String tag(String id) =>
@@ -188,7 +237,10 @@ final class ConnectLog {
     String name, [
     Map<String, Object?> fields = const {},
     ConnectLogLevel level = ConnectLogLevel.info,
-  ]) => _emit(name, fields, level, null, null);
+  ]) {
+    _observe(name, fields);
+    _emit(name, fields, level, null, null);
+  }
 
   /// Writes an unexpected [error] at error level: its runtime type only,
   /// never its message. The reporter also gets [stack].
@@ -216,6 +268,7 @@ final class ConnectLog {
     Map<String, Object?> fields = const {},
     ConnectLogLevel level = ConnectLogLevel.warn,
   ]) {
+    _observe(name, fields);
     final now = _clock();
     var id = '$name\u0000$key';
     if (!_samples.containsKey(id) && _samples.length >= _maxSampleKeys) {
@@ -296,7 +349,8 @@ final class ConnectLog {
       });
     }
     final report = reporter;
-    if (level == ConnectLogLevel.error && report != null) {
+    final signal = name.startsWith(securityEventPrefix);
+    if ((level == ConnectLogLevel.error || signal) && report != null) {
       try {
         report(
           ConnectFailure(
@@ -306,6 +360,11 @@ final class ConnectLog {
             route: out['route'] as String?,
             requestId: scope?.requestId,
             error: out['error'] as String?,
+            signal: {
+              if (signal)
+                for (final field in securitySignalFields)
+                  if (out[field] case final Object value) field: value,
+            },
           ),
         );
       } on Object {
@@ -322,6 +381,14 @@ final class ConnectLog {
       stderr.writeln(line);
     } else {
       stdout.writeln(line);
+    }
+    final push = pusher;
+    if (push != null) {
+      try {
+        push(line);
+      } on Object {
+        // Pushing never affects the caller.
+      }
     }
   }
 }

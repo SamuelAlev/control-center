@@ -32,12 +32,6 @@ void main() {
     expect(repo, isNotNull);
   });
 
-  test('agentMentionParserProvider resolves', () {
-    final container = createContainer();
-    final parser = container.read(agentMentionParserProvider);
-    expect(parser, isNotNull);
-  });
-
   // Was `sendSpaceMessageUseCaseProvider resolves`. That use case was a pure
   // delegator to `MessagingPort.sendAndDispatch` and is gone; the composer
   // calls the port directly, so the port's provider is what the composition

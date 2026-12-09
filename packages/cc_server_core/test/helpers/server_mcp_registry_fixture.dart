@@ -38,7 +38,6 @@ McpToolRegistry buildTestServerMcpRegistry({
   final memoryConflictRepository = DaoMemoryConflictRepository(dbs);
   final episodicEdgeRepository = DaoEpisodicEdgeRepository(dbs);
   final workingMemoryItemRepository = DaoWorkingMemoryItemRepository(dbs);
-  final memoryBeliefRepository = DaoMemoryBeliefRepository(dbs);
   final resolveDomainUseCase = ResolveOrCreateDomainUseCase(
     domainRepository: memoryDomainRepository,
     grantRepository: memoryAccessGrantRepository,
@@ -59,7 +58,6 @@ McpToolRegistry buildTestServerMcpRegistry({
   );
   final harmonizeMemoryUseCase = HarmonizeMemoryUseCase(
     factRepository: memoryFactRepository,
-    beliefRepository: memoryBeliefRepository,
     conflictRepository: memoryConflictRepository,
   );
 
@@ -77,7 +75,10 @@ McpToolRegistry buildTestServerMcpRegistry({
     codeGraphRepos: (workspaceId, repoId) async => true,
     newsfeedRepository: DaoNewsfeedRepository(
       global.rssDao,
-      RssFetcherService(_NullRhttpClient()),
+      RssFetcherService(
+        _NullRhttpClient(),
+        addressPolicy: NewsfeedAddressPolicy.system(),
+      ),
     ),
     newsfeedOwnerUserId: 'owner-user',
     ticketRepository: DaoTicketRepository(dbs, global.workspaceRouteDao),
@@ -97,7 +98,6 @@ McpToolRegistry buildTestServerMcpRegistry({
     agentWorkingMemoryRepository: agentWorkingMemoryRepository,
     resolveDomainUseCase: resolveDomainUseCase,
     promoteFactsUseCase: PromoteFactsToPolicyUseCase(
-      factRepository: memoryFactRepository,
       policyRepository: memoryPolicyRepository,
       grantRepository: memoryAccessGrantRepository,
       accessPolicy: const MemoryAccessPolicy(),

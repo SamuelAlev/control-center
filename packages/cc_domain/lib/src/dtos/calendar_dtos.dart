@@ -89,7 +89,7 @@ class CalendarEventDto {
         isAllDay: json['is_all_day'] as bool? ?? false,
         status: json['status'] as String? ?? 'confirmed',
         attendees: ((json['attendees'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((a) => CalendarAttendeeDto.fromJson(a.cast<String, dynamic>()))
             .toList(),
       );

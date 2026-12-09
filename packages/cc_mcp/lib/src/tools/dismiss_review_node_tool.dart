@@ -35,9 +35,10 @@ class DismissReviewNodeTool extends McpTool {
 
   @override
   String get description =>
-      'Dismisses a review node finding. Sets the status to "dismissed", posts '
-      'the reason into the review space and records a suppression fact so '
-      'reviewers stop re-flagging this pattern on future PRs.';
+      'Dismisses a review node finding that does not hold. Sets the status '
+      'to "dismissed" and keeps the reason with the finding. An agent\'s '
+      'dismissal corrects this review only; it does not teach later reviews '
+      'to skip the pattern (only a person\'s dismissal does).';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -112,6 +113,7 @@ class DismissReviewNodeTool extends McpTool {
         nodeMessageId: rawNodeMessageId,
         status: ReviewNodeStatus.dismissed,
         actorLabel: rawAgentId,
+        automated: true,
         reason: rawReason,
       );
       return CallResult.success(

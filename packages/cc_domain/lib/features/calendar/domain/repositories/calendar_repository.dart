@@ -81,6 +81,19 @@ abstract class CalendarRepository {
     required Set<String> keepExternalIds,
   });
 
+  /// Removes [workspaceId]'s events that lie wholly outside `[from, to)`:
+  /// only the window the sync keeps current is stored, and anything else is
+  /// fetched again when somebody opens it. Two kinds of event stay: one
+  /// inside a [keep] range of its account (a month opened on demand a moment
+  /// ago), and one a recorded meeting is linked to, whose link would go with
+  /// it. Returns the number removed. Host-side only.
+  Future<int> deleteEventsOutside({
+    required String workspaceId,
+    required DateTime from,
+    required DateTime to,
+    required List<({String accountId, DateTime from, DateTime to})> keep,
+  });
+
   /// Removes the events whose provider ids are in [externalIds] from one
   /// calendar — the incremental-sync deletion path (the provider reports
   /// removals as cancelled instances, so there is no window to reconcile).

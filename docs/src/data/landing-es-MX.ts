@@ -356,7 +356,7 @@ export const esMx: LandingCopy = {
     resources: "Recursos",
     source: "Código fuente en GitHub",
     compare: "Comparar",
-    changelog: "Registro de cambios",
+    blog: "Blog",
     about: "Acerca de",
     contact: "Contacto",
     privacy: "Privacidad",

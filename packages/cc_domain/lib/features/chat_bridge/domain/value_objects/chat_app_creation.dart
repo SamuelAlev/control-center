@@ -86,7 +86,7 @@ class ChatAppCreation {
         appId: json['appId'] as String? ?? '',
         settingsUrl: json['settingsUrl'] as String? ?? '',
         remainingSteps: ((json['remainingSteps'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((s) => ChatSetupStep.fromJson(s.cast<String, dynamic>()))
             .toList(),
       );

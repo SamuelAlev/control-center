@@ -41,8 +41,25 @@ final terminalRegistryProvider =
 
 /// Registry of live terminal session controllers with an LRU cap.
 class TerminalRegistryNotifier extends Notifier<TerminalRegistryState> {
+  /// The live controllers as of the last change. `state` cannot be read in
+  /// `onDispose`, so this copy is what is ended there.
+  Map<String, TerminalSessionController> _live = const {};
+
   @override
-  TerminalRegistryState build() => const TerminalRegistryState();
+  TerminalRegistryState build() {
+    listenSelf((_, next) => _live = next.controllers);
+    // Kept alive across navigation, but not past the session it belongs to:
+    // when the container goes (sign-out, a server switch), every shell it
+    // kept is ended rather than left running on the server.
+    ref.onDispose(() {
+      final controllers = _live.values.toList();
+      _live = const {};
+      for (final controller in controllers) {
+        unawaited(controller.dispose());
+      }
+    });
+    return const TerminalRegistryState();
+  }
 
   /// Returns the controller for [session]'s id, creating + booting nothing on
   /// a miss (the caller boots via `controller.ensureBooted()`). An existing

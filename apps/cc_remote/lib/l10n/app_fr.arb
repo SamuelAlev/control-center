@@ -125,7 +125,6 @@
   "agent": "Agent",
   "attachFile": "Joindre un fichier",
   "messageHint": "Message",
-  "removeAttachment": "Supprimer {name}",
   "articlesLoadFailed": "Impossible de charger les articles",
   "noArticles": "Aucun article",
   "articlesEmptyDescription": "Les nouveaux articles apparaissent ici au fil des mises à jour.",

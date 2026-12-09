@@ -93,7 +93,7 @@ class _WakeOriginChip extends ConsumerWidget {
     final tokens = resolveTokens(context);
     final l10n = AppLocalizations.of(context);
     final meta = wakeMessage.metadata ?? const <String, dynamic>{};
-    final reason = WakeReasonWire.tryParse(meta['wakeReason']);
+    final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
     if (reason == null) {
       return const SizedBox.shrink();
     }

@@ -70,6 +70,9 @@ class UserBubble extends ConsumerWidget {
   /// Confirms, then soft-deletes the message over RPC.
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
+    // Read before the dialog: the bubble can leave the feed while it is open,
+    // and a confirmed delete still goes through.
+    final edits = ref.read(messageEditControllerProvider);
     final confirmed = await showCcDialog<bool>(
       context: context,
       builder: (ctx) => CcDialog(
@@ -92,7 +95,7 @@ class UserBubble extends ConsumerWidget {
     if (confirmed != true) {
       return;
     }
-    await ref.read(messageEditControllerProvider).softDelete(message);
+    await edits.softDelete(message);
   }
 
   @override

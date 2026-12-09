@@ -93,6 +93,9 @@ extension WakeStateSettled on WakeState {
   /// True for `delivered`, `skipped`, `expired` and `cancelled`.
   bool get isSettled => switch (this) {
     WakeState.pending || WakeState.held || WakeState.claimed => false,
-    _ => true,
+    WakeState.delivered ||
+    WakeState.skipped ||
+    WakeState.expired ||
+    WakeState.cancelled => true,
   };
 }

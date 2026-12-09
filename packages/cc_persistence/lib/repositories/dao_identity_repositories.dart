@@ -408,22 +408,19 @@ class DaoWorkspaceInviteRepository implements WorkspaceInviteRepository {
 
   /// Deletes the invite and its route.
   ///
-  /// The row is read first because the route is keyed by the code hash, not by
-  /// the invite id; dropping the row without the route would leave a hash
-  /// resolving to a workspace where nothing matches it.
+  /// The deleted row is returned because the route is keyed by the code hash,
+  /// not by the invite id; dropping the row without the route would leave a
+  /// hash resolving to a workspace where nothing matches it.
   @override
   Future<void> delete(String workspaceId, String id) async {
-    final rows = await _dao(workspaceId).getForWorkspace(workspaceId);
-    String? codeHash;
-    for (final row in rows) {
-      if (row.id == id) {
-        codeHash = row.codeHash;
-        break;
-      }
-    }
-    await _dao(workspaceId).deleteInvite(workspaceId, id);
-    if (codeHash != null) {
-      await _routes.remove(WorkspaceRouteKind.inviteCode, codeHash);
+    final db = _dbs.of(workspaceId);
+    final deleted =
+        await (db.delete(db.workspaceInvitesTable)..where(
+              (t) => t.workspaceId.equals(workspaceId) & t.id.equals(id),
+            ))
+            .goAndReturn();
+    for (final row in deleted) {
+      await _routes.remove(WorkspaceRouteKind.inviteCode, row.codeHash);
     }
   }
 }

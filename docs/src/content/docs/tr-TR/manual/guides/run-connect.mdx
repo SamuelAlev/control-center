@@ -2,7 +2,7 @@
 title: Bir Connect sunucusu çalıştırma
 description: Kendi Control Center Connect’inizi cc-connect Docker imajından çalıştırın ya da cc_server içine yerleştirin; böylece sunucularınız kişileri sizin kaydettiğiniz sağlayıcı uygulamaları üzerinden oturum açtırır.
 slug: tr-TR/kilavuz/nasil-yapilir/connect-sunucusu-calistirma
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect, kendi uygulamalarını kaydetmemiş sunucular için sağlayıcı
@@ -221,7 +221,7 @@ işaretlenen gizli anahtarlar, bir değişiklik sırasında `NAME_PREVIOUS` (ya 
 | `CONNECT_REDIS_URL`                                       |                                 | Gizli anahtar. `redis://` ya da `rediss://`. Redis 6.2 veya sonrası, `maxmemory-policy noeviction` ile; ikisi de başlangıçta denetlenir                                                                         |
 | `CONNECT_REDIS_CA_FILE`                                   |                                 | `rediss://` için CA paketi                                                                                          |
 | `CONNECT_BINDINGS`                                        | `file`                          | Slack ekibi bağlamalarının durduğu yer: `file` ya da `firestore`                                                 |
-| `CONNECT_DATA_DIR`                                        | `data` (imajda `/data`)         | `bindings.json` dosyasını tutar. Bir Connect tarafından kilitlenir: aynı dizindeki ikinci bir Connect başlamaz                                                                                     |
+| `CONNECT_DATA_DIR`                                        | `data` (imajda `/data`)         | `bindings.json` ve `sightings.txt` dosyasını tutar. Bir Connect tarafından kilitlenir: aynı dizindeki ikinci bir Connect başlamaz |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` veritabanı          | `CONNECT_BINDINGS=firestore` için. Firestore yanıt vermezse Connect başlamaz                                                                                   |
 
 ### Yapılandırma, günlükler ve sınırlar
@@ -232,8 +232,11 @@ işaretlenen gizli anahtarlar, bir değişiklik sırasında `NAME_PREVIOUS` (ya 
 | `CONNECT_CONFIG_PUBLIC_KEYS`              |                         | İmzalı yapılandırmanın doğrulanması gereken anahtarlar                                                                   |
 | `CONNECT_CONFIG_EPOCH`                    | `1`                     | Kendi barındırdığınız bir Connect’in ürettiği yapılandırmanın dönemi                                                     |
 | `CONNECT_LOG_HMAC_KEY`                    | süreç başına rastgele   | Gizli anahtar. Kurulum kimliklerinin yerini alan etiketlerin yeniden başlatmalar ve örnekler arasında sabit kalması için ayarlayın |
-| `CONNECT_SENTRY_DSN`                      |                         | Gizli anahtar. Hata satırlarının bildirildiği bir https Sentry DSN’i: hata türü, yığın çerçeveleri, rota ve istek kimliği; asla bir ileti, gövde ya da üstbilgi değil |
+| `CONNECT_SENTRY_DSN`                      |                         | Gizli anahtar. Hata satırlarının ve güvenlik sinyallerinin bildirildiği bir https Sentry DSN’i: hata türü, yığın çerçeveleri, rota ve istek kimliği; asla bir ileti, gövde ya da üstbilgi değil |
 | `CONNECT_SENTRY_ENVIRONMENT`              | `self-hosted`           | Sentry ortamı                                                                                                            |
+| `CONNECT_LOG_PUSH_URL` | | Her günlük satırının da toplu hâlde gönderildiği bir `https` adresi. Düz `http` yalnızca yerel döngü adresinde veya bir `.internal` ana makinesinde kullanılabilir |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Gizli anahtar. Her toplu gönderimle giden `Authorization` üstbilgisi, örneğin `Basic …` veya `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` her toplu gönderim için tek bir dizi gönderir, `ndjson` her günlük satırı için bir satır gönderir |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                         | `/v1/version` tarafından bildirilir                                                                                      |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`         | `600`                   | Kurulum başına istek                                                                                                     |
 | `CONNECT_RATE_IP_PER_MINUTE`              | `300`                   | Adres başına istek (bir IPv6 adresi /64 başına sayılır)                                                                                                       |
@@ -261,7 +264,7 @@ Bir sınırı aşan bir çağrı `rate_limited` ile yanıtlanır. Sunucular daha
 
 `CONNECT_STATE=memory` ile tek bir örnek çoğu kuruluş için yeterlidir. Tek bir
 adresin arkasındaki birkaç örnek, bir örnekte başlayan bir oturum açmanın başka
-birinde bitebilmesi, her örneğin aynı Slack bağlamalarını ve emekli edilmiş kurulum kimliklerini görmesi için `CONNECT_STATE=redis` ile birlikte `CONNECT_BINDINGS=firestore` gerektirir. Paylaşılan bir `CONNECT_DATA_DIR` çalışmaz: ilk Connect onu kilitler. Kurulum, adres ve örnek başına istek sınırları örnek başınadır; oturum açmalar, GitHub token’ları, bot token’ları, adres başına GIF aramaları, emekliliklerle Slack ekipleri üzerindeki sınırlar ise durum deposu üzerinden paylaşılır.
+birinde bitebilmesi, her örneğin aynı Slack bağlamalarını, emekli edilmiş kurulum kimliklerini ve ilk oturum açmaları görmesi için `CONNECT_STATE=redis` ile birlikte `CONNECT_BINDINGS=firestore` gerektirir. Paylaşılan bir `CONNECT_DATA_DIR` çalışmaz: ilk Connect onu kilitler. Kurulum, adres ve örnek başına istek sınırları örnek başınadır; oturum açmalar, GitHub token’ları, bot token’ları, adres başına GIF aramaları, emekliliklerle Slack ekipleri üzerindeki sınırlar ise durum deposu üzerinden paylaşılır.
 
 ## Bir sağlayıcı gizli anahtarını değiştirme
 
@@ -293,6 +296,20 @@ Kurulum kimliğini `CONNECT_DENY_INSTALLS`’a ekleyin ve yeniden başlatın. Sa
 "Connect bu sunucunun kurulum kimliğini engelledi. Connect sunucunu işleten kişiyle iletişime geç." mesajını görür ve oradaki her Connect oturum açması durur.
 
 Bir sunucu, sahibi anahtarını değiştirdiğinde kendi eski kurulum kimliğini de emekli eder. Kimliğin kendisine ait olduğunu, bu Connect’in onun için oluşturduğu tek bir kimlik bilgisi mührüyle kanıtlar; bu yüzden yalnızca birini oturum açtırmış bir sunucu bir kimliği emekli edebilir. Connect emekli kimlikleri kalıcı olarak tutar; böylece eski anahtar ve onun için yapılmış her mühür çalışmayı durdurur ve eski kimliğe bağlı Slack çalışma alanlarını serbest bırakır. Daha önce verilmiş token’lar kendiliğinden sona erer: bir kişinin token’ları 8 saat içinde, bir botunkiler 1 saat içinde. Connect en fazla 100.000 emekli kimlik tutar; bunun ötesinde bir değiştirme reddedilir ve günlük bunu hata düzeyinde yazar.
+
+## Saldırılar hakkında bildirim alma
+
+Tek bir reddedilen istek çok şey ifade etmez; bu yüzden Connect reddetmeleri türüne göre sayar. Bir tür tekrarlandığında hata düzeyinde bir `security.refusals` satırı yazar. Engellenmiş ya da emekli edilmiş ama hâlâ çağrı yapan bir sunucu hemen sayılır; yanlış onay kodlarıyla kalıcı olarak kesilen bir oturum açma da öyle. Hatalı imzalar, tekrar oynatılan istekler ve tükenmiş sınırlar ise bir patlamadan sonra sayılır.
+
+Connect ayrıca tamamlanan her oturum açmaya da bakar:
+
+- `security.install_first_seen`, uyarı düzeyinde: bir sunucu birini ilk kez oturum açtırdı
+- `security.account_new_install`, hata düzeyinde: bir sunucuda zaten oturum açmış bir hesap başka bir sunucuda oturum açtı. Yabancı bir sunucunun onaylanmasına kandırılan bir kişi de böyle görünür; iki sunucusu olan biri de öyle
+
+Yeniyi bilinenden ayırt etmek için Connect, kurulum kimliklerinin ve hesap kimliklerinin özetlerini `sightings.txt` dosyasında tutar; kimliklerin kendisini asla tutmaz.
+
+1. `CONNECT_SENTRY_DSN` değerini ayarlayın ve Sentry’de yeni sorunlar için bir uyarı kuralı ekleyin. Sentry neyin ne sıklıkla olduğunu alır; sunucuyu, adresi ya da hesabı asla almaz
+2. `CONNECT_LOG_PUSH_URL` değerini ayarlayın; böylece her günlük satırı kendi günlük deponuzda tutulur ve sonradan olayın arkasında kimin olduğuna bakabilirsiniz. Bu depoyu Connect’i barındıran hesabın dışında tutun
 
 ## Sorun giderme
 

@@ -502,6 +502,15 @@ final class GrantRoutes {
       return _grantBody(seal: seal, opened: opened);
     }
     final (sealed, fresh) = await lane.renew(seal, opened, binding);
+    // A grant in use is a sign-in that happened: known from here on.
+    await ctx.sightings.seen(
+      installId: caller.installId,
+      provider: provider,
+      // A Slack grant's account is the team, bound to one install anyway.
+      accountId: provider == ConnectProvider.slack
+          ? ''
+          : opened.header.accountId,
+    );
     ctx.log.event('grant.refreshed', {
       'provider': provider.name,
       'install': ctx.log.tag(caller.installId),

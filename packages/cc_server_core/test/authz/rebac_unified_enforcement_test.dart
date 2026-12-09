@@ -231,7 +231,7 @@ void main() {
       'object_type': 'space',
       'object_id': space.id,
     });
-    final grants = (grantsRes['grants'] as List).cast<Map>();
+    final grants = (grantsRes['grants'] as List).cast<Map<Object?, Object?>>();
     expect(grants.length, greaterThanOrEqualTo(2));
     expect(grantSnapshots.length, greaterThanOrEqualTo(2));
     await sub.cancel();

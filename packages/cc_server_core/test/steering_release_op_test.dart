@@ -4,13 +4,16 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/message_attachment.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_harness/context.dart' show ToolCallForms, plainToolForm;
 import 'package:cc_harness/loop.dart' show SteeringQueue;
 import 'package:cc_host/cc_host.dart' show RepoOp, RepoOpContext;
 import 'package:cc_infra/cc_infra.dart'
     show SteeringQueueService, SteeringSessionView;
+import 'package:cc_server_core/src/catalog/conversation_scope.dart';
 import 'package:cc_server_core/src/catalog/steering_force_ops.dart';
 import 'package:cc_server_core/src/rpc_exception_mapper.dart';
 import 'package:test/test.dart';
@@ -152,6 +155,36 @@ class _Dispatch implements MessagingPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// `conv-1` of `space-1` and `conv-other` of `space-2`, both in ws-1.
+class _Conversations implements ConversationRepository {
+  static final _rows = {
+    for (final (id, space) in [
+      ('conv-1', 'space-1'),
+      ('conv-other', 'space-2'),
+    ])
+      id: Conversation(
+        id: id,
+        workspaceId: 'ws-1',
+        spaceId: space,
+        title: id,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+  };
+
+  @override
+  Future<Conversation?> getById({
+    required String workspaceId,
+    required String conversationId,
+  }) async {
+    final row = _rows[conversationId];
+    return row?.workspaceId == workspaceId ? row : null;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Message _held(
   String id,
   int order, {
@@ -226,6 +259,19 @@ void main() {
           throw const AuthException('Not your space.');
         }
       },
+      // As the catalog wires it: a named conversation must be one of the
+      // space the caller was just cleared for.
+      requireConversationArg: (ctx, spaceId) async {
+        final named = ctx.args['conversation_id'];
+        if (named is String && named.isNotEmpty) {
+          await resolveSpaceConversation(
+            _Conversations(),
+            workspaceId: ctx.workspaceId!,
+            spaceId: spaceId,
+            supplied: named,
+          );
+        }
+      },
       steerGate: steeringWriteGate(
         steeringQueue: queue,
         requireSpaceWrite: (workspaceId, userId, spaceId) async {
@@ -294,6 +340,29 @@ void main() {
       release.handler(ctx('user-3')),
       throwsA(isA<AuthException>()),
     );
+    expect(sent, isEmpty);
+    expect(messages.rows['m-1']!.metadata!['steerState'], 'held');
+  });
+
+  test('a conversation of another space is refused before anything '
+      'moves', () async {
+    messages.rows['m-1'] = _held('m-1', 0);
+
+    final refusal = await refusalOf(
+      release.handler(
+        const RepoOpContext(
+          args: {
+            'space_id': 'space-1',
+            'conversation_id': 'conv-other',
+            'held_by': 'stop',
+          },
+          workspaceId: 'ws-1',
+          deviceId: 'device-1',
+          userId: 'user-1',
+        ),
+      ),
+    );
+    expect(refusal, isA<NotFoundException>());
     expect(sent, isEmpty);
     expect(messages.rows['m-1']!.metadata!['steerState'], 'held');
   });

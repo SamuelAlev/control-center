@@ -2,7 +2,7 @@
 title: Koble til en Google Calendar
 description: Koble Google Calendar til et arbeidsområde, administrer flere kontoer og koble til på nytt når en pålogging utløper.
 slug: nb-NO/handbok/slik-gjor-du/koble-til-kalender
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Denne veiledningen viser hvordan du kobler Google Calendar til et
@@ -71,11 +71,17 @@ database. Klientene snakker aldri direkte med Google — de leser det serveren h
 skrevet.
 
 Gjennomgangen er inkrementell. Den første runden per kalender henter et
-rullerende vindu (60 dager tilbake, 90 dager framover) og fanger opp Googles
+rullerende vindu (90 dager tilbake, 90 dager framover) og fanger opp Googles
 synkroniseringstoken; senere runder legger fram dette tokenet og mottar bare det
 som er endret, og det er dette som gjør et intervall på to minutter
 overkommelig. Vinduet forankres på nytt med en full synkronisering hvert 24.
 time og hver gang Google gjør tokenet ugyldig.
+
+Bare dette vinduet lagres. Én gang i døgnet fjerner serveren hendelser utenfor
+vinduet, unntatt en hendelse som et møte som er tatt opp, er knyttet til. Når
+du åpner en måned utenfor vinduet, henter serveren den fra Google for dine
+egne kontoer, så eldre og senere måneder vises fortsatt; de tar bare et
+øyeblikk å dukke opp.
 
 Påloggingsinformasjonen ligger på serversiden i `secrets.json` under serverens
 datakatalog, skrevet med tilgang bare for eieren (`0600`) — ikke i

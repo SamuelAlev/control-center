@@ -115,7 +115,8 @@ class _FakeIdeRepository implements RemoteIdeRepository {
 /// extension so `context.designSystem!` works.
 // testWrap now provides a CcTheme(CcThemeData.light()) ancestor, so
 // `context.designSystem` resolves the light tokens directly.
-Widget _wrap(Widget child) => testWrap(child);
+Widget _wrap(Widget child, {TextDirection? textDirection}) =>
+    testWrap(child, textDirection: textDirection);
 
 /// A minimal notifier that returns a fixed selected editor id.
 class _FixedSelectedIdeNotifier extends SelectedIdeNotifier {
@@ -137,6 +138,8 @@ Widget _wrapWithEditors({
   PullRequest? pr,
   Repo? repo,
   String workspaceId = 'ws-1',
+  TextDirection? textDirection,
+  bool centered = false,
 }) {
   final button = OpenInIdeButton(
     pr: pr ?? _pr(),
@@ -154,8 +157,9 @@ Widget _wrapWithEditors({
           () => _FixedSelectedIdeNotifier(selectedId),
         ),
       ],
-      child: button,
+      child: centered ? Center(child: button) : button,
     ),
+    textDirection: textDirection,
   );
 }
 
@@ -251,6 +255,38 @@ void main() {
       expect(find.text('VS Code'), findsOneWidget);
       expect(find.text('Cursor'), findsOneWidget);
     });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('the menu hangs from the button end edge in '
+          '${direction.name}', (tester) async {
+        await tester.pumpWidget(
+          _wrapWithEditors(
+            editors: const [_installedEditor1, _installedEditor2],
+            fakeIde: _FakeIdeRepository(),
+            textDirection: direction,
+            centered: true,
+          ),
+        );
+        await _settleTimers(tester);
+        await tester.tap(find.byIcon(AppIcons.chevronDown));
+        await _settleTimers(tester);
+
+        final split = tester.getRect(find.byType(OpenInIdeButton));
+        final menu = tester.getRect(
+          find
+              .ancestor(
+                of: find.text('Open in which editor?'),
+                matching: find.byType(Positioned),
+              )
+              .first,
+        );
+        if (direction == TextDirection.rtl) {
+          expect(menu.left, moreOrLessEquals(split.left));
+        } else {
+          expect(menu.right, moreOrLessEquals(split.right));
+        }
+      });
+    }
 
     testWidgets('menu shows not-installed editors under separator', (
       tester,

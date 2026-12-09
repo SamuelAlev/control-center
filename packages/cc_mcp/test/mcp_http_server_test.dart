@@ -224,7 +224,7 @@ void main() {
         );
         expect(resp.statusCode, 200);
         final body = await _readJson(resp);
-        expect(body['result'], isA<Map>());
+        expect(body['result'], isA<Map<Object?, Object?>>());
         expect(body['id'], 1);
       });
 
@@ -385,7 +385,8 @@ void main() {
         }
       });
 
-      test('valid JSON but non-object returns 500', () async {
+      // Bad DATA off the wire like the case below: a parse error, not a 500.
+      test('valid JSON but non-object returns 400 parse error', () async {
         await startServer();
         final client = HttpClient();
         try {
@@ -398,10 +399,10 @@ void main() {
           request.headers.set('Authorization', 'Bearer $_token');
           request.write('[1, 2, 3]'); // Valid JSON array, not object
           final resp = await request.close();
-          expect(resp.statusCode, 500);
+          expect(resp.statusCode, 400);
           final body = await _readJson(resp);
           expect(body['jsonrpc'], '2.0');
-          expect((body['error'] as Map<String, dynamic>)['code'], -32603);
+          expect((body['error'] as Map<String, dynamic>)['code'], -32700);
         } finally {
           client.close();
         }
@@ -569,7 +570,7 @@ void main() {
           body: {'jsonrpc': '2.0', 'method': 'ping', 'id': 1},
         );
         expect(resp.statusCode, 200);
-        expect((await _readJson(resp))['result'], isA<Map>());
+        expect((await _readJson(resp))['result'], isA<Map<Object?, Object?>>());
       });
 
       test('a rotated token replaces the old one at once', () async {

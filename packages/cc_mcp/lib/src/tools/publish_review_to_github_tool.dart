@@ -44,7 +44,8 @@ class PublishReviewToGithubTool extends McpTool {
       'Publishes a finalized PR review to GitHub. Maps each consensus-ready '
       'review node with a file+line anchor into an inline review comment, '
       'folds the rest into a summary body with the ship/hold/block verdict, '
-      'and submits one review (REQUEST_CHANGES on block, otherwise COMMENT). '
+      'and submits one comment review (never an approval, never a request '
+      'for changes). '
       'If GitHub rejects an anchor that is not part of the diff, the findings '
       'are folded into the body instead. Marks the review completed.';
 

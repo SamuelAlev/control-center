@@ -2,7 +2,7 @@
 title: Search code with the code graph
 description: Index a repo and use the code-graph tools to find symbols and see what a change would break.
 slug: en-GB/manual/guides/code-search
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 This guide shows you how to get a repo into the code graph and then use it to answer the question you actually have before a refactor: what depends on this?
@@ -98,7 +98,7 @@ Ask an agent to run `code_impact` (or `review_studio.blastRadius`) when you want
 
 Symbols and facts are embedded at write time and only when the on-device embedding model is installed. Until then, `mode: "semantic"` and the semantic half of hybrid have nothing to match against and search is effectively keyword-only.
 
-Install the model at **Settings → Server → Diagnostics & privacy → Semantic search** before you index. Symbols pick up a vector when their file is ingested.
+Install the model at **Settings → Server → Maintenance → Semantic search** before you index. Symbols pick up a vector when their file is ingested.
 
 Note also that any rebuild of the server binary re-stages the grammar dylibs and changes their mtimes, which invalidates every index checkpoint and forces one full re-walk of every checkout on the next run. It re-hashes, but it does not re-extract unchanged files.
 

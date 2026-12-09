@@ -3,6 +3,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.d
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -11,12 +12,17 @@ import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The review fan-out a workspace gets when it never sets one; mirrors the
+/// `Workspace` constructor's default.
+const int _defaultReviewConcurrency = 3;
+
 /// Settings → Workspace → General: the workspace's own policy fields.
-/// It also owns the workspace's default review level, which belongs beside the fan-out
-/// it interacts with rather than in a card of its own.
-/// Two write lanes, deliberately: the two fields above go through `workspace.upsert` behind
-/// the Save button, while the review level rides `workspace_settings` and saves on
-/// selection.
+/// The review level is the everyday row; the secret path exclusions and the
+/// review fan-out sit under Advanced, whose header badges either one that is
+/// not the default (no exclusions, a fan-out of three).
+/// Two write lanes, deliberately: the review level rides `workspace_settings`
+/// and saves on selection, while the two Advanced fields go through
+/// `workspace.upsert` behind the Save button that sits with them.
 /// Admin-gated: these are workspace policy, not preferences.
 class WorkspacePolicySection extends ConsumerStatefulWidget {
   /// Creates a [WorkspacePolicySection].
@@ -36,6 +42,15 @@ class _WorkspacePolicySectionState
   int? _concurrency;
   String? _seededFor;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The Advanced badge follows the exclusions as they are typed.
+    _globs.addListener(_onGlobsChanged);
+  }
+
+  void _onGlobsChanged() => setState(() {});
 
   @override
   void dispose() {
@@ -134,112 +149,112 @@ class _WorkspacePolicySectionState
     }
     _seed(workspace);
 
+    final concurrency = _concurrency ?? workspace.reviewConcurrency;
+    final changed =
+        (_parsedGlobs.isEmpty ? 0 : 1) +
+        (concurrency == _defaultReviewConcurrency ? 0 : 1);
+
+    Widget labelled(String label, String help, Widget control) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: CcTypography.body.copyWith(
+            fontWeight: FontWeight.w500,
+            color: t.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          help,
+          style: CcTypography.caption.copyWith(
+            color: t.textTertiary,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 8),
+        control,
+      ],
+    );
+
     return SectionCard(
       label: l10n.settingsWorkspacePolicyLabel,
       subtitle: Text(l10n.settingsWorkspacePolicyDescription),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.settingsSecretGlobsLabel,
-            style: CcTypography.body.copyWith(
-              fontWeight: FontWeight.w500,
-              color: t.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.settingsSecretGlobsHelp,
-            style: CcTypography.caption.copyWith(
-              color: t.textTertiary,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 8),
-          CcTextField(
-            controller: _globs,
-            enabled: isAdmin,
-            maxLines: 5,
-            hintText: '**/secrets/**\n**/*.internal.md',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.settingsReviewConcurrencyLabel,
-            style: CcTypography.body.copyWith(
-              fontWeight: FontWeight.w500,
-              color: t.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.settingsReviewConcurrencyHelp,
-            style: CcTypography.caption.copyWith(
-              color: t.textTertiary,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 8),
-          CcSlider(
-            value: (_concurrency ?? workspace.reviewConcurrency).toDouble(),
-            min: 1,
-            max: 8,
-            divisions: 7,
-            semanticLabel: l10n.settingsReviewConcurrencyLabel,
-            semanticFormatter: (v) => '${v.round()}',
-            onChanged: isAdmin
-                ? (v) => setState(() => _concurrency = v.round())
-                : null,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
+          labelled(
             l10n.settingsReviewLevelLabel,
-            style: CcTypography.body.copyWith(
-              fontWeight: FontWeight.w500,
-              color: t.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
             l10n.settingsReviewLevelHelp,
-            style: CcTypography.caption.copyWith(
-              color: t.textTertiary,
-              height: 1.45,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            // Writes immediately rather than waiting for Save: this one rides
-            // the `workspace_settings` lane, not the `workspace.upsert` the
-            // fields above share, and a single Save button that persisted some
-            // of the card's controls and not others would be worse than two
-            // honest behaviours.
-            child: CcSegmentedToggle<ReviewLevel>(
-              value: reviewLevel,
-              semanticLabel: l10n.settingsReviewLevelLabel,
-              onChanged: isAdmin ? _saveReviewLevel : null,
-              segments: [
-                for (final level in ReviewLevel.values)
-                  CcSegment(
-                    value: level,
-                    label: _reviewLevelLabel(l10n, level),
-                  ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Writes immediately rather than waiting for Save: this one
+                // rides the `workspace_settings` lane, not the
+                // `workspace.upsert` the Advanced fields share, and a single
+                // Save button that persisted some of the card's controls and
+                // not others would be worse than two honest behaviours.
+                CcSegmentedToggle<ReviewLevel>(
+                  value: reviewLevel,
+                  semanticLabel: l10n.settingsReviewLevelLabel,
+                  onChanged: isAdmin ? _saveReviewLevel : null,
+                  segments: [
+                    for (final level in ReviewLevel.values)
+                      CcSegment(
+                        value: level,
+                        label: _reviewLevelLabel(l10n, level),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _reviewLevelHint(l10n, reviewLevel),
+                  style: CcTypography.caption.copyWith(color: t.textTertiary),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            _reviewLevelHint(l10n, reviewLevel),
-            style: CcTypography.caption.copyWith(color: t.textTertiary),
-          ),
           const SizedBox(height: AppSpacing.md),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: CcButton(
-              loading: _saving,
-              onPressed: isAdmin ? () => _save(workspace) : null,
-              child: Text(l10n.saveChanges),
-            ),
+          SettingsAdvanced(
+            changed: changed,
+            children: [
+              labelled(
+                l10n.settingsSecretGlobsLabel,
+                l10n.settingsSecretGlobsHelp,
+                CcTextField(
+                  controller: _globs,
+                  enabled: isAdmin,
+                  maxLines: 5,
+                  hintText: '**/secrets/**\n**/*.internal.md',
+                ),
+              ),
+              labelled(
+                l10n.settingsReviewConcurrencyLabel,
+                l10n.settingsReviewConcurrencyHelp,
+                CcSlider(
+                  value: concurrency.toDouble(),
+                  min: 1,
+                  max: 8,
+                  divisions: 7,
+                  semanticLabel: l10n.settingsReviewConcurrencyLabel,
+                  semanticFormatter: (v) => '${v.round()}',
+                  onChanged: isAdmin
+                      ? (v) => setState(() => _concurrency = v.round())
+                      : null,
+                ),
+              ),
+              // Save commits only the two fields above, so it sits with them.
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: CcButton(
+                  loading: _saving,
+                  onPressed: isAdmin ? () => _save(workspace) : null,
+                  child: Text(l10n.saveChanges),
+                ),
+              ),
+            ],
           ),
           if (!isAdmin) ...[
             const SizedBox(height: AppSpacing.sm),

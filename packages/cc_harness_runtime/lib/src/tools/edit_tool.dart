@@ -117,6 +117,12 @@ class EditTool extends HarnessTool {
           return HarnessToolResult.error('File not found: ${edit.path}');
         }
         try {
+          final length = file.lengthSync();
+          if (length > maxWholeFileBytes) {
+            return HarnessToolResult.error(
+              fileTooLargeMessage('edit', edit.path, length),
+            );
+          }
           buffers[resolved] = file.readAsStringSync();
         } on FileSystemException catch (e) {
           return HarnessToolResult.error(

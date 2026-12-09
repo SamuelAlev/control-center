@@ -183,7 +183,7 @@ String strategicPosture(AgentRole? role) {
     AgentRole.security => securityStrategicPosture,
     AgentRole.devops => devopsStrategicPosture,
     AgentRole.pm => pmStrategicPosture,
-    _ => generalStrategicPosture,
+    AgentRole.general || null => generalStrategicPosture,
   };
 }
 
@@ -198,6 +198,6 @@ String voiceAndTone(AgentRole? role) {
     AgentRole.security => securityVoiceAndTone,
     AgentRole.devops => devopsVoiceAndTone,
     AgentRole.pm => pmVoiceAndTone,
-    _ => generalVoiceAndTone,
+    AgentRole.general || null => generalVoiceAndTone,
   };
 }

@@ -81,6 +81,7 @@ class SubscriptionManager {
   final ServerOwnerResolver? resolveServerOwner;
 
   final Map<String, _Subscription> _subs = {};
+  DateTime? _lastCapLog;
   int _counter = 0;
 
   /// Latest not-yet-sent full snapshot per subscription.
@@ -135,6 +136,7 @@ class SubscriptionManager {
       return _error(id, RpcErrorCodes.opUnknown, 'Unknown query: $queryName');
     }
     if (_subs.length >= maxPerSession) {
+      _logCapReached(queryName);
       return _error(
         id,
         RpcErrorCodes.tooManySubscriptions,
@@ -185,7 +187,11 @@ class SubscriptionManager {
     final needsAuthority = query.serverAuthority != ServerAuthority.none;
     if (needsAuthority ||
         (targetWorkspace != null && (gate != null || roleResolver != null))) {
-      _subs[subId] = _Subscription.pending(targetWorkspace ?? '', id);
+      _subs[subId] = _Subscription.pending(
+        targetWorkspace ?? '',
+        id,
+        queryName,
+      );
       unawaited(() async {
         // Server-authority gate for unscoped install-wide streams — fail
         // closed when no resolver is wired, exactly like the repo-op gate.
@@ -297,6 +303,30 @@ class SubscriptionManager {
         : _ack(id, subId);
   }
 
+  /// Names what holds the session's subscriptions when the cap refuses one,
+  /// so a leak (or a client that legitimately keeps too many watches) is
+  /// attributable from the log. At most once a minute: a capped client
+  /// retries, and every retry is refused again.
+  void _logCapReached(String refusedQuery) {
+    final now = DateTime.now();
+    final last = _lastCapLog;
+    if (last != null && now.difference(last) < const Duration(minutes: 1)) {
+      return;
+    }
+    _lastCapLog = now;
+    final counts = <String, int>{};
+    for (final sub in _subs.values) {
+      counts[sub.queryName] = (counts[sub.queryName] ?? 0) + 1;
+    }
+    final tally = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    CcHostLog.warning(
+      'Session $deviceId: subscription limit ($maxPerSession) reached — '
+      'refusing $refusedQuery. Held: '
+      '${tally.map((e) => e.value == 1 ? e.key : '${e.key} x${e.value}').join(', ')}',
+    );
+  }
+
   /// Attaches [query]'s stream to [subId], proxying its emissions as
   /// `sub/snapshot` pushes. Returns the error code+message when the handler
   /// rejects synchronously (before returning a stream); null on success.
@@ -370,7 +400,7 @@ class SubscriptionManager {
         message: 'Subscription failed',
       );
     }
-    _subs[subId] = _Subscription(streamSub, workspaceId, requestId);
+    _subs[subId] = _Subscription(streamSub, workspaceId, requestId, queryName);
     return null;
   }
 
@@ -616,12 +646,13 @@ bool _jsonEquals(Object? a, Object? b) {
 }
 
 class _Subscription {
-  _Subscription(this._sub, this.workspaceId, this.requestId);
+  _Subscription(this._sub, this.workspaceId, this.requestId, this.queryName);
 
   /// A subscription whose handler has not attached yet (the workspace
   /// existence/membership gates are still resolving); cancellation is a no-op
   /// until the real stream replaces this entry.
-  _Subscription.pending(this.workspaceId, this.requestId) : _sub = null;
+  _Subscription.pending(this.workspaceId, this.requestId, this.queryName)
+    : _sub = null;
 
   // ignore: cancel_subscriptions
   final StreamSubscription<Map<String, dynamic>>? _sub;
@@ -632,6 +663,9 @@ class _Subscription {
   final String? workspaceId;
 
   final Object? requestId;
+
+  /// The watch query this subscription runs, for the cap-reached tally.
+  final String queryName;
 
   void cancel() => unawaited(_sub?.cancel());
 }

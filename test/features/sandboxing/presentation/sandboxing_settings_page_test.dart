@@ -6,6 +6,8 @@ import 'package:cc_domain/features/sandboxing/domain/sandbox_detection_result.da
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/sandboxing/providers/sandboxing_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
+import 'package:control_center/features/settings/presentation/widgets/sections/system/sandbox_backend_picker.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/system/sandboxing_sections.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -344,6 +346,56 @@ void main() {
       final masterSwitch = tester.widget<CcSwitch>(switches.first);
       expect(masterSwitch.value, isFalse);
     });
+
+    testWidgets('the backend picker hangs under the master toggle', (
+      tester,
+    ) async {
+      final overrides = await _baseOverrides(enabled: true);
+      await _pumpScreen(tester, overrides: overrides);
+
+      expect(
+        find.descendant(
+          of: find.byType(SettingsDependents),
+          matching: find.byType(SandboxBackendPicker),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Turn on sandboxing to choose a backend.'),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'with sandboxing off the picker stays visible, inert and explained',
+      (tester) async {
+        final overrides = await _baseOverrides(enabled: false);
+        await _pumpScreen(tester, overrides: overrides);
+
+        final unavailable = find.byType(SettingsUnavailable);
+        expect(
+          find.descendant(
+            of: find.byType(SettingsDependents),
+            matching: unavailable,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Turn on sandboxing to choose a backend.'),
+          findsOneWidget,
+        );
+        // The options are still on screen, under an IgnorePointer that is on.
+        final auto = find.text('Auto (recommended)');
+        expect(auto, findsOneWidget);
+        final ignoring = find.ancestor(
+          of: auto,
+          matching: find.byWidgetPredicate(
+            (w) => w is IgnorePointer && w.ignoring,
+          ),
+        );
+        expect(ignoring, findsWidgets);
+      },
+    );
 
     testWidgets('the master toggle is the only switch on the card', (
       tester,

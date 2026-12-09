@@ -5,12 +5,27 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// The absolute-timestamp format used by the hover card and the semantics
-/// label.
+/// label, in [context]'s locale.
 ///
-/// Hoisted to a `final`: constructing a `DateFormat` builds an ICU pattern and
-/// pulls locale data, and this ran on every build of every timestamp — of
-/// which a list surface renders one per row.
-final DateFormat _absoluteFormat = DateFormat('d MMM y HH:mm:ss');
+/// Memoised: constructing a `DateFormat` builds an ICU pattern and pulls locale
+/// data, and this runs on every build of every timestamp — of which a list
+/// surface renders one per row. Keyed by locale rather than built once for the
+/// process, because the language can change at runtime and a process-wide
+/// `final` kept the first language's month names until a restart.
+DateFormat _absoluteFormatOf(BuildContext context) {
+  final locale =
+      Localizations.maybeLocaleOf(context)?.toLanguageTag() ??
+      Intl.getCurrentLocale();
+  final memo = _absoluteFormatMemo;
+  if (memo != null && memo.locale == locale) {
+    return memo.format;
+  }
+  final format = DateFormat('d MMM y HH:mm:ss', locale);
+  _absoluteFormatMemo = (locale: locale, format: format);
+  return format;
+}
+
+({String locale, DateFormat format})? _absoluteFormatMemo;
 
 /// Wraps any date/time display with the shared accessibility hover tooltip.
 /// A relative label like "1m ago" is convenient but ambiguous — it hides the absolute
@@ -52,16 +67,19 @@ class AppTimestamp extends StatelessWidget {
       // Announce the absolute, unambiguous time to assistive tech regardless
       // of hover — the relative label alone is not. Not a Tab stop: a list
       // shows one per row, and the label already carries the instant.
-      child: Semantics(label: _absoluteLabel(dateTime), child: display),
+      child: Semantics(
+        label: _absoluteLabel(dateTime, _absoluteFormatOf(context)),
+        child: display,
+      ),
     );
   }
 }
 
 /// The absolute label shown in the tooltip's first row and to screen readers,
 /// e.g. `GMT+2  17 Jul 2026 19:40:05`.
-String _absoluteLabel(DateTime dt) {
+String _absoluteLabel(DateTime dt, DateFormat format) {
   final local = dt.toLocal();
-  return '${_gmtLabel(local)}  ${_absoluteFormat.format(local)}';
+  return '${_gmtLabel(local)}  ${format.format(local)}';
 }
 
 /// The local UTC offset as a `GMT±H[:MM]` label — the zone the time renders in.
@@ -105,7 +123,7 @@ class AppTimestampDetails extends StatelessWidget {
       children: [
         _row(
           label: _gmtLabel(local),
-          value: _absoluteFormat.format(local),
+          value: _absoluteFormatOf(context).format(local),
           labelColor: labelColor,
           valueColor: valueColor,
         ),

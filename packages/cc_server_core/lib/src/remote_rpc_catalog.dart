@@ -180,6 +180,8 @@ import 'package:cc_server_core/src/catalog/agent_goal_run_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_run_log_write_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_shell_ops.dart';
 import 'package:cc_server_core/src/catalog/agent_wire.dart';
+import 'package:cc_server_core/src/catalog/calendar_account_visibility.dart';
+import 'package:cc_server_core/src/catalog/calendar_read_ops.dart';
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
 import 'package:cc_server_core/src/catalog/code_server_file_ops.dart';
 import 'package:cc_server_core/src/catalog/conversation_scope.dart';
@@ -1523,6 +1525,19 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     supplied: supplied,
   );
 
+  // A conversation the caller names is one of the space it was just cleared
+  // for, or the op is refused (`NotFoundException`). The space gate clears a
+  // space, and the stores read and write by conversation id alone: without
+  // this, naming a conversation of another space reads or writes that space
+  // past its own gate. Call it right after the space gate, in every op that
+  // takes both ids.
+  Future<void> requireConversationArg(RepoOpContext ctx, String spaceId) async {
+    final named = ctx.args['conversation_id'];
+    if (named is String && named.isNotEmpty) {
+      await resolveConversationId(ctx.workspaceId!, spaceId, named);
+    }
+  }
+
   /// One run's recorded activity for replay, from whichever store holds it.
   ///
   /// * Subagent runs: `RunTranscriptRecorder` → a run-owned transcript by
@@ -2438,7 +2453,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     if (dbs == null) {
       return fetch();
     }
-    final cache = dbs.of(workspaceId).cacheDao;
+    final cache = dbs.cacheOf(workspaceId).cacheDao;
 
     // Wrap the cached preview in a timestamped envelope so the background
     // revalidation fires only when the value has aged past this TTL — NOT on
@@ -3148,13 +3163,19 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           if (user == null) {
             throw const NotFoundException('User not found');
           }
+          // The overlay is read from the named workspace's database, so the
+          // registry is asked first: an unknown or deleted workspace overlays
+          // nothing and opens nothing.
           final overlayId = overlayWorkspaceId(ctx);
           if (overlayId != null && overlayId.isNotEmpty) {
-            final member = await identityMembers.getMember(
-              overlayId,
-              ctx.userId,
-            );
-            user = applyMemberOverlay(user, member);
+            final workspace = await workspaceRepository.getById(overlayId);
+            if (workspace != null && !workspace.isDeleted) {
+              final member = await identityMembers.getMember(
+                overlayId,
+                ctx.userId,
+              );
+              user = applyMemberOverlay(user, member);
+            }
           }
           final memberships = await identityMembers.getForUser(ctx.userId);
           return {
@@ -4122,7 +4143,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           requiredArgs: ['adapters'],
           handler: (ctx) async {
             final specs = ((ctx.args['adapters'] as List?) ?? const [])
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map((e) => adapterFromWire(e.cast<String, dynamic>()))
                 .toList();
             final detected = await adapters.detectAll(specs);
@@ -5218,13 +5239,19 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             if (!await mayDrive(ctx)) {
               return const {};
             }
+            // Bytes travel as a base64 string (the same framing the
+            // `terminal.output` snapshots use), decoded back to raw bytes here.
+            final Uint8List data;
+            try {
+              data = base64Decode(ctx.args['data'] as String);
+            } on FormatException {
+              throw const ValidationException('data must be a base64 string');
+            }
             final outcome = await terminals.write(
               workspaceId: ctx.workspaceId!,
               userId: ctx.userId,
               sessionId: ctx.args['session_id'] as String,
-              // Bytes travel as a base64 string (the same framing the
-              // `terminal.output` snapshots use), decoded back to raw bytes here.
-              data: base64Decode(ctx.args['data'] as String),
+              data: data,
             );
             return {
               if (outcome.sent) 'sent': true,
@@ -5402,11 +5429,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           name: 'fs.spaceDir',
           kind: RepoOpKind.read,
           requiredArgs: ['conversation_id'],
-          handler: (ctx) async => {
-            'path': await fs.spaceDir(
-              ctx.workspaceId!,
-              ctx.args['conversation_id'] as String,
-            ),
+          // The argument is a SPACE id (the directory is per space) and is
+          // joined into a host path: it must name a space of this workspace
+          // the caller may read, never free text (`../…`).
+          handler: (ctx) async {
+            final spaceId = ctx.args['conversation_id'] as String;
+            await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+            return {'path': await fs.spaceDir(ctx.workspaceId!, spaceId)};
           },
         ),
         RepoOp(
@@ -5414,11 +5443,14 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           kind: RepoOpKind.mutate,
           actionClasses: const {ActionClass.fileWriteOutsideWorktree},
           requiredArgs: ['conversation_id'],
-          handler: (ctx) async => {
-            'path': await fs.ensureSpaceDir(
-              ctx.workspaceId!,
-              ctx.args['conversation_id'] as String,
-            ),
+          // As `fs.spaceDir`, and this one creates the directory: an
+          // unchecked id made directories anywhere the server can write.
+          handler: (ctx) async {
+            final spaceId = ctx.args['conversation_id'] as String;
+            await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+            return {
+              'path': await fs.ensureSpaceDir(ctx.workspaceId!, spaceId),
+            };
           },
         ),
         RepoOp(
@@ -5663,10 +5695,16 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             if (!workspaceLogoExtensions.contains(extension)) {
               throw const ValidationException('Unsupported logo file type');
             }
+            final Uint8List bytes;
+            try {
+              bytes = base64Decode(ctx.args['bytes'] as String);
+            } on FormatException {
+              throw const ValidationException('bytes must be a base64 string');
+            }
             return {
               'path': await fs.persistLogoBytes(
                 ctx.workspaceId!,
-                base64Decode(ctx.args['bytes'] as String),
+                bytes,
                 extension,
               ),
             };
@@ -5753,6 +5791,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
         await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await requireConversationArg(ctx, spaceId);
         final messages = await messagingRepository.getMessages(
           ctx.workspaceId!,
           spaceId,
@@ -5804,7 +5843,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           ctx.workspaceId!,
           spaceId,
           ctx.args['query'] as String,
-          limit: limit is int ? limit : 50,
+          // The bound the other search ops hold a client to.
+          limit: (limit is int ? limit : 50).clamp(1, 200),
         );
         return {'messages': messages.map(messageToWire).toList()};
       },
@@ -5821,6 +5861,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           ctx.userId,
           'post',
         );
+        await requireConversationArg(ctx, spaceId);
         // Attribution is stamped server-side. Human messages are authored as
         // the session's USER (not its device: three devices, one author).
         //
@@ -6379,7 +6420,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         if (repoLessSpacesOnly &&
             ((selectedRepoIds?.isNotEmpty ?? false) ||
                 (ctx.args['repo_branches'] as Map?)?.isNotEmpty == true)) {
-          throw ArgumentError('Repository worktrees require a real server.');
+          throw const ValidationException(
+            'Repository worktrees require a real server.',
+          );
         }
         // Through [SpaceFactory] — the same chokepoint the in-process
         // [MessagingService] uses — so the row and its `SpaceCreated` stay one
@@ -6712,6 +6755,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
         await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await requireConversationArg(ctx, spaceId);
         final forkId = await messagingRepository.forkConversation(
           workspaceId: ctx.workspaceId!,
           spaceId: spaceId,
@@ -6799,6 +6843,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.userId,
             'post',
           );
+          await requireConversationArg(ctx, spaceId);
           final metadata = ctx.args['metadata'];
           await claimMessageFiles(ctx, metadata);
           await dispatch.sendUserMessage(
@@ -6851,6 +6896,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.userId,
             'post',
           );
+          await requireConversationArg(ctx, spaceId);
           await claimMessageFiles(ctx, ctx.args['metadata']);
           await dispatch.sendAndDispatch(
             ctx.workspaceId!,
@@ -6887,6 +6933,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.userId,
             'post',
           );
+          await requireConversationArg(ctx, spaceId);
           await requireAgentRun(
             ctx.workspaceId!,
             ctx.args['agent_id'] as String,
@@ -7085,6 +7132,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final spaceId = ctx.args['space_id'] as String;
           final conversationId = ctx.args['conversation_id'] as String;
           await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await requireConversationArg(ctx, spaceId);
           // Steering a run that acts for someone else needs the write grant.
           final mayDirect = await steerGate(ctx, spaceId, conversationId);
           // Same narrowing as `dispatch.sendAndDispatch`: attachments are the
@@ -7140,6 +7188,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final conversationId = ctx.args['conversation_id'] as String;
           final messageId = ctx.args['message_id'] as String;
           await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await requireConversationArg(ctx, spaceId);
           final ok = await dispatch.deleteSteering(
             workspaceId: ctx.workspaceId!,
             spaceId: spaceId,
@@ -7157,6 +7206,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final spaceId = ctx.args['space_id'] as String;
           final conversationId = ctx.args['conversation_id'] as String;
           await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+          await requireConversationArg(ctx, spaceId);
           final ids = (ctx.args['message_ids'] as List)
               .whereType<String>()
               .toList();
@@ -7175,6 +7225,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         steeringQueue: steeringQueue,
         dispatch: dispatch,
         assertSpaceOwned: assertSpaceOwned,
+        requireConversationArg: requireConversationArg,
         steerGate: steerGate,
         resolveRoleDefinition: steeringRoleResolver(
           members: membershipRepository,
@@ -7920,7 +7971,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final url = (ctx.args['url'] as String).trim();
           final remote = parseForgeRemote(url);
           if (remote == null || remote.forge != ForgeHost.github) {
-            throw ArgumentError(
+            throw const ValidationException(
               'Not a GitHub repository URL: expected '
               'https://github.com/<owner>/<repo>.',
             );
@@ -7983,7 +8034,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final id = ctx.args['source_id'] as String;
           final source = await skillSources.byId(workspaceId, id);
           if (source == null) {
-            throw StateError('Unknown skill source.');
+            throw const NotFoundException('Unknown skill source.');
           }
           // Removing a source never uninstalls: lock pins are self-contained
           // (source + path + commit), so installed skills keep updating too.
@@ -8006,7 +8057,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.args['source_id'] as String,
           );
           if (source == null) {
-            throw StateError('Unknown skill source.');
+            throw const NotFoundException('Unknown skill source.');
           }
           final List<SourceSkillListing> listings;
           try {
@@ -8083,7 +8134,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.args['source_id'] as String,
           );
           if (source == null) {
-            throw StateError('Unknown skill source.');
+            throw const NotFoundException('Unknown skill source.');
           }
           final path = ctx.args['path'] as String;
           // One resolve serves both the README and the scan preview — the
@@ -8130,13 +8181,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.args['source_id'] as String,
           );
           if (source == null) {
-            throw StateError('Unknown skill source.');
+            throw const NotFoundException('Unknown skill source.');
           }
           final path = ctx.args['path'] as String;
           if (!path.endsWith('/SKILL.md') ||
               path.startsWith('/') ||
               path.contains('..')) {
-            throw ArgumentError(
+            throw const ValidationException(
               'path must be a repo-relative path to a SKILL.md.',
             );
           }
@@ -8148,7 +8199,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           if (existing != null &&
               (existing.source != source.fullName ||
                   existing.skillPath != path)) {
-            throw StateError(
+            throw ConcurrencyConflictException(
               'Skill "$slug" is already installed from '
               '"${existing.source.isEmpty ? "another source" : existing.source}" '
               '(${existing.skillPath}). Uninstall it first.',
@@ -8539,6 +8590,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                 final probe = harnessProviderFactory.create(
                   providerId: def.providerId,
                   credential: def,
+                  // No model info: false keeps the pre-pass plain-string turn.
+                  supportsImageInput: false,
                 );
                 final served = await probe.listModels().timeout(
                   const Duration(seconds: 3),
@@ -8605,6 +8658,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               final provider = harnessProviderFactory.create(
                 providerId: id,
                 credential: cred,
+                // No model info: false keeps the pre-pass plain-string turn.
+                supportsImageInput: false,
               );
               for (final m in await provider.listModels()) {
                 reported.add(m.id);
@@ -8764,16 +8819,18 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final baseUrl = (ctx.args['base_url'] as String).trim();
           final key = (ctx.args['api_key'] as String?)?.trim() ?? '';
           if (name.isEmpty) {
-            throw ArgumentError('display_name must not be empty.');
+            throw const ValidationException('display_name must not be empty.');
           }
           if (dialect == null) {
-            throw ArgumentError('dialect must be "openai" or "anthropic".');
+            throw const ValidationException(
+              'dialect must be "openai" or "anthropic".',
+            );
           }
           final uri = Uri.tryParse(baseUrl);
           if (uri == null ||
               (uri.scheme != 'http' && uri.scheme != 'https') ||
               uri.host.isEmpty) {
-            throw ArgumentError('base_url must be an http(s) URL.');
+            throw const ValidationException('base_url must be an http(s) URL.');
           }
           // Stable unique id: custom-<slug>, suffixed on collision.
           var slug = name
@@ -8835,7 +8892,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         handler: (ctx) async {
           final id = ctx.args['provider_id'] as String;
           if (harnessProviderMetas.containsKey(id)) {
-            throw ArgumentError('"$id" is a built-in provider.');
+            throw ValidationException('"$id" is a built-in provider.');
           }
           await harnessCreds.remove(id);
           harnessModelOverrides?.removeProvider(id);
@@ -8865,7 +8922,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                 def.providerId,
             };
             if (!known.contains(id)) {
-              throw ArgumentError('Unknown provider "$id".');
+              throw ValidationException('Unknown provider "$id".');
             }
           }
           int? intArg(String key) {
@@ -8883,16 +8940,16 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final topP = doubleArg('top_p');
           final topK = intArg('top_k');
           if (maxTokens != null && maxTokens <= 0) {
-            throw ArgumentError('max_tokens must be positive.');
+            throw const ValidationException('max_tokens must be positive.');
           }
           if (temperature != null && (temperature < 0 || temperature > 2)) {
-            throw ArgumentError('temperature must be in [0, 2].');
+            throw const ValidationException('temperature must be in [0, 2].');
           }
           if (topP != null && (topP <= 0 || topP > 1)) {
-            throw ArgumentError('top_p must be in (0, 1].');
+            throw const ValidationException('top_p must be in (0, 1].');
           }
           if (topK != null && topK <= 0) {
-            throw ArgumentError('top_k must be positive.');
+            throw const ValidationException('top_k must be positive.');
           }
           final generation = ProviderGenerationDefaults(
             maxTokens: maxTokens,
@@ -9213,7 +9270,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           await prData.requireRunLog(ctx.workspaceId!, ctx.userId, run);
           final path = run.logPath;
           if (path == null || path.isEmpty) {
-            return {'events': const [], 'truncated': false};
+            return {'events': const <Object?>[], 'truncated': false};
           }
           final read = await runLogReader.readRunLogEvents(
             path,
@@ -9672,88 +9729,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       eventBus: eventBus,
     ),
     ...buildDemoReviewOps(demoReview),
-    // READ surface only. Every read sources `ctx.workspaceId!` (the bound
-    // session, never a client arg) as the leading `workspaceId` — the impl
-    // scopes every query by it, so a foreign-workspace row simply yields
-    // nothing. The person's Google writes (RSVP, create, delete) ship in
-    // `catalog/calendar_write_ops.dart`; the sync reconciler and the alert
-    // sweep stay host-side.
-    RepoOp(
-      name: 'calendar.getAccounts',
-      kind: RepoOpKind.read,
-      handler: (ctx) async {
-        final accounts = await calendarRepository.getAccounts(ctx.workspaceId!);
-        if (accounts.isEmpty) {
-          return const {'accounts': <Map<String, dynamic>>[]};
-        }
-        final allowed = await rebacEngine.listAccessibleIds(
-          ctx.workspaceId!,
-          RebacSubject.user(ctx.userId),
-          'calendar_account',
-          'view',
-          candidateIds: [for (final a in accounts) a.id],
-        );
-        return {
-          'accounts': [
-            for (final a in accounts)
-              if (allowed.contains(a.id) || a.userId.isEmpty)
-                calendarAccountToWire(a),
-          ],
-        };
-      },
-    ),
-    RepoOp(
-      name: 'calendar.getEventForMeeting',
-      kind: RepoOpKind.read,
-      requiredArgs: ['meeting_id'],
-      handler: (ctx) async {
-        final event = await calendarRepository.getEventForMeeting(
-          ctx.workspaceId!,
-          ctx.args['meeting_id'] as String,
-        );
-        return {'event': event == null ? null : calendarEventToWire(event)};
-      },
-    ),
-    RepoOp(
-      name: 'calendar.getMeetingIdForEvent',
-      kind: RepoOpKind.read,
-      requiredArgs: ['calendar_event_id'],
-      handler: (ctx) async {
-        final meetingId = await calendarRepository.getMeetingIdForEvent(
-          ctx.workspaceId!,
-          ctx.args['calendar_event_id'] as String,
-        );
-        return {'meeting_id': meetingId};
-      },
-    ),
-    // Meeting↔event linking is a pure junction-table write (no OAuth / Google
-    // API), so unlike the rest of the calendar WRITE surface it IS served. Both
-    // the meeting and the event are workspace-scoped host-side, so binding
-    // `ctx.workspaceId!` is the isolation boundary (a foreign row is a no-op).
-    RepoOp(
-      name: 'calendar.linkMeetingToEvent',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['meeting_id', 'calendar_event_id'],
-      handler: (ctx) async {
-        await calendarRepository.linkMeetingToEvent(
-          workspaceId: ctx.workspaceId!,
-          meetingId: ctx.args['meeting_id'] as String,
-          calendarEventId: ctx.args['calendar_event_id'] as String,
-        );
-        return {'ok': true};
-      },
-    ),
-    RepoOp(
-      name: 'calendar.unlinkMeeting',
-      kind: RepoOpKind.mutate,
-      requiredArgs: ['meeting_id'],
-      handler: (ctx) async {
-        await calendarRepository.unlinkMeeting(
-          ctx.workspaceId!,
-          ctx.args['meeting_id'] as String,
-        );
-        return {'ok': true};
-      },
+    ...buildCalendarReadOps(
+      calendarRepository: calendarRepository,
+      rebac: rebacEngine,
     ),
     // Manual "refresh now" — sync the bound workspace on the host immediately.
     RepoOp(
@@ -9765,7 +9743,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       },
     ),
     // On-demand range load when the client navigates outside the rolling sync
-    // window. Bound workspace is server-supplied (`ctx.workspaceId!`).
+    // window. Bound workspace is server-supplied (`ctx.workspaceId!`), and the
+    // accounts are the ones the caller can see: a member opening last year
+    // loads their own calendars, not every member's.
     RepoOp(
       name: 'calendar.ensureRangeLoaded',
       kind: RepoOpKind.mutate,
@@ -9775,9 +9755,22 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       handler: (ctx) async {
         final from = DateTime.tryParse(ctx.args['from'] as String);
         final to = DateTime.tryParse(ctx.args['to'] as String);
-        if (from != null && to != null) {
-          await calendarEnsureRange?.call(ctx.workspaceId!, from, to);
+        final ensureRange = calendarEnsureRange;
+        if (from == null || to == null || ensureRange == null) {
+          return {'ok': true};
         }
+        final ws = ctx.workspaceId!;
+        await ensureRange(
+          ws,
+          accountIds: await visibleCalendarAccountIds(
+            engine: rebacEngine,
+            workspaceId: ws,
+            userId: ctx.userId,
+            accounts: await calendarRepository.getAccounts(ws),
+          ),
+          from: from,
+          to: to,
+        );
         return {'ok': true};
       },
     ),
@@ -12258,7 +12251,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         final workspaceId = ctx.workspaceId!;
         final conversationId = ctx.args['conversation_id'] as String;
         await assertConversationOwned(workspaceId, conversationId, ctx.userId);
-        final raw = (ctx.args['todos'] as List).cast<Map>();
+        final raw = (ctx.args['todos'] as List).cast<Map<Object?, Object?>>();
         final now = DateTime.now();
         final items = <TodoItem>[
           for (var i = 0; i < raw.length; i++)
@@ -13463,7 +13456,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         ctx,
         agentRunLogRepository.watchByAgent(
           ctx.workspaceId!,
-          ctx.args['agent_id'] as String,
+          requireStringArg(ctx.args, 'agent_id'),
         ),
       ),
     ),
@@ -13473,7 +13466,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         ctx,
         agentRunLogRepository.watchActiveByConversation(
           ctx.workspaceId!,
-          ctx.args['conversation_id'] as String,
+          requireStringArg(ctx.args, 'conversation_id'),
         ),
       ),
     ),
@@ -13483,7 +13476,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         ctx,
         agentRunLogRepository.watchActiveBySpace(
           ctx.workspaceId!,
-          ctx.args['space_id'] as String,
+          requireStringArg(ctx.args, 'space_id'),
         ),
       ),
     ),
@@ -13495,7 +13488,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         ctx,
         agentRunLogRepository.watchByConversation(
           ctx.workspaceId!,
-          ctx.args['conversation_id'] as String,
+          requireStringArg(ctx.args, 'conversation_id'),
         ),
       ),
     ),
@@ -13505,7 +13498,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         ctx,
         agentRunLogRepository.watchBySpace(
           ctx.workspaceId!,
-          ctx.args['space_id'] as String,
+          requireStringArg(ctx.args, 'space_id'),
         ),
       ),
     ),
@@ -13551,7 +13544,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     WatchQuery(
       name: 'team.watchMembersOf',
       handler: (ctx) {
-        final teamId = ctx.args['team_id'] as String;
+        final teamId = requireStringArg(ctx.args, 'team_id');
         return Stream.fromFuture(
           teamRepository.getTeam(ctx.workspaceId!, teamId),
         ).asyncExpand((team) {
@@ -13692,86 +13685,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         meetingRepository.watchDecisionCounts(ctx.workspaceId!),
       ).map((counts) => {'counts': counts}),
     ),
-    // Every watch sources `ctx.workspaceId!` (the bound session, never a client
-    // arg) as the leading `workspaceId`; the impl scopes every query by it, so a
-    // foreign-workspace row never streams through. The range watch reads ISO-8601
-    // `from`/`to`; the single-event watch reads the `event_id` from the args.
-    WatchQuery(
-      name: 'calendar.watchAccounts',
-      handler: (ctx) {
-        final ws = ctx.workspaceId!;
-        final source = reemitOn(
-          calendarRepository.watchAccounts(ws),
-          rebacRepository.watchChanges(ws),
-        );
-        return source.asyncMap((list) async {
-          final allowed = await rebacEngine.listAccessibleIds(
-            ws,
-            RebacSubject.user(ctx.userId),
-            'calendar_account',
-            'view',
-            candidateIds: [for (final a in list) a.id],
-          );
-          return {
-            'accounts': [
-              for (final a in list)
-                if (allowed.contains(a.id) || a.userId.isEmpty)
-                  calendarAccountToWire(a),
-            ],
-          };
-        });
-      },
-    ),
-    WatchQuery(
-      name: 'calendar.watchSources',
-      handler: (ctx) {
-        final accountId = ctx.args['account_id'] as String?;
-        if (accountId == null) {
-          throw const NotFoundException('Missing account_id');
-        }
-        final ws = ctx.workspaceId!;
-        final source = reemitOn(
-          calendarRepository.watchSources(ws, accountId),
-          rebacRepository.watchChanges(ws),
-        );
-        return source.asyncMap((list) async {
-          if (!await rebacEngine.check(
-            ws,
-            RebacSubject.user(ctx.userId),
-            RebacObject.calendarAccount(accountId),
-            'view',
-          )) {
-            return const {'sources': <Object>[]};
-          }
-          return {'sources': list.map(calendarSourceToWire).toList()};
-        });
-      },
-    ),
-    WatchQuery(
-      name: 'calendar.watchEventsInRange',
-      handler: (ctx) => calendarRepository
-          .watchEventsInRange(
-            ctx.workspaceId!,
-            DateTime.parse(ctx.args['from'] as String),
-            DateTime.parse(ctx.args['to'] as String),
-          )
-          .map((list) => {'events': list.map(calendarEventToWire).toList()}),
-    ),
-    WatchQuery(
-      name: 'calendar.watchEventById',
-      handler: (ctx) {
-        final eventId = ctx.args['event_id'] as String?;
-        if (eventId == null) {
-          throw const NotFoundException('Missing event_id');
-        }
-        return calendarRepository
-            .watchEventById(ctx.workspaceId!, eventId)
-            .map(
-              (event) => {
-                'event': event == null ? null : calendarEventToWire(event),
-              },
-            );
-      },
+    ...buildCalendarWatches(
+      calendarRepository: calendarRepository,
+      rebac: rebacEngine,
+      rebacRepository: rebacRepository,
     ),
     // The compose-PR draft list for the bound workspace. Sources
     // `ctx.workspaceId!` (the bound session, never a client arg); the impl scopes
@@ -13818,7 +13735,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     WatchQuery(
       name: 'ticket_link.watchForTicket',
       handler: (ctx) => ticketLinkRepository
-          .watchForTicket(ctx.workspaceId!, ctx.args['ticket_id'] as String)
+          .watchForTicket(
+            ctx.workspaceId!,
+            requireStringArg(ctx.args, 'ticket_id'),
+          )
           .map((list) => {'links': list.map(ticketLinkToWire).toList()}),
     ),
     WatchQuery(
@@ -13830,7 +13750,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
             ctx.workspaceId!,
             ctx.userId,
             pipelineRunRepository
-                .watchRun(ctx.args['id'] as String)
+                .watchRun(requireStringArg(ctx.args, 'id'))
                 .map((r) => [?r]),
             (v, r) => r.workspaceId == ctx.workspaceId && v.canSeeRun(r),
             (l) => {
@@ -13895,11 +13815,13 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         // Validate parent-run ownership before opening the step stream.
         await loadOwnedPipelineRun(
           ctx.workspaceId!,
-          ctx.args['pipeline_run_id'] as String,
+          requireStringArg(ctx.args, 'pipeline_run_id'),
           ctx.userId,
         );
         yield* pipelineRunRepository
-            .watchStepRunsForPipeline(ctx.args['pipeline_run_id'] as String)
+            .watchStepRunsForPipeline(
+              requireStringArg(ctx.args, 'pipeline_run_id'),
+            )
             .map(
               (list) => {'step_runs': list.map(pipelineStepRunToWire).toList()},
             );
@@ -13934,7 +13856,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       WatchQuery(
         name: 'plan.watchById',
         handler: (ctx) => plansRepo
-            .watchById(ctx.workspaceId!, ctx.args['plan_id'] as String)
+            .watchById(ctx.workspaceId!, requireStringArg(ctx.args, 'plan_id'))
             .map((d) => {'plan': d == null ? null : planDocumentToWire(d)}),
       ),
     ],
@@ -13949,7 +13871,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       WatchQuery(
         name: 'workProduct.watchById',
         handler: (ctx) {
-          final productId = ctx.args['work_product_id'] as String;
+          final productId = requireStringArg(ctx.args, 'work_product_id');
           return workProductsRepo
               .watchByWorkspace(ctx.workspaceId!)
               .map((list) => list.where((p) => p.id == productId).firstOrNull)
@@ -13972,7 +13894,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         name: 'workProduct.watchForSpace',
         handler: (ctx) async* {
           final workspaceId = ctx.workspaceId!;
-          final spaceId = ctx.args['space_id'] as String;
+          final spaceId = requireStringArg(ctx.args, 'space_id');
           // Messages are keyed by space only, so ownership is checked here
           // before anything streams (workspace-isolation invariant).
           if (!await spaceInWorkspace(workspaceId, spaceId)) {
@@ -13983,6 +13905,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           final supplied = ctx.args['conversation_id'];
           final Stream<List<Message>> messages;
           if (supplied is String && supplied.isNotEmpty) {
+            // One of this space's conversations: the stream reads by
+            // conversation id alone.
+            await resolveConversationId(workspaceId, spaceId, supplied);
             messages = messagingRepository.watchMessages(
               workspaceId,
               spaceId,
@@ -14010,18 +13935,18 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               })
               .distinct((a, b) => a.join('') == b.join(''))
               .asyncMap((ids) async {
-                final wire = <Map<String, dynamic>>[];
-                // Newest first: messages arrive oldest-first.
-                for (final id in ids.reversed) {
-                  final product = await workProductsRepo.getById(
-                    workspaceId,
-                    id,
-                  );
-                  if (product != null) {
-                    wire.add(workProductToWire(product));
-                  }
-                }
-                return {'work_products': wire};
+                // Newest first: messages arrive oldest-first. Read together,
+                // not one round trip after another; the order is kept.
+                final products = await Future.wait([
+                  for (final id in ids.reversed)
+                    workProductsRepo.getById(workspaceId, id),
+                ]);
+                return {
+                  'work_products': [
+                    for (final product in products)
+                      if (product != null) workProductToWire(product),
+                  ],
+                };
               });
         },
       ),
@@ -14063,12 +13988,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                   workspaceId: ctx.workspaceId!,
                   owner: c.owner,
                   repo: c.repo,
-                  prNumber: (ctx.args['pr_number'] as num).toInt(),
+                  prNumber: requireIntArg(ctx.args, 'pr_number'),
                 )
               : reviewPrNodeKey(
                   c.owner,
                   c.repo,
-                  (ctx.args['pr_number'] as num).toInt(),
+                  requireIntArg(ctx.args, 'pr_number'),
                 );
           yield* reviewCohortRepository
               .watchForPr(ctx.workspaceId!, key)
@@ -14091,12 +14016,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                   workspaceId: ctx.workspaceId!,
                   owner: c.owner,
                   repo: c.repo,
-                  prNumber: (ctx.args['pr_number'] as num).toInt(),
+                  prNumber: requireIntArg(ctx.args, 'pr_number'),
                 )
               : reviewPrNodeKey(
                   c.owner,
                   c.repo,
-                  (ctx.args['pr_number'] as num).toInt(),
+                  requireIntArg(ctx.args, 'pr_number'),
                 );
           yield* apiContractDiffRepository
               .watchForPr(ctx.workspaceId!, key)
@@ -14119,12 +14044,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                   workspaceId: ctx.workspaceId!,
                   owner: c.owner,
                   repo: c.repo,
-                  prNumber: (ctx.args['pr_number'] as num).toInt(),
+                  prNumber: requireIntArg(ctx.args, 'pr_number'),
                 )
               : reviewPrNodeKey(
                   c.owner,
                   c.repo,
-                  (ctx.args['pr_number'] as num).toInt(),
+                  requireIntArg(ctx.args, 'pr_number'),
                 );
           yield* visualDiffRepository
               .watchForPr(ctx.workspaceId!, key)
@@ -14149,12 +14074,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                   workspaceId: ctx.workspaceId!,
                   owner: c.owner,
                   repo: c.repo,
-                  prNumber: (ctx.args['pr_number'] as num).toInt(),
+                  prNumber: requireIntArg(ctx.args, 'pr_number'),
                 )
               : reviewPrNodeKey(
                   c.owner,
                   c.repo,
-                  (ctx.args['pr_number'] as num).toInt(),
+                  requireIntArg(ctx.args, 'pr_number'),
                 );
           yield* reviewAxisResultRepository
               .watchForPr(ctx.workspaceId!, key)
@@ -14177,12 +14102,12 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
                   workspaceId: ctx.workspaceId!,
                   owner: c.owner,
                   repo: c.repo,
-                  prNumber: (ctx.args['pr_number'] as num).toInt(),
+                  prNumber: requireIntArg(ctx.args, 'pr_number'),
                 )
               : reviewPrNodeKey(
                   c.owner,
                   c.repo,
-                  (ctx.args['pr_number'] as num).toInt(),
+                  requireIntArg(ctx.args, 'pr_number'),
                 );
           yield* reviewDependencyDiffRepository
               .watchForPr(ctx.workspaceId!, key)
@@ -14368,7 +14293,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchPullRequest((ctx.args['pr_number'] as num).toInt())
+            .watchPullRequest(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (pr) => {
                 'pull_request': pr == null ? null : pullRequestToWire(pr),
@@ -14387,7 +14312,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchDiff((ctx.args['pr_number'] as num).toInt())
+            .watchDiff(requireIntArg(ctx.args, 'pr_number'))
             .map((diff) => {'diff': diff});
       },
     ),
@@ -14407,7 +14332,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         // loads (clone progress, a failed first read) are skipped, as
         // `watchFiles` always did.
         yield* repo
-            .watchFilesLoad((ctx.args['pr_number'] as num).toInt())
+            .watchFilesLoad(requireIntArg(ctx.args, 'pr_number'))
             .where((load) => load.files.isNotEmpty)
             .map(
               (load) => {
@@ -14432,8 +14357,8 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         );
         yield* repo
             .watchFileContent(
-              ctx.args['path'] as String,
-              ctx.args['ref'] as String,
+              requireStringArg(ctx.args, 'path'),
+              requireStringArg(ctx.args, 'ref'),
             )
             .map((content) => {'content': content});
       },
@@ -14449,7 +14374,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchCommits((ctx.args['pr_number'] as num).toInt())
+            .watchCommits(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (commits) => {'commits': commits.map(prCommitToWire).toList()},
             );
@@ -14466,7 +14391,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchCommitFiles(ctx.args['sha'] as String)
+            .watchCommitFiles(requireStringArg(ctx.args, 'sha'))
             .map((files) => {'files': files.map(prFileToWire).toList()});
       },
     ),
@@ -14481,7 +14406,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchReviews((ctx.args['pr_number'] as num).toInt())
+            .watchReviews(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (reviews) => {
                 'reviews': reviews.map(prReviewSubmissionToWire).toList(),
@@ -14502,7 +14427,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         final includeHunks = ctx.args['include_hunks'] != false;
         yield* repo
             .watchReviewComments(
-              (ctx.args['pr_number'] as num).toInt(),
+              requireIntArg(ctx.args, 'pr_number'),
               includeHunks: includeHunks,
             )
             .map(
@@ -14526,7 +14451,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchIssueComments((ctx.args['pr_number'] as num).toInt())
+            .watchIssueComments(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (comments) => {
                 'comments': comments.map(issueCommentToWire).toList(),
@@ -14545,7 +14470,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchTimelineEvents((ctx.args['pr_number'] as num).toInt())
+            .watchTimelineEvents(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (events) => {
                 'events': events.map(prTimelineEventToWire).toList(),
@@ -14564,7 +14489,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchCheckRuns((ctx.args['pr_number'] as num).toInt())
+            .watchCheckRuns(requireIntArg(ctx.args, 'pr_number'))
             .map((runs) => {'check_runs': runs.map(checkRunToWire).toList()});
       },
     ),
@@ -14579,7 +14504,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchCommitStatuses((ctx.args['pr_number'] as num).toInt())
+            .watchCommitStatuses(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (statuses) => {
                 'statuses': statuses.map(commitStatusToWire).toList(),
@@ -14598,7 +14523,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           userId: ctx.userId,
         );
         yield* repo
-            .watchReviewers((ctx.args['pr_number'] as num).toInt())
+            .watchReviewers(requireIntArg(ctx.args, 'pr_number'))
             .map(
               (reviewers) => {
                 'reviewers': reviewers.map(prReviewerToWire).toList(),
@@ -14699,7 +14624,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     WatchQuery(
       name: 'todos.watch',
       handler: (ctx) async* {
-        final conversationId = ctx.args['conversation_id'] as String;
+        final conversationId = requireStringArg(ctx.args, 'conversation_id');
         await assertConversationOwned(
           ctx.workspaceId!,
           conversationId,
@@ -14715,7 +14640,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
     WatchQuery(
       name: 'todos.watchGoal',
       handler: (ctx) async* {
-        final conversationId = ctx.args['conversation_id'] as String;
+        final conversationId = requireStringArg(ctx.args, 'conversation_id');
         await assertConversationOwned(
           ctx.workspaceId!,
           conversationId,

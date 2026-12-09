@@ -4,47 +4,88 @@ import 'package:drift/drift.dart';
 
 part 'review_dao.g.dart';
 
-/// Data access object for [ReviewDrafts].
-///
-/// Session and comment tables were removed in schema v18. This DAO now only
-/// handles review draft persistence (keyed by `{owner}/{repo}/{prNumber}`).
+/// Data access object for [ReviewDrafts]: one draft per member, forge,
+/// repository and pull request.
 @DriftAccessor(tables: [ReviewDrafts])
 class ReviewDao extends DatabaseAccessor<WorkspaceDatabase>
     with _$ReviewDaoMixin {
   /// Creates a [ReviewDao] for the given database.
   ReviewDao(super.attachedDatabase);
 
-  /// Saves a draft comment, upserting by the composite key.
-  Future<void> upsertDraft(
-    String owner,
-    String repo,
-    int prNumber,
-    String commentText,
-  ) async {
-    final id = '$owner/$repo/$prNumber';
-    final data = ReviewDraftsCompanion(
-      id: Value(id),
-      owner: Value(owner),
-      repo: Value(repo),
-      prNumber: Value(prNumber),
-      commentText: Value(commentText),
-      updatedAt: Value(DateTime.now()),
-    );
-    await into(reviewDrafts).insertOnConflictUpdate(data);
-  }
+  Expression<bool> _is(
+    ReviewDrafts t, {
+    required String userId,
+    required String forge,
+    required String owner,
+    required String repo,
+    required int prNumber,
+  }) =>
+      t.userId.equals(userId) &
+      t.forge.equals(forge) &
+      t.owner.equals(owner) &
+      t.repo.equals(repo) &
+      t.prNumber.equals(prNumber);
 
-  /// Loads a draft comment for a given PR, or null.
-  Future<String?> getDraft(String owner, String repo, int prNumber) async {
-    final id = '$owner/$repo/$prNumber';
-    final row = await (select(
-      reviewDrafts,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
+  /// Saves [userId]'s draft on a pull request, replacing the one they had.
+  Future<void> upsertDraft({
+    required String userId,
+    required String forge,
+    required String owner,
+    required String repo,
+    required int prNumber,
+    required String commentText,
+  }) => into(reviewDrafts).insertOnConflictUpdate(
+    ReviewDraftsCompanion.insert(
+      userId: userId,
+      forge: forge,
+      owner: owner,
+      repo: repo,
+      prNumber: prNumber,
+      commentText: commentText,
+      updatedAt: Value(DateTime.now()),
+    ),
+  );
+
+  /// [userId]'s draft on a pull request, or null.
+  Future<String?> getDraft({
+    required String userId,
+    required String forge,
+    required String owner,
+    required String repo,
+    required int prNumber,
+  }) async {
+    final row =
+        await (select(reviewDrafts)..where(
+              (t) => _is(
+                t,
+                userId: userId,
+                forge: forge,
+                owner: owner,
+                repo: repo,
+                prNumber: prNumber,
+              ),
+            ))
+            .getSingleOrNull();
     return row?.commentText;
   }
 
-  /// Clears a draft after it's been used.
-  Future<void> clearDraft(String owner, String repo, int prNumber) async {
-    final id = '$owner/$repo/$prNumber';
-    await (delete(reviewDrafts)..where((t) => t.id.equals(id))).go();
-  }
+  /// Clears [userId]'s draft on a pull request after it has been used.
+  Future<void> clearDraft({
+    required String userId,
+    required String forge,
+    required String owner,
+    required String repo,
+    required int prNumber,
+  }) =>
+      (delete(reviewDrafts)..where(
+            (t) => _is(
+              t,
+              userId: userId,
+              forge: forge,
+              owner: owner,
+              repo: repo,
+              prNumber: prNumber,
+            ),
+          ))
+          .go();
 }

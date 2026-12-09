@@ -350,13 +350,24 @@ class PairingStore {
     return completer.future;
   }
 
-  /// Completes when the transaction commits (`oncomplete`) or errors.
+  /// Completes when the transaction commits (`oncomplete`), or fails when it
+  /// errors or aborts. An abort at commit (quota, eviction) fires only
+  /// `abort`, which would otherwise leave the caller waiting forever.
   Future<void> _txDone(web.IDBTransaction tx) {
     final completer = Completer<void>();
-    tx.oncomplete = ((web.Event _) => completer.complete()).toJS;
-    tx.onerror = ((web.Event _) => completer.completeError(
-      StateError('IndexedDB transaction failed'),
-    )).toJS;
+    void fail(String reason) {
+      if (!completer.isCompleted) {
+        completer.completeError(StateError(reason));
+      }
+    }
+
+    tx.oncomplete = ((web.Event _) {
+      if (!completer.isCompleted) {
+        completer.complete();
+      }
+    }).toJS;
+    tx.onerror = ((web.Event _) => fail('IndexedDB transaction failed')).toJS;
+    tx.onabort = ((web.Event _) => fail('IndexedDB transaction aborted')).toJS;
     return completer.future;
   }
 }

@@ -894,23 +894,6 @@ class UnifiedRowPainter {
       col += c == '\t' ? kDiffTabWidth - (col % kDiffTabWidth) : 1;
     }
   }
-
-  /// Whether a repaint is needed when replacing [old] with this painter.
-  bool differsFrom(UnifiedRowPainter old) {
-    return old.brightness != brightness ||
-        old.gutterWidth != gutterWidth ||
-        old.hideOldGutter != hideOldGutter ||
-        old.hideNewGutter != hideNewGutter ||
-        old.horizontalScrollOffset != horizontalScrollOffset ||
-        old.overflowMode != overflowMode ||
-        old.colsPerRow != colsPerRow ||
-        old.gutterBgColor != gutterBgColor ||
-        old.gutterBorderColor != gutterBorderColor ||
-        old.expandGapBgColor != expandGapBgColor ||
-        old.expandGapBorderColor != expandGapBorderColor ||
-        old.expandGapTextColor != expandGapTextColor ||
-        old.baseStyle != baseStyle;
-  }
 }
 
 /// Exact advance width of one monospace glyph in [baseStyle]. Used to map a

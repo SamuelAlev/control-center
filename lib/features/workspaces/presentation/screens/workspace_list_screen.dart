@@ -799,7 +799,7 @@ class _WorkspaceRow extends ConsumerWidget {
           color: active ? surface : Colors.transparent,
           shape: const RoundedSuperellipseBorder(borderRadius: AppRadii.brMd),
         ),
-        padding: const EdgeInsets.fromLTRB(8, 9, 12, 9),
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 9, 12, 9),
         child: Row(
           children: [
             ReorderableDragStartListener(
@@ -1326,7 +1326,7 @@ class _PanelHeader extends StatelessWidget {
     final border = borderColor ?? ds.borderSecondary;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 12, 12),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: border)),
       ),

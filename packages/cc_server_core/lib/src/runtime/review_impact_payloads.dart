@@ -17,7 +17,11 @@ Future<Map<String, dynamic>> fileBlastRadiusPayload({
 }) async {
   final symbols = await dao.getSymbolsByFiles(repoId, [filePath]);
   if (symbols.isEmpty) {
-    return {'nodes': const [], 'edges': const [], 'indexed': false};
+    return {
+      'nodes': const <Object?>[],
+      'edges': const <Object?>[],
+      'indexed': false,
+    };
   }
   symbols.sort((a, b) => (b.endLine - b.startLine) - (a.endLine - a.startLine));
   final root = symbols.first;
@@ -58,7 +62,11 @@ Future<Map<String, dynamic>> cohortImpactPayload({
 }) async {
   final symbols = await dao.getSymbolsByFiles(repoId, filePaths);
   if (symbols.isEmpty) {
-    return {'indexed': false, 'nodes': const [], 'edges': const []};
+    return {
+      'indexed': false,
+      'nodes': const <Object?>[],
+      'edges': const <Object?>[],
+    };
   }
   final files = filePaths.toSet();
   final dominantByFile = <String, CodeSymbolsTableData>{};

@@ -1277,10 +1277,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wähle einen Workspace, um seinen Kalender zu sehen';
 
   @override
-  String get calendarConnectError =>
-      'Google Calendar konnte nicht verbunden werden';
-
-  @override
   String get notificationMeetingStartsSoon => 'Meeting beginnt bald';
 
   @override
@@ -1680,9 +1676,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kbMove => 'bewegen';
 
   @override
-  String get kbTabs => 'tabs';
-
-  @override
   String get kbSearch => 'suchen';
 
   @override
@@ -1967,9 +1960,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Filter löschen';
 
   @override
   String activityFilterIp(String ip) {
@@ -2679,9 +2669,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addingEllipsis => 'Hinzufügen…';
 
   @override
-  String get advancedLabel => 'Erweitert';
-
-  @override
   String get agent => 'Agent';
 
   @override
@@ -2868,18 +2855,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get authenticationToken => 'Authentifizierungstoken';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Von: $role';
-  }
-
-  @override
   String get autoRecommended => 'Auto (empfohlen)';
 
   @override
   String get available => 'Verfügbar';
-
-  @override
-  String get awaitingYourReview => 'Wartet auf dein Review';
 
   @override
   String get back => 'Zurück';
@@ -3144,11 +3123,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get createdByMe => 'Von mir erstellt';
-
-  @override
-  String createdLabel(String date) {
-    return 'Erstellt: $date';
-  }
 
   @override
   String get currentParticipants => 'Aktuelle Teilnehmer';
@@ -3461,11 +3435,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get failed => 'Fehlgeschlagen';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Versand fehlgeschlagen: $error';
-  }
 
   @override
   String get failedToLoad => 'Laden fehlgeschlagen';
@@ -3995,12 +3964,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'Neue Commits wurden gepusht — klicke, um den Diff neu zu laden';
-
-  @override
-  String get newFact => 'Neuer Fakt';
-
-  @override
-  String get newPolicy => 'Neue Richtlinie';
 
   @override
   String get newsfeed => 'Newsfeed';
@@ -4645,11 +4608,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get requestedChanges => 'Änderungen angefordert';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Erforderliche Rolle: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Erforderliche Rolle (optional)';
 
   @override
@@ -4854,11 +4812,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sendMessage => 'Nachricht senden';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '$count Ergebnis(se) an Agent gesendet.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Setze den GitHub-Besitzer und Repository-Namen für $name. Dies wird verwendet, um PR- und Issue-Referenzen wie #123 in Markdown-Inhalten aufzulösen.';
   }
@@ -4878,9 +4831,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'Systembenachrichtigungen für Ereignisse anzeigen.';
-
-  @override
-  String get showSuperseded => 'Ersetzte anzeigen';
 
   @override
   String get signedIn => 'Angemeldet.';
@@ -5134,9 +5084,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Quellfakten:';
-
-  @override
   String get splitDiff => 'Diff nebeneinander';
 
   @override
@@ -5231,9 +5178,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get todayLabel => 'Heute';
-
-  @override
-  String get toggleTheme => 'Thema umschalten';
 
   @override
   String get topic => 'Thema';
@@ -5907,9 +5851,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Dauer';
 
   @override
-  String get pipelineStepViewConversation => 'Unterhaltung anzeigen';
-
-  @override
   String get pipelineStepError => 'Fehler';
 
   @override
@@ -6205,9 +6146,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Dies tun';
-
-  @override
-  String get pipelineAddStep => 'Schritt hinzufügen';
 
   @override
   String get pipelineTidyUp => 'Layout aufräumen';
@@ -6557,9 +6495,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch keine Repositorys in diesem Workspace.';
 
   @override
-  String get ticketingApiKey => 'Ticketing-API-Schlüssel';
-
-  @override
   String get ticketingProvider => 'Ticketing-Anbieter';
 
   @override
@@ -6855,9 +6790,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Agenten';
-
-  @override
-  String get sidebarGroupWorkspace => 'Workspace';
 
   @override
   String get notificationsTitle => 'Benachrichtigungen';
@@ -7505,12 +7437,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preview => 'Vorschau';
-
-  @override
-  String get imageDiffBefore => 'Vorher';
-
-  @override
-  String get imageDiffAfter => 'Nachher';
 
   @override
   String get imageDiffModeTwoUp => 'Nebeneinander';
@@ -8532,21 +8458,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Budget erschöpft';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Lauf $run von $max · $cost von $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Lauf $run · $cost von $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Fällig: $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Ziel pausieren';
 
   @override
@@ -8734,9 +8645,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Neuer Tab';
-
-  @override
-  String get ideReviewCode => 'Code überprüfen';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9142,6 +9050,130 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Noch keine Ordner';
+
+  @override
+  String get spaceFolderPin => 'Ordner anheften';
+
+  @override
+  String get spaceFolderUnpin => 'Ordner loslösen';
+
+  @override
+  String get spaceFolderCustomize => 'Anpassen…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Ordner anpassen';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Symbol';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Monogramm';
+
+  @override
+  String get spaceFolderEmojiHint => 'Emoji eingeben oder einfügen';
+
+  @override
+  String get spaceFolderMonogramHint => 'Ein bis drei Buchstaben';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Symbol entfernen';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Keine Symbole gefunden';
+
+  @override
+  String get spaceFolderColor => 'Farbe';
+
+  @override
+  String get spaceFolderColorNeutral => 'Standard';
+
+  @override
+  String get spaceFolderColorRed => 'Rot';
+
+  @override
+  String get spaceFolderColorOrange => 'Orange';
+
+  @override
+  String get spaceFolderColorAmber => 'Bernstein';
+
+  @override
+  String get spaceFolderColorGreen => 'Grün';
+
+  @override
+  String get spaceFolderColorTeal => 'Blaugrün';
+
+  @override
+  String get spaceFolderColorBlue => 'Blau';
+
+  @override
+  String get spaceFolderColorPurple => 'Lila';
+
+  @override
+  String get spaceFolderColorPink => 'Pink';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Angeheftet';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Geteilt';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '„$name“ teilen';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Privat, bis du ihn teilst. Personen, mit denen du ihn teilst, können die Bereiche darin öffnen, soweit ihr Repository-Zugriff das erlaubt.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Alle in diesem Arbeitsbereich sehen diesen Ordner';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Person hinzufügen';
+
+  @override
+  String get spaceFolderShareRole => 'Rolle';
+
+  @override
+  String get sidebarMoveUp => 'Nach oben verschieben';
+
+  @override
+  String get sidebarMoveDown => 'Nach unten verschieben';
+
+  @override
+  String get spaceSortTooltip => 'Bereiche sortieren';
+
+  @override
+  String get spaceSortSection => 'Sortieren nach';
+
+  @override
+  String get spaceSortLastUserMessage => 'Letzte Nutzernachricht';
+
+  @override
+  String get spaceSortCreatedAt => 'Erstellt am';
+
+  @override
+  String get spaceSortManual => 'Manuell';
+
+  @override
+  String get spaceFolderDenied => 'Du kannst diesen Ordner nicht ändern.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Nur wer diesen Ordner bearbeiten oder den Bereich teilen darf, kann ihn daraus entfernen.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Durch das Verschieben dieses Bereichs würde sich ändern, wer ihn lesen kann. Das kann nur, wer den Bereich teilen darf.';
+
+  @override
+  String get spaceFolderActionFailed =>
+      'Ordner konnte nicht aktualisiert werden.';
 
   @override
   String get ideSourceControl => 'Quellcodeverwaltung';
@@ -9694,10 +9726,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Profil';
-
-  @override
-  String get profileSectionDescription =>
-      'Wie du fürs Team und in der Git-Commit-Autorschaft in diesem Workspace erscheinst. Leere Felder erben Name und E-Mail deines Kontos.';
 
   @override
   String get displayNameLabel => 'Anzeigename';
@@ -10763,11 +10791,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sourceControl => 'Versionsverwaltung';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Beheben: $location';
-  }
-
-  @override
   String get openInEditor => 'Im Editor öffnen';
 
   @override
@@ -10818,9 +10841,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get treeLabel => 'Baum';
-
-  @override
-  String get toggleFileTree => 'Dateibaum ein- oder ausblenden';
 
   @override
   String get diffViewSettings => 'Diff-Ansichtseinstellungen';
@@ -12308,9 +12328,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Install app → kopiere das OAuth-Token des Bot-Nutzers.';
 
   @override
-  String get aboutTitle => 'Info';
-
-  @override
   String get aboutAppVersion => 'App-Version';
 
   @override
@@ -12717,9 +12734,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'Server für Single sign-on nicht erreichbar';
-
-  @override
   String get ssoOpensBrowser =>
       'Öffnet deinen Browser, um die Anmeldung abzuschließen';
 
@@ -12838,12 +12852,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '$count Befunde beheben';
+    return '$count Befunde an Agent senden';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '$count ausgewählte korrigieren';
+    return '$count ausgewählte an Agent senden';
   }
 
   @override
@@ -12870,17 +12884,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get selectAgents => 'Agenten auswählen';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Agenten',
-      one: '1 Agent',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Neue Konversation';
@@ -12937,11 +12940,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Letzte Antwort $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Mit $provider anmelden';
   }
 
   @override
@@ -13255,10 +13253,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get ssoRoleMapEmpty =>
       'Keine Zuordnungen – alle erhalten die Standardrolle.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Zeitversatz, IdP-initiierte Anmeldung, Signaturrichtlinie';
 
   @override
   String get ssoClockSkewShortLabel => 'Zeitversatz';
@@ -14045,9 +14039,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get spaceActions => 'Bereichsaktionen';
-
-  @override
-  String get conversationActions => 'Konversationsaktionen';
 
   @override
   String get editSpaceRepos => 'Repositories bearbeiten';
@@ -15010,9 +15001,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stackPublish => 'Stapel veröffentlichen';
 
   @override
-  String get stackCurrentPart => 'Aktuell';
-
-  @override
   String get stackSwitchDirty =>
       'Änderungen committen oder verwerfen, bevor Teile gewechselt werden';
 
@@ -15025,9 +15013,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stackPublished => 'Der Stapel wurde als Entwürfe veröffentlicht';
-
-  @override
-  String get stackOpenPullRequest => 'Pull Request öffnen';
 
   @override
   String get stackSection => 'Stapel';
@@ -15469,12 +15454,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'Update-Evaluierungen deaktivieren';
-
-  @override
-  String get skillEvalEnableUpdates => 'Update-Evaluierungen aktivieren';
-
-  @override
   String get skillEvalExport => 'Bereinigtes JSON kopieren';
 
   @override
@@ -15904,16 +15883,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'Einige Prüfungen schlagen auf dem Server fehl';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Endpunkte: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Dienste: $names';
-  }
 
   @override
   String get environmentCopied => 'Kopiert';
@@ -16836,9 +16805,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Control Center beenden';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20832,9 +20798,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get raiseCapConfirm => 'Obergrenze erhöhen';
 
   @override
-  String get goalsBackToList => 'Alle Ziele';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Verfolgt von $agent';
   }
@@ -20984,28 +20947,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Dieses Ziel existiert nicht oder liegt in einem Bereich, den du nicht öffnen kannst.';
-
-  @override
-  String get goalsTitle => 'Ziele';
-
-  @override
-  String get goalsSubtitle =>
-      'Woran ein Agent arbeitet, bis erfüllt ist, was fertig heißt.';
-
-  @override
-  String get goalsEmpty => 'Noch keine Ziele';
-
-  @override
-  String get goalsEmptyHint => 'Starte eins mit /goal in einer Konversation.';
-
-  @override
-  String get goalsGroupReview => 'Wartet auf Review';
-
-  @override
-  String get goalsGroupOpen => 'Offen';
-
-  @override
-  String get goalsGroupEnded => 'Beendet';
 
   @override
   String get scheduleStatusActive => 'Aktiv';
@@ -21388,9 +21329,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scheduleSectionHistory => 'Letzte Weckrufe und Läufe';
 
   @override
-  String get scheduleNoRuns => 'Noch keine Läufe.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21680,9 +21618,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Ziel';
-
-  @override
-  String get improvementRecordCrumb => 'Vorschlag';
 
   @override
   String get goalNodeNeedsAgent => 'Wähle den Agenten, der das Ziel verfolgt.';
@@ -22220,15 +22155,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentsPinned => 'Angeheftet';
 
   @override
-  String get documentsKindText => 'Text';
-
-  @override
-  String get documentsKindCanvas => 'Leinwand';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22258,9 +22184,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22276,7 +22199,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentShare => 'Teilen';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Teilen…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22757,9 +22680,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22960,4 +22880,153 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Antworten';
+
+  @override
+  String get settingsUserGeneral => 'Allgemein';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Ihr Newsfeed und der Ort, an dem Links von außerhalb von Control Center geöffnet werden.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Funktionen zum Ausprobieren, bevor sie fertig sind. Jede beschreibt, was mit der Arbeit passiert, solange sie ausgeschaltet ist.';
+
+  @override
+  String get settingsLabsEmptyTitle =>
+      'Im Moment gibt es nichts zum Ausprobieren';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Eine Funktion, die noch getestet wird, erscheint hier mit eigenem Schalter. Alles in dieser Version ist für alle bereits aktiviert.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Wartung';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Diagnose und Datenschutz, Sicherungen und der Build, den dieser Server ausführt.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count geändert';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults =>
+      'Geräte-Standardwerte wiederherstellen';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Geräte-Standardwerte wiederherstellen?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm =>
+      'Standardwerte wiederherstellen';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Alle Einstellungen hier haben bereits ihren Standardwert.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandboxing wird mit dem automatisch gewählten Backend wieder aktiviert, der Computer bleibt wach, während Agenten laufen, und die Protokollierung wird ausgeschaltet. Absturzberichte und die Freigabe von Diffs bleiben wie eingestellt. Nur dieses Gerät ändert sich.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Das Tray-Symbol wird wieder angezeigt, das Schließen des Fensters lässt die App weiterlaufen, und ein Start beim Anmelden öffnet das Fenster. Ob die App beim Anmelden startet, bleibt unverändert. Nur dieses Gerät ändert sich.';
+
+  @override
+  String get settingsDesktopAppOnly => 'Verfügbar in der Desktop-App.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'libmpv auf diesem Computer installieren und die App neu starten, um auszuwählen, wo Ton wiedergegeben wird.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Der Browser nutzt die Version, die diese Website bereitstellt, daher kommen Updates, sobald die Website aktualisiert wird.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Inhaltsblocker funktioniert im integrierten Reader der Desktop-App.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Werbe- und Tracker-Blocker aktivieren, um Filterlisten zu verwenden.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Werbe- und Tracker-Blocker aktivieren, um vertrauenswürdige Websites auszuwählen.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Benachrichtigungen aktivieren, um einen Ton auszuwählen.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Benachrichtigungen aktivieren, um festzulegen, wann sie eingehen.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Benachrichtigungen aktivieren, um festzulegen, welche Ereignisse benachrichtigen.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted von $total stummgeschaltet';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Zeitfenster';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Start und Ende im 24-Stunden-Format.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Nur ein Workspace-Admin kann Mitglieder einladen.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Ein zweites Konto hinzufügen, um die Rotation einzurichten.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count von $total aktiv';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Sandboxing aktivieren, um ein Backend auszuwählen.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull Request bereit zur Prüfung';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Zwei Agenten haben ihre Änderungen abgeschlossen und alle Prüfungen waren erfolgreich.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Warten auf einen Reviewer';
+
+  @override
+  String get settingsSearchHint => 'Einstellungen durchsuchen';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Keine Einstellung passt zu „$query“.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Suche löschen';
 }

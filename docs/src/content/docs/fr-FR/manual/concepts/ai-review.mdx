@@ -2,7 +2,7 @@
 title: Revue par IA
 description: Comment une pull request devient une pull request relue — espaces de revue, nœuds de revue et consensus entre pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous déclenchez.
 slug: fr-FR/manuel/concepts/revue-par-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## La forme d'une revue
@@ -53,7 +53,7 @@ niveaux, définie dans **Paramètres → Espace de travail → Général**, sur 
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Ingénieur uniquement                          | Uniquement ce qui compte vraiment             |
 | `balanced`  | Ingénieur, QA, architecte (par défaut)        | La passe standard                             |
-| `thorough`  | Les cinq, y compris sécurité et performance   | Rien n'est rétrogradé                         |
+| `thorough`  | Les cinq, y compris sécurité et performance   | Seules les remarques dont le relecteur doute lui-même sont rétrogradées |
 
 Le niveau agit sur deux leviers à la fois : quels relecteurs sont déployés, ce
 qu'imposent les verrous d'état `runWhen` du modèle de pipeline plutôt que la
@@ -88,13 +88,13 @@ Chaque nœud porte :
 | Ancre               | Chemin de fichier, début et fin de ligne                                    |
 | Correctif embarqué  | Lignes de remplacement suggérées, un diff facultatif, une invite de correction facultative |
 | Confiance           | Un score dans [0, 1]                                                        |
-| Raisonnement        | L'analyse, rédigée avant la remarque                                        |
+| Justification       | L'analyse, rédigée avant la remarque                                        |
 
 Deux détails sont délibérés. Une suggestion GitHub en un clic n'est proposée que
 si le relecteur a fourni des lignes de remplacement exactes — les déduire d'un
 diff unifié se trompe sans bruit, et valider en un clic une déduction erronée
 est pire que pas de bouton du tout. Et le schéma d'`add_review_node` présente
-`reasoning` avant la remarque, si bien qu'un modèle qui remplit l'objet dans
+`rationale` avant la remarque, si bien qu'un modèle qui remplit l'objet dans
 l'ordre du schéma rédige l'analyse en premier. Le champ est facultatif :
 l'omettre ne fait pas rejeter le nœud. Un nœud dont la charge utile est
 malformée disparaît plutôt que de polluer la revue.
@@ -102,12 +102,16 @@ malformée disparaît plutôt que de polluer la revue.
 ## Consensus entre pairs
 
 Un nœud passe par `open` → `consensus-ready` → `resolved` ou `dismissed`.
-L'étape intermédiaire est le cœur du modèle : **une remarque n'est validée que
+L'étape intermédiaire est le cœur du modèle : **une remarque n'est validée que
 lorsqu'un relecteur pair la confirme, et un agent ne peut jamais confirmer sa
-propre remarque.** L'outil MCP `publish_review_to_github` et la valeur par défaut
-du RPC ne publient toujours que les remarques confirmées par un pair. Le bouton
-**Publier sur GitHub** de l'onglet Revue envoie, lui, toutes les remarques encore
-ouvertes.
+propre remarque.** Une fois les relecteurs terminés, l'agent chef de file, qui
+ne formule aucune remarque propre, vérifie chaque remarque ouverte par rapport
+au code : il confirme celles qui tiennent, rejette celles qui ne tiennent pas et
+marque comme résolues celles qu'un commit ultérieur a déjà corrigées. L'outil MCP
+`publish_review_to_github` ne publie que les remarques confirmées par un pair, sauf
+si l'appelant en choisit une autre. Le bouton **Publier sur GitHub** de l'onglet
+Revue, ainsi que la publication automatique, envoient en revanche toutes les
+remarques ouvertes restantes.
 
 La règle est appliquée à trois endroits indépendants — l'outil de confirmation,
 le finaliseur et le composant de publication — si bien qu'elle survit à un
@@ -121,8 +125,13 @@ de `suggestion` —, le désaccord est mis en évidence au-dessus de la liste de
 remarques. C'est là que les avis des relecteurs divergent et que le jugement d'un
 humain compte le plus.
 
-Rejeter une remarque écrit aussi un fait de suppression douce dans le domaine de
-la mémoire, à faible confiance : un rejet est une préférence, pas une règle.
+Lorsqu'une personne rejette une remarque, un fait de suppression douce est aussi
+écrit dans le domaine de la mémoire, à faible confiance : un rejet est une
+préférence, pas une règle. Le rejet d'un agent ne corrige que la revue en cours,
+de sorte que les relecteurs ne tirent jamais de leçon de leurs propres fausses
+alertes. Un 👎 sur un commentaire publié ne compte comme rejet que s'il vient
+d'un membre de l’espace de travail qui peut écrire, et une suppression ne fait
+jamais taire une remarque critique ou majeure.
 
 ## Les cohortes : ce autour de quoi la revue se regroupe
 
@@ -153,9 +162,13 @@ d'axe** : six axes, de deux sortes.
 
 Un verdict d'axe vaut `pass`, `warn`, `fail`, `partial` ou `unavailable` — et
 seuls `pass` et `warn` franchissent un verrou. La distinction entre `fail`,
-`partial` et `unavailable` est structurante : un axe soumis à verrou qui n'a pas
+`partial` et `unavailable` est structurante : un axe soumis à verrou qui n'a pas
 pu aboutir ou qui n'a pas pu s'exécuter du tout retient le verdict global au lieu
 de le valider. **L'absence de preuve ne se transforme jamais en verrou vert.**
+Il en va de même pour une passe spécialisée qui a démarré sans aller à son terme :
+pour cette revue, son axe est enregistré comme `partial` et soumis à verrou, de
+sorte qu'une passe sécurité qui a planté retient le verdict au lieu d'apparaître
+comme une revue sans problème.
 
 Certains axes sont volontairement indicatifs. L'axe des lacunes de tests dérivé
 des cohortes ne voit pas la couverture des injections de dépendances ni celle des
@@ -178,14 +191,16 @@ Le verdict porte une confiance agrégée dérivée de la dispersion des confianc
 contributrices : l'accord la fait monter, la divergence la fait baisser.
 
 La consolidation de l'agent chef de file (le CEO) est une passe éditoriale, pas
-une re-liste : une deuxième copie des remarques écrite à la main est précisément
+une re-liste : une deuxième copie des remarques écrite à la main est précisément
 ce qui finit par diverger de la vraie. Les remarques en double sont rétrogradées
 plutôt que répétées — plusieurs relecteurs sont pointés sur un même diff avec des
 périmètres délibérément chevauchants, si bien que le même défaut arrivant trois
 fois au finaliseur est le système qui fonctionne ; le publier trois fois, c'est
 le système qui laisse fuiter sa propre architecture dans la boîte de réception du
 lecteur. Lors d'une nouvelle revue, les remarques reçoivent une empreinte et sont
-comparées à la passe précédente, de sorte que seul le delta ressort.
+comparées à la passe précédente, de sorte que seul le delta ressort. Les
+relecteurs reçoivent les remarques encore ouvertes, si bien qu'ils ne signalent
+que ce que les nouveaux commits introduisent.
 
 Enfin, les axes s'y ajoutent, et ils ne peuvent que rendre le verdict **plus**
 sévère : un axe en échec soumis à verrou force Block — il ne peut pas être mis en
@@ -201,17 +216,32 @@ fois. Quand vous appuyez sur **Publier sur GitHub** :
 - Une seule revue GitHub est envoyée. Les remarques déjà résolues ou rejetées
   sont ignorées. Le bouton publie toutes les remarques encore ouvertes
   (`selection: all_open`). L'outil MCP `publish_review_to_github` reste par
-  défaut limité aux remarques confirmées par un pair (`consensus`).
-- Les remarques ancrées à un fichier et à une ligne deviennent des commentaires
-  en ligne ; tout le reste est replié dans le corps du résumé, chacune portant un
-  pied de page « — Control Center AI review » pour que la source soit sans
-  ambiguïté.
-- Les ancres sont revérifiées par rapport au diff _actuel_ de la PR au moment de
-  la publication. Un commentaire sur du code déjà réécrit est ce qui détruit le
-  plus la confiance qu'un relecteur peut laisser ; si GitHub rejette malgré tout
-  une ancre en ligne, toute la revue est renvoyée avec chaque remarque repliée
-  dans le corps, pour que rien ne soit abandonné en silence.
-- Un verdict **Block** est envoyé comme `REQUEST_CHANGES` ; **Hold** et **Ship** comme `COMMENT`. Une revue publiée n’approuve jamais : approuver vous revient, en tant que vous-même, sur la page de la PR.
+  défaut limité aux remarques confirmées par un pair (`consensus`). Une remarque
+  déjà publiée n'est pas republiée, même après que quelqu'un a résolu son fil.
+- Chaque remarque dont la ligne figure dans le diff de la pull request
+  devient un commentaire en ligne sur cette ligne, y compris les remarques
+  mineures. Le corps de la revue ne contient que ce que ces commentaires ne
+  peuvent pas porter : le verdict, le décompte par sévérité, et intégralement
+  les remarques qui n'ont pas de ligne dans le diff. Une remarque qui reprend
+  une remarque écartée auparavant reste repliée dans le corps au lieu d'être
+  à nouveau épinglée au code.
+- Les ancres sont revérifiées par rapport au diff _actuel_ de la PR au moment
+  de la publication. Un commentaire sur du code déjà réécrit est ce qui détruit
+  le plus la confiance qu'un relecteur peut laisser. Une remarque dont les
+  lignes dépassent le bloc modifié est ancrée sur la partie qui se trouve à
+  l'intérieur. Si GitHub rejette malgré tout une ancre, chaque commentaire sur
+  plusieurs lignes est réessayé sur sa dernière ligne, et seulement si cela
+  échoue aussi, toute la revue est renvoyée avec chaque remarque repliée dans
+  le corps, pour que rien ne soit abandonné en silence. Une remarque portant sur
+  un fichier modifié après le commit sur lequel la revue a été effectuée est
+  listée dans le corps sans ligne : son numéro de ligne appartient à un code plus
+  ancien.
+- Tout verdict est envoyé comme `COMMENT`. Une revue publiée n’approuve jamais
+  et ne demande jamais de modifications : une revue demandant des modifications
+  bloque la fusion jusqu'à ce qu'une personne disposant d'un accès en écriture la
+  rejette, ce que le bot ne peut pas faire, si bien qu'une revue propre
+  ultérieure ne pourrait pas lever son propre blocage. Approuver vous revient, en
+  tant que vous-même, sur la page de la PR.
 - La revue est celle de l’IA, donc c’est le bot qui la publie, que vous ayez appuyé sur **Publier sur GitHub** ou qu’un agent l’ait publiée : la porte de mise en production est la vôtre, l’avis ne l’est pas. Le bot n’agit que dans les limites de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt, et la nomme avec le préfixe `**Control Center** (for @login):`. Une publication que personne n’a déclenchée est bornée par la personne responsable. Les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, Connect soumet lui-même la revue en tant que bot : la personne responsable doit avoir un accès push au dépôt et elle est toujours nommée dans le préfixe. Un agent qui appelle l'outil MCP ne peut publier que la revue de son propre espace.
 
 La publication déclare la classe d'action `prPublish`, de sorte que le point de

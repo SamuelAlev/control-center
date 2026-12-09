@@ -65,36 +65,39 @@ class WorkspaceRouteReconciler {
     };
 
     var removed = 0;
-    final present = <(WorkspaceRouteKind, String), String>{};
-    for (final row in routes) {
-      final kind = kindsByWire[row.kind];
-      final key = (kind, row.keyHash);
-      final keep =
-          kind != null &&
-          live.contains(row.workspaceId) &&
-          (unreadable.contains(row.workspaceId) || owners.containsKey(key));
-      if (keep) {
-        present[(kind, row.keyHash)] = row.workspaceId;
-        continue;
-      }
-      await _global.customUpdate(
-        'DELETE FROM workspace_routes WHERE kind = ? AND key_hash = ?',
-        variables: [Variable(row.kind), Variable(row.keyHash)],
-        updates: {_global.workspaceRoutesTable},
-        updateKind: UpdateKind.delete,
-      );
-      removed++;
-    }
-
     var restored = 0;
-    for (final MapEntry(key: (kind, keyHash), value: workspaceId)
-        in owners.entries) {
-      if (present[(kind, keyHash)] == workspaceId) {
-        continue;
+    final present = <(WorkspaceRouteKind, String), String>{};
+    // One transaction for the whole pass, not a commit per route.
+    await _global.transaction(() async {
+      for (final row in routes) {
+        final kind = kindsByWire[row.kind];
+        final key = (kind, row.keyHash);
+        final keep =
+            kind != null &&
+            live.contains(row.workspaceId) &&
+            (unreadable.contains(row.workspaceId) || owners.containsKey(key));
+        if (keep) {
+          present[(kind, row.keyHash)] = row.workspaceId;
+          continue;
+        }
+        await _global.customUpdate(
+          'DELETE FROM workspace_routes WHERE kind = ? AND key_hash = ?',
+          variables: [Variable(row.kind), Variable(row.keyHash)],
+          updates: {_global.workspaceRoutesTable},
+          updateKind: UpdateKind.delete,
+        );
+        removed++;
       }
-      await _global.workspaceRouteDao.put(kind, keyHash, workspaceId);
-      restored++;
-    }
+
+      for (final MapEntry(key: (kind, keyHash), value: workspaceId)
+          in owners.entries) {
+        if (present[(kind, keyHash)] == workspaceId) {
+          continue;
+        }
+        await _global.workspaceRouteDao.put(kind, keyHash, workspaceId);
+        restored++;
+      }
+    });
 
     // An invite's secure companion row is only reachable through its route,
     // so one whose route is gone is a pre-auth answer for nothing.

@@ -57,6 +57,7 @@ class FakeMemoryFactRepository implements MemoryFactRepository {
           .where((f) => f.workspaceId == workspaceId && !f.isSuperseded)
           .toList();
 
+
   @override
   Future<void> markRecalled(String workspaceId, List<String> ids) async {}
 

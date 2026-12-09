@@ -158,7 +158,7 @@ class JiraTicketSyncAdapter implements TicketSyncAdapter {
 
   TicketSyncDelta _toDelta(Map<String, dynamic> issue) {
     final fields = issue['fields'];
-    final f = fields is Map ? fields : const {};
+    final f = fields is Map ? fields : const <Object?, Object?>{};
     final statusName = (f['status'] is Map)
         ? '${(f['status'] as Map)['name']}'
         : null;

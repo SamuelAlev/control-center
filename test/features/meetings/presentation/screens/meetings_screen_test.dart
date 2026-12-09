@@ -60,6 +60,16 @@ class _RecordingRecorderNotifier extends MeetingRecorderController {
       MeetingRecorderState.recording('m1', DateTime(2026, 6, 11, 10));
 }
 
+/// A live capture whose input level the test drives, the way the recorder
+/// pushes it several times a second.
+class _MeteringRecorderNotifier extends MeetingRecorderController {
+  @override
+  MeetingRecorderState build() =>
+      MeetingRecorderState.recording('m1', DateTime(2026, 6, 11, 10));
+
+  void meter(double level) => state = state.copyWith(inputLevel: level);
+}
+
 /// Disables auto-detection so the screen never starts the polling timer /
 /// process scan in a widget test.
 class _DetectOff extends MeetingAutoDetectEnabledNotifier {
@@ -259,6 +269,39 @@ void main() {
       // Tear the screen down so the strip's 1s ticker does not outlive it.
       await tester.pumpWidget(const SizedBox());
     });
+  });
+
+  testWidgets('the input level alone does not rebuild the screen', (
+    tester,
+  ) async {
+    late _MeteringRecorderNotifier recorder;
+    await tester.pumpWidget(
+      _testWrap(
+        const MeetingsScreen(),
+        workspaceId: 'ws1',
+        meetings: [_meeting()],
+        recorderFactory: () => recorder = _MeteringRecorderNotifier(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+
+    var rebuilds = 0;
+    debugOnRebuildDirtyWidget = (element, _) {
+      if (element.widget is MeetingsScreen) {
+        rebuilds++;
+      }
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+    for (final level in [0.2, 0.6, 0.4]) {
+      recorder.meter(level);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(rebuilds, 0);
+
+    debugOnRebuildDirtyWidget = null;
+    // Tear the screen down so the strip's 1s ticker does not outlive it.
+    await tester.pumpWidget(const SizedBox());
   });
 
   group('MeetingsScreen responsive', () {

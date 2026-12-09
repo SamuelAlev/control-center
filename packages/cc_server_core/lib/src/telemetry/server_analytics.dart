@@ -21,6 +21,7 @@ import 'package:cc_domain/core/domain/events/workspace_events.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/core/domain/repositories/server_settings_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart';
@@ -442,8 +443,8 @@ class ServerAnalytics {
         ),
       )
       ..add(
-        _eventBus.on<AgentRunCompleted>().listen(
-          (e) => unawaited(_runCompleted(e)),
+        _eventBus.on<AgentRunSettled>().listen(
+          (e) => unawaited(_runSettled(e)),
         ),
       );
   }
@@ -543,11 +544,13 @@ class ServerAnalytics {
   static String _ticketStatus(String raw) =>
       TicketStatus.values.any((s) => s.name == raw) ? raw : 'other';
 
-  Future<void> _runCompleted(AgentRunCompleted event) async {
+  /// Reports a run once its terminal row is written, so the row read here
+  /// carries its final status, cost and timing.
+  Future<void> _runSettled(AgentRunSettled event) async {
     AgentRunLog? run;
     final workspaceId = event.workspaceId;
     final runId = event.runId;
-    if (workspaceId != null && runId != null && _analytics.isCollecting) {
+    if (_analytics.isCollecting) {
       try {
         run = await _runLogs.getById(workspaceId, runId);
       } on Object catch (e) {
@@ -556,14 +559,17 @@ class ServerAnalytics {
     }
     final cost = run?.cost;
     final completedAt = run?.completedAt;
+    // A server stop ends the run without an outcome of its own: it neither
+    // completed nor failed.
+    final stopped = event.endReason == RunEndReason.serverStopped;
     _analytics.track(
       AnalyticsEvents.agentRunCompleted(
         agentId: event.agentId,
         workspaceId: workspaceId,
         conversationId: event.conversationId,
         runId: runId,
-        status: run?.status.name,
-        errorFamily: run?.errorFamily?.name,
+        status: stopped ? null : event.status.name,
+        errorFamily: stopped ? null : run?.errorFamily?.name,
         role: run?.role.name,
         adapter: run?.adapter,
         model: run?.modelId,

@@ -1,8 +1,8 @@
 ---
 title: Utiliser les espaces
-description: Créez des espaces, définissez le mode d’une conversation, gérez les participants et l’autonomie, et ouvrez des conversations et des fils.
+description: Créez des espaces, définissez le mode d’une conversation, gérez les participants et l’autonomie, ouvrez des conversations et des fils et organisez les espaces dans des dossiers.
 slug: fr-CA/manuel/guides/espaces
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Ce guide vous montre comment utiliser les espaces. Un **espace** est la surface de
@@ -143,6 +143,38 @@ parente ne bloque pas ses fils existants.
 ## État de lecture
 
 L’état de lecture appartient à chaque conversation, et à vous : lire une conversation laisse les autres conversations de l’espace non lues, et la lecture par un autre membre ne l’efface pas pour vous. Une conversation est lue dès que vous atteignez son message le plus récent. Un espace affiche le point de non-lu tant qu’une de ses conversations n’est pas lue ; les conversations archivées ne comptent jamais. Lorsque les conversations sont énumérées sous l’espace, l’indicateur de non-lus se place sur la conversation qui a du travail non vu plutôt que sur la ligne parente.
+
+## Organiser les espaces dans des dossiers
+
+Les dossiers regroupent les espaces dans la barre latérale selon ce qui convient à votre travail : un projet, une fonctionnalité, un dépôt, une branche. Faites un clic droit sur une zone vide de la liste et choisissez **Nouveau dossier**, ou glissez un espace sur un autre. Un espace n’est classé que dans un seul dossier à la fois, et c’est le même pour toutes les personnes qui peuvent voir le dossier.
+
+Faites un clic droit sur un dossier (ou utilisez la commande qui apparaît au survol) pour :
+
+- **Épingler le dossier** afin de le garder en haut de votre liste.
+- **Renommer le dossier** ou **Personnaliser…** afin de lui donner une icône (un émoji, ou une ou deux lettres en monogramme) et une couleur.
+- **Partager…** afin de l’ouvrir aux personnes ou à tout l’espace de travail.
+- **Monter** / **Descendre** afin de le réordonner.
+- **Supprimer le dossier**. Ses espaces restent, sans dossier, à moins de cocher la case qui les supprime aussi.
+
+### Partager un dossier
+
+Un nouveau dossier est privé. Le partager accorde à une personne, ou à tous les membres de l’espace de travail, un rôle sur le dossier ; ce rôle s’applique aussi aux espaces classés dedans :
+
+| Rôle sur le dossier | Dans le dossier | Dans ses espaces |
+|---|---|---|
+| Lecteur | Le voit | Les lit |
+| Éditeur | Renomme, personnalise, classe et retire des espaces | Lit et publie |
+| Propriétaire | Partage et supprime aussi le dossier | Lit et publie |
+
+Classer un espace privé dans un dossier partagé l’ouvre donc aux personnes du dossier ; il faut donc avoir le droit de partager cet espace. Le retirer du dossier, ou supprimer le dossier, le referme à ces personnes. Un dossier n’ouvre jamais le code : un espace qui contient des dépôts exige toujours que chaque lecteur dispose de son propre [accès au dépôt](/fr-CA/manuel/concepts/autorisation/#les-espaces-suivent-leurs-dépôts).
+
+### Trier la barre latérale
+
+Le bouton de tri au-dessus de la liste ordonne les espaces, dans chaque dossier et sous eux, par **Dernier message d'une personne**, **Date de création** ou **Manuel**. Déplacer un espace vers le haut ou vers le bas passe au tri **Manuel**, à partir de l’ordre affiché à l’écran. Le tri, vos dossiers épinglés et l’ordre de vos dossiers ne concernent que vous et vous suivent d’un appareil à l’autre ; vos coéquipiers conservent les leurs.
+
+### Laisser un agent organiser la barre latérale
+
+Demandez à un agent dans n’importe quelle conversation, par exemple « regroupe mes espaces par dépôt et épingle le dossier release ». Il utilise `list_space_folders` et `organize_space_folders` pour créer, modifier l’icône et la couleur, et supprimer des dossiers, classer des espaces et régler votre tri et votre ordre ; la barre latérale se met à jour pendant son travail. Un agent agit avec vos droits sur les dossiers, avec deux limites qui lui sont propres : il ne partage jamais un dossier, et il ne peut pas effectuer un déplacement qui changerait qui peut lire un espace. Ces décisions restent les vôtres.
 
 ## Espaces agent à agent
 

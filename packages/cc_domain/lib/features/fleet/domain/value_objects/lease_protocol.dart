@@ -22,10 +22,10 @@ class WorkerRegistration {
   /// Parses from a wire map.
   factory WorkerRegistration.fromJson(Map<String, dynamic> json) =>
       WorkerRegistration(
-        name: json['name'] as String? ?? 'worker',
-        capsJson: json['capsJson'] as String? ?? '{}',
-        protocolVersion: (json['protocolVersion'] as num?)?.toInt() ?? 0,
-        platform: json['platform'] as String? ?? 'unknown',
+        name: _string(json['name']) ?? 'worker',
+        capsJson: _string(json['capsJson']) ?? '{}',
+        protocolVersion: _int(json['protocolVersion']) ?? 0,
+        platform: _string(json['platform']) ?? 'unknown',
       );
 
   /// Operator-facing worker name.
@@ -149,14 +149,20 @@ class WorkerEventFrame {
   });
 
   /// Parses from a wire map (reconstructs the typed event).
-  factory WorkerEventFrame.fromJson(Map<String, dynamic> json) =>
-      WorkerEventFrame(
-        jobId: json['jobId'] as String? ?? '',
-        seq: (json['seq'] as num?)?.toInt() ?? 0,
-        event: AgentProcessEventCodec.fromWire(
-          (json['event'] as Map).cast<String, dynamic>(),
-        ),
-      );
+  ///
+  /// Throws [FormatException] when the frame carries no event map: there is
+  /// nothing to reconstruct.
+  factory WorkerEventFrame.fromJson(Map<String, dynamic> json) {
+    final event = json['event'];
+    if (event is! Map) {
+      throw const FormatException('Worker event frame has no event.');
+    }
+    return WorkerEventFrame(
+      jobId: _string(json['jobId']) ?? '',
+      seq: _int(json['seq']) ?? 0,
+      event: AgentProcessEventCodec.fromWire(event.cast<String, dynamic>()),
+    );
+  }
 
   /// The job the event belongs to.
   final String jobId;
@@ -191,13 +197,13 @@ class JobCompletionReport {
   /// Parses from a wire map.
   factory JobCompletionReport.fromJson(Map<String, dynamic> json) =>
       JobCompletionReport(
-        jobId: json['jobId'] as String? ?? '',
-        success: json['success'] as bool? ?? false,
-        resultJson: json['resultJson'] as String?,
-        error: json['error'] as String?,
-        costMicros: (json['costMicros'] as num?)?.toInt() ?? 0,
-        eventsLost: (json['eventsLost'] as num?)?.toInt() ?? 0,
-        lastSeq: (json['lastSeq'] as num?)?.toInt() ?? 0,
+        jobId: _string(json['jobId']) ?? '',
+        success: json['success'] == true,
+        resultJson: _string(json['resultJson']),
+        error: _string(json['error']),
+        costMicros: _int(json['costMicros']) ?? 0,
+        eventsLost: _int(json['eventsLost']) ?? 0,
+        lastSeq: _int(json['lastSeq']) ?? 0,
       );
 
   /// The job id.
@@ -232,3 +238,9 @@ class JobCompletionReport {
     'lastSeq': lastSeq,
   };
 }
+
+/// [raw] when a worker sent a string; any other type reads as absent.
+String? _string(Object? raw) => raw is String ? raw : null;
+
+/// [raw] as an int when a worker sent a number; any other type reads as absent.
+int? _int(Object? raw) => raw is num ? raw.toInt() : null;

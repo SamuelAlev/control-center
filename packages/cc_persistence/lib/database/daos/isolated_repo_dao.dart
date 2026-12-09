@@ -93,25 +93,6 @@ class IsolatedRepoDao extends DatabaseAccessor<WorkspaceDatabase>
             ..where((t) => t.workspaceId.equals(workspaceId) & t.id.equals(id)))
           .getSingleOrNull();
 
-  /// Sets the ticket link on a worktree, scoped to [workspaceId]. Returns rows
-  /// updated (0 when the worktree is missing / in another workspace).
-  Future<int> setTicketLink(
-    String workspaceId,
-    String id, {
-    String? ticketId,
-    String? vendor,
-    String? externalId,
-  }) =>
-      (update(isolatedReposTable)
-            ..where((t) => t.id.equals(id) & t.workspaceId.equals(workspaceId)))
-          .write(
-            IsolatedReposTableCompanion(
-              ticketId: Value(ticketId),
-              linkedTicketVendor: Value(vendor),
-              linkedTicketExternalId: Value(externalId),
-            ),
-          );
-
   /// Inserts or updates a worktree row: by its id, or by its unit
   /// `(spaceId, repoId)`, which holds one worktree (the row already there
   /// keeps its id).

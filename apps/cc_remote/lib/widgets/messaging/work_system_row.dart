@@ -232,7 +232,7 @@ class WorkSystemRow extends ConsumerWidget {
     Map<dynamic, dynamic> meta,
     String Function(Object?) agent,
   ) {
-    final reason = WakeReasonWire.tryParse(meta['wakeReason']);
+    final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
     if (reason == null) return null;
     final source = meta['wakeSourceAgentId'];
     return wakeOriginLabel(

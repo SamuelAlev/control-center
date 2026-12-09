@@ -185,6 +185,14 @@ class RpcCalendarRepository implements CalendarRepository {
   }) => throw UnsupportedError('calendar sync runs host-side only');
 
   @override
+  Future<int> deleteEventsOutside({
+    required String workspaceId,
+    required DateTime from,
+    required DateTime to,
+    required List<({String accountId, DateTime from, DateTime to})> keep,
+  }) => throw UnsupportedError('calendar sync runs host-side only');
+
+  @override
   Future<void> deleteEventsByExternalIds({
     required String workspaceId,
     required String accountId,

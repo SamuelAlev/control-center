@@ -127,17 +127,14 @@ void main() {
       expect(row?.skills, 'review');
     });
 
-    test(
-      'deleteAgentWithLogs removes agent + its run logs in one transaction',
-      () async {
-        await log(id: 'log-1', agentId: 'a-1', ws: 'w-1');
-        expect(await db.agentDao.getLogById('log-1'), isNotNull);
+    test('deleting an agent takes its run logs with it', () async {
+      await log(id: 'log-1', agentId: 'a-1', ws: 'w-1');
+      expect(await db.agentDao.getLogById('log-1'), isNotNull);
 
-        await db.agentDao.deleteAgentWithLogs('a-1');
-        expect(await db.agentDao.getById('a-1'), isNull);
-        expect(await db.agentDao.getLogById('log-1'), isNull);
-      },
-    );
+      await db.agentDao.deleteById('a-1');
+      expect(await db.agentDao.getById('a-1'), isNull);
+      expect(await db.agentDao.getLogById('log-1'), isNull);
+    });
 
     test('deleteById and deleteAll', () async {
       expect(await db.agentDao.deleteById('a-1'), 1);
@@ -311,14 +308,10 @@ void main() {
       expect(rows.first.id, 'log-1');
     });
 
-    test('getLogById + deleteLogsByAgentId', () async {
+    test('getLogById', () async {
       await log(id: 'log-1', agentId: 'a-1', ws: 'w-1');
-      await log(id: 'log-2', agentId: 'a-1', ws: 'w-1');
       expect(await db.agentDao.getLogById('missing'), isNull);
-
-      final deleted = await db.agentDao.deleteLogsByAgentId('a-1');
-      expect(deleted, 2);
-      expect(await db.agentDao.getLogById('log-1'), isNull);
+      expect((await db.agentDao.getLogById('log-1'))?.log.id, 'log-1');
     });
 
     test('getActiveLogByAgent returns the newest non-completed run', () async {

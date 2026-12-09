@@ -85,6 +85,13 @@ class AssignTicketTool extends McpScopedTool {
     McpCallContext context, {
     Future<void>? abandoned,
   }) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'agent_id': ArgShape.string,
+      'team_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');
@@ -229,6 +236,12 @@ class AddTicketCollaboratorTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'role': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final ticketId = arguments['ticket_id'];
     final agentId = arguments['agent_id'];

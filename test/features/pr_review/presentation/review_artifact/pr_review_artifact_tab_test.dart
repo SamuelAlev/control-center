@@ -142,7 +142,7 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr())),
+        child: _host(PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
       ),
     );
     await tester.pump();
@@ -170,7 +170,7 @@ void main() {
             (ref) => const Stream<List<Workspace>>.empty(),
           ),
         ],
-        child: _host(PrReviewArtifactTab(pr: _pr())),
+        child: _host(PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
       ),
     );
     await tester.pump();
@@ -231,7 +231,7 @@ void main() {
               CcTheme(data: CcThemeData.light(), child: child!),
           home: CcTheme(
             data: CcThemeData.light(),
-            child: Scaffold(body: PrReviewArtifactTab(pr: _pr())),
+            child: Scaffold(body: PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
           ),
         ),
       ),

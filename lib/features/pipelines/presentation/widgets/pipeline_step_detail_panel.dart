@@ -66,6 +66,13 @@ class PipelineStepDetailPanel extends ConsumerWidget {
   /// that failed to float.
   final bool bordered;
 
+  static const double _titleFontSize = 15;
+  static const double _titleLineHeight = 1.3;
+
+  /// Centers the title's first line on the header's 32px action buttons.
+  static const double _titleInset =
+      (32 - _titleFontSize * _titleLineHeight) / 2;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -94,17 +101,23 @@ class PipelineStepDetailPanel extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Top-aligned so a wrapped title keeps the actions beside its
+            // first line; the title's inset centers that line on the compact
+            // (32px) buttons instead of leaving it riding above them.
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(
-                    label ?? s?.config.label ?? s?.id ?? '—',
-                    style: TextStyle(
-                      color: tokens.textPrimary,
-                      fontSize: 15,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: _titleInset),
+                    child: Text(
+                      label ?? s?.config.label ?? s?.id ?? '—',
+                      style: TextStyle(
+                        color: tokens.textPrimary,
+                        fontSize: _titleFontSize,
+                        height: _titleLineHeight,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
@@ -114,6 +127,7 @@ class PipelineStepDetailPanel extends ConsumerWidget {
                     !ref.watch(isDemoServerProvider))
                   CcIconButton(
                     icon: AppIcons.square,
+                    size: CcButtonSize.sm,
                     tooltip: l10n.killRunning,
                     onPressed: () => ref
                         .read(pipelineEngineProvider)
@@ -122,6 +136,7 @@ class PipelineStepDetailPanel extends ConsumerWidget {
                 if (onClose != null)
                   CcIconButton(
                     icon: AppIcons.x,
+                    size: CcButtonSize.sm,
                     tooltip: l10n.close,
                     onPressed: onClose,
                   ),
@@ -144,6 +159,9 @@ class PipelineStepDetailPanel extends ConsumerWidget {
                       style: TextStyle(color: tokens.textTertiary),
                     )
                   : SingleChildScrollView(
+                      // Per step run: the offset a live run pinned to its
+                      // tail must not carry over to the next step selected.
+                      key: ValueKey(stepRun!.id),
                       child: _StepRunBody(
                         stepRun: stepRun!,
                         now: now,
@@ -412,12 +430,13 @@ class _PriorAttemptTile extends StatelessWidget {
   }
 }
 
-/// Lists the agent run logs a step dispatched (empty for deterministic steps),
+/// Lists the agent runs a step dispatched (empty for deterministic steps),
 /// matched on the TEMPLATE step id — never the step-RUN row's uuid, which
-/// matches nothing and left this silently empty. Surfaces each run's status,
-/// summary, duration and cost — the "per-step live logs" observability gap
-/// (§199): the step-runs stream already updates status/output live and this
-/// adds the agent execution behind it.
+/// matches nothing and left this silently empty. Each run shows its status,
+/// duration and cost over its live timeline (thinking, tool calls, text): a
+/// step's agent works in a hidden conversation, so this is the only place to
+/// watch it. The log list is live, so a run dispatched after the panel opened
+/// appears.
 class _AgentActivitySection extends ConsumerWidget {
   const _AgentActivitySection({
     required this.stepRun,
@@ -444,11 +463,29 @@ class _AgentActivitySection extends ConsumerWidget {
         runId: stepRun.pipelineRunId,
       )),
     );
-    final logs = (logsAsync.asData?.value ?? const <AgentRunLog>[])
-        .where((l) => l.pipelineStepId == stepRun.stepId)
-        .toList();
+    // Oldest first: a retried step reads top to bottom as it happened and the
+    // run still working is the last card, where the panel's tail is.
+    final logs =
+        (logsAsync.asData?.value ?? const <AgentRunLog>[])
+            .where((l) => l.pipelineStepId == stepRun.stepId)
+            .toList()
+          ..sort((a, b) => a.startedAt.compareTo(b.startedAt));
     if (logs.isEmpty) {
-      return const SizedBox.shrink();
+      // A read that failed says so: a blank panel reads as "no agent ran".
+      if (!logsAsync.hasError) {
+        return const SizedBox.shrink();
+      }
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.md),
+        child: Text(
+          l10n.agentActivityLoadFailed,
+          style: TextStyle(
+            color: tokens.textTertiary,
+            fontSize: 12,
+            height: 1.4,
+          ),
+        ),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,6 +503,7 @@ class _AgentActivitySection extends ConsumerWidget {
         const SizedBox(height: AppSpacing.xs),
         for (final log in logs) ...[
           PipelineStepActivityView(
+            key: ValueKey(log.id),
             workspaceId: workspaceId,
             log: log,
             tokens: tokens,

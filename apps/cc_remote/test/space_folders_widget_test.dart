@@ -2,9 +2,9 @@
 library;
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_activity.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
@@ -24,6 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 const _ws = 'ws-1';
+const _watchFolders = 'messaging.watchSpaceFolders';
 
 SpaceDto _space(String id, {String workspaceId = _ws, bool archived = false}) =>
     SpaceDto(
@@ -34,6 +35,32 @@ SpaceDto _space(String id, {String workspaceId = _ws, bool archived = false}) =>
       kind: 'topic',
       archivedAt: archived ? DateTime.utc(2025) : null,
     );
+
+/// A folder as the fake server stores it.
+class _ServerFolder {
+  _ServerFolder(this.id, this.name, List<String> spaceIds)
+    : spaceIds = [...spaceIds];
+
+  final String id;
+  String name;
+  final List<String> spaceIds;
+
+  Map<String, dynamic> toJson() => SpaceFolderView(
+    folder: SpaceFolder(
+      id: id,
+      workspaceId: _ws,
+      name: name,
+      createdByUserId: 'me',
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    ),
+    spaceIds: spaceIds,
+    canEdit: true,
+    canShare: true,
+    canDelete: true,
+    shared: false,
+  ).toJson();
+}
 
 class _PhoneRpcHost {
   _PhoneRpcHost() {
@@ -47,40 +74,68 @@ class _PhoneRpcHost {
   late final RemoteRpcClient client;
   late Map<String, dynamic> Function(String, Map<String, dynamic>) onCall;
 
-  void _handle(Map<String, dynamic> frame) {
-    final id = frame['id'];
-    if (id == null) return;
-    final params = (frame['params'] as Map?)?.cast<String, dynamic>() ?? {};
-    if (frame['method'] == RpcMethods.repoCall) {
-      try {
-        final op = params['op'] as String;
-        final args = (params['args'] as Map).cast<String, dynamic>();
-        final data = onCall(op, args);
-        unawaited(
-          server.send({
-            'jsonrpc': '2.0',
-            'id': id,
-            'result': {'op': op, 'data': data},
-          }),
-        );
-      } catch (error) {
-        unawaited(
-          server.send({
-            'jsonrpc': '2.0',
-            'id': id,
-            'error': {'code': -32000, 'message': '$error'},
-          }),
-        );
-      }
-      return;
-    }
+  /// The first snapshot of a served query, or null for one this host ignores.
+  late Map<String, dynamic>? Function(String, Map<String, dynamic>) onSubscribe;
+  final Set<String> _live = {};
+  int _revision = 0;
+
+  /// Pushes a full snapshot to [query]'s subscription, when one is open.
+  void push(String query, Map<String, dynamic> data) {
+    if (!_live.contains(query)) return;
     unawaited(
       server.send({
         'jsonrpc': '2.0',
-        'id': id,
-        'result': {'capabilities': <String, dynamic>{}},
+        'method': RpcMethods.subSnapshot,
+        'params': {
+          'subscriptionId': query,
+          'rev': ++_revision,
+          'full': true,
+          'data': data,
+        },
       }),
     );
+  }
+
+  void _reply(Object id, Map<String, dynamic> result) =>
+      unawaited(server.send({'jsonrpc': '2.0', 'id': id, 'result': result}));
+
+  void _handle(Map<String, dynamic> frame) {
+    final Object? id = frame['id'];
+    if (id == null) return;
+    final params = (frame['params'] as Map?)?.cast<String, dynamic>() ?? {};
+    switch (frame['method']) {
+      case RpcMethods.repoCall:
+        try {
+          final op = params['op'] as String;
+          final args = (params['args'] as Map).cast<String, dynamic>();
+          final data = onCall(op, args);
+          _reply(id, {'op': op, 'data': data});
+        } catch (error) {
+          unawaited(
+            server.send({
+              'jsonrpc': '2.0',
+              'id': id,
+              'error': {'code': -32000, 'message': '$error'},
+            }),
+          );
+        }
+        return;
+      case RpcMethods.subscribe:
+        final query = params['query'] as String;
+        final args = (params['args'] as Map?)?.cast<String, dynamic>() ?? {};
+        final first = onSubscribe(query, args);
+        if (first != null) {
+          _live.add(query);
+          _reply(id, {'subscriptionId': query, 'rev': 0});
+          push(query, first);
+          return;
+        }
+      case RpcMethods.unsubscribe:
+        _live.remove(params['subscriptionId']);
+    }
+    // Other watches the screen opens stay silent, as before folders were
+    // served.
+    _reply(id, {'capabilities': <String, dynamic>{}});
   }
 
   Future<void> close() => server.close();
@@ -89,10 +144,10 @@ class _PhoneRpcHost {
 class _PhoneHost {
   _PhoneHost({
     required this.spaces,
-    required String folders,
+    List<_ServerFolder> folders = const [],
     this.locale = const Locale('en'),
     this.activities = const [],
-  }) : _preferences = {'space_folders.$_ws': folders} {
+  }) : folders = [...folders] {
     client = rpc.client;
     router = GoRouter(
       routes: [
@@ -104,22 +159,28 @@ class _PhoneHost {
         ),
       ],
     );
+    rpc.onSubscribe = (query, args) {
+      if (query != _watchFolders) return null;
+      if (args['workspace_id'] != _ws) throw StateError('Wrong workspace');
+      return _snapshot();
+    };
     rpc.onCall = (op, args) {
+      if (args['workspace_id'] != _ws) throw StateError('Wrong workspace');
       switch (op) {
-        case 'prefs.set':
-          final key = args['key'] as String;
-          final value = args['value'] as String;
-          written.add((key: key, value: value));
-          _preferences[key] = value;
-          changes.add(Map.of(_preferences));
-          return const {'ok': true};
         case 'messaging.listSpaces':
-          if (args['workspace_id'] != _ws) throw StateError('Wrong workspace');
           return {'spaces': spaces.map((s) => s.toJson()).toList()};
         case 'messaging.deleteSpace':
-          if (args['workspace_id'] != _ws) throw StateError('Wrong workspace');
           deleted.add(args['space_id'] as String);
           return const {'ok': true};
+        case 'messaging.createSpaceFolder':
+        case 'messaging.updateSpaceFolder':
+        case 'messaging.deleteSpaceFolder':
+        case 'messaging.moveSpaceToFolder':
+          folderCalls.add((op: op, args: args));
+          if (refuse.remove(op)) throw StateError('Refused');
+          final data = _applyFolderOp(op, args);
+          pushFolders();
+          return data;
       }
       throw StateError('Unexpected RPC: $op');
     };
@@ -128,12 +189,17 @@ class _PhoneHost {
   final List<SpaceDto> spaces;
   final List<SpaceActivity> activities;
   final Locale locale;
-  final Map<String, String> _preferences;
+
+  /// Server-side folder state; every folder op changes it and pushes it.
+  final List<_ServerFolder> folders;
   final _PhoneRpcHost rpc = _PhoneRpcHost();
-  final changes = StreamController<Map<String, String>>.broadcast();
   final questions = StreamController<List<PendingQuestion>>.broadcast();
-  final List<({String key, String value})> written = [];
+  final List<({String op, Map<String, dynamic> args})> folderCalls = [];
+
+  /// Folder ops the server refuses the next time they arrive.
+  final Set<String> refuse = {};
   final List<String> deleted = [];
+  int _created = 0;
   late final RemoteRpcClient client;
   late final GoRouter router;
   late final ProviderContainer container = ProviderContainer(
@@ -156,12 +222,48 @@ class _PhoneHost {
         yield const [];
         yield* questions.stream;
       }),
-      ownServerPrefsProvider.overrideWith((ref) async* {
-        yield Map.of(_preferences);
-        yield* changes.stream;
-      }),
+      ownServerPrefsProvider.overrideWith(
+        (ref) => Stream.value(const <String, String>{}),
+      ),
     ],
   );
+
+  _ServerFolder folder(String id) => folders.singleWhere((f) => f.id == id);
+
+  Map<String, dynamic> _snapshot() => {
+    'folders': [for (final folder in folders) folder.toJson()],
+  };
+
+  /// Sends the current folders, as the server does after any change.
+  void pushFolders() => rpc.push(_watchFolders, _snapshot());
+
+  void _unfile(String spaceId) {
+    for (final folder in folders) {
+      folder.spaceIds.remove(spaceId);
+    }
+  }
+
+  Map<String, dynamic> _applyFolderOp(String op, Map<String, dynamic> args) {
+    switch (op) {
+      case 'messaging.createSpaceFolder':
+        final id = 'created-${++_created}';
+        final spaceIds = [...?(args['space_ids'] as List?)?.cast<String>()];
+        spaceIds.forEach(_unfile);
+        folders.add(_ServerFolder(id, args['name'] as String, spaceIds));
+        return {'folder_id': id};
+      case 'messaging.updateSpaceFolder':
+        folder(args['folder_id'] as String).name = args['name'] as String;
+      case 'messaging.deleteSpaceFolder':
+        folders.remove(folder(args['folder_id'] as String));
+      case 'messaging.moveSpaceToFolder':
+        final spaceId = args['space_id'] as String;
+        _unfile(spaceId);
+        if (args['folder_id'] case final String folderId) {
+          folder(folderId).spaceIds.add(spaceId);
+        }
+    }
+    return const {};
+  }
 
   Future<void> mount(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -189,13 +291,15 @@ class _PhoneHost {
     router.dispose();
     await client.close();
     await rpc.close();
-    await changes.close();
     await questions.close();
   }
 }
 
-List<Map<String, dynamic>> _savedFolders(_PhoneHost host) =>
-    (jsonDecode(host.written.last.value) as List).cast<Map<String, dynamic>>();
+/// Matches one recorded folder op; records compare their maps by identity.
+Matcher _call({required String op, required Map<String, Object?> args}) =>
+    isA<({String op, Map<String, dynamic> args})>()
+        .having((call) => call.op, 'op', op)
+        .having((call) => call.args, 'args', equals(args));
 
 Finder _moveButton(String id) => find.descendant(
   of: find.byKey(ValueKey('space-$id')),
@@ -218,7 +322,6 @@ void main() {
     (tester) async {
       final host = _PhoneHost(
         spaces: [_space('First'), _space('Second')],
-        folders: '[]',
         activities: const [
           SpaceActivity(spaceId: 'First', openQuestionCount: 1),
         ],
@@ -277,13 +380,9 @@ void main() {
           _space('Archived', archived: true),
           _space('Wrong', workspaceId: 'ws-2'),
         ],
-        folders: jsonEncode([
-          {
-            'id': 'folder',
-            'name': 'Pinned',
-            'spaceIds': ['First', 'Archived', 'Wrong'],
-          },
-        ]),
+        folders: [
+          _ServerFolder('folder', 'Pinned', ['First', 'Archived', 'Wrong']),
+        ],
       );
       addTearDown(host.close);
       await host.mount(tester);
@@ -303,21 +402,47 @@ void main() {
       await tester.tap(find.text('Pinned'));
       await tester.pumpAndSettle();
       expect(find.text('First'), findsOneWidget);
+      expect(host.folderCalls, isEmpty);
     },
   );
+
+  testWidgets('regroups when the server pushes another device\'s change', (
+    tester,
+  ) async {
+    final host = _PhoneHost(
+      spaces: [_space('First'), _space('Second')],
+      folders: [
+        _ServerFolder('folder', 'Pinned', ['First']),
+      ],
+    );
+    addTearDown(host.close);
+    await host.mount(tester);
+    expect(find.text('Other spaces'), findsOneWidget);
+
+    host.folder('folder').spaceIds.add('Second');
+    host.folders.add(_ServerFolder('later', 'Later', const []));
+    host.pushFolders();
+    await tester.pumpAndSettle();
+    expect(find.text('Other spaces'), findsNothing);
+    expect(find.byKey(const ValueKey('folder-later')), findsOneWidget);
+
+    host.folders.clear();
+    host.pushFolders();
+    await tester.pumpAndSettle();
+    expect(find.text('Pinned'), findsNothing);
+    expect(find.text('First'), findsOneWidget);
+    expect(find.text('Second'), findsOneWidget);
+    expect(host.folderCalls, isEmpty);
+  });
 
   testWidgets('mirrors folder controls for Arabic without losing grouping', (
     tester,
   ) async {
     final host = _PhoneHost(
       spaces: [_space('First'), _space('Second')],
-      folders: jsonEncode([
-        {
-          'id': 'folder',
-          'name': 'Pinned',
-          'spaceIds': ['First'],
-        },
-      ]),
+      folders: [
+        _ServerFolder('folder', 'Pinned', ['First']),
+      ],
       locale: const Locale('ar', 'SA'),
     );
     addTearDown(host.close);
@@ -334,43 +459,88 @@ void main() {
     );
     expect(tester.getCenter(menu).dx, lessThan(tester.getCenter(icon).dx));
   });
-  testWidgets(
-    'moves and unfiles spaces via touch picker and shared preference',
-    (tester) async {
-      final host = _PhoneHost(
-        spaces: [_space('First'), _space('Second')],
-        folders: jsonEncode([
-          {
-            'id': 'folder',
-            'name': 'Pinned',
-            'spaceIds': ['First'],
-          },
-        ]),
-      );
-      addTearDown(host.close);
-      await host.mount(tester);
 
-      await tester.tap(_moveButton('Second'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pinned').last);
-      await tester.pumpAndSettle();
-      expect(host.written.last.key, 'space_folders.$_ws');
-      expect(_savedFolders(host).single['spaceIds'], ['First', 'Second']);
-      expect(find.text('Other spaces'), findsNothing);
+  testWidgets('moves and unfiles spaces via touch picker and server calls', (
+    tester,
+  ) async {
+    final host = _PhoneHost(
+      spaces: [_space('First'), _space('Second')],
+      folders: [
+        _ServerFolder('folder', 'Pinned', ['First']),
+      ],
+    );
+    addTearDown(host.close);
+    await host.mount(tester);
 
-      await tester.tap(_moveButton('Second'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Remove from folder'));
-      await tester.pumpAndSettle();
-      expect(_savedFolders(host).single['spaceIds'], ['First']);
-      expect(find.text('Other spaces'), findsOneWidget);
-    },
-  );
+    await tester.tap(_moveButton('Second'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pinned').last);
+    await tester.pumpAndSettle();
+    expect(
+      host.folderCalls.single,
+      _call(
+        op: 'messaging.moveSpaceToFolder',
+        args: {
+          'workspace_id': _ws,
+          'space_id': 'Second',
+          'folder_id': 'folder',
+        },
+      ),
+    );
+    expect(host.folder('folder').spaceIds, ['First', 'Second']);
+    expect(find.text('Other spaces'), findsNothing);
+
+    await tester.tap(_moveButton('Second'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from folder'));
+    await tester.pumpAndSettle();
+    expect(
+      host.folderCalls.last,
+      _call(
+        op: 'messaging.moveSpaceToFolder',
+        args: {'workspace_id': _ws, 'space_id': 'Second', 'folder_id': null},
+      ),
+    );
+    expect(host.folder('folder').spaceIds, ['First']);
+    expect(find.text('Other spaces'), findsOneWidget);
+    expect(host.folderCalls, hasLength(2));
+  });
+
+  testWidgets('a refused move shows the failure and keeps the grouping', (
+    tester,
+  ) async {
+    final host = _PhoneHost(
+      spaces: [_space('First'), _space('Second')],
+      folders: [
+        _ServerFolder('folder', 'Pinned', ['First']),
+      ],
+    )..refuse.add('messaging.moveSpaceToFolder');
+    addTearDown(host.close);
+    await host.mount(tester);
+
+    await tester.tap(_moveButton('Second'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pinned').last);
+    await tester.pumpAndSettle();
+    expect(host.folderCalls, hasLength(1));
+    expect(find.textContaining('update folders'), findsOneWidget);
+    expect(find.text('Other spaces'), findsOneWidget);
+    expect(host.folder('folder').spaceIds, ['First']);
+
+    // Retrying succeeds and clears the failure.
+    await tester.tap(_moveButton('Second'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pinned').last);
+    await tester.pumpAndSettle();
+    expect(host.folderCalls, hasLength(2));
+    expect(find.textContaining('update folders'), findsNothing);
+    expect(find.text('Other spaces'), findsNothing);
+  });
 
   testWidgets(
     'creates a folder from a space, renames it, then unfiles on delete',
     (tester) async {
-      final host = _PhoneHost(spaces: [_space('First')], folders: '[]');
+      final host = _PhoneHost(spaces: [_space('First')]);
       addTearDown(host.close);
       await host.mount(tester);
 
@@ -383,10 +553,22 @@ void main() {
       await tester.tap(find.text('Create'));
       await tester.pumpAndSettle();
       expect(find.byType(CcDialog), findsNothing);
-      final created = _savedFolders(host).single;
-      final folderId = created['id'] as String;
-      expect(created['name'], 'Notes');
-      expect(created['spaceIds'], ['First']);
+      expect(
+        host.folderCalls.single,
+        _call(
+          op: 'messaging.createSpaceFolder',
+          args: {
+            'workspace_id': _ws,
+            'name': 'Notes',
+            'icon': null,
+            'color': 'neutral',
+            'space_ids': ['First'],
+          },
+        ),
+      );
+      const folderId = 'created-1';
+      expect(find.byKey(const ValueKey('folder-$folderId')), findsOneWidget);
+      expect(find.text('Notes'), findsOneWidget);
 
       await tester.tap(_folderButton(folderId));
       await tester.pumpAndSettle();
@@ -396,7 +578,20 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(_savedFolders(host).single['name'], 'Current');
+      expect(
+        host.folderCalls.last,
+        _call(
+          op: 'messaging.updateSpaceFolder',
+          args: {
+            'workspace_id': _ws,
+            'folder_id': folderId,
+            'name': 'Current',
+            'icon': null,
+            'color': 'neutral',
+          },
+        ),
+      );
+      expect(find.text('Current'), findsOneWidget);
 
       await tester.tap(_folderButton(folderId));
       await tester.pumpAndSettle();
@@ -404,6 +599,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
+      expect(host.folderCalls, hasLength(2));
       expect(host.deleted, isEmpty);
       expect(find.text('Current'), findsOneWidget);
       await tester.tap(_folderButton(folderId));
@@ -412,7 +608,14 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete folder').last);
       await tester.pumpAndSettle();
-      expect(jsonDecode(host.written.last.value), isEmpty);
+      expect(
+        host.folderCalls.last,
+        _call(
+          op: 'messaging.deleteSpaceFolder',
+          args: {'workspace_id': _ws, 'folder_id': folderId},
+        ),
+      );
+      expect(host.folders, isEmpty);
       expect(host.deleted, isEmpty);
       expect(find.text('First'), findsOneWidget);
       expect(find.text('Current'), findsNothing);
@@ -422,7 +625,7 @@ void main() {
   testWidgets('creates an empty folder even when the workspace has no spaces', (
     tester,
   ) async {
-    final host = _PhoneHost(spaces: const [], folders: '[]');
+    final host = _PhoneHost(spaces: const []);
     addTearDown(host.close);
     await host.mount(tester);
 
@@ -434,7 +637,18 @@ void main() {
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(find.byType(CcDialog), findsNothing);
-    expect(_savedFolders(host).single['name'], 'Planning');
+    expect(
+      host.folderCalls.single,
+      _call(
+        op: 'messaging.createSpaceFolder',
+        args: {
+          'workspace_id': _ws,
+          'name': 'Planning',
+          'icon': null,
+          'color': 'neutral',
+        },
+      ),
+    );
     expect(find.text('Planning'), findsOneWidget);
   });
 
@@ -446,13 +660,9 @@ void main() {
           _space('First'),
           _space('Wrong', workspaceId: 'ws-2'),
         ],
-        folders: jsonEncode([
-          {
-            'id': 'folder',
-            'name': 'Pinned',
-            'spaceIds': ['Wrong', 'stale', 'First'],
-          },
-        ]),
+        folders: [
+          _ServerFolder('folder', 'Pinned', ['Wrong', 'stale', 'First']),
+        ],
       );
       addTearDown(host.close);
       await host.mount(tester);
@@ -473,7 +683,14 @@ void main() {
       expect(find.byType(CcCheckbox), findsNothing);
       expect(find.textContaining('update folders'), findsNothing);
       expect(host.deleted, ['First']);
-      expect(_savedFolders(host), isEmpty);
+      expect(
+        host.folderCalls.single,
+        _call(
+          op: 'messaging.deleteSpaceFolder',
+          args: {'workspace_id': _ws, 'folder_id': 'folder'},
+        ),
+      );
+      expect(host.folders, isEmpty);
     },
   );
 }

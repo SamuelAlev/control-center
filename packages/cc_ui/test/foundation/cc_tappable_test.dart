@@ -72,4 +72,29 @@ void main() {
     await tester.pump();
     expect(hovered, isTrue);
   });
+
+  testWidgets('selectable text inside takes the control\'s cursor, not the '
+      'I-beam', (tester) async {
+    MouseCursor? cursorOf(String key) => DefaultSelectionStyle.of(
+      tester.element(find.byKey(ValueKey(key))),
+    ).mouseCursor;
+    await tester.pumpWidget(
+      ccTestApp(
+        Column(
+          children: [
+            CcTappable(
+              onPressed: () {},
+              builder: (_, _) => const Text('open', key: ValueKey('on')),
+            ),
+            CcTappable(
+              onPressed: null,
+              builder: (_, _) => const Text('off', key: ValueKey('off')),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(cursorOf('on'), SystemMouseCursors.click);
+    expect(cursorOf('off'), SystemMouseCursors.basic);
+  });
 }

@@ -13,6 +13,9 @@ extension _SpaceComposer on _SpaceScreenState {
   Future<void> _attach() async {
     final picked = await pickAttachments();
     if (!mounted || picked.isEmpty) return;
+    // Resolved while mounted: the draft outlives this screen, so uploads that
+    // finish after the person leaves the thread must not touch `ref`.
+    final endpoint = ref.read(mediaEndpointProvider).value;
     final rejected = picked
         .where((file) => !attachmentFitsLane(file.bytes.length))
         .toList();
@@ -31,11 +34,18 @@ extension _SpaceComposer on _SpaceScreenState {
     _pending.addAll(accepted);
     _draft.changed();
     for (final file in accepted) {
-      await _uploadDraftAttachment(file);
+      await _upload(file, endpoint);
     }
   }
 
-  Future<void> _uploadDraftAttachment(DraftAttachment file) async {
+  /// The retry of one failed file, from the composer while it is on screen.
+  Future<void> _uploadDraftAttachment(DraftAttachment file) =>
+      _upload(file, ref.read(mediaEndpointProvider).value);
+
+  Future<void> _upload(
+    DraftAttachment file,
+    RemoteMediaEndpoint? endpoint,
+  ) async {
     if (file.uploading || file.stored != null || !_pending.contains(file)) {
       return;
     }
@@ -43,7 +53,6 @@ extension _SpaceComposer on _SpaceScreenState {
     file.error = null;
     _draft.changed();
     try {
-      final endpoint = ref.read(mediaEndpointProvider).value;
       if (endpoint == null) {
         throw StateError('Secure upload connection unavailable');
       }

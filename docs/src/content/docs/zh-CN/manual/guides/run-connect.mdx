@@ -2,7 +2,7 @@
 title: 运行 Connect 服务器
 description: 使用 cc-connect Docker 镜像运行你自己的 Control Center Connect，或将它挂载在 cc_server 内，让你的服务器通过你注册的提供商应用让人们登录。
 slug: zh-CN/手册/操作指南/运行-connect-服务器
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect 会为尚未注册自己应用的服务器执行提供商登录（GitHub、
@@ -200,7 +200,7 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 | `CONNECT_REDIS_URL`                                       |                            | 密钥。`redis://` 或 `rediss://`。Redis 6.2 或更高版本，且 `maxmemory-policy noeviction`，两者都会在启动时检查                                                                            |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | `rediss://` 使用的 CA 证书包                                                                               |
 | `CONNECT_BINDINGS`                                        | `file`                     | Slack 团队绑定的存放位置：`file` 或 `firestore`                                                           |
-| `CONNECT_DATA_DIR`                                        | `data`（镜像中为 `/data`） | 存放 `bindings.json`。由一个 Connect 独占锁定：第二个指向同一目录的 Connect 无法启动                                                                                       |
+| `CONNECT_DATA_DIR`                                        | `data`（镜像中为 `/data`） | 存放 `bindings.json` 与 `sightings.txt`。由一个 Connect 独占锁定：第二个指向同一目录的 Connect 无法启动 |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` 数据库         | 用于 `CONNECT_BINDINGS=firestore`。Firestore 无响应时 Connect 不会启动                                                                          |
 
 ### 配置、日志与限制
@@ -211,8 +211,11 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | 签名配置必须通过验证的密钥                                                                          |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | 自托管 Connect 所生成配置的世代号                                                                   |
 | `CONNECT_LOG_HMAC_KEY`                  | 每个进程随机生成   | 密钥。设置它，可使代替安装 ID 的标记在重启与不同实例之间保持稳定                                    |
-| `CONNECT_SENTRY_DSN` |  | 密钥。一个 https Sentry DSN，错误行会报告到该处：错误类型、堆栈帧、路由与请求 ID，绝不包括消息、正文或请求头 |
+| `CONNECT_SENTRY_DSN` |  | 密钥。一个 https Sentry DSN，错误行与安全信号会报告到该处：错误类型、堆栈帧、路由与请求 ID，绝不包括消息、正文或请求头 |
 | `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | Sentry 环境 |
+| `CONNECT_LOG_PUSH_URL` | | 一个 `https` 地址，每条日志行也会分批发送到该处。仅在环回地址或 `.internal` 主机上才允许明文 `http` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | 密钥。每批随请求发送的 `Authorization` 请求头，例如 `Basic …` 或 `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` 每批发送一个数组，`ndjson` 每条日志行发送一行 |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | 由 `/v1/version` 报告                                                                               |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | 每个安装的请求数                                                                                    |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | 每个地址的请求数（IPv6 地址按 /64 计算）                                                                                    |
@@ -238,7 +241,7 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 
 ## 运行多个实例
 
-对大多数组织而言，一个使用 `CONNECT_STATE=memory` 的实例就足够了。位于同一地址之后的多个实例需要 `CONNECT_STATE=redis` 与 `CONNECT_BINDINGS=firestore`，这样在一个实例上开始的登录才能在另一个实例上完成，并且每个实例都能看到相同的 Slack 绑定与已退役的安装 ID。共享的 `CONNECT_DATA_DIR` 行不通：第一个 Connect 会将其锁定。按安装、按地址以及按实例的请求限制是各实例独立的；登录、GitHub 令牌、机器人令牌、每个地址的 GIF 搜索、退役以及 Slack 团队的限制则通过状态存储共享。
+对大多数组织而言，一个使用 `CONNECT_STATE=memory` 的实例就足够了。位于同一地址之后的多个实例需要 `CONNECT_STATE=redis` 与 `CONNECT_BINDINGS=firestore`，这样在一个实例上开始的登录才能在另一个实例上完成，并且每个实例都能看到相同的 Slack 绑定、已退役的安装 ID 与首次登录记录。共享的 `CONNECT_DATA_DIR` 行不通：第一个 Connect 会将其锁定。按安装、按地址以及按实例的请求限制是各实例独立的；登录、GitHub 令牌、机器人令牌、每个地址的 GIF 搜索、退役以及 Slack 团队的限制则通过状态存储共享。
 
 ## 轮换提供商密钥
 
@@ -265,6 +268,20 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 已阻止此服务器的安装 ID。请联系你的 Connect 服务器运营者。”，而它上面所有通过 Connect 的登录都会停止。
 
 服务器在其所有者轮换密钥时，也会退役它自己旧的安装 ID。它通过此 Connect 为其制作的一份凭据封存来证明该 ID 属于它自己，因此只有曾经让某人登录过的服务器才能退役一个 ID。Connect 会永久保留已退役的 ID，因此旧密钥以及为其制作的每个封存都会停止工作，并释放绑定在旧 ID 上的 Slack 工作区。已经发出的令牌会自行过期：个人令牌在 8 小时内，机器人令牌在 1 小时内。Connect 最多保留 100,000 个已退役的 ID；超过该数量后，轮换会被拒绝，并且日志会以错误级别记录此事。
+
+## 接收攻击告警
+
+一次被拒绝的请求说明不了什么，因此 Connect 按类型统计拒绝次数。某一类反复出现时，它会以错误级别写入一行 `security.refusals`。已被封锁或退役的服务器仍然发起调用，会立即计入；因确认码错误次数过多而作废的登录同样会立即计入。签名错误、重放的请求以及用尽的限额，则要在短时间内大量出现后才会计入。
+
+Connect 还会检查每一次完成的登录：
+
+- `security.install_first_seen`，警告级别：某服务器首次为某人完成登录
+- `security.account_new_install`，错误级别：一个已在某台服务器上登录的账户，又在另一台服务器上登录。被骗去批准陌生人服务器的人会呈现这种情况，拥有两台服务器的人也会如此
+
+为了区分新旧，Connect 在 `sightings.txt` 中保存安装 ID 与账户 ID 的哈希值，从不保存 ID 本身。
+
+1. 设置 `CONNECT_SENTRY_DSN`，并在 Sentry 中为新问题添加告警规则。Sentry 接收发生了什么以及发生的频率，绝不接收服务器、地址或账户
+2. 设置 `CONNECT_LOG_PUSH_URL`，将每条日志行保存到你自己的日志存储中，以便事后查明究竟是哪台服务器、哪个地址或哪个账户。该存储应放在托管 Connect 的账户之外
 
 ## 故障排除
 

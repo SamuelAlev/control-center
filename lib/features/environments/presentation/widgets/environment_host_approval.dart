@@ -77,13 +77,17 @@ Future<String?> approveEnvironmentHost(
         definitionId: record.id,
       );
     }
-    ref.invalidate(environmentDefinitionsProvider(record.workspaceId));
-    return null;
   } on RemoteRpcException catch (error) {
     return error.message;
   } on Object catch (error) {
     return '$error';
   }
+  // Approved. The widget that asked may be gone by now, and its ref with it:
+  // that is no reason to report the approval as failed.
+  if (ref.context.mounted) {
+    ref.invalidate(environmentDefinitionsProvider(record.workspaceId));
+  }
+  return null;
 }
 
 /// [record] as the server lists it now, so an approval made since it was

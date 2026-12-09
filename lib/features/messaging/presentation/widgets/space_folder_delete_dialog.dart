@@ -1,4 +1,5 @@
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
@@ -9,18 +10,19 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Removes a personal folder. Destruction of its workspace spaces is a
+/// Deletes a workspace folder. Destruction of the spaces inside is a
 /// separate, explicitly checked action; cancellation changes neither.
 Future<void> showDeleteSpaceFolderDialog(
   BuildContext context,
   WidgetRef ref, {
   required String workspaceId,
-  required SpaceFolder folder,
+  required SpaceFolderView view,
 }) async {
   final router = GoRouter.of(context);
   final actions = ref.read(spaceFolderActionsProvider(workspaceId));
-  if (folder.spaceIds.isEmpty) {
-    await actions.delete(folder.id);
+  final folderId = view.folder.id;
+  if (view.spaceIds.isEmpty) {
+    await actions.delete(folderId);
     return;
   }
 
@@ -33,9 +35,8 @@ Future<void> showDeleteSpaceFolderDialog(
   }
 
   if (deleteSpaces) {
-    // The folder preference can retain ids for spaces already deleted or
-    // archived. Only the current workspace's actual space rows are eligible
-    // for deletion, archived ones included.
+    // Only this workspace's own space rows are eligible for deletion,
+    // archived ones included.
     final spaces = await ref.read(workspaceSpacesProvider(workspaceId).future);
     final ownedIds = {
       for (final Space space in spaces)
@@ -43,20 +44,20 @@ Future<void> showDeleteSpaceFolderDialog(
           space.id,
     };
     final service = ref.read(messagingServiceProvider);
-    for (final id in folder.spaceIds) {
+    for (final id in view.spaceIds) {
       if (ownedIds.remove(id)) {
         await service.deleteSpace(workspaceId, id);
       }
     }
   }
-  await actions.delete(folder.id);
+  await actions.delete(folderId);
   if (deleteSpaces) {
     // Removing a folder can unmount its row before navigation runs.
     final selected = selectedSpaceIdFromLocation(
       router.routeInformationProvider.value.uri.path,
       workspaceId,
     );
-    if (selected != null && folder.spaceIds.contains(selected)) {
+    if (selected != null && view.spaceIds.contains(selected)) {
       router.go(spacesRoute(workspaceId));
     }
   }

@@ -347,7 +347,7 @@ export const ko: LandingCopy = {
     resources: "자료",
     source: "GitHub의 소스",
     compare: "비교",
-    changelog: "변경 기록",
+    blog: "블로그",
     about: "소개",
     contact: "연락처",
     privacy: "개인정보",

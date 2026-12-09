@@ -132,8 +132,8 @@ void main() {
     test('meetUrl falls back to hangoutLink when no video entryPoint', () {
       final e = GoogleCalendarEvent.fromJson({
         'id': 'x',
-        'start': {},
-        'end': {},
+        'start': <String, Object?>{},
+        'end': <String, Object?>{},
         'hangoutLink': 'https://hangouts/x',
         'conferenceData': {
           'entryPoints': [
@@ -147,8 +147,8 @@ void main() {
     test('meetUrl is null when conference data has no video + no hangout', () {
       final e = GoogleCalendarEvent.fromJson({
         'id': 'x',
-        'start': {},
-        'end': {},
+        'start': <String, Object?>{},
+        'end': <String, Object?>{},
       });
       expect(e.meetUrl, isNull);
     });
@@ -156,8 +156,8 @@ void main() {
     test('ignores a video entryPoint with an empty uri', () {
       final e = GoogleCalendarEvent.fromJson({
         'id': 'x',
-        'start': {},
-        'end': {},
+        'start': <String, Object?>{},
+        'end': <String, Object?>{},
         'conferenceData': {
           'entryPoints': [
             {'entryPointType': 'video', 'uri': ''},
@@ -171,8 +171,8 @@ void main() {
     test('defaults status to confirmed when missing', () {
       final e = GoogleCalendarEvent.fromJson({
         'id': 'x',
-        'start': {},
-        'end': {},
+        'start': <String, Object?>{},
+        'end': <String, Object?>{},
       });
       expect(e.status, 'confirmed');
       expect(e.summary, '');
@@ -195,8 +195,8 @@ void main() {
     test('non-map attendees/organizer/creator are tolerated', () {
       final e = GoogleCalendarEvent.fromJson({
         'id': 'x',
-        'start': {},
-        'end': {},
+        'start': <String, Object?>{},
+        'end': <String, Object?>{},
         'attendees': 'nope',
         'organizer': 'nope',
         'creator': 42,

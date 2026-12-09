@@ -1247,15 +1247,38 @@ void main() {
       expect(splashRoute, '/splash');
     });
 
-    test('settingsNewsfeedRoute is scoped to you', () {
+    test('settingsGeneralRoute is scoped to you', () {
+      expect(settingsGeneralRoute('w1'), '/workspaces/w1/settings/you/general');
+    });
+
+    test('settingsLabsRoute is scoped to you', () {
+      expect(settingsLabsRoute('w1'), '/workspaces/w1/settings/you/labs');
+    });
+
+    test('settingsMaintenanceRoute is scoped to the server', () {
       expect(
-        settingsNewsfeedRoute('w1'),
-        '/workspaces/w1/settings/you/newsfeed',
+        settingsMaintenanceRoute('w1'),
+        '/workspaces/w1/settings/server/maintenance',
       );
     });
 
-    test('settingsLinksRoute is scoped to you', () {
-      expect(settingsLinksRoute('w1'), '/workspaces/w1/settings/you/links');
+    test('a subject of a merged page is a part of that page, not a path', () {
+      final subjects = {
+        settingsNewsfeedRoute('w1'): (settingsGeneralRoute('w1'), 'newsfeed'),
+        settingsLinksRoute('w1'): (settingsGeneralRoute('w1'), 'links'),
+        settingsDiagnosticsRoute('w1'): (
+          settingsMaintenanceRoute('w1'),
+          'diagnostics',
+        ),
+        settingsBackupRoute('w1'): (settingsMaintenanceRoute('w1'), 'backup'),
+        settingsAboutRoute('w1'): (settingsMaintenanceRoute('w1'), 'about'),
+      };
+      for (final MapEntry(key: link, value: (page, section))
+          in subjects.entries) {
+        final uri = Uri.parse(link);
+        expect(uri.path, page, reason: link);
+        expect(settingsSectionOf(uri), section, reason: link);
+      }
     });
 
     // Settings paths are namespaced by SCOPE, so the URL states who a change
@@ -1281,10 +1304,10 @@ void main() {
     test('connected accounts are a part of the profile page, not a path', () {
       final accounts = Uri.parse(settingsAccountsRoute('w1'));
       expect(accounts.path, settingsAccountProfileRoute('w1'));
-      expect(opensAtConnectedAccounts(accounts), isTrue);
+      expect(settingsSectionOf(accounts), 'accounts');
       expect(
-        opensAtConnectedAccounts(Uri.parse(settingsAccountProfileRoute('w1'))),
-        isFalse,
+        settingsSectionOf(Uri.parse(settingsAccountProfileRoute('w1'))),
+        isNull,
       );
     });
 

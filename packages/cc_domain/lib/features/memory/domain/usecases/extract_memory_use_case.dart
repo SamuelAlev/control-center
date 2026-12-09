@@ -58,29 +58,39 @@ class ExtractMemoryUseCase {
     return recorded;
   }
 
-  String _domainFor(MemoryType type) {
-    switch (type) {
-      case MemoryType.preference:
-        return 'preferences';
-      case MemoryType.instruction:
-        return 'instructions';
-      case MemoryType.event:
-        return 'timeline';
-      default:
-        return 'extracted';
-    }
-  }
+  String _domainFor(MemoryType type) => switch (type) {
+    MemoryType.preference => 'preferences',
+    MemoryType.instruction => 'instructions',
+    MemoryType.event => 'timeline',
+    MemoryType.fact ||
+    MemoryType.decision ||
+    MemoryType.commitment ||
+    MemoryType.goal ||
+    MemoryType.relationship ||
+    MemoryType.context ||
+    MemoryType.learning ||
+    MemoryType.observation ||
+    MemoryType.error ||
+    MemoryType.artifact ||
+    MemoryType.request ||
+    MemoryType.unknown => 'extracted',
+  };
 
-  String _topicFor(MemoryType type) {
-    switch (type) {
-      case MemoryType.preference:
-        return 'user preferences';
-      case MemoryType.instruction:
-        return 'standing instructions';
-      case MemoryType.event:
-        return 'timeline';
-      default:
-        return 'extracted facts';
-    }
-  }
+  String _topicFor(MemoryType type) => switch (type) {
+    MemoryType.preference => 'user preferences',
+    MemoryType.instruction => 'standing instructions',
+    MemoryType.event => 'timeline',
+    MemoryType.fact ||
+    MemoryType.decision ||
+    MemoryType.commitment ||
+    MemoryType.goal ||
+    MemoryType.relationship ||
+    MemoryType.context ||
+    MemoryType.learning ||
+    MemoryType.observation ||
+    MemoryType.error ||
+    MemoryType.artifact ||
+    MemoryType.request ||
+    MemoryType.unknown => 'extracted facts',
+  };
 }

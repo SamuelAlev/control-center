@@ -2,7 +2,7 @@
 title: YZ incelemesi
 description: Bir pull request nasıl incelenmiş bir hâle gelir — inceleme alanları, inceleme düğümleri ve akran uzlaşması, kohortlar ve eksenler, Ship/Hold/Block kararı ve yayınlamanın neden sizin attığınız bir adım olarak kaldığı.
 slug: tr-TR/kilavuz/kavramlar/yz-incelemesi
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Bir incelemenin biçimi
@@ -50,7 +50,7 @@ alanı ilkesidir:
 | ---------- | --------------------------------------------- | --------------------------------------------- |
 | `light`    | Yalnızca mühendis                             | Yalnızca maddi olarak önemli olanlar          |
 | `balanced` | Mühendis, QA, mimar (varsayılan)              | Olağan geçiş                                  |
-| `thorough` | Güvenlik ve performans dahil beşinin tamamı   | Hiçbiri alt sıraya düşürülmez                 |
+| `thorough` | Güvenlik ve performans dahil beşinin tamamı   | Yalnızca inceleyicinin kendisinin şüphe duyduğu bulgular alt sıraya düşürülür |
 
 Düzey aynı anda iki ayarı oynatır: hangi inceleyicilerin dağıtılacağı — bu,
 prompt ifadesiyle değil pipeline şablonunun `runWhen` durum kapılarıyla zorlanır;
@@ -88,7 +88,7 @@ Her düğüm şunları taşır:
 inceleyici tam değiştirme satırlarını verdiyse sunulur — bunları birleşik bir
 diff'ten çıkarsamak sessizce yanlış sonuç verir ve yanlış bir çıkarımın tek
 tıkla commit edilmesi, hiç düğme olmamasından kötüdür. Ayrıca `add_review_node` şeması
-`reasoning` alanını bulgudan önce sunar; böylece nesneyi şema sırasına göre
+`rationale` alanını bulgudan önce sunar; böylece nesneyi şema sırasına göre
 dolduran bir model analizi önce yazar. Alan isteğe bağlıdır: atlanması düğümü
 reddettirmez. Yükü bozuk olan bir düğüm, incelemeyi kirletmek yerine kaybolur.
 
@@ -96,10 +96,13 @@ reddettirmez. Yükü bozuk olan bir düğüm, incelemeyi kirletmek yerine kaybol
 
 Bir düğüm `open` → `consensus-ready` → `resolved` ya da `dismissed` durumlarından
 geçer. Ortadaki adım modelin kalbidir: **bir bulgu ancak bir akran inceleyici
-onayladığında olgunlaşır ve bir ajan kendi bulgusunu asla onaylayamaz.** MCP
-aracı `publish_review_to_github` ve RPC varsayılanı hâlâ yalnızca akran onaylı
-bulguları yayınlar. İnceleme sekmesindeki **GitHub'a yayınla** düğmesi ise kalan
-tüm açık bulguları gönderir.
+onayladığında olgunlaşır ve bir ajan kendi bulgusunu asla onaylayamaz.** İnceleyiciler
+bittikten sonra, kendi bulgusu olmayan lider ajan her açık bulguyu kodla karşılaştırarak
+denetler: doğru olanları onaylar, doğru olmayanları yok sayar ve bir sonraki commit'in
+zaten düzelttiği bulguları çözüldü olarak işaretler. MCP aracı
+`publish_review_to_github`, çağıran başka bir seçenek seçmedikçe yalnızca akran onaylı
+bulguları yayınlar. İnceleme sekmesindeki **GitHub'a yayınla** düğmesi ve otomatik
+yayınlama ise kalan tüm açık bulguları gönderir.
 
 Kural üç bağımsız yerde zorlanır — onaylama aracı, sonlandırıcı ve yayınlayıcı —
 böylece bunlardan herhangi birindeki hatalı bir çağıran durumunda da ayakta
@@ -113,8 +116,12 @@ anlaşmazlık bulgular listesinin üstünde gösterilir. İnceleyicilerin
 görüşlerinin ayrıldığı ve bir insanın muhakemesinin en değerli olduğu yer
 orasıdır.
 
-Bir bulguyu yok saymak ayrıca bellek alanına düşük güvenle yumuşak bir bastırma
-olgusu yazar — tek bir yok sayma bir kural değil, bir tercihtir.
+Bir bulguyu bir kişi yok saydığında, bellek alanına düşük güvenle yumuşak bir bastırma
+olgusu da yazılır — tek bir yok sayma bir kural değil, bir tercihtir. Bir ajanın yok
+sayması yalnızca o anki incelemeyi düzeltir; böylece inceleyiciler kendi yanlış alarmlarından
+asla ders almaz. Yayınlanmış bir yoruma gelen 👎, yalnızca yazma yetkisi olan bir çalışma
+alanı üyesinden geldiğinde yok sayma sayılır ve bir bastırma hiçbir zaman kritik ya da
+önemli bir bulguyu susturmaz.
 
 ## Kohortlar: incelemenin etrafında gruplandığı şey
 
@@ -146,7 +153,9 @@ Bir eksen kararı `pass`, `warn`, `fail`, `partial` ya da `unavailable` olur —
 bir kapıyı yalnızca `pass` veya `warn` açar. `fail`, `partial` ve `unavailable`
 arasındaki ayrım yük taşır: tamamlanamayan ya da hiç çalışamayan kapıya bağlı
 bir eksen, genel kararı geçirmek yerine askıda tutar. **Kanıt yokluğu asla yeşil
-bir kapıya dönüşmez.**
+bir kapıya dönüşmez.** Aynısı, başlayıp bitmeyen bir uzmanlık geçişi için de geçerlidir:
+bu inceleme için o eksenin kaydı `partial` ve kapılı olarak tutulur; böylece çöken bir
+güvenlik geçişi, temiz görünmek yerine genel kararı askıda tutar.
 
 Bazı eksenler bilerek tavsiye niteliğindedir. Kohortlardan türetilen test açığı
 ekseni, bağımlılık enjeksiyonu veya fabrika kapsamını göremez — kapsamlı bir
@@ -176,6 +185,8 @@ diff'e yönlendirilir; dolayısıyla aynı kusurun sonlandırıcıya üç kez ul
 sistemin çalıştığını, onu üç kez yayınlamak ise sistemin kendi mimarisini
 okuyucunun gelen kutusuna sızdırdığını gösterir. Yeniden incelemede bulguların
 parmak izi alınır ve önceki turla diff'i çıkarılır; yüzeye çıkan şey farktır.
+İncelemecilere yalnızca hâlâ açık olan bulgular verilir, böylece yalnızca yeni
+commit'lerin getirdiklerini bildirirler.
 
 Son olarak eksenler devreye girer ve kararı yalnızca **daha** ağır
 yapabilirler: kapıya bağlı ve başarısız bir eksen Block'u zorlar — bulgular onu
@@ -188,19 +199,25 @@ Pipeline bilinçli olarak GitHub'a göndermez; yayınlama kullanıcı kapısına
 bağlıdır, böylece bir inceleme asla iki kez yayınlanamaz. **GitHub'a yayınla**
 düğmesine bastığınızda:
 
-- Tek bir GitHub incelemesi gönderilir. Zaten çözülmüş veya yok sayılmış
-  bulgular atlanır. Düğme, kalan tüm açık bulguları yayınlar
-  (`selection: all_open`). MCP aracı `publish_review_to_github` ise varsayılan
-  olarak hâlâ yalnızca akran onaylı bulguları kullanır (`consensus`).
-- Bir dosyaya ve satıra çapalanmış bulgular satır içi yorumlara dönüşür; geri
-  kalan her şey özet gövdesine katlanır ve her biri, kaynağın belirsiz kalmaması
-  için bir "— Control Center AI review" alt bilgisi taşır.
-- Çapalar, yayınlama anında PR'ın _güncel_ diff'ine karşı yeniden doğrulanır.
-  Zaten yeniden yazılmış kod üzerine bırakılan bir yorum, bir inceleyicinin
-  bırakabileceği en güven yıkıcı şeydir; GitHub satır içi bir çapayı yine de
-  reddederse, hiçbir şey sessizce düşmesin diye tüm inceleme, her bulgu gövdeye
-  katlanarak yeniden gönderilir.
-- **Block** kararı `REQUEST_CHANGES` olarak; **Hold** ve **Ship** `COMMENT` olarak gönderilir. Yayınlanmış bir inceleme hiçbir zaman onaylamaz: onaylamak sizin işinizdir, kendi adınıza PR sayfasında yapılır.
+- Tek bir GitHub incelemesi gönderilir. Zaten çözülmüş veya yok sayılmış bulgular atlanır.
+  Düğme, kalan tüm açık bulguları yayınlar (`selection: all_open`). MCP aracı
+  `publish_review_to_github` ise varsayılan olarak hâlâ yalnızca akran onaylı bulguları
+  kullanır (`consensus`). Daha önce gönderilmiş bir bulgu, biri onun tartışma dizisini
+  çözdükten sonra bile yeniden gönderilmez.
+- Diff'te satırı olan her bulgu, o satırda satır içi yoruma dönüşür; önemsiz bulgular da dahildir. İnceleme gövdesi yalnızca bu yorumların taşıyamadıklarını içerir: karar, sayılar ve diff'te satırı olmayan bulguların tamamı. Daha önce reddettiğiniz bir bulguyu yineleyen bulgu, koda yeniden iliştirilmek yerine gövdede katlanmış kalır.
+- Çapalar, yayınlama anında PR'ın _güncel_ diff'ine karşı yeniden doğrulanır. Zaten
+  yeniden yazılmış kod üzerine bırakılan bir yorum, bir inceleyicinin bırakabileceği en
+  güven yıkıcı şeydir. Satırları değişen bloğun ötesine uzanan bir bulgu, içinde kalan
+  kısmına çapalanır. GitHub yine de bir çapayı reddederse, birden çok satıra yayılan her
+  yorum son satırında yeniden denenir; bu da başarısız olursa, hiçbir şey sessizce düşmesin
+  diye inceleme her bulgu gövdeye katlanarak yeniden gönderilir. Bir bulgu, incelemenin
+  okuduğu commit'ten sonra değişmiş bir dosyadaysa gövdede satır numarası olmadan
+  listelenir: satır numarası daha eski koda aittir.
+- Her karar `COMMENT` olarak gönderilir. Yayınlanmış bir inceleme hiçbir zaman onaylamaz ve
+  değişiklik de istemez: değişiklik isteyen bir inceleme, yazma yetkisi olan biri onu
+  reddedene kadar birleştirmeyi engeller; bot bunu yapamaz, bu yüzden sonraki temiz bir
+  inceleme kendi engellemesini geri alamazdı. Onaylamak sizin işinizdir, kendi adınıza PR
+  sayfasında yapılır.
 - İncelemeyi bot yayımlar; ister **GitHub'a yayınla** düğmesine siz basın ister bir ajan yayımlasın, çünkü inceleme yapay zekânındır. Yayın kapısı sizindir, görüş değildir. Bot, düğmeye basan kişinin depo üzerinde yapabileceklerinin içinde hareket eder ve onları `**Control Center** (for @login):` önekiyle anar; kimsenin basmadığı bir yayın hesap verebilir kişiyle sınırlıdır. Bulgulardaki @ anmaları, gönderi kimseye bildirim göndermesin diye etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında Connect incelemeyi botun adına kendisi gönderir: hesap verebilir kişinin depoya push erişimi olmalıdır ve önekte her zaman anılır. MCP aracını çağıran bir ajan yalnızca kendi alanının incelemesini yayımlayabilir.
 
 Yayınlama, `prPublish` eylem sınıfını bildirir; bu yüzden koruma darboğazı onu

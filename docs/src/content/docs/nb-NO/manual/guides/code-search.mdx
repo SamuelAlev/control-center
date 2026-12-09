@@ -2,7 +2,7 @@
 title: Søk i kode med kodegrafen
 description: Indekser et repo og bruk kodegraf-verktøyene til å finne symboler og se hva en endring vil bryte.
 slug: nb-NO/handbok/slik-gjor-du/kodesok
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Denne veiledningen viser deg hvordan du får et repo inn i kodegrafen og deretter bruker den til å svare på spørsmålet du faktisk har før en refaktorering: hva er det som avhenger av dette?
@@ -98,7 +98,7 @@ Be en agent kjøre `code_impact` (eller `review_studio.blastRadius`) når du vil
 
 Symboler og fakta embeddes ved skrivetidspunktet, og bare når embedding-modellen på enheten er installert. Inntil da har `mode: "semantic"` og den semantiske halvdelen av hybrid ingenting å matche mot, og søket er i praksis kun nøkkelord.
 
-Installer modellen under **Innstillinger → Server → Diagnostikk og personvern → Semantisk søk** før du indekserer. Symboler får en vektor når filen deres leses inn.
+Installer modellen under **Innstillinger → Server → Vedlikehold → Semantisk søk** før du indekserer. Symboler får en vektor når filen deres leses inn.
 
 Merk også at enhver ny bygging av serverbinæren legger ut grammatikk-dylib-ene på nytt og endrer mtime-ene deres, noe som ugyldiggjør alle indekssjekkpunkter og tvinger en full ny gjennomgang av hver checkout ved neste kjøring. Den hasher på nytt, men trekker ikke ut uendrede filer på nytt.
 

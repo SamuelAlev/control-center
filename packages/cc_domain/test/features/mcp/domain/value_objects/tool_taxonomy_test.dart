@@ -41,7 +41,6 @@ void main() {
         toolCategoryFor('list_agent_presence'),
         ToolCategory.collaboration,
       );
-      expect(toolCategoryFor('list_runtime_profiles'), ToolCategory.other);
       expect(toolCategoryFor('create_work_product'), ToolCategory.artifacts);
       expect(
         toolCategoryFor('save_work_product_revision'),

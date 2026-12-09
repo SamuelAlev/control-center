@@ -1127,6 +1127,17 @@ void main() {
       },
     );
 
+    test('a form with a broken escape is an invalid request', () async {
+      final response = await _hook(
+        harness,
+        '/v1/hooks/slack/commands',
+        utf8.encode('api_app_id=A0TEST&team_id=%zz'),
+        contentType: 'application/x-www-form-urlencoded',
+      );
+      expect(response.status, 400);
+      expect(response.json, {'error': 'invalid_request'});
+    });
+
     test('an unbound team is told to connect first', () async {
       final response = await _hook(
         harness,

@@ -120,7 +120,7 @@ class RemoteRepoRepository {
 
   List<RepoDto> _repos(Map<String, dynamic> data) =>
       ((data['repos'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((r) => RepoDto.fromJson(r.cast<String, dynamic>()))
           .toList();
 }

@@ -14,6 +14,7 @@ import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dar
 import 'package:cc_domain/features/plan_studio/domain/repositories/plan_studio_repositories.dart';
 import 'package:cc_domain/features/plan_studio/domain/services/plan_graph_mermaid.dart';
 import 'package:cc_domain/features/plan_studio/domain/value_objects/plan_graph.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:uuid/uuid.dart';
 
 /// The plan-mode output contract (PRD 17 §8): the Planner emits a typed [PlanDocument]
@@ -110,6 +111,13 @@ class SubmitPlanTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'nodes': ArgShape.list,
+      'clarifications': ArgShape.list,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
@@ -155,12 +163,12 @@ class SubmitPlanTool extends McpTool {
     try {
       graph = PlanGraph(
         nodes: (arguments['nodes'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => PlanNode.fromJson(m.cast<String, dynamic>()))
             .toList(),
       );
       clarifications = (arguments['clarifications'] as List? ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => PlanClarification.fromJson(m.cast<String, dynamic>()))
           .toList();
     } on Object catch (e) {

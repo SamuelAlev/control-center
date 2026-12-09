@@ -9,7 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Settings → MCP servers: the host's standing tool-approval posture, the one
 /// setting here that changes what an agent may do without asking. It is the
-/// server owner's, so only they are shown it.
+/// server owner's: anyone else gets `McpApprovalModeSlot`'s stand-in, which
+/// names the setting and never reads its value.
 class McpApprovalModeSection extends ConsumerWidget {
   /// Creates an [McpApprovalModeSection].
   const McpApprovalModeSection({super.key});
@@ -43,6 +44,9 @@ class McpApprovalModeSection extends ConsumerWidget {
           value: mode,
           onChanged: (v) async {
             await ref.read(mcpClientControlProvider).setApprovalMode(v);
+            if (!context.mounted) {
+              return;
+            }
             ref.invalidate(mcpApprovalModeProvider);
           },
         ),

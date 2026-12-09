@@ -264,6 +264,32 @@ void main() {
       );
     });
 
+    test('an owner join with a mistyped peer id is refused', () async {
+      broker = await _Broker.start(
+        onJoin: (frame) async {
+          return const {'type': 'joined', 'ownerPresent': false};
+        },
+      );
+      final clientJoined = broker.frames
+          .firstWhere((f) => f['type'] == 'join')
+          .timeout(const Duration(seconds: 5));
+      final connectFuture = RelayClientChannel.connect(
+        signalingUrl: 'ws://127.0.0.1:${broker.port}/',
+        room: _room,
+        deviceId: 'dev-3b',
+        psk: _psk,
+        ownerWait: const Duration(seconds: 3),
+      );
+      await clientJoined;
+      await _flush();
+      broker.sendToLast(const {
+        'type': 'peer-joined',
+        'from': 7,
+        'owner': true,
+      });
+      await expectLater(connectFuture, throwsA(isA<RelaySignalingException>()));
+    });
+
     test('throws when the owner peer id is empty', () async {
       broker = await _Broker.start(
         onJoin: (frame) async {

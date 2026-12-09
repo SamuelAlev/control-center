@@ -687,7 +687,9 @@ Future<AutomationTokenIdentity> identifyAutomationToken(
         );
       }
       final login = u['username'] as String? ?? '';
-      final s = self.json is Map ? self.json! as Map : const {};
+      final s = self.json is Map
+          ? self.json! as Map
+          : const <Object?, Object?>{};
       return (
         name: (u['name'] as String?) ?? (s['name'] as String?) ?? login,
         login: login,
@@ -746,7 +748,7 @@ AutomationTokenIdentity bitbucketAccessTokenIdentity(
     );
   }
   if (status == 200) {
-    final u = json is Map ? json : const {};
+    final u = json is Map ? json : const <Object?, Object?>{};
     if (u['type'] != 'app_user') {
       throw const ValidationException(
         'This token signs in as a person, so automation would act as them. '

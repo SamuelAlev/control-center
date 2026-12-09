@@ -71,24 +71,6 @@ class PairedDeviceDao extends DatabaseAccessor<GlobalDatabase>
             ..orderBy([(t) => OrderingTerm.desc(t.pairedAt)]))
           .watch();
 
-  /// Watches only active (confirmed) devices.
-  Stream<List<PairedDevicesTableData>> watchActive() => (select(
-    pairedDevicesTable,
-  )..where((t) => t.status.equals(PairedDeviceStatus.active))).watch();
-
-  /// Watches devices the server should join the broker room for: active
-  /// (confirmed) **and** pending-confirmation. A pending device must be able to
-  /// connect and authenticate so the desktop can surface it as "wants to
-  /// connect" — the RPC session is held until the user confirms it.
-  Stream<List<PairedDevicesTableData>> watchConnectable() =>
-      (select(pairedDevicesTable)..where(
-            (t) => t.status.isIn(const [
-              PairedDeviceStatus.active,
-              PairedDeviceStatus.pendingConfirm,
-            ]),
-          ))
-          .watch();
-
   /// Inserts or updates a device row.
   Future<void> upsert(PairedDevicesTableCompanion entry) =>
       into(pairedDevicesTable).insertOnConflictUpdate(entry);
@@ -108,23 +90,6 @@ class PairedDeviceDao extends DatabaseAccessor<GlobalDatabase>
           status: const Value(PairedDeviceStatus.active),
           expiresAt: Value(expiresAt),
         ),
-      );
-
-  /// Drops an approved device back to `pendingConfirm` (re-approval required)
-  /// and sets a fresh short offer window [expiresAt], so a long-dormant trust
-  /// is not silently resumed.
-  Future<int> requireReapproval(String id, {required DateTime expiresAt}) =>
-      (update(pairedDevicesTable)..where((t) => t.id.equals(id))).write(
-        PairedDevicesTableCompanion(
-          status: const Value(PairedDeviceStatus.pendingConfirm),
-          expiresAt: Value(expiresAt),
-        ),
-      );
-
-  /// Pins the remote DTLS fingerprint after first connect (TOFU).
-  Future<int> setRemoteFingerprint(String id, String fingerprint) =>
-      (update(pairedDevicesTable)..where((t) => t.id.equals(id))).write(
-        PairedDevicesTableCompanion(remoteFingerprint: Value(fingerprint)),
       );
 
   /// Records a connect timestamp.

@@ -2,7 +2,7 @@
 title: Een Google Calendar verbinden
 description: Verbind Google Calendar met een werkruimte, beheer meerdere accounts en verbind opnieuw wanneer een aanmelding verloopt.
 slug: nl-NL/handleiding/gidsen/agenda-verbinden
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Deze gids laat zien hoe je Google Calendar met een werkruimte verbindt. De
@@ -72,11 +72,17 @@ werkruimte. Clients praten nooit met Google — ze lezen wat de server heeft
 geschreven.
 
 De ronde is incrementeel. De eerste doorgang per agenda haalt een rollend venster
-op (60 dagen terug, 90 dagen vooruit) en legt het synctoken van Google vast;
+op (90 dagen terug, 90 dagen vooruit) en legt het synctoken van Google vast;
 latere doorgangen bieden dat token aan en ontvangen alleen wat is gewijzigd, en
 dat is wat een ritme van twee minuten betaalbaar maakt. Het venster wordt elke
 24 uur opnieuw verankerd met een volledige synchronisatie, en ook wanneer Google
 het token ongeldig maakt.
+
+Alleen dat venster wordt opgeslagen. Eens per dag verwijdert de server
+afspraken buiten dat venster, behalve een afspraak waaraan een opgenomen
+vergadering is gekoppeld. Wanneer je een maand buiten het venster opent, haalt
+de server die bij Google op voor je eigen accounts, dus oudere en latere
+maanden blijven zichtbaar; ze verschijnen alleen na even.
 
 Inloggegevens staan aan de serverkant in `secrets.json` in de gegevensmap van de
 server, weggeschreven met alleen rechten voor de eigenaar (`0600`) — niet in de

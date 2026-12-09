@@ -9,6 +9,7 @@ import 'package:cc_domain/features/messaging/domain/entities/space_participant.d
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_deduplicator.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
@@ -54,6 +55,7 @@ Message _finding({
   ReviewFindingSeverity? severity,
   String? duplicateOf,
   DateTime? createdAt,
+  DateTime? statusUpdatedAt,
 }) => Message(
   id: id,
   spaceId: _spaceId,
@@ -79,6 +81,7 @@ Message _finding({
     ruleId: ruleId,
     severity: severity,
     duplicateOf: duplicateOf,
+    statusUpdatedAt: statusUpdatedAt?.toUtc().toIso8601String(),
   ).toMetadata(),
 );
 
@@ -395,6 +398,66 @@ void main() {
         finalizerId: 'ceo',
       );
       expect(result.verdict.overall, ReviewVerdictOverall.block);
+    });
+
+    test('a specialist that did not finish holds a clean review', () async {
+      // Nothing filed and nothing reviewed are different results. Reported
+      // as "No issues found", a crashed security pass reads as a clean one.
+      final result = await build().finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+        incompletePasses: const ['security'],
+      );
+      expect(result.verdict.overall, ReviewVerdictOverall.hold);
+      final summary = messaging.sent.lastWhere(
+        (m) => m['messageType'] == 'review_summary',
+      );
+      expect(summary['content'], contains('Not fully reviewed'));
+      expect(summary['content'], contains('security review did not complete'));
+      expect(
+        summary['content'],
+        contains('No issues found in the parts that were reviewed'),
+      );
+      expect(
+        axes.rows['security'],
+        isNull,
+        reason: 'the next pass, where it runs to the end, must not inherit it',
+      );
+    });
+
+    test('an axis an earlier pass failed clears when its findings are gone', () async {
+      messaging.messages = [
+        _finding(
+          id: 'f1',
+          title: 'Injection',
+          axis: ReviewAxis.security,
+          priority: ReviewNodePriority.p0,
+        ),
+      ];
+      await build().finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+      );
+      expect(axes.rows['security']!.verdict, ReviewAxisVerdict.fail);
+
+      messaging = _FakeMessaging([
+        _finding(
+          id: 'f1',
+          title: 'Injection',
+          axis: ReviewAxis.security,
+          priority: ReviewNodePriority.p0,
+          status: ReviewNodeStatus.dismissed,
+        ),
+      ]);
+      await build().finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+      );
+      expect(axes.rows['security']!.verdict, ReviewAxisVerdict.pass);
+      expect(axes.rows['security']!.findingsCount, 0);
     });
 
     test('derives advisory token axes from the findings', () async {
@@ -1210,6 +1273,127 @@ void main() {
         );
         expect(second.delta!.resolvedSinceLast, hasLength(1));
         expect(second.delta!.stillOpen, isEmpty);
+      });
+
+      test('a finding fixed after the earlier pass is resolved here, even '
+          'once that pass was rewritten to say so', () async {
+        // Marking a finding fixed writes the new status back onto the pass
+        // that reported it. Read from that record alone, the next pass saw
+        // nothing outstanding and nothing resolved, and the fixed finding
+        // dropped out of the count.
+        messaging.messages = [
+          _finding(id: 'f1', title: 'Missing null check'),
+          _finding(id: 'f2', title: 'Unbounded retry loop'),
+        ];
+        await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        final first = snapshots.recorded.single;
+        snapshots.latest = ReviewRunSnapshot(
+          id: first.id,
+          workspaceId: first.workspaceId,
+          prExternalId: first.prExternalId,
+          spaceId: first.spaceId,
+          finalizedAt: first.finalizedAt,
+          fingerprints: [
+            for (final f in first.fingerprints)
+              if (f.messageId == 'f1')
+                FindingFingerprint(
+                  fingerprint: f.fingerprint,
+                  messageId: f.messageId,
+                  title: f.title,
+                  filePath: f.filePath,
+                  kind: f.kind,
+                  priority: f.priority,
+                  status: ReviewNodeStatus.resolved,
+                  provenance: f.provenance,
+                  ruleId: f.ruleId,
+                )
+              else
+                f,
+          ],
+        );
+
+        messaging = _FakeMessaging([
+          _finding(
+            id: 'f1',
+            title: 'Missing null check',
+            status: ReviewNodeStatus.resolved,
+            statusUpdatedAt: first.finalizedAt.add(const Duration(minutes: 5)),
+          ),
+          _finding(id: 'f2', title: 'Unbounded retry loop'),
+        ]);
+        final second = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(second.delta!.resolvedSinceLast.single.messageId, 'f1');
+        expect(second.delta!.stillOpen, hasLength(1));
+        expect(second.delta!.newFindings, isEmpty);
+      });
+
+      test('a finding thrown out as wrong is not reported as addressed', () async {
+        messaging.messages = [_finding(id: 'f1', title: 'Missing null check')];
+        await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        // The verifier dismisses it on the next pass. The earlier pass's
+        // record still says open: an agent's dismissal does not rewrite it.
+        messaging = _FakeMessaging([
+          _finding(
+            id: 'f1',
+            title: 'Missing null check',
+            status: ReviewNodeStatus.dismissed,
+          ),
+        ]);
+        final second = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(second.delta!.resolvedSinceLast, isEmpty);
+        final body =
+            messaging.sent.lastWhere(
+                  (m) => m['messageType'] == 'review_summary',
+                )['content']
+                as String;
+        expect(body, isNot(contains('All reported issues were addressed')));
+      });
+
+      test('a fixed finding is neither new nor waiting on anyone', () async {
+        messaging.messages = [_finding(id: 'f1', title: 'Missing null check')];
+        await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        messaging = _FakeMessaging([
+          _finding(
+            id: 'f1',
+            title: 'Missing null check',
+            status: ReviewNodeStatus.resolved,
+          ),
+        ]);
+        final second = await build().finalize(
+          workspaceId: _workspaceId,
+          spaceId: _spaceId,
+          finalizerId: 'ceo',
+        );
+        expect(second.needsAdjudicationCount, 0);
+        expect(second.delta!.newFindings, isEmpty);
+        expect(second.verdict.overall, ReviewVerdictOverall.ship);
+        final body =
+            messaging.sent.lastWhere(
+                  (m) => m['messageType'] == 'review_summary',
+                )['content']
+                as String;
+        expect(body, contains('All reported issues were addressed'));
+        expect(body, isNot(contains('Needs adjudication')));
       });
 
       test('the snapshot carries the pass counts', () async {

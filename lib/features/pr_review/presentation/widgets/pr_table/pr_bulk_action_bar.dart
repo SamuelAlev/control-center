@@ -63,7 +63,7 @@ class PrBulkActionBar extends ConsumerWidget {
               borderRadius: AppRadii.brMd,
               boxShadow: AppShadows.golden,
             ),
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.lg,
               AppSpacing.sm,
               AppSpacing.sm,
@@ -318,6 +318,7 @@ class PrBulkActionBar extends ConsumerWidget {
         repoFullName: repo.fullName,
       )),
     );
+    final selection = ref.read(prTableSelectionProvider.notifier);
     try {
       await repository.createStack(
         prNumbers: [for (final pr in ordered) pr.number],
@@ -328,10 +329,15 @@ class PrBulkActionBar extends ConsumerWidget {
       }
       return;
     }
-    ref.read(prTableSelectionProvider.notifier).clear();
+    selection.clear();
+    toaster.show(l10n.stackCreated, variant: CcToastVariant.success);
+    // The bar can be gone by now, and its ref with it; the live list push
+    // refreshes the queue either way.
+    if (!context.mounted) {
+      return;
+    }
     ref.invalidate(prStacksForRepoProvider(repo));
     ref.invalidate(prsByRepoProvider);
-    toaster.show(l10n.stackCreated, variant: CcToastVariant.success);
   }
 
   /// Fans [op] out over [items] with per-item isolation, drops the succeeded
@@ -350,6 +356,18 @@ class PrBulkActionBar extends ConsumerWidget {
     }
     final toaster = CcToastScope.of(context);
     final l10n = AppLocalizations.of(context);
+    // Everything the run needs from `ref` is read before it starts: the bar
+    // can unmount while it runs, and a disposed widget's ref throws.
+    final selection = ref.read(prTableSelectionProvider.notifier);
+    final repos = <String, PrReviewRepository>{
+      for (final item in items)
+        item.repo.fullName: ref.read(
+          repoScopedPrReviewRepositoryProvider((
+            workspaceId: workspaceId,
+            repoFullName: item.repo.fullName,
+          )),
+        ),
+    };
 
     // One logical bulk action; each item runs under its own derived key. Close
     // / assign / request-review are naturally idempotent on GitHub (a re-close
@@ -358,25 +376,15 @@ class PrBulkActionBar extends ConsumerWidget {
       bulkKey: newIdempotencyKey(),
       items: items,
       itemId: (item) => item.key,
-      action: (item, _) {
-        final repo = ref.read(
-          repoScopedPrReviewRepositoryProvider((
-            workspaceId: workspaceId,
-            repoFullName: item.repo.fullName,
-          )),
-        );
-        return op(repo, item);
-      },
+      action: (item, _) => op(repos[item.repo.fullName]!, item),
     );
 
-    ref.read(prTableSelectionProvider.notifier).removeAll([
-      for (final item in outcome.succeeded) item.key,
-    ]);
-    ref.invalidate(prsByRepoProvider);
+    selection.removeAll([for (final item in outcome.succeeded) item.key]);
 
     if (!context.mounted) {
       return;
     }
+    ref.invalidate(prsByRepoProvider);
     if (outcome.successCount > 0) {
       toaster.show(
         toast(outcome.successCount),

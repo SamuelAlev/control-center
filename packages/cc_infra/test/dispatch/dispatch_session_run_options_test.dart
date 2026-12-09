@@ -70,7 +70,7 @@ void main() {
       request.response.write(
         'data: ${jsonEncode({
           'choices': [
-            {'delta': {}, 'finish_reason': 'stop'},
+            {'delta': <String, Object?>{}, 'finish_reason': 'stop'},
           ],
           'usage': {'prompt_tokens': 20, 'completion_tokens': 5},
         })}\n\ndata: [DONE]\n\n',

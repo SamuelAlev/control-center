@@ -487,7 +487,11 @@ class McpRequestHandler {
         return;
       }
 
-      final json = jsonDecode(body) as Map<String, dynamic>;
+      final json = jsonDecode(body);
+      // Bad data off the wire, answered as a parse error like invalid JSON.
+      if (json is! Map<String, dynamic>) {
+        throw const FormatException('JSON-RPC request must be an object');
+      }
       final rpcRequest = JsonRpcRequest.fromJson(json);
       label =
           'rpc#${rpcRequest.id ?? '-'} ${rpcRequest.method}'

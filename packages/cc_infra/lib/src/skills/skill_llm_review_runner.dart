@@ -73,6 +73,8 @@ class SkillLlmReviewRunner {
       providerId: providerId,
       model: model,
       credential: resolved,
+      // No model info: false keeps the pre-pass plain-string turn.
+      supportsImageInput: false,
     );
 
     final text = await _drain(provider, bundle, staticResult).timeout(

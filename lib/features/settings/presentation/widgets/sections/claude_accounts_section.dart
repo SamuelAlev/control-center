@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
-import 'package:cc_domain/features/settings/domain/entities/claude_account.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/settings/presentation/widgets/account_pool_editor.dart';
 import 'package:control_center/features/settings/presentation/widgets/account_pool_lanes.dart';
@@ -42,9 +41,6 @@ class ClaudeAccountsSection extends ConsumerWidget {
     // something that did not change.
     final rows = accounts.value;
     const poolScope = AccountPoolScope(lane: AccountPoolLanes.claudeCode);
-    final showPool = watchAccountPoolEditorVisible(ref, poolScope, [
-      for (final v in rows ?? const <ClaudeAccountView>[]) v.account.id,
-    ]);
     return SettingsGroup(
       title: l10n.accounts,
       description: l10n.claudeAccountsDescription,
@@ -89,9 +85,9 @@ class ClaudeAccountsSection extends ConsumerWidget {
           ),
         // Rotation sits below the roster because it is a statement ABOUT
         // that roster — which of those accounts runs get spent on, and in
-        // what order. Shown by the rule every pool editor shares: two or more
-        // accounts, or a list naming only removed ones.
-        if (showPool && rows != null) ...[
+        // what order. From the first account on it is in view; with one it
+        // is inert and says a second would make it useful.
+        if (rows != null && rows.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.lg),
           const CcDivider(),
           const SizedBox(height: AppSpacing.md),
@@ -107,8 +103,11 @@ class ClaudeAccountsSection extends ConsumerWidget {
   Future<void> _addAccount(BuildContext context, WidgetRef ref) async {
     final repo = ref.read(claudeAccountsRepositoryProvider);
     final created = await repo.create();
+    if (!context.mounted) {
+      return;
+    }
     ref.invalidate(claudeAccountsProvider);
-    if (created == null || !context.mounted) {
+    if (created == null) {
       return;
     }
     // Straight into signing it in: an account directory with no credential in

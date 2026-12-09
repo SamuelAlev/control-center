@@ -2,7 +2,7 @@
 title: Útvonaltérkép
 description: Minden útvonal, amelyet a Control Center regisztrál, a hozzá tartozó képernyővel és lekérdezési paramétereivel.
 slug: hu-HU/kezikonyv/referencia/utvonalterkep
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Alkalmazáshéj
@@ -81,8 +81,8 @@ A beállítások útvonalai **hatókör** szerint kapnak névteret — `you/`, `
 | `/settings/you/commits`       | Kinek a neve kerül a commitokba az Ön által indított munkából, és az Ön commit-aláíró kulcsa |
 | `/settings/you/desktop`       | Csak asztali alkalmazás: tálcaikon, ablak bezárása és indítás bejelentkezéskor |
 | `/settings/you/devices`       | Párosított telefonok és távirányítás                                       |
-| `/settings/you/newsfeed`      | Hírfolyam kezelése: források, frissítés, olvasási állapot                  |
-| `/settings/you/links`         | Hol nyílnak meg a Control Centeren kívülről érkező hivatkozások            |
+| `/settings/you/general`       | Két témakör, mindegyik saját címsor alatt. `?section=newsfeed`: hírfolyamok, a cikkek megnyitása, tartalomblokkolás. `?section=links`: hol nyílnak meg a Control Centeren kívülről érkező hivatkozások |
+| `/settings/you/labs`          | Olyan funkciók, amelyeket befejezésük előtt kipróbálhat. Üres, ha a verzióban nincs ilyen |
 
 ### Munkaterület
 
@@ -116,13 +116,15 @@ A beállítások útvonalai **hatókör** szerint kapnak névteret — `you/`, `
 | `/settings/server/voice`       | Hang- és megbeszélésmodellek (ASR, beszélőszétválasztás)                                 |
 | `/settings/server/rigs`        | Állomások: mit tud elindítani ez a gazdagép, alap image-ek, egyéni image-ek, futó gépek   |
 | `/settings/server/sandbox`     | Homokozó exec-engedélyek: programok, amelyeket az ügynökök a repóik munkapéldányából futtathatnak |
-| `/settings/server/diagnostics` | Diagnosztika és adatvédelem: homokozás, beágyazás, naplózás, összeomlásjelentés |
 | `/settings/server/people`      | Ezen a szerveren lévő személyek, és hogy az egyes címek megerősítettek-e (csak a szerver tulajdonosa)                  |
 | `/settings/server/audit`       | Auditnapló: a szerveré és az Ön által adminisztrált munkaterületeké                                                    |
-| `/settings/server/backup`      | Biztonsági mentés és visszaállítás: telepítési pillanatképek, munkaterületenkénti export, importálás és törlés |
-| `/settings/server/about`       | Névjegy és frissítések                                                                   |
+| `/settings/server/maintenance` | Három témakör, mindegyik saját címsor alatt. `?section=diagnostics`: homokozó, beágyazás, naplózás, összeomlásjelentés. `?section=backup`: telepítési pillanatképek, munkaterületenkénti export, importálás és törlés. `?section=about`: a build és a frissítései |
 
-A `lib/features/settings/settings_nav.dart` fájlban lévő `kSettingsNav` az egyetlen igazságforrás ehhez a listához. A `settings_nav_test.dart` rögzíti az egyedi azonosítókat, az egyedi útvonalakat, a lapított J/K sorrendet és a három hatókört. Nem járja be az összes regisztrált `GoRoute`-ot.
+A több témakört tartalmazó oldal az egyikükkel nyílik meg a `?section=<id>` paraméterrel; enélkül az oldal tetején nyílik meg. A parancspaletta minden témakört a saját nevén listáz, így a **Biztonsági mentés és visszaállítás** vagy a **Hírfolyam** is megtalálja a helyét.
+
+A beállítások oldalsávjának tetején lévő keresőmező (nyomja meg a `/` billentyűt) a nevük, az egyik témakörük, vagy a rajtuk lévő kártya vagy sor alapján talál oldalt: egy hangmodell nevének begépelése a **Hang- és megbeszélésmodellek** elemet listázza.
+
+A `lib/features/settings/settings_nav.dart` fájlban lévő `kSettingsNav` az egyetlen igazságforrás ehhez a listához, beleértve az egyes oldalak témaköreit. A `settings_nav_test.dart` rögzíti az egyedi azonosítókat, az egyedi útvonalakat, a lapított J/K sorrendet, a három hatókört és a témakörökre mutató hivatkozásokat. Nem járja be az összes regisztrált `GoRoute`-ot.
 
 ## Útvonalkonfiguráció
 

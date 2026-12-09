@@ -2,7 +2,7 @@
 title: MCP-verktøy
 description: Fullstendig katalog over MCP-verktøyene cc_server registrerer, gruppert etter familie.
 slug: nb-NO/handbok/referanse/mcp-verktoy
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` er vert for ett MCP-verktøyregister (JSON-RPC 2.0), betjent på
@@ -16,15 +16,15 @@ Eksterne MCP-servere kobles inn i samme register i egne lag: ett per arbeidsomr�
 
 | Mål                                                                                              | Antall |
 | ------------------------------------------------------------------------------------------------ | ------ |
-| Verktøy registrert av `cc_server`                                                                | 116    |
-| Fra `packages/cc_mcp`                                                                            | 114    |
+| Verktøy registrert av `cc_server`                                                                | 118    |
+| Fra `packages/cc_mcp`                                                                            | 116    |
 | Fra `packages/cc_mcp_client` (verktøyoppdagelse)                                                 | 2      |
 | Registrert i basisregisteret (`server_mcp_registry.dart`)                                        | 64     |
-| Registrert etter oppstart etter hvert som tjenestene deres kommer opp (`cc_server_runtime.dart`) | 52     |
+| Registrert etter oppstart etter hvert som tjenestene deres kommer opp (`cc_server_runtime.dart`) | 54     |
 | Av basisregisterets 64: betinget av et kodegraf-repositorium                                     | 5      |
 | Av basisregistrets 64, avhengig av kjøreren for kodemodus (`repl`) | 1 |
 
-De fem kodegraf-verktøyene registreres bare når verten sender et kodegraf-repositorium til `buildServerMcpRegistry`, og `repl` bare når den sender kjøreren for kodemodus. `cc_server` sender alltid begge (den starter ikke uten kjøreren), så alle 111 er registrert i den leverte binæren; den offentlige demoserveren registrerer ikke `repl`.
+De fem kodegraf-verktøyene registreres bare når verten sender et kodegraf-repositorium til `buildServerMcpRegistry`, og `repl` bare når den sender kjøreren for kodemodus. `cc_server` sender alltid begge (den starter ikke uten kjøreren), så alle 118 er registrert i den leverte binæren; den offentlige demoserveren registrerer ikke `repl`.
 
 Hele registeret annonseres i `tools/list` uten begrensning ved oppdagelse, bortsett fra en agentkjøring som kan kjøre skript (se under). Redigering av saker skjer gjennom typede verktøy.
 
@@ -164,6 +164,17 @@ noe skill-innhold når disken eller en agentprompt.
 | `update_space_notes` | Erstatt et områdes delte overleveringsdokument                                    |
 | `todo_write`         | Erstatt denne samtalens gjøremålsliste i ett kall (send inn hele listen)           |
 
+### Mapper i sidepanelet
+
+Mapper grupperer områder i sidepanelet. Begge verktøyene handler på vegne av personen som startet kjøringen, og avviser en kjøring som ikke handler for én enkelt person. En endring vises i den personens app etter hvert som den gjøres.
+
+| Verktøy | Beskrivelse |
+|---|---|
+| `list_space_folders` | Lister personens mapper med områdene i dem, områdene uten mappe, og personens egen sortering, festede mapper og rekkefølge |
+| `organize_space_folders` | Bruker mappeendringer i rekkefølge (opprette, gi nytt navn og endre ikon og farge, slette, legge et område i en mappe) og setter personens egen sortering, festede mapper og rekkefølge |
+
+`organize_space_folders` stopper ved første avviste operasjon og melder hvilke som ble utført. En mappe den oppretter, er privat for personen. Den deler aldri en mappe og sletter aldri et område, og den avviser en flytting som ville endret hvem som kan lese et område: å legge et privat område i en mappe, eller å ta et ut av en delt mappe, er en avgjørelse for personen i appen.
+
 ## Verktøy for gjennomgang
 
 | Verktøy                    | Beskrivelse                                                                                    |
@@ -220,8 +231,6 @@ noe skill-innhold når disken eller en agentprompt.
 | `save_work_product_revision` | Lagre en ny revisjon; send inn `base_revision_id` for å bli avvist ved en samtidig redigering                 |
 | `list_work_products`         | List opp arbeidsprodukter, valgfritt filtrert til én sak                                                      |
 | `get_work_product`           | Les et arbeidsprodukt med revisjonshistorikken sin                                                            |
-| `create_runtime_profile`     | Definer en gjenbrukbar kjøretidsprofil (protokollfamilie, CLI-kommando, faste startargumenter)                |
-| `list_runtime_profiles`      | List opp arbeidsområdets kjøretidsprofiler                                                                    |
 
 ## Kodegraf-verktøy
 
@@ -354,7 +363,7 @@ Registrerte verktøy som erklærer det: `create_ticket`, `update_ticket`,
 `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`,
 `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`,
 `comment_approval`, `create_work_product`, `save_work_product_revision`,
-`create_runtime_profile`, `install_skill`, `update_skill`.
+`install_skill`, `update_skill`.
 
 Uavhengig av dette håndhever de samlede tillatelsesreglene for handlinger en
 port for ethvert verktøy som erklærer et ikke-tomt sett med `ActionClass`. En

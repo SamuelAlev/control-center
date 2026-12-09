@@ -2,7 +2,7 @@
 title: Espaces de travail et isolation
 description: Pourquoi un espace de travail constitue une frontière de locataire stricte, comment la séparation des bases de données rend cette frontière structurelle et ce qui la franchit délibérément.
 slug: fr-FR/manuel/concepts/espaces-de-travail
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Qu’est-ce qu’un espace de travail ?
@@ -261,8 +261,7 @@ travail est une opération sur fichier plutôt qu’un vidage table par table :
   même signalé, marqué comme incomplet — le masquer est la façon dont un opérateur
   finit par croire qu’il dispose d’une sauvegarde qu’il n’a pas.
 
-Les opérations de sauvegarde se trouvent dans **Paramètres → Serveur → Sauvegarde
-et restauration** : **Sauvegarder maintenant** prend un instantané de
+Les opérations de sauvegarde se trouvent dans **Paramètres → Serveur → Maintenance**, dans la partie **Sauvegarde et restauration** : **Sauvegarder maintenant** prend un instantané de
 l’installation, la liste indique quels instantanés sont complets et permet au
 propriétaire de l’installation d’en supprimer un après confirmation, et chaque
 espace de travail propose l’export et l’import. Le pipeline intégré

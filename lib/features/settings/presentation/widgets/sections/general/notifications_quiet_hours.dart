@@ -15,49 +15,33 @@ class _QuietHoursRow extends ConsumerWidget {
 
     Future<void> update(QuietHoursConfig next) async {
       await ref.read(notificationPreferencesProvider).setQuietHours(next);
+      if (!context.mounted) {
+        return;
+      }
       ref.invalidate(_quietHoursProvider);
     }
 
     final l10n = AppLocalizations.of(context);
     final title = l10n.notificationsQuietHours;
-    return SettingsRow(
-      icon: AppIcons.moonStar,
-      title: title,
-      subtitle: config.enabled
-          ? l10n.notificationsQuietHoursOn(_fmt(config.start), _fmt(config.end))
-          : l10n.notificationsQuietHoursOff,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (config.enabled) ...[
-            _TimeInput(
-              value: config.start,
-              onChanged: (t) => update(
-                QuietHoursConfig(
-                  enabled: config.enabled,
-                  start: t,
-                  end: config.end,
-                ),
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6),
-              child: Text('–'),
-            ),
-            _TimeInput(
-              value: config.end,
-              onChanged: (t) => update(
-                QuietHoursConfig(
-                  enabled: config.enabled,
-                  start: config.start,
-                  end: t,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-          ],
-          CcSwitch(
-            value: config.enabled,
+    final tokens = context.ds;
+    final on = config.enabled;
+    // The times hang under the switch and stay in view while it is off,
+    // disabled, so the reader sees which hours turning it on would use.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsRow(
+          icon: AppIcons.moonStar,
+          title: title,
+          subtitle: on
+              ? l10n.notificationsQuietHoursOn(
+                  _fmt(config.start),
+                  _fmt(config.end),
+                )
+              : l10n.notificationsQuietHoursOff,
+          trailing: CcSwitch(
+            value: on,
             semanticLabel: title,
             onChanged: (v) => update(
               QuietHoursConfig(
@@ -67,8 +51,59 @@ class _QuietHoursRow extends ConsumerWidget {
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 8),
+        SettingsDependents(
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.notificationsQuietHoursWindow,
+                        style: CcTypography.body.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: on ? tokens.textPrimary : tokens.textDisabled,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        l10n.notificationsQuietHoursWindowHint,
+                        style: CcTypography.caption.copyWith(
+                          color: on ? tokens.textTertiary : tokens.textDisabled,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                _TimeInput(
+                  value: config.start,
+                  enabled: on,
+                  onChanged: (t) => update(
+                    QuietHoursConfig(enabled: on, start: t, end: config.end),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6),
+                  child: Text('–'),
+                ),
+                _TimeInput(
+                  value: config.end,
+                  enabled: on,
+                  onChanged: (t) => update(
+                    QuietHoursConfig(enabled: on, start: config.start, end: t),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -78,8 +113,13 @@ class _QuietHoursRow extends ConsumerWidget {
 }
 
 class _TimeInput extends StatefulWidget {
-  const _TimeInput({required this.value, required this.onChanged});
+  const _TimeInput({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
   final TimeOfDay value;
+  final bool enabled;
   final ValueChanged<TimeOfDay> onChanged;
 
   @override
@@ -133,6 +173,7 @@ class _TimeInputState extends State<_TimeInput> {
       width: 58,
       child: CcTextField(
         controller: _ctrl,
+        enabled: widget.enabled,
         textAlign: TextAlign.center,
         textStyle: CcTypography.caption.copyWith(
           color: context.ds.textTertiary,

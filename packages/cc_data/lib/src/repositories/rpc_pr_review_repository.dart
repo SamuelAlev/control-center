@@ -412,7 +412,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       .subscribe('pr_review.watchCommits', _coords({'pr_number': prNumber}))
       .map(
         (data) => ((data['commits'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (c) => _commitFromDto(
                 PrCommitDto.fromJson(c.cast<String, dynamic>()),
@@ -431,7 +431,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       .subscribe('pr_review.watchReviews', _coords({'pr_number': prNumber}))
       .map(
         (data) => ((data['reviews'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (r) => _reviewFromDto(
                 PrReviewSubmissionDto.fromJson(r.cast<String, dynamic>()),
@@ -453,7 +453,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       }),
     ),
     (data) => ((data['comments'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map(
           (c) => _reviewCommentFromDto(
             PrCodeReviewCommentDto.fromJson(c.cast<String, dynamic>()),
@@ -471,7 +471,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       )
       .map(
         (data) => ((data['comments'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (c) => _issueCommentFromDto(
                 IssueCommentDto.fromJson(c.cast<String, dynamic>()),
@@ -488,7 +488,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       )
       .map(
         (data) => ((data['events'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (e) => _timelineEventFromDto(
                 PrTimelineEventDto.fromJson(e.cast<String, dynamic>()),
@@ -502,7 +502,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       .subscribe('pr_review.watchCheckRuns', _coords({'pr_number': prNumber}))
       .map(
         (data) => ((data['check_runs'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (c) => _checkRunFromDto(
                 CheckRunDto.fromJson(c.cast<String, dynamic>()),
@@ -566,7 +566,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       )
       .map(
         (data) => ((data['statuses'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (s) => _commitStatusFromDto(
                 CommitStatusDto.fromJson(s.cast<String, dynamic>()),
@@ -580,7 +580,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       .subscribe('pr_review.watchReviewers', _coords({'pr_number': prNumber}))
       .map(
         (data) => ((data['reviewers'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map(
               (r) => _reviewerFromDto(
                 PrReviewerDto.fromJson(r.cast<String, dynamic>()),
@@ -604,7 +604,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
   Future<List<PrUser>> listAssignableUsers() async {
     final data = await _client.call('pr_review.listAssignableUsers', _coords());
     return ((data['users'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((u) => PrUserDto.fromJson(u.cast<String, dynamic>()))
         .map(_prUserFromDto)
         .toList();
@@ -617,7 +617,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       _coords(),
     );
     return ((data['candidates'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map(
           (c) => _candidateFromDto(
             PrReviewerCandidateDto.fromJson(c.cast<String, dynamic>()),
@@ -633,7 +633,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       _coords({'pr_number': prNumber}),
     );
     return ((data['users'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((u) => PrUserDto.fromJson(u.cast<String, dynamic>()))
         .map(_prUserFromDto)
         .toList();
@@ -878,7 +878,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
       idempotencyKey: idempotencyKey,
     );
     final result = data['result'];
-    final json = result is Map ? result.cast<String, dynamic>() : const {};
+    final json = result is Map ? result.cast<String, dynamic>() : const <String, dynamic>{};
     return PrMergeOutcome(
       merged: json['merged'] as bool? ?? false,
       message: json['message'] as String? ?? '',
@@ -1057,7 +1057,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
   Future<List<PrLabel>> listLabels() async {
     final data = await _client.call('pr_review.listLabels', _coords());
     return ((data['labels'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((row) => PrLabelDto.fromJson(row.cast<String, dynamic>()))
         .map(
           (label) => PrLabel(
@@ -1145,7 +1145,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
 
   List<PrFile> _filesFromData(Map<String, dynamic> data) =>
       ((data['files'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map(
             (f) => _fileFromDto(PrFileDto.fromJson(f.cast<String, dynamic>())),
           )

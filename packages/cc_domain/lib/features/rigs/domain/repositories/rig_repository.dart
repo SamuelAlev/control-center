@@ -54,8 +54,4 @@ abstract interface class RigRepository {
     String rigId, {
     int limit = 200,
   });
-
-  /// Deletes closed rigs (and their actions) older than [before]. Returns how
-  /// many rows went.
-  Future<int> purgeClosedBefore(String workspaceId, DateTime before);
 }

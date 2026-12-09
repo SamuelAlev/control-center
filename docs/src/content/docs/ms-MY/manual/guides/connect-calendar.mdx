@@ -2,7 +2,7 @@
 title: Sambungkan Google Calendar
 description: Sambungkan Google Calendar ke ruang kerja, urus berbilang akaun dan sambung semula apabila log masuk luput.
 slug: ms-MY/manual-pengguna/panduan-cara/sambungkan-kalendar
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Panduan ini menunjukkan cara menyambungkan Google Calendar ke ruang kerja. Sifatnya bagi setiap
@@ -53,10 +53,16 @@ Tetamu menerima jemputan, kemas kini atau pembatalan e-mel Google sendiri. Menga
 menulis acara itu ke dalam pangkalan data ruang kerja. Klien tidak pernah bercakap dengan Google — klien
 membaca apa yang ditulis oleh pelayan.
 
-Sapuan itu bersifat inkremental. Lintasan pertama bagi setiap kalendar mengambil tetingkap bergolek (60 hari
+Sapuan itu bersifat inkremental. Lintasan pertama bagi setiap kalendar mengambil tetingkap bergolek (90 hari
 ke belakang, 90 hari ke hadapan) dan menangkap token segerak Google; lintasan seterusnya membentangkan token
 itu dan hanya menerima apa yang berubah, dan itulah yang menjadikan irama dua minit ini berpatutan. Tetingkap
 itu ditambat semula dengan penyegerakan penuh setiap 24 jam dan setiap kali Google membatalkan token itu.
+
+Hanya tetingkap itu yang disimpan. Sekali sehari pelayan mengeluarkan acara di
+luar tetingkap itu, kecuali acara yang dipautkan kepada mesyuarat yang
+dirakam. Apabila anda membuka bulan di luar tetingkap, pelayan mengambilnya
+daripada Google untuk akaun anda sendiri, jadi bulan yang lebih awal dan yang
+lebih lewat masih dipaparkan; cuma ia mengambil sedikit masa untuk muncul.
 
 Kelayakan hidup di sisi pelayan dalam `secrets.json` di bawah direktori data pelayan, ditulis untuk pemilik
 sahaja (`0600`) — bukan dalam keychain OS dan tidak pernah pada peranti klien. Log masuk melalui Connect hanya

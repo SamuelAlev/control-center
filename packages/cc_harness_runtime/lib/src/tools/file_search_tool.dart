@@ -87,6 +87,10 @@ class FileSearchTool extends HarnessTool {
     if (query is! String || query.isEmpty) {
       return HarnessToolResult.error('Missing or invalid argument: query');
     }
+    final wrongType = wrongArgumentType(args, const {'limit': ArgShape.number});
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     final limit = (args['limit'] as num?)?.toInt() ?? maxResults;
     try {
       final results = await searchWorkspaceFiles(

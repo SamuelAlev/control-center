@@ -1257,10 +1257,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Pilih ruang kerja untuk melihat kalendernya';
 
   @override
-  String get calendarConnectError =>
-      'Tidak dapat menghubungkan Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => 'Rapat segera dimulai';
 
   @override
@@ -1658,9 +1654,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get kbMove => 'pindah';
 
   @override
-  String get kbTabs => 'tab';
-
-  @override
   String get kbSearch => 'cari';
 
   @override
@@ -1944,9 +1937,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Hapus filter';
 
   @override
   String activityFilterIp(String ip) {
@@ -2652,9 +2642,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get addingEllipsis => 'Menambahkan…';
 
   @override
-  String get advancedLabel => 'Lanjutan';
-
-  @override
   String get agent => 'Agen';
 
   @override
@@ -2841,18 +2828,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get authenticationToken => 'Token autentikasi';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Oleh: $role';
-  }
-
-  @override
   String get autoRecommended => 'Otomatis (disarankan)';
 
   @override
   String get available => 'Tersedia';
-
-  @override
-  String get awaitingYourReview => 'Menunggu tinjauan Anda';
 
   @override
   String get back => 'Kembali';
@@ -3117,11 +3096,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get createdByMe => 'Dibuat oleh saya';
-
-  @override
-  String createdLabel(String date) {
-    return 'Dibuat: $date';
-  }
 
   @override
   String get currentParticipants => 'Peserta saat ini';
@@ -3432,11 +3406,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get failed => 'Gagal';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Gagal mengirim: $error';
-  }
 
   @override
   String get failedToLoad => 'Gagal memuat';
@@ -3963,12 +3932,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'Commit baru telah di-push — klik untuk memuat ulang diff';
-
-  @override
-  String get newFact => 'Fakta baru';
-
-  @override
-  String get newPolicy => 'Kebijakan baru';
 
   @override
   String get newsfeed => 'Umpan berita';
@@ -4611,11 +4574,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get requestedChanges => 'Perubahan diminta';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Peran wajib: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Peran wajib (opsional)';
 
   @override
@@ -4820,11 +4778,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sendMessage => 'Kirim pesan';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '$count temuan dikirim ke agen.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Atur pemilik dan nama repositori GitHub untuk $name. Digunakan untuk meresolusi referensi PR dan issue seperti #123 di konten markdown.';
   }
@@ -4844,9 +4797,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'Tampilkan notifikasi sistem untuk peristiwa.';
-
-  @override
-  String get showSuperseded => 'Tampilkan yang digantikan';
 
   @override
   String get signedIn => 'Sudah masuk.';
@@ -5100,9 +5050,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Fakta sumber:';
-
-  @override
   String get splitDiff => 'Diff terpisah (berdampingan)';
 
   @override
@@ -5197,9 +5144,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get todayLabel => 'Hari ini';
-
-  @override
-  String get toggleTheme => 'Alihkan tema';
 
   @override
   String get topic => 'Topik';
@@ -5865,9 +5809,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Durasi';
 
   @override
-  String get pipelineStepViewConversation => 'Lihat percakapan';
-
-  @override
   String get pipelineStepError => 'Error';
 
   @override
@@ -6162,9 +6103,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Lakukan ini';
-
-  @override
-  String get pipelineAddStep => 'Tambah langkah';
 
   @override
   String get pipelineTidyUp => 'Rapikan tata letak';
@@ -6513,9 +6451,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get pipelineRunNoRepos => 'Belum ada repository di ruang kerja ini.';
 
   @override
-  String get ticketingApiKey => 'Kunci API ticketing';
-
-  @override
   String get ticketingProvider => 'Penyedia ticketing';
 
   @override
@@ -6803,9 +6738,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Agen';
-
-  @override
-  String get sidebarGroupWorkspace => 'Ruang kerja';
 
   @override
   String get notificationsTitle => 'Notifikasi';
@@ -7453,12 +7385,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get preview => 'Pratinjau';
-
-  @override
-  String get imageDiffBefore => 'Sebelum';
-
-  @override
-  String get imageDiffAfter => 'Sesudah';
 
   @override
   String get imageDiffModeTwoUp => 'Berdampingan';
@@ -8475,21 +8401,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Anggaran habis';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Jalan $run dari $max · $cost dari $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Jalan $run · $cost dari $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Tenggat $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Jeda tujuan';
 
   @override
@@ -8676,9 +8587,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Tab baru';
-
-  @override
-  String get ideReviewCode => 'Tinjau kode';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9080,6 +8988,129 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Belum ada folder';
+
+  @override
+  String get spaceFolderPin => 'Sematkan folder';
+
+  @override
+  String get spaceFolderUnpin => 'Lepas sematan folder';
+
+  @override
+  String get spaceFolderCustomize => 'Sesuaikan…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Sesuaikan folder';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Ikon';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Monogram';
+
+  @override
+  String get spaceFolderEmojiHint => 'Ketik atau tempel emoji';
+
+  @override
+  String get spaceFolderMonogramHint => 'Satu sampai tiga huruf';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Hapus ikon';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Tidak ada ikon yang cocok';
+
+  @override
+  String get spaceFolderColor => 'Warna';
+
+  @override
+  String get spaceFolderColorNeutral => 'Default';
+
+  @override
+  String get spaceFolderColorRed => 'Merah';
+
+  @override
+  String get spaceFolderColorOrange => 'Oranye';
+
+  @override
+  String get spaceFolderColorAmber => 'Kuning amber';
+
+  @override
+  String get spaceFolderColorGreen => 'Hijau';
+
+  @override
+  String get spaceFolderColorTeal => 'Teal';
+
+  @override
+  String get spaceFolderColorBlue => 'Biru';
+
+  @override
+  String get spaceFolderColorPurple => 'Ungu';
+
+  @override
+  String get spaceFolderColorPink => 'Merah muda';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Disematkan';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Dibagikan';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'Bagikan \"$name\"';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Pribadi sampai Anda membagikannya. Orang yang Anda bagikan dapat membuka ruang di dalamnya, sejauh izin akses repositori mereka mengizinkan.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Semua orang di ruang kerja ini dapat melihat folder ini';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Tambahkan orang';
+
+  @override
+  String get spaceFolderShareRole => 'Peran';
+
+  @override
+  String get sidebarMoveUp => 'Pindahkan ke atas';
+
+  @override
+  String get sidebarMoveDown => 'Pindahkan ke bawah';
+
+  @override
+  String get spaceSortTooltip => 'Urutkan ruang';
+
+  @override
+  String get spaceSortSection => 'Urutkan berdasarkan';
+
+  @override
+  String get spaceSortLastUserMessage => 'Pesan pengguna terakhir';
+
+  @override
+  String get spaceSortCreatedAt => 'Waktu dibuat';
+
+  @override
+  String get spaceSortManual => 'Manual';
+
+  @override
+  String get spaceFolderDenied => 'Anda tidak dapat mengubah folder ini.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Hanya orang yang dapat mengedit folder ini, atau membagikan ruang, yang dapat mengeluarkannya.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Memindahkan ruang ini akan mengubah siapa yang dapat membacanya. Hanya orang yang dapat membagikan ruang yang dapat melakukannya.';
+
+  @override
+  String get spaceFolderActionFailed => 'Tidak dapat memperbarui folder.';
 
   @override
   String get ideSourceControl => 'Kontrol sumber';
@@ -9627,10 +9658,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Profil';
-
-  @override
-  String get profileSectionDescription =>
-      'Bagaimana Anda tampil bagi tim dan kepenulisan commit git di ruang kerja ini. Bidang kosong mewarisi nama dan email akun.';
 
   @override
   String get displayNameLabel => 'Nama tampilan';
@@ -10694,11 +10721,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get sourceControl => 'Kontrol sumber';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Perbaiki: $location';
-  }
-
-  @override
   String get openInEditor => 'Buka di editor';
 
   @override
@@ -10749,9 +10771,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get treeLabel => 'Pohon';
-
-  @override
-  String get toggleFileTree => 'Tampilkan atau sembunyikan pohon file';
 
   @override
   String get diffViewSettings => 'Pengaturan tampilan diff';
@@ -12234,9 +12253,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatStepInstallHint => 'Install app → salin bot user OAuth token.';
 
   @override
-  String get aboutTitle => 'Tentang';
-
-  @override
   String get aboutAppVersion => 'Versi aplikasi';
 
   @override
@@ -12640,10 +12656,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed =>
-      'Tidak dapat menjangkau server itu untuk single sign-on';
-
-  @override
   String get ssoOpensBrowser => 'Membuka browser untuk menyelesaikan masuk';
 
   @override
@@ -12761,12 +12773,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'Perbaiki $count temuan';
+    return 'Kirim $count temuan ke agen';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'Perbaiki $count yang dipilih';
+    return 'Kirim $count yang dipilih ke agen';
   }
 
   @override
@@ -12793,17 +12805,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get selectAgents => 'Pilih agen';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count agen',
-      one: '1 agen',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Percakapan baru';
@@ -12859,11 +12860,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Balasan terakhir $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Masuk dengan $provider';
   }
 
   @override
@@ -13175,10 +13171,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get ssoRoleMapEmpty =>
       'Tidak ada pemetaan — semua orang mendapat peran default.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Selisih jam, masuk yang dimulai IdP, kebijakan tanda tangan';
 
   @override
   String get ssoClockSkewShortLabel => 'Selisih jam';
@@ -13964,9 +13956,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get spaceActions => 'Tindakan ruang';
-
-  @override
-  String get conversationActions => 'Tindakan percakapan';
 
   @override
   String get editSpaceRepos => 'Edit repositori';
@@ -14922,9 +14911,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get stackPublish => 'Terbitkan tumpukan';
 
   @override
-  String get stackCurrentPart => 'Saat ini';
-
-  @override
   String get stackSwitchDirty =>
       'Commit atau buang perubahan sebelum berpindah bagian';
 
@@ -14936,9 +14922,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get stackPublished => 'Tumpukan diterbitkan sebagai draf';
-
-  @override
-  String get stackOpenPullRequest => 'Buka pull request';
 
   @override
   String get stackSection => 'Tumpukan';
@@ -15375,12 +15358,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'Nonaktifkan evaluasi pembaruan';
-
-  @override
-  String get skillEvalEnableUpdates => 'Aktifkan evaluasi pembaruan';
-
-  @override
   String get skillEvalExport => 'Salin JSON yang disamarkan';
 
   @override
@@ -15808,16 +15785,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => 'Beberapa pemeriksaan gagal di server';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Endpoint: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Layanan: $names';
-  }
 
   @override
   String get environmentCopied => 'Disalin';
@@ -16736,9 +16703,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Keluar dari Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20700,9 +20664,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get raiseCapConfirm => 'Naikkan batas';
 
   @override
-  String get goalsBackToList => 'Semua tujuan';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Dikerjakan oleh $agent';
   }
@@ -20853,28 +20814,6 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Tujuan ini tidak ada, atau ada di space yang tidak dapat Anda buka.';
-
-  @override
-  String get goalsTitle => 'Tujuan';
-
-  @override
-  String get goalsSubtitle =>
-      'Pekerjaan yang terus dikerjakan agen sampai arti selesai terpenuhi.';
-
-  @override
-  String get goalsEmpty => 'Belum ada tujuan';
-
-  @override
-  String get goalsEmptyHint => 'Mulai satu dengan /goal di sebuah percakapan.';
-
-  @override
-  String get goalsGroupReview => 'Menunggu tinjauan';
-
-  @override
-  String get goalsGroupOpen => 'Terbuka';
-
-  @override
-  String get goalsGroupEnded => 'Berakhir';
 
   @override
   String get scheduleStatusActive => 'Aktif';
@@ -21256,9 +21195,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get scheduleSectionHistory => 'Pengingat dan run terbaru';
 
   @override
-  String get scheduleNoRuns => 'Belum ada run.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21548,9 +21484,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Tujuan';
-
-  @override
-  String get improvementRecordCrumb => 'Usulan';
 
   @override
   String get goalNodeNeedsAgent => 'Pilih agen yang mengerjakan tujuan.';
@@ -22087,15 +22020,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get documentsPinned => 'Disematkan';
 
   @override
-  String get documentsKindText => 'Teks';
-
-  @override
-  String get documentsKindCanvas => 'Kanvas';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22125,9 +22049,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22143,7 +22064,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get documentShare => 'Bagikan';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Bagikan…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22625,9 +22546,6 @@ class AppLocalizationsId extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22828,4 +22746,150 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Balas';
+
+  @override
+  String get settingsUserGeneral => 'Umum';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Feed berita Anda dan tempat tautan dari luar Control Center dibuka.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Fitur yang bisa dicoba sebelum selesai. Setiap fitur menjelaskan apa yang terjadi pada pekerjaan Anda saat fitur itu dimatikan.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Belum ada yang bisa dicoba';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Fitur yang masih diuji akan muncul di sini dengan sakelarnya sendiri. Semua yang ada di versi ini sudah aktif untuk semua orang.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Pemeliharaan';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Diagnostik dan privasi, cadangan, serta build yang dijalankan server ini.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count diubah';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'Pulihkan default perangkat';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Pulihkan default perangkat?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'Pulihkan default';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Semua pengaturan di sini sudah berada di nilai default.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandboxing kembali aktif dengan backend yang dipilih otomatis, komputer tetap terjaga saat agen berjalan, dan logging dimatikan. Pelaporan crash dan berbagi diff tetap sesuai pengaturan Anda. Hanya perangkat ini yang berubah.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Ikon tray kembali ditampilkan, menutup jendela membuat aplikasi tetap berjalan, dan peluncuran saat login membuka jendela. Apakah aplikasi terbuka saat login tidak berubah. Hanya perangkat ini yang berubah.';
+
+  @override
+  String get settingsDesktopAppOnly => 'Tersedia di aplikasi desktop.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Pasang libmpv di komputer ini lalu mulai ulang aplikasi untuk memilih tempat suara diputar.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Browser menjalankan versi yang disajikan situs ini, jadi pembaruan datang saat situs diperbarui.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Pemblokiran konten bekerja di pembaca bawaan aplikasi desktop.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Aktifkan pemblokiran iklan dan pelacak untuk menggunakan daftar filter.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Aktifkan pemblokiran iklan dan pelacak untuk memilih situs tepercaya.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Aktifkan notifikasi untuk memilih suara.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Aktifkan notifikasi untuk mengatur kapan notifikasi datang.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Aktifkan notifikasi untuk memilih peristiwa yang memberi tahu Anda.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted dari $total dibisukan';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Jam';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Mulai dan selesai, dalam format 24 jam.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Hanya admin workspace yang bisa mengundang anggota.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Tambahkan akun kedua untuk mengatur rotasi.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count dari $total aktif';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Aktifkan sandboxing untuk memilih backend.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request siap ditinjau';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Dua agen selesai dengan perubahannya dan semua pemeriksaan lolos.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Menunggu satu peninjau';
+
+  @override
+  String get settingsSearchHint => 'Cari pengaturan';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Tidak ada pengaturan yang cocok dengan “$query”.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Hapus pencarian';
 }

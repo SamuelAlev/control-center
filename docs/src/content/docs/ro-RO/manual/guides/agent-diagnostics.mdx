@@ -2,7 +2,7 @@
 title: Diagnostichează un agent
 description: Parcurge jurnalul de rulare, verificarea adaptorului, starea serverului și diagnosticările gazdei atunci când un agent nu mai produce rulări.
 slug: ro-RO/manual/ghiduri-practice/diagnosticare-agent
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Acest ghid îți arată cum să afli de ce un agent nu produce rulări.
@@ -58,13 +58,15 @@ Două lucruri care merită știute când o modificare „merge în teste, dar nu
 
 ## 4. Verifică gazda
 
-**Setări → Server → Diagnosticări și confidențialitate** (`/settings/server/diagnostics`) este pagina la nivel de gazdă. Conține:
+**Setări → Server → Întreținere** se deschide pe **Diagnosticări și confidențialitate** (`/settings/server/maintenance?section=diagnostics`), partea la nivel de gazdă a paginii. Conține:
 
-- **Sandboxing** — comutatorul principal, backendul detectat și un indiciu de instalare. Doar backendul detectat vine de la server; vezi atenționarea de mai jos. Nu există niciun control de resetare.
+- **Sandboxing** — comutatorul principal, backendul detectat și un indiciu de instalare. Doar backendul detectat vine de la server; vezi atenționarea de mai jos.
 - **Căutare semantică** — ciclul de viață al modelului de embedding de pe dispozitiv: instalat, în curs de descărcare cu un procent, neinstalat sau o eroare de instalare. Până când este instalat, memoria și căutarea în cod rămân doar pe cuvinte-cheie.
 - **Comportament sistem** — menține computerul treaz cât timp rulează agenții.
 - **Nivel jurnal** — ridică-l înainte de a reproduce o defecțiune.
 - **Confidențialitate** — dacă conținutul brut al diff-urilor poate fi transmis modelului agentului și dacă se trimit rapoarte de eroare.
+
+**Restabilește setările implicite ale dispozitivului**, lângă titlu, readuce ce stochează acest dispozitiv pentru această parte a paginii: sandboxing activat cu backendul ales automat, ținerea computerului treaz pornită, jurnalizarea oprită. Cele două comutatoare de confidențialitate rămân așa cum le-ai setat, iar butonul este dezactivat cât timp nimic nu diferă de valorile implicite.
 
 :::caution[Această secțiune raportează gazda, iar controalele ei sunt pe client]
 Detectarea și aplicarea sunt în acord: acolo unde detectorul raportează un backend nativ, rulările agenților de pe acea gazdă sunt într-adevăr înfășurate în el. Dar detectorul este singurul lucru activ din această secțiune. Comutatorul principal și selectorul de backend sunt preferințe stocate pe dispozitivul tău, iar serverul nu citește niciuna dintre ele — comutatorul propriu al serverului este `--sandbox` (`on` implicit, `off` pentru a renunța).
@@ -86,7 +88,7 @@ Citește ce au afișat git sau agentul. `Control Center policy: …` înseamnă 
 
 ### Căutarea semantică nu returnează nimic util
 
-Verifică **Setări → Server → Diagnosticări și confidențialitate → Căutare semantică**. Până când modelul de embedding este instalat, căutarea este doar pe cuvinte-cheie. Rândurile scrise înainte de instalarea modelului nu sunt niciodată completate retroactiv, așa că rămân doar pe cuvinte-cheie chiar și după aceea.
+Verifică **Setări → Server → Întreținere → Căutare semantică**. Până când modelul de embedding este instalat, căutarea este doar pe cuvinte-cheie. Rândurile scrise înainte de instalarea modelului nu sunt niciodată completate retroactiv, așa că rămân doar pe cuvinte-cheie chiar și după aceea.
 
 ### Serverul nu pornește deloc
 

@@ -24,7 +24,7 @@ class RpcProcessDetectionPort implements ProcessDetectionPort {
     try {
       final data = await _client.call('process.detect', const {});
       return ((data['processes'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => e.cast<String, dynamic>())
           .map(
             (w) => ActiveProcessInfo(

@@ -180,6 +180,11 @@ class OfflineQueueController extends Notifier<int> {
   /// no duplicates (server write-ledger dedupe). Concurrent calls (the
   /// reconnect listener, the build-time microtask) are serialized by the queue.
   Future<void> drainNow() async {
+    // The build-time microtask can run after a fast dispose (a server switch
+    // retires the session container).
+    if (!ref.mounted) {
+      return;
+    }
     final queue = ref.read(offlineMutationQueueProvider);
     final client = ref.read(rpcClientProvider);
     try {
@@ -191,6 +196,9 @@ class OfflineQueueController extends Notifier<int> {
       // The queue itself never throws for a per-entry failure; anything here is
       // a drain-level fault worth a line rather than a silent stall.
       AppLog.e('OfflineQueue', 'drain failed', e, st);
+    }
+    if (!ref.mounted) {
+      return;
     }
     state = queue.length;
   }

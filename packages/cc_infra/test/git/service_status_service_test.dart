@@ -30,9 +30,9 @@ void main() {
     test('returns the parsed summary map verbatim', () async {
       final svc = ServiceStatusService(clientWithBody(sampleSummary));
       final json = await svc.fetchSummaryJson();
-      expect(json['status'], isA<Map>());
+      expect(json['status'], isA<Map<Object?, Object?>>());
       expect((json['status'] as Map)['indicator'], 'minor');
-      expect(json['components'], isA<List>());
+      expect(json['components'], isA<List<Object?>>());
     });
 
     test('returns an empty map when the response body is empty', () async {

@@ -2,7 +2,7 @@
 title: Mapa de rutas
 description: Todas las rutas que registra Control Center, con su pantalla y sus parámetros de consulta.
 slug: es-MX/manual/referencia/mapa-de-rutas
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Shell de la aplicación
@@ -81,8 +81,8 @@ Las rutas de ajustes se dividen por **ámbito** — `you/`, `workspace/`, `serve
 | `/settings/you/commits`       | Quién aparece como autor en los commits del trabajo que inicias, y tu clave de firma de commits |
 | `/settings/you/desktop`       | Solo la app de escritorio: el icono de la bandeja, cerrar la ventana y abrir al iniciar sesión |
 | `/settings/you/devices`       | Teléfonos emparejados y control remoto                                     |
-| `/settings/you/newsfeed`      | Administración del feed: fuentes, actualización, estado de lectura         |
-| `/settings/you/links`         | Dónde se abren los enlaces desde fuera de Control Center                   |
+| `/settings/you/general`       | Dos apartados, cada uno bajo su propio encabezado. `?section=newsfeed`: fuentes, cómo se abren los artículos, bloqueo de contenido. `?section=links`: dónde se abren los enlaces desde fuera de Control Center |
+| `/settings/you/labs`          | Funciones que puedes probar antes de que estén terminadas. Vacío cuando la versión no tiene ninguna |
 
 ### Espacio de trabajo
 
@@ -116,13 +116,15 @@ Las rutas de ajustes se dividen por **ámbito** — `you/`, `workspace/`, `serve
 | `/settings/server/voice`       | Modelos de voz y reuniones (ASR, diarización)                                         |
 | `/settings/server/rigs`        | Rigs: qué puede arrancar este host, imágenes base, imágenes personalizadas, máquinas en ejecución |
 | `/settings/server/sandbox`     | Permisos de ejecución en el sandbox: programas que los agentes pueden ejecutar desde su copia de trabajo de tus repositorios |
-| `/settings/server/diagnostics` | Diagnóstico y privacidad: sandbox, indexación, registro, informes de fallas |
 | `/settings/server/people`      | Personas en este servidor y si cada dirección está confirmada (solo el propietario del servidor)       |
 | `/settings/server/audit`       | Registro de auditoría: el del servidor y el de los espacios de trabajo que administras                            |
-| `/settings/server/backup`      | Copia de seguridad y restauración: instantáneas de la instalación, exportación por espacio de trabajo, importación y eliminación |
-| `/settings/server/about`       | Acerca de y actualizaciones                                                           |
+| `/settings/server/maintenance` | Tres apartados, cada uno bajo su propio encabezado. `?section=diagnostics`: aislamiento, embeddings, registro y reporte de fallos. `?section=backup`: instantáneas de la instalación, exportación por espacio de trabajo, importación y eliminación. `?section=about`: la versión y sus actualizaciones |
 
-`kSettingsNav`, en `lib/features/settings/settings_nav.dart`, es la única fuente de verdad de esta lista. `settings_nav_test.dart` fija ids únicos, rutas únicas, el orden J/K aplanado y los tres ámbitos. No recorre todas las `GoRoute` registradas.
+Una página con varios apartados se abre en uno de ellos con `?section=<id>`; sin él, la página se abre en su parte superior. La paleta de comandos muestra cada apartado con su propio nombre, así que **Copia de seguridad y restauración** o **Fuente de noticias** siguen encontrando su lugar.
+
+El campo de búsqueda de la parte superior de la barra lateral de ajustes (presiona `/`) encuentra una página por su nombre, por uno de sus apartados o por una tarjeta o fila de ella: escribir el nombre de un modelo de voz muestra **Modelos de voz y reuniones**.
+
+`kSettingsNav` en `lib/features/settings/settings_nav.dart` es la única fuente de verdad de esta lista, incluidos los apartados de cada página. `settings_nav_test.dart` fija ids únicos, rutas únicas, el orden J/K aplanado, los tres ámbitos y los enlaces de los apartados. No recorre todas las `GoRoute` registradas.
 
 ## Configuración de rutas
 

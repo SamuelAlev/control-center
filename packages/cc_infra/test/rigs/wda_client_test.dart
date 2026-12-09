@@ -102,7 +102,7 @@ void main() {
     expect(screen.size.width, 390);
     expect(screen.size.height, 844);
     expect(screen.scale, 3);
-    expect(await client.source(), isA<Map>());
+    expect(await client.source(), isA<Map<Object?, Object?>>());
     expect(await client.screenshot(), [1, 2, 3, 4]);
     expect(
       requests.map((entry) => entry.path),

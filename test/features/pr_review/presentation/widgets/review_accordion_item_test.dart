@@ -46,7 +46,7 @@ class _ReviewWorkspaceId extends ActiveWorkspaceIdNotifier {
   String? build() => 'ws';
 }
 
-Widget _buildTestApp(Widget child) {
+Widget _buildTestApp(Widget child, {List<Message> spaceMessages = const []}) {
   return ProviderScope(
     overrides: [
       activeWorkspaceIdProvider.overrideWith(_ReviewWorkspaceId.new),
@@ -55,7 +55,7 @@ Widget _buildTestApp(Widget child) {
         (ref) => const Stream<List<Workspace>>.empty(),
       ),
       spaceWideMessagesProvider.overrideWith(
-        (ref, spaceId) => Stream.value([]),
+        (ref, spaceId) => Stream.value(spaceMessages),
       ),
     ],
     child: MaterialApp(
@@ -94,6 +94,46 @@ ReviewAccordionItem _buildWidget({
 }
 
 void main() {
+  testWidgets('confirmers read as agents, never as ids, and the system note '
+      'that restates them is not discussion', (tester) async {
+    const confirmer = 'e39a5005-0861-4495-8879-3c52058d84fe';
+    Message linked(String id, String content, {required bool system}) =>
+        Message(
+          id: id,
+          spaceId: 'ch-1',
+          conversationId: 'ch-1',
+          senderId: system ? 'system' : 'agent-2',
+          senderType: system ? SenderType.system : SenderType.agent,
+          content: content,
+          messageType: system ? MessageType.system : MessageType.text,
+          metadata: const {'reviewNodeId': 'msg-1'},
+          createdAt: DateTime(2024, 1, 2),
+        );
+    await tester.pumpWidget(
+      _buildTestApp(
+        SingleChildScrollView(
+          child: _buildWidget(
+            payload: testPayload.copyWith(confirmedBy: const [confirmer]),
+          ),
+        ),
+        spaceMessages: [
+          linked(
+            'note',
+            '✅ Agent `$confirmer` confirmed this finding.',
+            system: true,
+          ),
+          linked('reply', 'Same failure on the retry path.', system: false),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirmed by'), findsOneWidget);
+    expect(find.text('Unknown agent'), findsOneWidget);
+    expect(find.textContaining(confirmer), findsNothing);
+    expect(find.text('Same failure on the retry path.'), findsOneWidget);
+  });
+
   testWidgets('finding reply survives remount and stays with its finding', (
     tester,
   ) async {
@@ -314,37 +354,39 @@ void main() {
     expect(decoration.color!.a, 1.0);
   });
 
-  testWidgets('multi-line finding strips duplicate headline and shows fixSuggestion', (
-    tester,
-  ) async {
-    const payload = ReviewNodePayload(
-      kind: ReviewNodeKind.bug,
-      priority: ReviewNodePriority.p1,
-      confidence: 0.85,
-      anchor: ReviewNodeAnchor(filePath: 'lib/foo.dart', lineNumber: 12),
-      status: ReviewNodeStatus.open,
-      fixSuggestion: 'if (user == null) return;',
-    );
-    final message = Message(
-      id: 'msg-multi',
-      spaceId: 'ch-1',
-      conversationId: 'ch-1',
-      senderId: 'agent-1',
-      senderType: SenderType.agent,
-      content: '**Guard null user**\n\nDereferencing `user` panics when signed out.',
-      messageType: MessageType.reviewNode,
-      metadata: const {},
-      createdAt: DateTime(2024, 1, 1),
-    );
-    await tester.pumpWidget(
-      _buildTestApp(_buildWidget(payload: payload, message: message)),
-    );
-    await tester.pump();
+  testWidgets(
+    'multi-line finding strips duplicate headline and shows fixSuggestion',
+    (tester) async {
+      const payload = ReviewNodePayload(
+        kind: ReviewNodeKind.bug,
+        priority: ReviewNodePriority.p1,
+        confidence: 0.85,
+        anchor: ReviewNodeAnchor(filePath: 'lib/foo.dart', lineNumber: 12),
+        status: ReviewNodeStatus.open,
+        fixSuggestion: 'if (user == null) return;',
+      );
+      final message = Message(
+        id: 'msg-multi',
+        spaceId: 'ch-1',
+        conversationId: 'ch-1',
+        senderId: 'agent-1',
+        senderType: SenderType.agent,
+        content:
+            '**Guard null user**\n\nDereferencing `user` panics when signed out.',
+        messageType: MessageType.reviewNode,
+        metadata: const {},
+        createdAt: DateTime(2024, 1, 1),
+      );
+      await tester.pumpWidget(
+        _buildTestApp(_buildWidget(payload: payload, message: message)),
+      );
+      await tester.pump();
 
-    // Appears only once in the pinned header, not duplicated inside body markdown.
-    expect(find.text('Guard null user'), findsOneWidget);
-    expect(find.text('Suggested change'), findsOneWidget);
-  });
+      // Appears only once in the pinned header, not duplicated inside body markdown.
+      expect(find.text('Guard null user'), findsOneWidget);
+      expect(find.text('Suggested change'), findsOneWidget);
+    },
+  );
 
   testWidgets('renders cleanly under RTL', (tester) async {
     await tester.pumpWidget(

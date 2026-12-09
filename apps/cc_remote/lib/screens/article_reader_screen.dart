@@ -1,6 +1,7 @@
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_remote/app_icons.dart';
+import 'package:cc_remote/debug_log.dart';
 import 'package:cc_remote/external_link.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
@@ -68,7 +69,10 @@ class _ArticleReaderScreenState extends ConsumerState<ArticleReaderScreen> {
   Future<void> _markRead() async {
     try {
       await _repo()?.setRead(widget.articleId, read: true);
-    } catch (_) {}
+    } catch (e, s) {
+      // Best-effort: the article stays readable; the host re-marks it later.
+      rlog('newsfeed', 'mark read failed', error: e, stack: s);
+    }
   }
 
   Future<void> _toggleSaved(ArticleDto article) async {
@@ -78,7 +82,10 @@ class _ArticleReaderScreenState extends ConsumerState<ArticleReaderScreen> {
     }
     try {
       await repo.setSaved(article.id, saved: !article.isSaved);
-    } catch (_) {}
+    } catch (e, s) {
+      // The live article list keeps showing the saved state the host has.
+      rlog('newsfeed', 'save toggle failed', error: e, stack: s);
+    }
   }
 
   Widget _readerHeader(DesignSystemTokens t, ArticleDto? article) {

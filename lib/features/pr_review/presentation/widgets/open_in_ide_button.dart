@@ -130,7 +130,13 @@ class _OpenInIdeButtonState extends ConsumerState<OpenInIdeButton> {
       Offset(box.size.width, box.size.height),
       ancestor: overlay,
     );
-    final left = (bottomRight.dx - _menuWidth).clamp(
+    // The menu hangs from the button's end edge: flush with its right side in
+    // LTR, its left side in RTL. These are overlay (viewport) coordinates.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final anchorX = rtl
+        ? bottomRight.dx - box.size.width
+        : bottomRight.dx - _menuWidth;
+    final left = anchorX.clamp(
       0.0,
       (overlay.size.width - _menuWidth).clamp(0.0, double.infinity),
     );
@@ -225,9 +231,9 @@ class _OpenInIdeButtonState extends ConsumerState<OpenInIdeButton> {
               onTap: () => unawaited(_open(effective)),
               tooltip: l10n.openInIde(effective.displayName),
               semanticLabel: l10n.openInIde(effective.displayName),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(1),
-                bottomLeft: Radius.circular(1),
+              borderRadius: const BorderRadiusDirectional.only(
+                topStart: Radius.circular(1),
+                bottomStart: Radius.circular(1),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 9),
@@ -255,9 +261,9 @@ class _OpenInIdeButtonState extends ConsumerState<OpenInIdeButton> {
             _HoverSegment(
               onTap: _toggleMenu,
               semanticLabel: l10n.openInEditorPrompt,
-              borderRadius: const BorderRadius.only(
-                topRight: Radius.circular(1),
-                bottomRight: Radius.circular(1),
+              borderRadius: const BorderRadiusDirectional.only(
+                topEnd: Radius.circular(1),
+                bottomEnd: Radius.circular(1),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -487,7 +493,7 @@ class _HoverSegment extends StatelessWidget {
   });
 
   final VoidCallback onTap;
-  final BorderRadius borderRadius;
+  final BorderRadiusDirectional borderRadius;
   final Widget child;
   final String semanticLabel;
   final String? tooltip;
@@ -495,6 +501,7 @@ class _HoverSegment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designSystem!;
+    final borderRadius = this.borderRadius.resolve(Directionality.of(context));
     Widget content = CcTappable(
       onPressed: onTap,
       semanticLabel: semanticLabel,

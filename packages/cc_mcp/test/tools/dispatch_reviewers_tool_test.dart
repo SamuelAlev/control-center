@@ -30,7 +30,7 @@ class _FakeDispatchReviewersPort implements DispatchReviewersPort {
         concurrency: concurrency,
       ),
     );
-    return _nextResult ?? {'dispatched': [], 'unmatched': []};
+    return _nextResult ?? {'dispatched': <Object?>[], 'unmatched': <Object?>[]};
   }
 }
 
@@ -159,7 +159,7 @@ void main() {
       test('rejects non-string workspace_id', () async {
         final result = await tool.call({
           'space_id': 'ch-1',
-          'workspace_id': [],
+          'workspace_id': <Object?>[],
           'reviewers': [
             {'role': 'security'},
           ],
@@ -211,7 +211,10 @@ void main() {
       });
 
       test('accepts integer concurrency', () async {
-        service.stubResult({'dispatched': [], 'unmatched': []});
+        service.stubResult({
+          'dispatched': <Object?>[],
+          'unmatched': <Object?>[],
+        });
         final result = await tool.call({
           'space_id': 'ch-1',
           'workspace_id': 'ws-1',
@@ -227,7 +230,10 @@ void main() {
 
     group('success', () {
       test('forwards arguments to service with all fields', () async {
-        service.stubResult({'dispatched': [], 'unmatched': []});
+        service.stubResult({
+          'dispatched': <Object?>[],
+          'unmatched': <Object?>[],
+        });
         final reviewers = [
           {'role': 'security', 'scope': 'lib/auth/**'},
           {'role': 'frontend', 'prompt_override': 'Check for a11y'},
@@ -252,7 +258,10 @@ void main() {
       });
 
       test('filters out non-Map entries from reviewers list', () async {
-        service.stubResult({'dispatched': [], 'unmatched': []});
+        service.stubResult({
+          'dispatched': <Object?>[],
+          'unmatched': <Object?>[],
+        });
         await tool.call({
           'space_id': 'ch-1',
           'workspace_id': 'ws-1',
@@ -272,7 +281,10 @@ void main() {
       });
 
       test('omits concurrency when not provided', () async {
-        service.stubResult({'dispatched': [], 'unmatched': []});
+        service.stubResult({
+          'dispatched': <Object?>[],
+          'unmatched': <Object?>[],
+        });
         await tool.call({
           'space_id': 'ch-1',
           'workspace_id': 'ws-1',
@@ -339,7 +351,7 @@ void main() {
 
       test('next_step reports unmatched roles', () async {
         service.stubResult({
-          'dispatched': [],
+          'dispatched': <Object?>[],
           'unmatched': [
             {'role': 'rust-expert'},
           ],

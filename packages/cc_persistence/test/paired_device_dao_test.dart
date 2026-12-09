@@ -72,30 +72,6 @@ void main() {
     });
   });
 
-  group('PairedDeviceDao status filtering', () {
-    test('watchActive returns only active devices', () async {
-      await insertDevice('d-active', status: PairedDeviceStatus.active);
-      await insertDevice(
-        'd-pending',
-        status: PairedDeviceStatus.pendingConfirm,
-      );
-      await insertDevice('d-revoked', status: PairedDeviceStatus.revoked);
-      final active = await db.pairedDeviceDao.watchActive().first;
-      expect(active.map((d) => d.id), ['d-active']);
-    });
-
-    test('watchConnectable returns active + pending devices', () async {
-      await insertDevice('d-active', status: PairedDeviceStatus.active);
-      await insertDevice(
-        'd-pending',
-        status: PairedDeviceStatus.pendingConfirm,
-      );
-      await insertDevice('d-revoked', status: PairedDeviceStatus.revoked);
-      final connectable = await db.pairedDeviceDao.watchConnectable().first;
-      expect(connectable.map((d) => d.id).toSet(), {'d-active', 'd-pending'});
-    });
-  });
-
   group('PairedDeviceDao mutations', () {
     test('upsert replaces on conflict', () async {
       await insertDevice('d-1');
@@ -128,27 +104,6 @@ void main() {
       final device = await db.pairedDeviceDao.getById('d-1');
       expect(device?.status, PairedDeviceStatus.active);
       expect(device?.expiresAt, expires);
-    });
-
-    test(
-      'requireReapproval drops to pendingConfirm with a fresh expiry',
-      () async {
-        await insertDevice('d-1', status: PairedDeviceStatus.active);
-        final expires = DateTime(2026, 12, 31);
-        await db.pairedDeviceDao.requireReapproval('d-1', expiresAt: expires);
-        final device = await db.pairedDeviceDao.getById('d-1');
-        expect(device?.status, PairedDeviceStatus.pendingConfirm);
-        expect(device?.expiresAt, expires);
-      },
-    );
-
-    test('setRemoteFingerprint pins the fingerprint (TOFU)', () async {
-      await insertDevice('d-1');
-      await db.pairedDeviceDao.setRemoteFingerprint('d-1', 'abc123');
-      expect(
-        (await db.pairedDeviceDao.getById('d-1'))?.remoteFingerprint,
-        'abc123',
-      );
     });
 
     test('markSeen records the connect timestamp', () async {

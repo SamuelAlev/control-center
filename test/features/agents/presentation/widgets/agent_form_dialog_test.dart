@@ -1,12 +1,20 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
+import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/features/settings/domain/entities/acp_model.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
+import 'package:control_center/di/demo_providers.dart';
+import 'package:control_center/di/providers.dart'
+    show agentRepositoryProvider, workspaceFilesystemPortProvider;
 import 'package:control_center/features/agents/presentation/widgets/agent_effort_slider.dart';
 import 'package:control_center/features/agents/presentation/widgets/agent_form_dialog.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/presentation/widgets/model_picker_field.dart';
 import 'package:control_center/features/settings/providers/model_browser_providers.dart';
 import 'package:control_center/features/settings/providers/settings_providers.dart';
@@ -14,6 +22,7 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -85,9 +94,11 @@ Widget _wrapAgentForm({
   String? workspaceId,
   List<DetectedAdapter> adapters = const [],
   List<AcpModel>? models,
+  List<Override> extraOverrides = const [],
 }) {
   return ProviderScope(
     overrides: [
+      ...extraOverrides,
       if (models != null) ...[
         adapterModelsProvider.overrideWith((ref, adapterId) async => models),
         // The model browser reads the same catalog through its grouped shape.
@@ -138,6 +149,18 @@ Widget _wrapAgentForm({
 }
 
 late AppPreferences prefs;
+
+/// Opens the runtime group's Advanced row, where the context window and the
+/// silence timeout live.
+Future<void> _openAdvanced(WidgetTester tester) async {
+  final advanced = find.text('Advanced');
+  await tester.ensureVisible(advanced);
+  await tester.pump();
+  await tester.tap(advanced);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   setUp(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -462,6 +485,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      await _openAdvanced(tester);
       expect(find.text('Context window size'), findsOneWidget);
     });
 
@@ -693,6 +717,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      await _openAdvanced(tester);
       expect(find.text('200k'), findsOneWidget);
       expect(find.text('500k'), findsOneWidget);
       expect(find.text('1M'), findsOneWidget);
@@ -813,6 +838,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      await _openAdvanced(tester);
       expect(find.text('Context window size'), findsOneWidget);
     });
   });
@@ -946,7 +972,9 @@ void main() {
       expect(find.text('Persona'), findsOneWidget);
       expect(find.text('Strict identity check'), findsOneWidget);
       expect(find.text('Reasoning effort'), findsNothing); // model-gated
-      expect(find.text('Context window size'), findsOneWidget);
+      // The context window waits behind the runtime group's Advanced.
+      expect(find.text('Advanced'), findsOneWidget);
+      expect(find.text('Context window size'), findsNothing);
     });
   });
 
@@ -1085,6 +1113,8 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
 
+        await _openAdvanced(tester);
+
         // Selecting a model from the browser refreshes the context size to
         // the model's window.
         await tester.tap(find.byType(ModelPickerField));
@@ -1124,10 +1154,174 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      await _openAdvanced(tester);
       expect(find.text('Context window size'), findsOneWidget);
       expect(find.text('200k'), findsOneWidget);
       expect(find.text('500k'), findsOneWidget);
       expect(find.text('1M'), findsOneWidget);
     });
   });
+
+  group('AgentSettingsForm advanced runtime', () {
+    Future<void> pumpForm(WidgetTester tester, Widget form) async {
+      tester.view.physicalSize = const Size(800, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(form);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    testWidgets('keeps the context window and silence timeout closed', (
+      tester,
+    ) async {
+      await pumpForm(tester, _wrapAgentForm(agent: _testAgent()));
+
+      expect(find.text('Advanced'), findsOneWidget);
+      expect(find.text('Changed'), findsNothing);
+      expect(find.text('Context window size').hitTestable(), findsNothing);
+      expect(
+        find.text('Silence timeout (minutes)').hitTestable(),
+        findsNothing,
+      );
+
+      await _openAdvanced(tester);
+      expect(find.text('Context window size').hitTestable(), findsOneWidget);
+      expect(
+        find.text('Silence timeout (minutes)').hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('badges a custom context window and a silence timeout', (
+      tester,
+    ) async {
+      await pumpForm(
+        tester,
+        _wrapAgentForm(
+          agent: _testAgent(
+            contextSize: 64000,
+          ).copyWith(silenceTimeoutMinutes: 30),
+        ),
+      );
+
+      expect(find.text('2 changed'), findsOneWidget);
+      expect(find.text('Context window size').hitTestable(), findsNothing);
+    });
+
+    testWidgets("the model's own context window is not a change", (
+      tester,
+    ) async {
+      await pumpForm(
+        tester,
+        _wrapAgentForm(
+          agent: _testAgent(
+            adapterId: 'harness',
+            modelId: 'zai/glm-5',
+            contextSize: 200000,
+          ),
+          adapters: [_testDetectedAdapter('cc-harness', 'harness', '/bin/cc')],
+          models: const [
+            AcpModel(id: 'zai/glm-5', name: 'GLM 5', contextWindow: 200000),
+          ],
+        ),
+      );
+
+      expect(find.text('Advanced'), findsOneWidget);
+      expect(find.text('Changed'), findsNothing);
+    });
+
+    testWidgets('typing a silence timeout badges the closed row', (
+      tester,
+    ) async {
+      await pumpForm(tester, _wrapAgentForm(agent: _testAgent()));
+      await _openAdvanced(tester);
+      await tester.enterText(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Silence timeout (minutes)'),
+            matching: find.byType(SettingsField),
+          ),
+          matching: find.byType(EditableText),
+        ),
+        '15',
+      );
+      await tester.pump();
+      expect(find.text('Changed'), findsOneWidget);
+    });
+  });
+
+  group('AgentSettingsForm save', () {
+    testWidgets('a save still writes the agent row when the form closes '
+        'mid-save', (tester) async {
+      final skillLinks = Completer<void>();
+      final files = _GatedFilesystem(skillLinks.future);
+      final repository = _RecordingAgentRepository();
+      await tester.pumpWidget(
+        _wrapAgentForm(
+          agent: _testAgent(),
+          workspaceId: 'ws-1',
+          extraOverrides: [
+            isDemoServerProvider.overrideWithValue(false),
+            workspaceFilesystemPortProvider.overrideWithValue(files),
+            agentRepositoryProvider.overrideWithValue(repository),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(CcTextField).first, 'lead-dev');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save changes'));
+      await tester.pump();
+      expect(files.wrote, isTrue);
+
+      // The form goes away while the host still links the skills.
+      await tester.pumpWidget(const SizedBox.shrink());
+      skillLinks.complete();
+      await tester.pump();
+
+      expect(repository.upserted.single.name, 'lead-dev');
+    });
+  });
+}
+
+class _GatedFilesystem extends Fake implements WorkspaceFilesystemPort {
+  _GatedFilesystem(this._skillLinks);
+
+  final Future<void> _skillLinks;
+  bool wrote = false;
+
+  @override
+  Future<String> agentFilePath(String workspaceId, String agentSlug) async =>
+      '/tmp/$agentSlug/AGENT.md';
+
+  @override
+  Future<void> writeAgentFile(
+    String workspaceId,
+    String agentSlug,
+    String content,
+  ) async {
+    wrote = true;
+  }
+
+  @override
+  Future<void> deleteAgentDir(String workspaceId, String agentSlug) async {}
+
+  @override
+  Future<void> syncAgentSkillLinks(
+    String workspaceId,
+    String agentSlug,
+    List<String> skillSlugs,
+  ) => _skillLinks;
+}
+
+class _RecordingAgentRepository extends Fake implements AgentRepository {
+  final upserted = <Agent>[];
+
+  @override
+  Future<void> upsert(Agent agent) async => upserted.add(agent);
 }

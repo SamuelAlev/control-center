@@ -108,7 +108,8 @@ class ConnectStatus {
       epoch: (json['epoch'] as num?)?.toInt(),
       lanes: [
         for (final entry
-            in (json['lanes'] as List? ?? const []).whereType<Map>())
+            in (json['lanes'] as List? ?? const [])
+                .whereType<Map<Object?, Object?>>())
           ConnectLaneStatus.fromJson(entry.cast<String, dynamic>()),
       ],
     );

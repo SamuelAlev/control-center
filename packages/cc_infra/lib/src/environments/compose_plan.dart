@@ -83,22 +83,54 @@ String discoverComposeFile(String directory, {String? explicit}) {
 /// This reads the YAML rather than the resolved model, because resolving is
 /// what fetches: by the time `config` prints anything, remote content has
 /// already been downloaded and interpreted. It follows local includes.
-void assertNoRemoteComposeResources(String file) => _scanForRemote(file, {});
+///
+/// For an [untrusted] stack the scan fails closed: a file it cannot read, or
+/// a reference compose would interpolate (`${VAR}` can expand to a remote
+/// URL), is refused rather than left to compose.
+void assertNoRemoteComposeResources(String file, {required bool untrusted}) =>
+    _scanForRemote(file, {}, untrusted: untrusted);
 
-void _scanForRemote(String file, Set<String> visited) {
+void _scanForRemote(
+  String file,
+  Set<String> visited, {
+  required bool untrusted,
+}) {
   if (!visited.add(p.normalize(file))) {
     return;
   }
-  final Object? document;
   try {
-    document = loadYaml(File(file).readAsStringSync());
+    _scanDocument(file, visited, untrusted: untrusted);
+  } on _UnreadableCompose catch (e) {
+    // Compose reports its own parse errors better, with the same file. Merges
+    // past the bound are refused whoever wrote them: compose would read a
+    // chain that is deep but cheap, and nothing here has checked it.
+    if (untrusted || e.mergesTooLarge) {
+      throw _failure(
+        'compose-file-invalid',
+        'Compose file ${p.basename(file)} could not be read to check it for '
+            'remote resources',
+      );
+    }
+    return;
+  }
+}
+
+void _scanDocument(
+  String file,
+  Set<String> visited, {
+  required bool untrusted,
+}) {
+  final Object? loaded;
+  try {
+    loaded = loadYaml(File(file).readAsStringSync());
   } on Object {
-    // Compose reports its own parse errors better, with the same file.
+    throw const _UnreadableCompose(mergesTooLarge: false);
+  }
+  if (loaded is! Map<Object?, Object?>) {
     return;
   }
-  if (document is! Map) {
-    return;
-  }
+  final merges = _MergeExpander();
+  final document = merges.expand(loaded);
   void check(Object? reference, String where) {
     if (reference is! String) {
       return;
@@ -110,27 +142,98 @@ void _scanForRemote(String file, Set<String> visited) {
             'names $reference. Vendor the file into the repo',
       );
     }
+    if (untrusted && reference.contains(r'$')) {
+      throw _failure(
+        'compose-remote-include',
+        'Remote compose resources are refused: $where in ${p.basename(file)} '
+            'names $reference, which compose would interpolate',
+      );
+    }
     final local = p.normalize(p.join(p.dirname(file), reference));
     if (FileSystemEntity.isFileSync(local)) {
-      _scanForRemote(local, visited);
+      _scanForRemote(local, visited, untrusted: untrusted);
     }
   }
 
   final include = document['include'];
   for (final entry in include is List ? include : [?include]) {
-    final path = entry is Map ? entry['path'] : entry;
+    final path = entry is Map<Object?, Object?>
+        ? merges.expand(entry)['path']
+        : entry;
     for (final item in path is List ? path : [path]) {
       check(item, 'include');
     }
   }
   final services = document['services'];
-  if (services is Map) {
-    for (final entry in services.entries) {
+  if (services is Map<Object?, Object?>) {
+    for (final entry in merges.expand(services).entries) {
       final service = entry.value;
-      final extended = service is Map ? service['extends'] : null;
-      if (extended is Map) {
-        check(extended['file'], 'extends of ${entry.key}');
+      final extended = service is Map<Object?, Object?>
+          ? merges.expand(service)['extends']
+          : null;
+      if (extended is Map<Object?, Object?>) {
+        check(merges.expand(extended)['file'], 'extends of ${entry.key}');
       }
+    }
+  }
+}
+
+/// A compose file the scan cannot read: invalid YAML, or merges past what
+/// [_MergeExpander] will expand ([mergesTooLarge]).
+final class _UnreadableCompose implements Exception {
+  const _UnreadableCompose({required this.mergesTooLarge});
+
+  /// Whether the YAML parsed but its merges went past the bound.
+  final bool mergesTooLarge;
+}
+
+/// Applies YAML merge keys (`<<: *base`, `<<: [*a, *b]`) as compose applies
+/// them: a map's own keys win, then earlier merge sources over later ones.
+/// package:yaml keeps `<<` as an ordinary key, so a scan that skipped it would
+/// miss an `include` or `extends` merged in from an anchor.
+///
+/// package:yaml hands every alias of an anchor the same node, so each source
+/// is expanded once and remembered by identity: `<<: [*a, *a]` nested level on
+/// level stays linear. What the scan may copy is still bounded. Merges nested
+/// deeper than [_maxDepth], or more than [_maxEntries] entries copied in all,
+/// make the file unreadable ([_UnreadableCompose]) rather than hold the
+/// server's isolate, trusted or not.
+final class _MergeExpander {
+  static const int _maxDepth = 32;
+  static const int _maxEntries = 100000;
+
+  final Map<Map<Object?, Object?>, Map<Object?, Object?>> _expanded =
+      Map.identity();
+  int _entries = 0;
+
+  /// [map] with its merge keys applied.
+  Map<Object?, Object?> expand(Map<Object?, Object?> map) => _expand(map, 0);
+
+  Map<Object?, Object?> _expand(Map<Object?, Object?> map, int depth) {
+    final known = _expanded[map];
+    if (known != null) {
+      _count(known.length);
+      return known;
+    }
+    if (depth > _maxDepth) {
+      throw const _UnreadableCompose(mergesTooLarge: true);
+    }
+    final merge = map['<<'];
+    final expanded = <Object?, Object?>{
+      for (final source in merge is List ? merge.reversed : [?merge])
+        if (source is Map<Object?, Object?>) ..._expand(source, depth + 1),
+      for (final entry in map.entries)
+        if (entry.key != '<<') entry.key: entry.value,
+    };
+    _count(expanded.length);
+    return _expanded[map] = expanded;
+  }
+
+  /// Counts [entries] more copied, refusing past [_maxEntries].
+  void _count(int entries) {
+    _entries += entries;
+    if (_entries > _maxEntries) {
+      throw const _UnreadableCompose(mergesTooLarge: true);
     }
   }
 }

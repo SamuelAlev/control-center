@@ -38,24 +38,69 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   bool _refreshing = false;
   Timer? _tick;
 
+  late final AppLifecycleListener _lifecycle;
+  bool _appVisible = true;
+  bool _onstage = true;
+
   @override
   void initState() {
     super.initState();
-    // "In 45m" and "Happening now" are computed from `DateTime.now()`, and
-    // nothing else on this screen changes while a meeting approaches — the
-    // event stream only emits when the SYNC changes. Without a clock the card
-    // would still read "In 45m" when the call has already started, which is
-    // the one thing a calendar must not do. Half a minute is finer than the
-    // labels' own resolution, so no minute is ever shown late.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _appVisible = lifecycle == null || _visible(lifecycle);
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        _appVisible = _visible(state);
+        _syncTick(redraw: true);
+      },
+    );
+  }
+
+  /// Whether the agenda can be seen. The web engine reports `inactive` when
+  /// the window merely loses focus (a PWA beside a call), so only `hidden`,
+  /// `paused` and `detached` stop the clock.
+  static bool _visible(AppLifecycleState state) =>
+      state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An inactive shell branch keeps this state but disables its tickers.
+    _onstage = TickerMode.valuesOf(context).enabled;
+    // A build follows, so no extra redraw.
+    _syncTick(redraw: false);
+  }
+
+  /// "In 45m", "Happening now" and the up-next pick are computed from
+  /// `DateTime.now()`, and nothing else on this screen changes while a
+  /// meeting approaches — the event stream only emits when the SYNC changes.
+  /// Without a clock the card would still read "In 45m" when the call has
+  /// already started, which is the one thing a calendar must not do. Half a
+  /// minute is finer than the labels' own resolution, so no minute is ever
+  /// shown late. The clock runs only while the agenda is on screen; coming
+  /// back redraws at once.
+  void _syncTick({required bool redraw}) {
+    final run = mounted && _appVisible && _onstage;
+    if (run == (_tick != null)) {
+      return;
+    }
+    if (!run) {
+      _tick?.cancel();
+      _tick = null;
+      return;
+    }
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {
       if (mounted) {
         setState(() {});
       }
     });
+    if (redraw && mounted) {
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _tick?.cancel();
     super.dispose();
   }
@@ -85,7 +130,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final accounts = ref.watch(calendarAccountsProvider);
     final days = ref.watch(agendaDaysProvider);
-    final next = ref.watch(nextEventProvider);
+    final next = nextAgendaEvent(
+      ref.watch(agendaEventsProvider).value ?? const [],
+      DateTime.now(),
+    );
 
     return ColoredBox(
       color: t.canvas,

@@ -1,6 +1,6 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/environments/presentation/settings/environment_advanced.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_form_fields.dart';
-import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
@@ -10,7 +10,33 @@ const SizedBox _gap = environmentFieldGap;
 const List<String> _requiredVerbs = ['create', 'status', 'destroy'];
 const List<String> _optionalVerbs = ['start', 'stop', 'reset', 'logs', 'exec'];
 
-/// A tool's mapped verbs.
+/// A tool's mapped verb, named as the tool names it.
+Widget _verb(EnvironmentForm form, List<Object> path, String name) =>
+    EnvironmentCommandField(
+      form: form,
+      path: [...path, 'verbs', name],
+      // The verbs are the tool's vocabulary, so they keep their names.
+      label: name,
+      showHelp: false,
+    );
+
+/// The verbs a tool may map. Rare, so they go in the component's Advanced
+/// rather than a second disclosure of their own.
+List<Widget> environmentCliOptionalVerbFields(
+  EnvironmentForm form,
+  List<Object> path,
+) => [for (final name in _optionalVerbs) _verb(form, path, name)];
+
+/// What [environmentCliOptionalVerbFields] edits: a verb is unmapped by
+/// default.
+List<EnvironmentAdvancedValue> environmentCliOptionalVerbValues(
+  List<Object> path,
+) => [
+  for (final name in _optionalVerbs) ([...path, 'verbs', name], null),
+];
+
+/// A tool's required verbs and whether it keeps its data when stopped. The
+/// optional verbs live in the component's Advanced.
 class EnvironmentCliForm extends StatelessWidget {
   /// Creates an [EnvironmentCliForm].
   const EnvironmentCliForm({super.key, required this.form, required this.path});
@@ -24,36 +50,10 @@ class EnvironmentCliForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget verb(String name) => EnvironmentCommandField(
-      form: form,
-      path: [...path, 'verbs', name],
-      // The verbs are the tool's vocabulary, so they keep their names.
-      label: name,
-      showHelp: false,
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final name in _requiredVerbs) ...[verb(name), _gap],
-        SettingsDisclosure(
-          title: l10n.advanced,
-          dense: true,
-          // A verb in use can't hide behind a closed section.
-          initiallyExpanded: _optionalVerbs.any(
-            (name) => form.value([...path, 'verbs', name]) != null,
-          ),
-          childPadding: const EdgeInsetsDirectional.only(top: AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, name) in _optionalVerbs.indexed) ...[
-                if (index > 0) _gap,
-                verb(name),
-              ],
-            ],
-          ),
-        ),
-        _gap,
+        for (final name in _requiredVerbs) ...[_verb(form, path, name), _gap],
         EnvironmentCheckField(
           form: form,
           path: [...path, 'keepsDataOnStop'],

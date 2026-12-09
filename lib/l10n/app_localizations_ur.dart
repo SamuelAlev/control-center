@@ -1254,9 +1254,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس کا کیلنڈر دیکھنے کے لیے ورک اسپیس منتخب کریں';
 
   @override
-  String get calendarConnectError => 'Google Calendar منسلک نہیں ہو سکا';
-
-  @override
   String get notificationMeetingStartsSoon => 'میٹنگ جلد شروع ہو رہی ہے';
 
   @override
@@ -1652,9 +1649,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get kbMove => 'منتقل';
 
   @override
-  String get kbTabs => 'ٹیبز';
-
-  @override
   String get kbSearch => 'تلاش';
 
   @override
@@ -1938,9 +1932,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'فلٹر صاف کریں';
 
   @override
   String activityFilterIp(String ip) {
@@ -2643,9 +2634,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get addingEllipsis => 'شامل ہو رہا ہے…';
 
   @override
-  String get advancedLabel => 'اعلیٰ';
-
-  @override
   String get agent => 'ایجنٹ';
 
   @override
@@ -2830,18 +2818,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get authenticationToken => 'تصدیقی ٹوکن';
 
   @override
-  String authoredByLabel(String role) {
-    return 'از: $role';
-  }
-
-  @override
   String get autoRecommended => 'آٹو (تجویز کردہ)';
 
   @override
   String get available => 'دستیاب';
-
-  @override
-  String get awaitingYourReview => 'آپ کے ریویو کا انتظار';
 
   @override
   String get back => 'واپس';
@@ -3106,11 +3086,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get createdByMe => 'میرے بنائے ہوئے';
-
-  @override
-  String createdLabel(String date) {
-    return 'بنایا گیا: $date';
-  }
 
   @override
   String get currentParticipants => 'موجودہ شرکاء';
@@ -3420,11 +3395,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get failed => 'ناکام';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'ڈسپیچ ناکام: ⁨$error⁩';
-  }
 
   @override
   String get failedToLoad => 'لوڈ نہیں ہو سکا';
@@ -3945,12 +3915,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'نئے کمیٹس پش ہوئے — diff دوبارہ لوڈ کرنے کے لیے کلک کریں';
-
-  @override
-  String get newFact => 'نیا فیکٹ';
-
-  @override
-  String get newPolicy => 'نئی پالیسی';
 
   @override
   String get newsfeed => 'نیوز فیڈ';
@@ -4586,11 +4550,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get requestedChanges => 'مانگی گئی تبدیلیاں';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'ضروری کردار: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'ضروری کردار (اختیاری)';
 
   @override
@@ -4795,11 +4754,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sendMessage => 'پیغام بھیجیں';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '$count نتیجہ(نتائج) ایجنٹ کو بھیجے گئے۔';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '⁨$name⁩ کے لیے GitHub مالک اور ریپوزٹری نام سیٹ کریں۔ یہ markdown میں ⁨#123⁩ جیسے PR اور ایشو حوالے حل کرنے کے لیے استعمال ہوتا ہے۔';
   }
@@ -4818,9 +4772,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get showNativeNotifications => 'ایونٹس کے لیے سسٹم اطلاعات دکھائیں۔';
-
-  @override
-  String get showSuperseded => 'منسوخ شدہ دکھائیں';
 
   @override
   String get signedIn => 'سائن اِن۔';
@@ -5073,9 +5024,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'ماخذ فیکٹس:';
-
-  @override
   String get splitDiff => 'تقسیم (ساتھ ساتھ) diff';
 
   @override
@@ -5170,9 +5118,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get todayLabel => 'آج';
-
-  @override
-  String get toggleTheme => 'تھیم ٹوگل کریں';
 
   @override
   String get topic => 'موضوع';
@@ -5834,9 +5779,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pipelineStepDurationLabel => 'مدت';
 
   @override
-  String get pipelineStepViewConversation => 'گفتگو دیکھیں';
-
-  @override
   String get pipelineStepError => 'خرابی';
 
   @override
@@ -6130,9 +6072,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'یہ کریں';
-
-  @override
-  String get pipelineAddStep => 'مرحلہ شامل کریں';
 
   @override
   String get pipelineTidyUp => 'لے آؤٹ سنواریں';
@@ -6480,9 +6419,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pipelineRunNoRepos => 'اس ورک اسپیس میں ابھی کوئی ریپوزٹری نہیں۔';
 
   @override
-  String get ticketingApiKey => 'ٹکٹنگ API کلید';
-
-  @override
   String get ticketingProvider => 'ٹکٹنگ فراہم کنندہ';
 
   @override
@@ -6771,9 +6707,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get sectionAgents => 'ایجنٹس';
-
-  @override
-  String get sidebarGroupWorkspace => 'ورک اسپیس';
 
   @override
   String get notificationsTitle => 'اطلاعات';
@@ -7416,12 +7349,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get preview => 'پیش منظر';
-
-  @override
-  String get imageDiffBefore => 'پہلے';
-
-  @override
-  String get imageDiffAfter => 'بعد';
 
   @override
   String get imageDiffModeTwoUp => 'دو کالم';
@@ -8432,21 +8359,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'بجٹ ختم';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'رن $run از $max · $cost از $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'رن $run · $cost از $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'آخری تاریخ $deadline';
-  }
-
-  @override
   String get goalRunPause => 'ہدف توقف';
 
   @override
@@ -8634,9 +8546,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'نیا ٹیب';
-
-  @override
-  String get ideReviewCode => 'کوڈ ریویو';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9037,6 +8946,129 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'ابھی کوئی فولڈر نہیں';
+
+  @override
+  String get spaceFolderPin => 'فولڈر پن کریں';
+
+  @override
+  String get spaceFolderUnpin => 'فولڈر کا پن ہٹائیں';
+
+  @override
+  String get spaceFolderCustomize => 'حسب ضرورت بنائیں…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'فولڈر حسب ضرورت بنائیں';
+
+  @override
+  String get spaceFolderIconKindIcon => 'آئیکن';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'ایموجی';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'مونوگرام';
+
+  @override
+  String get spaceFolderEmojiHint => 'ایک ایموجی لکھیں یا چسپاں کریں';
+
+  @override
+  String get spaceFolderMonogramHint => 'ایک سے تین حروف';
+
+  @override
+  String get spaceFolderRemoveIcon => 'آئیکن ہٹائیں';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'کوئی آئیکن نہیں ملا';
+
+  @override
+  String get spaceFolderColor => 'رنگ';
+
+  @override
+  String get spaceFolderColorNeutral => 'ڈیفالٹ';
+
+  @override
+  String get spaceFolderColorRed => 'سرخ';
+
+  @override
+  String get spaceFolderColorOrange => 'نارنجی';
+
+  @override
+  String get spaceFolderColorAmber => 'امبر';
+
+  @override
+  String get spaceFolderColorGreen => 'سبز';
+
+  @override
+  String get spaceFolderColorTeal => 'ٹیل';
+
+  @override
+  String get spaceFolderColorBlue => 'نیلا';
+
+  @override
+  String get spaceFolderColorPurple => 'جامنی';
+
+  @override
+  String get spaceFolderColorPink => 'گلابی';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'پن کیا گیا';
+
+  @override
+  String get spaceFolderSharedTooltip => 'شیئر کیا گیا';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '“$name” شیئر کریں';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'شیئر کرنے تک یہ نجی رہتا ہے۔ جن لوگوں کے ساتھ آپ اسے شیئر کریں وہ اس کے اندر موجود اسپیسز کھول سکتے ہیں، جہاں تک ان کی ریپوزٹری تک رسائی اجازت دے۔';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'اس ورک اسپیس کے تمام اراکین کو یہ فولڈر نظر آتا ہے';
+
+  @override
+  String get spaceFolderShareAddPerson => 'شخص شامل کریں';
+
+  @override
+  String get spaceFolderShareRole => 'کردار';
+
+  @override
+  String get sidebarMoveUp => 'اوپر منتقل کریں';
+
+  @override
+  String get sidebarMoveDown => 'نیچے منتقل کریں';
+
+  @override
+  String get spaceSortTooltip => 'اسپیسز ترتیب دیں';
+
+  @override
+  String get spaceSortSection => 'ترتیب بمطابق';
+
+  @override
+  String get spaceSortLastUserMessage => 'آخری صارف پیغام';
+
+  @override
+  String get spaceSortCreatedAt => 'تخلیق کی تاریخ';
+
+  @override
+  String get spaceSortManual => 'دستی';
+
+  @override
+  String get spaceFolderDenied => 'آپ یہ فولڈر تبدیل نہیں کر سکتے۔';
+
+  @override
+  String get spaceFolderLocked =>
+      'صرف وہی شخص اسپیس کو فولڈر سے باہر نکال سکتا ہے جو اس فولڈر میں ترمیم کر سکتا ہو یا اسپیس شیئر کر سکتا ہو۔';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'اس اسپیس کو فولڈر میں رکھنے سے بدل جائے گا کہ اسے کون پڑھ سکتا ہے۔ یہ صرف وہی شخص کر سکتا ہے جو اسپیس شیئر کر سکتا ہو۔';
+
+  @override
+  String get spaceFolderActionFailed => 'فولڈر اپ ڈیٹ نہیں ہو سکا۔';
 
   @override
   String get ideSourceControl => 'سورس کنٹرول';
@@ -9581,10 +9613,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'پروفائل';
-
-  @override
-  String get profileSectionDescription =>
-      'اس ورک اسپیس میں ٹیم اور git کمیٹ تصنیف میں آپ کیسے نظر آتے ہیں۔ خالی فیلڈز اکاؤنٹ کا نام اور ای میل وراثت میں لیتی ہیں۔';
 
   @override
   String get displayNameLabel => 'ڈسپلے نام';
@@ -10644,11 +10672,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get sourceControl => 'سورس کنٹرول';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'درست کریں: ⁨$location⁩';
-  }
-
-  @override
   String get openInEditor => 'ایڈیٹر میں کھولیں';
 
   @override
@@ -10698,9 +10721,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get treeLabel => 'ٹری';
-
-  @override
-  String get toggleFileTree => 'فائل ٹری دکھائیں یا چھپائیں';
 
   @override
   String get diffViewSettings => 'Diff منظر ترتیبات';
@@ -12180,9 +12200,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'Install app → بوٹ یوزر OAuth ٹوکن کاپی کریں۔';
 
   @override
-  String get aboutTitle => 'کے بارے میں';
-
-  @override
   String get aboutAppVersion => 'ایپ ورژن';
 
   @override
@@ -12583,9 +12600,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'سنگل سائن آن کے لیے اس سرور تک نہیں پہنچ سکے';
-
-  @override
   String get ssoOpensBrowser =>
       'سائن اِن مکمل کرنے کے لیے آپ کا براؤزر کھلتا ہے';
 
@@ -12701,12 +12715,12 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '$count نتائج درست کریں';
+    return '$count نتائج ایجنٹ کو بھیجیں';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '$count منتخب درست کریں';
+    return '$count منتخب ایجنٹ کو بھیجیں';
   }
 
   @override
@@ -12733,17 +12747,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get selectAgents => 'ایجنٹس منتخب کریں';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ایجنٹس',
-      one: '1 ایجنٹ',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'نئی گفتگو';
@@ -12800,11 +12803,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'آخری جواب $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '⁨$provider⁩ سے سائن اِن';
   }
 
   @override
@@ -13114,10 +13112,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'کوئی میپنگ نہیں — سب کو ڈیفالٹ کردار ملتا ہے۔';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'کلاک اسکیو، IdP سے شروع سائن اِن، دستخط پالیسی';
 
   @override
   String get ssoClockSkewShortLabel => 'کلاک اسکیو';
@@ -13900,9 +13894,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get spaceActions => 'اسپیس کے اعمال';
-
-  @override
-  String get conversationActions => 'گفتگو کے اعمال';
 
   @override
   String get editSpaceRepos => 'ریپوزٹریز میں ترمیم';
@@ -14854,9 +14845,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get stackPublish => 'اسٹیک شائع کریں';
 
   @override
-  String get stackCurrentPart => 'موجودہ';
-
-  @override
   String get stackSwitchDirty =>
       'حصے بدلنے سے پہلے تبدیلیاں کمٹ کریں یا چھوڑ دیں';
 
@@ -14868,9 +14856,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get stackPublished => 'اسٹیک مسودوں کے طور پر شائع ہو گئی';
-
-  @override
-  String get stackOpenPullRequest => 'پل ریکوئسٹ کھولیں';
 
   @override
   String get stackSection => 'اسٹیک';
@@ -15308,12 +15293,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'اپ ڈیٹ کی جانچ بند کریں';
-
-  @override
-  String get skillEvalEnableUpdates => 'اپ ڈیٹ کی جانچ چالو کریں';
-
-  @override
   String get skillEvalExport => 'حذف شدہ حساس معلومات والا JSON کاپی کریں';
 
   @override
@@ -15741,16 +15720,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => 'سرور پر کچھ جانچیں ناکام ہو رہی ہیں';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'اینڈ پوائنٹس: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'سروسز: $names';
-  }
 
   @override
   String get environmentCopied => 'کاپی ہو گیا';
@@ -16664,9 +16633,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Control Center بند کریں';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20615,9 +20581,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get raiseCapConfirm => 'حد بڑھائیں';
 
   @override
-  String get goalsBackToList => 'تمام اہداف';
-
-  @override
   String goalPursuedBy(String agent) {
     return '$agent کی طرف سے';
   }
@@ -20767,28 +20730,6 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get goalNotFound =>
       'یہ ہدف موجود نہیں، یا یہ کسی ایسے اسپیس میں ہے جسے آپ کھول نہیں سکتے۔';
-
-  @override
-  String get goalsTitle => 'اہداف';
-
-  @override
-  String get goalsSubtitle =>
-      'وہ کام جس پر ایجنٹ تب تک لگا رہتا ہے جب تک مکمل ہونے کا مطلب پورا نہ ہو۔';
-
-  @override
-  String get goalsEmpty => 'ابھی کوئی ہدف نہیں';
-
-  @override
-  String get goalsEmptyHint => 'کسی گفتگو میں /goal سے ایک شروع کریں۔';
-
-  @override
-  String get goalsGroupReview => 'ریویو کا انتظار';
-
-  @override
-  String get goalsGroupOpen => 'کھلے';
-
-  @override
-  String get goalsGroupEnded => 'ختم شدہ';
 
   @override
   String get scheduleStatusActive => 'فعال';
@@ -21165,9 +21106,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get scheduleSectionHistory => 'حالیہ بیداریاں اور رنز';
 
   @override
-  String get scheduleNoRuns => 'ابھی کوئی رن نہیں۔';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21457,9 +21395,6 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'ہدف';
-
-  @override
-  String get improvementRecordCrumb => 'تجویز';
 
   @override
   String get goalNodeNeedsAgent => 'وہ ایجنٹ چنیں جو ہدف پر کام کرے۔';
@@ -21994,15 +21929,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentsPinned => 'پن شدہ';
 
   @override
-  String get documentsKindText => 'متن';
-
-  @override
-  String get documentsKindCanvas => 'کینوس';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22032,9 +21958,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22050,7 +21973,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get documentShare => 'شیئر کریں';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'شیئر کریں…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22531,9 +22454,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22734,4 +22654,151 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'جواب دیں';
+
+  @override
+  String get settingsUserGeneral => 'عمومی';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'آپ کی نیوز فیڈ اور یہ کہ Control Center کے باہر سے آنے والے لنک کہاں کھلیں۔';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'ایسی خصوصیات جنہیں مکمل ہونے سے پہلے آزمایا جا سکتا ہے۔ ہر ایک بتاتی ہے کہ بند ہونے پر آپ کے کام کے ساتھ کیا ہوتا ہے۔';
+
+  @override
+  String get settingsLabsEmptyTitle => 'ابھی آزمانے کے لیے کچھ نہیں ہے';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'ابھی جانچی جانے والی خصوصیت اپنے سوئچ کے ساتھ یہاں ظاہر ہوگی۔ اس ورژن میں موجود ہر چیز پہلے ہی سب کے لیے آن ہے۔';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'دیکھ بھال';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'تشخیص اور رازداری، بیک اپ، اور وہ بلڈ جو یہ سرور چلاتا ہے۔';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count تبدیل شدہ';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'ڈیوائس کے ڈیفالٹ بحال کریں';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'ڈیوائس کے ڈیفالٹ بحال کریں؟';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'ڈیفالٹ بحال کریں';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'یہاں کی ہر ترتیب پہلے ہی اپنی ڈیفالٹ قدر پر ہے۔';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'سینڈباکسنگ خودکار طور پر منتخب بیک اینڈ کے ساتھ دوبارہ آن ہو جائے گی، ایجنٹس چلنے کے دوران کمپیوٹر جاگتا رہے گا، اور لاگنگ بند ہو جائے گی۔ کریش رپورٹنگ اور diff شیئرنگ آپ کی ترتیب کے مطابق رہیں گی۔ صرف یہ ڈیوائس تبدیل ہوگی۔';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'ٹرے آئیکن دوبارہ دکھایا جائے گا، ونڈو بند کرنے پر ایپ چلتی رہے گی، اور لاگ اِن پر شروع ہونے سے ونڈو کھلے گی۔ ایپ کا لاگ اِن پر کھلنا تبدیل نہیں ہوگا۔ صرف یہ ڈیوائس تبدیل ہوگی۔';
+
+  @override
+  String get settingsDesktopAppOnly => 'صرف ڈیسک ٹاپ ایپ میں دستیاب ہے۔';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'آواز کہاں چلے یہ منتخب کرنے کے لیے اس کمپیوٹر پر libmpv انسٹال کریں اور ایپ دوبارہ شروع کریں۔';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'براؤزر وہی ورژن چلاتا ہے جو یہ سائٹ پیش کرتی ہے، اس لیے اپ ڈیٹس تب آتی ہیں جب سائٹ اپ ڈیٹ ہوتی ہے۔';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'مواد کو بلاک کرنا ڈیسک ٹاپ ایپ کے اندرونی ریڈر میں کام کرتا ہے۔';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'فلٹر لسٹس استعمال کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'معتبر سائٹس منتخب کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'آواز منتخب کرنے کے لیے نوٹیفکیشنز آن کریں۔';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'یہ طے کرنے کے لیے کہ نوٹیفکیشنز کب آئیں، نوٹیفکیشنز آن کریں۔';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'یہ منتخب کرنے کے لیے کہ کون سے واقعات پر آپ کو اطلاع ملے، نوٹیفکیشنز آن کریں۔';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$total میں سے $muted خاموش';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'اوقات';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'شروع اور اختتام، 24 گھنٹے کے وقت میں۔';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'صرف ورک اسپیس ایڈمن ممبران کو مدعو کر سکتا ہے۔';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'گردش ترتیب دینے کے لیے دوسرا اکاؤنٹ شامل کریں۔';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$total میں سے $count آن';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'بیک اینڈ منتخب کرنے کے لیے سینڈباکسنگ آن کریں۔';
+
+  @override
+  String get settingsPreviewSampleHeading =>
+      'Pull request ریویو کے لیے تیار ہے';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'دو ایجنٹس نے اپنی تبدیلیاں مکمل کر لیں اور ہر چیک پاس ہو گیا۔';
+
+  @override
+  String get settingsPreviewSampleCaption => 'ایک ریویور کے جواب کا انتظار ہے';
+
+  @override
+  String get settingsSearchHint => 'ترتیبات تلاش کریں';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '“$query” سے مطابقت رکھنے والی کوئی ترتیب نہیں ہے۔';
+  }
+
+  @override
+  String get settingsSearchClear => 'تلاش صاف کریں';
 }

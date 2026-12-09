@@ -5,8 +5,9 @@ import 'package:drift/drift.dart';
 /// Tamper-evident authorization audit (one row per guard verdict, allow and deny).
 ///
 /// Attribution: actor, on-behalf-of user, rule/source scope, optional delegation
-/// chain. Hash-chained per workspace (`entryHash`/`prevHash`/`seq`); never
-/// age-pruned — retention is export-then-truncate with a checkpoint hash.
+/// chain. Hash-chained per workspace (`entryHash`/`prevHash`/`seq`). No row
+/// is ever deleted on its own: the retention sweep cuts the chain's old end
+/// and leaves a checkpoint row carrying the last removed hash.
 ///
 /// Every read walks the chain in [seq] order, so the unique `seq` key is the
 /// only index the table needs.
@@ -14,6 +15,10 @@ import 'package:drift/drift.dart';
 /// No foreign keys on [spaceId], [runId] or [ruleId]: they are part of the
 /// hashed row, and a `SET NULL` on a parent delete would rewrite a hashed
 /// field and break the chain. An audit row must outlive what it names.
+@TableIndex(
+  name: 'idx_guard_decisions_occurred_seq',
+  columns: {#occurredAt, #seq},
+)
 class GuardDecisionsTable extends Table {
   @override
   String get tableName => 'guard_decisions';

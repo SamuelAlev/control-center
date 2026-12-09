@@ -32,7 +32,6 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
     final workspaceId = ref.watch(activeWorkspaceIdProvider).value;
     final role = ref.watch(workspaceRoleProvider).value;
     final spaces = ref.watch(spacesProvider);
-    final prefs = ref.watch(ownServerPrefsProvider);
     final activities = workspaceId == null
         ? const AsyncValue<List<SpaceActivity>>.loading()
         : ref.watch(remoteSpaceActivityProvider(workspaceId));
@@ -179,32 +178,41 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
                           message: l10n.mobileSpacesNoMatches,
                         );
                       }
-                      return prefs.when(
-                        loading: () => const Center(child: CcSpinner(size: 24)),
-                        error: (e, _) => Column(
-                          children: [
-                            Expanded(
-                              child: CcEmptyState(
-                                icon: AppIcons.triangleAlert,
-                                message: l10n.spacesLoadFailed,
-                                description: e.toString(),
+                      return ref
+                          .watch(spaceFoldersReadyProvider(workspaceId))
+                          .when(
+                            loading: () =>
+                                const Center(child: CcSpinner(size: 24)),
+                            error: (e, _) => Column(
+                              children: [
+                                Expanded(
+                                  child: CcEmptyState(
+                                    icon: AppIcons.triangleAlert,
+                                    message: l10n.spacesLoadFailed,
+                                    description: e.toString(),
+                                  ),
+                                ),
+                                CcButton(
+                                  size: CcButtonSize.lg,
+                                  onPressed: () {
+                                    ref.invalidate(ownServerPrefsProvider);
+                                    ref.invalidate(
+                                      spaceFolderViewsProvider(workspaceId),
+                                    );
+                                  },
+                                  child: Text(l10n.mobileSpacesRetry),
+                                ),
+                              ],
+                            ),
+                            data: (_) => RemoteSpaceFoldersList(
+                              key: ValueKey(workspaceId),
+                              workspaceId: workspaceId,
+                              spaces: visible,
+                              folders: ref.watch(
+                                spaceFoldersProvider(workspaceId),
                               ),
                             ),
-                            CcButton(
-                              size: CcButtonSize.lg,
-                              onPressed: () =>
-                                  ref.invalidate(ownServerPrefsProvider),
-                              child: Text(l10n.mobileSpacesRetry),
-                            ),
-                          ],
-                        ),
-                        data: (_) => RemoteSpaceFoldersList(
-                          key: ValueKey(workspaceId),
-                          workspaceId: workspaceId,
-                          spaces: visible,
-                          folders: ref.watch(spaceFoldersProvider(workspaceId)),
-                        ),
-                      );
+                          );
                     },
                   ),
                 ),

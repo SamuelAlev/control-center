@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/agents/providers/agent_providers.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folders_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_group.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_menus.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_folder_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
@@ -83,7 +86,7 @@ class _ConversationsSidebarSectionState
 
     // A plain column, not a shrink-wrapped ListView: inside the sidebar's own
     // scrolling list a nested viewport only adds a layout pass over each row.
-    return Column(
+    final list = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -120,6 +123,9 @@ class _ConversationsSidebarSectionState
         ],
       ],
     );
+    return workspaceId == null
+        ? list
+        : SpaceSidebarContextArea(workspaceId: workspaceId, child: list);
   }
 }
 
@@ -150,6 +156,7 @@ class SpacesSidebarHeader extends ConsumerWidget {
             tooltip: l10n.archivedSpaces,
             onPressed: () => showArchivedSpacesDialog(context),
           ),
+          if (workspaceId != null) SpaceSortButton(workspaceId: workspaceId),
           CcIconButton(
             icon: AppIcons.folder,
             size: CcButtonSize.sm,
@@ -157,14 +164,19 @@ class SpacesSidebarHeader extends ConsumerWidget {
             tooltip: l10n.newSpaceFolder,
             onPressed: workspaceId == null
                 ? null
-                : () => showNewSpaceFolderDialog(context, ref, workspaceId),
+                : () => showNewSpaceFolderDialog(
+                    context,
+                    ref,
+                    workspaceId,
+                    spaceIds: const [],
+                  ),
           ),
           CcIconButton(
             icon: AppIcons.plus,
             size: CcButtonSize.sm,
             variant: CcButtonVariant.ghost,
             tooltip: l10n.newSpace,
-            onPressed: () => showNewSpaceDialog(context, ref),
+            onPressed: () => showNewSpaceDialog(context, ref, folderId: null),
           ),
         ],
       ),
@@ -351,85 +363,6 @@ class _SectionChevron extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Opens the "New space" dialog, creates the space (with zero or more
-/// agents) and navigates to it.
-Future<void> showNewSpaceDialog(BuildContext context, WidgetRef ref) async {
-  // The route's `:workspaceId` is the source of truth — read it directly so the
-  // new space always lands in the workspace the user is viewing, never a
-  // stale/lagging `activeWorkspaceIdProvider` value. (We're inside the workspace
-  // shell here, so the param is always present.) Read through the router, not
-  // `GoRouterState`: that lookup would subscribe the sidebar to every later
-  // navigation.
-  final workspaceId = routeWorkspaceIdOf(context)!;
-  // A bare `ref.read(...future)` adds no listener, and Riverpod pauses an
-  // unlistened provider — so on a screen that doesn't already watch these
-  // streams the future never resolved and the `+` did nothing until some
-  // other screen subscribed. Hold a listener across the awaits.
-  final agentsSub = ref.listenManual(
-    workspaceAgentsProvider(workspaceId),
-    (_, _) {},
-  );
-  final reposSub = ref.listenManual(
-    reposForWorkspaceProvider(workspaceId),
-    (_, _) {},
-  );
-  final List<Agent> agents;
-  final List<Repo> repos;
-  try {
-    agents = await ref.read(workspaceAgentsProvider(workspaceId).future);
-    repos = await ref.read(reposForWorkspaceProvider(workspaceId).future);
-  } finally {
-    agentsSub.close();
-    reposSub.close();
-  }
-  if (!context.mounted) {
-    return;
-  }
-  // Read before the dialog: creating the space can rebuild the sidebar under
-  // this ref.
-  final folders = ref.read(spaceFoldersProvider(workspaceId));
-  final lastFolderId = ref.read(lastSpaceFolderProvider(workspaceId));
-  final folderActions = ref.read(spaceFolderActionsProvider(workspaceId));
-  final service = ref.read(messagingServiceProvider);
-  final result = await showCcDialog<_SpaceSpec>(
-    context: context,
-    presentation: CcDialogPresentation.immediate,
-    builder: (_) => _CreateSpaceDialog(
-      agents: agents,
-      repos: repos,
-      folders: folders,
-      initialFolderId: lastFolderId,
-    ),
-  );
-  if (result == null || result.name.isEmpty) {
-    return;
-  }
-
-  final space = await service.createSpace(
-    workspaceId,
-    result.name,
-    result.agentIds,
-    repoIds: result.repoIds,
-  );
-  // Opened from the global sidebar: surface the new conversation. The URL is
-  // the source of truth, so navigation drives the selection.
-  if (context.mounted) {
-    GoRouter.of(context).go(spaceRoute(workspaceId, space.id));
-  }
-  // Without folders the dialog offered no choice, so there is nothing to file
-  // or remember.
-  if (folders.isEmpty) {
-    return;
-  }
-  final folderId = result.folderId;
-  if (folderId != null) {
-    await folderActions.move(space.id, folderId);
-  }
-  if (folderId != lastFolderId) {
-    await folderActions.rememberLast(folderId);
   }
 }
 

@@ -71,7 +71,7 @@ void main() {
             },
             'device_id': 'dev-1',
             'is_server_owner': true,
-            'memberships': const [],
+            'memberships': const <Map<String, Object?>>[],
           };
         }
         throw StateError('unexpected op $op');

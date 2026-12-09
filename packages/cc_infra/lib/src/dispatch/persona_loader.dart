@@ -172,7 +172,7 @@ class PersonaLoader {
         '${Platform.pathSeparator}$agentsDirName';
   }
 
-  Map _extractFrontmatter(String content, String? filePath) {
+  Map<Object?, Object?> _extractFrontmatter(String content, String? filePath) {
     final trimmed = content.trimLeft();
     if (!trimmed.startsWith('---')) {
       throw PersonaParseException(

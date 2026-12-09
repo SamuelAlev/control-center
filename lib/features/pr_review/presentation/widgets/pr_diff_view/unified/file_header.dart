@@ -103,7 +103,7 @@ class _FastFileHeaderState extends State<FastFileHeader> {
       return;
     }
     setState(() => _copied = true);
-    await Future.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(seconds: 1));
     if (!mounted) {
       return;
     }

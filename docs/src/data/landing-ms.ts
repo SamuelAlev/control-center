@@ -355,7 +355,7 @@ export const ms: LandingCopy = {
     resources: "Sumber",
     source: "Sumber di GitHub",
     compare: "Bandingkan",
-    changelog: "Log perubahan",
+    blog: "Blog",
     about: "Perihal",
     contact: "Hubungi",
     privacy: "Privasi",

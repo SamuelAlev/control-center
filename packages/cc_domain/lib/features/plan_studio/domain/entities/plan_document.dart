@@ -156,7 +156,7 @@ class PlanDocument {
         ? PlanGraph.fromJson((body['graph'] as Map).cast<String, dynamic>())
         : const PlanGraph(nodes: []),
     clarifications: (body['clarifications'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => PlanClarification.fromJson(m.cast<String, dynamic>()))
         .toList(),
     status: status,

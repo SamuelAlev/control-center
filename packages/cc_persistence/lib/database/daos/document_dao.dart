@@ -1,3 +1,5 @@
+import 'package:cc_domain/features/documents/domain/entities/document_access.dart'
+    show kDocumentHeadMaxLength;
 import 'package:cc_persistence/database/tables/document_revisions_table.dart';
 import 'package:cc_persistence/database/tables/document_user_prefs_table.dart';
 import 'package:cc_persistence/database/tables/documents_table.dart';
@@ -30,25 +32,49 @@ class DocumentDao extends DatabaseAccessor<WorkspaceDatabase>
     return query.getSingleOrNull();
   }
 
-  /// Lists documents in [workspaceId], newest updated first.
-  Future<List<DocumentsTableData>> listByWorkspace(
+  /// Every column of a document but its body (`content` reads empty), and
+  /// the opening of a text body as `body_head`.
+  static const _headColumns =
+      'id, workspace_id, parent_id, kind, title, icon_type, icon_value, '
+      "icon_color, '' AS content, "
+      'current_revision_id, preview_blob_ref, preview_revision_id, '
+      'created_by_type, created_by_id, updated_by_type, updated_by_id, '
+      'origin_space_id, origin_conversation_id, origin_ticket_id, '
+      'artifact_subtype, deleted_at, deleted_by_id, created_at, updated_at, '
+      "CASE WHEN kind = 'text' "
+      'THEN substr(content, 1, $kDocumentHeadMaxLength) '
+      "ELSE '' END AS body_head";
+
+  /// Lists the documents of [workspaceId] without their bodies, newest
+  /// updated first: each row's `content` is empty, and `bodyHead` is the
+  /// first [kDocumentHeadMaxLength] characters of a text body. A body runs
+  /// to megabytes (a canvas above all), and a list shows none of it beyond
+  /// an excerpt.
+  Future<List<({DocumentsTableData row, String bodyHead})>>
+  listHeadsByWorkspace(
     String workspaceId, {
     bool includeDeleted = false,
     bool onlyDeleted = false,
   }) {
-    final query = select(documentsTable)
-      ..where((t) {
-        final ws = t.workspaceId.equals(workspaceId);
-        if (onlyDeleted) {
-          return ws & t.deletedAt.isNotNull();
-        }
-        if (includeDeleted) {
-          return ws;
-        }
-        return ws & t.deletedAt.isNull();
-      })
-      ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]);
-    return query.get();
+    final deleted = onlyDeleted
+        ? ' AND deleted_at IS NOT NULL'
+        : includeDeleted
+        ? ''
+        : ' AND deleted_at IS NULL';
+    return customSelect(
+          'SELECT $_headColumns FROM documents '
+          'WHERE workspace_id = ?$deleted '
+          'ORDER BY updated_at DESC',
+          variables: [Variable<String>(workspaceId)],
+          readsFrom: {documentsTable},
+        )
+        .map(
+          (row) => (
+            row: documentsTable.map(row.data),
+            bodyHead: row.read<String>('body_head'),
+          ),
+        )
+        .get();
   }
 
   /// Lists direct non-deleted children of [parentId] in [workspaceId].
@@ -75,7 +101,12 @@ class DocumentDao extends DatabaseAccessor<WorkspaceDatabase>
   }) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) {
-      return listByWorkspace(workspaceId);
+      return (select(documentsTable)
+            ..where(
+              (t) => t.workspaceId.equals(workspaceId) & t.deletedAt.isNull(),
+            )
+            ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
+          .get();
     }
     final match = toWorkspaceScopedFtsMatch(
       trimmed,

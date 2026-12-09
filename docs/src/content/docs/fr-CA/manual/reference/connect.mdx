@@ -2,7 +2,7 @@
 title: Référence de Control Center Connect
 description: Ce que Connect voit et ne voit jamais, les trois modes, le choix propre à un espace de travail, l’identité d’installation, les identifiants scellés, la confiance dans la configuration, et chaque réglage, opération et code d’état.
 slug: fr-CA/manuel/reference/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect exécute les connexions aux fournisseurs pour les serveurs
@@ -51,8 +51,7 @@ plus 10 minutes, et des compteurs d’usage horaires pendant au plus deux heures
 Un jeton GitHub limité à un dépôt, émis pour une personne, reste enregistré,
 scellé à la connexion qui l’a demandé, jusqu’à son expiration (au plus 8 heures),
 afin que Connect puisse le redonner et le révoquer à la déconnexion. Ses seuls
-enregistrements durables, avec les identifiants d’installation retirés, sont les liaisons
-Slack : à quel serveur chaque équipe Slack est liée. Les erreurs portent un code, jamais
+enregistrements durables sont les liaisons Slack (à quel serveur chaque équipe Slack est liée), les identifiants d’installation retirés et, sous forme de hachages plutôt que d’identifiants, les serveurs et les comptes qui se sont connectés. Les erreurs portent un code, jamais
 la réponse du fournisseur. Les journaux n’enregistrent les identifiants
 d’installation que sous forme de hachages à clé, et un jeton GitHub seulement
 sous la forme du `hashed_token` que le journal d’audit de l’organisation GitHub

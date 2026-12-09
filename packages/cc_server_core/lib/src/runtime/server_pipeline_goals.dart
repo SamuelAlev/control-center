@@ -280,6 +280,9 @@ class PipelineGoalPursuits implements GoalPursuitPort, WakeAdmissionGuard {
   /// Cancels the linked goals of [pipelineRunId] that are still going: the
   /// run ended, and its cap no longer stands over them.
   Future<void> onPipelineEnded(String workspaceId, String pipelineRunId) async {
+    // A run held at its cap and then cancelled or failed is never resumed,
+    // so its orchestration watch would otherwise last as long as the server.
+    _gate?.forget(pipelineRunId);
     for (final goal in await _goals.listForPipelineRun(
       workspaceId,
       pipelineRunId,
@@ -524,6 +527,9 @@ class OrchestrationBudgetGate implements PipelineBudgetGate {
       }
     }
   }
+
+  /// Stops watching the orchestration of run [runId], which ended.
+  void forget(String runId) => unawaited(_watches.remove(runId)?.cancel());
 
   /// Stops watching.
   Future<void> dispose() async {

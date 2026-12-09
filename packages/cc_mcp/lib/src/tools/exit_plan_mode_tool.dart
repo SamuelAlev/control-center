@@ -9,6 +9,7 @@ import 'package:cc_domain/features/governance/domain/value_objects/approval_kind
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 /// The link metadata that ties a `plan_exit` [Approval] to its conversation.
 const String _planExitLinkType = 'conversation';
@@ -79,6 +80,14 @@ class ExitPlanModeTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'workspace_id': ArgShape.string,
+      'agent_id': ArgShape.string,
+      'summary': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'] as String?;
     final agentId = arguments['agent_id'] as String?;
     if (workspaceId == null || workspaceId.isEmpty) {

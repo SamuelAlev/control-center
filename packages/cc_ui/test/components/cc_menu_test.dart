@@ -1,4 +1,5 @@
-import 'dart:ui' show CheckedState, PointerDeviceKind, Tristate;
+import 'dart:ui'
+    show CheckedState, PointerDeviceKind, SemanticsAction, Tristate;
 
 import 'package:cc_ui/src/components/cc_icons.dart';
 import 'package:cc_ui/src/components/cc_menu.dart';
@@ -269,6 +270,30 @@ void main() {
 
       expect(selected, 0);
       expect(find.text('Delete'), findsNothing);
+    });
+
+    testWidgets('the barrier offers a screen reader a dismiss action', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      var selected = 0;
+      await tester.pumpWidget(
+        buildTrigger(
+          items: [CcMenuItem(label: 'Delete', onSelected: () => selected++)],
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final barrier = find.semantics.byLabel('Dismiss');
+      expect(barrier, findsOne);
+      tester.semantics.performAction(barrier, SemanticsAction.dismiss);
+      await tester.pumpAndSettle();
+
+      expect(selected, 0);
+      expect(find.text('Delete'), findsNothing);
+      semantics.dispose();
     });
 
     testWidgets('escape dismisses the menu', (tester) async {

@@ -117,13 +117,13 @@ class RemotePipelineRunRepository {
 
   List<PipelineRunDto> _runs(Map<String, dynamic> data) =>
       ((data['runs'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((r) => PipelineRunDto.fromJson(r.cast<String, dynamic>()))
           .toList();
 
   List<PipelineStepRunDto> _stepRuns(Map<String, dynamic> data) =>
       ((data['step_runs'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((r) => PipelineStepRunDto.fromJson(r.cast<String, dynamic>()))
           .toList();
 }

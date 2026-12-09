@@ -6,8 +6,6 @@ part of 'evals_dao.dart';
 mixin _$EvalsDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $PipelineRunsTableTable get pipelineRunsTable =>
       attachedDatabase.pipelineRunsTable;
@@ -43,11 +41,6 @@ class EvalsDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);

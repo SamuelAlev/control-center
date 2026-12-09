@@ -9,6 +9,8 @@ import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repo
 import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_resolver.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/system_memory_domains.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/log/cc_mcp_log.dart';
 import 'package:cc_mcp/src/tools/memory_repo_scope_arg.dart';
 
 /// MCP tool that searches workspace memory facts and policies using
@@ -68,6 +70,14 @@ class SearchMemoryTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'mode': ArgShape.string,
+      'domain': ArgShape.string,
+      'repo': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final query = arguments['query'];
     final mode = arguments['mode'] as String? ?? 'hybrid';
@@ -95,7 +105,13 @@ class SearchMemoryTool extends McpTool {
         _embeddingService.isReady) {
       try {
         queryEmbedding = await _embeddingService.embed(query);
-      } catch (_) {}
+      } on Object catch (e) {
+        // Keyword search still answers; the log says why it was not hybrid.
+        CcMcpLog.w(
+          'MCP',
+          'search_memory: query embedding failed, using keyword search: $e',
+        );
+      }
     }
 
     // hybrid (default) → full polyphonic 4-voice recall (vector + graph + fact +

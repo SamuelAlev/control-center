@@ -2,7 +2,7 @@
 title: Back up and restore
 description: Take a snapshot of the install, move a workspace between machines, restore one workspace or all of them, and keep copies somewhere else.
 slug: en-GB/manual/guides/back-up-and-restore
-sourceHash: 8e3e9088952fefe2f0fedd86d99fb3af2eb3b7f3
+sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
 ---
 
 This guide covers the five things people actually do with backups: take one, collect it,
@@ -10,7 +10,7 @@ move a workspace, put one back, and keep copies off the machine. For the exact s
 every artefact and operation, see the
 [backup reference](/en-GB/manual/reference/backup/).
 
-Everything here lives at **Settings → Server → Backup & restore**.
+Everything here lives at **Settings → Server → Maintenance**, under **Backup & restore**.
 
 ## Prerequisites
 
@@ -59,7 +59,7 @@ and covering it is what the [off-machine section](#copy-backups-off-the-machine)
 
 ## Take a snapshot of the whole install
 
-1. Open **Settings → Server → Backup & restore**.
+1. Open **Settings → Server → Maintenance**, under **Backup & restore**.
 2. Under **Install snapshots**, press **Back up now**.
 3. The toast names the directory that was written, on the server host. The new snapshot appears at the top of the list.
 
@@ -158,7 +158,7 @@ restoring it a copy back.
 
 One workspace is one database file, so handing it over is a file operation.
 
-1. On the **source** server, **Settings → Server → Backup & restore → Workspace data**, expand the workspace and press **Download**.
+1. On the **source** server, **Settings → Server → Maintenance → Workspace data**, expand the workspace and press **Download**.
 2. On the **destination** server, create (or pick) the workspace that will receive it.
 3. Expand that workspace, and under **Restore from this device** press **Choose a file and upload**. Pick the `.db` you downloaded.
 

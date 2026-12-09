@@ -510,6 +510,17 @@ void main() {
       expect(parseOauthDoneDeepLink(Uri.parse('https://x/oauth-done')), isNull);
     });
 
+    test('a done link whose query does not decode is not a done link', () {
+      for (final query in ['login_id=%FF&code=ABCD1234', 'code=%zz%']) {
+        expect(
+          parseOauthDoneDeepLink(
+            Uri.parse('control-center://oauth-done?$query'),
+          ),
+          isNull,
+        );
+      }
+    });
+
     test('pkce challenge is S256 of the verifier', () {
       final pair = PkcePair.generate();
       expect(isPkceVerifier(pair.verifier), isTrue);

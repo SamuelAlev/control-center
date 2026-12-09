@@ -23,7 +23,6 @@ AgentsTableData _makeRow({
   int maxConcurrentTasks = 1,
   String lifecycleStatus = 'active',
   String? budgetPolicyId,
-  String? runtimeProfileId,
   DateTime? createdAt,
 }) => AgentsTableData(
   id: id,
@@ -45,7 +44,6 @@ AgentsTableData _makeRow({
   maxConcurrentTasks: maxConcurrentTasks,
   lifecycleStatus: lifecycleStatus,
   budgetPolicyId: budgetPolicyId,
-  runtimeProfileId: runtimeProfileId,
   createdAt: createdAt ?? DateTime(2025, 1, 1),
 );
 

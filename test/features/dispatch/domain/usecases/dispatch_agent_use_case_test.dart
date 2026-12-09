@@ -120,6 +120,10 @@ class _FakeConversationContextUseCase
   /// workspace the dispatch runs in, not to the space id alone.
   String? lastWorkspaceId;
 
+  /// Conversation of the most recent call: the history read is of the run's
+  /// own conversation, never the space's standing one.
+  String? lastConversationId;
+
   @override
   Future<String> execute({
     required String workspaceId,
@@ -128,9 +132,10 @@ class _FakeConversationContextUseCase
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) async {
     lastWorkspaceId = workspaceId;
+    lastConversationId = conversationId;
     if (throwOnExecute != null) {
       throw throwOnExecute!;
     }
@@ -151,7 +156,7 @@ class _FakeConversationContextUseCase
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) async => ConversationContextParts(
     text: await execute(
       workspaceId: workspaceId,
@@ -643,6 +648,7 @@ void main() {
         agentId: 'nonexistent',
         prompt: 'test',
         spaceId: 'ch-1',
+        conversationId: 'conv-1',
       );
 
       expect(result.effectivePrompt, isNot(contains('CONV-DATA')));
@@ -670,12 +676,14 @@ void main() {
           agentId: agent.id,
           prompt: 'test',
           spaceId: 'ch-1',
+          conversationId: 'conv-1',
         );
 
         expect(result.effectivePrompt, contains('Recent messages'));
         // The history read is scoped to the dispatching workspace; a space id
         // on its own addresses no database file.
         expect(conversationUseCase.lastWorkspaceId, _ws);
+        expect(conversationUseCase.lastConversationId, 'conv-1');
       },
     );
 
@@ -704,6 +712,7 @@ void main() {
         agentId: agent.id,
         prompt: 'test',
         spaceId: 'ch-1',
+        conversationId: 'conv-1',
       );
 
       // A quarter of a 50k-token window is ~50k chars, at the 50000 cap.
@@ -735,6 +744,7 @@ void main() {
         agentId: agent.id,
         prompt: 'test',
         spaceId: 'ch-1',
+        conversationId: 'conv-1',
       );
 
       // 8000 tokens ≈ 32k chars; a quarter of that is 8000 chars.
@@ -766,6 +776,7 @@ void main() {
         agentId: agent.id,
         prompt: 'test',
         spaceId: 'ch-1',
+        conversationId: 'conv-1',
       );
 
       // default contextSize = 1000000, * 2 = 2000000, clamped to 50000
@@ -784,6 +795,7 @@ void main() {
         agentId: 'agent-1',
         prompt: 'test',
         spaceId: 'ch-1',
+        conversationId: 'conv-1',
       );
 
       expect(result.effectivePrompt, isNotEmpty);

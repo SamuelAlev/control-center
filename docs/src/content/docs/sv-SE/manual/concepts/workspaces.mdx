@@ -2,7 +2,7 @@
 title: Arbetsytor och isolering
 description: Varför en arbetsyta är en hård tenant-gräns, hur databasuppdelningen gör gränsen strukturell och vad som medvetet korsar den.
 slug: sv-SE/handbok/koncept/arbetsytor
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Vad är en arbetsyta?
@@ -106,7 +106,7 @@ Eftersom en arbetsyta är en fil är det en filoperation att flytta en arbetsyta
 - `server.backupNow` tar en ögonblicksbild av hela installationen till en tidsstämplad katalog som speglar den aktiva datakatalogen — `manifest.json`, `global.db` och en `<workspaceId>/workspace.db` per arbetsyta — så att återställning är att kopiera tillbaka den.
 - `server.listBackups` läser tillbaka den katalogen, senaste först, med storlek och arbetsytelista för varje ögonblicksbild. En ögonblicksbild vars manifest saknas eller namnger filer som inte finns rapporteras fortfarande, flaggad som ofullständig — att dölja den är hur en operatör börjar tro att de har en säkerhetskopia de inte har.
 
-Säkerhetskopieringsoperationerna ligger under **Inställningar → Server → Säkerhetskopiering och återställning**:
+Säkerhetskopieringsoperationerna ligger under **Inställningar → Server → Underhåll**, under **Säkerhetskopiering och återställning**:
 **Säkerhetskopiera nu** tar en ögonblicksbild av installationen, listan visar vilka
 ögonblicksbilder som är kompletta och låter installationens ägare radera en efter
 bekräftelse, och varje arbetsyta erbjuder export och import. Den inbyggda

@@ -468,11 +468,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get messageHint => 'Bericht';
 
   @override
-  String removeAttachment(String name) {
-    return '$name verwijderen';
-  }
-
-  @override
   String get articlesLoadFailed => 'Artikelen laden mislukt';
 
   @override

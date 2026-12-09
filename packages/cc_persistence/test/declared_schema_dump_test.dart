@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cc_persistence/database/cache/cache_database.dart';
 import 'package:cc_persistence/database/code_index/code_index_database.dart';
 import 'package:cc_persistence/database/global/global_database.dart';
 import 'package:cc_persistence/database/schema/converged_database.dart';
@@ -88,6 +89,12 @@ void main() {
     versionConstant: 'CodeIndexDatabase.currentSchemaVersion',
     version: CodeIndexDatabase.currentSchemaVersion,
     declared: CodeIndexDatabase.declaredSchema,
+  );
+  check(
+    name: 'cache',
+    versionConstant: 'CacheDatabase.currentSchemaVersion',
+    version: CacheDatabase.currentSchemaVersion,
+    declared: CacheDatabase.declaredSchema,
   );
 }
 

@@ -66,6 +66,11 @@ const Map<String, CcMermaidBlockKind> _blockKinds = {
   'rect': CcMermaidBlockKind.rect,
 };
 
+/// Deepest block nesting parsed as structure — the markdown parser's default
+/// `maxBlockDepth`. Block parsing recurses once per level, so without a cap a
+/// machine-written diagram could nest deep enough to overflow the stack.
+const int _maxBlockDepth = 32;
+
 /// Parses a `sequenceDiagram` source.
 CcMermaidSequence parseMermaidSequence(CcMermaidSource source) {
   final builder = _SequenceBuilder(source.statements);
@@ -88,6 +93,11 @@ class _SequenceBuilder {
   String? title;
   int _index = 0;
 
+  /// Blocks opened past [_maxBlockDepth] and not yet closed. Their contents
+  /// stay at the deepest level; their `end`s and section keywords are
+  /// consumed here so they cannot close an enclosing block early.
+  int _flattened = 0;
+
   /// Reads steps until `end` (or the next section keyword) at this [depth].
   List<CcMermaidSequenceStep> parseSteps({required int depth}) {
     final steps = <CcMermaidSequenceStep>[];
@@ -99,6 +109,14 @@ class _SequenceBuilder {
       }
       final lower = statement.toLowerCase();
       if (lower == 'end' || _sectionKeyword.hasMatch(statement)) {
+        if (_flattened > 0) {
+          // Belongs to the innermost open block, which was flattened.
+          if (lower == 'end') {
+            _flattened--;
+          }
+          _index++;
+          continue;
+        }
         if (depth > 0) {
           // Left for the enclosing block to consume.
           return steps;
@@ -124,6 +142,10 @@ class _SequenceBuilder {
     }
 
     final block = _blockOpen.firstMatch(statement);
+    if (block != null && depth >= _maxBlockDepth) {
+      _flattened++;
+      return null;
+    }
     if (block != null) {
       final keyword = block.group(1)!.toLowerCase();
       final label = block.group(2)!.trim();

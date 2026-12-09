@@ -14,6 +14,7 @@ import 'package:control_center/features/settings/presentation/widgets/harness_ro
 import 'package:control_center/features/settings/providers/harness_providers_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:control_center/shared/utils/open_url.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -194,6 +195,14 @@ class _HarnessProviderLoginPanelState
         providerId: info.id,
         credentialId: cred.credentialId,
       );
+    } on Object catch (e) {
+      // Said where it was asked for; with nowhere to say it, it still
+      // reaches the log.
+      final toasts = mounted ? CcToastScope.maybeOf(context) : null;
+      if (toasts == null) {
+        rethrow;
+      }
+      toasts.show(failureMessage(l10n, e), variant: CcToastVariant.danger);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -300,11 +309,22 @@ class _HarnessProviderLoginPanelState
     if (key.isEmpty) {
       return;
     }
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       await saveHarnessApiKey(ref, providerId: info.id, apiKey: key);
-      _keyController.clear();
+      if (mounted) {
+        _keyController.clear();
+      }
       widget.onConnected?.call();
+    } on Object catch (e) {
+      // A refused key (wrong shape, a demo, a server refusal) is said where
+      // it was typed; with nowhere to say it, it still reaches the log.
+      final toasts = mounted ? CcToastScope.maybeOf(context) : null;
+      if (toasts == null) {
+        rethrow;
+      }
+      toasts.show(failureMessage(l10n, e), variant: CcToastVariant.danger);
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -341,26 +361,10 @@ class _HarnessProviderLoginPanelState
 
   void _startPolling(String flowId) {
     _pollTimer?.cancel();
-    var ticks = 0;
-    _pollTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
-      ticks++;
-      // ~15 min: a device-code login is read off one screen and typed on
-      // another, so it needs the provider's full code lifetime, not the few
-      // seconds a redirect round-trip takes.
-      if (ticks > 450) {
-        timer.cancel();
-        if (mounted) {
-          setState(() {
-            _oauthFlowId = null;
-            _userCode = null;
-          });
-        }
-        return;
-      }
-      try {
-        final status = await pollHarnessOAuth(ref, flowId);
+    _pollTimer = pollHarnessOAuthStatus(
+      status: () => pollHarnessOAuth(ref, flowId),
+      onSettled: (status) {
         if (status.state == HarnessOAuthState.completed) {
-          timer.cancel();
           ref
             ..invalidate(harnessProvidersProvider)
             ..invalidate(harnessModelsProvider);
@@ -371,20 +375,23 @@ class _HarnessProviderLoginPanelState
               _userCode = null;
             });
           }
-        } else if (status.state == HarnessOAuthState.error) {
-          timer.cancel();
-          if (mounted) {
-            setState(() {
-              _oauthFlowId = null;
-              _userCode = null;
-              _oauthError = status.error;
-            });
-          }
+        } else if (mounted) {
+          setState(() {
+            _oauthFlowId = null;
+            _userCode = null;
+            _oauthError = status.error;
+          });
         }
-      } on Object {
-        // Transient poll failure — keep trying until the timeout.
-      }
-    });
+      },
+      onExpired: () {
+        if (mounted) {
+          setState(() {
+            _oauthFlowId = null;
+            _userCode = null;
+          });
+        }
+      },
+    );
   }
 
   Future<void> _completeOAuth() async {
@@ -430,6 +437,51 @@ class _HarnessProviderLoginPanelState
       await cancelHarnessOAuth(ref, flowId);
     }
   }
+}
+
+/// Asks [status] for an OAuth flow's state every [interval] until it settles
+/// (completed or error: the timer stops, then [onSettled]) or [maxTicks]
+/// ticks pass ([onExpired]). A failed call is transient and retried. A tick
+/// that finds the previous call unanswered skips it, so a slow server gets
+/// one request at a time rather than a new one every [interval]; it still
+/// counts toward [maxTicks].
+///
+/// The default ~15 min suits a device-code login, which is read off one
+/// screen and typed on another, so it needs the provider's full code
+/// lifetime, not the few seconds a redirect round-trip takes.
+@visibleForTesting
+Timer pollHarnessOAuthStatus({
+  required Future<HarnessOAuthStatus> Function() status,
+  required void Function(HarnessOAuthStatus status) onSettled,
+  required void Function() onExpired,
+  Duration interval = const Duration(seconds: 2),
+  int maxTicks = 450,
+}) {
+  var ticks = 0;
+  var inFlight = false;
+  return Timer.periodic(interval, (timer) async {
+    ticks++;
+    if (ticks > maxTicks) {
+      timer.cancel();
+      onExpired();
+      return;
+    }
+    if (inFlight) {
+      return;
+    }
+    inFlight = true;
+    try {
+      final current = await status();
+      if (current.state != HarnessOAuthState.pending) {
+        timer.cancel();
+        onSettled(current);
+      }
+    } on Object {
+      // Transient poll failure — keep trying until the timeout.
+    } finally {
+      inFlight = false;
+    }
+  });
 }
 
 /// One stored credential in a provider's rotation: an icon for the auth

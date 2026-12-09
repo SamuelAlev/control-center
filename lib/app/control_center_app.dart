@@ -11,6 +11,7 @@ import 'package:control_center/features/auth/providers/onboarding_providers.dart
 import 'package:control_center/features/focus_mode/providers/focus_mode_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_controller.dart';
+import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
 import 'package:control_center/features/presence/providers/follow_providers.dart';
 import 'package:control_center/features/presence/providers/presence_providers.dart';
 import 'package:control_center/features/shell/presentation/widgets/route_title.dart';
@@ -82,6 +83,11 @@ class ControlCenterApp extends ConsumerWidget {
     // flushed it *during* its own build — marking other subtrees
     // dirty mid-build.
     ref.watch(workspaceDisplayCacheProvider);
+    // Sends the messages parked behind a space's provisioning once it is
+    // ready. Watched from the root for the same reason: a listener that is
+    // never paused, so a parked message sends even when its conversation is
+    // not on screen at that moment.
+    ref.watch(pendingSpaceSendsFlushProvider);
     // Usage analytics for this session: context (identity, server mode,
     // locale), screen views, foreground/background and connection drops.
     // Sends nothing unless the server's telemetry switch allows it.

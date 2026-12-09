@@ -279,8 +279,10 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
   Future<void> _handleStop(WidgetRef ref, List<String> runLogIds) async {
     final port = ref.read(messagingServiceProvider);
     final workspaceId = ref.requireWorkspaceId();
-    for (final id in runLogIds) {
-      await port.stopRun(workspaceId, id);
-    }
+    // Every run is asked at once, and one failing stop does not spare the
+    // rest; the first failure still surfaces once all have answered.
+    await Future.wait([
+      for (final id in runLogIds) port.stopRun(workspaceId, id),
+    ]);
   }
 }

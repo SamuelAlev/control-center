@@ -1,8 +1,8 @@
 ---
 title: Usar espaços
-description: Crie espaços, defina o modo de uma conversa, gerie participantes e autonomia e abra conversas e tópicos.
+description: Criar espaços, definir o modo de uma conversa, gerir participantes e autonomia, abrir conversas e tópicos e organizar espaços em pastas.
 slug: pt-PT/manual/guias/espacos
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Este guia mostra-lhe como usar espaços. Um **espaço** é a superfície de mensagens
@@ -134,6 +134,38 @@ bloqueia os tópicos já existentes.
 ## Estado de leitura
 
 O estado de leitura pertence a cada conversa e a si: ler uma conversa deixa as outras do espaço por ler, e outro membro que a leia não a marca como lida para si. Uma conversa fica lida quando chega à sua mensagem mais recente. Um espaço mostra o ponto de não lido enquanto alguma das suas conversas estiver por ler; as conversas arquivadas nunca contam. Quando as conversas estão listadas sob o espaço, o ponto fica na conversa que tem trabalho por ver, e não na linha ascendente.
+
+## Organizar espaços em pastas
+
+As pastas agrupam os espaços na barra lateral conforme o que se adequar ao seu trabalho: um projeto, uma funcionalidade, um repositório, um ramo. Clique com o botão direito numa zona vazia da lista e escolha **Nova pasta**, ou arraste um espaço para cima de outro. Um espaço está numa só pasta de cada vez, e isto é igual para todos os que conseguem ver a pasta.
+
+Clique com o botão direito numa pasta (ou use o controlo que aparece ao passar o cursor) para:
+
+- **Fixar pasta** para a manter no topo da sua lista.
+- **Renomear pasta** ou **Personalizar…** para lhe atribuir um ícone, um emoji ou um monograma de uma ou duas letras, e uma cor.
+- **Compartilhar…** para a abrir a pessoas ou a todo o espaço de trabalho.
+- **Mover para cima** / **Mover para baixo** para a reordenar.
+- **Excluir pasta**. Os seus espaços permanecem, sem pasta, a menos que marque a caixa que os elimina também.
+
+### Partilhar uma pasta
+
+Uma pasta nova é privada para si. Partilhá-la atribui a uma pessoa, ou a todos os membros do espaço de trabalho, uma função na pasta, e essa função passa para os espaços arrumados nela:
+
+| Função na pasta | Na pasta | Nos seus espaços |
+|---|---|---|
+| Leitor | Vê a pasta | Lê-os |
+| Editor | Renomeia, personaliza, arruma e desarruma espaços | Lê e publica |
+| Proprietário | Também a partilha e a elimina | Lê e publica |
+
+Arrumar um espaço privado numa pasta partilhada abre-o, por isso, às pessoas dessa pasta, pelo que é preciso o direito de partilhar esse espaço. Tirá-lo da pasta, ou eliminar a pasta, volta a fechá-lo para elas. Uma pasta nunca abre código: um espaço com repositórios continua a exigir o [acesso ao repositório](/pt-PT/manual/conceitos/autorizacao/#os-espaços-seguem-os-seus-repositórios) próprio de cada leitor.
+
+### Ordenar a barra lateral
+
+O botão de ordenação acima da lista ordena os espaços, dentro de cada pasta e abaixo delas, por **Última mensagem do usuário**, **Criado em** ou **Manual**. Mover um espaço para cima ou para baixo muda para **Manual**, a partir da ordem que está no ecrã. A ordenação, as pastas fixadas e a ordem das pastas são só suas e seguem-no entre dispositivos; os colegas mantêm as suas.
+
+### Deixar um agente organizá-la
+
+Peça a um agente, em qualquer conversa, por exemplo "agrupa os meus espaços por repositório e fixa a pasta de lançamentos". Ele usa `list_space_folders` e `organize_space_folders` para criar, alterar o ícone e a cor, eliminar pastas, arrumar espaços e definir a sua ordenação e ordem, e a barra lateral atualiza-se enquanto trabalha. Um agente atua com os seus direitos sobre as pastas e com dois limites próprios: nunca partilha uma pasta, e não pode fazer uma mudança que altere quem pode ler um espaço. Essas decisões continuam a ser suas.
 
 ## Espaços de agente para agente
 

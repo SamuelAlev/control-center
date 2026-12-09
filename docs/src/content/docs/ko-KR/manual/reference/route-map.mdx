@@ -2,7 +2,7 @@
 title: 라우트 맵
 description: Control Center가 등록하는 모든 라우트를 화면 및 쿼리 매개변수와 함께 정리합니다.
 slug: ko-KR/매뉴얼/레퍼런스/라우트-맵
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## 앱 셸
@@ -81,8 +81,8 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/you/commits`       | 본인이 시작한 작업의 커밋에 표시되는 작성자와 본인의 커밋 서명 키        |
 | `/settings/you/desktop`       | 데스크톱 앱 전용: 트레이 아이콘, 창 닫기, 로그인 시 열기                 |
 | `/settings/you/devices`       | 페어링된 휴대폰과 원격 제어                                              |
-| `/settings/you/newsfeed`      | 피드 관리: 소스, 새로고침, 읽음 상태                                     |
-| `/settings/you/links`         | Control Center 바깥에서 온 링크가 열리는 곳                              |
+| `/settings/you/general`       | 두 개의 항목이 각각 제목 아래에 있습니다. `?section=newsfeed`: 피드, 아티클 열기 방식, 콘텐츠 차단. `?section=links`: Control Center 바깥의 링크가 열리는 곳 |
+| `/settings/you/labs`          | 완성 전에 시험해 볼 수 있는 기능입니다. 버전에 기능이 없으면 비어 있습니다 |
 
 ### 워크스페이스
 
@@ -116,13 +116,15 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/server/voice`       | 음성 및 회의 모델(ASR, 화자 분리)                                                     |
 | `/settings/server/rigs`        | 리그: 이 호스트가 부팅할 수 있는 것, 베이스 이미지, 사용자 지정 이미지, 실행 중인 머신 |
 | `/settings/server/sandbox`     | 샌드박스 실행 권한: 에이전트가 여러분의 리포지토리 작업 복사본에서 실행할 수 있는 프로그램 |
-| `/settings/server/diagnostics` | 진단 및 개인정보 보호: 샌드박싱, 임베딩, 로깅, 충돌 보고                 |
 | `/settings/server/people`      | 이 서버의 사람들과 각 주소의 확인 여부(서버 소유자만)                                  |
 | `/settings/server/audit`       | 감사 로그: 서버의 로그와 관리하는 워크스페이스의 로그                                  |
-| `/settings/server/backup`      | 백업 및 복원: 설치 스냅샷, 워크스페이스별 내보내기, 가져오기 및 삭제                  |
-| `/settings/server/about`       | 정보 및 업데이트                                                                      |
+| `/settings/server/maintenance` | 세 개의 항목이 각각 제목 아래에 있습니다. `?section=diagnostics`: 샌드박싱, 임베딩, 로깅, 크래시 보고. `?section=backup`: 설치 스냅샷, 워크스페이스별 내보내기, 가져오기 및 삭제. `?section=about`: 빌드와 업데이트 |
 
-`lib/features/settings/settings_nav.dart`의 `kSettingsNav`가 이 목록의 단일 진실 공급원입니다. `settings_nav_test.dart`는 고유 id, 고유 라우트, 평탄화된 J/K 순서, 그리고 세 범위를 고정합니다. 등록된 모든 `GoRoute`를 순회하지는 않습니다.
+여러 항목을 가진 페이지는 `?section=<id>`로 그중 하나에서 열리며, 없으면 페이지 맨 위에서 열립니다. 명령 팔레트는 각 항목을 자체 이름으로 나열하므로, **백업 및 복원**이나 **뉴스피드**를 찾아도 해당 위치로 이동합니다.
+
+설정 사이드바 상단의 검색창(`/` 누름)은 페이지 이름, 그 항목 중 하나, 또는 페이지 안의 카드나 행으로 페이지를 찾습니다. 음성 모델 이름을 입력하면 **음성 및 미팅 모델**이 나열됩니다.
+
+`lib/features/settings/settings_nav.dart`의 `kSettingsNav`가 이 목록의 단일 진실 공급원이며, 각 페이지의 항목도 포함합니다. `settings_nav_test.dart`는 고유 id, 고유 라우트, 평탄화된 J/K 순서, 세 범위, 항목 링크를 고정합니다. 등록된 모든 `GoRoute`를 순회하지는 않습니다.
 
 ## 라우트 구성
 

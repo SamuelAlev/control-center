@@ -154,8 +154,8 @@ class AcpClient {
     final id = json['id'];
     final method = json['method'];
     if (method is String && method.isNotEmpty) {
-      if (id != null) {
-        unawaited(_answer(id, method, json['params']));
+      if (id case final Object requestId) {
+        unawaited(_answer(requestId, method, json['params']));
         return;
       }
     } else {

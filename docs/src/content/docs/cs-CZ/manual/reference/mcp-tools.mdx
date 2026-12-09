@@ -2,7 +2,7 @@
 title: Nástroje MCP
 description: Úplný katalog nástrojů MCP, které cc_server registruje, po rodinách.
 slug: cs-CZ/prirucka/referencni-prirucka/nastroje-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` hostí jeden registr nástrojů MCP (JSON-RPC 2.0), vystavený na hlavním portu serveru (výchozí `9030`) na `POST /mcp` a `GET /sse`, verze protokolu `2024-11-05`. Ke stejnému registru se dostane každý klient: desktop, webové sestavení, externí klienti MCP i vestavěný runtime agenta. Externí servery MCP se do stejného registru připojují ve vlastních vrstvách: jedna pro každý pracovní prostor pro servery, které nastavují jeho správci, a jedna pro vlastní servery každého člena v něm. Tento endpoint je vypisuje, volá a prohledává jen pro běh agenta: servery vlastního pracovního prostoru a vlastní servery člena, který běh spustil. Token MCP a spárovaná zařízení je nikdy nevidí (viz [Servery MCP, které používají agenti](/cs-CZ/prirucka/navody/mcp-server/#servery-mcp-které-používají-agenti)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Ukazatel                                                                          | Počet |
 | --------------------------------------------------------------------------------- | ----- |
-| Nástroje registrované `cc_server`                                                 | 116   |
-| Z `packages/cc_mcp`                                                               | 114   |
+| Nástroje registrované `cc_server`                                                 | 118   |
+| Z `packages/cc_mcp`                                                               | 116   |
 | Z `packages/cc_mcp_client` (objevování nástrojů)                                  | 2     |
 | Registrované v základním registru (`server_mcp_registry.dart`)                    | 64    |
-| Registrované po startu, jak jejich služby nabíhají (`cc_server_runtime.dart`)     | 52    |
+| Registrované po startu, jak jejich služby nabíhají (`cc_server_runtime.dart`)     | 54    |
 | Z 64 v základním registru podmíněné repozitářem grafu kódu                        | 5     |
 | Z 64 základního registru, podmíněno runnerem režimu kódu (`repl`) | 1 |
 
-Těch pět nástrojů grafu kódu se registruje jen tehdy, když hostitel předá `buildServerMcpRegistry` repozitář grafu kódu, a `repl` jen tehdy, když předá runner režimu kódu. `cc_server` předává vždy obojí (bez runneru se nespustí), takže v dodávané binárce je zaregistrováno všech 111; veřejný demo server nezaregistruje `repl`.
+Těch pět nástrojů grafu kódu se registruje jen tehdy, když hostitel předá `buildServerMcpRegistry` repozitář grafu kódu, a `repl` jen tehdy, když předá runner režimu kódu. `cc_server` předává vždy obojí (bez runneru se nespustí), takže v dodávané binárce je zaregistrováno všech 118; veřejný demo server nezaregistruje `repl`.
 
 Celý registr se v `tools/list` nabízí bez brány objevování, kromě běhu agenta, který umí spouštět skripty (níže). Úpravy ticketů jsou typované nástroje.
 
@@ -142,6 +142,17 @@ Každá instalace i aktualizace projde bránou skenu, která při selhání odm�
 | `update_space_notes` | Nahradí sdílený předávací dokument prostoru                                 |
 | `todo_write`         | Nahradí kontrolní seznam úkolů téhle konverzace jedním voláním (předej celý seznam) |
 
+### Složky v postranním panelu
+
+Složky seskupují prostory v postranním panelu. Oba nástroje jednají za osobu, která běh spustila, a odmítnou běh, který jedná za žádnou jednotlivou osobu. Každá změna se v aplikaci této osoby zobrazí ihned, jak je provedena.
+
+| Nástroj | Popis |
+|---|---|
+| `list_space_folders` | Vypíše složky osoby s prostory uvnitř, prostory bez složky a její vlastní řazení, připnutí a pořadí |
+| `organize_space_folders` | Postupně použije změny složek (vytvořit, přejmenovat, změnit ikonu a barvu, smazat, zařadit prostor) a nastaví osobě její řazení, připnuté složky a pořadí |
+
+`organize_space_folders` se zastaví na první odmítnuté operaci a uvede, které byly použity. Složka, kterou vytvoří, je pro osobu soukromá. Nikdy nesdílí složku a nikdy nemaže prostor a odmítne přesun, který by změnil, kdo může prostor číst: zařazení soukromého prostoru do složky nebo jeho vyjmutí ze sdílené složky je rozhodnutí osoby v aplikaci.
+
 ## Nástroje kontroly
 
 | Nástroj                    | Popis                                                                                                      |
@@ -198,8 +209,6 @@ Každá instalace i aktualizace projde bránou skenu, která při selhání odm�
 | `save_work_product_revision` | Uloží novou revizi; předáním `base_revision_id` se při souběžné úpravě odmítne                        |
 | `list_work_products`         | Vypíše pracovní produkty, volitelně filtrované na jeden ticket                                        |
 | `get_work_product`           | Přečte pracovní produkt i s historií revizí                                                           |
-| `create_runtime_profile`     | Definuje znovupoužitelný runtime profil (rodina protokolu, příkaz CLI, pevné argumenty spuštění)      |
-| `list_runtime_profiles`      | Vypíše runtime profily pracovního prostoru                                                            |
 
 ## Nástroje grafu kódu
 
@@ -315,7 +324,7 @@ To, že nástroj je na seznamu povolených, ho ještě neudělá volatelným, a 
 
 Nástroj smí deklarovat `requiresApproval`. Dispečer pak sestaví `ApprovalPayload` a vystaví ho přes `ConfirmationPort` ještě před během nástroje; `cc_server` ten port zapojí, takže brána je živá.
 
-Registrované nástroje, které to deklarují: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Registrované nástroje, které to deklarují: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Nezávisle na tom sjednocené guardraily akcí brání každý nástroj, který deklaruje neprázdnou množinu `ActionClass`. Rozhodnutí `prompt` bez připojeného schvalovatele se odmítne. Viz [Guardraily](/cs-CZ/prirucka/koncepty/guardraily/).
 

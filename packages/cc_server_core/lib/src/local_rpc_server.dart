@@ -49,6 +49,7 @@ import 'package:cc_server_core/src/relay/paired_peer_auth.dart';
 import 'package:cc_server_core/src/remote_event_forwarder.dart';
 import 'package:cc_server_core/src/secure_resource_host.dart';
 import 'package:cc_server_core/src/server_mcp_control.dart';
+import 'package:meta/meta.dart' show visibleForTesting;
 import 'package:path/path.dart' as p;
 
 export 'package:cc_server_core/src/media_proxy_guard.dart'
@@ -754,6 +755,10 @@ class LocalRpcServer implements McpHostServer {
   @override
   bool get isRunning => _server != null;
 
+  /// The authenticated WebSocket sessions this server holds now.
+  @visibleForTesting
+  int get liveSessionCount => _sessions.length;
+
   /// The bound port (after [start]), or the configured [port] before.
   @override
   int get boundPort => _server?.port ?? port;
@@ -872,15 +877,17 @@ class LocalRpcServer implements McpHostServer {
     _deviceWatch = null;
     await _memberWatch?.cancel();
     _memberWatch = null;
+    // Stop accepting first: a socket upgraded while the sessions below are
+    // disposed would otherwise outlive the stop.
+    if (server != null) {
+      await server.close(force: true);
+    }
     await _resources?.close();
     _resources = null;
     for (final s in _sessions.toList()) {
       await s.dispose();
     }
     _sessions.clear();
-    if (server != null) {
-      await server.close(force: true);
-    }
     _mediaCacheInstance?.close();
     _mediaCacheInstance = null;
     onRunningChanged?.call(running: false);
@@ -1220,6 +1227,20 @@ class LocalRpcServer implements McpHostServer {
       chunks.addAll(chunk);
       if (chunks.length > maxBodyBytes) {
         res.statusCode = HttpStatus.requestEntityTooLarge;
+        await res.close();
+        return;
+      }
+    }
+    // The route is unauthenticated and the handler's config read opens the
+    // named workspace's database: a workspace the registry does not know is
+    // answered as one with no sync config, before anything is opened. With
+    // no registry to ask, nothing is known. A missing id is the handler's
+    // own refusal, which opens nothing.
+    if (workspaceId != null && workspaceId.isNotEmpty) {
+      final exists = workspaceExists;
+      if (exists == null || !await exists(workspaceId)) {
+        res.statusCode = HttpStatus.notFound;
+        res.write('no sync config');
         await res.close();
         return;
       }
@@ -2280,6 +2301,11 @@ class LocalRpcServer implements McpHostServer {
       return;
     }
     final transport = auth.channel;
+    if (_server == null) {
+      // Stopped while this socket authenticated: no session to dispose it.
+      await transport.close();
+      return;
+    }
     final userId = auth.row.userId;
     if (userId.isEmpty) {
       // A device credential with no user binding cannot act as a principal.
@@ -2294,7 +2320,18 @@ class LocalRpcServer implements McpHostServer {
       await transport.close();
       return;
     }
-    attachResourceSession(transport, auth.row.id, userId, auth.row.expiresAt);
+    try {
+      attachResourceSession(
+        transport,
+        auth.row.id,
+        userId,
+        auth.row.expiresAt,
+      );
+    } catch (e) {
+      _w('Rejecting session for device ${auth.row.id}: $e');
+      await transport.close();
+      return;
+    }
     final rpc = RemoteRpcSession(
       deviceId: auth.row.id,
       userId: userId,
@@ -2342,17 +2379,11 @@ class LocalRpcServer implements McpHostServer {
     );
     _sessions.add(session);
     await rpc.start();
-    forwarder.start();
-    await devicesDao.markSeen(auth.row.id, DateTime.now());
-    try {
-      await transport.send(const {'type': 'approved'});
-    } catch (_) {
-      // Best effort.
-    }
-    // Drive teardown off the transport's close. The state stream is a
-    // broadcast: a close during the awaits above was emitted before this
-    // listener existed, so check once more after subscribing. Otherwise the
-    // session, its subscriptions and their watches outlive the socket.
+    // Drive teardown off the transport's close, attached before anything
+    // that can fail. The state stream is a broadcast: a close during the
+    // await above was emitted before this listener existed, so check once
+    // more after subscribing. Otherwise the session, its subscriptions and
+    // their watches outlive the socket.
     session.stateSub = transport.state.listen((s) {
       if (s == RemoteChannelState.closed) {
         unawaited(_drop(session));
@@ -2360,6 +2391,23 @@ class LocalRpcServer implements McpHostServer {
     }, onDone: () => unawaited(_drop(session)));
     if (!transport.isOpen) {
       unawaited(_drop(session));
+      return;
+    }
+    forwarder.start();
+    // Last-seen is bookkeeping: a failed write must not leave the session
+    // live without its approval.
+    try {
+      await devicesDao.markSeen(auth.row.id, DateTime.now());
+    } catch (e) {
+      _w('Could not record last-seen for ${auth.row.id}: $e');
+    }
+    if (!_sessions.contains(session)) {
+      return;
+    }
+    try {
+      await transport.send(const {'type': 'approved'});
+    } catch (_) {
+      // Best effort.
     }
     _i('WSS session up for ${auth.row.id}');
   }

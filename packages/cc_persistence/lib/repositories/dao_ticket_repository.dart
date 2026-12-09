@@ -130,15 +130,17 @@ class DaoTicketRepository implements TicketRepository {
     final rows = await _dao(
       workspaceId,
     ).deleteTicketSubtree(ticketId, workspaceId);
-    for (final row in rows) {
-      final externalKey = row.externalKey;
-      if (externalKey != null) {
-        await _routes.remove(
-          WorkspaceRouteKind.ticketExternalKey,
-          _externalRouteKey(row.provider, externalKey),
-        );
+    await _routes.transaction(() async {
+      for (final row in rows) {
+        final externalKey = row.externalKey;
+        if (externalKey != null) {
+          await _routes.remove(
+            WorkspaceRouteKind.ticketExternalKey,
+            _externalRouteKey(row.provider, externalKey),
+          );
+        }
       }
-    }
+    });
   }
 
   @override

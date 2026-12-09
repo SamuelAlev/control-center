@@ -23,7 +23,7 @@ class RemoteIdeRepository {
     try {
       final data = await _client.call('ide.detectEditors', const {});
       return ((data['editors'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => _editor(e.cast<String, dynamic>()))
           .toList();
     } on RemoteRpcException catch (e) {

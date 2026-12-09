@@ -86,7 +86,7 @@ void main() {
 
     test('stamps the account id as metadata on the request', () async {
       final (:client, :fake) = _clientWithFake(
-        (request) => httpTextResponse(request, {'items': []}),
+        (request) => httpTextResponse(request, {'items': <Object?>[]}),
       );
 
       await client.listCalendars(accountId: 'my-acct');
@@ -147,7 +147,7 @@ void main() {
 
     test('URL-encodes the calendar id', () async {
       final (:client, :fake) = _clientWithFake(
-        (request) => httpTextResponse(request, {'items': []}),
+        (request) => httpTextResponse(request, {'items': <Object?>[]}),
       );
 
       await client.listEvents(
@@ -166,7 +166,7 @@ void main() {
 
     test('passes timeMin/timeMax as ISO8601 UTC', () async {
       final (:client, :fake) = _clientWithFake(
-        (request) => httpTextResponse(request, {'items': []}),
+        (request) => httpTextResponse(request, {'items': <Object?>[]}),
       );
 
       await client.listEvents(
@@ -253,7 +253,7 @@ void main() {
 
     test('an expired token is presented instead of the window', () async {
       final (:client, :fake) = _clientWithFake(
-        (request) => httpTextResponse(request, {'items': []}),
+        (request) => httpTextResponse(request, {'items': <Object?>[]}),
       );
 
       await client.listEventsSync(

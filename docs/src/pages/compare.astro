@@ -17,22 +17,24 @@ import { columns, tools, compareSummary, compareReviewed, reviewScopeNote, price
 const cc = tools[0];
 const rivals = tools.slice(1, 7);
 const adjacent = tools.slice(7);
+// Every tool but Control Center, for the meta description: "A, B and C".
+const rivalNames = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(tools.slice(1).map((tool) => tool.name === 'Plain terminals' ? 'plain terminals' : tool.name));
 
 const faqs = [
   {
     question: 'Which tool should a solo developer pick for parallel AI coding agents?',
     answer:
-      'Choose Conductor for a Mac-first parallel coding workspace, Superset for a lightweight dashboard with optional iOS access, Orca for an agent IDE and self-hosted remote server, or T3 Code for a free multi-harness coding surface. Choose Control Center when you also want first-party tickets, dependent pipelines, meetings and an inbox for PRs across your linked repos on a self-hosted server.',
+      'Choose Conductor for a Mac-first parallel coding workspace, Paradev (formerly Superset) for a parallel-worktree workspace with optional paid phone and remote access, Orca for an agent IDE and self-hosted remote server, or T3 Code for a free multi-harness coding surface. Choose Control Center when you also want first-party tickets, dependent pipelines, meetings and an inbox for PRs across your linked repos on a self-hosted server.',
   },
   {
-    question: 'Is Control Center an alternative to Cursor, OpenClaw or Hermes Agent?',
+    question: 'Is Control Center an alternative to Grok Build (formerly Cursor), OpenClaw or Hermes Agent?',
     answer:
-      'They overlap, but emphasize different workflows. Cursor is an AI-first editor with worktrees, cloud automations and PR review. OpenClaw and Hermes Agent both run coding tasks in managed worktrees, alongside assistant features and scheduled work. Control Center concentrates the developer operation — review and merge, tickets, pipelines, meetings and workspace roles — on a server you own.',
+      'They overlap, but emphasize different workflows. Grok Build has worktrees, cloud automations and PR review. OpenClaw and Hermes Agent both run coding tasks in managed worktrees, alongside assistant features and scheduled work. Control Center concentrates the developer operation — review and merge, tickets, pipelines, meetings and workspace roles — on a server you own.',
   },
   {
     question: 'What does each tool cost to start?',
     answer:
-      'Control Center, Orca, T3 Code, Paperclip, Goose and OpenClaw are free and open source. Superset has a free tier and Pro at $20/user/month monthly ($15/user/month billed yearly); Multica is free to self-host, with no published Cloud price. Hermes Agent is free to self-host with Plus hosted credits from $20/month; Conductor has a free tier and Pro from $50/month; Cursor has a free Hobby tier and Pro from $20/month. Model access may be billed separately or included with a plan; check each vendor’s terms.',
+      'Control Center, Orca, T3 Code, Paperclip, Goose and OpenClaw are free and open source. Paradev is open source with a free tier and Pro at $20/user/month monthly ($16/user/month billed yearly); Multica is free to self-host, with no published Cloud price. Hermes Agent is free to self-host with Plus hosted credits from $20/month; Conductor has a free tier and paid plans whose prices its site does not list; Grok Build has a free tier, Plus at $8/month and Premium at $30/month. Model access may be billed separately or included with a plan; check each vendor’s terms. Among the wider set, OpenHands is free and open source with a commercial Teams edition at $500/month, OpenAI Codex has a free tier and Go at $8/month, Devin has a free tier and Pro at $20/month, Claude Code needs Claude Pro at $20/month ($17/month billed yearly), and GitHub Copilot has a free plan, and its cloud agent needs Copilot Pro at $10/month.',
   },
 ];
 
@@ -48,8 +50,8 @@ const schema = {
 ---
 
 <MarketingLayout
-  title="Compare \\ Control Center"
-  description="Control Center compared with Conductor, Superset, Orca, T3 Code, Paperclip, Multica, OpenClaw, Hermes Agent, Goose, Cursor and plain terminals: agents, PR review, pipelines, meetings, self-hosting and pricing."
+  title="Compare AI coding agent tools \\\\ Control Center"
+  description={`Control Center compared with ${rivalNames}: agents, PR review, pipelines, meetings, self-hosting and pricing.`}
   breadcrumbName="Compare"
 >
   <main id="top" tabindex="-1">
@@ -167,7 +169,7 @@ const schema = {
     <section class="border-t border-border py-[clamp(56px,9vw,88px)]">
       <div class="wrap">
         <div class="reveal max-w-[62ch]">
-          <h2 class="text-[clamp(24px,3.2vw,40px)] font-semibold leading-[1.05] tracking-[-0.025em]">What about OpenClaw, Hermes Agent, Goose, Cursor and plain terminals?</h2>
+          <h2 class="text-[clamp(24px,3.2vw,40px)] font-semibold leading-[1.05] tracking-[-0.025em]">What about editors, hosted agents and plain terminals?</h2>
           <p class="mt-[14px] max-w-[56ch] text-[15px] leading-[1.6] text-muted">Different categories, same question — where the agents live versus what runs around them.</p>
         </div>
 
@@ -183,6 +185,7 @@ const schema = {
                 <p class="m-0 max-w-[64ch] text-[14px] leading-[1.65] text-muted">{tool.blurb}</p>
                 <p class="mb-0 mt-2 max-w-[64ch] text-[14px] leading-[1.65]"><span class="font-semibold">Pick it if</span> <span class="text-muted">{tool.bestFor}</span></p>
                 {tool.footnote && <p class="mb-0 mt-3 max-w-[64ch] font-mono text-[11px] leading-[1.6] text-idle">{tool.footnote}</p>}
+                {tool.reviewed && <p class="mb-0 mt-2 max-w-[64ch] font-mono text-[11px] leading-[1.6] text-idle">Checked against {tool.name}’s public site on {tool.reviewed}.</p>}
                 {hasVsPage(tool) && (
                   <p class="mb-0 mt-3">
                     <a class="font-mono text-[11.5px] uppercase tracking-[0.06em] text-muted no-underline underline-offset-4 hover:text-fg hover:underline" href={`/compare/${tool.id}/`}>Control Center vs {tool.name} <span aria-hidden="true">→</span></a>

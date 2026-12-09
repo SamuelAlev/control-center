@@ -1,5 +1,4 @@
 import 'package:cc_domain/core/domain/entities/memory_access_grant.dart';
-import 'package:cc_domain/core/domain/entities/memory_fact.dart';
 import 'package:cc_domain/core/domain/services/memory_access_policy.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/memory_permission.dart';
@@ -48,43 +47,21 @@ class _FakeMemoryAccessGrantRepository implements MemoryAccessGrantRepository {
 
 void main() {
   group('PromoteFactsToPolicyUseCase', () {
-    late FakeMemoryFactRepository factRepo;
     late FakeMemoryPolicyRepository policyRepo;
     late _FakeMemoryAccessGrantRepository grantRepo;
     late MemoryAccessPolicy accessPolicy;
     late PromoteFactsToPolicyUseCase useCase;
 
     setUp(() {
-      factRepo = FakeMemoryFactRepository();
       policyRepo = FakeMemoryPolicyRepository();
       grantRepo = _FakeMemoryAccessGrantRepository();
       accessPolicy = const MemoryAccessPolicy();
       useCase = PromoteFactsToPolicyUseCase(
-        factRepository: factRepo,
         policyRepository: policyRepo,
         grantRepository: grantRepo,
         accessPolicy: accessPolicy,
       );
     });
-
-    MemoryFact createFact({
-      String id = 'f1',
-      String workspaceId = 'ws1',
-      String domain = 'test',
-      String topic = 'topic',
-      String content = 'content',
-    }) {
-      final now = DateTime.now();
-      return MemoryFact(
-        id: id,
-        workspaceId: workspaceId,
-        domain: domain,
-        topic: topic,
-        content: content,
-        createdAt: now,
-        updatedAt: now,
-      );
-    }
 
     group('execute', () {
       test(
@@ -218,162 +195,6 @@ void main() {
           );
 
           expect(p1!.id, isNot(equals(p2!.id)));
-        },
-      );
-    });
-
-    group('autoPromote', () {
-      test(
-        'creates policy for domains with >= 3 active facts',
-        timeout: const Timeout.factor(2),
-        () async {
-          factRepo.seed([
-            createFact(id: 'f1', domain: 'codebase', content: 'Uses Riverpod'),
-            createFact(id: 'f2', domain: 'codebase', content: 'Uses Drift'),
-            createFact(id: 'f3', domain: 'codebase', content: 'Uses Flutter'),
-          ]);
-
-          final policies = await useCase.autoPromote('ws1');
-
-          expect(policies.length, 1);
-          expect(policies.first.domain, 'codebase');
-          expect(policies.first.sourceFactIds, ['f1', 'f2', 'f3']);
-          expect(policies.first.active, isTrue);
-          expect(policies.first.rule, contains('Auto-promoted from 3 facts'));
-          expect(policies.first.rule, contains('- Uses Riverpod'));
-          expect(policies.first.rule, contains('- Uses Drift'));
-          expect(policies.first.rule, contains('- Uses Flutter'));
-        },
-      );
-
-      test(
-        'does not promote domains with < 3 facts',
-        timeout: const Timeout.factor(2),
-        () async {
-          factRepo.seed([
-            createFact(id: 'f1', domain: 'codebase', content: 'Uses Riverpod'),
-            createFact(id: 'f2', domain: 'codebase', content: 'Uses Drift'),
-          ]);
-
-          final policies = await useCase.autoPromote('ws1');
-          expect(policies, isEmpty);
-        },
-      );
-
-      test(
-        'skips superseded facts when counting',
-        timeout: const Timeout.factor(2),
-        () async {
-          factRepo.seed([
-            createFact(id: 'f1', domain: 'codebase', content: 'Uses Riverpod'),
-            createFact(id: 'f2', domain: 'codebase', content: 'Uses Drift'),
-            MemoryFact(
-              id: 'f3',
-              workspaceId: 'ws1',
-              domain: 'codebase',
-              topic: 'topic',
-              content: 'Superseded',
-              supersededBy: 'f4',
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            ),
-          ]);
-
-          final policies = await useCase.autoPromote('ws1');
-          expect(policies, isEmpty);
-        },
-      );
-
-      test(
-        'does not create duplicate policies for same fact set',
-        timeout: const Timeout.factor(2),
-        () async {
-          factRepo.seed([
-            createFact(id: 'f1', domain: 'codebase', content: 'Uses Riverpod'),
-            createFact(id: 'f2', domain: 'codebase', content: 'Uses Drift'),
-            createFact(id: 'f3', domain: 'codebase', content: 'Uses Flutter'),
-          ]);
-
-          final first = await useCase.autoPromote('ws1');
-          expect(first.length, 1);
-
-          final second = await useCase.autoPromote('ws1');
-          expect(second, isEmpty);
-        },
-      );
-
-      test(
-        'promotes multiple domains independently',
-        timeout: const Timeout.factor(2),
-        () async {
-          factRepo.seed([
-            createFact(id: 'a1', domain: 'codebase', content: 'Uses Riverpod'),
-            createFact(id: 'a2', domain: 'codebase', content: 'Uses Drift'),
-            createFact(id: 'a3', domain: 'codebase', content: 'Uses Flutter'),
-            createFact(
-              id: 'b1',
-              domain: 'preferences',
-              content: 'Pref dark mode',
-            ),
-            createFact(
-              id: 'b2',
-              domain: 'preferences',
-              content: 'Pref vim keys',
-            ),
-            createFact(
-              id: 'b3',
-              domain: 'preferences',
-              content: 'Pref monospace',
-            ),
-          ]);
-
-          final policies = await useCase.autoPromote('ws1');
-          expect(policies.length, 2);
-
-          final domains = policies.map((p) => p.domain).toSet();
-          expect(domains, containsAll(['codebase', 'preferences']));
-        },
-      );
-
-      test('scopes to workspace', timeout: const Timeout.factor(2), () async {
-        factRepo.seed([
-          createFact(
-            id: 'f1',
-            workspaceId: 'ws1',
-            domain: 'codebase',
-            content: 'A',
-          ),
-          createFact(
-            id: 'f2',
-            workspaceId: 'ws1',
-            domain: 'codebase',
-            content: 'B',
-          ),
-          createFact(
-            id: 'f3',
-            workspaceId: 'ws1',
-            domain: 'codebase',
-            content: 'C',
-          ),
-          createFact(
-            id: 'g1',
-            workspaceId: 'ws2',
-            domain: 'codebase',
-            content: 'X',
-          ),
-        ]);
-
-        final policies = await useCase.autoPromote('ws1');
-        expect(policies.length, 1);
-        expect(policies.first.sourceFactIds, ['f1', 'f2', 'f3']);
-      });
-
-      test(
-        'returns empty list when no facts exist',
-        timeout: const Timeout.factor(2),
-        () async {
-          final policies = await useCase.autoPromote('ws1');
-          expect(policies, isEmpty);
         },
       );
     });

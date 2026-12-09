@@ -179,6 +179,92 @@ void main() {
     expect(fakes.members.all.where((m) => m.userId == id), isEmpty);
   });
 
+  group('active sent as a string (Microsoft Entra ID)', () {
+    Future<String> create(String email) async {
+      final created = await service.handle(
+        method: 'POST',
+        segments: ['scim', 'v2', 'Users'],
+        query: const {},
+        body: '{"userName":"$email","externalId":"ext-$email"}',
+      );
+      return created.body['id'] as String;
+    }
+
+    test('patch "True" keeps an active account active', () async {
+      final id = await create('hal@example.com');
+      fakes.members.seed(id);
+
+      final patched = await service.handle(
+        method: 'PATCH',
+        segments: ['scim', 'v2', 'Users', id],
+        query: const {},
+        body:
+            '{"Operations":[{"op":"Replace","path":"active","value":"True"}]}',
+      );
+
+      expect(patched.status, 200);
+      expect(patched.body['active'], isTrue);
+      expect(fakes.users.byId[id]!.deactivatedAt, isNull);
+      expect(fakes.members.all.where((m) => m.userId == id), isNotEmpty);
+    });
+
+    test('patch "False" deactivates', () async {
+      final id = await create('ivy@example.com');
+
+      final patched = await service.handle(
+        method: 'PATCH',
+        segments: ['scim', 'v2', 'Users', id],
+        query: const {},
+        body: '{"Operations":[{"op":"Replace","value":{"active":"False"}}]}',
+      );
+
+      expect(patched.status, 200);
+      expect(patched.body['active'], isFalse);
+    });
+
+    test('create with "False" provisions a deactivated account', () async {
+      final created = await service.handle(
+        method: 'POST',
+        segments: ['scim', 'v2', 'Users'],
+        query: const {},
+        body:
+            '{"userName":"jon@example.com","externalId":"ext-j",'
+            '"active":"False"}',
+      );
+
+      expect(created.status, 201);
+      expect(created.body['active'], isFalse);
+    });
+
+    test('a non-boolean active is a 400, never a deactivation', () async {
+      final id = await create('kim@example.com');
+
+      final patched = await service.handle(
+        method: 'PATCH',
+        segments: ['scim', 'v2', 'Users', id],
+        query: const {},
+        body: '{"Operations":[{"op":"replace","path":"active","value":3}]}',
+      );
+      final put = await service.handle(
+        method: 'PUT',
+        segments: ['scim', 'v2', 'Users', id],
+        query: const {},
+        body: '{"userName":"kim@example.com","active":[]}',
+      );
+      final badExternalId = await service.handle(
+        method: 'POST',
+        segments: ['scim', 'v2', 'Users'],
+        query: const {},
+        body: '{"userName":"lea@example.com","externalId":7}',
+      );
+
+      expect(patched.status, 400);
+      expect(put.status, 400);
+      expect(badExternalId.status, 400);
+      expect(fakes.users.byId[id]!.deactivatedAt, isNull);
+    });
+  });
+
   test('list with userName filter', () async {
     await service.handle(
       method: 'POST',

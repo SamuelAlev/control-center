@@ -795,6 +795,7 @@ Map<String, dynamic> conversationToWire(Conversation c) => {
   'mode': c.mode.toDbValue(),
   'anchor_message_id': ?c.anchorMessageId,
   'created_by_principal_id': ?c.createdByPrincipalId,
+  'archived_at': ?c.archivedAt?.toIso8601String(),
   'created_at': c.createdAt.toIso8601String(),
   'updated_at': c.updatedAt.toIso8601String(),
 };
@@ -1546,6 +1547,36 @@ Map<String, dynamic> calendarSourceToWire(CalendarSource s) => {
 List<String> stringListArg(Object? arg) =>
     (arg as List?)?.whereType<String>().toList() ?? const [];
 
+/// The string arg [key] of [args]. A missing or mistyped arg is a final
+/// refusal ([NotFoundException]): nothing by that id can be watched, and a
+/// client must not retry it as a transient failure.
+String requireStringArg(Map<String, dynamic> args, String key) {
+  final value = args[key];
+  if (value is! String) {
+    throw NotFoundException('Missing or invalid argument: $key');
+  }
+  return value;
+}
+
+/// The integer arg [key] of [args] (a JSON number). Missing, mistyped or
+/// non-finite is refused as [requireStringArg] refuses.
+int requireIntArg(Map<String, dynamic> args, String key) =>
+    switch (args[key]) {
+      final int value => value,
+      final num value when value.isFinite => value.toInt(),
+      _ => throw NotFoundException('Missing or invalid argument: $key'),
+    };
+
+/// The ISO-8601 instant arg [key] of [args], refused as [requireStringArg]
+/// refuses when missing or unparseable.
+DateTime requireDateArg(Map<String, dynamic> args, String key) {
+  final value = DateTime.tryParse(requireStringArg(args, key));
+  if (value == null) {
+    throw NotFoundException('Missing or invalid argument: $key');
+  }
+  return value;
+}
+
 //
 // `PullRequests` is workspace-scoped. The wire shape stamps the AUTHORITATIVE
 // `workspace_id` (host→client only — never accepted as a client arg) so the
@@ -1739,11 +1770,11 @@ PipelineDefinition pipelineTemplateFromWire(Map<String, dynamic> w) {
     name: w['name'] as String? ?? '',
     description: w['description'] as String?,
     steps: ((w['steps'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((s) => pipelineStepFromWire(s.cast<String, dynamic>()))
         .toList(),
     inputs: ((w['inputs'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((i) => PipelineInput.fromJson(i.cast<String, dynamic>()))
         .toList(),
     isBuiltIn: w['is_built_in'] as bool? ?? false,
@@ -1765,7 +1796,7 @@ PipelineStepDefinition pipelineStepFromWire(Map<String, dynamic> s) {
         (throw ValidationException('Unknown step kind "${s['kind']}"')),
     bodyKey: s['bodyKey'] as String,
     triggers: ((s['triggers'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((t) => pipelineTriggerFromWire(t.cast<String, dynamic>()))
         .toList(),
     waitForStepIds: (s['waitForStepIds'] as List?)?.cast<String>() ?? const [],
@@ -2503,10 +2534,16 @@ typedef ClaudeAccountUsageFetcher =
 /// (the manual "refresh" button). Backs the `calendar.refreshNow` op.
 typedef CalendarRefreshFn = Future<void> Function(String workspaceId);
 
-/// Ensures events in `[from, to]` are loaded for [workspaceId] (the client
-/// navigated outside the rolling sync window). Backs `calendar.ensureRangeLoaded`.
+/// Ensures the events of [accountIds] in `[from, to]` are loaded for
+/// [workspaceId] (the client navigated outside the rolling sync window, the
+/// only part that is kept). Backs `calendar.ensureRangeLoaded`.
 typedef CalendarEnsureRangeFn =
-    Future<void> Function(String workspaceId, DateTime from, DateTime to);
+    Future<void> Function(
+      String workspaceId, {
+      required Set<String> accountIds,
+      required DateTime from,
+      required DateTime to,
+    });
 
 /// Computes the uncommitted working-tree diff across a conversation's isolated
 /// CoW worktrees, as a `List<PrFile>`. Wired from the composition root (it reads

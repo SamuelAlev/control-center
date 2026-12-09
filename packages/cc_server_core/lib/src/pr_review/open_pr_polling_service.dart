@@ -165,7 +165,7 @@ class OpenPrPollingService {
 
   /// The snapshot cache lives in the polled workspace's own database file, so
   /// every sweep resolves it from the workspace it is sweeping.
-  CacheDao _cache(String workspaceId) => _dbs.of(workspaceId).cacheDao;
+  CacheDao _cache(String workspaceId) => _dbs.cacheOf(workspaceId).cacheDao;
 
   final Map<String, dynamic> Function(PullRequest pr) _prToWire;
   final DomainEventBus? _eventBus;

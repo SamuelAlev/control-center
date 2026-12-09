@@ -493,6 +493,26 @@ class ModelInfo {
   String toString() => 'ModelInfo($qualifiedId)';
 }
 
+/// A [ModelInfo] no catalog lists, built from a stored per-model override
+/// alone. Its modalities default to text when the override does not state
+/// them, which is a default, not an answer about what the model accepts.
+class OverrideOnlyModelInfo extends ModelInfo {
+  /// Creates an [OverrideOnlyModelInfo].
+  const OverrideOnlyModelInfo({
+    required super.id,
+    required super.providerId,
+    required super.name,
+    super.limits,
+    super.inputModalities,
+    super.outputModalities,
+    required this.inputModalitiesStated,
+  });
+
+  /// Whether the override states the input modalities. When it does not,
+  /// [supportsImageInput] is the text-only default, not a known answer.
+  final bool inputModalitiesStated;
+}
+
 /// A parsed reference to a model: `providerId/modelId` with an optional
 /// variant. The model id may itself contain slashes, so only the first segment
 /// is the provider.

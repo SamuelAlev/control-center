@@ -2,7 +2,7 @@
 title: MCP 工具
 description: cc_server 所註冊 MCP 工具的完整目錄，依功能家族分類。
 slug: zh-TW/手冊/參考/mcp-工具
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` 託管單一 MCP（JSON-RPC 2.0）工具登錄，於主伺服器連接埠（預設 `9030`）以 `POST /mcp` 與 `GET /sse` 提供，通訊協定版本為 `2024-11-05`。每個用戶端存取的都是同一個登錄：桌面版、網頁版、外部 MCP 用戶端，以及內建代理執行環境。外部 MCP 伺服器會以各自的層橋接進同一個登錄：每個工作區一層，對應其管理員所設定的伺服器；另有一層對應該工作區中每位成員各自的伺服器。此端點只會為代理執行列出、呼叫和搜尋這些伺服器：即本工作區的伺服器，以及啟動該執行的成員自己的伺服器。MCP 權杖與已配對的裝置永遠看不到它們（參見[代理使用的 MCP 伺服器](/zh-TW/手冊/操作指南/mcp-伺服器/#代理使用的-mcp-伺服器)）。
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | 指標                                                                      | 數量 |
 | ------------------------------------------------------------------------- | ---- |
-| 由 `cc_server` 註冊的工具                                                 | 116  |
-| 來自 `packages/cc_mcp`                                                    | 114  |
+| 由 `cc_server` 註冊的工具                                                 | 118  |
+| 來自 `packages/cc_mcp`                                                    | 116  |
 | 來自 `packages/cc_mcp_client`（工具探索）                                 | 2    |
 | 註冊於基礎登錄（`server_mcp_registry.dart`）                              | 64   |
-| 開機後隨其服務啟動而註冊（`cc_server_runtime.dart`）                      | 52   |
+| 開機後隨其服務啟動而註冊（`cc_server_runtime.dart`）                      | 54   |
 | 基礎登錄的 64 個之中，以程式碼圖儲存庫為條件者                            | 5    |
 | 基礎登錄的 64 個中，取決於程式碼模式執行器（`repl`） | 1 |
 
-這五個程式碼圖工具只有在主機把程式碼圖儲存庫傳給 `buildServerMcpRegistry` 時才會註冊，`repl` 則只有在主機傳入程式碼模式執行器時才會註冊。`cc_server` 兩者一律都會傳入（沒有執行器它無法啟動），因此出貨的執行檔中 111 個全部已註冊；公開示範伺服器不註冊 `repl`。
+這五個程式碼圖工具只有在主機把程式碼圖儲存庫傳給 `buildServerMcpRegistry` 時才會註冊，`repl` 則只有在主機傳入程式碼模式執行器時才會註冊。`cc_server` 兩者一律都會傳入（沒有執行器它無法啟動），因此出貨的執行檔中 118 個全部已註冊；公開示範伺服器不註冊 `repl`。
 
 完整登錄會透過 `tools/list` 完整公告，除了能執行指令碼的代理執行（見下文）之外沒有任何探索閘門。工單編輯是具型別的工具。
 
@@ -142,6 +142,17 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `update_space_notes`   | 取代空間的共用交接文件                                                      |
 | `todo_write`           | 在一次呼叫中取代此對話的任務檢查清單（傳入完整清單）                        |
 
+### 側邊欄資料夾
+
+資料夾可以為側邊欄中的空間分組。兩個工具都代表啟動該執行的人行事，並拒絕不代表單一個人的執行。每項變更在進行時，都會即時顯示在此人的應用程式中。
+
+| 工具 | 說明 |
+|---|---|
+| `list_space_folders` | 列出此人的資料夾及其中的空間、未歸入資料夾的空間，以及此人自己的排序方式、釘選和順序 |
+| `organize_space_folders` | 依序套用資料夾變更（建立、重新命名和重新設定樣式、刪除、將空間歸入資料夾），並設定此人自己的排序方式、釘選的資料夾和順序 |
+
+`organize_space_folders` 會在第一個被拒絕的操作處停止，並回報哪些操作已被套用。它建立的資料夾對此人而言是私人的。它從不共用資料夾，也從不刪除空間；對於會改變誰可以閱讀某個空間的移動，它會予以拒絕：把私人空間歸入某個資料夾，或將其移出已共用的資料夾，都是此人在應用程式中自行決定的事。
+
 ## 審查工具
 
 | 工具                       | 說明                                                                                                              |
@@ -198,8 +209,6 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `save_work_product_revision` | 儲存新修訂版；傳入 `base_revision_id` 可在並行編輯時遭到拒絕                                          |
 | `list_work_products`         | 列出工作成品，可選擇篩選至單一工單                                                                    |
 | `get_work_product`           | 讀取工作成品及其修訂歷史                                                                              |
-| `create_runtime_profile`     | 定義可重複使用的執行階段設定檔（通訊協定家族、CLI 命令、固定啟動引數）                                |
-| `list_runtime_profiles`      | 列出工作區的執行階段設定檔                                                                            |
 
 ## 程式碼圖工具
 
@@ -312,7 +321,7 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 工具可以宣告 `requiresApproval`。分派器接著會建構 `ApprovalPayload`，並在工具執行前透過 `ConfirmationPort` 呈現；`cc_server` 會接上該埠，因此這道閘門是實際生效的。
 
-宣告此項的已註冊工具：`create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`create_runtime_profile`、`install_skill`、`update_skill`。
+宣告此項的已註冊工具：`create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
 
 另外，統一的動作護欄會對任何宣告非空 `ActionClass` 集合的工具設下閘門。在沒有連接任何核准者的情況下，`prompt` 決策一律拒絕。請參閱[護欄](/zh-TW/手冊/概念/護欄/)。
 

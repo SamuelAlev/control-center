@@ -159,7 +159,7 @@ class ReviewWalkthroughSummary {
     final headSha = meta['summaryHeadSha'];
     final areas = rawAreas is List
         ? rawAreas
-              .whereType<Map>()
+              .whereType<Map<Object?, Object?>>()
               .map(
                 (m) =>
                     ReviewWalkthroughArea.fromJson(m.cast<String, dynamic>()),

@@ -2,7 +2,7 @@
 title: Alat MCP
 description: Katalog lengkap alat MCP yang didaftarkan `cc_server`, per keluarga.
 slug: id-ID/panduan-pengguna/referensi/alat-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` menghosting satu registri alat MCP (JSON-RPC 2.0), yang dilayani pada port server utama (bawaan `9030`) di `POST /mcp` dan `GET /sse`, versi protokol `2024-11-05`. Setiap klien menjangkau registri yang sama: desktop, build web, klien MCP eksternal, dan runtime agen bawaan. Server MCP eksternal dijembatani ke dalam registri yang sama di lapisannya sendiri: satu per ruang kerja untuk server yang dikonfigurasi admin-nya, dan satu untuk server milik setiap anggota di ruang kerja itu. Endpoint ini hanya mencantumkan, memanggil, dan mencarinya untuk run agen: server milik ruang kerja tersebut, ditambah server milik anggota yang memulai run itu. Token MCP dan perangkat yang dipasangkan tidak pernah melihatnya (lihat [Server MCP yang digunakan agen Anda](/id-ID/panduan-pengguna/panduan-praktis/server-mcp/#server-mcp-yang-digunakan-agen-anda)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Ukuran                                                                    | Jumlah |
 | ------------------------------------------------------------------------- | ------ |
-| Alat yang didaftarkan oleh `cc_server`                                    | 116    |
-| Dari `packages/cc_mcp`                                                    | 114    |
+| Alat yang didaftarkan oleh `cc_server`                                    | 118    |
+| Dari `packages/cc_mcp`                                                    | 116    |
 | Dari `packages/cc_mcp_client` (penemuan alat)                             | 2      |
 | Didaftarkan di registri dasar (`server_mcp_registry.dart`)                | 64     |
-| Didaftarkan pasca-boot saat layanannya menyala (`cc_server_runtime.dart`) | 52     |
+| Didaftarkan pasca-boot saat layanannya menyala (`cc_server_runtime.dart`) | 54     |
 | Dari 64 milik registri dasar, bergantung pada repo graf kode              | 5      |
 | Dari 64 registri dasar, bersyarat pada runner mode kode (`repl`) | 1 |
 
-Kelima alat graf kode hanya didaftarkan ketika host meneruskan repo graf kode ke `buildServerMcpRegistry`, dan `repl` hanya ketika host meneruskan runner mode kode. `cc_server` selalu meneruskan keduanya (ia tidak akan mulai tanpa runner), sehingga seluruh 111 terdaftar di biner yang dikirim; server demo publik tidak mendaftarkan `repl`.
+Kelima alat graf kode hanya didaftarkan ketika host meneruskan repo graf kode ke `buildServerMcpRegistry`, dan `repl` hanya ketika host meneruskan runner mode kode. `cc_server` selalu meneruskan keduanya (ia tidak akan mulai tanpa runner), sehingga seluruh 118 terdaftar di biner yang dikirim; server demo publik tidak mendaftarkan `repl`.
 
 Registri lengkapnya diumumkan di `tools/list` tanpa gerbang penemuan, kecuali untuk run agen yang dapat menjalankan skrip (di bawah). Penyuntingan tiket adalah alat bertipe.
 
@@ -142,6 +142,17 @@ Setiap instalasi dan pembaruan melewati gerbang pemindaian fail-closed sebelum k
 | `update_space_notes` | Ganti dokumen serah-terima bersama milik sebuah space                       |
 | `todo_write`           | Ganti daftar tugas percakapan ini dalam satu panggilan (berikan daftar lengkapnya) |
 
+### Folder sidebar
+
+Folder mengelompokkan space di sidebar. Kedua alat bertindak atas nama orang yang memulai run, dan menolak run yang bertindak untuk tepat satu orang tidak. Setiap perubahan tampak di aplikasi orang tersebut saat dibuat.
+
+| Alat | Deskripsi |
+|---|---|
+| `list_space_folders` | Mendaftar folder orang tersebut beserta space di dalamnya, space tanpa folder, serta pengurutan, sematan, dan urutan miliknya sendiri |
+| `organize_space_folders` | Menerapkan perubahan folder secara berurutan (membuat, mengganti nama dan gaya, menghapus, memasukkan space) dan mengatur pengurutan, folder yang disematkan, dan urutan milik orang tersebut |
+
+`organize_space_folders` berhenti pada operasi pertama yang ditolak dan melaporkan operasi mana saja yang sudah diterapkan. Folder yang dibuatnya bersifat privat bagi orang tersebut. Alat ini tidak pernah membagikan folder dan tidak pernah menghapus space, serta menolak pemindahan yang akan mengubah siapa yang dapat membaca sebuah space: memasukkan space privat ke folder, atau mengeluarkan space dari folder bersama, adalah keputusan orang tersebut di aplikasi.
+
 ## Alat tinjauan
 
 | Alat                       | Deskripsi                                                                                               |
@@ -198,8 +209,6 @@ Setiap instalasi dan pembaruan melewati gerbang pemindaian fail-closed sebelum k
 | `save_work_product_revision` | Simpan revisi baru; berikan `base_revision_id` agar ditolak saat ada penyuntingan bersamaan             |
 | `list_work_products`         | Tampilkan daftar hasil kerja, dapat difilter ke satu tiket                                              |
 | `get_work_product`           | Baca hasil kerja beserta riwayat revisinya                                                              |
-| `create_runtime_profile`     | Definisikan profil runtime yang dapat dipakai ulang (keluarga protokol, perintah CLI, argumen peluncuran tetap) |
-| `list_runtime_profiles`      | Tampilkan daftar profil runtime ruang kerja                                                             |
 
 ## Alat graf kode
 
@@ -313,7 +322,7 @@ Berada di daftar izin tidak membuat sebuah alat dapat dipanggil, dan sebaliknya 
 
 Sebuah alat dapat mendeklarasikan `requiresApproval`. Dispatcher kemudian membangun `ApprovalPayload` dan menampilkannya melalui `ConfirmationPort` sebelum alat berjalan; `cc_server` menyambungkan port itu, sehingga gerbangnya aktif.
 
-Alat terdaftar yang mendeklarasikannya: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Alat terdaftar yang mendeklarasikannya: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Secara independen, pagar pengaman tindakan terpadu menerapkan gerbang pada setiap alat yang mendeklarasikan himpunan `ActionClass` yang tidak kosong. Keputusan `prompt` tanpa pemberi persetujuan yang terhubung akan ditolak. Lihat [Pagar pengaman](/id-ID/panduan-pengguna/konsep/pagar-pengaman/).
 

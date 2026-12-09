@@ -91,7 +91,12 @@ void main() {
       {'workspace_id': 'w1', 'conversation_id': 'c1', 'number': 'seven'},
       {'workspace_id': 'w1', 'conversation_id': 'c1', 'number': 7},
       {'workspace_id': 'w1', 'conversation_id': 'c1', 'number': 7, 'title': 3},
-      {'workspace_id': 'w1', 'conversation_id': 'c1', 'number': 7, 'body': []},
+      {
+        'workspace_id': 'w1',
+        'conversation_id': 'c1',
+        'number': 7,
+        'body': <Object?>[],
+      },
       {'conversation_id': 'c1', 'number': 7, 'title': 'x'},
     ]) {
       final result = await tool.run(arguments);

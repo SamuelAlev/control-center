@@ -1349,7 +1349,7 @@ void main() {
             'session_id': 'sess-A',
             'model': 'claude-sonnet-4-5-20250929',
             'tools': ['Bash'],
-            'mcp_servers': const [],
+            'mcp_servers': const <Object?>[],
             'apiKeySource': 'api_key',
           }),
         );

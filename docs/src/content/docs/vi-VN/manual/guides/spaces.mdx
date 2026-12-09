@@ -1,8 +1,8 @@
 ---
 title: Dùng space
-description: Tạo space, đặt chế độ cho một cuộc trò chuyện, quản lý người tham gia và quyền tự chủ, rồi mở cuộc trò chuyện và luồng.
+description: Tạo không gian, đặt chế độ cho cuộc trò chuyện, quản lý người tham gia và quyền tự chủ, mở cuộc trò chuyện và luồng, rồi sắp xếp các không gian vào thư mục.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/space
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Hướng dẫn này chỉ cho bạn cách dùng space. Một **space** là bề mặt nhắn tin trong
@@ -134,6 +134,38 @@ của nó.
 ## Trạng thái đã đọc
 
 Trạng thái đã đọc thuộc về từng cuộc hội thoại và thuộc về bạn: đọc một cuộc hội thoại sẽ để các cuộc khác trong space vẫn chưa đọc, và một thành viên khác đọc nó không xóa trạng thái đó cho bạn. Một cuộc hội thoại được coi là đã đọc khi bạn xem đến tin nhắn mới nhất của nó. Một space hiện chấm chưa đọc khi bất kỳ cuộc hội thoại nào trong đó chưa đọc; các cuộc hội thoại đã lưu trữ không bao giờ được tính. Khi các cuộc hội thoại được liệt kê bên dưới space, chấm nằm trên cuộc hội thoại có công việc chưa xem chứ không nằm trên hàng mẹ.
+
+## Sắp xếp không gian vào thư mục
+
+Thư mục nhóm các không gian trong thanh bên theo bất cứ điều gì phù hợp với công việc của bạn: một dự án, một tính năng, một kho mã, một nhánh. Nhấp chuột phải vào phần trống của danh sách rồi chọn **Thư mục mới**, hoặc kéo một không gian thả lên không gian khác. Mỗi không gian chỉ nằm trong một thư mục tại một thời điểm, và điều này giống nhau với mọi người có thể thấy thư mục đó.
+
+Nhấp chuột phải vào một thư mục (hoặc dùng nút xuất hiện khi di chuột vào) để:
+
+- **Ghim thư mục** để giữ nó ở đầu danh sách của bạn.
+- **Đổi tên thư mục** hoặc **Tùy chỉnh…** để đặt biểu tượng, emoji hoặc chữ viết tắt gồm một hoặc hai chữ cái, và màu sắc.
+- **Chia sẻ…** để mở cho người khác hoặc cho toàn bộ không gian làm việc.
+- **Di chuyển lên** / **Di chuyển xuống** để sắp xếp lại thứ tự.
+- **Xóa thư mục**. Các không gian bên trong vẫn còn và không nằm trong thư mục nào, trừ khi bạn chọn ô đánh dấu để xóa luôn chúng.
+
+### Chia sẻ thư mục
+
+Thư mục mới chỉ riêng bạn thấy. Chia sẻ thư mục sẽ cấp cho một người, hoặc cho mọi thành viên không gian làm việc, một vai trò trên thư mục đó, và vai trò này áp dụng xuống các không gian được xếp trong thư mục:
+
+| Vai trò trong thư mục | Trong thư mục | Trong các không gian của thư mục |
+|---|---|---|
+| Người xem | Thấy thư mục | Đọc các không gian |
+| Người chỉnh sửa | Đổi tên, tùy chỉnh, xếp vào và gỡ ra khỏi thư mục | Đọc và đăng bài |
+| Chủ sở hữu | Cũng chia sẻ và xóa thư mục | Đọc và đăng bài |
+
+Vì vậy, xếp một không gian riêng tư vào thư mục đã chia sẻ sẽ mở không gian đó cho những người trong thư mục, nên bạn cần có quyền chia sẻ không gian ấy. Gỡ không gian ra, hoặc xóa thư mục, sẽ đóng lại quyền truy cập của họ. Thư mục không bao giờ mở mã nguồn: một không gian có kho mã vẫn cần [quyền truy cập kho mã](/vi-VN/so-tay/khai-niem/uy-quyen/#space-đi-theo-kho-mã-của-chúng) riêng của từng người đọc.
+
+### Sắp xếp thanh bên
+
+Nút sắp xếp phía trên danh sách sắp xếp các không gian, bên trong mỗi thư mục và các không gian nằm dưới thư mục, theo **Tin nhắn người dùng gần nhất**, **Ngày tạo** hoặc **Thủ công**. Di chuyển một không gian lên hoặc xuống sẽ chuyển sang **Thủ công**, bắt đầu từ thứ tự đang hiển thị trên màn hình. Cách sắp xếp, các thư mục bạn ghim và thứ tự thư mục chỉ thuộc về riêng bạn và theo bạn qua các thiết bị; đồng nghiệp vẫn giữ cách sắp xếp của họ.
+
+### Để agent sắp xếp
+
+Hãy yêu cầu một agent trong bất kỳ cuộc trò chuyện nào, ví dụ "nhóm các không gian của tôi theo kho mã và ghim thư mục release". Agent dùng `list_space_folders` và `organize_space_folders` để tạo, đổi kiểu dáng và xóa thư mục, xếp không gian, rồi đặt cách sắp xếp và thứ tự của bạn; thanh bên được cập nhật khi agent làm việc. Agent hành động với quyền của bạn đối với thư mục, và có hai giới hạn riêng: nó không bao giờ chia sẻ thư mục, và không thể thực hiện thao tác di chuyển làm thay đổi ai được đọc một không gian. Những quyết định đó vẫn thuộc về bạn.
 
 ## Space giữa các agent
 

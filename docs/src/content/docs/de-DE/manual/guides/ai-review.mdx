@@ -2,7 +2,7 @@
 title: KI-gestützte Review nutzen
 description: Führe die Pipeline pr_review auf einem PR aus, lies die Befunde und das Verdikt und veröffentliche das Review auf GitHub.
 slug: de-DE/handbuch/anleitungen/ki-review
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Diese Anleitung zeigt, wie Reviewer-Agenten einen Pull Request prüfen und wie du
@@ -25,7 +25,9 @@ Control Center startet die mitgelieferte Pipeline `pr_review` und öffnet den Ta
 2. Schickt die Reviewer für die Review-Stufe des Arbeitsbereichs los,
    standardmäßig drei (die mitgelieferten Agenten **qa**, **architect** und
    **engineer**, parallel). Es gibt keine Sprach- oder Domänenerkennung
-3. Lässt den Lead-Agenten (CEO) ihre Befunde zu einem Walkthrough zusammenfassen
+3. Lässt den Lead-Agenten (CEO) jeden Befund am Code prüfen – ihn bestätigen,
+   ablehnen oder als behoben markieren – und fasst danach den Rest zu einem
+   Walkthrough zusammen
 4. Finalisiert: sortiert die Befunde in Konsens-Gruppen und berechnet das
    Verdikt. Erreicht die Zuordnung `awaiting approval`, erscheint **Auf GitHub
    veröffentlichen** auf dem Tab **Review**
@@ -114,7 +116,14 @@ Veröffentlichen ist ein eigener Schritt, den du bewusst auslöst. Die Pipeline
 1. Warte auf dem Tab **Review**, bis **Auf GitHub veröffentlichen** erscheint
 2. Drücke **Auf GitHub veröffentlichen**
 
-Control Center sendet **ein** GitHub-Review. Schon erledigte oder abgelehnte Befunde werden übersprungen. Die Schaltfläche nimmt jeden verbleibenden offenen Befund mit. (Das MCP-Tool `publish_review_to_github` bleibt standardmäßig bei nur von einem Peer bestätigten Befunden.) Befunde mit Anker auf Datei und Zeile werden Inline-Kommentare. Alles andere wandert in den Text der Zusammenfassung, jeder mit der Fußzeile "— Control Center AI review", damit die Quelle eindeutig ist. Ein Verdikt **Block** wird als `REQUEST_CHANGES` eingereicht, **Hold** und **Ship** als `COMMENT`. Ein Toast zeigt danach **Veröffentlicht**.
+Control Center sendet **ein** GitHub-Review. Schon erledigte oder abgelehnte
+Befunde werden übersprungen. Die Schaltfläche nimmt jeden verbleibenden offenen
+Befund mit. (Das MCP-Tool `publish_review_to_github` bleibt standardmäßig bei nur
+von einem Peer bestätigten Befunden.) Befunde mit Anker auf Datei und Zeile
+werden Inline-Kommentare. Alles andere wandert in den Text der Zusammenfassung,
+jeder mit der Fußzeile "— Control Center AI review", damit die Quelle eindeutig
+ist. Jedes Verdikt wird als `COMMENT` eingereicht: Das Review genehmigt nie und
+fordert nie Änderungen an. Ein Toast zeigt danach **Veröffentlicht**.
 
 Das Review stammt von der KI, daher postet es der Bot von Control Center und nicht du, und es genehmigt nie: Um den Pull Request zu genehmigen, tu das selbst auf der PR-Seite. Der Bot handelt im Rahmen dessen, was du im Repository darfst, und nennt dich mit dem Präfix `**Control Center** (for @login):`. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst ein, dafür brauchst du Push-Zugriff auf das Repository.
 

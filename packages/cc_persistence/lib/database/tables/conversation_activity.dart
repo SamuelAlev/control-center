@@ -35,6 +35,10 @@ class ConversationActivityTable extends Table {
   /// a read cursor compares against, since several messages share a second.
   IntColumn get lastAgentMessageSeq => integer().nullable()();
 
+  /// `created_at` of the newest live message written by a person, or null
+  /// when there is none: what the sidebar's "last user message" order reads.
+  DateTimeColumn get lastUserMessageAt => dateTime().nullable()();
+
   /// Live `user_question` rows not yet answered or expired.
   IntColumn get openQuestionCount => integer().withDefault(const Constant(0))();
 

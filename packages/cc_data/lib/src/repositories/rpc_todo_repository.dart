@@ -1,13 +1,10 @@
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/todos/domain/entities/conversation_goal.dart';
 import 'package:cc_domain/features/todos/domain/entities/todo_item.dart';
 import 'package:cc_domain/features/todos/domain/repositories/todo_repository.dart';
 import 'package:cc_domain/features/todos/domain/value_objects/todo_status.dart';
 import 'package:cc_rpc/cc_rpc.dart';
-
-DateTime _parseDate(Object? iso) => iso is String
-    ? DateTime.parse(iso)
-    : DateTime.fromMillisecondsSinceEpoch(0);
 
 ConversationGoal? _goalFromWire(Object? raw) {
   if (raw is! Map) {
@@ -22,8 +19,8 @@ ConversationGoal? _goalFromWire(Object? raw) {
     conversationId: w['conversation_id'] as String? ?? '',
     workspaceId: w['workspace_id'] as String? ?? '',
     title: title,
-    createdAt: _parseDate(w['created_at']),
-    updatedAt: _parseDate(w['updated_at']),
+    createdAt: wireDateOrEpoch(w['created_at']),
+    updatedAt: wireDateOrEpoch(w['updated_at']),
   );
 }
 
@@ -34,12 +31,12 @@ TodoItem _todoFromWire(Map<String, dynamic> w) => TodoItem(
   content: w['content'] as String? ?? '',
   status: TodoStatus.fromStorage(w['status'] as String?),
   position: (w['position'] as num?)?.toInt() ?? 0,
-  createdAt: _parseDate(w['created_at']),
-  updatedAt: _parseDate(w['updated_at']),
+  createdAt: wireDateOrEpoch(w['created_at']),
+  updatedAt: wireDateOrEpoch(w['updated_at']),
 );
 
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
-    .whereType<Map>()
+    .whereType<Map<Object?, Object?>>()
     .map((m) => m.cast<String, dynamic>())
     .toList();
 

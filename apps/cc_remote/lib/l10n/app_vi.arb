@@ -125,7 +125,6 @@
   "agent": "Agent",
   "attachFile": "Đính kèm tệp",
   "messageHint": "Tin nhắn",
-  "removeAttachment": "Gỡ {name}",
   "articlesLoadFailed": "Không tải được bài viết",
   "noArticles": "Không có bài viết",
   "articlesEmptyDescription": "Bài viết mới sẽ xuất hiện khi nguồn cấp nhật.",

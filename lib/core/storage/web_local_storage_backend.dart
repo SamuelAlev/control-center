@@ -16,10 +16,17 @@ class WebLocalStorageBackend implements KeyValueBackend {
 
   web.Storage get _ls => web.window.localStorage;
 
+  /// False when the browser refuses the write: `setItem` throws on a full
+  /// quota (QuotaExceededError) or blocked storage (SecurityError), and the
+  /// [KeyValueBackend] contract reports that as a failed write.
   @override
   bool set(String key, String value) {
-    _ls.setItem(key, value);
-    return true;
+    try {
+      _ls.setItem(key, value);
+      return true;
+    } on Object {
+      return false;
+    }
   }
 
   @override
@@ -28,15 +35,25 @@ class WebLocalStorageBackend implements KeyValueBackend {
 
   @override
   bool remove(String key) {
-    final had = _ls.getItem(key) != null;
-    _ls.removeItem(key);
-    return had;
+    try {
+      final had = _ls.getItem(key) != null;
+      _ls.removeItem(key);
+      return had;
+    } on Object {
+      // Blocked storage (SecurityError): nothing was removed.
+      return false;
+    }
   }
 
   @override
   bool clear() {
-    _ls.clear();
-    return true;
+    try {
+      _ls.clear();
+      return true;
+    } on Object {
+      // Blocked storage (SecurityError): nothing was cleared.
+      return false;
+    }
   }
 
   @override

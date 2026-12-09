@@ -2,7 +2,7 @@
 title: "Revisión con IA"
 description: "Cómo una pull request pasa a estar revisada: espacios de revisión, nodos de revisión y consenso entre pares, cohortes y ejes, el veredicto Ship/Hold/Block y por qué publicar sigue siendo un paso que das tú."
 slug: es-ES/manual/conceptos/revision-con-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## La forma de una revisión
@@ -53,7 +53,7 @@ tarjeta **Política del espacio de trabajo**:
 | ---------- | --------------------------------------------- | ------------------------------------ |
 | `light`    | Solo el ingeniero                             | Solo lo que importa de verdad        |
 | `balanced` | Ingeniero, QA y arquitecto (el predeterminado) | La pasada habitual                   |
-| `thorough` | Los cinco, incluidos seguridad y rendimiento  | Nada se degrada                      |
+| `thorough` | Los cinco, incluidos seguridad y rendimiento  | Solo se degrada lo que el propio revisor pone en duda |
 
 El nivel mueve dos diales a la vez: qué revisores se despliegan, algo que
 imponen las compuertas de estado del `runWhen` de la plantilla del pipeline y no
@@ -88,13 +88,13 @@ Cada nodo incluye:
 | Ancla              | Ruta de archivo, línea de inicio y de fin                                   |
 | Carga de corrección | Líneas de reemplazo sugeridas, un diff opcional y un prompt de corrección opcional |
 | Confianza          | Una puntuación en [0, 1]                                                    |
-| Razonamiento       | El análisis, escrito antes del hallazgo                                     |
+| Justificación      | El análisis, escrito antes del hallazgo                                     |
 
 Dos detalles son deliberados. Solo se ofrece una sugerencia de GitHub con un
 clic cuando el revisor ha facilitado líneas de reemplazo exactas: inferirlas a
 partir de un diff unificado sale mal en silencio, y un commit con un clic de una
 inferencia errónea es peor que no tener ningún botón. Y el esquema de
-`add_review_node` presenta `reasoning` antes del hallazgo, de modo que un modelo
+`add_review_node` presenta `rationale` antes del hallazgo, de modo que un modelo
 que rellena el objeto en el orden del esquema escribe primero el análisis. El
 campo es opcional: omitirlo no rechaza el nodo. Un nodo cuyo payload tenga un
 formato incorrecto desaparece en lugar de contaminar la revisión.
@@ -104,10 +104,13 @@ formato incorrecto desaparece en lugar de contaminar la revisión.
 Un nodo pasa por `open` → `consensus-ready` → `resolved` o `dismissed`. El paso
 intermedio es el corazón del modelo: **un hallazgo solo asciende cuando lo
 confirma un revisor par, y un agente nunca puede confirmar su propio hallazgo.**
-La herramienta MCP `publish_review_to_github` y el valor predeterminado de RPC
-siguen publicando solo los hallazgos confirmados por pares. En cambio, el botón
-**Publicar en GitHub** de la pestaña **Revisar** envía todos los hallazgos
-abiertos que queden.
+Cuando los revisores terminan, el agente líder, que no emite hallazgos propios,
+comprueba cada hallazgo abierto contra el código: confirma los que se sostienen,
+descarta los que no y marca como resueltos los que un commit posterior ya
+corrigió. La herramienta MCP `publish_review_to_github` solo publica los hallazgos
+confirmados por pares, salvo que se indique otra cosa. El botón **Publicar en
+GitHub** de la pestaña **Revisar** y la publicación automática envían, en cambio,
+todos los hallazgos abiertos que queden.
 
 La regla se aplica en tres lugares independientes —la herramienta de
 confirmación, el finalizador y el publicador—, así que sobrevive a un llamador
@@ -122,8 +125,13 @@ llama `suggestion`—, la discrepancia se muestra encima de la lista de hallazgo
 Ahí es donde las opiniones de los revisores divergen y donde más vale el
 criterio de una persona.
 
-Descartar un hallazgo también escribe un hecho de supresión débil en el dominio
-de memoria, con baja confianza: un descarte es una preferencia, no una regla.
+Cuando una persona descarta un hallazgo, también se escribe un hecho de supresión
+débil en el dominio de memoria, con baja confianza: un descarte es una
+preferencia, no una regla. El descarte de un agente solo corrige la revisión en
+curso, así que los revisores nunca aprenden de su propio ruido. Un 👎 sobre un
+comentario publicado cuenta como descarte únicamente cuando lo da un miembro
+del espacio de trabajo que puede escribir, y una supresión nunca silencia un
+hallazgo crítico o grave.
 
 ## Cohortes: aquello en torno a lo que se agrupa la revisión
 
@@ -158,6 +166,10 @@ Un veredicto de eje es `pass`, `warn`, `fail`, `partial` o `unavailable`, y solo
 `unavailable` es determinante: un eje con compuerta que no pudo completarse o
 que no pudo ejecutarse en absoluto retiene el veredicto global en lugar de
 aprobarlo. **La ausencia de pruebas nunca se convierte en una compuerta verde.**
+Lo mismo vale para una pasada especializada que empezó y no terminó: en esa
+revisión su eje queda registrado como `partial` y con compuerta, de modo que una
+pasada de seguridad que falló retiene el veredicto en lugar de parecer una
+revisión limpia.
 
 Algunos ejes son orientativos a propósito. El eje de brecha de tests derivado de
 las cohortes no puede ver la cobertura de inyección de dependencias ni de
@@ -187,7 +199,8 @@ solapados, así que un mismo defecto que llega tres veces al finalizador es el
 sistema funcionando bien; publicarlo tres veces es el sistema filtrando su
 propia arquitectura a la bandeja de entrada del lector. En una nueva revisión,
 se calcula la huella de los hallazgos y se comparan con la ronda anterior, así
-que lo que aparece es el delta.
+que lo que aparece es el delta. A los revisores se les entregan los hallazgos que
+siguen abiertos, así que solo registran lo que introducen los commits nuevos.
 
 Por último se incorporan los ejes, y solo pueden hacer el veredicto **más**
 grave: un eje con compuerta que falla fuerza Block —los hallazgos no pueden
@@ -204,17 +217,29 @@ usuario, así que una revisión nunca puede publicarse dos veces. Cuando pulsas
   descartados. El botón publica todos los hallazgos abiertos que queden
   (`selection: all_open`). La herramienta MCP `publish_review_to_github` sigue
   usando de forma predeterminada solo los hallazgos confirmados por pares
-  (`consensus`).
-- Los hallazgos anclados a un archivo y una línea se convierten en comentarios
-  en línea; todo lo demás se integra en el cuerpo del resumen, y cada uno lleva
-  un pie de página «— Control Center AI review» para que la fuente no deje
-  lugar a dudas.
+  (`consensus`). Un hallazgo que ya se publicó no se vuelve a publicar, aunque
+  alguien haya resuelto su hilo.
+- Cada hallazgo que tiene una línea en el diff del pull request se convierte en
+  un comentario en línea sobre esa línea, incluidas las observaciones menores.
+  El cuerpo de la revisión solo contiene lo que esos comentarios no pueden
+  mostrar: el veredicto, los recuentos por gravedad y, completos, los hallazgos
+  que no tienen línea en el diff. Un hallazgo que repite otro que descartaste
+  antes permanece plegado en el cuerpo en lugar de volver a anclarse al código.
 - Las anclas se vuelven a verificar contra el diff _actual_ del PR en el momento
   de publicar. Un comentario sobre código que ya se ha reescrito es lo que más
-  destruye la confianza que puede dejar un revisor; si GitHub rechaza igualmente
-  un ancla en línea, se reenvía toda la revisión con todos los hallazgos
-  integrados en el cuerpo para que nada se descarte en silencio.
-- Un veredicto **Block** se envía como `REQUEST_CHANGES`; **Hold** y **Ship** como `COMMENT`. Una revisión publicada nunca aprueba: aprobarla te corresponde a ti, como tú mismo, en la página del PR.
+  destruye la confianza que puede dejar un revisor. Un hallazgo cuyas líneas
+  superan el bloque modificado se ancla a la parte que queda dentro de él. Si
+  GitHub rechaza igualmente un ancla, cada comentario de varias líneas se
+  reintenta en su última línea, y solo si eso también falla se reenvía la
+  revisión con todos los hallazgos integrados en el cuerpo, para que nada se
+  descarte en silencio. Un hallazgo en un archivo que cambió después del commit
+  que leyó la revisión aparece en el cuerpo sin línea: su número de línea
+  pertenece a código anterior.
+- Todos los veredictos se envían como `COMMENT`. Una revisión publicada nunca
+  aprueba ni solicita cambios: una revisión con cambios solicitados bloquea la
+  fusión hasta que alguien con acceso de escritura la descarte, algo que el bot no
+  puede hacer, así que una revisión limpia posterior no podría retirar su propio
+  bloqueo. Aprobarla te corresponde a ti, como tú mismo, en la página del PR.
 - La revisión es de la IA, así que la publica el bot, tanto si pulsaste **Publicar en GitHub** como si un agente la publicó: la decisión de publicar es tuya, la opinión no. El bot actúa dentro de lo que la persona que pulsó el botón puede hacer en el repositorio y la nombra con el prefijo `**Control Center** (for @login):`; una publicación que nadie pulsó queda limitada por la persona responsable. Las menciones @ de los hallazgos quedan inertes para que la publicación no notifique a nadie. En la app compartida de Control Center Connect, Connect envía la revisión como el bot: la persona responsable necesita acceso de escritura al repositorio y siempre aparece nombrada en el prefijo. Un agente que llama a la herramienta MCP solo puede publicar la revisión de su propio espacio.
 
 Publicar declara la clase de acción `prPublish`, así que el punto de control de

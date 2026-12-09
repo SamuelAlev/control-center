@@ -2,7 +2,7 @@
 title: Instrumente MCP
 description: Catalog complet al instrumentelor MCP pe care le înregistrează cc_server, pe familii.
 slug: ro-RO/manual/referinta/instrumente-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` găzduiește un singur registru de instrumente MCP (JSON-RPC 2.0), servit pe portul principal al serverului (implicit `9030`) la `POST /mcp` și `GET /sse`, versiunea de protocol `2024-11-05`. Fiecare client ajunge la același registru: aplicația desktop, versiunea web, clienții MCP externi și runtime-ul de agenți încorporat. Serverele MCP externe sunt conectate la același registru, fiecare pe propriul strat: unul pentru fiecare spațiu de lucru, pentru serverele configurate de administratorii lui, și unul pentru serverele proprii ale fiecărui membru din spațiul respectiv. Acest endpoint le listează, le apelează și le caută doar pentru o rulare de agent: cele ale propriului spațiu de lucru și, în plus, cele proprii ale membrului care a pornit rularea. Tokenul MCP și dispozitivele asociate nu le văd niciodată (vezi [Serverele MCP folosite de agenții tăi](/ro-RO/manual/ghiduri-practice/server-mcp/#serverele-mcp-folosite-de-agenții-tăi)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Măsură                                                                              | Număr |
 | ----------------------------------------------------------------------------------- | ----- |
-| Instrumente înregistrate de `cc_server`                                             | 116   |
-| Din `packages/cc_mcp`                                                               | 114   |
+| Instrumente înregistrate de `cc_server`                                             | 118   |
+| Din `packages/cc_mcp`                                                               | 116   |
 | Din `packages/cc_mcp_client` (descoperirea instrumentelor)                          | 2     |
 | Înregistrate în registrul de bază (`server_mcp_registry.dart`)                      | 64    |
-| Înregistrate după pornire, pe măsură ce serviciile lor devin disponibile (`cc_server_runtime.dart`) | 52    |
+| Înregistrate după pornire, pe măsură ce serviciile lor devin disponibile (`cc_server_runtime.dart`) | 54    |
 | Dintre cele 64 ale registrului de bază, condiționate de un repo cu graf de cod        | 5     |
 | Din cele 64 ale registrului de bază, condiționat de runner-ul modului cod (`repl`) | 1 |
 
-Cele cinci instrumente de graf de cod sunt înregistrate doar când gazda transmite un repo cu graf de cod către `buildServerMcpRegistry`, iar `repl` doar când transmite runner-ul modului cod. `cc_server` transmite mereu ambele (nu pornește fără runner), așa că toate cele 111 sunt înregistrate în binarul livrat; serverul public demo nu înregistrează `repl`.
+Cele cinci instrumente de graf de cod sunt înregistrate doar când gazda transmite un repo cu graf de cod către `buildServerMcpRegistry`, iar `repl` doar când transmite runner-ul modului cod. `cc_server` transmite mereu ambele (nu pornește fără runner), așa că toate cele 118 sunt înregistrate în binarul livrat; serverul public demo nu înregistrează `repl`.
 
 Registrul complet este anunțat în `tools/list`, fără restricționare la descoperire, în afară de o rulare de agent care poate rula scripturi (mai jos). Editările de tichete sunt instrumente tipizate.
 
@@ -142,6 +142,17 @@ Fiecare instalare și actualizare trece printr-o poartă de scanare cu eșec în
 | `update_space_notes` | Înlocuiește documentul de predare partajat al unui spațiu                      |
 | `todo_write`         | Înlocuiește lista de sarcini a acestei conversații într-un singur apel (transmite lista completă) |
 
+### Dosarele din bara laterală
+
+Dosarele grupează spațiile din bara laterală. Ambele instrumente acționează în numele persoanei care a pornit rularea și refuză o rulare care nu acționează în numele unei singure persoane. O modificare apare în aplicația acelei persoane pe măsură ce este făcută.
+
+| Instrument | Descriere |
+|---|---|
+| `list_space_folders` | Listează dosarele persoanei cu spațiile din ele, spațiile fără dosar și sortarea, fixările și ordinea proprii |
+| `organize_space_folders` | Aplică modificările de dosare în ordine (creare, redenumire și schimbare a iconiței și a culorii, ștergere, așezare a unui spațiu) și setează sortarea, dosarele fixate și ordinea proprii ale persoanei |
+
+`organize_space_folders` se oprește la prima operație refuzată și raportează care au fost aplicate. Un dosar pe care îl creează este privat persoanei. Nu partajează niciodată un dosar și nu șterge niciodată un spațiu, și refuză o mutare care ar schimba cine poate citi un spațiu: așezarea unui spațiu privat într-un dosar sau scoaterea unuia dintr-un dosar partajat este o decizie a persoanei în aplicație.
+
 ## Instrumente de revizuire
 
 | Instrument                 | Descriere                                                                                               |
@@ -198,8 +209,6 @@ Fiecare instalare și actualizare trece printr-o poartă de scanare cu eșec în
 | `save_work_product_revision` | Salvează o revizie nouă; transmite `base_revision_id` pentru a fi respins la o editare concurentă       |
 | `list_work_products`         | Listează produsele de lucru, opțional filtrate la un singur tichet                                       |
 | `get_work_product`           | Citește un produs de lucru împreună cu istoricul reviziilor lui                                         |
-| `create_runtime_profile`     | Definește un profil de runtime reutilizabil (familie de protocoale, comandă CLI, argumente de lansare fixe) |
-| `list_runtime_profiles`      | Listează profilele de runtime ale spațiului de lucru                                                     |
 
 ## Instrumente pentru graful de cod
 
@@ -315,7 +324,7 @@ Faptul de a fi pe o listă de permisiuni nu face un instrument apelabil, și nic
 
 Un instrument poate declara `requiresApproval`. Dispecerul construiește atunci un `ApprovalPayload` și îl expune prin `ConfirmationPort` înainte ca instrumentul să ruleze; `cc_server` conectează acel port, așa că poarta este activă.
 
-Instrumentele înregistrate care îl declară: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Instrumentele înregistrate care îl declară: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Independent, guardrail-urile unificate de acțiuni aplică o poartă oricărui instrument care declară un set nevid de `ActionClass`. O decizie `prompt` fără niciun aprobator conectat este refuzată. Vezi [Guardrail-uri](/ro-RO/manual/concepte/guardrail-uri/).
 

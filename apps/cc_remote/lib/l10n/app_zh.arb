@@ -125,7 +125,6 @@
   "agent": "智能体",
   "attachFile": "附加文件",
   "messageHint": "消息",
-  "removeAttachment": "移除 {name}",
   "articlesLoadFailed": "无法加载文章",
   "noArticles": "暂无文章",
   "articlesEmptyDescription": "订阅源更新时，新文章会显示在此处。",

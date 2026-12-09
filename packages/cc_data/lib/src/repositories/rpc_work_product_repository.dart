@@ -1,5 +1,4 @@
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
-import 'package:cc_domain/features/governance/domain/services/artifact_document_codec.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
@@ -37,7 +36,7 @@ class RpcWorkProductRepository {
       'work_product_id': workProductId,
     });
     return ((data['revisions'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => _revisionFromWire(m.cast<String, dynamic>()))
         .toList();
   }
@@ -61,18 +60,9 @@ class RpcWorkProductRepository {
       })
       .map(_products);
 
-  /// Parses a revision's `content` as an artifact block document, or null when
-  /// it holds plain text instead (work products predate artifacts and
-  /// `save_work_product_revision` still writes markdown).
-  ///
-  /// Uses the same `cc_domain` codec the server validates with, so there is one
-  /// block schema rather than a wire copy that can drift.
-  static ArtifactDocument? documentOf(WorkProductRevision revision) =>
-      ArtifactDocument.tryParseContent(revision.content);
-
   List<WorkProduct> _products(Map<String, dynamic> data) =>
       ((data['work_products'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => _fromWire(m.cast<String, dynamic>()))
           .toList();
 

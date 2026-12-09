@@ -29,6 +29,7 @@ void main() {
     List<LlmToolSchema> declared = tools,
   }) => OpenAiProvider(
     http: _ScriptedHttp(sse: sse),
+    supportsImageInput: false,
   ).complete(messages: [HarnessMessage.user('hi')], tools: declared).toList();
 
   test(
@@ -158,7 +159,7 @@ void main() {
 
   test('top_p and top_k are sent only when set', () async {
     final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
-    final provider = OpenAiProvider(http: http);
+    final provider = OpenAiProvider(http: http, supportsImageInput: false);
 
     await provider.complete(messages: [HarnessMessage.user('hi')]).toList();
     expect(http.lastBody, isNot(contains('top_p')));

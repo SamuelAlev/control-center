@@ -350,7 +350,7 @@ void main() {
         expect(json['repoId'], 'repo');
         expect(json['prExternalId'], 'pr');
         expect(json['specPath'], 'openapi.yaml');
-        expect(json['changes'], isA<List>());
+        expect(json['changes'], isA<List<Object?>>());
         expect(json['headSha'], 'abc');
         expect(json['derived'], isFalse);
 

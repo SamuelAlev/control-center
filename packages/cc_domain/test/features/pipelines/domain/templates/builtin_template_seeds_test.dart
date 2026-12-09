@@ -236,14 +236,36 @@ void main() {
           'security_review',
           'perf_review',
         });
-        expect(verify.kind, StepKind.join);
-        expect(verify.waitForStepIds, [
+        // The findings are listed for the verifier by a step, not by asking
+        // it to go and read them: each reviewer files in its own stream and
+        // no tool a review-mode agent holds reads across them.
+        final collect = pr.steps.firstWhere((s) => s.id == 'collect_findings');
+        expect(collect.kind, StepKind.join);
+        expect(collect.bodyKey, BuiltInBodyKeys.prReviewCollectFindings);
+        expect(collect.waitForStepIds, [
           'qa_review',
           'architect_review',
           'engineer_review',
           'security_review',
           'perf_review',
         ]);
+        expect(verify.kind, StepKind.listen);
+        expect(verify.triggers.expand((t) => t.sourceStepIds).toSet(), {
+          'collect_findings',
+        });
+        expect(verify.config.inputKeys, contains('open_findings_ledger'));
+        expect(verify.config.prompt, contains('{{open_findings_ledger}}'));
+        // Nobody grades their own work: the verifier is not one of the
+        // agents a reviewer step runs as.
+        final reviewerAgents = {for (final r in reviewers) r.config.agentId};
+        expect(reviewerAgents, isNot(contains(verify.config.agentId)));
+        for (final tool in [
+          'confirm_review_node',
+          'dismiss_review_node',
+          'resolve_review_node',
+        ]) {
+          expect(verify.config.prompt, contains(tool));
+        }
         expect(consolidate.kind, StepKind.listen);
         expect(consolidate.triggers.expand((t) => t.sourceStepIds).toSet(), {
           'verify_findings',

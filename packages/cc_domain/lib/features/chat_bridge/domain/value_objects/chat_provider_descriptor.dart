@@ -131,7 +131,7 @@ class ChatProviderDescriptor {
       ChatProviderDescriptor(
         provider: ChatProvider.fromWire(json['provider'] as String?),
         credentialFields: ((json['credentialFields'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((f) => ChatCredentialField.fromJson(f.cast<String, dynamic>()))
             .toList(),
         capabilities: ChatProviderCapabilities.fromJson(

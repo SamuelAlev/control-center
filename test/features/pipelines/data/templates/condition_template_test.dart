@@ -840,7 +840,7 @@ void main() {
         state: {'repo_local_path': tmpDir.path},
         config: const PipelineNodeConfig(
           extras: {
-            'predicate': {'type': 'fileExists', 'paths': []},
+            'predicate': {'type': 'fileExists', 'paths': <String>[]},
           },
         ),
       );
@@ -1016,7 +1016,7 @@ void main() {
     test('empty raw value with no cases → failed', () async {
       final result = await _invoke(
         config: const PipelineNodeConfig(
-          extras: {'switchKey': 'missingKey', 'cases': []},
+          extras: {'switchKey': 'missingKey', 'cases': <Object?>[]},
         ),
       );
       expect(result.isFailed, true);
@@ -1055,7 +1055,9 @@ void main() {
 
     test('empty predicate map (no type) → failed', () async {
       final result = await _invoke(
-        config: const PipelineNodeConfig(extras: {'predicate': {}}),
+        config: const PipelineNodeConfig(
+          extras: {'predicate': <String, Object?>{}},
+        ),
       );
       expect(result.isFailed, true);
       expect(result.errorMessage, contains('unknown predicate type'));

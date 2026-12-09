@@ -2,7 +2,7 @@
 title: Använd AI-driven granskning
 description: Kör pipelinen pr_review på en PR, läs fynden och utfallet och publicera sedan granskningen till GitHub.
 slug: sv-SE/handbok/how-to-guider/ai-granskning
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Den här guiden visar hur du låter granskaragenter granska en pull request och hur
@@ -25,7 +25,9 @@ flik **Granskning** så att du kan följa den. Pipelinen:
 2. Skickar ut granskarna för arbetsytans granskningsnivå – tre som standard
    (de medföljande agenterna **qa**, **arkitekt** och **ingenjör**, parallellt).
    Det finns ingen språk- eller domänigenkänning
-3. Låter huvudagenten (CEO) sammanställa deras fynd till en genomgång
+3. Låter huvudagenten (CEO) kontrollera varje fynd mot koden – bekräfta,
+   avvisa eller markera som åtgärdat – och sedan sammanställa det som återstår
+   till en genomgång
 4. Finaliserar: sorterar fynden i konsensusgrupper och räknar fram utfallet.
    När kopplingen når `awaiting approval` visas **Publicera till GitHub** på
    fliken Granskning
@@ -113,7 +115,14 @@ GitHub.
 1. Vänta på fliken **Granskning** tills **Publicera till GitHub** visas
 2. Tryck på **Publicera till GitHub**
 
-Control Center skickar **en** GitHub-granskning. Fynd som redan är åtgärdade eller avvisade hoppas över. Knappen inkluderar varje återstående öppet fynd. (MCP-verktyget `publish_review_to_github` använder som standard bara kollegabekräftade fynd.) De som bär ett ankare till fil och rad blir inline-kommentarer; allt annat vävs in i sammanfattningstexten, och var och en bär en "— Control Center AI review"-fotnot så att källan är entydig. Ett **Block**-utfall skickas in som `REQUEST_CHANGES`; **Hold** och **Ship** som `COMMENT`. En toast visar sedan **Publicerad**.
+Control Center skickar **en** GitHub-granskning. Fynd som redan är åtgärdade
+eller avvisade hoppas över. Knappen inkluderar varje återstående öppet fynd.
+(MCP-verktyget `publish_review_to_github` använder som standard bara
+kollegabekräftade fynd.) De som bär ett ankare till fil och rad blir
+inline-kommentarer; allt annat vävs in i sammanfattningstexten, och var och en
+bär en "— Control Center AI review"-fotnot så att källan är entydig. Varje utfall
+skickas in som `COMMENT`: granskningen godkänner aldrig och begär aldrig
+ändringar. En toast visar sedan **Publicerad**.
 
 Granskningen är AI:ns, så den publiceras av Control Center-boten, inte av dig, och den godkänner aldrig: för att godkänna pull requesten gör du det själv från PR-sidan. Boten agerar inom vad du kan göra på repositoryt och nämner dig med prefixet `**Control Center** (for @login):`, och @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickas granskningen av Connect själv, vilket kräver att du har push-åtkomst till repositoryt.
 

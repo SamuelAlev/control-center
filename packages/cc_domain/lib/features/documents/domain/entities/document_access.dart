@@ -140,6 +140,46 @@ class DocumentSummary {
   );
 }
 
+/// Most characters of a text body a [DocumentHead] carries: enough for any
+/// [documentExcerpt] of a body that opens with prose.
+const int kDocumentHeadMaxLength = 4096;
+
+/// A document as a list reads it: everything but its body.
+///
+/// [document] never carries the body here (`content` is empty), so a head
+/// cannot be saved, copied or exported as if it were the document: read the
+/// document itself for that. [bodyHead] is what a list may show of the body.
+class DocumentHead {
+  /// Creates a [DocumentHead]. [document] must carry no body.
+  DocumentHead({required this.document, required this.bodyHead}) {
+    if (document.content.isNotEmpty) {
+      throw ArgumentError.value(
+        document.id,
+        'document',
+        'a head carries no body',
+      );
+    }
+  }
+
+  /// The head of a whole [document]: its body removed, its opening kept when
+  /// it is text.
+  factory DocumentHead.of(Document document) => DocumentHead(
+    document: document.copyWith(content: ''),
+    bodyHead: document.kind != DocumentKind.text
+        ? ''
+        : document.content.length <= kDocumentHeadMaxLength
+        ? document.content
+        : document.content.substring(0, kDocumentHeadMaxLength),
+  );
+
+  /// The document without its body.
+  final Document document;
+
+  /// The first [kDocumentHeadMaxLength] characters of a text body; empty for
+  /// a canvas or a block document.
+  final String bodyHead;
+}
+
 /// Most lines a [documentExcerpt] keeps.
 const int kDocumentExcerptMaxLines = 14;
 
@@ -150,21 +190,19 @@ const int kDocumentExcerptMaxLineLength = 120;
 /// [kDocumentExcerptMaxLines] non-blank lines, each cut to
 /// [kDocumentExcerptMaxLineLength] characters, still in Markdown. Empty for
 /// any other kind, whose body is not prose.
-String documentExcerpt(Document document) {
-  if (document.kind != DocumentKind.text) {
+String documentExcerpt(DocumentKind kind, String body) {
+  if (kind != DocumentKind.text) {
     return '';
   }
   final lines = <String>[];
-  for (final raw in document.content.split('\n')) {
+  for (final raw in body.split('\n')) {
     final line = raw.trimRight();
     if (line.trim().isEmpty) {
       continue;
     }
     lines.add(
       line.length > kDocumentExcerptMaxLineLength
-          ? String.fromCharCodes(
-              line.runes.take(kDocumentExcerptMaxLineLength),
-            )
+          ? String.fromCharCodes(line.runes.take(kDocumentExcerptMaxLineLength))
           : line,
     );
     if (lines.length == kDocumentExcerptMaxLines) {

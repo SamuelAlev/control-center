@@ -279,7 +279,7 @@ Future<ThinClientBackend> _connectThinClient({
       'ThinClientBoot',
       'cc_server build ${probe.version ?? '?'} (${probe.gitSha}) differs from '
           'this app ${BuildInfo.buildVersion} (${BuildInfo.buildGitSha}). '
-          'Rebuild it with: cd apps/cc_server && dart build cli',
+          'Rebuild it with: scripts/build_server.sh',
     );
   }
 
@@ -388,7 +388,7 @@ Future<CcServerProcess> _spawnLocalServer({
       'Could not locate a runnable cc_server.\n\n'
       'Searched these locations:\n'
       '${CcServerLauncher.describeSearchedLocations()}\n\n'
-      'Fix: build the binary with `dart build cli` inside apps/cc_server, or '
+      'Fix: build the binary with `scripts/build_server.sh` (repo root), or '
       'launch the app with the repo root as the working directory so the built '
       'binary (or the dev `dart run` fallback) resolves. To skip the local '
       'server entirely, choose "Connect to a server" on the setup '

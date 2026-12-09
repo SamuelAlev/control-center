@@ -103,11 +103,11 @@ class SsoAccessGroup extends StatelessWidget {
   }
 }
 
-/// SAML's protocol knobs.
+/// SAML's protocol knobs: the form's last row, an Advanced.
 ///
-/// Collapsed because the defaults are the correct posture and touching them
-/// loosens or tightens security — badged when they are not the defaults, so
-/// collapsing cannot hide that this install is running something else.
+/// Closed because the defaults are the correct posture and touching them
+/// loosens or tightens security. It counts every knob that is not the
+/// default, so closing it cannot hide that this install runs something else.
 class SsoAdvancedGroup extends StatelessWidget {
   /// Creates an [SsoAdvancedGroup].
   const SsoAdvancedGroup({
@@ -132,46 +132,38 @@ class SsoAdvancedGroup extends StatelessWidget {
     final skew = values['clockSkewSeconds'] as int? ?? 90;
     final idpInitiated = values['allowIdpInitiated'] as bool? ?? false;
     final wantSigned = values['wantResponseSigned'] as bool? ?? false;
-    final changed = skew != 90 || idpInitiated || wantSigned;
+    final changed =
+        (skew == 90 ? 0 : 1) + (idpInitiated ? 1 : 0) + (wantSigned ? 1 : 0);
 
-    return SettingsDisclosure(
-      title: l10n.advanced,
-      summary: l10n.ssoAdvancedSummary,
-      badge: changed
-          ? SettingsModifiedBadge(label: l10n.settingsChangedBadge)
-          : null,
-      childPadding: const EdgeInsets.only(top: AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SettingsField(
-            label: l10n.ssoClockSkewShortLabel,
-            description: l10n.ssoClockSkewDescription,
-            controlWidth: 140,
-            trailingControl: true,
-            child: SsoTextField(
-              value: '$skew',
-              enabled: !busy,
-              onChanged: (v) =>
-                  onChanged('clockSkewSeconds', int.tryParse(v) ?? 90),
-            ),
+    return SettingsAdvanced(
+      changed: changed,
+      gap: AppSpacing.sm,
+      children: [
+        SettingsField(
+          label: l10n.ssoClockSkewShortLabel,
+          description: l10n.ssoClockSkewDescription,
+          controlWidth: 140,
+          trailingControl: true,
+          child: SsoTextField(
+            value: '$skew',
+            enabled: !busy,
+            onChanged: (v) =>
+                onChanged('clockSkewSeconds', int.tryParse(v) ?? 90),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          SettingsToggle(
-            title: l10n.ssoAllowIdpInitiatedLabel,
-            description: l10n.ssoAllowIdpInitiatedDescription,
-            value: idpInitiated,
-            onChanged: busy ? null : (v) => onChanged('allowIdpInitiated', v),
-          ),
-          SettingsToggle(
-            title: l10n.ssoWantResponseSignedLabel,
-            description: l10n.ssoWantResponseSignedDescription,
-            value: wantSigned,
-            onChanged: busy ? null : (v) => onChanged('wantResponseSigned', v),
-          ),
-        ],
-      ),
+        ),
+        SettingsToggle(
+          title: l10n.ssoAllowIdpInitiatedLabel,
+          description: l10n.ssoAllowIdpInitiatedDescription,
+          value: idpInitiated,
+          onChanged: busy ? null : (v) => onChanged('allowIdpInitiated', v),
+        ),
+        SettingsToggle(
+          title: l10n.ssoWantResponseSignedLabel,
+          description: l10n.ssoWantResponseSignedDescription,
+          value: wantSigned,
+          onChanged: busy ? null : (v) => onChanged('wantResponseSigned', v),
+        ),
+      ],
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/features/documents/domain/services/document_service.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 /// Optional loader returning `(base64Data, mediaType)` for a workspace blob ref.
 typedef DocumentPreviewImageLoader =
@@ -70,6 +71,14 @@ class ListDocumentsTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'kind': ArgShape.string,
+      'parent_id': ArgShape.string,
+      'query': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final (workspaceId, wsErr) = McpTool.requireString(
       arguments,
       'workspace_id',
@@ -287,6 +296,15 @@ class CreateDocumentTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'kind': ArgShape.string,
+      'conversation_id': ArgShape.string,
+      'content': ArgShape.string,
+      'parent_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final (workspaceId, wsErr) = McpTool.requireString(
       arguments,
       'workspace_id',
@@ -428,6 +446,16 @@ class EditDocumentTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'content': ArgShape.string,
+      'old_text': ArgShape.string,
+      'new_text': ArgShape.string,
+      'title': ArgShape.string,
+      'summary': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final (workspaceId, wsErr) = McpTool.requireString(
       arguments,
       'workspace_id',

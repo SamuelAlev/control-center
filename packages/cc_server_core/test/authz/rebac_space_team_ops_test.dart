@@ -33,6 +33,7 @@ import 'package:cc_domain/features/memory/domain/repositories/memory_access_gran
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_domain/features/newsfeed/domain/repositories/newsfeed_repository.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
@@ -54,6 +55,7 @@ import 'package:cc_domain/features/todos/domain/repositories/todo_repository.dar
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart' show GoalSupervisor;
 import 'package:cc_persistence/cc_persistence.dart';
+import 'package:cc_persistence/repositories/dao_space_folder_repository.dart';
 import 'package:cc_server_core/src/authz/server_rebac_membership.dart';
 import 'package:cc_server_core/src/catalog/space_repo_access.dart';
 import 'package:cc_server_core/src/identity/workspace_invite_service.dart';
@@ -593,6 +595,124 @@ void main() {
           'participant',
           'agent:agent-priv',
         ),
+        isTrue,
+      );
+    });
+  });
+
+  group('folders through the generic grant ops', () {
+    final folder = RebacObject.spaceFolder('f1');
+    Map<String, dynamic> target() => {
+      'object_type': 'space_folder',
+      'object_id': 'f1',
+    };
+
+    setUp(() async {
+      await DaoSpaceFolderRepository(dbs).insert(
+        SpaceFolder(
+          id: 'f1',
+          workspaceId: wsId,
+          name: 'Refactors',
+          createdByUserId: 'member-a',
+          createdAt: DateTime.utc(2026, 12),
+          updatedAt: DateTime.utc(2026, 12),
+        ),
+      );
+      await rebacRepo.writeTuple(
+        RebacTuple(
+          workspaceId: wsId,
+          object: folder,
+          relation: 'owner',
+          subject: RebacSubject.user('member-a'),
+          createdAt: DateTime.utc(2026, 12),
+        ),
+      );
+    });
+
+    test('only someone who can share the folder grants, revokes or lists',
+        () async {
+      final grantB = {
+        ...target(),
+        'relation': 'viewer',
+        'subject': RebacSubject.user('member-b').toJson(),
+      };
+      await expectLater(call('rebac.grant', 'member-b', grantB), throwsAuth);
+      await expectLater(
+        call('rebac.listGrants', 'member-b', target()),
+        throwsAuth,
+      );
+
+      await call('rebac.grant', 'member-a', grantB);
+      // A viewer sees who it is shared with and cannot change it.
+      final listed = await call('rebac.listGrants', 'member-b', target());
+      expect(listed['grants'], hasLength(2));
+      await expectLater(
+        call('rebac.grant', 'member-b', {...grantB, 'relation': 'editor'}),
+        throwsAuth,
+      );
+
+      // One role per person: editor replaces viewer.
+      await call('rebac.grant', 'member-a', {...grantB, 'relation': 'editor'});
+      final tuples = await tuplesOf(folder);
+      expect(has(tuples, 'editor', 'user:member-b'), isTrue);
+      expect(has(tuples, 'viewer', 'user:member-b'), isFalse);
+
+      await call('rebac.revoke', 'member-a', {...grantB, 'relation': 'editor'});
+      expect(has(await tuplesOf(folder), 'editor', 'user:member-b'), isFalse);
+    });
+
+    test('the last owner is neither revoked nor downgraded', () async {
+      final owner = {
+        ...target(),
+        'subject': RebacSubject.user('member-a').toJson(),
+      };
+      await expectLater(
+        call('rebac.revoke', 'member-a', {...owner, 'relation': 'owner'}),
+        throwsA(isA<ValidationException>()),
+      );
+      await expectLater(
+        call('rebac.grant', 'member-a', {...owner, 'relation': 'viewer'}),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(has(await tuplesOf(folder), 'owner', 'user:member-a'), isTrue);
+    });
+
+    test('filing is not a grant: the folder relation of a space is refused',
+        () async {
+      final spaceId = await createSpace('member-a', private: true);
+      for (final op in ['rebac.grant', 'rebac.revoke']) {
+        await expectLater(
+          call(op, 'member-a', {
+            'object_type': 'space',
+            'object_id': spaceId,
+            'relation': 'folder',
+            'subject': const {'type': 'space_folder', 'id': 'f1'},
+          }),
+          throwsA(isA<ValidationException>()),
+        );
+      }
+      expect(has(await tuplesOf(RebacObject.space(spaceId)), 'folder', 'space_folder:f1'), isFalse);
+    });
+
+    test('a folder is shared with people or the workspace only', () async {
+      await expectLater(
+        call('rebac.grant', 'member-a', {
+          ...target(),
+          'relation': 'viewer',
+          'subject': const {'type': 'team', 'id': 't1', 'relation': 'member'},
+        }),
+        throwsA(isA<ValidationException>()),
+      );
+      await call('rebac.grant', 'member-a', {
+        ...target(),
+        'relation': 'viewer',
+        'subject': RebacSubject.workspaceMembers(wsId).toJson(),
+      });
+      expect(
+        (await call('rebac.check', 'member-b', {
+          ...target(),
+          'permission': 'view',
+        }))['allowed'],
         isTrue,
       );
     });

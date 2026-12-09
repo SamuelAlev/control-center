@@ -288,7 +288,7 @@ class EvaluationVerifierRunner {
 
   Future<EvaluationVerificationResult> _gradeOracle(
     EvaluationVerifier verifier,
-    Map oracle,
+    Map<Object?, Object?> oracle,
     String root,
     ControlledEvaluationProcess runner,
     VerificationProvenance provenance,

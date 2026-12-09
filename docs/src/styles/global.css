@@ -459,6 +459,100 @@ main:focus-visible {
     border-radius: var(--radius-sm);
     padding: 1px 5px;
   }
+  /* Blog posts (src/content/blog/*.mdx) read in the same column, with the
+     few elements an article adds: numbered lists, quotes, images, rules, and
+     code blocks that are never height-capped. Applied with .legal-prose. */
+  .blog-prose {
+    max-width: 68ch;
+    font-size: 16px;
+  }
+  .blog-prose > :first-child {
+    margin-top: 0;
+  }
+  .blog-prose h2 {
+    padding-top: 0;
+    border-top: 0;
+    margin-top: 44px;
+  }
+  /* Release notes (a post with a `version`): its New / Improved / Fixed and
+     Platform notes headings read as small labels over quiet lists. */
+  .release-notes h2 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-top: 34px;
+  }
+  .release-notes h2#new {
+    color: var(--color-accent-strong);
+  }
+  .release-notes h2#improved {
+    color: var(--color-success);
+  }
+  .release-notes ul {
+    margin-top: 13px;
+    gap: 12px;
+  }
+  .release-notes li {
+    padding-left: 22px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .release-notes li::before {
+    left: 5px;
+    top: 9px;
+    border-radius: 0;
+    background: var(--color-line-strong);
+  }
+  .release-notes strong {
+    font-weight: 400;
+  }
+  .release-notes h2#platform-notes + p {
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-idle);
+  }
+  .blog-prose ol {
+    margin-top: 15px;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .blog-prose ol > li {
+    padding-left: 4px;
+  }
+  .blog-prose ol > li::before {
+    content: none;
+  }
+  .blog-prose blockquote {
+    margin: 22px 0 0;
+    padding-left: 18px;
+    border-left: 1px solid var(--color-line-strong);
+    color: var(--color-fg);
+  }
+  .blog-prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-top: 22px;
+    border: 1px solid var(--color-border);
+  }
+  .blog-prose hr {
+    margin: 36px 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+  .blog-prose pre {
+    max-height: none;
+    white-space: pre;
+    word-break: normal;
+  }
   /* A verbatim licence. Capped and scrollable on purpose: reproduced in full
      (that is the point of the page), but 17 of them at full height would make
      the table of contents beside it useless. */

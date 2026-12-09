@@ -80,7 +80,7 @@ class _MjpegViewState extends State<MjpegView> {
   Uint8List? _pendingFrame;
   Timer? _paint;
   DateTime? _lastPaint;
-  String? _error;
+  _StreamError? _error;
   bool _connecting = true;
   int _reconnects = 0;
 
@@ -230,13 +230,13 @@ class _MjpegViewState extends State<MjpegView> {
             return;
           }
           if (mounted) {
-            setState(() => _error = '$e');
+            setState(() => _error = _StreamError.failed);
           }
           _scheduleReconnect();
         },
         cancelOnError: true,
       );
-    } on Object catch (e) {
+    } on Object {
       client.close();
       if (identical(_client, client)) {
         _client = null;
@@ -247,26 +247,23 @@ class _MjpegViewState extends State<MjpegView> {
       if (mounted) {
         setState(() {
           _connecting = false;
-          _error = '$e';
+          _error = _StreamError.failed;
         });
       }
       _scheduleReconnect();
     }
   }
 
-  static String _errorFor(http.StreamedResponse response) =>
-      switch (response.statusCode) {
-        403 => 'notAllowed',
-        404 => 'notRunning',
+  static _StreamError _errorFor(http.StreamedResponse response) =>
+      switch ((response.statusCode, response.headers['x-rig-stream-error'])) {
+        (403, _) => _StreamError.notAllowed,
+        (404, _) => _StreamError.notRunning,
         // The rig is alive and this HOST cannot serve its lane. The reason
         // code says which missing piece, because "the live view could not be
         // opened" sends nobody anywhere.
-        503 => switch (response.headers['x-rig-stream-error']) {
-          'ffmpeg-missing' => 'needsFfmpeg',
-          'screen-capture-denied' => 'needsScreenCapture',
-          _ => 'unavailable',
-        },
-        _ => 'http:${response.statusCode}',
+        (503, 'ffmpeg-missing') => _StreamError.noFfmpeg,
+        (503, 'screen-capture-denied') => _StreamError.noCapture,
+        _ => _StreamError.failed,
       };
 
   /// Paints [frame] now, or holds it as the next one when a repaint would
@@ -305,7 +302,7 @@ class _MjpegViewState extends State<MjpegView> {
     if (_reconnects == _quietAfterAttempts) {
       // Say so, then keep trying at the capped interval. A server restart or a
       // network blip is exactly the case where the viewer must heal itself.
-      setState(() => _error = 'ended');
+      setState(() => _error = _StreamError.ended);
     }
     final shift = _reconnects - 1;
     final ms = shift >= 12 ? _maxBackoff.inMilliseconds : 250 * (1 << shift);
@@ -385,12 +382,12 @@ class _MjpegViewState extends State<MjpegView> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Text(
           switch (_error) {
-            'notAllowed' => l10n.rigStreamNotAllowed,
-            'notRunning' => l10n.rigStreamNotRunning,
-            'needsFfmpeg' => l10n.rigStreamNeedsFfmpeg,
-            'needsScreenCapture' => l10n.rigStreamNeedsScreenCapture,
-            'ended' => l10n.rigStreamEnded,
-            _ => l10n.rigStreamFailed,
+            _StreamError.notAllowed => l10n.rigStreamNotAllowed,
+            _StreamError.notRunning => l10n.rigStreamNotRunning,
+            _StreamError.noFfmpeg => l10n.rigStreamNeedsFfmpeg,
+            _StreamError.noCapture => l10n.rigStreamNeedsScreenCapture,
+            _StreamError.ended => l10n.rigStreamEnded,
+            _StreamError.failed || null => l10n.rigStreamFailed,
           },
           textAlign: TextAlign.center,
           style: CcTypography.caption.copyWith(color: t.textTertiary),
@@ -399,3 +396,5 @@ class _MjpegViewState extends State<MjpegView> {
     );
   }
 }
+
+enum _StreamError { notAllowed, notRunning, noFfmpeg, noCapture, ended, failed }

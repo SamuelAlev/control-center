@@ -6,6 +6,7 @@ import 'package:cc_domain/features/memory/domain/repositories/working_memory_ite
 import 'package:cc_domain/features/memory/domain/usecases/extract_memory_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:uuid/uuid.dart';
 
 /// MCP tool that writes an item to the agent's hot working-memory tier. A
@@ -79,6 +80,15 @@ class RememberTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'memory_type': ArgShape.string,
+      'importance': ArgShape.number,
+      'session_id': ArgShape.string,
+      'ttl_hours': ArgShape.number,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final agentId = arguments['agent_id'];
     final content = arguments['content'];

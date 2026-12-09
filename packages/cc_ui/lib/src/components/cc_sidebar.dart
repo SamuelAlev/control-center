@@ -107,6 +107,7 @@ class CcSidebar extends StatefulWidget {
     required this.children,
     this.pinnedChildren = const [],
     this.childrenHeader,
+    this.childrenFrame,
     this.header,
     this.footer,
     this.headerGap = AppSpacing.md,
@@ -138,6 +139,11 @@ class CcSidebar extends StatefulWidget {
   /// a short window, so the list's actions stay reachable however far the list
   /// has been scrolled.
   final Widget? childrenHeader;
+
+  /// Wraps the scrolling list of [children], empty space below the last row
+  /// included: the place for a handler that belongs to the whole list area,
+  /// such as its context menu. Null leaves the list as it is.
+  final Widget Function(BuildContext context, Widget list)? childrenFrame;
 
   /// Optional content pinned above the scrolling body (e.g. a workspace switch).
   final Widget? header;
@@ -257,6 +263,9 @@ class _CcSidebarState extends State<CcSidebar> {
     );
   }
 
+  Widget _framed(BuildContext context, Widget list) =>
+      widget.childrenFrame?.call(context, list) ?? list;
+
   Widget _fluidList(List<Widget> source, EdgeInsets padding) {
     return _fluidCollection(
       source,
@@ -350,9 +359,12 @@ class _CcSidebarState extends State<CcSidebar> {
                                       child: widget.childrenHeader!,
                                     ),
                                   Expanded(
-                                    child: _fluidList(
-                                      widget.children,
-                                      contentPadding,
+                                    child: _framed(
+                                      context,
+                                      _fluidList(
+                                        widget.children,
+                                        contentPadding,
+                                      ),
                                     ),
                                   ),
                                 ],

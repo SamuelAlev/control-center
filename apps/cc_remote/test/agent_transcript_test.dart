@@ -2,6 +2,7 @@
 library;
 
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
+import 'package:cc_markdown/cc_markdown.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/l10n/phone_widgets_localizations.dart';
 import 'package:cc_remote/l10n/remote_locales.dart';
@@ -16,6 +17,7 @@ void main() {
   Widget host(
     List<TranscriptSegment> segments, {
     Locale locale = const Locale('en'),
+    bool isLive = false,
   }) {
     return ProviderScope(
       child: WidgetsApp(
@@ -33,7 +35,7 @@ void main() {
         home: CcTheme(
           data: CcThemeData.light(),
           child: Center(
-            child: AgentTranscript(segments: segments, isLive: false),
+            child: AgentTranscript(segments: segments, isLive: isLive),
           ),
         ),
       ),
@@ -335,5 +337,24 @@ void main() {
       final code = find.textContaining('const a = 1;', findRichText: true);
       expect(Directionality.of(tester.element(code)), TextDirection.ltr);
     });
+  });
+
+  testWidgets('a live answer streams its markdown, the finished one renders '
+      'as a document', (tester) async {
+    TextSegment answer(String text) =>
+        TextSegment(text: text, startedAt: DateTime.utc(2026));
+    for (final text in [
+      '## Plan',
+      '## Plan\n\n- one',
+      '## Plan\n\n- one\n- two',
+    ]) {
+      await tester.pumpWidget(host([answer(text)], isLive: true));
+      expect(find.byType(CcStreamingMarkdown), findsOneWidget);
+      expect(find.byType(CcMarkdown), findsNothing);
+    }
+    await tester.pumpWidget(host([answer('## Plan\n\n- one\n- two')]));
+    expect(find.byType(CcStreamingMarkdown), findsNothing);
+    expect(find.byType(CcMarkdown), findsOneWidget);
+    expect(find.textContaining('two', findRichText: true), findsWidgets);
   });
 }

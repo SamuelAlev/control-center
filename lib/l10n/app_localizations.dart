@@ -2357,12 +2357,6 @@ abstract class AppLocalizations {
   /// **'Select a workspace to view its calendar'**
   String get calendarNoWorkspace;
 
-  /// No description provided for @calendarConnectError.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t connect Google Calendar'**
-  String get calendarConnectError;
-
   /// No description provided for @notificationMeetingStartsSoon.
   ///
   /// In en, this message translates to:
@@ -3023,12 +3017,6 @@ abstract class AppLocalizations {
   /// **'move'**
   String get kbMove;
 
-  /// No description provided for @kbTabs.
-  ///
-  /// In en, this message translates to:
-  /// **'tabs'**
-  String get kbTabs;
-
   /// No description provided for @kbSearch.
   ///
   /// In en, this message translates to:
@@ -3514,12 +3502,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Localhost'**
   String get activityNetworkLocal;
-
-  /// No description provided for @activityClearFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear filter'**
-  String get activityClearFilter;
 
   /// No description provided for @activityFilterIp.
   ///
@@ -4649,12 +4631,6 @@ abstract class AppLocalizations {
   /// **'Adding…'**
   String get addingEllipsis;
 
-  /// No description provided for @advancedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced'**
-  String get advancedLabel;
-
   /// Agent
   ///
   /// In en, this message translates to:
@@ -4967,12 +4943,6 @@ abstract class AppLocalizations {
   /// **'Authentication token'**
   String get authenticationToken;
 
-  /// Authored by role label
-  ///
-  /// In en, this message translates to:
-  /// **'By: {role}'**
-  String authoredByLabel(String role);
-
   /// No description provided for @autoRecommended.
   ///
   /// In en, this message translates to:
@@ -4984,12 +4954,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Available'**
   String get available;
-
-  /// Awaiting your review
-  ///
-  /// In en, this message translates to:
-  /// **'Awaiting your review'**
-  String get awaitingYourReview;
 
   /// Back
   ///
@@ -5464,12 +5428,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Created by me'**
   String get createdByMe;
-
-  /// Created date label with value
-  ///
-  /// In en, this message translates to:
-  /// **'Created: {date}'**
-  String createdLabel(String date);
 
   /// Current participants
   ///
@@ -5986,12 +5944,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed'**
   String get failed;
-
-  /// Error dispatching findings
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to dispatch: {error}'**
-  String failedToDispatch(String error);
 
   /// Failed to load
   ///
@@ -6886,18 +6838,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New commits were pushed — click to reload the diff'**
   String get newCommitsPushed;
-
-  /// Dialog title for creating a new fact
-  ///
-  /// In en, this message translates to:
-  /// **'New fact'**
-  String get newFact;
-
-  /// Dialog title for creating a new policy
-  ///
-  /// In en, this message translates to:
-  /// **'New policy'**
-  String get newPolicy;
 
   /// No description provided for @newsfeed.
   ///
@@ -7973,12 +7913,6 @@ abstract class AppLocalizations {
   /// **'Requested changes'**
   String get requestedChanges;
 
-  /// Required role label with value
-  ///
-  /// In en, this message translates to:
-  /// **'Required role: {role}'**
-  String requiredRoleLabel(String role);
-
   /// Label for required role dropdown in policy edit
   ///
   /// In en, this message translates to:
@@ -8351,12 +8285,6 @@ abstract class AppLocalizations {
   /// **'Send message'**
   String get sendMessage;
 
-  /// Confirmation after sending findings to agent
-  ///
-  /// In en, this message translates to:
-  /// **'Sent {count} finding(s) to agent.'**
-  String sentFindingsToAgent(int count);
-
   /// Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.
   ///
   /// In en, this message translates to:
@@ -8392,12 +8320,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show system notifications for events.'**
   String get showNativeNotifications;
-
-  /// Checkbox label to show superseded facts
-  ///
-  /// In en, this message translates to:
-  /// **'Show superseded'**
-  String get showSuperseded;
 
   /// No description provided for @signedIn.
   ///
@@ -8825,12 +8747,6 @@ abstract class AppLocalizations {
   /// **'{count} sources'**
   String sourceCountPlural(int count);
 
-  /// Label for source fact IDs in policy detail
-  ///
-  /// In en, this message translates to:
-  /// **'Source facts:'**
-  String get sourceFacts;
-
   /// Split (side-by-side) diff
   ///
   /// In en, this message translates to:
@@ -9022,12 +8938,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today'**
   String get todayLabel;
-
-  /// Toggle theme
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle theme'**
-  String get toggleTheme;
 
   /// Topic
   ///
@@ -10175,12 +10085,6 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get pipelineStepDurationLabel;
 
-  /// Button opening the hidden pipeline-spawned conversation from the step detail
-  ///
-  /// In en, this message translates to:
-  /// **'View conversation'**
-  String get pipelineStepViewConversation;
-
   /// Step detail section header: error
   ///
   /// In en, this message translates to:
@@ -10636,12 +10540,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Do this'**
   String get pipelineDoThis;
-
-  /// Button/tooltip that opens the quick-insert step picker on the pipeline editor canvas
-  ///
-  /// In en, this message translates to:
-  /// **'Add step'**
-  String get pipelineAddStep;
 
   /// Tooltip for the canvas control that auto-arranges pipeline nodes
   ///
@@ -11267,12 +11165,6 @@ abstract class AppLocalizations {
   /// **'No repositories in this workspace yet.'**
   String get pipelineRunNoRepos;
 
-  /// No description provided for @ticketingApiKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Ticketing API key'**
-  String get ticketingApiKey;
-
   /// No description provided for @ticketingProvider.
   ///
   /// In en, this message translates to:
@@ -11806,12 +11698,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agents'**
   String get sectionAgents;
-
-  /// No description provided for @sidebarGroupWorkspace.
-  ///
-  /// In en, this message translates to:
-  /// **'Workspace'**
-  String get sidebarGroupWorkspace;
 
   /// No description provided for @notificationsTitle.
   ///
@@ -12782,18 +12668,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview'**
   String get preview;
-
-  /// Label for the base (before) side of a PR image diff
-  ///
-  /// In en, this message translates to:
-  /// **'Before'**
-  String get imageDiffBefore;
-
-  /// Label for the head (after) side of a PR image diff
-  ///
-  /// In en, this message translates to:
-  /// **'After'**
-  String get imageDiffAfter;
 
   /// Side-by-side comparison mode for a PR image diff
   ///
@@ -14527,24 +14401,6 @@ abstract class AppLocalizations {
   /// **'Budget exhausted'**
   String get goalRunStatusBudgetExhausted;
 
-  /// Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap
-  ///
-  /// In en, this message translates to:
-  /// **'Run {run} of {max} · {cost} of {cap}'**
-  String goalRunProgress(int run, int max, String cost, String cap);
-
-  /// Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap
-  ///
-  /// In en, this message translates to:
-  /// **'Run {run} · {cost} of {cap}'**
-  String goalRunProgressNoCap(int run, String cost, String cap);
-
-  /// Goal tooltip line naming the wall-clock deadline
-  ///
-  /// In en, this message translates to:
-  /// **'Due {deadline}'**
-  String goalRunDeadline(String deadline);
-
   /// Icon-button label: pause a live goal
   ///
   /// In en, this message translates to:
@@ -14886,12 +14742,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New tab'**
   String get ideNewTabMenu;
-
-  /// No description provided for @ideReviewCode.
-  ///
-  /// In en, this message translates to:
-  /// **'Review code'**
-  String get ideReviewCode;
 
   /// No description provided for @ideReviewCodeInRepo.
   ///
@@ -15600,6 +15450,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No folders yet'**
   String get noSpaceFoldersYet;
+
+  /// Folder menu action that keeps this folder above the others in the person's own sidebar
+  ///
+  /// In en, this message translates to:
+  /// **'Pin folder'**
+  String get spaceFolderPin;
+
+  /// Folder menu action that stops keeping this folder above the others
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin folder'**
+  String get spaceFolderUnpin;
+
+  /// Folder menu action that opens the dialog for the folder's name, icon and color
+  ///
+  /// In en, this message translates to:
+  /// **'Customize…'**
+  String get spaceFolderCustomize;
+
+  /// Title of the dialog that changes a folder's name, icon and color
+  ///
+  /// In en, this message translates to:
+  /// **'Customize folder'**
+  String get spaceFolderCustomizeTitle;
+
+  /// Segmented control option: the folder shows a drawn icon
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get spaceFolderIconKindIcon;
+
+  /// Segmented control option: the folder shows an emoji
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get spaceFolderIconKindEmoji;
+
+  /// Segmented control option: the folder shows one or two letters
+  ///
+  /// In en, this message translates to:
+  /// **'Monogram'**
+  String get spaceFolderIconKindMonogram;
+
+  /// Placeholder of the field that takes a single emoji for a folder
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste an emoji'**
+  String get spaceFolderEmojiHint;
+
+  /// Placeholder of the field that takes a folder's monogram
+  ///
+  /// In en, this message translates to:
+  /// **'One to three letters'**
+  String get spaceFolderMonogramHint;
+
+  /// Button that takes a folder back to the plain folder icon
+  ///
+  /// In en, this message translates to:
+  /// **'Remove icon'**
+  String get spaceFolderRemoveIcon;
+
+  /// Shown in the folder icon grid when the search finds nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No icons match'**
+  String get spaceFolderNoIconsMatch;
+
+  /// Screen-reader name of the row of color swatches for a folder's icon
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get spaceFolderColor;
+
+  /// Name of the folder color that uses the ordinary text color
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get spaceFolderColorNeutral;
+
+  /// Name of a folder color
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get spaceFolderColorRed;
+
+  /// Name of a folder color
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get spaceFolderColorOrange;
+
+  /// Name of a folder color (a warm yellow)
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get spaceFolderColorAmber;
+
+  /// Name of a folder color
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get spaceFolderColorGreen;
+
+  /// Name of a folder color (blue-green)
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get spaceFolderColorTeal;
+
+  /// Name of a folder color
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get spaceFolderColorBlue;
+
+  /// Name of a folder color
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get spaceFolderColorPurple;
+
+  /// Name of a folder color
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get spaceFolderColorPink;
+
+  /// Tooltip of the small pin mark on a folder the person pinned
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get spaceFolderPinnedTooltip;
+
+  /// Tooltip of the small people mark on a folder that other people can see
+  ///
+  /// In en, this message translates to:
+  /// **'Shared'**
+  String get spaceFolderSharedTooltip;
+
+  /// Title of the dialog that shares a sidebar folder; name is the folder's name
+  ///
+  /// In en, this message translates to:
+  /// **'Share \"{name}\"'**
+  String spaceFolderShareTitle(String name);
+
+  /// Explains in the folder share dialog what sharing a folder gives other people
+  ///
+  /// In en, this message translates to:
+  /// **'Private until you share it. People you share it with can open the spaces inside, as far as their repository access allows.'**
+  String get spaceFolderShareSubtitle;
+
+  /// Describes the switch that shares a folder with the whole workspace
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in this workspace sees this folder'**
+  String get spaceFolderShareWorkspaceDesc;
+
+  /// Button that opens the list of workspace members to share a folder with
+  ///
+  /// In en, this message translates to:
+  /// **'Add person'**
+  String get spaceFolderShareAddPerson;
+
+  /// Screen-reader name of the select that sets what someone may do with a shared folder
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get spaceFolderShareRole;
+
+  /// Menu action that moves a folder or a space one place up in the person's own sidebar order
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get sidebarMoveUp;
+
+  /// Menu action that moves a folder or a space one place down in the person's own sidebar order
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get sidebarMoveDown;
+
+  /// Tooltip of the sidebar button that opens the sort menu for spaces
+  ///
+  /// In en, this message translates to:
+  /// **'Sort spaces'**
+  String get spaceSortTooltip;
+
+  /// Heading above the sort choices in the sidebar menu
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get spaceSortSection;
+
+  /// Sort choice: spaces where a person wrote most recently come first
+  ///
+  /// In en, this message translates to:
+  /// **'Last user message'**
+  String get spaceSortLastUserMessage;
+
+  /// Sort choice: the newest spaces come first
+  ///
+  /// In en, this message translates to:
+  /// **'Created at'**
+  String get spaceSortCreatedAt;
+
+  /// Sort choice: spaces stay in the order the person arranged by hand
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get spaceSortManual;
+
+  /// Error shown when the server refuses a change to a folder the person may not edit
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change this folder.'**
+  String get spaceFolderDenied;
+
+  /// Error shown when the person tries to take a space out of a folder they cannot edit
+  ///
+  /// In en, this message translates to:
+  /// **'Only someone who can edit this folder, or share the space, can move it out.'**
+  String get spaceFolderLocked;
+
+  /// Error shown when filing a private space would open it to the people a folder is shared with
+  ///
+  /// In en, this message translates to:
+  /// **'Moving this space would change who can read it. Only someone who can share the space can do that.'**
+  String get spaceFolderNeedsShare;
+
+  /// Generic error shown when a folder change fails
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update the folder.'**
+  String get spaceFolderActionFailed;
 
   /// No description provided for @ideSourceControl.
   ///
@@ -16536,12 +16620,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile'**
   String get profileSectionLabel;
-
-  /// No description provided for @profileSectionDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'How you appear to teammates and in git commit authorship in this workspace. Empty fields inherit your account name and email.'**
-  String get profileSectionDescription;
 
   /// No description provided for @displayNameLabel.
   ///
@@ -18391,12 +18469,6 @@ abstract class AppLocalizations {
   /// **'Source control'**
   String get sourceControl;
 
-  /// No description provided for @fixFindingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Fix: {location}'**
-  String fixFindingTitle(String location);
-
   /// No description provided for @openInEditor.
   ///
   /// In en, this message translates to:
@@ -18492,12 +18564,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tree'**
   String get treeLabel;
-
-  /// No description provided for @toggleFileTree.
-  ///
-  /// In en, this message translates to:
-  /// **'Show or hide the file tree'**
-  String get toggleFileTree;
 
   /// No description provided for @diffViewSettings.
   ///
@@ -20790,12 +20856,6 @@ abstract class AppLocalizations {
   /// **'Install app → copy the bot user OAuth token.'**
   String get chatStepInstallHint;
 
-  /// Section heading for the About card (build identity of the app and connected server)
-  ///
-  /// In en, this message translates to:
-  /// **'About'**
-  String get aboutTitle;
-
   /// No description provided for @aboutAppVersion.
   ///
   /// In en, this message translates to:
@@ -21498,12 +21558,6 @@ abstract class AppLocalizations {
   /// **'Sign in with {provider}'**
   String ssoSignInWith(String provider);
 
-  /// Locale string for ssoProbeFailed
-  ///
-  /// In en, this message translates to:
-  /// **'Could not reach that server for single sign-on'**
-  String get ssoProbeFailed;
-
   /// Locale string for ssoOpensBrowser
   ///
   /// In en, this message translates to:
@@ -21696,16 +21750,16 @@ abstract class AppLocalizations {
   /// **'Previously reviewed at {sha}'**
   String reviewHubDeltaPreviousSha(String sha);
 
-  /// Action that hands every open finding to an agent to fix and push
+  /// Action that drafts a chat message asking an agent to fix every open finding
   ///
   /// In en, this message translates to:
-  /// **'Fix {count} findings'**
+  /// **'Send {count} findings to agent'**
   String reviewArtifactFixAll(int count);
 
-  /// Action that hands the ticked findings to an agent to fix and push
+  /// Action that drafts a chat message asking an agent to fix the ticked findings
   ///
   /// In en, this message translates to:
-  /// **'Fix {count} selected'**
+  /// **'Send {count} selected to agent'**
   String reviewArtifactFixSelected(int count);
 
   /// Action that posts the ticked findings to the pull request as inline comments
@@ -21743,12 +21797,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select agents'**
   String get selectAgents;
-
-  /// Count of selected agents
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 agent} other{{count} agents}}'**
-  String agentCountPlural(int count);
 
   /// No description provided for @newConversation.
   ///
@@ -21827,12 +21875,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last reply {time}'**
   String threadLastReply(String time);
-
-  /// Primary action on a provider row when the server can run a browser sign-in
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with {provider}'**
-  String signInWithProvider(String provider);
 
   /// Re-runs a provider sign-in for an already connected account
   ///
@@ -22385,12 +22427,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No mappings — everyone gets the default role.'**
   String get ssoRoleMapEmpty;
-
-  /// No description provided for @ssoAdvancedSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'Clock skew, IdP-initiated sign-in, signature policy'**
-  String get ssoAdvancedSummary;
 
   /// No description provided for @ssoClockSkewShortLabel.
   ///
@@ -23609,12 +23645,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Space actions'**
   String get spaceActions;
-
-  /// Accessible name for the conversation row overflow menu trigger
-  ///
-  /// In en, this message translates to:
-  /// **'Conversation actions'**
-  String get conversationActions;
 
   /// Edit a space's repository selection — sidebar row menu item
   ///
@@ -25140,12 +25170,6 @@ abstract class AppLocalizations {
   /// **'Publish stack'**
   String get stackPublish;
 
-  /// Marker on the stack layer that is checked out
-  ///
-  /// In en, this message translates to:
-  /// **'Current'**
-  String get stackCurrentPart;
-
   /// Shown when a stack move is refused because the checkout is dirty
   ///
   /// In en, this message translates to:
@@ -25169,12 +25193,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Published the stack as drafts'**
   String get stackPublished;
-
-  /// Menu item that opens a stack layer's pull request
-  ///
-  /// In en, this message translates to:
-  /// **'Open pull request'**
-  String get stackOpenPullRequest;
 
   /// Section heading for the layers of a branch stack
   ///
@@ -25803,18 +25821,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Current package hash: {hash}'**
   String skillEvalCurrentHash(String hash);
-
-  /// Skill campaign operator interface.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable update evaluations'**
-  String get skillEvalDisableUpdates;
-
-  /// Skill campaign operator interface.
-  ///
-  /// In en, this message translates to:
-  /// **'Enable update evaluations'**
-  String get skillEvalEnableUpdates;
 
   /// Skill campaign operator interface.
   ///
@@ -26529,18 +26535,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some checks are failing on the server'**
   String get environmentChecksFailing;
-
-  /// Space environments: environmentCliEndpoints
-  ///
-  /// In en, this message translates to:
-  /// **'Endpoints: {names}'**
-  String environmentCliEndpoints(String names);
-
-  /// Space environments: environmentCliServices
-  ///
-  /// In en, this message translates to:
-  /// **'Services: {names}'**
-  String environmentCliServices(String names);
 
   /// Space environments: environmentCopied
   ///
@@ -28101,12 +28095,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quit Control Center'**
   String get trayMenuQuit;
-
-  /// Tray panel header when no workspace is active (the product name; keep as-is unless the product name is localized elsewhere)
-  ///
-  /// In en, this message translates to:
-  /// **'Control Center'**
-  String get trayPanelTitle;
 
   /// Tray panel body when no workspace is active
   ///
@@ -34174,12 +34162,6 @@ abstract class AppLocalizations {
   /// **'Raise cap'**
   String get raiseCapConfirm;
 
-  /// Back button on a goal page, returning to the goals list
-  ///
-  /// In en, this message translates to:
-  /// **'All goals'**
-  String get goalsBackToList;
-
   /// Who works on the goal; agent is an agent name
   ///
   /// In en, this message translates to:
@@ -34413,48 +34395,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This goal doesn\'t exist, or it is in a space you can\'t open.'**
   String get goalNotFound;
-
-  /// Title of the goals page; also the sidebar, command palette and breadcrumb entry
-  ///
-  /// In en, this message translates to:
-  /// **'Goals'**
-  String get goalsTitle;
-
-  /// Subtitle of the goals page
-  ///
-  /// In en, this message translates to:
-  /// **'Work an agent keeps at until what done means is met.'**
-  String get goalsSubtitle;
-
-  /// Empty state of the goals list
-  ///
-  /// In en, this message translates to:
-  /// **'No goals yet'**
-  String get goalsEmpty;
-
-  /// Hint under the empty goals list
-  ///
-  /// In en, this message translates to:
-  /// **'Start one with /goal in a conversation.'**
-  String get goalsEmptyHint;
-
-  /// Goals list group: goals that wait for a person to review
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for review'**
-  String get goalsGroupReview;
-
-  /// Goals list group: active and paused goals
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get goalsGroupOpen;
-
-  /// Goals list group: finished goals
-  ///
-  /// In en, this message translates to:
-  /// **'Ended'**
-  String get goalsGroupEnded;
 
   /// Schedule status tag
   ///
@@ -35062,12 +35002,6 @@ abstract class AppLocalizations {
   /// **'Recent wakes and runs'**
   String get scheduleSectionHistory;
 
-  /// Shown when there are no such runs
-  ///
-  /// In en, this message translates to:
-  /// **'No runs yet.'**
-  String get scheduleNoRuns;
-
   /// One run: its status and its cost (formatted)
   ///
   /// In en, this message translates to:
@@ -35553,12 +35487,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Goal'**
   String get goalRecordCrumb;
-
-  /// Breadcrumb for one open improvement proposal
-  ///
-  /// In en, this message translates to:
-  /// **'Proposal'**
-  String get improvementRecordCrumb;
 
   /// Validation on a pipeline goal node without an agent
   ///
@@ -36290,24 +36218,6 @@ abstract class AppLocalizations {
   /// **'Pinned'**
   String get documentsPinned;
 
-  /// Document kind label for Markdown text documents
-  ///
-  /// In en, this message translates to:
-  /// **'Text'**
-  String get documentsKindText;
-
-  /// Document kind label for Markdraw canvas documents
-  ///
-  /// In en, this message translates to:
-  /// **'Canvas'**
-  String get documentsKindCanvas;
-
-  /// Heading for child sub-pages of a document
-  ///
-  /// In en, this message translates to:
-  /// **'Pages'**
-  String get documentsSubpages;
-
   /// Action button to add a nested child document page
   ///
   /// In en, this message translates to:
@@ -36349,12 +36259,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to'**
   String get documentMoveTo;
-
-  /// Document menu action: choose a parent document
-  ///
-  /// In en, this message translates to:
-  /// **'Set parent document'**
-  String get documentSetParent;
 
   /// Document menu action: remove parent document link
   ///
@@ -37328,12 +37232,6 @@ abstract class AppLocalizations {
   /// **'Allow everyone in this workspace to access'**
   String get documentShareWorkspaceDesc;
 
-  /// Button label to add a principal grant
-  ///
-  /// In en, this message translates to:
-  /// **'Add access'**
-  String get documentShareAddAccess;
-
   /// Hint in subject picker for sharing
   ///
   /// In en, this message translates to:
@@ -37711,6 +37609,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reply'**
   String get reviewFindingReply;
+
+  /// Settings sidebar entry under You: the page holding newsfeed and link preferences
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsUserGeneral;
+
+  /// Subtitle of Settings, You, General
+  ///
+  /// In en, this message translates to:
+  /// **'Your newsfeed and where links from outside Control Center open.'**
+  String get settingsUserGeneralDescription;
+
+  /// Settings sidebar entry under You: features that can be tried before they are finished
+  ///
+  /// In en, this message translates to:
+  /// **'Labs'**
+  String get settingsLabs;
+
+  /// Subtitle of Settings, You, Labs
+  ///
+  /// In en, this message translates to:
+  /// **'Features you can try before they are finished. Each one says what happens to your work while it is off.'**
+  String get settingsLabsDescription;
+
+  /// Empty state title on the Labs settings page when no unfinished feature is offered
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to try right now'**
+  String get settingsLabsEmptyTitle;
+
+  /// Empty state body on the Labs settings page
+  ///
+  /// In en, this message translates to:
+  /// **'A feature that is still being tested appears here with its own switch. Everything in this version is already on for everyone.'**
+  String get settingsLabsEmptyDescription;
+
+  /// Badge on a Labs feature that may still change shape or break
+  ///
+  /// In en, this message translates to:
+  /// **'Alpha'**
+  String get settingsLabsStageAlpha;
+
+  /// Badge on a Labs feature that works end to end and is still being tested
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get settingsLabsStageBeta;
+
+  /// Settings sidebar entry under Server: diagnostics, backups and the build
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get settingsMaintenance;
+
+  /// Subtitle of Settings, Server, Maintenance
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnostics and privacy, backups, and the build this server runs.'**
+  String get settingsMaintenanceDescription;
+
+  /// Badge on a closed Advanced row when several values inside differ from their defaults
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changed'**
+  String settingsChangedCount(int count);
+
+  /// Button in the header of a settings page whose values are stored only on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Restore device defaults'**
+  String get settingsRestoreDeviceDefaults;
+
+  /// Title of the confirmation dialog before device-only settings are reset
+  ///
+  /// In en, this message translates to:
+  /// **'Restore device defaults?'**
+  String get settingsRestoreDeviceDefaultsTitle;
+
+  /// Confirm button of the restore device defaults dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Restore defaults'**
+  String get settingsRestoreDeviceDefaultsConfirm;
+
+  /// Tooltip on the disabled restore device defaults button
+  ///
+  /// In en, this message translates to:
+  /// **'Every setting here is already at its default.'**
+  String get settingsRestoreDeviceDefaultsNothing;
+
+  /// Body of the restore device defaults dialog on the diagnostics settings
+  ///
+  /// In en, this message translates to:
+  /// **'Sandboxing turns back on with the backend chosen automatically, the computer stays awake while agents run, and logging turns off. Crash reporting and diff sharing stay as you set them. Only this device changes.'**
+  String get settingsDiagnosticsRestoreMessage;
+
+  /// Body of the restore device defaults dialog on the desktop app settings
+  ///
+  /// In en, this message translates to:
+  /// **'The tray icon is shown again, closing the window keeps the app running, and a login launch opens the window. Whether the app opens at login is not changed. Only this device changes.'**
+  String get desktopRestoreDefaultsMessage;
+
+  /// Reason under a settings control that only works in the desktop app, shown disabled in the browser
+  ///
+  /// In en, this message translates to:
+  /// **'Available in the desktop app.'**
+  String get settingsDesktopAppOnly;
+
+  /// Reason under the disabled output device picker on a Linux desktop without the libmpv media library
+  ///
+  /// In en, this message translates to:
+  /// **'Install libmpv on this computer and restart the app to choose where sound plays.'**
+  String get settingsAudioOutputNeedsLibmpv;
+
+  /// Reason under the disabled Check for updates button in Settings, About, when the app runs in a browser
+  ///
+  /// In en, this message translates to:
+  /// **'The browser runs the version this site serves, so updates arrive when the site is updated.'**
+  String get settingsUpdatesComeWithSite;
+
+  /// Reason under the disabled ad blocking switch, filter lists and trusted sites when the app runs in a browser
+  ///
+  /// In en, this message translates to:
+  /// **'Content blocking works in the desktop app\'s built-in reader.'**
+  String get newsfeedContentBlockingDesktopOnly;
+
+  /// Reason on the disabled Filter lists card while ad and tracker blocking is off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on ad and tracker blocking to use filter lists.'**
+  String get newsfeedFilterListsNeedBlocking;
+
+  /// Reason on the disabled Trusted sites card while ad and tracker blocking is off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on ad and tracker blocking to choose trusted sites.'**
+  String get newsfeedTrustedSitesNeedBlocking;
+
+  /// Reason on the disabled Sound card while notifications are off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications to choose a sound.'**
+  String get notificationsOffSoundReason;
+
+  /// Reason on the disabled Schedule card while notifications are off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications to set when they arrive.'**
+  String get notificationsOffScheduleReason;
+
+  /// Reason on the disabled Events card while notifications are off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications to choose which events notify you.'**
+  String get notificationsOffEventsReason;
+
+  /// Summary under Muted repositories: how many of this workspace's repositories are muted
+  ///
+  /// In en, this message translates to:
+  /// **'{muted} of {total} muted'**
+  String notificationsMutedReposOfTotal(int muted, int total);
+
+  /// Row under the Quiet hours switch holding its start and end times
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get notificationsQuietHoursWindow;
+
+  /// Description of the quiet hours start and end time fields
+  ///
+  /// In en, this message translates to:
+  /// **'Start and end, in 24-hour time.'**
+  String get notificationsQuietHoursWindowHint;
+
+  /// Tooltip on the disabled Invite member button for someone who is not a workspace admin
+  ///
+  /// In en, this message translates to:
+  /// **'Only a workspace admin can invite members.'**
+  String get settingsMembersInviteAdminOnly;
+
+  /// Reason under the disabled account rotation editor while only one account exists
+  ///
+  /// In en, this message translates to:
+  /// **'Add a second account to set up rotation.'**
+  String get accountPoolNeedsSecondAccount;
+
+  /// Closed multi-select summary in settings: how many items of the whole set are turned on, e.g. '10 of 14 on'
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} on'**
+  String settingsCountOfTotalOn(int count, int total);
+
+  /// Settings > Sandboxing: reason shown over the dimmed backend picker while sandboxing is off
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on sandboxing to choose a backend.'**
+  String get settingsSandboxBackendNeedsSandboxing;
+
+  /// Settings > Appearance > Typography preview: sample heading set in the chosen app font
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request ready for review'**
+  String get settingsPreviewSampleHeading;
+
+  /// Settings > Appearance > Typography preview: sample body line set in the chosen app font
+  ///
+  /// In en, this message translates to:
+  /// **'Two agents finished their changes and every check passed.'**
+  String get settingsPreviewSampleBody;
+
+  /// Settings > Appearance > Typography preview: sample caption set in the chosen app font
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting on one reviewer'**
+  String get settingsPreviewSampleCaption;
+
+  /// Placeholder of the search field at the top of the settings sidebar; also the name of its keyboard shortcut
+  ///
+  /// In en, this message translates to:
+  /// **'Search settings'**
+  String get settingsSearchHint;
+
+  /// Shown in the settings sidebar when the search finds nothing
+  ///
+  /// In en, this message translates to:
+  /// **'No setting matches “{query}”.'**
+  String settingsSearchNoResults(String query);
+
+  /// Tooltip and screen reader label of the button that empties the settings search field
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get settingsSearchClear;
 }
 
 class _AppLocalizationsDelegate

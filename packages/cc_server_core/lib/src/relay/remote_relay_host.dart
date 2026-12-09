@@ -445,6 +445,11 @@ class RemoteRelayHost {
       forwarder: forwarder,
     );
     await rpc.start();
+    // The peer can end during any await here; its teardown has already
+    // disposed the session, so nothing more is started or attached.
+    if (pending.disposed) {
+      return;
+    }
     forwarder.start();
     await devicesDao.markSeen(auth.row.id, DateTime.now());
     try {
@@ -452,7 +457,11 @@ class RemoteRelayHost {
     } catch (_) {
       // Best effort.
     }
-    pending.session!.stateSub = auth.channel.state.listen((s) {
+    final live = pending.session;
+    if (pending.disposed || live == null) {
+      return;
+    }
+    live.stateSub = auth.channel.state.listen((s) {
       if (s == RemoteChannelState.closed) {
         unawaited(_endPeer(pending));
       }
@@ -485,8 +494,10 @@ class RemoteRelayHost {
       return;
     }
     _i('relay signaling dropped — reconnecting');
-    unawaited(_teardownSignaling());
-    _scheduleReconnect();
+    // The reconnect waits for the teardown: `_connect` returns early while
+    // the old channel is still set, and a backoff shorter than the teardown
+    // would then never reconnect.
+    unawaited(_teardownSignaling().whenComplete(_scheduleReconnect));
   }
 
   Future<void> _teardownSignaling() async {

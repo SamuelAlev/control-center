@@ -2,7 +2,7 @@
 title: Buscar código con el grafo de código
 description: Indexa un repo y usa las herramientas del grafo de código para encontrar símbolos y ver qué rompería un cambio.
 slug: es-MX/manual/guias/buscar-codigo
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Esta guía te muestra cómo llevar un repo al grafo de código y luego usarlo para responder la pregunta que de verdad tienes antes de un refactor: ¿qué depende de esto?
@@ -98,7 +98,7 @@ Pídele a un agente que ejecute `code_impact` (o `review_studio.blastRadius`) cu
 
 Los símbolos y los hechos se convierten en embeddings en el momento de la escritura, y solo cuando el modelo de embeddings en el dispositivo está instalado. Hasta entonces, `mode: "semantic"` y la mitad semántica del modo híbrido no tienen con qué comparar, y la búsqueda es en la práctica solo por palabra clave.
 
-Instala el modelo en **Ajustes → Servidor → Diagnóstico y privacidad → Búsqueda semántica** antes de indexar. Los símbolos reciben un vector cuando su archivo se ingesta.
+Instala el modelo en **Ajustes → Servidor → Mantenimiento → Búsqueda semántica** antes de indexar. Los símbolos reciben un vector cuando su archivo se ingesta.
 
 Ten en cuenta también que cualquier recompilación del binario del servidor vuelve a preparar las dylibs de las gramáticas y cambia sus mtimes, lo que invalida cada punto de control del índice y obliga a recorrer de nuevo por completo cada checkout en la siguiente ejecución. Vuelve a calcular los hashes, pero no vuelve a extraer los archivos sin cambios.
 

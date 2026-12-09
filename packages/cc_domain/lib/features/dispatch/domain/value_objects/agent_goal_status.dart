@@ -53,6 +53,9 @@ extension AgentGoalStatusTerminal on AgentGoalStatus {
   /// True when the goal will never run again.
   bool get isTerminal => switch (this) {
     AgentGoalStatus.active || AgentGoalStatus.paused => false,
-    _ => true,
+    AgentGoalStatus.completed ||
+    AgentGoalStatus.failed ||
+    AgentGoalStatus.cancelled ||
+    AgentGoalStatus.budgetExhausted => true,
   };
 }

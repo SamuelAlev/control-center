@@ -2,7 +2,7 @@
 title: Pracovní prostory a izolace
 description: Proč je pracovní prostor tvrdá hranice tenanta, jak rozdělení databází tu hranici dělá strukturální a co ji záměrně překračuje.
 slug: cs-CZ/prirucka/koncepty/pracovni-prostory
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Co je pracovní prostor?
@@ -106,7 +106,7 @@ Protože jeden pracovní prostor je jeden soubor, předání pracovního prostor
 - `server.backupNow` udělá snímek celé instalace do adresáře s časovým razítkem, který zrcadlí živý datový adresář: `manifest.json`, `global.db` a jedno `<workspaceId>/workspace.db` na pracovní prostor. Obnova je zkopírování zpátky.
 - `server.listBackups` ten adresář čte zpátky, od nejnovějšího, s velikostí a seznamem pracovních prostorů každého snímku. Snímek, kterému chybí manifest nebo který jmenuje soubory, jež tam nejsou, se pořád nahlásí a označí jako neúplný. Schovat ho by operátora nechalo věřit v zálohu, která neexistuje.
 
-Operace zálohy žijí pod **Nastavení → Server → Záloha a obnovení**:
+Operace zálohy žijí pod **Nastavení → Server → Údržba**, pod **Záloha a obnovení**:
 **Zálohovat teď** vezme snímek instalace, seznam ukáže, které snímky jsou
 úplné, a vlastník instalace může jeden po potvrzení smazat. Každý
 pracovní prostor nabízí export a import. Vestavěná pipeline **Workspace backup**

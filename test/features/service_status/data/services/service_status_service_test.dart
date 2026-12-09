@@ -646,7 +646,7 @@ void main() {
             name: 'Visit status.claude.com for more information',
           ),
         ],
-        'incidents': const [],
+        'incidents': const <Map<String, dynamic>>[],
       });
 
       expect(result.components.map((c) => c.name), ['claude.ai']);
@@ -675,7 +675,7 @@ void main() {
       final result = GitHubServiceStatus.fromSummaryJson({
         'page': {'url': 'https://status.claude.com'},
         'status': {'indicator': 'minor', 'description': 'Minor Service Issue'},
-        'components': const [],
+        'components': const <Map<String, dynamic>>[],
         'incidents': [
           {
             'id': 'i1',

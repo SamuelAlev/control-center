@@ -39,25 +39,28 @@ const int _lowerZ = 0x7A;
 const int _plus = 0x2B;
 const int _hyphen = 0x2D;
 
+// The prefix patterns below carry no `^`: they run through
+// `matchAsPrefix(text, pos)`, which anchors them at `pos` without copying the
+// rest of the paragraph for every trigger character.
 final RegExp _uriAutolink = RegExp(
-  r'^<([A-Za-z][A-Za-z0-9+.\-]{1,31}:[^\s<>]*)>',
+  r'<([A-Za-z][A-Za-z0-9+.\-]{1,31}:[^\s<>]*)>',
 );
 final RegExp _emailAutolink = RegExp(
-  r"^<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~\-]+@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}"
+  r"<([A-Za-z0-9.!#$%&'*+/=?^_`{|}~\-]+@[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}"
   r'[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9\-]{0,61}[A-Za-z0-9])?)*)>',
 );
 final RegExp _inlineHtmlTag = RegExp(
-  r'^</?[A-Za-z][A-Za-z0-9\-]*(?:\s[^<>]*?)?/?>',
+  r'</?[A-Za-z][A-Za-z0-9\-]*(?:\s[^<>]*?)?/?>',
 );
-final RegExp _htmlComment = RegExp(r'^<!--[\s\S]*?-->');
-final RegExp _anchorOpen = RegExp(r'^<a(\s[^<>]*)?>', caseSensitive: false);
-final RegExp _anchorClose = RegExp(r'</a\s*>', caseSensitive: false);
+final RegExp _anchorOpen = RegExp(r'<a(\s[^<>]*)?>', caseSensitive: false);
+final RegExp _anchorCloseTag = RegExp(r'</a\s*>', caseSensitive: false);
 final RegExp _hrefAttr = RegExp(
   r'''\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s<>]+))''',
   caseSensitive: false,
 );
-final RegExp _brTag = RegExp(r'^<br\s*/?>', caseSensitive: false);
-final RegExp _footnoteLabel = RegExp(r'^\[\^([^\s\]]+)\]');
+final RegExp _brTag = RegExp(r'<br\s*/?>', caseSensitive: false);
+final RegExp _footnoteLabel = RegExp(r'\[\^([^\s\]]+)\]');
+final RegExp _whitespaceRun = RegExp(r'\s+');
 
 /// Resolves a footnote label to its 1-based render index, or -1 when the
 /// label has no definition. Called only for syntactically valid refs; a
@@ -128,6 +131,7 @@ final class CcInlineParser {
   List<CcInlineNode> _parse(String text) {
     final items = <Object>[];
     final brackets = <_Bracket>[];
+    final closes = _CloseScans(text);
     var pos = 0;
     var textStart = 0;
 
@@ -244,14 +248,14 @@ final class CcInlineParser {
         case _openBracket:
           // Footnote reference?
           if (options.footnotes && footnoteResolver != null) {
-            final m = _footnoteLabel.matchAsPrefix(text.substring(pos));
+            final m = _footnoteLabel.matchAsPrefix(text, pos);
             if (m != null) {
               final label = m.group(1)!;
               final index = footnoteResolver!(label);
               if (index > 0) {
                 flushText(pos);
                 items.add(CcFootnoteRef(label: label, index: index));
-                pos += m.group(0)!.length;
+                pos = m.end;
                 textStart = pos;
                 continue;
               }
@@ -301,7 +305,7 @@ final class CcInlineParser {
           }
 
         case _lt:
-          final consumed = _parseAngle(text, pos, items);
+          final consumed = _parseAngle(text, pos, items, closes);
           if (consumed > 0) {
             // _parseAngle flushed nothing itself — flush before its node.
             final node = items.removeLast();
@@ -407,43 +411,50 @@ final class CcInlineParser {
   /// `<...>`: URI/email autolink, `<br>`, HTML comment, or tolerated inline
   /// HTML tag. Appends the produced node to [items] and returns consumed
   /// character count (0 = no match).
-  int _parseAngle(String text, int pos, List<Object> items) {
-    final rest = text.substring(pos);
-    final uri = _uriAutolink.matchAsPrefix(rest);
+  int _parseAngle(
+    String text,
+    int pos,
+    List<Object> items,
+    _CloseScans closes,
+  ) {
+    final uri = _uriAutolink.matchAsPrefix(text, pos);
     if (uri != null) {
       final url = uri.group(1)!;
       items.add(CcLink(url: url, children: [CcText(url)], autolink: true));
-      return uri.group(0)!.length;
+      return uri.end - pos;
     }
-    final email = _emailAutolink.matchAsPrefix(rest);
+    final email = _emailAutolink.matchAsPrefix(text, pos);
     if (email != null) {
       final addr = email.group(1)!;
       items.add(
         CcLink(url: 'mailto:$addr', children: [CcText(addr)], autolink: true),
       );
-      return email.group(0)!.length;
+      return email.end - pos;
     }
-    final br = _brTag.matchAsPrefix(rest);
+    final br = _brTag.matchAsPrefix(text, pos);
     if (br != null) {
       items.add(const CcHardBreak());
-      return br.group(0)!.length;
+      return br.end - pos;
     }
-    final comment = _htmlComment.matchAsPrefix(rest);
-    if (comment != null) {
-      items.add(const CcText(''));
-      return comment.group(0)!.length;
+    // HTML comment: `<!--` up to the first `-->` after it.
+    if (text.startsWith('<!--', pos)) {
+      final close = closes.commentCloseFrom(pos + 4);
+      if (close != -1) {
+        items.add(const CcText(''));
+        return close + 3 - pos;
+      }
     }
     // HTML anchor with an href: parse into a real link (GitHub bodies —
     // Linear linkbacks, bot comments — carry `<a href>` routinely; the
     // generic tag tolerance below would strip it to plain text). Must be
     // checked before the tolerance, whose regex also matches `<a …>`.
-    final anchor = _anchorOpen.matchAsPrefix(rest);
+    final anchor = _anchorOpen.matchAsPrefix(text, pos);
     if (anchor != null) {
-      final close = _anchorClose.firstMatch(rest.substring(anchor.end));
       final href = _hrefAttr.firstMatch(anchor.group(1) ?? '');
       final url = href?.group(1) ?? href?.group(2) ?? href?.group(3) ?? '';
-      if (close != null && url.isNotEmpty) {
-        final inner = rest.substring(anchor.end, anchor.end + close.start);
+      final close = url.isEmpty ? null : closes.anchorCloseFrom(anchor.end);
+      if (close != null) {
+        final inner = text.substring(anchor.end, close.start);
         final children = parse(inner);
         items.add(
           CcLink(
@@ -451,13 +462,13 @@ final class CcInlineParser {
             children: children.isEmpty ? [CcText(url)] : children,
           ),
         );
-        return anchor.end + close.end;
+        return close.end - pos;
       }
     }
-    final tag = _inlineHtmlTag.matchAsPrefix(rest);
+    final tag = _inlineHtmlTag.matchAsPrefix(text, pos);
     if (tag != null) {
       items.add(CcInlineHtml(tag.group(0)!));
-      return tag.group(0)!.length;
+      return tag.end - pos;
     }
     return 0;
   }
@@ -538,23 +549,22 @@ final class CcInlineParser {
 
     // Reference forms: [label][ref], [label][], [label]
     if (url == null) {
-      String refLabel;
+      var labelStart = bracket.textPos;
+      var labelEnd = pos;
       var refEnd = pos + 1;
       if (pos + 1 < text.length && text.codeUnitAt(pos + 1) == _openBracket) {
         final close = text.indexOf(']', pos + 2);
         if (close != -1 && close - pos - 2 <= 999) {
-          final explicit = text.substring(pos + 2, close);
-          refLabel = explicit.isEmpty
-              ? text.substring(bracket.textPos, pos)
-              : explicit;
+          if (close > pos + 2) {
+            labelStart = pos + 2;
+            labelEnd = close;
+          }
           refEnd = close + 1;
-        } else {
-          refLabel = text.substring(bracket.textPos, pos);
         }
-      } else {
-        refLabel = text.substring(bracket.textPos, pos);
       }
-      final ref = linkRefs[normalizeLinkLabel(refLabel)];
+      final ref = _mayBeRefLabel(text, labelStart, labelEnd)
+          ? linkRefs[normalizeLinkLabel(text.substring(labelStart, labelEnd))]
+          : null;
       if (ref != null) {
         url = ref.url;
         title = ref.title;
@@ -586,6 +596,34 @@ final class CcInlineParser {
       }
     }
     return end;
+  }
+
+  /// Length of the longest link-reference label (labels are normalized).
+  late final int _longestRefLabel = linkRefs.keys.fold(
+    0,
+    (longest, label) => label.length > longest ? label.length : longest,
+  );
+
+  /// Whether `text[start, end)` could normalize to a defined reference label.
+  ///
+  /// Printable ASCII survives [normalizeLinkLabel] one unit for one, so a
+  /// label holding more of it than the longest definition cannot match. The
+  /// check stops there, instead of copying and case-folding an arbitrarily
+  /// long label for every `]` of a `[[[…]]]` run.
+  bool _mayBeRefLabel(String text, int start, int end) {
+    debugInlineScanSteps++;
+    if (linkRefs.isEmpty) {
+      return false;
+    }
+    var printable = 0;
+    for (var i = start; i < end; i++) {
+      debugInlineScanSteps++;
+      final unit = text.codeUnitAt(i);
+      if (unit > _space && unit < 0x7F && ++printable > _longestRefLabel) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /// Parses `dest "title")` starting just after `(`. Returns
@@ -716,4 +754,51 @@ final class CcInlineParser {
 /// Normalizes a link-reference label: case-folded, interior whitespace
 /// collapsed, trimmed.
 String normalizeLinkLabel(String label) =>
-    label.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    label.trim().toLowerCase().replaceAll(_whitespaceRun, ' ');
+
+/// The first closing `</a>` and `-->` at or after a position in one text,
+/// remembered between lookups.
+///
+/// A search from `from` whose first match starts at `at` (or that found none)
+/// answers every later search from a position in `from..at` the same way. So
+/// an opener repeated through a paragraph with no close after it scans the
+/// rest of the paragraph once, not once per opener.
+final class _CloseScans {
+  _CloseScans(this.text);
+
+  final String text;
+
+  int _anchorFrom = -1;
+  RegExpMatch? _anchorClose;
+
+  int _commentFrom = -1;
+  int _commentClose = -1;
+
+  /// The first `</a>` (any case, optional space before `>`) at or after
+  /// [from], or null.
+  RegExpMatch? anchorCloseFrom(int from) {
+    final known = _anchorClose;
+    if (_anchorFrom != -1 &&
+        from >= _anchorFrom &&
+        (known == null || known.start >= from)) {
+      return known;
+    }
+    _anchorFrom = from;
+    final found = _anchorCloseTag.allMatches(text, from).firstOrNull;
+    debugInlineScanSteps += (found?.start ?? text.length) - from;
+    return _anchorClose = found;
+  }
+
+  /// The index of the first `-->` at or after [from], or -1.
+  int commentCloseFrom(int from) {
+    if (_commentFrom != -1 &&
+        from >= _commentFrom &&
+        (_commentClose == -1 || _commentClose >= from)) {
+      return _commentClose;
+    }
+    _commentFrom = from;
+    final found = text.indexOf('-->', from);
+    debugInlineScanSteps += (found == -1 ? text.length : found) - from;
+    return _commentClose = found;
+  }
+}

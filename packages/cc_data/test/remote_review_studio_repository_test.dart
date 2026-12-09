@@ -58,7 +58,10 @@ void main() {
     });
 
     test('compute returns the raw payload', () async {
-      host.callResults['review_studio.compute'] = {'cohorts': [], 'axes': []};
+      host.callResults['review_studio.compute'] = {
+        'cohorts': <Object?>[],
+        'axes': <Object?>[],
+      };
       final repo = RemoteReviewStudioRepository(client);
       final result = await repo.compute('o', 'r', 7);
       expect(result.containsKey('cohorts'), isTrue);
@@ -73,7 +76,7 @@ void main() {
           {
             'id': 'd-1',
             'title': 'endpoint',
-            'changes': [],
+            'changes': <Object?>[],
             'decision': 'undecided',
           },
         ],
@@ -106,7 +109,7 @@ void main() {
             'componentKey': 'HomePage',
             'componentTitle': 'Home',
             'status': 'unchanged',
-            'variants': [],
+            'variants': <Object?>[],
           },
         ],
       });

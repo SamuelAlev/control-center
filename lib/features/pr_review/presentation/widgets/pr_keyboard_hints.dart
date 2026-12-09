@@ -24,7 +24,7 @@ class PrKeyboardHints extends StatelessWidget {
   const PrKeyboardHints({super.key, required this.hints});
 
   /// The PR-detail diff vocabulary: move between files / mark viewed /
-  /// collapse / search / switch tabs. The search modifier adapts to the
+  /// collapse / search. The search modifier adapts to the
   /// platform (⌘ on macOS, Ctrl elsewhere).
   factory PrKeyboardHints.diff(AppLocalizations l10n, {Key? key}) {
     final modifier = defaultTargetPlatform == TargetPlatform.macOS
@@ -37,7 +37,6 @@ class PrKeyboardHints extends StatelessWidget {
         PrKeyHint(keys: const ['V'], label: l10n.kbViewed),
         PrKeyHint(keys: const ['C'], label: l10n.kbCollapse),
         PrKeyHint(keys: [modifier, 'F'], label: l10n.kbSearch),
-        PrKeyHint(keys: const ['1', '2'], label: l10n.kbTabs),
       ],
     );
   }

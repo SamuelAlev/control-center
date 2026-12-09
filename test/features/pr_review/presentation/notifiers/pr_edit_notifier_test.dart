@@ -170,6 +170,20 @@ void main() {
     },
   );
 
+  test('a save that lands after the notifier was disposed reports success '
+      'quietly', () async {
+    repo.gate = Completer<void>();
+    final notifier = container.read(prEditProvider(prRef).notifier);
+    final save = notifier.saveTitle('New title');
+    await Future<void>.delayed(Duration.zero);
+
+    // Leaving the PR disposes the notifier while the write is in flight.
+    container.dispose();
+    repo.gate!.complete();
+
+    expect(await save, isNull);
+  });
+
   test(
     'toggleTaskListItem is ignored while a body save is in flight',
     () async {
@@ -280,7 +294,10 @@ void main() {
         'new',
       );
       // Conversation comments are numbered apart: id 7 there is untouched.
-      expect(container.read(prEditProvider(prRef)).optimisticComments, {});
+      expect(
+        container.read(prEditProvider(prRef)).optimisticComments,
+        <int, String>{},
+      );
 
       repo.gate!.complete();
       expect(await saving, isNull);

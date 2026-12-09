@@ -15,7 +15,7 @@ String avatarInitials(String name, {int maxLetters = 2}) {
   assert(maxLetters >= 1, 'maxLetters must be at least 1');
   final parts = name
       .trim()
-      .split(RegExp(r'\s+'))
+      .split(_whitespace)
       .where((p) => p.isNotEmpty)
       .toList();
   if (parts.isEmpty) {
@@ -27,3 +27,5 @@ String avatarInitials(String name, {int maxLetters = 2}) {
   return (parts.first.characters.first + parts.last.characters.first)
       .toUpperCase();
 }
+
+final RegExp _whitespace = RegExp(r'\s+');

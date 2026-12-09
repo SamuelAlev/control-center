@@ -8,7 +8,6 @@ import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/messaging/providers/space_stack_provider.dart';
 import 'package:control_center/features/messaging/providers/worktree_file_ops_provider.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
-import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The compose-PR reads on the active repo's own forge (`forge.*` ops).
@@ -326,20 +325,25 @@ class ComposePrNotifier extends Notifier<ComposePrState> {
       return null;
     }
 
+    // The form as submitted, and the workspace the draft row lands in: an
+    // edit or a workspace switch while the requests run must not change what
+    // is published, or where its draft row is cleaned up.
+    final form = state;
     state = state.copyWith(submitting: true, clearError: true);
     final lifecycle = ref.read(prLifecycleRepositoryProvider);
+    final title = form.title.trim();
     try {
       final prId = await lifecycle.createDraft(
         workspaceId: workspaceId,
-        title: state.title.trim(),
-        body: state.body,
+        title: title,
+        body: form.body,
       );
       final reviewerUsers = [
-        for (final r in state.reviewers)
+        for (final r in form.reviewers)
           if (r.kind == ReviewerKind.user) r.key,
       ];
       final reviewerTeams = [
-        for (final r in state.reviewers)
+        for (final r in form.reviewers)
           if (r.kind == ReviewerKind.team) r.key,
       ];
       final result = await lifecycle.publishToForge(
@@ -347,12 +351,12 @@ class ComposePrNotifier extends Notifier<ComposePrState> {
         prId: prId,
         owner: repo.remoteOwner,
         repo: repo.remoteName,
-        title: state.title.trim(),
-        body: state.body,
-        head: state.head,
-        base: state.base,
+        title: title,
+        body: form.body,
+        head: form.head,
+        base: form.base,
         draft: asDraft,
-        assignees: [for (final a in state.assignees) a.login],
+        assignees: [for (final a in form.assignees) a.login],
         reviewerUsers: reviewerUsers,
         reviewerTeams: reviewerTeams,
       );
@@ -360,17 +364,23 @@ class ComposePrNotifier extends Notifier<ComposePrState> {
       if (number == null) {
         // The draft row exists but GitHub didn't return a PR — surface it
         // rather than navigating to a non-existent PR.
-        await lifecycle.delete(ref.requireWorkspaceId(), prId);
-        state = state.copyWith(
-          submitting: false,
-          error: 'GitHub did not return a pull request.',
-        );
+        await lifecycle.delete(workspaceId, prId);
+        if (ref.mounted) {
+          state = state.copyWith(
+            submitting: false,
+            error: 'GitHub did not return a pull request.',
+          );
+        }
         return null;
       }
-      state = state.copyWith(submitting: false);
+      if (ref.mounted) {
+        state = state.copyWith(submitting: false);
+      }
       return number;
     } catch (e) {
-      state = state.copyWith(submitting: false, error: '$e');
+      if (ref.mounted) {
+        state = state.copyWith(submitting: false, error: '$e');
+      }
       return null;
     }
   }

@@ -93,9 +93,28 @@ const int maxRetiredInstalls = 100000;
 /// The most Slack teams one install's retirement releases.
 const int maxTeamsPerInstall = 1000;
 
+/// Cap on the sightings the file store keeps ([BindingStore.sight]): they
+/// are held in memory, and past it nothing more is recorded.
+const int maxSightings = 200000;
+
+/// What [BindingStore.sight] found.
+enum Sighting {
+  /// Never recorded before; it is now.
+  first,
+
+  /// Already recorded.
+  known,
+
+  /// Not recorded and not known: the store holds [maxSightings].
+  full,
+}
+
+final RegExp _sightingDigest = RegExp(r'^[0-9a-f]{32}$');
+
 /// Slack team-to-server bindings (`install_binding`) and the retired
 /// installs: opaque ids only, never a token. GitHub has no binding: any
-/// server a member signs in on may use the account's installation.
+/// server a member signs in on may use the account's installation. Also the
+/// sightings behind the first-seen signals: digests only, never an id.
 abstract interface class BindingStore {
   /// The binding for a Slack team, or null. [fresh] bypasses any cache: the
   /// Slack pre-check must never act on a stale "unbound".
@@ -124,6 +143,11 @@ abstract interface class BindingStore {
   /// was recorded.
   Future<bool> retireInstall(String installId);
 
+  /// Records [digest] (32 lower-case hex characters) for good and says
+  /// whether it was already there. Of two concurrent calls for one digest
+  /// exactly one answers [Sighting.first].
+  Future<Sighting> sight(String digest);
+
   /// Proves the backend answers (boot and `/readyz`). Throws
   /// [BindingStoreUnavailable].
   Future<void> probe();
@@ -144,8 +168,18 @@ abstract interface class BindingStore {
 /// Every change is compare-and-set against the in-memory map and is undone
 /// when the file write fails, so memory never answers a binding the disk
 /// does not hold.
+///
+/// Sightings live beside it in `sightings.txt`, one digest per line, held
+/// in memory and appended to. A line that is not a digest (a write cut
+/// short) is dropped and the file rewritten at [open]: a lost sighting is
+/// only seen as new once more.
 final class FileBindingStore implements BindingStore {
-  FileBindingStore._(this._file, this._lock, this._lockPath);
+  FileBindingStore._(
+    this._file,
+    this._sightingsFile,
+    this._lock,
+    this._lockPath,
+  );
 
   /// Paths locked by this process: a file lock does not exclude its own
   /// process.
@@ -178,11 +212,13 @@ final class FileBindingStore implements BindingStore {
     }
     final store = FileBindingStore._(
       File('${dir.path}${Platform.pathSeparator}bindings.json'),
+      File('${dir.path}${Platform.pathSeparator}sightings.txt'),
       lock,
       lockPath,
     );
     try {
       await store._load();
+      await store._loadSightings();
     } on Object {
       await store.close();
       rethrow;
@@ -195,12 +231,38 @@ final class FileBindingStore implements BindingStore {
       'directory, or Firestore bindings for several';
 
   final File _file;
+  final File _sightingsFile;
   final RandomAccessFile _lock;
   final String _lockPath;
   bool _closed = false;
   final Map<String, SlackTeamBinding> _slack = {};
   final Set<String> _retired = {};
+  final Set<String> _sightings = {};
   Future<void> _writes = Future.value();
+
+  Future<void> _loadSightings() async {
+    if (!_sightingsFile.existsSync()) {
+      return;
+    }
+    final text = utf8.decode(
+      await _sightingsFile.readAsBytes(),
+      allowMalformed: true,
+    );
+    var clean = text.isEmpty || text.endsWith('\n');
+    for (final line in const LineSplitter().convert(text)) {
+      if (_sightingDigest.hasMatch(line)) {
+        _sightings.add(line);
+      } else {
+        clean = false;
+      }
+    }
+    if (!clean) {
+      await writePrivateFile(
+        _sightingsFile.path,
+        utf8.encode(_sightings.map((digest) => '$digest\n').join()),
+      );
+    }
+  }
 
   Future<void> _load() async {
     if (!_file.existsSync()) {
@@ -317,6 +379,40 @@ final class FileBindingStore implements BindingStore {
     return true;
   }
 
+  @override
+  Future<Sighting> sight(String digest) async {
+    if (!_sightingDigest.hasMatch(digest)) {
+      throw ArgumentError.value(digest, 'digest', 'not a sighting digest');
+    }
+    if (_sightings.contains(digest)) {
+      return Sighting.known;
+    }
+    if (_sightings.length >= maxSightings) {
+      return Sighting.full;
+    }
+    // In the set before the write: a concurrent call for it answers known.
+    _sightings.add(digest);
+    final next = _writes.then((_) async {
+      if (!_sightingsFile.existsSync()) {
+        // Created owner-only; appends keep the mode.
+        await writePrivateFile(_sightingsFile.path, const []);
+      }
+      await _sightingsFile.writeAsString(
+        '$digest\n',
+        mode: FileMode.append,
+        flush: true,
+      );
+    });
+    _writes = next.catchError((Object _) {});
+    try {
+      await next;
+    } on Object {
+      _sightings.remove(digest);
+      throw const BindingStoreUnavailable('sightings.txt write failed');
+    }
+    return Sighting.first;
+  }
+
   /// Loaded at [open]; nothing remote to reach.
   @override
   Future<void> probe() async {}
@@ -355,7 +451,8 @@ Future<void> _restrictDirectory(String path) async {
 /// Slack entries are cached for [ttl]; misses always go to the backend, and
 /// `slack(fresh: true)` always does. A retired install is remembered for
 /// good (retiring is permanent); "not retired" is trusted for [ttl], so a
-/// retirement on another instance applies here within it.
+/// retirement on another instance applies here within it. So is a sighting
+/// the backend answered: it never asks twice for one digest.
 final class CachedBindingStore implements BindingStore {
   /// Creates the cache.
   CachedBindingStore(
@@ -372,8 +469,25 @@ final class CachedBindingStore implements BindingStore {
   final Map<String, (SlackTeamBinding, DateTime)> _slack = {};
   final Set<String> _retired = {};
   final Map<String, DateTime> _notRetired = {};
+  final Set<String> _sighted = {};
 
   bool _fresh(DateTime at) => _clock().difference(at) < ttl;
+
+  @override
+  Future<Sighting> sight(String digest) async {
+    if (_sighted.contains(digest)) {
+      return Sighting.known;
+    }
+    final sighting = await _inner.sight(digest);
+    if (sighting != Sighting.full) {
+      if (_sighted.length >= 50000) {
+        // Only ever costs a backend write that finds the document there.
+        _sighted.clear();
+      }
+      _sighted.add(digest);
+    }
+    return sighting;
+  }
 
   @override
   Future<bool> isRetired(String installId) async {

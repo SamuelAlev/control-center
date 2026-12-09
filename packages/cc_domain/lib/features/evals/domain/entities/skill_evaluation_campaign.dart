@@ -80,7 +80,7 @@ Map<String, dynamic> _jsonCopy(Map<String, dynamic> map) =>
 
 dynamic _copyValue(dynamic value) => switch (value) {
   Map<String, dynamic> map => _jsonCopy(map),
-  List list => list.map(_copyValue).toList(),
+  List<Object?> list => list.map(_copyValue).toList(),
   _ => value,
 };
 

@@ -133,7 +133,7 @@ contains a dot is an asset, a feed or a machine file and has no twin.
 | --- | --- |
 | \`GET /llms.txt\` | Curated site index (llmstxt.org convention): product pages, developer resources, then every docs page with a one-line description |
 | \`GET /llms-full.txt\` | The entire site as one markdown file |
-| \`GET /sitemap-index.xml\` | Every published route |
+| \`GET /sitemap-index.xml\` | Every published English route (translations: \`/manual-routes.json\`) |
 | \`GET /rss.xml\` | The changelog feed |
 
 ## Read it in your user's language

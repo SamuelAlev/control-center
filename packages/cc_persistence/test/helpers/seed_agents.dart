@@ -178,14 +178,6 @@ Future<void> seedBudgetPolicy(WorkspaceDatabase db, String id) =>
       [id, db.workspaceId, id],
     );
 
-/// Seeds runtime profile [id].
-Future<void> seedRuntimeProfile(WorkspaceDatabase db, String id) =>
-    db.customStatement(
-      'INSERT OR IGNORE INTO runtime_profiles '
-      "(id, workspace_id, name, command) VALUES (?, ?, ?, 'true')",
-      [id, db.workspaceId, 'Profile $id'],
-    );
-
 /// Seeds every listed parent, by kind, for tests that write a child
 /// with several references at once.
 Future<void> seedParents(

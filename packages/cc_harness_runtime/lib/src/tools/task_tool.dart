@@ -93,6 +93,16 @@ class TaskTool extends HarnessTool {
     Map<String, dynamic> args,
     HarnessToolContext context,
   ) async {
+    final wrongType = wrongArgumentType(args, const {
+      'description': ArgShape.string,
+      'label': ArgShape.string,
+      'subagent_type': ArgShape.string,
+      'model': ArgShape.string,
+      'effort': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     final description = (args['description'] as String?)?.trim() ?? '';
     final label = (args['label'] as String?)?.trim() ?? '';
     if (description.isEmpty || label.isEmpty) {

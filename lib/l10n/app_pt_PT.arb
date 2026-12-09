@@ -76,7 +76,6 @@
   "calendarReconnect": "Voltar a ligar",
   "calendarSyncing": "A sincronizar…",
   "calendarSettingsDescription": "Ligue uma conta Google para sincronizar eventos neste espaço de trabalho. Estes calendários são seus aqui.",
-  "calendarConnectError": "Não foi possível ligar o Google Calendar",
   "notificationCalendarAuthExpiredTitle": "Calendário desligado",
   "notificationCalendarAuthExpiredBody": "Volte a ligar {email} para retomar a sincronização",
   "@notificationCalendarAuthExpiredBody": {
@@ -97,7 +96,6 @@
     }
   },
   "prFilterCurrentUser": "Utilizador atual",
-  "kbTabs": "separadores",
   "kbSearch": "pesquisar",
   "diffSharingOffSubtitle": "Os agentes usam apenas metadados estruturados (caminhos de ficheiros, números de linha, descrição da PR); nenhum código bruto sai da aplicação.",
   "errorReportingTitle": "Partilhar relatórios de falhas",
@@ -197,7 +195,6 @@
   "addRepoBrowseIntro": "Navegue pelas pastas na máquina que executa o servidor e selecione os checkouts git para registar.",
   "appFont": "Fonte da aplicação",
   "articlesSubscribed": "Artigos dos seus feeds subscritos.",
-  "awaitingYourReview": "A aguardar a sua revisão",
   "checking": "A verificar",
   "checkingEllipsis": "A verificar…",
   "chooseAppFont": "Escolher fonte da aplicação",
@@ -684,7 +681,6 @@
     }
   },
   "deviceNeverSeen": "Nunca ligado",
-  "profileSectionDescription": "Como aparece para a equipa e na autoria dos commits do git neste espaço. Campos vazios herdam o nome e o e-mail da conta.",
   "profileSaved": "Perfil guardado",
   "notesSaveFailed": "Não foi possível guardar a nota",
   "planEstimateBlastRadius": "Raio de impacto: {files} ficheiros, {symbols} símbolos",
@@ -713,7 +709,6 @@
   "saving": "A guardar…",
   "saved": "Guardado",
   "saveFailed": "Falha ao guardar",
-  "toggleFileTree": "Mostrar ou ocultar a árvore de ficheiros",
   "diffViewSettings": "Definições de visualização do diff",
   "diffFilesCount": "{count, plural, =1{1 ficheiro} other{{count} ficheiros}}",
   "@diffFilesCount": {
@@ -1379,8 +1374,6 @@
   "raiseCapMustExceed": "Introduza um valor maior que {cap}.",
   "goalVerificationRound": "Ronda {round} de {total}, {time}",
   "goalNotFound": "Este objetivo não existe, ou está num espaço que não pode abrir.",
-  "goalsEmptyHint": "Comece um com /goal numa conversa.",
-  "goalsGroupReview": "A aguardar revisão",
   "scheduleWhenBusySkip": "Salta um disparo enquanto o agente está ocupado",
   "schedulesEmptyHint": "Os agentes as definem com /loop e /schedule, ou pode criar uma.",
   "scheduleRunsSkips": "{runs, plural, =1{1 execução} other{{runs} execuções}}, {skips, plural, =0{nenhum salto} =1{1 salto} other{{skips} saltos}}",

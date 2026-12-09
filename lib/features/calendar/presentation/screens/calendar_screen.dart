@@ -354,9 +354,16 @@ class _PeriodNav extends ConsumerWidget {
       selectedDate.year,
       selectedDate.month + direction,
     ),
-    CalendarViewMode.day => selectedDate.add(Duration(days: direction)),
-    CalendarViewMode.week ||
-    CalendarViewMode.agenda => selectedDate.add(Duration(days: 7 * direction)),
+    CalendarViewMode.day => DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day + direction,
+    ),
+    CalendarViewMode.week || CalendarViewMode.agenda => DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day + 7 * direction,
+    ),
   };
 
   @override

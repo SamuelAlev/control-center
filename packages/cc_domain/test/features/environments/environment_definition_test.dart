@@ -217,7 +217,7 @@ void main() {
     test('malformed shapes throw their issues, never TypeErrors', () {
       for (final (bad, path) in <(Map<String, dynamic>, String)>[
         ({}, 'components'),
-        ({..._minimal(), 'repos': {}}, 'repos'),
+        ({..._minimal(), 'repos': <String, Object?>{}}, 'repos'),
         (
           {
             ..._minimal(),

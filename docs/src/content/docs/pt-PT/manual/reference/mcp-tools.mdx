@@ -2,7 +2,7 @@
 title: Ferramentas MCP
 description: Catálogo completo das ferramentas MCP que o cc_server regista, por família.
 slug: pt-PT/manual/referencia/ferramentas-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 O `cc_server` aloja um único registo de ferramentas MCP (JSON-RPC 2.0), servido na porta principal do servidor (predefinida: `9030`) em `POST /mcp` e `GET /sse`, com a versão de protocolo `2024-11-05`. Todos os clientes chegam ao mesmo registo: a aplicação de ambiente de trabalho, a build web, os clientes MCP externos e o runtime de agentes integrado. Os servidores MCP externos são ligados ao mesmo registo em camadas próprias: uma por espaço de trabalho, para os servidores que os respetivos administradores configuram, e uma para os servidores próprios de cada membro neste espaço de trabalho. Este endpoint só os lista, chama e pesquisa numa execução de agente: os servidores do próprio espaço de trabalho e os servidores próprios do membro que iniciou a execução. O token MCP e os dispositivos emparelhados nunca os veem (veja [Servidores MCP usados pelos seus agentes](/pt-PT/manual/guias/servidor-mcp/#servidores-mcp-usados-pelos-seus-agentes)).
@@ -11,15 +11,15 @@ O `cc_server` aloja um único registo de ferramentas MCP (JSON-RPC 2.0), servido
 
 | Medida                                                                                             | Quantidade |
 | -------------------------------------------------------------------------------------------------- | ---------- |
-| Ferramentas registadas pelo `cc_server`                                                            | 116        |
-| De `packages/cc_mcp`                                                                               | 114        |
+| Ferramentas registadas pelo `cc_server`                                                            | 118        |
+| De `packages/cc_mcp`                                                                               | 116        |
 | De `packages/cc_mcp_client` (deteção de ferramentas)                                               | 2          |
 | Registadas no registo base (`server_mcp_registry.dart`)                                            | 64         |
-| Registadas após o arranque, à medida que os respetivos serviços ficam operacionais (`cc_server_runtime.dart`) | 52 |
+| Registadas após o arranque, à medida que os respetivos serviços ficam operacionais (`cc_server_runtime.dart`) | 54 |
 | Das 64 do registo base, condicionais a um repositório de grafo de código                           | 5          |
 | Dos 64 do registo base, condicionado ao executor do modo de código (`repl`) | 1 |
 
-As cinco ferramentas de grafo de código só são registadas quando o anfitrião passa um repositório de grafo de código a `buildServerMcpRegistry`, e `repl` só quando passa o executor do modo de código. O `cc_server` passa sempre ambos (não arranca sem o executor), pelo que todas as 111 estão registadas no binário distribuído; o servidor de demonstração público não regista `repl`.
+As cinco ferramentas de grafo de código só são registadas quando o anfitrião passa um repositório de grafo de código a `buildServerMcpRegistry`, e `repl` só quando passa o executor do modo de código. O `cc_server` passa sempre ambos (não arranca sem o executor), pelo que todas as 118 estão registadas no binário distribuído; o servidor de demonstração público não regista `repl`.
 
 O registo completo é anunciado em `tools/list`, sem restrição de deteção, exceto por uma execução de agente que consegue executar scripts (abaixo). As edições de tickets são ferramentas tipadas.
 
@@ -140,6 +140,17 @@ Todas as instalações e atualizações passam por uma verificação que falha e
 | `update_space_notes` | Substitui o documento de transferência partilhado de um espaço                     |
 | `todo_write`         | Substitui a lista de tarefas desta conversa numa única chamada (passe a lista completa) |
 
+### Pastas da barra lateral
+
+As pastas agrupam os espaços na barra lateral. As duas ferramentas atuam em nome da pessoa que iniciou a execução e recusam uma execução que não atue em nome de uma única pessoa. Cada alteração aparece na aplicação dessa pessoa à medida que é feita.
+
+| Ferramenta | Descrição |
+|---|---|
+| `list_space_folders` | Lista as pastas da pessoa com os espaços dentro, os espaços sem pasta e a ordenação, as fixações e a ordem próprias |
+| `organize_space_folders` | Aplica alterações de pastas por ordem (criar, renomear e alterar o ícone e a cor, eliminar, arrumar um espaço) e define a ordenação, as pastas fixadas e a ordem próprias da pessoa |
+
+`organize_space_folders` interrompe-se na primeira operação recusada e indica quais foram aplicadas. Uma pasta que cria é privada da pessoa. Nunca partilha uma pasta nem elimina um espaço, e recusa uma mudança que alteraria quem pode ler um espaço: arrumar um espaço privado numa pasta, ou tirar um de uma pasta partilhada, é uma decisão da pessoa na aplicação.
+
 ## Ferramentas de revisão
 
 | Ferramenta                 | Descrição                                                                                              |
@@ -196,8 +207,6 @@ Todas as instalações e atualizações passam por uma verificação que falha e
 | `save_work_product_revision` | Guarda uma nova revisão; passe `base_revision_id` para ser rejeitado numa edição em simultâneo         |
 | `list_work_products`         | Lista os produtos de trabalho, opcionalmente filtrados para um único ticket                           |
 | `get_work_product`           | Lê um produto de trabalho com o respetivo histórico de revisões                                       |
-| `create_runtime_profile`     | Define um perfil de runtime reutilizável (família de protocolos, comando CLI, argumentos de arranque fixos) |
-| `list_runtime_profiles`      | Lista os perfis de runtime do espaço de trabalho                                                      |
 
 ## Ferramentas de grafo de código
 
@@ -301,7 +310,7 @@ Estar numa lista de autorizações não torna uma ferramenta invocável, e o inv
 
 Uma ferramenta pode declarar `requiresApproval`. O despachante constrói então um `ApprovalPayload` e apresenta-o através do `ConfirmationPort` antes de a ferramenta ser executada; o `cc_server` liga essa porta, pelo que o portão está ativo.
 
-Ferramentas registadas que o declaram: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Ferramentas registadas que o declaram: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 De forma independente, as barreiras de ação unificadas restringem qualquer ferramenta que declare um conjunto `ActionClass` não vazio. Uma decisão `prompt` sem nenhum aprovador ligado é negada. Ver [Barreiras](/pt-PT/manual/conceitos/barreiras/).
 

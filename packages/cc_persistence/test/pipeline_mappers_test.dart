@@ -118,7 +118,7 @@ void main() {
       () {
         final run = run0(triggerPayload: null);
         final companion = pipelineRunToCompanion(run);
-        expect(companion.triggerPayloadJson, const Value.absent());
+        expect(companion.triggerPayloadJson, const Value<String?>.absent());
       },
     );
 

@@ -135,6 +135,11 @@ class _CheckerSection extends ConsumerWidget {
               spaceId: spaceId,
               agentId: agentId,
             );
+            // Closed meanwhile: nothing shows the checker, and its autoDispose
+            // read is already gone.
+            if (!context.mounted) {
+              return;
+            }
             ref.invalidate(spaceCheckerProvider(spaceId));
           },
         ),

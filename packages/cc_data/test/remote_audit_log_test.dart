@@ -51,7 +51,7 @@ void main() {
   tearDown(() async => client.close());
 
   test('the query sends only what it filters on', () async {
-    snapshot = const {'entries': [], 'scopes': [], 'total': 0};
+    snapshot = const {'entries': <Object?>[], 'scopes': <Object?>[], 'total': 0};
     await RemoteAuditLog(client).watchPage(const AuditLogQuery()).first;
     expect(subscribed.single, {'limit': 25});
 

@@ -2,10 +2,10 @@
 title: Scurtături de tastatură
 description: Registrul complet de scurtături, pe domenii de aplicare, cu condițiile în care se declanșează fiecare scurtătură.
 slug: ro-RO/manual/referinta/scurtaturi-de-tastatura
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Scurtăturile provin dintr-un singur registru `const`, `KeybindingRegistry` din `lib/core/constants/keybindings.dart`. El conține **49 de scurtături**. Dialogul **Scurtături de tastatură** (apasă `?` sau deschide-l din meniul Ajutor) afișează scurtăturile globale și pe cele ale ecranului curent. Este o **referință doar în citire**: nu există interfață de reatribuire și niciun fișier de scurtături al utilizatorului.
+Scurtăturile provin dintr-un singur registru `const`, `KeybindingRegistry` din `lib/core/constants/keybindings.dart`. El conține **50 de scurtături**. Dialogul **Scurtături de tastatură** (apasă `?` sau deschide-l din meniul Ajutor) afișează scurtăturile globale și pe cele ale ecranului curent. Este o **referință doar în citire**: nu există interfață de reatribuire și niciun fișier de scurtături al utilizatorului.
 
 `Cmd` de mai jos este modificatorul principal de comandă — ⌘ pe macOS, Ctrl pe Windows și Linux. O scurtătură se declanșează doar când comanda ei are un handler înregistrat pe ecranul curent și clauza ei `when` este îndeplinită; `!textInputFocus` înseamnă că tasta este transmisă mai departe unui câmp de text focusat.
 
@@ -103,12 +103,13 @@ Domeniul `/workspaces`, active doar în selectorul propriu-zis.
 
 `Enter` nu cere niciun câmp de text focusat.
 
-## Setări (5)
+## Setări (6)
 
 | Scurtătură     | Acțiune                    | Ecran                               |
 | -------------- | -------------------------- | ----------------------------------- |
 | `J`            | Pagina de setări următoare | Orice rută `/settings`, fără tastare |
 | `K`            | Pagina de setări anterioară | Orice rută `/settings`, fără tastare |
+| `/`            | Caută în setări | Orice rută `/settings`, fără tastare |
 | `Cmd/Ctrl + N` | Agent nou                  | Setări → Spațiu de lucru → Agenți   |
 | `Cmd/Ctrl + N` | Adaugă depozit             | Setări → Spațiu de lucru → Depozite |
 | `R`            | Rescanează adaptorii       | Setări → Server → Provideri de modele |

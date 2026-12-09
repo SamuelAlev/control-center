@@ -25,6 +25,17 @@ import 'package:cc_server_core/src/context/context_inspection_service.dart';
 List<RepoOp> buildContextOps({
   required ContextInspectionService inspection,
   required WorkspaceRepository workspaces,
+
+  /// The space read gate (`PrDataGate.requireSpace`): the inspection returns
+  /// the conversation's history, so the caller must be able to read the
+  /// space. The repository grant alone is not that (a private space with no
+  /// repositories passes it).
+  required Future<void> Function(
+    String workspaceId,
+    String userId,
+    String spaceId,
+  )
+  requireSpace,
 }) => [
   RepoOp(
     name: 'context.inspect',
@@ -41,6 +52,11 @@ List<RepoOp> buildContextOps({
       ),
     ),
     handler: (ctx) async {
+      await requireSpace(
+        ctx.workspaceId!,
+        ctx.userId,
+        ctx.args['space_id'] as String,
+      );
       final result = await inspection.inspect(
         workspaceId: ctx.workspaceId!,
         spaceId: ctx.args['space_id'] as String,

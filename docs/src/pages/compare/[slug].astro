@@ -14,12 +14,17 @@ import StructuredData from '../../components/shared/StructuredData.astro';
 import RevealScript from '../../components/shared/RevealScript.astro';
 import CompareCell from '../../components/compare/CompareCell.astro';
 import CompareTooltip from '../../components/compare/CompareTooltip.astro';
-import { columns, tools, vsTools, compareReviewed, reviewScopeNote, priceNote, trackedUrl } from '../../data/compare';
+import { columns, tools, vsTools, isOpenSourceAlternativeTo, reviewedOn, reviewScopeNote, priceNote, trackedUrl } from '../../data/compare';
 
 export const getStaticPaths = (() => vsTools.map((tool) => ({ params: { slug: tool.id } }))) satisfies GetStaticPaths;
 
 const tool = vsTools.find((t) => t.id === Astro.params.slug)!;
 const cc = tools[0];
+
+// "Open-source alternative to X" is a real search, answered on this same page
+// (never a second URL) and only for a tool flagged as one Control Center can
+// replace: see isOpenSourceAlternativeTo.
+const closedSource = isOpenSourceAlternativeTo(tool);
 
 const faqs = [
   {
@@ -34,6 +39,12 @@ const faqs = [
     question: `When should I choose Control Center over ${tool.name}?`,
     answer: tool.ccEdge!,
   },
+  ...(closedSource
+    ? [{
+        question: `Is there an open-source alternative to ${tool.name}?`,
+        answer: `Yes. Control Center is free and MIT-licensed, and runs on a server you host yourself; ${tool.name} is not open source (${tool.price}). Where Control Center goes further: ${tool.ccEdge!} The case for ${tool.name}: ${tool.bestFor}`,
+      }]
+    : []),
   {
     question: `How much does ${tool.name} cost compared to Control Center?`,
     answer: `Starting price — ${tool.name}: ${tool.price}. Control Center: ${cc.price}. ${priceNote}`,
@@ -58,7 +69,7 @@ const externalIcon =
 ---
 
 <MarketingLayout
-  title={`Control Center vs ${tool.name} \\ Control Center`}
+  title={`Control Center vs ${tool.name}${closedSource ? ': open-source alternative' : ''} \\\\ Control Center`}
   description={`${tool.verdict!} An honest capability comparison — parallel agents, PR review, pipelines, meetings, self-hosting and multiplayer, side by side.`}
   breadcrumbName={`vs ${tool.name}`}
 >
@@ -85,7 +96,7 @@ const externalIcon =
             </a>
             <span class="font-mono text-[11.5px] text-muted">Starts at {tool.price}</span>
           </p>
-          <p class="mt-5 font-mono text-[11px] uppercase tracking-[0.08em] text-idle">Last updated · {compareReviewed} · Checked against {tool.name}’s public site</p>
+          <p class="mt-5 font-mono text-[11px] uppercase tracking-[0.08em] text-idle">Last updated · {reviewedOn(tool)} · Checked against {tool.name}’s public site</p>
         </div>
       </div>
     </section>

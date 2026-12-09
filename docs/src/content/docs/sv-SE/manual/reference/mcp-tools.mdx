@@ -2,7 +2,7 @@
 title: MCP-verktyg
 description: Komplett katalog över de MCP-verktyg som cc_server registrerar, per familj.
 slug: sv-SE/handbok/referens/mcp-verktyg
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` har ett enda MCP-register (JSON-RPC 2.0) för verktyg, som betjänas på serverns huvudport (standard `9030`) under `POST /mcp` och `GET /sse`, med protokollversion `2024-11-05`. Varje klient når samma register: skrivbordsappen, webbversionen, externa MCP-klienter och den inbyggda agentköraren. Externa MCP-servrar bryggas in i samma register i egna lager: ett per arbetsyta för de MCP-servrar dess administratörer konfigurerar, och ett för varje medlems egna MCP-servrar i arbetsytan. Den här endpointen listar, anropar och söker i dem bara för en agentkörning: arbetsytans egna MCP-servrar, plus de egna MCP-servrarna för medlemmen som startade körningen. MCP-token och parkopplade enheter ser dem aldrig (se [MCP-servrar som agenterna använder](/sv-SE/handbok/how-to-guider/mcp-server/#mcp-servrar-som-agenterna-använder)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Mått                                                                      | Antal |
 | ------------------------------------------------------------------------- | ----- |
-| Verktyg som registreras av `cc_server`                                    | 116   |
-| Från `packages/cc_mcp`                                                    | 114   |
+| Verktyg som registreras av `cc_server`                                    | 118   |
+| Från `packages/cc_mcp`                                                    | 116   |
 | Från `packages/cc_mcp_client` (verktygsupptäckt)                          | 2     |
 | Registrerade i basregistret (`server_mcp_registry.dart`)                  | 64    |
-| Registrerade efter start allteftersom tjänsterna kommer upp (`cc_server_runtime.dart`) | 52 |
+| Registrerade efter start allteftersom tjänsterna kommer upp (`cc_server_runtime.dart`) | 54 |
 | Av basregistrets 64, villkorade av ett kodgraf-repo                       | 5     |
 | Av basregistrets 64, villkorat av kodlägesköraren (`repl`) | 1 |
 
-De fem kodgrafverktygen registreras bara när värden skickar in ett kodgraf-repo till `buildServerMcpRegistry`, och `repl` bara när den skickar in kodlägesköraren. `cc_server` skickar alltid in båda (den startar inte utan köraren), så alla 111 är registrerade i den levererade binärfilen; den offentliga demoservern registrerar ingen `repl`.
+De fem kodgrafverktygen registreras bara när värden skickar in ett kodgraf-repo till `buildServerMcpRegistry`, och `repl` bara när den skickar in kodlägesköraren. `cc_server` skickar alltid in båda (den startar inte utan köraren), så alla 118 är registrerade i den levererade binärfilen; den offentliga demoservern registrerar ingen `repl`.
 
 Hela registret annonseras i `tools/list` utan någon upptäcktsgrind, utom för en agentkörning som kan köra skript (nedan). Ändringar av ärenden görs med typade verktyg.
 
@@ -142,6 +142,17 @@ Varje installation och uppdatering passerar en skanningsgrind som stänger vid f
 | `update_space_notes` | Ersätt en ytas delade överlämningsdokument                                |
 | `todo_write`         | Ersätt det här samtalets uppgiftschecklista i ett anrop (skicka in hela listan) |
 
+### Sidofältets mappar
+
+Mappar grupperar ytor i sidofältet. Båda verktygen agerar för den person som startade körningen och avvisar en körning som inte agerar för en enskild person. En ändring visas i personens app när den görs.
+
+| Verktyg | Beskrivning |
+|---|---|
+| `list_space_folders` | Listar personens mappar med ytorna i dem, de ytor som inte ligger i någon mapp, och personens egna sortering, fästningar och ordning |
+| `organize_space_folders` | Tillämpar mappändringar i ordning (skapa, byta namn och ändra ikon och färg, ta bort, placera en yta) och anger personens egen sortering, fästa mappar och ordning |
+
+`organize_space_folders` stannar vid första avvisade åtgärd och anger vilka som tillämpades. En mapp den skapar är privat för personen. Den delar aldrig en mapp och tar aldrig bort en yta, och den avvisar en flyttning som skulle ändra vem som kan läsa en yta: att placera en privat yta i en mapp, eller ta ut en ur en delad mapp, är ett beslut för personen i appen.
+
 ## Granskningsverktyg
 
 | Verktyg                    | Beskrivning                                                                                            |
@@ -198,8 +209,6 @@ Varje installation och uppdatering passerar en skanningsgrind som stänger vid f
 | `save_work_product_revision` | Spara en ny version; skicka `base_revision_id` för att avvisas vid en samtidig redigering              |
 | `list_work_products`         | Lista arbetsprodukter, valfritt filtrerat till ett ärende                                             |
 | `get_work_product`           | Läs en arbetsprodukt med dess versionshistorik                                                        |
-| `create_runtime_profile`     | Definiera en återanvändbar runtime-profil (protokollfamilj, CLI-kommando, fasta startargument)        |
-| `list_runtime_profiles`      | Lista arbetsytans runtime-profiler                                                                    |
 
 ## Kodgrafverktyg
 
@@ -314,7 +323,7 @@ Att stå på en tillåtelselista gör inte ett verktyg anropbart, och det omvän
 
 Ett verktyg kan deklarera `requiresApproval`. Dispatchern bygger då en `ApprovalPayload` och visar den via `ConfirmationPort` innan verktyget körs; `cc_server` kopplar in den porten, så godkännandegrinden är aktiv.
 
-Registrerade verktyg som deklarerar det: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Registrerade verktyg som deklarerar det: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Oberoende av detta grindar de enhetliga åtgärdsräckena varje verktyg som deklarerar en icke-tom uppsättning `ActionClass`. Ett `prompt`-beslut utan ansluten godkännare nekas. Se [Räcken](/sv-SE/handbok/koncept/racken/).
 

@@ -1,3 +1,4 @@
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_domain/core/domain/value_objects/feed_position.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_page.dart';
@@ -5,10 +6,6 @@ import 'package:cc_domain/features/notifications/domain/entities/notification_it
 import 'package:cc_domain/features/notifications/domain/entities/notification_read_mark.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_rpc/cc_rpc.dart';
-
-DateTime _parseDate(Object? iso) => iso is String
-    ? DateTime.parse(iso)
-    : DateTime.fromMillisecondsSinceEpoch(0);
 
 NotificationFeedItem? _itemFromWire(Map<String, dynamic> w) {
   final id = w['id'] as String?;
@@ -25,7 +22,7 @@ NotificationFeedItem? _itemFromWire(Map<String, dynamic> w) {
     params: rawParams is Map
         ? rawParams.cast<String, dynamic>()
         : const <String, dynamic>{},
-    createdAt: _parseDate(w['created_at']),
+    createdAt: wireDateOrEpoch(w['created_at']),
     seq: (w['seq'] as num?)?.toInt() ?? 0,
   );
 }
@@ -67,7 +64,7 @@ NotificationItemState? _itemStateFromWire(Map<String, dynamic> w) {
 }
 
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
-    .whereType<Map>()
+    .whereType<Map<Object?, Object?>>()
     .map((m) => m.cast<String, dynamic>())
     .toList();
 

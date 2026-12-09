@@ -14,6 +14,27 @@ void main() {
   const owner = 'octocat';
   const repo = 'hello-world';
   const pr = 42;
+  const user = 'u1';
+  const forge = 'github';
+
+  Future<void> put(WorkspaceDatabase db, int prNumber, String text) =>
+      db.reviewDao.upsertDraft(
+        userId: user,
+        forge: forge,
+        owner: owner,
+        repo: repo,
+        prNumber: prNumber,
+        commentText: text,
+      );
+
+  Future<String?> read(WorkspaceDatabase db, int prNumber) =>
+      db.reviewDao.getDraft(
+        userId: user,
+        forge: forge,
+        owner: owner,
+        repo: repo,
+        prNumber: prNumber,
+      );
 
   late Directory tmp;
   late File file;
@@ -28,16 +49,13 @@ void main() {
   test('a draft written before shutdown is readable after a restart', () async {
     // Session 1: write a draft, then shut down.
     final first = WorkspaceDatabase(NativeDatabase(file), workspaceId: 'ws-1');
-    await first.reviewDao.upsertDraft(owner, repo, pr, 'work in progress');
+    await put(first, pr, 'work in progress');
     await first.close();
 
     // Session 2: fresh process opens the same file — the draft must be intact.
     final second = WorkspaceDatabase(NativeDatabase(file), workspaceId: 'ws-1');
     addTearDown(second.close);
-    expect(
-      await second.reviewDao.getDraft(owner, repo, pr),
-      'work in progress',
-    );
+    expect(await read(second, pr), 'work in progress');
   });
 
   test(
@@ -47,8 +65,8 @@ void main() {
         NativeDatabase(file),
         workspaceId: 'ws-1',
       );
-      await first.reviewDao.upsertDraft(owner, repo, pr, 'first pass');
-      await first.reviewDao.upsertDraft(owner, repo, pr, 'second pass');
+      await put(first, pr, 'first pass');
+      await put(first, pr, 'second pass');
       await first.close();
 
       final second = WorkspaceDatabase(
@@ -56,32 +74,38 @@ void main() {
         workspaceId: 'ws-1',
       );
       addTearDown(second.close);
-      // Upsert-by-composite-key means one row, latest text — no duplicate draft.
-      expect(await second.reviewDao.getDraft(owner, repo, pr), 'second pass');
+      // One row per member and pull request, latest text — no duplicate draft.
+      expect(await read(second, pr), 'second pass');
     },
   );
 
   test('a cleared draft stays gone after a restart', () async {
     final first = WorkspaceDatabase(NativeDatabase(file), workspaceId: 'ws-1');
-    await first.reviewDao.upsertDraft(owner, repo, pr, 'to be discarded');
-    await first.reviewDao.clearDraft(owner, repo, pr);
+    await put(first, pr, 'to be discarded');
+    await first.reviewDao.clearDraft(
+      userId: user,
+      forge: forge,
+      owner: owner,
+      repo: repo,
+      prNumber: pr,
+    );
     await first.close();
 
     final second = WorkspaceDatabase(NativeDatabase(file), workspaceId: 'ws-1');
     addTearDown(second.close);
-    expect(await second.reviewDao.getDraft(owner, repo, pr), isNull);
+    expect(await read(second, pr), isNull);
   });
 
   test('drafts for different PRs are independent across a restart', () async {
     final first = WorkspaceDatabase(NativeDatabase(file), workspaceId: 'ws-1');
-    await first.reviewDao.upsertDraft(owner, repo, 1, 'draft for #1');
-    await first.reviewDao.upsertDraft(owner, repo, 2, 'draft for #2');
+    await put(first, 1, 'draft for #1');
+    await put(first, 2, 'draft for #2');
     await first.close();
 
     final second = WorkspaceDatabase(NativeDatabase(file), workspaceId: 'ws-1');
     addTearDown(second.close);
-    expect(await second.reviewDao.getDraft(owner, repo, 1), 'draft for #1');
-    expect(await second.reviewDao.getDraft(owner, repo, 2), 'draft for #2');
-    expect(await second.reviewDao.getDraft(owner, repo, 3), isNull);
+    expect(await read(second, 1), 'draft for #1');
+    expect(await read(second, 2), 'draft for #2');
+    expect(await read(second, 3), isNull);
   });
 }

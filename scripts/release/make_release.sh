@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Collects artifacts, writes SHA-256 + notes, creates a DRAFT GitHub Release.
+# Collects artifacts, writes SHA-256 + notes (the version's blog post, see
+# gen_release_notes.py), creates a DRAFT GitHub Release.
 # Exact asset set from artifact_names.sh (not a glob). Needs gh + ARTIFACTS.
 # Usage: VERSION=… TAG=… scripts/release/make_release.sh [--dry-run]
 #
@@ -72,7 +73,8 @@ chmod 644 release/SHA256SUMS.txt  # mktemp creates 0600; this one ships.
 ( cd release && sha256sum -c --quiet SHA256SUMS.txt )
 log "Release files:"; ls -la release
 
-# 3. Release notes.
+# 3. Release notes: the version's blog post (gen_release_notes.py), then the
+# install text below, folded under it.
 #
 # The platform-varying lines are composed here rather than written inline, so a
 # release that does not ship a platform never advertises a download that does
@@ -105,9 +107,8 @@ if release_ships_platform linux; then
   server_downloads+="- **Linux** — \`$(release_asset_name server-linux "$VERSION")\`"$'\n'
   first_run+="- **Linux:** \`chmod +x $(release_asset_name appimage "$VERSION") && ./$(release_asset_name appimage "$VERSION")\`"$'\n'
 fi
-cat > release/notes.md <<EOF
-## Control Center ${VERSION}
-
+INSTALL_NOTES="$(mktemp)"
+cat > "$INSTALL_NOTES" <<EOF
 Desktop apps, the standalone self-hostable \`cc_server\` backend and Docker images.
 
 ### Desktop downloads
@@ -142,6 +143,15 @@ Checksums are in \`SHA256SUMS.txt\`. Each binary also carries a signed SLSA buil
 gh attestation verify <file> --owner ${OWNER}
 \`\`\`
 EOF
+# The logo is read from the commit being released: GITHUB_SHA in CI, and the
+# checkout's HEAD on a local run. Not the tag, which a dispatched draft does
+# not have yet.
+python3 "$REPO_ROOT/scripts/release/gen_release_notes.py" "$VERSION" \
+  --ref "${GITHUB_SHA:-$(git rev-parse HEAD)}" \
+  --repo "${GITHUB_REPOSITORY:-SamuelAlev/control-center}" \
+  --install "$INSTALL_NOTES" \
+  --output release/notes.md
+rm -f "$INSTALL_NOTES"
 
 # 4. Draft release. Quoted argv — no \`ls\`, no word splitting.
 cd release

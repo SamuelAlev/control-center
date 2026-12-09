@@ -405,7 +405,7 @@ class _WaterfallRow extends StatelessWidget {
     PipelineStepStatus.failed => tokens.textErrorPrimary,
     PipelineStepStatus.skipped => tokens.borderSecondary,
     PipelineStepStatus.pending => tokens.borderSecondary,
-    _ => tokens.textQuaternary,
+    PipelineStepStatus.cancelled => tokens.textQuaternary,
   };
 
   String _fmtDuration(int ms) {

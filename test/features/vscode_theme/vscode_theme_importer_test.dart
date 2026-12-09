@@ -75,5 +75,19 @@ void main() {
         throwsA(isA<VsCodeThemeFormatException>()),
       );
     });
+
+    test('a malformed field falls back like a missing one', () {
+      final theme = parseVsCodeTheme(
+        '{"name": 1, "colors": "x", "tokenColors": ['
+        '{"scope": "keyword", "settings": 3},'
+        '{"scope": "comment", "settings": {"foreground": "#6a9955"}}'
+        ']}',
+      );
+      expect(theme.name, 'Imported theme');
+      expect(theme.background, const Color(0xFF1E1E1E));
+      // The bad entry is skipped; the good one after it still applies.
+      expect(theme.syntax.containsKey('keyword'), isFalse);
+      expect(theme.syntaxColor('comment'), const Color(0xFF6A9955));
+    });
   });
 }

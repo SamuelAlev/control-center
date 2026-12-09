@@ -88,7 +88,10 @@ void main() {
         DateTime.utc(2026, 11, 21, 8),
         DateTime.utc(2026, 11, 22, 8),
       ]);
-      expect(upcomingFires(ruleFixture(), DateTime.utc(2026, 11, 20)), []);
+      expect(
+        upcomingFires(ruleFixture(), DateTime.utc(2026, 11, 20)),
+        <DateTime>[],
+      );
     });
   });
 

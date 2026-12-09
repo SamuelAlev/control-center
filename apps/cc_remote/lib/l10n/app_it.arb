@@ -125,7 +125,6 @@
   "agent": "Agente",
   "attachFile": "Allega un file",
   "messageHint": "Messaggio",
-  "removeAttachment": "Rimuovi {name}",
   "articlesLoadFailed": "Impossibile caricare gli articoli",
   "noArticles": "Nessun articolo",
   "articlesEmptyDescription": "I nuovi articoli appaiono qui man mano che i feed si aggiornano.",

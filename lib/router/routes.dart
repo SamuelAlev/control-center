@@ -293,15 +293,19 @@ String settingsProfileRoute(String workspaceId) =>
 String settingsAccountProfileRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/you/profile';
 
-/// [settingsAccountProfileRoute] opened at its connected accounts, for a link
-/// that is about one of them. Read back with [opensAtConnectedAccounts].
-String settingsAccountsRoute(String workspaceId) =>
-    '${settingsAccountProfileRoute(workspaceId)}?section=accounts';
+/// A settings page opened at one of its subjects, for a link that is about
+/// that subject. Read back with [settingsSectionOf].
+String settingsSectionRoute(String pageRoute, String sectionId) =>
+    '$pageRoute?section=$sectionId';
 
-/// Whether [uri] asks for the profile page at its connected accounts: what
-/// [settingsAccountsRoute] writes.
-bool opensAtConnectedAccounts(Uri uri) =>
-    uri.queryParameters['section'] == 'accounts';
+/// The subject [uri] asks a settings page to open at: what
+/// [settingsSectionRoute] writes. Null opens the page at its top.
+String? settingsSectionOf(Uri uri) => uri.queryParameters['section'];
+
+/// [settingsAccountProfileRoute] opened at its connected accounts, for a link
+/// that is about one of them.
+String settingsAccountsRoute(String workspaceId) =>
+    settingsSectionRoute(settingsAccountProfileRoute(workspaceId), 'accounts');
 
 /// Settings → You → Appearance (theme, language, typography, editor theme).
 String settingsAppearanceRoute(String workspaceId) =>
@@ -329,15 +333,23 @@ String settingsDesktopAppRoute(String workspaceId) =>
 String settingsRemoteControlRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/you/devices';
 
-/// Settings → You → Newsfeed (the user's feed registry + reader prefs — the
-/// feed list is per-user, so it lives in the You scope).
-String settingsNewsfeedRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/you/newsfeed';
+/// Settings → You → General: the reader's newsfeed (feeds, how articles
+/// open, content blocking) and where links from outside Control Center open.
+String settingsGeneralRoute(String workspaceId) =>
+    '/workspaces/$workspaceId/settings/you/general';
 
-/// Settings → You → Links (the workspace a repository's external links open
-/// in, when several workspaces link it).
+/// [settingsGeneralRoute] opened at its newsfeed settings.
+String settingsNewsfeedRoute(String workspaceId) =>
+    settingsSectionRoute(settingsGeneralRoute(workspaceId), 'newsfeed');
+
+/// [settingsGeneralRoute] opened at its remembered link choices.
 String settingsLinksRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/you/links';
+    settingsSectionRoute(settingsGeneralRoute(workspaceId), 'links');
+
+/// Settings → You → Labs: features a person can try before they are
+/// finished.
+String settingsLabsRoute(String workspaceId) =>
+    '/workspaces/$workspaceId/settings/you/labs';
 
 /// Settings → Workspace → General (secret globs, review concurrency, commit
 /// attribution, branch naming).
@@ -451,10 +463,27 @@ String settingsMcpRoute(String workspaceId) =>
 String settingsVoiceMeetingsRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/server/voice';
 
-/// Settings → Server → Diagnostics & privacy (sandboxing, embedding, sync
-/// engine, logging, crash reporting).
+/// Settings → Server → Maintenance: diagnostics and privacy, backup and
+/// restore, and the build this install runs.
+///
+/// Server-scoped: a snapshot covers every database this install holds, not
+/// the workspace in the URL.
+String settingsMaintenanceRoute(String workspaceId) =>
+    '/workspaces/$workspaceId/settings/server/maintenance';
+
+/// [settingsMaintenanceRoute] opened at diagnostics and privacy: sandboxing,
+/// semantic search, logging and crash reporting.
 String settingsDiagnosticsRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/server/diagnostics';
+    settingsSectionRoute(settingsMaintenanceRoute(workspaceId), 'diagnostics');
+
+/// [settingsMaintenanceRoute] opened at backup and restore: whole-install
+/// snapshots, plus export, import and delete for one workspace.
+String settingsBackupRoute(String workspaceId) =>
+    settingsSectionRoute(settingsMaintenanceRoute(workspaceId), 'backup');
+
+/// [settingsMaintenanceRoute] opened at the build identity and updates.
+String settingsAboutRoute(String workspaceId) =>
+    settingsSectionRoute(settingsMaintenanceRoute(workspaceId), 'about');
 
 /// Settings → Server → Audit log: who changed what, across the server trail
 /// (server owner) and every workspace the person administers.
@@ -485,17 +514,6 @@ String settingsRigsRoute(String workspaceId) =>
 String settingsSandboxRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/server/sandbox';
 
-/// Settings → Server → Backup & restore: whole-install snapshots, plus the
-/// export, import and delete operations for one workspace.
-///
-/// Server-scoped for the same reason Enclosures and Sandbox are: a snapshot
-/// covers every database this install holds, not the workspace in the URL.
-String settingsBackupRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/server/backup';
-
-/// Settings → Server → About & updates.
-String settingsAboutRoute(String workspaceId) =>
-    '/workspaces/$workspaceId/settings/server/about';
 
 /// The unified inbox (PRD 19 §7): PRs classified by review lifecycle plus
 /// everything non-PR that blocks the operator.
@@ -643,17 +661,21 @@ String calendarDetailRoute(String workspaceId, String id) =>
 /// Maps a concrete in-shell location to the *logical* route that keybinding `when` clauses and `scope`s are written against (workspace-independent, so without the `/workspaces/:id` prefix).
 /// For example `/workspaces/ws-1/tickets/42` → `/tickets/42`. Non-workspace locations (`/onboarding`, the `/workspaces` picker) pass through unchanged.
 String workspaceShellLogicalRoute(String location) {
-  final scoped = RegExp(r'^/workspaces/[^/]+(/.*)$').firstMatch(location);
+  final scoped = _workspaceScopedPath.firstMatch(location);
   if (scoped != null) {
     return scoped.group(1)!;
   }
   // A bare `/workspaces/<id>` redirects to the inbox; treat it as such.
-  if (location != workspaceListRoute &&
-      RegExp(r'^/workspaces/[^/]+/?$').hasMatch(location)) {
+  if (location != workspaceListRoute && _bareWorkspacePath.hasMatch(location)) {
     return '/inbox';
   }
   return location;
 }
+
+// Compiled once: the shell layout and sidebar resolve the logical route on
+// every build.
+final _workspaceScopedPath = RegExp(r'^/workspaces/[^/]+(/.*)$');
+final _bareWorkspacePath = RegExp(r'^/workspaces/[^/]+/?$');
 
 /// Reads the active workspace id straight from the current route.
 extension WorkspaceRouteContext on BuildContext {

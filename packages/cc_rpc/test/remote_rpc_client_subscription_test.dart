@@ -552,6 +552,56 @@ void main() {
       expect(errors.single, isA<TimeoutException>());
     });
 
+    test('a timed-out subscribe is cancelled by request id and its late ack '
+        'is dropped', () async {
+      // The server may accept a subscribe the client already gave up on.
+      // Without the cancellation that subscription stays attached with no
+      // owner, one per timeout, until the session's subscription cap trips.
+      final channel = _FakeChannel();
+      final client = RemoteRpcClient(
+        channel,
+        timeout: const Duration(milliseconds: 50),
+      )..start();
+      addTearDown(client.close);
+
+      final events = <Map<String, dynamic>>[];
+      client
+          .subscribe('tickets.watch', const {})
+          .listen(events.add, onError: (Object _) {});
+      await _flush();
+      final requestId = channel.lastRequestId(RpcMethods.subscribe);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      await _flush();
+
+      final cancels = channel.sent
+          .where((f) => f['method'] == RpcMethods.cancelRequest)
+          .toList();
+      expect(cancels, hasLength(1));
+      expect(cancels.single['params'], {'id': requestId});
+
+      // The late ack and a trailing snapshot reach nobody and buffer nothing:
+      // a fresh subscription that happens to be told the same id must not be
+      // replayed the abandoned one's data.
+      channel
+        ..deliver({
+          'jsonrpc': '2.0',
+          'id': requestId,
+          'result': {'subscriptionId': 's1', 'rev': 0},
+        })
+        ..deliver({
+          'jsonrpc': '2.0',
+          'method': RpcMethods.subSnapshot,
+          'params': {
+            'subscriptionId': 's1',
+            'rev': 1,
+            'full': true,
+            'data': {'stale': true},
+          },
+        });
+      await _flush();
+      expect(events, isEmpty);
+    });
+
     test('a per-call timeout overrides the client-wide one', () async {
       // Long-running ops (e.g. newsfeed.refreshAll) pass their own timeout;
       // a withheld response must time out at THAT budget, not the client's.
@@ -707,7 +757,7 @@ void main() {
 
         // No listener for id 9999 and a non-string method — must be dropped.
         channel.deliver({'jsonrpc': '2.0', 'id': 9999});
-        channel.deliver({'jsonrpc': '2.0', 'params': {}});
+        channel.deliver({'jsonrpc': '2.0', 'params': <String, dynamic>{}});
         await _flush();
         // Reaching here without throwing is the assertion.
       },

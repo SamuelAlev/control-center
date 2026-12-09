@@ -2,7 +2,7 @@
 title: 路由圖
 description: Control Center 註冊的每條路由，連同其畫面與查詢參數。
 slug: zh-HK/手冊/參考/路由圖
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## 應用程式外殼
@@ -81,8 +81,8 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/you/commits`       | 誰會在你啟動的工作所產生的提交中獲得署名，以及你的提交簽署金鑰             |
 | `/settings/you/desktop`       | 僅限桌面應用程式：系統匣圖示、關閉視窗與登入時開啟                         |
 | `/settings/you/devices`       | 已配對的手機與遙控                                                         |
-| `/settings/you/newsfeed`      | 資訊源管理：訂閱源、重新整理、已讀狀態                                     |
-| `/settings/you/links`         | 外部連結在何處開啟                                                         |
+| `/settings/you/general`       | 兩個分區各有標題。`?section=newsfeed`：摘要、文章開啟方式、內容封鎖。`?section=links`：外部連結的開啟位置 |
+| `/settings/you/labs`          | 完成前可先試用的功能。版本沒有時此處為空 |
 
 ### 工作區
 
@@ -116,13 +116,15 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/server/voice`       | 語音與會議模型（ASR、說話人分離）                                                     |
 | `/settings/server/rigs`        | 測試機：這部主機可啟動的內容、基礎映像、自訂映像、執行中的機器                         |
 | `/settings/server/sandbox`     | 沙箱執行授權：代理可從其在你程式庫中的工作副本執行的程式 |
-| `/settings/server/diagnostics` | 診斷與私隱：沙箱、嵌入、日誌記錄、當機報告 |
 | `/settings/server/people`      | 本伺服器上的人員，以及每個地址是否已確認（僅限伺服器擁有者）       |
 | `/settings/server/audit`       | 稽核軌跡：伺服器的，以及你管理的工作區的                            |
-| `/settings/server/backup`      | 備份與還原：安裝快照、按工作區匯出、匯入與刪除                                        |
-| `/settings/server/about`       | 關於與更新                                                                            |
+| `/settings/server/maintenance` | 三個分區各有標題。`?section=diagnostics`：沙盒、嵌入、記錄、崩潰報告。`?section=backup`：安裝快照、按工作區匯出、匯入與刪除。`?section=about`：版本建置及其更新 |
 
-`lib/features/settings/settings_nav.dart` 中的 `kSettingsNav` 是這份清單的唯一事實來源。`settings_nav_test.dart` 固定了唯一的 id、唯一的路由、攤平後的 J/K 順序，以及這三個範圍。它並不會走訪每個已註冊的 `GoRoute`。
+頁面包含多個分區時，會以 `?section=<id>` 開啟其中一個；未帶此參數則開啟頁面頂部。命令面板會按各分區自身的名稱列出，因此搜尋 **備份與還原** 或 **Newsfeed** 仍能找到相應位置。
+
+設定側欄頂部的搜尋欄（按 `/`）可按頁面名稱、其中一個分區，或頁面上的某張卡片或某一列來找到頁面：輸入語音模型的名稱，會列出 **語音與會議模型**。
+
+`kSettingsNav` 位於 `lib/features/settings/settings_nav.dart`，是此清單的唯一事實來源，包括每個頁面的分區。`settings_nav_test.dart` 固定唯一的 id、唯一的路由、攤平後的 J/K 順序、三個範圍，以及分區連結。它不會走訪每個已註冊的 `GoRoute`。
 
 ## 路由設定
 

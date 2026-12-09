@@ -180,11 +180,11 @@ class ReviewCohort {
     filePaths:
         (json['filePaths'] as List?)?.whereType<String>().toList() ?? const [],
     layers: (json['layers'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => CohortLayer.fromJson(m.cast<String, dynamic>()))
         .toList(),
     diagrams: (json['diagrams'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => ReviewDiagram.fromJson(m.cast<String, dynamic>()))
         .toList(),
     insights: CohortInsights.fromJson(

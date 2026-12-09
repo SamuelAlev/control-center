@@ -7,9 +7,9 @@ import 'package:cc_connect/src/upstream_http.dart';
 /// [BindingStore] on Firestore over its REST API, authenticated with the
 /// runtime service account's metadata-server token. Collections:
 /// `cc_connect_slack/{team_id}` (`install_id`, `bot_id`, `bot_user_id`,
-/// `app_id`, `bound_at`), `cc_connect_retired/{install_id}` (`retired_at`)
-/// and the retired set's size in `cc_connect_retired_count/count`
-/// (`count`). Opaque ids only. A retirement finds the install's teams with
+/// `app_id`, `bound_at`), `cc_connect_retired/{install_id}` (`retired_at`),
+/// the retired set's size in `cc_connect_retired_count/count` (`count`) and
+/// `cc_connect_sightings/{digest}` (`seen_at`). Opaque ids only. A retirement finds the install's teams with
 /// a single-field `install_id` query (Firestore indexes it by default). A document missing a field is corrupt and
 /// answers [BindingStoreUnavailable].
 ///
@@ -37,6 +37,7 @@ final class FirestoreBindingStore implements BindingStore {
   static const String _slackCollection = 'cc_connect_slack';
   static const String _retiredCollection = 'cc_connect_retired';
   static const String _retiredCountCollection = 'cc_connect_retired_count';
+  static const String _sightingsCollection = 'cc_connect_sightings';
 
   String get _root => 'projects/$project/databases/$database/documents';
 
@@ -310,6 +311,29 @@ final class FirestoreBindingStore implements BindingStore {
       }
     }
     throw const BindingStoreUnavailable('firestore retire contention');
+  }
+
+  /// Creates the digest's document only when it is absent, so of two
+  /// instances seeing it at once exactly one answers first. Never
+  /// [Sighting.full]: the collection has no cap, since nothing of it is
+  /// held in memory and only a completed sign-in adds to it.
+  @override
+  Future<Sighting> sight(String digest) async {
+    if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(digest)) {
+      throw ArgumentError.value(digest, 'digest', 'not a sighting digest');
+    }
+    final created = await _commit([
+      {
+        'update': {
+          'name': _name(_sightingsCollection, digest),
+          'fields': {
+            'seen_at': {'timestampValue': _clock().toUtc().toIso8601String()},
+          },
+        },
+        'currentDocument': {'exists': false},
+      },
+    ]);
+    return created ? Sighting.first : Sighting.known;
   }
 
   /// Reads a document that never exists: proves the metadata-server token,

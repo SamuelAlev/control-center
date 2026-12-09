@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "连接 Google 账户，将活动同步到此工作区。这些日历在这里属于你。",
   "calendarSyncNow": "立即同步",
   "calendarNoWorkspace": "选择一个工作区以查看其日历",
-  "calendarConnectError": "无法连接 Google 日历",
   "notificationMeetingStartsSoon": "会议即将开始",
   "notifyMeetingStartsSoon": "日历会议即将开始时",
   "notificationCalendarAuthExpiredTitle": "日历已断开连接",
@@ -747,7 +746,6 @@
   },
   "summary": "摘要",
   "kbMove": "移动",
-  "kbTabs": "标签页",
   "kbSearch": "搜索",
   "kbViewed": "已查看",
   "kbCollapse": "折叠",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "上一页",
   "activityNextPage": "下一页",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "清除筛选",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "添加工作区…",
   "added": "已添加",
   "addingEllipsis": "正在添加…",
-  "advancedLabel": "高级",
   "agent": "智能体",
   "conversationCount": "{count, plural, =1{1 个会话} other{{count} 个会话}}",
   "agentCount": "{count, plural, =1{1 个智能体} other{{count} 个智能体}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "音频输入",
   "audioOutput": "音频输出",
   "authenticationToken": "身份验证令牌",
-  "authoredByLabel": "作者：{role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "自动（推荐）",
   "available": "可用",
-  "awaitingYourReview": "等待你评审",
   "back": "返回",
   "backLabel": "返回",
   "backend": "后端",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "先创建或选择一个工作区，再添加仓库。",
   "createPullRequest": "创建 pull request",
   "createdByMe": "我创建的",
-  "createdLabel": "创建时间：{date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "当前参与者",
   "customSystemPrompt": "此智能体的自定义系统提示词……",
   "daysAgo": "{count, plural, =1{1 天前} other{{count} 天前}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "失败",
-  "failedToDispatch": "调度失败：{error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "加载失败",
   "failedToLoadAgents": "加载智能体失败：{error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "中立",
   "newCommitsPushed": "有新提交推送——点击重新加载 diff",
-  "newFact": "新事实",
-  "newPolicy": "新策略",
   "newsfeed": "新闻流",
   "newsfeedLabel": "新闻流",
   "newsfeedSettingsDescription": "管理你的订阅源与阅读器偏好。",
@@ -2695,15 +2661,6 @@
   "requestChanges": "请求变更",
   "requested": "已请求",
   "requestedChanges": "已请求变更",
-  "requiredRoleLabel": "所需角色：{role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "所需角色（可选）",
   "requirements": "需求",
   "reset": "重置",
@@ -2782,15 +2739,6 @@
   "send": "发送",
   "sendFirstMessage": "发送第一条消息",
   "sendMessage": "发送消息",
-  "sentFindingsToAgent": "已将 {count} 条发现发送给智能体。",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "设置 {name} 的 GitHub 所有者和仓库名称。用于解析 markdown 内容中的 PR 和议题引用（例如 #123）。",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "语言",
   "settingsLanguageDescription": "选择应用语言。",
   "showNativeNotifications": "为事件显示系统通知。",
-  "showSuperseded": "显示已替代",
   "signedIn": "已登录。",
   "signedInAs": "已以 {username} 身份登录。",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "来源信息：",
   "splitDiff": "并排差异对比",
   "startLabel": "开始",
   "startOnAppLaunch": "随应用启动",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "工单",
   "titleLabel": "标题",
   "todayLabel": "今天",
-  "toggleTheme": "切换主题",
   "topic": "主题",
   "topicHint": "例如 Tech Stack、Design System",
   "totalRuns": "总运行次数",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "开始",
   "pipelineStepFinished": "结束",
   "pipelineStepDurationLabel": "时长",
-  "pipelineStepViewConversation": "查看对话",
   "pipelineStepError": "错误",
   "pipelineStepInput": "输入",
   "pipelineStepOutput": "输出",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "从库中拖入节点以开始。",
   "pipelineWhenThisHappens": "当发生以下情况",
   "pipelineDoThis": "执行此操作",
-  "pipelineAddStep": "添加步骤",
   "pipelineTidyUp": "整理布局",
   "pipelineEditorHint": "拖动步骤以排列 · 拖动控制点以连接",
   "pipelineRemoveConnection": "移除连接",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "关闭",
   "pipelineInputTypeRepo": "仓库",
   "pipelineRunNoRepos": "此工作区尚无仓库。",
-  "ticketingApiKey": "工单 API 密钥",
   "ticketingProvider": "工单服务商",
   "connectGitHubAndTicketing": "连接代码托管平台，以便 Control Center 读取你的 pull request、议题和审查。也可选连接工单服务商。凭据保存在你的服务器上，不会保存在本机。",
   "triggerEventTicketAssigned": "工单已分配",
@@ -3830,7 +3772,6 @@
   "assignTo": "分配给…",
   "sectionMembers": "成员",
   "sectionAgents": "智能体",
-  "sidebarGroupWorkspace": "工作区",
   "notificationsTitle": "通知",
   "notificationsTooltip": "通知",
   "notificationsEmpty": "暂无新通知",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "失败",
   "goalRunStatusCancelled": "已取消",
   "goalRunStatusBudgetExhausted": "预算已用尽",
-  "goalRunProgress": "运行 {run}/{max} · {cost}/{cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "运行 {run} · {cost}/{cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "截止 {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "暂停目标",
   "goalRunResume": "继续目标",
   "goalRunResumeRaise": "继续 · 将上限提至 {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "切换侧边栏",
   "ideNewTab": "打开编辑器",
   "ideNewTabMenu": "新建标签页",
-  "ideReviewCode": "审查代码",
   "ideReviewCodeInRepo": "审查代码 ({repo})",
   "ideRevertConfirmTitle": "还原更改",
   "ideRevertUntracked": "未跟踪的文件无法还原",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "删除文件夹和空间",
   "keepSpacesInFolder": "否则，空间将不属于任何文件夹。",
   "noSpaceFoldersYet": "还没有文件夹",
+  "spaceFolderPin": "置顶文件夹",
+  "spaceFolderUnpin": "取消置顶文件夹",
+  "spaceFolderCustomize": "自定义…",
+  "spaceFolderCustomizeTitle": "自定义文件夹",
+  "spaceFolderIconKindIcon": "图标",
+  "spaceFolderIconKindEmoji": "表情符号",
+  "spaceFolderIconKindMonogram": "字母标识",
+  "spaceFolderEmojiHint": "输入或粘贴一个表情符号",
+  "spaceFolderMonogramHint": "一到三个字母",
+  "spaceFolderRemoveIcon": "移除图标",
+  "spaceFolderNoIconsMatch": "没有匹配的图标",
+  "spaceFolderColor": "颜色",
+  "spaceFolderColorNeutral": "默认",
+  "spaceFolderColorRed": "红色",
+  "spaceFolderColorOrange": "橙色",
+  "spaceFolderColorAmber": "琥珀黄",
+  "spaceFolderColorGreen": "绿色",
+  "spaceFolderColorTeal": "蓝绿色",
+  "spaceFolderColorBlue": "蓝色",
+  "spaceFolderColorPurple": "紫色",
+  "spaceFolderColorPink": "粉色",
+  "spaceFolderPinnedTooltip": "已置顶",
+  "spaceFolderSharedTooltip": "已共享",
+  "spaceFolderShareTitle": "共享“{name}”",
+  "spaceFolderShareSubtitle": "在你共享之前仅自己可见。你共享的对象可以打开其中的空间，范围取决于他们的仓库访问权限。",
+  "spaceFolderShareWorkspaceDesc": "此工作区中的所有人都能看到此文件夹",
+  "spaceFolderShareAddPerson": "添加成员",
+  "spaceFolderShareRole": "角色",
+  "sidebarMoveUp": "上移",
+  "sidebarMoveDown": "下移",
+  "spaceSortTooltip": "排序空间",
+  "spaceSortSection": "排序方式",
+  "spaceSortLastUserMessage": "最近的用户消息",
+  "spaceSortCreatedAt": "创建时间",
+  "spaceSortManual": "手动",
+  "spaceFolderDenied": "你无法更改此文件夹。",
+  "spaceFolderLocked": "只有能编辑此文件夹或能共享该空间的人才能将其移出。",
+  "spaceFolderNeedsShare": "移入此文件夹会改变谁可以读取该空间。只有能共享该空间的人才能这样做。",
+  "spaceFolderActionFailed": "无法更新文件夹。",
   "ideSourceControl": "源代码管理",
   "stagedChanges": "已暂存的更改",
   "changes": "更改",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "从未连接",
   "deviceAwaitingApproval": "等待批准",
   "profileSectionLabel": "个人资料",
-  "profileSectionDescription": "你在此工作区对同事和 git 提交作者信息中的显示方式。空字段继承账户的姓名和电子邮件。",
   "displayNameLabel": "显示名称",
   "emailLabel": "邮箱",
   "gitAuthorNameLabel": "Git 作者姓名",
@@ -6087,14 +6023,6 @@
   "commitFailed": "提交失败",
   "moreCommitActions": "更多提交操作",
   "sourceControl": "源代码管理",
-  "fixFindingTitle": "修复：{location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "在编辑器中打开",
   "regexTesterTitle": "测试正则表达式",
   "regexTesterHint": "输入示例",
@@ -6111,7 +6039,6 @@
   "pushFailed": "推送失败",
   "reviewFindings": "发现项",
   "treeLabel": "目录树",
-  "toggleFileTree": "显示或隐藏文件树",
   "diffViewSettings": "差异视图设置",
   "splitViewLabel": "分栏",
   "unifiedViewLabel": "统一",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → 应用级 token，勾选 connections:write 权限。",
   "chatStepInstallHint": "Install app → 复制 bot user OAuth token。",
-  "aboutTitle": "关于",
   "aboutAppVersion": "应用版本",
   "aboutServerVersion": "已连接的服务器",
   "aboutRpcCatalog": "RPC 目录",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "无法连接该服务器进行单点登录",
   "ssoOpensBrowser": "将打开浏览器完成登录",
   "ssoWaitingForBrowser": "等待浏览器完成登录…",
   "ssoBrowserOpenFailed": "无法打开浏览器进行单点登录",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "修复 {count} 个发现项",
+  "reviewArtifactFixAll": "发送 {count} 个发现项给代理",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "修复所选 {count} 项",
+  "reviewArtifactFixSelected": "发送所选 {count} 项给代理",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "选择智能体",
-  "agentCountPlural": "{count, plural, =1{1 个智能体} other{{count} 个智能体}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "新对话",
   "untitledConversation": "未命名对话",
   "conversationTitleOptionalHint": "可选——留空则由标题模型自动命名",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "使用 {provider} 登录",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "来自你提供商的组名称",
   "ssoRoleMapAdd": "添加映射",
   "ssoRoleMapEmpty": "暂无映射——所有人都获得默认角色。",
-  "ssoAdvancedSummary": "时钟偏差、IdP 发起的登录、签名策略",
   "ssoClockSkewShortLabel": "时钟偏差",
   "ssoClockSkewDescription": "断言时间戳的容忍秒数。90 适合大多数提供商。",
   "ssoScimGenerate": "生成 token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "重命名空间",
   "renameConversation": "重命名对话",
   "spaceActions": "空间操作",
-  "conversationActions": "对话操作",
   "editSpaceRepos": "编辑仓库",
   "editSpaceReposTitle": "空间仓库",
   "editSpaceReposWarning": "添加仓库会将其检出到此空间；移除仓库会删除其文件夹。",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "无需询问，将此设备的剪贴板发送到任何环境。",
   "rigClipboardAlwaysCopyTitle": "始终允许从环境复制",
   "rigClipboardAlwaysCopyDescription": "无需询问，将任何环境中的剪贴板内容放到此设备上。",
-  "imageDiffBefore": "更改前",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "更改后",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "并排",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "部分名称",
   "stackPartNameHint": "例如 migration",
   "stackPublish": "发布堆叠",
-  "stackCurrentPart": "当前",
   "stackSwitchDirty": "切换部分前请提交或放弃更改",
   "stackCutFailed": "无法开始下一部分",
   "stackPublishFailed": "无法发布堆叠",
   "stackPublished": "已将堆叠发布为草稿",
-  "stackOpenPullRequest": "打开拉取请求",
   "stackSection": "堆叠",
   "mergeConflictsButton": "冲突",
   "mergeConflictsFileCount": "{count, plural, other{{count} 个文件与 {base} 冲突}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · 重复 {repeats} 次",
   "skillEvalCoverageComplete": "已观测到所有计划试验",
   "skillEvalCurrentHash": "当前包哈希: {hash}",
-  "skillEvalDisableUpdates": "关闭更新评估",
-  "skillEvalEnableUpdates": "开启更新评估",
   "skillEvalExport": "复制已脱敏的 JSON",
   "skillEvalFailed": "失败",
   "skillEvalForced": "强制加载与缺失对比",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "还剩 {minutes} 分钟",
   "demoUnavailableEnvironments": "环境会在主机上运行真实进程,所以演示版没有环境。",
   "environmentChecksFailing": "部分检查在服务器上失败",
-  "environmentCliEndpoints": "端点:{names}",
-  "environmentCliServices": "服务:{names}",
   "environmentCopied": "已复制",
   "environmentCopyCommand": "复制命令",
   "environmentCopyUrl": "复制 URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "打开 Control Center",
   "trayMenuSettings": "设置…",
   "trayMenuQuit": "退出 Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "打开 Control Center 以选择工作区。",
   "trayPanelOpenApp": "打开 Control Center",
   "trayPanelSettings": "桌面应用设置",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "新的上限（美元）",
   "raiseCapMustExceed": "请输入大于 {cap} 的金额。",
   "raiseCapConfirm": "提高上限",
-  "goalsBackToList": "全部目标",
   "goalPursuedBy": "由 {agent} 负责推进",
   "goalOpenConversation": "打开会话",
   "goalStarted": "开始于 {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "待处理的唤醒",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "此目标不存在，或位于你无法打开的空间中。",
-  "goalsTitle": "目标",
-  "goalsSubtitle": "智能体持续推进，直到满足完成标准。",
-  "goalsEmpty": "还没有目标",
-  "goalsEmptyHint": "在会话中使用 /goal 开始一个目标。",
-  "goalsGroupReview": "等待评审",
-  "goalsGroupOpen": "进行中",
-  "goalsGroupEnded": "已结束",
   "scheduleStatusActive": "进行中",
   "scheduleStatusPaused": "已暂停",
   "scheduleStatusEnded": "已结束",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "链中剩余 {runs, plural, =1{1 次运行} other{{runs} 次运行}}，结束于 {time}",
   "scheduleFactCreated": "创建于",
   "scheduleSectionHistory": "最近的唤醒与运行",
-  "scheduleNoRuns": "还没有运行。",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "等待开始",
   "scheduleRunRunning": "运行中",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "按 {zone}（上方所选时区）计算。",
   "dispatchDigestHourRange": "0 到 23",
   "goalRecordCrumb": "目标",
-  "improvementRecordCrumb": "提议",
   "goalNodeNeedsAgent": "请选择负责推进该目标的智能体。",
   "goalNodeNeedsObjective": "请填写目标描述。",
   "goalNodeContractInvalid": "完成标准中有一个字段超出限制；修正之前不会保存。",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "新建文本文档或画布，或让智能体为你起草。",
   "documentsEmptyTrash": "没有最近删除的文档",
   "documentsPinned": "已置顶",
-  "documentsKindText": "文本",
-  "documentsKindCanvas": "画布",
-  "documentsSubpages": "子页面",
   "documentsAddPage": "添加页面",
   "documentsUntitled": "新建文档",
   "documentsUntitledCanvas": "新建画布",
@@ -10571,7 +10448,6 @@
   "documentsWorkspaceSharedBadge": "工作区",
   "documentsChildCount": "{count} 个页面",
   "documentMoveTo": "移动到",
-  "documentSetParent": "设置父文档",
   "documentRemoveParent": "从父文档移除",
   "documentAddSubpage": "添加子页面",
   "documentRename": "重命名…",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "查看者",
   "documentShareWithWorkspace": "工作区成员",
   "documentShareWorkspaceDesc": "允许此工作区内的所有人访问",
-  "documentShareAddAccess": "添加权限",
   "documentShareSelectSubject": "选择成员、智能体或团队",
   "documentSharePeopleGroup": "成员",
   "documentShareAgentsGroup": "智能体",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "建议更改",
   "reviewFilters": "筛选",
   "reviewClearFilters": "清除",
-  "reviewFindingReply": "回复"
+  "reviewFindingReply": "回复",
+  "settingsUserGeneral": "通用",
+  "settingsUserGeneralDescription": "你的资讯流，以及来自 Control Center 外部的链接在哪里打开。",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "可以在完成前试用的功能。每项都会说明关闭时你的工作会发生什么。",
+  "settingsLabsEmptyTitle": "目前没有可试用的内容",
+  "settingsLabsEmptyDescription": "仍在测试中的功能会在这里显示，并附带自己的开关。此版本中的所有内容已对所有人开启。",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "维护",
+  "settingsMaintenanceDescription": "诊断与隐私、备份，以及此服务器运行的构建版本。",
+  "settingsChangedCount": "已更改 {count} 项",
+  "settingsRestoreDeviceDefaults": "恢复设备默认值",
+  "settingsRestoreDeviceDefaultsTitle": "恢复设备默认值？",
+  "settingsRestoreDeviceDefaultsConfirm": "恢复默认值",
+  "settingsRestoreDeviceDefaultsNothing": "这里的所有设置都已是默认值。",
+  "settingsDiagnosticsRestoreMessage": "沙箱会以自动选择的后端重新开启，代理运行时计算机保持唤醒，日志记录会关闭。崩溃报告和 diff 共享保持你的设置。仅此设备会更改。",
+  "desktopRestoreDefaultsMessage": "托盘图标会重新显示，关闭窗口后应用继续运行，登录启动时会打开窗口。应用是否在登录时打开不会更改。仅此设备会更改。",
+  "settingsDesktopAppOnly": "仅在桌面应用中可用。",
+  "settingsAudioOutputNeedsLibmpv": "请在此电脑上安装 libmpv 并重启应用，以选择声音播放的位置。",
+  "settingsUpdatesComeWithSite": "浏览器运行的是本站提供的版本，因此网站更新后才会收到更新。",
+  "newsfeedContentBlockingDesktopOnly": "内容屏蔽在桌面应用的内置阅读器中生效。",
+  "newsfeedFilterListsNeedBlocking": "请先开启广告和追踪器屏蔽，才能使用过滤列表。",
+  "newsfeedTrustedSitesNeedBlocking": "请先开启广告和追踪器屏蔽，才能选择受信任的网站。",
+  "notificationsOffSoundReason": "开启通知后才能选择声音。",
+  "notificationsOffScheduleReason": "开启通知后才能设置通知的送达时间。",
+  "notificationsOffEventsReason": "开启通知后才能选择哪些事件会通知你。",
+  "notificationsMutedReposOfTotal": "{total} 个仓库中已静音 {muted} 个",
+  "notificationsQuietHoursWindow": "时段",
+  "notificationsQuietHoursWindowHint": "开始和结束时间，采用 24 小时制。",
+  "settingsMembersInviteAdminOnly": "只有工作区管理员可以邀请成员。",
+  "accountPoolNeedsSecondAccount": "添加第二个账号后才能设置轮换。",
+  "settingsCountOfTotalOn": "已开启 {total} 项中的 {count} 项",
+  "settingsSandboxBackendNeedsSandboxing": "请先开启沙箱，才能选择后端。",
+  "settingsPreviewSampleHeading": "Pull request 已可供审阅",
+  "settingsPreviewSampleBody": "两个代理已完成更改，所有检查均已通过。",
+  "settingsPreviewSampleCaption": "等待一位审阅者",
+  "settingsSearchHint": "搜索设置",
+  "settingsSearchNoResults": "没有与“{query}”匹配的设置。",
+  "settingsSearchClear": "清除搜索"
 }

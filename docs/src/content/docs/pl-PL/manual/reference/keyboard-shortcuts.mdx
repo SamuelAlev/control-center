@@ -2,10 +2,10 @@
 title: Skróty klawiszowe
 description: Pełny rejestr skrótów klawiszowych według zakresów, wraz z warunkami, w których każdy skrót jest wyzwalany.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/skroty-klawiszowe
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Skróty pochodzą z jednego rejestru `const`, `KeybindingRegistry` w `lib/core/constants/keybindings.dart`. Zawiera on **49 przypisań**. Okno dialogowe **Skróty klawiszowe** (naciśnij `?` lub otwórz je z menu Pomoc) pokazuje skróty globalne oraz skróty bieżącego ekranu. Jest to **dokumentacja referencyjna tylko do odczytu**: nie ma interfejsu do ponownego przypisywania skrótów ani pliku skrótów użytkownika.
+Skróty pochodzą z jednego rejestru `const`, `KeybindingRegistry` w `lib/core/constants/keybindings.dart`. Zawiera on **50 przypisań**. Okno dialogowe **Skróty klawiszowe** (naciśnij `?` lub otwórz je z menu Pomoc) pokazuje skróty globalne oraz skróty bieżącego ekranu. Jest to **dokumentacja referencyjna tylko do odczytu**: nie ma interfejsu do ponownego przypisywania skrótów ani pliku skrótów użytkownika.
 
 W dalszej części strony `Cmd` oznacza główny modyfikator polecenia — ⌘ w macOS oraz Ctrl w Windows i Linuksie. Przypisanie działa tylko wtedy, gdy jego polecenie ma zarejestrowany handler na bieżącym ekranie, a jego klauzula `when` jest spełniona; `!textInputFocus` oznacza, że klawisz jest przekazywany do pola tekstowego, które ma fokus.
 
@@ -103,12 +103,13 @@ Zakres `/workspaces`, aktywny tylko w samym oknie wyboru.
 
 `Enter` wymaga braku pola tekstowego z fokusem.
 
-## Ustawienia (5)
+## Ustawienia (6)
 
 | Skrót          | Akcja                        | Ekran                                    |
 | -------------- | ---------------------------- | ---------------------------------------- |
 | `J`            | Następna strona ustawień     | Dowolna trasa `/settings`, brak pisania  |
 | `K`            | Poprzednia strona ustawień   | Dowolna trasa `/settings`, brak pisania  |
+| `/`            | Szukaj w ustawieniach  | Dowolna trasa `/settings`, bez pisania |
 | `Cmd/Ctrl + N` | Nowy agent                   | Ustawienia → Obszar roboczy → Agenci     |
 | `Cmd/Ctrl + N` | Dodaj repozytorium           | Ustawienia → Obszar roboczy → Repozytoria |
 | `R`            | Ponownie przeskanuj adaptery | Ustawienia → Serwer → Dostawcy modeli    |

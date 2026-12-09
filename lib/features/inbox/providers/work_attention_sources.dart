@@ -47,7 +47,11 @@ class GoalsNeedingPersonSource implements InboxAttentionSource {
             switch (v.goal.hold) {
               GoalHold.needsReview => v.canApprove,
               GoalHold.person => v.canResume,
-              _ => false,
+              GoalHold.waiting ||
+              GoalHold.verifying ||
+              GoalHold.limit ||
+              GoalHold.byPerson ||
+              null => false,
             })
           InboxAttentionItem(
             id: 'goal:${v.goal.id}',

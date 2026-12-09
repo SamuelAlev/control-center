@@ -376,7 +376,7 @@ class ProviderSignInService {
     if (!attempt.callbackSeen) {
       return _wrongCode(attempt, 'browser_not_back');
     }
-    if (!_sameCode(code, attempt.confirmCode)) {
+    if (code.isEmpty || !constantTimeEquals(code, attempt.confirmCode)) {
       return _wrongCode(attempt, 'mismatch');
     }
     final binding = _bindings[attempt.lane]!;
@@ -764,19 +764,6 @@ class ProviderSignInService {
       });
     }
     return next ?? _attempts[attempt.loginId] ?? attempt;
-  }
-
-  /// Compares two confirmation codes in time independent of where they
-  /// differ.
-  static bool _sameCode(String a, String b) {
-    if (a.isEmpty || a.length != b.length) {
-      return false;
-    }
-    var diff = 0;
-    for (var i = 0; i < a.length; i++) {
-      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-    }
-    return diff == 0;
   }
 }
 

@@ -359,6 +359,48 @@ void main() {
     expect(find.byIcon(AppIcons.trash2), findsNothing);
   });
 
+  testWidgets('a member sees New disabled, with who can add', (tester) async {
+    await _pump(
+      tester,
+      FakeEnvironmentRepository(definitions: [definitionRecord()]),
+      role: WorkspaceRole.member,
+    );
+    final button = find.ancestor(
+      of: find.text('New definition'),
+      matching: find.byType(CcButton),
+    );
+    expect(button, findsOneWidget);
+    expect(tester.widget<CcButton>(button).onPressed, isNull);
+    expect(
+      tester
+          .widget<CcTooltip>(
+            find.ancestor(of: button, matching: find.byType(CcTooltip)).first,
+          )
+          .message,
+      'Only workspace admins can change definitions.',
+    );
+  });
+
+  testWidgets('an admin gets New with no reason', (tester) async {
+    await _pump(
+      tester,
+      FakeEnvironmentRepository(definitions: [definitionRecord()]),
+    );
+    final button = find.ancestor(
+      of: find.text('New definition'),
+      matching: find.byType(CcButton),
+    );
+    expect(tester.widget<CcButton>(button).onPressed, isNotNull);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is CcTooltip &&
+            w.message == 'Only workspace admins can change definitions.',
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('a collapsed row owns up to the problem inside it', (
     tester,
   ) async {
@@ -687,7 +729,18 @@ void main() {
       FakeEnvironmentRepository(definitions: [definitionRecord()]),
       role: WorkspaceRole.member,
     );
-    expect(find.text('New definition'), findsNothing);
+    // The header button stays, disabled (see the member New test above).
+    expect(
+      tester
+          .widget<CcButton>(
+            find.ancestor(
+              of: find.text('New definition'),
+              matching: find.byType(CcButton),
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
     await _openFirst(tester);
     expect(
       find.text('Only workspace admins can change definitions.'),
@@ -761,6 +814,138 @@ void main() {
     );
     expect(environmentDefinitionForRepo([binds, owns], 'repo-1')?.id, 'owns');
     expect(environmentDefinitionForRepo([binds], 'repo-2'), isNull);
+  });
+
+  group('Advanced', () {
+    /// The fixture definition with [extra] merged into its JSON.
+    EnvironmentDefinitionRecord withJson(
+      Map<String, dynamic> extra, {
+      List<Map<String, dynamic>>? components,
+    }) {
+      final record = definitionRecord(components: components);
+      return EnvironmentDefinitionRecord(
+        id: record.id,
+        workspaceId: kWorkspace,
+        name: record.name,
+        definitionJson: jsonEncode({
+          ...jsonDecode(record.definitionJson) as Map<String, dynamic>,
+          ...extra,
+        }),
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      );
+    }
+
+    testWidgets('the policy keeps its caps closed and badges a set one', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        FakeEnvironmentRepository(
+          definitions: [
+            withJson({
+              'policy': {'maxRunning': 2, 'idleStopMinutes': 240},
+            }),
+          ],
+        ),
+      );
+      await _openFirst(tester);
+
+      // Naming in General, the caps in Policy: each card's last row.
+      expect(find.text('Advanced'), findsNWidgets(2));
+      // 240 is the idle stop's default, so only the cap counts.
+      expect(find.text('Changed'), findsOneWidget);
+      expect(find.text('Running at once').hitTestable(), findsNothing);
+      expect(find.text('Name template').hitTestable(), findsNothing);
+
+      await tester.ensureVisible(find.text('Advanced').last);
+      await tester.tap(find.text('Advanced').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Running at once').hitTestable(), findsOneWidget);
+      expect(
+        find.text('Stop after idle minutes').hitTestable(),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a problem inside holds Advanced open', (tester) async {
+      await _pump(
+        tester,
+        FakeEnvironmentRepository(
+          definitions: [
+            withJson({
+              'policy': {'maxRunning': -1},
+            }),
+          ],
+        ),
+      );
+      await _openFirst(tester);
+
+      await tester.ensureVisible(find.text('Running at once'));
+      expect(find.text('Running at once').hitTestable(), findsOneWidget);
+      // The field's own error, not only the summary at the top.
+      expect(
+        find.text('Must be at least 0. 0 means no limit').hitTestable(),
+        findsOneWidget,
+      );
+
+      // Fixing it keeps the field in view rather than folding it away.
+      await tester.enterText(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text('Running at once'),
+            matching: find.byType(SettingsField),
+          ),
+          matching: find.byType(EditableText),
+        ),
+        '2',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Running at once').hitTestable(), findsOneWidget);
+      expect(find.text('Must be at least 0. 0 means no limit'), findsNothing);
+    });
+
+    testWidgets("a tool's optional verbs share the component's one Advanced", (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        FakeEnvironmentRepository(
+          definitions: [
+            definitionRecord(
+              components: [
+                {
+                  'kind': 'cli',
+                  'id': 'db',
+                  'verbs': {
+                    'create': ['db', 'up'],
+                    'status': ['db', 'status'],
+                    'destroy': ['db', 'down'],
+                    'logs': ['db', 'logs'],
+                  },
+                },
+              ],
+            ),
+          ],
+        ),
+      );
+      await _openFirst(tester);
+      await _expandComponent(tester, 'db');
+
+      // General's naming, the component's own, Policy's caps.
+      expect(find.text('Advanced'), findsNWidgets(3));
+      // The mapped `logs` verb is the one change inside the component.
+      expect(find.text('Changed'), findsOneWidget);
+      expect(find.text('Keeps its data when stopped'), findsOneWidget);
+      expect(find.text('logs').hitTestable(), findsNothing);
+
+      final componentAdvanced = find.text('Advanced').at(1);
+      await tester.ensureVisible(componentAdvanced);
+      await tester.tap(componentAdvanced);
+      await tester.pumpAndSettle();
+      expect(find.text('logs').hitTestable(), findsOneWidget);
+      expect(find.text('Enabled when').hitTestable(), findsOneWidget);
+    });
   });
 
   group('argv text', () {

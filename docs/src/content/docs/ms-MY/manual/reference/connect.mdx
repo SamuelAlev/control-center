@@ -2,7 +2,7 @@
 title: Rujukan Control Center Connect
 description: Apa yang Connect lihat dan tidak pernah lihat, tiga mod, pilihan sesebuah ruang kerja, identiti pemasangan, pemeteraian kelayakan, kepercayaan konfigurasi dan setiap tetapan, operasi serta kod status.
 slug: ms-MY/manual-pengguna/rujukan/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect menjalankan log masuk pembekal untuk pelayan yang belum mendaftarkan apl mereka sendiri. Sebuah
@@ -40,7 +40,7 @@ pembekal. Menukar pilihan Connect pelayan tidak mengeluarkan sesiapa daripada ru
 | Istilah carian GIF, apabila ia memproksikan Klipy                                             | Kata laluan, kunci pemasangan atau kunci pembekal model               |
 | Rujukan peristiwa Slack (pasukan, saluran, ID mesej) dan teks perintah slash                  | Teks mesej Slack: Connect membuangnya sebaik diterima, dan pelayan membaca mesej dari Slack sendiri |
 
-Connect menyimpan log masuk yang tertangguh, nonce dan cache selama paling lama 10 minit, dan kaunter penggunaan setiap jam selama paling lama dua jam. Token GitHub satu-repositori yang dicetak sebagai seseorang kekal direkodkan, dimeterai kepada log masuk yang memintanya, sehingga tamat tempoh (paling lama 8 jam), supaya Connect boleh mengeluarkannya semula dan membatalkannya apabila diputuskan. Satu-satunya rekod jangka panjangnya ialah ikatan Slack (setiap pasukan Slack terikat kepada pelayan mana) dan ID pemasangan yang telah ditarik balik. Ralat membawa kod, tidak sekali-kali respons pembekal. Log hanya merekodkan ID pemasangan sebagai hash berkunci, dan token GitHub hanya sebagai `hashed_token` yang ditunjukkan log audit organisasi GitHub untuknya, supaya pemilik organisasi boleh memadankan kedua-duanya.
+Connect menyimpan log masuk yang tertangguh, nonce dan cache selama paling lama 10 minit, dan kaunter penggunaan setiap jam selama paling lama dua jam. Token GitHub satu-repositori yang dicetak sebagai seseorang kekal direkodkan, dimeterai kepada log masuk yang memintanya, sehingga tamat tempoh (paling lama 8 jam), supaya Connect boleh mengeluarkannya semula dan membatalkannya apabila diputuskan. Satu-satunya rekod jangka panjangnya ialah ikatan Slack (setiap pasukan Slack terikat kepada pelayan mana), ID pemasangan yang telah ditarik balik dan, sebagai digest dan bukan ID, pelayan serta akaun yang telah mendaftar masuk. Ralat membawa kod, tidak sekali-kali respons pembekal. Log hanya merekodkan ID pemasangan sebagai hash berkunci, dan token GitHub hanya sebagai `hashed_token` yang ditunjukkan log audit organisasi GitHub untuknya, supaya pemilik organisasi boleh memadankan kedua-duanya.
 
 ## Mod
 

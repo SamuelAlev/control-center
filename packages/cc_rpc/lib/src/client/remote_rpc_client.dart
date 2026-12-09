@@ -188,7 +188,10 @@ class RemoteRpcClient {
     _throwIfError(res);
     final result = (res['result'] as Map?)?.cast<String, dynamic>() ?? {};
     final list = (result['workspaces'] as List?) ?? const [];
-    return list.whereType<Map>().map((w) => w.cast<String, dynamic>()).toList();
+    return list
+        .whereType<Map<Object?, Object?>>()
+        .map((w) => w.cast<String, dynamic>())
+        .toList();
   }
 
   /// Merges [activeWorkspaceId] into [args] as `workspace_id` unless the caller
@@ -789,6 +792,24 @@ class RemoteRpcClient {
       'method': method,
       'params': params,
     }, requestId: id);
+    // A channel can buffer send asynchronously: keep the cancel behind the
+    // original frame so request-id cleanup cannot overtake setup.
+    void notifyCancelled() {
+      unawaited(
+        sent
+            .then((dispatched) async {
+              if (dispatched && !_closing && _channel.isOpen) {
+                await _send({
+                  'jsonrpc': '2.0',
+                  'method': RpcMethods.cancelRequest,
+                  'params': {'id': id},
+                });
+              }
+            })
+            .catchError((Object _) {}),
+      );
+    }
+
     // Attach to the response before awaiting send: a listener may cancel
     // while an asynchronous transport is still flushing the outgoing frame.
     final future =
@@ -801,6 +822,17 @@ class RemoteRpcClient {
               _timeout,
               onTimeout: () {
                 _pending.remove(id);
+                // The frame may already be with the server, which answers
+                // late: a subscribe it then accepts would stay attached with
+                // nobody left to unsubscribe it, one per timeout, until the
+                // session's subscription cap trips. Tell the server the
+                // request is abandoned, and remember the id so the late ack
+                // and its trailing snapshots are dropped, not buffered.
+                if (method == RpcMethods.subscribe) {
+                  _cancelledSubscribes[id] = null;
+                  _trimCancelledSubscribes();
+                }
+                notifyCancelled();
                 throw TimeoutException('RPC $method timed out', _timeout);
               },
             );
@@ -818,21 +850,7 @@ class RemoteRpcClient {
       }
       _pending.remove(id);
       completer.completeError(const RemoteRpcClientClosedException());
-      // A channel can buffer send asynchronously: keep the cancel behind the
-      // original frame so request-id cleanup cannot overtake setup.
-      unawaited(
-        sent
-            .then((dispatched) async {
-              if (dispatched && !_closing && _channel.isOpen) {
-                await _send({
-                  'jsonrpc': '2.0',
-                  'method': RpcMethods.cancelRequest,
-                  'params': {'id': id},
-                });
-              }
-            })
-            .catchError((Object _) {}),
-      );
+      notifyCancelled();
     });
   }
 
@@ -937,6 +955,11 @@ class RemoteRpcClient {
       );
     }
   }
+
+  /// Completes once every frame queued before this call has been handed to the
+  /// channel or has failed. [close] drops what is still queued, so a teardown
+  /// that queues its last calls awaits this first.
+  Future<void> flushSends() => _sendChain;
 
   /// Closes the client (cancels inbound, fails pending, closes subscriptions).
   Future<void> close() async {

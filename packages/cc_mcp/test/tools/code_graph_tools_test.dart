@@ -388,6 +388,19 @@ void main() {
         );
       });
 
+      test('a wrong-typed optional argument gets the canonical refusal', () async {
+        for (final (key, value) in [('mode', 1), ('space_id', 2)]) {
+          final r = await makeTool().call({
+            'workspace_id': _wsId,
+            'repo_id': _repoId,
+            'query': 'q',
+            key: value,
+          });
+          expect(r.isError, isTrue);
+          expect(r.content.single.text, 'Missing or invalid argument: $key');
+        }
+      });
+
       test('missing repo_id', () async {
         final r = await makeTool().call({'workspace_id': _wsId});
         expect(r.isError, isTrue);

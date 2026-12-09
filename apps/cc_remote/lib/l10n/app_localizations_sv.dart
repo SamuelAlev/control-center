@@ -467,11 +467,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get messageHint => 'Meddelande';
 
   @override
-  String removeAttachment(String name) {
-    return 'Ta bort $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Kunde inte läsa in artiklar';
 
   @override

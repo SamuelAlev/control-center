@@ -261,13 +261,19 @@ class GitHubSkillSourceAdapter implements SkillSourcePort {
           break;
         }
       }
-      for (final w in wanted) {
-        files[w.rel] = await _client.content.getFileContent(
-          owner,
-          repo,
-          w.path,
-          usedRef,
+      // In small parallel batches, like the listing probe: one round trip
+      // per file in a row made a large skill slow to install.
+      final treeRef = usedRef;
+      for (var i = 0; i < wanted.length; i += _probeBatchSize) {
+        final batch = wanted.skip(i).take(_probeBatchSize).toList();
+        final contents = await Future.wait(
+          batch.map(
+            (w) => _client.content.getFileContent(owner, repo, w.path, treeRef),
+          ),
         );
+        for (var j = 0; j < batch.length; j++) {
+          files[batch[j].rel] = contents[j];
+        }
       }
     }
     if (files['SKILL.md'] == null) {

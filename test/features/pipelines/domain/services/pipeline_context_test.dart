@@ -489,7 +489,7 @@ void main() {
           },
         );
 
-        expect(ctx.optional<List>('items'), ['a', 'b']);
+        expect(ctx.optional<List<Object?>>('items'), ['a', 'b']);
       });
 
       test('falls back to triggerPayload', () {
@@ -505,7 +505,7 @@ void main() {
           },
         );
 
-        expect(ctx.optional<List>('items'), [1, 2, 3]);
+        expect(ctx.optional<List<Object?>>('items'), [1, 2, 3]);
       });
 
       test('returns null for missing key', () {
@@ -518,7 +518,7 @@ void main() {
           state: {},
         );
 
-        expect(ctx.optional<List>('missing'), isNull);
+        expect(ctx.optional<List<Object?>>('missing'), isNull);
       });
 
       test('throws StateError for non-List value (string)', () {
@@ -531,7 +531,10 @@ void main() {
           state: {'items': 'not a list'},
         );
 
-        expect(() => ctx.optional<List>('items'), throwsA(isA<StateError>()));
+        expect(
+          () => ctx.optional<List<Object?>>('items'),
+          throwsA(isA<StateError>()),
+        );
       });
 
       test('returns empty list', () {
@@ -544,7 +547,7 @@ void main() {
           state: {'items': <String>[]},
         );
 
-        final result = ctx.optional<List>('items');
+        final result = ctx.optional<List<Object?>>('items');
         expect(result, isNotNull);
         expect(result, isEmpty);
       });
@@ -561,7 +564,10 @@ void main() {
           },
         );
 
-        expect(() => ctx.optional<List>('items'), throwsA(isA<StateError>()));
+        expect(
+          () => ctx.optional<List<Object?>>('items'),
+          throwsA(isA<StateError>()),
+        );
       });
     });
 
@@ -581,7 +587,7 @@ void main() {
           },
         );
 
-        final result = ctx.optional<Map>('config');
+        final result = ctx.optional<Map<Object?, Object?>>('config');
         expect(result, isNotNull);
         expect(result!['key'], 'value');
       });
@@ -596,7 +602,7 @@ void main() {
           state: {},
         );
 
-        expect(ctx.optional<Map>('missing'), isNull);
+        expect(ctx.optional<Map<Object?, Object?>>('missing'), isNull);
       });
 
       test('throws StateError for non-Map value (string)', () {
@@ -609,7 +615,10 @@ void main() {
           state: {'config': 'not a map'},
         );
 
-        expect(() => ctx.optional<Map>('config'), throwsA(isA<StateError>()));
+        expect(
+          () => ctx.optional<Map<Object?, Object?>>('config'),
+          throwsA(isA<StateError>()),
+        );
       });
 
       test('returns empty map', () {
@@ -622,7 +631,7 @@ void main() {
           state: {'config': <String, dynamic>{}},
         );
 
-        final result = ctx.optional<Map>('config');
+        final result = ctx.optional<Map<Object?, Object?>>('config');
         expect(result, isNotNull);
         expect(result, isEmpty);
       });
@@ -639,7 +648,10 @@ void main() {
           },
         );
 
-        expect(() => ctx.optional<Map>('config'), throwsA(isA<StateError>()));
+        expect(
+          () => ctx.optional<Map<Object?, Object?>>('config'),
+          throwsA(isA<StateError>()),
+        );
       });
 
       test('falls back to triggerPayload for map value', () {
@@ -655,7 +667,7 @@ void main() {
           },
         );
 
-        final result = ctx.optional<Map>('config');
+        final result = ctx.optional<Map<Object?, Object?>>('config');
         expect(result, isNotNull);
         expect(result!['from'], 'payload');
       });

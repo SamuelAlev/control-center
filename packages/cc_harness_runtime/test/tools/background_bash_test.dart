@@ -137,8 +137,8 @@ void main() {
 
   test('the schema offers run_in_background and timeout_seconds', () {
     final props = bash.inputSchema['properties'] as Map;
-    expect(props['run_in_background'], isA<Map>());
-    expect(props['timeout_seconds'], isA<Map>());
+    expect(props['run_in_background'], isA<Map<Object?, Object?>>());
+    expect(props['timeout_seconds'], isA<Map<Object?, Object?>>());
   });
 
   test('returns at once with the handle and how to follow up', () async {

@@ -17,8 +17,9 @@ import 'package:path/path.dart' as p;
 /// or [stop], it tears down; a process supervisor (systemd, launchd, the
 /// operator) restarts it.
 class WorkerRunner {
-  /// Creates a [WorkerRunner] from [config].
-  WorkerRunner(this.config);
+  /// Creates a [WorkerRunner] from [config], advertising [capabilities] (the
+  /// host probe, [detectCapabilities]).
+  WorkerRunner(this.config, {required this.capabilities});
 
   static const Duration _heartbeatInterval = Duration(seconds: 20);
   static const Duration _pollInterval = Duration(seconds: 2);
@@ -26,17 +27,25 @@ class WorkerRunner {
   /// The worker configuration.
   final WorkerConfig config;
 
+  /// What this host offers, sent on registration and every heartbeat.
+  final WorkerCapabilities capabilities;
+
   final Map<String, JobExecutor> _active = <String, JobExecutor>{};
   final Completer<int> _exit = Completer<int>();
 
   RemoteRpcClient? _rpc;
   FleetClient? _client;
-  WorkerCapabilities? _caps;
   String? _workerId;
   Timer? _heartbeatTimer;
   Timer? _pollTimer;
   StreamSubscription<RemoteChannelState>? _stateSub;
   bool _stopping = false;
+
+  /// Whether a poll / heartbeat is awaiting the server. The timers keep
+  /// ticking regardless; a tick that finds one in flight is skipped, so a slow
+  /// server never sees stacked calls (and failures are counted once).
+  bool _polling = false;
+  bool _heartbeating = false;
   int _consecutiveRpcFailures = 0;
 
   /// How many consecutive heartbeat/poll failures end the process. At the 20s
@@ -49,9 +58,7 @@ class WorkerRunner {
   /// the process exit code. Throws with a clear message on an incompatible
   /// protocol version or a failed initial connection.
   Future<int> run() async {
-    final caps = await detectCapabilities();
-    _caps = caps;
-    _log('detected capabilities: ${caps.toJsonString()}');
+    _log('detected capabilities: ${capabilities.toJsonString()}');
     await _connect();
     await _register();
     _heartbeatTimer =
@@ -115,7 +122,7 @@ class WorkerRunner {
 
   /// Registers the worker and aborts on a protocol mismatch.
   Future<void> _register() async {
-    final caps = _caps!;
+    final caps = capabilities;
     final registration = WorkerRegistration(
       name: config.name,
       capsJson: caps.toJsonString(),
@@ -139,19 +146,22 @@ class WorkerRunner {
 
   Future<void> _sendHeartbeat() async {
     final id = _workerId;
-    if (id == null || _stopping) {
+    if (id == null || _stopping || _heartbeating) {
       return;
     }
+    _heartbeating = true;
     try {
       await _client!.heartbeat(
         workerId: id,
         protocolVersion: kFleetProtocolVersion,
-        capsJson: _caps!.toJsonString(),
+        capsJson: capabilities.toJsonString(),
       );
       _consecutiveRpcFailures = 0;
     } catch (e) {
       _logError('heartbeat failed: $e');
       _noteRpcFailure('heartbeat');
+    } finally {
+      _heartbeating = false;
     }
   }
 
@@ -177,9 +187,10 @@ class WorkerRunner {
 
   Future<void> _pollOnce() async {
     final id = _workerId;
-    if (id == null || _stopping) {
+    if (id == null || _stopping || _polling) {
       return;
     }
+    _polling = true;
     try {
       final result = await _client!.poll(
         workerId: id,
@@ -199,6 +210,8 @@ class WorkerRunner {
     } catch (e) {
       _logError('poll failed: $e');
       _noteRpcFailure('poll');
+    } finally {
+      _polling = false;
     }
   }
 

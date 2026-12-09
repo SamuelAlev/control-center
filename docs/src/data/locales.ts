@@ -76,7 +76,23 @@ export const siteLanguageDefaults = new Set<SiteLocale>([
   'zh-CN',
 ]);
 
-export const siteRtl = new Set<SiteLocale>(['ar-SA', 'fa-IR', 'he-IL', 'ur-PK']);
+/**
+ * Locales search engines may index. Every locale is still built, linked from
+ * the language picker and served to readers; a locale outside this set carries
+ * `noindex, follow` and is left out of the sitemap, `hreflang` and structured
+ * data. A site that is almost entirely translated copies of one manual reads
+ * as scaled content, so a language joins this set only once its pages are
+ * reviewed and worth ranking on their own.
+ */
+export const indexedSiteLocales: ReadonlySet<SiteLocale> = new Set<SiteLocale>(['en-US']);
+
+export const isIndexedLocale = (locale: SiteLocale) => indexedSiteLocales.has(locale);
+
+/** `hreflang` targets: none unless at least two languages are indexable. */
+export const hreflangLocales = () =>
+  indexedSiteLocales.size > 1 ? siteLocales.filter(({ id }) => indexedSiteLocales.has(id)) : [];
+
+export const siteRtl =new Set<SiteLocale>(['ar-SA', 'fa-IR', 'he-IL', 'ur-PK']);
 
 export const landingPath = (locale: SiteLocale) => (locale === 'en-US' ? '/' : `/${locale}/`);
 

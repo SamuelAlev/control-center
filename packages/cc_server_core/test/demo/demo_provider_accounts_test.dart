@@ -40,10 +40,22 @@ void main() {
   );
 
   test('each connected provider advertises its own models', () async {
-    final anthropic = factory.create(providerId: 'anthropic');
-    final glm = factory.create(providerId: 'zai-coding');
-    final kimi = factory.create(providerId: 'kimi-code');
-    final openai = factory.create(providerId: 'openai');
+    final anthropic = factory.create(
+      providerId: 'anthropic',
+      supportsImageInput: false,
+    );
+    final glm = factory.create(
+      providerId: 'zai-coding',
+      supportsImageInput: false,
+    );
+    final kimi = factory.create(
+      providerId: 'kimi-code',
+      supportsImageInput: false,
+    );
+    final openai = factory.create(
+      providerId: 'openai',
+      supportsImageInput: false,
+    );
 
     expect(
       (await anthropic.listModels()).map((m) => m.id),

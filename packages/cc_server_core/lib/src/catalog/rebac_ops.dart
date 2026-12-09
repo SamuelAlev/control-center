@@ -314,6 +314,29 @@ List<RepoOp> buildRebacOps({
           grantedBy: actor.canonical,
           createdAt: now,
         );
+      } else if (obj.type == 'space_folder') {
+        // One role per subject: a person named viewer and editor at once
+        // would keep editing after their editor row was removed.
+        final owners = (await rebacRepository.tuplesForObject(
+          workspaceId,
+          obj,
+        )).where((t) => t.relation == 'owner').toList();
+        if (relation != 'owner' &&
+            owners.length <= 1 &&
+            owners.any((t) => t.subject == subject)) {
+          throw const ValidationException(
+            'Cannot downgrade the last owner of a folder.',
+          );
+        }
+        await rebacRepository.replaceForObjectAndSubject(
+          workspaceId,
+          obj,
+          subject,
+          clearRelations: const ['owner', 'editor', 'viewer'],
+          newRelation: relation,
+          grantedBy: actor.canonical,
+          createdAt: now,
+        );
       } else if (obj.type == 'memory_domain' && subject.type == 'agent_role') {
         await rebacRepository.replaceForObjectAndSubject(
           workspaceId,
@@ -378,7 +401,8 @@ List<RepoOp> buildRebacOps({
         obj,
         ns,
       );
-      if (obj.type == 'document' && relation == 'owner') {
+      if ((obj.type == 'document' || obj.type == 'space_folder') &&
+          relation == 'owner') {
         final existing = await rebacRepository.tuplesForObject(
           workspaceId,
           obj,
@@ -390,8 +414,10 @@ List<RepoOp> buildRebacOps({
           (t) => t.relation == 'owner' && t.subject == subject,
         );
         if (subjectIsOwner && currentOwners <= 1) {
-          throw const ValidationException(
-            'Cannot revoke the last owner of a document.',
+          throw ValidationException(
+            obj.type == 'document'
+                ? 'Cannot revoke the last owner of a document.'
+                : 'Cannot revoke the last owner of a folder.',
           );
         }
       }

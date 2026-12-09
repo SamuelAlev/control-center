@@ -2,7 +2,7 @@
 title: Kết nối Google Calendar
 description: Kết nối Google Calendar với một không gian làm việc, quản lý nhiều tài khoản và kết nối lại khi đăng nhập hết hạn.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/ket-noi-lich
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Hướng dẫn này chỉ cho bạn cách kết nối Google Calendar với một không gian làm
@@ -58,10 +58,16 @@ Máy khách không bao giờ nói chuyện với Google — chúng đọc nhữn
 ghi.
 
 Lần quét là tăng dần. Lần chạy đầu tiên cho mỗi lịch tải một cửa sổ trượt
-(60 ngày về trước, 90 ngày tới) và ghi lại token đồng bộ của Google; các lần sau
+(90 ngày về trước, 90 ngày tới) và ghi lại token đồng bộ của Google; các lần sau
 trình token đó ra và chỉ nhận những gì đã thay đổi, nhờ vậy nhịp hai phút mới
 chấp nhận được. Cửa sổ được neo lại bằng một lần đồng bộ đầy đủ mỗi 24 giờ và
 mỗi khi Google vô hiệu hóa token.
+
+Chỉ cửa sổ đó được lưu trữ. Mỗi ngày một lần, máy chủ xóa các sự kiện nằm ngoài
+cửa sổ, trừ sự kiện đã được liên kết với một cuộc họp được ghi lại. Khi bạn mở
+một tháng nằm ngoài cửa sổ, máy chủ sẽ tải tháng đó từ Google cho các tài khoản
+của chính bạn, nên các tháng trước và sau vẫn hiển thị; chỉ là cần một lúc để
+chúng xuất hiện.
 
 Thông tin xác thực nằm ở phía máy chủ trong `secrets.json` dưới thư mục dữ liệu của
 máy chủ, được ghi với quyền chỉ chủ sở hữu (`0600`) — không nằm trong keychain của hệ

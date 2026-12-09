@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:control_center/di/settings_registry.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
 import 'package:control_center/features/settings/settings_nav.dart';
@@ -78,6 +80,44 @@ void main() {
       );
     });
 
+    test('each contribution id is prefixed by the feature that declares it', () {
+      // The owner is where the contribution is written: a feature's
+      // `presentation/settings_contributions.dart`. Every registered id must
+      // be declared in exactly such a file, under its own feature's prefix.
+      final declaration = RegExp(
+        r'\b(?:SettingsSectionContribution|AgentSettingsTab|AgentRegistryView)'
+        r"\(\s*id:\s*'([^']+)'",
+      );
+      final ownerOf = <String, String>{};
+      for (final dir in Directory('lib/features').listSync()) {
+        final file = File(
+          '${dir.path}/presentation/settings_contributions.dart',
+        );
+        if (dir is! Directory || !file.existsSync()) {
+          continue;
+        }
+        final feature = dir.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+        for (final match in declaration.allMatches(file.readAsStringSync())) {
+          ownerOf[match.group(1)!] = feature;
+        }
+      }
+      final registered = [
+        ...registry.sections.map((s) => s.id),
+        ...registry.agentTabs.map((t) => t.id),
+        ...registry.agentRegistryViews.map((v) => v.id),
+      ];
+      final wrong = <String>[];
+      for (final id in registered) {
+        final owner = ownerOf[id];
+        if (owner == null) {
+          wrong.add('$id (not declared in a settings_contributions.dart)');
+        } else if (!id.startsWith('$owner.')) {
+          wrong.add('$id (declared by $owner)');
+        }
+      }
+      expect(wrong, isEmpty, reason: wrong.join(', '));
+    });
+
     test('the shipped contributions are all registered', () {
       // A contributions file that nobody adds to the composition root compiles
       // fine and does nothing — the one failure mode of an aggregate-by-hand
@@ -92,8 +132,6 @@ void main() {
         'workspace.repositories',
         'you.desktop',
         'you.devices',
-        'you.links',
-        'you.newsfeed',
         'server.rigs',
         'server.sandbox',
       });
@@ -108,6 +146,11 @@ void main() {
       expect(
         {for (final s in registry.sections) s.id: s.slot},
         {
+          'newsfeed.reader': SettingsSlot.userNewsfeed,
+          'newsfeed.filter_lists': SettingsSlot.userNewsfeed,
+          'newsfeed.trusted_sites': SettingsSlot.userNewsfeed,
+          'newsfeed.feeds': SettingsSlot.userNewsfeed,
+          'repos.link_choices': SettingsSlot.userLinks,
           'connect.connect': SettingsSlot.serverSignIn,
           'settings.provider-apps': SettingsSlot.serverSignIn,
           'forge.connections': SettingsSlot.userAccounts,

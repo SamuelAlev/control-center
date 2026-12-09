@@ -1272,9 +1272,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vyberte pracovní prostor pro zobrazení jeho kalendáře';
 
   @override
-  String get calendarConnectError => 'Google Calendar se nepodařilo připojit';
-
-  @override
   String get notificationMeetingStartsSoon => 'Schůzka brzy začíná';
 
   @override
@@ -1682,9 +1679,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get kbMove => 'pohyb';
 
   @override
-  String get kbTabs => 'karty';
-
-  @override
   String get kbSearch => 'hledat';
 
   @override
@@ -1966,9 +1960,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Vymazat filtr';
 
   @override
   String activityFilterIp(String ip) {
@@ -2676,9 +2667,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get addingEllipsis => 'Přidávání…';
 
   @override
-  String get advancedLabel => 'Pokročilé';
-
-  @override
   String get agent => 'Agent';
 
   @override
@@ -2869,18 +2857,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get authenticationToken => 'Autentizační token';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Od: $role';
-  }
-
-  @override
   String get autoRecommended => 'Auto (doporučeno)';
 
   @override
   String get available => 'Dostupné';
-
-  @override
-  String get awaitingYourReview => 'Čeká na vaši kontrolu';
 
   @override
   String get back => 'Zpět';
@@ -3146,11 +3126,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get createdByMe => 'Vytvořeno mnou';
-
-  @override
-  String createdLabel(String date) {
-    return 'Vytvořeno: $date';
-  }
 
   @override
   String get currentParticipants => 'Aktuální účastníci';
@@ -3464,11 +3439,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get failed => 'Selhalo';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Odeslání selhalo: $error';
-  }
 
   @override
   String get failedToLoad => 'Načtení selhalo';
@@ -4001,12 +3971,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'Byly odeslány nové commity — klikněte pro znovunačtení diffu';
-
-  @override
-  String get newFact => 'Nový fakt';
-
-  @override
-  String get newPolicy => 'Nová politika';
 
   @override
   String get newsfeed => 'Kanál novinek';
@@ -4653,11 +4617,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get requestedChanges => 'Vyžádané změny';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Požadovaná role: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Požadovaná role (volitelné)';
 
   @override
@@ -4864,11 +4823,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sendMessage => 'Odeslat zprávu';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'Odesláno $count zjištění agentovi.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Nastavte vlastníka GitHub a název repozitáře pro $name. Používá se k rozlišení odkazů na PR a issue jako #123 v Markdownu.';
   }
@@ -4888,9 +4842,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'Zobrazovat systémová oznámení u událostí.';
-
-  @override
-  String get showSuperseded => 'Zobrazit nahrazené';
 
   @override
   String get signedIn => 'Přihlášeno.';
@@ -5144,9 +5095,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Zdrojová fakta:';
-
-  @override
   String get splitDiff => 'Rozdělený (vedle sebe) diff';
 
   @override
@@ -5241,9 +5189,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get todayLabel => 'Dnes';
-
-  @override
-  String get toggleTheme => 'Přepnout motiv';
 
   @override
   String get topic => 'Téma';
@@ -5914,9 +5859,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Trvání';
 
   @override
-  String get pipelineStepViewConversation => 'Zobrazit konverzaci';
-
-  @override
   String get pipelineStepError => 'Chyba';
 
   @override
@@ -6220,9 +6162,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Proveďte toto';
-
-  @override
-  String get pipelineAddStep => 'Přidat krok';
 
   @override
   String get pipelineTidyUp => 'Uklidit rozložení';
@@ -6573,9 +6512,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'V tomto pracovním prostoru zatím nejsou žádné repozitáře.';
 
   @override
-  String get ticketingApiKey => 'API klíč ticketingu';
-
-  @override
   String get ticketingProvider => 'Poskytovatel ticketingu';
 
   @override
@@ -6866,9 +6802,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Agenti';
-
-  @override
-  String get sidebarGroupWorkspace => 'Pracovní prostor';
 
   @override
   String get notificationsTitle => 'Oznámení';
@@ -7533,12 +7466,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get preview => 'Náhled';
-
-  @override
-  String get imageDiffBefore => 'Předtím';
-
-  @override
-  String get imageDiffAfter => 'Potom';
 
   @override
   String get imageDiffModeTwoUp => 'Vedle sebe';
@@ -8562,21 +8489,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Rozpočet vyčerpán';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Běh $run z $max · $cost z $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Běh $run · $cost z $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Termín $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Pozastavit cíl';
 
   @override
@@ -8764,9 +8676,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Nová karta';
-
-  @override
-  String get ideReviewCode => 'Zkontrolovat kód';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9168,6 +9077,129 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Zatím žádné složky';
+
+  @override
+  String get spaceFolderPin => 'Připnout složku';
+
+  @override
+  String get spaceFolderUnpin => 'Odepnout složku';
+
+  @override
+  String get spaceFolderCustomize => 'Upravit…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Upravit složku';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Ikona';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Monogram';
+
+  @override
+  String get spaceFolderEmojiHint => 'Zadejte nebo vložte emoji';
+
+  @override
+  String get spaceFolderMonogramHint => 'Jedno až tři písmena';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Odebrat ikonu';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Žádné ikony nenalezeny';
+
+  @override
+  String get spaceFolderColor => 'Barva';
+
+  @override
+  String get spaceFolderColorNeutral => 'Výchozí';
+
+  @override
+  String get spaceFolderColorRed => 'Červená';
+
+  @override
+  String get spaceFolderColorOrange => 'Oranžová';
+
+  @override
+  String get spaceFolderColorAmber => 'Jantarová';
+
+  @override
+  String get spaceFolderColorGreen => 'Zelená';
+
+  @override
+  String get spaceFolderColorTeal => 'Modrozelená';
+
+  @override
+  String get spaceFolderColorBlue => 'Modrá';
+
+  @override
+  String get spaceFolderColorPurple => 'Fialová';
+
+  @override
+  String get spaceFolderColorPink => 'Růžová';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Připnuto';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Sdíleno';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'Sdílet „$name“';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Soukromé, dokud ji nesdílíte. Lidé, se kterými ji sdílíte, mohou otevřít prostory uvnitř, pokud jim to dovoluje přístup k repozitářům.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Všichni v tomto pracovním prostoru vidí tuto složku';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Přidat osobu';
+
+  @override
+  String get spaceFolderShareRole => 'Role';
+
+  @override
+  String get sidebarMoveUp => 'Posunout nahoru';
+
+  @override
+  String get sidebarMoveDown => 'Posunout dolů';
+
+  @override
+  String get spaceSortTooltip => 'Řadit prostory';
+
+  @override
+  String get spaceSortSection => 'Řadit podle';
+
+  @override
+  String get spaceSortLastUserMessage => 'Poslední zpráva uživatele';
+
+  @override
+  String get spaceSortCreatedAt => 'Vytvořeno';
+
+  @override
+  String get spaceSortManual => 'Ručně';
+
+  @override
+  String get spaceFolderDenied => 'Tuto složku nemůžete změnit.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Vyjmout ji může jen ten, kdo může tuto složku upravovat nebo prostor sdílet.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Přesunutím tohoto prostoru by se změnilo, kdo ho může číst. To může udělat jen ten, kdo prostor může sdílet.';
+
+  @override
+  String get spaceFolderActionFailed => 'Složku se nepodařilo aktualizovat.';
 
   @override
   String get ideSourceControl => 'Správa zdrojového kódu';
@@ -9720,10 +9752,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Profil';
-
-  @override
-  String get profileSectionDescription =>
-      'Jak vás vidí tým a autorství git commitů v tomto workspace. Prázdná pole zdědí jméno a e-mail účtu.';
 
   @override
   String get displayNameLabel => 'Zobrazované jméno';
@@ -10792,11 +10820,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sourceControl => 'Správa zdrojového kódu';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Opravit: $location';
-  }
-
-  @override
   String get openInEditor => 'Otevřít v editoru';
 
   @override
@@ -10847,9 +10870,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get treeLabel => 'Strom';
-
-  @override
-  String get toggleFileTree => 'Zobrazit nebo skrýt strom souborů';
 
   @override
   String get diffViewSettings => 'Nastavení zobrazení diffu';
@@ -12375,9 +12395,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Install app → zkopírujte OAuth token uživatelského bota.';
 
   @override
-  String get aboutTitle => 'O aplikaci';
-
-  @override
   String get aboutAppVersion => 'Verze aplikace';
 
   @override
@@ -12781,10 +12798,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed =>
-      'Tento server se pro jednotné přihlášení nepodařilo dosáhnout';
-
-  @override
   String get ssoOpensBrowser => 'Otevře prohlížeč k dokončení přihlášení';
 
   @override
@@ -12901,12 +12914,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'Opravit $count zjištění';
+    return 'Poslat $count zjištění agentovi';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'Opravit $count vybraných';
+    return 'Poslat $count vybraných agentovi';
   }
 
   @override
@@ -12933,19 +12946,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get selectAgents => 'Vybrat agenty';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count agentů',
-      many: '$count agentů',
-      few: '$count agenti',
-      one: '1 agent',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Nová konverzace';
@@ -13004,11 +13004,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Poslední odpověď $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Přihlásit se přes $provider';
   }
 
   @override
@@ -13319,10 +13314,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get ssoRoleMapEmpty =>
       'Žádná mapování — všichni dostanou výchozí roli.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Odchylka hodin, IdP-iniciované přihlášení, politika podpisů';
 
   @override
   String get ssoClockSkewShortLabel => 'Odchylka hodin';
@@ -14127,9 +14118,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get spaceActions => 'Akce prostoru';
-
-  @override
-  String get conversationActions => 'Akce konverzace';
 
   @override
   String get editSpaceRepos => 'Upravit repozitáře';
@@ -15092,9 +15080,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get stackPublish => 'Publikovat sadu';
 
   @override
-  String get stackCurrentPart => 'Aktuální';
-
-  @override
   String get stackSwitchDirty =>
       'Před přepnutím částí změny zapište nebo zahoďte';
 
@@ -15106,9 +15091,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get stackPublished => 'Sada byla publikována jako koncepty';
-
-  @override
-  String get stackOpenPullRequest => 'Otevřít pull request';
 
   @override
   String get stackSection => 'Sada';
@@ -15555,12 +15537,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'Vypnout vyhodnocování aktualizací';
-
-  @override
-  String get skillEvalEnableUpdates => 'Zapnout vyhodnocování aktualizací';
-
-  @override
   String get skillEvalExport => 'Kopírovat JSON se skrytými údaji';
 
   @override
@@ -15990,16 +15966,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'Některé kontroly na serveru selhávají';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Koncové body: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Služby: $names';
-  }
 
   @override
   String get environmentCopied => 'Zkopírováno';
@@ -16931,9 +16897,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Ukončit Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20910,9 +20873,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get raiseCapConfirm => 'Zvýšit limit';
 
   @override
-  String get goalsBackToList => 'Všechny cíle';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Sleduje $agent';
   }
@@ -21063,28 +21023,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Tento cíl neexistuje, nebo je v prostoru, který nemůžete otevřít.';
-
-  @override
-  String get goalsTitle => 'Cíle';
-
-  @override
-  String get goalsSubtitle =>
-      'Práce, na které agent vytrvale pracuje, dokud není splněno, co znamená hotovo.';
-
-  @override
-  String get goalsEmpty => 'Zatím žádné cíle';
-
-  @override
-  String get goalsEmptyHint => 'Spusťte jeden pomocí /goal v konverzaci.';
-
-  @override
-  String get goalsGroupReview => 'Čeká na kontrolu';
-
-  @override
-  String get goalsGroupOpen => 'Otevřené';
-
-  @override
-  String get goalsGroupEnded => 'Ukončené';
 
   @override
   String get scheduleStatusActive => 'Aktivní';
@@ -21473,9 +21411,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get scheduleSectionHistory => 'Nedávná probuzení a běhy';
 
   @override
-  String get scheduleNoRuns => 'Zatím žádné běhy.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21766,9 +21701,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Cíl';
-
-  @override
-  String get improvementRecordCrumb => 'Návrh';
 
   @override
   String get goalNodeNeedsAgent => 'Vyberte agenta, který cíl sleduje.';
@@ -22313,15 +22245,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentsPinned => 'Připnuté';
 
   @override
-  String get documentsKindText => 'Text';
-
-  @override
-  String get documentsKindCanvas => 'Plátno';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22351,9 +22274,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22369,7 +22289,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentShare => 'Sdílet';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Sdílet…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22850,9 +22770,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -23053,4 +22970,151 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Odpovědět';
+
+  @override
+  String get settingsUserGeneral => 'Obecné';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Vaše zprávy a to, kde se otevírají odkazy z venku aplikace Control Center.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Funkce, které si můžete vyzkoušet dřív, než budou hotové. U každé je uvedeno, co se stane s vaší prací, když je vypnutá.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Teď není co zkoušet';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Funkce, která se ještě testuje, se tady objeví se svým vlastním přepínačem. Vše v této verzi je už pro všechny zapnuté.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alfa';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Údržba';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Diagnostika a soukromí, zálohy a sestavení, na kterém tento server běží.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count změněno';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults =>
+      'Obnovit výchozí nastavení zařízení';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Obnovit výchozí nastavení zařízení?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'Obnovit výchozí';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Všechna nastavení tady už mají výchozí hodnotu.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandboxing se znovu zapne s automaticky zvoleným backendem, počítač zůstane vzhůru, dokud běží agenti, a logování se vypne. Hlášení pádů a sdílení rozdílů zůstanou tak, jak jste je nastavili. Mění se jen toto zařízení.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Ikona v systémové liště se znovu zobrazí, zavření okna nechá aplikaci běžet a spuštění při přihlášení otevře okno. Nemění se, zda se aplikace při přihlášení spouští. Mění se jen toto zařízení.';
+
+  @override
+  String get settingsDesktopAppOnly => 'Dostupné v desktopové aplikaci.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Nainstalujte na tento počítač libmpv a restartujte aplikaci, abyste mohli vybrat, kam se bude přehrávat zvuk.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Prohlížeč běží ve verzi, kterou nabízí tento web, takže se aktualizace doručí, až se aktualizuje web.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Blokování obsahu funguje ve vestavěné čtečce desktopové aplikace.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Zapněte blokování reklam a sledovačů, abyste mohli používat seznamy filtrů.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Zapněte blokování reklam a sledovačů, abyste mohli vybrat důvěryhodné weby.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Zapněte oznámení, abyste mohli vybrat zvuk.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Zapněte oznámení, abyste mohli nastavit, kdy se budou doručovat.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Zapněte oznámení, abyste mohli vybrat, které události vás upozorní.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted z $total ztlumeno';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Hodiny';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Začátek a konec ve 24hodinovém formátu.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Členy může pozvat jen správce pracovního prostoru.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Pro nastavení střídání přidejte druhý účet.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count z $total zapnuto';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Zapněte sandboxing, abyste mohli vybrat backend.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request připraven k revizi';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Dva agenti dokončili své změny a všechny kontroly prošly.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Čeká se na jednoho recenzenta';
+
+  @override
+  String get settingsSearchHint => 'Hledat v nastavení';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Žádné nastavení neodpovídá „$query“.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Vymazat hledání';
 }

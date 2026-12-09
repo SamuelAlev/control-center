@@ -107,21 +107,23 @@ void main() {
       expect(await ftsTables(codeIndex), {'code_symbols_fts'});
     });
 
-    test('the workspace-half DAOs are accessible', () {
+    test('the workspace-half DAOs are accessible', () async {
       final db = createTestDatabase();
       expect(db.repoDao, isNotNull);
       expect(db.agentDao, isNotNull);
       expect(db.pullRequestDao, isNotNull);
       expect(db.reviewDao, isNotNull);
-      expect(db.cacheDao, isNotNull);
       expect(db.messagingDao, isNotNull);
-      db.close();
+      final cacheDb = createTestCacheDatabase();
+      expect(cacheDb.cacheDao, isNotNull);
+      await cacheDb.close();
+      await db.close();
     });
 
-    test('the workspace file knows which workspace it is', () {
+    test('the workspace file knows which workspace it is', () async {
       final db = createTestDatabase(workspaceId: 'ws-42');
       expect(db.workspaceId, 'ws-42');
-      db.close();
+      await db.close();
     });
 
     test('all tables are defined', () {
@@ -167,14 +169,6 @@ void main() {
       final db = createTestDatabase();
       final prs = await db.pullRequestDao.watchByWorkspace('nonexistent').first;
       expect(prs, isEmpty);
-      await db.close();
-    });
-
-    test('reviewDao upsertDraft and getDraft', () async {
-      final db = createTestDatabase();
-      await db.reviewDao.upsertDraft('acme', 'repo', 42, 'LGTM');
-      final draft = await db.reviewDao.getDraft('acme', 'repo', 42);
-      expect(draft, 'LGTM');
       await db.close();
     });
 

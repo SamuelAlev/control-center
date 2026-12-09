@@ -2,10 +2,10 @@
 title: Phím tắt
 description: Toàn bộ sổ đăng ký phím tắt, theo phạm vi, kèm điều kiện để mỗi phím tắt kích hoạt.
 slug: vi-VN/so-tay/tham-chieu/phim-tat
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Các phím tắt đến từ một sổ đăng ký `const`, `KeybindingRegistry` trong `lib/core/constants/keybindings.dart`. Sổ này chứa **49 bindings**. Hộp thoại **Phím tắt** (nhấn `?` hoặc mở từ menu Trợ giúp) hiển thị các phím tắt toàn cục và các phím tắt của màn hình hiện tại. Đây là **tham chiếu chỉ đọc**: không có giao diện gán lại phím và không có tệp phím tắt của người dùng.
+Các phím tắt đến từ một sổ đăng ký `const`, `KeybindingRegistry` trong `lib/core/constants/keybindings.dart`. Sổ này chứa **50 bindings**. Hộp thoại **Phím tắt** (nhấn `?` hoặc mở từ menu Trợ giúp) hiển thị các phím tắt toàn cục và các phím tắt của màn hình hiện tại. Đây là **tham chiếu chỉ đọc**: không có giao diện gán lại phím và không có tệp phím tắt của người dùng.
 
 `Cmd` dưới đây là phím bổ trợ lệnh chính — ⌘ trên macOS, Ctrl trên Windows và Linux. Một binding chỉ kích hoạt khi lệnh của nó có handler đã đăng ký trên màn hình hiện tại và mệnh đề `when` của nó đúng; `!textInputFocus` nghĩa là phím được chuyển tiếp cho một ô nhập văn bản đang có focus.
 
@@ -103,12 +103,13 @@ Phạm vi `/workspaces`, chỉ hoạt động trên chính trình chọn.
 
 `Enter` yêu cầu không có ô nhập văn bản nào đang focus.
 
-## Cài đặt (5)
+## Cài đặt (6)
 
 | Phím tắt       | Hành động                 | Màn hình                              |
 | -------------- | ------------------------- | ------------------------------------- |
 | `J`            | Trang cài đặt tiếp theo   | Mọi tuyến `/settings`, không đang gõ  |
 | `K`            | Trang cài đặt trước       | Mọi tuyến `/settings`, không đang gõ  |
+| `/`            | Tìm kiếm cài đặt       | Mọi tuyến `/settings`, không đang gõ |
 | `Cmd/Ctrl + N` | Agent mới                 | Cài đặt → Không gian làm việc → Agent |
 | `Cmd/Ctrl + N` | Thêm kho lưu trữ          | Cài đặt → Không gian làm việc → Kho lưu trữ |
 | `R`            | Quét lại adapter          | Cài đặt → Máy chủ → Nhà cung cấp mô hình |

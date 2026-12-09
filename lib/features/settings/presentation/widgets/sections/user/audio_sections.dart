@@ -27,26 +27,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// local storage despite living on a You page — the You group is where the
 /// audio settings are filed, not a claim that the selections roam.
 ///
-/// The output row is desktop-only by construction — the web player cannot
-/// choose an output device (the browser routes audio), so it does not render
-/// there at all rather than showing a picker that silently does nothing.
-class AudioDevicesSection extends ConsumerWidget {
+/// The output row is desktop-only by construction: the web player cannot
+/// choose an output device (the browser routes audio). There it stays in the
+/// card, disabled, and says so.
+class AudioDevicesSection extends StatelessWidget {
   /// Creates an [AudioDevicesSection].
   const AudioDevicesSection({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SectionCard(
       label: l10n.audioDevicesSection,
-      child: Column(
-        children: [
-          const AudioInputRow(),
-          if (AudioOutputRow.isAvailable(ref)) ...[
-            const SizedBox(height: 8),
-            const AudioOutputRow(),
-          ],
-        ],
+      child: const Column(
+        children: [AudioInputRow(), SizedBox(height: 8), AudioOutputRow()],
       ),
     );
   }

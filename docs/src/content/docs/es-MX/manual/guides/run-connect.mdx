@@ -2,7 +2,7 @@
 title: Ejecutar un servidor Connect
 description: Ejecuta tu propio Control Center Connect a partir de la imagen de Docker cc-connect, o móntalo dentro de cc_server, para que tus servidores inicien la sesión de las personas con apps de proveedor que registras tú.
 slug: es-MX/manual/guias/ejecutar-servidor-connect
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect ejecuta los inicios de sesión de proveedores (GitHub,
@@ -228,7 +228,7 @@ secretos marcados como **doble** también aceptan `NAME_PREVIOUS` (o
 | `CONNECT_REDIS_URL`                                       |                            | Secreto. `redis://` o `rediss://`. Redis 6.2 o posterior con `maxmemory-policy noeviction`, ambos comprobados al arrancar                                                                          |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | Paquete de CA para `rediss://`                                                                             |
 | `CONNECT_BINDINGS`                                        | `file`                     | Dónde viven las vinculaciones de equipos de Slack: `file` o `firestore`                                    |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` en la imagen) | Contiene `bindings.json`. Lo bloquea un solo Connect: un segundo en el mismo directorio no arranca                                                                                |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` en la imagen) | Contiene `bindings.json` y `sightings.txt`. Lo bloquea un solo Connect: un segundo en el mismo directorio no arranca |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | base de datos `(default)`  | Para `CONNECT_BINDINGS=firestore`. Connect no arranca cuando Firestore no responde                                                                          |
 
 ### Configuración, registros y límites
@@ -239,8 +239,11 @@ secretos marcados como **doble** también aceptan `NAME_PREVIOUS` (o
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                        | Claves con las que se debe verificar la configuración firmada                                       |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                    | La época de la configuración que genera un Connect autoalojado                                      |
 | `CONNECT_LOG_HMAC_KEY`                  | aleatoria por proceso  | Secreto. Defínela para que las etiquetas que sustituyen a los id de instalación sean estables entre reinicios e instancias |
-| `CONNECT_SENTRY_DSN` |  | Secreto. Un DSN https de Sentry al que se informan las líneas de error: el tipo de error, los marcos de pila, la ruta y el id de solicitud, nunca un mensaje, cuerpo ni encabezado |
+| `CONNECT_SENTRY_DSN` |  | Secreto. Un DSN https de Sentry al que se informan las líneas de error y las señales de seguridad: el tipo de error, los marcos de pila, la ruta y el id de solicitud, nunca un mensaje, cuerpo ni encabezado |
 | `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | El entorno de Sentry |
+| `CONNECT_LOG_PUSH_URL` | | Una dirección `https` a la que también se envía cada línea de registro, por lotes. `http` sin cifrar solo en loopback o en un equipo `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secreto. El encabezado `Authorization` que se envía con cada lote, como `Basic …` o `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` envía un arreglo por lote; `ndjson`, una línea por cada línea de registro |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                      | Las devuelve `/v1/version`                                                                          |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`                  | Solicitudes por instalación                                                                          |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`                  | Solicitudes por dirección (una dirección IPv6 cuenta por /64)                                                                            |
@@ -267,7 +270,7 @@ Una llamada que supera un límite recibe la respuesta `rate_limited`. Los servid
 ## Ejecutar más de una instancia
 
 Una instancia con `CONNECT_STATE=memory` basta para la mayoría de las
-organizaciones. Varias instancias detrás de una misma dirección necesitan `CONNECT_STATE=redis` y `CONNECT_BINDINGS=firestore`, para que un inicio de sesión empezado en una instancia pueda terminar en otra y todas las instancias vean las mismas vinculaciones de Slack y los mismos ids de instalación retirados. Un `CONNECT_DATA_DIR` compartido no funciona: el primer Connect lo bloquea. Los límites por instalación, por dirección y de solicitudes de la instancia son por instancia; los límites de inicios de sesión, tokens de GitHub, tokens de bot, búsquedas de GIF por dirección, retiros y equipos de Slack se comparten a través del almacén de estado.
+organizaciones. Varias instancias detrás de una misma dirección necesitan `CONNECT_STATE=redis` y `CONNECT_BINDINGS=firestore`, para que un inicio de sesión empezado en una instancia pueda terminar en otra y todas las instancias vean las mismas vinculaciones de Slack, los mismos ids de instalación retirados y los primeros inicios de sesión de cada servidor. Un `CONNECT_DATA_DIR` compartido no funciona: el primer Connect lo bloquea. Los límites por instalación, por dirección y de solicitudes de la instancia son por instancia; los límites de inicios de sesión, tokens de GitHub, tokens de bot, búsquedas de GIF por dirección, retiros y equipos de Slack se comparten a través del almacén de estado.
 
 ## Rotar un secreto de proveedor
 
@@ -300,6 +303,20 @@ ve «Connect bloqueó el ID de instalación de este servidor. Contacta con quien
 de sesión a través de Connect en ese servidor se detienen.
 
 Un servidor también retira su propio id de instalación antiguo cuando su propietario rota la clave. Demuestra que el id es suyo con un sello de credencial que este Connect creó para él, así que solo un servidor que haya iniciado sesión a alguien puede retirar un id. Connect conserva los ids retirados para siempre, así que la clave antigua y cada sello hecho con ella dejan de funcionar, y libera los equipos de Slack vinculados al id antiguo. Los tokens ya entregados caducan por sí solos: en 8 horas como máximo los de una persona, y en 1 hora los de un bot. Connect guarda como máximo 100 000 ids retirados; más allá de eso, una rotación se rechaza y el registro lo indica a nivel de error.
+
+## Recibir avisos de ataques
+
+Una sola solicitud rechazada significa poco, así que Connect cuenta los rechazos por tipo. Cuando un mismo tipo se repite, escribe una línea `security.refusals` a nivel de error. Un servidor bloqueado o retirado que sigue llamando cuenta de inmediato, y también un inicio de sesión inutilizado por códigos de confirmación incorrectos. Las firmas incorrectas, las solicitudes reenviadas y los límites agotados cuentan tras una ráfaga.
+
+Connect también revisa cada inicio de sesión completado:
+
+- `security.install_first_seen`, una advertencia: un servidor completó por primera vez el inicio de sesión de alguien
+- `security.account_new_install`, un error: una cuenta que ya había completado un inicio de sesión en un servidor lo completó en otro. Así se ve una persona a la que engañaron para aprobar el servidor de un desconocido, y también una persona con dos servidores
+
+Para distinguir lo nuevo de lo conocido, Connect guarda hashes de los id de instalación y de los id de cuenta en `sightings.txt`, nunca los id en sí.
+
+1. Define `CONNECT_SENTRY_DSN` y agrega en Sentry una regla de alerta para las incidencias nuevas. Sentry recibe qué ocurrió y con qué frecuencia, nunca el servidor, la dirección ni la cuenta
+2. Define `CONNECT_LOG_PUSH_URL` para guardar cada línea de registro en un almacén de registros propio, para que después puedas averiguar quién estuvo detrás. Guarda ese almacén fuera de la cuenta que aloja Connect
 
 ## Solución de problemas
 

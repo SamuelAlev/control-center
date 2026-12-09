@@ -100,7 +100,7 @@ void main() {
       );
       addTearDown(container.dispose);
       container.listen(agentsProvider, (_, _) {});
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       final agents = container.read(agentsProvider).value;
       expect(agents, isEmpty);
     });
@@ -119,7 +119,7 @@ void main() {
       );
       addTearDown(container.dispose);
       container.listen(agentsProvider, (_, _) {});
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       final agents = container.read(agentsProvider).value;
       expect(agents?.length, 2);
       expect(agents?[0].name, 'alpha');
@@ -145,7 +145,7 @@ void main() {
       );
       addTearDown(container.dispose);
       container.listen(agentsProvider, (_, _) {});
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       final agents = container.read(agentsProvider).value;
       expect(agents?.length, 1);
       expect(agents?.first.name, 'reviewer');

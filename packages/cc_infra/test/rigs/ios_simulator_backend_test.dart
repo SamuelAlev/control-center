@@ -126,7 +126,10 @@ void main() {
       }) async {
         if (args.contains('list')) {
           return result(
-            stdout: jsonEncode({'runtimes': [], 'devicetypes': []}),
+            stdout: jsonEncode({
+              'runtimes': <Object?>[],
+              'devicetypes': <Object?>[],
+            }),
           );
         }
         return result(

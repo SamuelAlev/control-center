@@ -19,7 +19,10 @@ abstract interface class GuardDecisionRepository {
   });
 
   /// Streams the most recent decisions, newest first.
-  Stream<List<GuardDecision>> watchRecent(String workspaceId, {int limit = 100});
+  Stream<List<GuardDecision>> watchRecent(
+    String workspaceId, {
+    int limit = 100,
+  });
 
   /// Walks the chain from [fromSeq] and re-derives every hash.
   ///
@@ -32,18 +35,5 @@ abstract interface class GuardDecisionRepository {
     String workspaceId,
     int fromSeq, {
     int limit = 500,
-  });
-
-  /// Export-then-truncate: drops every row at or below [uptoSeq] and writes a
-  /// checkpoint carrying the removed segment's terminal hash, so the surviving
-  /// chain still verifies back to genesis.
-  ///
-  /// The audit table is deliberately exempt from age-based retention — a hash
-  /// chain cannot be pruned from the middle — so this is the ONLY sanctioned
-  /// way to shrink it.
-  Future<void> truncateWithCheckpoint(
-    String workspaceId, {
-    required int uptoSeq,
-    required DateTime at,
   });
 }

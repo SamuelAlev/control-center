@@ -1,12 +1,10 @@
 import 'package:cc_persistence/database/tables/budget_policy_table.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
-import 'package:cc_persistence/database/tables/runtime_profiles_table.dart';
 import 'package:drift/drift.dart';
 
 @TableIndex(name: 'uq_agents_name', columns: {#name}, unique: true)
 @TableIndex(name: 'idx_agents_reports_to', columns: {#reportsTo})
 @TableIndex(name: 'idx_agents_budget_policy', columns: {#budgetPolicyId})
-@TableIndex(name: 'idx_agents_runtime_profile', columns: {#runtimeProfileId})
 /// Drift table definition for agents.
 class AgentsTable extends Table {
   /// Unique agent identifier.
@@ -91,15 +89,6 @@ class AgentsTable extends Table {
   /// NULL` leaves when the policy is deleted.
   TextColumn get budgetPolicyId => text().nullable().references(
     BudgetPolicyTable,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-
-  /// Custom runtime profile backing this agent, if any. Null means the
-  /// adapter's default launch configuration applies, which is what `SET
-  /// NULL` leaves when the profile is deleted.
-  TextColumn get runtimeProfileId => text().nullable().references(
-    RuntimeProfilesTable,
     #id,
     onDelete: KeyAction.setNull,
   )();

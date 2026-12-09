@@ -193,7 +193,7 @@ List<RepoOp> buildCodeModeOps({
           stored = overrides;
           await settingsStore.set(
             workspaceId,
-            key,
+            kCodeModeLimitsSettingKey,
             overrides == null ? null : jsonEncode(overrides),
           );
         default:

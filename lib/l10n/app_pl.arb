@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Połącz konto Google, aby synchronizować wydarzenia do tej przestrzeni. Te kalendarze są tutaj twoje.",
   "calendarSyncNow": "Synchronizuj teraz",
   "calendarNoWorkspace": "Wybierz obszar roboczy, aby wyświetlić jego kalendarz",
-  "calendarConnectError": "Nie udało się połączyć z Kalendarzem Google",
   "notificationMeetingStartsSoon": "Spotkanie wkrótce się rozpocznie",
   "notifyMeetingStartsSoon": "Gdy spotkanie z kalendarza ma się wkrótce rozpocząć",
   "notificationCalendarAuthExpiredTitle": "Kalendarz rozłączony",
@@ -747,7 +746,6 @@
   },
   "summary": "Podsumowanie",
   "kbMove": "przenoszenie",
-  "kbTabs": "karty",
   "kbSearch": "wyszukiwanie",
   "kbViewed": "wyświetlone",
   "kbCollapse": "zwijanie",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Poprzednia strona",
   "activityNextPage": "Następna strona",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Wyczyść filtr",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Dodaj obszar roboczy…",
   "added": "Dodano",
   "addingEllipsis": "Dodawanie…",
-  "advancedLabel": "Zaawansowane",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{{count} rozmowa} few{{count} rozmowy} many{{count} rozmów} other{{count} rozmowy}}",
   "agentCount": "{count, plural, one{{count} agent} few{{count} agenci} many{{count} agentów} other{{count} agenta}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Wejście audio",
   "audioOutput": "Wyjście audio",
   "authenticationToken": "Token uwierzytelniający",
-  "authoredByLabel": "Autor: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Auto (zalecane)",
   "available": "Dostępne",
-  "awaitingYourReview": "Czeka na Twoją recenzję",
   "back": "Wstecz",
   "backLabel": "Wstecz",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Utwórz lub wybierz obszar roboczy przed dodaniem repozytoriów.",
   "createPullRequest": "Utwórz pull request",
   "createdByMe": "Utworzone przeze mnie",
-  "createdLabel": "Utworzono: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Bieżący uczestnicy",
   "customSystemPrompt": "Niestandardowy prompt systemowy dla tego agenta...",
   "daysAgo": "{count, plural, one{{count} dzień temu} few{{count} dni temu} many{{count} dni temu} other{{count} dnia temu}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Niepowodzenie",
-  "failedToDispatch": "Nie udało się wysłać: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Nie udało się wczytać",
   "failedToLoadAgents": "Nie udało się wczytać agentów: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Neutralny",
   "newCommitsPushed": "Wypchnięto nowe commity — kliknij, aby ponownie wczytać diffa",
-  "newFact": "Nowy fakt",
-  "newPolicy": "Nowa polityka",
   "newsfeed": "Newsfeed",
   "newsfeedLabel": "Newsfeed",
   "newsfeedSettingsDescription": "Zarządzaj subskrybowanymi kanałami i preferencjami czytnika.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Zażądaj zmian",
   "requested": "Zażądano",
   "requestedChanges": "Zażądane zmiany",
-  "requiredRoleLabel": "Wymagana rola: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Wymagana rola (opcjonalnie)",
   "requirements": "Wymagania",
   "reset": "Resetuj",
@@ -2782,15 +2739,6 @@
   "send": "Wyślij",
   "sendFirstMessage": "Wyślij pierwszą wiadomość",
   "sendMessage": "Wyślij wiadomość",
-  "sentFindingsToAgent": "Sent {count} finding(s) to agent.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Ustaw właściciela i nazwę repozytorium GitHub dla {name}. Służy do rozpoznawania odwołań do PR i zgłoszeń takich jak #123 w treści markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Język",
   "settingsLanguageDescription": "Wybierz język aplikacji.",
   "showNativeNotifications": "Pokazuj powiadomienia systemowe dla zdarzeń.",
-  "showSuperseded": "Pokaż zastąpione",
   "signedIn": "Zalogowano.",
   "signedInAs": "Zalogowano jako {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Fakty źródłowe:",
   "splitDiff": "Podzielony diff (obok siebie)",
   "startLabel": "Uruchom",
   "startOnAppLaunch": "Uruchom przy starcie aplikacji",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Zgłoszenie",
   "titleLabel": "Tytuł",
   "todayLabel": "Dzisiaj",
-  "toggleTheme": "Przełącz motyw",
   "topic": "Temat",
   "topicHint": "np. Tech Stack, Design System",
   "totalRuns": "Łącznie uruchomień",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Rozpoczęto",
   "pipelineStepFinished": "Zakończono",
   "pipelineStepDurationLabel": "Czas trwania",
-  "pipelineStepViewConversation": "Zobacz rozmowę",
   "pipelineStepError": "Błąd",
   "pipelineStepInput": "Wejście",
   "pipelineStepOutput": "Wyjście",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Przeciągnij węzeł z biblioteki, aby zacząć.",
   "pipelineWhenThisHappens": "Gdy to się zdarzy",
   "pipelineDoThis": "Zrób to",
-  "pipelineAddStep": "Dodaj krok",
   "pipelineTidyUp": "Uporządkuj układ",
   "pipelineEditorHint": "Przeciągnij kroki, aby ułożyć · przeciągnij uchwyt, aby połączyć",
   "pipelineRemoveConnection": "Usuń połączenie",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "wył.",
   "pipelineInputTypeRepo": "Repozytorium",
   "pipelineRunNoRepos": "W tym obszarze roboczym nie ma jeszcze repozytoriów.",
-  "ticketingApiKey": "Klucz API zgłoszeń",
   "ticketingProvider": "Dostawca zgłoszeń",
   "connectGitHubAndTicketing": "Połącz host kodu, aby Control Center mógł odczytywać twoje pull requesty, issues i recenzje. Opcjonalnie połącz dostawcę zgłoszeń. Dane logowania przechowuje serwer, nigdy ta maszyna.",
   "triggerEventTicketAssigned": "Przypisano zgłoszenie",
@@ -3830,7 +3772,6 @@
   "assignTo": "Przypisz do…",
   "sectionMembers": "Członkowie",
   "sectionAgents": "Agenci",
-  "sidebarGroupWorkspace": "Obszar roboczy",
   "notificationsTitle": "Powiadomienia",
   "notificationsTooltip": "Powiadomienia",
   "notificationsEmpty": "Jesteś na bieżąco",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Niepowodzenie",
   "goalRunStatusCancelled": "Anulowany",
   "goalRunStatusBudgetExhausted": "Budżet wyczerpany",
-  "goalRunProgress": "Uruchomienie {run} z {max} · {cost} z {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Uruchomienie {run} · {cost} z {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Termin {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Wstrzymaj cel",
   "goalRunResume": "Wznów cel",
   "goalRunResumeRaise": "Wznów · podnieś limit do {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Przełącz panel boczny",
   "ideNewTab": "Otwórz edytor",
   "ideNewTabMenu": "Nowa karta",
-  "ideReviewCode": "Przejrzyj kod",
   "ideReviewCodeInRepo": "Przejrzyj kod ({repo})",
   "ideRevertConfirmTitle": "Przywróć zmiany",
   "ideRevertUntracked": "Nieśledzonych plików nie można przywrócić",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Usuń folder i przestrzenie",
   "keepSpacesInFolder": "W przeciwnym razie przestrzenie pozostaną poza folderami.",
   "noSpaceFoldersYet": "Nie ma jeszcze folderów",
+  "spaceFolderPin": "Przypnij folder",
+  "spaceFolderUnpin": "Odepnij folder",
+  "spaceFolderCustomize": "Dostosuj…",
+  "spaceFolderCustomizeTitle": "Dostosuj folder",
+  "spaceFolderIconKindIcon": "Ikona",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Wpisz lub wklej emoji",
+  "spaceFolderMonogramHint": "Jedna do trzech liter",
+  "spaceFolderRemoveIcon": "Usuń ikonę",
+  "spaceFolderNoIconsMatch": "Brak pasujących ikon",
+  "spaceFolderColor": "Kolor",
+  "spaceFolderColorNeutral": "Domyślny",
+  "spaceFolderColorRed": "Czerwony",
+  "spaceFolderColorOrange": "Pomarańczowy",
+  "spaceFolderColorAmber": "Bursztynowy",
+  "spaceFolderColorGreen": "Zielony",
+  "spaceFolderColorTeal": "Turkusowy",
+  "spaceFolderColorBlue": "Niebieski",
+  "spaceFolderColorPurple": "Fioletowy",
+  "spaceFolderColorPink": "Różowy",
+  "spaceFolderPinnedTooltip": "Przypięty",
+  "spaceFolderSharedTooltip": "Udostępniony",
+  "spaceFolderShareTitle": "Udostępnij folder „{name}”",
+  "spaceFolderShareSubtitle": "Prywatny, dopóki go nie udostępnisz. Osoby, którym go udostępnisz, mogą otwierać przestrzenie w środku, o ile pozwala na to ich dostęp do repozytoriów.",
+  "spaceFolderShareWorkspaceDesc": "Wszyscy w tym obszarze roboczym widzą ten folder",
+  "spaceFolderShareAddPerson": "Dodaj osobę",
+  "spaceFolderShareRole": "Rola",
+  "sidebarMoveUp": "Przesuń w górę",
+  "sidebarMoveDown": "Przesuń w dół",
+  "spaceSortTooltip": "Sortuj przestrzenie",
+  "spaceSortSection": "Sortuj według",
+  "spaceSortLastUserMessage": "Ostatnia wiadomość użytkownika",
+  "spaceSortCreatedAt": "Utworzono",
+  "spaceSortManual": "Ręcznie",
+  "spaceFolderDenied": "Nie możesz zmienić tego folderu.",
+  "spaceFolderLocked": "Tylko osoba, która może edytować ten folder lub udostępniać przestrzeń, może ją z niego wyjąć.",
+  "spaceFolderNeedsShare": "Przeniesienie tej przestrzeni zmieniłoby, kto może ją czytać. Może to zrobić tylko osoba, która może udostępnić przestrzeń.",
+  "spaceFolderActionFailed": "Nie udało się zaktualizować folderu.",
   "ideSourceControl": "Kontrola źródła",
   "stagedChanges": "Zmiany w poczekalni",
   "changes": "Zmiany",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Nigdy nie połączone",
   "deviceAwaitingApproval": "Oczekuje na zatwierdzenie",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Jak wyglądasz dla zespołu i w autorstwie commitów git w tej przestrzeni. Puste pola dziedziczą nazwę i e-mail konta.",
   "displayNameLabel": "Nazwa wyświetlana",
   "emailLabel": "Adres e-mail",
   "gitAuthorNameLabel": "Nazwa autora w gicie",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Nie udało się utworzyć commita",
   "moreCommitActions": "Więcej działań na commitach",
   "sourceControl": "Kontrola wersji",
-  "fixFindingTitle": "Naprawa: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Otwórz w edytorze",
   "regexTesterTitle": "Przetestuj wyrażenie regularne",
   "regexTesterHint": "Wpisz przykład",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Nie udało się wypchnąć",
   "reviewFindings": "Ustalenia",
   "treeLabel": "Drzewo",
-  "toggleFileTree": "Pokaż lub ukryj drzewo plików",
   "diffViewSettings": "Ustawienia widoku diffu",
   "splitViewLabel": "Podzielony",
   "unifiedViewLabel": "Ujednolicony",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Podstawowe informacje → tokeny na poziomie aplikacji, z zakresem connections:write.",
   "chatStepInstallHint": "Zainstaluj aplikację → skopiuj token OAuth użytkownika bota.",
-  "aboutTitle": "O aplikacji",
   "aboutAppVersion": "Wersja aplikacji",
   "aboutServerVersion": "Połączony serwer",
   "aboutRpcCatalog": "Katalog RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Nie udało się dotrzeć do tego serwera w celu logowania jednokrotnego",
   "ssoOpensBrowser": "Otwiera przeglądarkę, aby dokończyć logowanie",
   "ssoWaitingForBrowser": "Czekamy, aż przeglądarka dokończy logowanie…",
   "ssoBrowserOpenFailed": "Nie udało się otworzyć przeglądarki do logowania jednokrotnego",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Napraw ustalenia ({count})",
+  "reviewArtifactFixAll": "Wyślij ustalenia do agenta ({count})",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Napraw zaznaczone ({count})",
+  "reviewArtifactFixSelected": "Wyślij zaznaczone do agenta ({count})",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Wybierz agentów",
-  "agentCountPlural": "{count, plural, one{{count} agent} few{{count} agenty} many{{count} agentów} other{{count} agenta}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Nowa rozmowa",
   "untitledConversation": "Rozmowa bez tytułu",
   "conversationTitleOptionalHint": "Opcjonalne — zostaw puste, a model tytułujący nazwie ją automatycznie",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Zaloguj się przez {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Nazwa grupy od Twojego dostawcy",
   "ssoRoleMapAdd": "Dodaj mapowanie",
   "ssoRoleMapEmpty": "Brak mapowań — każdy dostaje domyślną rolę.",
-  "ssoAdvancedSummary": "Dryf zegara, logowanie inicjowane przez IdP, polityka podpisów",
   "ssoClockSkewShortLabel": "Dryf zegara",
   "ssoClockSkewDescription": "Sekundy tolerancji na znacznikach czasu asercji. 90 pasuje większości dostawców.",
   "ssoScimGenerate": "Wygeneruj token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Zmień nazwę przestrzeni",
   "renameConversation": "Zmień nazwę rozmowy",
   "spaceActions": "Akcje przestrzeni",
-  "conversationActions": "Akcje rozmowy",
   "editSpaceRepos": "Edytuj repozytoria",
   "editSpaceReposTitle": "Repozytoria przestrzeni",
   "editSpaceReposWarning": "Dodanie repozytorium wycheckowuje je do tej przestrzeni; usunięcie kasuje jego folder.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Wysyłaj schowek tego urządzenia do dowolnego środowiska bez pytania.",
   "rigClipboardAlwaysCopyTitle": "Zawsze zezwalaj na kopiowanie ze środowisk",
   "rigClipboardAlwaysCopyDescription": "Umieszczaj zawartość schowka z dowolnego środowiska na tym urządzeniu bez pytania.",
-  "imageDiffBefore": "Przed",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Po",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Obok siebie",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Nazwa części",
   "stackPartNameHint": "np. migracja",
   "stackPublish": "Opublikuj stos",
-  "stackCurrentPart": "Bieżąca",
   "stackSwitchDirty": "Zatwierdź lub odrzuć zmiany przed przełączeniem części",
   "stackCutFailed": "Nie udało się rozpocząć następnej części",
   "stackPublishFailed": "Nie udało się opublikować stosu",
   "stackPublished": "Stos został opublikowany jako wersje robocze",
-  "stackOpenPullRequest": "Otwórz pull request",
   "stackSection": "Stos",
   "mergeConflictsButton": "Konflikty",
   "mergeConflictsFileCount": "{count, plural, =1{1 plik jest w konflikcie z {base}} few{{count} pliki są w konflikcie z {base}} many{{count} plików jest w konflikcie z {base}} other{{count} pliku jest w konflikcie z {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} powtórzeń",
   "skillEvalCoverageComplete": "Zaobserwowano wszystkie zaplanowane próby",
   "skillEvalCurrentHash": "Hash bieżącego pakietu: {hash}",
-  "skillEvalDisableUpdates": "Wyłącz oceny aktualizacji",
-  "skillEvalEnableUpdates": "Włącz oceny aktualizacji",
   "skillEvalExport": "Kopiuj JSON z usuniętymi danymi wrażliwymi",
   "skillEvalFailed": "Niepowodzenie",
   "skillEvalForced": "Wymuszone wczytanie vs brak",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Pozostało {minutes} min",
   "demoUnavailableEnvironments": "Środowiska uruchamiają prawdziwe procesy na hoście, więc demo ich nie ma.",
   "environmentChecksFailing": "Niektóre testy kończą się niepowodzeniem na serwerze",
-  "environmentCliEndpoints": "Punkty końcowe: {names}",
-  "environmentCliServices": "Usługi: {names}",
   "environmentCopied": "Skopiowano",
   "environmentCopyCommand": "Kopiuj polecenie",
   "environmentCopyUrl": "Kopiuj URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Otwórz Control Center",
   "trayMenuSettings": "Ustawienia…",
   "trayMenuQuit": "Zakończ Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Otwórz Control Center, aby wybrać obszar roboczy.",
   "trayPanelOpenApp": "Otwórz Control Center",
   "trayPanelSettings": "Ustawienia aplikacji desktopowej",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Nowy limit w dolarach",
   "raiseCapMustExceed": "Podaj kwotę wyższą niż {cap}.",
   "raiseCapConfirm": "Podnieś limit",
-  "goalsBackToList": "Wszystkie cele",
   "goalPursuedBy": "Realizuje {agent}",
   "goalOpenConversation": "Otwórz rozmowę",
   "goalStarted": "Rozpoczęto {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Oczekujące wybudzenia",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Ten cel nie istnieje albo jest w przestrzeni, której nie możesz otworzyć.",
-  "goalsTitle": "Cele",
-  "goalsSubtitle": "Praca, przy której agent trwa, aż zostanie spełnione to, co znaczy gotowe.",
-  "goalsEmpty": "Brak celów",
-  "goalsEmptyHint": "Rozpocznij jeden poleceniem /goal w rozmowie.",
-  "goalsGroupReview": "Czeka na recenzję",
-  "goalsGroupOpen": "Otwarte",
-  "goalsGroupEnded": "Zakończone",
   "scheduleStatusActive": "Aktywny",
   "scheduleStatusPaused": "Wstrzymany",
   "scheduleStatusEnded": "Zakończony",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{Zostało 1 uruchomienie} few{Zostały {runs} uruchomienia} many{Zostało {runs} uruchomień} other{Zostało {runs} uruchomień}} w łańcuchu, który kończy się {time}",
   "scheduleFactCreated": "Utworzono",
   "scheduleSectionHistory": "Ostatnie wybudzenia i uruchomienia",
-  "scheduleNoRuns": "Brak uruchomień.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Czeka na start",
   "scheduleRunRunning": "W trakcie",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "W strefie {zone}, wyżej wybranej.",
   "dispatchDigestHourRange": "Od 0 do 23",
   "goalRecordCrumb": "Cel",
-  "improvementRecordCrumb": "Propozycja",
   "goalNodeNeedsAgent": "Wybierz agenta, który realizuje cel.",
   "goalNodeNeedsObjective": "Napisz zadanie.",
   "goalNodeContractInvalid": "Kontrakt ma pole powyżej limitu; nie zostanie zapisany, dopóki tego nie poprawisz.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Przypięte",
-  "documentsKindText": "Tekst",
-  "documentsKindCanvas": "Tablica",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Udostępnij",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Udostępnij…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Przeglądający",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Sugerowana zmiana",
   "reviewFilters": "Filtry",
   "reviewClearFilters": "Wyczyść",
-  "reviewFindingReply": "Odpowiedz"
+  "reviewFindingReply": "Odpowiedz",
+  "settingsUserGeneral": "Ogólne",
+  "settingsUserGeneralDescription": "Twój kanał aktualności i miejsce, w którym otwierają się linki spoza Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Funkcje, które możesz wypróbować, zanim zostaną ukończone. Każda z nich pokazuje, co dzieje się z Twoją pracą, gdy jest wyłączona.",
+  "settingsLabsEmptyTitle": "Nie ma teraz nic do wypróbowania",
+  "settingsLabsEmptyDescription": "Funkcja, która jest jeszcze testowana, pojawi się tutaj z własnym przełącznikiem. Wszystko w tej wersji jest już włączone dla wszystkich.",
+  "settingsLabsStageAlpha": "Alfa",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Konserwacja",
+  "settingsMaintenanceDescription": "Diagnostyka i prywatność, kopie zapasowe oraz build, na którym działa ten serwer.",
+  "settingsChangedCount": "Zmienione: {count}",
+  "settingsRestoreDeviceDefaults": "Przywróć domyślne ustawienia urządzenia",
+  "settingsRestoreDeviceDefaultsTitle": "Przywrócić domyślne ustawienia urządzenia?",
+  "settingsRestoreDeviceDefaultsConfirm": "Przywróć domyślne",
+  "settingsRestoreDeviceDefaultsNothing": "Wszystkie ustawienia tutaj mają już wartości domyślne.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing włączy się ponownie z automatycznie wybranym backendem, komputer nie będzie usypiał się podczas pracy agentów, a zapisywanie logów zostanie wyłączone. Raportowanie awarii i udostępnianie diffów pozostaną takie, jak je ustawiono. Zmieni się tylko to urządzenie.",
+  "desktopRestoreDefaultsMessage": "Ikona w zasobniku systemowym znów będzie widoczna, zamknięcie okna nie zatrzyma aplikacji, a uruchomienie przy logowaniu otworzy okno. Ustawienie uruchamiania aplikacji przy logowaniu się nie zmieni. Zmieni się tylko to urządzenie.",
+  "settingsDesktopAppOnly": "Dostępne w aplikacji desktopowej.",
+  "settingsAudioOutputNeedsLibmpv": "Zainstaluj libmpv na tym komputerze i uruchom aplikację ponownie, aby wybrać, gdzie odtwarzany jest dźwięk.",
+  "settingsUpdatesComeWithSite": "Przeglądarka uruchamia wersję serwowaną przez tę stronę, więc aktualizacje pojawiają się, gdy strona zostanie zaktualizowana.",
+  "newsfeedContentBlockingDesktopOnly": "Blokowanie treści działa we wbudowanej przeglądarce aplikacji desktopowej.",
+  "newsfeedFilterListsNeedBlocking": "Włącz blokowanie reklam i trackerów, aby używać list filtrów.",
+  "newsfeedTrustedSitesNeedBlocking": "Włącz blokowanie reklam i trackerów, aby wybrać zaufane strony.",
+  "notificationsOffSoundReason": "Włącz powiadomienia, aby wybrać dźwięk.",
+  "notificationsOffScheduleReason": "Włącz powiadomienia, aby ustawić, kiedy będą docierać.",
+  "notificationsOffEventsReason": "Włącz powiadomienia, aby wybrać zdarzenia, o których mają informować.",
+  "notificationsMutedReposOfTotal": "Wyciszone: {muted} z {total}",
+  "notificationsQuietHoursWindow": "Godziny",
+  "notificationsQuietHoursWindowHint": "Początek i koniec w formacie 24-godzinnym.",
+  "settingsMembersInviteAdminOnly": "Tylko administrator przestrzeni roboczej może zapraszać członków.",
+  "accountPoolNeedsSecondAccount": "Dodaj drugie konto, aby skonfigurować rotację.",
+  "settingsCountOfTotalOn": "Włączone: {count} z {total}",
+  "settingsSandboxBackendNeedsSandboxing": "Włącz sandboxing, aby wybrać backend.",
+  "settingsPreviewSampleHeading": "Pull request gotowy do review",
+  "settingsPreviewSampleBody": "Dwa agenty zakończyły zmiany, a wszystkie sprawdzenia przeszły.",
+  "settingsPreviewSampleCaption": "Oczekiwanie na jednego recenzenta",
+  "settingsSearchHint": "Szukaj w ustawieniach",
+  "settingsSearchNoResults": "Żadne ustawienie nie pasuje do „{query}”.",
+  "settingsSearchClear": "Wyczyść wyszukiwanie"
 }

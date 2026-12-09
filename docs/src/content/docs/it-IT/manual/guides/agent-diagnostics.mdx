@@ -2,7 +2,7 @@
 title: Diagnostica un agente
 description: Esamina il registro delle esecuzioni, la sonda degli adapter, lo stato del server e la diagnostica dell'host quando un agente smette di produrre esecuzioni.
 slug: it-IT/manuale/guide/diagnostica-agente
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Questa guida mostra come scoprire perché un agente non produce esecuzioni.
@@ -58,13 +58,15 @@ Due cose da sapere quando una modifica «funziona nei test ma non nell'app»:
 
 ## 4. Controlla l'host
 
-**Impostazioni → Server → Diagnostica e privacy** (`/settings/server/diagnostics`) è la pagina a livello di host. Contiene:
+**Impostazioni → Server → Manutenzione** si apre su **Diagnostica e privacy** (`/settings/server/maintenance?section=diagnostics`), la parte a livello di host della pagina. Contiene:
 
-- **Sandbox** — l'interruttore principale, il backend rilevato e un suggerimento di installazione. Solo il backend rilevato proviene dal server; vedi l'avvertenza sotto. Non esiste un controllo di ripristino.
+- **Sandbox** — l'interruttore principale, il backend rilevato e un suggerimento di installazione. Solo il backend rilevato proviene dal server; vedi l'avvertenza sotto.
 - **Ricerca semantica** — il ciclo di vita del modello di embedding sul dispositivo: installato, in download con una percentuale, non installato o con errore di installazione. Finché non è installato, la memoria e la ricerca nel codice restano solo per parole chiave.
 - **Comportamento del sistema** — mantiene il computer attivo mentre gli agenti vengono eseguiti.
 - **Livello di registro** — alzalo prima di riprodurre un errore.
 - **Privacy** — se il contenuto grezzo dei diff può essere inoltrato al modello dell'agente e se vengono inviati i report di arresto anomalo.
+
+**Ripristina predefiniti del dispositivo**, accanto al titolo, ripristina ciò che questo dispositivo memorizza per questa parte della pagina: sandbox attivo con il backend scelto automaticamente, mantenimento della sveglia attivo, registrazione dei log disattivata. Lascia invariati i due interruttori della privacy come li hai impostati, ed è disattivato finché nulla differisce dai predefiniti.
 
 :::caution[Questa sezione descrive l'host, ma i suoi controlli sono lato client]
 Rilevamento e applicazione concordano: dove il rilevatore segnala un backend nativo, le esecuzioni degli agenti su quell'host sono davvero avvolte in esso. Ma il rilevatore è l'unica cosa attiva in questa sezione. L'interruttore principale e il selettore del backend sono preferenze memorizzate sul tuo dispositivo e il server non ne legge nessuna — l'interruttore proprio del server è `--sandbox` (`on` per impostazione predefinita, `off` per rinunciarvi).
@@ -86,7 +88,7 @@ Leggi cosa hanno stampato git o l'agente. `Control Center policy: …` significa
 
 ### La ricerca semantica non restituisce nulla di utile
 
-Controlla **Impostazioni → Server → Diagnostica e privacy → Ricerca semantica**. Finché il modello di embedding non è installato, la ricerca è solo per parole chiave. Le righe scritte prima dell'installazione del modello non vengono mai riempite a posteriori, quindi restano solo per parole chiave anche dopo.
+Controlla **Impostazioni → Server → Manutenzione → Ricerca semantica**. Finché il modello di embedding non è installato, la ricerca è solo per parole chiave. Le righe scritte prima dell'installazione del modello non vengono mai riempite a posteriori, quindi restano solo per parole chiave anche dopo.
 
 ### Il server non si avvia affatto
 

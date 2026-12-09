@@ -206,7 +206,7 @@ void main() {
     });
 
     test('flags a non-object properties', () {
-      final p = v.validateSchema({'properties': []});
+      final p = v.validateSchema({'properties': <Object?>[]});
       expect(p.single, contains('must be an object'));
     });
 

@@ -23,21 +23,30 @@ class MembersSettingsScreen extends ConsumerWidget {
     if (workspaceId == null) {
       return const SizedBox.shrink();
     }
-    final isAdmin =
-        ref.watch(myWorkspaceRoleProvider(workspaceId))?.isAdmin ?? false;
+    // Null while the identity loads: disabled then, but with no reason until
+    // the role is known.
+    final role = ref.watch(myWorkspaceRoleProvider(workspaceId));
+    final isAdmin = role?.isAdmin ?? false;
     return SettingsPage(
       title: l10n.membersNav,
       subtitle: l10n.membersSettingsDescription,
       actions: [
         // Invites are an admin surface; the server rejects the mint anyway.
-        if (isAdmin)
-          CcButton(
-            onPressed: () => showInviteMemberDialog(context, workspaceId),
+        // Everyone else sees the button disabled, with who can invite.
+        CcTooltip(
+          message: role == null || isAdmin
+              ? ''
+              : l10n.settingsMembersInviteAdminOnly,
+          child: CcButton(
+            onPressed: isAdmin
+                ? () => showInviteMemberDialog(context, workspaceId)
+                : null,
             icon: AppIcons.userPlus,
             size: CcButtonSize.sm,
             variant: CcButtonVariant.primary,
             child: Text(l10n.inviteMember),
           ),
+        ),
       ],
       sections: [MembersRosterSection(workspaceId: workspaceId)],
     );

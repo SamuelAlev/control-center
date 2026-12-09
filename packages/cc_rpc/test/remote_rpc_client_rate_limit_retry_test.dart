@@ -35,7 +35,7 @@ class _FakeChannel implements RemoteRpcChannelPort {
   @override
   Future<void> send(Map<String, dynamic> frame) async {
     sent.add(frame);
-    final id = frame['id'];
+    final Object? id = frame['id'];
     if (id == null) {
       return;
     }

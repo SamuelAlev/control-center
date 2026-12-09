@@ -1,4 +1,5 @@
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
+import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_user_prefs.dart';
 
@@ -16,8 +17,9 @@ abstract interface class DocumentRepository {
     bool includeDeleted = false,
   });
 
-  /// Lists documents in [workspaceId].
-  Future<List<Document>> listByWorkspace(
+  /// Lists the documents of [workspaceId] without their bodies, newest
+  /// updated first.
+  Future<List<DocumentHead>> listByWorkspace(
     String workspaceId, {
     bool includeDeleted = false,
     bool onlyDeleted = false,

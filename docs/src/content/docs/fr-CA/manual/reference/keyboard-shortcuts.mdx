@@ -2,10 +2,10 @@
 title: Raccourcis clavier
 description: Le registre complet des raccourcis clavier, par portée, avec les conditions dans lesquelles chaque raccourci se déclenche.
 slug: fr-CA/manuel/reference/raccourcis-clavier
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Les raccourcis proviennent d’un seul registre `const`, `KeybindingRegistry`, dans `lib/core/constants/keybindings.dart`. Il contient **49 associations**. La boîte de dialogue **Raccourcis clavier** (appuyez sur `?` ou ouvrez-la depuis le menu Aide) affiche les raccourcis globaux et ceux de l’écran courant. C’est une **référence en lecture seule** : il n’existe aucune interface de réassignation ni aucun fichier de raccourcis utilisateur.
+Les raccourcis proviennent d’un seul registre `const`, `KeybindingRegistry`, dans `lib/core/constants/keybindings.dart`. Il contient **50 associations**. La boîte de dialogue **Raccourcis clavier** (appuyez sur `?` ou ouvrez-la depuis le menu Aide) affiche les raccourcis globaux et ceux de l’écran courant. C’est une **référence en lecture seule** : il n’existe aucune interface de réassignation ni aucun fichier de raccourcis utilisateur.
 
 `Cmd` désigne ci-dessous le modificateur de commande principal — ⌘ sous macOS, Ctrl sous Windows et Linux. Une association ne se déclenche que si sa commande possède un gestionnaire enregistré sur l’écran courant et si sa clause `when` est vraie; `!textInputFocus` signifie que la touche est plutôt transmise au champ de texte ayant le focus.
 
@@ -103,12 +103,13 @@ Portée `/workspaces`, actifs uniquement dans le sélecteur lui-même.
 
 `Enter` exige l’absence de champ de texte ayant le focus.
 
-## Paramètres (5)
+## Paramètres (6)
 
 | Raccourci      | Action                          | Écran                               |
 | -------------- | ------------------------------- | ----------------------------------- |
 | `J`            | Page de paramètres suivante     | Toute route `/settings`, sans saisie |
 | `K`            | Page de paramètres précédente   | Toute route `/settings`, sans saisie |
+| `/`            | Rechercher dans les paramètres | Toute route `/settings`, sans saisie |
 | `Cmd/Ctrl + N` | Nouvel agent                    | Paramètres → Espace de travail → Agents |
 | `Cmd/Ctrl + N` | Ajouter un dépôt                | Paramètres → Espace de travail → Dépôts |
 | `R`            | Rescanner les adaptateurs       | Paramètres → Serveur → Fournisseurs de modèles |

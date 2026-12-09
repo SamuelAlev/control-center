@@ -79,7 +79,7 @@ class RemoteVoiceProfileRepository {
 
   List<VoiceProfileDto> _profiles(Map<String, dynamic> data) =>
       ((data['profiles'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((p) => VoiceProfileDto.fromJson(p.cast<String, dynamic>()))
           .toList();
 }

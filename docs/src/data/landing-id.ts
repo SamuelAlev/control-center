@@ -350,7 +350,7 @@ export const id: LandingCopy = {
     resources: "Sumber daya",
     source: "Sumber di GitHub",
     compare: "Bandingkan",
-    changelog: "Catatan perubahan",
+    blog: "Blog",
     about: "Tentang",
     contact: "Kontak",
     privacy: "Privasi",

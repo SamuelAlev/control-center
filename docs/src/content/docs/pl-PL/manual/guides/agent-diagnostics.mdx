@@ -2,7 +2,7 @@
 title: Diagnozuj agenta
 description: Przejdź przez dziennik uruchomień, sondę adaptera, status serwera i diagnostykę hosta, gdy agent przestaje tworzyć uruchomienia.
 slug: pl-PL/podrecznik/poradniki/diagnostyka-agenta
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Ten poradnik pokazuje, jak ustalić, dlaczego agent nie tworzy uruchomień.
@@ -58,13 +58,15 @@ Dwie rzeczy warte poznania, gdy zmiana „działa w testach, ale nie w aplikacji
 
 ## 4. Sprawdź host
 
-**Ustawienia → Serwer → Diagnostyka i prywatność** (`/settings/server/diagnostics`) to strona na poziomie hosta. Zawiera:
+**Ustawienia → Serwer → Konserwacja** otwiera się na **Diagnostyka i prywatność** (`/settings/server/maintenance?section=diagnostics`) to część strony na poziomie hosta. Zawiera:
 
-- **Piaskownica** — przełącznik główny, wykryty backend i wskazówkę instalacyjną. Tylko wykryty backend pochodzi z serwera; zobacz uwagę poniżej. Nie ma kontrolki resetowania.
+- **Piaskownica** — przełącznik główny, wykryty backend i wskazówkę instalacyjną. Tylko wykryty backend pochodzi z serwera; zobacz uwagę poniżej.
 - **Wyszukiwanie semantyczne** — cykl życia modelu osadzania działającego na urządzeniu: zainstalowany, pobierany z procentem postępu, niezainstalowany albo błąd instalacji. Dopóki nie zostanie zainstalowany, pamięć i wyszukiwanie kodu działają wyłącznie na słowach kluczowych.
 - **Zachowanie systemu** — nie usypiaj komputera, gdy działają agenci.
 - **Poziom logów** — podnieś go przed odtworzeniem awarii.
 - **Prywatność** — czy surowa treść diffów może być przekazywana do modelu agenta i czy wysyłane są raporty o awariach.
+
+**Przywróć domyślne ustawienia urządzenia** obok nagłówka przywraca to, co urządzenie przechowuje dla tej części strony: piaskownica włączona z automatycznie wybranym backendem, zapobieganie uśpieniu włączone, logowanie wyłączone. Pozostawia dwa przełączniki prywatności tak, jak je ustawiono, i jest wyłączone, dopóki nic nie różni się od wartości domyślnych.
 
 :::caution[Ta sekcja dotyczy hosta, a jej kontrolki są po stronie klienta]
 Wykrywanie i egzekwowanie są spójne: tam, gdzie detektor zgłasza natywny backend, uruchomienia agentów na tym hoście naprawdę są nim objęte. Ale detektor to jedyna „żywa” rzecz w tej sekcji. Przełącznik główny i wybór backendu to preferencje zapisane na Twoim urządzeniu i serwer nie odczytuje żadnej z nich — własnym przełącznikiem serwera jest `--sandbox` (`on` domyślnie, `off` aby zrezygnować).
@@ -86,7 +88,7 @@ Przeczytaj, co wypisał git lub agent. `Control Center policy: …` oznacza, że
 
 ### Wyszukiwanie semantyczne nie zwraca nic użytecznego
 
-Sprawdź **Ustawienia → Serwer → Diagnostyka i prywatność → Wyszukiwanie semantyczne**. Dopóki model osadzania nie jest zainstalowany, wyszukiwanie działa tylko na słowach kluczowych. Wiersze zapisane przed instalacją modelu nigdy nie są uzupełniane, więc nawet później pozostają dostępne wyłącznie przez słowa kluczowe.
+Sprawdź **Ustawienia → Serwer → Konserwacja → Wyszukiwanie semantyczne**. Dopóki model osadzania nie jest zainstalowany, wyszukiwanie działa tylko na słowach kluczowych. Wiersze zapisane przed instalacją modelu nigdy nie są uzupełniane, więc nawet później pozostają dostępne wyłącznie przez słowa kluczowe.
 
 ### Serwer w ogóle nie startuje
 

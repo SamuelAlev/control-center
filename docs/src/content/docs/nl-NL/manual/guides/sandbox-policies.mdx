@@ -2,12 +2,12 @@
 title: Sandboxbeleid configureren
 description: Wat een agentrun begrenst, hoe je ziet of de OS-sandbox hem omhult en hoe de actieregels bepalen wat een agent mag pushen of bereiken.
 slug: nl-NL/handleiding/gidsen/sandboxbeleid
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Of een agentrun in een sandbox draait, wordt op de server beslist, bij het
 opstarten (`--sandbox`). De schakelaar **Sandboxing inschakelen** en de kiezer
-**Backend** onder **Instellingen → Server → Diagnose en privacy** zijn voorkeuren
+**Backend** onder **Instellingen → Server → Onderhoud** zijn voorkeuren
 die op je apparaat zijn opgeslagen. De hostdetectie van de kaart **Sandboxing**
 meldt wat de serverhost kan omhullen.
 
@@ -105,7 +105,7 @@ uitgegeven, start de run zonder, en zijn notities vermelden waarom.
 Twee dingen beslissen dat, beide op de server: of de host een backend biedt en
 of `--sandbox` aan staat. Controleer ze in die volgorde.
 
-1. Ga naar **Instellingen → Server → Diagnose en privacy**
+1. Ga naar **Instellingen → Server → Onderhoud**
 2. Lees de kaart **Sandboxing**. Het gegeven **Host** is de machine waarop
    `cc_server` draait, niet de machine waarnaar je kijkt. Het veld **Backend**
    vermeldt **Native sandbox** (Seatbelt op macOS, bubblewrap op Linux en WSL2)

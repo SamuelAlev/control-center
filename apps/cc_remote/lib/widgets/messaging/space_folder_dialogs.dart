@@ -1,4 +1,5 @@
 import 'package:cc_data/cc_data.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/providers.dart';
@@ -87,7 +88,7 @@ class _FolderNameDialogState extends State<_FolderNameDialog> {
 /// A touch-sized destination picker, including the explicit unfile action.
 Future<SpaceFolderDestination?> showSpaceFolderDestinationDialog(
   BuildContext context, {
-  required List<SpaceFolder> folders,
+  required List<SpaceFolderView> folders,
   required String? currentFolderId,
 }) => showCcDialog<SpaceFolderDestination>(
   context: context,
@@ -128,14 +129,14 @@ Future<SpaceFolderDestination?> showSpaceFolderDestinationDialog(
                 size: CcButtonSize.lg,
                 fullWidth: true,
                 variant: CcButtonVariant.secondary,
-                icon: folder.id == currentFolderId
+                icon: folder.folder.id == currentFolderId
                     ? AppIcons.check
                     : AppIcons.folder,
                 onPressed: () => Navigator.pop(dialogContext, (
-                  folderId: folder.id,
+                  folderId: folder.folder.id,
                   create: false,
                 )),
-                child: Text(folder.name),
+                child: Text(folder.folder.name),
               ),
             ],
           ],
@@ -153,17 +154,17 @@ Future<SpaceFolderDestination?> showSpaceFolderDestinationDialog(
   },
 );
 
-/// Deletes a personal folder, optionally deleting its actual workspace spaces.
-/// Stale ids in the preference never authorize deletion in another workspace.
+/// Deletes a folder, optionally deleting its actual workspace spaces. Only
+/// spaces listed in this workspace are deleted, whatever the folder names.
 Future<void> deleteRemoteSpaceFolder(
   BuildContext context,
   WidgetRef ref, {
   required String workspaceId,
-  required SpaceFolder folder,
+  required SpaceFolderView folder,
 }) async {
   final actions = ref.read(spaceFolderActionsProvider(workspaceId));
   if (folder.spaceIds.isEmpty) {
-    await actions.delete(folder.id);
+    await actions.delete(folder.folder.id);
     return;
   }
   final client = ref.read(rpcClientProvider).value;
@@ -190,7 +191,7 @@ Future<void> deleteRemoteSpaceFolder(
       if (owned.remove(id)) await dispatch.deleteSpace(workspaceId, id);
     }
   }
-  await actions.delete(folder.id);
+  await actions.delete(folder.folder.id);
 }
 
 class _DeleteFolderDialog extends StatefulWidget {

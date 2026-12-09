@@ -32,46 +32,6 @@ abstract interface class ConversationSummarizerPort {
   Future<String> summarize(CompactionInput input);
 }
 
-/// Renders a span of messages into a compact, summarizer-friendly transcript:
-/// user messages verbatim, agent answer text plus a thin trail of tool actions,
-/// with reasoning and fat tool outputs dropped.
-String serializeCompactionHistory(
-  List<Message> messages,
-  String selfAgentName,
-) {
-  final buf = StringBuffer();
-  for (final m in messages) {
-    if (m.isUser) {
-      buf
-        ..writeln('# User')
-        ..writeln(m.content.trim())
-        ..writeln();
-      continue;
-    }
-    if (m.isAgentTurn) {
-      final answer = _agentAnswerText(m);
-      final actions = _toolActions(m);
-      buf.writeln('# $selfAgentName');
-      if (answer.isNotEmpty) {
-        buf.writeln(answer);
-      }
-      if (actions.isNotEmpty) {
-        buf.writeln('(actions: ${actions.join(', ')})');
-      }
-      buf.writeln();
-      continue;
-    }
-    // Other content-bearing messages (plain text, etc.).
-    if (m.content.trim().isNotEmpty && !m.isCompaction) {
-      buf
-        ..writeln('# ${m.isUser ? 'User' : selfAgentName}')
-        ..writeln(m.content.trim())
-        ..writeln();
-    }
-  }
-  return buf.toString().trim();
-}
-
 String _agentAnswerText(Message m) {
   final segments = m.transcript;
   if (segments.isEmpty) {
@@ -112,6 +72,8 @@ class StructuralConversationSummarizer implements ConversationSummarizerPort {
   /// Creates a [StructuralConversationSummarizer].
   const StructuralConversationSummarizer();
 
+  static final RegExp _whitespace = RegExp(r'\s+');
+
   @override
   Future<String> summarize(CompactionInput input) async {
     final buf = StringBuffer('## Conversation summary (compacted)\n');
@@ -147,7 +109,7 @@ class StructuralConversationSummarizer implements ConversationSummarizerPort {
   }
 
   String _oneLine(String text) {
-    final collapsed = text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final collapsed = text.trim().replaceAll(_whitespace, ' ');
     const cap = 600;
     if (collapsed.length <= cap) {
       return collapsed;

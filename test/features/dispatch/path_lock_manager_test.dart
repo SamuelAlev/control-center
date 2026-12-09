@@ -8,7 +8,6 @@ void main() {
       final handle = await m.acquire('/repo', 'task1');
       expect(handle.taskId, 'task1');
       expect(m.isHeld('/repo'), isTrue);
-      expect(m.holderOf('/repo'), 'task1');
     });
 
     test('parks a contended path and reports the holder via onWait', () async {
@@ -32,14 +31,14 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(observedHolder, 'task1');
       expect(secondAcquired, isFalse);
-      expect(m.holderOf('/repo'), 'task1');
+      expect(m.isHeld('/repo'), isTrue);
 
       // Releasing task1 hands the path to task2.
       first.release();
       final second = await pending;
       expect(secondAcquired, isTrue);
       expect(second.taskId, 'task2');
-      expect(m.holderOf('/repo'), 'task2');
+      expect(m.isHeld('/repo'), isTrue, reason: 'handed over, not freed');
     });
 
     test('frees the path entirely when no waiters remain', () async {
@@ -47,7 +46,6 @@ void main() {
       final handle = await m.acquire('/repo', 'task1');
       handle.release();
       expect(m.isHeld('/repo'), isFalse);
-      expect(m.holderOf('/repo'), isNull);
     });
 
     test('hands waiters the path in FIFO order', () async {
@@ -75,8 +73,8 @@ void main() {
       await m.acquire('/a', 'task1');
       final b = await m.acquire('/b', 'task2');
       expect(b.taskId, 'task2');
-      expect(m.holderOf('/a'), 'task1');
-      expect(m.holderOf('/b'), 'task2');
+      expect(m.isHeld('/a'), isTrue);
+      expect(m.isHeld('/b'), isTrue);
     });
   });
 }

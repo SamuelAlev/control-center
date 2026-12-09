@@ -132,7 +132,13 @@ class CodexProvider extends LlmProviderPort {
         }
         final Map<String, dynamic> json;
         try {
-          json = jsonDecode(data) as Map<String, dynamic>;
+          // Valid JSON that is not an event object is skipped like invalid
+          // JSON, not a cast error that ends the whole stream.
+          final decoded = jsonDecode(data);
+          if (decoded is! Map<String, dynamic>) {
+            continue;
+          }
+          json = decoded;
         } on FormatException {
           continue;
         }

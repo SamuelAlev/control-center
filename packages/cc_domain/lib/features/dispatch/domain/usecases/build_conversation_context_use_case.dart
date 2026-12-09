@@ -33,7 +33,7 @@ class BuildConversationContextUseCase {
   final Future<ConversationContextHistory> Function({
     required String workspaceId,
     required String spaceId,
-    String? conversationId,
+    required String conversationId,
     required int characterBudget,
   })?
   _contextHistory;
@@ -47,7 +47,9 @@ class BuildConversationContextUseCase {
   /// a space id from another workspace yields no history rather than leaking.
   /// [conversationId] scopes the history to a single conversation (stream) —
   /// an agent run in a thread or side conversation only ever sees that
-  /// stream's history. When the conversation is a THREAD (anchored to a
+  /// stream's history. It is required: a space holds several conversations,
+  /// and a history read that names none answers with another conversation's
+  /// messages. When the conversation is a THREAD (anchored to a
   /// message of a sibling conversation) and the anchor is not already in the
   /// fetched rows, one seed line is prepended; the parent stream's history is
   /// never copied.
@@ -58,7 +60,7 @@ class BuildConversationContextUseCase {
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) async => (await executeStructured(
     workspaceId: workspaceId,
     spaceId: spaceId,
@@ -80,7 +82,7 @@ class BuildConversationContextUseCase {
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) async {
     final loadHistory = _contextHistory;
     final history = loadHistory == null
@@ -102,7 +104,7 @@ class BuildConversationContextUseCase {
     // Thread seed: the anchor message is the thread's whole parent context.
     String threadSeed = '';
     final conversations = _conversationRepository;
-    if (conversationId != null && conversations != null) {
+    if (conversations != null) {
       final conv = await conversations.getById(
         workspaceId: workspaceId,
         conversationId: conversationId,
@@ -177,33 +179,48 @@ class BuildConversationContextUseCase {
         taskDescription.isNotEmpty) {
       try {
         final queryVec = await _embeddingPort.embed(taskDescription);
+        // This run's own stream only, never the space's: a side conversation
+        // that pulled semantic hits out of its siblings would be handed work
+        // it was never part of, and a thread would be copying the very
+        // history the anchor seed exists to replace.
         final embeddedRows = await _messagingRepository
-            .getMessagesWithEmbedding(workspaceId, spaceId);
+            .getConversationEmbeddings(workspaceId, conversationId);
 
         final archive = embeddedRows
             .where(
               (r) =>
-                  // Embeddings are stored per SPACE, so this read spans every
-                  // conversation in it. Narrow to this run's own stream: a
-                  // thread that pulled semantic hits out of its parent would
-                  // be copying the very history the anchor seed exists to
-                  // replace.
-                  (conversationId == null ||
-                      r.message.conversationId == conversationId) &&
-                  !verbatimIds.contains(r.message.id) &&
-                  !summaryIds.contains(r.message.id) &&
-                  !r.message.compacted,
+                  !verbatimIds.contains(r.messageId) &&
+                  !summaryIds.contains(r.messageId),
             )
             .toList();
 
-        final scored = <({Message msg, double score})>[];
+        final scored = <({String messageId, double score})>[];
         for (final r in archive) {
-          final vec = Float32List.view(r.embedding.buffer);
+          // A float view needs a 4-aligned start; bytes handed over as a
+          // view into a larger buffer are copied first.
+          final bytes = r.embedding.offsetInBytes % 4 == 0
+              ? r.embedding
+              : Uint8List.fromList(r.embedding);
+          final vec = bytes.buffer.asFloat32List(
+            bytes.offsetInBytes,
+            bytes.lengthInBytes ~/ 4,
+          );
           final score = cosineSimilarity(queryVec, vec);
-          scored.add((msg: r.message, score: score));
+          scored.add((messageId: r.messageId, score: score));
         }
         scored.sort((a, b) => b.score.compareTo(a.score));
-        semanticHits = scored.take(5).map((s) => s.msg).toList();
+        final topIds = scored.take(5).map((s) => s.messageId).toList();
+        if (topIds.isNotEmpty) {
+          final hydrated = await _messagingRepository.getMessagesByIds(
+            workspaceId,
+            topIds,
+          );
+          final byId = {for (final m in hydrated) m.id: m};
+          semanticHits = [
+            for (final id in topIds)
+              if (byId[id] case final msg? when !msg.compacted) msg,
+          ];
+        }
 
         _log(
           'semantic hits: ${semanticHits.length} from ${archive.length} archive entries',
@@ -340,9 +357,12 @@ String buildConversationContextPure({
 /// The structured form of [buildConversationContextPure]: the same rendered
 /// text, plus one entry per message/section with a stable key and provenance.
 ///
-/// Keys are `"<kind>:<message id>#<digest of the rendered line>"`: an edit
+/// Keys are `"<kind>:<message id>#<digest of the message's content>"`: an edit
 /// changes the digest (so the entry is re-delivered) while an untouched message
-/// keeps its key forever (so it is not).
+/// keeps its key forever (so it is not). The digest is of the content, never of
+/// the rendered line: the line carries a relative time ("2h ago") that changes
+/// as the message ages, and a key built from it re-delivered every message to
+/// every resumed session.
 ConversationContextParts buildConversationContextParts({
   required String spaceId,
   required String selfAgentId,
@@ -405,7 +425,7 @@ ConversationContextParts buildConversationContextParts({
       buf.writeln(line);
       entries.add(
         PromptConversationEntry(
-          key: 'semantic:${m.id}#${PromptBuilder.promptRevisionOf(line)}',
+          key: 'semantic:${m.id}#${_contentRevision(m)}',
           text: line,
           provenance: provenanceOf(m),
           runId: runIdOf(m),
@@ -445,7 +465,7 @@ ConversationContextParts buildConversationContextParts({
       buf.writeln(line);
       entries.add(
         PromptConversationEntry(
-          key: 'recent:${m.id}#${PromptBuilder.promptRevisionOf(line)}',
+          key: 'recent:${m.id}#${_contentRevision(m)}',
           text: line,
           provenance: provenanceOf(m),
           runId: runIdOf(m),
@@ -466,6 +486,10 @@ ConversationContextParts buildConversationContextParts({
     entries: entries,
   );
 }
+
+/// The revision of [m] an entry key carries: its content alone.
+String _contentRevision(Message m) =>
+    PromptBuilder.promptRevisionOf(m.content.trimRight());
 
 /// The name to put in a thread's anchor seed line.
 ///

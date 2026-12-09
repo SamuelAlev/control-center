@@ -652,7 +652,6 @@
   "calendarSettingsDescription": "Connect a Google account to sync events into this workspace. These calendars are yours here.",
   "calendarSyncNow": "Sync now",
   "calendarNoWorkspace": "Select a workspace to view its calendar",
-  "calendarConnectError": "Couldn't connect Google Calendar",
   "notificationMeetingStartsSoon": "Meeting starting soon",
   "notifyMeetingStartsSoon": "When a calendar meeting is about to start",
   "notificationCalendarAuthExpiredTitle": "Calendar disconnected",
@@ -899,7 +898,6 @@
   },
   "summary": "Summary",
   "kbMove": "move",
-  "kbTabs": "tabs",
   "kbSearch": "search",
   "kbViewed": "viewed",
   "kbCollapse": "collapse",
@@ -1122,7 +1120,6 @@
   "activityPreviousPage": "Previous page",
   "activityNextPage": "Next page",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Clear filter",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1836,7 +1833,6 @@
   "@addingEllipsis": {
     "description": "Locale string for addingEllipsis"
   },
-  "advancedLabel": "Advanced",
   "agent": "Agent",
   "@agent": {
     "description": "Agent"
@@ -2026,15 +2022,6 @@
   "@authenticationToken": {
     "description": "Authentication token"
   },
-  "authoredByLabel": "By: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "@authorsWithCount": {
     "description": "Authors filter with count",
     "placeholders": {
@@ -2047,10 +2034,6 @@
   "available": "Available",
   "@available": {
     "description": "Available"
-  },
-  "awaitingYourReview": "Awaiting your review",
-  "@awaitingYourReview": {
-    "description": "Awaiting your review"
   },
   "back": "Back",
   "@back": {
@@ -2329,15 +2312,6 @@
   "createdByMe": "Created by me",
   "@createdByMe": {
     "description": "Created by me"
-  },
-  "createdLabel": "Created: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
   },
   "currentParticipants": "Current participants",
   "@currentParticipants": {
@@ -2722,15 +2696,6 @@
   "failed": "Failed",
   "@failed": {
     "description": "Failed"
-  },
-  "failedToDispatch": "Failed to dispatch: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
   },
   "failedToLoad": "Failed to load",
   "@failedToLoad": {
@@ -3315,14 +3280,6 @@
   },
   "neutral": "Neutral",
   "newCommitsPushed": "New commits were pushed — click to reload the diff",
-  "newFact": "New fact",
-  "@newFact": {
-    "description": "Dialog title for creating a new fact"
-  },
-  "newPolicy": "New policy",
-  "@newPolicy": {
-    "description": "Dialog title for creating a new policy"
-  },
   "newsfeed": "Newsfeed",
   "newsfeedLabel": "Newsfeed",
   "@newsfeedLabel": {
@@ -3886,15 +3843,6 @@
   },
   "requested": "Requested",
   "requestedChanges": "Requested changes",
-  "requiredRoleLabel": "Required role: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Required role (optional)",
   "@requiredRoleOptional": {
     "description": "Label for required role dropdown in policy edit"
@@ -4108,15 +4056,6 @@
   "@sendMessage": {
     "description": "Send message"
   },
-  "sentFindingsToAgent": "Sent {count} finding(s) to agent.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -4143,10 +4082,6 @@
     "description": "Subtitle for the language setting row"
   },
   "showNativeNotifications": "Show system notifications for events.",
-  "showSuperseded": "Show superseded",
-  "@showSuperseded": {
-    "description": "Checkbox label to show superseded facts"
-  },
   "signedIn": "Signed in.",
   "signedInAs": "Signed in as {username}.",
   "@signedInAs": {
@@ -4478,10 +4413,6 @@
       }
     }
   },
-  "sourceFacts": "Source facts:",
-  "@sourceFacts": {
-    "description": "Label for source fact IDs in policy detail"
-  },
   "splitDiff": "Split (side-by-side) diff",
   "@splitDiff": {
     "description": "Split (side-by-side) diff"
@@ -4589,10 +4520,6 @@
     "description": "Title"
   },
   "todayLabel": "Today",
-  "toggleTheme": "Toggle theme",
-  "@toggleTheme": {
-    "description": "Toggle theme"
-  },
   "@tokenName": {
     "description": "Token field label",
     "placeholders": {
@@ -5441,10 +5368,6 @@
   "@pipelineStepDurationLabel": {
     "description": "Step detail label: run duration"
   },
-  "pipelineStepViewConversation": "View conversation",
-  "@pipelineStepViewConversation": {
-    "description": "Button opening the hidden pipeline-spawned conversation from the step detail"
-  },
   "pipelineStepError": "Error",
   "@pipelineStepError": {
     "description": "Step detail section header: error"
@@ -5814,10 +5737,6 @@
   "@pipelineDoThis": {
     "description": "Eyebrow label above the first action nodes on the pipeline editor canvas"
   },
-  "pipelineAddStep": "Add step",
-  "@pipelineAddStep": {
-    "description": "Button/tooltip that opens the quick-insert step picker on the pipeline editor canvas"
-  },
   "pipelineTidyUp": "Tidy up layout",
   "@pipelineTidyUp": {
     "description": "Tooltip for the canvas control that auto-arranges pipeline nodes"
@@ -6076,7 +5995,6 @@
   "triggerDisabledTag": "off",
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "No repositories in this workspace yet.",
-  "ticketingApiKey": "Ticketing API key",
   "ticketingProvider": "Ticketing provider",
   "connectGitHubAndTicketing": "Connect a code host so Control Center can read your pull requests, issues and reviews. Optionally connect a ticketing provider. Credentials are held by your server, never by this machine.",
   "triggerEventTicketAssigned": "Ticket assigned",
@@ -6180,7 +6098,6 @@
   "assignTo": "Assign to…",
   "sectionMembers": "Members",
   "sectionAgents": "Agents",
-  "sidebarGroupWorkspace": "Workspace",
   "notificationsTitle": "Notifications",
   "notificationsTooltip": "Notifications",
   "notificationsEmpty": "You're all caught up",
@@ -6769,14 +6686,6 @@
   "preview": "Preview",
   "@preview": {
     "description": "Preview tab label in the markdown editor"
-  },
-  "imageDiffBefore": "Before",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "After",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
   },
   "imageDiffModeTwoUp": "2-up",
   "@imageDiffModeTwoUp": {
@@ -7620,48 +7529,6 @@
   "@goalRunStatusBudgetExhausted": {
     "description": "Status chip for a goal that hit a budget wall (deadline, cost cap, or run budget)"
   },
-  "goalRunProgress": "Run {run} of {max} · {cost} of {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Run {run} · {cost} of {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Due {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Pause goal",
   "@goalRunPause": {
     "description": "Icon-button label: pause a live goal"
@@ -7798,7 +7665,6 @@
   "ideToggleSidebar": "Toggle sidebar",
   "ideNewTab": "Open editor",
   "ideNewTabMenu": "New tab",
-  "ideReviewCode": "Review code",
   "ideReviewCodeInRepo": "Review code ({repo})",
   "@ideReviewCodeInRepo": {
     "placeholders": {
@@ -8100,6 +7966,167 @@
   "noSpaceFoldersYet": "No folders yet",
   "@noSpaceFoldersYet": {
     "description": "Empty state in the space folder picker when no folders exist"
+  },
+  "spaceFolderPin": "Pin folder",
+  "@spaceFolderPin": {
+    "description": "Folder menu action that keeps this folder above the others in the person's own sidebar"
+  },
+  "spaceFolderUnpin": "Unpin folder",
+  "@spaceFolderUnpin": {
+    "description": "Folder menu action that stops keeping this folder above the others"
+  },
+  "spaceFolderCustomize": "Customize…",
+  "@spaceFolderCustomize": {
+    "description": "Folder menu action that opens the dialog for the folder's name, icon and color"
+  },
+  "spaceFolderCustomizeTitle": "Customize folder",
+  "@spaceFolderCustomizeTitle": {
+    "description": "Title of the dialog that changes a folder's name, icon and color"
+  },
+  "spaceFolderIconKindIcon": "Icon",
+  "@spaceFolderIconKindIcon": {
+    "description": "Segmented control option: the folder shows a drawn icon"
+  },
+  "spaceFolderIconKindEmoji": "Emoji",
+  "@spaceFolderIconKindEmoji": {
+    "description": "Segmented control option: the folder shows an emoji"
+  },
+  "spaceFolderIconKindMonogram": "Monogram",
+  "@spaceFolderIconKindMonogram": {
+    "description": "Segmented control option: the folder shows one or two letters"
+  },
+  "spaceFolderEmojiHint": "Type or paste an emoji",
+  "@spaceFolderEmojiHint": {
+    "description": "Placeholder of the field that takes a single emoji for a folder"
+  },
+  "spaceFolderMonogramHint": "One to three letters",
+  "@spaceFolderMonogramHint": {
+    "description": "Placeholder of the field that takes a folder's monogram"
+  },
+  "spaceFolderRemoveIcon": "Remove icon",
+  "@spaceFolderRemoveIcon": {
+    "description": "Button that takes a folder back to the plain folder icon"
+  },
+  "spaceFolderNoIconsMatch": "No icons match",
+  "@spaceFolderNoIconsMatch": {
+    "description": "Shown in the folder icon grid when the search finds nothing"
+  },
+  "spaceFolderColor": "Color",
+  "@spaceFolderColor": {
+    "description": "Screen-reader name of the row of color swatches for a folder's icon"
+  },
+  "spaceFolderColorNeutral": "Default",
+  "@spaceFolderColorNeutral": {
+    "description": "Name of the folder color that uses the ordinary text color"
+  },
+  "spaceFolderColorRed": "Red",
+  "@spaceFolderColorRed": {
+    "description": "Name of a folder color"
+  },
+  "spaceFolderColorOrange": "Orange",
+  "@spaceFolderColorOrange": {
+    "description": "Name of a folder color"
+  },
+  "spaceFolderColorAmber": "Amber",
+  "@spaceFolderColorAmber": {
+    "description": "Name of a folder color (a warm yellow)"
+  },
+  "spaceFolderColorGreen": "Green",
+  "@spaceFolderColorGreen": {
+    "description": "Name of a folder color"
+  },
+  "spaceFolderColorTeal": "Teal",
+  "@spaceFolderColorTeal": {
+    "description": "Name of a folder color (blue-green)"
+  },
+  "spaceFolderColorBlue": "Blue",
+  "@spaceFolderColorBlue": {
+    "description": "Name of a folder color"
+  },
+  "spaceFolderColorPurple": "Purple",
+  "@spaceFolderColorPurple": {
+    "description": "Name of a folder color"
+  },
+  "spaceFolderColorPink": "Pink",
+  "@spaceFolderColorPink": {
+    "description": "Name of a folder color"
+  },
+  "spaceFolderPinnedTooltip": "Pinned",
+  "@spaceFolderPinnedTooltip": {
+    "description": "Tooltip of the small pin mark on a folder the person pinned"
+  },
+  "spaceFolderSharedTooltip": "Shared",
+  "@spaceFolderSharedTooltip": {
+    "description": "Tooltip of the small people mark on a folder that other people can see"
+  },
+  "spaceFolderShareTitle": "Share \"{name}\"",
+  "@spaceFolderShareTitle": {
+    "description": "Title of the dialog that shares a sidebar folder; name is the folder's name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "spaceFolderShareSubtitle": "Private until you share it. People you share it with can open the spaces inside, as far as their repository access allows.",
+  "@spaceFolderShareSubtitle": {
+    "description": "Explains in the folder share dialog what sharing a folder gives other people"
+  },
+  "spaceFolderShareWorkspaceDesc": "Everyone in this workspace sees this folder",
+  "@spaceFolderShareWorkspaceDesc": {
+    "description": "Describes the switch that shares a folder with the whole workspace"
+  },
+  "spaceFolderShareAddPerson": "Add person",
+  "@spaceFolderShareAddPerson": {
+    "description": "Button that opens the list of workspace members to share a folder with"
+  },
+  "spaceFolderShareRole": "Role",
+  "@spaceFolderShareRole": {
+    "description": "Screen-reader name of the select that sets what someone may do with a shared folder"
+  },
+  "sidebarMoveUp": "Move up",
+  "@sidebarMoveUp": {
+    "description": "Menu action that moves a folder or a space one place up in the person's own sidebar order"
+  },
+  "sidebarMoveDown": "Move down",
+  "@sidebarMoveDown": {
+    "description": "Menu action that moves a folder or a space one place down in the person's own sidebar order"
+  },
+  "spaceSortTooltip": "Sort spaces",
+  "@spaceSortTooltip": {
+    "description": "Tooltip of the sidebar button that opens the sort menu for spaces"
+  },
+  "spaceSortSection": "Sort by",
+  "@spaceSortSection": {
+    "description": "Heading above the sort choices in the sidebar menu"
+  },
+  "spaceSortLastUserMessage": "Last user message",
+  "@spaceSortLastUserMessage": {
+    "description": "Sort choice: spaces where a person wrote most recently come first"
+  },
+  "spaceSortCreatedAt": "Created at",
+  "@spaceSortCreatedAt": {
+    "description": "Sort choice: the newest spaces come first"
+  },
+  "spaceSortManual": "Manual",
+  "@spaceSortManual": {
+    "description": "Sort choice: spaces stay in the order the person arranged by hand"
+  },
+  "spaceFolderDenied": "You can't change this folder.",
+  "@spaceFolderDenied": {
+    "description": "Error shown when the server refuses a change to a folder the person may not edit"
+  },
+  "spaceFolderLocked": "Only someone who can edit this folder, or share the space, can move it out.",
+  "@spaceFolderLocked": {
+    "description": "Error shown when the person tries to take a space out of a folder they cannot edit"
+  },
+  "spaceFolderNeedsShare": "Moving this space would change who can read it. Only someone who can share the space can do that.",
+  "@spaceFolderNeedsShare": {
+    "description": "Error shown when filing a private space would open it to the people a folder is shared with"
+  },
+  "spaceFolderActionFailed": "Couldn't update the folder.",
+  "@spaceFolderActionFailed": {
+    "description": "Generic error shown when a folder change fails"
   },
   "ideSourceControl": "Source control",
   "stagedChanges": "Staged changes",
@@ -8473,7 +8500,6 @@
   "deviceNeverSeen": "Never connected",
   "deviceAwaitingApproval": "Awaiting approval",
   "profileSectionLabel": "Profile",
-  "profileSectionDescription": "How you appear to teammates and in git commit authorship in this workspace. Empty fields inherit your account name and email.",
   "displayNameLabel": "Display name",
   "emailLabel": "Email",
   "gitAuthorNameLabel": "Git author name",
@@ -9456,14 +9482,6 @@
   "commitFailed": "Commit failed",
   "moreCommitActions": "More commit actions",
   "sourceControl": "Source control",
-  "fixFindingTitle": "Fix: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Open in editor",
   "regexTesterTitle": "Test regular expression",
   "regexTesterHint": "Type a sample",
@@ -9494,7 +9512,6 @@
   "pushFailed": "Push failed",
   "reviewFindings": "Findings",
   "treeLabel": "Tree",
-  "toggleFileTree": "Show or hide the file tree",
   "diffViewSettings": "Diff view settings",
   "splitViewLabel": "Split",
   "unifiedViewLabel": "Unified",
@@ -10891,10 +10908,6 @@
   "@chatStepInstallHint": {
     "description": "Hint for the install-the-app step"
   },
-  "aboutTitle": "About",
-  "@aboutTitle": {
-    "description": "Section heading for the About card (build identity of the app and connected server)"
-  },
   "aboutAppVersion": "App version",
   "aboutServerVersion": "Connected server",
   "aboutRpcCatalog": "RPC catalog",
@@ -11378,10 +11391,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Could not reach that server for single sign-on",
-  "@ssoProbeFailed": {
-    "description": "Locale string for ssoProbeFailed"
-  },
   "ssoOpensBrowser": "Opens your browser to finish signing in",
   "@ssoOpensBrowser": {
     "description": "Locale string for ssoOpensBrowser"
@@ -11538,18 +11547,18 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Fix {count} findings",
+  "reviewArtifactFixAll": "Send {count} findings to agent",
   "@reviewArtifactFixAll": {
-    "description": "Action that hands every open finding to an agent to fix and push",
+    "description": "Action that drafts a chat message asking an agent to fix every open finding",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "reviewArtifactFixSelected": "Fix {count} selected",
+  "reviewArtifactFixSelected": "Send {count} selected to agent",
   "@reviewArtifactFixSelected": {
-    "description": "Action that hands the ticked findings to an agent to fix and push",
+    "description": "Action that drafts a chat message asking an agent to fix the ticked findings",
     "placeholders": {
       "count": {
         "type": "int"
@@ -11606,15 +11615,6 @@
   "@selectAgents": {
     "description": "Hint for the multi-select that attaches agents to a skill"
   },
-  "agentCountPlural": "{count, plural, =1{1 agent} other{{count} agents}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "New conversation",
   "untitledConversation": "Untitled conversation",
   "conversationTitleOptionalHint": "Optional — leave empty and the title model names it automatically",
@@ -11663,15 +11663,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Sign in with {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -11907,7 +11898,6 @@
   "ssoRoleMapGroupHint": "Group name from your provider",
   "ssoRoleMapAdd": "Add mapping",
   "ssoRoleMapEmpty": "No mappings — everyone gets the default role.",
-  "ssoAdvancedSummary": "Clock skew, IdP-initiated sign-in, signature policy",
   "ssoClockSkewShortLabel": "Clock skew",
   "ssoClockSkewDescription": "Seconds of tolerance on assertion timestamps. 90 suits most providers.",
   "ssoScimGenerate": "Generate token",
@@ -12711,10 +12701,6 @@
   "spaceActions": "Space actions",
   "@spaceActions": {
     "description": "Accessible name for the space row overflow menu trigger"
-  },
-  "conversationActions": "Conversation actions",
-  "@conversationActions": {
-    "description": "Accessible name for the conversation row overflow menu trigger"
   },
   "editSpaceRepos": "Edit repositories",
   "@editSpaceRepos": {
@@ -13899,10 +13885,6 @@
   "@stackPublish": {
     "description": "Button that pushes the stack and opens its pull requests"
   },
-  "stackCurrentPart": "Current",
-  "@stackCurrentPart": {
-    "description": "Marker on the stack layer that is checked out"
-  },
   "stackSwitchDirty": "Commit or discard changes before switching parts",
   "@stackSwitchDirty": {
     "description": "Shown when a stack move is refused because the checkout is dirty"
@@ -13918,10 +13900,6 @@
   "stackPublished": "Published the stack as drafts",
   "@stackPublished": {
     "description": "Toast when the stack's pull requests were opened"
-  },
-  "stackOpenPullRequest": "Open pull request",
-  "@stackOpenPullRequest": {
-    "description": "Menu item that opens a stack layer's pull request"
   },
   "stackSection": "Stack",
   "@stackSection": {
@@ -14555,14 +14533,6 @@
       }
     }
   },
-  "skillEvalDisableUpdates": "Disable update evaluations",
-  "@skillEvalDisableUpdates": {
-    "description": "Skill campaign operator interface."
-  },
-  "skillEvalEnableUpdates": "Enable update evaluations",
-  "@skillEvalEnableUpdates": {
-    "description": "Skill campaign operator interface."
-  },
   "skillEvalExport": "Copy redacted JSON",
   "@skillEvalExport": {
     "description": "Skill campaign operator interface."
@@ -15143,24 +15113,6 @@
   "environmentChecksFailing": "Some checks are failing on the server",
   "@environmentChecksFailing": {
     "description": "Space environments: environmentChecksFailing"
-  },
-  "environmentCliEndpoints": "Endpoints: {names}",
-  "@environmentCliEndpoints": {
-    "description": "Space environments: environmentCliEndpoints",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
-  "environmentCliServices": "Services: {names}",
-  "@environmentCliServices": {
-    "description": "Space environments: environmentCliServices",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
   },
   "environmentCopied": "Copied",
   "@environmentCopied": {
@@ -16297,10 +16249,6 @@
   "trayMenuQuit": "Quit Control Center",
   "@trayMenuQuit": {
     "description": "Tray menu item and panel button tooltip: quit the app"
-  },
-  "trayPanelTitle": "Control Center",
-  "@trayPanelTitle": {
-    "description": "Tray panel header when no workspace is active (the product name; keep as-is unless the product name is localized elsewhere)"
   },
   "trayPanelNoWorkspace": "Open Control Center to choose a workspace.",
   "@trayPanelNoWorkspace": {
@@ -21600,10 +21548,6 @@
   "@raiseCapConfirm": {
     "description": "Button confirming a higher spending cap"
   },
-  "goalsBackToList": "All goals",
-  "@goalsBackToList": {
-    "description": "Back button on a goal page, returning to the goals list"
-  },
   "goalPursuedBy": "Pursued by {agent}",
   "@goalPursuedBy": {
     "description": "Who works on the goal; agent is an agent name",
@@ -21829,34 +21773,6 @@
   "goalNotFound": "This goal doesn't exist, or it is in a space you can't open.",
   "@goalNotFound": {
     "description": "Shown on a goal page for a missing goal"
-  },
-  "goalsTitle": "Goals",
-  "@goalsTitle": {
-    "description": "Title of the goals page; also the sidebar, command palette and breadcrumb entry"
-  },
-  "goalsSubtitle": "Work an agent keeps at until what done means is met.",
-  "@goalsSubtitle": {
-    "description": "Subtitle of the goals page"
-  },
-  "goalsEmpty": "No goals yet",
-  "@goalsEmpty": {
-    "description": "Empty state of the goals list"
-  },
-  "goalsEmptyHint": "Start one with /goal in a conversation.",
-  "@goalsEmptyHint": {
-    "description": "Hint under the empty goals list"
-  },
-  "goalsGroupReview": "Waiting for review",
-  "@goalsGroupReview": {
-    "description": "Goals list group: goals that wait for a person to review"
-  },
-  "goalsGroupOpen": "Open",
-  "@goalsGroupOpen": {
-    "description": "Goals list group: active and paused goals"
-  },
-  "goalsGroupEnded": "Ended",
-  "@goalsGroupEnded": {
-    "description": "Goals list group: finished goals"
   },
   "scheduleStatusActive": "Active",
   "@scheduleStatusActive": {
@@ -22354,10 +22270,6 @@
   "@scheduleSectionHistory": {
     "description": "Heading of the schedule history section"
   },
-  "scheduleNoRuns": "No runs yet.",
-  "@scheduleNoRuns": {
-    "description": "Shown when there are no such runs"
-  },
   "scheduleRunLine": "{status} · {cost}",
   "@scheduleRunLine": {
     "description": "One run: its status and its cost (formatted)",
@@ -22757,10 +22669,6 @@
   "goalRecordCrumb": "Goal",
   "@goalRecordCrumb": {
     "description": "Breadcrumb for one open goal"
-  },
-  "improvementRecordCrumb": "Proposal",
-  "@improvementRecordCrumb": {
-    "description": "Breadcrumb for one open improvement proposal"
   },
   "goalNodeNeedsAgent": "Pick the agent that pursues the goal.",
   "@goalNodeNeedsAgent": {
@@ -23491,18 +23399,6 @@
   "@documentsPinned": {
     "description": "Section heading for pinned documents"
   },
-  "documentsKindText": "Text",
-  "@documentsKindText": {
-    "description": "Document kind label for Markdown text documents"
-  },
-  "documentsKindCanvas": "Canvas",
-  "@documentsKindCanvas": {
-    "description": "Document kind label for Markdraw canvas documents"
-  },
-  "documentsSubpages": "Pages",
-  "@documentsSubpages": {
-    "description": "Heading for child sub-pages of a document"
-  },
   "documentsAddPage": "Add page",
   "@documentsAddPage": {
     "description": "Action button to add a nested child document page"
@@ -23535,10 +23431,6 @@
   "documentMoveTo": "Move to",
   "@documentMoveTo": {
     "description": "Document menu action: move document under another parent"
-  },
-  "documentSetParent": "Set parent document",
-  "@documentSetParent": {
-    "description": "Document menu action: choose a parent document"
   },
   "documentRemoveParent": "Remove from parent document",
   "@documentRemoveParent": {
@@ -24206,10 +24098,6 @@
   "@documentShareWorkspaceDesc": {
     "description": "Helper text for whole-workspace grant"
   },
-  "documentShareAddAccess": "Add access",
-  "@documentShareAddAccess": {
-    "description": "Button label to add a principal grant"
-  },
   "documentShareSelectSubject": "Select person, agent, or team",
   "@documentShareSelectSubject": {
     "description": "Hint in subject picker for sharing"
@@ -24486,5 +24374,187 @@
   "reviewFindingReply": "Reply",
   "@reviewFindingReply": {
     "description": "Button label to reveal the inline reply composer on a review finding"
+  },
+  "settingsUserGeneral": "General",
+  "@settingsUserGeneral": {
+    "description": "Settings sidebar entry under You: the page holding newsfeed and link preferences"
+  },
+  "settingsUserGeneralDescription": "Your newsfeed and where links from outside Control Center open.",
+  "@settingsUserGeneralDescription": {
+    "description": "Subtitle of Settings, You, General"
+  },
+  "settingsLabs": "Labs",
+  "@settingsLabs": {
+    "description": "Settings sidebar entry under You: features that can be tried before they are finished"
+  },
+  "settingsLabsDescription": "Features you can try before they are finished. Each one says what happens to your work while it is off.",
+  "@settingsLabsDescription": {
+    "description": "Subtitle of Settings, You, Labs"
+  },
+  "settingsLabsEmptyTitle": "Nothing to try right now",
+  "@settingsLabsEmptyTitle": {
+    "description": "Empty state title on the Labs settings page when no unfinished feature is offered"
+  },
+  "settingsLabsEmptyDescription": "A feature that is still being tested appears here with its own switch. Everything in this version is already on for everyone.",
+  "@settingsLabsEmptyDescription": {
+    "description": "Empty state body on the Labs settings page"
+  },
+  "settingsLabsStageAlpha": "Alpha",
+  "@settingsLabsStageAlpha": {
+    "description": "Badge on a Labs feature that may still change shape or break"
+  },
+  "settingsLabsStageBeta": "Beta",
+  "@settingsLabsStageBeta": {
+    "description": "Badge on a Labs feature that works end to end and is still being tested"
+  },
+  "settingsMaintenance": "Maintenance",
+  "@settingsMaintenance": {
+    "description": "Settings sidebar entry under Server: diagnostics, backups and the build"
+  },
+  "settingsMaintenanceDescription": "Diagnostics and privacy, backups, and the build this server runs.",
+  "@settingsMaintenanceDescription": {
+    "description": "Subtitle of Settings, Server, Maintenance"
+  },
+  "settingsChangedCount": "{count} changed",
+  "@settingsChangedCount": {
+    "description": "Badge on a closed Advanced row when several values inside differ from their defaults",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsRestoreDeviceDefaults": "Restore device defaults",
+  "@settingsRestoreDeviceDefaults": {
+    "description": "Button in the header of a settings page whose values are stored only on this device"
+  },
+  "settingsRestoreDeviceDefaultsTitle": "Restore device defaults?",
+  "@settingsRestoreDeviceDefaultsTitle": {
+    "description": "Title of the confirmation dialog before device-only settings are reset"
+  },
+  "settingsRestoreDeviceDefaultsConfirm": "Restore defaults",
+  "@settingsRestoreDeviceDefaultsConfirm": {
+    "description": "Confirm button of the restore device defaults dialog"
+  },
+  "settingsRestoreDeviceDefaultsNothing": "Every setting here is already at its default.",
+  "@settingsRestoreDeviceDefaultsNothing": {
+    "description": "Tooltip on the disabled restore device defaults button"
+  },
+  "settingsDiagnosticsRestoreMessage": "Sandboxing turns back on with the backend chosen automatically, the computer stays awake while agents run, and logging turns off. Crash reporting and diff sharing stay as you set them. Only this device changes.",
+  "@settingsDiagnosticsRestoreMessage": {
+    "description": "Body of the restore device defaults dialog on the diagnostics settings"
+  },
+  "desktopRestoreDefaultsMessage": "The tray icon is shown again, closing the window keeps the app running, and a login launch opens the window. Whether the app opens at login is not changed. Only this device changes.",
+  "@desktopRestoreDefaultsMessage": {
+    "description": "Body of the restore device defaults dialog on the desktop app settings"
+  },
+  "settingsDesktopAppOnly": "Available in the desktop app.",
+  "@settingsDesktopAppOnly": {
+    "description": "Reason under a settings control that only works in the desktop app, shown disabled in the browser"
+  },
+  "settingsAudioOutputNeedsLibmpv": "Install libmpv on this computer and restart the app to choose where sound plays.",
+  "@settingsAudioOutputNeedsLibmpv": {
+    "description": "Reason under the disabled output device picker on a Linux desktop without the libmpv media library"
+  },
+  "settingsUpdatesComeWithSite": "The browser runs the version this site serves, so updates arrive when the site is updated.",
+  "@settingsUpdatesComeWithSite": {
+    "description": "Reason under the disabled Check for updates button in Settings, About, when the app runs in a browser"
+  },
+  "newsfeedContentBlockingDesktopOnly": "Content blocking works in the desktop app's built-in reader.",
+  "@newsfeedContentBlockingDesktopOnly": {
+    "description": "Reason under the disabled ad blocking switch, filter lists and trusted sites when the app runs in a browser"
+  },
+  "newsfeedFilterListsNeedBlocking": "Turn on ad and tracker blocking to use filter lists.",
+  "@newsfeedFilterListsNeedBlocking": {
+    "description": "Reason on the disabled Filter lists card while ad and tracker blocking is off"
+  },
+  "newsfeedTrustedSitesNeedBlocking": "Turn on ad and tracker blocking to choose trusted sites.",
+  "@newsfeedTrustedSitesNeedBlocking": {
+    "description": "Reason on the disabled Trusted sites card while ad and tracker blocking is off"
+  },
+  "notificationsOffSoundReason": "Turn on notifications to choose a sound.",
+  "@notificationsOffSoundReason": {
+    "description": "Reason on the disabled Sound card while notifications are off"
+  },
+  "notificationsOffScheduleReason": "Turn on notifications to set when they arrive.",
+  "@notificationsOffScheduleReason": {
+    "description": "Reason on the disabled Schedule card while notifications are off"
+  },
+  "notificationsOffEventsReason": "Turn on notifications to choose which events notify you.",
+  "@notificationsOffEventsReason": {
+    "description": "Reason on the disabled Events card while notifications are off"
+  },
+  "notificationsMutedReposOfTotal": "{muted} of {total} muted",
+  "@notificationsMutedReposOfTotal": {
+    "description": "Summary under Muted repositories: how many of this workspace's repositories are muted",
+    "placeholders": {
+      "muted": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsQuietHoursWindow": "Hours",
+  "@notificationsQuietHoursWindow": {
+    "description": "Row under the Quiet hours switch holding its start and end times"
+  },
+  "notificationsQuietHoursWindowHint": "Start and end, in 24-hour time.",
+  "@notificationsQuietHoursWindowHint": {
+    "description": "Description of the quiet hours start and end time fields"
+  },
+  "settingsMembersInviteAdminOnly": "Only a workspace admin can invite members.",
+  "@settingsMembersInviteAdminOnly": {
+    "description": "Tooltip on the disabled Invite member button for someone who is not a workspace admin"
+  },
+  "accountPoolNeedsSecondAccount": "Add a second account to set up rotation.",
+  "@accountPoolNeedsSecondAccount": {
+    "description": "Reason under the disabled account rotation editor while only one account exists"
+  },
+  "settingsCountOfTotalOn": "{count} of {total} on",
+  "@settingsCountOfTotalOn": {
+    "description": "Closed multi-select summary in settings: how many items of the whole set are turned on, e.g. '10 of 14 on'",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSandboxBackendNeedsSandboxing": "Turn on sandboxing to choose a backend.",
+  "@settingsSandboxBackendNeedsSandboxing": {
+    "description": "Settings > Sandboxing: reason shown over the dimmed backend picker while sandboxing is off"
+  },
+  "settingsPreviewSampleHeading": "Pull request ready for review",
+  "@settingsPreviewSampleHeading": {
+    "description": "Settings > Appearance > Typography preview: sample heading set in the chosen app font"
+  },
+  "settingsPreviewSampleBody": "Two agents finished their changes and every check passed.",
+  "@settingsPreviewSampleBody": {
+    "description": "Settings > Appearance > Typography preview: sample body line set in the chosen app font"
+  },
+  "settingsPreviewSampleCaption": "Waiting on one reviewer",
+  "@settingsPreviewSampleCaption": {
+    "description": "Settings > Appearance > Typography preview: sample caption set in the chosen app font"
+  },
+  "settingsSearchHint": "Search settings",
+  "@settingsSearchHint": {
+    "description": "Placeholder of the search field at the top of the settings sidebar; also the name of its keyboard shortcut"
+  },
+  "settingsSearchNoResults": "No setting matches “{query}”.",
+  "@settingsSearchNoResults": {
+    "description": "Shown in the settings sidebar when the search finds nothing",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSearchClear": "Clear search",
+  "@settingsSearchClear": {
+    "description": "Tooltip and screen reader label of the button that empties the settings search field"
   }
 }

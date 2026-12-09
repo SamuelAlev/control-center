@@ -122,12 +122,6 @@ LineDiffResult? peekLineDiff(String oldText, String newText) {
   return null;
 }
 
-/// Whether [lineDiffForBuild] will refuse this pair on the current frame.
-bool lineDiffDefers(String oldText, String newText) {
-  _rollLineDiffFrame();
-  return _lineDiffDefersNow(oldText, newText);
-}
-
 /// Diff for a build. Null means the caller paints a placeholder and awaits
 /// [computeLineDiffAsync] — running it here would miss the frame.
 LineDiffResult? lineDiffForBuild(String oldText, String newText) {

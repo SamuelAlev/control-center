@@ -1,6 +1,8 @@
 import 'package:control_center/core/infrastructure/audio/audio_input_settings.dart';
 import 'package:control_center/core/infrastructure/audio/audio_output_settings.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/user/audio_sections.dart';
+import 'package:control_center/features/settings/providers/settings_platform.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,10 +35,12 @@ Widget _wrap({
   required List<AudioDevice> devices,
   String? selected,
   bool playbackAvailable = true,
+  bool inBrowser = false,
 }) {
   return testWrap(
     ProviderScope(
       overrides: [
+        runsInBrowserProvider.overrideWithValue(inBrowser),
         mediaPlaybackAvailableProvider.overrideWithValue(playbackAvailable),
         audioOutputDevicesProvider.overrideWith((ref) async => devices),
         audioOutputDeviceProvider.overrideWith(
@@ -114,20 +118,63 @@ void main() {
       },
     );
 
-    testWidgets('without libmpv the output row is gone, the input row stays', (
+    testWidgets('without libmpv the output row stays, disabled, and says why', (
       tester,
     ) async {
-      // A stock Linux desktop: no player exists to route, so a picker would
-      // be inert and its Test button would only surface media_kit's error.
+      // A stock Linux desktop: no player exists to route, so the picker is
+      // inert and names what would make it work.
       await tester.pumpWidget(
         _wrap(devices: _kDevices, selected: null, playbackAvailable: false),
       );
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('Output device'), findsNothing);
-      expect(find.text('Test'), findsOneWidget);
-      expect(find.text('System default'), findsOneWidget);
+      expect(find.text('Output device'), findsOneWidget);
+      expect(
+        find.text(
+          'Install libmpv on this computer and restart the app to choose '
+          'where sound plays.',
+        ),
+        findsOneWidget,
+      );
+      _expectOutputInert(tester);
+    });
+
+    testWidgets('in the browser the output row says it is desktop only', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(devices: _kDevices, selected: null, inBrowser: true),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Output device'), findsOneWidget);
+      expect(find.text('Available in the desktop app.'), findsOneWidget);
+      _expectOutputInert(tester);
+    });
+
+    testWidgets('an available output row carries no reason', (tester) async {
+      await tester.pumpWidget(_wrap(devices: _kDevices, selected: null));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(SettingsReason), findsNothing);
     });
   });
+}
+
+/// The output row sits under an inert [SettingsUnavailable]: no pointer and
+/// no focus reach its picker or its Test button.
+void _expectOutputInert(WidgetTester tester) {
+  final unavailable = find.byType(SettingsUnavailable);
+  expect(unavailable, findsOneWidget);
+  expect(
+    find.descendant(of: unavailable, matching: find.byType(IgnorePointer)),
+    findsWidgets,
+  );
+  expect(
+    find.descendant(of: unavailable, matching: find.text('Output device')),
+    findsOneWidget,
+  );
 }

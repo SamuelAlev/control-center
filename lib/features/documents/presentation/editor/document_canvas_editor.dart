@@ -203,9 +203,24 @@ class DocumentCanvasEditorState extends State<DocumentCanvasEditor>
     _previewDebounce?.cancel();
     _viewport.dispose();
     _saver.removeListener(_onSaverChanged);
+    // Whether the head will be left without its picture: the save that
+    // makes it is still to come, or its picture was still being waited for.
+    final unpictured =
+        widget.canEdit &&
+        (_saver.isDirty ||
+            _saver.status == DocumentSaveStatus.saving ||
+            _saver.revisionId != _previewedRevisionId);
     // Serializes the board now and saves it after any save still in flight.
-    unawaited(_saver.close().whenComplete(_saver.dispose));
-    _controller.dispose();
+    final saved = _saver.close();
+    unawaited(
+      leaveCanvasWithPreview(
+        controller: _controller,
+        saved: saved,
+        headRevisionId: () => _saver.isDirty ? null : _saver.revisionId,
+        uploadPreviewBytes: unpictured ? widget.onUploadPreviewBytes : null,
+        onPreviewReady: widget.onPreviewReady,
+      ).whenComplete(_saver.dispose),
+    );
     super.dispose();
   }
 

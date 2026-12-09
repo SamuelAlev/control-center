@@ -590,7 +590,9 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
             ?.value
             .join(';') ??
         '';
-    final directives = policy.split(RegExp(r'[;,]')).map((s) => s.trim());
+    final directives = policy
+        .split(_cspDirectiveSeparator)
+        .map((s) => s.trim());
     String? script;
     String? scriptElement;
     for (final directive in directives) {
@@ -604,16 +606,11 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
     final effective = scriptElement ?? script;
     return effective == null
         ? null
-        : RegExp(
-            r"'nonce-([A-Za-z0-9+/_=-]+)'",
-          ).firstMatch(effective)?.group(1);
+        : _cspNonce.firstMatch(effective)?.group(1);
   }
 
   String? _nonceFromHtml(String scriptTag) {
-    final match = RegExp(
-      r'''(?:^|\s)nonce\s*=\s*(?:\"([A-Za-z0-9+/_=-]+)\"|'([A-Za-z0-9+/_=-]+)'|([A-Za-z0-9+/_=-]+))''',
-      caseSensitive: false,
-    ).firstMatch(scriptTag);
+    final match = _scriptNonceAttribute.firstMatch(scriptTag);
     return match?.group(1) ?? match?.group(2) ?? match?.group(3);
   }
 
@@ -631,21 +628,13 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
         }
         final bytes = initial.toBytes();
         final html = utf8.decode(bytes, allowMalformed: true);
-        final match = RegExp(
-          r'<head(?:\s[^>]*)?>',
-          caseSensitive: false,
-        ).firstMatch(html);
+        final match = _headOpen.firstMatch(html);
         if (match == null) {
           continue;
         }
-        final firstScript = RegExp(
-          r'<script\b[^>]*>',
-          caseSensitive: false,
-        ).firstMatch(html.substring(match.end));
-        final headEnd = RegExp(
-          r'</head\s*>',
-          caseSensitive: false,
-        ).firstMatch(html.substring(match.end));
+        final afterHead = html.substring(match.end);
+        final firstScript = _scriptOpen.firstMatch(afterHead);
+        final headEnd = _headClose.firstMatch(afterHead);
         if (cspNonce == null && firstScript == null && headEnd == null) {
           continue;
         }
@@ -787,3 +776,15 @@ class _LoopbackResourceProxy implements LocalResourceProxy {
     }
   }
 }
+
+// Compiled once: the shim scans every chunk of a proxied HTML head and the
+// nonce lookups run per request.
+final RegExp _cspDirectiveSeparator = RegExp('[;,]');
+final RegExp _cspNonce = RegExp(r"'nonce-([A-Za-z0-9+/_=-]+)'");
+final RegExp _scriptNonceAttribute = RegExp(
+  r'''(?:^|\s)nonce\s*=\s*(?:\"([A-Za-z0-9+/_=-]+)\"|'([A-Za-z0-9+/_=-]+)'|([A-Za-z0-9+/_=-]+))''',
+  caseSensitive: false,
+);
+final RegExp _headOpen = RegExp(r'<head(?:\s[^>]*)?>', caseSensitive: false);
+final RegExp _scriptOpen = RegExp(r'<script\b[^>]*>', caseSensitive: false);
+final RegExp _headClose = RegExp(r'</head\s*>', caseSensitive: false);

@@ -104,7 +104,7 @@ class _MergedSpaceArchivePromptState
     });
     try {
       if (choice == SpaceMergeArchiveChoice.archive) {
-        await archiveSpaceAndUnlink(ref, key.workspaceId, key.spaceId);
+        await archiveSpace(ref, key.workspaceId, key.spaceId);
       }
       await decisions.choose(choice);
       // Archiving may unmount the prompt. Never redirect a newer selection.

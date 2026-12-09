@@ -2,7 +2,7 @@
 title: Configuração de agentes
 description: Todos os campos da entidade de agente e os enums que ela usa.
 slug: pt-BR/manual/referencia/configuracao-de-agentes
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Esta referência lista todos os campos da entidade de agente, além dos enums e das flags que ela usa. Para um passo a passo de criação ou edição de um agente no app, consulte [Criar e configurar um agente](/pt-BR/manual/guias/criar-agente/).
@@ -32,7 +32,6 @@ Esta referência lista todos os campos da entidade de agente, além dos enums e 
 | `visibility`            | `AgentVisibility`      | Não         | Padrão `workspace`                                                                                                                                                                       |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Não         | Status de governança (padrão `active`). Gravado pela parada forçada do orçamento e exibido no organograma e na lista de presença. O despacho ainda aceita trabalho de um agente `paused` |
 | `budgetPolicyId`        | `String?`              | Não         | ID da política de orçamento compartilhada; quando nulo, `monthlyBudgetMicros` se aplica diretamente                                                                                       |
-| `runtimeProfileId`      | `String?`              | Não         | ID do perfil de execução personalizado                                                                                                                                                   |
 | `createdAt`             | `DateTime`             | Sim         | Carimbo de data e hora de criação                                                                                                                                                        |
 
 `name` e `title` precisam ambos ser não vazios (verificado pelo construtor). O `monthlyBudgetMicros` padrão de `0` significa ilimitado. Defina um teto com `agents.upsert`.

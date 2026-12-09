@@ -347,7 +347,7 @@ export const sv: LandingCopy = {
     resources: "Resurser",
     source: "Källkod på GitHub",
     compare: "Jämför",
-    changelog: "Ändringslogg",
+    blog: "Blogg",
     about: "Om",
     contact: "Kontakt",
     privacy: "Integritet",

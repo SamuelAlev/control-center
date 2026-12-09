@@ -209,7 +209,7 @@ void main() {
     fixtures['/repos/SamuelAlev/control-center/releases/latest'] = utf8.encode(
       jsonEncode({
         'tag_name': 'v${BuildInfo.buildVersion}',
-        'assets': const [],
+        'assets': const <Object?>[],
       }),
     );
     expect(await runner().run(), 0);
@@ -320,7 +320,7 @@ void main() {
     // `releases/latest` moving backwards (a yank, or a locally built binary
     // ahead of the published one) must never silently roll a server back.
     fixtures['/repos/SamuelAlev/control-center/releases/latest'] = utf8.encode(
-      jsonEncode({'tag_name': 'v0.0.0', 'assets': const []}),
+      jsonEncode({'tag_name': 'v0.0.0', 'assets': const <Object?>[]}),
     );
     expect(await runner().run(), 1);
     final out = log.join('\n');

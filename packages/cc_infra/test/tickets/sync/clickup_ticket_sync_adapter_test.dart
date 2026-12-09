@@ -139,7 +139,7 @@ void main() {
             },
           ],
         },
-        {'tasks': const []},
+        {'tasks': const <Object?>[]},
       ]);
 
       final deltas = await sync.pullChanges(
@@ -194,7 +194,7 @@ void main() {
     });
 
     test('forwards since as a millisecond date_updated_gt', () async {
-      nextJson({'tasks': const []});
+      nextJson({'tasks': const <Object?>[]});
       await sync.pullChanges(
         workspaceId: 'ws',
         vendorProjectId: 'l',

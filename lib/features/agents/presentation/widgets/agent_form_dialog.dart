@@ -7,6 +7,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/agents/presentation/agent_markdown.dart';
+import 'package:control_center/features/agents/presentation/widgets/agent_context_window_field.dart';
 import 'package:control_center/features/agents/presentation/widgets/agent_effort_slider.dart';
 import 'package:control_center/features/agents/presentation/widgets/claude_accounts_notice.dart';
 import 'package:control_center/features/agents/presentation/widgets/skill_assignment_section.dart';
@@ -444,52 +445,34 @@ class _AgentSettingsFormState extends ConsumerState<AgentSettingsForm> {
               }),
             ),
           ),
-        SettingsField(
-          label: l10n.contextWindowSize,
-          layout: SettingsFieldLayout.stacked,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CcTextField(
-                controller: _contextSizeCtl,
-                hintText: l10n.egTokenLimit,
+        // Most agents run on the model's own window and the per-mode silence
+        // timeout. The window's default is the model's (the form fills it in
+        // on a model change), so a value only counts as changed when it
+        // differs from that, or when the model is not known to compare.
+        SettingsAdvanced(
+          changed:
+              (_contextSize == null ||
+                      _contextSize == selectedModel?.contextWindow
+                  ? 0
+                  : 1) +
+              (_silenceTimeoutCtl.text.trim().isEmpty ? 0 : 1),
+          children: [
+            AgentContextWindowField(
+              controller: _contextSizeCtl,
+              value: _contextSize,
+              modelContextWindow: selectedModel?.contextWindow,
+            ),
+            SettingsField(
+              label: l10n.silenceTimeoutLabel,
+              optional: true,
+              controlWidth: 260,
+              child: CcTextField(
+                controller: _silenceTimeoutCtl,
+                hintText: l10n.silenceTimeoutHint,
+                keyboardType: TextInputType.number,
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.xs + 2,
-                runSpacing: AppSpacing.xs + 2,
-                children: [
-                  // The selected model's own context window first, so a
-                  // customized value is one tap from the model default.
-                  if (selectedModel?.contextWindow case final modelContext?)
-                    CcChip(
-                      label: l10n.modelContextChip(
-                        _compactTokens(modelContext),
-                      ),
-                      selected: _contextSize == modelContext,
-                      onPressed: () => _setContextSize(modelContext),
-                    ),
-                  for (final preset in [200000, 500000, 1000000])
-                    CcChip(
-                      label: _compactTokens(preset),
-                      selected: _contextSize == preset,
-                      onPressed: () => _setContextSize(preset),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        SettingsField(
-          label: l10n.silenceTimeoutLabel,
-          optional: true,
-          controlWidth: 260,
-          child: CcTextField(
-            controller: _silenceTimeoutCtl,
-            hintText: l10n.silenceTimeoutHint,
-            keyboardType: TextInputType.number,
-          ),
+            ),
+          ],
         ),
       ],
     );
@@ -547,25 +530,6 @@ class _AgentSettingsFormState extends ConsumerState<AgentSettingsForm> {
       ),
       children: const [],
     );
-  }
-
-  void _setContextSize(int tokens) {
-    // Writing the controller fires `_onFieldChanged`, which is what actually
-    // commits `_contextSize` — set it there, not twice.
-    _contextSizeCtl.text = tokens.toString();
-  }
-
-  /// Formats a token count compactly for the preset chips (200000 → "200k",
-  /// 1000000 → "1M").
-  static String _compactTokens(int tokens) {
-    if (tokens >= 1000000) {
-      final m = tokens / 1000000;
-      return '${m == m.roundToDouble() ? m.toInt() : m.toStringAsFixed(1)}M';
-    }
-    if (tokens >= 1000) {
-      return '${(tokens / 1000).round()}k';
-    }
-    return '$tokens';
   }
 
   /// Stages a reports-to change from the autocomplete's commit callbacks:
@@ -681,8 +645,9 @@ class _AgentSettingsFormState extends ConsumerState<AgentSettingsForm> {
       // Skill files and agent markdown live on the host filesystem. A demo
       // admits neither write. The agent row, including which skills it
       // lists, still upserts into the visitor's own workspace.
+      final repo = ref.read(agentRepositoryProvider);
+      final fs = ref.read(workspaceFilesystemPortProvider);
       if (workspaceId != null && !ref.read(isDemoServerProvider)) {
-        final fs = ref.read(workspaceFilesystemPortProvider);
         final newPath = await fs.agentFilePath(workspaceId, newSlug);
         await fs.writeAgentFile(
           workspaceId,
@@ -699,7 +664,6 @@ class _AgentSettingsFormState extends ConsumerState<AgentSettingsForm> {
           updated.skills.toList(),
         );
       }
-      final repo = ref.read(agentRepositoryProvider);
       await repo.upsert(updated);
       if (!mounted) {
         return;

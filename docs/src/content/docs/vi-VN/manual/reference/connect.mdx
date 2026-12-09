@@ -2,7 +2,7 @@
 title: Tham chiếu Control Center Connect
 description: Connect thấy gì và không bao giờ thấy gì, ba chế độ, lựa chọn riêng của một không gian làm việc, danh tính cài đặt, niêm phong thông tin xác thực, tin cậy cấu hình và mọi cài đặt, thao tác cùng mã trạng thái.
 slug: vi-VN/so-tay/tham-chieu/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect chạy các đăng nhập nhà cung cấp cho những máy chủ chưa đăng ký ứng
@@ -43,7 +43,7 @@ Connect giữ đăng nhập đang chờ, nonce và bộ nhớ đệm tối đa 1
 giờ tối đa hai giờ. Một token GitHub một-kho được cấp cho một người vẫn được ghi nhận, niêm
 phong với đăng nhập đã yêu cầu nó, cho đến khi hết hạn (tối đa 8 giờ), để Connect có thể cấp
 lại và thu hồi khi ngắt kết nối. Các bản ghi lâu dài duy nhất của nó là ràng buộc Slack (mỗi
-đội Slack được gắn với máy chủ nào) và các id cài đặt đã bị thu hồi. Lỗi mang theo một mã,
+đội Slack được gắn với máy chủ nào) và các id cài đặt đã bị thu hồi và, dưới dạng băm thay vì id, các máy chủ và tài khoản đã đăng nhập. Lỗi mang theo một mã,
 không bao giờ mang phản hồi của nhà cung cấp. Nhật ký chỉ ghi id cài đặt dưới dạng băm có
 khóa, và một token GitHub chỉ dưới dạng `hashed_token` mà nhật ký kiểm toán của tổ chức GitHub
 hiển thị cho nó, để chủ sở hữu tổ chức có thể khớp hai thứ.

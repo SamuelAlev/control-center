@@ -1204,9 +1204,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get calendarNoWorkspace => '选择一个工作区以查看其日历';
 
   @override
-  String get calendarConnectError => '无法连接 Google 日历';
-
-  @override
   String get notificationMeetingStartsSoon => '会议即将开始';
 
   @override
@@ -1595,9 +1592,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kbMove => '移动';
 
   @override
-  String get kbTabs => '标签页';
-
-  @override
   String get kbSearch => '搜索';
 
   @override
@@ -1866,9 +1860,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => '清除筛选';
 
   @override
   String activityFilterIp(String ip) {
@@ -2567,9 +2558,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addingEllipsis => '正在添加…';
 
   @override
-  String get advancedLabel => '高级';
-
-  @override
   String get agent => '智能体';
 
   @override
@@ -2750,18 +2738,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authenticationToken => '身份验证令牌';
 
   @override
-  String authoredByLabel(String role) {
-    return '作者：$role';
-  }
-
-  @override
   String get autoRecommended => '自动（推荐）';
 
   @override
   String get available => '可用';
-
-  @override
-  String get awaitingYourReview => '等待你评审';
 
   @override
   String get back => '返回';
@@ -3017,11 +2997,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get createdByMe => '我创建的';
-
-  @override
-  String createdLabel(String date) {
-    return '创建时间：$date';
-  }
 
   @override
   String get currentParticipants => '当前参与者';
@@ -3321,11 +3296,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get failed => '失败';
-
-  @override
-  String failedToDispatch(String error) {
-    return '调度失败：$error';
-  }
 
   @override
   String get failedToLoad => '加载失败';
@@ -3841,12 +3811,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get newCommitsPushed => '有新提交推送——点击重新加载 diff';
-
-  @override
-  String get newFact => '新事实';
-
-  @override
-  String get newPolicy => '新策略';
 
   @override
   String get newsfeed => '新闻流';
@@ -4464,11 +4428,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get requestedChanges => '已请求变更';
 
   @override
-  String requiredRoleLabel(String role) {
-    return '所需角色：$role';
-  }
-
-  @override
   String get requiredRoleOptional => '所需角色（可选）';
 
   @override
@@ -4669,11 +4628,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sendMessage => '发送消息';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '已将 $count 条发现发送给智能体。';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '设置 $name 的 GitHub 所有者和仓库名称。用于解析 markdown 内容中的 PR 和议题引用（例如 #123）。';
   }
@@ -4692,9 +4646,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showNativeNotifications => '为事件显示系统通知。';
-
-  @override
-  String get showSuperseded => '显示已替代';
 
   @override
   String get signedIn => '已登录。';
@@ -4941,9 +4892,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => '来源信息：';
-
-  @override
   String get splitDiff => '并排差异对比';
 
   @override
@@ -5038,9 +4986,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get todayLabel => '今天';
-
-  @override
-  String get toggleTheme => '切换主题';
 
   @override
   String get topic => '主题';
@@ -5676,9 +5621,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineStepDurationLabel => '时长';
 
   @override
-  String get pipelineStepViewConversation => '查看对话';
-
-  @override
   String get pipelineStepError => '错误';
 
   @override
@@ -5963,9 +5905,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pipelineDoThis => '执行此操作';
-
-  @override
-  String get pipelineAddStep => '添加步骤';
 
   @override
   String get pipelineTidyUp => '整理布局';
@@ -6305,9 +6244,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineRunNoRepos => '此工作区尚无仓库。';
 
   @override
-  String get ticketingApiKey => '工单 API 密钥';
-
-  @override
   String get ticketingProvider => '工单服务商';
 
   @override
@@ -6578,9 +6514,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sectionAgents => '智能体';
-
-  @override
-  String get sidebarGroupWorkspace => '工作区';
 
   @override
   String get notificationsTitle => '通知';
@@ -7214,12 +7147,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get preview => '预览';
-
-  @override
-  String get imageDiffBefore => '更改前';
-
-  @override
-  String get imageDiffAfter => '更改后';
 
   @override
   String get imageDiffModeTwoUp => '并排';
@@ -8201,21 +8128,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => '预算已用尽';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return '运行 $run/$max · $cost/$cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return '运行 $run · $cost/$cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return '截止 $deadline';
-  }
-
-  @override
   String get goalRunPause => '暂停目标';
 
   @override
@@ -8401,9 +8313,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => '新建标签页';
-
-  @override
-  String get ideReviewCode => '审查代码';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -8789,6 +8698,126 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => '还没有文件夹';
+
+  @override
+  String get spaceFolderPin => '置顶文件夹';
+
+  @override
+  String get spaceFolderUnpin => '取消置顶文件夹';
+
+  @override
+  String get spaceFolderCustomize => '自定义…';
+
+  @override
+  String get spaceFolderCustomizeTitle => '自定义文件夹';
+
+  @override
+  String get spaceFolderIconKindIcon => '图标';
+
+  @override
+  String get spaceFolderIconKindEmoji => '表情符号';
+
+  @override
+  String get spaceFolderIconKindMonogram => '字母标识';
+
+  @override
+  String get spaceFolderEmojiHint => '输入或粘贴一个表情符号';
+
+  @override
+  String get spaceFolderMonogramHint => '一到三个字母';
+
+  @override
+  String get spaceFolderRemoveIcon => '移除图标';
+
+  @override
+  String get spaceFolderNoIconsMatch => '没有匹配的图标';
+
+  @override
+  String get spaceFolderColor => '颜色';
+
+  @override
+  String get spaceFolderColorNeutral => '默认';
+
+  @override
+  String get spaceFolderColorRed => '红色';
+
+  @override
+  String get spaceFolderColorOrange => '橙色';
+
+  @override
+  String get spaceFolderColorAmber => '琥珀黄';
+
+  @override
+  String get spaceFolderColorGreen => '绿色';
+
+  @override
+  String get spaceFolderColorTeal => '蓝绿色';
+
+  @override
+  String get spaceFolderColorBlue => '蓝色';
+
+  @override
+  String get spaceFolderColorPurple => '紫色';
+
+  @override
+  String get spaceFolderColorPink => '粉色';
+
+  @override
+  String get spaceFolderPinnedTooltip => '已置顶';
+
+  @override
+  String get spaceFolderSharedTooltip => '已共享';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '共享“$name”';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      '在你共享之前仅自己可见。你共享的对象可以打开其中的空间，范围取决于他们的仓库访问权限。';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc => '此工作区中的所有人都能看到此文件夹';
+
+  @override
+  String get spaceFolderShareAddPerson => '添加成员';
+
+  @override
+  String get spaceFolderShareRole => '角色';
+
+  @override
+  String get sidebarMoveUp => '上移';
+
+  @override
+  String get sidebarMoveDown => '下移';
+
+  @override
+  String get spaceSortTooltip => '排序空间';
+
+  @override
+  String get spaceSortSection => '排序方式';
+
+  @override
+  String get spaceSortLastUserMessage => '最近的用户消息';
+
+  @override
+  String get spaceSortCreatedAt => '创建时间';
+
+  @override
+  String get spaceSortManual => '手动';
+
+  @override
+  String get spaceFolderDenied => '你无法更改此文件夹。';
+
+  @override
+  String get spaceFolderLocked => '只有能编辑此文件夹或能共享该空间的人才能将其移出。';
+
+  @override
+  String get spaceFolderNeedsShare => '移入此文件夹会改变谁可以读取该空间。只有能共享该空间的人才能这样做。';
+
+  @override
+  String get spaceFolderActionFailed => '无法更新文件夹。';
 
   @override
   String get ideSourceControl => '源代码管理';
@@ -9317,10 +9346,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get profileSectionLabel => '个人资料';
-
-  @override
-  String get profileSectionDescription =>
-      '你在此工作区对同事和 git 提交作者信息中的显示方式。空字段继承账户的姓名和电子邮件。';
 
   @override
   String get displayNameLabel => '显示名称';
@@ -10369,11 +10394,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceControl => '源代码管理';
 
   @override
-  String fixFindingTitle(String location) {
-    return '修复：$location';
-  }
-
-  @override
   String get openInEditor => '在编辑器中打开';
 
   @override
@@ -10422,9 +10442,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get treeLabel => '目录树';
-
-  @override
-  String get toggleFileTree => '显示或隐藏文件树';
 
   @override
   String get diffViewSettings => '差异视图设置';
@@ -11881,9 +11898,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatStepInstallHint => 'Install app → 复制 bot user OAuth token。';
 
   @override
-  String get aboutTitle => '关于';
-
-  @override
   String get aboutAppVersion => '应用版本';
 
   @override
@@ -12257,9 +12271,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => '无法连接该服务器进行单点登录';
-
-  @override
   String get ssoOpensBrowser => '将打开浏览器完成登录';
 
   @override
@@ -12366,12 +12377,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '修复 $count 个发现项';
+    return '发送 $count 个发现项给代理';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '修复所选 $count 项';
+    return '发送所选 $count 项给代理';
   }
 
   @override
@@ -12397,17 +12408,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get selectAgents => '选择智能体';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个智能体',
-      one: '1 个智能体',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => '新对话';
@@ -12459,11 +12459,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return '最后回复于 $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '使用 $provider 登录';
   }
 
   @override
@@ -12751,9 +12746,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => '暂无映射——所有人都获得默认角色。';
-
-  @override
-  String get ssoAdvancedSummary => '时钟偏差、IdP 发起的登录、签名策略';
 
   @override
   String get ssoClockSkewShortLabel => '时钟偏差';
@@ -13509,9 +13501,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get spaceActions => '空间操作';
-
-  @override
-  String get conversationActions => '对话操作';
 
   @override
   String get editSpaceRepos => '编辑仓库';
@@ -14421,9 +14410,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stackPublish => '发布堆叠';
 
   @override
-  String get stackCurrentPart => '当前';
-
-  @override
   String get stackSwitchDirty => '切换部分前请提交或放弃更改';
 
   @override
@@ -14434,9 +14420,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get stackPublished => '已将堆叠发布为草稿';
-
-  @override
-  String get stackOpenPullRequest => '打开拉取请求';
 
   @override
   String get stackSection => '堆叠';
@@ -14860,12 +14843,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => '关闭更新评估';
-
-  @override
-  String get skillEvalEnableUpdates => '开启更新评估';
-
-  @override
   String get skillEvalExport => '复制已脱敏的 JSON';
 
   @override
@@ -15272,16 +15249,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => '部分检查在服务器上失败';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return '端点:$names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return '服务:$names';
-  }
 
   @override
   String get environmentCopied => '已复制';
@@ -16152,9 +16119,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trayMenuQuit => '退出 Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace => '打开 Control Center 以选择工作区。';
@@ -19865,9 +19829,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get raiseCapConfirm => '提高上限';
 
   @override
-  String get goalsBackToList => '全部目标';
-
-  @override
   String goalPursuedBy(String agent) {
     return '由 $agent 负责推进';
   }
@@ -20011,27 +19972,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get goalNotFound => '此目标不存在，或位于你无法打开的空间中。';
-
-  @override
-  String get goalsTitle => '目标';
-
-  @override
-  String get goalsSubtitle => '智能体持续推进，直到满足完成标准。';
-
-  @override
-  String get goalsEmpty => '还没有目标';
-
-  @override
-  String get goalsEmptyHint => '在会话中使用 /goal 开始一个目标。';
-
-  @override
-  String get goalsGroupReview => '等待评审';
-
-  @override
-  String get goalsGroupOpen => '进行中';
-
-  @override
-  String get goalsGroupEnded => '已结束';
 
   @override
   String get scheduleStatusActive => '进行中';
@@ -20402,9 +20342,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get scheduleSectionHistory => '最近的唤醒与运行';
 
   @override
-  String get scheduleNoRuns => '还没有运行。';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -20678,9 +20615,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => '目标';
-
-  @override
-  String get improvementRecordCrumb => '提议';
 
   @override
   String get goalNodeNeedsAgent => '请选择负责推进该目标的智能体。';
@@ -21193,15 +21127,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentsPinned => '已置顶';
 
   @override
-  String get documentsKindText => '文本';
-
-  @override
-  String get documentsKindCanvas => '画布';
-
-  @override
-  String get documentsSubpages => '子页面';
-
-  @override
   String get documentsAddPage => '添加页面';
 
   @override
@@ -21223,9 +21148,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get documentMoveTo => '移动到';
-
-  @override
-  String get documentSetParent => '设置父文档';
 
   @override
   String get documentRemoveParent => '从父文档移除';
@@ -21720,9 +21642,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documentShareWorkspaceDesc => '允许此工作区内的所有人访问';
 
   @override
-  String get documentShareAddAccess => '添加权限';
-
-  @override
   String get documentShareSelectSubject => '选择成员、智能体或团队';
 
   @override
@@ -21920,6 +21839,136 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get reviewFindingReply => '回复';
+
+  @override
+  String get settingsUserGeneral => '通用';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      '你的资讯流，以及来自 Control Center 外部的链接在哪里打开。';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription => '可以在完成前试用的功能。每项都会说明关闭时你的工作会发生什么。';
+
+  @override
+  String get settingsLabsEmptyTitle => '目前没有可试用的内容';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      '仍在测试中的功能会在这里显示，并附带自己的开关。此版本中的所有内容已对所有人开启。';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => '维护';
+
+  @override
+  String get settingsMaintenanceDescription => '诊断与隐私、备份，以及此服务器运行的构建版本。';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '已更改 $count 项';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => '恢复设备默认值';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle => '恢复设备默认值？';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => '恢复默认值';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing => '这里的所有设置都已是默认值。';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      '沙箱会以自动选择的后端重新开启，代理运行时计算机保持唤醒，日志记录会关闭。崩溃报告和 diff 共享保持你的设置。仅此设备会更改。';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      '托盘图标会重新显示，关闭窗口后应用继续运行，登录启动时会打开窗口。应用是否在登录时打开不会更改。仅此设备会更改。';
+
+  @override
+  String get settingsDesktopAppOnly => '仅在桌面应用中可用。';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      '请在此电脑上安装 libmpv 并重启应用，以选择声音播放的位置。';
+
+  @override
+  String get settingsUpdatesComeWithSite => '浏览器运行的是本站提供的版本，因此网站更新后才会收到更新。';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly => '内容屏蔽在桌面应用的内置阅读器中生效。';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking => '请先开启广告和追踪器屏蔽，才能使用过滤列表。';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking => '请先开启广告和追踪器屏蔽，才能选择受信任的网站。';
+
+  @override
+  String get notificationsOffSoundReason => '开启通知后才能选择声音。';
+
+  @override
+  String get notificationsOffScheduleReason => '开启通知后才能设置通知的送达时间。';
+
+  @override
+  String get notificationsOffEventsReason => '开启通知后才能选择哪些事件会通知你。';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$total 个仓库中已静音 $muted 个';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => '时段';
+
+  @override
+  String get notificationsQuietHoursWindowHint => '开始和结束时间，采用 24 小时制。';
+
+  @override
+  String get settingsMembersInviteAdminOnly => '只有工作区管理员可以邀请成员。';
+
+  @override
+  String get accountPoolNeedsSecondAccount => '添加第二个账号后才能设置轮换。';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '已开启 $total 项中的 $count 项';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing => '请先开启沙箱，才能选择后端。';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request 已可供审阅';
+
+  @override
+  String get settingsPreviewSampleBody => '两个代理已完成更改，所有检查均已通过。';
+
+  @override
+  String get settingsPreviewSampleCaption => '等待一位审阅者';
+
+  @override
+  String get settingsSearchHint => '搜索设置';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '没有与“$query”匹配的设置。';
+  }
+
+  @override
+  String get settingsSearchClear => '清除搜索';
 }
 
 /// The translations for Chinese, as used in Hong Kong (`zh_HK`).
@@ -23122,9 +23171,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get calendarNoWorkspace => '請選取工作區以檢視其日曆';
 
   @override
-  String get calendarConnectError => '無法連接 Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => '會議即將開始';
 
   @override
@@ -23513,9 +23559,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get kbMove => '移動';
 
   @override
-  String get kbTabs => '分頁';
-
-  @override
   String get kbSearch => '搜尋';
 
   @override
@@ -23784,9 +23827,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get activityNetworkLocal => '本機';
-
-  @override
-  String get activityClearFilter => '清除篩選';
 
   @override
   String activityFilterIp(String ip) {
@@ -24485,9 +24525,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get addingEllipsis => '正在新增…';
 
   @override
-  String get advancedLabel => '進階';
-
-  @override
   String get agent => '代理';
 
   @override
@@ -24668,18 +24705,10 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get authenticationToken => '驗證權杖';
 
   @override
-  String authoredByLabel(String role) {
-    return '由：$role';
-  }
-
-  @override
   String get autoRecommended => '自動（建議）';
 
   @override
   String get available => '可用';
-
-  @override
-  String get awaitingYourReview => '等待你的審查';
 
   @override
   String get back => '返回';
@@ -24935,11 +24964,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get createdByMe => '由我建立';
-
-  @override
-  String createdLabel(String date) {
-    return '建立時間：$date';
-  }
 
   @override
   String get currentParticipants => '目前參與者';
@@ -25239,11 +25263,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get failed => '失敗';
-
-  @override
-  String failedToDispatch(String error) {
-    return '派送失敗：$error';
-  }
 
   @override
   String get failedToLoad => '載入失敗';
@@ -25759,12 +25778,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get newCommitsPushed => '有新 commit 已推送 — 點選以重新載入 diff';
-
-  @override
-  String get newFact => '新事實';
-
-  @override
-  String get newPolicy => '新政策';
 
   @override
   String get newsfeed => 'Newsfeed';
@@ -26381,11 +26394,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get requestedChanges => '請求的變更';
 
   @override
-  String requiredRoleLabel(String role) {
-    return '必要角色：$role';
-  }
-
-  @override
   String get requiredRoleOptional => '必要角色（選填）';
 
   @override
@@ -26586,11 +26594,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get sendMessage => '傳送訊息';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '已將 $count 項發現傳送給代理。';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '設定 $name 的 GitHub 擁有者與儲存庫名稱。用於解析 Markdown 內容中像 #123 這樣的 PR 與 issue 參照。';
   }
@@ -26609,9 +26612,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get showNativeNotifications => '事件發生時顯示系統通知。';
-
-  @override
-  String get showSuperseded => '顯示已被取代者';
 
   @override
   String get signedIn => '已登入。';
@@ -26858,9 +26858,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get sourceFacts => '來源事實：';
-
-  @override
   String get splitDiff => '分割 diff（並排）';
 
   @override
@@ -26955,9 +26952,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get todayLabel => '今天';
-
-  @override
-  String get toggleTheme => '切換主題';
 
   @override
   String get topic => '主題';
@@ -27594,9 +27588,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineStepDurationLabel => '時長';
 
   @override
-  String get pipelineStepViewConversation => '檢視對話';
-
-  @override
   String get pipelineStepError => '錯誤';
 
   @override
@@ -27881,9 +27872,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get pipelineDoThis => '執行此操作';
-
-  @override
-  String get pipelineAddStep => '新增步驟';
 
   @override
   String get pipelineTidyUp => '整理版面';
@@ -28221,9 +28209,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineRunNoRepos => '此工作區尚無儲存庫。';
 
   @override
-  String get ticketingApiKey => '工單 API 金鑰';
-
-  @override
   String get ticketingProvider => '工單供應商';
 
   @override
@@ -28495,9 +28480,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get sectionAgents => '代理';
-
-  @override
-  String get sidebarGroupWorkspace => '工作區';
 
   @override
   String get notificationsTitle => '通知';
@@ -29131,12 +29113,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get preview => '預覽';
-
-  @override
-  String get imageDiffBefore => '變更前';
-
-  @override
-  String get imageDiffAfter => '變更後';
 
   @override
   String get imageDiffModeTwoUp => '並排';
@@ -30118,21 +30094,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get goalRunStatusBudgetExhausted => '預算已用盡';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return '第 $run 次（共 $max 次）· $cost / $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return '第 $run 次 · $cost / $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return '期限 $deadline';
-  }
-
-  @override
   String get goalRunPause => '暫停目標';
 
   @override
@@ -30318,9 +30279,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get ideNewTabMenu => '新增分頁';
-
-  @override
-  String get ideReviewCode => '審查程式碼';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -30707,6 +30665,126 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get noSpaceFoldersYet => '還沒有資料夾';
+
+  @override
+  String get spaceFolderPin => '釘選資料夾';
+
+  @override
+  String get spaceFolderUnpin => '取消釘選資料夾';
+
+  @override
+  String get spaceFolderCustomize => '自訂…';
+
+  @override
+  String get spaceFolderCustomizeTitle => '自訂資料夾';
+
+  @override
+  String get spaceFolderIconKindIcon => '圖示';
+
+  @override
+  String get spaceFolderIconKindEmoji => '表情符號';
+
+  @override
+  String get spaceFolderIconKindMonogram => '字母標記';
+
+  @override
+  String get spaceFolderEmojiHint => '輸入或貼上表情符號';
+
+  @override
+  String get spaceFolderMonogramHint => '一至三個字母';
+
+  @override
+  String get spaceFolderRemoveIcon => '移除圖示';
+
+  @override
+  String get spaceFolderNoIconsMatch => '沒有符合的圖示';
+
+  @override
+  String get spaceFolderColor => '顏色';
+
+  @override
+  String get spaceFolderColorNeutral => '預設';
+
+  @override
+  String get spaceFolderColorRed => '紅色';
+
+  @override
+  String get spaceFolderColorOrange => '橙色';
+
+  @override
+  String get spaceFolderColorAmber => '琥珀色';
+
+  @override
+  String get spaceFolderColorGreen => '綠色';
+
+  @override
+  String get spaceFolderColorTeal => '藍綠色';
+
+  @override
+  String get spaceFolderColorBlue => '藍色';
+
+  @override
+  String get spaceFolderColorPurple => '紫色';
+
+  @override
+  String get spaceFolderColorPink => '粉紅色';
+
+  @override
+  String get spaceFolderPinnedTooltip => '已釘選';
+
+  @override
+  String get spaceFolderSharedTooltip => '已共享';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '共享「$name」';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      '在你共享之前，此資料夾都是私人的。你共享的對象可以開啟其中的空間，但仍以其儲存庫的存取權限為準。';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc => '此工作區的所有成員都會看到此資料夾';
+
+  @override
+  String get spaceFolderShareAddPerson => '新增成員';
+
+  @override
+  String get spaceFolderShareRole => '角色';
+
+  @override
+  String get sidebarMoveUp => '上移';
+
+  @override
+  String get sidebarMoveDown => '下移';
+
+  @override
+  String get spaceSortTooltip => '排序空間';
+
+  @override
+  String get spaceSortSection => '排序方式';
+
+  @override
+  String get spaceSortLastUserMessage => '最近用戶訊息';
+
+  @override
+  String get spaceSortCreatedAt => '建立時間';
+
+  @override
+  String get spaceSortManual => '手動';
+
+  @override
+  String get spaceFolderDenied => '你無法更改此資料夾。';
+
+  @override
+  String get spaceFolderLocked => '只有可以編輯此資料夾，或可以共享空間的人，才可以將其移出。';
+
+  @override
+  String get spaceFolderNeedsShare => '移動此空間會改變可以讀取它的對象。只有可以共享此空間的人才可以這樣做。';
+
+  @override
+  String get spaceFolderActionFailed => '無法更新資料夾。';
 
   @override
   String get ideSourceControl => '原始檔控制';
@@ -31237,10 +31315,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get profileSectionLabel => '個人資料';
-
-  @override
-  String get profileSectionDescription =>
-      '你在此工作區中對隊友與 git 提交作者信息的身分。空白欄位繼承帳戶名稱和電郵。';
 
   @override
   String get displayNameLabel => '顯示名稱';
@@ -32289,11 +32363,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get sourceControl => '原始檔控制';
 
   @override
-  String fixFindingTitle(String location) {
-    return '修正：$location';
-  }
-
-  @override
   String get openInEditor => '在編輯器中開啟';
 
   @override
@@ -32342,9 +32411,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get treeLabel => '樹';
-
-  @override
-  String get toggleFileTree => '顯示或隱藏檔案樹';
 
   @override
   String get diffViewSettings => '差異檢視設定';
@@ -33801,9 +33867,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get chatStepInstallHint => 'Install app → 複製 bot user OAuth token。';
 
   @override
-  String get aboutTitle => '關於';
-
-  @override
   String get aboutAppVersion => '應用程式版本';
 
   @override
@@ -34177,9 +34240,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get ssoProbeFailed => '無法連上該伺服器進行單一登入';
-
-  @override
   String get ssoOpensBrowser => '會開啟你的瀏覽器以完成登入';
 
   @override
@@ -34286,12 +34346,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '修正 $count 項發現';
+    return '傳送 $count 項發現給代理';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '修正 $count 個所選項目';
+    return '傳送所選 $count 項給代理';
   }
 
   @override
@@ -34317,17 +34377,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get selectAgents => '選擇代理';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個代理',
-      one: '1 個代理',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => '新對話';
@@ -34379,11 +34428,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String threadLastReply(String time) {
     return '最後回覆於 $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '以 $provider 登入';
   }
 
   @override
@@ -34672,9 +34716,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get ssoRoleMapEmpty => '沒有任何對應——所有人都會取得預設角色。';
-
-  @override
-  String get ssoAdvancedSummary => '時鐘偏差、IdP 起始登入、簽章政策';
 
   @override
   String get ssoClockSkewShortLabel => '時鐘偏差';
@@ -35431,9 +35472,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get spaceActions => '空間操作';
-
-  @override
-  String get conversationActions => '對話操作';
 
   @override
   String get editSpaceRepos => '編輯儲存庫';
@@ -36343,9 +36381,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get stackPublish => '發布堆疊';
 
   @override
-  String get stackCurrentPart => '目前';
-
-  @override
   String get stackSwitchDirty => '切換部分前請提交或捨棄變更';
 
   @override
@@ -36356,9 +36391,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get stackPublished => '已將堆疊發布為草稿';
-
-  @override
-  String get stackOpenPullRequest => '開啟拉取請求';
 
   @override
   String get stackSection => '堆疊';
@@ -36782,12 +36814,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get skillEvalDisableUpdates => '停用更新評估';
-
-  @override
-  String get skillEvalEnableUpdates => '啟用更新評估';
-
-  @override
   String get skillEvalExport => '複製已遮蔽信息的 JSON';
 
   @override
@@ -37194,16 +37220,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get environmentChecksFailing => '部分檢查在伺服器上失敗';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return '端點:$names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return '服務:$names';
-  }
 
   @override
   String get environmentCopied => '已複製';
@@ -38074,9 +38090,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get trayMenuQuit => '結束 Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace => '開啟 Control Center 以選擇工作區。';
@@ -41792,9 +41805,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get raiseCapConfirm => '提高上限';
 
   @override
-  String get goalsBackToList => '所有目標';
-
-  @override
   String goalPursuedBy(String agent) {
     return '由 $agent 執行';
   }
@@ -41938,27 +41948,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get goalNotFound => '此目標不存在，或位於你無法開啟的空間中。';
-
-  @override
-  String get goalsTitle => '目標';
-
-  @override
-  String get goalsSubtitle => '代理持續努力，直至達到完成的標準。';
-
-  @override
-  String get goalsEmpty => '尚未有任何目標';
-
-  @override
-  String get goalsEmptyHint => '在對話中輸入 /goal 即可開始一個目標。';
-
-  @override
-  String get goalsGroupReview => '等待審核';
-
-  @override
-  String get goalsGroupOpen => '進行中';
-
-  @override
-  String get goalsGroupEnded => '已結束';
 
   @override
   String get scheduleStatusActive => '進行中';
@@ -42329,9 +42318,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get scheduleSectionHistory => '最近的喚醒與執行';
 
   @override
-  String get scheduleNoRuns => '尚無執行。';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -42604,9 +42590,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get goalRecordCrumb => '目標';
-
-  @override
-  String get improvementRecordCrumb => '提案';
 
   @override
   String get goalNodeNeedsAgent => '請選擇負責推進此目標的代理。';
@@ -43119,15 +43102,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentsPinned => '已釘選';
 
   @override
-  String get documentsKindText => '文字';
-
-  @override
-  String get documentsKindCanvas => '畫布';
-
-  @override
-  String get documentsSubpages => '子頁面';
-
-  @override
   String get documentsAddPage => '新增頁面';
 
   @override
@@ -43149,9 +43123,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get documentMoveTo => '移至';
-
-  @override
-  String get documentSetParent => '設定上層文件';
 
   @override
   String get documentRemoveParent => '從上層文件移除';
@@ -43646,9 +43617,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get documentShareWorkspaceDesc => '允許此工作區中的所有成員存取';
 
   @override
-  String get documentShareAddAccess => '新增權限';
-
-  @override
   String get documentShareSelectSubject => '選擇成員、代理程式或團隊';
 
   @override
@@ -43846,6 +43814,136 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get reviewFindingReply => '回覆';
+
+  @override
+  String get settingsUserGeneral => '一般';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      '動態消息，以及選擇來自 Control Center 外部的連結要在哪裡開啟。';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription => '可在完成前先行試用的功能。每項都會說明功能關閉時，您的工作會受到什麼影響。';
+
+  @override
+  String get settingsLabsEmptyTitle => '目前沒有可供試用的功能';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      '仍在測試中的功能會顯示於此，並附有各自的開關。此版本的所有功能已對所有使用者開啟。';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => '維護';
+
+  @override
+  String get settingsMaintenanceDescription => '診斷與私隱、備份，以及此伺服器所運行的版本。';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '已更改 $count 項';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => '還原裝置預設值';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle => '要還原裝置預設值嗎？';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => '還原預設值';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing => '此處所有設定均已為預設值。';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      '沙箱功能將重新開啟，後端由系統自動選擇，代理程式運行期間電腦將保持喚醒，記錄功能則會關閉。當機回報與程式碼差異分享將維持您所設定的狀態。僅此裝置的設定會更改。';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      '系統匣圖示將重新顯示，關閉視窗後應用程式會繼續運行，而以登入方式啟動時會開啟視窗。應用程式是否於登入時開啟並不會更改。僅此裝置的設定會更改。';
+
+  @override
+  String get settingsDesktopAppOnly => '僅適用於桌面應用程式。';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      '請於此電腦安裝 libmpv 並重新啟動應用程式，方可選擇聲音播放的裝置。';
+
+  @override
+  String get settingsUpdatesComeWithSite => '瀏覽器會運行此網站所提供的版本，因此網站更新後方會收到更新。';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly => '內容封鎖功能適用於桌面應用程式的內建閱讀器。';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking => '請先開啟廣告及追蹤器封鎖，方可使用過濾清單。';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking => '請先開啟廣告及追蹤器封鎖，方可選擇信任的網站。';
+
+  @override
+  String get notificationsOffSoundReason => '請先開啟通知，方可選擇音效。';
+
+  @override
+  String get notificationsOffScheduleReason => '請先開啟通知，方可設定通知的送達時間。';
+
+  @override
+  String get notificationsOffEventsReason => '請先開啟通知，方可選擇哪些事件會向您發出通知。';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '已靜音 $muted 個（共 $total 個）';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => '時段';
+
+  @override
+  String get notificationsQuietHoursWindowHint => '開始及結束時間，採用 24 小時制。';
+
+  @override
+  String get settingsMembersInviteAdminOnly => '只有工作區管理員可以邀請成員。';
+
+  @override
+  String get accountPoolNeedsSecondAccount => '請新增第二個帳戶，方可設定輪替。';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$total 項之中已開啟 $count 項';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing => '請先開啟沙箱功能，方可選擇後端。';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request 已準備好審查';
+
+  @override
+  String get settingsPreviewSampleBody => '兩個代理程式已完成更改，所有檢查均已通過。';
+
+  @override
+  String get settingsPreviewSampleCaption => '等待一位審查者';
+
+  @override
+  String get settingsSearchHint => '搜尋設定';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '沒有符合「$query」的設定。';
+  }
+
+  @override
+  String get settingsSearchClear => '清除搜尋';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -45048,9 +45146,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get calendarNoWorkspace => '請選取工作區以檢視其日曆';
 
   @override
-  String get calendarConnectError => '無法連線 Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => '會議即將開始';
 
   @override
@@ -45439,9 +45534,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get kbMove => '移動';
 
   @override
-  String get kbTabs => '分頁';
-
-  @override
   String get kbSearch => '搜尋';
 
   @override
@@ -45710,9 +45802,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get activityNetworkLocal => '本機';
-
-  @override
-  String get activityClearFilter => '清除篩選';
 
   @override
   String activityFilterIp(String ip) {
@@ -46411,9 +46500,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get addingEllipsis => '正在新增…';
 
   @override
-  String get advancedLabel => '進階';
-
-  @override
   String get agent => '代理';
 
   @override
@@ -46594,18 +46680,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get authenticationToken => '驗證權杖';
 
   @override
-  String authoredByLabel(String role) {
-    return '由：$role';
-  }
-
-  @override
   String get autoRecommended => '自動（建議）';
 
   @override
   String get available => '可用';
-
-  @override
-  String get awaitingYourReview => '等待你的審查';
 
   @override
   String get back => '返回';
@@ -46861,11 +46939,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get createdByMe => '由我建立';
-
-  @override
-  String createdLabel(String date) {
-    return '建立時間：$date';
-  }
 
   @override
   String get currentParticipants => '目前參與者';
@@ -47165,11 +47238,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get failed => '失敗';
-
-  @override
-  String failedToDispatch(String error) {
-    return '派送失敗：$error';
-  }
 
   @override
   String get failedToLoad => '載入失敗';
@@ -47685,12 +47753,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get newCommitsPushed => '有新 commit 已推送 — 點選以重新載入 diff';
-
-  @override
-  String get newFact => '新事實';
-
-  @override
-  String get newPolicy => '新政策';
 
   @override
   String get newsfeed => 'Newsfeed';
@@ -48307,11 +48369,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get requestedChanges => '請求的變更';
 
   @override
-  String requiredRoleLabel(String role) {
-    return '必要角色：$role';
-  }
-
-  @override
   String get requiredRoleOptional => '必要角色（選填）';
 
   @override
@@ -48512,11 +48569,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get sendMessage => '傳送訊息';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '已將 $count 項發現傳送給代理。';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '設定 $name 的 GitHub 擁有者與儲存庫名稱。用於解析 Markdown 內容中像 #123 這樣的 PR 與 issue 參照。';
   }
@@ -48535,9 +48587,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get showNativeNotifications => '事件發生時顯示系統通知。';
-
-  @override
-  String get showSuperseded => '顯示已被取代者';
 
   @override
   String get signedIn => '已登入。';
@@ -48784,9 +48833,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get sourceFacts => '來源事實：';
-
-  @override
   String get splitDiff => '分割 diff（並排）';
 
   @override
@@ -48881,9 +48927,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get todayLabel => '今天';
-
-  @override
-  String get toggleTheme => '切換主題';
 
   @override
   String get topic => '主題';
@@ -49520,9 +49563,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineStepDurationLabel => '時長';
 
   @override
-  String get pipelineStepViewConversation => '檢視對話';
-
-  @override
   String get pipelineStepError => '錯誤';
 
   @override
@@ -49807,9 +49847,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get pipelineDoThis => '執行此操作';
-
-  @override
-  String get pipelineAddStep => '新增步驟';
 
   @override
   String get pipelineTidyUp => '整理版面';
@@ -50147,9 +50184,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineRunNoRepos => '此工作區尚無儲存庫。';
 
   @override
-  String get ticketingApiKey => '工單 API 金鑰';
-
-  @override
   String get ticketingProvider => '工單供應商';
 
   @override
@@ -50421,9 +50455,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get sectionAgents => '代理';
-
-  @override
-  String get sidebarGroupWorkspace => '工作區';
 
   @override
   String get notificationsTitle => '通知';
@@ -51057,12 +51088,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get preview => '預覽';
-
-  @override
-  String get imageDiffBefore => '變更前';
-
-  @override
-  String get imageDiffAfter => '變更後';
 
   @override
   String get imageDiffModeTwoUp => '並排';
@@ -52044,21 +52069,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get goalRunStatusBudgetExhausted => '預算已用盡';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return '第 $run 次（共 $max 次）· $cost / $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return '第 $run 次 · $cost / $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return '期限 $deadline';
-  }
-
-  @override
   String get goalRunPause => '暫停目標';
 
   @override
@@ -52244,9 +52254,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get ideNewTabMenu => '新增分頁';
-
-  @override
-  String get ideReviewCode => '審查程式碼';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -52633,6 +52640,126 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get noSpaceFoldersYet => '還沒有資料夾';
+
+  @override
+  String get spaceFolderPin => '釘選資料夾';
+
+  @override
+  String get spaceFolderUnpin => '取消釘選資料夾';
+
+  @override
+  String get spaceFolderCustomize => '自訂…';
+
+  @override
+  String get spaceFolderCustomizeTitle => '自訂資料夾';
+
+  @override
+  String get spaceFolderIconKindIcon => '圖示';
+
+  @override
+  String get spaceFolderIconKindEmoji => '表情符號';
+
+  @override
+  String get spaceFolderIconKindMonogram => '字母標誌';
+
+  @override
+  String get spaceFolderEmojiHint => '輸入或貼上表情符號';
+
+  @override
+  String get spaceFolderMonogramHint => '一到三個字母';
+
+  @override
+  String get spaceFolderRemoveIcon => '移除圖示';
+
+  @override
+  String get spaceFolderNoIconsMatch => '沒有符合的圖示';
+
+  @override
+  String get spaceFolderColor => '顏色';
+
+  @override
+  String get spaceFolderColorNeutral => '預設';
+
+  @override
+  String get spaceFolderColorRed => '紅色';
+
+  @override
+  String get spaceFolderColorOrange => '橘色';
+
+  @override
+  String get spaceFolderColorAmber => '琥珀色';
+
+  @override
+  String get spaceFolderColorGreen => '綠色';
+
+  @override
+  String get spaceFolderColorTeal => '藍綠色';
+
+  @override
+  String get spaceFolderColorBlue => '藍色';
+
+  @override
+  String get spaceFolderColorPurple => '紫色';
+
+  @override
+  String get spaceFolderColorPink => '粉紅色';
+
+  @override
+  String get spaceFolderPinnedTooltip => '已釘選';
+
+  @override
+  String get spaceFolderSharedTooltip => '已共用';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '共用「$name」';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      '在你共用之前，此資料夾都是私人的。你共用的對象可以開啟其中的空間，但仍以其儲存庫的存取權限為準。';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc => '此工作區的所有成員都能看到此資料夾';
+
+  @override
+  String get spaceFolderShareAddPerson => '新增成員';
+
+  @override
+  String get spaceFolderShareRole => '角色';
+
+  @override
+  String get sidebarMoveUp => '上移';
+
+  @override
+  String get sidebarMoveDown => '下移';
+
+  @override
+  String get spaceSortTooltip => '排序空間';
+
+  @override
+  String get spaceSortSection => '排序依據';
+
+  @override
+  String get spaceSortLastUserMessage => '最近使用者訊息';
+
+  @override
+  String get spaceSortCreatedAt => '建立時間';
+
+  @override
+  String get spaceSortManual => '手動';
+
+  @override
+  String get spaceFolderDenied => '你無法變更此資料夾。';
+
+  @override
+  String get spaceFolderLocked => '只有可以編輯此資料夾，或可以共用空間的人，才能將其移出。';
+
+  @override
+  String get spaceFolderNeedsShare => '移動此空間會改變可以讀取它的對象。只有可以共用此空間的人才能這樣做。';
+
+  @override
+  String get spaceFolderActionFailed => '無法更新資料夾。';
 
   @override
   String get ideSourceControl => '原始檔控制';
@@ -53163,10 +53290,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get profileSectionLabel => '個人資料';
-
-  @override
-  String get profileSectionDescription =>
-      '你在此工作區對同事和 git 提交作者資訊中的顯示方式。空白欄位繼承帳戶的名稱和電子郵件。';
 
   @override
   String get displayNameLabel => '顯示名稱';
@@ -54215,11 +54338,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get sourceControl => '原始檔控制';
 
   @override
-  String fixFindingTitle(String location) {
-    return '修正：$location';
-  }
-
-  @override
   String get openInEditor => '在編輯器中開啟';
 
   @override
@@ -54268,9 +54386,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get treeLabel => '樹';
-
-  @override
-  String get toggleFileTree => '顯示或隱藏檔案樹';
 
   @override
   String get diffViewSettings => '差異檢視設定';
@@ -55727,9 +55842,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get chatStepInstallHint => 'Install app → 複製 bot user OAuth token。';
 
   @override
-  String get aboutTitle => '關於';
-
-  @override
   String get aboutAppVersion => '應用程式版本';
 
   @override
@@ -56103,9 +56215,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get ssoProbeFailed => '無法連上該伺服器進行單一登入';
-
-  @override
   String get ssoOpensBrowser => '會開啟你的瀏覽器以完成登入';
 
   @override
@@ -56212,12 +56321,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '修正 $count 項發現';
+    return '傳送 $count 項發現給代理';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '修正 $count 個所選項目';
+    return '傳送所選 $count 項給代理';
   }
 
   @override
@@ -56243,17 +56352,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get selectAgents => '選擇代理';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 個代理',
-      one: '1 個代理',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => '新對話';
@@ -56305,11 +56403,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String threadLastReply(String time) {
     return '最後回覆於 $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '以 $provider 登入';
   }
 
   @override
@@ -56598,9 +56691,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get ssoRoleMapEmpty => '沒有任何對應——所有人都會取得預設角色。';
-
-  @override
-  String get ssoAdvancedSummary => '時鐘偏差、IdP 起始登入、簽章政策';
 
   @override
   String get ssoClockSkewShortLabel => '時鐘偏差';
@@ -57357,9 +57447,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get spaceActions => '空間操作';
-
-  @override
-  String get conversationActions => '對話操作';
 
   @override
   String get editSpaceRepos => '編輯儲存庫';
@@ -58270,9 +58357,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get stackPublish => '發布堆疊';
 
   @override
-  String get stackCurrentPart => '目前';
-
-  @override
   String get stackSwitchDirty => '切換部分前請提交或捨棄變更';
 
   @override
@@ -58283,9 +58367,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get stackPublished => '已將堆疊發布為草稿';
-
-  @override
-  String get stackOpenPullRequest => '開啟拉取請求';
 
   @override
   String get stackSection => '堆疊';
@@ -58709,12 +58790,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get skillEvalDisableUpdates => '停用更新評估';
-
-  @override
-  String get skillEvalEnableUpdates => '啟用更新評估';
-
-  @override
   String get skillEvalExport => '複製已遮蔽資訊的 JSON';
 
   @override
@@ -59121,16 +59196,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get environmentChecksFailing => '部分檢查在伺服器上失敗';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return '端點:$names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return '服務:$names';
-  }
 
   @override
   String get environmentCopied => '已複製';
@@ -60001,9 +60066,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get trayMenuQuit => '結束 Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace => '開啟 Control Center 以選擇工作區。';
@@ -63719,9 +63781,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get raiseCapConfirm => '提高上限';
 
   @override
-  String get goalsBackToList => '所有目標';
-
-  @override
   String goalPursuedBy(String agent) {
     return '由 $agent 執行';
   }
@@ -63865,27 +63924,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get goalNotFound => '此目標不存在，或位於你無法開啟的空間中。';
-
-  @override
-  String get goalsTitle => '目標';
-
-  @override
-  String get goalsSubtitle => '讓代理持續推進，直到達成完成的標準。';
-
-  @override
-  String get goalsEmpty => '尚無目標';
-
-  @override
-  String get goalsEmptyHint => '在對話中使用 /goal 即可開始一個目標。';
-
-  @override
-  String get goalsGroupReview => '等待檢閱';
-
-  @override
-  String get goalsGroupOpen => '進行中';
-
-  @override
-  String get goalsGroupEnded => '已結束';
 
   @override
   String get scheduleStatusActive => '進行中';
@@ -64256,9 +64294,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get scheduleSectionHistory => '最近的喚醒與執行';
 
   @override
-  String get scheduleNoRuns => '尚無執行。';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -64532,9 +64567,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get goalRecordCrumb => '目標';
-
-  @override
-  String get improvementRecordCrumb => '提案';
 
   @override
   String get goalNodeNeedsAgent => '請選擇負責執行此目標的代理。';
@@ -65047,15 +65079,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentsPinned => '已釘選';
 
   @override
-  String get documentsKindText => '文字';
-
-  @override
-  String get documentsKindCanvas => '畫布';
-
-  @override
-  String get documentsSubpages => '子頁面';
-
-  @override
   String get documentsAddPage => '新增頁面';
 
   @override
@@ -65077,9 +65100,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get documentMoveTo => '移至';
-
-  @override
-  String get documentSetParent => '設定上層文件';
 
   @override
   String get documentRemoveParent => '從上層文件移除';
@@ -65574,9 +65594,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get documentShareWorkspaceDesc => '允許此工作區中的所有成員存取';
 
   @override
-  String get documentShareAddAccess => '新增權限';
-
-  @override
   String get documentShareSelectSubject => '選擇成員、代理程式或團隊';
 
   @override
@@ -65774,4 +65791,134 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get reviewFindingReply => '回覆';
+
+  @override
+  String get settingsUserGeneral => '一般';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      '你的動態消息，以及 Control Center 外的連結要在哪裡開啟。';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription => '可以在完成前先試用的功能。每項都會說明功能關閉時，你的工作會受到什麼影響。';
+
+  @override
+  String get settingsLabsEmptyTitle => '目前沒有可以試用的功能';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      '仍在測試中的功能會顯示在這裡，並附上自己的開關。這個版本的所有內容都已為所有人開啟。';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => '維護';
+
+  @override
+  String get settingsMaintenanceDescription => '診斷與隱私、備份，以及這台伺服器執行的版本。';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count 項已變更';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => '還原裝置預設值';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle => '要還原裝置預設值嗎？';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => '還原預設值';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing => '這裡的所有設定都已是預設值。';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      '沙箱功能會重新開啟，後端由系統自動選擇，代理程式執行時電腦會保持喚醒，記錄功能則會關閉。當機回報與程式碼差異分享維持你的設定。只會變更這部裝置。';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      '系統匣圖示會重新顯示，關閉視窗時應用程式會繼續執行，登入時啟動則會開啟視窗。應用程式是否在登入時開啟不會變更。只會變更這部裝置。';
+
+  @override
+  String get settingsDesktopAppOnly => '只能在桌面應用程式中使用。';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      '請在這台電腦安裝 libmpv 並重新啟動應用程式，才能選擇聲音播放的裝置。';
+
+  @override
+  String get settingsUpdatesComeWithSite => '瀏覽器會執行這個網站提供的版本，因此網站更新時才會收到更新。';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly => '內容封鎖功能可在桌面應用程式的內建閱讀器中使用。';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking => '請先開啟廣告與追蹤器封鎖，才能使用過濾清單。';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking => '請先開啟廣告與追蹤器封鎖，才能選擇信任的網站。';
+
+  @override
+  String get notificationsOffSoundReason => '請先開啟通知，才能選擇音效。';
+
+  @override
+  String get notificationsOffScheduleReason => '請先開啟通知，才能設定通知的送達時間。';
+
+  @override
+  String get notificationsOffEventsReason => '請先開啟通知，才能選擇要通知你的事件。';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '已靜音 $muted 個（共 $total 個）';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => '時段';
+
+  @override
+  String get notificationsQuietHoursWindowHint => '開始與結束時間，採 24 小時制。';
+
+  @override
+  String get settingsMembersInviteAdminOnly => '只有工作區管理員可以邀請成員。';
+
+  @override
+  String get accountPoolNeedsSecondAccount => '請新增第二個帳號，才能設定輪替。';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$total 項中已開啟 $count 項';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing => '請先開啟沙箱功能，才能選擇後端。';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request 已準備好審查';
+
+  @override
+  String get settingsPreviewSampleBody => '兩個代理程式已完成變更，所有檢查都已通過。';
+
+  @override
+  String get settingsPreviewSampleCaption => '正在等待一位審查者';
+
+  @override
+  String get settingsSearchHint => '搜尋設定';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '沒有符合「$query」的設定。';
+  }
+
+  @override
+  String get settingsSearchClear => '清除搜尋';
 }

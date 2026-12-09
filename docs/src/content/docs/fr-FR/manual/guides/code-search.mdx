@@ -2,7 +2,7 @@
 title: Rechercher du code avec le graphe de code
 description: Indexez un dépôt et utilisez les outils du graphe de code pour trouver des symboles et voir ce qu’une modification casserait.
 slug: fr-FR/manuel/guides/recherche-de-code
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Ce guide montre comment faire entrer un dépôt dans le graphe de code, puis comment s’en servir pour répondre à la question que vous vous posez réellement avant une refactorisation : qu’est-ce qui dépend de ceci ?
@@ -98,7 +98,7 @@ Demandez à un agent d’exécuter `code_impact` (ou `review_studio.blastRadius`
 
 Les symboles et les faits sont vectorisés au moment de l’écriture, et uniquement lorsque le modèle d’embedding sur l’appareil est installé. D’ici là, `mode: "semantic"` et la moitié sémantique du mode hybrid n’ont rien à quoi se comparer, et la recherche se fait de fait uniquement par mots-clés.
 
-Installez le modèle dans **Paramètres → Serveur → Diagnostics et confidentialité → Recherche sémantique** avant d’indexer. Les symboles reçoivent un vecteur lorsque leur fichier est ingéré.
+Installez le modèle dans **Paramètres → Serveur → Maintenance → Recherche sémantique** avant d’indexer. Les symboles reçoivent un vecteur lorsque leur fichier est ingéré.
 
 Notez aussi que toute reconstruction du binaire du serveur réinstalle les dylibs des grammaires et modifie leur mtime, ce qui invalide chaque point de contrôle de l’index et force un nouveau parcours complet de chaque checkout à l’exécution suivante. Il recalcule les hachages, mais ne réextrait pas les fichiers inchangés.
 

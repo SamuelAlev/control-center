@@ -137,7 +137,7 @@ void main() {
       // Issue a prompt (id 1) and respond with a result.
       final prompt = h.client.sessionPrompt(sessionId: 's1', prompt: 'hi');
       await Future<void>.delayed(Duration.zero);
-      h.feedJson({'jsonrpc': '2.0', 'id': 1, 'result': {}});
+      h.feedJson({'jsonrpc': '2.0', 'id': 1, 'result': <String, Object?>{}});
       await prompt;
       await expectLater(h.done, completes);
       h.close();

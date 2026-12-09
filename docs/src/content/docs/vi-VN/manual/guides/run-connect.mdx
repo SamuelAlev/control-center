@@ -2,7 +2,7 @@
 title: Chạy máy chủ Connect
 description: Chạy Control Center Connect của riêng bạn từ ảnh Docker cc-connect, hoặc gắn nó trong cc_server, để các máy chủ của bạn đăng nhập người dùng qua những ứng dụng nhà cung cấp mà bạn đăng ký.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chay-may-chu-connect
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect chạy các đăng nhập nhà cung cấp (GitHub, Google Calendar, Linear,
@@ -209,7 +209,7 @@ xoay vòng.
 | `CONNECT_REDIS_URL`                                       |                            | Bí mật. `redis://` hoặc `rediss://`. Redis 6.2 trở lên với `maxmemory-policy noeviction`, cả hai được kiểm tra khi khởi động                                                                        |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | Bundle CA cho `rediss://`                                                                                  |
 | `CONNECT_BINDINGS`                                        | `file`                     | Nơi lưu các ràng buộc đội Slack: `file` hoặc `firestore`                                             |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` trong ảnh) | Chứa `bindings.json`. Bị khóa bởi một Connect: Connect thứ hai trên cùng thư mục sẽ không khởi động                                                                                       |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` trong ảnh) | Chứa `bindings.json` và `sightings.txt`. Bị khóa bởi một Connect: Connect thứ hai trên cùng thư mục sẽ không khởi động |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | cơ sở dữ liệu `(default)`  | Dùng cho `CONNECT_BINDINGS=firestore`. Connect không khởi động khi Firestore không phản hồi                                                                      |
 
 ### Cấu hình, nhật ký và giới hạn
@@ -220,8 +220,11 @@ xoay vòng.
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Các khóa mà cấu hình đã ký phải xác minh được                                                       |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoch của cấu hình mà một Connect tự lưu trữ tạo ra                                                 |
 | `CONNECT_LOG_HMAC_KEY`                  | ngẫu nhiên mỗi tiến trình | Bí mật. Đặt nó để các thẻ thay cho id cài đặt trong nhật ký ổn định qua các lần khởi động lại và các instance |
-| `CONNECT_SENTRY_DSN`                    |                    | Bí mật. Một DSN Sentry https mà các dòng lỗi được báo cáo tới: loại lỗi, khung stack, route và id yêu cầu, không bao giờ là thông điệp, nội dung hay header |
+| `CONNECT_SENTRY_DSN`                    |                    | Bí mật. Một DSN Sentry https mà các dòng lỗi và tín hiệu bảo mật được báo cáo tới: loại lỗi, khung stack, route và id yêu cầu, không bao giờ là thông điệp, nội dung hay header |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Môi trường Sentry                                                                                   |
+| `CONNECT_LOG_PUSH_URL` | | Một địa chỉ `https` mà mọi dòng nhật ký cũng được gửi tới, theo từng lô. `http` thuần chỉ được dùng trên loopback hoặc máy chủ `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Bí mật. Header `Authorization` được gửi kèm mỗi lô, chẳng hạn `Basic …` hoặc `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` gửi một mảng cho mỗi lô, `ndjson` gửi một dòng cho mỗi dòng nhật ký |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Được báo cáo bởi `/v1/version`                                                                      |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Số yêu cầu cho mỗi cài đặt                                                                          |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Số yêu cầu cho mỗi địa chỉ (một địa chỉ IPv6 tính theo /64)                                                                          |
@@ -250,7 +253,7 @@ Một lời gọi vượt giới hạn được trả lời `rate_limited`. Các
 Một instance với `CONNECT_STATE=memory` là đủ cho hầu hết các tổ chức. Nhiều instance phía sau
 một địa chỉ cần `CONNECT_STATE=redis` và
 `CONNECT_BINDINGS=firestore`, để một đăng nhập bắt đầu trên instance này có thể hoàn tất trên
-instance khác và mọi instance thấy cùng các ràng buộc Slack và cùng id cài đặt đã thu hồi. Một `CONNECT_DATA_DIR` dùng chung thì không hoạt động: Connect đầu tiên sẽ khóa nó. Các giới hạn theo cài đặt, theo địa chỉ và theo instance là riêng cho từng instance; các giới hạn đăng nhập, token GitHub, token bot, lượt tìm GIF theo địa chỉ, thu hồi và đội Slack được chia sẻ qua kho trạng thái.
+instance khác và mọi instance thấy cùng các ràng buộc Slack, cùng id cài đặt đã thu hồi và cùng các lần đăng nhập đầu tiên. Một `CONNECT_DATA_DIR` dùng chung thì không hoạt động: Connect đầu tiên sẽ khóa nó. Các giới hạn theo cài đặt, theo địa chỉ và theo instance là riêng cho từng instance; các giới hạn đăng nhập, token GitHub, token bot, lượt tìm GIF theo địa chỉ, thu hồi và đội Slack được chia sẻ qua kho trạng thái.
 
 ## Xoay bí mật nhà cung cấp
 
@@ -277,6 +280,20 @@ Thêm id cài đặt của nó vào `CONNECT_DENY_INSTALLS` rồi khởi động
 "Connect đã chặn ID cài đặt của máy chủ này. Hãy liên hệ người vận hành máy chủ Connect của bạn." và mọi đăng nhập qua Connect trên đó sẽ dừng lại.
 
 Một máy chủ cũng thu hồi id cài đặt cũ của chính nó khi chủ của nó xoay khóa. Nó chứng minh id đó là của mình bằng một niêm phong thông tin xác thực mà Connect này đã tạo cho nó, nên chỉ một máy chủ đã từng đăng nhập ai đó mới có thể thu hồi một id. Connect giữ các id đã thu hồi mãi mãi, nên khóa cũ và mọi niêm phong được tạo cho nó đều ngừng hoạt động, và giải phóng các workspace Slack đang gắn với id cũ. Token đã cấp trước đó tự hết hạn: trong vòng 8 giờ với token của người, 1 giờ với token của bot. Connect giữ tối đa 100.000 id đã thu hồi; vượt quá mức đó, một lần xoay khóa bị từ chối và nhật ký ghi điều đó ở mức lỗi.
+
+## Được thông báo về các cuộc tấn công
+
+Một yêu cầu bị từ chối thì chưa nói lên điều gì, nên Connect đếm các lần từ chối theo loại. Khi một loại lặp lại, Connect ghi một dòng `security.refusals` ở mức lỗi. Máy chủ bị chặn hoặc đã thu hồi mà vẫn gọi đến sẽ được đếm ngay, và một lần đăng nhập bị hủy do nhập sai mã xác nhận quá nhiều lần cũng vậy. Chữ ký sai, yêu cầu bị phát lại và giới hạn đã cạn được đếm sau khi có một đợt dồn dập.
+
+Connect cũng xem xét từng lần đăng nhập đã hoàn tất:
+
+- `security.install_first_seen`, mức cảnh báo: một máy chủ lần đầu tiên đăng nhập cho một người
+- `security.account_new_install`, mức lỗi: một tài khoản đã đăng nhập trên một máy chủ nay đăng nhập trên máy chủ khác. Trường hợp người dùng bị lừa chấp thuận máy chủ của người lạ trông như vậy, và người có hai máy chủ cũng vậy
+
+Để phân biệt mới với đã biết, Connect giữ bản băm của id cài đặt và id tài khoản trong `sightings.txt`, không bao giờ giữ chính các id đó.
+
+1. Đặt `CONNECT_SENTRY_DSN` và thêm một quy tắc cảnh báo trong Sentry cho các vấn đề mới. Sentry nhận những gì đã xảy ra và tần suất, không bao giờ nhận máy chủ, địa chỉ hay tài khoản
+2. Đặt `CONNECT_LOG_PUSH_URL` để giữ mọi dòng nhật ký trong kho nhật ký của riêng bạn, để sau này bạn tra cứu được đó là máy chủ, địa chỉ hay tài khoản nào. Giữ kho đó ở ngoài tài khoản đang lưu trữ Connect
 
 ## Xử lý sự cố
 

@@ -51,7 +51,7 @@ void registerForEachBody(
     final itemKey = config.extras['itemKey'] as String? ?? 'item';
 
     final raw = ctx.state[iterableKey] ?? ctx.triggerPayload?[iterableKey];
-    final items = raw is List ? raw : (raw == null ? const [] : [raw]);
+    final items = raw is List ? raw : (raw == null ? const <Object?>[] : [raw]);
     if (items.isEmpty) {
       // Nothing to iterate — complete immediately with an empty list.
       return StepResult.ok(

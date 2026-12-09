@@ -110,7 +110,7 @@ final viewerTeamsProvider = FutureProvider<Map<String, Set<String>>>((
       return const {};
     }
     final byOrg = <String, Set<String>>{};
-    for (final entry in raw.whereType<Map>()) {
+    for (final entry in raw.whereType<Map<Object?, Object?>>()) {
       final org = (entry['org'] as String?)?.toLowerCase() ?? '';
       final slug = (entry['slug'] as String?)?.toLowerCase() ?? '';
       if (org.isEmpty || slug.isEmpty) {
@@ -278,8 +278,10 @@ final prRepoProvider = Provider.autoDispose.family<Repo?, PrCoords>((
 final prDetailProvider = StreamProvider.autoDispose
     .family<PullRequest?, PrCoords>((ref, coords) {
       final repository = ref.watch(prReviewRepositoryProvider(coords));
+      // Read, not watched: the seed only fills the first frame, and every
+      // workspace snapshot would otherwise re-subscribe the live watch.
       final seed = ref
-          .watch(flatOpenPrsProvider)
+          .read(flatOpenPrsProvider)
           .value
           ?.where(
             (i) => i.repo.id == coords.repoId && i.pr.number == coords.number,

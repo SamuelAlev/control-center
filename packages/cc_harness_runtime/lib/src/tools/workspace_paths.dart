@@ -113,6 +113,9 @@ bool resolvesInsideRoots(String path, List<String> roots) {
   return false;
 }
 
+/// The kernel's own bound on links followed in one lookup (`MAXSYMLINKS`).
+const _maxLinkHops = 40;
+
 /// [path] with symlinks resolved, or null when it does not exist.
 String? _canonicalize(String path) {
   try {
@@ -131,15 +134,30 @@ String? _canonicalize(String path) {
 /// A write/create targets a path that does not exist yet, so the whole path
 /// cannot be canonicalized — but its parent chain can, and that is where an
 /// escaping link would sit.
+///
+/// A dangling link does not exist when followed, yet a write through it
+/// creates its target, so it is followed by hand instead of being taken for
+/// a not-yet-created name. Throws [FileSystemException] on a link loop.
 String _canonicalizeDeepest(String path) {
   final segments = <String>[];
   var current = p.normalize(path);
+  var hops = 0;
   while (true) {
     final canonical = _canonicalize(current);
     if (canonical != null) {
       return segments.isEmpty
           ? canonical
           : p.normalize(p.joinAll([canonical, ...segments.reversed]));
+    }
+    if (FileSystemEntity.isLinkSync(current)) {
+      if (++hops > _maxLinkHops) {
+        throw FileSystemException('Too many levels of symbolic links', path);
+      }
+      // The link sits in a directory that exists, so its parent resolves.
+      final linkParent = p.dirname(current);
+      final base = _canonicalize(linkParent) ?? linkParent;
+      current = p.join(base, Link(current).targetSync());
+      continue;
     }
     final parent = p.dirname(current);
     if (parent == current) {
@@ -187,6 +205,25 @@ String outsideWorkspaceMessage(
   return buffer.toString();
 }
 
+/// The largest file `read` and `edit` load whole. A bigger one is refused
+/// before it is read, rather than held in the server's memory as a string.
+const maxWholeFileBytes = 64 * 1024 * 1024;
+
+/// The refusal for [action] on [path] when it is [length] bytes long.
+String fileTooLargeMessage(String action, String path, int length) =>
+    'File too large to $action: $path is $length bytes '
+    '(the limit is ${maxWholeFileBytes ~/ (1024 * 1024)} MiB).';
+
+/// VCS, dependency and build directories `find` and `search` neither walk
+/// nor report.
+const ignoredWorkspaceDirNames = {
+  '.git',
+  'node_modules',
+  '.dart_tool',
+  'build',
+  '.fvm',
+};
+
 /// Recursively lists [base] without following symlinks, then additionally
 /// walks direct-child symlinks of [base] that resolve inside the workspace
 /// (the provisioner's `repos → ../../repos` overlay link), keeping the
@@ -195,19 +232,22 @@ String outsideWorkspaceMessage(
 /// Without the expansion, a workspace-wide `find`/`search` from the cwd
 /// silently misses every repo worktree (symlinks are never followed), which
 /// pushes agents toward absolute original-checkout paths.
+///
+/// A directory named in [skipDirNames] is listed but never entered, so a
+/// `node_modules` or `.git` tree is not walked only to be filtered out.
 List<FileSystemEntity> listWorkspaceTree(
   String base, {
   required String workspaceRoot,
+  required Set<String> skipDirNames,
   List<String> sharedRoots = const [],
 }) {
-  final entities = Directory(
-    base,
-  ).listSync(recursive: true, followLinks: false);
+  final entities = _listDepthFirst(base, skipDirNames);
   final result = [...entities];
   final normalizedBase = p.normalize(p.absolute(base));
   for (final entity in entities) {
     if (!isLinkLike(entity.path) ||
-        !p.equals(p.dirname(entity.path), normalizedBase)) {
+        !p.equals(p.dirname(entity.path), normalizedBase) ||
+        skipDirNames.contains(p.basename(entity.path))) {
       continue;
     }
     final allowed = resolveInsideWorkspace(
@@ -221,13 +261,33 @@ List<FileSystemEntity> listWorkspaceTree(
       continue;
     }
     try {
-      result.addAll(
-        Directory(entity.path).listSync(recursive: true, followLinks: false),
-      );
+      result.addAll(_listDepthFirst(entity.path, skipDirNames));
     } on FileSystemException {
       // Best-effort: an unreadable link target is skipped, not fatal.
     }
   }
+  return result;
+}
+
+/// `listSync(recursive: true, followLinks: false)` of [dir] — the same
+/// pre-order, each directory's entries in listing order — except that a
+/// directory named in [skip] is yielded without being entered.
+List<FileSystemEntity> _listDepthFirst(String dir, Set<String> skip) {
+  final result = <FileSystemEntity>[];
+  void walk(String path) {
+    for (final entity in Directory(path).listSync(followLinks: false)) {
+      result.add(entity);
+      // A Windows junction lists as a Directory; the recursive listing this
+      // replaces did not enter one, so neither does this.
+      if (entity is Directory &&
+          !skip.contains(p.basename(entity.path)) &&
+          !(Platform.isWindows && isLinkLike(entity.path))) {
+        walk(entity.path);
+      }
+    }
+  }
+
+  walk(dir);
   return result;
 }
 

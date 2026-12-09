@@ -81,8 +81,17 @@ class GraphNodeCard extends StatelessWidget {
 
   /// The rendered trailing-meta style, exposed for the same measurement
   /// reason as [titleStyle].
-  static TextStyle metaStyle({required Color color}) =>
-      TextStyle(fontSize: 11, height: 1.2, color: color);
+  ///
+  /// Tabular figures: a running node's duration ticks every second, and with
+  /// proportional digits each tick changed the meta's width (`40s` → `41s`),
+  /// which re-sized the node a canvas measures from it and re-wrapped the
+  /// title beside it.
+  static TextStyle metaStyle({required Color color}) => TextStyle(
+    fontSize: 11,
+    height: 1.2,
+    color: color,
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 
   @override
   Widget build(BuildContext context) {

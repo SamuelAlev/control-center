@@ -2,7 +2,7 @@
 title: Einen Connect-Server betreiben
 description: Betreibe dein eigenes Control Center Connect aus dem Docker-Image cc-connect oder hänge es in cc_server ein, damit deine Server Personen über Anbieter-Apps anmelden, die du registrierst.
 slug: de-DE/handbuch/anleitungen/connect-server-betreiben
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect führt Anbieter-Anmeldungen (GitHub, Google Calendar,
@@ -229,7 +229,7 @@ Mit **dual** markierte Secrets nehmen während einer Rotation außerdem
 | `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` oder `rediss://`. Redis 6.2 oder neuer mit `maxmemory-policy noeviction`, beides wird beim Start geprüft                                                                        |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | CA-Bundle für `rediss://`                                                                                  |
 | `CONNECT_BINDINGS`                                        | `file`                     | Wo die Slack-Team-Bindungen liegen: `file` oder `firestore`                                                |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` im Image)  | Enthält `bindings.json`. Von einem Connect gesperrt: Ein zweites auf demselben Verzeichnis startet nicht                                                                                    |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` im Image)  | Enthält `bindings.json` und `sightings.txt`. Von einem Connect gesperrt: Ein zweites auf demselben Verzeichnis startet nicht |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | Datenbank `(default)`      | Für `CONNECT_BINDINGS=firestore`. Connect startet nicht, wenn Firestore nicht antwortet                                                                           |
 
 ### Konfiguration, Logs und Limits
@@ -240,8 +240,11 @@ Mit **dual** markierte Secrets nehmen während einer Rotation außerdem
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Schlüssel, gegen die sich die signierte Konfiguration verifizieren muss                             |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | Die Epoche der Konfiguration, die ein selbst gehostetes Connect erzeugt                             |
 | `CONNECT_LOG_HMAC_KEY`                  | zufällig je Prozess | Secret. Setze ihn, damit die Kennungen, die für Installations-IDs stehen, über Neustarts und Instanzen hinweg stabil bleiben |
-| `CONNECT_SENTRY_DSN`                    |                    | Secret. Eine https-Sentry-DSN, an die Fehlerzeilen gemeldet werden: der Fehlertyp, Stack-Frames, Route und Request-ID, nie eine Nachricht, ein Body oder ein Header |
+| `CONNECT_SENTRY_DSN`                    |                    | Secret. Eine https-Sentry-DSN, an die Fehlerzeilen und Sicherheitssignale gemeldet werden: der Fehlertyp, Stack-Frames, Route und Request-ID, nie eine Nachricht, ein Body oder ein Header |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Die Sentry-Umgebung                                                                                 |
+| `CONNECT_LOG_PUSH_URL` | | Eine `https`-Adresse, an die jede Logzeile ebenfalls in Stapeln gesendet wird. Klartext-`http` nur auf Loopback oder einem `.internal`-Host |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. Der `Authorization`-Header, der mit jedem Stapel gesendet wird, etwa `Basic …` oder `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` sendet ein Array pro Stapel, `ndjson` eine Zeile pro Logzeile |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Von `/v1/version` gemeldet                                                                          |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Anfragen je Installation                                                                            |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Anfragen je Adresse (eine IPv6-Adresse zählt je /64)                                                                                 |
@@ -268,7 +271,7 @@ Ein Aufruf über einem Limit wird mit `rate_limited` beantwortet. Server versuch
 ## Mehr als eine Instanz betreiben
 
 Eine Instanz mit `CONNECT_STATE=memory` reicht für die meisten Organisationen.
-Mehrere Instanzen hinter einer Adresse brauchen `CONNECT_STATE=redis` und `CONNECT_BINDINGS=firestore`, damit eine Anmeldung, die auf einer Instanz beginnt, auf einer anderen enden kann und jede Instanz dieselben Slack-Bindungen und ausgemusterten Installations-IDs sieht. Ein gemeinsames `CONNECT_DATA_DIR` funktioniert nicht: Das erste Connect sperrt es. Die Limits je Installation, je Adresse und für die Instanz gelten je Instanz; die Limits für Anmeldungen, GitHub-Tokens, Bot-Tokens, GIF-Suchen je Adresse, Ausmusterungen und Slack-Teams werden über den Zustandsspeicher geteilt.
+Mehrere Instanzen hinter einer Adresse brauchen `CONNECT_STATE=redis` und `CONNECT_BINDINGS=firestore`, damit eine Anmeldung, die auf einer Instanz beginnt, auf einer anderen enden kann und jede Instanz dieselben Slack-Bindungen, ausgemusterten Installations-IDs und ersten Anmeldungen sieht. Ein gemeinsames `CONNECT_DATA_DIR` funktioniert nicht: Das erste Connect sperrt es. Die Limits je Installation, je Adresse und für die Instanz gelten je Instanz; die Limits für Anmeldungen, GitHub-Tokens, Bot-Tokens, GIF-Suchen je Adresse, Ausmusterungen und Slack-Teams werden über den Zustandsspeicher geteilt.
 
 ## Ein Anbieter-Secret rotieren
 
@@ -300,6 +303,20 @@ Füge seine Installations-ID zu `CONNECT_DENY_INSTALLS` hinzu und starte neu. Se
 Eigentümer sieht „Connect hat die Installations-ID dieses Servers gesperrt. Wende dich an den Betreiber deines Connect-Servers.“, und jede Connect-Anmeldung darauf stoppt.
 
 Ein Server ersetzt auch seine eigene alte Installations-ID, wenn sein Eigentümer den Schlüssel rotiert. Er belegt, dass die ID seine eigene ist, mit einem Siegel für Zugangsdaten, das dieses Connect für ihn erzeugt hat; daher kann nur ein Server, der jemanden angemeldet hat, eine ID ausmustern. Connect behält ausgemusterte IDs dauerhaft, sodass der alte Schlüssel und jedes für ihn erzeugte Siegel nicht mehr funktionieren, und gibt die Slack-Arbeitsbereiche frei, die an die alte ID gebunden waren. Bereits ausgegebene Tokens laufen von selbst ab: innerhalb von 8 Stunden die einer Person, innerhalb von 1 Stunde die eines Bots. Connect hält höchstens 100.000 ausgemusterte IDs; darüber hinaus wird eine Rotation abgelehnt, und das Log sagt es auf Fehlerebene.
+
+## Über Angriffe informiert werden
+
+Eine abgelehnte Anfrage sagt wenig, deshalb zählt Connect Ablehnungen nach Art. Wiederholt sich eine Art, schreibt Connect eine Zeile `security.refusals` auf Fehlerebene. Ein gesperrter oder ausgemusterter Server, der weiterhin anruft, zählt sofort, ebenso eine Anmeldung, die durch falsche Bestätigungscodes endgültig abgebrochen wurde. Ungültige Signaturen, wiederholte Anfragen und verbrauchte Limits zählen erst nach einem Schub.
+
+Connect prüft außerdem jede abgeschlossene Anmeldung:
+
+- `security.install_first_seen`, eine Warnung: Ein Server hat jemanden zum ersten Mal angemeldet
+- `security.account_new_install`, ein Fehler: Ein Konto, das sich bereits auf einem Server angemeldet hat, hat sich auf einem anderen angemeldet. So sieht es aus, wenn eine Person getäuscht wurde und den Server einer fremden Person bestätigt hat, und ebenso bei einer Person mit zwei Servern
+
+Um Neues von Bekanntem zu unterscheiden, hält Connect Hashes von Installations-IDs und Konto-IDs in `sightings.txt`, nie die IDs selbst.
+
+1. Setze `CONNECT_SENTRY_DSN` und lege in Sentry eine Warnregel für neue Probleme an. Sentry erhält, was passiert ist und wie oft, nie den Server, die Adresse oder das Konto
+2. Setze `CONNECT_LOG_PUSH_URL`, damit jede Logzeile in einem eigenen Log-Speicher landet und du später nachsehen kannst, wer dahintersteckte. Bewahre diesen Speicher außerhalb des Kontos auf, auf dem Connect läuft
 
 ## Fehlersuche
 

@@ -279,7 +279,7 @@ class GitHubContentClient {
           cancelToken: cancelToken,
         );
         final data = httpJsonBody(response);
-        final raw = data is List ? data : const [];
+        final raw = data is List ? data : const <Object?>[];
         for (final json in raw.whereType<Map<String, dynamic>>()) {
           final org =
               (json['organization'] as Map<String, dynamic>?)?['login']

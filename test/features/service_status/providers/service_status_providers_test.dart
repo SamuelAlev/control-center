@@ -154,6 +154,27 @@ void main() {
       expect(container.read(serviceStatusProvider).hasError, isTrue);
     });
 
+    test('a malformed summary drops only that service', () async {
+      final container = ProviderContainer(
+        overrides: [
+          rpcClientProvider.overrideWithValue(
+            _FakeStatusRpcClient(
+              () => Future.value(<String, dynamic>{
+                ..._allOperational(),
+                'github': <String, dynamic>{'status': 'broken'},
+              }),
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final statuses = await container.read(serviceStatusProvider.future);
+      expect(statuses.github, isNull);
+      expect(statuses.claude?.indicator, GitHubStatusIndicator.none);
+      expect(statuses.kimi?.indicator, GitHubStatusIndicator.none);
+    });
+
     test('slices stay loading before the first snapshot lands', () async {
       final container = ProviderContainer(
         overrides: [

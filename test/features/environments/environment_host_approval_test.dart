@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show RpcErrorCodes;
@@ -210,4 +211,58 @@ void main() {
       );
     });
   });
+  testWidgets('an approval that lands after its widget left still succeeds', (
+    tester,
+  ) async {
+    final saved = Completer<void>();
+    final repository = _GatedSaveRepository(saved.future, definitions: [held]);
+    late WidgetRef captured;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          environmentRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: testWrap(
+          Consumer(
+            builder: (context, ref, _) {
+              captured = ref;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    final pending = approveEnvironmentHost(
+      captured,
+      AppLocalizationsEn(),
+      held,
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    saved.complete();
+
+    expect(await pending, isNull);
+    expect(repository.calls, contains('setDefinition'));
+  });
+}
+
+/// Holds the save until the test lets it through.
+class _GatedSaveRepository extends FakeEnvironmentRepository {
+  _GatedSaveRepository(this._saved, {super.definitions});
+
+  final Future<void> _saved;
+
+  @override
+  Future<EnvironmentDefinitionRecord> setDefinition(
+    String workspaceId,
+    Map<String, dynamic> definition, {
+    String? definitionId,
+  }) async {
+    await _saved;
+    return super.setDefinition(
+      workspaceId,
+      definition,
+      definitionId: definitionId,
+    );
+  }
 }

@@ -412,7 +412,7 @@ void main() {
           'token': 'xoxe.xoxp-access',
           'refresh_token': 'xoxe-2',
         })
-        ..reply('apps.manifest.export', {'manifest': const {}})
+        ..reply('apps.manifest.export', {'manifest': const <String, Object?>{}})
         ..reply('apps.manifest.validate', {
           'ok': false,
           'error': 'invalid_manifest',

@@ -244,6 +244,14 @@ class _VideoWidgetState extends State<_VideoWidget> {
   bool _notifiedFailure = false;
   Timer? _graceTimer;
 
+  /// Bumped by every [_start] and by [dispose]; an [_init] that finishes
+  /// under a later generation lost the race and disposes its controller.
+  ///
+  /// The URI check alone let two loads of the SAME URI both land (a pending
+  /// flag flipping back, a URL going A → B → A mid-load): the second replaced
+  /// the first's controller without disposing it, leaking a live player.
+  int _initGeneration = 0;
+
   /// See `_MarkdownImageState._deferredForExpiry` — not reset on a URL change,
   /// so a refresh that mints another already-expired-looking token falls back
   /// to playing it rather than deferring again forever.
@@ -280,12 +288,14 @@ class _VideoWidgetState extends State<_VideoWidget> {
 
   @override
   void dispose() {
+    _initGeneration++;
     _graceTimer?.cancel();
     _disposeControllers();
     super.dispose();
   }
 
   void _start() {
+    _initGeneration++;
     if (_deferred) {
       _deferredForExpiry =
           _deferredForExpiry || hasExpiredAttachmentJwt(widget.uri);
@@ -328,6 +338,7 @@ class _VideoWidgetState extends State<_VideoWidget> {
     // See _RemoteImageWidget._fetch: a fresh JWT changes the URL mid-flight,
     // so ignore a completion for a URI we're no longer showing.
     final requested = widget.uri;
+    final generation = _initGeneration;
     // Play through the host media proxy: the server fetches the (often
     // pre-signed / private) source and re-serves it with Range support so the
     // player can seek. No-op when no proxy scope is present.
@@ -335,7 +346,7 @@ class _VideoWidgetState extends State<_VideoWidget> {
     final controller = VideoPlayerController.networkUrl(Uri.parse(playUrl));
     try {
       await controller.initialize();
-      if (!mounted || widget.uri != requested) {
+      if (!mounted || generation != _initGeneration) {
         await controller.dispose();
         return;
       }
@@ -363,7 +374,7 @@ class _VideoWidgetState extends State<_VideoWidget> {
       });
     } catch (_) {
       await controller.dispose();
-      if (!mounted || widget.uri != requested) {
+      if (!mounted || generation != _initGeneration) {
         return;
       }
       setState(() => _error = true);
@@ -481,11 +492,26 @@ class _PreprocessedBody {
 /// from many call sites; bounded by BOTH entry count and total source length
 /// so one enormous PR body cannot pin the cache (the same dual bound the
 /// syntax highlighter uses).
-final Map<String, _PreprocessedBody> _preprocessCache = {};
-final Map<String, int> _preprocessCacheSizes = {};
+///
+/// Keyed by a record of the inputs, not one string joining them: that string
+/// copied the whole body (and its `body_html`) on every build, hit or miss.
+final Map<_PreprocessKey, _PreprocessedBody> _preprocessCache = {};
+final Map<_PreprocessKey, int> _preprocessCacheSizes = {};
 var _preprocessCacheChars = 0;
 const int _maxPreprocessEntries = 48;
 const int _maxPreprocessChars = 1024 * 1024;
+
+typedef _PreprocessKey = ({
+  String owner,
+  String repo,
+  bool embedVideos,
+  String? bodyHtml,
+  String data,
+});
+
+/// The last body too large for [_preprocessCache]: one slot, so the body a
+/// page is showing is not re-run through the whole chain on every rebuild.
+({_PreprocessKey key, _PreprocessedBody result})? _oversizePreprocessed;
 
 _PreprocessedBody _preprocessCached({
   required String data,
@@ -494,13 +520,21 @@ _PreprocessedBody _preprocessCached({
   required String repo,
   required bool embedVideos,
 }) {
-  final key =
-      '$owner\u0000$repo\u0000$embedVideos\u0000'
-      '${bodyHtml?.length ?? -1}\u0000${bodyHtml ?? ''}\u0000$data';
+  final _PreprocessKey key = (
+    owner: owner,
+    repo: repo,
+    embedVideos: embedVideos,
+    bodyHtml: bodyHtml,
+    data: data,
+  );
   final hit = _preprocessCache.remove(key);
   if (hit != null) {
     _preprocessCache[key] = hit; // refresh recency
     return hit;
+  }
+  final oversize = _oversizePreprocessed;
+  if (oversize != null && oversize.key == key) {
+    return oversize.result;
   }
 
   final cleaned = stripHtmlComments(data);
@@ -518,10 +552,16 @@ _PreprocessedBody _preprocessCached({
   );
   final result = _PreprocessedBody(markdown: processed, videoUuids: videoUuids);
 
-  final cost = key.length + processed.length;
+  final cost =
+      owner.length +
+      repo.length +
+      (bodyHtml?.length ?? 0) +
+      data.length +
+      processed.length;
   if (cost > _maxPreprocessChars) {
     // Never admit something that would evict the whole working set for one
     // entry — recomputing it is cheaper than the churn.
+    _oversizePreprocessed = (key: key, result: result);
     return result;
   }
   _preprocessCache[key] = result;

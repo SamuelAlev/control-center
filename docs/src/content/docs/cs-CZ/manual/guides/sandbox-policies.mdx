@@ -2,12 +2,12 @@
 title: Nastavte politiky sandboxu
 description: Co omezuje běh agenta, jak poznáš, jestli ho obaluje sandbox operačního systému, a jak pravidla akcí rozhodují, co agent smí pushnout nebo kam dosáhnout.
 slug: cs-CZ/prirucka/navody/politiky-sandboxu
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Jestli běh agenta běží v sandboxu, rozhoduje se na serveru při startu
 (`--sandbox`). Přepínač **Zapnout sandboxing** a výběr **Backend** v
-**Nastavení → Server → Diagnostika a soukromí** jsou preference uložené na tvém
+**Nastavení → Server → Údržba** jsou preference uložené na tvém
 zařízení. Detekce hostitele na kartě **Sandboxing** hlásí, co umí obalit
 hostitel serveru.
 
@@ -107,7 +107,7 @@ uvedou proč.
 Rozhodují o tom dvě věci, obě na serveru: jestli hostitel nabízí backend a
 jestli je `--sandbox` zapnutý. Zkontroluj je v tomhle pořadí.
 
-1. Jdi do **Nastavení → Server → Diagnostika a soukromí**
+1. Jdi do **Nastavení → Server → Údržba**
 2. Přečti kartu **Sandboxing**. Údaj **Hostitel** je stroj, na kterém běží
    `cc_server`, ne stroj, na který se díváš. Pole **Backend** uvádí
    **Nativní sandbox** (Seatbelt na macOS, bubblewrap na Linuxu a na WSL2) nebo

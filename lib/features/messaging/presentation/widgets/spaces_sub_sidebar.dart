@@ -1,8 +1,10 @@
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folders_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_menus.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_folder_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -61,7 +63,7 @@ class _SpacesSubSidebarState extends ConsumerState<SpacesSubSidebar> {
         ? ref.watch(workspaceVisibleSpacesProvider(workspaceId))
         : ref.watch(visibleSpacesProvider);
     final folders = workspaceId == null
-        ? const <SpaceFolder>[]
+        ? const <SpaceFolderView>[]
         : ref.watch(spaceFoldersProvider(workspaceId));
 
     final filter = _filter.trim().toLowerCase();
@@ -107,16 +109,19 @@ class _SpacesSubSidebarState extends ConsumerState<SpacesSubSidebar> {
             label: l10n.spaces,
             children: [
               if (workspaceId != null)
-                SpaceFoldersList(
+                SpaceSidebarContextArea(
                   workspaceId: workspaceId,
-                  spaces: humanSpaces,
-                  filter: _filter,
-                  // Each row reads its own highlight from the route (the URL
-                  // is the source of truth for the open space), so a
-                  // navigation rebuilds the two rows whose answer flipped.
-                  spaceBuilder: (space) => RouteSpaceSidebarItem(
-                    key: ValueKey(space.id),
-                    space: space,
+                  child: SpaceFoldersList(
+                    workspaceId: workspaceId,
+                    spaces: humanSpaces,
+                    filter: _filter,
+                    // Each row reads its own highlight from the route (the
+                    // URL is the source of truth for the open space), so a
+                    // navigation rebuilds the two rows whose answer flipped.
+                    spaceBuilder: (space) => RouteSpaceSidebarItem(
+                      key: ValueKey(space.id),
+                      space: space,
+                    ),
                   ),
                 ),
               if (workspaceId == null)
@@ -153,6 +158,7 @@ class _SpacesSidebarHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final workspaceId = ref.watch(activeWorkspaceIdProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 8),
       child: Column(
@@ -175,24 +181,28 @@ class _SpacesSidebarHeader extends ConsumerWidget {
                   ),
                 ),
               ),
-              CcIconButton(
-                icon: AppIcons.folder,
-                size: CcButtonSize.sm,
-                variant: CcButtonVariant.ghost,
-                tooltip: l10n.newSpaceFolder,
-                onPressed: () {
-                  final workspaceId = ref.read(activeWorkspaceIdProvider);
-                  if (workspaceId != null) {
-                    showNewSpaceFolderDialog(context, ref, workspaceId);
-                  }
-                },
-              ),
+              if (workspaceId != null) ...[
+                SpaceSortButton(workspaceId: workspaceId),
+                CcIconButton(
+                  icon: AppIcons.folder,
+                  size: CcButtonSize.sm,
+                  variant: CcButtonVariant.ghost,
+                  tooltip: l10n.newSpaceFolder,
+                  onPressed: () => showNewSpaceFolderDialog(
+                    context,
+                    ref,
+                    workspaceId,
+                    spaceIds: const [],
+                  ),
+                ),
+              ],
               CcIconButton(
                 icon: AppIcons.plus,
                 size: CcButtonSize.sm,
                 variant: CcButtonVariant.ghost,
                 tooltip: l10n.newSpace,
-                onPressed: () => showNewSpaceDialog(context, ref),
+                onPressed: () =>
+                    showNewSpaceDialog(context, ref, folderId: null),
               ),
             ],
           ),

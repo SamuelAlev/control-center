@@ -8,6 +8,7 @@ import 'package:control_center/features/messaging/presentation/widgets/space_pr_
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_menus.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_folder_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
@@ -170,6 +171,22 @@ class SpaceSidebarItem extends ConsumerWidget implements CcFluidHoverTarget {
               ),
             ),
           ),
+        if (workspaceId != null && !muted)
+          for (final (delta, label, icon) in [
+            (-1, l10n.sidebarMoveUp, AppIcons.arrowUp),
+            (1, l10n.sidebarMoveDown, AppIcons.arrowDown),
+          ])
+            CcMenuItem(
+              label: label,
+              icon: icon,
+              onSelected: () => moveSpaceInSidebar(
+                context,
+                ref,
+                workspaceId: workspaceId,
+                spaceId: space.id,
+                delta: delta,
+              ),
+            ),
         const CcMenuItem.divider(),
         CcMenuItem(
           label: l10n.archiveSpace,
@@ -196,14 +213,14 @@ class SpaceSidebarItem extends ConsumerWidget implements CcFluidHoverTarget {
         .updateSpaceName(ref.requireWorkspaceId(), space.id, name);
   }
 
-  /// Archives the space and removes its personal folder membership. Messages,
-  /// participants and worktrees survive; restoring leaves it unfiled.
+  /// Archives the space. Messages, participants, worktrees and its folder
+  /// survive; restoring returns it to where it was filed.
   Future<void> _archive(BuildContext context, WidgetRef ref) async {
     final workspaceId = ref.requireWorkspaceId();
     final router = GoRouter.of(context);
-    await archiveSpaceAndUnlink(ref, workspaceId, space.id);
+    await archiveSpace(ref, workspaceId, space.id);
 
-    // Archiving may unmount this row before the preference write finishes.
+    // Archiving may unmount this row before the navigation runs.
     // Read the live URL from the captured router rather than this context.
     if (selectedSpaceIdFromLocation(
           router.routeInformationProvider.value.uri.path,
@@ -251,7 +268,7 @@ Future<String?> showRenameDialog(
         ),
       ],
     ),
-  );
+  ).whenComplete(controller.dispose);
   if (name == null || name.isEmpty || name == initialValue) {
     return null;
   }

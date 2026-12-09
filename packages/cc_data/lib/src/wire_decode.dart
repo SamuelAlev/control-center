@@ -8,10 +8,11 @@ import 'dart:developer' as developer;
 
 /// Decodes [rows] with [decode], dropping any row that will not decode.
 ///
-/// [what] names the entity in the diagnostic. Only [ArgumentError] and
-/// [FormatException] are treated as "this row is bad" — anything else is a
-/// programming error in the decoder itself and is rethrown, because swallowing
-/// it would turn a bug into a permanently short list.
+/// [what] names the entity in the diagnostic. [ArgumentError],
+/// [FormatException] and [TypeError] (a wire field cast to a type it does not
+/// hold) are treated as "this row is bad" — anything else is a programming
+/// error in the decoder itself and is rethrown, because swallowing it would
+/// turn a bug into a permanently short list.
 List<T> decodeRows<T>(
   Iterable<Map<String, dynamic>> rows,
   T Function(Map<String, dynamic> row) decode, {
@@ -27,6 +28,9 @@ List<T> decodeRows<T>(
       dropped += 1;
       firstError ??= e;
     } on FormatException catch (e) {
+      dropped += 1;
+      firstError ??= e;
+    } on TypeError catch (e) {
       dropped += 1;
       firstError ??= e;
     }

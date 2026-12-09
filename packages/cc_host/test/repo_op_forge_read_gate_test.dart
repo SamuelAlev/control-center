@@ -65,6 +65,7 @@ void main() {
           required bool allowed,
           required String sourceScope,
           String? reason,
+          String? ruleId,
           String? ip,
           String? correlationId,
           List<String> actionClasses = const [],

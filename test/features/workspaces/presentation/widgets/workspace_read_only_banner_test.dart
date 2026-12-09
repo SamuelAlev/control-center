@@ -37,7 +37,7 @@ void main() {
       child: Column(
         children: [
           const WorkspaceReadOnlyBanner(),
-          Text(state.matchedLocation),
+          Text(state.uri.toString()),
         ],
       ),
     );
@@ -45,7 +45,10 @@ void main() {
       initialLocation: initial,
       routes: [
         GoRoute(path: inboxRoute('ws-1'), builder: (_, s) => page(s)),
-        GoRoute(path: settingsBackupRoute('ws-1'), builder: (_, s) => page(s)),
+        GoRoute(
+          path: settingsMaintenanceRoute('ws-1'),
+          builder: (_, s) => page(s),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -107,6 +110,7 @@ void main() {
     await tester.tap(find.text('Open backups'));
     await tester.pumpAndSettle();
 
+    // Backups are a subject of the Maintenance page: the link names it.
     expect(find.text(settingsBackupRoute('ws-1')), findsOneWidget);
     expect(find.text('This workspace is read-only'), findsNothing);
   });

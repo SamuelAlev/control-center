@@ -128,7 +128,8 @@ class FinalizeReviewTool extends McpTool {
         }),
       );
     } on ArgumentError catch (e) {
-      return CallResult.error(e.message ?? e.toString());
+      final message = e.message;
+      return CallResult.error(message is String ? message : e.toString());
     }
   }
 }

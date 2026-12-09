@@ -52,7 +52,8 @@ hourly usage counters for at most two hours. A one-repository GitHub token
 minted as a person stays recorded, sealed to the sign-in that asked for it,
 until it expires (at most 8 hours), so Connect can hand it out again and revoke
 it on disconnect. Its only lasting records are Slack bindings (which server
-each Slack team is bound to) and retired install ids. Errors carry a code,
+each Slack team is bound to), retired install ids and, as digests rather than
+ids, which servers and accounts have signed in. Errors carry a code,
 never the provider's response. Logs record install ids only as keyed hashes,
 and a GitHub token only as the `hashed_token` GitHub's organization audit log
 shows for it, so an organization owner can match the two.

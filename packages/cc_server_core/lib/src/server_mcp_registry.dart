@@ -153,7 +153,6 @@ McpToolRegistry buildServerMcpRegistry({
   final approvalRepository = DaoApprovalRepository(workspaceDbs);
   final workProductRepository = DaoWorkProductRepository(workspaceDbs);
   final runtimeStateRepository = DaoAgentRuntimeStateRepository(workspaceDbs);
-  final runtimeProfileRepository = DaoRuntimeProfileRepository(workspaceDbs);
   final goalProgressService = GoalProgressService(repository: goalRepository);
   final approvalWorkflowService = ApprovalWorkflowService(
     repository: approvalRepository,
@@ -368,8 +367,6 @@ McpToolRegistry buildServerMcpRegistry({
     ),
     EditDocumentTool(service: resolvedDocumentService),
     DeleteDocumentTool(service: resolvedDocumentService),
-    CreateRuntimeProfileTool(repository: runtimeProfileRepository),
-    ListRuntimeProfilesTool(repository: runtimeProfileRepository),
     // ── Code mode ──
     ?replTool,
     // ── Code graph (semantic code search) ──

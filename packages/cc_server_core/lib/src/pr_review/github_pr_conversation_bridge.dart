@@ -1,11 +1,16 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart'
+    show RunStatus;
 import 'package:cc_domain/core/domain/entities/message.dart'
-    show MessageType, SenderType;
+    show Message, MessageType, SenderType;
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
+import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
+    show TextSegment;
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_state_repositories.dart';
@@ -373,7 +378,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   final DomainEventBus _eventBus;
   final void Function(String message)? _onWarning;
 
-  StreamSubscription<AgentRunCompleted>? _runSub;
+  StreamSubscription<AgentRunSettled>? _runSub;
 
   /// The dedicated account is the PR-conversation mention. It never changes
   /// the identity used to post replies or guard bot loops; an empty
@@ -451,10 +456,11 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     return GitHubBotCommand.question;
   }
 
-  /// Begins listening for completed agent runs (the outbound lane).
+  /// Begins listening for settled agent runs (the outbound lane): a run's
+  /// answer is final only once its terminal row is written.
   void start() {
-    _runSub ??= _eventBus.on<AgentRunCompleted>().listen(
-      (event) => unawaited(_onRunCompleted(event)),
+    _runSub ??= _eventBus.on<AgentRunSettled>().listen(
+      (event) => unawaited(_onRunSettled(event)),
     );
   }
 
@@ -962,7 +968,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     }
 
     // The run id exists only once dispatch returns, and a run that fails
-    // fast can complete before the row below is written. [_onRunCompleted]
+    // fast can settle before the row below is written. [_onRunSettled]
     // keeps such completions briefly in [_unclaimedCompletions]; one found
     // for this run after the write is replayed so the reply is not lost.
     final pending = _PendingReply(
@@ -1032,7 +1038,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   /// Completions that arrived before any pending-reply row named them, by
   /// run id, kept for [_unclaimedTtl] (a question's row is written right
   /// after its dispatch returns).
-  final Map<String, ({AgentRunCompleted event, DateTime at})>
+  final Map<String, ({AgentRunSettled event, DateTime at})>
   _unclaimedCompletions = {};
 
   /// The consumption in flight per run id: a replayed completion queues
@@ -1043,13 +1049,10 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   static const Duration _unclaimedTtl = Duration(minutes: 2);
   static const int _maxUnclaimed = 256;
 
-  Future<void> _onRunCompleted(AgentRunCompleted event) {
+  Future<void> _onRunSettled(AgentRunSettled event) {
     final workspaceId = event.workspaceId;
     final runId = event.runId;
-    if (workspaceId == null ||
-        workspaceId.isEmpty ||
-        runId == null ||
-        runId.isEmpty) {
+    if (workspaceId.isEmpty || runId.isEmpty) {
       return Future.value();
     }
     // Before any await: a question whose row lands after this point finds
@@ -1059,7 +1062,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   }
 
   Future<void> _consumeSerialized(
-    AgentRunCompleted event,
+    AgentRunSettled event,
     String workspaceId,
     String runId,
   ) {
@@ -1082,7 +1085,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     return next;
   }
 
-  void _rememberUnclaimed(AgentRunCompleted event, String runId) {
+  void _rememberUnclaimed(AgentRunSettled event, String runId) {
     final now = DateTime.now();
     _unclaimedCompletions
       ..removeWhere((_, v) => now.difference(v.at) > _unclaimedTtl)
@@ -1093,7 +1096,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   }
 
   Future<void> _consumeCompletion(
-    AgentRunCompleted event,
+    AgentRunSettled event,
     String workspaceId,
     String runId,
   ) async {
@@ -1118,7 +1121,7 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       runId,
     );
     final content = message?.content.trim() ?? '';
-    if (content.isEmpty) {
+    if (message == null || content.isEmpty || !_answered(event, message)) {
       // The turn failed or produced nothing — the failure is visible in the
       // space; posting an empty answer on GitHub would be noise.
       return;
@@ -1173,6 +1176,26 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
       );
     }
   }
+
+  /// Whether [message], what [event]'s run left, is an answer to post. A
+  /// failed run's stored text is its failure (visible in the space), and a
+  /// run the server stopped holds a fragment nothing will finish: neither
+  /// goes to GitHub. A person's stop, a provider's usage limit, the budget
+  /// and silence end the run in error, but what it answered until then goes
+  /// back. The final write stores the answer when the transcript has one and
+  /// the failure otherwise, so the transcript's answer text tells them apart.
+  static bool _answered(AgentRunSettled event, Message message) =>
+      switch (event.endReason) {
+        RunEndReason.serverStopped => false,
+        RunEndReason.stoppedByUser ||
+        RunEndReason.usageLimit ||
+        RunEndReason.budget ||
+        RunEndReason.silence => message.transcript.any(
+          (segment) => segment is TextSegment && segment.text.trim().isNotEmpty,
+        ),
+        RunEndReason.completed ||
+        RunEndReason.error => event.status == RunStatus.completed,
+      };
 
   // ── Shared ──────────────────────────────────────────────────────────────
 

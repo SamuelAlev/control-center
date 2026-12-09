@@ -3,9 +3,13 @@ import 'package:cc_domain/features/calendar/domain/entities/calendar_event.dart'
 /// Pure date/time helpers for the calendar presentation layer.
 /// The Monday that starts the week containing [date] (date-only).
 DateTime startOfWeek(DateTime date) {
-  final d = DateTime(date.year, date.month, date.day);
-  // DateTime.weekday: Monday = 1 … Sunday = 7.
-  return d.subtract(Duration(days: d.weekday - DateTime.monday));
+  // DateTime.weekday: Monday = 1 … Sunday = 7. Calendar days, not elapsed
+  // time, so a week across a daylight-saving change still starts at midnight.
+  return DateTime(
+    date.year,
+    date.month,
+    date.day - (date.weekday - DateTime.monday),
+  );
 }
 
 /// The first day of the month containing [date] (date-only).

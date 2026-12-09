@@ -33,6 +33,12 @@ void main() {
       await seedParents(db, agents: ['agent-1'], spaces: ['sp-1']);
       await seedConversation(db, 'conv-1', spaceId: 'sp-1');
       await seedConversation(db, 'conv-2', spaceId: 'sp-1');
+      await db.customStatement(
+        'INSERT OR IGNORE INTO skill_eval_campaigns '
+        '(id, workspace_id, skill_key, status, created_at, payload_json) '
+        "VALUES ('camp-1', ?, 'skill-1', 'queued', 0, '{}')",
+        [ws],
+      );
     }
   });
 

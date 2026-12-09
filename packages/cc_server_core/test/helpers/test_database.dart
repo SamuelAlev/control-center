@@ -23,6 +23,18 @@ WorkspaceDatabase createTestDatabase({String workspaceId = 'test-workspace'}) {
   );
 }
 
+/// Builds an in-memory [CacheDatabase] for cc_server_core tests — one
+/// workspace's reconstructible HTTP/forge caches and transient PR snapshots.
+CacheDatabase createTestCacheDatabase({
+  String workspaceId = 'test-workspace',
+}) {
+  sqlite3.sqlite3.tempDirectory = Directory.systemTemp.path;
+  return CacheDatabase.forTesting(
+    NativeDatabase.memory(),
+    workspaceId: workspaceId,
+  );
+}
+
 /// Builds an in-memory [GlobalDatabase] — the server-wide half (workspace
 /// registry, users, preferences, paired devices, newsfeed, fleet queue).
 GlobalDatabase createTestGlobalDatabase() {

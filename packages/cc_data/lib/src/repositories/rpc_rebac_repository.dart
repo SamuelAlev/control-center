@@ -45,7 +45,7 @@ class RpcRebacRepository implements RebacClientRepository {
       'object_id': object.id,
     });
     return ((data['grants'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => rebacGrantViewFromWire(m.cast<String, dynamic>()))
         .toList();
   }
@@ -89,7 +89,7 @@ class RpcRebacRepository implements RebacClientRepository {
       })
       .map((data) {
         final grants = ((data['grants'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => rebacGrantViewFromWire(m.cast<String, dynamic>()))
             .toList();
         return RebacGrantsWatchState(

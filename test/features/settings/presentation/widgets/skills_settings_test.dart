@@ -26,6 +26,7 @@ import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../fakes/fake_filesystem_port.dart';
 
@@ -133,7 +134,7 @@ void main() {
     securityControl = FakeSkillSecurityControl();
   });
 
-  List baseOverrides() {
+  List<Override> baseOverrides() {
     return [
       appPreferencesProvider.overrideWithValue(prefs),
       workspacesProvider.overrideWith(
@@ -1362,7 +1363,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('No agents registered yet.'), findsOneWidget);
+      expect(find.text('No agents in this workspace yet.'), findsOneWidget);
     });
 
     testWidgets('attached agents section renders with agents', (tester) async {
@@ -1422,6 +1423,9 @@ void main() {
 
       // Should show "Attached agents" label
       expect(find.text('Attached agents'), findsOneWidget);
+      // The closed picker says how many of the workspace's agents carry
+      // the skill, out of all of them.
+      expect(find.text('1 of 2 on'), findsOneWidget);
     });
 
     testWidgets('save produces success snackbar', (tester) async {
@@ -2607,7 +2611,7 @@ void main() {
   group('SkillsSettings antivirus surface', () {
     Widget harness(
       WidgetTester tester,
-      List overrides, {
+      List<Override> overrides, {
       FakeSkillSecurityControl? control,
     }) {
       setView(tester);
@@ -2635,7 +2639,7 @@ void main() {
       );
     }
 
-    List standardOverrides(List<SkillInfo> skills) {
+    List<Override> standardOverrides(List<SkillInfo> skills) {
       return [
         skillListProvider.overrideWith((ref, workspaceId) async => skills),
         activeWorkspaceIdProvider.overrideWith(

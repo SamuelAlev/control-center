@@ -11,6 +11,7 @@ import 'package:cc_connect/src/provider_klipy.dart';
 import 'package:cc_connect/src/provider_slack.dart';
 import 'package:cc_connect/src/quota.dart';
 import 'package:cc_connect/src/secrets.dart';
+import 'package:cc_connect/src/security_watch.dart';
 import 'package:cc_connect/src/service_config.dart';
 import 'package:cc_connect/src/state_store.dart';
 import 'package:cc_connect/src/upstream_http.dart';
@@ -566,6 +567,7 @@ final class ConnectContext {
            : SlackApi(http, config.slack!, clock: clock),
        klipy = config.klipy == null ? null : KlipyApi(http, config.klipy!),
        quotas = QuotaGate(state, log, clock),
+       sightings = SignInSightings(bindings, log),
        _cacheHmac = crypto.Hmac(crypto.sha256, randomBytes(32));
 
   /// The service config.
@@ -609,6 +611,9 @@ final class ConnectContext {
 
   /// Budgets shared across instances.
   final QuotaGate quotas;
+
+  /// First sign-ins of a server, and of an account on another server.
+  final SignInSightings sightings;
 
   /// Wakes long polls.
   final InstallSignal signal = InstallSignal();

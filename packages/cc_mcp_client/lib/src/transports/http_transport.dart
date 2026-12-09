@@ -1,11 +1,21 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cc_mcp_client/src/config/mcp_server_config.dart';
 import 'package:cc_mcp_client/src/protocol.dart';
 import 'package:cc_mcp_client/src/transports/mcp_transport.dart';
 import 'package:cc_mcp_client/src/transports/sse_parser.dart';
+
+/// The largest response body the HTTP transport buffers (32 MiB). A tool
+/// result can carry a base64 image of several megabytes; anything past this
+/// is a runaway server, not a frame.
+const int mcpMaxHttpBodyBytes = 32 << 20;
+
+/// A non-empty run of visible ASCII (0x21-0x7E): the shape the Streamable
+/// HTTP spec allows for an `Mcp-Session-Id`.
+final RegExp _visibleAscii = RegExp(r'^[\x21-\x7E]+$');
 
 /// Supplies dynamic auth headers (e.g. a fresh OAuth `Authorization: Bearer`)
 /// merged over the config's static headers on every request. Returns an empty
@@ -126,8 +136,10 @@ class StreamableHttpTransport implements McpTransport {
       throw McpTransportException('POST ${config.url} failed', cause: e);
     }
 
+    // The spec allows only visible ASCII here; anything else would make
+    // every later request fail when the header is set, so it is ignored.
     final sid = response.headers.value('mcp-session-id');
-    if (sid != null && sid.isNotEmpty) {
+    if (sid != null && _visibleAscii.hasMatch(sid)) {
       _sessionId = sid;
     }
 
@@ -147,7 +159,8 @@ class StreamableHttpTransport implements McpTransport {
     }
     if (status >= 400) {
       final body = await _readBody(response);
-      throw McpTransportException('POST ${config.url} → $status: $body');
+      final shown = body.length > 200 ? '${body.substring(0, 200)}…' : body;
+      throw McpTransportException('POST ${config.url} → $status: $shown');
     }
 
     final contentType = response.headers.contentType;
@@ -238,8 +251,19 @@ class StreamableHttpTransport implements McpTransport {
     }
   }
 
-  Future<String> _readBody(HttpClientResponse response) {
-    return response.transform(utf8.decoder).join();
+  /// The body as text, at most [mcpMaxHttpBodyBytes]: the server is
+  /// untrusted, so a larger one fails the request instead of being buffered.
+  Future<String> _readBody(HttpClientResponse response) async {
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in response) {
+      if (bytes.length + chunk.length > mcpMaxHttpBodyBytes) {
+        throw McpTransportException(
+          'response from ${config.url} exceeds $mcpMaxHttpBodyBytes bytes',
+        );
+      }
+      bytes.add(chunk);
+    }
+    return utf8.decode(bytes.takeBytes(), allowMalformed: true);
   }
 
   @override

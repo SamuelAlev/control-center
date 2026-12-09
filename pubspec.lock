@@ -195,10 +195,9 @@ packages:
   chewie:
     dependency: "direct main"
     description:
-      name: chewie
-      sha256: "56b6641693ddd72f0cd54ddfedf4f3e9390e6d7b7b22dc2503b7e6ad91476f7f"
-      url: "https://pub.dev"
-    source: hosted
+      path: ".dart_tool/patchwork/chewie@1.17.2"
+      relative: true
+    source: path
     version: "1.17.2"
   cli_config:
     dependency: transitive

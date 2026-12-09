@@ -23,6 +23,10 @@ import 'package:drift/drift.dart';
   columns: {#environmentId},
 )
 @TableIndex(name: 'idx_environment_runs_repo', columns: {#repoId})
+@TableIndex(
+  name: 'idx_environment_runs_status_started',
+  columns: {#status, #startedAt},
+)
 class EnvironmentRunsTable extends Table {
   /// Run id.
   TextColumn get id => text()();

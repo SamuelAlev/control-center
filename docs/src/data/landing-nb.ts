@@ -349,7 +349,7 @@ export const nb: LandingCopy = {
     resources: "Ressurser",
     source: "Kildekode på GitHub",
     compare: "Sammenlign",
-    changelog: "Endringslogg",
+    blog: "Blogg",
     about: "Om",
     contact: "Kontakt",
     privacy: "Personvern",

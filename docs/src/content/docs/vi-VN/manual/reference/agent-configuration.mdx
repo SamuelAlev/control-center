@@ -2,7 +2,7 @@
 title: Cấu hình agent
 description: Mọi trường trên thực thể agent và các enum mà nó dùng.
 slug: vi-VN/so-tay/tham-chieu/cau-hinh-agent
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Trang tham chiếu này liệt kê mọi trường trên thực thể agent, cùng các enum và cờ mà nó dùng. Để xem hướng dẫn từng bước về cách tạo hoặc chỉnh sửa một agent trong ứng dụng, xem [Tạo và cấu hình một agent](/vi-VN/so-tay/huong-dan-thuc-hanh/tao-agent/).
@@ -32,7 +32,6 @@ Trang tham chiếu này liệt kê mọi trường trên thực thể agent, cù
 | `visibility`            | `AgentVisibility`      | Không    | Mặc định `workspace`                                                                                                                                                                                |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Không    | Trạng thái quản trị (mặc định `active`). Được ghi bởi cơ chế dừng cứng ngân sách và hiển thị trên sơ đồ tổ chức cùng danh sách hiện diện. Việc điều phối vẫn nhận công việc từ một agent `paused`    |
 | `budgetPolicyId`        | `String?`              | Không    | Id chính sách ngân sách dùng chung; khi null thì `monthlyBudgetMicros` được áp dụng trực tiếp                                                                                                        |
-| `runtimeProfileId`      | `String?`              | Không    | Id hồ sơ runtime tùy chỉnh                                                                                                                                                                          |
 | `createdAt`             | `DateTime`             | Có       | Dấu thời gian tạo                                                                                                                                                                                   |
 
 `name` và `title` đều phải khác rỗng (được assert trong hàm khởi tạo). Giá trị

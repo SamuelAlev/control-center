@@ -2,7 +2,7 @@
 title: Peta laluan
 description: Setiap laluan yang didaftarkan Control Center, berserta skrin dan parameter pertanyaannya.
 slug: ms-MY/manual-pengguna/rujukan/peta-laluan
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Cangkerang aplikasi
@@ -81,8 +81,8 @@ Laluan tetapan menggunakan ruang nama mengikut **skop** — `you/`, `workspace/`
 | `/settings/you/commits`       | Siapa yang dikreditkan pada commit daripada kerja yang anda mulakan, dan kunci tandatangan commit anda |
 | `/settings/you/desktop`       | Aplikasi desktop sahaja: ikon dulang, menutup tetingkap dan dibuka semasa log masuk |
 | `/settings/you/devices`       | Telefon berganding dan kawalan jauh                                        |
-| `/settings/you/newsfeed`      | Pengurusan suapan: sumber, muat semula, keadaan bacaan                     |
-| `/settings/you/links`         | Tempat pautan dari luar Control Center dibuka                              |
+| `/settings/you/general`       | Dua bahagian di bawah tajuk masing-masing. `?section=newsfeed`: suapan, cara artikel dibuka, sekatan kandungan. `?section=links`: tempat pautan dari luar Control Center dibuka |
+| `/settings/you/labs`          | Ciri yang boleh anda cuba sebelum siap. Kosong apabila versi itu tiada ciri |
 
 ### Ruang kerja
 
@@ -116,13 +116,15 @@ Laluan tetapan menggunakan ruang nama mengikut **skop** — `you/`, `workspace/`
 | `/settings/server/voice`       | Model suara dan mesyuarat (ASR, diarisasi)                                            |
 | `/settings/server/rigs`        | Stesen: apa yang hos ini boleh but, imej asas, imej tersuai, mesin yang sedang berjalan |
 | `/settings/server/sandbox`     | Geran exec kotak pasir: program yang boleh dijalankan ejen daripada salinan kerja mereka bagi repositori anda |
-| `/settings/server/diagnostics` | Diagnostik dan privasi: pengotakpasiran, pembenaman, pengelogan, pelaporan ranap |
 | `/settings/server/people`      | Orang di pelayan ini dan sama ada setiap alamat disahkan (pemilik pelayan sahaja)|
 | `/settings/server/audit`       | Log audit: milik pelayan, dan ruang kerja yang anda urus                         |
-| `/settings/server/backup`      | Sandaran dan pulih: snapshot pemasangan, eksport setiap ruang kerja, import dan padam  |
-| `/settings/server/about`       | Perihal dan kemas kini                                                                |
+| `/settings/server/maintenance` | Tiga bahagian di bawah tajuk masing-masing. `?section=diagnostics`: kotak pasir, pembenaman, pengelogan, pelaporan ranap. `?section=backup`: snapshot pemasangan, eksport setiap ruang kerja, import dan padam. `?section=about`: binaan dan kemas kininya |
 
-`kSettingsNav` dalam `lib/features/settings/settings_nav.dart` ialah satu-satunya sumber kebenaran bagi senarai ini. `settings_nav_test.dart` memakukan id unik, laluan unik, susunan J/K yang diratakan dan ketiga-tiga skop. Ia tidak merentasi setiap `GoRoute` yang didaftarkan.
+Halaman yang memuatkan beberapa bahagian dibuka pada salah satunya dengan `?section=<id>`; tanpanya halaman dibuka di bahagian atasnya. Palet arahan menyenaraikan setiap bahagian mengikut namanya sendiri, jadi **Sandaran & pulih** atau **Suapan berita** tetap menjumpai tempatnya.
+
+Medan carian di bahagian atas bar sisi tetapan (tekan `/`) mencari halaman mengikut namanya, mengikut salah satu bahagiannya, atau mengikut kad atau baris di atasnya: menaip nama model suara akan menyenaraikan **Model suara & mesyuarat**.
+
+`kSettingsNav` dalam `lib/features/settings/settings_nav.dart` ialah satu-satunya sumber kebenaran bagi senarai ini, termasuk setiap bahagian halaman. `settings_nav_test.dart` memakukan id unik, laluan unik, susunan J/K yang diratakan, ketiga-tiga skop dan pautan bahagian. Ia tidak merentasi setiap `GoRoute` yang didaftarkan.
 
 ## Konfigurasi laluan
 

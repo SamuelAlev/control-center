@@ -1259,9 +1259,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get calendarNoWorkspace => 'Chọn không gian làm việc để xem lịch';
 
   @override
-  String get calendarConnectError => 'Không thể kết nối Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => 'Cuộc họp sắp bắt đầu';
 
   @override
@@ -1659,9 +1656,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kbMove => 'di chuyển';
 
   @override
-  String get kbTabs => 'tab';
-
-  @override
   String get kbSearch => 'tìm kiếm';
 
   @override
@@ -1943,9 +1937,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Xóa bộ lọc';
 
   @override
   String activityFilterIp(String ip) {
@@ -2652,9 +2643,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addingEllipsis => 'Đang thêm…';
 
   @override
-  String get advancedLabel => 'Nâng cao';
-
-  @override
   String get agent => 'Agent';
 
   @override
@@ -2840,18 +2828,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get authenticationToken => 'Token xác thực';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Bởi: $role';
-  }
-
-  @override
   String get autoRecommended => 'Tự động (khuyên dùng)';
 
   @override
   String get available => 'Khả dụng';
-
-  @override
-  String get awaitingYourReview => 'Đang chờ bạn đánh giá';
 
   @override
   String get back => 'Quay lại';
@@ -3115,11 +3095,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get createdByMe => 'Do tôi tạo';
-
-  @override
-  String createdLabel(String date) {
-    return 'Đã tạo: $date';
-  }
 
   @override
   String get currentParticipants => 'Người tham gia hiện tại';
@@ -3430,11 +3405,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get failed => 'Thất bại';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Không thể gửi: $error';
-  }
 
   @override
   String get failedToLoad => 'Không thể tải';
@@ -3955,12 +3925,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get newCommitsPushed => 'Đã đẩy commit mới — nhấn để tải lại diff';
-
-  @override
-  String get newFact => 'Thông tin mới';
-
-  @override
-  String get newPolicy => 'Chính sách mới';
 
   @override
   String get newsfeed => 'Bảng tin';
@@ -4602,11 +4566,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get requestedChanges => 'Thay đổi được yêu cầu';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Vai trò bắt buộc: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Vai trò bắt buộc (tùy chọn)';
 
   @override
@@ -4811,11 +4770,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sendMessage => 'Gửi tin nhắn';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'Đã gửi $count phát hiện tới agent.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Đặt owner GitHub và tên repository cho $name. Dùng để phân giải tham chiếu PR và issue như #123 trong nội dung markdown.';
   }
@@ -4834,9 +4788,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get showNativeNotifications => 'Hiện thông báo hệ thống cho sự kiện.';
-
-  @override
-  String get showSuperseded => 'Hiện bản bị thay thế';
 
   @override
   String get signedIn => 'Đã đăng nhập.';
@@ -5087,9 +5038,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Thông tin nguồn:';
-
-  @override
   String get splitDiff => 'Diff tách (cạnh nhau)';
 
   @override
@@ -5184,9 +5132,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayLabel => 'Hôm nay';
-
-  @override
-  String get toggleTheme => 'Chuyển chủ đề';
 
   @override
   String get topic => 'Chủ đề';
@@ -5852,9 +5797,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Thời lượng';
 
   @override
-  String get pipelineStepViewConversation => 'Xem hội thoại';
-
-  @override
   String get pipelineStepError => 'Lỗi';
 
   @override
@@ -6147,9 +6089,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Làm điều này';
-
-  @override
-  String get pipelineAddStep => 'Thêm bước';
 
   @override
   String get pipelineTidyUp => 'Sắp xếp bố cục';
@@ -6498,9 +6437,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa có repository nào trong không gian làm việc này.';
 
   @override
-  String get ticketingApiKey => 'Khóa API phiếu';
-
-  @override
   String get ticketingProvider => 'Nhà cung cấp phiếu';
 
   @override
@@ -6794,9 +6730,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Agents';
-
-  @override
-  String get sidebarGroupWorkspace => 'Không gian làm việc';
 
   @override
   String get notificationsTitle => 'Thông báo';
@@ -7441,12 +7374,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get preview => 'Xem trước';
-
-  @override
-  String get imageDiffBefore => 'Trước';
-
-  @override
-  String get imageDiffAfter => 'Sau';
 
   @override
   String get imageDiffModeTwoUp => 'Song song';
@@ -8456,21 +8383,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Hết ngân sách';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Lần chạy $run trên $max · $cost trên $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Lần chạy $run · $cost trên $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Hạn $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Tạm dừng mục tiêu';
 
   @override
@@ -8657,9 +8569,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Tab mới';
-
-  @override
-  String get ideReviewCode => 'Review mã';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9062,6 +8971,129 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Chưa có thư mục nào';
+
+  @override
+  String get spaceFolderPin => 'Ghim thư mục';
+
+  @override
+  String get spaceFolderUnpin => 'Bỏ ghim thư mục';
+
+  @override
+  String get spaceFolderCustomize => 'Tùy chỉnh…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Tùy chỉnh thư mục';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Biểu tượng';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Chữ viết tắt';
+
+  @override
+  String get spaceFolderEmojiHint => 'Nhập hoặc dán một emoji';
+
+  @override
+  String get spaceFolderMonogramHint => 'Một đến ba chữ cái';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Xóa biểu tượng';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Không có biểu tượng phù hợp';
+
+  @override
+  String get spaceFolderColor => 'Màu';
+
+  @override
+  String get spaceFolderColorNeutral => 'Mặc định';
+
+  @override
+  String get spaceFolderColorRed => 'Đỏ';
+
+  @override
+  String get spaceFolderColorOrange => 'Cam';
+
+  @override
+  String get spaceFolderColorAmber => 'Hổ phách';
+
+  @override
+  String get spaceFolderColorGreen => 'Xanh lá';
+
+  @override
+  String get spaceFolderColorTeal => 'Xanh mòng két';
+
+  @override
+  String get spaceFolderColorBlue => 'Xanh dương';
+
+  @override
+  String get spaceFolderColorPurple => 'Tím';
+
+  @override
+  String get spaceFolderColorPink => 'Hồng';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Đã ghim';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Đã chia sẻ';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'Chia sẻ “$name”';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Riêng tư cho đến khi bạn chia sẻ. Những người bạn chia sẻ có thể mở các không gian bên trong, trong phạm vi quyền truy cập kho mã của họ.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Mọi người trong không gian làm việc này đều thấy thư mục này';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Thêm người';
+
+  @override
+  String get spaceFolderShareRole => 'Vai trò';
+
+  @override
+  String get sidebarMoveUp => 'Di chuyển lên';
+
+  @override
+  String get sidebarMoveDown => 'Di chuyển xuống';
+
+  @override
+  String get spaceSortTooltip => 'Sắp xếp không gian';
+
+  @override
+  String get spaceSortSection => 'Sắp xếp theo';
+
+  @override
+  String get spaceSortLastUserMessage => 'Tin nhắn người dùng gần nhất';
+
+  @override
+  String get spaceSortCreatedAt => 'Ngày tạo';
+
+  @override
+  String get spaceSortManual => 'Thủ công';
+
+  @override
+  String get spaceFolderDenied => 'Bạn không thể thay đổi thư mục này.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Chỉ người có quyền chỉnh sửa thư mục này hoặc chia sẻ không gian mới có thể đưa không gian ra khỏi thư mục.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Chuyển không gian này vào thư mục sẽ thay đổi những người có thể đọc nó. Chỉ người có quyền chia sẻ không gian mới làm được điều đó.';
+
+  @override
+  String get spaceFolderActionFailed => 'Không thể cập nhật thư mục.';
 
   @override
   String get ideSourceControl => 'Quản lý mã nguồn';
@@ -9608,10 +9640,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Hồ sơ';
-
-  @override
-  String get profileSectionDescription =>
-      'Bạn hiện ra với nhóm và trong tác giả commit git thế nào trong không gian này. Trường trống kế thừa tên và email tài khoản.';
 
   @override
   String get displayNameLabel => 'Tên hiển thị';
@@ -10673,11 +10701,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sourceControl => 'Kiểm soát mã nguồn';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Sửa: $location';
-  }
-
-  @override
   String get openInEditor => 'Mở trong trình soạn thảo';
 
   @override
@@ -10728,9 +10751,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get treeLabel => 'Cây';
-
-  @override
-  String get toggleFileTree => 'Hiện hoặc ẩn cây tệp';
 
   @override
   String get diffViewSettings => 'Cài đặt xem diff';
@@ -12209,9 +12229,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Install app → sao chép bot user OAuth token.';
 
   @override
-  String get aboutTitle => 'Giới thiệu';
-
-  @override
   String get aboutAppVersion => 'Phiên bản app';
 
   @override
@@ -12613,10 +12630,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed =>
-      'Không kết nối được máy chủ đó cho đăng nhập một lần';
-
-  @override
   String get ssoOpensBrowser => 'Mở trình duyệt để hoàn tất đăng nhập';
 
   @override
@@ -12732,12 +12745,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'Sửa $count phát hiện';
+    return 'Gửi $count phát hiện cho tác nhân';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'Sửa $count mục đã chọn';
+    return 'Gửi $count mục đã chọn cho tác nhân';
   }
 
   @override
@@ -12764,17 +12777,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get selectAgents => 'Chọn agent';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count agent',
-      one: '1 agent',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Cuộc trò chuyện mới';
@@ -12831,11 +12833,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Trả lời gần nhất $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Đăng nhập với $provider';
   }
 
   @override
@@ -13145,10 +13142,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get ssoRoleMapEmpty =>
       'Chưa có ánh xạ — mọi người nhận vai trò mặc định.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Độ lệch đồng hồ, đăng nhập do IdP khởi tạo, chính sách chữ ký';
 
   @override
   String get ssoClockSkewShortLabel => 'Độ lệch đồng hồ';
@@ -13935,9 +13928,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get spaceActions => 'Thao tác không gian';
-
-  @override
-  String get conversationActions => 'Thao tác hội thoại';
 
   @override
   String get editSpaceRepos => 'Sửa kho lưu trữ';
@@ -14887,9 +14877,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stackPublish => 'Xuất bản ngăn xếp';
 
   @override
-  String get stackCurrentPart => 'Hiện tại';
-
-  @override
   String get stackSwitchDirty =>
       'Hãy commit hoặc hủy thay đổi trước khi chuyển phần';
 
@@ -14901,9 +14888,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get stackPublished => 'Đã xuất bản ngăn xếp dưới dạng bản nháp';
-
-  @override
-  String get stackOpenPullRequest => 'Mở pull request';
 
   @override
   String get stackSection => 'Ngăn xếp';
@@ -15340,12 +15324,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'Tắt đánh giá khi cập nhật';
-
-  @override
-  String get skillEvalEnableUpdates => 'Bật đánh giá khi cập nhật';
-
-  @override
   String get skillEvalExport => 'Sao chép JSON đã ẩn dữ liệu nhạy cảm';
 
   @override
@@ -15777,16 +15755,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'Một số kiểm tra đang thất bại trên máy chủ';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Điểm cuối: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Dịch vụ: $names';
-  }
 
   @override
   String get environmentCopied => 'Đã sao chép';
@@ -16704,9 +16672,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Thoát Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20673,9 +20638,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get raiseCapConfirm => 'Tăng ngân sách';
 
   @override
-  String get goalsBackToList => 'Tất cả mục tiêu';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Được theo đuổi bởi $agent';
   }
@@ -20825,29 +20787,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Mục tiêu này không tồn tại, hoặc nằm trong một space mà bạn không mở được.';
-
-  @override
-  String get goalsTitle => 'Mục tiêu';
-
-  @override
-  String get goalsSubtitle =>
-      'Công việc mà agent tiếp tục làm cho đến khi đạt định nghĩa hoàn thành.';
-
-  @override
-  String get goalsEmpty => 'Chưa có mục tiêu nào';
-
-  @override
-  String get goalsEmptyHint =>
-      'Hãy bắt đầu một mục tiêu bằng /goal trong cuộc trò chuyện.';
-
-  @override
-  String get goalsGroupReview => 'Đang chờ đánh giá';
-
-  @override
-  String get goalsGroupOpen => 'Đang mở';
-
-  @override
-  String get goalsGroupEnded => 'Đã kết thúc';
 
   @override
   String get scheduleStatusActive => 'Đang hoạt động';
@@ -21230,9 +21169,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleSectionHistory => 'Lượt đánh thức và lần chạy gần đây';
 
   @override
-  String get scheduleNoRuns => 'Chưa có lần chạy nào.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21523,9 +21459,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Mục tiêu';
-
-  @override
-  String get improvementRecordCrumb => 'Đề xuất';
 
   @override
   String get goalNodeNeedsAgent => 'Chọn agent sẽ theo đuổi mục tiêu.';
@@ -22063,15 +21996,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentsPinned => 'Đã ghim';
 
   @override
-  String get documentsKindText => 'Văn bản';
-
-  @override
-  String get documentsKindCanvas => 'Bảng vẽ';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22101,9 +22025,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22119,7 +22040,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get documentShare => 'Chia sẻ';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Chia sẻ…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22601,9 +22522,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22804,4 +22722,149 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Trả lời';
+
+  @override
+  String get settingsUserGeneral => 'Chung';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Nguồn tin của bạn và nơi mở các liên kết từ bên ngoài Control Center.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Các tính năng bạn có thể thử trước khi hoàn thiện. Mỗi tính năng cho biết điều gì xảy ra với công việc của bạn khi tắt.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Hiện chưa có gì để thử';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Tính năng đang được thử nghiệm sẽ xuất hiện ở đây với công tắc riêng. Mọi thứ trong phiên bản này đã được bật cho tất cả mọi người.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Bảo trì';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Chẩn đoán và quyền riêng tư, sao lưu, và bản dựng mà máy chủ này đang chạy.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count thay đổi';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'Khôi phục mặc định của thiết bị';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Khôi phục mặc định của thiết bị?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'Khôi phục mặc định';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Mọi cài đặt ở đây đã ở mức mặc định.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandboxing sẽ bật lại với backend được chọn tự động, máy tính vẫn thức khi agent đang chạy, và ghi nhật ký sẽ tắt. Báo cáo sự cố và chia sẻ diff vẫn giữ theo cài đặt của bạn. Chỉ thiết bị này thay đổi.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Biểu tượng khay hệ thống sẽ hiện lại, đóng cửa sổ vẫn giữ ứng dụng chạy, và khi khởi động cùng hệ thống thì cửa sổ sẽ mở. Việc ứng dụng có tự mở khi đăng nhập hay không sẽ không đổi. Chỉ thiết bị này thay đổi.';
+
+  @override
+  String get settingsDesktopAppOnly => 'Chỉ có trong ứng dụng máy tính.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Cài libmpv trên máy tính này và khởi động lại ứng dụng để chọn nơi phát âm thanh.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Trình duyệt chạy phiên bản mà trang web này cung cấp, nên bản cập nhật sẽ đến khi trang web được cập nhật.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Chặn nội dung hoạt động trong trình đọc tích hợp của ứng dụng máy tính.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Bật chặn quảng cáo và trình theo dõi để dùng danh sách bộ lọc.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Bật chặn quảng cáo và trình theo dõi để chọn trang web đáng tin cậy.';
+
+  @override
+  String get notificationsOffSoundReason => 'Bật thông báo để chọn âm thanh.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Bật thông báo để đặt thời điểm nhận thông báo.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Bật thông báo để chọn sự kiện nào sẽ thông báo cho bạn.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return 'Đã tắt $muted trên $total';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Giờ';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Bắt đầu và kết thúc, theo định dạng 24 giờ.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Chỉ quản trị viên không gian làm việc mới có thể mời thành viên.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Thêm tài khoản thứ hai để thiết lập luân phiên.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count trên $total đang bật';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Bật sandboxing để chọn backend.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request sẵn sàng để xem xét';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Hai agent đã hoàn tất thay đổi và mọi kiểm tra đều đạt.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Đang chờ một người xem xét';
+
+  @override
+  String get settingsSearchHint => 'Tìm kiếm cài đặt';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Không có cài đặt nào khớp với “$query”.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Xóa tìm kiếm';
 }

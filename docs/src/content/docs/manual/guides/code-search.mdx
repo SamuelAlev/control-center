@@ -96,7 +96,7 @@ Ask an agent to run `code_impact` (or `review_studio.blastRadius`) when you want
 
 Symbols and facts are embedded at write time and only when the on-device embedding model is installed. Until then, `mode: "semantic"` and the semantic half of hybrid have nothing to match against and search is effectively keyword-only.
 
-Install the model at **Settings → Server → Diagnostics & privacy → Semantic search** before you index. Symbols pick up a vector when their file is ingested.
+Install the model at **Settings → Server → Maintenance → Semantic search** before you index. Symbols pick up a vector when their file is ingested.
 
 Note also that any rebuild of the server binary re-stages the grammar dylibs and changes their mtimes, which invalidates every index checkpoint and forces one full re-walk of every checkout on the next run. It re-hashes, but it does not re-extract unchanged files.
 

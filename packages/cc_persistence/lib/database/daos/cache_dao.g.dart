@@ -3,7 +3,7 @@
 part of 'cache_dao.dart';
 
 // ignore_for_file: type=lint
-mixin _$CacheDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
+mixin _$CacheDaoMixin on DatabaseAccessor<CacheDatabase> {
   $CachesTableTable get cachesTable => attachedDatabase.cachesTable;
   CacheDaoManager get managers => CacheDaoManager(this);
 }

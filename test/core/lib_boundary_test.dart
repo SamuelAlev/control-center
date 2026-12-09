@@ -18,7 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// baseline to make a leak pass — move the code into a package instead.
 void main() {
   final libFiles = Directory('lib')
-      .listSync(recursive: true)
+      .listSync(recursive: true, followLinks: false)
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'))
       .toList();
@@ -52,8 +52,10 @@ void main() {
           'On-device inference (embeddings/speech) lives in the pure-Dart cc_natives package behind cc_domain ports and executes in cc_server — lib/ holds zero such imports.',
     ),
     (
-      label: 'direct package:drift API imports',
-      match: (s) => s.contains("import 'package:drift/drift.dart'"),
+      label: 'direct package:drift imports',
+      // Any drift library (drift.dart, native.dart, web.dart, …), not only
+      // the main API.
+      match: (s) => s.contains("import 'package:drift/"),
       baseline: 0,
       why:
           'Drift is persistence — only data-layer impls touch it and those live in cc_persistence. '
@@ -178,8 +180,8 @@ void main() {
           '`newsfeed.filterLists.*`. Do NOT raise this baseline.',
     ),
     (
-      label: 'Process.run / Process.start (process execution)',
-      match: (s) => RegExp(r'Process\.(run|start)\(').hasMatch(s),
+      label: 'Process.run / runSync / start (process execution)',
+      match: (s) => RegExp(r'Process\.(run|runSync|start)\(').hasMatch(s),
       baseline: 0,
       why:
           'Process execution belongs in cc_server / cc_infra. NativeEditorLauncher, '
@@ -201,17 +203,23 @@ void main() {
     ),
   ];
 
+  test('the ratchets scan the app library', () {
+    expect(libFiles, isNotEmpty, reason: 'No Dart files found under lib/.');
+  });
+
   for (final r in ratchets) {
-    test('lib/ backend ratchet: ${r.label} <= ${r.baseline}', () {
+    test('lib/ backend ratchet: ${r.label} == ${r.baseline}', () {
       final hits = <String>[];
       for (final f in libFiles) {
         if (r.match(f.readAsStringSync())) {
           hits.add(f.path);
         }
       }
+      // Exact, not <=: a removed leak must lower the baseline in the same
+      // change, so the ratchet only ever tightens.
       expect(
         hits.length,
-        lessThanOrEqualTo(r.baseline),
+        r.baseline,
         reason:
             '${r.label}: found ${hits.length} (baseline ${r.baseline}). ${r.why}\n'
             'If you ADDED one, move it into a package instead. If you REMOVED '

@@ -317,6 +317,7 @@ void main() {
   test('the demo provider throws if anything tries to complete', () async {
     const factory = DemoHarnessProviderFactory();
     final provider = factory.create(
+      supportsImageInput: false,
       providerId: 'demo',
       credential: (await const DemoCredentialStore().activeCredential('demo'))!,
     );

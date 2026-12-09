@@ -402,6 +402,12 @@ class HostPortBridge {
       return;
     }
     final lan = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
+    // The bridge closed, or another call exposed it, while this bound: a
+    // listener kept now would answer other machines with nothing to close it.
+    if (_closed || _lan != null) {
+      await lan.close();
+      return;
+    }
     _lan = lan;
     _accept(lan, isLan: true);
   }
@@ -614,6 +620,7 @@ class GuestReverseTunnel {
           stdout: process.stdout,
           stderr: process.stderr,
           dialTarget: _dialTarget,
+          maxStreams: slots,
           onTraffic: () => sawTraffic = true,
         );
         unawaited(

@@ -2,7 +2,7 @@
 title: Jalankan pelayan Connect
 description: Jalankan Control Center Connect anda sendiri daripada imej Docker cc-connect, atau pasang dalam cc_server, supaya pelayan anda mendaftar masuk orang melalui apl pembekal yang anda daftarkan.
 slug: ms-MY/manual-pengguna/panduan-cara/jalankan-pelayan-connect
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect menjalankan log masuk pembekal (GitHub, Google Calendar, Linear, Slack) untuk pelayan yang belum
@@ -195,7 +195,7 @@ Rahsia yang ditanda **dual** juga menerima `NAME_PREVIOUS` (atau `NAME_PREVIOUS_
 | `CONNECT_REDIS_URL`                                       |                            | Rahsia. `redis://` atau `rediss://`. Redis 6.2 atau lebih baharu dengan `maxmemory-policy noeviction`, kedua-duanya disemak semasa mula                                                                        |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | Bundle CA untuk `rediss://`                                                                                |
 | `CONNECT_BINDINGS`                                        | `file`                     | Tempat ikatan pasukan Slack disimpan: `file` atau `firestore`                                              |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` dalam imej) | Menyimpan `bindings.json`. Dikunci oleh satu Connect: Connect kedua pada direktori yang sama tidak akan bermula                                                                                  |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` dalam imej) | Menyimpan `bindings.json` dan `sightings.txt`. Dikunci oleh satu Connect: Connect kedua pada direktori yang sama tidak akan bermula |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | pangkalan data `(default)` | Untuk `CONNECT_BINDINGS=firestore`. Connect tidak bermula apabila Firestore tidak menjawab                                                                         |
 
 ### Konfigurasi, log dan had
@@ -206,8 +206,11 @@ Rahsia yang ditanda **dual** juga menerima `NAME_PREVIOUS` (atau `NAME_PREVIOUS_
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Kunci yang mesti disahkan oleh konfigurasi yang ditandatangani                                       |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoch konfigurasi yang dijana oleh Connect yang dihoskan sendiri                                    |
 | `CONNECT_LOG_HMAC_KEY`                  | rawak setiap proses | Rahsia. Tetapkannya supaya tag yang menggantikan ID pemasangan dalam log kekal stabil merentas mula semula dan instance |
-| `CONNECT_SENTRY_DSN`                    |                    | Rahsia. DSN Sentry https yang baris ralat dilaporkan kepadanya: jenis ralat, bingkai tindanan, laluan dan id permintaan, tidak pernah mesej, badan atau header |
+| `CONNECT_SENTRY_DSN`                    |                    | Rahsia. DSN Sentry https yang baris ralat dan isyarat keselamatan dilaporkan kepadanya: jenis ralat, bingkai tindanan, laluan dan id permintaan, tidak pernah mesej, badan atau header |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Persekitaran Sentry                                                                                 |
+| `CONNECT_LOG_PUSH_URL` | | Alamat `https` yang setiap baris log turut dihantar secara berkelompok. `http` biasa hanya pada loopback atau hos `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Rahsia. Header `Authorization` yang dihantar bersama setiap kelompok, seperti `Basic …` atau `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` menghantar satu tatasusunan setiap kelompok, `ndjson` satu baris setiap baris log |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Dilaporkan oleh `/v1/version`                                                                       |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Permintaan setiap pemasangan                                                                        |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Permintaan setiap alamat (alamat IPv6 dikira setiap /64)                                                                            |
@@ -234,7 +237,7 @@ Permintaan yang melepasi had dijawab `rate_limited`. Pelayan mencuba semula kemu
 ## Jalankan lebih daripada satu instance
 
 Satu instance dengan `CONNECT_STATE=memory` sudah memadai untuk kebanyakan organisasi. Berbilang instance di sebalik satu alamat
-memerlukan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore`, supaya log masuk yang dimulakan pada satu instance boleh diselesaikan pada instance lain dan setiap instance melihat ikatan Slack dan ID pemasangan yang dibersarakan yang sama. `CONNECT_DATA_DIR` yang dikongsi tidak berfungsi: Connect pertama menguncinya. Had permintaan setiap pemasangan, setiap alamat dan setiap instance adalah per instance; had untuk log masuk, token GitHub, token bot, carian GIF setiap alamat, pembersaraan dan pasukan Slack dikongsi melalui stor keadaan.
+memerlukan `CONNECT_STATE=redis` dan `CONNECT_BINDINGS=firestore`, supaya log masuk yang dimulakan pada satu instance boleh diselesaikan pada instance lain dan setiap instance melihat ikatan Slack, ID pemasangan yang dibersarakan dan log masuk pertama yang sama. `CONNECT_DATA_DIR` yang dikongsi tidak berfungsi: Connect pertama menguncinya. Had permintaan setiap pemasangan, setiap alamat dan setiap instance adalah per instance; had untuk log masuk, token GitHub, token bot, carian GIF setiap alamat, pembersaraan dan pasukan Slack dikongsi melalui stor keadaan.
 
 ## Putar rahsia pembekal
 
@@ -260,6 +263,20 @@ bahawa gesaan itu daripada anda.
 Tambah ID pemasangannya ke `CONNECT_DENY_INSTALLS` dan mulakan semula. Pemiliknya akan melihat "Connect telah menyekat ID pemasangan pelayan ini. Hubungi pengendali pelayan Connect anda." dan setiap log masuk melalui Connect di sana akan berhenti.
 
 Pelayan juga membersarakan ID pemasangan lamanya sendiri apabila pemiliknya memutar kunci. Ia membuktikan ID itu miliknya dengan satu pemeteraian kelayakan yang Connect ini buat untuknya, jadi hanya pelayan yang pernah mendaftar masuk seseorang boleh membersarakan ID. Connect menyimpan ID yang dibersarakan selama-lamanya, jadi kunci lama dan setiap pemeteraian yang dibuat untuknya berhenti berfungsi, dan ia membebaskan ruang kerja Slack yang terikat kepada ID lama. Token yang sudah dikeluarkan tamat tempoh dengan sendirinya: dalam masa 8 jam untuk token seseorang, 1 jam untuk token bot. Connect menyimpan paling banyak 100,000 ID yang dibersarakan; melebihi itu, putaran ditolak dan log mengatakannya pada aras ralat.
+
+## Dapatkan makluman mengenai serangan
+
+Satu permintaan yang ditolak tidak banyak erti, jadi Connect mengira penolakan mengikut jenis. Apabila satu jenis berulang, ia menulis baris `security.refusals` pada aras ralat. Pelayan yang disekat atau dibersarakan yang masih memanggil dikira serta-merta, begitu juga log masuk yang dibatalkan terus kerana kod pengesahan yang salah berkali-kali. Tandatangan yang tidak sah, permintaan yang diulang dan had yang habis dikira selepas satu lonjakan.
+
+Connect juga meneliti setiap log masuk yang selesai:
+
+- `security.install_first_seen`, amaran: sebuah pelayan telah mendaftar masuk seseorang buat pertama kali
+- `security.account_new_install`, ralat: akaun yang telah mendaftar masuk pada satu pelayan turut mendaftar masuk pada pelayan lain. Begitulah kelihatannya apabila seseorang tertipu meluluskan pelayan orang asing, dan begitu juga bagi orang yang mempunyai dua pelayan
+
+Untuk membezakan yang baharu daripada yang dikenali, Connect menyimpan digest ID pemasangan dan ID akaun dalam `sightings.txt`, tidak pernah ID itu sendiri.
+
+1. Tetapkan `CONNECT_SENTRY_DSN` dan tambah peraturan amaran dalam Sentry untuk isu baharu. Sentry menerima apa yang berlaku dan kekerapannya, tidak pernah pelayan, alamat atau akaun
+2. Tetapkan `CONNECT_LOG_PUSH_URL` untuk menyimpan setiap baris log dalam stor log anda sendiri, supaya anda boleh mencari kemudian siapa yang berada di sebalik kejadian itu. Simpan stor itu di luar akaun yang menjadi hos kepada Connect
 
 ## Penyelesaian masalah
 

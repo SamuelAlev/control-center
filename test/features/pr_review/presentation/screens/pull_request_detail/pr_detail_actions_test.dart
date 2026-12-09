@@ -97,7 +97,7 @@ void main() {
           repoPermissionProvider((
             owner: 'test',
             repo: 'repo',
-          )).overrideWith((ref) async => 'read'),
+          )).overrideWith((ref) async => RepoPermission.read),
           // No detected editor, so the Open-in-IDE split button renders
           // nothing and the row is the refresh control + the overflow menu.
           installedEditorsProvider.overrideWith((ref) async => const []),

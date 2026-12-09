@@ -2,7 +2,7 @@
 title: Arbeidsområder og isolasjon
 description: Hvorfor et arbeidsområde er en hard leietakergrense, hvordan databasedelingen gjør grensen strukturell, og hva som bevisst krysser den.
 slug: nb-NO/handbok/konsepter/arbeidsomrader
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Hva er et arbeidsområde?
@@ -106,7 +106,7 @@ Fordi ett arbeidsområde er én fil, er det å overlevere et arbeidsområde en f
 - `server.backupNow` tar et øyeblikksbilde av hele installasjonen til en mappe med tidsstempel som speiler den aktive datamappen — `manifest.json`, `global.db` og én `<workspaceId>/workspace.db` per arbeidsområde — så gjenoppretting er å kopiere den tilbake.
 - `server.listBackups` leser den mappen tilbake, nyeste først, med størrelsen og arbeidsområdelisten til hvert øyeblikksbilde. Et øyeblikksbilde der manifestet mangler eller navngir filer som ikke finnes, rapporteres likevel, flagget som ufullstendig — å skjule det er hvordan en operatør begynner å tro at de har en sikkerhetskopi de ikke har.
 
-Sikkerhetskopieringen ligger under **Innstillinger → Server → Sikkerhetskopi og gjenoppretting**:
+Sikkerhetskopieringen ligger under **Innstillinger → Server → Vedlikehold**, under **Sikkerhetskopi og gjenoppretting**:
 **Sikkerhetskopier nå** tar et øyeblikksbilde av installasjonen, listen viser hvilke
 øyeblikksbilder som er komplette og lar installasjonseieren slette ett etter
 bekreftelse, og hvert arbeidsområde tilbyr eksport og import. Den innebygde

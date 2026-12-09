@@ -32,10 +32,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// is no review-shaped copy of the artifact system.
 class PrReviewArtifactTab extends ConsumerWidget {
   /// Creates a [PrReviewArtifactTab].
-  const PrReviewArtifactTab({super.key, required this.pr});
+  const PrReviewArtifactTab({
+    super.key,
+    required this.pr,
+    required this.onFixConversation,
+  });
 
   /// The pull request under review.
   final PullRequest pr;
+
+  /// Shows the conversation a "fix findings" run was started in.
+  final ValueChanged<String> onFixConversation;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +66,7 @@ class PrReviewArtifactTab extends ConsumerWidget {
         pr: pr,
         workProductId: artifact.id,
         spaceId: assoc?.spaceId,
+        onFixConversation: onFixConversation,
         // A re-review counts as under way from the press, not from the run
         // row — otherwise the actions bar keeps offering "Ask AI" through the
         // provisioning wait and a second press starts a second review.
@@ -235,12 +243,14 @@ class _PublishedReview extends ConsumerStatefulWidget {
     required this.pr,
     required this.workProductId,
     required this.spaceId,
+    required this.onFixConversation,
     required this.rerunning,
   });
 
   final PullRequest pr;
   final String workProductId;
   final String? spaceId;
+  final ValueChanged<String> onFixConversation;
 
   /// A newer review is in flight over this artifact.
   final bool rerunning;
@@ -394,6 +404,7 @@ class _PublishedReviewState extends ConsumerState<_PublishedReview> {
     final body = ReviewAccordionList(
       spaceId: spaceId,
       pr: widget.pr,
+      onFixConversation: widget.onFixConversation,
       fetchFileContent: fetcher,
       controller: _accordion,
       scrollController: _scroll,

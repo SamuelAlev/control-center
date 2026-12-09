@@ -6,7 +6,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { localeFromPath, siteLocales } from '../data/locales';
-import { releases } from '../data/changelog';
+import { releaseEntries } from '../data/blog';
+import { getBlogEntries } from '../data/blog-posts';
 import { vsTools } from '../data/compare';
 import { buildOpenApi } from '../agentic/openapi';
 
@@ -20,7 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
   const docEntries = await getCollection('docs', ({ id, data }) => id !== '404' && !id.endsWith('/404') && !data.draft && isEnglishDoc(id));
   const doc = buildOpenApi({
     origin,
-    version: releases[0]?.version ?? '0.0.1',
+    version: releaseEntries(await getBlogEntries())[0]?.release.version ?? '0.0.1',
     compareToolIds: vsTools.map((t) => t.id),
     docSlugs: docEntries.map((e) => e.id).sort(),
     locales: siteLocales.map(({ id }) => id).sort((a, b) => (a === 'en-US' ? -1 : b === 'en-US' ? 1 : a.localeCompare(b))),

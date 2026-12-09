@@ -4,6 +4,7 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:uuid/uuid.dart';
 
 /// MCP tool that adds a structured review node (finding) to a review space.
@@ -202,6 +203,14 @@ class AddReviewNodeTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'severity': ArgShape.string,
+      'category': ArgShape.string,
+      'effort': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final rawWorkspaceId = arguments['workspace_id'];
     if (rawWorkspaceId is! String || rawWorkspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');

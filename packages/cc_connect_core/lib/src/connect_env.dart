@@ -19,6 +19,7 @@ const Set<String> connectSecretEnvKeys = {
   'CONNECT_REDIS_URL',
   'CONNECT_LOG_HMAC_KEY',
   'CONNECT_SENTRY_DSN',
+  'CONNECT_LOG_PUSH_AUTHORIZATION',
 };
 
 /// Whether the environment variable [key] (any case) carries a Connect

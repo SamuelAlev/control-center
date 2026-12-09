@@ -262,7 +262,9 @@ void main() {
       String id = 'find-1',
       String actorLabel = 'Sam',
       String? reason,
+      bool automated = false,
     }) => s.setStatus(
+      automated: automated,
       workspaceId: _ws,
       spaceId: _space,
       nodeMessageId: id,
@@ -492,16 +494,39 @@ void main() {
       expect(facts.stored.single.topic, contains('Broad design concern'));
     });
 
-    test('automated [verifier] dismissal skips review-suppressions memory', () async {
+    test("an agent's dismissal corrects the review and teaches nothing", () async {
+      // The verifier throwing out a hallucinated finding is the review fixing
+      // itself. Were it to reach the finalized pass or the suppression
+      // memory, the reviewer would learn to stay silent from its own noise.
       final s = build();
       final change = await set(
         s,
         ReviewNodeStatus.dismissed,
-        reason: '[verifier] Hallucinated line range: helper is already guarded.',
+        reason: 'Hallucinated line range: helper is already guarded.',
+        automated: true,
       );
       expect(change.status, ReviewNodeStatus.dismissed);
       expect(change.suppressionRecorded, isFalse);
       expect(facts.stored, isEmpty);
+      expect(snapshots.applied, isEmpty);
+    });
+
+    test("a person's dismissal teaches, whatever its reason starts with", () async {
+      final s = build();
+      final change = await set(
+        s,
+        ReviewNodeStatus.dismissed,
+        reason: '[verifier] pasted by a person',
+      );
+      expect(change.suppressionRecorded, isTrue);
+      expect(facts.stored, hasLength(1));
+      expect(snapshots.applied, hasLength(1));
+    });
+
+    test("an agent's resolve still reaches the finalized pass", () async {
+      final s = build();
+      await set(s, ReviewNodeStatus.resolved, automated: true);
+      expect(snapshots.applied.single.$3, ReviewNodeStatus.resolved);
     });
   });
 }

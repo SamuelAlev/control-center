@@ -52,7 +52,7 @@ void main() {
     // Stored on the returned _Conn and cancelled on failover/close.
     // ignore: cancel_subscriptions
     final sub = server.incoming.listen((frame) async {
-      final id = frame['id'];
+      final Object? id = frame['id'];
       final method = frame['method'] as String?;
       if (method != null && id != null) {
         (sentIds[method] ??= []).add(id);
@@ -711,13 +711,13 @@ void main() {
             'meetings': [1],
           },
         ]); // before second subscribe ack
-        await deliver(first, 'snapshot-refresh', {'meetings': []});
-        expect(values.last, {'meetings': []});
+        await deliver(first, 'snapshot-refresh', {'meetings': <Object?>[]});
+        expect(values.last, {'meetings': <Object?>[]});
         await first.server.close();
         await first.sub.cancel();
         await Future<void>.delayed(const Duration(milliseconds: 200));
         expect(values.last, {
-          'meetings': [],
+          'meetings': <Object?>[],
         }); // no synthetic empty/error on outage
         await deliver(second, 'snapshot-reconnected', {
           'meetings': [2],

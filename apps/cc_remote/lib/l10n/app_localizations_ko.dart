@@ -457,11 +457,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get messageHint => '메시지';
 
   @override
-  String removeAttachment(String name) {
-    return '$name 삭제';
-  }
-
-  @override
   String get articlesLoadFailed => '글을 불러오지 못함';
 
   @override

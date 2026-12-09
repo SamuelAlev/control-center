@@ -2,7 +2,7 @@
 title: 使用 AI 审查
 description: 对 PR 运行 pr_review 流水线，阅读发现项和判定，然后把审查发布到 GitHub。
 slug: zh-CN/手册/操作指南/ai-审查
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 本指南介绍如何让审查智能体审查一个 pull request，以及如何把结果发布到 GitHub。
@@ -21,7 +21,8 @@ Control Center 会启动预置的 `pr_review` 流水线，并打开该 PR 的**�
 1. 打开该 PR 自己的审查空间，其隔离工作树已把该 PR 检出到它的 head
 2. 按工作区的审阅级别并行派出审查者——默认三个（预置的 **qa**、**architect** 和
    **engineer** 智能体，同时运行）。不做任何语言或领域检测
-3. 由主导（CEO）智能体把他们的发现项汇总成一份走查
+3. 由主导（CEO）智能体逐一核对每项发现（确认、驳回或标记为已修复），然后把剩下的
+   内容汇总为一份走查
 4. 收尾：把发现项归入共识分桶并计算判定。当关联进入 `awaiting approval` 时，
    **发布到 GitHub** 会出现在评审标签页上
 
@@ -94,7 +95,11 @@ diff——在服务器端计算，但应用中没有对应的界面；这一遍�
 1. 在**评审**标签页上，等到**发布到 GitHub** 出现
 2. 按下**发布到 GitHub**
 
-Control Center 只发送**一条** GitHub 审查。已经解决或已驳回的发现项会被跳过。该按钮会包含所有仍然未解决的发现项。（MCP 工具 `publish_review_to_github` 默认只提交经同行确认的发现项。）锚定到文件和行号的发现项会变成行内评论；其余的一切都归入摘要正文，每一项都带有“— Control Center AI review”页脚，以便来源清楚明确。**Block** 判定会以 `REQUEST_CHANGES` 提交；**Hold** 和 **Ship** 均以 `COMMENT` 提交。随后提示会显示**已发布**。
+Control Center 只发送**一条** GitHub 审查。已经解决或已驳回的发现项会被跳过。
+该按钮会包含所有仍然未解决的发现项。（MCP 工具 `publish_review_to_github` 默认只提交
+经同行确认的发现项。）锚定到文件和行号的发现项会变成行内评论；其余的一切都归入摘要
+正文，每一项都带有“— Control Center AI review”页脚，以便来源清楚明确。每种判定都以
+`COMMENT` 提交：审查从不批准，也从不请求变更。随后提示会显示**已发布**。
 
 审查由 AI 生成，因此由 Control Center 机器人发布，而不是由你发布，并且它从不批准：若要批准该拉取请求，请你亲自在 PR 页面上操作。机器人只在你在该仓库上可执行的操作范围内行事，并以 `**Control Center** (for @login):` 前缀标注你的身份；发现项中的 @ 提及会被失效处理，因此发布不会通知任何人。在共享的 Control Center Connect 应用上，审查由 Connect 本身提交，这需要你对该仓库具有推送权限。
 

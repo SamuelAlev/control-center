@@ -2,12 +2,12 @@
 title: Konfigurera sandlådepolicyer
 description: Vad som begränsar en agentkörning, hur du avgör om OS-sandlådan lindar in den och hur åtgärdsreglerna avgör vad en agent får pusha eller nå.
 slug: sv-SE/handbok/how-to-guider/sandladepolicyer
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Om en agentkörning är sandlådad avgörs på servern, vid start
 (`--sandbox`). Växeln **Aktivera sandlåda** och väljaren **Backend** under
-**Inställningar → Server → Diagnostik och integritet** är inställningar som
+**Inställningar → Server → Underhåll** är inställningar som
 lagras på din enhet. Värdidentifieringen i kortet **Sandlåda** rapporterar vad
 servervärden kan linda in.
 
@@ -109,7 +109,7 @@ anteckningar förklarar varför.
 Två saker avgör det, båda på servern: om värden erbjuder en backend och om
 `--sandbox` är på. Kontrollera dem i den ordningen.
 
-1. Gå till **Inställningar → Server → Diagnostik och integritet**
+1. Gå till **Inställningar → Server → Underhåll**
 2. Läs kortet **Sandlåda**. Uppgiften **Värd** är maskinen som `cc_server`
    kör på, inte maskinen du tittar på. Fältet **Backend** listar
    **Inbyggd sandlåda** (Seatbelt på macOS, bubblewrap på Linux och WSL2) eller

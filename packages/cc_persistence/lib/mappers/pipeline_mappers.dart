@@ -165,7 +165,7 @@ List<PipelineStepAttempt> _attemptHistoryFromJson(String raw) {
       return const [];
     }
     return [
-      for (final e in decoded.whereType<Map>())
+      for (final e in decoded.whereType<Map<Object?, Object?>>())
         PipelineStepAttempt.fromJson(e.cast<String, dynamic>()),
     ];
   } on Object {

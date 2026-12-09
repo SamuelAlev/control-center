@@ -1230,9 +1230,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get calendarNoWorkspace => '캘린더를 보려면 워크스페이스를 선택하세요';
 
   @override
-  String get calendarConnectError => 'Google Calendar에 연결할 수 없습니다';
-
-  @override
   String get notificationMeetingStartsSoon => '회의가 곧 시작됩니다';
 
   @override
@@ -1624,9 +1621,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get kbMove => '이동';
 
   @override
-  String get kbTabs => '탭';
-
-  @override
   String get kbSearch => '검색';
 
   @override
@@ -1905,9 +1899,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => '로컬호스트';
-
-  @override
-  String get activityClearFilter => '필터 지우기';
 
   @override
   String activityFilterIp(String ip) {
@@ -2609,9 +2600,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get addingEllipsis => '추가하는 중…';
 
   @override
-  String get advancedLabel => '고급';
-
-  @override
   String get agent => '에이전트';
 
   @override
@@ -2793,18 +2781,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get authenticationToken => '인증 토큰';
 
   @override
-  String authoredByLabel(String role) {
-    return '작성자: $role';
-  }
-
-  @override
   String get autoRecommended => '자동 (권장)';
 
   @override
   String get available => '사용 가능';
-
-  @override
-  String get awaitingYourReview => '리뷰 대기 중';
 
   @override
   String get back => '뒤로';
@@ -3061,11 +3041,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get createdByMe => '내가 만듦';
-
-  @override
-  String createdLabel(String date) {
-    return '생성: $date';
-  }
 
   @override
   String get currentParticipants => '현재 참가자';
@@ -3370,11 +3345,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get failed => '실패';
-
-  @override
-  String failedToDispatch(String error) {
-    return '디스패치 실패: $error';
-  }
 
   @override
   String get failedToLoad => '불러오기 실패';
@@ -3890,12 +3860,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get newCommitsPushed => '새 커밋이 푸시되었습니다 — 클릭해 diff를 다시 불러오세요';
-
-  @override
-  String get newFact => '새 팩트';
-
-  @override
-  String get newPolicy => '새 정책';
 
   @override
   String get newsfeed => '뉴스피드';
@@ -4514,11 +4478,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get requestedChanges => '변경 요청함';
 
   @override
-  String requiredRoleLabel(String role) {
-    return '필요한 역할: $role';
-  }
-
-  @override
   String get requiredRoleOptional => '필요한 역할 (선택)';
 
   @override
@@ -4721,11 +4680,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sendMessage => '메시지 보내기';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '에이전트에 발견 항목 $count개를 보냈습니다.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '$name의 GitHub 소유자와 저장소 이름을 설정하세요. 마크다운에서 #123과 같은 PR 및 이슈 참조를 해석하는 데 사용됩니다.';
   }
@@ -4744,9 +4698,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get showNativeNotifications => '이벤트에 대해 시스템 알림을 표시합니다.';
-
-  @override
-  String get showSuperseded => '대체된 항목 표시';
 
   @override
   String get signedIn => '로그인했습니다.';
@@ -4996,9 +4947,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => '소스 팩트:';
-
-  @override
   String get splitDiff => '분할(나란히) diff';
 
   @override
@@ -5093,9 +5041,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get todayLabel => '오늘';
-
-  @override
-  String get toggleTheme => '테마 전환';
 
   @override
   String get topic => '주제';
@@ -5741,9 +5686,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pipelineStepDurationLabel => '소요 시간';
 
   @override
-  String get pipelineStepViewConversation => '대화 보기';
-
-  @override
   String get pipelineStepError => '오류';
 
   @override
@@ -6030,9 +5972,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pipelineDoThis => '이 작업을 실행';
-
-  @override
-  String get pipelineAddStep => '단계 추가';
 
   @override
   String get pipelineTidyUp => '레이아웃 정리';
@@ -6377,9 +6316,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pipelineRunNoRepos => '이 워크스페이스에 아직 저장소가 없습니다.';
 
   @override
-  String get ticketingApiKey => '티켓팅 API 키';
-
-  @override
   String get ticketingProvider => '티켓팅 제공자';
 
   @override
@@ -6653,9 +6589,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get sectionAgents => '에이전트';
-
-  @override
-  String get sidebarGroupWorkspace => '워크스페이스';
 
   @override
   String get notificationsTitle => '알림';
@@ -7294,12 +7227,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get preview => '미리보기';
-
-  @override
-  String get imageDiffBefore => '이전';
-
-  @override
-  String get imageDiffAfter => '이후';
 
   @override
   String get imageDiffModeTwoUp => '나란히';
@@ -8289,21 +8216,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => '예산 소진됨';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return '실행 $run/$max · $cap 중 $cost';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return '실행 $run · $cap 중 $cost';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return '기한 $deadline';
-  }
-
-  @override
   String get goalRunPause => '목표 일시 중지';
 
   @override
@@ -8490,9 +8402,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => '새 탭';
-
-  @override
-  String get ideReviewCode => '코드 검토';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -8881,6 +8790,128 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => '아직 폴더가 없습니다';
+
+  @override
+  String get spaceFolderPin => '폴더 고정';
+
+  @override
+  String get spaceFolderUnpin => '폴더 고정 해제';
+
+  @override
+  String get spaceFolderCustomize => '사용자 지정…';
+
+  @override
+  String get spaceFolderCustomizeTitle => '폴더 사용자 지정';
+
+  @override
+  String get spaceFolderIconKindIcon => '아이콘';
+
+  @override
+  String get spaceFolderIconKindEmoji => '이모지';
+
+  @override
+  String get spaceFolderIconKindMonogram => '모노그램';
+
+  @override
+  String get spaceFolderEmojiHint => '이모지를 입력하거나 붙여넣기';
+
+  @override
+  String get spaceFolderMonogramHint => '글자 1~3개';
+
+  @override
+  String get spaceFolderRemoveIcon => '아이콘 제거';
+
+  @override
+  String get spaceFolderNoIconsMatch => '일치하는 아이콘 없음';
+
+  @override
+  String get spaceFolderColor => '색상';
+
+  @override
+  String get spaceFolderColorNeutral => '기본';
+
+  @override
+  String get spaceFolderColorRed => '빨강';
+
+  @override
+  String get spaceFolderColorOrange => '주황';
+
+  @override
+  String get spaceFolderColorAmber => '호박색';
+
+  @override
+  String get spaceFolderColorGreen => '초록';
+
+  @override
+  String get spaceFolderColorTeal => '청록';
+
+  @override
+  String get spaceFolderColorBlue => '파랑';
+
+  @override
+  String get spaceFolderColorPurple => '보라';
+
+  @override
+  String get spaceFolderColorPink => '분홍';
+
+  @override
+  String get spaceFolderPinnedTooltip => '고정됨';
+
+  @override
+  String get spaceFolderSharedTooltip => '공유됨';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '\"$name\" 공유';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      '공유하기 전까지는 비공개입니다. 공유한 사람은 저장소 접근 권한이 허용하는 범위에서 폴더 안의 스페이스를 열 수 있습니다.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc => '이 워크스페이스의 모든 사람이 이 폴더를 볼 수 있습니다';
+
+  @override
+  String get spaceFolderShareAddPerson => '사람 추가';
+
+  @override
+  String get spaceFolderShareRole => '역할';
+
+  @override
+  String get sidebarMoveUp => '위로 이동';
+
+  @override
+  String get sidebarMoveDown => '아래로 이동';
+
+  @override
+  String get spaceSortTooltip => '스페이스 정렬';
+
+  @override
+  String get spaceSortSection => '정렬 기준';
+
+  @override
+  String get spaceSortLastUserMessage => '마지막 사용자 메시지';
+
+  @override
+  String get spaceSortCreatedAt => '생성일';
+
+  @override
+  String get spaceSortManual => '직접 정렬';
+
+  @override
+  String get spaceFolderDenied => '이 폴더는 변경할 수 없습니다.';
+
+  @override
+  String get spaceFolderLocked =>
+      '이 폴더를 편집할 수 있거나 스페이스를 공유할 수 있는 사람만 스페이스를 폴더 밖으로 꺼낼 수 있습니다.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      '이 스페이스를 옮기면 읽을 수 있는 사람이 바뀝니다. 스페이스를 공유할 수 있는 사람만 옮길 수 있습니다.';
+
+  @override
+  String get spaceFolderActionFailed => '폴더를 업데이트하지 못했습니다.';
 
   @override
   String get ideSourceControl => '소스 제어';
@@ -9416,10 +9447,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get profileSectionLabel => '프로필';
-
-  @override
-  String get profileSectionDescription =>
-      '이 작업 공간에서 팀과 git 커밋 작성자에 어떻게 보이는지입니다. 빈 필드는 계정의 이름과 이메일을 상속합니다.';
 
   @override
   String get displayNameLabel => '표시 이름';
@@ -10469,11 +10496,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sourceControl => '소스 제어';
 
   @override
-  String fixFindingTitle(String location) {
-    return '수정: $location';
-  }
-
-  @override
   String get openInEditor => '편집기에서 열기';
 
   @override
@@ -10522,9 +10544,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get treeLabel => '트리';
-
-  @override
-  String get toggleFileTree => '파일 트리 표시 또는 숨기기';
 
   @override
   String get diffViewSettings => 'Diff 보기 설정';
@@ -11987,9 +12006,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get chatStepInstallHint => 'Install app → bot user OAuth 토큰을 복사하세요.';
 
   @override
-  String get aboutTitle => '정보';
-
-  @override
   String get aboutAppVersion => '앱 버전';
 
   @override
@@ -12373,9 +12389,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => '싱글 사인온을 위해 해당 서버에 연결할 수 없습니다';
-
-  @override
   String get ssoOpensBrowser => '브라우저를 열어 로그인을 완료합니다';
 
   @override
@@ -12484,12 +12497,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '발견 항목 $count개 수정';
+    return '발견 항목 $count개 에이전트에게 보내기';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '선택한 $count개 수정';
+    return '선택한 $count개 에이전트에게 보내기';
   }
 
   @override
@@ -12515,17 +12528,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get selectAgents => '에이전트 선택';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '에이전트 $count개',
-      one: '에이전트 1개',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => '새 대화';
@@ -12578,11 +12580,6 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return '마지막 답글 $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '$provider로 로그인';
   }
 
   @override
@@ -12879,9 +12876,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => '매핑이 없습니다. 모든 사용자에게 기본 역할이 부여됩니다.';
-
-  @override
-  String get ssoAdvancedSummary => '시간 오차, IdP 시작 로그인, 서명 정책';
 
   @override
   String get ssoClockSkewShortLabel => '시간 오차';
@@ -13652,9 +13646,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get spaceActions => '스페이스 작업';
-
-  @override
-  String get conversationActions => '대화 작업';
 
   @override
   String get editSpaceRepos => '저장소 편집';
@@ -14587,9 +14578,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get stackPublish => '스택 게시';
 
   @override
-  String get stackCurrentPart => '현재';
-
-  @override
   String get stackSwitchDirty => '부분을 전환하기 전에 변경 사항을 커밋하거나 버리세요';
 
   @override
@@ -14600,9 +14588,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get stackPublished => '스택을 초안으로 게시했습니다';
-
-  @override
-  String get stackOpenPullRequest => '풀 리퀘스트 열기';
 
   @override
   String get stackSection => '스택';
@@ -15030,12 +15015,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => '업데이트 평가 비활성화';
-
-  @override
-  String get skillEvalEnableUpdates => '업데이트 평가 활성화';
-
-  @override
   String get skillEvalExport => '민감 정보 제거된 JSON 복사';
 
   @override
@@ -15449,16 +15428,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => '서버에서 일부 검사가 실패하고 있습니다';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return '엔드포인트: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return '서비스: $names';
-  }
 
   @override
   String get environmentCopied => '복사됨';
@@ -16349,9 +16318,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Control Center 종료';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace => 'Control Center를 열어 워크스페이스를 선택하세요.';
@@ -20160,9 +20126,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get raiseCapConfirm => '상한 올리기';
 
   @override
-  String get goalsBackToList => '모든 목표';
-
-  @override
   String goalPursuedBy(String agent) {
     return '$agent가 진행 중';
   }
@@ -20306,27 +20269,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get goalNotFound => '이 목표는 없거나, 열 수 없는 스페이스에 있습니다.';
-
-  @override
-  String get goalsTitle => '목표';
-
-  @override
-  String get goalsSubtitle => '완료 기준이 충족될 때까지 에이전트가 붙들고 작업하는 일입니다.';
-
-  @override
-  String get goalsEmpty => '아직 목표가 없습니다';
-
-  @override
-  String get goalsEmptyHint => '대화에서 /goal로 하나 시작하세요.';
-
-  @override
-  String get goalsGroupReview => '리뷰 대기 중';
-
-  @override
-  String get goalsGroupOpen => '진행 중';
-
-  @override
-  String get goalsGroupEnded => '종료됨';
 
   @override
   String get scheduleStatusActive => '활성';
@@ -20699,9 +20641,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get scheduleSectionHistory => '최근 깨우기와 실행';
 
   @override
-  String get scheduleNoRuns => '아직 실행이 없습니다.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -20983,9 +20922,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => '목표';
-
-  @override
-  String get improvementRecordCrumb => '제안';
 
   @override
   String get goalNodeNeedsAgent => '목표를 추진할 에이전트를 고르세요.';
@@ -21509,15 +21445,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentsPinned => '고정됨';
 
   @override
-  String get documentsKindText => '텍스트';
-
-  @override
-  String get documentsKindCanvas => '캔버스';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -21547,9 +21474,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -21565,7 +21489,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get documentShare => '공유';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => '공유…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22044,9 +21968,6 @@ class AppLocalizationsKo extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22246,4 +22167,140 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get reviewFindingReply => '답글';
+
+  @override
+  String get settingsUserGeneral => '일반';
+
+  @override
+  String get settingsUserGeneralDescription => '뉴스피드와 외부 링크를 여는 방식을 설정합니다.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      '완성되기 전에 미리 써 볼 수 있는 기능입니다. 각 기능을 끄면 작업 내용이 어떻게 되는지 함께 표시됩니다.';
+
+  @override
+  String get settingsLabsEmptyTitle => '지금 써 볼 수 있는 기능이 없습니다';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      '아직 테스트 중인 기능은 자체 스위치와 함께 여기에 표시됩니다. 이 버전의 모든 기능은 이미 모든 사용자에게 켜져 있습니다.';
+
+  @override
+  String get settingsLabsStageAlpha => '알파';
+
+  @override
+  String get settingsLabsStageBeta => '베타';
+
+  @override
+  String get settingsMaintenance => '유지 관리';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      '진단과 개인정보 보호, 백업, 이 서버에서 실행 중인 빌드를 관리합니다.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count개 변경됨';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => '기기 기본값 복원';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle => '기기 기본값을 복원할까요?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => '기본값 복원';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing => '이 페이지의 모든 설정이 이미 기본값입니다.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      '샌드박싱은 자동으로 선택된 백엔드로 다시 켜지고, 에이전트가 실행되는 동안 컴퓨터는 깨어 있으며, 로깅은 꺼집니다. 충돌 보고와 코드 diff 공유는 설정한 대로 유지됩니다. 이 기기의 설정만 변경됩니다.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      '트레이 아이콘이 다시 표시되고, 창을 닫아도 앱이 계속 실행되며, 로그인 시 실행하면 창이 열립니다. 앱의 로그인 시 실행 여부는 바뀌지 않습니다. 이 기기의 설정만 변경됩니다.';
+
+  @override
+  String get settingsDesktopAppOnly => '데스크톱 앱에서 사용할 수 있습니다.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      '이 컴퓨터에 libmpv를 설치하고 앱을 다시 시작하면 소리가 재생될 출력 장치를 선택할 수 있습니다.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      '브라우저는 이 사이트가 제공하는 버전을 실행하므로, 사이트가 업데이트되면 업데이트도 함께 적용됩니다.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      '콘텐츠 차단은 데스크톱 앱의 내장 리더에서 작동합니다.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      '필터 목록을 사용하려면 광고 및 추적기 차단을 켜세요.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      '신뢰할 수 있는 사이트를 고르려면 광고 및 추적기 차단을 켜세요.';
+
+  @override
+  String get notificationsOffSoundReason => '소리를 고르려면 알림을 켜세요.';
+
+  @override
+  String get notificationsOffScheduleReason => '알림이 도착하는 시간을 설정하려면 알림을 켜세요.';
+
+  @override
+  String get notificationsOffEventsReason => '어떤 이벤트를 알림으로 받을지 고르려면 알림을 켜세요.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$total개 중 $muted개 알림 끔';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => '시간';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      '시작 시간과 종료 시간을 24시간 형식으로 입력합니다.';
+
+  @override
+  String get settingsMembersInviteAdminOnly => '워크스페이스 관리자만 멤버를 초대할 수 있습니다.';
+
+  @override
+  String get accountPoolNeedsSecondAccount => '순환을 설정하려면 두 번째 계정을 추가하세요.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$total개 중 $count개 켜짐';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing => '백엔드를 고르려면 샌드박싱을 켜세요.';
+
+  @override
+  String get settingsPreviewSampleHeading => '검토 준비가 된 풀 리퀘스트';
+
+  @override
+  String get settingsPreviewSampleBody => '에이전트 두 개가 변경 작업을 마쳤고 모든 검사를 통과했습니다.';
+
+  @override
+  String get settingsPreviewSampleCaption => '리뷰어 한 명의 확인을 기다리는 중';
+
+  @override
+  String get settingsSearchHint => '설정 검색';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '“$query”와(과) 일치하는 설정이 없습니다.';
+  }
+
+  @override
+  String get settingsSearchClear => '검색 지우기';
 }

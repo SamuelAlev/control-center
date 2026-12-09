@@ -58,9 +58,6 @@ class _FakeWorkingMemory implements WorkingMemoryItemRepository {
   ) async => const <WorkingMemoryItem>[];
 
   @override
-  Future<void> recordConsolidationPass(ConsolidationPassReport report) async {}
-
-  @override
   dynamic noSuchMethod(Invocation invocation) {}
 }
 

@@ -86,7 +86,7 @@ void main() {
             jsonDecode(utf8.decode(packed.store[blobIdHex(id)]!)),
         ];
         expect(blobs.any((b) => b is Map && b['role'] == 'user'), isTrue);
-        final assistant = blobs.whereType<Map>().firstWhere(
+        final assistant = blobs.whereType<Map<Object?, Object?>>().firstWhere(
           (b) => b['role'] == 'assistant',
         );
         final call = (assistant['content'] as List).first as Map;
@@ -105,7 +105,11 @@ void main() {
         _interaction(1, 'Hello'),
         _interaction(14),
       ]);
-      final provider = CursorProvider(accessToken: 'tok', transport: transport);
+      final provider = CursorProvider(
+        accessToken: 'tok',
+        transport: transport,
+        idleTimeout: CursorProvider.streamIdleTimeout,
+      );
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -115,6 +119,23 @@ void main() {
         LlmStopReason.endTurn,
       );
       expect(transport.sent, isNotEmpty);
+    });
+
+    test('a stream that goes silent ends the turn retryably', () async {
+      final provider = CursorProvider(
+        accessToken: 'tok',
+        transport: _SilentTransport(),
+        idleTimeout: const Duration(milliseconds: 300),
+      );
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList()
+          .timeout(
+            const Duration(seconds: 10),
+            onTimeout: () => throw StateError('the silent stream hung'),
+          );
+      expect(events.whereType<LlmError>().single.retryable, isTrue);
+      expect(events.whereType<LlmDone>(), hasLength(1));
     });
 
     test('MCP calls become tool-use events; native execs are thrown', () async {
@@ -128,7 +149,11 @@ void main() {
           args: {'command': 'ls'},
         ),
       ]);
-      final provider = CursorProvider(accessToken: 'tok', transport: transport);
+      final provider = CursorProvider(
+        accessToken: 'tok',
+        transport: transport,
+        idleTimeout: CursorProvider.streamIdleTimeout,
+      );
       final events = await provider
           .complete(
             messages: [HarnessMessage.user('list files')],
@@ -182,12 +207,37 @@ void main() {
         const [],
         usableModels: modelsPayload,
       );
-      final provider = CursorProvider(accessToken: 'tok', transport: transport);
+      final provider = CursorProvider(
+        accessToken: 'tok',
+        transport: transport,
+        idleTimeout: CursorProvider.streamIdleTimeout,
+      );
       final models = await provider.listModels();
       expect(models.single.id, 'composer-2');
       expect(models.single.displayName, 'Composer 2');
     });
   });
+}
+
+/// A Run stream that opens and then never sends a frame.
+class _SilentTransport implements CursorAgentTransport {
+  @override
+  Future<CursorRunSession> openRun({
+    required String accessToken,
+    Uri? baseUrl,
+  }) async => CursorRunSession(
+    send: (_) {},
+    // Listens fine and never delivers a frame or closes.
+    frames: Stream<CursorRunFrame>.multi((_) {}),
+    close: () async {},
+  );
+
+  @override
+  Future<List<int>> getUsableModels({
+    required String accessToken,
+    required List<int> request,
+    Uri? baseUrl,
+  }) async => const [];
 }
 
 class _ScriptedTransport implements CursorAgentTransport {

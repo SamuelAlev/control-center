@@ -194,7 +194,9 @@ void main() {
         seen.add('${request.method} ${request.uri.path}');
         request.response
           ..statusCode = 200
-          ..write(jsonEncode({'providers': [], 'pairingEnabled': true}));
+          ..write(
+            jsonEncode({'providers': <Object?>[], 'pairingEnabled': true}),
+          );
         await request.response.close();
       });
 

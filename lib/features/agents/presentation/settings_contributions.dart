@@ -1,9 +1,13 @@
 import 'package:control_center/features/agents/presentation/screens/agent_registry_screen.dart';
 import 'package:control_center/features/agents/presentation/widgets/org_chart_view.dart';
+import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
+import 'package:control_center/features/settings/settings_search.dart';
+import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What `agents` puts into settings.
 ///
@@ -31,6 +35,33 @@ const List<AgentRegistryView> agentsRegistryViews = [
   ),
 ];
 
+/// What the settings search finds on the agents page: the roster's own
+/// controls and the fields that shape an agent.
+const List<SettingsSearchEntry> agentsSettingsSearchEntries = [
+  SettingsSearchEntry(pageId: 'workspace.agents', title: _newAgentLabel),
+  SettingsSearchEntry(pageId: 'workspace.agents', title: _orgChartLabel),
+  SettingsSearchEntry(pageId: 'workspace.agents', title: _systemPromptLabel),
+  SettingsSearchEntry(pageId: 'workspace.agents', title: _personaLabel),
+  SettingsSearchEntry(pageId: 'workspace.agents', title: _reasoningLabel),
+];
+
+/// The agents of the active workspace, by the name the roster shows.
+const List<SettingsSearchSource> agentsSettingsSearchSources = [
+  SettingsSearchSource(pageId: 'workspace.agents', names: _agentNames),
+];
+
+Iterable<String> _agentNames(Ref ref) sync* {
+  final workspaceId = ref.watch(activeWorkspaceIdProvider);
+  if (workspaceId == null) {
+    return;
+  }
+  final agents =
+      ref.watch(workspaceAgentsProvider(workspaceId)).value ?? const [];
+  for (final agent in agents) {
+    yield agent.name;
+  }
+}
+
 Widget _buildRegistry(BuildContext context) => const AgentRegistryScreen();
 
 // The chart owns its own (two-axis) scrolling — a hierarchy is wider than its
@@ -40,3 +71,7 @@ Widget _buildOrgChart(BuildContext context, String workspaceId) =>
 
 // Tear-offs, so the contribution lists stay `const`.
 String _orgChartLabel(AppLocalizations l) => l.orgChart;
+String _newAgentLabel(AppLocalizations l) => l.newAgent;
+String _systemPromptLabel(AppLocalizations l) => l.systemPromptLabel;
+String _personaLabel(AppLocalizations l) => l.persona;
+String _reasoningLabel(AppLocalizations l) => l.reasoningEffort;

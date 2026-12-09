@@ -61,7 +61,7 @@ class RemotePipelineTemplateRepository {
 
   List<PipelineTemplateDto> _templates(Map<String, dynamic> data) =>
       ((data['templates'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((t) => PipelineTemplateDto.fromJson(t.cast<String, dynamic>()))
           .toList();
 }

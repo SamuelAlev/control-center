@@ -2,7 +2,7 @@
 title: エージェント設定
 description: エージェントエンティティのすべてのフィールドと、それが使用する列挙型をまとめます。
 slug: ja-JP/マニュアル/リファレンス/エージェント設定
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 このリファレンスでは、エージェントエンティティのすべてのフィールドと、それが使用する列挙型およびフラグを一覧します。アプリでエージェントを作成または編集する手順を追った説明については、[エージェントの作成と設定](/ja-JP/マニュアル/ハウツーガイド/エージェント作成/)を参照してください。
@@ -32,7 +32,6 @@ sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
 | `visibility`            | `AgentVisibility`      | いいえ | デフォルトは `workspace`                                                                                                                                                                                                    |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | いいえ | ガバナンスステータス（デフォルトは `active`）。予算のハードストップによって書き込まれ、組織図とプレゼンス名簿に表示される。ディスパッチは `paused` のエージェントからの作業も引き続き受け入れる                              |
 | `budgetPolicyId`        | `String?`              | いいえ | 共有予算ポリシーの id。null の場合は `monthlyBudgetMicros` が直接適用される                                                                                                                                                   |
-| `runtimeProfileId`      | `String?`              | いいえ | カスタムランタイムプロファイルの id                                                                                                                                                                                          |
 | `createdAt`             | `DateTime`             | はい   | 作成タイムスタンプ                                                                                                                                                                                                          |
 
 `name` と `title` はどちらも空であってはならない（コンストラクターでアサート）。`monthlyBudgetMicros` のデフォルトである `0` は無制限を意味する。上限を書き込むには `agents.upsert` を使う。

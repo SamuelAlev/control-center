@@ -71,15 +71,6 @@ class Worker {
   /// The capability keys this worker satisfies (for scheduling).
   Set<String> get capabilityKeys => capabilities.keys;
 
-  /// Whether the heartbeat has lapsed past [ttl] as of [now] (server clock).
-  bool heartbeatExpired(DateTime now, Duration ttl) {
-    final last = lastHeartbeatAt;
-    if (last == null) {
-      return true;
-    }
-    return now.difference(last) > ttl;
-  }
-
   /// Returns a copy with the given fields replaced.
   Worker copyWith({
     String? name,

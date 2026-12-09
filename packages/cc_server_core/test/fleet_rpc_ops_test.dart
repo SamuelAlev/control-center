@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:cc_domain/cc_domain.dart' show AuthException;
+import 'package:cc_domain/cc_domain.dart'
+    show AuthException, ValidationException;
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event_codec.dart';
 import 'package:cc_domain/features/fleet/domain/entities/job.dart';
@@ -845,6 +846,26 @@ void main() {
 
         expect(result['cancelledJobIds'], ['j-cancelled', 'j-missing']);
         expect(result['leases'], isEmpty);
+      });
+
+      test('refuses active job ids that are not strings', () async {
+        repo.workers['w-1'] = _worker(id: 'w-1', pairedDeviceId: 'device-1');
+        for (final ids in [
+          ['j-1', 7],
+          'j-1',
+          [null],
+        ]) {
+          await expectLater(
+            op0('fleet.workerPoll').handler(
+              _ctx({
+                'worker_id': 'w-1',
+                'active_job_ids': ids,
+              }, workspaceId: null),
+            ),
+            throwsA(isA<ValidationException>()),
+            reason: '$ids',
+          );
+        }
       });
 
       test(

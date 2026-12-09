@@ -1,9 +1,8 @@
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/conversation_peer_asks_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/peer_ask_values.dart';
 import 'package:cc_rpc/cc_rpc.dart';
-
-DateTime? _at(Object? raw) => raw is String ? DateTime.parse(raw) : null;
 
 /// Decodes one `peerAsks.watchForConversation` row. Throws on a row the
 /// client cannot read (an unknown kind, mode or status), which `decodeRows`
@@ -30,9 +29,9 @@ PeerAskView peerAskViewFromWire(Map<String, dynamic> w) => PeerAskView(
   error: w['error'] as String?,
   createdAt: DateTime.parse(w['created_at'] as String),
   expiresAt: DateTime.parse(w['expires_at'] as String),
-  settledAt: _at(w['settled_at']),
-  promisedAt: _at(w['promised_at']),
-  blockedNoticedAt: _at(w['blocked_noticed_at']),
+  settledAt: wireDateOrNull(w['settled_at']),
+  promisedAt: wireDateOrNull(w['promised_at']),
+  blockedNoticedAt: wireDateOrNull(w['blocked_noticed_at']),
 );
 
 /// [ConversationPeerAsksRepository] over the `peerAsks.*` RPC ops.

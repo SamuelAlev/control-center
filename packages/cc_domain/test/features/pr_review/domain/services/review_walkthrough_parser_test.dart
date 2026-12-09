@@ -48,4 +48,35 @@ sequenceDiagram
       ]);
     });
   });
+
+  group('a reply that wraps the walkthrough in chat', () {
+    const reply = '''
+Still writing the walkthrough. Checking which flows emit the new events.
+
+The walkthrough is published as the report. Here is the same text.
+
+---
+
+**Rows can be added from the topbar.**
+
+## What changed
+
+- The button moved out of the filters bar.
+''';
+
+    test('the headline is the walkthrough, not the progress note', () {
+      final summary = parseReviewWalkthrough(reply)!;
+      expect(summary.headline, 'Rows can be added from the topbar.');
+      expect(summary.areas.single.title, 'What changed');
+    });
+
+    test('a rule after the first heading is part of the walkthrough', () {
+      const markdown = 'Adds refresh.\n\n## Auth\n\n- One.\n\n---\n\n- Two.';
+      expect(reviewWalkthroughBody(markdown), markdown);
+    });
+
+    test('a leading rule with nothing before it cuts nothing', () {
+      expect(reviewWalkthroughBody('---\n\nAdds refresh.'), '---\n\nAdds refresh.');
+    });
+  });
 }

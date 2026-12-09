@@ -132,16 +132,6 @@ void main() {
       expect(e.toString(), 'depth cap');
     });
 
-    test('CheckoutConflictException returns the bare message + holder', () {
-      const e = CheckoutConflictException(
-        'held by other',
-        holderAgentId: 'a9',
-        code: 'checkout',
-      );
-      expect(e.toString(), 'held by other');
-      expect(e.holderAgentId, 'a9');
-    });
-
     test(
       'OutputContractViolationException returns the bare message + fields',
       () {

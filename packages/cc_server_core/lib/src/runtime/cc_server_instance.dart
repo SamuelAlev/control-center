@@ -440,7 +440,6 @@ class CcServer {
       await _rigEventListener?.dispose();
       await _agentAwaitingInput?.dispose();
       await _notificationFeedRecorder?.dispose();
-      await _webPushService?.dispose();
       await _codeGraphWatch?.dispose();
       // Native watchers over every workspace's skills dir: arming is O(1) but
       // each one holds a kernel watch for the process lifetime.
@@ -450,6 +449,11 @@ class CcServer {
       }
       _eventListenerStops.clear();
     });
+    // Its own step: it waits up to 12s for pushes in flight, and inside
+    // `dataSync` that wait would skip what follows it there. The default cap,
+    // not its own bound: the process exits 12s into shutdown, and the
+    // teardown below (VMs, code servers, the database closes) must still run.
+    await guard('webPush', () async => _webPushService?.dispose());
     await step('deviceRelay', () async => _relayHost?.stop());
     await step('chat', () async => _chatConnector?.stop());
     await step(

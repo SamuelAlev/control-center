@@ -121,7 +121,8 @@ void main() {
       expect(parsed['detailsOmitted'], true);
       expect(parsed['omittedAttemptCount'], 0);
       expect(
-        (parsed['attempts'] as List).length + parsed['omittedAttemptCount'],
+        (parsed['attempts'] as List).length +
+            (parsed['omittedAttemptCount'] as int),
         57,
       );
       expect(

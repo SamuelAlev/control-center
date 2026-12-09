@@ -374,7 +374,7 @@ class _DependencyEditor extends StatelessWidget {
           enabled: enabled,
           showChips: true,
           hintText: l10n.planNodeDependenciesHint,
-          countLabel: l10n.planNodeDependencyCount,
+          countLabel: (count, _) => l10n.planNodeDependencyCount(count),
           onChanged: _apply,
           options: [
             for (final c in candidates)

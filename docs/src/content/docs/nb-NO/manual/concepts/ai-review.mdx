@@ -2,7 +2,7 @@
 title: AI-gjennomgang
 description: Hvordan en pull request blir gjennomgått – gjennomgangsområder, gjennomgangsknoder og peer-konsensus, kohorter og akser, dommen Ship/Hold/Block, og hvorfor publisering fortsatt er et steg du tar selv.
 slug: nb-NO/handbok/konsepter/ai-gjennomgang
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Strukturen i en gjennomgang
@@ -50,7 +50,7 @@ som angis under **Innstillinger → Arbeidsområde → Generelt**, på kortet
 | ---------- | --------------------------------------------- | ---------------------------------------------- |
 | `light`    | Bare engineer                                 | Bare det som materielt teller                  |
 | `balanced` | Engineer, QA, architect (standard)            | Den faste gjennomgangen                        |
-| `thorough` | Alle fem, inkludert sikkerhet og ytelse       | Ingenting nedgraderes                          |
+| `thorough` | Alle fem, inkludert sikkerhet og ytelse | Bare det reviewer selv tviler på, nedgraderes |
 
 Nivået dreier to skruer samtidig: hvilke reviewere som sendes ut – håndhevet av
 tilstandsportene `runWhen` i pipeline-malen og ikke av ordlyden i prompten, for
@@ -88,7 +88,7 @@ To detaljer er bevisste. Et GitHub-forslag med ett klikk tilbys bare når
 revieweren har oppgitt eksakte erstatningslinjer – å utlede dem fra en unified
 diff går stille galt, og å committe en feil utledning med ett klikk er verre enn
 ingen knapp i det hele tatt. Og skjemaet for `add_review_node` presenterer
-`reasoning` før funnet, slik at en modell som fyller ut objektet i skjemaets
+`rationale` før funnet, slik at en modell som fyller ut objektet i skjemaets
 rekkefølge, skriver analysen først. Feltet er valgfritt: å utelate det avviser
 ikke noden. En node med ugyldig nyttelast forsvinner i stedet for å forurense
 gjennomgangen.
@@ -98,9 +98,13 @@ gjennomgangen.
 En node går gjennom `open` → `consensus-ready` → `resolved` eller `dismissed`.
 Det midterste steget er kjernen i modellen: **et funn rykker bare opp når en
 peer-reviewer bekrefter det, og en agent kan aldri bekrefte sitt eget funn.**
-MCP-verktøyet `publish_review_to_github` og RPC-standardverdien publiserer
-fortsatt bare peer-bekreftede funn. Knappen **Publiser til GitHub** i fanen
-Gjennomgang sender i stedet hvert gjenstående åpne funn.
+Når reviewerne er ferdige, sjekker lederagenten, som ikke selv melder inn funn,
+hvert åpne funn mot koden: den bekrefter de som stemmer, avviser de som ikke
+stemmer, og markerer som løst de som en senere commit allerede har rettet.
+MCP-verktøyet `publish_review_to_github` publiserer bare peer-bekreftede funn
+hvis ikke annet er oppgitt. Knappen **Publiser til GitHub** i fanen
+Gjennomgang og automatisk publisering sender i stedet hvert gjenstående åpne
+funn.
 
 Regelen håndheves tre uavhengige steder – bekreftelsesverktøyet,
 avslutningsagenten og publisereren – slik at den står imot en feilende kaller i
@@ -113,8 +117,12 @@ fra hverandre, eller én kaller det en `bug` mens den andre kaller det en
 `suggestion` – vises uenigheten over funnlisten. Det er der reviewernes
 oppfatninger spriker, og der et menneskes vurdering er mest verdt.
 
-Å avvise et funn skriver også et mykt undertrykkingsfaktum inn i minnedomenet,
-med lav konfidens – én avvisning er en preferanse, ikke en regel.
+Når en person avviser et funn, skrives også et mykt undertrykkingsfaktum inn i
+minnedomenet, med lav konfidens – én avvisning er en preferanse, ikke en regel.
+En agents avvisning korrigerer bare den aktuelle gjennomgangen, så reviewerne
+lærer aldri av sine egne falske alarmer. Et 👎 på en publisert kommentar regnes
+bare som en avvisning når det kommer fra et workspace-medlem med skrivetilgang,
+og en undertrykking dekker aldri over et kritisk eller alvorlig funn.
 
 ## Kohorter: det gjennomgangen grupperes rundt
 
@@ -146,7 +154,11 @@ En dom for en akse er `pass`, `warn`, `fail`, `partial` eller `unavailable` – 
 bare `pass` eller `warn` passerer en port. Forskjellen mellom `fail`, `partial`
 og `unavailable` er bærende: en akse med port som ikke kunne fullføres eller
 ikke kunne kjøre i det hele tatt, holder den samlede dommen tilbake i stedet for
-å slippe den gjennom. **Fravær av bevis blir aldri til en grønn port.**
+år å slippe den gjennom. **Fravær av bevis blir aldri til en grønn port.**
+Det samme gjelder for en spesialistkjøring som startet, men ikke ble fullført:
+for den gjennomgangen registreres aksen som `partial` og med port, slik at en
+sikkerhetskjøring som krasjet holder dommen tilbake i stedet for å fremstå som
+en ren gjennomgang.
 
 Noen akser er rådgivende med vilje. Testgap-aksen utledet fra kohorter kan ikke
 se dekning av avhengighetsinjeksjon eller fabrikker – et ikke-indeksert repo med
@@ -174,7 +186,8 @@ reviewere pekes mot én diff med bevisst overlappende mandater, så når den sam
 feilen når avslutningsagenten tre ganger, er det systemet som virker; å
 publisere den tre ganger er systemet som lekker sin egen arkitektur inn i
 leserens innboks. Ved en ny gjennomgang får funnene fingeravtrykk og diffes mot
-forrige runde, slik at det er deltaet som vises.
+forrige runde, slik at det er deltaet som vises. Reviewerne får de funnene som
+fortsatt er åpne, slik at de bare melder inn det de nye commitene fører med seg.
 
 Til slutt kommer aksene inn, og de kan bare gjøre dommen **strengere**: en akse
 med port som feiler, tvinger Block – funn kan ikke overstemme den – og en akse
@@ -189,16 +202,28 @@ brukeren, slik at en gjennomgang aldri kan publiseres dobbelt. Når du trykker
 - Én GitHub-gjennomgang sendes inn. Funn som allerede er løst eller avvist,
   hoppes over. Knappen publiserer hvert gjenstående åpent funn
   (`selection: all_open`). MCP-verktøyet `publish_review_to_github` har fortsatt
-  bare peer-bekreftede funn som standard (`consensus`).
-- Funn forankret til en fil og linje blir innebygde kommentarer; alt annet legges
-  inn i sammendraget, hvert med en "— Control Center AI review"-fotnote, slik at
-  kilden er entydig.
+  bare peer-bekreftede funn som standard (`consensus`). Et funn som allerede er
+  publisert, publiseres ikke på nytt, selv etter at noen har løst tråden.
+- Hvert funn som har en linje i PR-ens diff, blir en innebygd kommentar på
+  den linjen, også nitpicks. Gjennomgangsteksten inneholder bare det disse
+  kommentarene ikke kan vise: vurderingen, antallet funn per alvorlighetsgrad
+  og fullt ut de funnene som ikke har en linje i diffen. Et funn som gjentar et
+  du tidligere har avvist, forblir skjult bak et klikk i teksten i stedet for å
+  festes til koden igjen.
 - Ankere verifiseres på nytt mot PR-ens _nåværende_ diff på
   publiseringstidspunktet. En kommentar på kode som allerede er skrevet om, er
-  det mest tillitsødeleggende en reviewer kan legge igjen; hvis GitHub likevel
-  avviser et innebygd anker, sendes hele gjennomgangen på nytt med hvert funn
-  lagt inn i teksten, slik at ingenting forsvinner i stillhet.
-- En **Block**-dom sendes inn som `REQUEST_CHANGES`; **Hold** og **Ship** som `COMMENT`. En publisert gjennomgang godkjenner aldri: godkjenning gjør du selv, som deg selv, på PR-siden.
+  det mest tillitsødeleggende en reviewer kan legge igjen. Et funn der linjene
+  går forbi den endrede delen, forankres til delen som ligger innenfor den. Hvis
+  GitHub likevel avviser et anker, sendes hver flerlinjekommentar på nytt med
+  bare den siste linjen som anker, og først hvis det også mislykkes, sendes hele
+  gjennomgangen på nytt med hvert funn lagt inn i teksten, slik at ingenting
+  forsvinner i stillhet. Et funn i en fil som er endret etter at commit gjennomgangen
+  leste, listes i teksten uten linje: linjenummeret hører til eldre kode.
+- Hvert vedtak sendes inn som `COMMENT`. En publisert gjennomgang godkjenner
+  aldri og ber aldri om endringer: en gjennomgang med «Be om endringer» blokkerer
+  sammenslåingen til noen med skrivetilgang avviser den, noe boten ikke kan gjøre,
+  så en senere ren gjennomgang kunne ikke ta tilbake sin egen blokkering.
+  Godkjenning gjør du selv, som deg selv, på PR-siden.
 - Gjennomgangen er KI-ens, så det er boten som legger den ut, enten du trykket på **Publiser til GitHub** eller en agent publiserte den: utgivelsesporten er din, men meningen er det ikke. Boten handler innenfor det personen som trykket på knappen kan gjøre i repositoryet, og nevner dem med prefikset `**Control Center** (for @login):`; en publisering som ingen trykket på, er begrenset til det den ansvarlige personen kan gjøre. @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. I den delte Control Center Connect-appen sender Connect selv gjennomgangen inn som boten: den ansvarlige personen må ha push-tilgang til repositoryet og nevnes alltid i prefikset. En agent som kaller MCP-verktøyet, kan bare publisere gjennomgangen i sitt eget område.
 
 Publiseringen deklarerer handlingsklassen `prPublish`, så kontrollpunktet i

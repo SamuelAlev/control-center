@@ -2,7 +2,7 @@
 title: Tìm mã bằng đồ thị mã
 description: Lập chỉ mục một kho mã và dùng các công cụ của đồ thị mã để tìm ký hiệu và xem một thay đổi sẽ làm hỏng những gì.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/tim-ma
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Hướng dẫn này chỉ cho bạn cách đưa một kho mã vào đồ thị mã, rồi dùng nó để trả lời câu hỏi mà bạn thực sự có trước một lần tái cấu trúc: cái gì phụ thuộc vào thứ này?
@@ -98,7 +98,7 @@ Hãy yêu cầu một agent chạy `code_impact` (hoặc `review_studio.blastRad
 
 Ký hiệu và dữ kiện được nhúng vector ngay tại thời điểm ghi, và chỉ khi mô hình embedding trên thiết bị đã được cài. Trước đó, `mode: "semantic"` và nửa ngữ nghĩa của chế độ hybrid không có gì để so khớp, và tìm kiếm thực chất chỉ còn theo từ khóa.
 
-Hãy cài mô hình tại **Cài đặt → Máy chủ → Chẩn đoán & quyền riêng tư → Tìm kiếm ngữ nghĩa** trước khi lập chỉ mục. Ký hiệu nhận một vector khi tệp chứa nó được nạp vào.
+Hãy cài mô hình tại **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa** trước khi lập chỉ mục. Ký hiệu nhận một vector khi tệp chứa nó được nạp vào.
 
 Cũng lưu ý rằng mọi lần dựng lại tệp nhị phân của máy chủ đều đưa các dylib ngữ pháp vào lại và thay đổi mtime của chúng, khiến mọi checkpoint của chỉ mục trở nên vô hiệu và buộc một lượt quét lại toàn bộ mỗi bản checkout ở lần chạy kế tiếp. Nó băm lại, nhưng không trích xuất lại những tệp không đổi.
 

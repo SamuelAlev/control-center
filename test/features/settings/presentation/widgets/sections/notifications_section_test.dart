@@ -1,15 +1,22 @@
+import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/core/domain/notifications/notification_category.dart';
 import 'package:cc_domain/core/domain/notifications/notification_sound.dart';
 import 'package:cc_domain/core/domain/ports/notification_preferences_port.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/notifications/notification_sound_service.dart';
 import 'package:control_center/di/providers.dart';
+import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/general/notifications_section.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/general/settings_shared.dart';
+import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' hide TimeOfDay;
+// `flutter_riverpod` does not re-export `Override`; `misc.dart` is its public
+// home in riverpod 3.
+import 'package:riverpod/misc.dart' show Override;
 
 import '../../../../../helpers/test_wrap.dart';
 
@@ -111,6 +118,14 @@ class _FakeNotificationPreferences implements NotificationPreferencesPort {
   }
 }
 
+/// Pins the active workspace id.
+class _FixedWorkspaceId extends ActiveWorkspaceIdNotifier {
+  _FixedWorkspaceId(this._id);
+  final String? _id;
+  @override
+  String? build() => _id;
+}
+
 /// Minimal fake for [NotificationSoundService] that tracks play calls.
 class _FakeNotificationSoundService extends NotificationSoundService {
   NotificationSound? lastPlayedSound;
@@ -134,6 +149,7 @@ class _FakeNotificationSoundService extends NotificationSoundService {
 Widget _buildSection({
   _FakeNotificationPreferences? prefs,
   _FakeNotificationSoundService? soundService,
+  List<Override> overrides = const [],
 }) {
   final effectivePrefs = prefs ?? _FakeNotificationPreferences();
   final effectiveSound = soundService ?? _FakeNotificationSoundService();
@@ -144,6 +160,7 @@ Widget _buildSection({
     overrides: [
       notificationPreferencesProvider.overrideWith((ref) => effectivePrefs),
       notificationSoundServiceProvider.overrideWith((ref) => effectiveSound),
+      ...overrides,
     ],
     child: testWrap(
       const Scaffold(
@@ -185,7 +202,7 @@ void main() {
       expect(order, [...order]..sort());
     });
 
-    testWidgets('hides every card but the master switch when disabled', (
+    testWidgets('keeps every card in view, inert, when disabled', (
       tester,
     ) async {
       final prefs = _FakeNotificationPreferences(globalEnabled: false);
@@ -194,9 +211,53 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Enable notifications'), findsOneWidget);
-      expect(find.text('Sound'), findsNothing);
-      expect(find.text('Schedule'), findsNothing);
-      expect(find.text('Events'), findsNothing);
+      for (final (card, reason) in [
+        ('Sound', 'Turn on notifications to choose a sound.'),
+        ('Schedule', 'Turn on notifications to set when they arrive.'),
+        ('Events', 'Turn on notifications to choose which events notify you.'),
+      ]) {
+        expect(find.text(card), findsOneWidget);
+        expect(find.text(reason), findsOneWidget);
+      }
+      // Three inert card bodies, the master switch outside them.
+      expect(find.byType(SettingsUnavailable), findsNWidgets(3));
+      expect(
+        find.ancestor(
+          of: find.byType(CcSwitch).first,
+          matching: find.byType(SettingsUnavailable),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a card under the switched-off master takes no input', (
+      tester,
+    ) async {
+      final prefs = _FakeNotificationPreferences(globalEnabled: false);
+
+      await tester.pumpWidget(_buildSection(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      final quietHoursSwitch = find.descendant(
+        of: find.ancestor(
+          of: find.text('Quiet hours'),
+          matching: find.byType(SettingsRow),
+        ),
+        matching: find.byType(CcSwitch),
+      );
+      await tester.ensureVisible(quietHoursSwitch);
+      await tester.pump();
+      await tester.tap(quietHoursSwitch, warnIfMissed: false);
+      await tester.pump();
+
+      expect(prefs.quietHours.enabled, isFalse);
+    });
+
+    testWidgets('carries no reason while notifications are on', (tester) async {
+      await tester.pumpWidget(_buildSection());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SettingsReason), findsNothing);
     });
 
     testWidgets('renders global enable toggle', (tester) async {
@@ -380,6 +441,109 @@ void main() {
 
       expect(find.text('Notifications'), findsOneWidget);
       expect(find.text('Enable notifications'), findsOneWidget);
+    });
+  });
+
+  group('Muted repositories', () {
+    Repo repo(String name) => Repo(
+      id: name,
+      name: name,
+      path: '/src/$name',
+      remoteOwner: 'acme',
+      remoteName: name,
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    testWidgets('counts mutes against the workspace repositories', (
+      tester,
+    ) async {
+      final prefs = _FakeNotificationPreferences();
+      prefs.mutedRepos.add('acme/api');
+
+      await tester.pumpWidget(
+        _buildSection(
+          prefs: prefs,
+          overrides: [
+            activeWorkspaceIdProvider.overrideWith(
+              () => _FixedWorkspaceId('ws-1'),
+            ),
+            reposForWorkspaceProvider(
+              'ws-1',
+            ).overrideWith((ref) => Stream.value([repo('api'), repo('web')])),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 of 2 muted'), findsOneWidget);
+    });
+
+    testWidgets('without repositories it falls back to the plain count', (
+      tester,
+    ) async {
+      final prefs = _FakeNotificationPreferences();
+      prefs.mutedRepos.add('acme/api');
+
+      await tester.pumpWidget(_buildSection(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 repository muted'), findsOneWidget);
+    });
+  });
+
+  group('Dependent rows', () {
+    CcTextField timeField(WidgetTester tester, int index) =>
+        tester.widget<CcTextField>(find.byType(CcTextField).at(index));
+
+    testWidgets('quiet hours times stay in view, disabled, while it is off', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_buildSection());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Hours'), findsOneWidget);
+      expect(find.byType(CcTextField), findsNWidgets(2));
+      expect(timeField(tester, 0).enabled, isFalse);
+      expect(timeField(tester, 1).enabled, isFalse);
+    });
+
+    testWidgets('quiet hours times can be edited while it is on', (
+      tester,
+    ) async {
+      final prefs = _FakeNotificationPreferences()
+        ..quietHours = const QuietHoursConfig(
+          enabled: true,
+          start: TimeOfDay(hour: 22, minute: 0),
+          end: TimeOfDay(hour: 8, minute: 0),
+        );
+
+      await tester.pumpWidget(_buildSection(prefs: prefs));
+      await tester.pumpAndSettle();
+
+      expect(timeField(tester, 0).enabled, isTrue);
+      expect(timeField(tester, 1).enabled, isTrue);
+    });
+
+    testWidgets('no sound leaves volume and test in view, disabled', (
+      tester,
+    ) async {
+      final prefs = _FakeNotificationPreferences()
+        ..sound = NotificationSound.none;
+      final soundService = _FakeNotificationSoundService();
+
+      await tester.pumpWidget(
+        _buildSection(prefs: prefs, soundService: soundService),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Volume'), findsOneWidget);
+      expect(tester.widget<CcSlider>(find.byType(CcSlider)).onChanged, isNull);
+      await tester.ensureVisible(find.text('Test'));
+      await tester.pump();
+      await tester.tap(find.text('Test'), warnIfMissed: false);
+      await tester.pump();
+      expect(soundService.playCallCount, 0);
     });
   });
 

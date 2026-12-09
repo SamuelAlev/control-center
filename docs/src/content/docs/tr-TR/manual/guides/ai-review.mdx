@@ -2,7 +2,7 @@
 title: YZ destekli inceleme kullanma
 description: Bir PR üzerinde pr_review pipeline'ını çalıştırın, bulguları ve kararı okuyun, ardından incelemeyi GitHub'a yayınlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/yz-incelemesi
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Bu kılavuz, inceleyici ajanların bir pull request'i nasıl inceleyeceğini ve sonucu
@@ -25,7 +25,9 @@ PR'ın **İncele** sekmesini açar. Pipeline şunları yapar:
 2. Çalışma alanının inceleme düzeyine göre inceleyicileri dağıtır — varsayılan
    olarak üç (yerleşik **qa**, **architect** ve **engineer** ajanları, paralel
    olarak). Dil veya alan tespiti yoktur
-3. Lider (CEO) ajana bulgularını bir rehberli anlatımda birleştirtir
+3. Lider (CEO) ajana her bulguyu kodla karşılaştırarak denetlettirir — onaylamak, yok
+   saymak veya düzeltildi olarak işaretlemek — ve ardından kalanları bir rehberli anlatımda
+   birleştirtir
 4. Sonlandırır: bulguları uzlaşma gruplarına ayırır ve kararı hesaplar.
    İlişkilendirme `awaiting approval` durumuna ulaştığında, İncele sekmesinde
    **GitHub'a yayınla** görünür
@@ -113,7 +115,14 @@ Yayınlama ayrı ve bilinçli olarak kullanıcı kapısına bağlanmış bir ad�
 1. **İncele** sekmesinde **GitHub'a yayınla** görünene kadar bekleyin
 2. **GitHub'a yayınla** düğmesine basın
 
-Control Center **tek** bir GitHub incelemesi gönderir. Zaten çözülmüş veya yoksayılmış bulgular atlanır. Düğme, kalan tüm açık bulguları içerir. (MCP aracı `publish_review_to_github` varsayılan olarak yalnızca akran onaylı bulguları alır.) Dosya ve satır çapası taşıyanlar satır içi yoruma dönüşür; geri kalan her şey, kaynağın belirsiz olmaması için her biri bir "— Control Center AI review" altbilgisiyle özet gövdesine katılır. **Block** kararı `REQUEST_CHANGES` olarak; **Hold** ve **Ship** `COMMENT` olarak gönderilir. Ardından bir bildirim **Yayınlandı** yazar.
+Control Center **tek** bir GitHub incelemesi gönderir. Zaten çözülmüş veya
+yoksayılmış bulgular atlanır. Düğme, kalan tüm açık bulguları içerir. (MCP aracı
+`publish_review_to_github` varsayılan olarak yalnızca akran onaylı bulguları
+alır.) Dosya ve satır çapası taşıyanlar satır içi yoruma dönüşür; geri kalan her
+şey, kaynağın belirsiz olmaması için her biri bir "— Control Center AI review"
+altbilgisiyle özet gövdesine katılır. Her karar `COMMENT` olarak gönderilir:
+inceleme hiçbir zaman onaylamaz ve değişiklik istemez. Ardından bir bildirim
+**Yayınlandı** yazar.
 
 İnceleme yapay zekânın olduğu için Control Center botu tarafından gönderilir, sizin tarafınızdan değil; ve asla onaylamaz: pull request'i onaylamak için bunu PR sayfasından kendiniz yapın. Bot, depo üzerinde sizin yapabileceklerinizle sınırlı hareket eder ve sizi `**Control Center** (for @login):` önekiyle anar; bulgulardaki @ anmaları ise gönderinin kimseye bildirim göndermemesi için etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında inceleme doğrudan Connect tarafından gönderilir; bunun için depoya push erişiminizin olması gerekir.
 

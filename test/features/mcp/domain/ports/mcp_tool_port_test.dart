@@ -25,13 +25,16 @@ void main() {
       const toolDef = ToolDef(
         name: 'test_tool',
         description: 'A test tool',
-        inputSchema: {'type': 'object', 'properties': {}},
+        inputSchema: {'type': 'object', 'properties': <String, Object?>{}},
       );
 
       final json = toolDef.toJson();
       expect(json['name'], 'test_tool');
       expect(json['description'], 'A test tool');
-      expect(json['inputSchema'], {'type': 'object', 'properties': {}});
+      expect(json['inputSchema'], {
+        'type': 'object',
+        'properties': <String, Object?>{},
+      });
     });
   });
 
@@ -85,7 +88,7 @@ void main() {
       final result = CallResult.success('Done');
       final json = result.toJson();
       expect(json['isError'], isFalse);
-      expect(json['content'], isA<List>());
+      expect(json['content'], isA<List<Object?>>());
       expect((json['content'] as List).length, 1);
     });
 
@@ -101,13 +104,16 @@ void main() {
       final tool = _FakeTool(
         toolName: 'fake_tool',
         toolDescription: 'A fake tool for testing',
-        schema: {'type': 'object', 'properties': {}},
+        schema: {'type': 'object', 'properties': <String, Object?>{}},
       );
 
       final def = tool.definition;
       expect(def.name, 'fake_tool');
       expect(def.description, 'A fake tool for testing');
-      expect(def.inputSchema, {'type': 'object', 'properties': {}});
+      expect(def.inputSchema, {
+        'type': 'object',
+        'properties': <String, Object?>{},
+      });
     });
   });
 }

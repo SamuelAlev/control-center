@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
-import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/feed_position.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
@@ -338,7 +337,7 @@ void main() {
       final container = containerWith([
         space('ch-foreign', workspaceId: 'ws-2'),
       ], repo);
-      final key = (spaceId: 'ch-foreign', conversationId: 'conv-1');
+      const key = (spaceId: 'ch-foreign', conversationId: 'conv-1');
       final sub = container.listen(
         conversationLastReadProvider(key),
         (_, _) {},
@@ -698,58 +697,6 @@ void main() {
       );
 
       expect(ids, {'conv-b'});
-    });
-  });
-
-  group('userHistoryFromMessages', () {
-    Message msg(
-      String content, {
-      String senderId = 'me',
-      SenderType senderType = SenderType.user,
-      MessageType type = MessageType.text,
-      bool compacted = false,
-    }) => Message(
-      id: 'm-${content.hashCode}',
-      spaceId: 'sp',
-      conversationId: 'conv',
-      senderId: senderId,
-      senderType: senderType,
-      content: content,
-      messageType: type,
-      compacted: compacted,
-      createdAt: DateTime(2024),
-    );
-
-    test('keeps only the current user’s plain-text prompts, oldest first', () {
-      final history = userHistoryFromMessages([
-        msg('hello', senderId: 'me'),
-        msg('agent reply', senderId: 'agent-1', senderType: SenderType.agent),
-        msg('teammate says hi', senderId: 'someone-else'),
-        msg('run the tests'),
-        msg('a card', type: MessageType.ticketCard),
-      ], 'me');
-
-      expect(history, ['hello', 'run the tests']);
-    });
-
-    test('drops compacted rows and collapses consecutive duplicates', () {
-      final history = userHistoryFromMessages([
-        msg('ship it'),
-        msg('ship it'),
-        msg('folded away', compacted: true),
-        msg('ship it'),
-        msg('then refactor'),
-      ], 'me');
-
-      // The non-consecutive repeat survives: only back-to-back duplicates
-      // collapse (a shell's ignoredups).
-      expect(history, ['ship it', 'ship it', 'then refactor']);
-    });
-
-    test('is empty while the user is unresolved', () {
-      // No attribution → no history, rather than guessing whose prompts these
-      // are. The composer simply offers no recall until identity resolves.
-      expect(userHistoryFromMessages([msg('hello')], null), isEmpty);
     });
   });
 

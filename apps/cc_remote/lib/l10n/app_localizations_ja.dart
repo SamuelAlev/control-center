@@ -459,11 +459,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get messageHint => 'メッセージ';
 
   @override
-  String removeAttachment(String name) {
-    return '$nameを削除';
-  }
-
-  @override
   String get articlesLoadFailed => '記事を読み込めませんでした';
 
   @override

@@ -8,6 +8,8 @@ import 'package:cc_domain/features/documents/domain/value_objects/document_icon.
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart' show BlobStore, blobHashOf;
+import 'package:cc_server_core/src/catalog/catalog_wire.dart'
+    show requireStringArg;
 import 'package:cc_server_core/src/catalog/document_wire.dart';
 import 'package:cc_server_core/src/catalog/reemit_on.dart';
 
@@ -306,7 +308,7 @@ List<WatchQuery> buildDocumentWatches({
     name: 'documents.watchOne',
     handler: (ctx) {
       final workspaceId = ctx.workspaceId!;
-      final documentId = ctx.args['document_id'] as String;
+      final documentId = requireStringArg(ctx.args, 'document_id');
       final actor = RebacSubject.user(ctx.userId);
 
       return _changedOnly(

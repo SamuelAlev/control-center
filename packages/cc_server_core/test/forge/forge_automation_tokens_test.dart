@@ -60,7 +60,7 @@ void main() {
     secrets = FileSecretsStore(dataDir: dir.path);
     final dbs = {
       for (final ws in ['ws-a', 'ws-b'])
-        ws: createTestDatabase(workspaceId: ws),
+        ws: createTestCacheDatabase(workspaceId: ws),
     };
     for (final db in dbs.values) {
       addTearDown(db.close);
@@ -488,7 +488,8 @@ void main() {
       final list = await call('forge.listAutomationTokens', 'ada', {
         'workspace_id': 'ws-a',
       });
-      final entries = (data(list)['tokens'] as List).cast<Map>();
+      final entries = (data(list)['tokens'] as List)
+          .cast<Map<String, Object?>>();
       expect(entries.single['bot_login'], 'project_1_bot');
       expect(entries.single.values, isNot(contains('bot-token')));
       expect(await tokens.tokenForRepo('ws-a', api), 'bot-token');

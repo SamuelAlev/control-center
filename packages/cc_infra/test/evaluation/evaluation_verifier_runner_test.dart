@@ -529,7 +529,7 @@ void main() {
               'function': 'transform',
               'cases': [
                 [
-                  {},
+                  <String, Object?>{},
                   {'ok': true},
                 ],
               ],
@@ -590,11 +590,11 @@ void main() {
                 'function': 'transform',
                 'cases': [
                   [
-                    {},
+                    <String, Object?>{},
                     {'ok': true},
                   ],
                   [
-                    {},
+                    <String, Object?>{},
                     {'ok': true},
                   ],
                 ],

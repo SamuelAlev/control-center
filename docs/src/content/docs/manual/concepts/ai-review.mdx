@@ -46,7 +46,7 @@ How deep a review goes is a workspace policy with three levels, set at
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Engineer only                                 | Only what materially matters                  |
 | `balanced`  | Engineer, QA, architect (the default)         | The standing pass                             |
-| `thorough`  | All five, including security and performance  | Nothing demoted                               |
+| `thorough`  | All five, including security and performance  | Only what the reviewer itself doubts is demoted |
 
 The level moves two dials at once: which reviewers fan out, enforced by the
 pipeline template's `runWhen` state gates rather than by prompt wording —
@@ -78,12 +78,12 @@ Each node carries:
 | Anchor            | File path, line start and end                                               |
 | Fix carriage      | Suggested replacement lines, an optional diff, an optional fix prompt       |
 | Confidence        | A [0, 1] score                                                              |
-| Reasoning         | The analysis, written before the finding                                    |
+| Rationale         | The analysis, written before the finding                                    |
 
 Two details are deliberate. A one-click GitHub suggestion is only offered when
 the reviewer supplied exact replacement lines — inferring them from a unified
 diff goes wrong quietly, and a one-click commit of a wrong inference is worse
-than no button at all. And the `add_review_node` schema presents `reasoning`
+than no button at all. And the `add_review_node` schema presents `rationale`
 before the finding, so a model that fills the object in schema order writes the
 analysis first. The field is optional: omitting it does not reject the node.
 A node whose payload is malformed disappears rather than polluting the review.
@@ -93,9 +93,13 @@ A node whose payload is malformed disappears rather than polluting the review.
 A node moves through `open` → `consensus-ready` → `resolved` or `dismissed`.
 The middle step is the heart of the model: **a finding only graduates when a
 peer reviewer confirms it, and an agent can never confirm its own finding.**
-The MCP tool `publish_review_to_github` and the RPC default still publish
-peer-confirmed findings only. The Review tab's **Publish to GitHub** button
-instead sends every remaining open finding.
+Once the reviewers finish, the lead agent, which files no findings of its own,
+checks every open finding against the code: it confirms the ones that hold,
+dismisses the ones that do not, and marks as resolved the ones a later commit
+already fixed. The MCP tool `publish_review_to_github` publishes
+peer-confirmed findings only unless told otherwise. The Review tab's
+**Publish to GitHub** button and automatic publishing instead send every
+remaining open finding.
 
 The rule is enforced in three independent places — the confirm tool, the
 finalizer and the publisher — so it survives a buggy caller in any one of
@@ -108,8 +112,12 @@ apart, or one calling it a `bug` while the other calls it a `suggestion` — the
 disagreement is surfaced above the findings list. That is where the reviewers'
 opinions diverge and a human's judgement is worth the most.
 
-Dismissing a finding also writes a soft suppression fact into the memory
-domain, at low confidence — one dismissal is a preference, not a rule.
+When a person dismisses a finding, a soft suppression fact is also written
+into the memory domain, at low confidence — one dismissal is a preference, not
+a rule. An agent's dismissal only corrects the review at hand, so the
+reviewers never learn from their own noise. A 👎 on a published comment counts
+as a dismissal only when it comes from a workspace member who can write, and a
+suppression never silences a critical or major finding.
 
 ## Cohorts: what the review is grouped around
 
@@ -140,7 +148,10 @@ An axis verdict is `pass`, `warn`, `fail`, `partial` or `unavailable` — and
 only `pass` or `warn` clears a gate. The distinction between `fail`, `partial`
 and `unavailable` is load-bearing: a gated axis that could not complete or
 could not run at all holds the overall verdict rather than passing it.
-**Absence of evidence never converts to a green gate.**
+**Absence of evidence never converts to a green gate.** The same goes for a
+specialist pass that started and did not finish: for that review its axis is
+recorded as `partial` and gated, so a security pass that crashed holds the
+verdict instead of reading as a clean one.
 
 Some axes are advisory on purpose. The test-gap axis derived from cohorts
 cannot see dependency-injection or factory coverage — an unindexed repo with a
@@ -168,7 +179,9 @@ are pointed at one diff with deliberately overlapping remits, so the same
 defect reaching the finalizer three times is the system working; publishing it
 three times is the system leaking its own architecture into the reader's
 inbox. On a re-review, findings are fingerprinted and diffed against the
-previous round, so the delta is what surfaces.
+previous round, so the delta is what surfaces. The reviewers are handed the
+findings that are still open, so they file only what the new commits
+introduce.
 
 Finally the axes fold in, and they can only make the verdict **more** severe:
 a gated failing axis forces Block — it cannot be out-voted by findings — and a
@@ -182,18 +195,28 @@ a review can never double-publish. When you press **Publish to GitHub**:
 - One GitHub review is submitted. Findings already resolved or dismissed are
   skipped. The button publishes every remaining open finding
   (`selection: all_open`). The MCP tool `publish_review_to_github` still
-  defaults to peer-confirmed findings only (`consensus`).
-- Findings anchored to a file and line become inline comments; everything else
-  folds into the summary body, each carrying a "— Control Center AI review"
-  footer so the source is unambiguous.
+  defaults to peer-confirmed findings only (`consensus`). A finding that was
+  already posted is not posted again, even after someone resolved its thread.
+- Every finding that has a line in the pull request's diff becomes an inline
+  comment on that line, nitpicks included. The review body carries only what
+  those comments cannot: the verdict, the counts, and in full the findings
+  that have no line in the diff. A finding that echoes one you dismissed
+  before stays collapsed in the body rather than being pinned to the code
+  again.
 - Anchors are re-verified against the PR's _current_ diff at publish time.
   A comment on code that has already been rewritten is the most
-  trust-destroying thing a reviewer can leave; if GitHub rejects an inline
-  anchor anyway, the whole review is re-sent with every finding folded into
-  the body so nothing is silently dropped.
-- A **Block** verdict is submitted as `REQUEST_CHANGES`; **Hold** and
-  **Ship** as `COMMENT`. A published review never approves: approving is
-  yours to do, as yourself, on the PR page.
+  trust-destroying thing a reviewer can leave. A finding whose lines reach
+  past the changed block is anchored to the part inside it. If GitHub rejects
+  an anchor anyway, each multi-line comment is retried on its last line, and
+  only if that fails too is the review re-sent with every finding folded into
+  the body, so nothing is silently dropped. A finding in a file that changed
+  after the commit the review read is listed in the body without a line: its
+  line number belongs to older code.
+- Every verdict is submitted as `COMMENT`. A published review never approves
+  and never requests changes: a changes-requested review blocks the merge
+  until someone with write access dismisses it, which the bot cannot do, so a
+  later clean review could not take its own block back. Approving is yours to
+  do, as yourself, on the PR page.
 - The review is the AI's, so the bot posts it, whether you pressed
   **Publish to GitHub** or an agent published it: the release gate is yours,
   the opinion is not. The bot acts within what the person who pressed the

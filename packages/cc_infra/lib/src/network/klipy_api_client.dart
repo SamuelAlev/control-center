@@ -95,8 +95,12 @@ class KlipyApiClient {
     if (items == null) {
       return const [];
     }
-    return items
-        .map((e) => GifResult.fromJson(e as Map<String, dynamic>))
-        .toList();
+    // An entry that is not a GIF is skipped; the rest of the page still is.
+    return [
+      for (final e in items)
+        if (e case final Map<String, dynamic> item
+            when item['file'] is Map<String, dynamic>)
+          GifResult.fromJson(item),
+    ];
   }
 }

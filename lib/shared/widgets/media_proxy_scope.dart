@@ -183,7 +183,7 @@ class MediaProxyConfig {
       return '';
     }
     final hash = ref.substring(prefix.length);
-    if (hash.length != 64 || !RegExp(r'^[0-9a-f]{64}$').hasMatch(hash)) {
+    if (hash.length != 64 || !_sha256Hex.hasMatch(hash)) {
       return '';
     }
     final target = 'blob:$workspaceId:$hash';
@@ -541,6 +541,8 @@ class MediaProxyConfig {
   @override
   int get hashCode => Object.hash(httpBase, deviceId, psk, workspaceId);
 }
+
+final RegExp _sha256Hex = RegExp(r'^[0-9a-f]{64}$');
 
 /// Makes a [MediaProxyConfig] available to the widget subtree so remote-media
 /// widgets can route their URLs through the host media proxy without each one

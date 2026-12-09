@@ -171,6 +171,27 @@ void main() {
     expect(numbers(), [1, 2, 3, 4, 5]);
     expect(state().loadMoreFailed['o/r'], isFalse);
   });
+
+  for (final served in [true, false]) {
+    test('a page that ${served ? 'lands' : 'fails'} after the queue was '
+        'disposed is dropped quietly', () async {
+      pushes.add(snapshot([5, 4], total: 5));
+      await _pump();
+      if (served) {
+        rpc.pages[2] = (prs: [3, 2], hasMore: true);
+      }
+      final gate = Completer<void>();
+      rpc.gate = gate;
+      final load = container.read(prsByRepoProvider.notifier).loadMore('o/r');
+      await _pump();
+
+      // Leaving the list disposes the queue while the page is in flight.
+      container.dispose();
+      gate.complete();
+
+      await expectLater(load, completes);
+    });
+  }
 }
 
 Future<void> _pump() async {
@@ -189,6 +210,9 @@ class _FakeRpc implements RemoteRpcClient {
   final Map<int, ({List<int> prs, bool hasMore})> pages = {};
   final List<int> requested = [];
   void Function()? onCall;
+
+  /// Holds the next call open until completed.
+  Completer<void>? gate;
 
   @override
   Stream<JsonRpcNotification> get notifications => const Stream.empty();
@@ -209,6 +233,11 @@ class _FakeRpc implements RemoteRpcClient {
     expect(op, 'pr.openPageForRepo');
     final page = args['page'] as int;
     requested.add(page);
+    final held = gate;
+    gate = null;
+    if (held != null) {
+      await held.future;
+    }
     final hook = onCall;
     onCall = null;
     final result = pages[page];

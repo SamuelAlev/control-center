@@ -8,6 +8,7 @@ import 'package:cc_remote/attachments.dart';
 import 'package:cc_remote/conversation_drafts.dart';
 import 'package:cc_remote/conversation_feed.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_remote/media_proxy.dart';
 import 'package:cc_remote/operation_scope.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_remote/retryable_turns.dart';

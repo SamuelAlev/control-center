@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Csatlakoztass Google-fiókot az események szinkronizálásához ebbe a munkaterületbe. Ezek a naptárak itt a tieid.",
   "calendarSyncNow": "Szinkronizálás most",
   "calendarNoWorkspace": "Válasszon munkaterületet a naptár megtekintéséhez",
-  "calendarConnectError": "Nem sikerült csatlakoztatni a Google Calendar naptárat",
   "notificationMeetingStartsSoon": "Hamarosan kezdődő megbeszélés",
   "notifyMeetingStartsSoon": "Amikor egy naptárbeli megbeszélés hamarosan kezdődik",
   "notificationCalendarAuthExpiredTitle": "Naptár leválasztva",
@@ -747,7 +746,6 @@
   },
   "summary": "Összefoglaló",
   "kbMove": "mozgatás",
-  "kbTabs": "lapok",
   "kbSearch": "keresés",
   "kbViewed": "megtekintve",
   "kbCollapse": "összecsukás",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Előző oldal",
   "activityNextPage": "Következő oldal",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Szűrő törlése",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Munkaterület hozzáadása…",
   "added": "Hozzáadva",
   "addingEllipsis": "Hozzáadás…",
-  "advancedLabel": "Haladó",
   "agent": "Ügynök",
   "conversationCount": "{count, plural, one{{count} beszélgetés} other{{count} beszélgetés}}",
   "agentCount": "{count, plural, one{{count} ügynök} other{{count} ügynök}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Hangbemenet",
   "audioOutput": "Hangkimenet",
   "authenticationToken": "Hitelesítési token",
-  "authoredByLabel": "Szerző: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Automatikus (ajánlott)",
   "available": "Elérhető",
-  "awaitingYourReview": "Az Ön átnézésére vár",
   "back": "Vissza",
   "backLabel": "Vissza",
   "backend": "Háttér",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Hozzon létre vagy válasszon munkaterületet a tárolók hozzáadása előtt.",
   "createPullRequest": "Pull request létrehozása",
   "createdByMe": "Általam létrehozva",
-  "createdLabel": "Létrehozva: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Jelenlegi résztvevők",
   "customSystemPrompt": "Egyéni rendszerprompt ehhez az ügynökhöz...",
   "daysAgo": "{count, plural, one{# napja} other{# napja}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Sikertelen",
-  "failedToDispatch": "Nem sikerült kiosztani: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Nem sikerült betölteni",
   "failedToLoadAgents": "Nem sikerült betölteni az ügynököket: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Semleges",
   "newCommitsPushed": "Új commitok érkeztek — kattintson a diff újratöltéséhez",
-  "newFact": "Új tény",
-  "newPolicy": "Új szabályzat",
   "newsfeed": "Hírfolyam",
   "newsfeedLabel": "Hírfolyam",
   "newsfeedSettingsDescription": "Kezelje a feliratkozott hírfolyamokat és az olvasóbeállításokat.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Módosítás kérése",
   "requested": "Kérve",
   "requestedChanges": "Kért módosítások",
-  "requiredRoleLabel": "Kötelező szerep: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Kötelező szerep (nem kötelező)",
   "requirements": "Követelmények",
   "reset": "Visszaállítás",
@@ -2782,15 +2739,6 @@
   "send": "Küldés",
   "sendFirstMessage": "Az első üzenet küldése",
   "sendMessage": "Üzenet küldése",
-  "sentFindingsToAgent": "{count} megállapítás elküldve az ügynöknek.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Állítsa be a GitHub-tulajdonost és a tárolónevet ehhez: {name}. Ez a PR- és issue-hivatkozások (pl. #123) feloldásához kell a Markdown tartalomban.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Nyelv",
   "settingsLanguageDescription": "Válassza ki az alkalmazás nyelvét.",
   "showNativeNotifications": "Rendszerértesítések megjelenítése az eseményekhez.",
-  "showSuperseded": "Felülírtak megjelenítése",
   "signedIn": "Bejelentkezve.",
   "signedInAs": "Bejelentkezve mint {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Forrástények:",
   "splitDiff": "Osztott (egymás melletti) diff",
   "startLabel": "Indítás",
   "startOnAppLaunch": "Indítás az alkalmazás indításakor",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Jegy",
   "titleLabel": "Cím",
   "todayLabel": "Ma",
-  "toggleTheme": "Téma váltása",
   "topic": "Téma",
   "topicHint": "pl. Tech Stack, Design System",
   "totalRuns": "Összes futtatás",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Elindítva",
   "pipelineStepFinished": "Befejezve",
   "pipelineStepDurationLabel": "Időtartam",
-  "pipelineStepViewConversation": "Beszélgetés megtekintése",
   "pipelineStepError": "Hiba",
   "pipelineStepInput": "Bemenet",
   "pipelineStepOutput": "Kimenet",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Húzzon egy csomópontot a könyvtárból a kezdéshez.",
   "pipelineWhenThisHappens": "Amikor ez történik",
   "pipelineDoThis": "Tegye ezt",
-  "pipelineAddStep": "Lépés hozzáadása",
   "pipelineTidyUp": "Elrendezés rendezése",
   "pipelineEditorHint": "Húzza a lépéseket az elrendezéshez · húzza a fogantyút a csatlakozáshoz",
   "pipelineRemoveConnection": "Kapcsolat eltávolítása",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "ki",
   "pipelineInputTypeRepo": "Tároló",
   "pipelineRunNoRepos": "Még nincsenek tárolók ebben a munkaterületben.",
-  "ticketingApiKey": "Jegykezelő API-kulcs",
   "ticketingProvider": "Jegykezelő szolgáltató",
   "connectGitHubAndTicketing": "Csatlakoztasson egy kódforgalmazót, hogy a Control Center olvashassa a pull requestjeit, issue-jait és átnézéseit. Opcionálisan csatlakoztasson jegykezelő szolgáltatót. A hitelesítő adatokat a szervere tartja, soha nem ez a gép.",
   "triggerEventTicketAssigned": "Jegy hozzárendelve",
@@ -3830,7 +3772,6 @@
   "assignTo": "Hozzárendelés…",
   "sectionMembers": "Tagok",
   "sectionAgents": "Ügynökök",
-  "sidebarGroupWorkspace": "Munkaterület",
   "notificationsTitle": "Értesítések",
   "notificationsTooltip": "Értesítések",
   "notificationsEmpty": "Minden elolvasva",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Sikertelen",
   "goalRunStatusCancelled": "Megszakítva",
   "goalRunStatusBudgetExhausted": "Költségkeret kimerítve",
-  "goalRunProgress": "{run}. / {max} futtatás · {cost} / {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "{run}. futtatás · {cost} / {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Határidő: {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Cél szüneteltetése",
   "goalRunResume": "Cél folytatása",
   "goalRunResumeRaise": "Folytatás · keret emelése {cap} értékre",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Oldalsáv váltása",
   "ideNewTab": "Szerkesztő megnyitása",
   "ideNewTabMenu": "Új lap",
-  "ideReviewCode": "Kód átnézése",
   "ideReviewCodeInRepo": "Kód átnézése ({repo})",
   "ideRevertConfirmTitle": "Módosítások visszavonása",
   "ideRevertUntracked": "A nem követett fájlok nem vonhatók vissza",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Mappa és terek törlése",
   "keepSpacesInFolder": "Ellenkező esetben a terek mappán kívül maradnak.",
   "noSpaceFoldersYet": "Még nincsenek mappák",
+  "spaceFolderPin": "Mappa kitűzése",
+  "spaceFolderUnpin": "Mappa kitűzésének megszüntetése",
+  "spaceFolderCustomize": "Testreszabás…",
+  "spaceFolderCustomizeTitle": "Mappa testreszabása",
+  "spaceFolderIconKindIcon": "Ikon",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Írjon vagy illesszen be egy emojit",
+  "spaceFolderMonogramHint": "Egy-három betű",
+  "spaceFolderRemoveIcon": "Ikon eltávolítása",
+  "spaceFolderNoIconsMatch": "Nincs találat ikonra",
+  "spaceFolderColor": "Szín",
+  "spaceFolderColorNeutral": "Alapértelmezett",
+  "spaceFolderColorRed": "Piros",
+  "spaceFolderColorOrange": "Narancs",
+  "spaceFolderColorAmber": "Borostyánsárga",
+  "spaceFolderColorGreen": "Zöld",
+  "spaceFolderColorTeal": "Kékeszöld",
+  "spaceFolderColorBlue": "Kék",
+  "spaceFolderColorPurple": "Lila",
+  "spaceFolderColorPink": "Rózsaszín",
+  "spaceFolderPinnedTooltip": "Kitűzve",
+  "spaceFolderSharedTooltip": "Megosztva",
+  "spaceFolderShareTitle": "„{name}” megosztása",
+  "spaceFolderShareSubtitle": "Mindaddig privát, amíg meg nem osztja. A megosztott személyek megnyithatják a benne lévő tereket, a tárolóhozzáférésük korlátai szerint.",
+  "spaceFolderShareWorkspaceDesc": "A munkaterület minden tagja látja ezt a mappát",
+  "spaceFolderShareAddPerson": "Személy hozzáadása",
+  "spaceFolderShareRole": "Szerep",
+  "sidebarMoveUp": "Feljebb",
+  "sidebarMoveDown": "Lejjebb",
+  "spaceSortTooltip": "Terek rendezése",
+  "spaceSortSection": "Rendezés",
+  "spaceSortLastUserMessage": "Személy utolsó üzenete",
+  "spaceSortCreatedAt": "Létrehozás dátuma",
+  "spaceSortManual": "Kézi",
+  "spaceFolderDenied": "Nem módosíthatja ezt a mappát.",
+  "spaceFolderLocked": "Csak az a személy távolíthatja el a teret a mappából, aki szerkesztheti a mappát, vagy megoszthatja a teret.",
+  "spaceFolderNeedsShare": "A tér áthelyezése megváltoztatná, hogy ki olvashatja. Ezt csak az teheti meg, aki meg tudja osztani a teret.",
+  "spaceFolderActionFailed": "A mappa frissítése nem sikerült.",
   "ideSourceControl": "Verziókezelés",
   "stagedChanges": "Előkészített módosítások",
   "changes": "Módosítások",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Soha nem csatlakozott",
   "deviceAwaitingApproval": "Jóváhagyásra vár",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Hogyan lát a csapat, és hogyan jelenik meg a git commit szerzősége ebben a munkaterületen. Az üres mezők öröklik a fiók nevét és e-mailjét.",
   "displayNameLabel": "Megjelenített név",
   "emailLabel": "E-mail",
   "gitAuthorNameLabel": "Git szerző neve",
@@ -6087,14 +6023,6 @@
   "commitFailed": "A commit sikertelen",
   "moreCommitActions": "További commitműveletek",
   "sourceControl": "Verziókezelés",
-  "fixFindingTitle": "Javítás: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Megnyitás szerkesztőben",
   "regexTesterTitle": "Reguláris kifejezés tesztelése",
   "regexTesterHint": "Írj egy mintát",
@@ -6111,7 +6039,6 @@
   "pushFailed": "A küldés sikertelen",
   "reviewFindings": "Megállapítások",
   "treeLabel": "Fa",
-  "toggleFileTree": "Fájlfa megjelenítése vagy elrejtése",
   "diffViewSettings": "Diffnézet beállításai",
   "splitViewLabel": "Osztott",
   "unifiedViewLabel": "Egységes",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, a connections:write hatókörrel.",
   "chatStepInstallHint": "Install app → másolja a bot user OAuth tokent.",
-  "aboutTitle": "Névjegy",
   "aboutAppVersion": "Alkalmazásverzió",
   "aboutServerVersion": "Csatlakoztatott szerver",
   "aboutRpcCatalog": "RPC-katalógus",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Nem sikerült elérni azt a szervert az egyszeri bejelentkezéshez",
   "ssoOpensBrowser": "Megnyitja a böngészőt a bejelentkezés befejezéséhez",
   "ssoWaitingForBrowser": "Várakozás, hogy a böngésző befejezze a bejelentkezést…",
   "ssoBrowserOpenFailed": "Nem sikerült megnyitni a böngészőt az egyszeri bejelentkezéshez",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "{count} megállapítás javítása",
+  "reviewArtifactFixAll": "{count} megállapítás küldése az ügynöknek",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "{count} kijelölt javítása",
+  "reviewArtifactFixSelected": "{count} kijelölt küldése az ügynöknek",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Ügynökök kiválasztása",
-  "agentCountPlural": "{count, plural, one{# ügynök} other{# ügynök}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Új beszélgetés",
   "untitledConversation": "Névtelen beszélgetés",
   "conversationTitleOptionalHint": "Nem kötelező — hagyja üresen, és a címmodell automatikusan elnevezi",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Bejelentkezés ezzel: {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Csoportnév a szolgáltatójától",
   "ssoRoleMapAdd": "Leképezés hozzáadása",
   "ssoRoleMapEmpty": "Nincsenek leképezések — mindenki az alapértelmezett szerepet kapja.",
-  "ssoAdvancedSummary": "Óraeltérés, IdP-indított bejelentkezés, aláírási szabályzat",
   "ssoClockSkewShortLabel": "Óraeltérés",
   "ssoClockSkewDescription": "Tűrés másodpercben az assertion időbélyegein. A 90 a legtöbb szolgáltatónak megfelel.",
   "ssoScimGenerate": "Token generálása",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Tér átnevezése",
   "renameConversation": "Beszélgetés átnevezése",
   "spaceActions": "Térműveletek",
-  "conversationActions": "Beszélgetési műveletek",
   "editSpaceRepos": "Tárolók szerkesztése",
   "editSpaceReposTitle": "Tér tárolói",
   "editSpaceReposWarning": "Egy tároló hozzáadása checkoutolja ebbe a térbe; egy eltávolítása törli a mappáját.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Az eszköz vágólapjának elküldése bármely környezetbe rákérdezés nélkül.",
   "rigClipboardAlwaysCopyTitle": "Másolás mindig engedélyezése környezetekből",
   "rigClipboardAlwaysCopyDescription": "Vágólaptartalom elhelyezése bármely környezetből ezen az eszközön rákérdezés nélkül.",
-  "imageDiffBefore": "Előtte",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Utána",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Kétoszlopos",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Rész neve",
   "stackPartNameHint": "pl. migráció",
   "stackPublish": "Verem közzététele",
-  "stackCurrentPart": "Aktuális",
   "stackSwitchDirty": "A részek váltása előtt véglegesítse vagy vesse el a változásokat",
   "stackCutFailed": "A következő részt nem sikerült elindítani",
   "stackPublishFailed": "A vermet nem sikerült közzétenni",
   "stackPublished": "A verem piszkozatként lett közzétéve",
-  "stackOpenPullRequest": "Pull request megnyitása",
   "stackSection": "Verem",
   "mergeConflictsButton": "Ütközések",
   "mergeConflictsFileCount": "{count, plural, =1{1 fájl ütközik ezzel: {base}} other{{count} fájl ütközik ezzel: {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} ismétlés",
   "skillEvalCoverageComplete": "Minden tervezett próba megfigyelve",
   "skillEvalCurrentHash": "Jelenlegi csomag hash-e: {hash}",
-  "skillEvalDisableUpdates": "Frissítések értékelésének kikapcsolása",
-  "skillEvalEnableUpdates": "Frissítések értékelésének bekapcsolása",
   "skillEvalExport": "Anonimizált JSON másolása",
   "skillEvalFailed": "Sikertelen",
   "skillEvalForced": "Kényszerített betöltés és hiányzás",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Még {minutes} perc",
   "demoUnavailableEnvironments": "A környezetek valódi folyamatokat futtatnak a gazdagépen, ezért a demóban nincsenek.",
   "environmentChecksFailing": "Néhány ellenőrzés sikertelen a szerveren",
-  "environmentCliEndpoints": "Végpontok: {names}",
-  "environmentCliServices": "Szolgáltatások: {names}",
   "environmentCopied": "Másolva",
   "environmentCopyCommand": "Parancs másolása",
   "environmentCopyUrl": "URL másolása",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Control Center megnyitása",
   "trayMenuSettings": "Beállítások…",
   "trayMenuQuit": "Kilépés a Control Centerből",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Nyissa meg a Control Centert, és válasszon munkaterületet.",
   "trayPanelOpenApp": "Control Center megnyitása",
   "trayPanelSettings": "Asztali alkalmazás beállításai",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Új keret dollárban",
   "raiseCapMustExceed": "Adjon meg {cap}-nál nagyobb összeget.",
   "raiseCapConfirm": "Keret emelése",
-  "goalsBackToList": "Összes cél",
   "goalPursuedBy": "Dolgozik rajta: {agent}",
   "goalOpenConversation": "Beszélgetés megnyitása",
   "goalStarted": "Indítva: {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Függőben lévő ébresztők",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Ez a cél nem létezik, vagy olyan területen van, amelyet nem nyithat meg.",
-  "goalsTitle": "Célok",
-  "goalsSubtitle": "Munka, amelyen az ügynök addig dolgozik, amíg a kész feltételei nem teljesülnek.",
-  "goalsEmpty": "Még nincs cél",
-  "goalsEmptyHint": "Indítson egyet a /goal paranccsal egy beszélgetésben.",
-  "goalsGroupReview": "Átnézésre vár",
-  "goalsGroupOpen": "Nyitott",
-  "goalsGroupEnded": "Befejezett",
   "scheduleStatusActive": "Aktív",
   "scheduleStatusPaused": "Szüneteltetve",
   "scheduleStatusEnded": "Véget ért",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{1 futtatás maradt} other{{runs} futtatás maradt}} a láncban, a lánc vége: {time}",
   "scheduleFactCreated": "Létrehozva",
   "scheduleSectionHistory": "Legutóbbi ébresztések és futtatások",
-  "scheduleNoRuns": "Még nincs futtatás.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Indulásra vár",
   "scheduleRunRunning": "Fut",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "A(z) {zone} időzóna szerint, a fenti időzónában.",
   "dispatchDigestHourRange": "0 és 23 között",
   "goalRecordCrumb": "Cél",
-  "improvementRecordCrumb": "Javaslat",
   "goalNodeNeedsAgent": "Válassza ki a célt követő ügynököt.",
   "goalNodeNeedsObjective": "Írja le a célkitűzést.",
   "goalNodeContractInvalid": "A szerződés egyik mezője meghaladja a korlátot; a javítás előtt nem mentődik.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Rögzített",
-  "documentsKindText": "Szöveg",
-  "documentsKindCanvas": "Vászon",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Megosztás",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Megosztás…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Megtekintő",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Javasolt módosítás",
   "reviewFilters": "Szűrők",
   "reviewClearFilters": "Törlés",
-  "reviewFindingReply": "Válasz"
+  "reviewFindingReply": "Válasz",
+  "settingsUserGeneral": "Általános",
+  "settingsUserGeneralDescription": "A hírfolyam, és hogy a Control Center-en kívülről érkező linkek hol nyíljanak meg.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Olyan funkciók, amelyeket a befejezésük előtt kipróbálhat. Mindegyiknél látható, mi történik a munkájával, amíg ki van kapcsolva.",
+  "settingsLabsEmptyTitle": "Jelenleg nincs mit kipróbálni",
+  "settingsLabsEmptyDescription": "Az még tesztelés alatt álló funkciók itt jelennek meg a saját kapcsolójukkal. Ebben a verzióban minden már mindenki számára be van kapcsolva.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Béta",
+  "settingsMaintenance": "Karbantartás",
+  "settingsMaintenanceDescription": "Diagnosztika és adatvédelem, biztonsági mentések, valamint a szerver által futtatott build.",
+  "settingsChangedCount": "{count} módosítva",
+  "settingsRestoreDeviceDefaults": "Az eszköz alapértelmezéseinek visszaállítása",
+  "settingsRestoreDeviceDefaultsTitle": "Visszaállítja az eszköz alapértelmezéseit?",
+  "settingsRestoreDeviceDefaultsConfirm": "Alapértelmezések visszaállítása",
+  "settingsRestoreDeviceDefaultsNothing": "Itt minden beállítás már az alapértelmezett értékén van.",
+  "settingsDiagnosticsRestoreMessage": "A sandboxing újra bekapcsol, az automatikusan kiválasztott backenddel, a számítógép ébren marad, amíg az ügynökök futnak, a naplózás pedig kikapcsol. Az összeomlási jelentések és a diff-megosztás a beállításai szerint marad. Csak ez az eszköz változik.",
+  "desktopRestoreDefaultsMessage": "A tálcaikon újra megjelenik, az ablak bezárása után is fut az alkalmazás, a bejelentkezéskor induló indítás pedig megnyitja az ablakot. Az, hogy az alkalmazás bejelentkezéskor indul-e, nem változik. Csak ez az eszköz változik.",
+  "settingsDesktopAppOnly": "Az asztali alkalmazásban érhető el.",
+  "settingsAudioOutputNeedsLibmpv": "Telepítse a libmpv-t erre a számítógépre, majd indítsa újra az alkalmazást, hogy kiválaszthassa, hol szóljon a hang.",
+  "settingsUpdatesComeWithSite": "A böngésző azt a verziót futtatja, amelyet ez a webhely kiszolgál, ezért a frissítések akkor érkeznek, amikor a webhely frissül.",
+  "newsfeedContentBlockingDesktopOnly": "A tartalomszűrés az asztali alkalmazás beépített olvasójában működik.",
+  "newsfeedFilterListsNeedBlocking": "Kapcsolja be a hirdetés- és követőblokkolást a szűrőlisták használatához.",
+  "newsfeedTrustedSitesNeedBlocking": "Kapcsolja be a hirdetés- és követőblokkolást a megbízható webhelyek kiválasztásához.",
+  "notificationsOffSoundReason": "Kapcsolja be az értesítéseket a hang kiválasztásához.",
+  "notificationsOffScheduleReason": "Kapcsolja be az értesítéseket, hogy beállíthassa, mikor érkezzenek.",
+  "notificationsOffEventsReason": "Kapcsolja be az értesítéseket, hogy kiválaszthassa, mely események értesítsék.",
+  "notificationsMutedReposOfTotal": "{muted} / {total} némítva",
+  "notificationsQuietHoursWindow": "Órák",
+  "notificationsQuietHoursWindowHint": "Kezdés és befejezés, 24 órás formátumban.",
+  "settingsMembersInviteAdminOnly": "Csak munkaterület-adminisztrátor hívhat meg tagokat.",
+  "accountPoolNeedsSecondAccount": "Adjon hozzá egy második fiókot a váltakozás beállításához.",
+  "settingsCountOfTotalOn": "{count} / {total} bekapcsolva",
+  "settingsSandboxBackendNeedsSandboxing": "Kapcsolja be a sandboxingot a backend kiválasztásához.",
+  "settingsPreviewSampleHeading": "Pull request kész az átnézésre",
+  "settingsPreviewSampleBody": "Két ügynök befejezte a módosításait, és minden ellenőrzés sikeres volt.",
+  "settingsPreviewSampleCaption": "Egy bíráló válaszára vár",
+  "settingsSearchHint": "Beállítások keresése",
+  "settingsSearchNoResults": "Nincs a(z) „{query}” kifejezésnek megfelelő beállítás.",
+  "settingsSearchClear": "Keresés törlése"
 }

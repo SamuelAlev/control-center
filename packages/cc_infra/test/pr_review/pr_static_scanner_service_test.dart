@@ -34,6 +34,70 @@ void main() {
     expect(second, isEmpty);
     expect(repo.sent, hasLength(1));
   });
+
+  test('a second hit of one rule in the same file is its own finding', () async {
+    final repo = _FakeMessaging();
+    final scanner = PrStaticScannerService(messaging: repo);
+    final filed = await scanner.scanAndRecord(
+      workspaceId: 'ws-1',
+      spaceId: 'sp-1',
+      patchByFile: const {
+        'packages/cc_server_core/lib/src/bad.dart':
+            '@@ -1,1 +1,2 @@\n+await Process.run("ls", const []);\n'
+            '@@ -90,1 +91,2 @@\n+await Process.run("rm", const []);\n',
+      },
+    );
+    expect(filed, hasLength(2));
+  });
+
+  test('a hit a later commit moved is not filed a second time', () async {
+    final repo = _FakeMessaging();
+    final scanner = PrStaticScannerService(messaging: repo);
+    await scanner.scanAndRecord(
+      workspaceId: 'ws-1',
+      spaceId: 'sp-1',
+      patchByFile: const {
+        'packages/cc_server_core/lib/src/bad.dart':
+            '@@ -1,1 +1,2 @@\n+await Process.run("ls", const []);\n',
+      },
+    );
+    final again = await scanner.scanAndRecord(
+      workspaceId: 'ws-1',
+      spaceId: 'sp-1',
+      patchByFile: const {
+        'packages/cc_server_core/lib/src/bad.dart':
+            '@@ -40,1 +41,2 @@\n+await Process.run("ls", const []);\n',
+      },
+    );
+    expect(again, isEmpty);
+    expect(repo.sent, hasLength(1));
+  });
+
+  test('a hit that was fixed and comes back is filed again', () async {
+    final repo = _FakeMessaging();
+    final scanner = PrStaticScannerService(messaging: repo);
+    const patches = {
+      'packages/cc_server_core/lib/src/bad.dart':
+          '@@ -1,1 +1,2 @@\n+await Process.run("ls", const []);\n',
+    };
+    await scanner.scanAndRecord(
+      workspaceId: 'ws-1',
+      spaceId: 'sp-1',
+      patchByFile: patches,
+    );
+    final first = repo.sent.single;
+    repo.sent[0] = first.copyWith(
+      metadata: ReviewNodePayload.fromMetadata(
+        first.metadata,
+      )!.copyWith(status: ReviewNodeStatus.resolved).toMetadata(),
+    );
+    final again = await scanner.scanAndRecord(
+      workspaceId: 'ws-1',
+      spaceId: 'sp-1',
+      patchByFile: patches,
+    );
+    expect(again, hasLength(1));
+  });
 }
 
 class _FakeMessaging implements MessagingRepository {

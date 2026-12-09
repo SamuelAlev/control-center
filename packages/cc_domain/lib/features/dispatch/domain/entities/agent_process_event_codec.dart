@@ -240,9 +240,10 @@ abstract final class AgentProcessEventCodec {
           isError: _bool(json['isError']),
           isPartial: _bool(json['isPartial']),
           images: [
-            for (final raw in (json['images'] as List?) ?? const [])
-              if (raw is Map)
-                ?ToolImageRef.fromJson(raw.cast<String, dynamic>()),
+            if (json['images'] case final List<Object?> images)
+              for (final raw in images)
+                if (raw is Map)
+                  ?ToolImageRef.fromJson(raw.cast<String, dynamic>()),
           ],
           attachments: MessageAttachment.attachmentsFromMetadata(json),
           parentToolCallId: _stringOrNull(json['parentToolCallId']),

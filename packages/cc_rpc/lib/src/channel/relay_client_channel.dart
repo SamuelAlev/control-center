@@ -100,7 +100,8 @@ class RelayClientChannel implements RemoteRpcChannelPort {
         final joined = await events.stream
             .firstWhere((f) => f['type'] == 'peer-joined' && f['owner'] == true)
             .timeout(ownerWait);
-        ownerPeer = joined['from'] as String?;
+        final from = joined['from'];
+        ownerPeer = from is String ? from : null;
       } on TimeoutException {
         throw const RelaySignalingException(
           'server is not connected to the relay room',

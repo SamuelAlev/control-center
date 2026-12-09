@@ -2,7 +2,7 @@
 title: Revizuire IA
 description: Cum devine un pull request unul revizuit — spații de revizuire, noduri de revizuire și consensul între colegi, cohorte și axe, verdictul Ship/Hold/Block și de ce publicarea rămâne un pas pe care îl faci tu.
 slug: ro-RO/manual/concepte/revizuire-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Forma unei revizuiri
@@ -53,7 +53,7 @@ niveluri, setată în **Setări → Spațiu de lucru → General**, pe cardul
 | ---------- | -------------------------------------------- | -------------------------------------------------- |
 | `light`    | Doar inginerul                               | Doar ce contează cu adevărat                       |
 | `balanced` | Inginer, QA, arhitect (implicit)             | Verificarea obișnuită                              |
-| `thorough` | Toți cinci, inclusiv securitate și performanță | Nimic retrogradat                                |
+| `thorough` | Toți cinci, inclusiv securitate și performanță | Retrogradat doar ce pune la îndoială recenzentul însuși |
 
 Nivelul mișcă simultan două cadrane: ce recenzenți sunt distribuiți, impus de
 porțile de stare `runWhen` ale șablonului de pipeline, nu de formularea
@@ -87,13 +87,13 @@ Fiecare nod conține:
 | Ancoră                  | Calea fișierului, începutul și sfârșitul liniei                         |
 | Remedierea transportată | Linii de înlocuire sugerate, un diff opțional, un prompt de remediere opțional |
 | Încredere               | Un scor [0, 1]                                                          |
-| Raționament             | Analiza, scrisă înainte de constatare                                    |
+| Justificare             | Analiza, scrisă înainte de constatare                                    |
 
 Două detalii sunt intenționate. O sugestie GitHub cu un singur clic este oferită
 doar când recenzentul a furnizat linii de înlocuire exacte — deducerea lor
 dintr-un diff unificat dă greș în tăcere, iar un commit cu un singur clic al
 unei deducții greșite este mai rău decât niciun buton. Și schema
-`add_review_node` prezintă `reasoning` înaintea constatării, astfel încât un
+`add_review_node` prezintă `rationale` înaintea constatării, astfel încât un
 model care completează obiectul în ordinea schemei scrie analiza prima. Câmpul
 este opțional: omiterea lui nu respinge nodul. Un nod al cărui payload este
 malformat dispare, în loc să polueze revizuirea.
@@ -103,9 +103,13 @@ malformat dispare, în loc să polueze revizuirea.
 Un nod trece prin `open` → `consensus-ready` → `resolved` sau `dismissed`.
 Pasul din mijloc este inima modelului: **o constatare avansează doar când un
 coleg recenzent o confirmă, iar un agent nu își poate confirma niciodată
-propria constatare.** Instrumentul MCP `publish_review_to_github` și implicitul
-RPC publică în continuare doar constatări confirmate de colegi. Butonul
-**Publică pe GitHub** din tab-ul Revizuire trimite, în schimb, fiecare
+propria constatare.** După ce recenzenții termină, agentul lider, care nu
+depune constatări proprii, verifică fiecare constatare deschisă în raport cu
+codul: confirmă pe cele care se susțin, respinge pe cele care nu și marchează
+ca rezolvate pe cele deja reparate printr-un commit ulterior. Instrumentul MCP
+`publish_review_to_github` publică în continuare doar constatări confirmate de
+colegi, cu excepția cazului în care i se spune altfel. Butonul **Publică pe
+GitHub** din tab-ul Revizuire și publicarea automată trimit, în schimb, fiecare
 constatare deschisă rămasă.
 
 Regula este impusă în trei locuri independente — instrumentul de confirmare,
@@ -120,9 +124,13 @@ celălalt îl numește `suggestion` — dezacordul este scos în evidență deas
 listei de constatări. Acolo diverg opiniile recenzenților și acolo judecata unui
 om valorează cel mai mult.
 
-Respingerea unei constatări scrie de asemenea un fapt de suprimare slabă în
+Când o persoană respinge o constatare, se scrie și un fapt de suprimare slabă în
 domeniul de memorie, la încredere scăzută — o singură respingere este o
-preferință, nu o regulă.
+preferință, nu o regulă. Respingerea de către un agent corectează doar revizuirea
+în curs, astfel încât recenzenții nu învață niciodată din propriul zgomot. Un 👎
+pe un comentariu publicat contează drept respingere doar dacă vine de la un
+membru al workspace-ului care poate scrie, iar suprimarea nu reduce niciodată la
+tăcere o constatare critică sau majoră.
 
 ## Cohorte: în jurul a ce se grupează revizuirea
 
@@ -154,7 +162,11 @@ Un verdict de axă este `pass`, `warn`, `fail`, `partial` sau `unavailable` — 
 doar `pass` sau `warn` trece o poartă. Distincția dintre `fail`, `partial` și
 `unavailable` este esențială: o axă cu poartă care nu a putut fi finalizată sau
 nu a putut rula deloc reține verdictul general, în loc să îl treacă.
-**Absența dovezilor nu se transformă niciodată într-o poartă verde.**
+**Absența dovezilor nu se transformă niciodată într-o poartă verde.** Același
+lucru este valabil pentru o trecere specialistă care a pornit, dar nu a terminat:
+pentru acea revizuire, axa sa este consemnată ca `partial` și cu poartă, astfel
+încât o trecere de securitate care s-a blocat reține verdictul în loc să pară
+curată.
 
 Anumite axe sunt consultative intenționat. Axa lacunelor de testare derivată din
 cohorte nu poate vedea acoperirea injecției de dependențe sau a fabricilor — un
@@ -184,7 +196,9 @@ intenționat, așa că același defect care ajunge de trei ori la finalizator
 înseamnă că sistemul funcționează; publicarea lui de trei ori înseamnă că
 sistemul își scurge propria arhitectură în inbox-ul cititorului. La o revizuire
 repetată, constatările sunt amprentate și comparate cu runda anterioară, astfel
-încât delta este cea care iese la suprafață.
+încât delta este cea care iese la suprafață. Recenzenților li se dau
+constatările încă deschise, astfel încât raportează doar ce introduc commit-
+urile noi.
 
 În final, axele se adaugă, și pot doar să facă verdictul **mai** sever: o axă cu
 poartă care eșuează forțează Block — constatările nu o pot depăși la vot —, iar
@@ -200,16 +214,29 @@ ori. Când apeși **Publică pe GitHub**:
   respinse sunt sărite. Butonul publică fiecare constatare deschisă rămasă
   (`selection: all_open`). Instrumentul MCP `publish_review_to_github` folosește
   în continuare implicit doar constatările confirmate de colegi (`consensus`).
-- Constatările ancorate la un fișier și o linie devin comentarii inline; tot
-  restul se pliază în corpul rezumatului, fiecare purtând un subsol
-  "— Control Center AI review", astfel încât sursa este neechivocă.
+  O constatare deja publicată nu este publicată din nou, nici după ce cineva a
+  rezolvat firul ei.
+- Fiecare constatare care are o linie în diff-ul pull request-ului devine
+  un comentariu inline pe acea linie, inclusiv observațiile minore
+  (nitpicks). Corpul revizuirii conține doar ce nu pot conține aceste
+  comentarii: verdictul, numărătoarea și, integral, constatările fără linie
+  în diff. O constatare care reia una pe care ai respins-o anterior rămâne
+  pliată în corp, în loc să fie fixată din nou de cod.
 - Ancorele sunt reverificate față de diff-ul _actual_ al PR-ului în momentul
   publicării. Un comentariu pe cod care a fost deja rescris este cel mai
-  distructiv lucru pentru încredere pe care îl poate lăsa un recenzent; dacă
-  GitHub respinge totuși o ancoră inline, întreaga revizuire este retrimisă cu
-  fiecare constatare pliată în corp, astfel încât nimic nu este eliminat în
-  tăcere.
-- Un verdict **Block** este trimis ca `REQUEST_CHANGES`; **Hold** și **Ship** ca `COMMENT`. O revizuire publicată nu aprobă niciodată: aprobarea o faci tu, personal, pe pagina PR-ului.
+  distructiv lucru pentru încredere pe care îl poate lăsa un recenzent. O
+  constatare ale cărei linii depășesc blocul modificat este ancorată în partea
+  care se află în interiorul lui. Dacă GitHub respinge totuși o ancoră, fiecare
+  comentariu pe mai multe linii este reîncercat pe ultima sa linie, iar doar dacă
+  și aceasta eșuează revizuirea este retrimisă cu fiecare constatare pliată în
+  corp, astfel încât nimic nu este eliminat în tăcere. O constatare dintr-un fișier
+  modificat după commit-ul citit de revizuire este trecută în corp fără linie:
+  numărul ei de linie aparține codului mai vechi.
+- Fiecare verdict este trimis ca `COMMENT`. O revizuire publicată nu aprobă și nu
+  cere modificări niciodată: o revizuire care cere modificări blochează îmbinarea
+  până când cineva cu drept de scriere o respinge, lucru pe care botul nu îl poate
+  face, așa că o revizuire curată ulterioară nu și-ar putea retrage propriul
+  blocaj. Aprobarea o faci tu, personal, pe pagina PR-ului.
 - Revizuirea aparține AI-ului, așa că o postează botul, indiferent dacă ai apăsat **Publică pe GitHub** sau a publicat-o un agent: poarta de lansare este a ta, opinia nu. Botul acționează în limitele a ceea ce poate face pe depozit persoana care a apăsat butonul și o numește cu prefixul `**Control Center** (for @login):`; o publicare pe care nu a apăsat-o nimeni este limitată de persoana responsabilă. @-mențiunile din constatări sunt neutralizate, astfel încât postarea să nu notifice pe nimeni. Pe aplicația comună Control Center Connect, Connect însuși trimite revizuirea ca bot: persoana responsabilă are nevoie de acces de push la depozit și este întotdeauna numită în prefix. Un agent care apelează unealta MCP poate publica doar revizuirea din propriul spațiu.
 
 Publicarea declară clasa de acțiune `prPublish`, astfel încât punctul de control

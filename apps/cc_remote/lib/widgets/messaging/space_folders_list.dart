@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/providers.dart';
@@ -15,7 +16,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'space_folders_list_actions.dart';
 
-typedef _SpaceRow = ({SpaceFolder? folder, SpaceDto? space, String? parentId});
+typedef _SpaceRow = ({
+  SpaceFolderView? folder,
+  SpaceDto? space,
+  String? parentId,
+});
 
 enum _FolderAction { rename, delete }
 
@@ -36,7 +41,7 @@ class RemoteSpaceFoldersList extends ConsumerStatefulWidget {
   final List<SpaceDto> spaces;
 
   /// The signed-in user's live folder arrangement for [workspaceId].
-  final List<SpaceFolder> folders;
+  final List<SpaceFolderView> folders;
 
   @override
   ConsumerState<RemoteSpaceFoldersList> createState() =>
@@ -84,7 +89,7 @@ class _RemoteSpaceFoldersListState
     await _run(() async {
       await ref
           .read(spaceFolderActionsProvider(widget.workspaceId))
-          .create(name, spaceIds: space == null ? const [] : [space.id]);
+          .create(name: name, spaceIds: space == null ? const [] : [space.id]);
     });
   }
 
@@ -141,11 +146,11 @@ class _RemoteSpaceFoldersListState
     final rows = <_SpaceRow>[];
     for (final folder in widget.folders) {
       rows.add((folder: folder, space: null, parentId: null));
-      if (_expanded[folder.id] ?? true) {
+      if (_expanded[folder.folder.id] ?? true) {
         for (final id in folder.spaceIds) {
           final space = available[id];
           if (space != null && filed.add(id)) {
-            rows.add((folder: null, space: space, parentId: folder.id));
+            rows.add((folder: null, space: space, parentId: folder.folder.id));
           }
         }
       } else {
@@ -201,13 +206,14 @@ class _RemoteSpaceFoldersListState
                   itemBuilder: (context, index) {
                     final row = rows[index];
                     if (row.folder case final folder?) {
-                      final expanded = _expanded[folder.id] ?? true;
+                      final expanded = _expanded[folder.folder.id] ?? true;
                       return RemoteSpaceFolderRow(
-                        key: ValueKey('folder-${folder.id}'),
+                        key: ValueKey('folder-${folder.folder.id}'),
                         folder: folder,
                         expanded: expanded,
-                        onToggle: () =>
-                            setState(() => _expanded[folder.id] = !expanded),
+                        onToggle: () => setState(
+                          () => _expanded[folder.folder.id] = !expanded,
+                        ),
                         onActions: () => unawaited(_folderAction(folder)),
                       );
                     }

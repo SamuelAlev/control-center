@@ -30,7 +30,7 @@ class RpcDirectoryBrowserPort implements DirectoryBrowserPort {
     isGitRepo: data['is_git_repo'] as bool? ?? false,
     roots: ((data['roots'] as List?) ?? const []).whereType<String>().toList(),
     entries: ((data['entries'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((e) => _entry(e.cast<String, dynamic>()))
         .toList(),
   );

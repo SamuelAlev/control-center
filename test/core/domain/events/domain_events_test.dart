@@ -56,7 +56,7 @@ void main() {
         WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
       );
 
-      await Future.delayed(const Duration(milliseconds: 10));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(received, ['workspace']);
     });
 
@@ -79,7 +79,7 @@ void main() {
       final events = <WorkspaceCreated>[];
       bus.on<WorkspaceCreated>().listen(events.add);
 
-      await Future.delayed(const Duration(milliseconds: 10));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(events, isEmpty);
     });
 
@@ -96,7 +96,7 @@ void main() {
         WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
       );
 
-      await Future.delayed(const Duration(milliseconds: 10));
+      await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(count, 3);
     });
   });

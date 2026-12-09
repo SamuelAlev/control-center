@@ -143,7 +143,10 @@ List<Map<String, Object?>> _userContent(HarnessMessage message) {
           'image': 'data:$mediaType;base64,$data',
           'mediaType': mediaType,
         });
-      case _:
+      // Named, not `case _`, so a new block type fails to compile here.
+      case HarnessToolUseBlock() ||
+          HarnessToolResultBlock() ||
+          HarnessThinkingBlock():
         break;
     }
   }
@@ -169,7 +172,8 @@ List<Map<String, Object?>> _assistantContent(HarnessMessage message) {
           'toolName': name,
           'args': input,
         });
-      case _:
+      // Named, not `case _`, so a new block type fails to compile here.
+      case HarnessToolResultBlock() || HarnessImageBlock():
         break;
     }
   }

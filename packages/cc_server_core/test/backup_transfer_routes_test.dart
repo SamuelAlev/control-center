@@ -665,7 +665,10 @@ void main() {
       expect(jsonDecode(body), containsPair('kind', 'server_owner_required'));
       expect(adopted, isFalse);
       final staging = Directory(uploadDir);
-      expect(staging.existsSync() ? staging.listSync() : const [], isEmpty);
+      expect(
+        staging.existsSync() ? staging.listSync() : const <FileSystemEntity>[],
+        isEmpty,
+      );
     });
 
     test('a host that knows no server owner refuses restore and the '

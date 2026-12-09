@@ -2,7 +2,7 @@
 title: Agentenkonfiguration
 description: Jedes Feld der Agenten-Entität und die Enums, die sie verwendet.
 slug: de-DE/handbuch/referenz/agentenkonfiguration
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Diese Referenz listet jedes Feld der Agenten-Entität auf, dazu die Enums und Flags, die sie verwendet. Wie du einen Agenten in der App anlegst oder bearbeitest, steht Schritt für Schritt unter [Einen Agenten erstellen und konfigurieren](/de-DE/handbuch/anleitungen/agent-erstellen/).
@@ -32,7 +32,6 @@ Diese Referenz listet jedes Feld der Agenten-Entität auf, dazu die Enums und Fl
 | `visibility`            | `AgentVisibility`      | Nein         | Standard `workspace`                                                                                                                                                                                  |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Nein         | Governance-Status (Standard `active`). Geschrieben vom harten Budgetstopp, angezeigt im Organigramm und in der Präsenzliste. Die Ausführung nimmt von einem Agenten mit `paused` weiter Arbeit an    |
 | `budgetPolicyId`        | `String?`              | Nein         | ID einer gemeinsamen Budgetrichtlinie; ist der Wert null, gilt `monthlyBudgetMicros` direkt                                                                                                            |
-| `runtimeProfileId`      | `String?`              | Nein         | ID eines eigenen Laufzeitprofils                                                                                                                                                                      |
 | `createdAt`             | `DateTime`             | Ja           | Zeitpunkt der Erstellung                                                                                                                                                                              |
 
 `name` und `title` dürfen nicht leer sein (per Assertion im Konstruktor). Ein

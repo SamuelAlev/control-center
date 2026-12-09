@@ -178,16 +178,6 @@ void main() {
       expect(verdict.reason, isNot(contains('overridden')));
     });
 
-    test('an operator-initiated call cannot override a deny either', () async {
-      final verdict = await guardFor([
-        rule(ActionDecision.deny, EnforcementLevel.hard),
-      ]).check(
-        workspaceId: 'ws',
-        classes: {ActionClass.gitPush},
-        operatorInitiated: true,
-      );
-      expect(verdict.allowed, isFalse);
-    });
   });
 
   group('fail-closed prompting is unchanged', () {

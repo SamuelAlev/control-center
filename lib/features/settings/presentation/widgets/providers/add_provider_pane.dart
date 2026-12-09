@@ -230,7 +230,7 @@ class _AddProviderPaneState extends ConsumerState<AddProviderPane> {
 
   Future<void> _addDraft() async {
     final draft = await showModelEditorDialog(context, providerId: 'custom');
-    if (draft != null) {
+    if (draft != null && mounted) {
       setState(() => _drafts[draft.modelId] = draft.override);
     }
   }
@@ -252,7 +252,7 @@ class _AddProviderPaneState extends ConsumerState<AddProviderPane> {
         manual: true,
       ),
     );
-    if (draft != null) {
+    if (draft != null && mounted) {
       setState(() => _drafts[draft.modelId] = draft.override);
     }
   }

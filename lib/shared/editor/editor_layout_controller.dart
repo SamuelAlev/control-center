@@ -562,10 +562,13 @@ class EditorLayoutController extends ChangeNotifier {
   }
 
   EditorNode? _pruneNode(EditorNode node) {
-    if (node is EditorLeafNode) {
-      return node.controller.isEmpty ? null : node;
+    final EditorSplitNode split;
+    switch (node) {
+      case EditorLeafNode():
+        return node.controller.isEmpty ? null : node;
+      case EditorSplitNode():
+        split = node;
     }
-    final split = node as EditorSplitNode;
     final keptChildren = <EditorNode>[];
     final keptWeights = <double>[];
     for (var i = 0; i < split.children.length; i++) {
@@ -695,20 +698,19 @@ class EditorLayoutController extends ChangeNotifier {
     return null;
   }
 
-  EditorLeafNode _firstLeaf(EditorNode node) {
-    if (node is EditorLeafNode) {
-      return node;
-    }
-    return _firstLeaf((node as EditorSplitNode).children.first);
-  }
+  EditorLeafNode _firstLeaf(EditorNode node) => switch (node) {
+    EditorLeafNode() => node,
+    EditorSplitNode() => _firstLeaf(node.children.first),
+  };
 
   void _forEachLeaf(EditorNode node, void Function(EditorLeafNode) visit) {
-    if (node is EditorLeafNode) {
-      visit(node);
-    } else if (node is EditorSplitNode) {
-      for (final c in node.children) {
-        _forEachLeaf(c, visit);
-      }
+    switch (node) {
+      case EditorLeafNode():
+        visit(node);
+      case EditorSplitNode():
+        for (final c in node.children) {
+          _forEachLeaf(c, visit);
+        }
     }
   }
 

@@ -82,16 +82,25 @@ class SandboxingSections extends ConsumerWidget {
                 value: isEnabled,
                 onChanged: (v) async {
                   await ref.read(sandboxPreferencesProvider).setEnabled(v);
+                  if (!context.mounted) {
+                    return;
+                  }
                   // Force the watching provider to re-emit.
                   ref.invalidate(sandboxPreferencesProvider);
                 },
               ),
-              SandboxBackendPicker(
-                detection: detection,
-                pinned: prefs.backend,
-                enabled: isEnabled,
+              // The backend only matters while sandboxing is on: it hangs
+              // under the switch and stays in view, inert, while it is off.
+              SettingsDependents(
+                children: [
+                  SandboxBackendPicker(
+                    detection: detection,
+                    pinned: prefs.backend,
+                    enabled: isEnabled,
+                  ),
+                  SandboxInstallHint(platform: platform),
+                ],
               ),
-              SandboxInstallHint(platform: platform),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

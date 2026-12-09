@@ -126,8 +126,11 @@ class RelaySignalingChannel {
     }
     if (frame['type'] == 'error') {
       await channel.close();
+      // The broker is untrusted: an error that is not a string is still a
+      // refusal, never a cast failure.
+      final error = frame['error'];
       throw RelaySignalingException(
-        (frame['error'] as String?) ?? 'join rejected by broker',
+        error is String ? error : 'join rejected by broker',
       );
     }
     channel._lastAck = RelayJoinAck.fromFrame(frame);
@@ -223,13 +226,18 @@ class RelayJoinAck {
     this.peers = 0,
   });
 
-  /// Parses the broker's `joined` frame.
-  factory RelayJoinAck.fromFrame(Map<String, dynamic> frame) => RelayJoinAck(
-    owner: frame['owner'] as bool? ?? false,
-    ownerPresent: frame['ownerPresent'] as bool? ?? false,
-    ownerPeer: frame['ownerPeer'] as String?,
-    peers: (frame['peers'] as num?)?.toInt() ?? 0,
-  );
+  /// Parses the broker's `joined` frame; a field of the wrong type reads as
+  /// absent (the broker is untrusted).
+  factory RelayJoinAck.fromFrame(Map<String, dynamic> frame) {
+    final ownerPeer = frame['ownerPeer'];
+    final peers = frame['peers'];
+    return RelayJoinAck(
+      owner: frame['owner'] == true,
+      ownerPresent: frame['ownerPresent'] == true,
+      ownerPeer: ownerPeer is String ? ownerPeer : null,
+      peers: peers is num && peers.isFinite ? peers.toInt() : 0,
+    );
+  }
 
   /// Whether this side owns the room.
   final bool owner;

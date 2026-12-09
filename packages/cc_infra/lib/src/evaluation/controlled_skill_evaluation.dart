@@ -312,6 +312,8 @@ class ControlledSkillEvaluation {
           providerId: providerId,
           model: parsed.model,
           credential: credential,
+          // No model info: false keeps the pre-pass plain-string turn.
+          supportsImageInput: false,
         );
       } on Object catch (error) {
         return 'selected builtin provider cannot be created: $error';

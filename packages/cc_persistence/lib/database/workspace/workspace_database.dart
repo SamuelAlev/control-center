@@ -7,7 +7,6 @@ import 'package:cc_persistence/database/daos/agent_working_memory_dao.dart';
 import 'package:cc_persistence/database/daos/approval_dao.dart';
 import 'package:cc_persistence/database/daos/approval_routing_policy_dao.dart';
 import 'package:cc_persistence/database/daos/budget_dao.dart';
-import 'package:cc_persistence/database/daos/cache_dao.dart';
 import 'package:cc_persistence/database/daos/calendar_dao.dart';
 import 'package:cc_persistence/database/daos/chat_link_dao.dart';
 import 'package:cc_persistence/database/daos/code_mode_dao.dart';
@@ -24,9 +23,7 @@ import 'package:cc_persistence/database/daos/improvement_proposal_dao.dart';
 import 'package:cc_persistence/database/daos/isolated_repo_dao.dart';
 import 'package:cc_persistence/database/daos/mcp_server_dao.dart';
 import 'package:cc_persistence/database/daos/meeting_dao.dart';
-import 'package:cc_persistence/database/daos/memory_belief_dao.dart';
 import 'package:cc_persistence/database/daos/memory_conflict_dao.dart';
-import 'package:cc_persistence/database/daos/memory_consolidation_log_dao.dart';
 import 'package:cc_persistence/database/daos/memory_domain_dao.dart';
 import 'package:cc_persistence/database/daos/memory_fact_dao.dart';
 import 'package:cc_persistence/database/daos/memory_policy_dao.dart';
@@ -48,11 +45,11 @@ import 'package:cc_persistence/database/daos/review_space_dao.dart';
 import 'package:cc_persistence/database/daos/review_studio_dao.dart';
 import 'package:cc_persistence/database/daos/rig_dao.dart';
 import 'package:cc_persistence/database/daos/run_transcript_dao.dart';
-import 'package:cc_persistence/database/daos/runtime_profile_dao.dart';
 import 'package:cc_persistence/database/daos/sandbox_exec_grant_dao.dart';
 import 'package:cc_persistence/database/daos/skill_scan_dao.dart';
 import 'package:cc_persistence/database/daos/skill_source_dao.dart';
 import 'package:cc_persistence/database/daos/space_extras_dao.dart';
+import 'package:cc_persistence/database/daos/space_folder_dao.dart';
 import 'package:cc_persistence/database/daos/space_repo_dao.dart';
 import 'package:cc_persistence/database/daos/space_stack_dao.dart';
 import 'package:cc_persistence/database/daos/team_activity_dao.dart';
@@ -60,7 +57,6 @@ import 'package:cc_persistence/database/daos/team_dao.dart';
 import 'package:cc_persistence/database/daos/ticket_dao.dart';
 import 'package:cc_persistence/database/daos/ticket_link_dao.dart';
 import 'package:cc_persistence/database/daos/ticket_sync_dao.dart';
-import 'package:cc_persistence/database/daos/ticket_write_ledger_dao.dart';
 import 'package:cc_persistence/database/daos/todo_dao.dart';
 import 'package:cc_persistence/database/daos/user_activity_dao.dart';
 import 'package:cc_persistence/database/daos/voice_profile_dao.dart';
@@ -90,7 +86,6 @@ import 'package:cc_persistence/database/tables/approval_routing_policies_table.d
 import 'package:cc_persistence/database/tables/approvals_table.dart';
 import 'package:cc_persistence/database/tables/budget_incidents_table.dart';
 import 'package:cc_persistence/database/tables/budget_policy_table.dart';
-import 'package:cc_persistence/database/tables/caches.dart';
 import 'package:cc_persistence/database/tables/calendar_accounts.dart';
 import 'package:cc_persistence/database/tables/calendar_events.dart';
 import 'package:cc_persistence/database/tables/calendar_sources.dart';
@@ -129,9 +124,7 @@ import 'package:cc_persistence/database/tables/meeting_decisions.dart';
 import 'package:cc_persistence/database/tables/meeting_speakers.dart';
 import 'package:cc_persistence/database/tables/meeting_transcript_segments.dart';
 import 'package:cc_persistence/database/tables/meetings.dart';
-import 'package:cc_persistence/database/tables/memory_beliefs.dart';
 import 'package:cc_persistence/database/tables/memory_conflicts.dart';
-import 'package:cc_persistence/database/tables/memory_consolidation_log.dart';
 import 'package:cc_persistence/database/tables/memory_domains.dart';
 import 'package:cc_persistence/database/tables/memory_fact_embeddings.dart';
 import 'package:cc_persistence/database/tables/memory_facts.dart';
@@ -160,12 +153,12 @@ import 'package:cc_persistence/database/tables/review_spaces.dart';
 import 'package:cc_persistence/database/tables/review_studio_tables.dart';
 import 'package:cc_persistence/database/tables/rigs_tables.dart';
 import 'package:cc_persistence/database/tables/run_call_usages_table.dart';
-import 'package:cc_persistence/database/tables/runtime_profiles_table.dart';
 import 'package:cc_persistence/database/tables/sandbox_exec_grants_table.dart';
 import 'package:cc_persistence/database/tables/skill_scan_results_table.dart';
 import 'package:cc_persistence/database/tables/skill_sources_table.dart';
 import 'package:cc_persistence/database/tables/space_autonomy_table.dart';
 import 'package:cc_persistence/database/tables/space_environments.dart';
+import 'package:cc_persistence/database/tables/space_folders_table.dart';
 import 'package:cc_persistence/database/tables/space_notes_table.dart';
 import 'package:cc_persistence/database/tables/space_repos.dart';
 import 'package:cc_persistence/database/tables/space_stack_entries.dart';
@@ -177,7 +170,6 @@ import 'package:cc_persistence/database/tables/ticket_links_table.dart';
 import 'package:cc_persistence/database/tables/ticket_sync_configs_table.dart';
 import 'package:cc_persistence/database/tables/ticket_sync_links_table.dart';
 import 'package:cc_persistence/database/tables/ticket_sync_log_table.dart';
-import 'package:cc_persistence/database/tables/ticket_write_ledger_table.dart';
 import 'package:cc_persistence/database/tables/tickets_table.dart';
 import 'package:cc_persistence/database/tables/todos_table.dart';
 import 'package:cc_persistence/database/tables/transcript_segments_table.dart';
@@ -220,7 +212,6 @@ part 'workspace_database.g.dart';
     AgentGoalRunsTable,
     PullRequestsTable,
     ReviewDrafts,
-    CachesTable,
     SpacesTable,
     ConversationsTable,
     SpaceReposTable,
@@ -243,8 +234,6 @@ part 'workspace_database.g.dart';
     MemoryConflictsTable,
     EpisodicEdgesTable,
     WorkingMemoryItemsTable,
-    MemoryConsolidationLogTable,
-    MemoryBeliefsTable,
     PipelineRunsTable,
     PipelineRunSnapshotsTable,
     PipelineStepRunsTable,
@@ -253,6 +242,7 @@ part 'workspace_database.g.dart';
     TicketsTable,
     TicketLinksTable,
     ProjectsTable,
+    SpaceFoldersTable,
     TeamsTable,
     IsolatedReposTable,
     SpaceStackEntriesTable,
@@ -285,14 +275,12 @@ part 'workspace_database.g.dart';
     WorkProductsTable,
     WorkProductRevisionsTable,
     AgentRuntimeStateTable,
-    RuntimeProfilesTable,
     TeamActivityLogTable,
     WebhookDeliveriesTable,
     CronExecutionsTable,
     TicketSyncConfigsTable,
     TicketSyncLinksTable,
     TicketSyncLogTable,
-    TicketWriteLedgerTable,
     WriteLedgerTable,
     TodosTable,
     WorkspaceMembersTable,
@@ -358,7 +346,6 @@ part 'workspace_database.g.dart';
     ActivityLogDao,
     PullRequestDao,
     ReviewDao,
-    CacheDao,
     MessagingDao,
     ConversationDao,
     ReviewSpaceDao,
@@ -369,14 +356,13 @@ part 'workspace_database.g.dart';
     MemoryConflictDao,
     EpisodicEdgeDao,
     WorkingMemoryItemDao,
-    MemoryConsolidationLogDao,
-    MemoryBeliefDao,
     PipelineDao,
     PipelineTemplateDao,
     PipelineTriggerDao,
     TicketDao,
     TicketLinkDao,
     ProjectDao,
+    SpaceFolderDao,
     TeamDao,
     IsolatedRepoDao,
     SpaceStackDao,
@@ -394,12 +380,10 @@ part 'workspace_database.g.dart';
     ApprovalRoutingPolicyDao,
     WorkProductDao,
     AgentRuntimeStateDao,
-    RuntimeProfileDao,
     TeamActivityDao,
     WebhookDeliveryDao,
     CronExecutionDao,
     TicketSyncDao,
-    TicketWriteLedgerDao,
     WriteLedgerDao,
     TodoDao,
     WorkspaceMemberDao,
@@ -509,7 +493,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   /// Bump it whenever the declared schema changes (a table class, an index,
   /// a constraint): the version differing is what makes an existing file
   /// converge on its next open. There are no migration steps to write.
-  static const int currentSchemaVersion = 46;
+  static const int currentSchemaVersion = 50;
 
   /// `PRAGMA application_id` of a workspace database: "CCWS".
   static const int fileApplicationId = 0x43435753;
@@ -592,6 +576,9 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
     onUpgrade: (Migrator m, int from, int to) async {
       await upgradeByConverging(from, to);
       await _dropRetiredSettings(from);
+      await _resetStaleActivity(from);
+      await _stampArchivedConversations(from);
+      await _purgeHistoricalAudioActivity(from);
     },
     beforeOpen: (_) async {
       await applyConnectionPragmas();
@@ -664,6 +651,53 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   Future<void> prepareForConverge() async {
     await _settleGoalRunsForConverge();
     await _migratePermissionsToRebac();
+    await _giveReviewDraftsTheirOwner();
+  }
+
+  /// Gives the review drafts of a file that kept one draft per pull request,
+  /// whoever typed it, the owner the declared table keys them by.
+  ///
+  /// Such a draft names nobody. In a workspace with exactly one member it is
+  /// that member's; with several it cannot be told whose text it is, and it
+  /// is dropped so nobody is handed another member's unsent words. The forge
+  /// is the linked repository's, GitHub when the repository is no longer
+  /// linked (the only forge that existed when drafts carried none).
+  Future<void> _giveReviewDraftsTheirOwner() async {
+    if (!await _hasSchemaObject('review_drafts') ||
+        await _hasColumn('review_drafts', 'user_id')) {
+      return;
+    }
+    await customStatement('ALTER TABLE review_drafts ADD COLUMN user_id TEXT');
+    await customStatement('ALTER TABLE review_drafts ADD COLUMN forge TEXT');
+    if (await _hasSchemaObject('workspace_members')) {
+      await customStatement(
+        'UPDATE review_drafts SET user_id = '
+        '(SELECT MIN(user_id) FROM workspace_members) '
+        'WHERE (SELECT COUNT(DISTINCT user_id) FROM workspace_members) = 1',
+      );
+    }
+    final dropped = await customUpdate(
+      'DELETE FROM review_drafts WHERE user_id IS NULL',
+      updates: {reviewDrafts},
+      updateKind: UpdateKind.delete,
+    );
+    final byRepo =
+        await _hasSchemaObject('repos') && await _hasColumn('repos', 'forge');
+    await customStatement(
+      'UPDATE review_drafts SET forge = COALESCE('
+      '${byRepo ? '(SELECT r.forge FROM repos r '
+                'WHERE r.remote_owner = review_drafts.owner COLLATE NOCASE '
+                'AND r.remote_name = review_drafts.repo COLLATE NOCASE '
+                "AND r.forge <> 'local' LIMIT 1), " : ''}'
+      "'github')",
+    );
+    if (dropped > 0) {
+      onWarn?.call(
+        'SchemaConverge',
+        '$databaseLabel: dropped $dropped review drafts that could not be '
+            'given to one member',
+      );
+    }
   }
 
   Future<void> _settleGoalRunsForConverge() async {
@@ -742,10 +776,9 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
     // file that already lives on tuples, no tuple is an answer somebody gave
     // (a revoked grant, an owner who left), and writing the default back
     // would reopen what they closed on every later upgrade or import.
-    final fileVersion =
-        (await customSelect('PRAGMA user_version').getSingle()).read<int>(
-          'user_version',
-        );
+    final fileVersion = (await customSelect(
+      'PRAGMA user_version',
+    ).getSingle()).read<int>('user_version');
     final predatesTuples = fileVersion < 44;
 
     if (await _hasSchemaObject('workspace_member_repo_grants')) {
@@ -1003,6 +1036,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
     const entityTables = [
       ('repo', 'repos'),
       ('space', 'spaces'),
+      ('space_folder', 'space_folders'),
       ('conversation', 'conversations'),
       ('team', 'teams'),
       ('ticket', 'tickets'),
@@ -1023,6 +1057,51 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
         );
       }
     }
+  }
+
+  /// Empties `conversation_activity` in a file older than the column a
+  /// version added to it. The converger adds the column empty, and a row is
+  /// otherwise recomputed only when it is missing, so the old rows would keep
+  /// reporting no value. `MessagingDao` refills the table from the messages
+  /// before its first read.
+  Future<void> _resetStaleActivity(int from) async {
+    // 47: `last_user_message_at`.
+    if (from < 47) {
+      await customUpdate(
+        'DELETE FROM conversation_activity',
+        updates: {conversationActivityTable},
+        updateKind: UpdateKind.delete,
+      );
+    }
+  }
+
+  /// Gives conversations archived before version 50 an archive time. The
+  /// converger adds `archived_at` empty; archiving was the last write those
+  /// rows took, so their update time is when it happened.
+  Future<void> _stampArchivedConversations(int from) async {
+    if (from >= 50) {
+      return;
+    }
+    await customUpdate(
+      'UPDATE conversations SET archived_at = updated_at '
+      "WHERE status = 'archived' AND archived_at IS NULL",
+      updates: {conversationsTable},
+      updateKind: UpdateKind.update,
+    );
+  }
+
+  /// Drops historical per-chunk audio ingestion audit rows from `user_activity`
+  /// when upgrading from pre-v48 databases (these streaming ops now skip audit).
+  Future<void> _purgeHistoricalAudioActivity(int from) async {
+    if (from >= 48) {
+      return;
+    }
+    await customUpdate(
+      'DELETE FROM user_activity '
+      "WHERE action IN ('meeting.ingestAudio', 'dictation.ingestAudio')",
+      updates: {userActivityTable},
+      updateKind: UpdateKind.delete,
+    );
   }
 
   Future<void> _dropRetiredSettings(int from) async {
@@ -1258,6 +1337,14 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
         DELETE FROM rebac_tuples
         WHERE (object_type = 'space' AND object_id = old.id)
            OR (subject_type = 'space' AND subject_id = old.id);
+      END
+    ''');
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS rebac_space_folder_ad
+      AFTER DELETE ON space_folders BEGIN
+        DELETE FROM rebac_tuples
+        WHERE (object_type = 'space_folder' AND object_id = old.id)
+           OR (subject_type = 'space_folder' AND subject_id = old.id);
       END
     ''');
     await customStatement('''

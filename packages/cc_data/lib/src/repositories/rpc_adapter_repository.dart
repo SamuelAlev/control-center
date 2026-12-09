@@ -45,7 +45,7 @@ class RpcAdapterRepository implements AdapterRepository {
       });
       final byId = {for (final a in adapters) a.id: a};
       return ((data['detected'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => e.cast<String, dynamic>())
           .map((w) {
             final adapter = byId[w['adapter_id'] as String? ?? ''];

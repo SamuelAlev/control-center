@@ -81,6 +81,11 @@ List<RepoOp> buildSteeringForceOps({
     String userId,
   )
   assertSpaceOwned,
+
+  /// Refuses a named conversation that is not one of the space the caller
+  /// was just cleared for; called right after the space gate.
+  required Future<void> Function(RepoOpContext ctx, String spaceId)
+  requireConversationArg,
   required SteeringWriteGate steerGate,
   required Future<RoleDefinition?> Function(String workspaceId, String userId)?
   resolveRoleDefinition,
@@ -112,6 +117,7 @@ List<RepoOp> buildSteeringForceOps({
       handler: (ctx) async {
         final spaceId = ctx.args['space_id'] as String;
         await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await requireConversationArg(ctx, spaceId);
         // Only its writer: the card is sent as them
         // (`steering_not_yours` otherwise).
         final ok = await steeringQueue.edit(
@@ -132,6 +138,7 @@ List<RepoOp> buildSteeringForceOps({
         final spaceId = ctx.args['space_id'] as String;
         final conversationId = ctx.args['conversation_id'] as String;
         await assertSpaceOwned(ctx.workspaceId!, spaceId, ctx.userId);
+        await requireConversationArg(ctx, spaceId);
         await steerGate(ctx, spaceId, conversationId);
         final delivered = await steeringQueue.deliver(
           workspaceId: ctx.workspaceId!,
@@ -151,6 +158,7 @@ List<RepoOp> buildSteeringForceOps({
         final conversationId = ctx.args['conversation_id'] as String;
         final messageId = ctx.args['message_id'] as String;
         await assertSpaceOwned(workspaceId, spaceId, ctx.userId);
+        await requireConversationArg(ctx, spaceId);
         await steerGate(ctx, spaceId, conversationId);
         final outcome = await steeringQueue.forceSend(
           workspaceId: workspaceId,
@@ -200,6 +208,7 @@ List<RepoOp> buildSteeringForceOps({
           );
         }
         await assertSpaceOwned(workspaceId, spaceId, ctx.userId);
+        await requireConversationArg(ctx, spaceId);
         if (limit != null) {
           throw SteeringHeldByLimitException(
             resetsAt: await steeringQueue.heldResetAt(

@@ -20,7 +20,6 @@ void main() {
   late DaoMemoryFactRepository factRepo;
   late DaoMemoryConflictRepository conflictRepo;
   late DaoEpisodicEdgeRepository edgeRepo;
-  late DaoMemoryBeliefRepository beliefRepo;
   late DaoWorkingMemoryItemRepository workingRepo;
   late RecordMemoryFactUseCase record;
   const ws = 'ws';
@@ -35,7 +34,6 @@ void main() {
     factRepo = DaoMemoryFactRepository(dbs);
     conflictRepo = DaoMemoryConflictRepository(dbs);
     edgeRepo = DaoEpisodicEdgeRepository(dbs);
-    beliefRepo = DaoMemoryBeliefRepository(dbs);
     workingRepo = DaoWorkingMemoryItemRepository(dbs);
     final resolveDomain = ResolveOrCreateDomainUseCase(
       domainRepository: DaoMemoryDomainRepository(dbs),
@@ -210,7 +208,6 @@ void main() {
 
     final harmonize = HarmonizeMemoryUseCase(
       factRepository: factRepo,
-      beliefRepository: beliefRepo,
       conflictRepository: conflictRepo,
     );
     final summary = await harmonize.harmonize(ws);
@@ -218,36 +215,6 @@ void main() {
 
     final conflicts = await conflictRepo.getByWorkspace(ws);
     expect(conflicts.any((c) => c.conflictType == 'cross_agent'), isTrue);
-  });
-
-  test('SHMR emits a corroborated belief from two agreeing agents', () async {
-    await record.record(
-      workspaceId: ws,
-      domain: 'backend',
-      topic: 'api base',
-      content: 'the api base url is https://api.example.com',
-      authoredByAgentId: 'agent-1',
-    );
-    await record.record(
-      workspaceId: ws,
-      domain: 'frontend',
-      topic: 'api base',
-      content: 'the api base url is https://api.example.com',
-      authoredByAgentId: 'agent-2',
-    );
-    final harmonize = HarmonizeMemoryUseCase(
-      factRepository: factRepo,
-      beliefRepository: beliefRepo,
-      conflictRepository: conflictRepo,
-    );
-    await harmonize.harmonize(ws);
-
-    final beliefs = await beliefRepo.getByWorkspace(ws);
-    expect(beliefs, isNotEmpty);
-    expect(
-      beliefs.first.provenanceAgentIds,
-      containsAll(['agent-1', 'agent-2']),
-    );
   });
 
   test(

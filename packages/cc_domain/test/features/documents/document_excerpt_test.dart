@@ -20,10 +20,12 @@ Document _doc(String content, {DocumentKind kind = DocumentKind.text}) {
   );
 }
 
+String _excerpt(Document d) => documentExcerpt(d.kind, d.content);
+
 void main() {
   test('keeps the opening non-blank lines, still in Markdown', () {
     expect(
-      documentExcerpt(_doc('# Title\n\n\nFirst **line**  \n\n- item\n')),
+      _excerpt(_doc('# Title\n\n\nFirst **line**  \n\n- item\n')),
       '# Title\nFirst **line**\n- item',
     );
   });
@@ -31,18 +33,18 @@ void main() {
   test('stops at the line limit and cuts a long line', () {
     final body = [for (var i = 0; i < 40; i++) 'line $i'].join('\n');
     expect(
-      documentExcerpt(_doc(body)).split('\n'),
+      _excerpt(_doc(body)).split('\n'),
       hasLength(kDocumentExcerptMaxLines),
     );
-    final long = documentExcerpt(_doc('é' * 500));
+    final long = _excerpt(_doc('é' * 500));
     expect(long.runes.length, kDocumentExcerptMaxLineLength);
   });
 
   test('a canvas has no excerpt: its body is not prose', () {
     expect(
-      documentExcerpt(_doc('{"elements":[]}', kind: DocumentKind.canvas)),
+      _excerpt(_doc('{"elements":[]}', kind: DocumentKind.canvas)),
       '',
     );
-    expect(documentExcerpt(_doc('')), '');
+    expect(_excerpt(_doc('')), '');
   });
 }

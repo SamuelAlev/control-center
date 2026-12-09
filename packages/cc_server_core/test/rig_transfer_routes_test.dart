@@ -551,7 +551,7 @@ void main() {
 
       final write = await post(url('/rig/clipboard/$rigId'), {'text': 'hi'});
       await write.body.drain<void>();
-      final drop = await post(url('/rig/files/$rigId'), {'files': []});
+      final drop = await post(url('/rig/files/$rigId'), {'files': <Object?>[]});
       await drop.body.drain<void>();
       final microphone = await postBytes(microphoneUrl(), Uint8List(0));
       await microphone.body.drain<void>();

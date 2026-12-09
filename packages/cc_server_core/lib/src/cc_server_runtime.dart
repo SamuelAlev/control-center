@@ -197,6 +197,7 @@ import 'package:cc_server_core/src/catalog/repo_forge_read.dart';
 import 'package:cc_server_core/src/catalog/repo_link_ops.dart'
     show VerifyRepoLink;
 import 'package:cc_server_core/src/catalog/rig_access.dart';
+import 'package:cc_server_core/src/catalog/space_folder_wiring.dart';
 import 'package:cc_server_core/src/catalog/space_repo_access.dart';
 import 'package:cc_server_core/src/catalog/workspace_connect_ops.dart';
 import 'package:cc_server_core/src/cc_server_config.dart';
@@ -984,12 +985,21 @@ Future<CcServer> runCcServer({
   // The headless server owns the FULL newsfeed surface (DB reads + RSS
   // fetch/refresh/feed-management) via the same repository the desktop uses,
   // composing the cc_infra RSS fetcher with the cc_persistence RSS DAO.
+  // One policy for every newsfeed fetch: member- and publisher-chosen URLs
+  // never reach a non-public address (SECURITY.md, network boundaries).
+  final newsfeedAddressPolicy = NewsfeedAddressPolicy.system();
   final newsfeedRepository = DaoNewsfeedRepository(
     globalDb.rssDao,
-    RssFetcherService(createHttpClient()),
+    RssFetcherService(
+      createHttpClient(),
+      addressPolicy: newsfeedAddressPolicy,
+    ),
     // Feeds without a space image fall back to the site HTML's
     // <link rel="icon"> (e.g. lea.verou.me).
-    siteIcons: SiteIconResolver(createHttpClient()),
+    siteIcons: SiteIconResolver(
+      createHttpClient(),
+      addressPolicy: newsfeedAddressPolicy,
+    ),
   );
 
   final agentRepository = DaoAgentRepository(workspaceDbs);
@@ -1020,7 +1030,6 @@ Future<CcServer> runCcServer({
   final workingMemoryItemRepository = DaoWorkingMemoryItemRepository(
     workspaceDbs,
   );
-  final memoryBeliefRepository = DaoMemoryBeliefRepository(workspaceDbs);
   final memoryFactRepository = DaoMemoryFactRepository(
     workspaceDbs,
     // Facts are embedded on write and searched semantically once the embedding
@@ -1052,14 +1061,12 @@ Future<CcServer> runCcServer({
     workingMemory: workingMemoryItemRepository,
     recordFact: recordMemoryFactUseCase,
   );
-  // Cross-agent SHMR belief harmonization.
+  // Cross-agent SHMR memory harmonization.
   final harmonizeMemoryUseCase = HarmonizeMemoryUseCase(
     factRepository: memoryFactRepository,
-    beliefRepository: memoryBeliefRepository,
     conflictRepository: memoryConflictRepository,
   );
   final promoteFactsUseCase = PromoteFactsToPolicyUseCase(
-    factRepository: memoryFactRepository,
     policyRepository: memoryPolicyRepository,
     grantRepository: memoryAccessGrantRepository,
     accessPolicy: const MemoryAccessPolicy(),
@@ -1176,7 +1183,7 @@ Future<CcServer> runCcServer({
   // RepoAccessRegistry): written by the poller, the link sweep, automation
   // mints and link verification; read by the automation gate and the wire.
   final repoAccess = RepoAccessRegistry(
-    cacheFor: (workspaceId) => workspaceDbs.of(workspaceId).cacheDao,
+    cacheFor: (workspaceId) => workspaceDbs.cacheOf(workspaceId).cacheDao,
   );
   // A linked repository is pinned by the forge's durable id: every mint and
   // every GitLab/Bitbucket request for it first confirms its path still
@@ -1623,6 +1630,18 @@ Future<CcServer> runCcServer({
   );
   // Agents read spaces as their requester may (run gateway wired below).
   final agentSpaces = AgentSpaceVisibility(spaceData);
+  // Sidebar folders, with the one-time conversion of personal folders.
+  final spaceFolders = await startSpaceFolders(
+    workspaceDbs: workspaceDbs,
+    globalDb: globalDb,
+    rebac: rebacRepository,
+    engine: rebacEngine,
+    messaging: messagingRepository,
+    isMember: (workspaceId, userId) async =>
+        await membershipRepository.getMember(workspaceId, userId) != null,
+    spaceData: spaceData,
+    log: CcHostLog.info,
+  );
   // Code mode (`repl`): see ServerCodeMode. A public demo runs nothing on its
   // host, so code mode is unavailable there.
   final codeMode = ServerCodeMode.start(
@@ -3792,6 +3811,25 @@ Future<CcServer> runCcServer({
     ..register(RigListTool(rigs: rigService, runPeople: runPeople))
     ..register(RigCloseTool(rigs: rigService, runPeople: runPeople));
 
+  // Sidebar folders, for the person the calling run acts for.
+  mcpRegistry
+    ..register(
+      ListSpaceFoldersTool(
+        folders: spaceFolders,
+        messaging: messagingRepository,
+        preferences: userPreferencesRepository,
+        hiddenSpaces: agentSpaces.hiddenFor,
+        runPeople: runPeople,
+      ),
+    )
+    ..register(
+      OrganizeSpaceFoldersTool(
+        folders: spaceFolders,
+        preferences: userPreferencesRepository,
+        runPeople: runPeople,
+      ),
+    );
+
   // code-server (VS Code in the browser) over RPC: spawns/reuses a loopback-
   // bound code-server per conversation worktree, exposed through the
   // `/proxy/vscode/<sid>/` reverse proxy. The worktree is resolved strictly
@@ -4131,12 +4169,18 @@ Future<CcServer> runCcServer({
     String? editorialNote,
     ReviewLevel level,
     String? headSha,
+    List<String> incompletePasses,
   })
   finalizeReviewFn;
 
   /// Late-bound forwarder to [PrReviewContextPreparer] for the
   /// `prReview.prepareContext` body.
   late final PrepareReviewContextFn prepareReviewContextFn;
+  late final Future<String> Function({
+    required String workspaceId,
+    required String spaceId,
+  })
+  openFindingsLedgerFn;
 
   // On-demand backup: a timestamped snapshot DIRECTORY under
   // `<dataDir>/backups/` holding global.db, one file per workspace and a
@@ -4237,13 +4281,17 @@ Future<CcServer> runCcServer({
           String? editorialNote,
           ReviewLevel level = ReviewLevel.balanced,
           String? headSha,
+          List<String> incompletePasses = const [],
         }) => finalizeReviewFn(
           workspaceId: workspaceId,
           spaceId: spaceId,
           editorialNote: editorialNote,
           level: level,
           headSha: headSha,
+          incompletePasses: incompletePasses,
         ),
+    openFindingsLedger: ({required workspaceId, required spaceId}) =>
+        openFindingsLedgerFn(workspaceId: workspaceId, spaceId: spaceId),
     prepareReviewContext:
         ({
           required String workspaceId,
@@ -4588,7 +4636,9 @@ Future<CcServer> runCcServer({
         }) async {
           final parts = repoFullName.split('/');
           if (parts.length < 2) {
-            return const [];
+            // An empty list would read as "this pull request changes no
+            // file", and the head's REVIEW.md would then be trusted.
+            throw FormatException('Not an owner/name repository', repoFullName);
           }
           final files = await githubClientForOwner(workspaceId, parts.first).pr
               .listPullRequestFiles(
@@ -4687,6 +4737,7 @@ Future<CcServer> runCcServer({
         String? editorialNote,
         ReviewLevel level = ReviewLevel.balanced,
         String? headSha,
+        List<String> incompletePasses = const [],
       }) async {
         // The summary belongs beside the report it closes out: the pipeline's
         // consolidate conversation, resolved by the title the seed gave it.
@@ -4725,13 +4776,18 @@ Future<CcServer> runCcServer({
           level: level,
           headSha: headSha,
           conversationId: summaryConversationId,
+          incompletePasses: incompletePasses,
         );
         try {
           final workspace = await workspaceRepository.getById(workspaceId);
           if (workspace?.autoPublishReview == true) {
+            // Every open finding: the verifier has already withdrawn the
+            // ones it could not stand behind, and the verdict in the body is
+            // computed from exactly what is posted.
             await reviewPublisherService.publish(
               workspaceId: workspaceId,
               spaceId: spaceId,
+              selection: ReviewPublishSelection.allOpen,
             );
           }
         } on Object catch (e) {
@@ -4896,6 +4952,11 @@ Future<CcServer> runCcServer({
     ),
   );
   prepareReviewContextFn = prReviewContextPreparer.prepare;
+  openFindingsLedgerFn = OpenFindingsLedger(
+    messaging: messagingRepository,
+    reviewSpaces: reviewSpaceRepository,
+    runSnapshots: reviewRunSnapshotRepository,
+  ).render;
 
   // Beyond-the-diff blast radius for a changed file (PRD 18 §6): resolve the
   // file's dominant (largest-span) symbol, then the reverse-dependency
@@ -5347,6 +5408,12 @@ Future<CcServer> runCcServer({
     githubPrClientFor: (workspaceId, owner, {actingUserId}) => githubClients
         .forOwner(workspaceId, owner, actingUserId: actingUserId)
         .pr,
+    isWritingMember: (workspaceId, accountId) async =>
+        (await githubLoginDirectory.memberForAccountId(
+          workspaceId,
+          accountId,
+        ))?.role.canWrite ??
+        false,
   );
   final prConversationBridge = GitHubPrConversationBridge(
     gatewayFor: githubAutomation.prConversationGateway,
@@ -5478,7 +5545,11 @@ Future<CcServer> runCcServer({
     required String userId,
     int depth = 2,
   }) async {
-    final empty = {'indexed': false, 'nodes': const [], 'edges': const []};
+    final empty = {
+      'indexed': false,
+      'nodes': const <Object?>[],
+      'edges': const <Object?>[],
+    };
     final linked = await resolveLinkedReviewRepo(workspaceId, owner, repo);
     final prExternalId = await resolvePrExternalId(
       workspaceId: workspaceId,
@@ -5695,7 +5766,7 @@ Future<CcServer> runCcServer({
   final serverExtraOps = buildServerExtraOps(
     conversationReads: conversationReadRepository,
     notificationFeedRepository: notificationFeedRepository,
-    // usectrl.dev/changelog.md (token-less). The thin client parses it with
+    // usectrl.dev/blog/releases.md (token-less). The thin client parses it with
     // `ChangelogRelease.parseMarkdown`.
     fetchChangelog: () => ChangelogService(createHttpClient()).fetchMarkdown(),
     claudeAccounts: demo?.claudeAccounts ?? claudeAccountStore,
@@ -5707,6 +5778,7 @@ Future<CcServer> runCcServer({
     userActivity: userActivityRepository,
     isServerOwner: isServerOwner,
     prData: spaceData,
+    spaceFolders: spaceFolders,
     codeModeSettings: codeModeSettings,
     codeModeHost: codeMode.hostFacts,
     codeExecutions: codeMode.executions,
@@ -7003,6 +7075,7 @@ Future<CcServer> runCcServer({
           required bool allowed,
           required String sourceScope,
           String? reason,
+          String? ruleId,
           String? ip,
           String? correlationId,
           List<String> actionClasses = const [],
@@ -7026,6 +7099,8 @@ Future<CcServer> runCcServer({
                         ? ActionDecision.allow
                         : ActionDecision.deny,
                     sourceScope: sourceScope,
+                    constraintSummary: reason,
+                    ruleId: ruleId,
                     correlationId: correlationId,
                   ),
                 )
@@ -7939,13 +8014,19 @@ Future<CcServer> runCcServer({
   // the dependency it exists without. A transcript is a cache: a stale one
   // costs disk, never correctness, because a deleted conversation's id is
   // never resumed.
-  final transcriptRetention = Timer.periodic(const Duration(hours: 24), (
-    _,
-  ) async {
-    final removed = await transcriptStore.pruneAll(dataDir: config.dataDir);
-    if (removed > 0) {
-      CcHostLog.info('retention: pruned $removed harness transcript(s)');
-    }
+  final transcriptRetention = Timer.periodic(const Duration(hours: 24), (_) {
+    bootWork.track(() async {
+      try {
+        final removed = await transcriptStore.pruneAll(
+          dataDir: config.dataDir,
+        );
+        if (removed > 0) {
+          CcHostLog.info('retention: pruned $removed harness transcript(s)');
+        }
+      } on Object catch (e) {
+        CcHostLog.warning('retention: harness transcript prune failed: $e');
+      }
+    }());
   });
   // ONE boot-time skill re-verification pass (PRD 23 §6): after a server
   // upgrade that bumps the scanner rules version, installed skills' verdicts
@@ -8342,25 +8423,42 @@ Future<CcServer> runCcServer({
   // delivered.
   // demo: no vendor sync — `ticket_sync.*` is denied and there are no vendor
   // credentials, so the sweep would only make failing outbound calls.
+  //
+  // Tracked so shutdown waits for it before closing the databases, and one
+  // at a time: a sweep slower than its period is not run twice at once.
+  var ticketSweepRunning = false;
   ccServer._ticketSyncPullTimer = demo != null
       ? null
-      : Timer.periodic(const Duration(minutes: 5), (_) async {
-          try {
-            final engine = ticketSyncEngineRef;
-            if (engine == null) {
-              return;
-            }
-            final workspaces = await workspaceRepository.watchAll().first;
-            for (final w in workspaces) {
-              final configs = await ticketSyncConfigRepository
-                  .enabledForWorkspace(w.id);
-              if (configs.any((c) => c.direction.allowsPull)) {
-                await engine.pullNow(workspaceId: w.id);
-              }
-            }
-          } on Object catch (e) {
-            CcHostLog.warning('cc_server: ticket sync pull sweep failed: $e');
+      : Timer.periodic(const Duration(minutes: 5), (_) {
+          if (ticketSweepRunning) {
+            return;
           }
+          ticketSweepRunning = true;
+          bootWork.track(() async {
+            try {
+              final engine = ticketSyncEngineRef;
+              if (engine == null) {
+                return;
+              }
+              final workspaces = await workspaceRepository.watchAll().first;
+              for (final w in workspaces) {
+                if (bootWork.stopping) {
+                  return;
+                }
+                final configs = await ticketSyncConfigRepository
+                    .enabledForWorkspace(w.id);
+                if (configs.any((c) => c.direction.allowsPull)) {
+                  await engine.pullNow(workspaceId: w.id);
+                }
+              }
+            } on Object catch (e) {
+              CcHostLog.warning(
+                'cc_server: ticket sync pull sweep failed: $e',
+              );
+            } finally {
+              ticketSweepRunning = false;
+            }
+          }());
         });
 
   // The server syncs every workspace's connected calendar into its DB on a fixed
@@ -8393,14 +8491,14 @@ Future<CcServer> runCcServer({
   // dead worker's jobs recover quickly; the reap is cheap (indexed scan).
   ccServer._fleetScheduler = fleetScheduler;
   ccServer._fleetLocalExecutor = localJobExecutor;
-  ccServer._fleetReapTimer = Timer.periodic(const Duration(seconds: 30), (
-    _,
-  ) async {
-    try {
-      await fleetScheduler.reapExpiredLeases();
-    } on Object catch (e) {
-      CcHostLog.warning('cc_server: fleet lease reap failed: $e');
-    }
+  ccServer._fleetReapTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+    bootWork.track(() async {
+      try {
+        await fleetScheduler.reapExpiredLeases();
+      } on Object catch (e) {
+        CcHostLog.warning('cc_server: fleet lease reap failed: $e');
+      }
+    }());
   });
 
   // The newsfeed is PER-USER (global tables, not workspace-scoped) and
@@ -8456,7 +8554,7 @@ Future<CcServer> runCcServer({
   final runtimeStateGcSweeper = RuntimeStateGcSweeper(
     repository: DaoAgentRuntimeStateRepository(workspaceDbs),
   );
-  unawaited(() async {
+  bootWork.track(() async {
     try {
       await runtimeStateGcSweeper.sweep();
     } on Object catch (e) {
@@ -8465,12 +8563,14 @@ Future<CcServer> runCcServer({
   }());
   ccServer._runtimeStateGcSweepTimer = Timer.periodic(
     const Duration(hours: 6),
-    (_) async {
-      try {
-        await runtimeStateGcSweeper.sweep();
-      } on Object catch (e) {
-        CcHostLog.warning('cc_server: runtime-state GC sweep failed: $e');
-      }
+    (_) {
+      bootWork.track(() async {
+        try {
+          await runtimeStateGcSweeper.sweep();
+        } on Object catch (e) {
+          CcHostLog.warning('cc_server: runtime-state GC sweep failed: $e');
+        }
+      }());
     },
   );
 

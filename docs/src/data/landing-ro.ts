@@ -355,7 +355,7 @@ export const ro: LandingCopy = {
     resources: "Resurse",
     source: "Sursa pe GitHub",
     compare: "Compară",
-    changelog: "Jurnal de modificări",
+    blog: "Blog",
     about: "Despre",
     contact: "Contact",
     privacy: "Confidențialitate",

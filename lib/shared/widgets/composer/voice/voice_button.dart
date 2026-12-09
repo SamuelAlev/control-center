@@ -48,9 +48,14 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse;
 
-  /// This button started the currently-live session (so only it forwards that
-  /// session's partials — a second composer's button stays quiet).
-  bool _sessionActive = false;
+  /// Where this button's own session is. Only this button's session forwards
+  /// partials (a second composer's button stays quiet), and at most one start
+  /// is ever in flight.
+  _Session _session = _Session.idle;
+
+  /// This button started the currently-live session.
+  bool get _sessionActive =>
+      _session == _Session.recording || _session == _Session.stopping;
 
   /// A keyboard hold-to-talk is in progress (started on key-down; ended on the
   /// trigger's key-up).
@@ -65,9 +70,12 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
   /// it again. Cleared once that pointer's events have been dispatched.
   bool _pointerPress = false;
 
-  /// This button asked for a session that has not reported back yet, so the
-  /// phase changes it causes are its own to announce.
-  bool _starting = false;
+  /// A stop arrived while [_start] was still waiting on the controller: a hold
+  /// released (or the composer blurred) before the mic opened. The start ends
+  /// the session as soon as it is live, instead of leaving it listening with
+  /// nothing held. Only meaningful in [_Session.starting]; a press arriving
+  /// then never clears it.
+  bool _stopRequested = false;
 
   // Derived in build() for the hardware-key handler, which runs outside build.
   bool _enabled = false;
@@ -102,42 +110,78 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
   }
 
   Future<void> _start() async {
-    _starting = true;
-    final bool started;
-    try {
-      started = await ref.read(dictationControllerProvider.notifier).start();
-    } finally {
-      _starting = false;
-    }
-    if (!started || !mounted) {
+    // A second press while the mic is opening (a quick re-press, a chord's
+    // auto-repeat during the permission prompt) must neither start another
+    // session nor clear a stop the first release already asked for.
+    if (_session != _Session.idle) {
       return;
     }
-    setState(() => _sessionActive = true);
+    _session = _Session.starting;
+    _stopRequested = false;
+    // Captured before the await: the button can be gone when it returns, and
+    // a session it opened must still be ended without touching `ref`.
+    final controller = ref.read(dictationControllerProvider.notifier);
+    var started = false;
+    try {
+      started = await controller.start();
+    } finally {
+      if (!started) {
+        _session = _Session.idle;
+      }
+    }
+    if (!started) {
+      return;
+    }
+    final stopNow = _stopRequested;
+    _stopRequested = false;
+    if (!mounted) {
+      // Unmounted while the mic opened: no release can reach this button any
+      // more, and the controller outlives it, so end the session here.
+      _session = _Session.idle;
+      unawaited(controller.stopAndDrain().catchError((Object _) => ''));
+      return;
+    }
+    setState(() => _session = _Session.recording);
     // Pin the composer's pending-span anchor at the current caret immediately;
     // real windows replace this empty text as they arrive.
     widget.onPartial('', isFinal: false);
+    if (stopNow) {
+      await _stop();
+    }
   }
 
   Future<void> _stop() async {
-    if (!_sessionActive) {
-      return;
+    switch (_session) {
+      case _Session.starting:
+        _stopRequested = true;
+        return;
+      case _Session.idle:
+      case _Session.stopping:
+        return;
+      case _Session.recording:
+        break;
     }
+    _session = _Session.stopping;
     final finalText = await ref
         .read(dictationControllerProvider.notifier)
         .stopAndDrain();
-    widget.onPartial(finalText, isFinal: true);
-    if (mounted) {
-      setState(() => _sessionActive = false);
-    } else {
-      _sessionActive = false;
+    if (!mounted) {
+      // The composer this text belonged to may be gone with this button.
+      _session = _Session.idle;
+      return;
     }
+    widget.onPartial(finalText, isFinal: true);
+    setState(() => _session = _Session.idle);
   }
 
+  /// A press toggles: it starts from idle, and otherwise stops — including
+  /// while the mic is still opening, where it asks the start to end the
+  /// session the moment it is live.
   Future<void> _toggle() async {
-    if (_sessionActive) {
-      await _stop();
-    } else {
+    if (_session == _Session.idle) {
       await _start();
+    } else {
+      await _stop();
     }
   }
 
@@ -310,7 +354,7 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
     // composer while listening; reset ownership when it ends elsewhere (e.g.
     // the composer force-finalized on send).
     ref.listen<DictationState>(dictationControllerProvider, (prev, next) {
-      if (_sessionActive || _starting) {
+      if (_session != _Session.idle) {
         _announcePhase(l10n, prev, next);
       }
       if (!_sessionActive) {
@@ -322,7 +366,7 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
         }
       } else {
         // idle or error: the session ended without this button stopping it.
-        setState(() => _sessionActive = false);
+        setState(() => _session = _Session.idle);
         _keyboardHold = false;
         _pointerHold = false;
       }
@@ -395,4 +439,19 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
       ),
     );
   }
+}
+
+/// The life of [VoiceButton]'s own dictation session.
+enum _Session {
+  /// No session of this button's.
+  idle,
+
+  /// `start()` is in flight; a stop now is deferred to when it returns.
+  starting,
+
+  /// Live and forwarding partials.
+  recording,
+
+  /// `stopAndDrain()` is in flight.
+  stopping,
 }

@@ -1123,7 +1123,7 @@ class PeerAskService {
           error: park ? PeerAskErrors.usageLimit : PeerAskErrors.notDelivered,
           errorDetail: settled.reason ?? settled.state.wire,
         );
-      default:
+      case WakeState.pending || WakeState.held || WakeState.claimed:
         return;
     }
   }

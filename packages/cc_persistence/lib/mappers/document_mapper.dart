@@ -1,4 +1,3 @@
-import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_user_prefs.dart';
@@ -6,12 +5,10 @@ import 'package:cc_domain/features/documents/domain/value_objects/canvas_viewpor
 import 'package:cc_domain/features/documents/domain/value_objects/document_icon.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
-import 'package:cc_persistence/mappers/rebac_mapper.dart';
 import 'package:drift/drift.dart';
 
 /// Maps between [DocumentsTableData] / [DocumentRevisionsTableData] /
-/// [DocumentUserPrefsTableData] / [RebacTuplesTableData] and `cc_domain`
-/// entities.
+/// [DocumentUserPrefsTableData] and `cc_domain` entities.
 class DocumentMapper {
   /// Creates a [DocumentMapper].
   const DocumentMapper();
@@ -147,14 +144,4 @@ class DocumentMapper {
         canvasCenterY: Value(prefs.canvasViewport?.centerY),
         canvasZoom: Value(prefs.canvasViewport?.zoom),
       );
-
-  static const _rebacMapper = RebacMapper();
-
-  /// Converts a ReBAC tuple row to domain [RebacTuple].
-  RebacTuple tupleToDomain(RebacTuplesTableData row) =>
-      _rebacMapper.toDomain(row);
-
-  /// Converts a domain [RebacTuple] to a Drift companion.
-  RebacTuplesTableCompanion tupleToCompanion(RebacTuple tuple) =>
-      _rebacMapper.toCompanion(tuple);
 }

@@ -2,7 +2,7 @@
 title: Cycle de vie du lancement d’un agent
 description: Ce qui se passe entre l’arrivée d’un message et la fermeture d’un journal d’exécution — assemblage du prompt, arbres de travail, identité, ce qui borne une exécution et comment son résultat est consigné honnêtement.
 slug: fr-CA/manuel/concepts/cycle-de-vie-du-lancement
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Ce qu’est un lancement
@@ -44,7 +44,7 @@ Le prompt est construit par couches, chacune formant une section étiquetée :
 - **Contexte de réveil** et **contexte de mention** : qui a convoqué l’agent et l’effectif qui l’entoure.
 - **Bloc de mode** — généré à partir du profil de capacités du mode _et de sa liste d’outils matérialisée_, de sorte qu’un prompt ne peut jamais nommer un outil dont l’exécution ne dispose pas réellement.
 - **Contexte de mémoire** — les faits récupérés pour la tâche.
-- **Contexte de conversation** — l’historique récent de l’espace, plafonné à 50 000 caractères de fenêtre textuelle intégrale, peu importe la taille de contexte configurée pour l’agent. L’historique plus ancien n’est pas tronqué : l’agent le récupère à la demande avec `get_messages`, et les messages plus anciens pertinents sur le plan sémantique refont tout de même surface.
+- **Contexte de conversation** — l’historique récent de la conversation propre à l’exécution, jamais une autre conversation du même espace, plafonné à 50 000 caractères de fenêtre textuelle intégrale, peu importe la taille de contexte configurée pour l’agent. L’historique plus ancien n’est pas tronqué : l’agent le récupère à la demande avec `get_messages`, et les messages plus anciens pertinents sur le plan sémantique refont tout de même surface.
 
 :::note[Les commandes slash sont analysées à partir du texte brut de l’utilisateur]
 Le prompt en couches commence par un bloc de contexte, il ne débute donc pas par une barre oblique. Les commandes sont analysées à partir du message de l’utilisateur, mot pour mot, puis retirées de la queue du prompt en couches afin que chaque couche de contexte survive.

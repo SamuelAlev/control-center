@@ -42,6 +42,31 @@ String _memoryImprovementDetailRoute(String workspaceId) =>
 String _scheduleDetailRoute(String workspaceId) =>
     scheduleRoute(workspaceId, ':recordId');
 
+/// A subject on a settings page that people look for by its own name.
+///
+/// A page that holds several subjects lists them here, so the command palette
+/// can offer each one and a link can open the page at it
+/// (`settingsSectionRoute`). The page declares the same ids on its
+/// `SettingsSubject`s.
+@immutable
+class SettingsNavSection {
+  /// Creates a [SettingsNavSection].
+  const SettingsNavSection({
+    required this.id,
+    required this.icon,
+    required this.label,
+  });
+
+  /// The `?section=` value, unique within its page.
+  final String id;
+
+  /// Glyph beside the subject's name in the command palette.
+  final IconData icon;
+
+  /// Localized name of the subject.
+  final String Function(AppLocalizations) label;
+}
+
 /// One settings destination.
 @immutable
 class SettingsNavItem {
@@ -53,6 +78,7 @@ class SettingsNavItem {
     required this.route,
     this.matchesSubroutes = false,
     this.detailRoutes = const [],
+    this.sections = const [],
     this.ownerOnly = false,
     this.workspaceAdminsToo = false,
     this.desktopOnly = false,
@@ -77,6 +103,10 @@ class SettingsNavItem {
   /// Route patterns of the records this page opens. Each shares the page's
   /// breadcrumbs and tab title.
   final List<String Function(String workspaceId)> detailRoutes;
+
+  /// The page's subjects that are found by their own name. Empty for a page
+  /// about one thing.
+  final List<SettingsNavSection> sections;
 
   /// When true the destination is hidden from anyone who is not the recorded
   /// SERVER OWNER (the install's operator).
@@ -141,14 +171,19 @@ class SettingsNavGroup {
 /// doc comment described groups ("Resources", "Automation") that no longer
 /// existed.
 ///
-/// `settings_nav_test.dart` asserts every registered `GoRoute` under
-/// `/settings/` appears here exactly once, so a new page cannot be half-wired.
+/// `settings_nav_test.dart` pins the groups, their order and the scope each
+/// path is filed under.
 ///
 /// Ordering rule: a page has ONE scope. Where a feature genuinely spans scopes
 /// it is split and cross-linked rather than filed under its dominant scope with
 /// the rest hidden — see the Accounts / Voice / Adapters splits, and a
 /// person's connected accounts (You → Profile) beside Integrations
 /// (Workspace).
+///
+/// A subject too small for a page of its own shares one with its neighbours
+/// in the same scope and is listed in that page's
+/// [SettingsNavItem.sections]: the newsfeed and links on You → General;
+/// diagnostics, backups and the build on Server → Maintenance.
 ///
 /// The first item is where Settings opens (`settingsLandingRoute`).
 const List<SettingsNavGroup> kSettingsNav = [
@@ -165,6 +200,13 @@ const List<SettingsNavGroup> kSettingsNav = [
         icon: AppIcons.userRound,
         label: _accountProfileLabel,
         route: settingsAccountProfileRoute,
+        sections: [
+          SettingsNavSection(
+            id: 'accounts',
+            icon: AppIcons.keyRound,
+            label: _linkedAccountsLabel,
+          ),
+        ],
       ),
       SettingsNavItem(
         id: 'you.appearance',
@@ -203,17 +245,32 @@ const List<SettingsNavGroup> kSettingsNav = [
         label: _devicesLabel,
         route: settingsRemoteControlRoute,
       ),
+      // What does not belong to a page of its own: the reader's feeds and
+      // where links from outside the app open.
       SettingsNavItem(
-        id: 'you.newsfeed',
-        icon: AppIcons.newspaper,
-        label: _newsfeedLabel,
-        route: settingsNewsfeedRoute,
+        id: 'you.general',
+        icon: AppIcons.slidersHorizontal,
+        label: _userGeneralLabel,
+        route: settingsGeneralRoute,
+        sections: [
+          SettingsNavSection(
+            id: 'newsfeed',
+            icon: AppIcons.newspaper,
+            label: _newsfeedLabel,
+          ),
+          SettingsNavSection(
+            id: 'links',
+            icon: AppIcons.link,
+            label: _linksLabel,
+          ),
+        ],
       ),
+      // Last: the one page whose contents are expected to come and go.
       SettingsNavItem(
-        id: 'you.links',
-        icon: AppIcons.link,
-        label: _linksLabel,
-        route: settingsLinksRoute,
+        id: 'you.labs',
+        icon: AppIcons.flask,
+        label: _labsLabel,
+        route: settingsLabsRoute,
       ),
     ],
   ),
@@ -369,12 +426,6 @@ const List<SettingsNavGroup> kSettingsNav = [
         route: settingsSandboxRoute,
       ),
       SettingsNavItem(
-        id: 'server.diagnostics',
-        icon: AppIcons.shieldCheck,
-        label: _diagnosticsLabel,
-        route: settingsDiagnosticsRoute,
-      ),
-      SettingsNavItem(
         id: 'server.people',
         ownerOnly: true,
         icon: AppIcons.users,
@@ -389,17 +440,30 @@ const List<SettingsNavGroup> kSettingsNav = [
         label: _serverAuditLabel,
         route: settingsServerAuditRoute,
       ),
+      // What keeps the install healthy, last: how it is isolated and what
+      // it logs, its backups, and the build it runs.
       SettingsNavItem(
-        id: 'server.backup',
-        icon: AppIcons.archive,
-        label: _backupLabel,
-        route: settingsBackupRoute,
-      ),
-      SettingsNavItem(
-        id: 'server.about',
-        icon: AppIcons.info,
-        label: _aboutLabel,
-        route: settingsAboutRoute,
+        id: 'server.maintenance',
+        icon: AppIcons.wrench,
+        label: _maintenanceLabel,
+        route: settingsMaintenanceRoute,
+        sections: [
+          SettingsNavSection(
+            id: 'diagnostics',
+            icon: AppIcons.shieldCheck,
+            label: _diagnosticsLabel,
+          ),
+          SettingsNavSection(
+            id: 'backup',
+            icon: AppIcons.archive,
+            label: _backupLabel,
+          ),
+          SettingsNavSection(
+            id: 'about',
+            icon: AppIcons.info,
+            label: _aboutLabel,
+          ),
+        ],
       ),
     ],
   ),
@@ -413,10 +477,25 @@ List<SettingsNavItem> get kSettingsNavItems => [
 ];
 
 /// The destinations this build offers ([SettingsNavItem.availableHere]), in
-/// sidebar order: what the J/K cycle walks.
+/// sidebar order.
 List<SettingsNavItem> get kAvailableSettingsNavItems => [
   for (final item in kSettingsNavItems)
     if (item.availableHere) item,
+];
+
+/// The destinations the sidebar lists for this person, in its order: what
+/// the J/K cycle walks, so the shortcut never lands on a page the sidebar
+/// does not offer.
+List<SettingsNavItem> settingsNavItemsShownTo({
+  required bool isServerOwner,
+  required bool isWorkspaceAdmin,
+}) => [
+  for (final item in kAvailableSettingsNavItems)
+    if (item.shownTo(
+      isServerOwner: isServerOwner,
+      isWorkspaceAdmin: isWorkspaceAdmin,
+    ))
+      item,
 ];
 
 // Tear-offs, so the nav model stays a `const` list. A closure would make each
@@ -435,6 +514,9 @@ String _desktopAppLabel(AppLocalizations l) => l.navDesktopApp;
 String _devicesLabel(AppLocalizations l) => l.settingsYourDevices;
 String _newsfeedLabel(AppLocalizations l) => l.newsfeedLabel;
 String _linksLabel(AppLocalizations l) => l.settingsLinks;
+String _linkedAccountsLabel(AppLocalizations l) => l.linkedAccountsTitle;
+String _userGeneralLabel(AppLocalizations l) => l.settingsUserGeneral;
+String _labsLabel(AppLocalizations l) => l.settingsLabs;
 
 String _generalLabel(AppLocalizations l) => l.settingsWorkspaceGeneral;
 String _integrationsLabel(AppLocalizations l) =>
@@ -461,6 +543,7 @@ String _voiceLabel(AppLocalizations l) => l.settingsVoiceModels;
 String _sandboxLabel(AppLocalizations l) => l.settingsSandboxLabel;
 
 String _rigsLabel(AppLocalizations l) => l.navRigs;
+String _maintenanceLabel(AppLocalizations l) => l.settingsMaintenance;
 String _diagnosticsLabel(AppLocalizations l) => l.settingsDiagnostics;
 String _backupLabel(AppLocalizations l) => l.settingsBackupRestore;
 String _aboutLabel(AppLocalizations l) => l.settingsAbout;

@@ -2,7 +2,7 @@
 title: Sauvegarder et restaurer
 description: Créez un instantané de l'installation, déplacez un espace de travail entre machines, restaurez un espace de travail ou tous, et conservez des copies ailleurs.
 slug: fr-FR/manuel/guides/sauvegarder-et-restaurer
-sourceHash: 8e3e9088952fefe2f0fedd86d99fb3af2eb3b7f3
+sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
 ---
 
 Ce guide couvre les cinq choses que l'on fait réellement avec les sauvegardes : en créer
@@ -10,7 +10,7 @@ une, la récupérer, déplacer un espace de travail, en remettre un en place et 
 copies hors de la machine. Pour la forme exacte de chaque artefact et de chaque opération,
 consultez la [référence de sauvegarde](/fr-FR/manuel/reference/sauvegarde/).
 
-Tout ce qui suit se trouve sous **Paramètres → Serveur → Sauvegarde et restauration**.
+Tout ce qui suit se trouve sous **Paramètres → Serveur → Maintenance**, dans la partie **Sauvegarde et restauration**.
 
 ## Prérequis
 
@@ -55,7 +55,7 @@ et c'est à cela que sert la [section hors machine](#copier-les-sauvegardes-hors
 
 ## Créer un instantané de toute l'installation
 
-1. Ouvrez **Paramètres → Serveur → Sauvegarde et restauration**.
+1. Ouvrez **Paramètres → Serveur → Maintenance**, dans la partie **Sauvegarde et restauration**.
 2. Sous **Instantanés de l'installation**, appuyez sur **Sauvegarder maintenant**.
 3. La notification indique le répertoire qui a été écrit, sur l'hôte du serveur. Le nouvel instantané apparaît en haut de la liste.
 
@@ -153,7 +153,7 @@ et c'est ce qui fait de sa restauration une simple copie en retour.
 Un espace de travail est un seul fichier de base de données : le transmettre est donc une
 opération sur fichier.
 
-1. Sur le serveur **source**, **Paramètres → Serveur → Sauvegarde et restauration → Données des espaces de travail**, dépliez l'espace de travail et appuyez sur **Télécharger**.
+1. Sur le serveur **source**, **Paramètres → Serveur → Maintenance → Données des espaces de travail**, dépliez l'espace de travail et appuyez sur **Télécharger**.
 2. Sur le serveur de **destination**, créez (ou choisissez) l'espace de travail qui le recevra.
 3. Dépliez cet espace de travail et, sous **Restaurer depuis cet appareil**, appuyez sur **Choisir un fichier et l'envoyer**. Choisissez le `.db` que vous avez téléchargé.
 

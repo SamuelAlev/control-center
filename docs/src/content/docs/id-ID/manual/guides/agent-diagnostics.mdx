@@ -2,7 +2,7 @@
 title: Diagnosis agen
 description: Telusuri log run, pemeriksaan adapter, status server, dan diagnostik host saat agen berhenti menghasilkan run.
 slug: id-ID/panduan-pengguna/panduan-praktis/diagnosis-agen
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Panduan ini menunjukkan cara mengetahui mengapa sebuah agen tidak menghasilkan run.
@@ -58,13 +58,15 @@ Dua hal yang perlu diketahui ketika sebuah perubahan "berhasil di pengujian teta
 
 ## 4. Periksa host
 
-**Pengaturan → Server → Diagnostik & privasi** (`/settings/server/diagnostics`) adalah halaman tingkat host. Halaman ini memuat:
+**Pengaturan → Server → Pemeliharaan** dibuka pada **Diagnostik & privasi** (`/settings/server/maintenance?section=diagnostics`), bagian tingkat host dari halaman. Halaman ini memuat:
 
-- **Sandboxing** — tombol utama, backend yang terdeteksi, dan petunjuk instalasi. Hanya backend yang terdeteksi yang berasal dari server; lihat peringatan di bawah. Tidak ada kontrol reset.
+- **Sandboxing** — tombol utama, backend yang terdeteksi, dan petunjuk instalasi. Hanya backend yang terdeteksi yang berasal dari server; lihat peringatan di bawah.
 - **Pencarian semantik** — siklus hidup model embedding di perangkat: terpasang, sedang diunduh dengan persentase, belum terpasang, atau galat instalasi. Sampai model tersebut terpasang, pencarian memori dan kode tetap hanya berdasarkan kata kunci.
 - **Perilaku sistem** — jaga komputer tetap terjaga saat agen berjalan.
 - **Level log** — naikkan sebelum mereproduksi kegagalan.
 - **Privasi** — apakah konten diff mentah boleh diteruskan ke model agen dan apakah laporan kerusakan dikirim.
+
+**Pulihkan default perangkat**, di samping judul, mengembalikan apa yang disimpan perangkat ini untuk bagian halaman ini: sandboxing aktif dengan backend yang dipilih otomatis, tetap terjaga aktif, dan logging nonaktif. Dua sakelar privasi tetap sesuai pengaturan Anda, dan tombol ini nonaktif selama tidak ada yang berbeda dari default.
 
 :::caution[Bagian ini melaporkan host, dan kontrolnya ada di sisi klien]
 Deteksi dan penegakan sejalan: di tempat detektor melaporkan backend native, run agen di host itu benar-benar dibungkus olehnya. Tetapi detektor adalah satu-satunya hal yang aktif di bagian ini. Tombol utama dan pemilih backend adalah preferensi yang disimpan di perangkat Anda dan server tidak membaca satu pun darinya — sakelar milik server sendiri adalah `--sandbox` (`on` secara default, `off` untuk tidak ikut).
@@ -86,7 +88,7 @@ Baca apa yang dicetak git atau agen. `Control Center policy: …` berarti sebuah
 
 ### Pencarian semantik tidak mengembalikan apa pun yang berguna
 
-Periksa **Pengaturan → Server → Diagnostik & privasi → Pencarian semantik**. Sampai model embedding terpasang, pencarian hanya berdasarkan kata kunci. Baris yang ditulis sebelum model terpasang tidak pernah diisi ulang, jadi tetap hanya berdasarkan kata kunci bahkan setelahnya.
+Periksa **Pengaturan → Server → Pemeliharaan → Pencarian semantik**. Sampai model embedding terpasang, pencarian hanya berdasarkan kata kunci. Baris yang ditulis sebelum model terpasang tidak pernah diisi ulang, jadi tetap hanya berdasarkan kata kunci bahkan setelahnya.
 
 ### Server sama sekali tidak mau boot
 

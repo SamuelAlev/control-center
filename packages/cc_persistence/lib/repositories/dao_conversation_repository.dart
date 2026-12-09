@@ -34,6 +34,7 @@ class DaoConversationRepository implements ConversationRepository {
     mode: Mode.fromDbValue(row.mode),
     anchorMessageId: row.anchorMessageId,
     createdByPrincipalId: row.createdByPrincipalId,
+    archivedAt: row.archivedAt,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   );
@@ -105,11 +106,9 @@ class DaoConversationRepository implements ConversationRepository {
     required String workspaceId,
     required String conversationId,
     required Mode mode,
-  }) => _dao(workspaceId).updateMode(
+  }) => _dao(
     workspaceId,
-    conversationId,
-    mode.toDbValue(),
-  );
+  ).updateMode(workspaceId, conversationId, mode.toDbValue());
 
   @override
   Future<void> setStatus({

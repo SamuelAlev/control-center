@@ -75,7 +75,7 @@ class FleetClient {
       'active_job_ids': activeJobIds,
     });
     final leases = ((data['leases'] as List?) ?? const <dynamic>[])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => LeaseOffer.fromJson(m.cast<String, dynamic>()))
         .toList();
     final cancelled =

@@ -1,6 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
+import { glob } from 'astro/loaders';
 import english from './content/i18n/en.json';
 
 type CustomTranslationKey = Extract<keyof typeof english, `docs.${string}`>;
@@ -32,6 +33,26 @@ export const collections = {
 				// was translated from (scripts/manual-i18n.ts). Absent until translated.
 				sourceHash: z.string().regex(/^[0-9a-f]{40}$/).optional(),
 			}),
+		}),
+	}),
+	// Blog posts and release notes (src/data/blog.ts). The file name is the URL: `why-worktrees.mdx` → `/blog/why-worktrees/`.
+	blog: defineCollection({
+		loader: glob({ pattern: '*.mdx', base: './src/content/blog' }),
+		schema: z.object({
+			title: z.string().min(1),
+			// One paragraph: the index summary, meta description and feed text.
+			description: z.string().min(1),
+			date: z.coerce.date(),
+			// The entry's chip, e.g. "Idea" or "Engineering".
+			category: z.string().min(1).default('Post'),
+			// Release notes only: the version with its `v`. The file must then be
+			// named after it (`v0-0-16.mdx`) and list its changes under `## New`,
+			// `## Improved`, `## Fixed`, with an optional `## Platform notes`.
+			version: z.string().regex(/^v\d+\.\d+\.\d+$/).optional(),
+			// Release notes only: the release's kind, e.g. "Patch release".
+			tag: z.string().min(1).optional(),
+			// Shown in `astro dev`, left out of a build.
+			draft: z.boolean().default(false),
 		}),
 	}),
 	i18n: defineCollection({

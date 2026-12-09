@@ -11,6 +11,12 @@ class ParsedReadOutput {
 }
 
 final _linePrefix = RegExp(r'^\s*(\d+)[\t|:→]\s?(.*)$');
+final _fileOpen = RegExp(r'^\s*<file[^>]*>\n?');
+final _fileClose = RegExp(r'\n?</file>\s*$');
+final _moreLinesNote = RegExp(
+  r'\n+\(.*more lines.*\)\s*$',
+  caseSensitive: false,
+);
 
 /// Parses a Read-tool [output] that may carry `cat -n`-style line-number
 /// prefixes (e.g. `   12→const x = 1`). Strips the prefixes and recovers the
@@ -19,13 +25,10 @@ final _linePrefix = RegExp(r'^\s*(\d+)[\t|:→]\s?(.*)$');
 ParsedReadOutput parseReadOutput(String output) {
   var text = output;
   // Strip a wrapping <file ...>…</file> envelope if present.
-  text = text.replaceFirst(RegExp(r'^\s*<file[^>]*>\n?'), '');
-  text = text.replaceFirst(RegExp(r'\n?</file>\s*$'), '');
+  text = text.replaceFirst(_fileOpen, '');
+  text = text.replaceFirst(_fileClose, '');
   // Drop a trailing "(File has more lines…)" style note.
-  text = text.replaceFirst(
-    RegExp(r'\n+\(.*more lines.*\)\s*$', caseSensitive: false),
-    '',
-  );
+  text = text.replaceFirst(_moreLinesNote, '');
 
   final lines = text.split('\n');
   if (lines.isNotEmpty && lines.last.isEmpty) {

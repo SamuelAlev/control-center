@@ -84,11 +84,6 @@ class TicketsTable extends Table {
   /// provider's own workflow states.
   TextColumn get rawStatus => text().nullable()();
 
-  /// When this ticket was last synced to/from any external vendor (multi-vendor
-  /// sync). Null until the first sync. The per-vendor mapping lives in
-  /// `ticket_sync_links`.
-  DateTimeColumn get externalSyncedAt => dateTime().nullable()();
-
   /// Parent ticket (delegation / breakdown tree).
   ///
   /// `SET NULL`: deleting a ticket leaves its children as roots instead of

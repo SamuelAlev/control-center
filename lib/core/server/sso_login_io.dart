@@ -75,7 +75,3 @@ Future<SsoPairPayload?> startSsoLoginImpl({
 /// handler is app-wide and permanent), and the in-flight marker must survive
 /// a closed dialog or the returning credential would be refused.
 void cancelSsoLoginImpl() {}
-
-/// Desktop in-flight check — the process-lifetime marker in
-/// `sso_pair_link.dart`.
-bool ssoLoginInFlightImpl() => isSsoLoginInFlight();

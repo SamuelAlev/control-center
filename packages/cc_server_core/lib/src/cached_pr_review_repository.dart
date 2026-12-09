@@ -33,6 +33,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/image_diff_res
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pr_review_cache_kinds.dart';
 import 'package:cc_infra/cc_infra.dart';
+import 'package:cc_persistence/database/cache/cache_database.dart';
 import 'package:cc_persistence/database/daos/cache_dao.dart';
 import 'package:cc_persistence/database/daos/review_dao.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
@@ -43,14 +44,21 @@ part 'pr_review/cached_pr_review_helpers.dart';
 part 'pr_review/pr_cache_state.dart';
 part 'pr_review/withheld_patches.dart';
 
-/// SWR-cached [PrReviewRepository] for one fixed `(workspace, owner, repo)` ([WorkspaceDatabase] at construction).
+/// SWR-cached [PrReviewRepository] for one fixed `(workspace, owner, repo)`.
+///
+/// It outlives an idle close of the workspace's files (the RPC catalog keeps
+/// one per member and repository), so it holds no database: each call asks
+/// for the open one.
 ///
 /// Forge-agnostic over [ForgePrClient] + [PrCacheCodec]; missing capabilities throw [ForgeUnsupportedError].
 class CachedPrReviewRepository implements PrReviewRepository {
   /// Creates a new `CachedPrReviewRepository` over one workspace's database.
   CachedPrReviewRepository({
-    required this._db,
+    required this._workspaceId,
+    required WorkspaceDatabase Function() db,
+    required CacheDatabase Function() cacheDb,
     required this._cacheMemberId,
+    required this._draftUserId,
     required this._codeOwners,
     required ForgePrClient forgeClient,
     required this._owner,
@@ -62,23 +70,27 @@ class CachedPrReviewRepository implements PrReviewRepository {
     this._blobStore,
     ImageDiffer? imageDiffer,
     PrChangeSignals? changeSignals,
-  }) : _client = forgeClient,
+  }) : _openDb = db,
+       _openCacheDb = cacheDb,
+       _client = forgeClient,
        _signals = changeSignals,
        _imageDiffer = imageDiffer ?? const ImageDiffer();
 
-  final WorkspaceDatabase _db;
+  final String _workspaceId;
+  final WorkspaceDatabase Function() _openDb;
+  final CacheDatabase Function() _openCacheDb;
 
-  CacheDao get _cache => _db.cacheDao;
+  /// The member whose review drafts this repository reads and writes, or null
+  /// when it acts for no person (automation): there is then no draft.
+  final String? _draftUserId;
+
+  CacheDao get _cache => _openCacheDb().cacheDao;
 
   /// Reviewers a forge once flagged as code owners: state the forge forgets,
   /// so it is kept in a table of its own rather than in the cache.
   final PrCodeOwnerRepository _codeOwners;
 
-  ReviewDao get _draft => _db.reviewDao;
-
-  /// The workspace this repository is bound to, read off the database file it
-  /// writes so the two can never disagree.
-  String get _workspaceId => _db.workspaceId;
+  ReviewDao get _draft => _openDb().reviewDao;
 
   final ForgePrClient _client;
   final String _owner;
@@ -141,7 +153,9 @@ class CachedPrReviewRepository implements PrReviewRepository {
   /// request would finish (defeating the point) before being "cancelled". A
   /// [StreamController]'s `onCancel` fires as soon as the consumer unsubscribes,
   /// so the token is cancelled right away and rhttp aborts the request.
-  Stream<T> _cancellable<T>(Stream<T> Function(ForgeCancelToken cancelToken) build) {
+  Stream<T> _cancellable<T>(
+    Stream<T> Function(ForgeCancelToken cancelToken) build,
+  ) {
     final cancelToken = ForgeCancelToken();
     final controller = StreamController<T>();
     StreamSubscription<T>? sub;
@@ -182,7 +196,8 @@ class CachedPrReviewRepository implements PrReviewRepository {
     required FutureOr<T> Function(String cached) decode,
     required Future<T> Function(ForgeCancelToken? cancelToken) fetch,
     required FutureOr<String> Function(T fresh) encode,
-    Future<bool> Function(T cached, ForgeCancelToken cancelToken)? skipRevalidate,
+    Future<bool> Function(T cached, ForgeCancelToken cancelToken)?
+    skipRevalidate,
     Future<void> Function(T? previous, T fresh)? onBeforeStore,
     int? reactToPr,
     bool reactToChecks = false,
@@ -210,7 +225,8 @@ class CachedPrReviewRepository implements PrReviewRepository {
     required FutureOr<T> Function(String cached) decode,
     required Future<T> Function(ForgeCancelToken? cancelToken) fetch,
     required FutureOr<String> Function(T fresh) encode,
-    Future<bool> Function(T cached, ForgeCancelToken cancelToken)? skipRevalidate,
+    Future<bool> Function(T cached, ForgeCancelToken cancelToken)?
+    skipRevalidate,
     Future<void> Function(T? previous, T fresh)? onBeforeStore,
     int? reactToPr,
     bool reactToChecks = false,
@@ -321,7 +337,8 @@ class CachedPrReviewRepository implements PrReviewRepository {
     required FutureOr<T> Function(String cached) decode,
     required Future<T> Function(ForgeCancelToken? cancelToken) fetch,
     required FutureOr<String> Function(T fresh) encode,
-    Future<bool> Function(T cached, ForgeCancelToken cancelToken)? skipRevalidate,
+    Future<bool> Function(T cached, ForgeCancelToken cancelToken)?
+    skipRevalidate,
     Future<void> Function(T? previous, T fresh)? onBeforeStore,
     required bool isFirstPass,
   }) async* {
@@ -2129,22 +2146,56 @@ class CachedPrReviewRepository implements PrReviewRepository {
     await _invalidatePrKinds(prNumber, const [_Kind.prReviewComments]);
   }
 
-  /// Saves a draft review message for a PR.
+  /// The member a draft is kept for. A draft is a person's unsent text, so a
+  /// repository acting for nobody refuses to keep one.
+  String get _draftOwner =>
+      _draftUserId ??
+      (throw StateError('A review draft belongs to a person; none is acting.'));
+
+  /// Saves the acting member's draft review message for a PR.
   @override
   Future<void> upsertDraft(int prNumber, String text) async {
-    await _draft.upsertDraft(_owner, _repo, prNumber, text);
+    await _draft.upsertDraft(
+      userId: _draftOwner,
+      forge: _client.forge.wire,
+      owner: _owner,
+      repo: _repo,
+      prNumber: prNumber,
+      commentText: text,
+    );
   }
 
-  /// Retrieves a saved draft review message for a PR.
+  /// The acting member's saved draft review message for a PR; null when they
+  /// have none, or nobody is acting.
   @override
   Future<String?> getDraft(int prNumber) async {
-    return _draft.getDraft(_owner, _repo, prNumber);
+    final userId = _draftUserId;
+    if (userId == null) {
+      return null;
+    }
+    return _draft.getDraft(
+      userId: userId,
+      forge: _client.forge.wire,
+      owner: _owner,
+      repo: _repo,
+      prNumber: prNumber,
+    );
   }
 
-  /// Clears a saved draft review message for a PR.
+  /// Clears the acting member's saved draft review message for a PR.
   @override
   Future<void> clearDraft(int prNumber) async {
-    await _draft.clearDraft(_owner, _repo, prNumber);
+    final userId = _draftUserId;
+    if (userId == null) {
+      return;
+    }
+    await _draft.clearDraft(
+      userId: userId,
+      forge: _client.forge.wire,
+      owner: _owner,
+      repo: _repo,
+      prNumber: prNumber,
+    );
   }
 
   /// Uploads base64-encoded content to a file in the repository.

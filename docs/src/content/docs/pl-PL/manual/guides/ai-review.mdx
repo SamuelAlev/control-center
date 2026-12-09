@@ -2,7 +2,7 @@
 title: Używaj recenzji opartej na AI
 description: Uruchom potok pr_review na PR, przeczytaj ustalenia i werdykt, a następnie opublikuj recenzję w GitHubie.
 slug: pl-PL/podrecznik/poradniki/recenzja-ai
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Ten poradnik pokazuje, jak zlecić agentom-recenzentom recenzję pull requesta i
@@ -25,7 +25,9 @@ PR-a, żebyś mógł go obserwować. Potok:
 2. Rozgałęzia recenzentów zgodnie z poziomem recenzji obszaru roboczego —
    domyślnie trzech (wbudowani agenci **qa**, **architect** i **engineer**,
    równolegle). Nie ma wykrywania języka ani domeny
-3. Zleca agentowi prowadzącemu (CEO) skonsolidowanie ich ustaleń w przewodnik
+3. Zleca agentowi prowadzącemu (CEO) sprawdzenie każdego ustalenia względem
+   kodu (potwierdzenie, odrzucenie lub oznaczenie jako naprawione), a następnie
+   skonsolidowanie pozostałych w przewodnik
 4. Finalizuje: porządkuje ustalenia w koszyki konsensusu i oblicza werdykt. Gdy
    skojarzenie osiągnie stan `awaiting approval`, na karcie Recenzja pojawia się
    **Opublikuj na GitHubie**
@@ -116,7 +118,14 @@ Publikowanie to osobny krok, celowo uzależniony od decyzji użytkownika. Potok
 1. Na karcie **Recenzja** poczekaj, aż pojawi się **Opublikuj na GitHubie**
 2. Naciśnij **Opublikuj na GitHubie**
 
-Control Center wysyła **jedną** recenzję w GitHubie. Ustalenia już rozwiązane lub odrzucone są pomijane. Przycisk obejmuje każde pozostałe otwarte ustalenie. (Narzędzie MCP `publish_review_to_github` domyślnie obejmuje tylko ustalenia potwierdzone przez innego recenzenta.) Te, które mają kotwicę pliku i wiersza, stają się komentarzami w treści; wszystko pozostałe trafia do treści podsumowania, każde ze stopką „— Control Center AI review”, żeby źródło było jednoznaczne. Werdykt **Block** jest wysyłany jako `REQUEST_CHANGES`; **Hold** i **Ship** jako `COMMENT`. Potem pojawia się powiadomienie **Opublikowano**.
+Control Center wysyła **jedną** recenzję w GitHubie. Ustalenia już rozwiązane
+lub odrzucone są pomijane. Przycisk obejmuje każde pozostałe otwarte ustalenie.
+(Narzędzie MCP `publish_review_to_github` domyślnie obejmuje tylko ustalenia
+potwierdzone przez innego recenzenta.) Te, które mają kotwicę pliku i wiersza,
+stają się komentarzami w treści; wszystko pozostałe trafia do treści
+podsumowania, każde ze stopką „— Control Center AI review”, żeby źródło było
+jednoznaczne. Każdy werdykt jest wysyłany jako `COMMENT`: recenzja nigdy nie
+zatwierdza ani nie żąda zmian. Potem pojawia się powiadomienie **Opublikowano**.
 
 Recenzja należy do AI, więc publikuje ją bot Control Center, a nie Ty, i nigdy nie zatwierdza pull requesta: aby go zatwierdzić, zrób to samodzielnie na stronie PR. Bot działa w granicach tego, co Ty możesz zrobić w repozytorium, i oznacza Cię prefiksem `**Control Center** (for @login):`, a wzmianki @ w ustaleniach są unieszkodliwiane, więc wpis nikogo nie powiadamia. We współdzielonej aplikacji Control Center Connect recenzję wysyła sam Connect, co wymaga, abyś miał uprawnienia push do repozytorium.
 

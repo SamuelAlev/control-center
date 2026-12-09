@@ -194,6 +194,7 @@ class _CcToastScopeState extends State<CcToastScope> implements CcToastHandle {
     for (final entry in _entries) {
       entry.timer?.cancel();
       entry.timer = null;
+      entry.controller.dispose();
     }
     _entries.clear();
     _overlayEntry?.remove();
@@ -412,6 +413,10 @@ class _CcToastScopeState extends State<CcToastScope> implements CcToastHandle {
     }
     entry.timer?.cancel();
     entry.timer = null;
+    // The toast's widget still listens until the rebuild below unmounts it.
+    SchedulerBinding.instance.addPostFrameCallback(
+      (_) => entry.controller.dispose(),
+    );
     // A toast that leaves under keyboard focus must not drop focus to nowhere:
     // it moves to the next toast, or back out once the stack is empty.
     final hadFocus = entry.focused || _stackScope.hasFocus;
@@ -471,9 +476,25 @@ class _ToastEntry {
   bool dragged = false;
 }
 
+/// How many toast dismiss controllers exist and are not yet disposed. Tests
+/// read it to check that a removed toast, and a torn-down scope, release
+/// theirs.
+@visibleForTesting
+int debugLiveToastDismissControllers = 0;
+
 /// Lets the scope ask a mounted toast to play its exit animation.
 class _ToastDismissController extends ChangeNotifier {
+  _ToastDismissController() {
+    debugLiveToastDismissControllers++;
+  }
+
   bool _dismissing = false;
+
+  @override
+  void dispose() {
+    debugLiveToastDismissControllers--;
+    super.dispose();
+  }
 
   bool get dismissing => _dismissing;
 

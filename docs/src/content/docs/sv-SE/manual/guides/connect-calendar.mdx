@@ -2,7 +2,7 @@
 title: Anslut en Google Calendar
 description: Anslut Google Calendar till en arbetsyta, hantera flera konton och återanslut när en inloggning har gått ut.
 slug: sv-SE/handbok/how-to-guider/anslut-kalender
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Den här guiden visar hur du ansluter Google Calendar till en arbetsyta.
@@ -61,10 +61,16 @@ konton varannan minut och skriver händelserna till arbetsytans databas.
 Klienterna pratar aldrig med Google – de läser det servern har skrivit.
 
 Genomsökningen är inkrementell. Den första körningen per kalender hämtar ett
-rullande fönster (60 dagar bakåt, 90 dagar framåt) och fångar Googles synktoken;
+rullande fönster (90 dagar bakåt, 90 dagar framåt) och fångar Googles synktoken;
 senare körningar presenterar den token och tar bara emot det som ändrats, vilket
 är det som gör en frekvens på två minuter överkomlig. Fönstret ankras om med en
 fullständig synk var 24:e timme och varje gång Google ogiltigförklarar token.
+
+Endast det fönstret lagras. En gång om dagen tar servern bort händelser utanför
+det, med undantag för en händelse som ett inspelat möte är kopplat till. När du
+öppnar en månad utanför fönstret hämtar servern den från Google för dina egna
+konton, så att äldre och senare månader fortfarande visas; de tar bara en stund
+att dyka upp.
 
 Autentiseringsuppgifter finns på serversidan i `secrets.json` under serverns
 datakatalog, skrivna med ägaren som enda behöriga (`0600`) – inte i

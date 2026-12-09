@@ -373,13 +373,9 @@ class ActionGuardService {
 
   /// Checks an action declaring [classes] (and optionally a shell [command]).
   ///
-  /// [operatorInitiated] marks a call whose actor IS the human a `prompt` would
-  /// ask — the operator's own click on a repo-RPC op, never an agent. For those,
-  /// the click is the confirmation: a `prompt` decision resolves to allow
-  /// without surfacing a dialog, because asking somebody to approve the button
-  /// they just pressed is not a control, it is a second click. `deny` is
-  /// unaffected — a workspace/space rule that forbids an effect still forbids it
-  /// however it was initiated, and is still audited.
+  /// This is the lane of an agent's action. A person's own call on a client
+  /// op is never checked here: the dispatcher [resolve]s it, refuses a `deny`
+  /// and treats the click itself as the answer to a `prompt`.
   ///
   /// [origin] marks a call a code mode script made; the card a `prompt`
   /// raises carries it ([ConfirmationRequest.origin]). [onPersonWait] is told
@@ -397,7 +393,6 @@ class ActionGuardService {
     Mode mode = Mode.chat,
     String actionSummary = '',
     String? approvalRationale,
-    bool operatorInitiated = false,
     String? onBehalfOfUserId,
     String? runId,
     ActionRequest request = ActionRequest.empty,
@@ -495,8 +490,7 @@ class ActionGuardService {
       );
     }
 
-    if (!operatorInitiated &&
-        const AutonomyComposition().compose(
+    if (const AutonomyComposition().compose(
               decision: res.decision,
               autonomy: autonomy,
               isGated: autonomyGated,
@@ -554,16 +548,6 @@ class ActionGuardService {
           resolution: res,
         );
       case ActionDecision.prompt:
-        if (operatorInitiated) {
-          // The operator asked for this action directly; the request itself is
-          // the approval. Audited as an allow so the trail still shows which
-          // rule was in play and who satisfied it.
-          audit(ActionDecision.allow);
-          return GuardVerdict.allow(
-            source: res.driving.source,
-            resolution: res,
-          );
-        }
         final port = _confirm;
         if (port == null) {
           // Fail-closed: an action that must prompt but has no approver denies.
@@ -926,28 +910,41 @@ class ActionGuardService {
     return constraint.isUnconstrained ? null : constraint;
   }
 
-  static ConfirmationSeverity _severityFor(ActionClass? cls) {
-    switch (cls) {
-      case ActionClass.fileDelete:
-      case ActionClass.gitPush:
-      case ActionClass.prPublish:
-        return ConfirmationSeverity.destructive;
-      default:
-        return ConfirmationSeverity.warning;
-    }
-  }
+  // Every class is placed on purpose: a new one fails to compile here until
+  // someone decides how loudly its prompt should read.
+  static ConfirmationSeverity _severityFor(ActionClass? cls) => switch (cls) {
+    ActionClass.fileDelete ||
+    ActionClass.gitPush ||
+    ActionClass.prPublish => ConfirmationSeverity.destructive,
+    ActionClass.fileWriteOutsideWorktree ||
+    ActionClass.gitCommit ||
+    ActionClass.prCreate ||
+    ActionClass.vendorSyncWrite ||
+    ActionClass.networkEgress ||
+    ActionClass.secretAccess ||
+    ActionClass.packageInstall ||
+    ActionClass.processSpawn ||
+    ActionClass.workspaceMutation ||
+    ActionClass.enclosureControl ||
+    ActionClass.hostExecution ||
+    null => ConfirmationSeverity.warning,
+  };
 
-  static ConfirmationKind _kindFor(ActionClass? cls) {
-    switch (cls) {
-      case ActionClass.fileDelete:
-      case ActionClass.fileWriteOutsideWorktree:
-        return ConfirmationKind.fileWrite;
-      case ActionClass.networkEgress:
-        return ConfirmationKind.networkEgress;
-      case ActionClass.secretAccess:
-        return ConfirmationKind.capabilityEscalation;
-      default:
-        return ConfirmationKind.command;
-    }
-  }
+  static ConfirmationKind _kindFor(ActionClass? cls) => switch (cls) {
+    ActionClass.fileDelete ||
+    ActionClass.fileWriteOutsideWorktree => ConfirmationKind.fileWrite,
+    ActionClass.networkEgress => ConfirmationKind.networkEgress,
+    ActionClass.secretAccess => ConfirmationKind.capabilityEscalation,
+    ActionClass.gitCommit ||
+    ActionClass.gitPush ||
+    ActionClass.prCreate ||
+    ActionClass.prPublish ||
+    ActionClass.vendorSyncWrite ||
+    ActionClass.packageInstall ||
+    ActionClass.processSpawn ||
+    ActionClass.workspaceMutation ||
+    ActionClass.enclosureControl ||
+    ActionClass.hostExecution ||
+    null => ConfirmationKind.command,
+  };
 }

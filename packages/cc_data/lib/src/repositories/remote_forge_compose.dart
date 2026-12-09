@@ -73,11 +73,11 @@ class RemoteForgeCompose {
     final m = c.cast<String, dynamic>();
     return ForgeBranchComparison(
       files: [
-        for (final f in (m['files'] as List? ?? const []).whereType<Map>())
+        for (final f in (m['files'] as List? ?? const []).whereType<Map<Object?, Object?>>())
           prFileFromWireDto(PrFileDto.fromJson(f.cast<String, dynamic>())),
       ],
       commits: [
-        for (final cm in (m['commits'] as List? ?? const []).whereType<Map>())
+        for (final cm in (m['commits'] as List? ?? const []).whereType<Map<Object?, Object?>>())
           prCommitFromWireDto(PrCommitDto.fromJson(cm.cast<String, dynamic>())),
       ],
       additions: (m['additions'] as num?)?.toInt() ?? 0,

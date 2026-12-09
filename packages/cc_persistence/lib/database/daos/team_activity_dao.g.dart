@@ -6,8 +6,6 @@ part of 'team_activity_dao.dart';
 mixin _$TeamActivityDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $TeamsTableTable get teamsTable => attachedDatabase.teamsTable;
   $ProjectsTableTable get projectsTable => attachedDatabase.projectsTable;
@@ -27,11 +25,6 @@ class TeamActivityDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);

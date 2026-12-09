@@ -131,22 +131,6 @@ class WorkspaceMemberDao extends DatabaseAccessor<WorkspaceDatabase>
           ))
           .get();
 
-  /// Watches per-repo ReBAC tuples of [userId] in [workspaceId].
-  Stream<List<RebacTuplesTableData>> watchRepoGrants(
-    String workspaceId,
-    String userId,
-  ) =>
-      (select(rebacTuplesTable)..where(
-            (t) =>
-                t.workspaceId.equals(workspaceId) &
-                t.objectType.equals('repo') &
-                t.subjectType.equals('user') &
-                t.subjectId.equals(userId) &
-                t.subjectRelation.equals('') &
-                t.relation.isIn(_repoRelations),
-          ))
-          .watch();
-
   /// Atomically sets [userId]'s repo grant level (`read` | `review` | `write`)
   /// on [repoId] in [workspaceId].
   Future<void> upsertRepoGrant({

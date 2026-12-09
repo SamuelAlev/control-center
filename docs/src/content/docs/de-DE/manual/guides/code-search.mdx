@@ -2,7 +2,7 @@
 title: Code mit dem Code-Graph suchen
 description: Indiziere ein Repo und nutze die Werkzeuge des Code-Graphen, um Symbole zu finden und zu sehen, was eine Änderung bricht.
 slug: de-DE/handbuch/anleitungen/code-suche
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Diese Anleitung zeigt, wie du ein Repo in den Code-Graph bekommst und ihn dann für die Frage nutzt, die du vor einem Refactoring wirklich hast: Was hängt davon ab?
@@ -98,7 +98,7 @@ Bitte einen Agenten, `code_impact` (oder `review_studio.blastRadius`) auszuführ
 
 Symbole und Fakten bekommen ihr Embedding beim Schreiben, und nur, wenn das Embedding-Modell auf dem Gerät installiert ist. Bis dahin finden `mode: "semantic"` und die semantische Hälfte von hybrid nichts zum Abgleichen, und die Suche ist praktisch nur eine Schlüsselwortsuche.
 
-Installiere das Modell unter **Einstellungen → Server → Diagnose und Datenschutz → Semantische Suche**, bevor du indizierst. Symbole bekommen einen Vektor, wenn ihre Datei aufgenommen wird.
+Installiere das Modell unter **Einstellungen → Server → Wartung → Semantische Suche**, bevor du indizierst. Symbole bekommen einen Vektor, wenn ihre Datei aufgenommen wird.
 
 Beachte außerdem: Jeder Neubau der Server-Binärdatei stellt die Grammatik-dylibs neu bereit und ändert ihre mtimes. Das macht jeden Index-Checkpoint ungültig und erzwingt beim nächsten Lauf einen vollständigen Durchgang über jeden Checkout. Es hasht neu, extrahiert unveränderte Dateien aber nicht noch einmal.
 

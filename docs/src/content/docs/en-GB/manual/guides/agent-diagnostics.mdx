@@ -2,7 +2,7 @@
 title: Diagnose an agent
 description: Work through the run log, adapter probe, server status and host diagnostics when an agent stops producing runs.
 slug: en-GB/manual/guides/agent-diagnostics
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 This guide shows you how to find out why an agent is not producing runs.
@@ -58,13 +58,15 @@ Two things worth knowing when a change "works in tests but not in the app":
 
 ## 4. Check the host
 
-**Settings → Server → Diagnostics & privacy** (`/settings/server/diagnostics`) is the host-level page. It carries:
+**Settings → Server → Maintenance** opens on **Diagnostics & privacy** (`/settings/server/maintenance?section=diagnostics`), the host-level part of the page. It carries:
 
-- **Sandboxing** — the master toggle, the detected backend and an install hint. Only the detected backend comes from the server; see the caution below. There is no reset control.
+- **Sandboxing** — the master toggle, the detected backend and an install hint. Only the detected backend comes from the server; see the caution below.
 - **Semantic search** — the on-device embedding model's lifecycle: installed, downloading with a percentage, not installed, or an install error. Until it is installed, memory and code search stay keyword-only.
 - **System behaviour** — keep the computer awake while agents run.
 - **Log level** — raise it before reproducing a failure.
 - **Privacy** — whether raw diff content may be forwarded to the agent's model and whether crash reports are sent.
+
+**Restore device defaults**, beside the heading, puts back what this device stores for this part of the page: sandboxing on with the backend chosen automatically, keep awake on, logging off. It leaves the two privacy switches as you set them, and it is disabled while nothing differs from the defaults.
 
 :::caution[This section reports the host and its controls are client-side]
 Detection and enforcement agree: where the detector reports a native backend, agent runs on that host really are wrapped in it. But the detector is the only live thing in this section. The master toggle and the backend picker are preferences stored on your device and the server reads neither — the server's own switch is `--sandbox` (`on` by default, `off` to opt out).
@@ -86,7 +88,7 @@ Read what git or the agent printed. `Control Center policy: …` means an action
 
 ### Semantic search returns nothing useful
 
-Check **Settings → Server → Diagnostics & privacy → Semantic search**. Until the embedding model is installed, search is keyword-only. Rows written before the model was installed are never backfilled, so they stay keyword-only even afterwards.
+Check **Settings → Server → Maintenance → Semantic search**. Until the embedding model is installed, search is keyword-only. Rows written before the model was installed are never backfilled, so they stay keyword-only even afterwards.
 
 ### The server will not boot at all
 

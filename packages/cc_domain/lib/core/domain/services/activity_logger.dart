@@ -69,18 +69,18 @@ class ActivityLogger {
     );
   }
 
-  /// Logs a user action activity event.
+  /// Logs a user action activity event. It names no actor: an entry's actor
+  /// id is an agent's (`activity_log.actor_id`), and what a person did is
+  /// recorded with their id in `user_activity`.
   void logUserAction({
     required String action,
     required String entityType,
     String? entityId,
     String? details,
-    String? actorId,
     String? workspaceId,
   }) {
     log(
       actorType: 'user',
-      actorId: actorId,
       action: action,
       entityType: entityType,
       entityId: entityId,

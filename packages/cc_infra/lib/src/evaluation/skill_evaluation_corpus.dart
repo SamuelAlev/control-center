@@ -156,7 +156,7 @@ const _serialization = <_Case>[
         {'age': 9},
       ],
       [
-        {},
+        <String, Object?>{},
         {'age': null},
       ],
       [
@@ -180,7 +180,7 @@ const _serialization = <_Case>[
         {'label': 'Ada'},
       ],
       [
-        {},
+        <String, Object?>{},
         {'label': null},
       ],
       [
@@ -204,8 +204,8 @@ const _serialization = <_Case>[
         },
       ],
       [
-        {'tags': []},
-        {'tags': []},
+        {'tags': <Object?>[]},
+        {'tags': <Object?>[]},
       ],
       [
         {
@@ -333,7 +333,7 @@ const _serialization = <_Case>[
         {'enabled': true},
       ],
       [
-        {},
+        <String, Object?>{},
         {'enabled': null},
       ],
     ],
@@ -440,7 +440,7 @@ const _policy = <_Case>[
         false,
       ],
       [
-        {'member': true, 'repo': 'r1', 'granted_repos': []},
+        {'member': true, 'repo': 'r1', 'granted_repos': <Object?>[]},
         false,
       ],
     ],
@@ -734,7 +734,7 @@ EvaluationVerifier _verifier(String id, Map<String, Object?> oracle) =>
       kind: EvaluationVerifierKind.tests,
       description: 'Independent executable outcomes and structured evidence',
       params: Map.unmodifiable({
-        'oracle': Map.unmodifiable(oracle),
+        'oracle': Map<String, Object?>.unmodifiable(oracle),
         'timeoutSeconds': 20,
       }),
     );
@@ -1030,8 +1030,8 @@ EvaluationTask _transferTask(String family) {
               },
             ],
             [
-              {'items': []},
-              {'ids': []},
+              {'items': <Object?>[]},
+              {'ids': <Object?>[]},
             ],
           ],
         )

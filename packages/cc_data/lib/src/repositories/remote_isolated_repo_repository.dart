@@ -93,7 +93,7 @@ class RemoteIsolatedRepoRepository {
 
   List<IsolatedRepoDto> _repos(Map<String, dynamic> data) =>
       ((data['repos'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((r) => IsolatedRepoDto.fromJson(r.cast<String, dynamic>()))
           .toList();
 }

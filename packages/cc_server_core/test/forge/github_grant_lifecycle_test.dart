@@ -274,8 +274,8 @@ void main() {
       updatedAt: DateTime.utc(2026),
       ownerUserId: 'alice',
     );
-    final db = createTestDatabase(workspaceId: workspaceId);
-    addTearDown(db.close);
+    final cacheDb = createTestCacheDatabase(workspaceId: workspaceId);
+    addTearDown(cacheDb.close);
     final service = GitHubClients(
       credentials: credentials,
       apps: apps,
@@ -291,7 +291,7 @@ void main() {
         return linked.contains('${owner.toLowerCase()}/${repo.toLowerCase()}');
       },
       mayReadRepo: (_, _, _, _) async => true,
-      repoAccess: RepoAccessRegistry(cacheFor: (_) => db.cacheDao),
+      repoAccess: RepoAccessRegistry(cacheFor: (_) => cacheDb.cacheDao),
       confirmRepo: (_, _, _, _, _) async {},
       confirmPersonRequest: (_, _, _, _, _) async {},
       rest: github,
@@ -447,7 +447,7 @@ void main() {
     );
     final api = repo('r-api', 'acme', 'api', ForgeHost.github);
     final lab = repo('r-lab', 'group', 'lab', ForgeHost.gitlab);
-    final db = createTestDatabase(workspaceId: workspaceId);
+    final db = createTestCacheDatabase(workspaceId: workspaceId);
     addTearDown(db.close);
     final tokens = ForgeAutomationTokens(
       secrets: secrets,

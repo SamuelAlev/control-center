@@ -24,6 +24,7 @@ import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_stor
 import 'package:cc_domain/features/code_mode/domain/value_objects/script_outcome.dart';
 import 'package:cc_harness/cancellation.dart';
 import 'package:cc_harness/context.dart' show ToolOutputReference;
+import 'package:cc_harness/tools.dart' show ToolApprovalTier;
 import 'package:cc_infra/src/code_mode/code_execution_metrics.dart';
 import 'package:cc_infra/src/code_mode/code_execution_record.dart';
 import 'package:cc_infra/src/code_mode/code_runner_slots.dart';
@@ -902,7 +903,7 @@ class _Execution {
       isQuestion: isQuestion,
       parallel:
           !isQuestion &&
-          entry.tool.tier.name == 'read' &&
+          entry.tool.tier == ToolApprovalTier.read &&
           entry.tool.effects.isEmpty,
       site: call.site,
     );

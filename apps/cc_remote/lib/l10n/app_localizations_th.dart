@@ -464,11 +464,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get messageHint => 'ข้อความ';
 
   @override
-  String removeAttachment(String name) {
-    return 'นำ $name ออก';
-  }
-
-  @override
   String get articlesLoadFailed => 'โหลดบทความไม่ได้';
 
   @override

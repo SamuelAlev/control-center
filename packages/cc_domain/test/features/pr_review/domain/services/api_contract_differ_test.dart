@@ -26,7 +26,7 @@ void main() {
       final changes = differ.diff({}, {
         'paths': {
           '/users': {
-            'get': {'responses': {}},
+            'get': {'responses': <String, Object?>{}},
           },
         },
       });
@@ -41,7 +41,7 @@ void main() {
       final changes = differ.diff({
         'paths': {
           '/users': {
-            'get': {'responses': {}},
+            'get': {'responses': <String, Object?>{}},
           },
         },
       }, {});
@@ -55,8 +55,8 @@ void main() {
         'paths': {
           '/users': {
             'get': {
-              'parameters': [],
-              'responses': {'200': {}},
+              'parameters': <Object?>[],
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -70,7 +70,7 @@ void main() {
       'paths': {
         '/x': {
           'get': {
-            'responses': {'200': {}},
+            'responses': {'200': <String, Object?>{}},
           },
         },
       },
@@ -84,7 +84,7 @@ void main() {
               'parameters': [
                 {'name': 'id', 'in': 'query', 'required': true},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -103,7 +103,7 @@ void main() {
               'parameters': [
                 {'name': 'filter', 'in': 'query', 'required': false},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -121,7 +121,7 @@ void main() {
               'parameters': [
                 {'name': 'id', 'in': 'query', 'required': true},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -140,7 +140,7 @@ void main() {
               'parameters': [
                 {'name': 'id', 'in': 'query', 'required': false},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -152,7 +152,7 @@ void main() {
               'parameters': [
                 {'name': 'id', 'in': 'query', 'required': true},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -176,7 +176,7 @@ void main() {
               'parameters': [
                 {'name': 'id', 'in': 'query', 'required': true},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -188,7 +188,7 @@ void main() {
               'parameters': [
                 {'name': 'id', 'in': 'query', 'required': false},
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -217,7 +217,7 @@ void main() {
                   'schema': {'type': 'string'},
                 },
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -234,7 +234,7 @@ void main() {
                   'schema': {'type': 'integer'},
                 },
               ],
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -257,7 +257,10 @@ void main() {
         'paths': {
           '/x': {
             'get': {
-              'responses': {'200': {}, '404': {}},
+              'responses': {
+                '200': <String, Object?>{},
+                '404': <String, Object?>{},
+              },
             },
           },
         },
@@ -266,7 +269,7 @@ void main() {
         'paths': {
           '/x': {
             'get': {
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -282,7 +285,7 @@ void main() {
         'paths': {
           '/x': {
             'get': {
-              'responses': {'200': {}},
+              'responses': {'200': <String, Object?>{}},
             },
           },
         },
@@ -291,7 +294,10 @@ void main() {
         'paths': {
           '/x': {
             'get': {
-              'responses': {'200': {}, '404': {}},
+              'responses': {
+                '200': <String, Object?>{},
+                '404': <String, Object?>{},
+              },
             },
           },
         },
@@ -423,14 +429,14 @@ void main() {
         {
           'paths': {
             '/a': {
-              'get': {'responses': {}},
+              'get': {'responses': <String, Object?>{}},
             },
           },
         },
         {
           'paths': {
             '/b': {
-              'get': {'responses': {}},
+              'get': {'responses': <String, Object?>{}},
             },
           },
         },
@@ -446,7 +452,7 @@ void main() {
       final changes = differ.diff({}, {
         'paths': {
           '/x': {
-            'get': {'responses': {}},
+            'get': {'responses': <String, Object?>{}},
           },
         },
       });

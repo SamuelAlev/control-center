@@ -2,7 +2,7 @@
 title: Bir ajanı tanılama
 description: Bir ajan çalıştırma üretmeyi bıraktığında çalıştırma günlüğü, adaptör yoklaması, sunucu durumu ve ana makine tanılamaları üzerinden ilerleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/ajan-tanilama
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Bu kılavuz, bir ajanın neden çalıştırma üretmediğini nasıl bulacağınızı gösterir.
@@ -58,13 +58,15 @@ Bir değişiklik "testlerde çalışıyor ama uygulamada çalışmıyor" olduğu
 
 ## 4. Ana makineyi denetleyin
 
-**Ayarlar → Sunucu → Tanılama ve gizlilik** (`/settings/server/diagnostics`), ana makine düzeyindeki sayfadır. Şunları içerir:
+**Ayarlar → Sunucu → Bakım**, **Tanılama ve gizlilik** bölümüyle açılır (`/settings/server/maintenance?section=diagnostics`); sayfanın ana makine düzeyindeki bölümüdür. Şunları içerir:
 
-- **Korumalı alan** — ana anahtar, algılanan arka uç ve bir kurulum ipucu. Sunucudan yalnızca algılanan arka uç gelir; aşağıdaki Dikkat bölümüne bakın. Sıfırlama denetimi yoktur.
+- **Korumalı alan** — ana anahtar, algılanan arka uç ve bir kurulum ipucu. Sunucudan yalnızca algılanan arka uç gelir; aşağıdaki Dikkat bölümüne bakın.
 - **Anlamsal arama** — cihaz üzerindeki gömme modelinin yaşam döngüsü: kurulu, yüzdeyle indiriliyor, kurulu değil veya kurulum hatası. Model kurulana kadar bellek ve kod araması yalnızca anahtar sözcükle çalışır.
 - **Sistem davranışı** — ajanlar çalışırken bilgisayarı uyanık tut.
 - **Log düzeyi** — bir hatayı yeniden üretmeden önce yükseltin.
 - **Gizlilik** — ham diff içeriğinin ajanın modeline iletilip iletilmeyeceği ve çökme raporlarının gönderilip gönderilmeyeceği.
+
+**Cihaz varsayılanlarını geri yükle**, başlığın yanında, bu cihazın bu sayfa bölümü için sakladıklarını geri yükler: korumalı alan otomatik seçilen arka uçla açık, uyanık tutma açık, günlük tutma kapalı. İki gizlilik anahtarını sizin ayarladığınız gibi bırakır ve varsayılanlardan hiçbir şey farklı değilken devre dışı kalır.
 
 :::caution[Bu bölüm ana makineyi bildirir; denetimleri istemci tarafındadır]
 Algılama ve uygulama uyuşuyor: algılayıcı yerel bir arka uç bildiriyorsa, o ana makinedeki ajan çalıştırmaları gerçekten onun içine alınır. Ancak bu bölümdeki tek canlı şey algılayıcıdır. Ana anahtar ve arka uç seçici cihazınızda saklanan tercihlerdir ve sunucu bunların hiçbirini okumaz — sunucunun kendi anahtarı `--sandbox`'tır (varsayılan olarak `on`, vazgeçmek için `off`).
@@ -86,7 +88,7 @@ Git'in ya da ajanın ne yazdırdığını okuyun. `Control Center policy: …`, 
 
 ### Anlamsal arama işe yarar bir şey döndürmüyor
 
-**Ayarlar → Sunucu → Tanılama ve gizlilik → Anlamsal arama** yolunu denetleyin. Gömme modeli kurulana kadar arama yalnızca anahtar sözcükle çalışır. Model kurulmadan önce yazılan satırlar hiçbir zaman geriye dönük doldurulmaz; bu nedenle sonrasında bile yalnızca anahtar sözcükle aranır.
+**Ayarlar → Sunucu → Bakım → Anlamsal arama** yolunu denetleyin. Gömme modeli kurulana kadar arama yalnızca anahtar sözcükle çalışır. Model kurulmadan önce yazılan satırlar hiçbir zaman geriye dönük doldurulmaz; bu nedenle sonrasında bile yalnızca anahtar sözcükle aranır.
 
 ### Sunucu hiç önyüklenmiyor
 

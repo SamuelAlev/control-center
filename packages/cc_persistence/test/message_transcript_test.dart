@@ -45,6 +45,20 @@ void main() {
   late WorkspaceDatabase db;
   late DaoMessagingRepository repo;
 
+  /// Every stored message vector, in message order.
+  Future<List<({String id, Uint8List embedding})>> storedEmbeddings() async => [
+    for (final row in await db.customSelect(
+      'SELECT e.message_id, e.embedding '
+      'FROM conversation_message_embeddings e '
+      'JOIN conversation_messages m ON m.id = e.message_id '
+      'ORDER BY m.created_at, m.rowid',
+    ).get())
+      (
+        id: row.read<String>('message_id'),
+        embedding: row.read<Uint8List>('embedding'),
+      ),
+  ];
+
   setUp(() async {
     global = createTestGlobalDatabase();
     dbs = createTestWorkspaceDatabases(global: global);
@@ -408,8 +422,8 @@ void main() {
 
       final pending = await db.messagingDao.messagesToEmbed(after: 0);
       expect(pending.map((m) => m.id), ['b']);
-      final embedded = await repo.getMessagesWithEmbedding('ws-1', 's');
-      expect(embedded.single.message.id, 'a');
+      final embedded = await storedEmbeddings();
+      expect(embedded.single.id, 'a');
       expect(embedded.single.embedding, [1, 2, 3, 4]);
     });
 
@@ -491,8 +505,8 @@ void main() {
         ['remember a', 'remember b'],
         ['remember d', 'remember e'],
       ]);
-      final embedded = await repo.getMessagesWithEmbedding('ws-1', 's');
-      expect(embedded.map((m) => m.message.id), ['a', 'b', 'c', 'd', 'e']);
+      final embedded = await storedEmbeddings();
+      expect(embedded.map((m) => m.id), ['a', 'b', 'c', 'd', 'e']);
       // The vector its writer stored is not replaced.
       expect(embedded[2].embedding, [9, 9, 9, 9]);
 
@@ -534,8 +548,8 @@ void main() {
 
       expect(await repo.backfillEmbeddings('ws-1', embedder), 1);
 
-      final embedded = await repo.getMessagesWithEmbedding('ws-1', 's');
-      expect(embedded.map((m) => m.message.id), ['embedded', 'kept']);
+      final embedded = await storedEmbeddings();
+      expect(embedded.map((m) => m.id), ['embedded', 'kept']);
       expect(embedded.first.embedding, [7, 7, 7, 7]);
       // The edited message is still the backlog: the next run embeds its
       // new text.
@@ -575,7 +589,7 @@ void main() {
         await count('SELECT COUNT(*) FROM conversation_messages_fts'),
         ftsBefore,
       );
-      final embedded = await repo.getMessagesWithEmbedding('ws-1', 's');
+      final embedded = await storedEmbeddings();
       expect(embedded.single.embedding, [5, 6, 7, 8]);
     });
 

@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/misc.dart' show Override;
 
+import '../../../../helpers/test_wrap.dart';
+
 const _workspaceId = 'ws-1';
 const _spaceId = 'sp-1';
 const _agentId = 'ag-1';
@@ -158,4 +160,89 @@ void main() {
       expect(repository.requestedConversations, ['cv-1', 'cv-2']);
     },
   );
+
+  testWidgets('an indented part row indents from the start edge in RTL', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 750);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdProvider.overrideWith(_ActiveWorkspace.new),
+          messagingRepositoryProvider.overrideWithValue(_RecordingMessages()),
+          conversationContextUsageProvider((
+            spaceId: _spaceId,
+            conversationId: 'cv-1',
+            agentId: _agentId,
+          )).overrideWith(
+            (ref) =>
+                const ContextWindowUsage(usedTokens: 0, windowTokens: 256000),
+          ),
+          conversationTokenTotalsProvider((
+            spaceId: _spaceId,
+            conversationId: 'cv-1',
+          )).overrideWith((ref) => Stream.value(ConversationTokenTotals.empty)),
+          contextInspectionProvider((
+            spaceId: _spaceId,
+            conversationId: 'cv-1',
+            agentId: _agentId,
+            includeContent: true,
+          )).overrideWith(
+            (ref) async => const ContextInspection(
+              workspaceId: _workspaceId,
+              spaceId: _spaceId,
+              agentId: _agentId,
+              agentName: 'Aria',
+              mode: 'chat',
+              workingDirectory: '/overlay',
+              windowTokens: 256000,
+              hasContent: true,
+              segments: [
+                ContextSegment(
+                  kind: ContextSegmentKind.rules,
+                  tokens: 10,
+                  chars: 40,
+                  parts: [
+                    ContextPart(
+                      id: 'agents-md',
+                      title: 'AGENTS.md',
+                      tokens: 10,
+                      chars: 40,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+        child: testWrap(
+          const ContextExplorerPane(
+            workspaceId: _workspaceId,
+            spaceId: _spaceId,
+            conversationId: 'cv-1',
+            agentId: _agentId,
+          ),
+          textDirection: TextDirection.rtl,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final label = find.text('AGENTS.md');
+    final row = find
+        .ancestor(of: label, matching: find.byType(CcTappable))
+        .first;
+    // sm + twistie (16) + gap (xs) = 28, on the right in RTL.
+    expect(
+      tester.getTopRight(label).dx,
+      closeTo(tester.getTopRight(row).dx - 28, 0.5),
+    );
+  });
 }

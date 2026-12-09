@@ -211,7 +211,7 @@ class ServerConnectionStore {
         return const [];
       }
       return decoded
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) {
             try {
               return ServerEntry.fromJson(m.cast<String, dynamic>());

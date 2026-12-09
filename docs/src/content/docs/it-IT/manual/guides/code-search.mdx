@@ -2,7 +2,7 @@
 title: Cerca codice con il grafo del codice
 description: Indicizza un repo e usa gli strumenti del grafo del codice per trovare i simboli e vedere cosa romperebbe una modifica.
 slug: it-IT/manuale/guide/cerca-codice
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Questa guida mostra come portare un repo nel grafo del codice e poi usarlo per
@@ -105,7 +105,7 @@ Chiedi a un agente di eseguire `code_impact` (o `review_studio.blastRadius`) qua
 
 I simboli e i fatti ricevono un embedding al momento della scrittura, e solo se il modello di embedding sul dispositivo è installato. Fino ad allora, `mode: "semantic"` e la metà semantica della modalità ibrida non hanno nulla con cui confrontarsi e la ricerca è di fatto solo per parola chiave.
 
-Installa il modello in **Impostazioni → Server → Diagnostica e privacy → Ricerca semantica** prima di indicizzare. I simboli ricevono un vettore quando il loro file viene acquisito.
+Installa il modello in **Impostazioni → Server → Manutenzione → Ricerca semantica** prima di indicizzare. I simboli ricevono un vettore quando il loro file viene acquisito.
 
 Nota anche che qualsiasi ricompilazione del binario del server riprepara le dylib delle grammatiche e ne cambia gli mtime, il che invalida ogni checkpoint dell'indice e forza una nuova scansione completa di ogni checkout all'esecuzione successiva. Ricalcola gli hash, ma non ri-estrae i file invariati.
 

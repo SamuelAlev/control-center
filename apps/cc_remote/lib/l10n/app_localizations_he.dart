@@ -466,11 +466,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get messageHint => 'הודעה';
 
   @override
-  String removeAttachment(String name) {
-    return 'הסרת ⁨$name⁩';
-  }
-
-  @override
   String get articlesLoadFailed => 'לא ניתן לטעון כתבות';
 
   @override

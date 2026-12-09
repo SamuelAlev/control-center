@@ -508,7 +508,8 @@ class _ComposerState extends ConsumerState<Composer> {
     if (!preserving && _picked.isNotEmpty) {
       // Drop structured picks whose inserted token has been edited out, so a
       // deleted `#`-reference is never re-emitted on submit.
-      _picked.removeWhere((p) => !_tokenSurvives(text, p.token));
+      final words = _wordsOf(text);
+      _picked.removeWhere((p) => !_tokenSurvives(text, words, p.token));
     }
     final droppedRefs = preserving ? false : _pruneDeletedRefs(text);
     if (query != _activeQuery ||
@@ -1171,10 +1172,11 @@ class _ComposerState extends ConsumerState<Composer> {
       final uploads = config == null
           ? null
           : ref.read(attachmentUploadControllerProvider(config).notifier);
+      final words = _wordsOf(text);
       final mentions = <ResolvedMention>[
         ..._extractResolvedMentions(text),
         for (final p in _picked)
-          if (_tokenSurvives(text, p.token)) p.mention,
+          if (_tokenSurvives(text, words, p.token)) p.mention,
       ];
       final staged = _stagedAttachments;
       final submission = ComposerSubmission(
@@ -1297,17 +1299,20 @@ class _ComposerState extends ConsumerState<Composer> {
   // present as a whole, whitespace-delimited word. A raw substring test would
   // let `#42` linger inside a later `#420`, persisting a reference the user
   // removed.
-  static bool _tokenSurvives(String text, String token) {
+  //
+  // [words] is [_wordsOf] the same text, split ONCE per edit: this runs for
+  // every pick on every keystroke, and splitting the whole draft per pick
+  // (with a fresh RegExp each time) cost picks × draft length per key.
+  static bool _tokenSurvives(String text, Set<String> words, String token) {
     if (token.startsWith('@[doc:') && token.endsWith(']')) {
       return text.contains(token);
     }
-    for (final word in text.split(RegExp(r'\s+'))) {
-      if (word == token) {
-        return true;
-      }
-    }
-    return false;
+    return words.contains(token);
   }
+
+  static Set<String> _wordsOf(String text) => text.split(_whitespace).toSet();
+
+  static final RegExp _whitespace = RegExp(r'\s+');
 
   /// Re-parse the text to surface structural mentions to the caller. Mentions
   /// are detected by trigger char + boundary; we don't store separate spans

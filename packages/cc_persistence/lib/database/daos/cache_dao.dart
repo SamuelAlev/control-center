@@ -1,6 +1,6 @@
 import 'package:cc_domain/core/domain/services/cache_kind_registry.dart';
+import 'package:cc_persistence/database/cache/cache_database.dart';
 import 'package:cc_persistence/database/tables/caches.dart';
-import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:drift/drift.dart';
 
 part 'cache_dao.g.dart';
@@ -11,35 +11,47 @@ part 'cache_dao.g.dart';
 /// `kind` refuses any other, so state whose loss would change behaviour
 /// cannot be parked in a table the retention sweep empties.
 @DriftAccessor(tables: [CachesTable])
-class CacheDao extends DatabaseAccessor<WorkspaceDatabase>
-    with _$CacheDaoMixin {
+class CacheDao extends DatabaseAccessor<CacheDatabase> with _$CacheDaoMixin {
   /// Creates a [CacheDao] for the given database.
   CacheDao(super.attachedDatabase);
 
+  static int _lastRevision = 0;
+
+  /// A revision no earlier write of this process used: the clock in
+  /// microseconds, or one past the last value when the clock has not moved
+  /// (or stepped back). A watch compares revisions, and no watch outlives the
+  /// process, so that is all it has to guarantee.
+  static int _nextRevision() {
+    final now = DateTime.now().microsecondsSinceEpoch;
+    return _lastRevision = now > _lastRevision ? now : _lastRevision + 1;
+  }
+
   /// Watches the payload for `(workspaceId, kind, key)`. Emits `null` when
-  /// the entry is absent and re-emits whenever the row changes.
+  /// the entry is absent and re-emits whenever the row is written.
   ///
-  /// `.distinct()` is load-bearing. Drift invalidation is table-granular, so
-  /// ANY write to `caches` re-runs every watched key's query and re-emits its
-  /// UNCHANGED payload — and PR-review payloads (a diff, a file list with
-  /// patches) run to megabytes per row, so a single unrelated cache write
-  /// pushed all of them through decode, encode and the socket again.
-  ///
-  /// Watching a cheap version column instead — so the payload is not even READ
-  /// unless it changed — was considered and rejected: `updated_at` is stored
-  /// at second resolution, so two writes inside one second share a stamp and
-  /// the second one would be silently dropped. Losing a cache write is worse
-  /// than re-reading a row.
+  /// Drift invalidation is table-granular, so ANY write to `caches` re-runs
+  /// every watched key's query, and PR-review payloads (a diff, a file list
+  /// with patches) run to megabytes per row. The watched query therefore
+  /// reads only [CachesTable.revision], and the payload is read when that
+  /// changed. A revision is never reused ([_nextRevision]), so a row deleted
+  /// and written again between two runs of the query still reads as changed;
+  /// a per-row counter would restart and hide that write.
   Stream<String?> watch(String workspaceId, String kind, String key) {
-    return (select(cachesTable)..where(
-          (t) =>
-              t.workspaceId.equals(workspaceId) &
-              t.kind.equals(kind) &
-              t.key.equals(key),
-        ))
+    return (selectOnly(cachesTable)
+          ..addColumns([cachesTable.revision])
+          ..where(
+            cachesTable.workspaceId.equals(workspaceId) &
+                cachesTable.kind.equals(kind) &
+                cachesTable.key.equals(key),
+          ))
         .watchSingleOrNull()
-        .map((row) => row?.payload)
-        .distinct();
+        .map((row) => row?.read(cachesTable.revision))
+        .distinct()
+        .asyncMap(
+          (revision) => revision == null
+              ? Future<String?>.value()
+              : read(workspaceId, kind, key),
+        );
   }
 
   /// Reads the current payload for `(workspaceId, kind, key)`, or `null`.
@@ -66,11 +78,12 @@ class CacheDao extends DatabaseAccessor<WorkspaceDatabase>
     String payload,
   ) async {
     await into(cachesTable).insertOnConflictUpdate(
-      CachesTableCompanion(
-        workspaceId: Value(workspaceId),
-        kind: Value(kind),
-        key: Value(key),
-        payload: Value(payload),
+      CachesTableCompanion.insert(
+        workspaceId: workspaceId,
+        kind: kind,
+        key: key,
+        payload: payload,
+        revision: _nextRevision(),
         updatedAt: Value(DateTime.now()),
       ),
     );

@@ -2,7 +2,7 @@
 title: Az ügynökindítás életciklusa
 description: Mi történik egy üzenet megérkezésétől egy futtatási napló lezárásáig — a prompt összeállítása, a worktree-k, az identitás, mi korlátoz egy futtatást, és hogyan rögzítjük annak kimenetelét őszintén.
 slug: hu-HU/kezikonyv/fogalmak/ugynokinditas-eletciklusa
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Mi az indítás
@@ -44,7 +44,7 @@ A prompt rétegekben épül fel, mindegyik egy címkézett szakasz:
 - **Ébresztési kontextus** és **említési kontextus**: ki hívta az ügynököt, és milyen névsor veszi körül.
 - **Módblokk** — a mód képességprofiljából _és annak materializált eszközlistájából_ generálódik, így egy prompt soha nem nevezhet meg olyan eszközt, amellyel a futtatás valójában nem rendelkezik.
 - **Memóriakontextus** — a feladathoz előkeresett tények.
-- **Beszélgetési kontextus** — a tér közelmúltbeli előzményei, szó szerinti ablakként 50 000 karakterre korlátozva, függetlenül az ügynök beállított kontextusméretétől. A régebbi előzmények nem csonkulnak le: az ügynök igény szerint előkeresi őket a `get_messages` segítségével, és a szemantikailag releváns régebbi üzenetek továbbra is előkerülnek.
+- **Beszélgetési kontextus** — a futtatás saját beszélgetésének közelmúltbeli előzményei, soha nem ugyanazon tér más beszélgetéseié, szó szerinti ablakként 50 000 karakterre korlátozva, függetlenül az ügynök beállított kontextusméretétől. A régebbi előzmények nem csonkulnak le: az ügynök igény szerint előkeresi őket a `get_messages` segítségével, és a szemantikailag releváns régebbi üzenetek továbbra is előkerülnek.
 
 :::note[Slash-parancsok a nyers felhasználói szövegből kerülnek feldolgozásra]
 A rétegzett prompt egy kontextusblokkal kezdődik, ezért nem perjellel indul. A parancsok a felhasználó üzenetéből szó szerint kerülnek feldolgozásra, majd kivágódnak a rétegzett prompt végéből, így minden kontextusréteg megmarad.

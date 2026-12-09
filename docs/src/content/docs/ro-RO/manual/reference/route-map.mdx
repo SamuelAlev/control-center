@@ -2,7 +2,7 @@
 title: Hartă de rute
 description: Fiecare rută pe care o înregistrează Control Center, cu ecranul și parametrii ei de interogare.
 slug: ro-RO/manual/referinta/harta-de-rute
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Shell-ul aplicației
@@ -81,8 +81,8 @@ Căile de setări sunt grupate pe **domenii de aplicare** — `you/`, `workspace
 | `/settings/you/commits`       | Cine este creditat la commit-urile din munca pe care o pornești și cheia ta de semnare a commit-urilor |
 | `/settings/you/desktop`       | Doar aplicația desktop: pictograma din tavă, închiderea ferestrei și deschiderea la pornirea sistemului |
 | `/settings/you/devices`       | Telefoane asociate și control remote                                       |
-| `/settings/you/newsfeed`      | Gestionarea fluxului: surse, reîmprospătare, stare de citire               |
-| `/settings/you/links`         | Unde se deschid linkurile din afara Control Center                          |
+| `/settings/you/general`       | Două secțiuni, fiecare sub propriul titlu. `?section=newsfeed`: fluxuri, cum se deschid articolele, blocarea conținutului. `?section=links`: unde se deschid linkurile din afara Control Center |
+| `/settings/you/labs`          | Funcționalități pe care le poți încerca înainte să fie finalizate. Goală când versiunea nu are niciuna |
 
 ### Spațiu de lucru
 
@@ -116,13 +116,15 @@ Căile de setări sunt grupate pe **domenii de aplicare** — `you/`, `workspace
 | `/settings/server/voice`       | Modele vocale și de întâlniri (ASR, diarizare)                                        |
 | `/settings/server/rigs`        | Stații: ce poate porni această gazdă, imagini de bază, imagini personalizate, mașini în rulare |
 | `/settings/server/sandbox`     | Acordări de execuție în sandbox: programe pe care agenții le pot rula din copia lor de lucru a repo-urilor tale |
-| `/settings/server/diagnostics` | Diagnosticări și confidențialitate: sandbox, embedding, jurnalizare, raportarea crash-urilor |
 | `/settings/server/people`      | Persoanele de pe acest server și dacă fiecare adresă este confirmată (doar proprietarul serverului)       |
 | `/settings/server/audit`       | Jurnalul de audit: al serverului și al spațiilor de lucru pe care le administrezi                            |
-| `/settings/server/backup`      | Backup și restaurare: snapshot-uri de instalare, export per spațiu de lucru, import și ștergere |
-| `/settings/server/about`       | Despre și actualizări                                                                 |
+| `/settings/server/maintenance` | Trei secțiuni, fiecare sub propriul titlu. `?section=diagnostics`: sandboxing, embedding, jurnalizare, raportarea erorilor. `?section=backup`: snapshot-uri de instalare, export pe spațiu de lucru, import și ștergere. `?section=about`: build-ul și actualizările lui |
 
-`kSettingsNav` din `lib/features/settings/settings_nav.dart` este singura sursă de adevăr pentru această listă. `settings_nav_test.dart` fixează id-uri unice, rute unice, ordinea aplatizată J/K și cele trei domenii de aplicare. Nu parcurge fiecare `GoRoute` înregistrat.
+O pagină care are mai multe secțiuni se deschide la una dintre ele cu `?section=<id>`; fără el, pagina se deschide la început. Paleta de comenzi listează fiecare secțiune după numele ei, așa că **Backup și restaurare** sau **Flux de știri** tot îți găsesc locul.
+
+Câmpul de căutare din partea de sus a barei laterale a setărilor (apasă `/`) găsește o pagină după nume, după una dintre secțiunile ei sau după un card ori un rând din ea: scriind numele unui model vocal, apare **Modele vocale și de întâlniri**.
+
+`kSettingsNav` din `lib/features/settings/settings_nav.dart` este singura sursă de adevăr pentru această listă, inclusiv pentru secțiunile fiecărei pagini. `settings_nav_test.dart` fixează id-uri unice, rute unice, ordinea aplatizată J/K, cele trei domenii și legăturile către secțiuni. Nu parcurge fiecare `GoRoute` înregistrat.
 
 ## Configurarea rutelor
 

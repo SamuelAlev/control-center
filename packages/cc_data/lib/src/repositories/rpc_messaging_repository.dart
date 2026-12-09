@@ -652,10 +652,15 @@ class RpcMessagingRepository
   ) => throw UnsupportedError('updateMessageEmbedding is host-side only');
 
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) =>
+      throw UnsupportedError('getConversationEmbeddings is host-side only');
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) => throw UnsupportedError('getMessagesWithEmbedding is host-side only');
+    List<String> ids,
+  ) => throw UnsupportedError('getMessagesByIds is host-side only');
 }
 
 // Enum name→value lookups, built ONCE.

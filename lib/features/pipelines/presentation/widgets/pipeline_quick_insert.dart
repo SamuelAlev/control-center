@@ -2,94 +2,10 @@ import 'package:cc_domain/features/pipelines/domain/services/node_type_library.d
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/node_type_visuals.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
 // RTL carve-out: DAG canvases stay LTR; popovers open past the output port
 // on the tile's trailing (physical-right) edge.
-
-/// "+" just past a tile's output port. Opens a searchable type picker
-/// (n8n-style insert-after) and reports the pick via [onInsert].
-class PipelineQuickInsert extends StatefulWidget {
-  /// Creates a [PipelineQuickInsert].
-  const PipelineQuickInsert({
-    super.key,
-    required this.library,
-    required this.onInsert,
-  });
-
-  /// Palette to search.
-  final NodeTypeLibrary library;
-
-  /// Called with the chosen type; the popover is already closed.
-  final void Function(NodeType type) onInsert;
-
-  @override
-  State<PipelineQuickInsert> createState() => _PipelineQuickInsertState();
-}
-
-class _PipelineQuickInsertState extends State<PipelineQuickInsert> {
-  final _overlay = CcOverlayController();
-
-  @override
-  void dispose() {
-    _overlay.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    // The "+" lives inside InteractiveViewer, whose ScaleGestureRecognizer
-    // wins the arena over a child tap, so the pointer toggles on pointer-down.
-    // IgnorePointer keeps the button from toggling twice on one click; it
-    // does not block focus, so Enter on the button is the keyboard path.
-    // IgnorePointer also blocks semantics actions, so the screen-reader
-    // button is the Semantics node around it, with the same toggle.
-    return CcPopover(
-      controller: _overlay,
-      toggleOnTargetTap: false,
-      targetAnchor: Alignment.centerRight,
-      followerAnchor: Alignment.centerLeft,
-      offset: const Offset(8, 0),
-      target: CcTooltip(
-        message: l10n.pipelineAddStep,
-        child: Semantics(
-          container: true,
-          button: true,
-          label: l10n.pipelineAddStep,
-          onTap: _overlay.toggle,
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: (_) => _overlay.toggle(),
-            child: ExcludeSemantics(
-              child: IgnorePointer(
-                // No tooltip of its own: the one above already shows on focus.
-                child: CcIconButton(
-                  icon: AppIcons.plus,
-                  size: CcButtonSize.sm,
-                  semanticLabel: l10n.pipelineAddStep,
-                  onPressed: _overlay.toggle,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-      overlayBuilder: (context, _) => SizedBox(
-        width: 280,
-        height: 320,
-        child: PipelineNodeTypePicker(
-          library: widget.library,
-          onPick: (type) {
-            _overlay.hide();
-            widget.onInsert(type);
-          },
-        ),
-      ),
-    );
-  }
-}
 
 /// Searchable, category-grouped list of [NodeType]s. Shared layout with the
 /// sidebar so a type cannot hide in the picker that the palette still shows.
@@ -365,9 +281,11 @@ class _PipelineTriggerGhostPickerState extends State<PipelineTriggerGhostPicker>
       targetAnchor: Alignment.centerRight,
       followerAnchor: Alignment.centerLeft,
       offset: const Offset(8, 0),
-      // Toggled on pointer-down for the reason [PipelineQuickInsert] gives;
-      // the tappable under IgnorePointer is the keyboard path, and the
-      // Semantics node the screen-reader one.
+      // Toggled on pointer-down: the target lives inside InteractiveViewer,
+      // whose ScaleGestureRecognizer wins the arena over a child tap.
+      // IgnorePointer keeps the button from toggling twice on one click; the
+      // tappable under it is the keyboard path, and the Semantics node the
+      // screen-reader one (IgnorePointer also blocks semantics actions).
       target: Semantics(
         container: true,
         button: true,

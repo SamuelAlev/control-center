@@ -1,6 +1,5 @@
 import 'package:cc_markdown/cc_markdown.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
-import 'package:cc_remote/media_proxy.dart';
 import 'package:cc_remote/providers.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/services.dart';
@@ -19,17 +18,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// There is deliberately no syntax highlighting: the highlighter is a grammar
 /// registry the desktop ships and the phone should not download to colour a
 /// four-line snippet inside a PR body.
-class PhoneMarkdown extends ConsumerWidget {
+class PhoneMarkdown extends StatelessWidget {
   /// Creates a [PhoneMarkdown] rendering [data].
   const PhoneMarkdown({
     super.key,
     required this.data,
     this.fontSize = 14,
     this.onTaskCheckboxChanged,
-  });
+  }) : streaming = false;
+
+  /// Renders [data] while it is still growing (a live agent answer): each
+  /// delta re-parses only the open tail instead of the whole document, and
+  /// no intermediate text enters the shared parse cache. Rebuild with the
+  /// default constructor once the text is final.
+  const PhoneMarkdown.streaming({super.key, required this.data})
+    : fontSize = 14,
+      onTaskCheckboxChanged = null,
+      streaming = true;
 
   /// The markdown source.
   final String data;
+
+  /// Whether [data] is a live, still-growing stream.
+  final bool streaming;
 
   /// Base body size; headings scale off it.
   final double fontSize;
@@ -38,21 +49,32 @@ class PhoneMarkdown extends ConsumerWidget {
   final void Function(int index, bool checked)? onTaskCheckboxChanged;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
     if (data.trim().isEmpty) {
       return const SizedBox.shrink();
     }
-    final endpoint = ref.watch(mediaEndpointProvider).value;
+    final style = phoneMarkdownStyle(t, fontSize);
+    if (streaming) {
+      return CcStreamingMarkdown.value(
+        data: data,
+        style: style,
+        imageBuilder: _phoneMarkdownImage,
+      );
+    }
     return CcMarkdown(
       data: data,
-      style: phoneMarkdownStyle(t, fontSize),
+      style: style,
       onTaskCheckboxChanged: onTaskCheckboxChanged,
-      imageBuilder: (url, alt, title) =>
-          _PhoneMarkdownImage(url: url, alt: alt, endpoint: endpoint),
+      imageBuilder: _phoneMarkdownImage,
     );
   }
 }
+
+/// One stable builder, so the markdown block memo survives rebuilds; the
+/// image resolves the media endpoint itself.
+Widget _phoneMarkdownImage(String url, String? alt, String? title) =>
+    _PhoneMarkdownImage(url: url, alt: alt);
 
 /// Approval commands reuse phone markdown's code-block styling, but render
 /// verbatim source: a script may contain fence delimiters or trailing newlines.
@@ -125,19 +147,14 @@ class PhoneApprovalCodeBlock extends StatelessWidget {
 /// A screenshot in a PR body is the case that makes this worth having at all —
 /// at phone-column width it is unreadable, and the phone has no second window
 /// to open it in.
-class _PhoneMarkdownImage extends StatelessWidget {
-  const _PhoneMarkdownImage({
-    required this.url,
-    required this.alt,
-    required this.endpoint,
-  });
+class _PhoneMarkdownImage extends ConsumerWidget {
+  const _PhoneMarkdownImage({required this.url, required this.alt});
 
   final String url;
   final String? alt;
-  final RemoteMediaEndpoint? endpoint;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     final labels = CcImageViewerLabels(
@@ -147,7 +164,7 @@ class _PhoneMarkdownImage extends StatelessWidget {
       resetZoom: l10n.resetZoom,
       close: l10n.close,
     );
-    final endpoint = this.endpoint;
+    final endpoint = ref.watch(mediaEndpointProvider).value;
     // A broker-relayed session has no HTTP origin, so there is no proxy to
     // fetch through and the phone must not dial the upstream itself. The alt
     // text is the honest degradation — the same one the avatars take.

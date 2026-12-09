@@ -105,11 +105,11 @@ class DaoReviewCohortRepository implements ReviewCohortRepository {
         .whereType<String>()
         .toList(),
     layers: (jsonDecode(row.layersJson) as List)
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => CohortLayer.fromJson(m.cast<String, dynamic>()))
         .toList(),
     diagrams: (jsonDecode(row.diagramsJson) as List)
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => ReviewDiagram.fromJson(m.cast<String, dynamic>()))
         .toList(),
     insights: _decodeInsights(row.insightsJson),
@@ -210,7 +210,7 @@ class DaoApiContractDiffRepository implements ApiContractDiffRepository {
         prExternalId: row.prExternalId,
         specPath: row.specPath,
         changes: (jsonDecode(row.changesJson) as List)
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ApiContractChange.fromJson(m.cast<String, dynamic>()))
             .toList(),
         headSha: row.headSha,
@@ -285,7 +285,7 @@ class DaoVisualDiffRepository implements VisualDiffRepository {
         componentTitle: row.componentTitle,
         status: VisualDiffStatus.fromName(row.status),
         variants: (jsonDecode(row.variantsJson) as List)
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => VisualDiffVariant.fromJson(m.cast<String, dynamic>()))
             .toList(),
         headSha: row.headSha,
@@ -602,53 +602,57 @@ class DaoReviewRunSnapshotRepository implements ReviewRunSnapshotRepository {
     ReviewNodeStatus status,
   ) async {
     final dao = _dao(workspaceId);
-    final rows = await dao.runSnapshotsForPr(workspaceId, prExternalId);
-    var rewritten = 0;
-    for (final row in rows) {
-      final fingerprints = _decodeFingerprints(row.fingerprintsJson);
-      if (!fingerprints.any((f) => f.messageId == nodeMessageId)) {
-        continue;
+    // One transaction: two decisions taken at once each read the snapshot
+    // the other wrote, instead of both writing over the same read.
+    return dao.transaction(() async {
+      final rows = await dao.runSnapshotsForPr(workspaceId, prExternalId);
+      var rewritten = 0;
+      for (final row in rows) {
+        final fingerprints = _decodeFingerprints(row.fingerprintsJson);
+        if (!fingerprints.any((f) => f.messageId == nodeMessageId)) {
+          continue;
+        }
+        final updated = [
+          for (final f in fingerprints)
+            if (f.messageId != nodeMessageId)
+              f
+            else
+              FindingFingerprint(
+                fingerprint: f.fingerprint,
+                messageId: f.messageId,
+                title: f.title,
+                filePath: f.filePath,
+                kind: f.kind,
+                priority: f.priority,
+                status: status,
+                provenance: f.provenance,
+                ruleId: f.ruleId,
+              ),
+        ];
+        // Recomputed from the fingerprints rather than nudged by one, so a
+        // second press on the same finding cannot drift the counters.
+        // `newCount` is a property of the pass, not of anyone's later decision.
+        final previous = _decodeStats(row.statsJson);
+        final next = ReviewRunStats(
+          findingsTotal: updated.length,
+          resolved: updated
+              .where((f) => f.status == ReviewNodeStatus.resolved)
+              .length,
+          dismissed: updated
+              .where((f) => f.status == ReviewNodeStatus.dismissed)
+              .length,
+          stillOpen: updated.where((f) => f.isOpen).length,
+          newCount: previous.newCount,
+        );
+        await dao.updateRunSnapshotOutcome(
+          row.id,
+          fingerprintsJson: jsonEncode([for (final f in updated) f.toJson()]),
+          statsJson: jsonEncode(next.toJson()),
+        );
+        rewritten++;
       }
-      final updated = [
-        for (final f in fingerprints)
-          if (f.messageId != nodeMessageId)
-            f
-          else
-            FindingFingerprint(
-              fingerprint: f.fingerprint,
-              messageId: f.messageId,
-              title: f.title,
-              filePath: f.filePath,
-              kind: f.kind,
-              priority: f.priority,
-              status: status,
-              provenance: f.provenance,
-              ruleId: f.ruleId,
-            ),
-      ];
-      // Recomputed from the fingerprints rather than nudged by one, so a
-      // second press on the same finding cannot drift the counters.
-      // `newCount` is a property of the pass, not of anyone's later decision.
-      final previous = _decodeStats(row.statsJson);
-      final next = ReviewRunStats(
-        findingsTotal: updated.length,
-        resolved: updated
-            .where((f) => f.status == ReviewNodeStatus.resolved)
-            .length,
-        dismissed: updated
-            .where((f) => f.status == ReviewNodeStatus.dismissed)
-            .length,
-        stillOpen: updated.where((f) => f.isOpen).length,
-        newCount: previous.newCount,
-      );
-      await dao.updateRunSnapshotOutcome(
-        row.id,
-        fingerprintsJson: jsonEncode([for (final f in updated) f.toJson()]),
-        statsJson: jsonEncode(next.toJson()),
-      );
-      rewritten++;
-    }
-    return rewritten;
+      return rewritten;
+    });
   }
 
   ReviewRunStats _decodeStats(String raw) =>

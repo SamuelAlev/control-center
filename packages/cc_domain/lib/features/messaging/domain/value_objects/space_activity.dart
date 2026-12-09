@@ -12,6 +12,7 @@ class SpaceActivity {
   const SpaceActivity({
     required this.spaceId,
     this.lastMessageAt,
+    this.lastUserMessageAt,
     this.lastAgentMessageByConversation = const {},
     this.openQuestionCount = 0,
     this.conversationsNeedingInput = const {},
@@ -22,6 +23,10 @@ class SpaceActivity {
 
   /// When the newest (non-reverted) message landed, or null for empty.
   final DateTime? lastMessageAt;
+
+  /// When a person last wrote in the space, or null when nobody has: what
+  /// the sidebar's "last user message" order reads.
+  final DateTime? lastUserMessageAt;
 
   /// Position of the newest agent message in each listed (not archived)
   /// conversation. Empty when the space has no agent messages. A
@@ -60,6 +65,7 @@ class SpaceActivity {
   Map<String, dynamic> toJson() => {
     'space_id': spaceId,
     'last_message_at': ?lastMessageAt?.toIso8601String(),
+    'last_user_message_at': ?lastUserMessageAt?.toIso8601String(),
     'open_question_count': openQuestionCount,
     if (lastAgentMessageByConversation.isNotEmpty)
       'conversations': [
@@ -96,9 +102,12 @@ class SpaceActivity {
         json['last_message_at'] as String? ?? '',
       ),
       lastAgentMessageByConversation: conversations,
+      lastUserMessageAt: DateTime.tryParse(
+        json['last_user_message_at'] as String? ?? '',
+      ),
       openQuestionCount: (json['open_question_count'] as num?)?.toInt() ?? 0,
       conversationsNeedingInput: {
-        if (json['needs_input_conversations'] case final List ids)
+        if (json['needs_input_conversations'] case final List<Object?> ids)
           for (final id in ids)
             if (id is String) id,
       },
@@ -111,6 +120,7 @@ class SpaceActivity {
       other is SpaceActivity &&
           spaceId == other.spaceId &&
           lastMessageAt == other.lastMessageAt &&
+          lastUserMessageAt == other.lastUserMessageAt &&
           openQuestionCount == other.openQuestionCount &&
           const SetEquality<String>().equals(
             conversationsNeedingInput,
@@ -125,6 +135,7 @@ class SpaceActivity {
   int get hashCode => Object.hash(
     spaceId,
     lastMessageAt,
+    lastUserMessageAt,
     openQuestionCount,
     const SetEquality<String>().hash(conversationsNeedingInput),
     const MapEquality<String, FeedPosition>().hash(

@@ -2,7 +2,7 @@
 title: Kód keresése a kódgráffal
 description: Indexeljen egy repót, és használja a kódgráf eszközeit szimbólumok megkereséséhez, valamint ahhoz, hogy lássa, mit törne el egy módosítás.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/kodkereses
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Ez az útmutató megmutatja, hogyan vigyen be egy repót a kódgráfba, majd hogyan használja arra a kérdésre válaszolva, amely egy refaktorálás előtt valójában foglalkoztatja: mitől függ ez?
@@ -98,7 +98,7 @@ Kérjen meg egy ügynököt a `code_impact` (vagy a `review_studio.blastRadius`)
 
 A szimbólumok és a tények íráskor kapnak beágyazást, méghozzá csak akkor, ha az eszközön futó beágyazási modell telepítve van. Addig a `mode: "semantic"` és a hibrid keresés szemantikus fele nem tud mihez illeszkedni, így a keresés gyakorlatilag kulcsszavas marad.
 
-Az indexelés előtt telepítse a modellt a **Beállítások → Szerver → Diagnosztika és adatvédelem → Szemantikus keresés** helyen. A szimbólumok akkor kapnak vektort, amikor a fájljuk bekerül az indexbe.
+Az indexelés előtt telepítse a modellt a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** helyen. A szimbólumok akkor kapnak vektort, amikor a fájljuk bekerül az indexbe.
 
 Vegye figyelembe azt is, hogy a szerverbineráris bármilyen újraépítése újra előkészíti a nyelvtan-dylibeket, és megváltoztatja az mtime-jüket, ami érvényteleníti az összes index-ellenőrzőpontot, és a következő futáskor minden checkout teljes újrabejárására kényszerít. Újraszámolja a hash-eket, a változatlan fájlokat azonban nem dolgozza fel újra.
 

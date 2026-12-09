@@ -2,7 +2,7 @@
 title: "Ciclo de vida del despacho de agentes"
 description: "Qué ocurre entre la llegada de un mensaje y el cierre de un registro de ejecución: el montaje del prompt, los worktrees, la identidad, qué delimita una ejecución y cómo se registra su resultado con honestidad."
 slug: es-ES/manual/conceptos/ciclo-de-vida-del-despacho
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Qué es un despacho
@@ -44,7 +44,7 @@ El prompt se construye por capas, y cada una es una sección etiquetada:
 - **Contexto de activación** y **contexto de mención**: quién convocó al agente y el conjunto de participantes que lo rodea.
 - **Bloque de modo**: se genera a partir del perfil de capacidades del modo _y de su lista de herramientas materializada_, así que un prompt nunca puede nombrar una herramienta que la ejecución no tenga realmente.
 - **Contexto de memoria**: hechos recuperados para la tarea.
-- **Contexto de conversación**: el historial reciente del espacio, limitado a una ventana literal de 50.000 caracteres, independientemente del tamaño de contexto configurado para el agente. El historial más antiguo no se descarta: el agente lo recupera a petición con `get_messages`, y los mensajes antiguos semánticamente relevantes siguen apareciendo.
+- **Contexto de conversación**: el historial reciente de la conversación propia de la ejecución, nunca otra conversación del mismo espacio, limitado a una ventana literal de 50.000 caracteres, independientemente del tamaño de contexto configurado para el agente. El historial más antiguo no se descarta: el agente lo recupera a petición con `get_messages`, y los mensajes antiguos semánticamente relevantes siguen apareciendo.
 
 :::note[Los comandos slash se analizan a partir del texto sin procesar del usuario]
 El prompt por capas comienza con un bloque de contexto, así que no empieza con una barra. Los comandos se analizan literalmente a partir del mensaje del usuario y después se recortan de la cola del prompt por capas para que todas las capas de contexto sobrevivan.

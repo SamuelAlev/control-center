@@ -2,7 +2,7 @@
 title: Connecter un Google Calendar
 description: Connectez Google Calendar à un espace de travail, gérez plusieurs comptes et reconnectez un compte lorsqu’une connexion expire.
 slug: fr-FR/manuel/guides/connecter-calendrier
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Ce guide explique comment connecter Google Calendar à un espace de travail. La
@@ -82,11 +82,13 @@ base de données de l’espace de travail. Les clients ne parlent jamais à Goog
 ils lisent ce que le serveur a écrit.
 
 Le balayage est incrémentiel. La première passe sur un calendrier récupère une
-fenêtre glissante (60 jours en arrière, 90 jours en avant) et capture le jeton de
+fenêtre glissante (90 jours en arrière, 90 jours en avant) et capture le jeton de
 synchronisation de Google ; les passes suivantes présentent ce jeton et ne
 reçoivent que ce qui a changé, ce qui rend une cadence de deux minutes
 soutenable. La fenêtre est réancrée par une synchronisation complète toutes les
 24 heures et chaque fois que Google invalide le jeton.
+
+Seule cette fenêtre est conservée. Une fois par jour, le serveur supprime les événements qui se trouvent en dehors, sauf un événement auquel une réunion enregistrée est liée. Lorsque vous ouvrez un mois en dehors de la fenêtre, le serveur le récupère auprès de Google pour vos propres comptes ; les mois antérieurs et ultérieurs restent donc affichés, ils mettent simplement un moment à apparaître.
 
 Les identifiants résident côté serveur dans `secrets.json`, sous le répertoire
 de données du serveur, écrits en accès propriétaire uniquement (`0600`) — ni dans

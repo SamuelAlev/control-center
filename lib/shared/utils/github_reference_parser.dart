@@ -133,22 +133,31 @@ final _commitUrlPattern = RegExp(
 ///
 /// Returns `null` when the URL does not match a known GitHub pattern.
 GitHubReference? parseGitHubUrl(String url) {
+  // `tryParse`, not `parse`: the pattern takes any run of digits, and a
+  // number past the int range (a body anyone can write) is no reference at
+  // all rather than a FormatException thrown from a markdown build.
   final prMatch = _prUrlPattern.firstMatch(url);
   if (prMatch != null) {
-    return GitHubPrReference(
-      owner: prMatch.group(1)!,
-      repo: prMatch.group(2)!,
-      number: int.parse(prMatch.group(3)!),
-    );
+    final number = int.tryParse(prMatch.group(3)!);
+    return number == null
+        ? null
+        : GitHubPrReference(
+            owner: prMatch.group(1)!,
+            repo: prMatch.group(2)!,
+            number: number,
+          );
   }
 
   final issueMatch = _issueUrlPattern.firstMatch(url);
   if (issueMatch != null) {
-    return GitHubIssueReference(
-      owner: issueMatch.group(1)!,
-      repo: issueMatch.group(2)!,
-      number: int.parse(issueMatch.group(3)!),
-    );
+    final number = int.tryParse(issueMatch.group(3)!);
+    return number == null
+        ? null
+        : GitHubIssueReference(
+            owner: issueMatch.group(1)!,
+            repo: issueMatch.group(2)!,
+            number: number,
+          );
   }
 
   final commitMatch = _commitUrlPattern.firstMatch(url);
@@ -183,13 +192,14 @@ final _appPrPattern = RegExp(
 /// Returns `null` when the URL does not match a known shape.
 GitHubReference? parseGitHubAppScheme(String url) {
   final match = _appPrPattern.firstMatch(url);
-  if (match == null) {
+  final number = match == null ? null : int.tryParse(match.group(3)!);
+  if (match == null || number == null) {
     return null;
   }
   return GitHubPrReference(
     owner: match.group(1)!,
     repo: match.group(2)!,
-    number: int.parse(match.group(3)!),
+    number: number,
   );
 }
 

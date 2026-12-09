@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "اربط حساب Google لمزامنة الأحداث في مساحة العمل هذه. هذه التقاويم لك هنا.",
   "calendarSyncNow": "المزامنة الآن",
   "calendarNoWorkspace": "اختر مساحة عمل لعرض تقويمها",
-  "calendarConnectError": "تعذّر ربط تقويم Google",
   "notificationMeetingStartsSoon": "اجتماع يبدأ قريبًا",
   "notifyMeetingStartsSoon": "عندما يوشك اجتماع في التقويم على البدء",
   "notificationCalendarAuthExpiredTitle": "انقطع اتصال التقويم",
@@ -747,7 +746,6 @@
   },
   "summary": "الملخص",
   "kbMove": "تنقّل",
-  "kbTabs": "علامات التبويب",
   "kbSearch": "بحث",
   "kbViewed": "مشاهدة",
   "kbCollapse": "طي",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "الصفحة السابقة",
   "activityNextPage": "الصفحة التالية",
   "activityNetworkLocal": "المضيف المحلي",
-  "activityClearFilter": "مسح عامل التصفية",
   "activityFilterIp": "IP ⁨{ip}⁩",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "إضافة مساحة عمل…",
   "added": "تمت الإضافة",
   "addingEllipsis": "جارٍ الإضافة…",
-  "advancedLabel": "متقدم",
   "agent": "الوكيل",
   "conversationCount": "{count, plural, zero{{count} محادثات} one{{count} محادثة} two{{count} محادثتان} few{{count} محادثات} many{{count} محادثة} other{{count} محادثة}}",
   "agentCount": "{count, plural, zero{{count} وكلاء} one{{count} وكيل} two{{count} وكيلان} few{{count} وكلاء} many{{count} وكيلًا} other{{count} وكيل}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "إدخال الصوت",
   "audioOutput": "إخراج الصوت",
   "authenticationToken": "رمز وصول المصادقة",
-  "authoredByLabel": "بواسطة: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "تلقائي (موصى به)",
   "available": "متاح",
-  "awaitingYourReview": "بانتظار مراجعتك",
   "back": "رجوع",
   "backLabel": "رجوع",
   "backend": "الخلفية",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "أنشئ مساحة عمل أو حدد واحدة قبل إضافة المستودعات.",
   "createPullRequest": "إنشاء طلب سحب",
   "createdByMe": "من إنشائي",
-  "createdLabel": "تاريخ الإنشاء: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "المشاركون الحاليون",
   "customSystemPrompt": "موجّه نظام مخصص لهذا الوكيل...",
   "daysAgo": "{count, plural, zero{قبل {count} يوم} one{قبل يوم واحد} two{قبل يومين} few{قبل {count} أيام} many{قبل {count} يومًا} other{قبل {count} يوم}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "فشل",
-  "failedToDispatch": "فشل الإرسال: ⁨{error}⁩",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "فشل التحميل",
   "failedToLoadAgents": "فشل تحميل الوكلاء: ⁨{error}⁩",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "محايد",
   "newCommitsPushed": "تم دفع إيداعات جديدة — انقر لإعادة تحميل الفرق",
-  "newFact": "حقيقة جديدة",
-  "newPolicy": "سياسة جديدة",
   "newsfeed": "موجز الأخبار",
   "newsfeedLabel": "موجز الأخبار",
   "newsfeedSettingsDescription": "إدارة الموجزات المشترك فيها وتفضيلات القراءة.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "طلب تغييرات",
   "requested": "مطلوب",
   "requestedChanges": "طُلبت تغييرات",
-  "requiredRoleLabel": "الدور المطلوب: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "الدور المطلوب (اختياري)",
   "requirements": "المتطلبات",
   "reset": "إعادة التعيين",
@@ -2782,15 +2739,6 @@
   "send": "إرسال",
   "sendFirstMessage": "أرسل الرسالة الأولى",
   "sendMessage": "إرسال رسالة",
-  "sentFindingsToAgent": "تم إرسال {count} من النتائج إلى الوكيل.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "عيّن مالك GitHub واسم المستودع لـ ⁨{name}⁩. يُستخدم هذا لحل مراجع PR والمشكلات مثل #123 في محتوى Markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "اللغة",
   "settingsLanguageDescription": "اختر لغة التطبيق.",
   "showNativeNotifications": "عرض إشعارات النظام للأحداث.",
-  "showSuperseded": "عرض المستبدَلة",
   "signedIn": "تم تسجيل الدخول.",
   "signedInAs": "تم تسجيل الدخول باسم ⁨{username}⁩.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "الحقائق المصدرية:",
   "splitDiff": "فرق مقسّم (جنبًا إلى جنب)",
   "startLabel": "بدء",
   "startOnAppLaunch": "البدء عند تشغيل التطبيق",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "تذكرة",
   "titleLabel": "العنوان",
   "todayLabel": "اليوم",
-  "toggleTheme": "تبديل السمة",
   "topic": "الموضوع",
   "topicHint": "مثل: حزمة التقنيات، نظام التصميم",
   "totalRuns": "إجمالي عمليات التشغيل",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "بدأت",
   "pipelineStepFinished": "انتهت",
   "pipelineStepDurationLabel": "المدة",
-  "pipelineStepViewConversation": "عرض المحادثة",
   "pipelineStepError": "الخطأ",
   "pipelineStepInput": "المدخل",
   "pipelineStepOutput": "المخرج",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "اسحب عقدة من المكتبة للبدء.",
   "pipelineWhenThisHappens": "عندما يحدث هذا",
   "pipelineDoThis": "نفّذ هذا",
-  "pipelineAddStep": "إضافة خطوة",
   "pipelineTidyUp": "ترتيب التخطيط",
   "pipelineEditorHint": "اسحب الخطوات للترتيب · اسحب مقبضًا للربط",
   "pipelineRemoveConnection": "إزالة الاتصال",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "مطفأ",
   "pipelineInputTypeRepo": "مستودع",
   "pipelineRunNoRepos": "لا مستودعات في مساحة العمل هذه بعد.",
-  "ticketingApiKey": "مفتاح API للتذاكر",
   "ticketingProvider": "مزوّد التذاكر",
   "connectGitHubAndTicketing": "اربط مستضيف كود ليتمكن Control Center من قراءة طلبات السحب والمشكلات والمراجعات الخاصة بك. اربط مزوّد تذاكر إن شئت. بيانات الاعتماد يحتفظ بها خادمك، لا هذا الجهاز أبدًا.",
   "triggerEventTicketAssigned": "إسناد تذكرة",
@@ -3830,7 +3772,6 @@
   "assignTo": "إسناد إلى…",
   "sectionMembers": "الأعضاء",
   "sectionAgents": "الوكلاء",
-  "sidebarGroupWorkspace": "مساحة العمل",
   "notificationsTitle": "الإشعارات",
   "notificationsTooltip": "الإشعارات",
   "notificationsEmpty": "اطلعت على كل شيء",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "فشل",
   "goalRunStatusCancelled": "ملغى",
   "goalRunStatusBudgetExhausted": "استُنفدت الميزانية",
-  "goalRunProgress": "التشغيل {run} من {max} · {cost} من {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "التشغيل {run} · {cost} من {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "الموعد النهائي {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "إيقاف الهدف مؤقتًا",
   "goalRunResume": "استئناف الهدف",
   "goalRunResumeRaise": "استئناف · رفع الحد الأقصى إلى {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "تبديل الشريط الجانبي",
   "ideNewTab": "فتح محرر",
   "ideNewTabMenu": "علامة تبويب جديدة",
-  "ideReviewCode": "مراجعة الكود",
   "ideReviewCodeInRepo": "مراجعة الكود (⁨{repo}⁩)",
   "ideRevertConfirmTitle": "إرجاع التغييرات",
   "ideRevertUntracked": "لا يمكن إرجاع الملفات غير المتتبعة",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "حذف المجلد والمساحات",
   "keepSpacesInFolder": "وإلا فستبقى المساحات خارج أي مجلد.",
   "noSpaceFoldersYet": "لا توجد مجلدات بعد",
+  "spaceFolderPin": "تثبيت المجلد",
+  "spaceFolderUnpin": "إلغاء تثبيت المجلد",
+  "spaceFolderCustomize": "تخصيص…",
+  "spaceFolderCustomizeTitle": "تخصيص المجلد",
+  "spaceFolderIconKindIcon": "أيقونة",
+  "spaceFolderIconKindEmoji": "إيموجي",
+  "spaceFolderIconKindMonogram": "مونوغرام",
+  "spaceFolderEmojiHint": "اكتب إيموجي أو الصقه",
+  "spaceFolderMonogramHint": "من حرف إلى ثلاثة أحرف",
+  "spaceFolderRemoveIcon": "إزالة الأيقونة",
+  "spaceFolderNoIconsMatch": "لا توجد أيقونات مطابقة",
+  "spaceFolderColor": "اللون",
+  "spaceFolderColorNeutral": "افتراضي",
+  "spaceFolderColorRed": "أحمر",
+  "spaceFolderColorOrange": "برتقالي",
+  "spaceFolderColorAmber": "كهرماني",
+  "spaceFolderColorGreen": "أخضر",
+  "spaceFolderColorTeal": "أزرق مخضر",
+  "spaceFolderColorBlue": "أزرق",
+  "spaceFolderColorPurple": "بنفسجي",
+  "spaceFolderColorPink": "وردي",
+  "spaceFolderPinnedTooltip": "مثبّت",
+  "spaceFolderSharedTooltip": "مشترك",
+  "spaceFolderShareTitle": "مشاركة «{name}»",
+  "spaceFolderShareSubtitle": "خاص حتى تشاركه. يمكن للأشخاص الذين تشاركه معهم فتح المساحات الموجودة داخله، بقدر ما يسمح به وصولهم إلى المستودعات.",
+  "spaceFolderShareWorkspaceDesc": "يرى كل فرد في مساحة العمل هذا المجلد",
+  "spaceFolderShareAddPerson": "إضافة شخص",
+  "spaceFolderShareRole": "الدور",
+  "sidebarMoveUp": "نقل للأعلى",
+  "sidebarMoveDown": "نقل للأسفل",
+  "spaceSortTooltip": "ترتيب المساحات",
+  "spaceSortSection": "ترتيب حسب",
+  "spaceSortLastUserMessage": "آخر رسالة من مستخدم",
+  "spaceSortCreatedAt": "تاريخ الإنشاء",
+  "spaceSortManual": "يدويًا",
+  "spaceFolderDenied": "لا يمكنك تغيير هذا المجلد.",
+  "spaceFolderLocked": "لا يمكن إخراجها إلا لمن يستطيع تعديل هذا المجلد أو مشاركة المساحة.",
+  "spaceFolderNeedsShare": "نقل هذه المساحة سيغيّر من يمكنه قراءتها. لا يستطيع ذلك إلا من يمكنه مشاركة المساحة.",
+  "spaceFolderActionFailed": "تعذّر تحديث المجلد.",
   "ideSourceControl": "إدارة المصادر",
   "stagedChanges": "التغييرات المُدرجة",
   "changes": "التغييرات",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "لم يتصل مطلقًا",
   "deviceAwaitingApproval": "بانتظار الموافقة",
   "profileSectionLabel": "الملف الشخصي",
-  "profileSectionDescription": "كيف تظهر للفريق وفي مؤلفية إيداعات git في مساحة العمل هذه. الحقول الفارغة ترث اسم حسابك وبريدك.",
   "displayNameLabel": "الاسم المعروض",
   "emailLabel": "البريد الإلكتروني",
   "gitAuthorNameLabel": "اسم المؤلف في Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "فشل الإيداع",
   "moreCommitActions": "مزيد من إجراءات الإيداع",
   "sourceControl": "إدارة المصادر",
-  "fixFindingTitle": "إصلاح: ⁨{location}⁩",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "فتح في المحرر",
   "regexTesterTitle": "اختبار التعبير النمطي",
   "regexTesterHint": "اكتب عيّنة",
@@ -6111,7 +6039,6 @@
   "pushFailed": "فشل الدفع",
   "reviewFindings": "النتائج",
   "treeLabel": "الشجرة",
-  "toggleFileTree": "إظهار شجرة الملفات أو إخفاؤها",
   "diffViewSettings": "إعدادات عرض الفروق",
   "splitViewLabel": "مقسّم",
   "unifiedViewLabel": "موحّد",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "⁨Basic information → App-level tokens⁩، مع نطاق ⁨connections:write⁩.",
   "chatStepInstallHint": "من ⁨Install app⁩ انسخ رمز وصول OAuth الخاص بمستخدم البوت.",
-  "aboutTitle": "حول",
   "aboutAppVersion": "إصدار التطبيق",
   "aboutServerVersion": "الخادم المتصل",
   "aboutRpcCatalog": "كتالوج RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "تعذّر الوصول إلى ذلك الخادم لتسجيل الدخول الموحّد",
   "ssoOpensBrowser": "يفتح متصفحك لإكمال تسجيل الدخول",
   "ssoWaitingForBrowser": "في انتظار متصفحك لإكمال تسجيل الدخول…",
   "ssoBrowserOpenFailed": "تعذّر فتح متصفحك لتسجيل الدخول الموحّد",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "إصلاح {count} من النتائج",
+  "reviewArtifactFixAll": "إرسال {count} من النتائج إلى الوكيل",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "إصلاح {count} من النتائج المحددة",
+  "reviewArtifactFixSelected": "إرسال {count} من النتائج المحددة إلى الوكيل",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "اختر الوكلاء",
-  "agentCountPlural": "{count, plural, zero{لا وكلاء} one{وكيل واحد} two{وكيلان} few{{count} وكلاء} many{{count} وكيلًا} other{{count} وكيل}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "محادثة جديدة",
   "untitledConversation": "محادثة بلا عنوان",
   "conversationTitleOptionalHint": "اختياري — اتركه فارغًا وسيسميه نموذج العناوين تلقائيًا",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "تسجيل الدخول عبر {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "اسم المجموعة من موفّرك",
   "ssoRoleMapAdd": "إضافة تعيين",
   "ssoRoleMapEmpty": "لا توجد تعيينات — يحصل الجميع على الدور الافتراضي.",
-  "ssoAdvancedSummary": "انحراف الساعة، تسجيل الدخول المبدوء من IdP، سياسة التوقيع",
   "ssoClockSkewShortLabel": "انحراف الساعة",
   "ssoClockSkewDescription": "ثوانٍ من التسامح في الطوابع الزمنية للتأكيدات. القيمة 90 تناسب معظم الموفّرين.",
   "ssoScimGenerate": "إنشاء رمز وصول",
@@ -8052,7 +7958,6 @@
   "renameSpace": "إعادة تسمية المساحة",
   "renameConversation": "إعادة تسمية المحادثة",
   "spaceActions": "إجراءات المساحة",
-  "conversationActions": "إجراءات المحادثة",
   "editSpaceRepos": "تحرير المستودعات",
   "editSpaceReposTitle": "مستودعات المساحة",
   "editSpaceReposWarning": "إضافة مستودع تنشئ نسخة منه داخل هذه المساحة؛ وإزالته تحذف مجلده.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "إرسال حافظة هذا الجهاز إلى أي حاوية دون طلب إذن.",
   "rigClipboardAlwaysCopyTitle": "السماح دائمًا بالنسخ من الحاويات",
   "rigClipboardAlwaysCopyDescription": "وضع محتوى الحافظة من أي حاوية على هذا الجهاز دون طلب إذن.",
-  "imageDiffBefore": "قبل",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "بعد",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "جنباً إلى جنب",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "اسم الجزء",
   "stackPartNameHint": "مثال: ترحيل",
   "stackPublish": "انشر المكدس",
-  "stackCurrentPart": "الحالي",
   "stackSwitchDirty": "التزم بالتغييرات أو تجاهلها قبل تبديل الأجزاء",
   "stackCutFailed": "تعذر بدء الجزء التالي",
   "stackPublishFailed": "تعذر نشر المكدس",
   "stackPublished": "نُشر المكدس كمسودات",
-  "stackOpenPullRequest": "افتح طلب السحب",
   "stackSection": "المكدس",
   "mergeConflictsButton": "تعارضات",
   "mergeConflictsFileCount": "{count, plural, =1{ملف واحد يتعارض مع {base}} other{{count} ملفات تتعارض مع {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} تكرارات",
   "skillEvalCoverageComplete": "رُصدت جميع التجارب المخطط لها",
   "skillEvalCurrentHash": "تجزئة الحزمة الحالية: {hash}",
-  "skillEvalDisableUpdates": "تعطيل تقييمات التحديث",
-  "skillEvalEnableUpdates": "تفعيل تقييمات التحديث",
   "skillEvalExport": "نسخ JSON بعد حجب البيانات الحساسة",
   "skillEvalFailed": "فشل",
   "skillEvalForced": "التحميل الإجباري مقابل الغياب",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "متبقٍ {minutes} د",
   "demoUnavailableEnvironments": "تشغّل البيئات عمليات حقيقية على المضيف، لذا لا يتضمن العرض التجريبي أي بيئة.",
   "environmentChecksFailing": "بعض عمليات الفحص تفشل على الخادم",
-  "environmentCliEndpoints": "نقاط النهاية: {names}",
-  "environmentCliServices": "الخدمات: {names}",
   "environmentCopied": "تم النسخ",
   "environmentCopyCommand": "نسخ الأمر",
   "environmentCopyUrl": "نسخ عنوان URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "فتح Control Center",
   "trayMenuSettings": "الإعدادات…",
   "trayMenuQuit": "إنهاء Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "افتح Control Center لاختيار مساحة عمل.",
   "trayPanelOpenApp": "فتح Control Center",
   "trayPanelSettings": "إعدادات تطبيق سطح المكتب",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "الحد الجديد بالدولار",
   "raiseCapMustExceed": "أدخل أكثر من {cap}.",
   "raiseCapConfirm": "رفع الحد",
-  "goalsBackToList": "كل الأهداف",
   "goalPursuedBy": "يعمل عليه {agent}",
   "goalOpenConversation": "فتح المحادثة",
   "goalStarted": "بدأ {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "الإيقاظات المعلّقة",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "هذا الهدف غير موجود، أو هو في مساحة لا تستطيع فتحها.",
-  "goalsTitle": "الأهداف",
-  "goalsSubtitle": "عمل يواصله وكيل حتى تتحقق شروط المطلوب للإنجاز.",
-  "goalsEmpty": "لا توجد أهداف بعد",
-  "goalsEmptyHint": "ابدأ واحدًا بـ /goal في محادثة.",
-  "goalsGroupReview": "في انتظار المراجعة",
-  "goalsGroupOpen": "مفتوحة",
-  "goalsGroupEnded": "منتهية",
   "scheduleStatusActive": "نشطة",
   "scheduleStatusPaused": "متوقفة مؤقتًا",
   "scheduleStatusEnded": "منتهية",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{تشغيل واحد متبقٍ} two{تشغيلان متبقيان} few{{runs} تشغيلات متبقية} many{{runs} تشغيلًا متبقيًا} other{{runs} تشغيل متبقٍ}} في السلسلة، وتنتهي {time}",
   "scheduleFactCreated": "أُنشئت",
   "scheduleSectionHistory": "أحدث الإيقاظات والتشغيلات",
-  "scheduleNoRuns": "لا توجد تشغيلات بعد.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "في انتظار البدء",
   "scheduleRunRunning": "قيد التشغيل",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "في {zone}، وهي المنطقة الزمنية أعلاه.",
   "dispatchDigestHourRange": "من 0 إلى 23",
   "goalRecordCrumb": "هدف",
-  "improvementRecordCrumb": "اقتراح",
   "goalNodeNeedsAgent": "اختر الوكيل الذي يعمل على الهدف.",
   "goalNodeNeedsObjective": "اكتب الغاية.",
   "goalNodeContractInvalid": "في العقد حقل تجاوز حده؛ لن يُحفظ حتى يُصحَّح.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "مثبتة",
-  "documentsKindText": "نص",
-  "documentsKindCanvas": "لوحة رسم",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "مشاركة",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "مشاركة…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "عارض",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "تغيير مقترح",
   "reviewFilters": "عوامل التصفية",
   "reviewClearFilters": "مسح",
-  "reviewFindingReply": "رد"
+  "reviewFindingReply": "رد",
+  "settingsUserGeneral": "عام",
+  "settingsUserGeneralDescription": "خلاصة الأخبار والمكان الذي تُفتح فيه الروابط القادمة من خارج Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "ميزات يمكنك تجربتها قبل اكتمالها. يوضّح كل منها ما يحدث لعملك أثناء إيقافها.",
+  "settingsLabsEmptyTitle": "لا توجد ميزات للتجربة حاليا",
+  "settingsLabsEmptyDescription": "تظهر هنا الميزات التي ما زالت قيد الاختبار، ولكل منها مفتاح تشغيل خاص بها. كل ما في هذا الإصدار مفعّل للجميع بالفعل.",
+  "settingsLabsStageAlpha": "ألفا",
+  "settingsLabsStageBeta": "بيتا",
+  "settingsMaintenance": "الصيانة",
+  "settingsMaintenanceDescription": "التشخيصات والخصوصية والنسخ الاحتياطية والإصدار الذي يعمل عليه هذا الخادم.",
+  "settingsChangedCount": "{count} مُخصَّص",
+  "settingsRestoreDeviceDefaults": "استعادة الإعدادات الافتراضية للجهاز",
+  "settingsRestoreDeviceDefaultsTitle": "هل تريد استعادة الإعدادات الافتراضية للجهاز؟",
+  "settingsRestoreDeviceDefaultsConfirm": "استعادة الإعدادات الافتراضية",
+  "settingsRestoreDeviceDefaultsNothing": "جميع الإعدادات هنا على قيمها الافتراضية بالفعل.",
+  "settingsDiagnosticsRestoreMessage": "ستعود ميزة Sandboxing للعمل مع الواجهة الخلفية المختارة تلقائيا، وسيبقى الكمبيوتر مستيقظا أثناء عمل الوكلاء، وسيتوقف التسجيل. يبقى الإبلاغ عن الأعطال ومشاركة الفروق كما ضبطتهما. يتغير هذا الجهاز فقط.",
+  "desktopRestoreDefaultsMessage": "يعود رمز علبة النظام للظهور، ويبقى التطبيق يعمل عند إغلاق النافذة، ويفتح التشغيل عند تسجيل الدخول النافذة. لا يتغير خيار فتح التطبيق عند تسجيل الدخول. يتغير هذا الجهاز فقط.",
+  "settingsDesktopAppOnly": "متاح في تطبيق سطح المكتب فقط.",
+  "settingsAudioOutputNeedsLibmpv": "ثبّت libmpv على هذا الكمبيوتر وأعد تشغيل التطبيق لاختيار مكان تشغيل الصوت.",
+  "settingsUpdatesComeWithSite": "يشغّل المتصفح الإصدار الذي يقدّمه هذا الموقع، لذلك تصل التحديثات عند تحديث الموقع.",
+  "newsfeedContentBlockingDesktopOnly": "يعمل حظر المحتوى في القارئ المدمج في تطبيق سطح المكتب.",
+  "newsfeedFilterListsNeedBlocking": "فعّل حظر الإعلانات والمتتبعات لاستخدام قوائم التصفية.",
+  "newsfeedTrustedSitesNeedBlocking": "فعّل حظر الإعلانات والمتتبعات لاختيار المواقع الموثوقة.",
+  "notificationsOffSoundReason": "فعّل الإشعارات لاختيار الصوت.",
+  "notificationsOffScheduleReason": "فعّل الإشعارات لتحديد وقت وصولها.",
+  "notificationsOffEventsReason": "فعّل الإشعارات لاختيار الأحداث التي تُرسل إشعارا.",
+  "notificationsMutedReposOfTotal": "{muted} من {total} مكتومة",
+  "notificationsQuietHoursWindow": "ساعات",
+  "notificationsQuietHoursWindowHint": "وقت البداية والنهاية، بنظام 24 ساعة.",
+  "settingsMembersInviteAdminOnly": "لا يستطيع دعوة الأعضاء إلا مسؤول مساحة العمل.",
+  "accountPoolNeedsSecondAccount": "أضف حسابا ثانيا لإعداد التناوب.",
+  "settingsCountOfTotalOn": "{count} من {total} مفعّل",
+  "settingsSandboxBackendNeedsSandboxing": "فعّل Sandboxing لاختيار الواجهة الخلفية.",
+  "settingsPreviewSampleHeading": "طلب السحب جاهز للمراجعة",
+  "settingsPreviewSampleBody": "أنهى وكيلان تغييراتهما ونجحت جميع الفحوص.",
+  "settingsPreviewSampleCaption": "في انتظار مراجع واحد",
+  "settingsSearchHint": "البحث في الإعدادات",
+  "settingsSearchNoResults": "لا يوجد إعداد يطابق «{query}».",
+  "settingsSearchClear": "مسح البحث"
 }

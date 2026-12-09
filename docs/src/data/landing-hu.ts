@@ -360,7 +360,7 @@ export const hu: LandingCopy = {
     resources: "Források",
     source: "Forrás a GitHubon",
     compare: "Összehasonlítás",
-    changelog: "Változásnapló",
+    blog: "Blog",
     about: "Névjegy",
     contact: "Kapcsolat",
     privacy: "Adatvédelem",

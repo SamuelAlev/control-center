@@ -86,20 +86,47 @@ Message _turn(
   createdAt: DateTime(2026),
 );
 
-Message _said(String id) => Message(
+Message _said(
+  String id, {
+  String content = 'hello',
+  String conversationId = _conv,
+  MessageType type = MessageType.text,
+  Map<String, dynamic>? metadata,
+}) => Message(
   id: id,
   spaceId: _space,
-  conversationId: _conv,
+  conversationId: conversationId,
   senderId: 'user-1',
   senderType: SenderType.user,
-  content: 'hello',
-  messageType: MessageType.text,
+  content: content,
+  messageType: type,
+  metadata: metadata,
   createdAt: DateTime(2026),
 );
+
+/// How a turn a person's message started, and that then failed, is recorded.
+const _failedAnswer = {
+  'error': true,
+  'endReason': 'error',
+  'wakeReason': 'user_message',
+};
+
+/// The same turn, stopped by a person.
+const _stoppedAnswer = {
+  'error': true,
+  'endReason': 'stopped_by_user',
+  'wakeReason': 'user_message',
+};
 
 void main() {
   late _Repo repo;
   late List<Map<String, Object?>> dispatched;
+
+  /// The pictures each dispatch was handed, in order.
+  late List<List<String>> images;
+
+  /// Every person's message prepared for a run, with who it was prepared for.
+  late List<(String, String?)> prepared;
   late AgentTurnRetrier retrier;
 
   /// What the next dispatch does before answering. Null answers at once.
@@ -111,45 +138,67 @@ void main() {
   setUp(() {
     repo = _Repo();
     dispatched = [];
+    images = [];
+    prepared = [];
     beforeDispatch = null;
     refuse = false;
-    retrier = AgentTurnRetrier(repo, ({
-      required workspaceId,
-      required spaceId,
-      required agentId,
-      required prompt,
-      requestedByUserId,
-      conversationId,
-      modelOverride,
-      required wakeContext,
-    }) async {
-      dispatched.add({
-        'workspaceId': workspaceId,
-        'spaceId': spaceId,
-        'agentId': agentId,
-        'prompt': prompt,
-        'requestedByUserId': requestedByUserId,
-        'conversationId': conversationId,
-        'modelOverride': modelOverride,
-      });
-      await beforeDispatch?.call();
-      if (refuse) {
-        return null;
-      }
-      // As the real dispatch does: the new run's turn is in the conversation
-      // before the dispatch answers.
-      final id = 'retry-${dispatched.length}';
-      repo.messages.add(
-        _turn(
-          id,
-          agentId: agentId,
-          spaceId: spaceId,
-          conversationId: conversationId!,
-          metadata: const {'streamComplete': false},
-        ),
-      );
-      return id;
-    });
+    retrier = AgentTurnRetrier(
+      repo,
+      ({
+        required workspaceId,
+        required spaceId,
+        required agentId,
+        required prompt,
+        requestedByUserId,
+        conversationId,
+        modelOverride,
+        required wakeContext,
+        promptImageRefs = const [],
+        mentionedDocuments = const [],
+      }) async {
+        images.add(promptImageRefs);
+        dispatched.add({
+          'workspaceId': workspaceId,
+          'spaceId': spaceId,
+          'agentId': agentId,
+          'prompt': prompt,
+          'requestedByUserId': requestedByUserId,
+          'conversationId': conversationId,
+          'modelOverride': modelOverride,
+        });
+        await beforeDispatch?.call();
+        if (refuse) {
+          return null;
+        }
+        // As the real dispatch does: the new run's turn is in the conversation
+        // before the dispatch answers.
+        final id = 'retry-${dispatched.length}';
+        repo.messages.add(
+          _turn(
+            id,
+            agentId: agentId,
+            spaceId: spaceId,
+            conversationId: conversationId!,
+            metadata: const {'streamComplete': false},
+          ),
+        );
+        return id;
+      },
+      // As the messaging service prepares a person's message: its text, and
+      // the pictures attached to it.
+      ({required workspaceId, required message, requestedByUserId}) async {
+        prepared.add((message.id, requestedByUserId));
+        return (
+          prompt: 'PREPARED(${message.content})',
+          promptImageRefs: [
+            for (final a
+                in (message.metadata?['attachments'] as List?) ?? const [])
+              (a as Map)['path'] as String,
+          ],
+          mentionedDocuments: const <Never>[],
+        );
+      },
+    );
   });
 
   Future<void> press(
@@ -193,6 +242,142 @@ void main() {
       expect(retried('failed'), isTrue);
     },
   );
+
+  group('what the retry is handed', () {
+    test('the message the turn answered, with its pictures', () async {
+      repo.messages
+        ..add(
+          _said(
+            'ask',
+            content: 'look at this',
+            metadata: const {
+              'attachments': [
+                {'path': 'blob:sha256:abc'},
+              ],
+            },
+          ),
+        )
+        ..add(_turn('failed', metadata: _failedAnswer));
+
+      await press('failed');
+
+      expect(prepared, [('ask', 'member-7')]);
+      final prompt = dispatched.single['prompt']! as String;
+      expect(prompt, startsWith('PREPARED(look at this)'));
+      expect(prompt, contains('failed before finishing'));
+      expect(images.single, ['blob:sha256:abc']);
+    });
+
+    test('a turn a person stopped is the message again, with no claim that '
+        'anything failed', () async {
+      repo.messages
+        ..add(_said('ask', content: 'do the thing'))
+        ..add(_turn('stopped', metadata: _stoppedAnswer));
+
+      await press('stopped');
+
+      expect(dispatched.single['prompt'], 'PREPARED(do the thing)');
+    });
+
+    test('a retry of a retry still answers the original message', () async {
+      repo.messages
+        ..add(_said('ask', content: 'do the thing'))
+        ..add(
+          _turn('first', metadata: const {..._stoppedAnswer, 'retried': true}),
+        )
+        ..add(_said('steer', content: 'faster', type: MessageType.steering))
+        ..add(_turn('second', metadata: _stoppedAnswer));
+
+      await press('second');
+
+      expect(prepared.single.$1, 'ask');
+    });
+
+    test('the message is found past the page the turn is on', () async {
+      repo.messages
+        ..add(_said('ask', content: 'do the thing'))
+        ..addAll([
+          for (var i = 0; i < defaultMessagePageSize + 3; i++)
+            _turn(
+              'attempt-$i',
+              metadata: const {..._stoppedAnswer, 'retried': true},
+            ),
+        ])
+        ..add(_turn('newest', metadata: _stoppedAnswer));
+
+      await press('newest');
+
+      expect(prepared.single.$1, 'ask');
+    });
+
+    test('never a message of another conversation', () async {
+      // The person's newest message in the space is in a sibling
+      // conversation; the turn's own conversation has none.
+      repo.messages
+        ..add(_said('elsewhere', conversationId: 'conv-2'))
+        ..add(_turn('failed', metadata: _failedAnswer));
+
+      await press('failed');
+
+      expect(prepared, isEmpty);
+      expect(
+        dispatched.single['prompt'],
+        contains('Review the conversation above'),
+      );
+      expect(repo.pageReads, everyElement((_space, _conv)));
+    });
+
+    test(
+      'a run no message started is not handed the message before it',
+      () async {
+        repo.messages
+          ..add(_said('unrelated'))
+          ..add(
+            _turn(
+              'scheduled',
+              metadata: const {
+                'error': true,
+                'endReason': 'error',
+                'wakeReason': 'schedule',
+              },
+            ),
+          );
+
+        await press('scheduled');
+
+        expect(prepared, isEmpty);
+        expect(images.single, isEmpty);
+      },
+    );
+
+    test("a turn that answered another agent's turn is not handed an older "
+        'message', () async {
+      repo.messages
+        ..add(_said('ask'))
+        ..add(_turn('other', agentId: 'agent-2', metadata: const {}))
+        ..add(_turn('failed', metadata: _failedAnswer));
+
+      await press('failed');
+
+      expect(prepared, isEmpty);
+    });
+
+    test('a stopped turn with no message is asked to take the task up '
+        'again', () async {
+      repo.messages.add(
+        _turn(
+          'stopped',
+          metadata: const {'error': true, 'endReason': 'stopped_by_user'},
+        ),
+      );
+
+      await press('stopped');
+
+      final prompt = dispatched.single['prompt']! as String;
+      expect(prompt, contains('was stopped before finishing'));
+      expect(prompt, isNot(contains('failed')));
+    });
+  });
 
   test('the retried mark keeps what the turn already recorded', () async {
     repo.messages.add(

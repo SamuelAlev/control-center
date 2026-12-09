@@ -110,7 +110,7 @@ class _MultiSelectDemo extends StatefulWidget {
   final bool enabled;
   final bool showChips;
   final bool filterable;
-  final String Function(int count)? countLabel;
+  final String Function(int selected, int total)? countLabel;
   final String? selectAllLabel;
 
   @override
@@ -234,7 +234,7 @@ Widget ccMultiSelectPlaygroundStory(
       enabled: enabled,
       showChips: showChips,
       initial: const {'sonnet'},
-      countLabel: (count) => '$count agents',
+      countLabel: (count, total) => '$count of $total on',
     ),
   );
 }

@@ -1102,6 +1102,37 @@ void main() {
       },
     );
 
+    test('a key of the wrong type is refused, not a crash', () async {
+      // TEXT affinity keeps a blob a blob, and no CHECK asks for text, so the
+      // file passes every schema check and reaches the route read with a
+      // value it cannot read.
+      await seedWorkspace('ws1', agentName: 'Ada');
+      final exported = await service().exportWorkspace('ws1');
+      final writer = sqlite.sqlite3.open(exported);
+      try {
+        writer.execute(
+          'INSERT INTO workspace_invites '
+          '(id, workspace_id, code_hash, created_by, expires_at) '
+          "VALUES ('i-1', 'ws1', x'00', 'u-1', 0)",
+        );
+      } finally {
+        writer.close();
+      }
+
+      await expectLater(
+        service().importWorkspace(
+          workspaceId: 'ws1',
+          sourcePath: exported,
+          importedBy: 'owner',
+        ),
+        refusedAs(WorkspaceImportRefusal.schemaMismatch),
+      );
+      expect(
+        (await workspaces.of('ws1').agentDao.getAll()).single.name,
+        'Ada',
+      );
+    });
+
     test('rejects a source path that does not exist', () async {
       expect(
         () => service().importWorkspace(

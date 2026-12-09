@@ -1248,9 +1248,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get calendarNoWorkspace => 'בחר סביבת עבודה כדי לצפות בלוח השנה שלה';
 
   @override
-  String get calendarConnectError => 'לא ניתן לחבר את Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => 'פגישה מתחילה בקרוב';
 
   @override
@@ -1654,9 +1651,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get kbMove => 'מעבר';
 
   @override
-  String get kbTabs => 'כרטיסיות';
-
-  @override
   String get kbSearch => 'חיפוש';
 
   @override
@@ -1936,9 +1930,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'מארח מקומי';
-
-  @override
-  String get activityClearFilter => 'ניקוי סינון';
 
   @override
   String activityFilterIp(String ip) {
@@ -2642,9 +2633,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get addingEllipsis => 'מוסיף…';
 
   @override
-  String get advancedLabel => 'מתקדם';
-
-  @override
   String get agent => 'סוכן';
 
   @override
@@ -2833,18 +2821,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get authenticationToken => 'אסימון גישה';
 
   @override
-  String authoredByLabel(String role) {
-    return 'מאת: $role';
-  }
-
-  @override
   String get autoRecommended => 'אוטומטי (מומלץ)';
 
   @override
   String get available => 'זמין';
-
-  @override
-  String get awaitingYourReview => 'ממתין לסקירה שלך';
 
   @override
   String get back => 'חזרה';
@@ -3105,11 +3085,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get createdByMe => 'נוצרו על ידיי';
-
-  @override
-  String createdLabel(String date) {
-    return 'נוצר: $date';
-  }
 
   @override
   String get currentParticipants => 'משתתפים נוכחיים';
@@ -3420,11 +3395,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get failed => 'נכשל';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'השיגור נכשל: ⁨$error⁩';
-  }
 
   @override
   String get failedToLoad => 'הטעינה נכשלה';
@@ -3948,12 +3918,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'נדחפו קומיטים חדשים — לחץ כדי לטעון מחדש את ה־diff';
-
-  @override
-  String get newFact => 'עובדה חדשה';
-
-  @override
-  String get newPolicy => 'מדיניות חדשה';
 
   @override
   String get newsfeed => 'עדכוני חדשות';
@@ -4591,11 +4555,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get requestedChanges => 'ביקש שינויים';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'תפקיד נדרש: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'תפקיד נדרש (אופציונלי)';
 
   @override
@@ -4801,11 +4760,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get sendMessage => 'שלח הודעה';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'נשלחו $count ממצאים לסוכן.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'הגדר את הבעלים ואת שם המאגר ב־GitHub עבור ⁨$name⁩. משמש לפענוח הפניות ל־PR ול־issues כמו #123 בתוכן Markdown.';
   }
@@ -4824,9 +4778,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get showNativeNotifications => 'הצג התראות מערכת על אירועים.';
-
-  @override
-  String get showSuperseded => 'הצג עובדות שהוחלפו';
 
   @override
   String get signedIn => 'מחובר.';
@@ -5077,9 +5028,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'עובדות מקור:';
-
-  @override
   String get splitDiff => 'diff מפוצל (זה לצד זה)';
 
   @override
@@ -5174,9 +5122,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get todayLabel => 'היום';
-
-  @override
-  String get toggleTheme => 'החלף ערכת נושא';
 
   @override
   String get topic => 'נושא';
@@ -5839,9 +5784,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pipelineStepDurationLabel => 'משך';
 
   @override
-  String get pipelineStepViewConversation => 'הצגת השיחה';
-
-  @override
   String get pipelineStepError => 'שגיאה';
 
   @override
@@ -6144,9 +6086,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'עשה זאת';
-
-  @override
-  String get pipelineAddStep => 'הוספת שלב';
 
   @override
   String get pipelineTidyUp => 'סידור הפריסה';
@@ -6494,9 +6433,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pipelineRunNoRepos => 'אין עדיין מאגרים בסביבת העבודה הזו.';
 
   @override
-  String get ticketingApiKey => 'מפתח API לניהול כרטיסים';
-
-  @override
   String get ticketingProvider => 'ספק ניהול כרטיסים';
 
   @override
@@ -6777,9 +6713,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get sectionAgents => 'סוכנים';
-
-  @override
-  String get sidebarGroupWorkspace => 'סביבת עבודה';
 
   @override
   String get notificationsTitle => 'התראות';
@@ -7440,12 +7373,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get preview => 'תצוגה מקדימה';
-
-  @override
-  String get imageDiffBefore => 'לפני';
-
-  @override
-  String get imageDiffAfter => 'אחרי';
 
   @override
   String get imageDiffModeTwoUp => 'זה לצד זה';
@@ -8456,21 +8383,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'התקציב מוצה';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'הרצה $run מתוך $max · $cost מתוך $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'הרצה $run · $cost מתוך $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'עד $deadline';
-  }
-
-  @override
   String get goalRunPause => 'השהיית היעד';
 
   @override
@@ -8658,9 +8570,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'כרטיסייה חדשה';
-
-  @override
-  String get ideReviewCode => 'סקירת קוד';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9056,6 +8965,129 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'עדיין אין תיקיות';
+
+  @override
+  String get spaceFolderPin => 'הצמדת התיקייה';
+
+  @override
+  String get spaceFolderUnpin => 'ביטול הצמדת התיקייה';
+
+  @override
+  String get spaceFolderCustomize => 'התאמה אישית…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'התאמה אישית של התיקייה';
+
+  @override
+  String get spaceFolderIconKindIcon => 'אייקון';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'אמוג׳י';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'מונוגרמה';
+
+  @override
+  String get spaceFolderEmojiHint => 'הקלידו או הדביקו אמוג׳י';
+
+  @override
+  String get spaceFolderMonogramHint => 'אות אחת עד שלוש';
+
+  @override
+  String get spaceFolderRemoveIcon => 'הסרת האייקון';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'לא נמצאו אייקונים';
+
+  @override
+  String get spaceFolderColor => 'צבע';
+
+  @override
+  String get spaceFolderColorNeutral => 'ברירת מחדל';
+
+  @override
+  String get spaceFolderColorRed => 'אדום';
+
+  @override
+  String get spaceFolderColorOrange => 'כתום';
+
+  @override
+  String get spaceFolderColorAmber => 'ענבר';
+
+  @override
+  String get spaceFolderColorGreen => 'ירוק';
+
+  @override
+  String get spaceFolderColorTeal => 'טורקיז';
+
+  @override
+  String get spaceFolderColorBlue => 'כחול';
+
+  @override
+  String get spaceFolderColorPurple => 'סגול';
+
+  @override
+  String get spaceFolderColorPink => 'ורוד';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'מוצמדת';
+
+  @override
+  String get spaceFolderSharedTooltip => 'משותפת';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'שיתוף של ״$name״';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'פרטית עד שתשתפו אותה. אנשים שתשתפו איתם יוכלו לפתוח את המרחבים שבתוכה, במידה שההרשאות שלהם למאגרים מאפשרות זאת.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'כל חברי סביבת העבודה הזאת רואים את התיקייה';
+
+  @override
+  String get spaceFolderShareAddPerson => 'הוספת אדם';
+
+  @override
+  String get spaceFolderShareRole => 'תפקיד';
+
+  @override
+  String get sidebarMoveUp => 'העברה למעלה';
+
+  @override
+  String get sidebarMoveDown => 'העברה למטה';
+
+  @override
+  String get spaceSortTooltip => 'מיון מרחבים';
+
+  @override
+  String get spaceSortSection => 'מיון לפי';
+
+  @override
+  String get spaceSortLastUserMessage => 'הודעה אחרונה של אדם';
+
+  @override
+  String get spaceSortCreatedAt => 'תאריך יצירה';
+
+  @override
+  String get spaceSortManual => 'ידני';
+
+  @override
+  String get spaceFolderDenied => 'אין לכם הרשאה לשנות את התיקייה הזו.';
+
+  @override
+  String get spaceFolderLocked =>
+      'רק מי שיכול לערוך את התיקייה הזו, או לשתף את המרחב, יכול להוציא אותו ממנה.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'העברת המרחב הזה תשנה את מי שיכול לקרוא אותו. רק מי שיכול לשתף את המרחב יכול לעשות זאת.';
+
+  @override
+  String get spaceFolderActionFailed => 'לא ניתן לעדכן את התיקייה.';
 
   @override
   String get ideSourceControl => 'בקרת מקור';
@@ -9598,10 +9630,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'פרופיל';
-
-  @override
-  String get profileSectionDescription =>
-      'איך אתה מופיע לצוות ובמחבר commit של git במרחב הזה. שדות ריקים יורשים שם ואימייל מהחשבון.';
 
   @override
   String get displayNameLabel => 'שם תצוגה';
@@ -10664,11 +10692,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get sourceControl => 'בקרת מקור';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'תיקון: ⁨$location⁩';
-  }
-
-  @override
   String get openInEditor => 'פתיחה בעורך';
 
   @override
@@ -10718,9 +10741,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get treeLabel => 'עץ';
-
-  @override
-  String get toggleFileTree => 'הצגה או הסתרה של עץ הקבצים';
 
   @override
   String get diffViewSettings => 'הגדרות תצוגת ה-diff';
@@ -12241,9 +12261,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'בעמוד ⁨Install app⁩, העתיקו את אסימון ה-OAuth של משתמש הבוט.';
 
   @override
-  String get aboutTitle => 'אודות';
-
-  @override
   String get aboutAppVersion => 'גרסת האפליקציה';
 
   @override
@@ -12639,9 +12656,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'לא ניתן להגיע לשרת הזה לצורך כניסה מאוחדת';
-
-  @override
   String get ssoOpensBrowser => 'פותח את הדפדפן שלכם להשלמת הכניסה';
 
   @override
@@ -12753,12 +12767,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'תיקון $count ממצאים';
+    return 'שליחה של $count ממצאים לסוכן';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'תיקון $count שנבחרו';
+    return 'שליחה של $count שנבחרו לסוכן';
   }
 
   @override
@@ -12785,19 +12799,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get selectAgents => 'בחירת סוכנים';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count סוכנים',
-      many: '$count סוכנים',
-      two: 'שני סוכנים',
-      one: 'סוכן אחד',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'שיחה חדשה';
@@ -12855,11 +12856,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'תשובה אחרונה $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'כניסה עם $provider';
   }
 
   @override
@@ -13166,10 +13162,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get ssoRoleMapEmpty =>
       'אין מיפויים — כולם מקבלים את תפקיד ברירת המחדל.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'סטיית שעון, כניסה ביוזמת ה-IdP, מדיניות חתימה';
 
   @override
   String get ssoClockSkewShortLabel => 'סטיית שעון';
@@ -13964,9 +13956,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get spaceActions => 'פעולות המרחב';
-
-  @override
-  String get conversationActions => 'פעולות השיחה';
 
   @override
   String get editSpaceRepos => 'עריכת מאגרים';
@@ -14923,9 +14912,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get stackPublish => 'פרסום המחסנית';
 
   @override
-  String get stackCurrentPart => 'נוכחי';
-
-  @override
   String get stackSwitchDirty =>
       'בצעו commit או בטלו שינויים לפני מעבר בין חלקים';
 
@@ -14937,9 +14923,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get stackPublished => 'המחסנית פורסמה כטיוטות';
-
-  @override
-  String get stackOpenPullRequest => 'פתיחת בקשת משיכה';
 
   @override
   String get stackSection => 'מחסנית';
@@ -15373,12 +15356,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'השבתת הערכות של עדכונים';
-
-  @override
-  String get skillEvalEnableUpdates => 'הפעלת הערכות של עדכונים';
-
-  @override
   String get skillEvalExport => 'העתקת JSON מושחר';
 
   @override
@@ -15803,16 +15780,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => 'חלק מהבדיקות נכשלות בשרת';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'נקודות קצה: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'שירותים: $names';
-  }
 
   @override
   String get environmentCopied => 'הועתק';
@@ -16728,9 +16695,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'יציאה מ-Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20645,9 +20609,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get raiseCapConfirm => 'העלאת המגבלה';
 
   @override
-  String get goalsBackToList => 'כל המטרות';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'עובד עליה: $agent';
   }
@@ -20796,28 +20757,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get goalNotFound =>
       'המטרה הזו לא קיימת, או שהיא נמצאת במרחב שאין לכם הרשאה לפתוח.';
-
-  @override
-  String get goalsTitle => 'מטרות';
-
-  @override
-  String get goalsSubtitle =>
-      'עבודה שסוכן ממשיך לקדם עד שמה שנחשב כהושלם מתקיים.';
-
-  @override
-  String get goalsEmpty => 'עדיין אין מטרות';
-
-  @override
-  String get goalsEmptyHint => 'התחילו אחת עם /goal בשיחה.';
-
-  @override
-  String get goalsGroupReview => 'ממתין לסקירה';
-
-  @override
-  String get goalsGroupOpen => 'פתוח';
-
-  @override
-  String get goalsGroupEnded => 'הסתיים';
 
   @override
   String get scheduleStatusActive => 'פעיל';
@@ -21199,9 +21138,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get scheduleSectionHistory => 'השכמות והרצות אחרונות';
 
   @override
-  String get scheduleNoRuns => 'עדיין אין הרצות.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21492,9 +21428,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'מטרה';
-
-  @override
-  String get improvementRecordCrumb => 'הצעה';
 
   @override
   String get goalNodeNeedsAgent => 'בחרו את הסוכן שמקדם את המטרה.';
@@ -22036,15 +21969,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentsPinned => 'מוצמדים';
 
   @override
-  String get documentsKindText => 'טקסט';
-
-  @override
-  String get documentsKindCanvas => 'קנבס';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22074,9 +21998,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22092,7 +22013,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get documentShare => 'שיתוף';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'שיתוף…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22572,9 +22493,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22775,4 +22693,148 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'השב';
+
+  @override
+  String get settingsUserGeneral => 'כללי';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'פיד החדשות שלך והמקום שבו נפתחים קישורים מחוץ ל-Control Center.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'תכונות שאפשר לנסות לפני שהן מוכנות. לכל אחת מוצג מה קורה לעבודה שלך כשהיא כבויה.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'אין כרגע מה לנסות';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'תכונה שעדיין נבדקת מופיעה כאן עם המתג שלה. כל מה שיש בגרסה הזאת כבר פעיל אצל כולם.';
+
+  @override
+  String get settingsLabsStageAlpha => 'אלפא';
+
+  @override
+  String get settingsLabsStageBeta => 'בטא';
+
+  @override
+  String get settingsMaintenance => 'תחזוקה';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'אבחון ופרטיות, גיבויים והבנייה שהשרת הזה מריץ.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count שונו';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'שחזור ברירות המחדל של המכשיר';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'לשחזר את ברירות המחדל של המכשיר?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'שחזור ברירות המחדל';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'כל ההגדרות כאן כבר בברירת המחדל שלהן.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'ה-sandboxing יופעל שוב עם ה-backend שנבחר אוטומטית, המחשב יישאר ער בזמן שהסוכנים פועלים, והרישום ייכבה. דיווחי קריסות ושיתוף ה-diff יישארו כפי שהגדרת. ישתנה רק במכשיר הזה.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'סמל המגש יוצג שוב, סגירת החלון תשאיר את האפליקציה פועלת, והפעלה בעת כניסה למערכת תפתח את החלון. ההפעלה של האפליקציה בעת כניסה למערכת לא תשתנה. ישתנה רק במכשיר הזה.';
+
+  @override
+  String get settingsDesktopAppOnly => 'זמין באפליקציית שולחן העבודה.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'התקן את libmpv במחשב הזה והפעל מחדש את האפליקציה כדי לבחור איפה יתנגן הצליל.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'הדפדפן מריץ את הגרסה שהאתר הזה מציע, ולכן העדכונים מגיעים כשהאתר מתעדכן.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'חסימת תוכן פועלת בקורא המובנה של אפליקציית שולחן העבודה.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'הפעל חסימת מודעות ומעקבים כדי להשתמש ברשימות סינון.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'הפעל חסימת מודעות ומעקבים כדי לבחור אתרים מהימנים.';
+
+  @override
+  String get notificationsOffSoundReason => 'הפעל התראות כדי לבחור צליל.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'הפעל התראות כדי לקבוע מתי הן מגיעות.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'הפעל התראות כדי לבחור אילו אירועים יתריעו לך.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted מתוך $total מושתקים';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'שעות';
+
+  @override
+  String get notificationsQuietHoursWindowHint => 'התחלה וסיום, בשעון 24 שעות.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'רק מנהל סביבת עבודה יכול להזמין חברים.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'הוסף חשבון שני כדי להגדיר רוטציה.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count מתוך $total פעילים';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'הפעל sandboxing כדי לבחור backend.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull Request מוכן לבדיקה';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'שני סוכנים סיימו את השינויים שלהם וכל הבדיקות עברו.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'ממתין לבודק אחד';
+
+  @override
+  String get settingsSearchHint => 'חיפוש בהגדרות';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'אין הגדרה התואמת ל-“$query”.';
+  }
+
+  @override
+  String get settingsSearchClear => 'ניקוי החיפוש';
 }

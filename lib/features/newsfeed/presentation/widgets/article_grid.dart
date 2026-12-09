@@ -2,10 +2,12 @@ import 'package:cc_domain/features/newsfeed/domain/entities/rss_article.dart';
 import 'package:cc_domain/features/newsfeed/domain/entities/rss_feed.dart';
 import 'package:cc_domain/features/newsfeed/domain/tracking_param_stripper.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/features/newsfeed/presentation/widgets/article_card.dart';
 import 'package:control_center/features/newsfeed/presentation/widgets/article_grid_delegate.dart';
 import 'package:control_center/features/newsfeed/presentation/widgets/article_list_row.dart';
 import 'package:control_center/features/newsfeed/providers/newsfeed_providers.dart';
+import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/open_url.dart';
@@ -44,11 +46,19 @@ class ArticleActionsNotifier extends Notifier<void> {
         .setArticleRead(articleId, read: true);
   }
 
-  /// Sets the bookmarked state of the article with [articleId].
-  Future<void> toggleSaved(String articleId, {required bool saved}) async {
-    await ref
-        .read(newsfeedRepositoryProvider)
-        .setArticleSaved(articleId, saved: saved);
+  /// Sets the bookmarked state of the article with [articleId]. Returns
+  /// whether it saved; a refusal is logged, and the article stream keeps the
+  /// real state, so the caller only tells the person.
+  Future<bool> toggleSaved(String articleId, {required bool saved}) async {
+    try {
+      await ref
+          .read(newsfeedRepositoryProvider)
+          .setArticleSaved(articleId, saved: saved);
+      return true;
+    } on Object catch (e, st) {
+      AppLog.e('Newsfeed', 'Saving the bookmark failed', e, st);
+      return false;
+    }
   }
 
   /// Marks [article] read and opens it in the in-app reader or the external
@@ -57,7 +67,12 @@ class ArticleActionsNotifier extends Notifier<void> {
     // Capture the workspace id before awaiting: the in-app navigation below
     // runs after async gaps where the route context may have changed.
     final workspaceId = context.currentWorkspaceId!;
-    await markRead(article.id);
+    // A read mark that does not stick must not keep the article closed.
+    try {
+      await markRead(article.id);
+    } on Object catch (e, st) {
+      AppLog.e('Newsfeed', 'Marking the article read failed', e, st);
+    }
     final mode = ref.read(articleOpenModeProvider);
     if (!context.mounted) {
       return;
@@ -129,6 +144,31 @@ class _ArticleGridState extends ConsumerState<ArticleGrid> {
   bool _suppressNextFocusScroll = false;
 
   @override
+  void didUpdateWidget(ArticleGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (identical(oldWidget.articles, widget.articles)) {
+      return;
+    }
+    // Drop the nodes of articles that left the list, so the map stays the
+    // size of the list rather than of everything shown this session.
+    final ids = {for (final article in widget.articles) article.id};
+    final gone = [
+      for (final id in _focusNodes.keys)
+        if (!ids.contains(id)) id,
+    ];
+    if (gone.isEmpty) {
+      return;
+    }
+    final stale = [for (final id in gone) _focusNodes.remove(id)!];
+    // Their rows leave the tree in this frame; dispose once they have.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final node in stale) {
+        node.dispose();
+      }
+    });
+  }
+
+  @override
   void dispose() {
     for (final node in _focusNodes.values) {
       node.dispose();
@@ -193,10 +233,14 @@ class _ArticleGridState extends ConsumerState<ArticleGrid> {
     ref.read(articleActionsProvider.notifier).openArticle(context, article);
   }
 
-  void _toggleSaved(RssArticle article) {
-    ref
+  Future<void> _toggleSaved(RssArticle article) async {
+    final message = AppLocalizations.of(context).saveFailed;
+    final saved = await ref
         .read(articleActionsProvider.notifier)
         .toggleSaved(article.id, saved: !article.saved);
+    if (!saved && mounted) {
+      CcToastScope.maybeOf(context)?.show(message);
+    }
   }
 
   @override

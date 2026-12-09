@@ -188,8 +188,11 @@ class UmamiAnalyticsSink implements AnalyticsSink {
   void _rememberCacheToken(String body) {
     try {
       final decoded = jsonDecode(body);
-      if (decoded is Map && decoded['cache'] is String) {
-        _cacheToken = decoded['cache'] as String;
+      final token = decoded is Map ? decoded['cache'] : null;
+      // Echoed back as a header: anything but visible ASCII would make every
+      // later send throw, so it is not kept.
+      if (token is String && _headerToken.hasMatch(token)) {
+        _cacheToken = token;
       }
     } on FormatException {
       // Older instances answer with an empty or plain-text body.
@@ -200,6 +203,9 @@ class UmamiAnalyticsSink implements AnalyticsSink {
 }
 
 enum _Outcome { delivered, rejected, retry }
+
+/// A non-empty run of visible ASCII, the shape a header value can carry.
+final RegExp _headerToken = RegExp(r'^[\x21-\x7E]+$');
 
 /// The Umami `/api/send` body for [envelope].
 Map<String, Object> umamiPayload(

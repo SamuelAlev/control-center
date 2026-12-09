@@ -201,7 +201,10 @@ export function buildOpenApi({ origin, version, compareToolIds, docSlugs, locale
           responses: { '302': { description: 'Redirect to the demo web client.' } },
         },
       },
-      '/changelog': pageGet('getChangelogPage', 'Changelog', `Every release, newest first. ${MARKDOWN_NOTE}`),
+      '/blog': pageGet('getBlogPage', 'Blog', `Every release and post, newest first, as summaries. ${MARKDOWN_NOTE}`),
+      '/blog/{slug}': pageGet('getBlogPostPage', 'Blog post or release notes', `One release (its slug is the version, as in v0-0-16) or one post. ${MARKDOWN_NOTE}`, [
+        { name: 'slug', in: 'path', required: true, schema: { type: 'string' }, description: 'The entry, as listed on /blog.' },
+      ]),
       '/compare': pageGet('getComparePage', 'Comparison matrix', `Control Center vs the alternatives, capability by capability. ${MARKDOWN_NOTE}`),
       '/compare/{tool}': pageGet('getCompareToolPage', 'Per-tool comparison', `Control Center vs one named tool. ${MARKDOWN_NOTE}`, [
         {
@@ -528,7 +531,7 @@ export function buildOpenApi({ origin, version, compareToolIds, docSlugs, locale
                 hint: { type: 'string', description: 'How to recover: where the route list lives.' },
                 status: { type: 'integer', description: 'HTTP status, repeated for clients that only read the body.' },
                 docs: { type: 'string', format: 'uri', description: 'This OpenAPI document.' },
-                sitemap: { type: 'string', format: 'uri', description: 'Every published route.' },
+                sitemap: { type: 'string', format: 'uri', description: 'Every published English route; /manual-routes.json maps the translations.' },
               },
             },
           },

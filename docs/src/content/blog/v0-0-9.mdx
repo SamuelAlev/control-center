@@ -1,0 +1,21 @@
+---
+title: "Faster space switching and clearer approvals"
+description: "This update expands the command palette, keeps space editors warm and improves conversation rendering. It also fixes Claude Code token refresh and commit authorship."
+date: 2026-10-16
+version: "v0.0.9"
+tag: "Patch release"
+---
+## Improved
+
+- Search and open spaces, conversations and settings from the command palette.
+- Space editors stay warm to reduce reloads when switching between conversations.
+- Updated conversation sidebars, message rendering and built-in harness guidance and skills.
+- Follow mode now targets human users only; agent following has been removed.
+
+## Fixed
+
+- Approval prompts and agent questions render Markdown consistently on desktop and phone.
+- Claude Code accounts can refresh authentication tokens inside the sandbox.
+- Agent commits use the connected user's identity rather than the bot as their author.
+- GitHub device sign-in closes after approval and updates the connected account without a second login, even if the code dialog was closed.
+- Fixed Windows PDF renderer builds.

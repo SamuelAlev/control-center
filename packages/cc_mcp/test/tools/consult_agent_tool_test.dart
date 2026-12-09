@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
@@ -303,10 +304,15 @@ class _FakeMessagingRepository implements MessagingRepository {
     dynamic embedding,
   ) async {}
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) async => [];
+    List<String> ids,
+  ) async => const [];
   /// The tree is not exercised by this fake — a branch it silently accepted
   /// would be a pointer move nothing could observe, so it refuses instead.
   @override

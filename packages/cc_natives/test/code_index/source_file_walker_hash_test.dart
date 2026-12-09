@@ -225,7 +225,10 @@ void main() {
     });
 
     test('an empty list costs nothing and returns nothing', () async {
-      expect(await const SourceFileWalker().hashPaths(tmp.path, const []), []);
+      expect(
+        await const SourceFileWalker().hashPaths(tmp.path, const []),
+        isEmpty,
+      );
     });
   });
 }

@@ -233,9 +233,27 @@ class SystemAudioCapture {
   }
 
   Stream<Uint8List> _linuxCapture(String? sourceId) {
+    // One capture at a time: a new one ends the previous child (whose stdout
+    // closing then closes the previous stream), so [stop] never loses track of
+    // a recorder still running.
+    _linuxProcess?.kill();
+    _linuxProcess = null;
     final controller = StreamController<Uint8List>();
     _linuxController = controller;
-    controller.onCancel = stop;
+    Process? process;
+
+    // False once this capture was cancelled, stopped or replaced: a child
+    // started after that point would record with nobody to stop it.
+    bool live() =>
+        !controller.isClosed && identical(_linuxController, controller);
+
+    controller.onCancel = () {
+      process?.kill();
+      if (identical(_linuxController, controller)) {
+        _linuxProcess = null;
+        _linuxController = null;
+      }
+    };
 
     Future<void> spawn() async {
       // Resolve the monitor target: an explicit `.monitor` id, or the default
@@ -265,29 +283,57 @@ class SystemAudioCapture {
         ],
       ];
 
+      Object? lastFailure;
       for (final cmd in attempts) {
-        try {
-          final proc = await Process.start(cmd.first, cmd.sublist(1));
-          _linuxProcess = proc;
-          proc.stdout.listen(
-            (chunk) => controller.add(Uint8List.fromList(chunk)),
-            onError: controller.addError,
-            onDone: () {
-              if (!controller.isClosed) {
-                controller.close();
-              }
-            },
-          );
-          // Drain stderr so the pipe never blocks the child.
-          unawaited(proc.stderr.drain<void>());
+        if (!live()) {
+          _endReplaced(controller);
           return;
-        } catch (_) {
-          // Try the next tool.
         }
+        final Process proc;
+        try {
+          proc = await Process.start(cmd.first, cmd.sublist(1));
+        } on Exception catch (e) {
+          // Try the next tool.
+          lastFailure = e;
+          continue;
+        }
+        // Drain stderr so the pipe never blocks the child.
+        unawaited(proc.stderr.drain<void>());
+        if (!live()) {
+          proc.kill();
+          unawaited(proc.stdout.drain<void>());
+          _endReplaced(controller);
+          return;
+        }
+        process = proc;
+        _linuxProcess = proc;
+        proc.stdout.listen(
+          (chunk) {
+            // Chunks already in the pipe can arrive after [stop] closed it.
+            if (!controller.isClosed) {
+              controller.add(Uint8List.fromList(chunk));
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!controller.isClosed) {
+              controller.addError(error, stackTrace);
+            }
+          },
+          onDone: () {
+            if (!controller.isClosed) {
+              controller.close();
+            }
+          },
+        );
+        return;
+      }
+      if (controller.isClosed) {
+        return;
       }
       controller.addError(
         StateError(
-          'No system-audio capture tool found (need parecord or pw-record).',
+          'No system-audio capture tool found (need parecord or pw-record)'
+          '${lastFailure == null ? '' : ': $lastFailure'}.',
         ),
       );
       await controller.close();
@@ -295,6 +341,15 @@ class SystemAudioCapture {
 
     controller.onListen = spawn;
     return controller.stream;
+  }
+
+  /// Ends a capture that a newer one (or [stop]) superseded while it was
+  /// starting, so its listener sees the stream finish instead of waiting on a
+  /// recorder that will never run.
+  static void _endReplaced(StreamController<Uint8List> controller) {
+    if (!controller.isClosed) {
+      unawaited(controller.close());
+    }
   }
 
   static Future<String?> _defaultSinkMonitor() async {

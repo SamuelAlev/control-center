@@ -15,35 +15,11 @@ import 'package:control_center/core/storage/app_support_path_provider.dart';
 /// `grammars/`, `pipelines/<runId>/`, `meetings/<id>/`.
 CcPaths get _paths => CcPaths(AppSupportPathProvider.realAppSupportDir.path);
 
-/// The app's [CcPaths] resolver, rooted at the device app-support dir. Inject
-/// this into Flutter-free services (e.g. `WorkspaceFilesystemService`) so they
-/// reuse the same on-disk layout without reaching for `path_provider`.
-CcPaths get appCcPaths => _paths;
-
 /// The app-scoped storage root.
 Future<Directory> controlCenterRootDir() => _paths.root();
 
-/// Root for installable on-device models (Whisper, embedding models, etc.).
-Future<Directory> modelsRootDir() => _paths.modelsRoot();
-
-/// Root for installed tree-sitter native libraries used by the code indexer.
-Future<Directory> grammarsRootDir() => _paths.grammarsRoot();
-
-/// Per-meeting working directory: `<root>/meetings/<meetingId>/`.
-Future<Directory> meetingAudioDir(String meetingId) =>
-    _paths.meetingAudioDir(meetingId);
-
-/// Path to the rift copy-on-write registry database shared by managed worktrees.
-String riftRegistryPath() => _paths.riftRegistryPath();
-
-/// Candidate absolute paths for the bundled rift FFI shared library.
-List<String> riftDylibCandidatePaths() => _paths.riftDylibCandidatePaths();
-
 /// Candidate absolute paths for the bundled echo-cancellation FFI library.
 List<String> aecFfiDylibCandidatePaths() => _paths.aecFfiDylibCandidatePaths();
-
-/// Path to the MCP client config file at the app data root.
-Future<File> mcpConfigFile() => _paths.mcpConfigFile();
 
 /// Restricts a persisted file/directory to its owner (0600/0700 on POSIX).
 ///

@@ -60,4 +60,76 @@ void main() {
     expect(panel.right, lessThanOrEqualTo(1200));
     expect(panel.left, greaterThanOrEqualTo(0));
   });
+
+  // Duration steps from a local midnight drift to 23:00 of the previous day
+  // after a DST fall-back, which put the day before's data in every later
+  // cell. That only shows in a zone with DST, so the transition case below
+  // skips itself elsewhere (CI runs in UTC); run this file under a DST zone,
+  // e.g. `TZ=Europe/Berlin`, to exercise it. A July end day spans the October
+  // fall-back there, a December one the March spring-forward.
+  void expectConsecutiveMidnights(DateTime endDay) {
+    final first = activityHeatmapFirstCellDate(endDay, 52);
+    expect(first.weekday, DateTime.monday);
+    var previous = first;
+    for (var i = 1; i < 52 * 7; i++) {
+      final date = activityHeatmapCellDate(first, i);
+      expect(date.hour, 0, reason: '$date');
+      expect(
+        DateTime.utc(date.year, date.month, date.day)
+            .difference(
+              DateTime.utc(previous.year, previous.month, previous.day),
+            )
+            .inDays,
+        1,
+        reason: '$previous -> $date',
+      );
+      previous = date;
+    }
+    // The last cell closes the week (a Sunday) that holds the end day.
+    expect(previous.weekday, DateTime.sunday);
+    expect(previous.difference(endDay).inDays, lessThan(7));
+  }
+
+  test('every cell is a local midnight, one calendar day after the last', () {
+    expectConsecutiveMidnights(DateTime(2026, 7, 15));
+  });
+
+  for (final endDay in [DateTime(2026, 7, 15), DateTime(2026, 12, 8)]) {
+    test('cells stay on local midnights across a DST transition '
+        '(window ending ${endDay.month}/${endDay.year})', () {
+      final first = activityHeatmapFirstCellDate(endDay, 52);
+      final offsets = {
+        for (var i = 0; i < 52 * 7; i += 7)
+          DateTime(first.year, first.month, first.day + i).timeZoneOffset,
+      };
+      if (offsets.length < 2) {
+        markTestSkipped('needs a DST zone, e.g. TZ=Europe/Berlin');
+        return;
+      }
+      expectConsecutiveMidnights(endDay);
+    });
+  }
+
+  testWidgets('axis labels follow the active locale', (tester) async {
+    Widget app(Locale locale) => MaterialApp(
+      localizationsDelegates: [
+        ...appLocalizationsDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: locale,
+      home: const Scaffold(body: ActivityHeatmap(weeks: 52, data: {})),
+    );
+
+    await tester.pumpWidget(app(const Locale('en')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon'), findsOneWidget);
+
+    // A runtime language switch: the labels must not stay in the first
+    // language the process formatted them in.
+    await tester.pumpWidget(app(const Locale('fr')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon'), findsNothing);
+    expect(find.text('lun.'), findsOneWidget);
+  });
 }

@@ -93,7 +93,7 @@ void main() {
     attribution: (repo, {required workspaceId, actingUserId}) async =>
         actingUserId == null
         ? null
-        : (body) => '**Control Center** (for @$actingUserId): $body',
+        : (String body) => '**Control Center** (for @$actingUserId): $body',
   );
 
   AgentPullRequestComment comment({

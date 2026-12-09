@@ -2,7 +2,7 @@
 title: Calendar and scheduling
 description: How Control Center syncs Google Calendar on the server, how the browser sign-in reaches a headless server and what it may change on Google.
 slug: en-GB/manual/concepts/calendar
-sourceHash: d1dbb2bce46b34ac5bdf24cf5b27807f41e61617
+sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
 ---
 
 Control Center connects to Google Calendar so your day sits alongside your
@@ -78,7 +78,7 @@ calendar on the account, not just the primary — **every two minutes**, plus on
 demand (start, connect, manual refresh). The short cadence is affordable because
 the sweep is incremental: each calendar carries its own sync token, so an
 unchanged calendar costs one near-empty response rather than re-fetching a
-five-month window.
+six-month window.
 
 Recurring events are expanded server-side, so no client ever parses a recurrence
 rule. Navigating to a month outside the current window lazily loads that range.

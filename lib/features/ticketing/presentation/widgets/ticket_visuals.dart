@@ -37,7 +37,12 @@ Color ticketColumnTint(DesignSystemTokens t, TicketStatus status) =>
     switch (status) {
       TicketStatus.inProgress => t.bgWarningPrimary.withValues(alpha: 0.35),
       TicketStatus.inReview => t.bgSuccessPrimary.withValues(alpha: 0.35),
-      _ => t.bgSecondary.withValues(alpha: 0.5),
+      TicketStatus.backlog ||
+      TicketStatus.open ||
+      TicketStatus.blocked ||
+      TicketStatus.done ||
+      TicketStatus.failed ||
+      TicketStatus.cancelled => t.bgSecondary.withValues(alpha: 0.5),
     };
 
 /// A small filled status dot, optionally with a label.

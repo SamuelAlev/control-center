@@ -4,6 +4,7 @@
 library;
 
 import 'package:cc_domain/core/domain/entities/agent.dart';
+import 'package:control_center/features/settings/settings_search.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,6 +29,14 @@ enum SettingsSlot {
   /// same height on both pages: 20 code hosting, 30 tickets, 40 calendar,
   /// 50 chat.
   userAccounts,
+
+  /// Settings → You → General, under its Newsfeed heading: the reader's feeds
+  /// and how articles open. Every card is the `newsfeed` feature's.
+  userNewsfeed,
+
+  /// Settings → You → General, under its Links heading: where links from
+  /// outside Control Center open. Every card is the `repos` feature's.
+  userLinks,
 
   /// Settings → Workspace → Integrations: what this workspace decides about
   /// every provider it talks to (its Connect choice, its side of code
@@ -111,6 +120,54 @@ class SettingsBody {
 
   /// Builds the destination's content, beside the settings sidebar.
   final WidgetBuilder builder;
+}
+
+/// How far along a [SettingsLabsEntry] is.
+enum SettingsLabsStage {
+  /// May change shape or break; here for early feedback.
+  alpha,
+
+  /// Works end to end; still being tested before it becomes the default.
+  beta,
+}
+
+/// One feature a person can try before it is finished, listed on Settings →
+/// You → Labs.
+///
+/// Labs is the only place an unfinished feature gets a switch, so someone
+/// deciding whether to try one finds them all together and nothing
+/// half-finished hides on an ordinary page. A feature leaves this list when it
+/// ships (the switch goes away with it) or is dropped.
+@immutable
+class SettingsLabsEntry {
+  /// Creates a [SettingsLabsEntry].
+  const SettingsLabsEntry({
+    required this.id,
+    required this.stage,
+    required this.title,
+    required this.description,
+    required this.watch,
+    required this.set,
+  });
+
+  /// Stable `<feature>.<name>` identifier.
+  final String id;
+
+  /// How far along the feature is.
+  final SettingsLabsStage stage;
+
+  /// Localized name of the feature.
+  final String Function(AppLocalizations) title;
+
+  /// Localized sentence or two: what turning it on gives, and what happens
+  /// to work already started with it while it is off.
+  final String Function(AppLocalizations) description;
+
+  /// Reads whether the feature is on.
+  final bool Function(WidgetRef ref) watch;
+
+  /// Turns the feature on or off.
+  final void Function(WidgetRef ref, {required bool enabled}) set;
 }
 
 /// One feature's tab in the agent registry's detail pane.
@@ -213,6 +270,9 @@ class SettingsRegistry {
     this.bodies = const [],
     this.agentTabs = const [],
     this.agentRegistryViews = const [],
+    this.labs = const [],
+    this.searchEntries = const [],
+    this.searchSources = const [],
   });
 
   /// Section cards, across every slot.
@@ -226,6 +286,17 @@ class SettingsRegistry {
 
   /// Alternate whole-pane views in the agent registry.
   final List<AgentRegistryView> agentRegistryViews;
+
+  /// Unfinished features with a switch on Settings → You → Labs, in display
+  /// order.
+  final List<SettingsLabsEntry> labs;
+
+  /// What the sidebar search finds on the settings pages, beyond their
+  /// names: cards, rows and the proper nouns in their data.
+  final List<SettingsSearchEntry> searchEntries;
+
+  /// Names the search finds that only exist in a page's data, read live.
+  final List<SettingsSearchSource> searchSources;
 
   /// The sections contributed to [slot], in display order.
   List<SettingsSectionContribution> sectionsFor(SettingsSlot slot) => [

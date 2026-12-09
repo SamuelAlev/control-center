@@ -30,6 +30,7 @@ class GitHubPrFeedbackActions {
     required this.resolveDomain,
     required this.publisher,
     required this.githubPrClientFor,
+    required this.isWritingMember,
   });
 
   /// PR-space associations.
@@ -60,6 +61,13 @@ class GitHubPrFeedbackActions {
     String? actingUserId,
   })
   githubPrClientFor;
+
+  /// Whether the GitHub account [accountId] is signed in as a member of
+  /// [workspaceId] who may write. A reaction is the one piece of feedback
+  /// anyone who can see the pull request can leave, so it only counts from
+  /// someone whose dismissal in the app would count.
+  final Future<bool> Function(String workspaceId, int accountId)
+  isWritingMember;
 
   static const _fingerprinter = FindingFingerprinter();
 
@@ -145,6 +153,7 @@ class GitHubPrFeedbackActions {
       nodeMessageId: node.id,
       status: ReviewNodeStatus.dismissed,
       actorLabel: userId,
+      automated: false,
       reason: reason,
     );
     return 'Dismissed finding and recorded suppression for future reviews.';
@@ -182,6 +191,7 @@ class GitHubPrFeedbackActions {
       nodeMessageId: node.id,
       status: ReviewNodeStatus.resolved,
       actorLabel: userId,
+      automated: false,
       reason: 'Resolved via GitHub mention',
     );
     return 'Marked finding resolved in Control Center.';
@@ -199,7 +209,7 @@ class GitHubPrFeedbackActions {
     if (assoc == null) {
       return 'No Control Center review is linked to this PR yet.';
     }
-    await publisher.publish(
+    await publisher.refreshSummary(
       workspaceId: workspaceId,
       spaceId: assoc.spaceId,
       actingUserId: userId,
@@ -218,6 +228,11 @@ class GitHubPrFeedbackActions {
     required String reactorLogin,
     required int reactorId,
   }) async {
+    // Dismissing a finding teaches every later review of the workspace to
+    // stay quiet about its like. On a public repository anyone can react.
+    if (!await isWritingMember(workspaceId, reactorId)) {
+      return;
+    }
     final assoc = await _associationForPr(workspaceId, '$owner/$repo', prNumber);
     if (assoc == null) {
       return;
@@ -242,6 +257,7 @@ class GitHubPrFeedbackActions {
       nodeMessageId: node.id,
       status: ReviewNodeStatus.dismissed,
       actorLabel: who,
+      automated: false,
       reason: 'Dismissed via GitHub 👎 reaction by $who',
     );
   }
@@ -329,12 +345,15 @@ class GitHubPrFeedbackActions {
       return null;
     }
     final messages = await messaging.getSpaceMessages(workspaceId, assoc.spaceId);
+    // A finding filed again in a later pass shares its fingerprint with the
+    // settled one before it. The comment is about the one still standing.
+    Message? settled;
     for (final m in messages) {
       if (m.messageType != MessageType.reviewNode) {
         continue;
       }
       final payload = ReviewNodePayload.fromMetadata(m.metadata);
-      if (payload == null) {
+      if (payload == null || payload.isDuplicate) {
         continue;
       }
       final headline = m.content.trim().split('\n').first;
@@ -344,10 +363,15 @@ class GitHubPrFeedbackActions {
         title: headline,
         ruleId: payload.ruleId ?? '',
       );
-      if (fp == targetFp) {
+      if (fp != targetFp) {
+        continue;
+      }
+      if (payload.status == ReviewNodeStatus.open ||
+          payload.status == ReviewNodeStatus.consensusReady) {
         return m;
       }
+      settled ??= m;
     }
-    return null;
+    return settled;
   }
 }

@@ -98,30 +98,33 @@ class EditorLayoutCodec {
   }
 
   Map<String, Object?> _encodeNode(EditorNode node, String activeLeafId) {
-    if (node is EditorLeafNode) {
-      final kept = <Map<String, Object?>>[];
-      final keptTabs = <EditorTab>[];
-      final group = node.controller;
-      for (final tab in group.tabs) {
-        final encoded = _encodeTab(tab);
-        if (encoded != null) {
-          kept.add(encoded);
-          keptTabs.add(tab);
+    final EditorSplitNode split;
+    switch (node) {
+      case EditorLeafNode():
+        final kept = <Map<String, Object?>>[];
+        final keptTabs = <EditorTab>[];
+        final group = node.controller;
+        for (final tab in group.tabs) {
+          final encoded = _encodeTab(tab);
+          if (encoded != null) {
+            kept.add(encoded);
+            keptTabs.add(tab);
+          }
         }
-      }
-      final focus = persistFocus ? _savedFocus(group, keptTabs) : null;
-      return {
-        't': 'leaf',
-        'tabs': kept,
-        if (persistFocus)
-          'sel': focus == null
-              ? 0
-              : keptTabs.indexWhere((t) => identical(t, focus)),
-        if (focus != null) 'selKey': focus.id,
-        if (persistFocus && node.id == activeLeafId) 'active': true,
-      };
+        final focus = persistFocus ? _savedFocus(group, keptTabs) : null;
+        return {
+          't': 'leaf',
+          'tabs': kept,
+          if (persistFocus)
+            'sel': focus == null
+                ? 0
+                : keptTabs.indexWhere((t) => identical(t, focus)),
+          if (focus != null) 'selKey': focus.id,
+          if (persistFocus && node.id == activeLeafId) 'active': true,
+        };
+      case EditorSplitNode():
+        split = node;
     }
-    final split = node as EditorSplitNode;
     return {
       't': 'split',
       'axis': split.axis == Axis.horizontal ? 'h' : 'v',
@@ -321,12 +324,10 @@ class EditorLayoutCodec {
     return atSavedIndex < 0 ? 0 : atSavedIndex;
   }
 
-  String _firstLeafId(EditorNode node) {
-    if (node is EditorLeafNode) {
-      return node.id;
-    }
-    return _firstLeafId((node as EditorSplitNode).children.first);
-  }
+  String _firstLeafId(EditorNode node) => switch (node) {
+    EditorLeafNode() => node.id,
+    EditorSplitNode() => _firstLeafId(node.children.first),
+  };
 
   List<double> _normalize(List<double> w) {
     final sum = w.fold<double>(0, (a, b) => a + b);

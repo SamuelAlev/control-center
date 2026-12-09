@@ -47,9 +47,13 @@ class ReviewGuidelineResolver {
     required List<String> changedFiles,
   }) => [
     for (final g in all)
-      if (!g.isScoped || changedFiles.any((f) => matchesGlob(g.pathGlob!, f)))
-        g,
+      if (!g.isScoped || _matchesAny(_globRegExp(g.pathGlob!), changedFiles)) g,
   ];
+
+  // One compiled glob per guideline, however many files the PR touches.
+  static bool _matchesAny(RegExp? glob, List<String> paths) =>
+      glob != null &&
+      paths.any((path) => glob.hasMatch(path.replaceAll(r'\', '/')));
 
   /// Renders the applicable guidelines as the brief's guideline section.
   ///
@@ -117,20 +121,24 @@ class ReviewGuidelineResolver {
 /// Hand-rolled rather than pulled from `package:glob` because this lives in
 /// the pure domain, which carries no dependencies — and because the matching a
 /// review rule needs is a small, stable subset.
-bool matchesGlob(String glob, String path) {
+bool matchesGlob(String glob, String path) =>
+    _globRegExp(glob)?.hasMatch(path.replaceAll(r'\', '/')) ?? false;
+
+/// The anchored pattern [glob] compiles to, or null when it matches nothing
+/// (empty, or not a valid pattern).
+RegExp? _globRegExp(String glob) {
   if (glob.isEmpty) {
-    return false;
+    return null;
   }
-  final normalized = path.replaceAll(r'\', '/');
   // A bare directory prefix (`lib/api`) is the rule people actually write;
   // treat it as `lib/api/**` rather than failing to match anything.
   final effective = glob.contains('*') || glob.contains('?')
       ? glob
       : (glob.endsWith('/') ? '$glob**' : '$glob/**');
   try {
-    return RegExp('^${_globToRegExp(effective)}\$').hasMatch(normalized);
+    return RegExp('^${_globToRegExp(effective)}\$');
   } on FormatException {
-    return false;
+    return null;
   }
 }
 

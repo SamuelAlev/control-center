@@ -91,7 +91,7 @@ void main() {
         });
         await pumpEventQueue(times: 5);
         expect(channels.first.sent.last['result'], {
-          'workspaces': [],
+          'workspaces': <Object?>[],
           'count': 0,
         });
       },
@@ -453,7 +453,7 @@ void main() {
 
       space.inject({'jsonrpc': '2.0', 'method': 'tools/list', 'id': 1});
       await pumpEventQueue(times: 5);
-      expect(space.sent.single['result'], isA<Map>());
+      expect(space.sent.single['result'], isA<Map<Object?, Object?>>());
     });
   });
 
@@ -982,7 +982,7 @@ void main() {
       space.inject({'jsonrpc': '2.0', 'method': 'tools/list', 'id': 2});
       await pumpEventQueue(times: 5);
       expect(space.sent, hasLength(2));
-      expect(space.sent[1]['result'], isA<Map>());
+      expect(space.sent[1]['result'], isA<Map<Object?, Object?>>());
 
       // The abandoned handler finishes late; its response is never sent (the
       // id was already answered with the timeout error).

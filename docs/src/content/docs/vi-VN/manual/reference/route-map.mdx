@@ -2,7 +2,7 @@
 title: Bản đồ tuyến
 description: Mọi tuyến mà Control Center đăng ký, kèm màn hình và tham số truy vấn của nó.
 slug: vi-VN/so-tay/tham-chieu/ban-do-tuyen
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Khung ứng dụng
@@ -81,8 +81,8 @@ Các đường dẫn cài đặt được đặt trong không gian tên theo **p
 | `/settings/you/commits`       | Ai được ghi nhận trên commit từ công việc bạn bắt đầu, và khóa ký commit của bạn |
 | `/settings/you/desktop`       | Chỉ ứng dụng desktop: biểu tượng khay, đóng cửa sổ và mở khi đăng nhập   |
 | `/settings/you/devices`       | Điện thoại đã ghép nối và điều khiển từ xa                                 |
-| `/settings/you/newsfeed`      | Quản lý bảng tin: nguồn, làm mới, trạng thái đã đọc                        |
-| `/settings/you/links`         | Nơi mở các liên kết từ bên ngoài Control Center                            |
+| `/settings/you/general`       | Hai phần dưới các tiêu đề riêng. `?section=newsfeed`: feed, cách bài viết mở, chặn nội dung. `?section=links`: nơi mở các liên kết từ bên ngoài Control Center |
+| `/settings/you/labs`          | Các tính năng bạn có thể thử trước khi hoàn thiện. Trống khi phiên bản không có tính năng nào |
 
 ### Không gian làm việc
 
@@ -116,13 +116,15 @@ Các đường dẫn cài đặt được đặt trong không gian tên theo **p
 | `/settings/server/voice`       | Mô hình giọng nói và cuộc họp (ASR, phân tách người nói)                              |
 | `/settings/server/rigs`        | Rigs: máy chủ này có thể khởi động những gì, ảnh nền, ảnh tùy chỉnh, máy đang chạy     |
 | `/settings/server/sandbox`     | Quyền cấp exec sandbox: các chương trình agent được phép chạy từ bản sao làm việc trong kho lưu trữ của bạn |
-| `/settings/server/diagnostics` | Chẩn đoán và quyền riêng tư: sandbox, embedding, ghi nhật ký, báo cáo sự cố |
 | `/settings/server/people` | Những người trên máy chủ này và việc từng địa chỉ đã được xác nhận hay chưa (chỉ chủ sở hữu máy chủ) |
 | `/settings/server/audit` | Nhật ký kiểm tra: của máy chủ, và của các không gian làm việc bạn quản trị |
-| `/settings/server/backup`      | Sao lưu và khôi phục: ảnh chụp bản cài, xuất theo từng không gian làm việc, nhập và xóa |
-| `/settings/server/about`       | Giới thiệu và cập nhật                                                                |
+| `/settings/server/maintenance` | Ba phần dưới các tiêu đề riêng. `?section=diagnostics`: sandbox, nhúng, ghi nhật ký, báo cáo sự cố. `?section=backup`: ảnh chụp bản cài, xuất theo từng không gian làm việc, nhập và xóa. `?section=about`: bản dựng và các bản cập nhật của nó |
 
-`kSettingsNav` trong `lib/features/settings/settings_nav.dart` là nguồn chân lý duy nhất cho danh sách này. `settings_nav_test.dart` ghim id duy nhất, tuyến duy nhất, thứ tự J/K đã làm phẳng và ba phạm vi. Nó không duyệt mọi `GoRoute` đã đăng ký.
+Trang có nhiều phần sẽ mở tại một trong số đó với `?section=<id>`; nếu không có, trang mở ở đầu. Bảng lệnh liệt kê mỗi phần theo tên riêng của nó, nên **Sao lưu và khôi phục** hoặc **Bảng tin** vẫn tìm thấy đúng chỗ.
+
+Ô tìm kiếm ở đầu thanh bên cài đặt (nhấn `/`) tìm một trang theo tên, theo một trong các phần của nó, hoặc theo một thẻ hay hàng trên đó: gõ tên một mô hình giọng nói sẽ hiện **Mô hình giọng nói & cuộc họp**.
+
+`kSettingsNav` trong `lib/features/settings/settings_nav.dart` là nguồn chân lý duy nhất cho danh sách này, gồm cả các phần của mỗi trang. `settings_nav_test.dart` ghim id duy nhất, tuyến duy nhất, thứ tự J/K đã làm phẳng, ba phạm vi và các liên kết tới phần. Nó không duyệt mọi `GoRoute` đã đăng ký.
 
 ## Cấu hình tuyến
 

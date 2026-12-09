@@ -67,7 +67,7 @@ class SlackEnvelope {
   String? get teamId => switch ((payload['team_id'], payload['team'])) {
     (final String id, _) => id,
     (_, final String id) => id,
-    (_, final Map team) => team['id'] as String?,
+    (_, final Map<Object?, Object?> team) => team['id'] as String?,
     _ => null,
   };
 
@@ -116,6 +116,10 @@ class SlackSocketModeClient implements SlackTransport {
   final void Function(ChatConnectionState state, String? error)?
   _onStateChanged;
   final bool _debugReconnects;
+
+  /// How long the WebSocket handshake may take before the attempt is
+  /// abandoned and the backoff schedules another.
+  static const Duration _connectTimeout = Duration(seconds: 30);
 
   SlackSocket? _socket;
 
@@ -167,7 +171,26 @@ class SlackSocketModeClient implements SlackTransport {
         appToken: appToken,
         debugReconnects: _debugReconnects,
       );
-      final socket = await _connector(url);
+      if (_stopped) {
+        return;
+      }
+      final pending = _connector(url);
+      final SlackSocket socket;
+      try {
+        // A handshake that never finishes would hold [_connecting] forever,
+        // and nothing would ever reconnect.
+        socket = await pending.timeout(_connectTimeout);
+      } on TimeoutException {
+        unawaited(pending.then((late) => late.close(), onError: (Object _) {}));
+        rethrow;
+      }
+      // [stop] ran while this connected: the socket is nobody's. Not awaited:
+      // nothing ever listened to it, so its close need not finish before the
+      // attempt does.
+      if (_stopped) {
+        unawaited(socket.close());
+        return;
+      }
       _socket = socket;
       _sub = socket.messages.listen(
         _onFrame,

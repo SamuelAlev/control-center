@@ -123,6 +123,24 @@ void main() {
       );
       expect(progress, isNot(contains(1.0)));
     });
+
+    test('an entry naming a path outside the destination is refused', () {
+      // The archive is a download: its entry names are the publisher's, and
+      // `p.join` happily climbs out on `..`.
+      final archive = File(p.join(tmp.path, 'escape.tar.bz2'))
+        ..writeAsBytesSync(
+          _tarBz2({
+            'model/data.bin': 'model contents',
+            'model/../../escape.txt': 'planted',
+          }),
+        );
+      expect(
+        () =>
+            extractTarBz2Streamed(archive.path, p.join(tmp.path, 'extracted')),
+        throwsA(isA<ArchiveException>()),
+      );
+      expect(File(p.join(tmp.path, 'escape.txt')).existsSync(), isFalse);
+    });
   });
 
   // The managers' `resolve()` is an existence check with no checksum or size

@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/settings/presentation/widgets/account_pool_editor.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/providers/account_pool_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
@@ -61,12 +62,32 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('renders nothing when there is nothing to choose between', (
+  testWidgets('one credential shows the editor inert, saying what it needs', (
     tester,
   ) async {
-    // One credential is not a pool. The control is absent rather than
-    // disabled, so a single-account install sees no new chrome.
+    // One credential is not a pool yet. The editor stays in view, disabled,
+    // and names what would make it useful.
+    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
     await _pump(tester, candidates: _candidates(1));
+    final toggle = find.byType(CcSegmentedToggle<AccountRotationStrategy>);
+    expect(toggle, findsOneWidget);
+    expect(find.text('Account 0'), findsOneWidget);
+    expect(find.text(l10n.accountPoolNeedsSecondAccount), findsOneWidget);
+    expect(
+      find.ancestor(of: toggle, matching: find.byType(SettingsUnavailable)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('two credentials carry no reason', (tester) async {
+    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+    await _pump(tester, candidates: _candidates(2));
+    expect(find.text(l10n.accountPoolNeedsSecondAccount), findsNothing);
+    expect(find.byType(SettingsUnavailable), findsNothing);
+  });
+
+  testWidgets('no credential renders nothing', (tester) async {
+    await _pump(tester, candidates: const []);
     expect(
       find.byType(CcSegmentedToggle<AccountRotationStrategy>),
       findsNothing,

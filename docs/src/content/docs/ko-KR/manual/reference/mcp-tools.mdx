@@ -2,7 +2,7 @@
 title: MCP 도구
 description: cc_server가 등록하는 MCP 도구를 패밀리별로 정리한 전체 카탈로그입니다.
 slug: ko-KR/매뉴얼/레퍼런스/mcp-도구
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server`는 하나의 MCP(JSON-RPC 2.0) 도구 레지스트리를 호스팅하며, 메인 서버 포트(기본값 `9030`)에서 `POST /mcp`와 `GET /sse`로 제공되고 프로토콜 버전은 `2024-11-05`입니다. 데스크톱, 웹 빌드, 외부 MCP 클라이언트, 내장 에이전트 런타임 등 모든 클라이언트가 같은 레지스트리에 도달합니다. 외부 MCP 서버는 각자의 계층으로 같은 레지스트리에 브리지됩니다. 워크스페이스마다 하나는 관리자가 구성한 서버용이고, 다른 하나는 각 멤버가 워크스페이스에 두는 자신의 서버용입니다. 이 엔드포인트는 에이전트 실행에 대해서만 그 서버들을 나열하고, 호출하고, 검색합니다. 대상은 해당 워크스페이스의 서버이며, 실행을 시작한 멤버의 자신의 서버도 포함됩니다. MCP 토큰과 페어링된 기기에는 이들이 전혀 보이지 않습니다([에이전트가 사용하는 MCP 서버](/ko-KR/매뉴얼/사용-가이드/mcp-서버/#에이전트가-사용하는-mcp-서버) 참고).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | 항목                                                                      | 개수 |
 | ------------------------------------------------------------------------- | ----- |
-| `cc_server`가 등록하는 도구                                               | 116   |
-| `packages/cc_mcp`에서                                                    | 114   |
+| `cc_server`가 등록하는 도구                                               | 118   |
+| `packages/cc_mcp`에서                                                    | 116   |
 | `packages/cc_mcp_client`에서(도구 탐색)                                   | 2     |
 | 기본 레지스트리에 등록됨(`server_mcp_registry.dart`)                      | 64    |
-| 부팅 후 서비스가 올라오면서 등록됨(`cc_server_runtime.dart`)              | 52    |
+| 부팅 후 서비스가 올라오면서 등록됨(`cc_server_runtime.dart`)              | 54    |
 | 기본 레지스트리 64개 중 코드 그래프 저장소에 조건부인 것                  | 5     |
 | 기본 레지스트리 64개 중, 코드 모드 러너(`repl`)에 따라 달라짐 | 1 |
 
-다섯 개의 코드 그래프 도구는 호스트가 `buildServerMcpRegistry`에 코드 그래프 저장소를 넘길 때만 등록됩니다. `repl`은 호스트가 코드 모드 러너를 넘길 때만 등록됩니다. `cc_server`는 항상 둘 다 넘기므로(러너 없이는 시작되지 않습니다), 배포된 바이너리에는 111개가 모두 등록되며, 공개 데모 서버는 `repl`을 등록하지 않습니다.
+다섯 개의 코드 그래프 도구는 호스트가 `buildServerMcpRegistry`에 코드 그래프 저장소를 넘길 때만 등록됩니다. `repl`은 호스트가 코드 모드 러너를 넘길 때만 등록됩니다. `cc_server`는 항상 둘 다 넘기므로(러너 없이는 시작되지 않습니다), 배포된 바이너리에는 118개가 모두 등록되며, 공개 데모 서버는 `repl`을 등록하지 않습니다.
 
 전체 레지스트리는 검색 게이팅 없이 `tools/list`에 게시되며, 스크립트를 실행할 수 있는 에이전트 실행(아래 참고)은 예외입니다. 티켓 편집은 타입이 지정된 도구입니다.
 
@@ -143,6 +143,17 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `update_space_notes`   | 스페이스의 공유 핸드오프 문서를 교체합니다                                   |
 | `todo_write`           | 한 번의 호출로 이 대화의 작업 체크리스트를 교체합니다(전체 목록을 넘기십시오) |
 
+### 사이드바 폴더
+
+폴더는 사이드바에서 스페이스를 묶습니다. 두 도구 모두 실행을 시작한 사람을 대신해 동작하며, 특정 한 사람을 위한 것이 아닌 실행은 거부합니다. 변경 사항은 이루어지는 즉시 그 사람의 앱에 표시됩니다.
+
+| 도구 | 설명 |
+|---|---|
+| `list_space_folders` | 사람의 폴더를 안에 든 스페이스, 폴더에 없는 스페이스, 그리고 그 사람 고유의 정렬, 고정, 순서와 함께 나열합니다 |
+| `organize_space_folders` | 폴더 변경 사항을 순서대로 적용합니다(만들기, 이름 변경과 모양 변경, 삭제, 스페이스 넣기). 그 사람 고유의 정렬, 고정한 폴더, 순서도 설정합니다 |
+
+`organize_space_folders`는 처음으로 거부된 작업에서 멈추고, 어떤 작업이 적용되었는지 알려 줍니다. 만들어진 폴더는 그 사람만 볼 수 있습니다. 폴더를 공유하지 않으며 스페이스를 삭제하지도 않습니다. 스페이스를 누가 읽을 수 있는지 바꾸는 이동은 거부합니다. 비공개 스페이스를 폴더에 넣거나 공유 폴더에서 스페이스를 빼는 일은 앱에서 그 사람이 직접 결정할 사항입니다.
+
 ## 리뷰 도구
 
 | 도구                       | 설명                                                                                                                         |
@@ -199,8 +210,6 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `save_work_product_revision` | 새 리비전을 저장합니다. `base_revision_id`를 넘기면 동시 편집 시 거부됩니다                               |
 | `list_work_products`         | 작업 산출물을 나열하며, 선택적으로 하나의 티켓으로 필터링합니다                                           |
 | `get_work_product`           | 작업 산출물을 리비전 기록과 함께 읽습니다                                                                |
-| `create_runtime_profile`     | 재사용 가능한 런타임 프로필을 정의합니다(프로토콜 패밀리, CLI 명령, 고정 실행 인자)                       |
-| `list_runtime_profiles`      | 워크스페이스의 런타임 프로필을 나열합니다                                                                |
 
 ## 코드 그래프 도구
 
@@ -315,7 +324,7 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 도구는 `requiresApproval`을 선언할 수 있습니다. 그러면 디스패처가 `ApprovalPayload`를 만들어 도구가 실행되기 전에 `ConfirmationPort`로 표면화합니다. `cc_server`가 그 포트를 연결하므로 관문이 살아 있습니다.
 
-이를 선언한 등록 도구: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+이를 선언한 등록 도구: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 이와 별개로, 통합 액션 가드레일은 비어 있지 않은 `ActionClass` 집합을 선언하는 모든 도구를 게이팅합니다. 승인자가 연결되지 않은 `prompt` 결정은 거부됩니다. [가드레일](/ko-KR/매뉴얼/개념/가드레일/)을 참고하십시오.
 

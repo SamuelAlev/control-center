@@ -1,8 +1,8 @@
 ---
 title: Alanları kullanma
-description: Alanlar oluşturun, bir konuşmanın modunu ayarlayın, katılımcıları ve özerkliği yönetin, konuşmaları ve konuları açın.
+description: Alanlar oluşturun, bir konuşmanın modunu ayarlayın, katılımcıları ve özerkliği yönetin, konuşmaları ve konuları açın ve alanları klasörlerde düzenleyin.
 slug: tr-TR/kilavuz/nasil-yapilir/alanlar
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Bu kılavuz alanları nasıl kullanacağınızı gösterir. **Alan**, Control Center'daki
@@ -140,6 +140,38 @@ engellemez.
 ## Okuma durumu
 
 Okundu durumu her konuşmaya aittir ve size aittir: bir konuşmayı okumak alandaki diğerlerini okunmamış bırakır, bir başka üyenin okuması sizin için temizlemez. Bir konuşma, en yeni mesajına ulaştığınızda okunmuş sayılır. Bir alan, konuşmalarından herhangi biri okunmamış olduğu sürece okunmamış noktası gösterir; arşivlenmiş konuşmalar hiç sayılmaz. Konuşmalar alanın altında listelendiğinde, nokta üst satırda değil, görülmemiş işi olan konuşmada durur.
+
+## Alanları klasörlerde düzenleyin
+
+Klasörler, kenar çubuğundaki alanları işinize uyan her şeye göre gruplar: bir proje, bir özellik, bir depo, bir dal. Listenin boş bir yerine sağ tıklayıp **Yeni klasör** seçin ya da bir alanı başka birinin üzerine sürükleyin. Bir alan aynı anda yalnızca bir klasörde bulunur ve bu, klasörü görebilen herkes için aynıdır.
+
+Bir klasöre sağ tıklayın (ya da üzerine gelindiğinde beliren denetimi kullanın):
+
+- **Klasörü sabitle** listenizin en üstünde tutmak için.
+- **Klasörü yeniden adlandır** veya **Özelleştir…** klasöre bir simge, bir emoji ya da bir veya iki harflik bir monogram ve bir renk vermek için.
+- **Paylaş…** klasörü kişilere ya da tüm çalışma alanına açmak için.
+- **Yukarı taşı** / **Aşağı taşı** sırasını değiştirmek için.
+- **Klasörü sil**. Alanları, onları da silen kutuyu işaretlemezseniz klasörsüz olarak kalır.
+
+### Klasörü paylaşın
+
+Yeni bir klasör yalnızca size aittir. Paylaşmak, bir kişiye ya da çalışma alanının her üyesine klasör üzerinde bir rol verir ve bu rol, klasörde bulunan alanlara da uygulanır:
+
+| Klasör rolü | Klasörde | Alanlarında |
+|---|---|---|
+| Görüntüleyici | Klasörü görür | Alanları okur |
+| Düzenleyici | Yeniden adlandırır, özelleştirir, alan ekler ve çıkarır | Okur ve gönderir |
+| Sahip | Ayrıca klasörü paylaşır ve siler | Okur ve gönderir |
+
+Özel bir alanı paylaşılan bir klasöre eklemek, bu nedenle, alanı klasörün kişilerine açar; bu yüzden o alanı paylaşma hakkına sahip olmanız gerekir. Alanı çıkarmak ya da klasörü silmek, onların erişimini yeniden kaldırır. Bir klasör asla kod açmaz: depoları olan bir alan, her okuyucunun kendi [depo erişimine](/tr-TR/kilavuz/kavramlar/yetkilendirme/#alanlar-depolarını-izler) ihtiyaç duyar.
+
+### Kenar çubuğunu sıralayın
+
+Listenin üstündeki sıralama düğmesi alanları, her klasörün içinde ve altında, **Son kullanıcı mesajı**, **Oluşturulma tarihi** ya da **Elle** ölçütüne göre sıralar. Bir alanı yukarı ya da aşağı taşımak sıralamayı **Elle** olarak değiştirir ve ekrandaki sıradan başlar. Sıralama, sabitlediğiniz klasörler ve klasör sıranız yalnızca size aittir ve cihazlar arasında sizi takip eder; ekip arkadaşları kendilerininkini korur.
+
+### Bir ajanın düzenlemesine izin verin
+
+Herhangi bir konuşmada bir ajana, örneğin "alanlarımı depoya göre grupla ve release klasörünü sabitle" diye sorun. Klasör oluşturmak, simgesini ve rengini değiştirmek ve silmek, alanları klasörlere eklemek ile sıralamanızı ve sırayı ayarlamak için `list_space_folders` ve `organize_space_folders` araçlarını kullanır; kenar çubuğu o çalışırken güncellenir. Ajan klasörlerde sizin haklarınızla hareket eder ve kendine ait iki sınırı vardır: bir klasörü asla paylaşmaz ve bir alanı kimin okuyabileceğini değiştirecek bir taşıma yapamaz. Bu kararlar yine sizindir.
 
 ## Ajanlar arası alanlar
 

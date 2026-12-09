@@ -2,7 +2,7 @@
 title: Configuration des agents
 description: Tous les champs de l’entité agent et les énumérations qu’elle utilise.
 slug: fr-CA/manuel/reference/configuration-des-agents
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Cette référence énumère tous les champs de l’entité agent, ainsi que les énumérations et les indicateurs qu’elle utilise. Pour un guide pas à pas de la création ou de la modification d’un agent dans l’application, consultez [Créer et configurer un agent](/fr-CA/manuel/guides/creer-agent/).
@@ -32,7 +32,6 @@ Cette référence énumère tous les champs de l’entité agent, ainsi que les 
 | `visibility`            | `AgentVisibility`      | Non         | Valeur par défaut : `workspace`                                                                                                                                                                     |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Non         | Statut de gouvernance (valeur par défaut : `active`). Écrit par l’arrêt ferme du budget et affiché dans l’organigramme et la liste de présence. Le lancement accepte tout de même du travail provenant d’un agent `paused` |
 | `budgetPolicyId`        | `String?`              | Non         | Identifiant de la politique budgétaire partagée; lorsque la valeur est nulle, `monthlyBudgetMicros` s’applique directement                                                                            |
-| `runtimeProfileId`      | `String?`              | Non         | Identifiant du profil d’exécution personnalisé                                                                                                                                                      |
 | `createdAt`             | `DateTime`             | Oui         | Horodatage de création                                                                                                                                                                              |
 
 `name` et `title` doivent tous deux être non vides (vérifié par le constructeur). La

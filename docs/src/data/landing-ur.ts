@@ -346,7 +346,7 @@ export const ur: LandingCopy = {
     resources: "وسائل",
     source: "GitHub پر ماخذ",
     compare: "موازنہ",
-    changelog: "تبدیلیوں کا اندراج",
+    blog: "بلاگ",
     about: "تعارف",
     contact: "رابطہ",
     privacy: "رازداری",

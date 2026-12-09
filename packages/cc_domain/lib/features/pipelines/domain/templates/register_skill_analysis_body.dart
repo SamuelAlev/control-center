@@ -34,11 +34,11 @@ void registerSkillAnalysisBody(
       return StepResult.ok(
         mutatedState: {
           'skill_scan_summary': {
-            'scanned': const [],
+            'scanned': const <Object?>[],
             'pass': 0,
             'warn': 0,
             'quarantine': 0,
-            'detached_agents': const [],
+            'detached_agents': const <Object?>[],
             'dry_run': true,
             'scope': slugs.isEmpty ? 'all skills' : slugs.join(', '),
           },

@@ -79,8 +79,14 @@ class FramedProcessChannel {
   late final StreamSubscription<String> _stderrSub;
   final _messages = StreamController<Map<String, dynamic>>.broadcast();
   final _stderr = <String>[];
-  final _buffer = BytesBuilder(copy: false);
-  Uint8List _carry = Uint8List(0);
+
+  /// Bytes read but not yet framed: a partial header, or a body still
+  /// arriving.
+  final _pending = BytesBuilder(copy: false);
+
+  /// How many pending bytes the frame at their start needs in all, once its
+  /// header is read; zero while the header is not.
+  int _needed = 0;
   bool _exited = false;
   bool _closed = false;
 
@@ -136,12 +142,14 @@ class FramedProcessChannel {
   void _onBytes(List<int> chunk) {
     // Framing is length-prefixed, so a message can span chunks and a chunk can
     // hold several messages. Both happen in practice with a chatty server.
-    _buffer.add(chunk);
-    var data = _buffer.takeBytes();
-    if (_carry.isNotEmpty) {
-      data = Uint8List.fromList([..._carry, ...data]);
-      _carry = Uint8List(0);
+    _pending.add(chunk);
+    // A body still arriving waits without a copy: a large reply in pipe-sized
+    // chunks is gathered once, not re-copied with every chunk.
+    if (_pending.length < _needed) {
+      return;
     }
+    _needed = 0;
+    final data = _pending.takeBytes();
     var offset = 0;
     while (true) {
       final headerEnd = findHeaderEnd(data, offset);
@@ -161,7 +169,9 @@ class FramedProcessChannel {
       }
       final bodyStart = headerEnd + 4;
       if (data.length - bodyStart < length) {
-        break; // Body incomplete; wait for more bytes.
+        // Body incomplete; wait until the whole frame is here.
+        _needed = bodyStart + length - offset;
+        break;
       }
       final body = utf8.decode(
         data.sublist(bodyStart, bodyStart + length),
@@ -174,7 +184,7 @@ class FramedProcessChannel {
       }
     }
     if (offset < data.length) {
-      _carry = Uint8List.fromList(data.sublist(offset));
+      _pending.add(Uint8List.sublistView(data, offset));
     }
   }
 

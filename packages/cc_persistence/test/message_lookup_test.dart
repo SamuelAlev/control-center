@@ -228,6 +228,18 @@ void main() {
       content: 'someone else',
     );
 
+    // Posted in the agent's name by its own tool, after the turn that called
+    // it. It is the newest row and it is not the answer: harvested, it made a
+    // review's walkthrough read "Published an artifact: ...".
+    await message(
+      id: 'announcement',
+      senderType: 'agent',
+      senderId: 'agent-1',
+      messageType: 'artifact',
+      second: 4,
+      content: 'Published an artifact: Report (3 blocks)',
+    );
+
     final text = await repo.latestAgentContent(
       workspaceId: 'ws-1',
       conversationId: 'c',

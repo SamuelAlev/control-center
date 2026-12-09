@@ -364,7 +364,7 @@ export const el: LandingCopy = {
     resources: "Πόροι",
     source: "Πηγαίος κώδικας στο GitHub",
     compare: "Σύγκριση",
-    changelog: "Ιστορικό αλλαγών",
+    blog: "Ιστολόγιο",
     about: "Σχετικά",
     contact: "Επικοινωνία",
     privacy: "Απόρρητο",

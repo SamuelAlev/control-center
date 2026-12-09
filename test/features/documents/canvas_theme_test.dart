@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_theme.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas_dark_mapping.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markdraw/markdraw.dart'
     show ElementId, ImageElement, RectangleElement, Scene, TextElement;
@@ -37,6 +38,37 @@ void main() {
           0, 0, 0, 1, 0, //
         ]),
       );
+    });
+
+    testWidgets('a stored board picture puts its white on the card when dark', (
+      tester,
+    ) async {
+      const paper = Color(0xFF1A1917);
+      final pixels = await tester.runAsync(() async {
+        final recorder = PictureRecorder();
+        final canvas = Canvas(recorder);
+        final filtered = Paint()..colorFilter = canvasPictureDarkFilter(paper);
+        canvas
+          ..saveLayer(null, filtered)
+          ..drawRect(
+            const Rect.fromLTWH(0, 0, 1, 1),
+            Paint()..color = const Color(0xFFFFFFFF),
+          )
+          ..drawRect(
+            const Rect.fromLTWH(1, 0, 1, 1),
+            Paint()..color = const Color(0xFF000000),
+          )
+          ..restore();
+        final image = await recorder.endRecording().toImage(2, 1);
+        final data = await image.toByteData();
+        return data!.buffer.asUint8List();
+      });
+      // The board's white is the card's own surface; ink stays as light as
+      // the editor shows it.
+      expect(pixels!.sublist(0, 4), [0x1A, 0x19, 0x17, 0xFF]);
+      for (final channel in pixels.sublist(4, 7)) {
+        expect(channel, closeTo(0xED, 1));
+      }
     });
 
     test('a default white board takes the theme canvas only when dark', () {

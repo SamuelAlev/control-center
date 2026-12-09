@@ -68,6 +68,13 @@ abstract class ReviewFindingStatusPort {
   /// display name or an agent id. [reason] is what a dismissal is worth
   /// capturing for: it becomes the suppression fact future reviewers read.
   ///
+  /// [automated] says whether an agent decided this on its own (a reviewer
+  /// withdrawing its finding, the verifier rejecting one) rather than a
+  /// person. An automated dismissal teaches nothing: it is one model
+  /// correcting another, so it writes no suppression fact and does not enter
+  /// the dismissed findings future reviews are matched against. Only what a
+  /// person dismissed is a preference worth remembering.
+  ///
   /// Throws [ReviewFindingNotFound] when the finding is not in the space.
   Future<ReviewFindingStatusChange> setStatus({
     required String workspaceId,
@@ -75,6 +82,7 @@ abstract class ReviewFindingStatusPort {
     required String nodeMessageId,
     required ReviewNodeStatus status,
     required String actorLabel,
+    required bool automated,
     String? reason,
   });
 }

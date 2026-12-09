@@ -2,7 +2,7 @@
 title: Ligar um Google Calendar
 description: Ligue o Google Calendar a um espaço de trabalho, gira várias contas e volte a ligar quando um início de sessão expirar.
 slug: pt-PT/manual/guias/ligar-calendario
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Este guia mostra-lhe como ligar o Google Calendar a um espaço de trabalho. É por
@@ -78,11 +78,17 @@ espaço de trabalho. Os clientes nunca falam com a Google — leem o que o servi
 escreveu.
 
 A recolha é incremental. A primeira passagem por calendário obtém uma janela
-móvel (60 dias para trás, 90 dias para a frente) e captura o token de
+móvel (90 dias para trás, 90 dias para a frente) e captura o token de
 sincronização da Google; as passagens seguintes apresentam esse token e recebem
 apenas o que mudou, que é o que torna suportável uma cadência de dois minutos. A
 janela é reancorada com uma sincronização completa a cada 24 horas e sempre que a
 Google invalida o token.
+
+Só essa janela é guardada. Uma vez por dia o servidor remove os eventos fora
+dela, exceto um evento a que esteja associada uma reunião gravada. Quando abre
+um mês fora da janela, o servidor obtém-no da Google para as suas próprias
+contas, pelo que os meses anteriores e posteriores continuam a aparecer; só
+demoram um instante a surgir.
 
 As credenciais residem no lado do servidor, no `secrets.json`, sob o diretório
 de dados do servidor, escritas apenas para o proprietário (`0600`) — não no

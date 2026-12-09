@@ -38,24 +38,32 @@ class PrStaticScannerService {
     }
 
     final existing = await _messaging.getSpaceMessages(workspaceId, spaceId);
-    final seenFingerprints = <String>{};
+    // How many hits of each rule in each file are already on record. A count
+    // and not a set of lines: a later commit moves a hit, and keyed on its
+    // line it would be filed again beside itself on every push. Keyed on the
+    // rule and file alone, a second hit further down passed for the first
+    // and was never filed.
+    final onRecord = <String, int>{};
     for (final m in existing) {
       if (m.messageType != MessageType.reviewNode) {
         continue;
       }
       final payload = ReviewNodePayload.fromMetadata(m.metadata);
-      if (payload == null) {
+      // A hit that was fixed can come back in a later commit, and then it is
+      // a new finding. One a person dismissed stays said.
+      if (payload == null ||
+          payload.isDuplicate ||
+          payload.status == ReviewNodeStatus.resolved) {
         continue;
       }
       final headline = m.content.trim().split('\n').first;
-      seenFingerprints.add(
-        _fingerprinter.fingerprintOf(
-          filePath: payload.anchor.filePath,
-          kind: payload.kind,
-          title: headline,
-          ruleId: payload.ruleId ?? '',
-        ),
+      final fp = _fingerprinter.fingerprintOf(
+        filePath: payload.anchor.filePath,
+        kind: payload.kind,
+        title: headline,
+        ruleId: payload.ruleId ?? '',
       );
+      onRecord[fp] = (onRecord[fp] ?? 0) + 1;
     }
 
     final filedHeadlines = <String>[];
@@ -66,7 +74,9 @@ class PrStaticScannerService {
         title: f.headline,
         ruleId: f.ruleId,
       );
-      if (!seenFingerprints.add(fp)) {
+      final covered = onRecord[fp] ?? 0;
+      if (covered > 0) {
+        onRecord[fp] = covered - 1;
         continue;
       }
       await _messaging.sendMessage(

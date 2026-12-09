@@ -246,7 +246,9 @@ class EvalKernel {
   StreamSubscription<String>? _stdoutSub;
   StreamSubscription<String>? _stderrSub;
   final _stderrLog = <String>[];
-  final _ready = Completer<String>();
+  /// The running interpreter's announcement. Each start gets its own: one
+  /// that died before announcing itself must not fail every start after it.
+  var _ready = Completer<String>();
   int _nextId = 1;
 
   _Cell? _cell;
@@ -275,6 +277,11 @@ class EvalKernel {
     _disposed = false;
     await _launcher.writeFile(language.runnerFileName, language.runnerSource);
     final process = await _launcher.start(language, language.runnerFileName);
+    // A previous interpreter that exited on its own left its readers behind.
+    await _stdoutSub?.cancel();
+    await _stderrSub?.cancel();
+    final ready = Completer<String>();
+    _ready = ready;
     _process = process;
     _stdoutSub = process.stdout
         .transform(utf8.decoder)
@@ -302,8 +309,8 @@ class EvalKernel {
         // is gone, and the next cell is told so once.
         _lostState = _nextId > 1;
         _cell?.failHard('the kernel exited with code $code');
-        if (!_ready.isCompleted) {
-          _ready.completeError(
+        if (!ready.isCompleted) {
+          ready.completeError(
             StateError(
               'the ${language.name} kernel exited before it was ready'
               '${_stderrLog.isEmpty ? '' : ': ${_stderrLog.last}'}',
@@ -315,12 +322,20 @@ class EvalKernel {
     // A kernel that never announces itself is one whose interpreter is
     // missing; surfacing that as a start failure beats a first cell that
     // times out with no explanation.
-    await _ready.future.timeout(
+    await ready.future.timeout(
       const Duration(seconds: 30),
-      onTimeout: () => throw StateError(
-        'the ${language.name} interpreter did not start'
-        '${_stderrLog.isEmpty ? '' : ': ${_stderrLog.last}'}',
-      ),
+      onTimeout: () {
+        // Not left installed: the next start launches a fresh interpreter
+        // instead of handing a cell to one that never came up.
+        if (identical(process, _process)) {
+          _process = null;
+        }
+        process.kill();
+        throw StateError(
+          'the ${language.name} interpreter did not start'
+          '${_stderrLog.isEmpty ? '' : ': ${_stderrLog.last}'}',
+        );
+      },
     );
   }
 
@@ -420,6 +435,9 @@ class EvalKernel {
       return;
     }
     if (decoded is! Map<String, dynamic>) {
+      // Valid JSON but no frame (`42`, `[1]`, `"hi"`): output, just like the
+      // line above that did not parse.
+      _cell?.add(KernelText(line));
       return;
     }
 

@@ -24,6 +24,7 @@ import 'package:drift/drift.dart';
   name: 'idx_run_call_usages_conversation',
   columns: {#conversationId, #startedAt},
 )
+@TableIndex(name: 'idx_run_call_usages_started', columns: {#startedAt})
 class RunCallUsagesTable extends Table {
   /// Deterministic dedup key: `runId/requestId/attempt`.
   TextColumn get id => text()();

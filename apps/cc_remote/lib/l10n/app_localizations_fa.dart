@@ -466,11 +466,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get messageHint => 'پیام';
 
   @override
-  String removeAttachment(String name) {
-    return 'برداشتن ⁨$name⁩';
-  }
-
-  @override
   String get articlesLoadFailed => 'بارگذاری مقاله‌ها ممکن نشد';
 
   @override

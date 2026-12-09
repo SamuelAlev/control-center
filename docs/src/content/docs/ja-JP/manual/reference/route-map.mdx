@@ -2,7 +2,7 @@
 title: ルートマップ
 description: Control Center が登録するすべてのルートと、対応する画面およびクエリパラメーター。
 slug: ja-JP/マニュアル/リファレンス/ルートマップ
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## アプリシェル
@@ -81,8 +81,8 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/you/commits`       | 自分が開始した作業のコミットでクレジットされる人、およびコミット署名キー       |
 | `/settings/you/desktop`       | デスクトップアプリのみ: トレイアイコン、ウィンドウを閉じる動作、ログイン時に起動 |
 | `/settings/you/devices`       | ペアリング済みのスマートフォンとリモートコントロール                        |
-| `/settings/you/newsfeed`      | フィード管理: ソース、更新、既読状態                                        |
-| `/settings/you/links`         | Control Center の外からのリンクを開く場所                                  |
+| `/settings/you/general`       | 2 つの項目を、それぞれ見出しの下に表示します。`?section=newsfeed`: フィード、記事の開き方、コンテンツのブロック。`?section=links`: Control Center の外からのリンクを開く場所 |
+| `/settings/you/labs`          | 完成前に試せる機能。バージョンに機能がない場合は空です |
 
 ### ワークスペース
 
@@ -116,13 +116,15 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/server/voice`       | 音声とミーティングのモデル（ASR、話者分離）                                            |
 | `/settings/server/rigs`        | リグ: このホストが起動できるもの、ベースイメージ、カスタムイメージ、実行中のマシン        |
 | `/settings/server/sandbox`     | サンドボックス実行許可: エージェントがあなたのリポジトリの作業コピーから実行できるプログラム |
-| `/settings/server/diagnostics` | 診断とプライバシー: サンドボックス化、埋め込み、ログ、クラッシュレポート     |
 | `/settings/server/people`      | このサーバーのユーザーと各アドレスの確認状況（サーバーオーナーのみ）                                |
 | `/settings/server/audit`       | 監査ログ: サーバーのものと、あなたが管理するワークスペースのもの                            |
-| `/settings/server/backup`      | バックアップと復元: インストールのスナップショット、ワークスペース単位のエクスポート、インポート、削除 |
-| `/settings/server/about`       | このアプリについてと更新                                                              |
+| `/settings/server/maintenance` | 3 つの項目を、それぞれ見出しの下に表示します。`?section=diagnostics`: サンドボックス化、埋め込み、ログ記録、クラッシュレポート。`?section=backup`: インストールのスナップショット、ワークスペース単位のエクスポート、インポート、削除。`?section=about`: このビルドと更新 |
 
-`lib/features/settings/settings_nav.dart` の `kSettingsNav` が、この一覧の唯一の信頼できる情報源です。`settings_nav_test.dart` は、一意な id、一意なルート、フラット化した J/K 順序、3 つのスコープを固定します。登録されたすべての `GoRoute` を走査するわけではありません。
+複数の項目を持つページは、`?section=<id>` を付けると、そのうちの 1 つから開きます。指定しなければページの先頭から開きます。コマンドパレットは各項目をその名前で一覧表示するため、**バックアップと復元**や**ニュースフィード**でも該当箇所に移動できます。
+
+設定サイドバーの上部にある検索欄（`/` を押す）は、ページ名、その項目の 1 つ、またはそこにあるカードや行で該当ページを探します。音声モデルの名前を入力すると **音声と会議のモデル** が一覧に出ます。
+
+`lib/features/settings/settings_nav.dart` の `kSettingsNav` が、この一覧の唯一の信頼できる情報源で、各ページの項目も含みます。`settings_nav_test.dart` は、一意な id、一意なルート、フラット化した J/K 順序、3 つのスコープ、項目へのリンクを固定します。登録されたすべての `GoRoute` を走査するわけではありません。
 
 ## ルート設定
 

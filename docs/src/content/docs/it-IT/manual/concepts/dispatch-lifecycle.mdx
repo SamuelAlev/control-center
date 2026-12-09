@@ -2,7 +2,7 @@
 title: "Ciclo di vita dell'invio degli agenti"
 description: "Cosa accade tra l'arrivo di un messaggio e la chiusura di un log di esecuzione: composizione del prompt, worktree, identità, cosa delimita un'esecuzione e come il suo esito viene registrato con onestà."
 slug: it-IT/manuale/concetti/ciclo-di-vita-invio
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Che cos'è un invio
@@ -44,7 +44,7 @@ Il prompt è costruito a strati, ciascuno dei quali è una sezione etichettata:
 - **Contesto di risveglio** e **contesto delle menzioni**: chi ha convocato l'agente e l'elenco di chi gli sta intorno.
 - **Blocco della modalità** — generato dal profilo di capacità della modalità _e dal suo elenco di strumenti materializzato_, così un prompt non può mai nominare uno strumento che l'esecuzione non ha davvero.
 - **Contesto di memoria** — fatti recuperati per l'attività.
-- **Contesto della conversazione** — cronologia recente dello spazio, limitata a 50.000 caratteri di finestra letterale, indipendentemente dalla dimensione del contesto configurata per l'agente. La cronologia più vecchia non viene eliminata per troncamento: l'agente la recupera su richiesta con `get_messages` e i messaggi più vecchi semanticamente rilevanti emergono comunque.
+- **Contesto della conversazione** — cronologia recente della conversazione propria dell'esecuzione, mai un'altra conversazione dello stesso spazio, limitata a 50.000 caratteri di finestra letterale, indipendentemente dalla dimensione del contesto configurata per l'agente. La cronologia più vecchia non viene eliminata per troncamento: l'agente la recupera su richiesta con `get_messages` e i messaggi più vecchi semanticamente rilevanti emergono comunque.
 
 :::note[I comandi slash vengono analizzati dal testo grezzo dell'utente]
 Il prompt a strati inizia con un blocco di contesto, quindi non comincia con uno slash. I comandi vengono analizzati alla lettera dal messaggio dell'utente e poi rimossi dalla coda del prompt a strati, così ogni strato di contesto sopravvive.

@@ -72,12 +72,24 @@ class AppPreferences implements KeyValueStore {
       _store.set(key, value.toString());
 
   /// Reads [key] as a `List<String>` (JSON-decoded), or `null` when absent.
+  ///
+  /// The backing store is user-editable (localStorage, defaults, registry), so
+  /// a value that is not a JSON array reads as absent and non-string elements
+  /// are skipped rather than failing the provider that reads it.
   List<String>? getStringList(String key) {
     if (!_store.contains(key)) {
       return null;
     }
-    final decoded = jsonDecode(_store.get(key));
-    return (decoded as List).cast<String>();
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(_store.get(key));
+    } on FormatException {
+      return null;
+    }
+    if (decoded is! List) {
+      return null;
+    }
+    return decoded.whereType<String>().toList();
   }
 
   /// Writes [value] under [key] as a JSON-encoded array.

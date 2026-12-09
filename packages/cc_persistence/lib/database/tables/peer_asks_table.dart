@@ -29,6 +29,10 @@ import 'package:drift/drift.dart';
   name: 'idx_peer_asks_status_expires',
   columns: {#status, #expiresAt},
 )
+@TableIndex(
+  name: 'idx_peer_asks_status_settled',
+  columns: {#status, #settledAt},
+)
 class PeerAsksTable extends Table {
   /// Unique ask id.
   TextColumn get id => text()();

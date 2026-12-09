@@ -2,7 +2,7 @@
 title: Livscykel för agentdispatch
 description: Vad som händer mellan att ett meddelande kommer in och att en körningslogg stängs — promptsammansättning, worktrees, identitet, vad som begränsar en körning och hur utfallet registreras ärligt.
 slug: sv-SE/handbok/koncept/livscykel-agentdispatch
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Vad en dispatch är
@@ -44,7 +44,7 @@ Prompten byggs upp i lager, där varje lager är en märkt sektion:
 - **Väckningskontext** och **omnämnandekontext**: vem som kallade på agenten och närvarolistan runt den.
 - **Lägesblock** — genererat från lägets kapacitetsprofil _och dess materialiserade verktygslista_, så att en prompt aldrig kan namnge ett verktyg som körningen faktiskt inte har.
 - **Minneskontext** — fakta som hämtats för uppgiften.
-- **Samtalskontext** — den senaste ythistoriken, begränsad till 50 000 tecken ordagrant fönster oavsett agentens konfigurerade kontextstorlek. Äldre historik trunkeras inte bort: agenten hämtar den vid behov med `get_messages`, och äldre meddelanden med semantisk relevans dyker fortfarande upp.
+- **Samtalskontext** — den senaste historiken för samtalet som körningen tillhör, aldrig andra samtal i samma yta, begränsad till 50 000 tecken ordagrant fönster oavsett agentens konfigurerade kontextstorlek. Äldre historik trunkeras inte bort: agenten hämtar den vid behov med `get_messages`, och äldre meddelanden med semantisk relevans dyker fortfarande upp.
 
 :::note[Slash-kommandon tolkas från användarens råtext]
 Den skiktade prompten börjar med ett kontextblock och inleds därför inte med ett snedstreck. Kommandon tolkas ordagrant från användarens meddelande och klipps sedan bort från svansen av den skiktade prompten så att varje kontextlager överlever.

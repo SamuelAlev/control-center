@@ -111,6 +111,14 @@ class SignalingBroker {
   /// Max same-id evictions per [_evictionWindow] before joins are refused.
   static const int _maxEvictionsPerWindow = 3;
 
+  /// Most admission hashes a room keeps. The owner is authenticated but the
+  /// set lives in broker memory, so repeated `admit` adds must not grow it
+  /// without bound; additions past the cap are ignored.
+  static const int _maxAdmittedHashes = 4096;
+
+  /// The shape of an admission hash: lowercase hex SHA-256.
+  static final RegExp _admissionHash = RegExp(r'^[0-9a-f]{64}$');
+
   /// Ceiling on bytes queued to one peer before it is closed as too slow.
   static const int _maxOutboundBufferBytes = 8 * 1024 * 1024;
 
@@ -591,14 +599,27 @@ class SignalingBroker {
     }
     final admit = frame['admit'];
     if (admit is List) {
-      room.admittedHashes
-        ..clear()
-        ..addAll(admit.whereType<String>().map((h) => h.toLowerCase()));
+      room.admittedHashes.clear();
+      _admitHashes(room, admit);
     }
     final peer = _Peer(peerId, socket, isOwner: true);
     room.owner = peer;
     _finishJoin(room, peer);
     return _JoinResult(code, peer);
+  }
+
+  /// Adds the hash-shaped entries of [hashes] to [room]'s admissions, up to
+  /// [_maxAdmittedHashes]; anything else is ignored.
+  void _admitHashes(_Room room, List<dynamic> hashes) {
+    for (final h in hashes.whereType<String>()) {
+      if (room.admittedHashes.length >= _maxAdmittedHashes) {
+        return;
+      }
+      final hash = h.toLowerCase();
+      if (_admissionHash.hasMatch(hash)) {
+        room.admittedHashes.add(hash);
+      }
+    }
   }
 
   _JoinResult? _handleClientJoin(
@@ -733,9 +754,7 @@ class SignalingBroker {
     }
     final add = frame['add'];
     if (add is List) {
-      room.admittedHashes.addAll(
-        add.whereType<String>().map((h) => h.toLowerCase()),
-      );
+      _admitHashes(room, add);
     }
     final remove = frame['remove'];
     if (remove is List) {

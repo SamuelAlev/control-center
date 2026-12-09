@@ -11,6 +11,8 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/failure_message.dart';
+import 'package:control_center/shared/utils/relative_time.dart';
+import 'package:control_center/shared/widgets/app_timestamp.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -106,14 +108,21 @@ class _ArchivedConversationsDialogState
                 child: Text(failureMessage(l10n, error)),
               ),
               data: (all) {
-                final archived = all
-                    .where(
-                      (conversation) =>
-                          conversation.isArchived &&
-                          conversation.workspaceId == widget.workspaceId &&
-                          conversation.spaceId == widget.spaceId,
-                    )
-                    .toList();
+                final archived =
+                    all
+                        .where(
+                          (conversation) =>
+                              conversation.isArchived &&
+                              conversation.workspaceId == widget.workspaceId &&
+                              conversation.spaceId == widget.spaceId,
+                        )
+                        .toList()
+                      // Most recently archived first.
+                      ..sort(
+                        (a, b) => (b.archivedAt ?? b.updatedAt).compareTo(
+                          a.archivedAt ?? a.updatedAt,
+                        ),
+                      );
                 if (archived.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -134,6 +143,17 @@ class _ArchivedConversationsDialogState
                         CcTile(
                           leadingIcon: AppIcons.archive,
                           title: conversationDisplayName(conversation, l10n),
+                          subtitle: switch (conversation.archivedAt) {
+                            final at? => AppTimestamp(
+                              dateTime: at,
+                              child: Text(
+                                l10n.archivedWhen(
+                                  formatRelativeTime(context, at),
+                                ),
+                              ),
+                            ),
+                            null => null,
+                          },
                           trailing: CcIconButton(
                             icon: AppIcons.archiveRestore,
                             size: CcButtonSize.sm,

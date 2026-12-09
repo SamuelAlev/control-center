@@ -18,7 +18,7 @@ class RpcHarnessProviderRepository implements HarnessProviderRepository {
   Future<List<HarnessProviderInfo>> listProviders() async {
     final data = await _client.call('providers.list', const {});
     return ((data['providers'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((p) => HarnessProviderInfo.fromJson(p.cast<String, dynamic>()))
         .toList();
   }
@@ -29,7 +29,7 @@ class RpcHarnessProviderRepository implements HarnessProviderRepository {
       'provider_id': ?providerId,
     });
     return ((data['models'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => HarnessModelInfo.fromJson(m.cast<String, dynamic>()))
         .toList();
   }

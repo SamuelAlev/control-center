@@ -2,7 +2,7 @@
 title: Vòng đời điều phối agent
 description: Điều gì diễn ra giữa lúc một tin nhắn đến và lúc một log lượt chạy khép lại — việc lắp ghép prompt, worktree, danh tính, điều gì giới hạn một lượt chạy và cách ghi lại kết quả của nó một cách trung thực.
 slug: vi-VN/so-tay/khai-niem/vong-doi-dieu-phoi-agent
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Một lần điều phối là gì
@@ -44,7 +44,7 @@ Prompt được dựng theo từng lớp, mỗi lớp là một phần có nhãn
 - **Ngữ cảnh đánh thức** và **ngữ cảnh nhắc đến**: ai đã gọi agent và danh sách những người xung quanh nó.
 - **Khối chế độ** — được tạo từ hồ sơ năng lực của chế độ _và danh sách công cụ đã được cụ thể hóa của nó_, nên một prompt không bao giờ có thể nêu tên một công cụ mà lượt chạy thực sự không có.
 - **Ngữ cảnh bộ nhớ** — những dữ kiện được truy xuất cho nhiệm vụ.
-- **Ngữ cảnh hội thoại** — lịch sử gần đây của space, giới hạn ở 50.000 ký tự cửa sổ nguyên văn bất kể kích thước ngữ cảnh đã cấu hình của agent. Lịch sử cũ hơn không bị cắt bỏ: agent tự truy xuất khi cần bằng `get_messages`, và những tin nhắn cũ hơn có liên quan về ngữ nghĩa vẫn hiện ra.
+- **Ngữ cảnh hội thoại** — lịch sử gần đây của cuộc hội thoại mà lượt chạy thuộc về, không bao giờ của cuộc hội thoại khác trong cùng space, giới hạn ở 50.000 ký tự cửa sổ nguyên văn bất kể kích thước ngữ cảnh đã cấu hình của agent. Lịch sử cũ hơn không bị cắt bỏ: agent tự truy xuất khi cần bằng `get_messages`, và những tin nhắn cũ hơn có liên quan về ngữ nghĩa vẫn hiện ra.
 
 :::note[Lệnh slash được phân tích từ văn bản thô của người dùng]
 Prompt phân lớp bắt đầu bằng một khối ngữ cảnh, nên nó không mở đầu bằng dấu gạch chéo. Các lệnh được phân tích nguyên văn từ tin nhắn của người dùng rồi được cắt ra khỏi phần đuôi của prompt phân lớp để mọi lớp ngữ cảnh còn nguyên vẹn.

@@ -121,8 +121,16 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     String? editorialNote,
     ReviewLevel level,
     String? headSha,
+    List<String> incompletePasses,
   })?
   finalizeReview,
+  // Backs `prReview.collectFindings`: the open findings of the whole review
+  // space, listed with their ids for the verifier.
+  Future<String> Function({
+    required String workspaceId,
+    required String spaceId,
+  })?
+  openFindingsLedger,
   // Backs `prReview.prepareContext`: precomputes cohorts/axes, resolves
   // guidelines & incremental diff scope, runs static pre-pass rules and
   // sets path-aware specialist routing levels before reviewers launch.
@@ -185,6 +193,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     automatedAttribution: automatedReviewAttribution,
     finalizeReview: finalizeReview,
     prepareReviewContext: prepareReviewContext,
+    openFindingsLedger: openFindingsLedger,
   );
   // The `messaging.createSpace` entry node every agent-bearing template opens
   // with: one visible conversation per run, scoped to exactly the repos and

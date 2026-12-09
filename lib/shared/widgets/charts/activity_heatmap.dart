@@ -173,10 +173,7 @@ class ActivityHeatmap extends StatelessWidget {
 
     final today = DateTime.now();
     final endDay = DateTime(today.year, today.month, today.day);
-    final daysToSun = (DateTime.sunday - endDay.weekday) % 7;
-    final lastCellDate = endDay.add(Duration(days: daysToSun));
-    final totalCells = weeks * 7;
-    final firstCellDate = lastCellDate.subtract(Duration(days: totalCells - 1));
+    final firstCellDate = activityHeatmapFirstCellDate(endDay, weeks);
 
     final columns = <Widget>[
       for (var w = 0; w < weeks; w++)
@@ -272,7 +269,7 @@ class ActivityHeatmap extends StatelessWidget {
     required Color cellStroke,
     required ActivityTooltipBuilder builder,
   }) {
-    final date = firstCellDate.add(Duration(days: w * 7 + d));
+    final date = activityHeatmapCellDate(firstCellDate, w * 7 + d);
     final isFuture = date.isAfter(endDay);
     final key = DateTime(date.year, date.month, date.day);
     final cell = data[key] ?? const ActivityCell();
@@ -376,7 +373,7 @@ class _WeekdayLabels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = _weekdayLabels;
+    final labels = _HeatmapLabels.of(context).weekdays;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
@@ -423,14 +420,14 @@ class _MonthLabels extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final months = _monthLabels;
+    final months = _HeatmapLabels.of(context).months;
     final extent = cellSize + cellGap;
     final stripWidth = weeks * extent - cellGap;
 
     final positioned = <Widget>[];
     var lastMonth = -1;
     for (var w = 0; w < weeks; w++) {
-      final colDate = firstCellDate.add(Duration(days: w * 7));
+      final colDate = activityHeatmapCellDate(firstCellDate, w * 7);
       final showLabel = colDate.month != lastMonth && colDate.day <= 7;
       if (!showLabel) {
         continue;
@@ -516,20 +513,73 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// Weekday and month labels, formatted ONCE.
+/// The grid's top-left cell for a grid ending in the week of [endDay] (a
+/// local midnight), [weeks] columns wide.
 ///
-/// Constructing a `DateFormat` builds an ICU pattern and pulls locale data.
-/// These ran on every build of the heatmap's axes, which rebuild with the
-/// surrounding dashboard — for three weekday names and twelve month names
-/// that never change within a session.
-final Map<int, String> _weekdayLabels = {
-  0: DateFormat.E().format(DateTime(2024, 1, 1)),
-  2: DateFormat.E().format(DateTime(2024, 1, 3)),
-  4: DateFormat.E().format(DateTime(2024, 1, 5)),
-};
+/// Calendar arithmetic, never `Duration(days: n)`: a day is not always 24
+/// hours, so stepping a local midnight by whole `Duration`s lands at 23:00 of
+/// the previous day after a DST fall-back, and every later cell read the day
+/// before's data (`nextLocalMidnight` in calendar_day_icon.dart follows the
+/// same rule).
+@visibleForTesting
+DateTime activityHeatmapFirstCellDate(DateTime endDay, int weeks) {
+  final daysToSun = (DateTime.sunday - endDay.weekday) % 7;
+  return DateTime(
+    endDay.year,
+    endDay.month,
+    endDay.day + daysToSun - (weeks * 7 - 1),
+  );
+}
 
-final List<String> _monthLabels = List<String>.generate(
-  12,
-  (i) => DateFormat.MMM().format(DateTime(2024, i + 1, 1)),
-  growable: false,
+/// The local midnight [index] days after [firstCellDate]. See
+/// [activityHeatmapFirstCellDate] for why this is not a `Duration` step.
+@visibleForTesting
+DateTime activityHeatmapCellDate(DateTime firstCellDate, int index) => DateTime(
+  firstCellDate.year,
+  firstCellDate.month,
+  firstCellDate.day + index,
 );
+
+/// Weekday and month labels for one locale, formatted once per locale.
+///
+/// Constructing a `DateFormat` builds an ICU pattern and pulls locale data,
+/// and the axes rebuild with the surrounding dashboard, so the labels are
+/// memoised. Keyed by the active locale rather than formatted once for the
+/// process: the language can change at runtime, and a process-wide `final`
+/// kept the first language's names until a restart.
+class _HeatmapLabels {
+  _HeatmapLabels._(String locale)
+    : weekdays = {
+        0: DateFormat.E(locale).format(DateTime(2024, 1, 1)),
+        2: DateFormat.E(locale).format(DateTime(2024, 1, 3)),
+        4: DateFormat.E(locale).format(DateTime(2024, 1, 5)),
+      },
+      months = List<String>.generate(
+        12,
+        (i) => DateFormat.MMM(locale).format(DateTime(2024, i + 1, 1)),
+        growable: false,
+      ),
+      _locale = locale;
+
+  static _HeatmapLabels? _last;
+
+  /// The labels in [context]'s locale.
+  static _HeatmapLabels of(BuildContext context) {
+    final locale =
+        Localizations.maybeLocaleOf(context)?.toLanguageTag() ??
+        Intl.getCurrentLocale();
+    final last = _last;
+    if (last != null && last._locale == locale) {
+      return last;
+    }
+    return _last = _HeatmapLabels._(locale);
+  }
+
+  final String _locale;
+
+  /// Short weekday names for the Mon/Wed/Fri rows, by row index.
+  final Map<int, String> weekdays;
+
+  /// Short month names, January first.
+  final List<String> months;
+}

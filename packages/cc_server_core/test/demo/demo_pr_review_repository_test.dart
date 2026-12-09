@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_server_core/src/demo/demo_pr_cache.dart';
@@ -20,6 +21,7 @@ void main() {
   late SeedDatabases dbs;
   const workspaceId = 'ws-demo-pr';
   late WorkspaceDatabase db;
+  late CacheDatabase cacheDb;
 
   setUp(() async {
     dirs = DirectoryShim.create('cc_demo_pr_repo');
@@ -33,7 +35,8 @@ void main() {
       ),
     );
     db = dbs.workspaces.of(workspaceId);
-    await seedFiles(db);
+    cacheDb = dbs.workspaces.cacheOf(workspaceId);
+    await seedFiles(cacheDb);
   });
 
   tearDown(() async {
@@ -42,7 +45,11 @@ void main() {
   });
 
   DemoPrReviewRepository build() => DemoPrReviewRepository(
-    db: db,
+    workspaceId: db.workspaceId,
+    db: () => db,
+    cacheDb: () => cacheDb,
+    forge: ForgeHost.github,
+    draftUserId: 'visitor',
     owner: 'helix',
     repo: 'evalkit',
     visitor: kDemoVisitorAuthor,
@@ -221,10 +228,10 @@ void main() {
 
 /// Seeds one PR's files + one seeded review comment, in the exact cache shape
 /// the fixtures use (`PrCacheCodec` keys).
-Future<void> seedFiles(WorkspaceDatabase db) async {
+Future<void> seedFiles(CacheDatabase cacheDb) async {
   const ws = 'ws-demo-pr';
   const key = 'helix/evalkit#412';
-  await db.cacheDao.put(
+  await cacheDb.cacheDao.put(
     ws,
     DemoPrCacheKind.files,
     key,
@@ -239,7 +246,7 @@ Future<void> seedFiles(WorkspaceDatabase db) async {
       },
     ]),
   );
-  await db.cacheDao.put(
+  await cacheDb.cacheDao.put(
     ws,
     DemoPrCacheKind.reviewComments,
     key,
@@ -261,7 +268,7 @@ Future<void> seedFiles(WorkspaceDatabase db) async {
       },
     ]),
   );
-  await db.cacheDao.put(
+  await cacheDb.cacheDao.put(
     ws,
     DemoPrCacheKind.reviews,
     key,

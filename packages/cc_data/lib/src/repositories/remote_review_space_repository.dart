@@ -111,7 +111,7 @@ class RemoteReviewSpaceRepository {
 
   List<ReviewSpaceAssociationDto> _associations(Map<String, dynamic> data) =>
       ((data['associations'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map(
             (a) =>
                 ReviewSpaceAssociationDto.fromJson(a.cast<String, dynamic>()),

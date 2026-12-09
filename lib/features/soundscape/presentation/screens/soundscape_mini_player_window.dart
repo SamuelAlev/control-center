@@ -2,6 +2,7 @@
 // feature flag). Confined to the window wrapper; the UI below is ordinary.
 // ignore_for_file: invalid_use_of_internal_member, implementation_imports
 
+import 'package:cc_domain/features/soundscape/domain/entities/soundscape_context.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/app/window_chrome.dart';
 import 'package:control_center/core/providers/locale_provider.dart';
@@ -86,8 +87,7 @@ class _MiniPlayerView extends ConsumerWidget {
     final playing = ref.watch(soundscapeProvider.select((s) => s.playing));
     final mood = ref.watch(soundscapeProvider.select((s) => s.mood));
     final scene = ref.watch(soundscapeSceneProvider).value;
-    final sceneName =
-        (scene?['name'] as String?) ?? _moodLabel(l10n, mood.name);
+    final sceneName = (scene?['name'] as String?) ?? _moodLabel(l10n, mood);
     final weather = scene?['weather'] as String?;
 
     return Scaffold(
@@ -160,12 +160,13 @@ class _MiniPlayerView extends ConsumerWidget {
     );
   }
 
-  String _moodLabel(AppLocalizations l10n, String mood) => switch (mood) {
-    'relax' => l10n.soundscapeMoodRelax,
-    'sleep' => l10n.soundscapeMoodSleep,
-    'rise' => l10n.soundscapeMoodRise,
-    _ => l10n.soundscapeMoodFocus,
-  };
+  String _moodLabel(AppLocalizations l10n, SoundscapeMood mood) =>
+      switch (mood) {
+        SoundscapeMood.focus => l10n.soundscapeMoodFocus,
+        SoundscapeMood.relax => l10n.soundscapeMoodRelax,
+        SoundscapeMood.sleep => l10n.soundscapeMoodSleep,
+        SoundscapeMood.rise => l10n.soundscapeMoodRise,
+      };
 }
 
 class _HudIconButton extends StatelessWidget {

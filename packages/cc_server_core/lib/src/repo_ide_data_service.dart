@@ -775,20 +775,7 @@ class RepoIdeDataService with _WorktreeChangeGate {
     if (real == null) {
       return (content: '', binary: false);
     }
-    final file = File(real);
-    if (!file.existsSync()) {
-      return (content: '', binary: false);
-    }
-    final bytes = await file.readAsBytes();
-    if (_looksBinary(bytes)) {
-      return (content: '', binary: true);
-    }
-    try {
-      return (content: utf8.decode(bytes), binary: false);
-    } on FormatException {
-      // Not valid UTF-8 → treat as binary rather than emit replacement chars.
-      return (content: '', binary: true);
-    }
+    return _readText(File(real));
   }
 
   /// Fuzzy file search across a workspace's repo roots, backing the
@@ -978,6 +965,11 @@ class RepoIdeDataService with _WorktreeChangeGate {
       return;
     }
     final process = await IsolatedGit.start(arguments, workingDirectory: root);
+    // Read while writing: git answers each path as it reads it, so a batch
+    // whose ignored paths overflow the stdout pipe would stall git, and with
+    // it the stdin flush below, if stdout were only read after the close.
+    final output = process.stdout.transform(utf8.decoder).join();
+    unawaited(process.stderr.drain<void>());
     final batch = StringBuffer();
     for (final entry in entries) {
       batch
@@ -995,12 +987,12 @@ class RepoIdeDataService with _WorktreeChangeGate {
     try {
       await process.stdin.close();
     } catch (_) {}
-    final output = await process.stdout.transform(utf8.decoder).join();
+    final listed = await output;
     final exitCode = await process.exitCode;
     if (exitCode != 0 && exitCode != 1) {
       return;
     }
-    final ignored = output.split('\u0000').where((l) => l.isNotEmpty).toSet();
+    final ignored = listed.split('\u0000').where((l) => l.isNotEmpty).toSet();
     if (ignored.isEmpty) {
       return;
     }
@@ -1451,9 +1443,23 @@ class RepoIdeDataService with _WorktreeChangeGate {
     if (real == null) {
       return null;
     }
-    final file = File(real);
-    if (!file.existsSync()) {
+    return _readText(File(real));
+  }
+
+  /// The largest file the IDE reads whole; a bigger one answers as binary
+  /// (not shown) without being read.
+  static const int _maxReadFileBytes = 16 * 1024 * 1024;
+
+  /// [file]'s text, or `binary: true` when it is binary, not UTF-8 or over
+  /// [_maxReadFileBytes]. Anything that is not a regular file (missing, a
+  /// directory, a named pipe that would block the read) answers empty.
+  static Future<({String content, bool binary})> _readText(File file) async {
+    final stat = file.statSync();
+    if (stat.type != FileSystemEntityType.file) {
       return (content: '', binary: false);
+    }
+    if (stat.size > _maxReadFileBytes) {
+      return (content: '', binary: true);
     }
     final bytes = await file.readAsBytes();
     if (_looksBinary(bytes)) {
@@ -1462,6 +1468,7 @@ class RepoIdeDataService with _WorktreeChangeGate {
     try {
       return (content: utf8.decode(bytes), binary: false);
     } on FormatException {
+      // Not valid UTF-8 → treat as binary rather than emit replacement chars.
       return (content: '', binary: true);
     }
   }

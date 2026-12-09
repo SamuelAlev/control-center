@@ -26,7 +26,7 @@ void main() {
   String textOf(Map<String, dynamic> response) {
     final result = (response['result'] as Map).cast<String, dynamic>();
     return (result['content'] as List)
-        .cast<Map>()
+        .cast<Map<Object?, Object?>>()
         .map((c) => c['text'] as String? ?? '')
         .join();
   }
@@ -79,7 +79,7 @@ void main() {
       );
 
       final result = (response['result'] as Map).cast<String, dynamic>();
-      final pieces = (result['content'] as List).cast<Map>();
+      final pieces = (result['content'] as List).cast<Map<Object?, Object?>>();
       expect(
         pieces.where((p) => p['data'] != null),
         isEmpty,

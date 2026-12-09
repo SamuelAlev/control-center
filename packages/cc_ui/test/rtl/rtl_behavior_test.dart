@@ -116,6 +116,59 @@ void main() {
       expect(fill.right, closeTo(bar.right, 0.01));
       expect(fill.width, closeTo(50, 0.01));
     });
+
+    testWidgets('indeterminate segment departs from the physical RIGHT edge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ccTestApp(
+          textDirection: TextDirection.rtl,
+          const Center(child: SizedBox(width: 200, child: CcProgressBar())),
+        ),
+      );
+
+      final bar = tester.getRect(find.byType(CcProgressBar));
+      final segment = tester.getRect(
+        find.descendant(
+          of: find.byType(PositionedDirectional),
+          matching: find.byType(Container),
+        ),
+      );
+      // The animation starts at 0, where the segment sits at the start edge.
+      expect(segment.right, closeTo(bar.right, 0.01));
+      expect(segment.left, greaterThan(bar.left));
+    });
+  });
+
+  group('CcConfigRow under RTL', () {
+    testWidgets('the override stripe sits on the physical RIGHT edge', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ccTestApp(
+          textDirection: TextDirection.rtl,
+          const Center(
+            child: SizedBox(
+              width: 300,
+              child: CcConfigRow(
+                title: Text('git push'),
+                highlightOverride: true,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final row = tester.getRect(find.byType(CcConfigRow));
+      final stripe = tester.getRect(
+        find.descendant(
+          of: find.byType(PositionedDirectional),
+          matching: find.byType(Container),
+        ),
+      );
+      expect(stripe.width, closeTo(2, 0.01));
+      expect(stripe.right, closeTo(row.right, 0.01));
+    });
   });
 
   group('CcTooltip under RTL', () {

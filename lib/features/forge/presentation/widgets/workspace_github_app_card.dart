@@ -103,6 +103,9 @@ class _OwnGitHubAppFieldsState extends ConsumerState<_OwnGitHubAppFields> {
             updatedAt: DateTime.now(),
           ),
         );
+    if (!mounted) {
+      return;
+    }
     // A new App id changes which GitHub identity the workspace acts as.
     ref.invalidate(workspaceGitHubStatusProvider);
     invalidateForgeState(ref.invalidate);

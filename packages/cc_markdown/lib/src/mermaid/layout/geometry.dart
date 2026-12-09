@@ -1,76 +1,10 @@
-/// Geometry helpers shared by the layout passes: node sizing per shape and
-/// clipping an edge's endpoint to the outline it touches (so an arrow stops at
-/// the box, not at its center).
+/// Geometry helpers shared by the layout passes: node sizing per shape, point
+/// de-duplication and axis swapping.
 library;
 
-import 'dart:math' as math;
-import 'dart:ui' show Offset, Rect, Size;
+import 'dart:ui' show Offset, Size;
 
 import 'package:cc_markdown/src/mermaid/model.dart';
-
-/// Where the segment from [outside] toward the center of [rect] first meets the
-/// [shape]'s outline.
-///
-/// Rectangular families clip on the box, round families on the inscribed
-/// ellipse and rhombus families on the diamond — so an arrow into a decision
-/// node lands on the facet, not in the corner gap.
-Offset clipToShape(Rect rect, CcMermaidNodeShape shape, Offset outside) {
-  final center = rect.center;
-  final dx = outside.dx - center.dx;
-  final dy = outside.dy - center.dy;
-  if (dx == 0 && dy == 0) {
-    return center;
-  }
-  return switch (shape) {
-    CcMermaidNodeShape.circle ||
-    CcMermaidNodeShape.doubleCircle ||
-    CcMermaidNodeShape.startPoint ||
-    CcMermaidNodeShape.endPoint => _clipEllipse(rect, dx, dy),
-    CcMermaidNodeShape.diamond ||
-    CcMermaidNodeShape.choice => _clipDiamond(rect, dx, dy),
-    _ => _clipRect(rect, dx, dy),
-  };
-}
-
-Offset _clipRect(Rect rect, double dx, double dy) {
-  final center = rect.center;
-  final halfW = rect.width / 2;
-  final halfH = rect.height / 2;
-  // Scale the direction until it touches the nearer of the two box walls.
-  final scaleX = dx == 0 ? double.infinity : halfW / dx.abs();
-  final scaleY = dy == 0 ? double.infinity : halfH / dy.abs();
-  final scale = math.min(scaleX, scaleY);
-  return Offset(center.dx + dx * scale, center.dy + dy * scale);
-}
-
-Offset _clipEllipse(Rect rect, double dx, double dy) {
-  final center = rect.center;
-  final a = rect.width / 2;
-  final b = rect.height / 2;
-  if (a <= 0 || b <= 0) {
-    return center;
-  }
-  final denominator = math.sqrt((dx * dx) / (a * a) + (dy * dy) / (b * b));
-  if (denominator == 0) {
-    return center;
-  }
-  return Offset(center.dx + dx / denominator, center.dy + dy / denominator);
-}
-
-Offset _clipDiamond(Rect rect, double dx, double dy) {
-  final center = rect.center;
-  final a = rect.width / 2;
-  final b = rect.height / 2;
-  if (a <= 0 || b <= 0) {
-    return center;
-  }
-  // |x|/a + |y|/b = 1 along the ray.
-  final denominator = dx.abs() / a + dy.abs() / b;
-  if (denominator == 0) {
-    return center;
-  }
-  return Offset(center.dx + dx / denominator, center.dy + dy / denominator);
-}
 
 /// Whether [shape] needs extra room because its outline cuts into the label box
 /// (diamonds, circles, hexagons, trapezoids).

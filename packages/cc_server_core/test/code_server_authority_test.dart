@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
 import 'package:cc_domain/core/domain/entities/user.dart';
+import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/repositories/agent_repository.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
@@ -452,7 +453,11 @@ class _TicketWorkflow with _Unused implements TicketWorkflowService {}
 
 class _Messaging with _Unused implements MessagingRepository {}
 
-class _Workspaces with _Unused implements WorkspaceRepository {}
+class _Workspaces with _Unused implements WorkspaceRepository {
+  /// No workspace is registered: `identity.me` then overlays nothing.
+  @override
+  Future<Workspace?> getById(String id) async => null;
+}
 
 class _Newsfeed with _Unused implements NewsfeedRepository {}
 

@@ -377,50 +377,50 @@ void main() {
 
     test('presentation layer files do not import drift', () {
       final violations = <String>[];
+      var filesScanned = 0;
       final featuresDir = Directory('$projectRoot/lib/features');
-      if (!featuresDir.existsSync()) {
-        return;
-      }
-
-      for (final feature in featuresDir.listSync().whereType<Directory>()) {
-        final presDir = Directory('${feature.path}/presentation');
-        if (!presDir.existsSync()) {
-          continue;
-        }
-        final relDir = presDir.path
-            .substring(projectRoot.length + 1)
-            .replaceAll(r'\', '/');
-        for (final rel in _dartFilesRelative(projectRoot, relDir)) {
-          final content = File('$projectRoot/$rel').readAsStringSync();
-          if (content.contains("import 'package:drift") ||
-              content.contains('import "package:drift')) {
-            violations.add('$projectRoot/$rel');
+      if (featuresDir.existsSync()) {
+        for (final feature in featuresDir.listSync().whereType<Directory>()) {
+          final presDir = Directory('${feature.path}/presentation');
+          if (!presDir.existsSync()) {
+            continue;
+          }
+          final relDir = presDir.path
+              .substring(projectRoot.length + 1)
+              .replaceAll(r'\', '/');
+          for (final rel in _dartFilesRelative(projectRoot, relDir)) {
+            filesScanned++;
+            final content = File('$projectRoot/$rel').readAsStringSync();
+            if (content.contains("import 'package:drift") ||
+                content.contains('import "package:drift')) {
+              violations.add('$projectRoot/$rel');
+            }
           }
         }
       }
 
+      _expectScanned(filesScanned, 'lib/features/*/presentation');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
 
     test('core layer does not import feature data', () {
-      final coreDir = Directory('$projectRoot/lib/core');
-      if (!coreDir.existsSync()) {
-        return;
-      }
-
       final violations = <String>[];
+      var filesScanned = 0;
       for (final rel in _dartFilesRelative(projectRoot, 'lib/core')) {
+        filesScanned++;
         final content = File('$projectRoot/$rel').readAsStringSync();
         if (RegExp(r'import.*features/.*/data/').hasMatch(content)) {
           violations.add(rel);
         }
       }
 
+      _expectScanned(filesScanned, 'lib/core');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
 
     test('domain layer does not import data layer', () {
       final violations = <String>[];
+      var filesScanned = 0;
 
       void checkDomainDir(Directory dir) {
         if (!dir.existsSync()) {
@@ -430,6 +430,7 @@ void main() {
             .substring(projectRoot.length + 1)
             .replaceAll(r'\', '/');
         for (final rel in _dartFilesRelative(projectRoot, relDir)) {
+          filesScanned++;
           final content = File('$projectRoot/$rel').readAsStringSync();
           if (RegExp(r'import.*/data/').hasMatch(content)) {
             violations.add(rel);
@@ -444,6 +445,7 @@ void main() {
         }
       }
 
+      _expectScanned(filesScanned, 'lib/features/*/domain');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
 
@@ -563,6 +565,7 @@ void main() {
 
     test('domain layer files do not import providers', () {
       final violations = <String>[];
+      var filesScanned = 0;
 
       void checkDomainDir(Directory dir) {
         if (!dir.existsSync()) {
@@ -572,16 +575,12 @@ void main() {
             .substring(projectRoot.length + 1)
             .replaceAll(r'\', '/');
         for (final rel in _dartFilesRelative(projectRoot, relDir)) {
+          filesScanned++;
           final content = File('$projectRoot/$rel').readAsStringSync();
           if (RegExp(r'import.*/providers/').hasMatch(content)) {
             violations.add(rel);
           }
         }
-      }
-
-      final coreDomainDir = Directory('$projectRoot/lib/core/domain');
-      if (coreDomainDir.existsSync()) {
-        checkDomainDir(coreDomainDir);
       }
 
       final featuresDir = Directory('$projectRoot/lib/features');
@@ -591,54 +590,44 @@ void main() {
         }
       }
 
+      _expectScanned(filesScanned, 'lib/features/*/domain');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
 
     test('data layer does not import presentation', () {
       final violations = <String>[];
+      var filesScanned = 0;
       final featuresDir = Directory('$projectRoot/lib/features');
-      if (!featuresDir.existsSync()) {
-        return;
-      }
-
-      for (final feature in featuresDir.listSync().whereType<Directory>()) {
-        final dataDir = Directory('${feature.path}/data');
-        if (!dataDir.existsSync()) {
-          continue;
-        }
-        final relDir = dataDir.path
-            .substring(projectRoot.length + 1)
-            .replaceAll(r'\', '/');
-        for (final rel in _dartFilesRelative(projectRoot, relDir)) {
-          final content = File('$projectRoot/$rel').readAsStringSync();
-          if (RegExp(r'import.*/presentation/').hasMatch(content)) {
-            violations.add(rel);
+      if (featuresDir.existsSync()) {
+        for (final feature in featuresDir.listSync().whereType<Directory>()) {
+          final dataDir = Directory('${feature.path}/data');
+          if (!dataDir.existsSync()) {
+            continue;
+          }
+          final relDir = dataDir.path
+              .substring(projectRoot.length + 1)
+              .replaceAll(r'\', '/');
+          for (final rel in _dartFilesRelative(projectRoot, relDir)) {
+            filesScanned++;
+            final content = File('$projectRoot/$rel').readAsStringSync();
+            if (RegExp(r'import.*/presentation/').hasMatch(content)) {
+              violations.add(rel);
+            }
           }
         }
       }
 
+      _expectScanned(filesScanned, 'lib/features/*/data');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
 
-    test('core/domain does not import database/daos', () {
-      final coreDomainDir = Directory('$projectRoot/lib/core/domain');
-      if (!coreDomainDir.existsSync()) {
-        return;
-      }
-
-      final violations = <String>[];
-      for (final rel in _dartFilesRelative(projectRoot, 'lib/core/domain')) {
-        final content = File('$projectRoot/$rel').readAsStringSync();
-        if (RegExp(r'import.*core/database/daos/').hasMatch(content)) {
-          violations.add(rel);
-        }
-      }
-
-      expect(violations, isEmpty, reason: violations.join('\n'));
-    });
+    // `core/domain does not import database/daos` was removed: neither
+    // lib/core/domain nor lib/core/database exists, so it scanned nothing.
+    // The shared kernel's purity is pinned by the cc_domain test below.
 
     test('domain layer files do not import infrastructure packages', () {
       final violations = <String>[];
+      var filesScanned = 0;
 
       void checkDomainDir(Directory dir) {
         if (!dir.existsSync()) {
@@ -648,6 +637,7 @@ void main() {
             .substring(projectRoot.length + 1)
             .replaceAll(r'\', '/');
         for (final rel in _dartFilesRelative(projectRoot, relDir)) {
+          filesScanned++;
           final content = File('$projectRoot/$rel').readAsStringSync();
           final normalized = rel.replaceAll(r'\', '/');
           if (normalized.contains('/ports/')) {
@@ -664,11 +654,6 @@ void main() {
         }
       }
 
-      final coreDomainDir = Directory('$projectRoot/lib/core/domain');
-      if (coreDomainDir.existsSync()) {
-        checkDomainDir(coreDomainDir);
-      }
-
       final featuresDir = Directory('$projectRoot/lib/features');
       if (featuresDir.existsSync()) {
         for (final feature in featuresDir.listSync().whereType<Directory>()) {
@@ -676,20 +661,18 @@ void main() {
         }
       }
 
+      _expectScanned(filesScanned, 'lib/features/*/domain');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
 
     test('cc_domain package is pure-Dart (no dart:io/infra deps)', () {
       final violations = <String>[];
-      final dir = Directory('$projectRoot/packages/cc_domain/lib');
-      if (!dir.existsSync()) {
-        return;
-      }
-
+      var filesScanned = 0;
       for (final rel in _dartFilesRelative(
         projectRoot,
         'packages/cc_domain/lib',
       )) {
+        filesScanned++;
         final content = File('$projectRoot/$rel').readAsStringSync();
         if (content.contains("import 'dart:io") ||
             content.contains('import "dart:io') ||
@@ -707,6 +690,7 @@ void main() {
         }
       }
 
+      _expectScanned(filesScanned, 'packages/cc_domain/lib');
       expect(violations, isEmpty, reason: violations.join('\n'));
     });
   });
@@ -1555,8 +1539,8 @@ void main() {
       // The desktop is a thin client exactly like web: it spawns/connects to a
       // `cc_server` over RPC and never builds the MCP tool registry, the
       // in-process RPC catalog, or a Drift database itself. This guard
-      // reproduces the same BFS as the web guard above, but over the DEFAULT
-      // (desktop/io) branch of every conditional import starting at
+      // reproduces the same BFS as the web guard above, but over the
+      // desktop/io branch of every conditional import starting at
       // lib/main.dart and flags the four server-only packages instead of the
       // native-code sinks. A hit here means the in-process server stack has
       // crept back into the Flutter app.
@@ -1570,6 +1554,33 @@ void main() {
             'cc_host/cc_persistence/cc_mcp import. That code belongs in the '
             'spawned cc_server, reached over rpcClientProvider — break the '
             'first app-owned edge that crosses into it:\n\n${chains.join('\n\n')}',
+      );
+    });
+  });
+
+  // CLAUDE.md: client state is reached through `ref.read/watch`, never by
+  // pulling a container out of the widget tree.
+  group('Riverpod access stays on Ref', () {
+    test('no client library calls ProviderScope.containerOf()', () {
+      final violations = <String>[];
+      var filesScanned = 0;
+      for (final dir in const ['lib', 'apps/cc_remote/lib']) {
+        for (final rel in _dartFilesRelative(projectRoot, dir)) {
+          filesScanned++;
+          final content = File('$projectRoot/$rel').readAsStringSync();
+          if (content.contains('ProviderScope.containerOf(')) {
+            violations.add(rel);
+          }
+        }
+      }
+      _expectScanned(filesScanned, 'lib and apps/cc_remote/lib');
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'Read providers through ref.read/watch (a Consumer, a '
+            'ConsumerWidget or a Notifier), not ProviderScope.containerOf():\n'
+            '${violations.join('\n')}',
       );
     });
   });
@@ -1665,6 +1676,18 @@ List<String> _publicTopLevelNames(Directory dir) {
   }
   final sorted = names.where((n) => !n.startsWith('_')).toList()..sort();
   return sorted;
+}
+
+/// Fails a scan that found nothing: a guard whose subject moved away passes
+/// vacuously, which is worse than no guard.
+void _expectScanned(int filesScanned, String scope) {
+  expect(
+    filesScanned,
+    greaterThan(0),
+    reason:
+        'This guard scanned no Dart files under $scope. If they moved, re-aim '
+        'the guard rather than letting it pass vacuously.',
+  );
 }
 
 Iterable<String> _dartFilesRelative(String projectRoot, String dirPath) sync* {
@@ -2139,11 +2162,22 @@ bool _isServerSinkUri(String uri) =>
     uri.startsWith('package:cc_persistence') ||
     uri.startsWith('package:cc_mcp');
 
+/// Conditions that hold on the desktop (Dart VM) target.
+const _ioTrueConditions = <String>{'dart.library.io', 'dart.library.ffi'};
+
 /// The URI a single import/export directive resolves to on the DESKTOP (io)
-/// target: every conditional branch in this codebase guards a WEB override
-/// (`if (dart.library.js_interop) '..._web.dart'`), so the desktop/io branch
-/// is always the unconditioned default URI — no condition needs evaluating.
-String _ioResolvedUri(RegExpMatch directive) => directive.namedGroup('main')!;
+/// target: the first conditional branch whose condition is io-true (an
+/// `if (dart.library.io) '..._io.dart'` override, whose default is the stub
+/// or web side), else the default URI.
+String _ioResolvedUri(RegExpMatch directive) {
+  final conds = directive.namedGroup('conds') ?? '';
+  for (final cm in _condRe.allMatches(conds)) {
+    if (_ioTrueConditions.contains(cm.namedGroup('cond'))) {
+      return cm.namedGroup('uri')!;
+    }
+  }
+  return directive.namedGroup('main')!;
+}
 
 /// BFS from `lib/main.dart` over the DESKTOP (io) import graph — the same
 /// walk as [_webReachableNativeSinks], but resolving the default branch of

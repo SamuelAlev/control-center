@@ -1,3 +1,6 @@
+import 'dart:io' show InternetAddress;
+
+import 'package:cc_infra/src/newsfeed/newsfeed_address_policy.dart';
 import 'package:cc_infra/src/newsfeed/site_icon_resolver.dart';
 import 'package:cc_infra/testing/http_client.dart';
 import 'package:rhttp/rhttp.dart';
@@ -19,10 +22,20 @@ import 'package:test/test.dart';
     ),
   );
   return (
-    resolver: SiteIconResolver(fake, redirectlessHttpClient: fake),
+    resolver: SiteIconResolver(
+      fake,
+      addressPolicy: _publicDns,
+      redirectlessHttpClient: fake,
+    ),
     fake: fake,
   );
 }
+
+/// A policy whose resolver answers every name with a public address. The
+/// fake transport never resolves anything; only literal hosts are judged.
+final _publicDns = NewsfeedAddressPolicy(
+  lookup: (_) async => [InternetAddress('93.184.216.34')],
+);
 
 /// The value of [name] on a captured request, matched case-insensitively.
 String? _header(HttpRequest request, String name) {
@@ -192,6 +205,7 @@ void main() {
       expect(
         await SiteIconResolver(
           fake,
+          addressPolicy: _publicDns,
           redirectlessHttpClient: fake,
         ).resolve('https://down.example.com'),
         isNull,
@@ -224,6 +238,7 @@ void main() {
         expect(
           await SiteIconResolver(
             fake,
+            addressPolicy: _publicDns,
             redirectlessHttpClient: fake,
           ).resolve('https://lea.verou.me/old'),
           'https://lea.verou.me/new/icon.png',
@@ -258,6 +273,32 @@ void main() {
     test('returns null when the site serves no icon links', () async {
       final built = resolverReturning('<html><body>no icons</body></html>');
       expect(await built.resolver.resolve('https://plain.example.com'), isNull);
+    });
+
+    test('a site on a private address is not fetched', () async {
+      final built = resolverReturning('<link rel="icon" href="/x.png">');
+      expect(await built.resolver.resolve('http://192.168.1.1/'), isNull);
+      expect(built.fake.requests, isEmpty);
+    });
+
+    test('a redirect to a loopback address is not followed', () async {
+      final fake = TestHttpClient(
+        handler: (request) => httpTextResponse(
+          request,
+          '',
+          statusCode: 302,
+          headers: {'location': 'http://127.0.0.1:9/admin'},
+        ),
+      );
+      expect(
+        await SiteIconResolver(
+          fake,
+          addressPolicy: _publicDns,
+          redirectlessHttpClient: fake,
+        ).resolve('https://example.com'),
+        isNull,
+      );
+      expect(fake.requests, hasLength(1));
     });
   });
 }

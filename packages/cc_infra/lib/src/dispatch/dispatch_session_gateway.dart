@@ -186,11 +186,15 @@ extension _DispatchSessionGateway on DispatchSession {
     final directory = Directory(p.join(_shimRunDir, 'bin'));
     await directory.create(recursive: true);
     final script = agentShimScript(clientCommand: lease.client.shellCommand);
-    for (final tool in tools) {
-      final file = File(p.join(directory.path, tool));
-      await file.writeAsString(script);
-      await ChildProcess.run('/bin/chmod', ['755', file.path]);
+    final paths = [for (final tool in tools) p.join(directory.path, tool)];
+    if (paths.isEmpty) {
+      return directory.path;
     }
+    await Future.wait([
+      for (final path in paths) File(path).writeAsString(script),
+    ]);
+    // One chmod for every shim, not a process spawn per tool.
+    await ChildProcess.run('/bin/chmod', ['755', ...paths]);
     return directory.path;
   }
 

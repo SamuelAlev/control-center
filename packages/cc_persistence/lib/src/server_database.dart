@@ -19,6 +19,12 @@ const workspaceDatabaseFileName = 'workspace.db';
 /// its own so snapshots and exports, which copy `workspace.db`, leave it out.
 const codeIndexDatabaseFileName = 'code_index.db';
 
+/// Filename of a workspace's disposable cache inside its own directory.
+///
+/// Kept beside `workspace.db` so it is deleted with the workspace, and in a
+/// separate file so snapshots and exports leave out disposable forge caches.
+const cacheDatabaseFileName = 'cache.db';
+
 /// Directory, beside a database file, that holds the copies taken before a
 /// schema upgrade.
 const upgradeSnapshotDirectoryName = 'pre_upgrade';
@@ -113,6 +119,27 @@ QueryExecutor openCodeIndexDatabase({
   });
 }
 
+/// Opens ONE workspace's disposable cache (`<dataDir>/<workspaceId>/cache.db`).
+///
+/// [workspaceId] MUST already be validated as a safe path segment, as for
+/// [openWorkspaceDatabase].
+QueryExecutor openCacheDatabase({
+  required String dataDir,
+  required String workspaceId,
+}) {
+  return LazyDatabase(() async {
+    final dir = Directory(workspaceDirPath(dataDir, workspaceId));
+    if (!dir.existsSync()) {
+      dir.createSync(recursive: true);
+    }
+    return NativeDatabase.createInBackground(
+      File(cacheDatabasePath(dataDir, workspaceId)),
+      setup: setupCacheConnection,
+      readPool: 1,
+    );
+  });
+}
+
 /// Prepares a freshly opened file connection **before** drift runs its
 /// migration, which the `beforeOpen` pragmas cannot do — they run *after*
 /// `onCreate`, and never on a pooled reader.
@@ -183,6 +210,12 @@ void setupCodeIndexConnection(sqlite3.Database db) {
   initVectorIndexes(db, codeIndexVectorTables);
 }
 
+/// [setupFileConnection] with relaxed durability for disposable cache files.
+void setupCacheConnection(sqlite3.Database db) {
+  setupFileConnection(db);
+  db.execute('PRAGMA synchronous = OFF');
+}
+
 /// Runs `vector_init` for each of [tables] that exists in [db].
 void initVectorIndexes(sqlite3.Database db, List<String> tables) {
   for (final table in tables) {
@@ -239,6 +272,11 @@ String workspaceDatabasePath(String dataDir, String workspaceId) =>
 String codeIndexDatabasePath(String dataDir, String workspaceId) =>
     '${workspaceDirPath(dataDir, workspaceId)}'
     '${Platform.pathSeparator}$codeIndexDatabaseFileName';
+
+/// Absolute path of [workspaceId]'s cache database file.
+String cacheDatabasePath(String dataDir, String workspaceId) =>
+    '${workspaceDirPath(dataDir, workspaceId)}'
+    '${Platform.pathSeparator}$cacheDatabaseFileName';
 
 /// Absolute path of the server-global database file.
 String globalDatabasePath(String dataDir) =>

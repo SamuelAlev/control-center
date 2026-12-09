@@ -226,6 +226,9 @@ class AgentActivityHeader extends ConsumerWidget {
     AppLocalizations l10n,
   ) async {
     final port = ref.read(messagingServiceProvider);
+    // The run belongs to the workspace open when Stop was pressed: read it
+    // before the dialog, which a workspace switch or an unmount can outlast.
+    final workspaceId = ref.requireWorkspaceId();
     final confirmed = await showCcConfirmDialog(
       context: context,
       title: l10n.stopAgentRun,
@@ -235,7 +238,7 @@ class AgentActivityHeader extends ConsumerWidget {
       danger: true,
     );
     if (confirmed) {
-      await port.stopRun(ref.requireWorkspaceId(), runId);
+      await port.stopRun(workspaceId, runId);
     }
   }
 }

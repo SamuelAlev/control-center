@@ -1,5 +1,11 @@
 import 'package:cc_connect_core/cc_connect_core.dart'
-    show b64url, newConfirmCode, newLoginId, normaliseConfirmCode, randomBytes;
+    show
+        b64url,
+        constantTimeEquals,
+        newConfirmCode,
+        newLoginId,
+        normaliseConfirmCode,
+        randomBytes;
 import 'package:cc_domain/cc_domain.dart' show AuthException;
 import 'package:cc_domain/features/mcp/domain/ports/workspace_mcp_server_control.dart';
 import 'package:cc_mcp_client/cc_mcp_client.dart';
@@ -193,7 +199,13 @@ class McpServerAuthorizations {
   /// Throws [AuthException] with a fixed message (never anything from the
   /// request).
   String handleCallback(Uri requestUri) {
-    final query = requestUri.queryParameters;
+    final Map<String, String> query;
+    try {
+      query = requestUri.queryParameters;
+    } on FormatException {
+      // A malformed escape (`code=%FF`) names no attempt to look up.
+      throw const AuthException('This sign-in link is no longer valid.');
+    }
     final state = query['state'];
     // Single use: a replayed callback finds nothing.
     final id = state == null || state.length > 128
@@ -239,7 +251,7 @@ class McpServerAuthorizations {
     final code = normaliseConfirmCode(typed);
     if (code != null &&
         attempt.confirmCode.isNotEmpty &&
-        _sameCode(code, attempt.confirmCode)) {
+        constantTimeEquals(code, attempt.confirmCode)) {
       return true;
     }
     attempt.wrongCodes++;
@@ -272,16 +284,5 @@ class McpServerAuthorizations {
     if (attempt != null) {
       _idByState.remove(attempt.state);
     }
-  }
-
-  static bool _sameCode(String a, String b) {
-    if (a.length != b.length) {
-      return false;
-    }
-    var diff = 0;
-    for (var i = 0; i < a.length; i++) {
-      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-    }
-    return diff == 0;
   }
 }

@@ -67,25 +67,6 @@ class OrgChartService {
     }
   }
 
-  /// Asserts that [agentId] can be deleted: a manager with direct reports may
-  /// not be removed (ON DELETE RESTRICT) — its reports would be orphaned.
-  /// Reassign or remove the reports first.
-  ///
-  /// Throws [OrgChartException] when the agent still has reports.
-  Future<void> assertDeletable({
-    required String workspaceId,
-    required String agentId,
-  }) async {
-    final agents = await _agents.watchByWorkspace(workspaceId).first;
-    final reports = agents.where((a) => a.reportsTo == agentId).toList();
-    if (reports.isNotEmpty) {
-      throw OrgChartException(
-        'Agent $agentId has ${reports.length} direct report(s); reassign them '
-        'before deleting.',
-      );
-    }
-  }
-
   /// Builds the org tree for [workspaceId]. Top-level agents (no manager, or a
   /// manager that is missing/foreign) become roots; everyone else nests under
   /// their manager. Stored cycles are broken defensively so a bad row never

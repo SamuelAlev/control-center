@@ -39,6 +39,8 @@ Message _msg({
   createdAt: createdAt ?? DateTime(2026, 5, 21, 14, 0),
 );
 
+typedef _Embedded = ({Message message, Uint8List embedding});
+
 class _FakeMessagingRepository implements MessagingRepository {
   _FakeMessagingRepository(this._messages, [this._embedded = const []]);
 
@@ -161,7 +163,7 @@ class _FakeMessagingRepository implements MessagingRepository {
     String spaceId,
   ) async => const [];
   final List<Message> _messages;
-  final List<EmbeddedMessage> _embedded;
+  final List<_Embedded> _embedded;
 
   @override
   Future<List<Message>> searchInSpace(
@@ -180,13 +182,33 @@ class _FakeMessagingRepository implements MessagingRepository {
       ? _messages
       : const [];
 
+
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
-    String workspaceId,
-    String spaceId,
-  ) async => workspaceId == _FakeMessagingRepository.workspaceId
-      ? _embedded
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async => workspaceId == _FakeMessagingRepository.workspaceId
+      ? [
+          for (final e in _embedded)
+            if (e.message.conversationId == conversationId &&
+                !e.message.compacted)
+              (messageId: e.message.id, embedding: e.embedding),
+        ]
       : const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
+    String workspaceId,
+    List<String> ids,
+  ) async {
+    if (workspaceId != _FakeMessagingRepository.workspaceId) {
+      return const [];
+    }
+    final wanted = ids.toSet();
+    final pool = <String, Message>{
+      for (final m in _messages) m.id: m,
+      for (final e in _embedded) e.message.id: e.message,
+    };
+    return [for (final id in wanted) ?pool[id]];
+  }
 
   @override
   Future<void> updateMessageEmbedding(
@@ -370,7 +392,7 @@ class _ThreadAwareMessagingRepository extends _FakeMessagingRepository {
   _ThreadAwareMessagingRepository(
     this._byConversation,
     this._anchor, [
-    List<EmbeddedMessage> embedded = const [],
+    List<_Embedded> embedded = const [],
   ]) : super(const [], embedded);
 
   final Map<String, List<Message>> _byConversation;
@@ -559,6 +581,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -584,6 +607,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -607,6 +631,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -635,6 +660,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -663,6 +689,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -683,6 +710,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -714,7 +742,7 @@ void main() {
       oldVec[0] = 0.95;
 
       final embedded = [
-        EmbeddedMessage(
+        (
           message: oldMsg,
           embedding: Uint8List.view(oldVec.buffer),
         ),
@@ -728,6 +756,7 @@ void main() {
 
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -750,6 +779,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -778,6 +808,7 @@ void main() {
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',
@@ -898,7 +929,7 @@ void main() {
         },
         anchor,
         [
-          EmbeddedMessage(
+          (
             message: parentArchive,
             embedding: Uint8List.view(archiveVec.buffer),
           ),
@@ -927,53 +958,167 @@ void main() {
       expect(result, contains('Replying to Scout'));
     });
 
+    test('semantic hits never come from a sibling conversation', () async {
+      // Embeddings are stored per space. A run in one conversation recalled
+      // messages of another: work it was never part of.
+      final sibling = _msg(
+        id: 'sib1',
+        senderId: 'user',
+        content: 'SIBLING WORK',
+        createdAt: DateTime(2026, 5, 1),
+      ).copyWith(conversationId: 'c-other');
+      final own = _msg(
+        id: 'own1',
+        senderId: 'user',
+        content: 'OWN OLD NOTE',
+        createdAt: DateTime(2026, 5, 1),
+      );
+      final vec = Float32List(384)..[0] = 1.0;
+      final repo = _FakeMessagingRepository(
+        [_msg(id: 'new1', senderId: 'user', content: 'What now?')],
+        [
+          for (final m in [sibling, own])
+            (message: m, embedding: Uint8List.view(vec.buffer)),
+        ],
+      );
+      final useCase = BuildConversationContextUseCase(
+        messagingRepository: repo,
+        embeddingPort: _FakeEmbeddingPort(vec),
+      );
+
+      final result = await useCase.execute(
+        workspaceId: _FakeMessagingRepository.workspaceId,
+        spaceId: 'ch1',
+        conversationId: 'c-main',
+        selfAgentId: 'a1',
+        selfAgentName: 'Claude',
+        taskDescription: 'What now?',
+        characterBudget: 100000,
+      );
+
+      expect(result, contains('OWN OLD NOTE'));
+      expect(result, isNot(contains('SIBLING WORK')));
+    });
+
+    test(
+      'the paged history is asked for the run\'s own conversation',
+      () async {
+        final asked = <String>[];
+        final useCase = BuildConversationContextUseCase(
+          messagingRepository: _FakeMessagingRepository(const []),
+          contextHistory:
+              ({
+                required String workspaceId,
+                required String spaceId,
+                required String conversationId,
+                required int characterBudget,
+              }) async {
+                asked.add(conversationId);
+                return const ConversationContextHistory(
+                  messages: [],
+                  summaries: [],
+                  lastAgentTurn: null,
+                );
+              },
+        );
+
+        await useCase.execute(
+          workspaceId: _FakeMessagingRepository.workspaceId,
+          spaceId: 'ch1',
+          conversationId: 'c-side',
+          selfAgentId: 'a1',
+          selfAgentName: 'Claude',
+          taskDescription: 'go',
+          characterBudget: 250,
+        );
+
+        expect(asked, ['c-side']);
+      },
+    );
+
+    test('an entry keeps its key as its message ages, and loses it on an '
+        'edit', () {
+      // The rendered line carries a relative time ("5m ago", "2h ago"). A key
+      // built from the line changed as the message aged, so every resumed
+      // session was sent the whole window again.
+      List<String> keysOf(Message m) => buildConversationContextParts(
+        spaceId: 'ch1',
+        selfAgentId: 'a1',
+        selfAgentName: 'Claude',
+        messages: [m],
+        verbatimWindow: [m],
+        summaries: const [],
+        semanticHits: [m],
+      ).entries.map((e) => e.key).toList();
+
+      final now = DateTime.now();
+      final fresh = _msg(
+        id: 'm1',
+        senderId: 'user',
+        content: 'Hello',
+        createdAt: now.subtract(const Duration(minutes: 5)),
+      );
+      final aged = fresh.copyWith(
+        createdAt: now.subtract(const Duration(hours: 3)),
+      );
+
+      expect(keysOf(aged), keysOf(fresh));
+      expect(keysOf(fresh), hasLength(2));
+      expect(
+        keysOf(fresh.copyWith(content: 'Hello, edited')),
+        everyElement(isNot(isIn(keysOf(fresh)))),
+      );
+    });
+
     test('paged history keeps summaries and the last turn digest', () async {
       final repo = _FakeMessagingRepository(const []);
       var loadedBudget = -1;
       final useCase = BuildConversationContextUseCase(
         messagingRepository: repo,
-        contextHistory: ({
-          required String workspaceId,
-          required String spaceId,
-          String? conversationId,
-          required int characterBudget,
-        }) async {
-          loadedBudget = characterBudget;
-          return ConversationContextHistory(
-            messages: [
-              _msg(id: 'u1', senderId: 'user', content: 'recent question'),
-            ],
-            summaries: [
-              _msg(
-                id: 'sum',
-                senderId: 'agent',
-                senderType: SenderType.agent,
-                content: 'EARLIER SUMMARY',
-                type: MessageType.compaction,
-              ),
-            ],
-            lastAgentTurn: _msg(
-              id: 'turn',
-              senderId: 'a1',
-              senderType: SenderType.agent,
-              content: 'did it',
-              type: MessageType.agentTurn,
-              metadata: {
-                'segments': [
-                  {
-                    'type': 'tool',
-                    'toolName': 'Read',
-                    'toolCallId': '1',
-                    'ts': 0,
-                  },
+        contextHistory:
+            ({
+              required String workspaceId,
+              required String spaceId,
+              String? conversationId,
+              required int characterBudget,
+            }) async {
+              loadedBudget = characterBudget;
+              return ConversationContextHistory(
+                messages: [
+                  _msg(id: 'u1', senderId: 'user', content: 'recent question'),
                 ],
-              },
-            ),
-          );
-        },
+                summaries: [
+                  _msg(
+                    id: 'sum',
+                    senderId: 'agent',
+                    senderType: SenderType.agent,
+                    content: 'EARLIER SUMMARY',
+                    type: MessageType.compaction,
+                  ),
+                ],
+                lastAgentTurn: _msg(
+                  id: 'turn',
+                  senderId: 'a1',
+                  senderType: SenderType.agent,
+                  content: 'did it',
+                  type: MessageType.agentTurn,
+                  metadata: {
+                    'segments': [
+                      {
+                        'type': 'tool',
+                        'toolName': 'Read',
+                        'toolCallId': '1',
+                        'ts': 0,
+                      },
+                    ],
+                  },
+                ),
+              );
+            },
       );
       final result = await useCase.execute(
         workspaceId: _FakeMessagingRepository.workspaceId,
+        conversationId: 'c-main',
         spaceId: 'ch1',
         selfAgentId: 'a1',
         selfAgentName: 'Claude',

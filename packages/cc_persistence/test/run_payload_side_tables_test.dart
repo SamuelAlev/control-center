@@ -362,7 +362,7 @@ void main() {
       await db.customStatement("DELETE FROM agent_run_logs WHERE id = 'run-1'");
       expect(await _count(db, 'agent_run_payloads'), 1);
 
-      await db.agentDao.deleteAgentWithLogs('agent-1');
+      await db.agentDao.deleteById('agent-1');
       expect(await _count(db, 'agent_run_payloads'), 0);
     });
   });
@@ -419,13 +419,12 @@ void main() {
 
         final listed = await repo.watchForWorkspace(_ws).first;
         final all = await repo.watchAll().first;
-        final older = await repo.runsBefore(_ws, listed.first);
 
         expect(
-          [...listed, ...all, ...older].map((r) => r.templateSnapshot),
+          [...listed, ...all].map((r) => r.templateSnapshot),
           everyElement(isNull),
         );
-        expect(older.single.id, 'prun-0');
+        expect(listed.map((r) => r.id), ['prun-1', 'prun-0']);
         expect(capture.reads, isNotEmpty);
         expect(
           capture.reads.where((sql) => sql.contains('pipeline_run_snapshots')),

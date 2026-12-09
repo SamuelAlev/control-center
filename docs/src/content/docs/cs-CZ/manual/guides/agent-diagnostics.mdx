@@ -2,7 +2,7 @@
 title: Diagnostikujte agenta
 description: Když agent přestane produkovat běhy, projdi záznam běhu, sondu adaptéru, stav serveru a diagnostiku hostitele.
 slug: cs-CZ/prirucka/navody/diagnostika-agenta
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Tenhle návod ukáže, jak zjistit, proč agent nevytváří běhy.
@@ -58,13 +58,15 @@ Dvě věci, které se hodí vědět, když změna „funguje v testech, ale v ap
 
 ## 4. Zkontroluj hostitele
 
-**Nastavení → Server → Diagnostika a soukromí** (`/settings/server/diagnostics`) je stránka na úrovni hostitele. Obsahuje:
+**Nastavení → Server → Údržba** se otevírá na **Diagnostika a soukromí** (`/settings/server/maintenance?section=diagnostics`), na části stránky na úrovni hostitele. Obsahuje:
 
-- **Sandboxing** — hlavní přepínač, zjištěný backend a nápovědu k instalaci. Ze serveru pochází jen zjištěný backend; viz upozornění níž. Ovládání pro reset tu není.
+- **Sandboxing** — hlavní přepínač, zjištěný backend a nápovědu k instalaci. Ze serveru pochází jen zjištěný backend; viz upozornění níž.
 - **Sémantické vyhledávání** — životní cyklus embeddingového modelu na zařízení: nainstalovaný, stahuje se a ukazuje procenta, není nainstalovaný, nebo chyba instalace. Dokud není nainstalovaný, paměť i hledání v kódu zůstávají jen na klíčových slovech.
 - **Chování systému** — udržet počítač vzhůru, dokud agenti běží.
 - **Úroveň protokolu** — zvedni ji, než selhání zopakuješ.
 - **Soukromí** — jestli se surový obsah diffu smí předat modelu agenta a jestli se posílají hlášení o pádech.
+
+**Obnovit výchozí nastavení zařízení** vedle nadpisu obnoví to, co toto zařízení ukládá pro tuto část stránky: sandboxing zapnutý s automaticky zvoleným backendem, udržování vzhůru zapnuto, logování vypnuto. Dva přepínače soukromí nechá tak, jak jsi je nastavil, a tlačítko je neaktivní, dokud se nic neliší od výchozích hodnot.
 
 :::caution[Tahle sekce hlásí hostitele a její ovládání je na straně klienta]
 Detekce a vynucení se shodují: kde detektor hlásí nativní backend, běhy agentů na tom hostiteli jsou jím opravdu obalené. V téhle sekci je ale živá jen detekce. Hlavní přepínač a výběr backendu jsou preference uložené na tvém zařízení a server žádnou z nich nečte — vlastní přepínač serveru je `--sandbox` (výchozí `on`, `off` pro vypnutí).
@@ -86,7 +88,7 @@ Přečti si, co vypsal git nebo agent. `Control Center policy: …` znamená, ž
 
 ### Sémantické vyhledávání nevrací nic užitečného
 
-Zkontroluj **Nastavení → Server → Diagnostika a soukromí → Sémantické vyhledávání**. Dokud není embeddingový model nainstalovaný, hledání je jen podle klíčových slov. Řádky zapsané před instalací modelu se nikdy nedoplní zpětně, takže i potom zůstávají jen na klíčových slovech.
+Zkontroluj **Nastavení → Server → Údržba → Sémantické vyhledávání**. Dokud není embeddingový model nainstalovaný, hledání je jen podle klíčových slov. Řádky zapsané před instalací modelu se nikdy nedoplní zpětně, takže i potom zůstávají jen na klíčových slovech.
 
 ### Server se vůbec nespustí
 

@@ -2,7 +2,7 @@
 title: Kitaran hayat penghantaran ejen
 description: Apa yang berlaku antara ketibaan mesej dan penutupan log larian — pemasangan prompt, worktree, identiti, apa yang membatasi larian dan bagaimana hasilnya direkodkan secara jujur.
 slug: ms-MY/manual-pengguna/konsep/kitaran-hayat-penghantaran
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Apakah itu penghantaran
@@ -44,7 +44,7 @@ Prompt dibina secara berlapis, setiap satu bahagian berlabel:
 - **Konteks kebangkitan** dan **konteks sebutan**: siapa yang memanggil ejen dan senarai di sekelilingnya.
 - **Blok modus** — dijana daripada profil kebolehan modus _dan senarai alat terwujudnya_, jadi prompt tidak boleh sesekali menamakan alat yang sebenarnya tiada pada larian itu.
 - **Konteks memori** — fakta yang diambil untuk tugasan itu.
-- **Konteks perbualan** — sejarah ruang terkini, dihadkan pada 50,000 aksara tetingkap verbatim tanpa mengira saiz konteks yang dikonfigurasikan pada ejen. Sejarah lama tidak dipotong: ejen mengambilnya atas permintaan dengan `get_messages` dan mesej lama yang berkaitan secara semantik masih muncul.
+- **Konteks perbualan** — sejarah terkini bagi perbualan larian itu sendiri, bukan perbualan lain dalam ruang yang sama, dihadkan pada 50,000 aksara tetingkap verbatim tanpa mengira saiz konteks yang dikonfigurasikan pada ejen. Sejarah lama tidak dipotong: ejen mengambilnya atas permintaan dengan `get_messages` dan mesej lama yang berkaitan secara semantik masih muncul.
 
 :::note[Perintah slash dihuraikan daripada teks mentah pengguna]
 Prompt berlapis bermula dengan blok konteks, jadi ia tidak bermula dengan slash. Perintah dihuraikan daripada mesej pengguna secara verbatim dan kemudian dikeluarkan daripada hujung prompt berlapis supaya setiap lapisan konteks terpelihara.

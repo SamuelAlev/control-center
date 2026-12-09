@@ -1,0 +1,65 @@
+---
+/**
+ * /blog/ — every release and post, newest first, as summaries: the full text
+ * lives on each entry's own page (`/blog/<slug>/`), so the index never
+ * duplicates it. Entries come from src/data/blog.ts.
+ */
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import BlogHeader from '../../components/blog/BlogHeader.astro';
+import ChangelogScripts from '../../components/changelog/ChangelogScripts.astro';
+import StructuredData from '../../components/shared/StructuredData.astro';
+import { blogPath } from '../../data/blog';
+import { getBlogEntries } from '../../data/blog-posts';
+
+const entries = await getBlogEntries();
+const releaseCount = entries.filter(entry => entry.kind === 'release').length;
+const description = 'Release notes for every version of Control Center, and posts on how it is built: AI coding agents, code review, pipelines and self-hosting.';
+const url = (path: string) => new URL(path, Astro.site).href;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Control Center blog',
+  description,
+  url: url('/blog/'),
+  blogPost: entries.map(entry => ({
+    '@type': 'BlogPosting',
+    headline: entry.title,
+    datePublished: entry.isoDate,
+    url: url(blogPath(entry.slug)),
+  })),
+};
+---
+
+<MarketingLayout title="Blog and release notes \\\\ Control Center" description={description} breadcrumbName="Blog">
+  <main id="top" tabindex="-1">
+    <StructuredData schema={schema} />
+    <BlogHeader posts={entries.length - releaseCount} releases={releaseCount} />
+
+    <section class="wrap pt-7 pb-[clamp(56px,8vw,96px)] min-[920px]:pt-[clamp(40px,5vw,60px)]">
+      <ol class="list-none m-0 p-0">
+        {entries.map((entry, index) => (
+          <li class="reveal grid grid-cols-1 gap-3 py-[clamp(28px,4vw,44px)] border-border [&+li]:border-t first:pt-0 min-[920px]:grid-cols-[232px_1fr] min-[920px]:gap-[clamp(36px,5vw,76px)]">
+            <div class="flex items-center gap-3 flex-wrap self-start min-[920px]:flex-col min-[920px]:items-start min-[920px]:gap-[10px] min-[920px]:pt-[6px]">
+              <span class:list={['num font-mono text-[13px] tracking-[0.01em] py-[5px] px-[10px] border rounded-sm', index === 0 && entry.kind === 'release' ? 'border-[color-mix(in_oklab,var(--color-accent),transparent_55%)] text-accent-strong bg-accent-soft' : 'border-border bg-panel text-fg']}>{entry.label}</span>
+              <time class="font-mono text-[12.5px] text-muted" datetime={entry.isoDate}>{entry.date}</time>
+            </div>
+            <article class="min-w-0">
+              <h2 class="text-[clamp(22px,2.8vw,32px)] leading-[1.08] tracking-[-0.025em] max-w-[26ch]">
+                <a class="text-fg no-underline underline-offset-4 hover:underline" href={blogPath(entry.slug)}>{entry.title}</a>
+              </h2>
+              <p class="text-muted text-[15.5px] leading-[1.6] mt-3 max-w-[68ch]">{entry.description}</p>
+              <p class="mt-4">
+                <a class="inline-flex items-center gap-[7px] text-[14.5px] font-medium text-fg no-underline underline-offset-4 hover:underline" href={blogPath(entry.slug)} aria-label={`${entry.kind === 'release' ? 'Read the release notes' : 'Read the post'}: ${entry.title}`}>
+                  {entry.kind === 'release' ? 'Read the release notes' : 'Read the post'}
+                  <svg class="h-[13px] w-[13px] flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+                </a>
+              </p>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </main>
+  <ChangelogScripts />
+</MarketingLayout>

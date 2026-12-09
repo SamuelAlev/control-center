@@ -359,7 +359,7 @@ class _ScmFileRowState extends State<ScmFileRow> {
                   ? t.hoverStrong
                   : const Color(0x00000000)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
+          padding: const EdgeInsetsDirectional.fromSTEB(
             AppSpacing.md,
             4,
             AppSpacing.xs,

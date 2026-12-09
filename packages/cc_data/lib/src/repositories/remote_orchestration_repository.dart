@@ -99,7 +99,7 @@ class RemoteOrchestrationRepository {
 
   List<OrchestrationDto> _many(Map<String, dynamic> data) =>
       ((data['orchestrations'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((o) => OrchestrationDto.fromJson(o.cast<String, dynamic>()))
           .toList();
 }

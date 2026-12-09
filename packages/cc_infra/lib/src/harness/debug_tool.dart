@@ -91,7 +91,8 @@ class DebugTool extends HarnessTool {
       switch ((args['op'], args['program'], args['expression'])) {
         ('launch', final String program, _) => jsonEncode([
           program,
-          if (args['args'] case final List rest) ...rest.whereType<String>(),
+          if (args['args'] case final List<Object?> rest)
+            ...rest.whereType<String>(),
         ]),
         ('evaluate', _, final String expression) => expression,
         _ => null,
@@ -503,7 +504,7 @@ class DebugTool extends HarnessTool {
     }
     return HarnessToolResult.success(
       threads
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((t) => '${t['id']}: ${t['name']}')
           .join('\n'),
     );
@@ -529,7 +530,7 @@ class DebugTool extends HarnessTool {
     // a genuine failure still reports itself rather than degrading into the
     // indistinguishable "Empty stack."
     Object? lastError;
-    Future<List<Map>> framesOrEmpty(int id) async {
+    Future<List<Map<Object?, Object?>>> framesOrEmpty(int id) async {
       try {
         return await _framesFor(session, id);
       } on Object catch (e) {
@@ -573,7 +574,7 @@ class DebugTool extends HarnessTool {
         final threads =
             (await session.client.request('threads'))['threads'] as List? ??
             const [];
-        for (final thread in threads.whereType<Map>()) {
+        for (final thread in threads.whereType<Map<Object?, Object?>>()) {
           final id = (thread['id'] as num?)?.toInt();
           if (id == null || id == threadId) {
             continue;
@@ -598,7 +599,7 @@ class DebugTool extends HarnessTool {
       return HarnessToolResult.success('Empty stack.');
     }
     final lines = <String>[];
-    for (final frame in frames.whereType<Map>()) {
+    for (final frame in frames.whereType<Map<Object?, Object?>>()) {
       final source = frame['source'];
       final path = source is Map ? source['path'] : null;
       final relative = path is String
@@ -613,13 +614,18 @@ class DebugTool extends HarnessTool {
   }
 
   /// The stack frames of [threadId], top-first.
-  Future<List<Map>> _framesFor(DebugSession session, int threadId) async {
+  Future<List<Map<Object?, Object?>>> _framesFor(
+    DebugSession session,
+    int threadId,
+  ) async {
     final body = await session.client.request('stackTrace', {
       'threadId': threadId,
       'startFrame': 0,
       'levels': maxFrames,
     });
-    return (body['stackFrames'] as List?)?.whereType<Map>().toList() ??
+    return (body['stackFrames'] as List?)
+            ?.whereType<Map<Object?, Object?>>()
+            .toList() ??
         const [];
   }
 
@@ -638,7 +644,7 @@ class DebugTool extends HarnessTool {
     }
     return HarnessToolResult.success(
       scopes
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map(
             (s) =>
                 '${s['name']} (reference ${s['variablesReference']}'
@@ -667,7 +673,8 @@ class DebugTool extends HarnessTool {
       return HarnessToolResult.success('No variables.');
     }
     final lines = <String>[];
-    for (final v in variables.take(maxChildren).whereType<Map>()) {
+    for (final v
+        in variables.take(maxChildren).whereType<Map<Object?, Object?>>()) {
       final value = '${v['value']}';
       final type = v['type'];
       final childRef = (v['variablesReference'] as num?)?.toInt() ?? 0;

@@ -152,7 +152,7 @@ class _MessagingScreenState extends ConsumerState<MessagingScreen> {
     return ScopedShortcuts(
       scope: '/spaces',
       bindings: {
-        'msg.new-space': () => showNewSpaceDialog(context, ref),
+        'msg.new-space': () => showNewSpaceDialog(context, ref, folderId: null),
         'msg.next-space': () => cycleSpace(delta: 1),
         'msg.prev-space': () => cycleSpace(delta: -1),
         'msg.ide-new-tab': () => _ideActions.openEditor?.call(),

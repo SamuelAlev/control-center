@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:control_center/app/app_windows.dart' show AppWindows;
 import 'package:control_center/app/control_center_app.dart';
 import 'package:control_center/app/tray/main_window_visibility.dart';
 import 'package:control_center/bootstrap/desktop_deep_links.dart';
 import 'package:control_center/bootstrap/desktop_server_switcher.dart';
+import 'package:control_center/bootstrap/launch_deep_link.dart';
 import 'package:control_center/core/server/sso_pair_link.dart';
 import 'package:control_center/core/update/desktop_update_controller.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -117,15 +117,13 @@ class _DesktopAppHostState extends State<DesktopAppHost> {
       }
     });
 
-    if (!Platform.isMacOS) {
-      final container = _container;
-      if (container != null) {
-        for (final arg in Platform.executableArguments) {
-          if (arg.startsWith('control-center://')) {
-            unawaited(_handleIncomingUrl(container, arg));
-            break;
-          }
-        }
+    // A URL the app was cold-started with (Windows/Linux pass it as a program
+    // argument). Taken once: re-wiring for the next session must not replay it.
+    final container = _container;
+    if (container != null) {
+      final launchUrl = takeLaunchDeepLink();
+      if (launchUrl != null) {
+        unawaited(_handleIncomingUrl(container, launchUrl));
       }
     }
   }

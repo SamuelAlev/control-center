@@ -146,17 +146,10 @@ print(json.dumps({
 </plist>
 ''');
     File('$scaffoldRoot/dsa_pub.pem').writeAsStringSync(dsaPubPem);
-    // The site changelog entry the update dialog links to.
-    File('$scaffoldRoot/docs/src/data/changelog.ts')
+    // The release post the update dialog links to.
+    File('$scaffoldRoot/docs/src/content/blog/v1-2-3.mdx')
       ..createSync(recursive: true)
-      ..writeAsStringSync('''
-export const releases = [
-  {
-    id: "v1-2-3",
-    version: "v1.2.3",
-  },
-];
-''');
+      ..writeAsStringSync('---\nversion: "v1.2.3"\n---\n');
   });
 
   tearDown(() {
@@ -205,7 +198,7 @@ export const releases = [
     expect(arm, contains('sparkle:dsaSignature="'));
   }, skip: skip);
 
-  test('every feed links its release notes to the site changelog entry', () async {
+  test('every feed links its release notes to the release\'s blog post', () async {
     expect((await runScript()).exitCode, 0);
 
     for (final feed in const [
@@ -217,21 +210,20 @@ export const releases = [
       expect(
         xml,
         contains(
-          '<sparkle:releaseNotesLink>https://usectrl.dev/changelog#v1-2-3</sparkle:releaseNotesLink>',
+          '<sparkle:releaseNotesLink>https://usectrl.dev/blog/v1-2-3/</sparkle:releaseNotesLink>',
         ),
         reason: feed,
       );
     }
   }, skip: skip);
 
-  test('refuses when the site changelog has no entry for the version', () async {
-    File('$scaffoldRoot/docs/src/data/changelog.ts').writeAsStringSync('''
-export const releases = [{ id: "v1-2-2", version: "v1.2.2" }];
-''');
+  test('refuses when the site blog has no release notes for the version', () async {
+    File('$scaffoldRoot/docs/src/content/blog/v1-2-3.mdx')
+        .renameSync('$scaffoldRoot/docs/src/content/blog/v1-2-2.mdx');
     final result = await runScript();
 
     expect(result.exitCode, isNot(0));
-    expect(result.stderr, contains('no changelog entry "v1-2-3"'));
+    expect(result.stderr, contains('no release notes docs/src/content/blog/v1-2-3.mdx'));
     expect(File('${tmp.path}/appcast.xml').existsSync(), isFalse);
   }, skip: skip);
 

@@ -226,10 +226,15 @@ class _FakeMessagingRepository implements MessagingRepository {
   ) async {}
 
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) async => [];
+    List<String> ids,
+  ) async => const [];
 
   void dispose() => _controller.close();
 

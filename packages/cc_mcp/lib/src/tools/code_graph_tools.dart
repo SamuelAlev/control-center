@@ -7,6 +7,7 @@ import 'package:cc_domain/features/code_graph/domain/ports/code_graph_repo_gate.
 import 'package:cc_domain/features/code_graph/domain/ports/code_graph_tree_port.dart';
 import 'package:cc_domain/features/code_graph/domain/repositories/code_graph_repository.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:cc_mcp/src/log/cc_mcp_log.dart';
 
 /// Workspace-isolation guard for the repo-scoped code-graph tools. A repo may
@@ -236,6 +237,13 @@ class SearchCodeTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'mode': ArgShape.string,
+      'space_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final repoId = arguments['repo_id'];
     final query = arguments['query'];
@@ -272,7 +280,13 @@ class SearchCodeTool extends McpTool {
     if (mode != 'keyword' && embedder != null && embedder.isReady) {
       try {
         queryEmbedding = await embedder.embed(query);
-      } catch (_) {}
+      } on Object catch (e) {
+        // Keyword search still answers; the log says why it was not hybrid.
+        CcMcpLog.w(
+          'MCP',
+          'search_code: query embedding failed, using keyword search: $e',
+        );
+      }
     }
 
     final symbols = await _repository.search(
@@ -342,6 +356,12 @@ class CodeSymbolTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'space_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final repoId = arguments['repo_id'];
     final symbolName = arguments['name'];
@@ -442,6 +462,12 @@ class CodeCallersTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'space_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final symbolId = arguments['symbol_id'];
     if (workspaceId is! String) {
@@ -543,6 +569,12 @@ class CodeCalleesTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'space_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final symbolId = arguments['symbol_id'];
     if (workspaceId is! String) {
@@ -642,6 +674,12 @@ class CodeImpactTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'space_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final symbolId = arguments['symbol_id'];
     if (workspaceId is! String) {

@@ -174,7 +174,10 @@ void main() {
         },
         'contributionsCollection': {
           'restrictedContributionsCount': 4,
-          'contributionCalendar': {'totalContributions': 50, 'weeks': []},
+          'contributionCalendar': {
+            'totalContributions': 50,
+            'weeks': <Object?>[],
+          },
         },
       });
       expect(p.login, 'sam');
@@ -230,7 +233,7 @@ void main() {
       expect(wire['avatar_url'], 'a');
       expect(wire['website_url'], 'w');
       expect(wire['twitter_username'], 't');
-      expect(wire['contribution_calendar'], isA<Map>());
+      expect(wire['contribution_calendar'], isA<Map<Object?, Object?>>());
       final decoded = GitHubUserProfile.fromWire(wire);
       expect(decoded.login, 'sam');
       expect(decoded.bio, 'b');

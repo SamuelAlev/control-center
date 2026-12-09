@@ -2,7 +2,7 @@
 title: Mapa tras
 description: Wszystkie trasy rejestrowane przez Control Center wraz z ich ekranami i parametrami zapytania.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/mapa-tras
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Powłoka aplikacji
@@ -81,8 +81,8 @@ W pasku bocznym **nie ma pozycji „Plany”**. Plan Studio otwiera się jako ka
 | `/settings/you/commits`       | Kto jest wymieniany w commitach z pracy, którą zaczynasz, i Twój klucz podpisywania commitów |
 | `/settings/you/desktop`       | Tylko aplikacja desktopowa: ikona w zasobniku, zamykanie okna i otwieranie przy logowaniu |
 | `/settings/you/devices`       | Sparowane telefony i sterowanie zdalne                                          |
-| `/settings/you/newsfeed`      | Zarządzanie kanałem: źródła, odświeżanie, stan przeczytania                     |
-| `/settings/you/links`         | Dokąd otwierają się linki spoza Control Center                                  |
+| `/settings/you/general`       | Dwie części pod własnymi nagłówkami. `?section=newsfeed`: kanały, sposób otwierania artykułów, blokowanie treści. `?section=links`: dokąd otwierają się linki spoza Control Center |
+| `/settings/you/labs`          | Funkcje, które możesz wypróbować, zanim zostaną ukończone. Pusta, gdy wersja ich nie ma |
 
 ### Obszar roboczy
 
@@ -116,13 +116,15 @@ W pasku bocznym **nie ma pozycji „Plany”**. Plan Studio otwiera się jako ka
 | `/settings/server/voice`       | Modele głosu i spotkań (ASR, diaryzacja)                                               |
 | `/settings/server/rigs`        | Rigi: co ten host potrafi uruchomić, obrazy bazowe, obrazy niestandardowe, działające maszyny |
 | `/settings/server/sandbox`     | Uprawnienia wykonywania w sandboxie: programy, które agenci mogą uruchamiać z kopii roboczej Twoich repozytoriów |
-| `/settings/server/diagnostics` | Diagnostyka i prywatność: sandbox, osadzanie, logowanie, zgłaszanie awarii |
 | `/settings/server/people`      | Osoby na tym serwerze i to, czy każdy adres jest potwierdzony (tylko właściciel serwera)       |
 | `/settings/server/audit`       | Dziennik audytu serwera i obszarów roboczych, którymi administrujesz                            |
-| `/settings/server/backup`      | Kopia zapasowa i przywracanie: migawki instalacji, eksport pojedynczego obszaru roboczego, import i usuwanie |
-| `/settings/server/about`       | O aplikacji i aktualizacje                                                             |
+| `/settings/server/maintenance` | Trzy części pod własnymi nagłówkami. `?section=diagnostics`: piaskownica, osadzanie, logowanie, zgłaszanie awarii. `?section=backup`: migawki instalacji, eksport pojedynczego obszaru roboczego, import i usuwanie. `?section=about`: wersja i jej aktualizacje |
 
-`kSettingsNav` w `lib/features/settings/settings_nav.dart` jest jedynym źródłem prawdy dla tej listy. `settings_nav_test.dart` przypina unikalne identyfikatory, unikalne trasy, spłaszczoną kolejność J/K oraz trzy zasięgi. Nie przechodzi przez każdą zarejestrowaną trasę `GoRoute`.
+Strona z kilkoma częściami otwiera się na jednej z nich przez `?section=<id>`; bez tego otwiera się na swoim początku. Paleta poleceń wymienia każdą część pod jej własną nazwą, więc **Kopia zapasowa i przywracanie** lub **Newsfeed** nadal znajdzie swoje miejsce.
+
+Pole wyszukiwania na górze paska bocznego ustawień (naciśnij `/`) znajduje stronę po jej nazwie, po jednej z jej części albo po karcie czy wierszu na niej: wpisanie nazwy modelu głosu wyświetli **Modele głosu i spotkań**.
+
+`kSettingsNav` w `lib/features/settings/settings_nav.dart` jest jedynym źródłem prawdy dla tej listy, łącznie z częściami każdej strony. `settings_nav_test.dart` przypina unikalne identyfikatory, unikalne trasy, spłaszczoną kolejność J/K, trzy zasięgi i linki do części. Nie przechodzi przez każdą zarejestrowaną trasę `GoRoute`.
 
 ## Konfiguracja tras
 

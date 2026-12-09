@@ -177,7 +177,7 @@ void main() {
       expect(e.metadata, isNotNull);
       expect(e.metadata['toolName'], 'write_file');
       expect(e.metadata['toolCallId'], 'tc-2');
-      expect(e.metadata['inputs'], isA<Map>());
+      expect(e.metadata['inputs'], isA<Map<Object?, Object?>>());
     });
 
     test(

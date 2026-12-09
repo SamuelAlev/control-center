@@ -44,17 +44,15 @@ class DaoRigRepository implements RigRepository {
   Future<List<Rig>> list(
     String workspaceId, {
     bool includeClosed = true,
-  }) async => (await _dao(
+  }) async => (await _dao(workspaceId).sessions(
     workspaceId,
-  ).sessions(workspaceId, includeClosed: includeClosed))
-      .map(_mapper.rigFromRow)
-      .toList();
+    includeClosed: includeClosed,
+  )).map(_mapper.rigFromRow).toList();
 
   @override
-  Future<List<Rig>> listLive(String workspaceId) async =>
-      (await _dao(workspaceId).liveSessions(workspaceId))
-          .map(_mapper.rigFromRow)
-          .toList();
+  Future<List<Rig>> listLive(String workspaceId) async => (await _dao(
+    workspaceId,
+  ).liveSessions(workspaceId)).map(_mapper.rigFromRow).toList();
 
   @override
   Future<List<Rig>> listAllLive() async {
@@ -126,10 +124,11 @@ class DaoRigRepository implements RigRepository {
     String workspaceId,
     String rigId, {
     int limit = 200,
-  }) async =>
-      (await _dao(workspaceId).actions(workspaceId, rigId, limit: limit))
-          .map(_mapper.actionFromRow)
-          .toList();
+  }) async => (await _dao(workspaceId).actions(
+    workspaceId,
+    rigId,
+    limit: limit,
+  )).map(_mapper.actionFromRow).toList();
 
   @override
   Stream<List<RigActionLogEntry>> watchActions(
@@ -139,8 +138,4 @@ class DaoRigRepository implements RigRepository {
   }) => _dao(workspaceId)
       .watchActions(workspaceId, rigId, limit: limit)
       .map((rows) => rows.map(_mapper.actionFromRow).toList());
-
-  @override
-  Future<int> purgeClosedBefore(String workspaceId, DateTime before) =>
-      _dao(workspaceId).purgeClosedBefore(workspaceId, before);
 }

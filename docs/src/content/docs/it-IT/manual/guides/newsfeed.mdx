@@ -3,7 +3,7 @@ title: Cura le tue notizie
 description: Aggiungi e gestisci feed RSS/Atom, leggi gli articoli con il blocco dei contenuti e sappi che i tuoi feed ti seguono in ogni spazio di lavoro.
 dateModified: 2026-09-19
 slug: it-IT/manuale/guide/notizie
-sourceHash: 4b5a28e185c6f36bb101f1ae9fed9882d0b09c8e
+sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
 ---
 
 Questa guida mostra come modellare il feed di notizie: quali fonti recupera,
@@ -34,9 +34,9 @@ La scelta del layout persiste tra un avvio e l'altro.
 
 ## Aggiungi un feed
 
-1. Apri **Impostazioni → Tu → Notizie** (l'icona delle impostazioni
-   nell'intestazione del feed di notizie ti porta direttamente lì)
-2. Premi **Aggiungi feed**
+1. Apri **Impostazioni → Tu → Generali** (l'icona delle impostazioni
+   nell'intestazione del feed di notizie la apre su **Notizie**)
+2. Nella scheda **Feed**, premi **Aggiungi feed**
 3. Compila un **nome** e l'**URL del feed** (RSS o Atom)
 4. Facoltativamente, espandi **Avanzate** e imposta uno **User-Agent**
    personalizzato — alcuni editori restituiscono una risposta diversa a un client
@@ -76,7 +76,7 @@ primo utilizzo per gli account creati in seguito), poi ogni 30 minuti.
 
 ## Blocca pubblicità e tracker nel lettore
 
-1. In **Impostazioni → Tu → Notizie**, trova **Preferenze lettore**
+1. In **Impostazioni → Tu → Generali**, sotto Notizie, trova **Preferenze lettore**
 2. Lascia attivo **Apri articoli nell'app** per usare il lettore integrato, oppure
    disattivalo per affidare gli articoli al browser di sistema
 3. Lascia attivo **Blocca pubblicità, tracker e banner per i cookie**
@@ -85,7 +85,7 @@ Il blocco è attivo per impostazione predefinita. Il lettore integrato esiste so
 su macOS e Windows: nella build web e su Linux il browser di sistema _è_ il
 lettore e l'articolo si apre lì (in una nuova scheda sul web). Sul web
 l'interruttore del blocco, la scheda **Elenchi di filtri** e la scheda **Siti
-attendibili** sono nascosti.
+attendibili** sono visibili ma disattivate, e ciascuna indica che il blocco dei contenuti funziona nell'app desktop. Con il blocco disattivato, le due schede restano visibili allo stesso modo e indicano di attivarlo.
 
 Il lettore in-app non riformatta l'articolo. Visualizza la pagina dell'editore in
 una webview incorporata e sopprime pubblicità, tracker e banner per i cookie
@@ -109,7 +109,7 @@ usa comunque un set predefinito integrato.
 
 Alcuni siti si rompono con il blocco attivo.
 
-1. In **Impostazioni → Tu → Notizie**, vai su **Siti attendibili**
+1. In **Impostazioni → Tu → Generali**, sotto Notizie, vai su **Siti attendibili**
 2. Premi **Aggiungi sito attendibile** e inserisci il dominio
 
 Lì il blocco viene saltato.

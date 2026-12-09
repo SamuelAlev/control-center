@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/repo.dart';
+import 'package:cc_domain/features/environments/domain/entities/space_environment.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
@@ -9,6 +12,7 @@ import 'package:control_center/features/environments/providers/environment_provi
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_space_provider.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -102,6 +106,178 @@ void main() {
     expect(repository.lastDefinitionId, 'def-1');
   });
 
+  testWidgets('a start goes through when its section leaves mid-start', (
+    tester,
+  ) async {
+    final space = Completer<String>();
+    final rows = StreamController<List<SpaceEnvironment>>.broadcast();
+    addTearDown(rows.close);
+    final repository =
+        FakeEnvironmentRepository(definitions: [definitionRecord()])
+          ..liveRows = rows.stream
+          ..ensureGate = Completer<void>();
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          environmentRepositoryProvider.overrideWithValue(repository),
+          environmentEndpointsAreRemoteProvider.overrideWithValue(false),
+          activeWorkspaceIdOverride(kWorkspace),
+          existingPrSpaceIdProvider.overrideWith(
+            (ref, _) => Stream<String?>.value(null),
+          ),
+          reposForWorkspaceProvider.overrideWith(
+            (ref, _) => Stream.value([_repo]),
+          ),
+          prSpaceProvider.overrideWith((ref, _) => space.future),
+          spaceProvisioningStatusProvider.overrideWith(
+            (ref, _) => SpaceProvisioningStatus.ready,
+          ),
+        ],
+        child: testWrap(
+          ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, show, _) => show
+                ? PrEnvironmentSection(workspaceId: kWorkspace, pr: _pr)
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    // The person leaves the pull request while its space is on the way.
+    shown.value = false;
+    await tester.pump();
+    space.complete(kSpace);
+    await tester.pump();
+    // The environment's row lands while the start is still running.
+    rows.add([environment()]);
+    await tester.pump();
+    repository.ensureGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.calls, contains('ensure'));
+    expect(repository.lastDefinitionId, 'def-1');
+    // Nothing is left on screen, so any text is a toast (toasts render in
+    // the root overlay, not under the scope).
+    expect(find.byType(Text), findsNothing);
+  });
+
+  testWidgets('a start whose section left still waits for the worktree', (
+    tester,
+  ) async {
+    final space = Completer<String>();
+    final repository = FakeEnvironmentRepository(
+      definitions: [definitionRecord()],
+    );
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        environmentRepositoryProvider.overrideWithValue(repository),
+        environmentEndpointsAreRemoteProvider.overrideWithValue(false),
+        activeWorkspaceIdOverride(kWorkspace),
+        existingPrSpaceIdProvider.overrideWith(
+          (ref, _) => Stream<String?>.value(null),
+        ),
+        reposForWorkspaceProvider.overrideWith(
+          (ref, _) => Stream.value([_repo]),
+        ),
+        prSpaceProvider.overrideWith((ref, _) => space.future),
+        spaceProvisioningStatusProvider.overrideWith(
+          (ref, _) => ref.watch(_provisioning),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: testWrap(
+          ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, show, _) => show
+                ? PrEnvironmentSection(workspaceId: kWorkspace, pr: _pr)
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    // The person leaves while the space's worktree is still being made.
+    shown.value = false;
+    await tester.pump();
+    space.complete(kSpace);
+    await tester.pump(const Duration(seconds: 2));
+    expect(repository.calls, isNot(contains('ensure')));
+
+    container.read(_provisioning.notifier).ready();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(repository.calls, contains('ensure'));
+  });
+
+  testWidgets('a start refused after its section left is logged, not shown', (
+    tester,
+  ) async {
+    final space = Completer<String>();
+    final repository = FakeEnvironmentRepository(
+      definitions: [definitionRecord()],
+    )..ensureGate = Completer<void>();
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          environmentRepositoryProvider.overrideWithValue(repository),
+          environmentEndpointsAreRemoteProvider.overrideWithValue(false),
+          activeWorkspaceIdOverride(kWorkspace),
+          existingPrSpaceIdProvider.overrideWith(
+            (ref, _) => Stream<String?>.value(null),
+          ),
+          reposForWorkspaceProvider.overrideWith(
+            (ref, _) => Stream.value([_repo]),
+          ),
+          prSpaceProvider.overrideWith((ref, _) => space.future),
+          spaceProvisioningStatusProvider.overrideWith(
+            (ref, _) => SpaceProvisioningStatus.ready,
+          ),
+        ],
+        child: testWrap(
+          ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, show, _) => show
+                ? PrEnvironmentSection(workspaceId: kWorkspace, pr: _pr)
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    shown.value = false;
+    await tester.pump();
+    space.complete(kSpace);
+    await tester.pump();
+    repository.ensureGate!.completeError(StateError('refused'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.calls, contains('ensure'));
+    // Nothing is left on screen, so any text is a toast.
+    expect(find.byType(Text), findsNothing);
+  });
+
   testWidgets('a definition with no stack is not offered', (tester) async {
     await pump(
       tester,
@@ -177,4 +353,18 @@ void main() {
       expect(await previewUrl(container(remote: true)), isNull);
     });
   });
+}
+
+/// A space's provisioning status the test moves on by hand.
+final _provisioning =
+    NotifierProvider<_ProvisioningNotifier, SpaceProvisioningStatus>(
+      _ProvisioningNotifier.new,
+    );
+
+class _ProvisioningNotifier extends Notifier<SpaceProvisioningStatus> {
+  @override
+  SpaceProvisioningStatus build() => SpaceProvisioningStatus.provisioning;
+
+  /// The worktree is ready.
+  void ready() => state = SpaceProvisioningStatus.ready;
 }

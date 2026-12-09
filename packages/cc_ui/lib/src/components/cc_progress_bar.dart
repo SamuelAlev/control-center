@@ -110,8 +110,6 @@ class _CcProgressBarState extends State<CcProgressBar>
       );
     }
 
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-
     final Widget content;
     if (!_isIndeterminate) {
       final fraction = widget.value!.clamp(0.0, 1.0);
@@ -160,9 +158,8 @@ class _CcProgressBarState extends State<CcProgressBar>
                   final along = travel * _controller.value;
                   return Stack(
                     children: [
-                      Positioned(
-                        left: isRtl ? null : along,
-                        right: isRtl ? along : null,
+                      PositionedDirectional(
+                        start: along,
                         top: 0,
                         bottom: 0,
                         width: segment,

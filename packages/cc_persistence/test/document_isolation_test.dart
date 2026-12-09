@@ -2,6 +2,7 @@ import 'package:cc_domain/cc_domain.dart' show ConcurrencyConflictException;
 import 'package:cc_domain/core/domain/authz/rebac_ref.dart';
 import 'package:cc_domain/core/domain/authz/rebac_tuple.dart';
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
+import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_user_prefs.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
@@ -307,6 +308,60 @@ void main() {
       await pumpEventQueue();
       expect(emissions, greaterThan(before));
       await sub.cancel();
+    });
+
+    test('listByWorkspace carries no body, only the head of a text body', () async {
+      final repo = DaoDocumentRepository(dbs);
+      final now = DateTime.now().toUtc();
+      final longText = 'A' * 6000;
+      await repo.upsert(
+        Document(
+          id: 'doc-long-text',
+          workspaceId: 'w1',
+          kind: DocumentKind.text,
+          title: 'Long Text',
+          content: longText,
+          createdByType: 'user',
+          createdById: 'u1',
+          updatedByType: 'user',
+          updatedById: 'u1',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await repo.upsert(
+        Document(
+          id: 'doc-canvas',
+          workspaceId: 'w1',
+          kind: DocumentKind.canvas,
+          title: 'Heavy Canvas',
+          content: '{"elements":[1,2,3]}',
+          createdByType: 'user',
+          createdById: 'u1',
+          updatedByType: 'user',
+          updatedById: 'u1',
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+
+      final listed = await repo.listByWorkspace('w1');
+      final textItem = listed.firstWhere(
+        (h) => h.document.id == 'doc-long-text',
+      );
+      final canvasItem = listed.firstWhere(
+        (h) => h.document.id == 'doc-canvas',
+      );
+      expect(textItem.document.content, isEmpty);
+      expect(textItem.bodyHead, 'A' * kDocumentHeadMaxLength);
+      expect(textItem.document.title, 'Long Text');
+      expect(canvasItem.document.content, isEmpty);
+      expect(canvasItem.bodyHead, isEmpty);
+
+      final fullText = await repo.getById('w1', 'doc-long-text');
+      final fullCanvas = await repo.getById('w1', 'doc-canvas');
+      expect(fullText!.content, longText);
+      expect(fullCanvas!.content, '{"elements":[1,2,3]}');
     });
   });
 }

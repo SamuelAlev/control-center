@@ -2,7 +2,7 @@
 title: Konfiguracja agentów
 description: Każde pole encji agenta oraz używane przez nią typy wyliczeniowe.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/konfiguracja-agentow
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Niniejsza dokumentacja referencyjna wymienia każde pole encji agenta oraz używane przez nią typy wyliczeniowe i flagi. Instrukcję krok po kroku tworzenia i edytowania agenta w aplikacji znajdziesz w sekcji [Utwórz i skonfiguruj agenta](/pl-PL/podrecznik/poradniki/tworzenie-agenta/).
@@ -32,7 +32,6 @@ Niniejsza dokumentacja referencyjna wymienia każde pole encji agenta oraz używ
 | `visibility`            | `AgentVisibility`      | Nie      | Domyślnie `workspace`                                                                                                                                                                                                                                               |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Nie      | Status zarządzania (domyślnie `active`). Zapisywany przez twarde zatrzymanie budżetu i wyświetlany na schemacie organizacyjnym oraz liście obecności. Wysyłanie nadal przyjmuje pracę od agenta w stanie `paused`                                                    |
 | `budgetPolicyId`        | `String?`              | Nie      | Identyfikator współdzielonej polityki budżetowej; gdy null, bezpośrednio obowiązuje `monthlyBudgetMicros`                                                                                                                                                            |
-| `runtimeProfileId`      | `String?`              | Nie      | Identyfikator niestandardowego profilu środowiska uruchomieniowego                                                                                                                                                                                                  |
 | `createdAt`             | `DateTime`             | Tak      | Znacznik czasu utworzenia                                                                                                                                                                                                                                           |
 
 `name` i `title` muszą być niepuste (weryfikowane w konstruktorze). Domyślna

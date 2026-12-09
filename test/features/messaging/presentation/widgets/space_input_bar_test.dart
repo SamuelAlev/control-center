@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
@@ -73,6 +75,20 @@ class _RecordingMessagingPort implements MessagingPort {
 
   /// Thrown by `enqueueSteering` when set.
   Object? enqueueError;
+
+  /// Runs asked to stop, in the order asked.
+  final List<String> stoppedRuns = [];
+
+  /// Runs whose stop throws.
+  final Set<String> failingStops = {};
+
+  @override
+  Future<void> stopRun(String workspaceId, String runLogId) async {
+    stoppedRuns.add(runLogId);
+    if (failingStops.contains(runLogId)) {
+      throw StateError('stop refused: $runLogId');
+    }
+  }
 
   @override
   Future<({String messageId, bool steerable})?> enqueueSteering({
@@ -626,6 +642,38 @@ void main() {
       expect(sender.sentContent, isNull, reason: 'never falls through');
       await tester.pump(const Duration(seconds: 6));
       await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('stop asks every run, and one failing stop spares none', (
+      tester,
+    ) async {
+      final sender = await pumpRoom(
+        tester,
+        participants: [_agentParticipant('a1')],
+        roster: [_agent('a1')],
+        activeRuns: [
+          liveRun,
+          AgentRunLog(
+            id: 'run-2',
+            agentId: 'a1',
+            workspaceId: 'ws-1',
+            conversationId: 'conv-1',
+            startedAt: DateTime(2026, 7, 1),
+            status: RunStatus.running,
+          ),
+        ],
+      );
+      sender.failingStops.add('run-1');
+
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        await tester.tap(find.byIcon(AppIcons.square));
+        await tester.pump();
+      }, (error, _) => errors.add(error));
+
+      expect(sender.stoppedRuns, unorderedEquals(['run-1', 'run-2']));
+      // The failure still surfaces, as it did before.
+      expect(errors, [isA<StateError>()]);
     });
 
     testWidgets('mentioning a real agent mid-run starts its own turn', (

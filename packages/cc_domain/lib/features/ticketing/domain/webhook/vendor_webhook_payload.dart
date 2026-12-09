@@ -59,7 +59,7 @@ class VendorWebhookParser {
   }
 
   WebhookParseResult _github(Map<String, dynamic> body, String? deliveryId) {
-    final action = body['action'] as String?;
+    final action = _str(body['action']);
     final issue = body['issue'];
     if (issue is! Map) {
       return WebhookParseResult.empty(
@@ -68,7 +68,10 @@ class VendorWebhookParser {
         dedupeKey: deliveryId,
       );
     }
-    final number = (issue['number'] as num?)?.toInt();
+    final number = switch (issue['number']) {
+      final num n => n.toInt(),
+      _ => null,
+    };
     if (number == null) {
       return WebhookParseResult.empty(
         'github',
@@ -76,10 +79,10 @@ class VendorWebhookParser {
         dedupeKey: deliveryId,
       );
     }
-    final state = issue['state'] as String? ?? 'open';
+    final state = _str(issue['state']) ?? 'open';
     final labels =
-        (issue['labels'] as List?)
-            ?.whereType<Map>()
+        _list(issue['labels'])
+            ?.whereType<Map<Object?, Object?>>()
             .map((l) => '${l['name']}')
             .where((s) => s.isNotEmpty)
             .toList() ??
@@ -87,9 +90,9 @@ class VendorWebhookParser {
     final delta = TicketSyncDelta(
       externalId: '$number',
       externalKey: '#$number',
-      url: issue['html_url'] as String?,
-      title: issue['title'] as String?,
-      description: issue['body'] as String?,
+      url: _str(issue['html_url']),
+      title: _str(issue['title']),
+      description: _str(issue['body']),
       labels: labels,
       status: normalizeVendorStatus(state),
       rawStatus: state,
@@ -109,7 +112,7 @@ class VendorWebhookParser {
   }
 
   WebhookParseResult _linear(Map<String, dynamic> body, String? deliveryId) {
-    final action = body['action'] as String?;
+    final action = _str(body['action']);
     final data = body['data'];
     if (data is! Map) {
       return WebhookParseResult.empty(
@@ -118,7 +121,7 @@ class VendorWebhookParser {
         dedupeKey: deliveryId,
       );
     }
-    final id = data['id'] as String?;
+    final id = _str(data['id']);
     if (id == null) {
       return WebhookParseResult.empty(
         'linear',
@@ -130,25 +133,25 @@ class VendorWebhookParser {
         ? '${(data['state'] as Map)['name']}'
         : null;
     final labels =
-        (data['labels'] as List?)
-            ?.whereType<Map>()
+        _list(data['labels'])
+            ?.whereType<Map<Object?, Object?>>()
             .map((l) => '${l['name']}')
             .where((s) => s.isNotEmpty)
             .toList() ??
         const <String>[];
     final delta = TicketSyncDelta(
       externalId: id,
-      externalKey: data['identifier'] as String?,
-      url: (data['url'] ?? body['url']) as String?,
-      title: data['title'] as String?,
-      description: data['description'] as String?,
+      externalKey: _str(data['identifier']),
+      url: _str(data['url'] ?? body['url']),
+      title: _str(data['title']),
+      description: _str(data['description']),
       priority: data['priority'] is num
           ? TicketPriority.fromStorage((data['priority'] as num).toInt())
           : null,
       labels: labels,
       status: stateName == null ? null : normalizeVendorStatus(stateName),
       rawStatus: stateName,
-      assigneeExternalId: data['assigneeId'] as String?,
+      assigneeExternalId: _str(data['assigneeId']),
       updatedAt: _parseTime(data['updatedAt']),
       deleted: action == 'remove',
       dedupeKey: deliveryId,
@@ -162,7 +165,7 @@ class VendorWebhookParser {
   }
 
   WebhookParseResult _jira(Map<String, dynamic> body, String? deliveryId) {
-    final event = body['webhookEvent'] as String?;
+    final event = _str(body['webhookEvent']);
     final issue = body['issue'];
     if (issue is! Map) {
       return WebhookParseResult.empty(
@@ -171,7 +174,7 @@ class VendorWebhookParser {
         dedupeKey: deliveryId,
       );
     }
-    final id = issue['id'] as String?;
+    final id = _str(issue['id']);
     if (id == null) {
       return WebhookParseResult.empty(
         'jira',
@@ -180,21 +183,20 @@ class VendorWebhookParser {
       );
     }
     final fields = issue['fields'];
-    final f = fields is Map ? fields : const {};
+    final f = fields is Map ? fields : const <Object?, Object?>{};
     final statusName = (f['status'] is Map)
         ? '${(f['status'] as Map)['name']}'
         : null;
     final labels =
-        (f['labels'] as List?)
-            ?.map((l) => '$l')
-            .where((s) => s.isNotEmpty)
-            .toList() ??
+        _list(
+          f['labels'],
+        )?.map((l) => '$l').where((s) => s.isNotEmpty).toList() ??
         const <String>[];
     final delta = TicketSyncDelta(
       externalId: id,
-      externalKey: issue['key'] as String?,
-      title: f['summary'] as String?,
-      description: f['description'] as String?,
+      externalKey: _str(issue['key']),
+      title: _str(f['summary']),
+      description: _str(f['description']),
       priority: _jiraPriority(f['priority']),
       labels: labels,
       status: statusName == null ? null : normalizeVendorStatus(statusName),
@@ -235,6 +237,12 @@ class VendorWebhookParser {
     }
     return null;
   }
+
+  /// [raw] when it is a string; a field of any other type reads as absent.
+  static String? _str(Object? raw) => raw is String ? raw : null;
+
+  /// [raw] when it is a list; a field of any other type reads as absent.
+  static List<Object?>? _list(Object? raw) => raw is List ? raw : null;
 
   static DateTime? _parseTime(Object? raw) =>
       raw is String ? DateTime.tryParse(raw) : null;

@@ -28,9 +28,15 @@ class DemoForgeProviderFactory implements ForgeProviderFactory {
   @override
   PrReviewRepository create(ForgeProviderContext ctx) {
     final slug = ctx.repo.fullName;
+    final workspaceId = ctx.workspaceId;
+    final userId = ctx.userId;
     final slash = slug.indexOf('/');
     return DemoPrReviewRepository(
-      db: _dbs.of(ctx.workspaceId),
+      workspaceId: workspaceId,
+      db: () => _dbs.of(workspaceId),
+      cacheDb: () => _dbs.cacheOf(workspaceId),
+      forge: forge,
+      draftUserId: userId == null || userId.isEmpty ? null : userId,
       owner: slash == -1 ? slug : slug.substring(0, slash),
       repo: slash == -1 ? slug : slug.substring(slash + 1),
       visitor: visitor,

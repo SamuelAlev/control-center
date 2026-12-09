@@ -37,7 +37,6 @@ import 'package:cc_domain/features/governance/domain/value_objects/budget_scope.
 import 'package:cc_domain/features/governance/domain/value_objects/heartbeat_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_status.dart';
-import 'package:cc_domain/features/governance/domain/value_objects/protocol_family.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dart'
     show EnforcementLevel, GuardSurface;
@@ -252,11 +251,6 @@ abstract final class AgentsStoredValues {
   /// `agent_runtime_state.reported_status`.
   static final List<String> heartbeatStatus = [
     for (final v in HeartbeatStatus.values) v.name,
-  ];
-
-  /// `runtime_profiles.protocol_family`.
-  static final List<String> protocolFamily = [
-    for (final v in ProtocolFamily.values) v.name,
   ];
 
   /// `agent_goal_runs.status`.

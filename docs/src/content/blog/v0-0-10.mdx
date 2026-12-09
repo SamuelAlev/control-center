@@ -1,0 +1,22 @@
+---
+title: "Restore conversations and see server progress"
+description: "Browse and restore archived conversations, choose your language before signing in and track server startup and model downloads. This update also fixes macOS startup and reconnecting to saved servers."
+date: 2026-10-16
+version: "v0.0.10"
+tag: "Patch release"
+---
+## New
+
+- Browse archived conversations in a space and restore them directly into an active tab.
+- Choose your language from the login and onboarding screens without opening settings.
+- A floating activity panel shows server startup, connection progress and model downloads, with error details and retry actions where available.
+
+## Improved
+
+- Desktop update checks now run on login and server setup screens as well as inside the app.
+
+## Fixed
+
+- Fixed a macOS startup crash and unintended exits when replacing the setup window or switching servers.
+- Reconnect to a saved server using its stored device credentials without entering a new pairing code.
+- Closed and merged pull requests show their final status even when they retain a draft flag.

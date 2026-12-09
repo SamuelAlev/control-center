@@ -6,6 +6,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_controller.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_state.dart';
 import 'package:control_center/features/meetings/presentation/screens/meeting_detail_screen.dart';
+import 'package:control_center/features/meetings/presentation/widgets/detail/meeting_notes_tab.dart';
 import 'package:control_center/features/meetings/presentation/widgets/detail/meeting_playback_bar.dart';
 import 'package:control_center/features/meetings/providers/meeting_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../helpers/active_workspace.dart';
 import '../../../../helpers/test_wrap.dart';
 
 const _workspaceId = 'ws1';
@@ -22,14 +24,17 @@ const _meetingRef = (workspaceId: _workspaceId, meetingId: _meetingId);
 Meeting _makeMeeting({
   MeetingStatus status = MeetingStatus.done,
   String? audioPath,
+  String id = _meetingId,
+  String userNotes = '',
 }) {
   final now = DateTime(2026, 6, 11, 14, 30);
   return Meeting(
-    id: _meetingId,
+    id: id,
     workspaceId: _workspaceId,
     title: 'Test Standup',
     status: status,
     audioPath: audioPath,
+    userNotes: userNotes,
     createdAt: now,
     updatedAt: now,
     startedAt: now.subtract(const Duration(minutes: 30)),
@@ -47,6 +52,133 @@ class _FakeRecorder extends MeetingRecorderController {
   @override
   MeetingRecorderState build() => const MeetingRecorderState();
 }
+
+/// Records every notes save instead of sending it.
+class _RecordingRecorder extends MeetingRecorderController {
+  _RecordingRecorder(this.saved);
+
+  final List<(String, String)> saved;
+
+  @override
+  MeetingRecorderState build() => const MeetingRecorderState();
+
+  @override
+  Future<void> updateNotes({
+    required String workspaceId,
+    required String meetingId,
+    required String notes,
+  }) async {
+    saved.add((meetingId, notes));
+  }
+}
+
+const _otherMeetingId = 'm2';
+const _otherMeetingRef = (
+  workspaceId: _workspaceId,
+  meetingId: _otherMeetingId,
+);
+
+/// The detail screen for whichever id [meetingId] holds, with both meetings
+/// served, so a test can move from one to the other in place the way the
+/// router does (one page key for every meeting id).
+Widget _switchableDetail(
+  ValueNotifier<String> meetingId,
+  List<(String, String)> saved,
+) {
+  return ProviderScope(
+    overrides: [
+      activeWorkspaceIdProvider.overrideWith(() => _FixedWsId(_workspaceId)),
+      meetingRecorderControllerProvider.overrideWith(
+        () => _RecordingRecorder(saved),
+      ),
+      meetingDetailProvider(_meetingRef).overrideWith(
+        (ref) => Stream.value(_makeMeeting(userNotes: 'Notes of A')),
+      ),
+      meetingSegmentsProvider(
+        _meetingRef,
+      ).overrideWith((ref) => Stream.value(const <MeetingSegment>[])),
+      meetingDetailProvider(_otherMeetingRef).overrideWith(
+        (ref) => Stream.value(
+          _makeMeeting(id: _otherMeetingId, userNotes: 'Notes of B'),
+        ),
+      ),
+      meetingSegmentsProvider(
+        _otherMeetingRef,
+      ).overrideWith((ref) => Stream.value(const <MeetingSegment>[])),
+    ],
+    child: testWrap(
+      ValueListenableBuilder<String>(
+        valueListenable: meetingId,
+        builder: (_, id, _) => MeetingDetailScreen(meetingId: id),
+      ),
+    ),
+  );
+}
+
+/// Records the workspace each notes save goes out under, and refuses every
+/// save when [refuse] is set.
+class _WorkspaceRecorder extends MeetingRecorderController {
+  _WorkspaceRecorder(this.saved, {this.refuse = false});
+
+  final List<(String?, String, String)> saved;
+  final bool refuse;
+
+  @override
+  MeetingRecorderState build() => const MeetingRecorderState();
+
+  @override
+  Future<void> updateNotes({
+    required String workspaceId,
+    required String meetingId,
+    required String notes,
+  }) async {
+    saved.add((workspaceId, meetingId, notes));
+    if (refuse) {
+      throw StateError('refused');
+    }
+  }
+}
+
+/// The detail screen for meeting A in [_workspaceId], in a container the test
+/// drives, so it can switch the active workspace under the open page.
+Future<ProviderContainer> _pumpWorkspaceDetail(
+  WidgetTester tester,
+  _WorkspaceRecorder recorder,
+) async {
+  const otherRef = (workspaceId: 'ws2', meetingId: _meetingId);
+  final container = ProviderContainer(
+    overrides: [
+      activeWorkspaceIdOverride(_workspaceId),
+      meetingRecorderControllerProvider.overrideWith(() => recorder),
+      meetingDetailProvider(_meetingRef).overrideWith(
+        (ref) => Stream.value(_makeMeeting(userNotes: 'Notes of A')),
+      ),
+      meetingSegmentsProvider(
+        _meetingRef,
+      ).overrideWith((ref) => Stream.value(const <MeetingSegment>[])),
+      // After the switch the page reads the other workspace; keep it loading.
+      meetingDetailProvider(
+        otherRef,
+      ).overrideWith((ref) => const Stream<Meeting?>.empty()),
+      meetingSegmentsProvider(
+        otherRef,
+      ).overrideWith((ref) => Stream.value(const <MeetingSegment>[])),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: testWrap(const MeetingDetailScreen(meetingId: _meetingId)),
+    ),
+  );
+  await tester.pump();
+  await tester.pump();
+  return container;
+}
+
+MeetingNotesTab _notesTab(WidgetTester tester) =>
+    tester.widget<MeetingNotesTab>(find.byType(MeetingNotesTab));
 
 void main() {
   group('MeetingDetailScreen', () {
@@ -231,5 +363,94 @@ void main() {
         expect(overflows, isEmpty, reason: overflows.join('\n'));
       });
     }
+
+    testWidgets('moving to another meeting shows that meeting\'s notes', (
+      tester,
+    ) async {
+      final id = ValueNotifier(_meetingId);
+      addTearDown(id.dispose);
+      final saved = <(String, String)>[];
+      await tester.pumpWidget(_switchableDetail(id, saved));
+      await tester.pump();
+      await tester.pump();
+      expect(_notesTab(tester).notesController.text, 'Notes of A');
+
+      id.value = _otherMeetingId;
+      await tester.pump();
+      await tester.pump();
+
+      expect(_notesTab(tester).notesController.text, 'Notes of B');
+      expect(saved, isEmpty);
+    });
+
+    testWidgets('an edit still debouncing is saved to the meeting it was '
+        'typed in when the page moves to another meeting', (tester) async {
+      final id = ValueNotifier(_meetingId);
+      addTearDown(id.dispose);
+      final saved = <(String, String)>[];
+      await tester.pumpWidget(_switchableDetail(id, saved));
+      await tester.pump();
+      await tester.pump();
+
+      _notesTab(tester).onNotesChanged('Typed in A');
+      await tester.pump(const Duration(milliseconds: 100));
+      id.value = _otherMeetingId;
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(saved, [(_meetingId, 'Typed in A')]);
+    });
+
+    testWidgets('an edit still debouncing is saved when the page closes', (
+      tester,
+    ) async {
+      final id = ValueNotifier(_meetingId);
+      addTearDown(id.dispose);
+      final saved = <(String, String)>[];
+      await tester.pumpWidget(_switchableDetail(id, saved));
+      await tester.pump();
+      await tester.pump();
+
+      _notesTab(tester).onNotesChanged('Last words');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(saved, [(_meetingId, 'Last words')]);
+    });
+
+    testWidgets('an edit still debouncing is saved in the workspace it was '
+        'typed in when the active workspace changes', (tester) async {
+      final saved = <(String?, String, String)>[];
+      final container = await _pumpWorkspaceDetail(
+        tester,
+        _WorkspaceRecorder(saved),
+      );
+
+      _notesTab(tester).onNotesChanged('Typed in ws1');
+      await tester.pump(const Duration(milliseconds: 100));
+      await container.read(activeWorkspaceIdProvider.notifier).setActive('ws2');
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(saved, [(_workspaceId, _meetingId, 'Typed in ws1')]);
+    });
+
+    testWidgets('a refused save flushed on close is not an unhandled error', (
+      tester,
+    ) async {
+      final saved = <(String?, String, String)>[];
+      await _pumpWorkspaceDetail(
+        tester,
+        _WorkspaceRecorder(saved, refuse: true),
+      );
+
+      _notesTab(tester).onNotesChanged('Last words');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(saved, hasLength(1));
+      expect(tester.takeException(), isNull);
+    });
   });
 }

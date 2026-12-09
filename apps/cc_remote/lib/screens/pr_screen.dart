@@ -4,6 +4,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/classify_pr_inbox_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/pr_needs_your_review.dart';
 import 'package:cc_remote/app_icons.dart';
+import 'package:cc_remote/debug_log.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/pr_providers.dart';
 import 'package:cc_remote/providers.dart';
@@ -51,7 +52,9 @@ class _PrScreenState extends ConsumerState<PrScreen> {
       await RpcOpenPrListRepository(
         client,
       ).refreshOpenForWorkspace(workspaceId);
-    } catch (_) {
+    } catch (e, s) {
+      // The live snapshot keeps rendering; the host's poller refreshes it too.
+      rlog('prs', 'manual refresh failed', error: e, stack: s);
     } finally {
       if (mounted) {
         setState(() => _refreshing = false);

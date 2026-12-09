@@ -1,4 +1,5 @@
 import 'package:cc_infra/src/network/app_network.dart';
+import 'package:cc_infra/src/newsfeed/newsfeed_address_policy.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:rhttp/rhttp.dart';
 
@@ -24,12 +25,18 @@ class SiteIconResolver {
   /// The passed client's settings (trust store, timeouts, base URL) and
   /// interceptor chain carry over to the client the page fetch actually runs
   /// on: rhttp does not report the URL a redirect chain ended on, so redirects
-  /// are turned off there and followed here, where each `Location` is visible.
-  /// `redirectlessHttpClient` injects that client directly, for tests.
-  SiteIconResolver(this._httpClient, {RhttpClient? redirectlessHttpClient})
-    : _redirectlessHttpClientOverride = redirectlessHttpClient;
+  /// are turned off there and followed here, where each `Location` is visible
+  /// and [_addressPolicy] admits it before it is dialled. Names resolve
+  /// through the same policy. `redirectlessHttpClient` injects that client
+  /// directly, for tests.
+  SiteIconResolver(
+    this._httpClient, {
+    required this._addressPolicy,
+    RhttpClient? redirectlessHttpClient,
+  }) : _redirectlessHttpClientOverride = redirectlessHttpClient;
 
   final RhttpClient _httpClient;
+  final NewsfeedAddressPolicy _addressPolicy;
   final RhttpClient? _redirectlessHttpClientOverride;
 
   /// Maximum redirects to follow before abandoning the fetch.
@@ -43,9 +50,7 @@ class SiteIconResolver {
       _redirectlessHttpClientOverride ??
       RhttpClient.createSync(
         settings: httpClientSettings(
-          settings: _httpClient.settings.copyWith(
-            redirectSettings: const RedirectSettings.none(),
-          ),
+          settings: _addressPolicy.clientSettings(_httpClient.settings),
         ),
         interceptors: [
           if (_httpClient.interceptor != null) _httpClient.interceptor!,
@@ -66,71 +71,34 @@ class SiteIconResolver {
       return null;
     }
     try {
-      final page = await _fetchPage(
+      // Up to [_maxRedirects] `Location` hops, each admitted by the address
+      // policy; a chain that leaves http(s), reaches a non-public address or
+      // runs past the budget throws, and lands below as no icon.
+      final page = await _addressPolicy.follow(
         uri,
-        userAgent: userAgent,
-        cancelToken: cancelToken,
+        maxRedirects: _maxRedirects,
+        fetch: (hop) => _redirectlessHttpClient.getText(
+          hop.toString(),
+          headers: HttpHeaders.rawMap({
+            'User-Agent': userAgent?.isNotEmpty == true
+                ? userAgent!
+                : 'ControlCenter/1.0 (+https://github.com/SamuelAlev/control-center)',
+            'Accept': 'text/html, application/xhtml+xml, */*;q=0.5',
+          }),
+          cancelToken: cancelToken,
+        ),
       );
-      if (page == null || page.body.isEmpty) {
+      if (page.response.body.isEmpty) {
         return null;
       }
       // Hrefs resolve against the URL the page was finally served from, not the
       // one that was requested — a site that redirects to a subdomain or a path
       // prefix would otherwise point every relative icon href at the wrong
       // host.
-      return pickBestIcon(page.body, base: page.finalUri);
+      return pickBestIcon(page.response.body, base: page.uri);
     } on Object {
       return null;
     }
-  }
-
-  /// Fetches [uri] through the redirect-less transport, following up to
-  /// [_maxRedirects] `Location` hops itself so the page's effective URL is
-  /// known. Null when the chain left http(s) or exceeded the budget.
-  Future<({String body, Uri finalUri})?> _fetchPage(
-    Uri uri, {
-    String? userAgent,
-    CancelToken? cancelToken,
-  }) async {
-    var current = uri;
-    for (var hop = 0; hop <= _maxRedirects; hop++) {
-      final response = await _redirectlessHttpClient.getText(
-        current.toString(),
-        headers: HttpHeaders.rawMap({
-          'User-Agent': userAgent?.isNotEmpty == true
-              ? userAgent!
-              : 'ControlCenter/1.0 (+https://github.com/SamuelAlev/control-center)',
-          'Accept': 'text/html, application/xhtml+xml, */*;q=0.5',
-        }),
-        cancelToken: cancelToken,
-      );
-      final location = _header(response, 'location');
-      final isRedirect = response.statusCode ~/ 100 == 3;
-      if (!isRedirect || location == null || location.isEmpty) {
-        return (body: response.body, finalUri: current);
-      }
-      final next = current.resolve(location);
-      if (next.scheme != 'http' && next.scheme != 'https') {
-        return null;
-      }
-      current = next;
-    }
-    return null;
-  }
-
-  /// Case-insensitive lookup of [name] in a response's headers (reqwest
-  /// lower-cases them; a canned test response may not).
-  static String? _header(HttpResponse response, String name) {
-    final direct = response.headerMap[name];
-    if (direct != null) {
-      return direct;
-    }
-    for (final entry in response.headerMap.entries) {
-      if (entry.key.toLowerCase() == name) {
-        return entry.value;
-      }
-    }
-    return null;
   }
 
   /// Picks the best icon candidate out of an HTML document. Visible for

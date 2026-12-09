@@ -198,7 +198,7 @@ class VisualDiffSnapshot {
         componentTitle: json['componentTitle'] as String? ?? '',
         status: VisualDiffStatus.fromName(json['status'] as String?),
         variants: (json['variants'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => VisualDiffVariant.fromJson(m.cast<String, dynamic>()))
             .toList(),
         headSha: json['headSha'] as String?,

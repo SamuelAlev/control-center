@@ -107,15 +107,17 @@ final agendaDaysProvider = Provider<AsyncValue<List<AgendaDay>>>((ref) {
   });
 });
 
-/// The event that is happening now, or the next one to start — the "up next"
-/// the phone leads with. Null when the agenda holds nothing ahead.
+/// The event that is happening now, or the next one to start, as of [now] —
+/// the "up next" the phone leads with. Null when nothing is ahead.
 ///
 /// Ordered by START among the events that have not ENDED, so a meeting already
 /// under way wins over a shorter one later in the morning. Ordering by end
 /// time instead would quietly hide the call the operator is currently in.
-final nextEventProvider = Provider<CalendarEventDto?>((ref) {
-  final events = ref.watch(agendaEventsProvider).value ?? const [];
-  final now = DateTime.now();
+///
+/// A function of [now] rather than a provider: a memoized value would keep an
+/// ended meeting pinned until the next sync, so the screen asks again on each
+/// clock tick.
+CalendarEventDto? nextAgendaEvent(List<CalendarEventDto> events, DateTime now) {
   CalendarEventDto? best;
   DateTime? bestStart;
   for (final e in events) {
@@ -133,4 +135,4 @@ final nextEventProvider = Provider<CalendarEventDto?>((ref) {
     }
   }
   return best;
-});
+}

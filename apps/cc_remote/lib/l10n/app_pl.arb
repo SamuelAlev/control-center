@@ -125,7 +125,6 @@
   "agent": "Agent",
   "attachFile": "Dołącz plik",
   "messageHint": "Wiadomość",
-  "removeAttachment": "Usuń {name}",
   "articlesLoadFailed": "Nie udało się wczytać artykułów",
   "noArticles": "Brak artykułów",
   "articlesEmptyDescription": "Nowe artykuły pojawiają się tutaj wraz z aktualizacją kanałów.",

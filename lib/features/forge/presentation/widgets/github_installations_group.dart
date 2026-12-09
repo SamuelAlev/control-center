@@ -60,12 +60,13 @@ class _GitHubInstallationsGroupState
 
   Future<void> _install() async {
     final l10n = AppLocalizations.of(context);
+    final openUrl = ref.read(externalUrlOpenerProvider);
     setState(() => _installing = true);
     try {
       final url = await ref
           .read(githubAppSetupProvider)
           .beginInstall(workspaceId: widget.workspaceId);
-      final opened = url.isNotEmpty && ref.read(externalUrlOpenerProvider)(url);
+      final opened = url.isNotEmpty && openUrl(url);
       if (!opened && mounted) {
         CcToastScope.maybeOf(
           context,

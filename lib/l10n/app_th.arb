@@ -522,7 +522,6 @@
   "calendarSettingsDescription": "เชื่อมบัญชี Google เพื่อซิงค์เหตุการณ์เข้าพื้นที่นี้ ปฏิทินเหล่านี้เป็นของคุณที่นี่",
   "calendarSyncNow": "ซิงค์ตอนนี้",
   "calendarNoWorkspace": "เลือกเวิร์กสเปซเพื่อดูปฏิทิน",
-  "calendarConnectError": "เชื่อมต่อ Google Calendar ไม่ได้",
   "notificationMeetingStartsSoon": "การประชุมกำลังจะเริ่ม",
   "notifyMeetingStartsSoon": "เมื่อการประชุมในปฏิทินใกล้เริ่ม",
   "notificationCalendarAuthExpiredTitle": "ปฏิทินถูกตัดการเชื่อมต่อ",
@@ -769,7 +768,6 @@
   },
   "summary": "สรุป",
   "kbMove": "ย้าย",
-  "kbTabs": "แท็บ",
   "kbSearch": "ค้นหา",
   "kbViewed": "ดูแล้ว",
   "kbCollapse": "ยุบ",
@@ -956,7 +954,6 @@
   "activityPreviousPage": "หน้าก่อนหน้า",
   "activityNextPage": "หน้าถัดไป",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "ล้างตัวกรอง",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1595,7 +1592,6 @@
   "addWorkspaceEllipsis": "เพิ่มเวิร์กสเปซ…",
   "added": "เพิ่มแล้ว",
   "addingEllipsis": "กำลังเพิ่ม…",
-  "advancedLabel": "ขั้นสูง",
   "agent": "เอเจนต์",
   "conversationCount": "{count, plural, =1{1 การสนทนา} other{{count} การสนทนา}}",
   "agentCount": "{count, plural, =1{1 เอเจนต์} other{{count} เอเจนต์}}",
@@ -1675,15 +1671,6 @@
   "audioInput": "อินพุตเสียง",
   "audioOutput": "เอาต์พุตเสียง",
   "authenticationToken": "โทเค็นยืนยันตัวตน",
-  "authoredByLabel": "โดย: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "@authorsWithCount": {
     "description": "Authors filter with count",
     "placeholders": {
@@ -1694,7 +1681,6 @@
   },
   "autoRecommended": "อัตโนมัติ (แนะนำ)",
   "available": "พร้อมใช้",
-  "awaitingYourReview": "รอรีวิวจากคุณ",
   "back": "กลับ",
   "backLabel": "กลับ",
   "backend": "แบ็กเอนด์",
@@ -1833,15 +1819,6 @@
   "createOrSelectWorkspace": "สร้างหรือเลือกเวิร์กสเปซก่อนเพิ่มรีโพสิทอรี",
   "createPullRequest": "สร้าง pull request",
   "createdByMe": "สร้างโดยฉัน",
-  "createdLabel": "สร้างเมื่อ: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "ผู้เข้าร่วมปัจจุบัน",
   "customSystemPrompt": "พรอมต์ระบบที่กำหนดเองสำหรับเอเจนต์นี้...",
   "daysAgo": "{count, plural, =1{1 วันที่แล้ว} other{{count} วันที่แล้ว}}",
@@ -2091,15 +2068,6 @@
     }
   },
   "failed": "ล้มเหลว",
-  "failedToDispatch": "จัดส่งไม่ได้: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "โหลดไม่ได้",
   "failedToLoadAgents": "โหลดเอเจนต์ไม่ได้: {error}",
   "@failedToLoadAgents": {
@@ -2428,8 +2396,6 @@
   },
   "neutral": "เป็นกลาง",
   "newCommitsPushed": "มีคอมมิตใหม่ถูกพุช — คลิกเพื่อโหลด diff ใหม่",
-  "newFact": "ข้อเท็จจริงใหม่",
-  "newPolicy": "นโยบายใหม่",
   "newsfeed": "ฟีดข่าว",
   "newsfeedLabel": "ฟีดข่าว",
   "newsfeedSettingsDescription": "จัดการฟีดที่ติดตามและค่ากำหนดตัวอ่าน",
@@ -2807,15 +2773,6 @@
   "requestChanges": "ขอให้แก้ไข",
   "requested": "ขอแล้ว",
   "requestedChanges": "ขอให้แก้ไขแล้ว",
-  "requiredRoleLabel": "บทบาทที่จำเป็น: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "บทบาทที่จำเป็น (ไม่บังคับ)",
   "requirements": "ข้อกำหนด",
   "reset": "รีเซ็ต",
@@ -2894,15 +2851,6 @@
   "send": "ส่ง",
   "sendFirstMessage": "ส่งข้อความแรก",
   "sendMessage": "ส่งข้อความ",
-  "sentFindingsToAgent": "ส่ง {count} ข้อค้นพบไปยังเอเจนต์แล้ว",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "ตั้งเจ้าของ GitHub และชื่อรีโพสิทอรีสำหรับ {name} ใช้เพื่อแก้การอ้างอิง PR และ issue เช่น #123 ในเนื้อหา markdown",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2917,7 +2865,6 @@
   "settingsLanguage": "ภาษา",
   "settingsLanguageDescription": "เลือกภาษาของแอป",
   "showNativeNotifications": "แสดงการแจ้งเตือนของระบบสำหรับเหตุการณ์",
-  "showSuperseded": "แสดงที่ถูกแทนที่",
   "signedIn": "ลงชื่อเข้าใช้แล้ว",
   "signedInAs": "ลงชื่อเข้าใช้เป็น {username}",
   "@signedInAs": {
@@ -3105,7 +3052,6 @@
       }
     }
   },
-  "sourceFacts": "ข้อเท็จจริงต้นทาง:",
   "splitDiff": "Diff แยก (คู่ขนาน)",
   "startLabel": "เริ่ม",
   "startOnAppLaunch": "เริ่มเมื่อเปิดแอป",
@@ -3138,7 +3084,6 @@
   "ticketLabel": "ตั๋วงาน",
   "titleLabel": "ชื่อ",
   "todayLabel": "วันนี้",
-  "toggleTheme": "สลับธีม",
   "@tokenName": {
     "description": "Token field label",
     "placeholders": {
@@ -3537,7 +3482,6 @@
   "pipelineStepStarted": "เริ่มแล้ว",
   "pipelineStepFinished": "จบแล้ว",
   "pipelineStepDurationLabel": "ระยะเวลา",
-  "pipelineStepViewConversation": "ดูการสนทนา",
   "pipelineStepError": "ข้อผิดพลาด",
   "pipelineStepInput": "อินพุต",
   "pipelineStepOutput": "เอาต์พุต",
@@ -3718,7 +3662,6 @@
   "editorEmptyCanvas": "ลากโหนดจากคลังเพื่อเริ่ม",
   "pipelineWhenThisHappens": "เมื่อสิ่งนี้เกิดขึ้น",
   "pipelineDoThis": "ทำสิ่งนี้",
-  "pipelineAddStep": "เพิ่มขั้นตอน",
   "pipelineTidyUp": "จัดเลย์เอาต์ให้เป็นระเบียบ",
   "pipelineEditorHint": "ลากขั้นตอนเพื่อจัดวาง · ลากจุดจับเพื่อเชื่อมต่อ",
   "pipelineRemoveConnection": "ลบการเชื่อมต่อ",
@@ -3871,7 +3814,6 @@
   "triggerDisabledTag": "ปิด",
   "pipelineInputTypeRepo": "รีโพสิทอรี",
   "pipelineRunNoRepos": "ยังไม่มีรีโพสิทอรีในเวิร์กสเปซนี้",
-  "ticketingApiKey": "คีย์ API ของตั๋วงาน",
   "ticketingProvider": "ผู้ให้บริการตั๋วงาน",
   "connectGitHubAndTicketing": "เชื่อมต่อโฮสต์โค้ดเพื่อให้ Control Center อ่าน pull request, issue และรีวิวของคุณ ได้เชื่อมต่อผู้ให้บริการตั๋วงานด้วยก็ได้ ข้อมูลรับรองอยู่ที่เซิร์ฟเวอร์ ไม่ใช่เครื่องนี้",
   "triggerEventTicketAssigned": "มอบหมายตั๋วงาน",
@@ -3975,7 +3917,6 @@
   "assignTo": "มอบหมายให้…",
   "sectionMembers": "สมาชิก",
   "sectionAgents": "เอเจนต์",
-  "sidebarGroupWorkspace": "เวิร์กสเปซ",
   "notificationsTitle": "การแจ้งเตือน",
   "notificationsTooltip": "การแจ้งเตือน",
   "notificationsEmpty": "คุณตามทันหมดแล้ว",
@@ -4993,48 +4934,6 @@
   "goalRunStatusFailed": "ล้มเหลว",
   "goalRunStatusCancelled": "ยกเลิกแล้ว",
   "goalRunStatusBudgetExhausted": "งบประมาณหมด",
-  "goalRunProgress": "รัน {run} จาก {max} · {cost} จาก {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "รัน {run} · {cost} จาก {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "ครบกำหนด {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "หยุดเป้าหมายชั่วคราว",
   "goalRunResume": "ทำเป้าหมายต่อ",
   "goalRunResumeRaise": "ทำต่อ · เพิ่มเพดานเป็น {cap}",
@@ -5156,7 +5055,6 @@
   "ideToggleSidebar": "สลับแถบข้าง",
   "ideNewTab": "เปิดตัวแก้ไข",
   "ideNewTabMenu": "แท็บใหม่",
-  "ideReviewCode": "รีวิวโค้ด",
   "ideReviewCodeInRepo": "รีวิวโค้ด ({repo})",
   "ideRevertConfirmTitle": "ย้อนการเปลี่ยนแปลง",
   "ideRevertUntracked": "ไฟล์ที่ยังไม่ติดตามย้อนกลับไม่ได้",
@@ -5390,6 +5288,45 @@
   "deleteFolderAndSpaces": "ลบโฟลเดอร์และพื้นที่",
   "keepSpacesInFolder": "มิฉะนั้น พื้นที่จะยังคงอยู่นอกโฟลเดอร์",
   "noSpaceFoldersYet": "ยังไม่มีโฟลเดอร์",
+  "spaceFolderPin": "ปักหมุดโฟลเดอร์",
+  "spaceFolderUnpin": "เลิกปักหมุดโฟลเดอร์",
+  "spaceFolderCustomize": "ปรับแต่ง…",
+  "spaceFolderCustomizeTitle": "ปรับแต่งโฟลเดอร์",
+  "spaceFolderIconKindIcon": "ไอคอน",
+  "spaceFolderIconKindEmoji": "อิโมจิ",
+  "spaceFolderIconKindMonogram": "โมโนแกรม",
+  "spaceFolderEmojiHint": "พิมพ์หรือวางอิโมจิ",
+  "spaceFolderMonogramHint": "หนึ่งถึงสามตัวอักษร",
+  "spaceFolderRemoveIcon": "นำไอคอนออก",
+  "spaceFolderNoIconsMatch": "ไม่พบไอคอนที่ตรงกัน",
+  "spaceFolderColor": "สี",
+  "spaceFolderColorNeutral": "ค่าเริ่มต้น",
+  "spaceFolderColorRed": "แดง",
+  "spaceFolderColorOrange": "ส้ม",
+  "spaceFolderColorAmber": "เหลืองอำพัน",
+  "spaceFolderColorGreen": "เขียว",
+  "spaceFolderColorTeal": "เขียวอมน้ำเงิน",
+  "spaceFolderColorBlue": "น้ำเงิน",
+  "spaceFolderColorPurple": "ม่วง",
+  "spaceFolderColorPink": "ชมพู",
+  "spaceFolderPinnedTooltip": "ปักหมุดแล้ว",
+  "spaceFolderSharedTooltip": "แชร์แล้ว",
+  "spaceFolderShareTitle": "แชร์ \"{name}\"",
+  "spaceFolderShareSubtitle": "เป็นส่วนตัวจนกว่าคุณจะแชร์ ผู้ที่คุณแชร์ด้วยจะเปิดสเปซภายในได้ เท่าที่สิทธิ์เข้าถึงรีโพซิทอรีของพวกเขาอนุญาต",
+  "spaceFolderShareWorkspaceDesc": "ทุกคนในเวิร์กสเปซนี้เห็นโฟลเดอร์นี้",
+  "spaceFolderShareAddPerson": "เพิ่มบุคคล",
+  "spaceFolderShareRole": "บทบาท",
+  "sidebarMoveUp": "เลื่อนขึ้น",
+  "sidebarMoveDown": "เลื่อนลง",
+  "spaceSortTooltip": "จัดเรียงสเปซ",
+  "spaceSortSection": "เรียงตาม",
+  "spaceSortLastUserMessage": "ข้อความล่าสุดของผู้ใช้",
+  "spaceSortCreatedAt": "สร้างเมื่อ",
+  "spaceSortManual": "ด้วยตนเอง",
+  "spaceFolderDenied": "คุณไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้",
+  "spaceFolderLocked": "มีเพียงผู้ที่แก้ไขโฟลเดอร์นี้ได้ หรือแชร์สเปซได้ เท่านั้นที่นำสเปซออกได้",
+  "spaceFolderNeedsShare": "การย้ายสเปซนี้จะเปลี่ยนว่าใครอ่านได้ มีเพียงผู้ที่แชร์สเปซได้เท่านั้นที่ทำได้",
+  "spaceFolderActionFailed": "อัปเดตโฟลเดอร์ไม่สำเร็จ",
   "ideSourceControl": "การควบคุมซอร์ส",
   "stagedChanges": "การเปลี่ยนแปลงที่สเตจแล้ว",
   "changes": "การเปลี่ยนแปลง",
@@ -5749,7 +5686,6 @@
   "deviceNeverSeen": "ไม่เคยเชื่อมต่อ",
   "deviceAwaitingApproval": "รอการอนุมัติ",
   "profileSectionLabel": "โปรไฟล์",
-  "profileSectionDescription": "คุณปรากฏต่อทีมและในผู้แต่งคอมมิต git ในพื้นที่นี้อย่างไร ช่องว่างสืบทอดชื่อและอีเมลของบัญชี",
   "displayNameLabel": "ชื่อที่แสดง",
   "emailLabel": "อีเมล",
   "gitAuthorNameLabel": "ชื่อผู้เขียน Git",
@@ -6447,14 +6383,6 @@
   "commitFailed": "คอมมิตไม่สำเร็จ",
   "moreCommitActions": "การกระทำคอมมิตเพิ่มเติม",
   "sourceControl": "การควบคุมซอร์ส",
-  "fixFindingTitle": "แก้: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "เปิดในตัวแก้ไข",
   "regexTesterTitle": "ทดสอบนิพจน์ปรกติ",
   "regexTesterHint": "พิมพ์ตัวอย่าง",
@@ -6478,7 +6406,6 @@
   "pushFailed": "พุชไม่สำเร็จ",
   "reviewFindings": "ข้อค้นพบ",
   "treeLabel": "ต้นไม้",
-  "toggleFileTree": "แสดงหรือซ่อนต้นไม้ไฟล์",
   "diffViewSettings": "การตั้งค่ามุมมอง diff",
   "splitViewLabel": "แยก",
   "unifiedViewLabel": "รวม",
@@ -7560,7 +7487,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens พร้อมขอบเขต connections:write",
   "chatStepInstallHint": "Install app → คัดลอก bot user OAuth token",
-  "aboutTitle": "เกี่ยวกับ",
   "aboutAppVersion": "เวอร์ชันแอป",
   "aboutServerVersion": "เซิร์ฟเวอร์ที่เชื่อมต่อ",
   "aboutRpcCatalog": "แคตตาล็อก RPC",
@@ -7756,7 +7682,6 @@
       }
     }
   },
-  "ssoProbeFailed": "เข้าถึงเซิร์ฟเวอร์นั้นสำหรับการลงชื่อเข้าใช้ครั้งเดียวไม่ได้",
   "ssoOpensBrowser": "เปิดเบราว์เซอร์เพื่อลงชื่อเข้าใช้ให้เสร็จ",
   "ssoWaitingForBrowser": "กำลังรอเบราว์เซอร์ลงชื่อเข้าใช้ให้เสร็จ…",
   "ssoBrowserOpenFailed": "เปิดเบราว์เซอร์สำหรับการลงชื่อเข้าใช้ครั้งเดียวไม่ได้",
@@ -7835,7 +7760,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "แก้ข้อค้นพบ {count} รายการ",
+  "reviewArtifactFixAll": "ส่งข้อค้นพบ {count} รายการถึงเอเจนต์",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7844,7 +7769,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "แก้ที่เลือก {count} รายการ",
+  "reviewArtifactFixSelected": "ส่งที่เลือก {count} รายการถึงเอเจนต์",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7894,15 +7819,6 @@
     }
   },
   "selectAgents": "เลือกเอเจนต์",
-  "agentCountPlural": "{count, plural, =1{1 เอเจนต์} other{{count} เอเจนต์}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "การสนทนาใหม่",
   "untitledConversation": "การสนทนาไม่มีชื่อ",
   "conversationTitleOptionalHint": "ไม่บังคับ — เว้นว่างแล้วโมเดลชื่อจะตั้งให้อัตโนมัติ",
@@ -7936,15 +7852,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "ลงชื่อเข้าใช้ด้วย {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -8057,7 +7964,6 @@
   "ssoRoleMapGroupHint": "ชื่อกลุ่มจากผู้ให้บริการของคุณ",
   "ssoRoleMapAdd": "เพิ่มการจับคู่",
   "ssoRoleMapEmpty": "ไม่มีการจับคู่ — ทุกคนได้บทบาทเริ่มต้น",
-  "ssoAdvancedSummary": "ความคลาดเคลื่อนนาฬิกา การลงชื่อเข้าใช้ที่ IdP เป็นผู้เริ่ม นโยบายลายเซ็น",
   "ssoClockSkewShortLabel": "ความคลาดเคลื่อนนาฬิกา",
   "ssoClockSkewDescription": "วินาทีที่ยอมรับได้บนเวลาของ assertion 90 เหมาะกับผู้ให้บริการส่วนใหญ่",
   "ssoScimGenerate": "สร้างโทเค็น",
@@ -8464,7 +8370,6 @@
   "renameSpace": "เปลี่ยนชื่อสเปซ",
   "renameConversation": "เปลี่ยนชื่อการสนทนา",
   "spaceActions": "การดำเนินการของสเปซ",
-  "conversationActions": "การดำเนินการของการสนทนา",
   "editSpaceRepos": "แก้ไขรีโพสิทอรี",
   "editSpaceReposTitle": "รีโพสิทอรีของสเปซ",
   "editSpaceReposWarning": "การเพิ่มรีโพสิทอรีจะเช็กเอาต์เข้าสเปซนี้ การนำออกจะลบโฟลเดอร์",
@@ -8966,14 +8871,6 @@
   "rigClipboardAlwaysPasteDescription": "ส่งคลิปบอร์ดของอุปกรณ์นี้ไปยังสภาพแวดล้อมใดก็ได้โดยไม่ต้องถาม",
   "rigClipboardAlwaysCopyTitle": "อนุญาตให้คัดลอกจากสภาพแวดล้อมเสมอ",
   "rigClipboardAlwaysCopyDescription": "วางเนื้อหาคลิปบอร์ดจากสภาพแวดล้อมใดก็ได้บนอุปกรณ์นี้โดยไม่ต้องถาม",
-  "imageDiffBefore": "ก่อน",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "หลัง",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "เทียบคู่",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -9028,12 +8925,10 @@
   "stackPartNameTitle": "ชื่อส่วน",
   "stackPartNameHint": "เช่น migration",
   "stackPublish": "เผยแพร่สแตก",
-  "stackCurrentPart": "ปัจจุบัน",
   "stackSwitchDirty": "คอมมิตหรือทิ้งการเปลี่ยนแปลงก่อนสลับส่วน",
   "stackCutFailed": "เริ่มส่วนถัดไปไม่ได้",
   "stackPublishFailed": "เผยแพร่สแตกไม่ได้",
   "stackPublished": "เผยแพร่สแตกเป็นฉบับร่างแล้ว",
-  "stackOpenPullRequest": "เปิดพูลรีเควสต์",
   "stackSection": "สแตก",
   "mergeConflictsButton": "ข้อขัดแย้ง",
   "mergeConflictsFileCount": "{count, plural, other{{count} ไฟล์ขัดแย้งกับ {base}}}",
@@ -9137,8 +9032,6 @@
   "skillEvalCoverage": "{corpus} · ทำซ้ำ {repeats} ครั้ง",
   "skillEvalCoverageComplete": "ตรวจพบการทดลองที่วางแผนไว้ครบแล้ว",
   "skillEvalCurrentHash": "แฮชแพ็กเกจปัจจุบัน: {hash}",
-  "skillEvalDisableUpdates": "ปิดการประเมินการอัปเดต",
-  "skillEvalEnableUpdates": "เปิดการประเมินการอัปเดต",
   "skillEvalExport": "คัดลอก JSON ที่ปกปิดข้อมูลแล้ว",
   "skillEvalFailed": "ล้มเหลว",
   "skillEvalForced": "บังคับโหลดเทียบกับไม่มี",
@@ -9254,8 +9147,6 @@
   "focusModeRemaining": "เหลือ {minutes} นาที",
   "demoUnavailableEnvironments": "สภาพแวดล้อมรันโปรเซสจริงบนโฮสต์ เดโมจึงไม่มีสภาพแวดล้อม",
   "environmentChecksFailing": "การตรวจสอบบางรายการล้มเหลวบนเซิร์ฟเวอร์",
-  "environmentCliEndpoints": "ปลายทาง: {names}",
-  "environmentCliServices": "บริการ: {names}",
   "environmentCopied": "คัดลอกแล้ว",
   "environmentCopyCommand": "คัดลอกคำสั่ง",
   "environmentCopyUrl": "คัดลอก URL",
@@ -9516,7 +9407,6 @@
   "trayMenuOpen": "เปิด Control Center",
   "trayMenuSettings": "การตั้งค่า…",
   "trayMenuQuit": "ออกจาก Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "เปิด Control Center เพื่อเลือกเวิร์กสเปซ",
   "trayPanelOpenApp": "เปิด Control Center",
   "trayPanelSettings": "การตั้งค่าแอปเดสก์ท็อป",
@@ -10584,7 +10474,6 @@
   "raiseCapNewCap": "เพดานใหม่เป็นดอลลาร์",
   "raiseCapMustExceed": "กรอกค่ามากกว่า {cap}",
   "raiseCapConfirm": "เพิ่มเพดาน",
-  "goalsBackToList": "เป้าหมายทั้งหมด",
   "goalPursuedBy": "ดำเนินการโดย {agent}",
   "goalOpenConversation": "เปิดการสนทนา",
   "goalStarted": "เริ่มเมื่อ {time}",
@@ -10624,13 +10513,6 @@
   "goalPendingWakes": "การปลุกที่รออยู่",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "ไม่มีเป้าหมายนี้ หรืออยู่ในสเปซที่คุณเปิดไม่ได้",
-  "goalsTitle": "เป้าหมาย",
-  "goalsSubtitle": "งานที่เอเจนต์ทำต่อจนกว่าจะถึงนิยามของเสร็จแล้ว",
-  "goalsEmpty": "ยังไม่มีเป้าหมาย",
-  "goalsEmptyHint": "เริ่มด้วย /goal ในการสนทนา",
-  "goalsGroupReview": "รอการรีวิว",
-  "goalsGroupOpen": "เปิดอยู่",
-  "goalsGroupEnded": "สิ้นสุดแล้ว",
   "scheduleStatusActive": "ใช้งานอยู่",
   "scheduleStatusPaused": "หยุดชั่วคราว",
   "scheduleStatusEnded": "สิ้นสุดแล้ว",
@@ -10725,7 +10607,6 @@
   "scheduleChainLeft": "{runs, plural, =1{เหลือ 1 รัน} other{เหลือ {runs} รัน}} ในสายโซ่ ซึ่งสิ้นสุด {time}",
   "scheduleFactCreated": "สร้างเมื่อ",
   "scheduleSectionHistory": "การปลุกและการรันล่าสุด",
-  "scheduleNoRuns": "ยังไม่มีการรัน",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "กำลังรอเริ่ม",
   "scheduleRunRunning": "กำลังรัน",
@@ -10805,7 +10686,6 @@
   "dispatchDigestHourHelp": "ตาม {zone} ซึ่งเป็นเขตเวลาด้านบน",
   "dispatchDigestHourRange": "0 ถึง 23",
   "goalRecordCrumb": "เป้าหมาย",
-  "improvementRecordCrumb": "ข้อเสนอ",
   "goalNodeNeedsAgent": "เลือกเอเจนต์ที่จะดำเนินการตามเป้าหมาย",
   "goalNodeNeedsObjective": "เขียนวัตถุประสงค์",
   "goalNodeContractInvalid": "นิยามมีช่องที่เกินขีดจำกัด จะยังไม่บันทึกจนกว่าจะแก้ไข",
@@ -10973,9 +10853,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "ปักหมุดแล้ว",
-  "documentsKindText": "ข้อความ",
-  "documentsKindCanvas": "แคนวาส",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10983,13 +10860,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "แชร์",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "แชร์…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -11146,7 +11022,6 @@
   "documentRoleViewer": "ผู้ดู",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -11212,5 +11087,44 @@
   "reviewSuggestedChange": "การแก้ไขที่แนะนำ",
   "reviewFilters": "ตัวกรอง",
   "reviewClearFilters": "ล้าง",
-  "reviewFindingReply": "ตอบกลับ"
+  "reviewFindingReply": "ตอบกลับ",
+  "settingsUserGeneral": "ทั่วไป",
+  "settingsUserGeneralDescription": "ฟีดข่าวของคุณ และที่ที่ลิงก์จากภายนอก Control Center จะเปิด",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "ฟีเจอร์ที่ลองใช้ได้ก่อนพัฒนาเสร็จ แต่ละรายการบอกว่างานของคุณจะเป็นอย่างไรเมื่อปิดอยู่",
+  "settingsLabsEmptyTitle": "ยังไม่มีอะไรให้ลองตอนนี้",
+  "settingsLabsEmptyDescription": "ฟีเจอร์ที่ยังอยู่ในช่วงทดสอบจะปรากฏที่นี่พร้อมสวิตช์ของตัวเอง ทุกอย่างในเวอร์ชันนี้เปิดให้ทุกคนใช้อยู่แล้ว",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "การบำรุงรักษา",
+  "settingsMaintenanceDescription": "การวินิจฉัยและความเป็นส่วนตัว การสำรองข้อมูล และบิลด์ที่เซิร์ฟเวอร์นี้ทำงานอยู่",
+  "settingsChangedCount": "เปลี่ยนแล้ว {count} รายการ",
+  "settingsRestoreDeviceDefaults": "คืนค่าเริ่มต้นของอุปกรณ์",
+  "settingsRestoreDeviceDefaultsTitle": "คืนค่าเริ่มต้นของอุปกรณ์ใช่หรือไม่?",
+  "settingsRestoreDeviceDefaultsConfirm": "คืนค่าเริ่มต้น",
+  "settingsRestoreDeviceDefaultsNothing": "การตั้งค่าทั้งหมดในหน้านี้เป็นค่าเริ่มต้นอยู่แล้ว",
+  "settingsDiagnosticsRestoreMessage": "การแซนด์บ็อกซ์จะกลับมาเปิดใช้งาน โดยเลือกกลไกให้อัตโนมัติ คอมพิวเตอร์จะไม่หลับขณะเอเจนต์ทำงาน และการบันทึกล็อกจะปิด การรายงานความขัดข้องและการแชร์ diff คงตามที่คุณตั้งไว้ มีเพียงอุปกรณ์นี้ที่เปลี่ยน",
+  "desktopRestoreDefaultsMessage": "ไอคอนถาดระบบจะแสดงอีกครั้ง การปิดหน้าต่างจะให้แอปทำงานต่อ และการเปิดตอนล็อกอินจะเปิดหน้าต่าง การเปิดแอปตอนล็อกอินไม่เปลี่ยน มีเพียงอุปกรณ์นี้ที่เปลี่ยน",
+  "settingsDesktopAppOnly": "ใช้ได้ในแอปเดสก์ท็อปเท่านั้น",
+  "settingsAudioOutputNeedsLibmpv": "ติดตั้ง libmpv บนคอมพิวเตอร์เครื่องนี้แล้วเปิดแอปใหม่ เพื่อเลือกว่าเสียงจะเล่นที่ไหน",
+  "settingsUpdatesComeWithSite": "เบราว์เซอร์ใช้เวอร์ชันที่เว็บไซต์นี้ให้บริการ การอัปเดตจึงมาถึงเมื่อเว็บไซต์ได้รับการอัปเดต",
+  "newsfeedContentBlockingDesktopOnly": "การบล็อกเนื้อหาใช้ได้ในตัวอ่านในตัวของแอปเดสก์ท็อป",
+  "newsfeedFilterListsNeedBlocking": "เปิดการบล็อกโฆษณาและตัวติดตามเพื่อใช้รายการตัวกรอง",
+  "newsfeedTrustedSitesNeedBlocking": "เปิดการบล็อกโฆษณาและตัวติดตามเพื่อเลือกเว็บไซต์ที่เชื่อถือ",
+  "notificationsOffSoundReason": "เปิดการแจ้งเตือนเพื่อเลือกเสียง",
+  "notificationsOffScheduleReason": "เปิดการแจ้งเตือนเพื่อตั้งเวลาการแจ้งเตือน",
+  "notificationsOffEventsReason": "เปิดการแจ้งเตือนเพื่อเลือกว่าเหตุการณ์ใดจะแจ้งเตือนคุณ",
+  "notificationsMutedReposOfTotal": "ปิดเสียง {muted} จาก {total} ที่เก็บ",
+  "notificationsQuietHoursWindow": "ช่วงเวลา",
+  "notificationsQuietHoursWindowHint": "เวลาเริ่มและเวลาสิ้นสุด ในรูปแบบ 24 ชั่วโมง",
+  "settingsMembersInviteAdminOnly": "มีเพียงผู้ดูแลพื้นที่ทำงานเท่านั้นที่เชิญสมาชิกได้",
+  "accountPoolNeedsSecondAccount": "เพิ่มบัญชีที่สองเพื่อตั้งค่าการหมุนเวียน",
+  "settingsCountOfTotalOn": "เปิด {count} จาก {total}",
+  "settingsSandboxBackendNeedsSandboxing": "เปิดการแซนด์บ็อกซ์เพื่อเลือกกลไก",
+  "settingsPreviewSampleHeading": "Pull request พร้อมให้รีวิว",
+  "settingsPreviewSampleBody": "เอเจนต์สองตัวทำงานเสร็จแล้ว และทุกการตรวจสอบผ่านหมด",
+  "settingsPreviewSampleCaption": "กำลังรอผู้รีวิวหนึ่งคน",
+  "settingsSearchHint": "ค้นหาการตั้งค่า",
+  "settingsSearchNoResults": "ไม่พบการตั้งค่าที่ตรงกับ “{query}”",
+  "settingsSearchClear": "ล้างการค้นหา"
 }

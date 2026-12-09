@@ -13,6 +13,7 @@ import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show mentionBreak;
+import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart'
     show kNeedsSignInCode, kRepoReplacedCode;
@@ -66,7 +67,7 @@ void main() {
                   owner: owner,
                   actingUserId: actingUserId,
                 ));
-                return (body) =>
+                return (String body) =>
                     GitHubPrConversationBridge.attributed('alice', body);
               },
         );
@@ -111,13 +112,19 @@ void main() {
         expect(posted.line, 15);
         expect(posted.startLine, 12);
         expect(posted.side, 'RIGHT');
+        expect(posted.body, startsWith('**Control Center** (for @alice): '));
         expect(
           posted.body,
-          '**Control Center** (for @alice): '
-          'Check @$mentionBreak'
-          'alice and @$mentionBreak'
-          'acme/security on this path.',
+          contains(
+            'Check @$mentionBreak'
+            'alice and @$mentionBreak'
+            'acme/security on this path.',
+          ),
         );
+        // The same comment a publish would post for this finding: carrying
+        // the marker is what keeps a later publish from posting it again.
+        expect(parseReviewCommentFingerprint(posted.body), isNotNull);
+        expect(posted.body, isNot(contains('@alice and')));
       },
     );
 
@@ -145,7 +152,7 @@ void main() {
           automatedReviewAttribution:
               ({required workspaceId, required owner, actingUserId}) async {
                 attributionCalled = true;
-                return (body) => 'should-not-run: $body';
+                return (String body) => 'should-not-run: $body';
               },
         );
 
@@ -168,7 +175,11 @@ void main() {
 
         expect(result['posted'], 1);
         expect(attributionCalled, isFalse);
-        expect(botClient.posted.single.body, 'Ping @$mentionBreak' 'bob here.');
+        expect(
+          botClient.posted.single.body,
+          contains('Ping @$mentionBreak' 'bob here.'),
+        );
+        expect(botClient.posted.single.body, isNot(contains('@bob')));
         expect(reviewRepo.invalidatedPrs, [7]);
       },
     );
@@ -429,7 +440,7 @@ void main() {
         expect(reviewRepo.postedComments, isEmpty);
         expect(reviewRepo.invalidatedPrs, [42]);
         expect(capturedInputs, hasLength(3));
-        expect(capturedInputs![0].body, 'Check @alice here.');
+        expect(capturedInputs![0].body, contains('Check @alice here.'));
         expect(capturedInputs![0].startLine, 12);
         expect(capturedInputs![0].line, 15);
         expect(capturedInputs![1].startLine, isNull);
@@ -497,7 +508,7 @@ void main() {
           'failed': 0,
         });
         expect(botClient.posted, hasLength(1));
-        expect(botClient.posted.single.body, 'Own App finding.');
+        expect(botClient.posted.single.body, contains('Own App finding.'));
         expect(reviewRepo.invalidatedPrs, [42]);
       },
     );

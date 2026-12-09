@@ -365,10 +365,15 @@ class _CcTappableState extends State<CcTappable> {
       );
     }
 
+    final cursor = enabled
+        ? (widget.mouseCursor ?? SystemMouseCursors.click)
+        : SystemMouseCursors.basic;
+    // Text inside a selection area brings its own I-beam, which would sit
+    // above this region: tell it the cursor of the control it labels. The
+    // text stays selectable by dragging.
+    child = DefaultSelectionStyle.merge(mouseCursor: cursor, child: child);
     child = MouseRegion(
-      cursor: enabled
-          ? (widget.mouseCursor ?? SystemMouseCursors.click)
-          : SystemMouseCursors.basic,
+      cursor: cursor,
       onEnter: enabled
           ? (_) => _states.update(WidgetState.hovered, true)
           : null,

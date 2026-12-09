@@ -63,28 +63,6 @@ class EpisodicEdgeDao extends DatabaseAccessor<WorkspaceDatabase>
         episodicEdgesTable,
       )..where((t) => t.workspaceId.equals(workspaceId))).get();
 
-  /// Direct neighbors of [factId] (edges in either direction) at/above
-  /// [minWeight], optionally filtered to [edgeType], heaviest first.
-  Future<List<EpisodicEdgesTableData>> neighbors(
-    String workspaceId,
-    String factId, {
-    String? edgeType,
-    double minWeight = 0.0,
-  }) {
-    final query = select(episodicEdgesTable)
-      ..where(
-        (t) =>
-            t.workspaceId.equals(workspaceId) &
-            (t.sourceFactId.equals(factId) | t.targetFactId.equals(factId)) &
-            t.weight.isBiggerOrEqualValue(minWeight) &
-            (edgeType == null
-                ? const Constant(true)
-                : t.edgeType.equals(edgeType)),
-      )
-      ..orderBy([(t) => OrderingTerm.desc(t.weight)]);
-    return query.get();
-  }
-
   /// Edges touching ANY of [factIds], in one query.
   ///
   /// The BFS frontier is expanded a whole level at a time: one `IN (…)` query

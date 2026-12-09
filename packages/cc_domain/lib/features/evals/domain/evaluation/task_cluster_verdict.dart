@@ -351,7 +351,8 @@ class TaskClusterJudge {
         switch (hypothesis) {
           EvaluationHypothesis.nonInferiority => TaskClusterClaim.nonInferior,
           EvaluationHypothesis.regressionScreen => TaskClusterClaim.inferior,
-          _ => TaskClusterClaim.superior,
+          EvaluationHypothesis.superiority ||
+          EvaluationHypothesis.calibration => TaskClusterClaim.superior,
         };
     final n = test.tasks;
     final confidence = '${((1 - plan.alpha) * 100).toStringAsFixed(0)} %';

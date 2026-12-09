@@ -206,6 +206,19 @@ jobs:
           echo "Running ${#files[@]} test files"
           flutter test --concurrency=2 "${files[@]}"
 
+      # The runner's zone is UTC, where the daylight-saving cases in these
+      # files skip themselves. One shard reruns them in a zone that has DST.
+      - name: Test daylight-saving cases in a DST zone
+        if: matrix.shard == 0
+        env:
+          TZ: Europe/Zurich
+        run: >
+          flutter test --concurrency=2
+          test/shared/widgets/activity_heatmap_test.dart
+          test/features/calendar/presentation/calendar_mini_month_test.dart
+          test/features/calendar/presentation/calendar_ui_providers_test.dart
+          test/features/meetings/presentation/utils/meeting_format_test.dart
+
   # Workspace package suites. Grouped so checkout + SDK setup is not paid per
   # package, except cc_infra and cc_server_core: each takes about as long as
   # every other dart package together, so each gets its own job and `rest`

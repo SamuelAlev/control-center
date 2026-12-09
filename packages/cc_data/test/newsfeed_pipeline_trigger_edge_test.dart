@@ -357,7 +357,7 @@ void main() {
       await repo.update(trigger.copyWith(enabled: false));
       expect(
         host.lastCall('pipeline_trigger.update')!.args['trigger'],
-        isA<Map>(),
+        isA<Map<Object?, Object?>>(),
       );
     });
   });

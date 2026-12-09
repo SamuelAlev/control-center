@@ -36,17 +36,27 @@ void main() {
     test('creates agent with reportsTo hierarchy', () async {
       final useCase = CreateAgentUseCase(repository: repository);
 
-      const command = CreateAgentCommand(
+      // The manager must exist in the same workspace: reportsTo is validated.
+      final manager = await useCase.execute(
+        const CreateAgentCommand(
+          name: 'Ceo',
+          title: 'Chief',
+          skills: ['leading'],
+          workspaceId: 'ws-1',
+        ),
+      );
+
+      final command = CreateAgentCommand(
         name: 'Worker',
         title: 'Worker Agent',
-        reportsTo: 'ceo',
+        reportsTo: manager.id,
         skills: ['testing'],
         workspaceId: 'ws-1',
       );
 
       final agent = await useCase.execute(command);
 
-      expect(agent.reportsTo, 'ceo');
+      expect(agent.reportsTo, manager.id);
       expect(agent.isTopLevel, isFalse);
     });
 

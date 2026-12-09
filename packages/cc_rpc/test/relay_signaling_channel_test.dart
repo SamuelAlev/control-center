@@ -189,6 +189,30 @@ void main() {
       },
     );
 
+    test('a broker error frame with a mistyped error still rejects the join '
+        'with RelaySignalingException', () async {
+      broker = await _Broker.start(
+        onJoin: (frame) async {
+          return const {'type': 'error', 'error': 42};
+        },
+      );
+
+      await expectLater(
+        RelaySignalingChannel.joinAsClient(
+          signalingUrl: 'ws://127.0.0.1:${broker.port}/',
+          room: 'room-3b',
+          token: 't',
+        ),
+        throwsA(
+          isA<RelaySignalingException>().having(
+            (e) => e.message,
+            'message',
+            'join rejected by broker',
+          ),
+        ),
+      );
+    });
+
     test(
       'a closed-before-ack socket surfaces as RelaySignalingException',
       () async {
@@ -339,6 +363,19 @@ void main() {
 
     test('RelayJoinAck.fromFrame defaults absent fields', () {
       final ack = RelayJoinAck.fromFrame(const {});
+      expect(ack.owner, isFalse);
+      expect(ack.ownerPresent, isFalse);
+      expect(ack.ownerPeer, isNull);
+      expect(ack.peers, 0);
+    });
+
+    test('RelayJoinAck.fromFrame reads mistyped fields as absent', () {
+      final ack = RelayJoinAck.fromFrame(const {
+        'owner': 'yes',
+        'ownerPresent': 1,
+        'ownerPeer': 5,
+        'peers': 'many',
+      });
       expect(ack.owner, isFalse);
       expect(ack.ownerPresent, isFalse);
       expect(ack.ownerPeer, isNull);

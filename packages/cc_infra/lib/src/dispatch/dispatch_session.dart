@@ -123,6 +123,7 @@ import 'package:clock/clock.dart';
 import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
+import 'package:pool/pool.dart';
 import 'package:uuid/uuid.dart';
 
 export 'package:cc_infra/src/dispatch/dispatch_session_deps.dart';
@@ -1150,6 +1151,33 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
 
   SubagentCatalog? _catalogMemo;
 
+  /// Whether [model] on [providerId] takes image input: the catalog's answer,
+  /// else what the provider's wire did with a user turn's images before the
+  /// per-model gate. The one rule for the prompt images a run loads and for
+  /// what each provider of its fallback chain sends, so the two cannot
+  /// disagree. No catalog at all is the same as a model it does not list, and
+  /// so is an override row that does not state the model's input modalities.
+  bool _imageInputFor(
+    HarnessProviderFactory factory, {
+    required String providerId,
+    required String? model,
+    required ProviderCredential? credential,
+  }) {
+    final info = model == null
+        ? null
+        : deps.modelResolver?.call('$providerId/$model');
+    // A row built from an override that states no input modalities carries
+    // the text-only default, not an answer.
+    final known = switch (info) {
+      OverrideOnlyModelInfo(inputModalitiesStated: false) => null,
+      _ => info?.supportsImageInput,
+    };
+    return known ??
+        factory
+            .dialectOf(providerId: providerId, credential: credential)
+            .unknownModelImageInput;
+  }
+
   /// Builds the harness provider, assembling a fallback chain when more than one
   /// target is available: the primary, then other stored credentials for the
   /// same provider (multi-key rotation), then any cross-provider `extraSpecs`
@@ -1213,6 +1241,12 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
       model: primaryModel,
       credential: leadCredential,
       tokenResolver: _tokenResolverFor(leadCredential),
+      supportsImageInput: _imageInputFor(
+        factory,
+        providerId: primaryProviderId,
+        model: primaryModel,
+        credential: leadCredential,
+      ),
     );
     final entries = <FallbackEntry>[
       FallbackEntry(
@@ -1240,6 +1274,12 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
             model: primaryModel,
             credential: cred,
             tokenResolver: resolver,
+            supportsImageInput: _imageInputFor(
+              factory,
+              providerId: primaryProviderId,
+              model: primaryModel,
+              credential: cred,
+            ),
           ),
         ),
       );
@@ -1259,6 +1299,12 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
             model: p.model,
             credential: cred,
             tokenResolver: resolver,
+            supportsImageInput: _imageInputFor(
+              factory,
+              providerId: p.providerId,
+              model: p.model,
+              credential: cred,
+            ),
           ),
         ),
       );
@@ -2074,7 +2120,9 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
 
   Timer? _lastOutputFlushTimer;
   DateTime? _pendingLastOutput;
-  bool _lastOutputFlushInFlight = false;
+
+  /// The `lastOutputAt` write in flight, so teardown can wait it out.
+  Future<void>? _lastOutputFlush;
 
   void _updateRunLogLastOutput() {
     if (!_canWriteRunLog) {
@@ -2108,24 +2156,34 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
         repo == null ||
         ws == null ||
         ws.isEmpty ||
-        _lastOutputFlushInFlight) {
+        _lastOutputFlush != null) {
       return;
     }
     _pendingLastOutput = null;
-    _lastOutputFlushInFlight = true;
+    final write = () async {
+      try {
+        await repo.updateRuntime(ws, id, lastOutputAt: stamp);
+      } on Object catch (e) {
+        CcInfraLog.warning(
+          'dispatch $dispatchId: lastOutputAt write for run $id failed: $e',
+        );
+      }
+    }();
+    _lastOutputFlush = write;
     try {
-      await repo.updateRuntime(ws, id, lastOutputAt: stamp);
-    } catch (_) {
+      await write;
     } finally {
-      _lastOutputFlushInFlight = false;
+      _lastOutputFlush = null;
     }
   }
 
   /// Cancels the debounce and writes whatever is still buffered. Called on
-  /// teardown so the final `lastOutputAt` is never lost to the debounce window.
+  /// teardown so the final `lastOutputAt` is never lost to the debounce window,
+  /// nor to a debounced write still in flight when the run ends.
   Future<void> _finalizeLastOutput() async {
     _lastOutputFlushTimer?.cancel();
     _lastOutputFlushTimer = null;
+    await _lastOutputFlush;
     await _flushLastOutput();
   }
 

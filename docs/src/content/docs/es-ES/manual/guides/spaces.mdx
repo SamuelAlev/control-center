@@ -1,8 +1,8 @@
 ---
 title: Usar espacios
-description: Crea espacios, define el modo de una conversación, gestiona los participantes y la autonomía y abre conversaciones e hilos.
+description: Crea espacios, define el modo de una conversación, gestiona los participantes y la autonomía, abre conversaciones e hilos y organiza los espacios en carpetas.
 slug: es-ES/manual/guias/espacios
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Esta guía muestra cómo usar los espacios. Un **espacio** es la superficie de
@@ -144,6 +144,38 @@ bloquea los hilos que ya tenga.
 ## Estado de lectura
 
 Las marcas de lectura pertenecen a cada conversación, y a ti: leer una conversación deja las demás del espacio como no leídas, y que otro miembro la lea no la marca como leída para ti. Una conversación se da por leída cuando llegas a su mensaje más reciente. Un espacio muestra el punto de no leído mientras alguna de sus conversaciones esté no leída; las conversaciones archivadas nunca cuentan. Cuando las conversaciones se listan bajo el espacio, el punto de no leído se sitúa en la conversación que tiene trabajo sin ver en lugar de en la fila padre.
+
+## Organizar los espacios en carpetas
+
+Las carpetas agrupan los espacios en la barra lateral según lo que se ajuste a tu trabajo: un proyecto, una función, un repositorio, una rama. Haz clic derecho en una zona vacía de la lista y elige **Nueva carpeta**, o arrastra un espacio sobre otro. Un espacio está en una sola carpeta a la vez, y eso es igual para todas las personas que pueden ver la carpeta.
+
+Haz clic derecho en una carpeta (o usa el control que aparece al pasar el cursor) para:
+
+- **Fijar carpeta** y mantenerla arriba de tu lista.
+- **Cambiar nombre de la carpeta** o **Personalizar…** para darle un icono (un emoji o una o dos letras como monograma) y un color.
+- **Compartir…** para abrirla a personas o a todo el espacio de trabajo.
+- **Mover arriba** / **Mover abajo** para reordenarla.
+- **Eliminar carpeta**. Sus espacios permanecen, sin carpeta, a menos que marques la casilla que también los elimina.
+
+### Compartir una carpeta
+
+Una carpeta nueva es privada para ti. Al compartirla, una persona o todos los miembros del espacio de trabajo reciben un rol en la carpeta, y ese rol se aplica también a los espacios que contiene:
+
+| Rol en la carpeta | En la carpeta | En sus espacios |
+|---|---|---|
+| Lector | La ve | Los lee |
+| Editor | Cambia el nombre, personaliza, coloca y saca espacios | Lee y publica |
+| Propietario | Además la comparte y la elimina | Lee y publica |
+
+Por tanto, colocar un espacio privado en una carpeta compartida lo abre a las personas de esa carpeta, así que necesitas el derecho a compartir ese espacio. Sacarlo, o eliminar la carpeta, vuelve a cerrárselo. Una carpeta nunca abre código: un espacio con repositorios sigue necesitando el [acceso al repositorio](/es-ES/manual/conceptos/autorizacion/#los-espacios-siguen-a-sus-repositorios) de cada lector.
+
+### Ordenar la barra lateral
+
+El botón de orden sobre la lista ordena los espacios, dentro de cada carpeta y debajo de ellas, por **Último mensaje de usuario**, **Fecha de creación** o **Manual**. Mover un espacio hacia arriba o hacia abajo cambia el orden a **Manual**, partiendo del orden que se ve en pantalla. El orden, tus carpetas fijadas y el orden de tus carpetas son solo tuyos y te siguen entre dispositivos; los demás miembros conservan los suyos.
+
+### Dejar que un agente lo organice
+
+Pide a un agente en cualquier conversación, por ejemplo: «agrupa mis espacios por repositorio y fija la carpeta de release». Usa `list_space_folders` y `organize_space_folders` para crear, cambiar el icono y el color, y eliminar carpetas, colocar espacios y definir tu orden, y la barra lateral se actualiza mientras trabaja. Un agente actúa con tus derechos sobre las carpetas y tiene dos límites propios: nunca comparte una carpeta y no puede hacer un movimiento que cambie quién puede leer un espacio. Estas decisiones siguen siendo tuyas.
 
 ## Espacios entre agentes
 

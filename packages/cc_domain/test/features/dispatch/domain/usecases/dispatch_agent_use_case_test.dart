@@ -101,8 +101,15 @@ class _StubConversation implements BuildConversationContextUseCase {
   )
   onExecute;
 
-  final List<({String workspaceId, String spaceId, String selfAgentId})> calls =
-      [];
+  final List<
+    ({
+      String workspaceId,
+      String spaceId,
+      String selfAgentId,
+      String conversationId,
+    })
+  >
+  calls = [];
 
   @override
   Future<String> execute({
@@ -112,12 +119,13 @@ class _StubConversation implements BuildConversationContextUseCase {
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) {
     calls.add((
       workspaceId: workspaceId,
       spaceId: spaceId,
       selfAgentId: selfAgentId,
+      conversationId: conversationId,
     ));
     return onExecute(workspaceId, spaceId, selfAgentId, characterBudget);
   }
@@ -130,7 +138,7 @@ class _StubConversation implements BuildConversationContextUseCase {
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) async => ConversationContextParts(
     text: await execute(
       workspaceId: workspaceId,
@@ -273,6 +281,7 @@ void main() {
               agentId: 'agent-1',
               prompt: 'Fix the bug',
               spaceId: 'space-1',
+              conversationId: 'conv-1',
             );
 
         // The failed layer is absent; everything else is intact.
@@ -310,6 +319,7 @@ void main() {
           agentId: 'agent-1',
           prompt: 'Fix the bug',
           spaceId: 'space-1',
+          conversationId: 'conv-1',
         );
 
         // Memory is authoritative on the AGENT's own workspace (never null),
@@ -318,6 +328,9 @@ void main() {
         expect(memory.calls.single.workspaceId, 'ws-agent');
         expect(conversation.calls.single.workspaceId, 'ws-dispatch');
         expect(conversation.calls.single.spaceId, 'space-1');
+        // Its own conversation, by id: a space holds several, and a read
+        // that names none answers with another one's history.
+        expect(conversation.calls.single.conversationId, 'conv-1');
         expect(repo.watchCalls, ['ws-agent']);
       },
     );
@@ -346,6 +359,7 @@ void main() {
             agentId: 'agent-1',
             prompt: 'Fix the bug',
             spaceId: 'space-1',
+            conversationId: 'conv-1',
           );
 
       expect(prepared.agent, isNull);
@@ -387,6 +401,7 @@ void main() {
               agentId: 'agent-1',
               prompt: 'Fix the bug',
               spaceId: 'space-1',
+              conversationId: 'conv-1',
             );
 
         expect(prepared.rawUserText, 'Fix the bug');
@@ -467,12 +482,38 @@ void main() {
           agentId: 'agent-1',
           prompt: 'Continue the goal',
           spaceId: 'space-1',
+          conversationId: 'conv-1',
         );
     expect(conversationReads, 0);
     expect(prepared.effectivePrompt, isNot(contains('an earlier turn')));
     expect(prepared.effectivePrompt, isNot(contains('Recent conversation')));
     expect(prepared.effectivePrompt, contains('a fact'));
     expect(prepared.effectivePrompt, contains('Continue the goal'));
+  });
+
+  test('a run in no conversation gets no conversation history', () async {
+    final conversation = _StubConversation(
+      onExecute: (w, s, a, b) async => '## Recent conversation\n\nelsewhere',
+    );
+    final prepared =
+        await DispatchAgentUseCase(
+          codeExecutions: null,
+          goalTurnText: null,
+          agentRepo: _FakeAgentRepo(
+            agents: {'ws-1/agent-1': _agent()},
+            onWatch: (workspaceId) => Stream.value(const []),
+          ),
+          conversationContextUseCase: conversation,
+        ).execute(
+          wakeContext: const WakeContext.userMessage(),
+          freshHistory: false,
+          workspaceId: 'ws-1',
+          agentId: 'agent-1',
+          prompt: 'Do the thing',
+          spaceId: 'space-1',
+        );
+    expect(conversation.calls, isEmpty);
+    expect(prepared.effectivePrompt, isNot(contains('elsewhere')));
   });
 
   group('the goal text of a wake-started run', () {
@@ -573,7 +614,9 @@ class _GoalTexts implements GoalTurnTextPort {
     this.hasRepl.add(hasRepl);
     return GoalTurnText(
       section: '## Your goal\n\nShip the parser.',
-      wakeItems: {for (final w in wakeContext.wakes) w.id: '[notice for ${w.id}]'},
+      wakeItems: {
+        for (final w in wakeContext.wakes) w.id: '[notice for ${w.id}]',
+      },
     );
   }
 }

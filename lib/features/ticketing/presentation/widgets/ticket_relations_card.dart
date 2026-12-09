@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_link.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/project_visuals.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_picker_dialog.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -196,19 +199,30 @@ class _RelationGroup extends ConsumerWidget {
   void _remove(WidgetRef ref, Ticket other) {
     final workflow = ref.read(ticketWorkflowServiceProvider);
     final linkService = ref.read(ticketLinkServiceProvider);
-    switch (kind) {
-      case TicketRelationKind.subIssueOf:
-        workflow.clearParent(subjectTicket.id, workspaceId: workspaceId);
-      case TicketRelationKind.parentOf:
-        workflow.clearParent(other.id, workspaceId: workspaceId);
-      default:
-        linkService.removeRelation(
-          workspaceId: workspaceId,
-          subjectTicketId: subjectTicket.id,
-          otherTicketId: other.id,
-          kind: kind,
-        );
-    }
+    unawaited(
+      runTicketWrite(
+        () => switch (kind) {
+          TicketRelationKind.subIssueOf => workflow.clearParent(
+            subjectTicket.id,
+            workspaceId: workspaceId,
+          ),
+          TicketRelationKind.parentOf => workflow.clearParent(
+            other.id,
+            workspaceId: workspaceId,
+          ),
+          TicketRelationKind.blockedBy ||
+          TicketRelationKind.blocking ||
+          TicketRelationKind.relatedTo ||
+          TicketRelationKind.duplicateOf ||
+          TicketRelationKind.duplicatedBy => linkService.removeRelation(
+            workspaceId: workspaceId,
+            subjectTicketId: subjectTicket.id,
+            otherTicketId: other.id,
+            kind: kind,
+          ),
+        },
+      ),
+    );
   }
 }
 
@@ -312,7 +326,11 @@ class _AddRelationButtonState extends ConsumerState<_AddRelationButton> {
             widget.ticket.id,
             workspaceId: widget.workspaceId,
           );
-        default:
+        case TicketRelationKind.blockedBy ||
+            TicketRelationKind.blocking ||
+            TicketRelationKind.relatedTo ||
+            TicketRelationKind.duplicateOf ||
+            TicketRelationKind.duplicatedBy:
           await linkService.addRelation(
             workspaceId: widget.workspaceId,
             subjectTicketId: widget.ticket.id,

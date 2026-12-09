@@ -453,16 +453,20 @@ class ToolImageRef {
   /// Parses one entry produced by [toJson]. Returns null for a malformed entry
   /// so one bad image cannot cost the whole transcript segment.
   static ToolImageRef? fromJson(Map<String, dynamic> json) {
-    final ref = json['ref'] as String?;
-    if (ref == null || ref.isEmpty) {
+    final ref = json['ref'];
+    if (ref is! String || ref.isEmpty) {
       return null;
     }
+    int? size(Object? raw) => raw is num ? raw.toInt() : null;
     return ToolImageRef(
       ref: ref,
-      mediaType: json['mediaType'] as String? ?? 'image/png',
-      bytes: (json['bytes'] as num?)?.toInt(),
-      width: (json['width'] as num?)?.toInt(),
-      height: (json['height'] as num?)?.toInt(),
+      mediaType: switch (json['mediaType']) {
+        final String mediaType => mediaType,
+        _ => 'image/png',
+      },
+      bytes: size(json['bytes']),
+      width: size(json['width']),
+      height: size(json['height']),
     );
   }
 

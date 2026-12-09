@@ -2,7 +2,7 @@
 title: Ügynök diagnosztizálása
 description: Járja körbe a futtatási naplót, az adapterpróbát, a szerver állapotát és a gazdagép diagnosztikáját, amikor egy ügynök nem produkál futtatásokat.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/ugynok-diagnosztizalasa
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Ez az útmutató bemutatja, hogyan derítheti ki, miért nem készít futtatásokat egy ügynök.
@@ -58,13 +58,15 @@ Két dolog, amit érdemes tudni, amikor egy változás „tesztekben működik, 
 
 ## 4. Ellenőrizze a gazdagépet
 
-A **Beállítások → Szerver → Diagnosztika és adatvédelem** (`/settings/server/diagnostics`) a gazdagépszintű oldal. A következőket tartalmazza:
+A **Beállítások → Szerver → Karbantartás** a **Diagnosztika és adatvédelem** résznél nyílik meg (`/settings/server/maintenance?section=diagnostics`), az oldal gazdagépszintű része. A következőket tartalmazza:
 
-- **Homokozó** — a főkapcsoló, a felismert háttérrendszer és egy telepítési tipp. Csak a felismert háttérrendszer származik a szerverről; lásd az alábbi figyelmeztetést. Nincs visszaállítási vezérlő.
+- **Homokozó** — a főkapcsoló, a felismert háttérrendszer és egy telepítési tipp. Csak a felismert háttérrendszer származik a szerverről; lásd az alábbi figyelmeztetést.
 - **Szemantikus keresés** — az eszközön futó beágyazómodell életciklusa: telepítve, letöltés folyamatban százalékos értékkel, nincs telepítve vagy telepítési hiba. Amíg nincs telepítve, a memória- és a kódkeresés csak kulcsszavas marad.
 - **Rendszer viselkedése** — tartsa ébren a számítógépet, amíg az ügynökök futnak.
 - **Naplózási szint** — emelje meg, mielőtt egy hibát reprodukál.
 - **Adatvédelem** — hogy a nyers diff-tartalom továbbítható-e az ügynök modelljének, és hogy elküldésre kerülnek-e a hibajelentések.
+
+**Az eszköz alapértelmezéseinek visszaállítása**, a címsor mellett, visszaállítja, amit ez az eszköz az oldal ezen részéhez tárol: a homokozó bekapcsolva, az automatikusan kiválasztott háttérrendszerrel, az ébren tartás bekapcsolva, a naplózás kikapcsolva. A két adatvédelmi kapcsolót úgy hagyja, ahogy beállította, és letiltott állapotban van, amíg semmi nem tér el az alapértelmezésektől.
 
 :::caution[Ez a szakasz a gazdagépről jelent, a vezérlői pedig kliensoldaliak]
 Az észlelés és a kikényszerítés megegyezik: ahol az észlelő natív háttérrendszert jelent, az adott gazdagépen az ügynökfuttatások valóban abba vannak csomagolva. De ebben a szakaszban az észlelő az egyetlen élő dolog. A főkapcsoló és a háttérrendszer-választó az eszközén tárolt beállítások, és a szerver egyiket sem olvassa — a szerver saját kapcsolója a `--sandbox` (`on` az alapértelmezett, `off` a kikapcsoláshoz).
@@ -86,7 +88,7 @@ Nézze meg, mit írt ki a git vagy az ügynök. A `Control Center policy: …` a
 
 ### A szemantikus keresés nem ad hasznos találatot
 
-Ellenőrizze a **Beállítások → Szerver → Diagnosztika és adatvédelem → Szemantikus keresés** elemet. Amíg a beágyazómodell nincs telepítve, a keresés csak kulcsszavas. A modell telepítése előtt írt sorok soha nem töltődnek fel visszamenőleg, így azután is kulcsszavasak maradnak.
+Ellenőrizze a **Beállítások → Szerver → Karbantartás → Szemantikus keresés** elemet. Amíg a beágyazómodell nincs telepítve, a keresés csak kulcsszavas. A modell telepítése előtt írt sorok soha nem töltődnek fel visszamenőleg, így azután is kulcsszavasak maradnak.
 
 ### A szerver egyáltalán nem indul el
 

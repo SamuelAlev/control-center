@@ -21,6 +21,21 @@ void main() {
     expect(result.content.first.text, contains('workspace_id'));
   });
 
+  test('a wrong-typed optional argument is refused by name', () async {
+    final result = await tool.run({
+      'workspace_id': 'ws-1',
+      'agent_id': 'agent-1',
+      'content': 'remember this',
+      'importance': 'high',
+    });
+    expect(result.isError, isTrue);
+    expect(
+      result.content.first.text,
+      'Missing or invalid argument: importance',
+    );
+    expect(working.items, isEmpty);
+  });
+
   test('stores a hot working-memory item', () async {
     final result = await tool.run({
       'workspace_id': 'ws-1',

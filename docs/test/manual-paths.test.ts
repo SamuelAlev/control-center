@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  inSitemap,
   isTranslatedSitePath,
   localeManualPage,
   localizeSitePath,
   manualPath,
   manualRedirect,
   manualRoutesFrom,
+  sitemapAlternates,
   unlocalizeSitePath,
   type ManualRoutes,
 } from '../src/data/manual-paths.ts';
+import { indexedSiteLocales, siteLocales } from '../src/data/locales.ts';
 
 const routes: ManualRoutes = manualRoutesFrom([
   { locale: 'fr-FR', id: 'manual', slug: 'fr-FR/manuel' },
@@ -85,5 +88,25 @@ describe('manualRedirect', () => {
     assert.equal(manualRedirect(encodeURI('/ja-JP/マニュアル/'), routes), null);
     assert.equal(manualRedirect('/manual/guides/', routes), null);
     assert.equal(manualRedirect('/fr-FR/manual/install/', routes), null);
+  });
+});
+
+describe('search indexing', () => {
+  it('lists only indexable locales in the sitemap', () => {
+    assert.equal(inSitemap('https://usectrl.dev/'), true);
+    assert.equal(inSitemap('https://usectrl.dev/manual/guides/create-agent/'), true);
+    assert.equal(inSitemap('https://usectrl.dev/compare/'), true);
+    for (const { id } of siteLocales) {
+      if (id === 'en-US') continue;
+      assert.equal(inSitemap(`https://usectrl.dev/${id}/`), indexedSiteLocales.has(id), id);
+    }
+    assert.equal(inSitemap(encodeURI('https://usectrl.dev/ja-JP/マニュアル/')), indexedSiteLocales.has('ja-JP'));
+  });
+
+  it('pairs hreflang alternates only among indexable locales, and needs two', () => {
+    const alternates = sitemapAlternates('https://usectrl.dev/manual/install/', routes);
+    if (indexedSiteLocales.size < 2) assert.equal(alternates, undefined);
+    else assert.deepEqual(alternates!.map(({ lang }) => lang).sort(), [...indexedSiteLocales].map(id => (id === 'en-US' ? 'en' : id)).sort());
+    assert.equal(sitemapAlternates('https://usectrl.dev/compare/', routes), undefined);
   });
 });

@@ -33,6 +33,7 @@ class RpcConversationRepository
       mode: Mode.fromDbValue(m['mode'] as String?),
       anchorMessageId: m['anchor_message_id'] as String?,
       createdByPrincipalId: m['created_by_principal_id'] as String?,
+      archivedAt: DateTime.tryParse(m['archived_at'] as String? ?? ''),
       createdAt:
           DateTime.tryParse(m['created_at'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -43,9 +44,9 @@ class RpcConversationRepository
   }
 
   static List<Conversation> _list(Map<String, dynamic> data) => decodeRows(
-    ((data['conversations'] as List?) ?? const []).whereType<Map>().map(
-      (c) => c.cast<String, dynamic>(),
-    ),
+    ((data['conversations'] as List?) ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .map((c) => c.cast<String, dynamic>()),
     _fromWire,
     what: 'conversation',
   );
@@ -196,9 +197,9 @@ class RpcConversationRepository
       })
       .map(
         (data) => decodeRows(
-          ((data['threads'] as List?) ?? const []).whereType<Map>().map(
-            (t) => t.cast<String, dynamic>(),
-          ),
+          ((data['threads'] as List?) ?? const [])
+              .whereType<Map<Object?, Object?>>()
+              .map((t) => t.cast<String, dynamic>()),
           _threadFromWire,
           what: 'thread summary',
         ),

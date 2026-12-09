@@ -16,7 +16,7 @@ class _SpaceSpec {
   /// out no repos at all (every repo deselected).
   final List<String>? repoIds;
 
-  /// The personal folder to file the space under; null leaves it unfiled.
+  /// The folder to file the space under; null leaves it unfiled.
   final String? folderId;
 }
 
@@ -31,7 +31,7 @@ class _CreateSpaceDialog extends StatefulWidget {
   final List<Agent> agents;
   final List<Repo> repos;
 
-  /// The user's folders in this workspace. Empty hides the folder picker.
+  /// The folders this person can file in. Empty hides the folder picker.
   final List<SpaceFolder> folders;
 
   /// The folder chosen last time, preselected when it still exists.
@@ -164,5 +164,97 @@ class _CreateSpaceDialogState extends State<_CreateSpaceDialog> {
         ),
       ],
     );
+  }
+}
+
+/// Opens the "New space" dialog, creates the space (with zero or more
+/// agents) and navigates to it.
+Future<void> showNewSpaceDialog(
+  BuildContext context,
+  WidgetRef ref, {
+  required String? folderId,
+}) async {
+  // The route's `:workspaceId` is the source of truth — read it directly so the
+  // new space always lands in the workspace the user is viewing, never a
+  // stale/lagging `activeWorkspaceIdProvider` value. (We're inside the workspace
+  // shell here, so the param is always present.) Read through the router, not
+  // `GoRouterState`: that lookup would subscribe the sidebar to every later
+  // navigation.
+  final workspaceId = routeWorkspaceIdOf(context)!;
+  // A bare `ref.read(...future)` adds no listener, and Riverpod pauses an
+  // unlistened provider — so on a screen that doesn't already watch these
+  // streams the future never resolved and the `+` did nothing until some
+  // other screen subscribed. Hold a listener across the awaits.
+  final agentsSub = ref.listenManual(
+    workspaceAgentsProvider(workspaceId),
+    (_, _) {},
+  );
+  final reposSub = ref.listenManual(
+    reposForWorkspaceProvider(workspaceId),
+    (_, _) {},
+  );
+  final List<Agent> agents;
+  final List<Repo> repos;
+  try {
+    agents = await ref.read(workspaceAgentsProvider(workspaceId).future);
+    repos = await ref.read(reposForWorkspaceProvider(workspaceId).future);
+  } finally {
+    agentsSub.close();
+    reposSub.close();
+  }
+  if (!context.mounted) {
+    return;
+  }
+  // Read before the dialog: creating the space can rebuild the sidebar under
+  // this ref.
+  // A space is filed only in a folder this person can edit.
+  final folders = [
+    for (final view in ref.read(spaceFoldersProvider(workspaceId)))
+      if (view.canEdit) view.folder,
+  ];
+  final lastFolderId = ref.read(lastSpaceFolderProvider(workspaceId));
+  final folderActions = ref.read(spaceFolderActionsProvider(workspaceId));
+  final service = ref.read(messagingServiceProvider);
+  final result = await showCcDialog<_SpaceSpec>(
+    context: context,
+    presentation: CcDialogPresentation.immediate,
+    builder: (_) => _CreateSpaceDialog(
+      agents: agents,
+      repos: repos,
+      folders: folders,
+      initialFolderId: folderId ?? lastFolderId,
+    ),
+  );
+  if (result == null || result.name.isEmpty) {
+    return;
+  }
+
+  final space = await service.createSpace(
+    workspaceId,
+    result.name,
+    result.agentIds,
+    repoIds: result.repoIds,
+  );
+  // File it before navigating: the navigation may unmount this context, and
+  // a refusal still needs somewhere to be shown.
+  final chosen = folders.isEmpty ? null : result.folderId;
+  if (chosen != null && context.mounted) {
+    await runSpaceFolderAction(
+      context,
+      () => folderActions.move(space.id, chosen),
+    );
+  }
+  // Opened from the global sidebar: surface the new conversation. The URL is
+  // the source of truth, so navigation drives the selection.
+  if (context.mounted) {
+    GoRouter.of(context).go(spaceRoute(workspaceId, space.id));
+  }
+  // Without folders the dialog offered no choice, so there is nothing to
+  // remember.
+  if (folders.isEmpty) {
+    return;
+  }
+  if (chosen != lastFolderId) {
+    await folderActions.rememberLast(chosen);
   }
 }

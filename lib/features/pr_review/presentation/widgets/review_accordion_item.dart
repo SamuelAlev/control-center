@@ -10,6 +10,7 @@ import 'package:control_center/features/pr_review/presentation/utils/review_find
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/anchored_code_block.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_attachment.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/review_finding_confirmers.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_controls.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_header.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_status_action.dart';
@@ -199,7 +200,13 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
     // space's standing conversation, joined by this metadata key).
     final discussion = asyncMessages.maybeWhen(
       data: (msgs) =>
-          msgs.where((m) => m.metadata?['reviewNodeId'] == msg.id).toList(),
+          // A system note here only restates what the finding already
+          // shows (who confirmed it, who closed it), so it is not discussion.
+          msgs
+              .where(
+                (m) => m.metadata?['reviewNodeId'] == msg.id && !m.isSystem,
+              )
+              .toList(),
       orElse: () => const <Message>[],
     );
 
@@ -291,14 +298,7 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
             const SizedBox(height: AppSpacing.md),
             _SectionLabel(text: AppLocalizations.of(context).confirmedBy),
             const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final id in payload.confirmedBy)
-                  CcBadge(label: '@$id', variant: CcBadgeVariant.brand),
-              ],
-            ),
+            ReviewFindingConfirmers(agentIds: payload.confirmedBy),
           ],
           if (discussion.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.md),

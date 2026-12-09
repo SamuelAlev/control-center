@@ -136,61 +136,82 @@ class CrossWorkspaceQueries {
   ///
   /// First emission waits for every workspace. Workspace set is subscribe-time
   /// only. Does not close opened files (live drift watches). Optional [sort]
-  /// after concat.
+  /// after concat. Cancelling stops every per-workspace watch, including a
+  /// cancel that lands while the workspace list is still being read.
   Stream<List<T>> mergeStreams<T>(
     Stream<List<T>> Function(WorkspaceDatabase db) watch, {
     int Function(T a, T b)? sort,
     int? limit,
-  }) async* {
-    final ids = await _manager.liveWorkspaceIds();
-    if (ids.isEmpty) {
-      yield const [];
-      return;
-    }
-    final latest = <String, List<T>>{};
-    // Closed when the yielded stream is cancelled (`onCancel` below);
-    // close_sinks cannot see that async* lifecycle.
-    // ignore: close_sinks
-    final controller = StreamController<List<T>>();
+  }) {
     final subs = <StreamSubscription<List<T>>>[];
+    var cancelled = false;
+    late final StreamController<List<T>> controller;
 
-    void emitIfReady() {
-      if (latest.length < ids.length || controller.isClosed) {
+    Future<void> start() async {
+      final ids = await _manager.liveWorkspaceIds();
+      // A cancel during the read above opens no watch.
+      if (cancelled) {
         return;
       }
-      final merged = [for (final id in ids) ...?latest[id]];
-      if (sort != null) {
-        merged.sort(sort);
+      if (ids.isEmpty) {
+        controller.add(const []);
+        unawaited(controller.close());
+        return;
       }
-      controller.add(
-        limit != null && merged.length > limit
-            ? merged.sublist(0, limit)
-            : merged,
-      );
+      final latest = <String, List<T>>{};
+
+      void emitIfReady() {
+        if (latest.length < ids.length || controller.isClosed) {
+          return;
+        }
+        final merged = [for (final id in ids) ...?latest[id]];
+        if (sort != null) {
+          merged.sort(sort);
+        }
+        controller.add(
+          limit != null && merged.length > limit
+              ? merged.sublist(0, limit)
+              : merged,
+        );
+      }
+
+      for (final id in ids) {
+        subs.add(
+          watch(_manager.of(id)).listen(
+            (rows) {
+              latest[id] = rows;
+              emitIfReady();
+            },
+            onError: (Object e) {
+              // A failing workspace contributes an empty list rather than
+              // killing the merged stream for every other workspace.
+              latest[id] ??= const [];
+              emitIfReady();
+            },
+          ),
+        );
+      }
     }
 
-    for (final id in ids) {
-      subs.add(
-        watch(_manager.of(id)).listen(
-          (rows) {
-            latest[id] = rows;
-            emitIfReady();
-          },
-          onError: (Object e) {
-            // A failing workspace contributes an empty list rather than killing
-            // the merged stream for every other workspace.
-            latest[id] ??= const [];
-            emitIfReady();
-          },
-        ),
-      );
-    }
-    controller.onCancel = () async {
-      for (final sub in subs) {
-        await sub.cancel();
-      }
-    };
-    yield* controller.stream;
+    controller = StreamController<List<T>>(
+      onListen: () async {
+        try {
+          await start();
+        } on Object catch (e, st) {
+          if (!cancelled && !controller.isClosed) {
+            controller.addError(e, st);
+            unawaited(controller.close());
+          }
+        }
+      },
+      onCancel: () async {
+        cancelled = true;
+        for (final sub in subs) {
+          await sub.cancel();
+        }
+      },
+    );
+    return controller.stream;
   }
 
   /// Runs [body] over [ids] with at most [_maxConcurrentReads] in flight,

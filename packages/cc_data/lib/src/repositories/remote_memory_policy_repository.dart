@@ -56,7 +56,7 @@ class RemoteMemoryPolicyRepository {
 
   List<MemoryPolicyDto> _policies(Map<String, dynamic> data) =>
       ((data['policies'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((p) => MemoryPolicyDto.fromJson(p.cast<String, dynamic>()))
           .toList();
 }

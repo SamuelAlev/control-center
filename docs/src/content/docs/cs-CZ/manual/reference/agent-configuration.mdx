@@ -2,7 +2,7 @@
 title: Konfigurace agentů
 description: Každé pole entity agenta a enumy, které používá.
 slug: cs-CZ/prirucka/referencni-prirucka/konfigurace-agentu
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Tahle stránka vypisuje všechna pole entity agenta a enumy a příznaky, se kterými pracuje. Jak agenta v aplikaci krok za krokem založit nebo upravit, popisuje [Vytvořte a nakonfigurujte agenta](/cs-CZ/prirucka/navody/vytvoreni-agenta/).
@@ -32,7 +32,6 @@ Tahle stránka vypisuje všechna pole entity agenta a enumy a příznaky, se kte
 | `visibility`            | `AgentVisibility`      | Ne      | Výchozí `workspace`                                                                                                                                                        |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Ne      | Stav správy (výchozí `active`). Zapisuje ho tvrdé zastavení rozpočtu a zobrazuje se v organizačním schématu i na soupisce přítomnosti. Odeslání od agenta ve stavu `paused` práci pořád bere |
 | `budgetPolicyId`        | `String?`              | Ne      | Id sdílené politiky rozpočtu; při null platí přímo `monthlyBudgetMicros`                                                                                                    |
-| `runtimeProfileId`      | `String?`              | Ne      | Id vlastního profilu běhu                                                                                                                                                  |
 | `createdAt`             | `DateTime`             | Ano     | Časové razítko vytvoření                                                                                                                                                   |
 
 `name` i `title` musí být neprázdné (kontrola v konstruktoru). Výchozí

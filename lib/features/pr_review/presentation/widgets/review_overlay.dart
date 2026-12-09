@@ -52,6 +52,9 @@ class ReviewOverlayButton extends ConsumerStatefulWidget {
 }
 
 class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
+  /// An emoji `:shortcode:` the comment field replaces as it is typed.
+  static final _shortcode = RegExp(r':([a-zA-Z0-9_+-]+):');
+
   final OverlayPortalController _popupCtrl = OverlayPortalController();
   late TextEditingController _commentCtrl;
   final FocusNode _commentFocus = FocusNode();
@@ -127,8 +130,7 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
 
   void _autoReplaceShortcodes() {
     final text = _commentCtrl.text;
-    final pattern = RegExp(r':([a-zA-Z0-9_+-]+):');
-    final match = pattern.firstMatch(text);
+    final match = _shortcode.firstMatch(text);
     if (match == null) {
       return;
     }
@@ -381,6 +383,9 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
       );
       return;
     }
+    // Resolved before the picker opens: the overlay can be gone by the time
+    // it returns, and a disposed state has no ref to read.
+    final reviewRepo = _repo;
     final files = await openFiles(
       acceptedTypeGroups: [
         XTypeGroup(
@@ -395,15 +400,17 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
         final base64 = base64Encode(bytes);
         final uniqueId = DateTime.now().millisecondsSinceEpoch;
         final path = '.github/pr-assets/${uniqueId}_${file.name}';
-        final repo = _repo;
-        if (repo == null) {
+        if (reviewRepo == null || !mounted) {
           return;
         }
-        final url = await repo.uploadContent(
+        final url = await reviewRepo.uploadContent(
           path,
           base64,
           'Upload image for PR review',
         );
+        if (!mounted) {
+          return;
+        }
         _insertAtCursor('![${file.name}]($url)\n');
       } on Exception catch (e) {
         if (!mounted) {
@@ -702,7 +709,7 @@ class _PendingCommentsSummary extends StatelessWidget {
         borderRadius: AppRadii.brMd,
         border: Border.all(color: tokens.borderSecondary),
       ),
-      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

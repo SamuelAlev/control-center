@@ -144,6 +144,13 @@ class BashTool extends HarnessTool implements BackgroundCommandTool {
     if (missingDescription != null) {
       return missingDescription;
     }
+    final wrongType = wrongArgumentType(args, const {
+      'timeout': ArgShape.number,
+      'cwd': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     final background = args['run_in_background'] == true;
     // Clamp the model-supplied timeout to a sane range (1s–1h) so a runaway or
     // absurd value can't wedge the run.
@@ -269,6 +276,14 @@ class BashTool extends HarnessTool implements BackgroundCommandTool {
         return HarnessToolResult.error('$refusal Nothing was started.');
       }
       notify = BackgroundNotify(pattern as String);
+    }
+    final wrongSeconds = wrongArgumentType(args, const {
+      'timeout_seconds': ArgShape.number,
+    });
+    if (wrongSeconds != null) {
+      return HarnessToolResult.error(
+        'Missing or invalid argument: $wrongSeconds',
+      );
     }
     final seconds =
         ((args['timeout_seconds'] as num?)?.toInt() ??

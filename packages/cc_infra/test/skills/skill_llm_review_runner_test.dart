@@ -224,6 +224,7 @@ class _FakeFactory extends HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) => _PromptCapture(provider, this);
 }
 

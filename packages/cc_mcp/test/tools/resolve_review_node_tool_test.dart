@@ -19,6 +19,7 @@ class _RecordingStatus implements ReviewFindingStatusPort {
   String? nodeMessageId;
   ReviewNodeStatus? status;
   String? actorLabel;
+  bool? automated;
   String? reason;
   Object? throwThis;
 
@@ -29,8 +30,10 @@ class _RecordingStatus implements ReviewFindingStatusPort {
     required String nodeMessageId,
     required ReviewNodeStatus status,
     required String actorLabel,
+    required bool automated,
     String? reason,
   }) async {
+    this.automated = automated;
     if (throwThis != null) {
       throw throwThis!;
     }

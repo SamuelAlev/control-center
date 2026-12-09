@@ -181,10 +181,15 @@ class _FakeMessaging implements MessagingRepository {
     Uint8List embedding,
   ) async {}
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) async => [];
+    List<String> ids,
+  ) async => const [];
   @override
   Stream<List<Space>> watchSpacesByWorkspace(String workspaceId) =>
       const Stream.empty();

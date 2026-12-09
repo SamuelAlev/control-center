@@ -129,7 +129,7 @@ class _InboxViewState extends ConsumerState<_InboxView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
             child: Row(
               children: [
                 Expanded(
@@ -224,7 +224,7 @@ class _InboxViewState extends ConsumerState<_InboxView> {
     final author = comment.user?.login ?? 'unknown';
     final avatarUrl = comment.user?.avatarUrl;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -281,7 +281,7 @@ class _InboxViewState extends ConsumerState<_InboxView> {
     final author = comment.user?.login ?? 'unknown';
     final avatarUrl = comment.user?.avatarUrl;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -352,7 +352,7 @@ class _InboxViewState extends ConsumerState<_InboxView> {
     final last = t.entries.last;
     final onJumpTo = widget.onJumpTo;
     final row = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

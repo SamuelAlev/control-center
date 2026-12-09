@@ -1,4 +1,5 @@
 import 'package:cc_data/src/repositories/document_wire_codec.dart';
+import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
@@ -80,7 +81,7 @@ class RpcDocumentRepository implements DocumentClientRepository {
       if (includeBlocks) 'include_blocks': true,
     });
     return ((data['documents'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => documentSummaryFromWire(m.cast<String, dynamic>()))
         .toList();
   }
@@ -181,7 +182,7 @@ class RpcDocumentRepository implements DocumentClientRepository {
       'document_id': documentId,
     });
     return ((data['revisions'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => documentRevisionFromWire(m.cast<String, dynamic>()))
         .toList();
   }
@@ -255,10 +256,14 @@ class RpcDocumentRepository implements DocumentClientRepository {
         if (includeBlocks) 'include_blocks': true,
       })
       .map(
-        (data) => ((data['documents'] as List?) ?? const [])
-            .whereType<Map>()
-            .map((m) => documentSummaryFromWire(m.cast<String, dynamic>()))
-            .toList(),
+        (data) => decodeRows(
+          [
+            for (final m in (data['documents'] as List?) ?? const [])
+              if (m is Map) m.cast<String, dynamic>(),
+          ],
+          documentSummaryFromWire,
+          what: 'document',
+        ),
       );
 
   /// Subscribes to one document + capabilities + prefs + visible children.

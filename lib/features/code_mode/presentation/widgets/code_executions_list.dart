@@ -98,7 +98,7 @@ class _Toolbar extends StatelessWidget {
           child: CcMultiSelect<CodeExecutionStatus>(
             semanticLabel: l10n.codeExecutionsStatusFilter,
             hintText: l10n.codeExecutionsAllOutcomes,
-            countLabel: l10n.codeExecutionsOutcomeCount,
+            countLabel: (count, _) => l10n.codeExecutionsOutcomeCount(count),
             values: filter.statuses,
             options: [
               for (final s in kRecordedCodeExecutionStatuses)

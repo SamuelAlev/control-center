@@ -83,24 +83,27 @@ final prWorktreeSearchProvider = FutureProvider.autoDispose
               'query': query,
               'options': options,
             });
-        return ((data['hits'] as List?) ?? const []).whereType<Map>().map((h) {
-          final m = h.cast<String, dynamic>();
-          final lines = ((m['matches'] as List?) ?? const [])
-              .whereType<Map>()
-              .map((e) {
-                final le = e.cast<String, dynamic>();
-                return (
-                  line: (le['line'] as num?)?.toInt() ?? 0,
-                  text: le['text'] as String? ?? '',
-                );
-              })
-              .toList();
-          return (
-            repoId: m['repoId'] as String? ?? '',
-            relativePath: m['relativePath'] as String? ?? '',
-            lines: lines,
-          );
-        }).toList();
+        return ((data['hits'] as List?) ?? const [])
+            .whereType<Map<Object?, Object?>>()
+            .map((h) {
+              final m = h.cast<String, dynamic>();
+              final lines = ((m['matches'] as List?) ?? const [])
+                  .whereType<Map<Object?, Object?>>()
+                  .map((e) {
+                    final le = e.cast<String, dynamic>();
+                    return (
+                      line: (le['line'] as num?)?.toInt() ?? 0,
+                      text: le['text'] as String? ?? '',
+                    );
+                  })
+                  .toList();
+              return (
+                repoId: m['repoId'] as String? ?? '',
+                relativePath: m['relativePath'] as String? ?? '',
+                lines: lines,
+              );
+            })
+            .toList();
       } on RemoteRpcException catch (e) {
         if (e.code == RpcErrorCodes.opUnknown) {
           return const [];

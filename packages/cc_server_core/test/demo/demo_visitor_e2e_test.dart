@@ -126,28 +126,28 @@ void main() {
       ];
       expect(spaceNames, contains('eval-review'));
 
-      // Folder membership comes from the visitor's own synced preference,
-      // and every filed id must belong to a visible space in this workspace.
-      final ownPrefs = await client
-          .subscribe('prefs.watchOwn', const {})
+      // Folders are workspace objects the visitor owns, and every filed id
+      // must belong to a visible space in this workspace.
+      final ownFolders = await client
+          .subscribe('messaging.watchSpaceFolders', const {})
           .first
           .timeout(const Duration(seconds: 20));
-      final folderJson =
-          (ownPrefs['prefs'] as Map)['space_folders.$workspaceId'] as String;
-      final folders = (jsonDecode(folderJson) as List)
+      final folders = (ownFolders['folders'] as List)
           .cast<Map<String, dynamic>>();
       expect(folders.map((f) => f['name']), ['Evaluation', 'Planning']);
       final idsByName = {
-        for (final s in (spaces['spaces'] as List).cast<Map>())
+        for (final s
+            in (spaces['spaces'] as List).cast<Map<Object?, Object?>>())
           s['name']: s['id'],
       };
-      expect(folders[0]['spaceIds'], [
+      expect(folders[0]['space_ids'], unorderedEquals([
         idsByName['eval-review'],
         idsByName['eval-progress'],
-      ]);
-      expect(folders[1]['spaceIds'], [idsByName['eval-reports']]);
+      ]));
+      expect(folders[1]['space_ids'], [idsByName['eval-reports']]);
+      expect(folders.map((f) => f['can_delete']), everyElement(isTrue));
       expect(
-        {for (final folder in folders) ...folder['spaceIds'] as List},
+        {for (final folder in folders) ...folder['space_ids'] as List},
         isNot(contains(idsByName['general'])),
         reason: 'general remains unfiled in the visitor sidebar',
       );
@@ -165,9 +165,9 @@ void main() {
       var ready = false;
       for (var attempt = 0; attempt < 40; attempt++) {
         final current = await client.call('messaging.listSpaces', const {});
-        final visitorSpace = (current['spaces'] as List).cast<Map>().firstWhere(
-          (space) => space['id'] == newSpaceId,
-        );
+        final visitorSpace = (current['spaces'] as List)
+            .cast<Map<Object?, Object?>>()
+            .firstWhere((space) => space['id'] == newSpaceId);
         if (visitorSpace['provisioning_status'] == 'ready') {
           ready = true;
           break;
@@ -224,11 +224,12 @@ void main() {
         'conversation_id': releaseGate['id'],
       });
       final waitingTurn = (gateMessages['messages'] as List)
-          .cast<Map>()
+          .cast<Map<Object?, Object?>>()
           .singleWhere((message) => message['id'] == approvalRunId);
       expect(waitingTurn['sender_id'], 'demo-agent-reviewer');
       final waitingSegments =
-          ((waitingTurn['metadata'] as Map)['segments'] as List).cast<Map>();
+          ((waitingTurn['metadata'] as Map)['segments'] as List)
+              .cast<Map<Object?, Object?>>();
       expect(
         (waitingSegments
                 .where((segment) => segment['type'] == 'tool')
@@ -255,7 +256,7 @@ void main() {
         'run_id': approvalRunId,
       });
       expect(
-        (replay['segments'] as List).cast<Map>().where(
+        (replay['segments'] as List).cast<Map<Object?, Object?>>().where(
           (segment) => segment['type'] == 'tool',
         ),
         hasLength(1),
@@ -301,7 +302,7 @@ void main() {
           .first
           .timeout(const Duration(seconds: 20));
       expect(
-        (threadSummaries['threads'] as List).cast<Map>().any(
+        (threadSummaries['threads'] as List).cast<Map<Object?, Object?>>().any(
           (summary) =>
               summary['thread_id'] == thread['id'] &&
               summary['anchor_message_id'] == thread['anchor_message_id'] &&
@@ -315,9 +316,9 @@ void main() {
         'space_id': idsByName['eval-progress'],
       });
       expect(
-        (progressConversations['conversations'] as List).cast<Map>().map(
-          (c) => c['title'],
-        ),
+        (progressConversations['conversations'] as List)
+            .cast<Map<Object?, Object?>>()
+            .map((c) => c['title']),
         contains('Retriever #88 · Hybrid recall'),
       );
 
@@ -913,7 +914,7 @@ void main() {
       final spaces =
           (await client.call('messaging.listSpaces', const {}))['spaces']
               as List;
-      final reviewSpace = spaces.cast<Map>().singleWhere(
+      final reviewSpace = spaces.cast<Map<Object?, Object?>>().singleWhere(
         (space) => space['name'] == 'eval-review',
       );
       final conversations =
@@ -921,23 +922,26 @@ void main() {
                 'space_id': reviewSpace['id'],
               }))['conversations']
               as List;
-      final walkthrough = conversations.cast<Map>().singleWhere(
-        (conversation) =>
-            conversation['title'] == 'HX-124 · Shared run-group walkthrough',
-      );
+      final walkthrough = conversations
+          .cast<Map<Object?, Object?>>()
+          .singleWhere(
+            (conversation) =>
+                conversation['title'] ==
+                'HX-124 · Shared run-group walkthrough',
+          );
       await client.call('dispatch.sendAndDispatch', {
         'space_id': reviewSpace['id'],
         'conversation_id': walkthrough['id'],
         'content': '@Ravi shared run-group walkthrough',
       });
 
-      List<Map> messages = const [];
+      List<Map<Object?, Object?>> messages = const [];
       for (var attempt = 0; attempt < 120; attempt++) {
         final response = await client.call('messaging.getMessages', {
           'space_id': reviewSpace['id'],
           'conversation_id': walkthrough['id'],
         });
-        messages = (response['messages'] as List).cast<Map>();
+        messages = (response['messages'] as List).cast<Map<Object?, Object?>>();
         if (messages.any(
               (message) =>
                   message['sender_id'] == 'demo-agent-triage' &&
@@ -967,7 +971,7 @@ void main() {
       expect(juno['conversation_id'], walkthrough['id']);
       expect(ravi['conversation_id'], walkthrough['id']);
       final segments = ((juno['metadata'] as Map)['segments'] as List)
-          .cast<Map>();
+          .cast<Map<Object?, Object?>>();
       expect(
         segments
             .where((segment) => segment['type'] == 'tool')
@@ -989,7 +993,7 @@ void main() {
         'run_id': juno['id'],
       });
       expect(
-        (transcript['segments'] as List).cast<Map>().where(
+        (transcript['segments'] as List).cast<Map<Object?, Object?>>().where(
           (segment) => segment['type'] == 'tool',
         ),
         hasLength(3),
@@ -1026,37 +1030,33 @@ void main() {
       addTearDown(client.close);
       await client.initialize();
       client.activeWorkspaceId = second['workspace_id'] as String;
-      final ownPrefs = await client
-          .subscribe('prefs.watchOwn', const {})
+      final ownFolders = await client
+          .subscribe('messaging.watchSpaceFolders', const {})
           .first
           .timeout(const Duration(seconds: 20));
-      final prefs = (ownPrefs['prefs'] as Map).cast<String, String>();
+      final folders = (ownFolders['folders'] as List)
+          .cast<Map<String, dynamic>>();
+      expect(folders, hasLength(2));
       expect(
-        prefs.containsKey('space_folders.${second['workspace_id']}'),
-        isTrue,
+        folders.map((folder) => folder['workspace_id']),
+        everyElement(second['workspace_id']),
+        reason: 'another visitor’s folders are not a global fixture',
       );
-      expect(
-        prefs.containsKey('space_folders.${first['workspace_id']}'),
-        isFalse,
-        reason: 'another visitor’s personal layout is not a global fixture',
-      );
-      final folders =
-          (jsonDecode(prefs['space_folders.${second['workspace_id']}']!)
-                  as List)
-              .cast<Map<String, dynamic>>();
       final ownSpaces = await client.call('messaging.listSpaces', const {});
       final ownSpaceIds = {
-        for (final space in (ownSpaces['spaces'] as List).cast<Map>())
+        for (final space
+            in (ownSpaces['spaces'] as List).cast<Map<Object?, Object?>>())
           space['id'],
       };
       expect({
-        for (final folder in folders) ...folder['spaceIds'] as List,
+        for (final folder in folders) ...folder['space_ids'] as List,
       }, everyElement(isIn(ownSpaceIds)));
       final ownApproval = await client
           .subscribe('confirmation.watchPending', const {})
           .first
           .timeout(const Duration(seconds: 20));
-      final pending = (ownApproval['pending'] as List).cast<Map>();
+      final pending = (ownApproval['pending'] as List)
+          .cast<Map<Object?, Object?>>();
       expect(
         pending.map((request) => request['workspace_id']),
         everyElement(second['workspace_id']),

@@ -2,7 +2,7 @@
 title: Arbeitsbereiche und Isolation
 description: Warum ein Arbeitsbereich eine harte Mandantengrenze ist, wie die Aufteilung der Datenbanken diese Grenze strukturell macht und was sie absichtlich überschreitet.
 slug: de-DE/handbuch/konzepte/arbeitsbereiche
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Was ist ein Arbeitsbereich?
@@ -106,7 +106,7 @@ Weil ein Arbeitsbereich eine Datei ist, ist das Weitergeben eine Dateioperation 
 - `server.backupNow` schreibt die ganze Installation in ein Verzeichnis mit Zeitstempel, das das laufende Datenverzeichnis spiegelt — `manifest.json`, `global.db` und eine `<workspaceId>/workspace.db` je Arbeitsbereich —, sodass Wiederherstellen Zurückkopieren ist.
 - `server.listBackups` liest dieses Verzeichnis zurück, neueste zuerst, mit Größe und Arbeitsbereichsliste jedes Snapshots. Ein Snapshot, dessen Manifest fehlt oder Dateien nennt, die nicht da sind, wird trotzdem gemeldet und als unvollständig gekennzeichnet — ihn zu verstecken ist der Weg, auf dem ein Betreiber glaubt, eine Sicherung zu haben, die er nicht hat.
 
-Die Sicherungsoperationen liegen unter **Einstellungen → Server → Sicherung und Wiederherstellung**:
+Die Sicherungsoperationen liegen unter **Einstellungen → Server → Wartung**, unter **Sicherung und Wiederherstellung**:
 **Jetzt sichern** nimmt einen Snapshot der Installation, die Liste zeigt, welche Snapshots
 vollständig sind, und lässt den Eigentümer der Installation einen nach Bestätigung löschen, und jeder
 Arbeitsbereich bietet Export und Import. Die eingebaute Pipeline **Workspace backup**

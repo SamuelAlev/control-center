@@ -190,7 +190,10 @@ class _GatedTool extends McpTool {
   String get description => 'A tool that asks first';
 
   @override
-  Map<String, dynamic> get inputSchema => {'type': 'object', 'properties': {}};
+  Map<String, dynamic> get inputSchema => {
+    'type': 'object',
+    'properties': <String, Object?>{},
+  };
 
   @override
   bool get requiresApproval => true;

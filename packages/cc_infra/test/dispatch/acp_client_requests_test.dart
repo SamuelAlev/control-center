@@ -66,7 +66,9 @@ void main() {
   test('a response to an id we never sent is ignored', () async {
     final c = client();
     final init = c.initialize();
-    c.feedLine(jsonEncode({'jsonrpc': '2.0', 'id': 999, 'result': {}}));
+    c.feedLine(
+      jsonEncode({'jsonrpc': '2.0', 'id': 999, 'result': <String, Object?>{}}),
+    );
     var done = false;
     unawaited(init.then((_) => done = true, onError: (_) => done = true));
     await Future<void>.delayed(Duration.zero);

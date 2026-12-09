@@ -2,7 +2,7 @@
 title: 路由图
 description: Control Center 注册的每一条路由，及其界面与查询参数。
 slug: zh-CN/手册/参考/路由图
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## 应用外壳
@@ -81,8 +81,8 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/you/commits`       | 你发起的工作所产生提交的署名，以及你的提交签名密钥                         |
 | `/settings/you/desktop`       | 仅桌面应用：托盘图标、关闭窗口和登录时打开                                 |
 | `/settings/you/devices`       | 已配对的手机与远程控制                                                     |
-| `/settings/you/newsfeed`      | 信息流管理：订阅源、刷新、阅读状态                                         |
-| `/settings/you/links`         | Control Center 外部链接的打开位置                                          |
+| `/settings/you/general`       | 两个分区各有标题。`?section=newsfeed`：订阅源、文章打开方式、内容拦截。`?section=links`：Control Center 外部链接的打开位置 |
+| `/settings/you/labs`          | 尚未完成前可先试用的功能。版本没有时为空 |
 
 ### 工作区
 
@@ -116,13 +116,15 @@ sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
 | `/settings/server/voice`       | 语音与会议模型（ASR、说话人分离）                                                     |
 | `/settings/server/rigs`        | 机台：此主机能启动什么、基础镜像、自定义镜像、运行中的机器                             |
 | `/settings/server/sandbox`     | 沙盒执行授权：智能体可从你仓库的工作副本中运行的程序 |
-| `/settings/server/diagnostics` | 诊断与隐私：沙盒、嵌入、日志记录、崩溃报告 |
 | `/settings/server/people`      | 服务器上的成员，以及每个地址是否已确认（仅服务器所有者） |
 | `/settings/server/audit`       | 审计日志：服务器的，以及你管理的各工作区的 |
-| `/settings/server/backup`      | 备份与恢复：安装快照、按工作区导出、导入与删除                                        |
-| `/settings/server/about`       | 关于与更新                                                                            |
+| `/settings/server/maintenance` | 三个分区各有标题。`?section=diagnostics`：沙箱、嵌入、日志、崩溃报告。`?section=backup`：安装快照、按工作区导出、导入与删除。`?section=about`：版本构建及其更新 |
 
-`lib/features/settings/settings_nav.dart` 中的 `kSettingsNav` 是这份列表的唯一事实来源。`settings_nav_test.dart` 固定了唯一的 id、唯一的路由、展平后的 J/K 顺序以及这三个作用域。它不会遍历每一个已注册的 `GoRoute`。
+当页面包含多个分区时，会以 `?section=<id>` 打开其中一个；未带此参数则打开页面顶部。命令面板会按各分区自身的名称列出它们，因此搜索 **备份与恢复** 或 **新闻流** 仍能找到对应位置。
+
+设置侧边栏顶部的搜索框（按 `/` 键）可以按页面名称、按其中某个分区名称，或按页面上的某张卡片或某一行来查找页面：输入语音模型的名称，会列出 **语音与会议模型**。
+
+`kSettingsNav` 位于 `lib/features/settings/settings_nav.dart`，是这份列表的唯一事实来源，包括每个页面的分区。`settings_nav_test.dart` 固定了唯一的 id、唯一的路由、展平后的 J/K 顺序、这三个作用域以及分区链接。它不会遍历每一个已注册的 `GoRoute`。
 
 ## 路由配置
 

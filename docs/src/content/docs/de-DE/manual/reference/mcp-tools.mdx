@@ -2,7 +2,7 @@
 title: MCP-Tools
 description: Vollständiger Katalog der MCP-Tools, die cc_server registriert, nach Familie.
 slug: de-DE/handbuch/referenz/mcp-tools
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` betreibt eine MCP-Registrierung (JSON-RPC 2.0) und stellt sie auf dem Hauptport des Servers (Standard `9030`) unter `POST /mcp` und `GET /sse` bereit, Protokollversion `2024-11-05`. Jeder Client erreicht dieselbe Registrierung: der Desktop, der Web-Build, externe MCP-Clients und die eingebaute Agentenlaufzeit. Externe MCP-Server werden in eigenen Schichten in dieselbe Registrierung eingebunden: eine pro Arbeitsbereich für die Server, die dessen Admins einrichten, und eine für die eigenen Server jedes Mitglieds darin. Dieser Endpunkt listet, ruft und durchsucht sie nur für einen Agentenlauf: die Server des eigenen Arbeitsbereichs sowie die eigenen Server des Mitglieds, das den Lauf gestartet hat. MCP-Token und gekoppelte Geräte sehen sie nie (siehe [MCP-Server, die Agenten nutzen](/de-DE/handbuch/anleitungen/mcp-server/#mcp-server-die-agenten-nutzen)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Kennzahl                                                                              | Anzahl |
 | ------------------------------------------------------------------------------------- | ------ |
-| Tools, die `cc_server` registriert                                                    | 116    |
-| Aus `packages/cc_mcp`                                                                 | 114    |
+| Tools, die `cc_server` registriert                                                    | 118    |
+| Aus `packages/cc_mcp`                                                                 | 116    |
 | Aus `packages/cc_mcp_client` (Tool-Suche)                                             | 2      |
 | In der Basisregistrierung registriert (`server_mcp_registry.dart`)                   | 64     |
-| Nach dem Start registriert, sobald ihre Dienste hochkommen (`cc_server_runtime.dart`) | 52     |
+| Nach dem Start registriert, sobald ihre Dienste hochkommen (`cc_server_runtime.dart`) | 54     |
 | Von den 64 der Basisregistrierung nur bei einem Code-Graph-Repository                | 5      |
 | Von den 64 der Basisregistrierung, abhängig vom Code-Modus-Runner (`repl`) | 1 |
 
-Die fünf Code-Graph-Tools werden nur registriert, wenn der Host ein Code-Graph-Repository an `buildServerMcpRegistry` übergibt, und `repl` nur, wenn er den Code-Modus-Runner übergibt. `cc_server` übergibt immer beides (ohne Runner startet er nicht), deshalb sind im ausgelieferten Binary alle 111 registriert; der öffentliche Demo-Server registriert kein `repl`.
+Die fünf Code-Graph-Tools werden nur registriert, wenn der Host ein Code-Graph-Repository an `buildServerMcpRegistry` übergibt, und `repl` nur, wenn er den Code-Modus-Runner übergibt. `cc_server` übergibt immer beides (ohne Runner startet er nicht), deshalb sind im ausgelieferten Binary alle 118 registriert; der öffentliche Demo-Server registriert kein `repl`.
 
 Die volle Registrierung wird in `tools/list` ohne Suchfilter angeboten, abgesehen von einem Agentenlauf, der Skripte ausführen kann (unten). Ticketbearbeitungen sind typisierte Tools.
 
@@ -143,6 +143,17 @@ Jedes Installieren und Aktualisieren läuft durch ein fail-closed Scan-Tor, bevo
 | `update_space_notes` | Ersetzt das gemeinsame Übergabedokument eines Bereichs                      |
 | `todo_write`         | Ersetzt die Aufgabenliste dieser Unterhaltung in einem Aufruf (übergib die volle Liste) |
 
+### Ordner der Seitenleiste
+
+Ordner gruppieren Bereiche in der Seitenleiste. Beide Werkzeuge handeln für die Person, die den Lauf gestartet hat, und lehnen einen Lauf ab, der für keine einzelne Person handelt. Jede Änderung erscheint in der App dieser Person, sobald sie vorgenommen wird.
+
+| Werkzeug | Beschreibung |
+|---|---|
+| `list_space_folders` | Listet die Ordner der Person mit den darin liegenden Bereichen, die Bereiche ohne Ordner sowie die eigene Sortierung, Anheftungen und Reihenfolge der Person auf |
+| `organize_space_folders` | Wendet Ordneränderungen der Reihe nach an (anlegen, umbenennen und Symbol oder Farbe ändern, löschen, einen Bereich ablegen) und legt die eigene Sortierung der Person, ihre angehefteten Ordner und deren Reihenfolge fest |
+
+`organize_space_folders` bricht bei der ersten abgelehnten Operation ab und meldet, welche angewendet wurden. Ein Ordner, den es anlegt, ist für die Person privat. Es teilt nie einen Ordner und löscht nie einen Bereich, und es lehnt eine Verschiebung ab, die ändert, wer einen Bereich lesen kann: Einen privaten Bereich in einen Ordner zu legen oder ihn aus einem geteilten Ordner zu nehmen, ist eine Entscheidung der Person in der App.
+
 ## Review-Tools
 
 | Tool                       | Beschreibung                                                                                           |
@@ -199,8 +210,6 @@ Jedes Installieren und Aktualisieren läuft durch ein fail-closed Scan-Tor, bevo
 | `save_work_product_revision` | Speichert eine neue Revision; übergib `base_revision_id`, damit eine gleichzeitige Bearbeitung abgelehnt wird |
 | `list_work_products`         | Listet Arbeitsergebnisse, optional auf ein Ticket gefiltert                                           |
 | `get_work_product`           | Liest ein Arbeitsergebnis mit seiner Revisionshistorie                                                |
-| `create_runtime_profile`     | Definiert ein wiederverwendbares Laufzeitprofil (Protokollfamilie, CLI-Befehl, feste Startargumente)  |
-| `list_runtime_profiles`      | Listet die Laufzeitprofile des Arbeitsbereichs                                                        |
 
 ## Code-Graph-Tools
 
@@ -318,7 +327,7 @@ Auf einer Zulassungsliste zu stehen macht ein Tool nicht aufrufbar, und das gilt
 
 Ein Tool kann `requiresApproval` deklarieren. Der Dispatcher baut dann ein `ApprovalPayload` und legt es über den `ConfirmationPort` vor, bevor das Tool läuft; `cc_server` verdrahtet diesen Port, das Tor ist also scharf.
 
-Registrierte Tools, die es deklarieren: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Registrierte Tools, die es deklarieren: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Unabhängig davon sperren die einheitlichen Aktions-Schutzregeln jedes Tool, das eine nicht leere Menge `ActionClass` deklariert. Eine `prompt`-Entscheidung ohne verbundene zuständige Person wird abgelehnt. Siehe [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/).
 

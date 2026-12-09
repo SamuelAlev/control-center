@@ -724,7 +724,7 @@ void main() {
       expect(
         prCountsTowardNeedsMyReview({
           'is_draft': false,
-          'requested_reviewers': const [],
+          'requested_reviewers': const <Object?>[],
         }, 'octocat'),
         isFalse,
       );

@@ -26,11 +26,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// overlay on top of the profile; it never changes the username.
 class AccountProfileSettingsScreen extends ConsumerWidget {
   /// Creates an [AccountProfileSettingsScreen].
-  const AccountProfileSettingsScreen({super.key, this.openAtAccounts = false});
+  const AccountProfileSettingsScreen({super.key, this.openAt});
 
-  /// Whether the page opens at the connected accounts instead of the
-  /// profile, for a link that is about one of them.
-  final bool openAtAccounts;
+  /// The subject a link asked for (`accounts` for the connected accounts),
+  /// or null for the top of the page.
+  final String? openAt;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,19 +39,26 @@ class AccountProfileSettingsScreen extends ConsumerWidget {
     // an empty card would still cost the page a gap.
     final hasIdentityProvider =
         (ref.watch(currentIdentityProvider).value?.ssoIssuer ?? '').isNotEmpty;
-    return SettingsPage(
+    return SettingsPage.subjects(
       title: l10n.accountProfileTitle,
       subtitle: l10n.accountProfileDescription,
-      sections: [
-        const AccountProfileSection(),
-        if (hasIdentityProvider) const IdentityProviderSection(),
+      openAt: openAt,
+      subjects: [
+        SettingsSubject(
+          sections: [
+            const AccountProfileSection(),
+            if (hasIdentityProvider) const IdentityProviderSection(),
+          ],
+        ),
+        SettingsSubject(
+          id: 'accounts',
+          heading: SettingsPageHeading(
+            title: l10n.linkedAccountsTitle,
+            description: l10n.settingsAccountsDescription,
+          ),
+          slot: SettingsSlot.userAccounts,
+        ),
       ],
-      slot: SettingsSlot.userAccounts,
-      slotHeading: SettingsPageHeading(
-        title: l10n.linkedAccountsTitle,
-        description: l10n.settingsAccountsDescription,
-      ),
-      openAtSlot: openAtAccounts,
     );
   }
 }

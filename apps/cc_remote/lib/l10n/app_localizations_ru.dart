@@ -470,11 +470,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messageHint => 'Сообщение';
 
   @override
-  String removeAttachment(String name) {
-    return 'Удалить $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Не удалось загрузить статьи';
 
   @override

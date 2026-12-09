@@ -115,13 +115,36 @@ class RemoteUiState {
   int get hashCode => Object.hash(status, reason, debugDetail);
 }
 
-/// Thrown when no pairing record is available (the user has not scanned a QR).
-class NotPairedException implements Exception {
-  const NotPairedException();
+/// Builds the connection supervisor for a stored pairing [record]. The two
+/// callbacks persist what the server re-publishes over a live path.
+typedef RemoteSupervisorFactory =
+    ServerConnectionSupervisor Function(
+      PairingRecord record, {
+      required void Function(ConnectionDescriptor descriptor)
+      onDescriptorUpdated,
+      required void Function(String fingerprint) onFingerprintPinned,
+    });
 
-  @override
-  String toString() => 'Not paired';
-}
+/// Opens the browser's local resource facade over [resources].
+typedef RemoteResourceProxyFactory =
+    Future<LocalResourceProxy> Function(RemoteResources Function() resources);
+
+/// The production [RemoteSupervisorFactory]: dials [record]'s descriptor with
+/// its device credential and enforces its TOFU pin once one is set.
+ServerConnectionSupervisor pairedSupervisor(
+  PairingRecord record, {
+  required void Function(ConnectionDescriptor descriptor) onDescriptorUpdated,
+  required void Function(String fingerprint) onFingerprintPinned,
+}) => ServerConnectionSupervisor(
+  descriptor: record.descriptor,
+  deviceId: record.deviceId,
+  psk: record.psk,
+  pinnedFingerprint: record.pinnedFingerprint.isEmpty
+      ? null
+      : record.pinnedFingerprint,
+  onDescriptorUpdated: onDescriptorUpdated,
+  onFingerprintPinned: onFingerprintPinned,
+);
 
 /// SharedPreferences key for the last-used workspace id. Survives a refresh so
 /// the phone reopens in the same workspace; if it no longer exists the session
@@ -137,8 +160,15 @@ const String kActiveWorkspaceIdPref = 'active_workspace_id';
 /// pairing store, VULN-004 confirm gate, initial-connect retry, descriptor/
 /// fingerprint persistence, and active-workspace selection.
 class RemoteSession {
-  /// Creates a [RemoteSession].
-  RemoteSession();
+  /// Creates a [RemoteSession] that dials through [openSupervisor] and serves
+  /// signed resources through [openResourceProxy].
+  RemoteSession({
+    required this._openSupervisor,
+    required this._openResourceProxy,
+  });
+
+  final RemoteSupervisorFactory _openSupervisor;
+  final RemoteResourceProxyFactory _openResourceProxy;
 
   static const int _failureThreshold = 2;
 
@@ -371,7 +401,11 @@ class RemoteSession {
   /// Releases all resources.
   Future<void> dispose() async {
     _disposed = true;
-    _retryWake?.complete();
+    // retry() may already have woken the loop before it resumed.
+    final wake = _retryWake;
+    if (wake != null && !wake.isCompleted) {
+      wake.complete();
+    }
     await _teardownConnection();
     if (!_uiState.isClosed) {
       await _uiState.close();
@@ -414,13 +448,8 @@ class RemoteSession {
             'expired=${record.isExpired})',
       );
 
-      final supervisor = ServerConnectionSupervisor(
-        descriptor: record.descriptor,
-        deviceId: record.deviceId,
-        psk: record.psk,
-        pinnedFingerprint: record.pinnedFingerprint.isEmpty
-            ? null
-            : record.pinnedFingerprint,
+      final supervisor = _openSupervisor(
+        record,
         onDescriptorUpdated: _persistDescriptor,
         onFingerprintPinned: _persistPinnedFingerprint,
       );
@@ -489,21 +518,36 @@ class RemoteSession {
       final client = ResilientRpcClient(supervisor);
       _client = client;
       try {
-        _resourceProxy = await createLocalResourceProxy(() => client.resources);
+        final proxy = await _openResourceProxy(() => client.resources);
+        _resourceProxy = proxy;
         if (_disposed || !_paired) {
           await _teardownConnection();
           return;
         }
-        _setMediaEndpoint(_endpointFor(_resourceProxy!.baseUri));
+        _setMediaEndpoint(_endpointFor(proxy.baseUri));
         await _resolveActiveWorkspace(client);
         client.activeWorkspaceId = _activeWorkspaceId;
         if (!_clientController.isClosed) {
           _clientController.add(client);
         }
         rlog('rpc', 'client ready (workspace=$_activeWorkspaceId)');
-      } catch (_) {
+      } catch (e, s) {
+        // The path is up but no client reached the screens: show the failure
+        // on the connect screen (its Retry re-enters this bind) rather than a
+        // connected app with nothing behind it.
+        rlog('connect', 'bind after connect failed', error: e, stack: s);
         await _teardownConnection();
-        rethrow;
+        if (_disposed || !_paired) {
+          return;
+        }
+        _everConnected = false;
+        _lastError = e;
+        _setState(
+          RemoteUiState.connectionFailed(
+            _failureReason(e),
+            debugDetail: _debugDetail(e),
+          ),
+        );
       }
     } finally {
       _connecting = false;
@@ -675,9 +719,6 @@ class RemoteSession {
   }
 
   RemoteFailureReason _failureReason(Object? error) {
-    if (error is NotPairedException) {
-      return RemoteFailureReason.notPaired;
-    }
     if (error != null) {
       switch (classifyConnectionError(error)) {
         case ConnectionFailureKind.unreachable:

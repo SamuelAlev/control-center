@@ -369,7 +369,7 @@ export const frCa: LandingCopy = {
     resources: "Ressources",
     source: "Code source sur GitHub",
     compare: "Comparer",
-    changelog: "Historique des changements",
+    blog: "Blogue",
     about: "À propos",
     contact: "Contact",
     privacy: "Confidentialité",

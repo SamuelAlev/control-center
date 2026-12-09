@@ -82,17 +82,6 @@ class SpaceExtrasDao extends DatabaseAccessor<WorkspaceDatabase>
 
   // ── Per-space agent autonomy ──
 
-  /// Every autonomy dial set in [spaceId].
-  Future<List<SpaceAutonomyTableData>> autonomyForSpace(
-    String workspaceId,
-    String spaceId,
-  ) =>
-      (select(spaceAutonomyTable)..where(
-            (t) =>
-                t.workspaceId.equals(workspaceId) & t.spaceId.equals(spaceId),
-          ))
-          .get();
-
   /// Watches the autonomy dials of [spaceId].
   Stream<List<SpaceAutonomyTableData>> watchAutonomyForSpace(
     String workspaceId,

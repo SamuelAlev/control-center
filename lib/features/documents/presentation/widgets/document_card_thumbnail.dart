@@ -1,6 +1,7 @@
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/value_objects/document_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas_dark_mapping.dart';
 import 'package:control_center/features/documents/presentation/widgets/document_icon_badge.dart';
 import 'package:control_center/shared/widgets/media_proxy_scope.dart';
 import 'package:flutter/widgets.dart';
@@ -91,6 +92,14 @@ class DocumentCardThumbnail extends StatelessWidget {
             );
       if (url != null) {
         content = _BoardPicture(url: url, placeholder: placeholder);
+        // The picture is stored in the board's light colours, as the board
+        // is: under the dark theme it is mapped the way the editor maps it.
+        if (context.ccTheme?.isDark ?? false) {
+          content = ColorFiltered(
+            colorFilter: canvasPictureDarkFilter(t.panel),
+            child: content,
+          );
+        }
       }
     } else {
       final lines = documentExcerptLines(summary.excerpt);

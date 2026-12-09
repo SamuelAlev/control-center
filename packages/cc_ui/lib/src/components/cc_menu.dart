@@ -1206,13 +1206,19 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
         child: Stack(
           children: [
             // Dismiss barrier. The interceptor keeps it (and the panels) above
-            // any embedded iframe on web (no-op elsewhere).
+            // any embedded iframe on web (no-op elsewhere). A screen reader
+            // gets the same close as a dismiss action.
             Positioned.fill(
-              child: PointerInterceptor(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onDismiss,
-                  onSecondaryTap: widget.onDismiss,
+              child: Semantics(
+                container: true,
+                label: context.ccStrings.dismiss,
+                onDismiss: widget.onDismiss,
+                child: PointerInterceptor(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: widget.onDismiss,
+                    onSecondaryTap: widget.onDismiss,
+                  ),
                 ),
               ),
             ),

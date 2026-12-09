@@ -1,8 +1,8 @@
 ---
 title: Gunakan space
-description: Buat space, atur mode percakapan, kelola peserta dan otonomi, lalu buka percakapan dan thread.
+description: Buat space, atur mode percakapan, kelola peserta dan otonomi, buka percakapan dan thread, serta atur space dalam folder.
 slug: id-ID/panduan-pengguna/panduan-praktis/space
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Panduan ini menunjukkan cara menggunakan space. **Space** adalah permukaan
@@ -145,6 +145,38 @@ percakapan induk tidak memblokir thread yang sudah ada.
 ## Status baca
 
 Status baca dimiliki setiap percakapan, dan dimiliki Anda: membaca satu percakapan membiarkan yang lain di space tetap belum dibaca, dan anggota lain yang membacanya tidak menghapusnya untuk Anda. Sebuah percakapan dianggap sudah dibaca setelah Anda mencapai pesan terbarunya. Sebuah space menampilkan titik belum dibaca selama salah satu percakapannya belum dibaca; percakapan yang diarsipkan tidak pernah dihitung. Saat percakapan ditampilkan di bawah space, titik belum dibaca berada pada percakapan yang memiliki pekerjaan yang belum dilihat, bukan pada baris induknya.
+
+## Atur space dalam folder
+
+Folder mengelompokkan space di sidebar sesuai kebutuhan kerja Anda: sebuah proyek, fitur, repositori, atau cabang. Klik kanan pada area kosong di daftar dan pilih **Folder baru**, atau seret satu space ke space lain. Sebuah space berada dalam satu folder dalam satu waktu, dan itu sama untuk semua orang yang bisa melihat folder tersebut.
+
+Klik kanan pada folder (atau gunakan kontrol yang muncul saat kursor diarahkan ke folder) untuk:
+
+- **Sematkan folder** agar tetap berada di bagian atas daftar Anda.
+- **Ubah nama folder** atau **Sesuaikan…** untuk memberinya ikon, emoji, atau monogram satu atau dua huruf, dan warna.
+- **Bagikan…** untuk membukanya bagi orang atau seluruh ruang kerja.
+- **Pindahkan ke atas** / **Pindahkan ke bawah** untuk mengurutkan ulang.
+- **Hapus folder**. Space di dalamnya tetap ada, tanpa folder, kecuali Anda mencentang kotak yang juga menghapus space tersebut.
+
+### Bagikan folder
+
+Folder baru bersifat pribadi bagi Anda. Membagikannya memberi seseorang, atau setiap anggota ruang kerja, sebuah peran pada folder, dan peran itu berlaku juga untuk space yang berada di dalamnya:
+
+| Peran di folder | Di dalam folder | Di dalam space-nya |
+|---|---|---|
+| Pembaca | Melihat folder | Membaca space |
+| Editor | Mengganti nama, menyesuaikan, memasukkan dan mengeluarkan space | Membaca dan memposting |
+| Pemilik | Juga membagikan dan menghapus folder | Membaca dan memposting |
+
+Memasukkan space privat ke folder bersama karena itu akan membukanya bagi orang-orang di folder, sehingga Anda memerlukan hak untuk membagikan space tersebut. Mengeluarkannya, atau menghapus folder, akan menutupnya kembali bagi mereka. Folder tidak pernah membuka kode: space dengan repositori tetap memerlukan [akses repositori](/id-ID/panduan-pengguna/konsep/otorisasi/#space-mengikuti-repositorinya) milik setiap pembaca.
+
+### Urutkan sidebar
+
+Tombol urutan di atas daftar mengurutkan space, di dalam setiap folder dan di bawahnya, berdasarkan **Pesan pengguna terakhir**, **Waktu dibuat**, atau **Manual**. Memindahkan space ke atas atau ke bawah beralih ke **Manual**, mulai dari urutan yang tampak di layar. Pengurutan, folder yang disematkan, dan urutan folder hanya milik Anda dan mengikuti Anda di antara perangkat; rekan tim Anda menyimpan milik mereka sendiri.
+
+### Biarkan agen mengatur
+
+Minta agen di percakapan mana pun, misalnya "kelompokkan space saya per repositori dan sematkan folder release". Agen memakai `list_space_folders` dan `organize_space_folders` untuk membuat, mengubah ikon dan warna, dan menghapus folder, memasukkan space, serta mengatur pengurutan dan urutan Anda; sidebar ikut diperbarui selama agen bekerja. Agen bertindak dengan hak Anda atas folder, dengan dua batasan sendiri: ia tidak pernah membagikan folder, dan ia tidak bisa membuat pemindahan yang mengubah siapa yang dapat membaca sebuah space. Keputusan tersebut tetap menjadi wewenang Anda.
 
 ## Space antar-agen
 

@@ -118,7 +118,6 @@ void main() {
     ActionGuardService guard, {
     List<bool>? heard,
     ScriptCallOrigin? withOrigin,
-    bool operatorInitiated = false,
     Future<void>? withdrawn,
   }) => guard.check(
     workspaceId: 'ws',
@@ -129,7 +128,6 @@ void main() {
     actionSummary: 'git push',
     runId: 'run-1',
     request: request,
-    operatorInitiated: operatorInitiated,
     withdrawn: withdrawn,
     origin: withOrigin,
     onPersonWait: heard?.add,
@@ -169,17 +167,15 @@ void main() {
   });
 
   group('nobody asked, nothing heard', () {
-    for (final (name, rules, operator, hasPort) in [
-      ('allow', [rule(ActionDecision.allow)], false, true),
-      ('deny', [rule(ActionDecision.deny)], false, true),
+    for (final (name, rules, hasPort) in [
+      ('allow', [rule(ActionDecision.allow)], true),
+      ('deny', [rule(ActionDecision.deny)], true),
       (
         'advisory prompt',
         [rule(ActionDecision.prompt, enforcement: EnforcementLevel.advisory)],
-        false,
         true,
       ),
-      ('operator initiated', [rule(ActionDecision.prompt)], true, true),
-      ('no approver', [rule(ActionDecision.prompt)], false, false),
+      ('no approver', [rule(ActionDecision.prompt)], false),
     ]) {
       test(name, () async {
         final heard = <bool>[];
@@ -193,7 +189,6 @@ void main() {
           guard,
           heard: heard,
           withOrigin: origin,
-          operatorInitiated: operator,
         );
 
         expect(heard, isEmpty);

@@ -279,22 +279,43 @@ void main() {
       expect(current, {'a'});
     });
 
-    testWidgets('uses a custom countLabel builder', (tester) async {
+    testWidgets('summarises selected of total through countLabel', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ccTestApp(
           Center(
             child: CcMultiSelect<String>(
               options: _options,
-              values: const {'a', 'b', 'c'},
+              values: const {'a', 'c'},
               hintText: 'Pick fruit',
-              countLabel: (n) => '$n fruits chosen',
+              countLabel: (n, total) => '$n of $total on',
               onChanged: (_) {},
             ),
           ),
         ),
       );
 
-      expect(find.text('3 fruits chosen'), findsOneWidget);
+      expect(find.text('2 of ${_options.length} on'), findsOneWidget);
+    });
+
+    testWidgets('countLabel leaves out values with no option', (tester) async {
+      await tester.pumpWidget(
+        ccTestApp(
+          Center(
+            child: CcMultiSelect<String>(
+              options: _options,
+              // 'gone' was removed from the options but is still selected.
+              values: const {'a', 'gone'},
+              hintText: 'Pick fruit',
+              countLabel: (n, total) => '$n of $total on',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('1 of ${_options.length} on'), findsOneWidget);
     });
 
     testWidgets('shows selected labels as chips when showChips is set', (

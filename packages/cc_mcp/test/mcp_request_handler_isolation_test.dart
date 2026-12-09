@@ -290,7 +290,7 @@ class _GlobalTool extends McpTool {
   @override
   Map<String, dynamic> get inputSchema => const {
     'type': 'object',
-    'properties': {},
+    'properties': <String, Object?>{},
   };
 
   @override

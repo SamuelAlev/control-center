@@ -1250,9 +1250,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get calendarNoWorkspace => 'เลือกเวิร์กสเปซเพื่อดูปฏิทิน';
 
   @override
-  String get calendarConnectError => 'เชื่อมต่อ Google Calendar ไม่ได้';
-
-  @override
   String get notificationMeetingStartsSoon => 'การประชุมกำลังจะเริ่ม';
 
   @override
@@ -1646,9 +1643,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get kbMove => 'ย้าย';
 
   @override
-  String get kbTabs => 'แท็บ';
-
-  @override
   String get kbSearch => 'ค้นหา';
 
   @override
@@ -1929,9 +1923,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'ล้างตัวกรอง';
 
   @override
   String activityFilterIp(String ip) {
@@ -2635,9 +2626,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get addingEllipsis => 'กำลังเพิ่ม…';
 
   @override
-  String get advancedLabel => 'ขั้นสูง';
-
-  @override
   String get agent => 'เอเจนต์';
 
   @override
@@ -2822,18 +2810,10 @@ class AppLocalizationsTh extends AppLocalizations {
   String get authenticationToken => 'โทเค็นยืนยันตัวตน';
 
   @override
-  String authoredByLabel(String role) {
-    return 'โดย: $role';
-  }
-
-  @override
   String get autoRecommended => 'อัตโนมัติ (แนะนำ)';
 
   @override
   String get available => 'พร้อมใช้';
-
-  @override
-  String get awaitingYourReview => 'รอรีวิวจากคุณ';
 
   @override
   String get back => 'กลับ';
@@ -3094,11 +3074,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get createdByMe => 'สร้างโดยฉัน';
-
-  @override
-  String createdLabel(String date) {
-    return 'สร้างเมื่อ: $date';
-  }
 
   @override
   String get currentParticipants => 'ผู้เข้าร่วมปัจจุบัน';
@@ -3407,11 +3382,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get failed => 'ล้มเหลว';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'จัดส่งไม่ได้: $error';
-  }
 
   @override
   String get failedToLoad => 'โหลดไม่ได้';
@@ -3931,12 +3901,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get newCommitsPushed => 'มีคอมมิตใหม่ถูกพุช — คลิกเพื่อโหลด diff ใหม่';
-
-  @override
-  String get newFact => 'ข้อเท็จจริงใหม่';
-
-  @override
-  String get newPolicy => 'นโยบายใหม่';
 
   @override
   String get newsfeed => 'ฟีดข่าว';
@@ -4568,11 +4532,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get requestedChanges => 'ขอให้แก้ไขแล้ว';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'บทบาทที่จำเป็น: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'บทบาทที่จำเป็น (ไม่บังคับ)';
 
   @override
@@ -4776,11 +4735,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sendMessage => 'ส่งข้อความ';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'ส่ง $count ข้อค้นพบไปยังเอเจนต์แล้ว';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'ตั้งเจ้าของ GitHub และชื่อรีโพสิทอรีสำหรับ $name ใช้เพื่อแก้การอ้างอิง PR และ issue เช่น #123 ในเนื้อหา markdown';
   }
@@ -4800,9 +4754,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'แสดงการแจ้งเตือนของระบบสำหรับเหตุการณ์';
-
-  @override
-  String get showSuperseded => 'แสดงที่ถูกแทนที่';
 
   @override
   String get signedIn => 'ลงชื่อเข้าใช้แล้ว';
@@ -5052,9 +5003,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'ข้อเท็จจริงต้นทาง:';
-
-  @override
   String get splitDiff => 'Diff แยก (คู่ขนาน)';
 
   @override
@@ -5149,9 +5097,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get todayLabel => 'วันนี้';
-
-  @override
-  String get toggleTheme => 'สลับธีม';
 
   @override
   String get topic => 'หัวข้อ';
@@ -5810,9 +5755,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pipelineStepDurationLabel => 'ระยะเวลา';
 
   @override
-  String get pipelineStepViewConversation => 'ดูการสนทนา';
-
-  @override
   String get pipelineStepError => 'ข้อผิดพลาด';
 
   @override
@@ -6104,9 +6046,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'ทำสิ่งนี้';
-
-  @override
-  String get pipelineAddStep => 'เพิ่มขั้นตอน';
 
   @override
   String get pipelineTidyUp => 'จัดเลย์เอาต์ให้เป็นระเบียบ';
@@ -6453,9 +6392,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pipelineRunNoRepos => 'ยังไม่มีรีโพสิทอรีในเวิร์กสเปซนี้';
 
   @override
-  String get ticketingApiKey => 'คีย์ API ของตั๋วงาน';
-
-  @override
   String get ticketingProvider => 'ผู้ให้บริการตั๋วงาน';
 
   @override
@@ -6740,9 +6676,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sectionAgents => 'เอเจนต์';
-
-  @override
-  String get sidebarGroupWorkspace => 'เวิร์กสเปซ';
 
   @override
   String get notificationsTitle => 'การแจ้งเตือน';
@@ -7382,12 +7315,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get preview => 'ตัวอย่าง';
-
-  @override
-  String get imageDiffBefore => 'ก่อน';
-
-  @override
-  String get imageDiffAfter => 'หลัง';
 
   @override
   String get imageDiffModeTwoUp => 'เทียบคู่';
@@ -8392,21 +8319,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'งบประมาณหมด';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'รัน $run จาก $max · $cost จาก $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'รัน $run · $cost จาก $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'ครบกำหนด $deadline';
-  }
-
-  @override
   String get goalRunPause => 'หยุดเป้าหมายชั่วคราว';
 
   @override
@@ -8593,9 +8505,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'แท็บใหม่';
-
-  @override
-  String get ideReviewCode => 'รีวิวโค้ด';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -8990,6 +8899,129 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'ยังไม่มีโฟลเดอร์';
+
+  @override
+  String get spaceFolderPin => 'ปักหมุดโฟลเดอร์';
+
+  @override
+  String get spaceFolderUnpin => 'เลิกปักหมุดโฟลเดอร์';
+
+  @override
+  String get spaceFolderCustomize => 'ปรับแต่ง…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'ปรับแต่งโฟลเดอร์';
+
+  @override
+  String get spaceFolderIconKindIcon => 'ไอคอน';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'อิโมจิ';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'โมโนแกรม';
+
+  @override
+  String get spaceFolderEmojiHint => 'พิมพ์หรือวางอิโมจิ';
+
+  @override
+  String get spaceFolderMonogramHint => 'หนึ่งถึงสามตัวอักษร';
+
+  @override
+  String get spaceFolderRemoveIcon => 'นำไอคอนออก';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'ไม่พบไอคอนที่ตรงกัน';
+
+  @override
+  String get spaceFolderColor => 'สี';
+
+  @override
+  String get spaceFolderColorNeutral => 'ค่าเริ่มต้น';
+
+  @override
+  String get spaceFolderColorRed => 'แดง';
+
+  @override
+  String get spaceFolderColorOrange => 'ส้ม';
+
+  @override
+  String get spaceFolderColorAmber => 'เหลืองอำพัน';
+
+  @override
+  String get spaceFolderColorGreen => 'เขียว';
+
+  @override
+  String get spaceFolderColorTeal => 'เขียวอมน้ำเงิน';
+
+  @override
+  String get spaceFolderColorBlue => 'น้ำเงิน';
+
+  @override
+  String get spaceFolderColorPurple => 'ม่วง';
+
+  @override
+  String get spaceFolderColorPink => 'ชมพู';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'ปักหมุดแล้ว';
+
+  @override
+  String get spaceFolderSharedTooltip => 'แชร์แล้ว';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'แชร์ \"$name\"';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'เป็นส่วนตัวจนกว่าคุณจะแชร์ ผู้ที่คุณแชร์ด้วยจะเปิดสเปซภายในได้ เท่าที่สิทธิ์เข้าถึงรีโพซิทอรีของพวกเขาอนุญาต';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'ทุกคนในเวิร์กสเปซนี้เห็นโฟลเดอร์นี้';
+
+  @override
+  String get spaceFolderShareAddPerson => 'เพิ่มบุคคล';
+
+  @override
+  String get spaceFolderShareRole => 'บทบาท';
+
+  @override
+  String get sidebarMoveUp => 'เลื่อนขึ้น';
+
+  @override
+  String get sidebarMoveDown => 'เลื่อนลง';
+
+  @override
+  String get spaceSortTooltip => 'จัดเรียงสเปซ';
+
+  @override
+  String get spaceSortSection => 'เรียงตาม';
+
+  @override
+  String get spaceSortLastUserMessage => 'ข้อความล่าสุดของผู้ใช้';
+
+  @override
+  String get spaceSortCreatedAt => 'สร้างเมื่อ';
+
+  @override
+  String get spaceSortManual => 'ด้วยตนเอง';
+
+  @override
+  String get spaceFolderDenied => 'คุณไม่สามารถเปลี่ยนโฟลเดอร์นี้ได้';
+
+  @override
+  String get spaceFolderLocked =>
+      'มีเพียงผู้ที่แก้ไขโฟลเดอร์นี้ได้ หรือแชร์สเปซได้ เท่านั้นที่นำสเปซออกได้';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'การย้ายสเปซนี้จะเปลี่ยนว่าใครอ่านได้ มีเพียงผู้ที่แชร์สเปซได้เท่านั้นที่ทำได้';
+
+  @override
+  String get spaceFolderActionFailed => 'อัปเดตโฟลเดอร์ไม่สำเร็จ';
 
   @override
   String get ideSourceControl => 'การควบคุมซอร์ส';
@@ -9535,10 +9567,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'โปรไฟล์';
-
-  @override
-  String get profileSectionDescription =>
-      'คุณปรากฏต่อทีมและในผู้แต่งคอมมิต git ในพื้นที่นี้อย่างไร ช่องว่างสืบทอดชื่อและอีเมลของบัญชี';
 
   @override
   String get displayNameLabel => 'ชื่อที่แสดง';
@@ -10590,11 +10618,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get sourceControl => 'การควบคุมซอร์ส';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'แก้: $location';
-  }
-
-  @override
   String get openInEditor => 'เปิดในตัวแก้ไข';
 
   @override
@@ -10644,9 +10667,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get treeLabel => 'ต้นไม้';
-
-  @override
-  String get toggleFileTree => 'แสดงหรือซ่อนต้นไม้ไฟล์';
 
   @override
   String get diffViewSettings => 'การตั้งค่ามุมมอง diff';
@@ -12121,9 +12141,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get chatStepInstallHint => 'Install app → คัดลอก bot user OAuth token';
 
   @override
-  String get aboutTitle => 'เกี่ยวกับ';
-
-  @override
   String get aboutAppVersion => 'เวอร์ชันแอป';
 
   @override
@@ -12522,10 +12539,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed =>
-      'เข้าถึงเซิร์ฟเวอร์นั้นสำหรับการลงชื่อเข้าใช้ครั้งเดียวไม่ได้';
-
-  @override
   String get ssoOpensBrowser => 'เปิดเบราว์เซอร์เพื่อลงชื่อเข้าใช้ให้เสร็จ';
 
   @override
@@ -12640,12 +12653,12 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'แก้ข้อค้นพบ $count รายการ';
+    return 'ส่งข้อค้นพบ $count รายการถึงเอเจนต์';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'แก้ที่เลือก $count รายการ';
+    return 'ส่งที่เลือก $count รายการถึงเอเจนต์';
   }
 
   @override
@@ -12672,17 +12685,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get selectAgents => 'เลือกเอเจนต์';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count เอเจนต์',
-      one: '1 เอเจนต์',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'การสนทนาใหม่';
@@ -12737,11 +12739,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'คำตอบล่าสุด $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'ลงชื่อเข้าใช้ด้วย $provider';
   }
 
   @override
@@ -13049,10 +13046,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'ไม่มีการจับคู่ — ทุกคนได้บทบาทเริ่มต้น';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'ความคลาดเคลื่อนนาฬิกา การลงชื่อเข้าใช้ที่ IdP เป็นผู้เริ่ม นโยบายลายเซ็น';
 
   @override
   String get ssoClockSkewShortLabel => 'ความคลาดเคลื่อนนาฬิกา';
@@ -13830,9 +13823,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get spaceActions => 'การดำเนินการของสเปซ';
-
-  @override
-  String get conversationActions => 'การดำเนินการของการสนทนา';
 
   @override
   String get editSpaceRepos => 'แก้ไขรีโพสิทอรี';
@@ -14777,9 +14767,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get stackPublish => 'เผยแพร่สแตก';
 
   @override
-  String get stackCurrentPart => 'ปัจจุบัน';
-
-  @override
   String get stackSwitchDirty => 'คอมมิตหรือทิ้งการเปลี่ยนแปลงก่อนสลับส่วน';
 
   @override
@@ -14790,9 +14777,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get stackPublished => 'เผยแพร่สแตกเป็นฉบับร่างแล้ว';
-
-  @override
-  String get stackOpenPullRequest => 'เปิดพูลรีเควสต์';
 
   @override
   String get stackSection => 'สแตก';
@@ -15224,12 +15208,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'ปิดการประเมินการอัปเดต';
-
-  @override
-  String get skillEvalEnableUpdates => 'เปิดการประเมินการอัปเดต';
-
-  @override
   String get skillEvalExport => 'คัดลอก JSON ที่ปกปิดข้อมูลแล้ว';
 
   @override
@@ -15657,16 +15635,6 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'การตรวจสอบบางรายการล้มเหลวบนเซิร์ฟเวอร์';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'ปลายทาง: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'บริการ: $names';
-  }
 
   @override
   String get environmentCopied => 'คัดลอกแล้ว';
@@ -16574,9 +16542,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'ออกจาก Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace => 'เปิด Control Center เพื่อเลือกเวิร์กสเปซ';
@@ -20495,9 +20460,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get raiseCapConfirm => 'เพิ่มเพดาน';
 
   @override
-  String get goalsBackToList => 'เป้าหมายทั้งหมด';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'ดำเนินการโดย $agent';
   }
@@ -20645,27 +20607,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get goalNotFound => 'ไม่มีเป้าหมายนี้ หรืออยู่ในสเปซที่คุณเปิดไม่ได้';
-
-  @override
-  String get goalsTitle => 'เป้าหมาย';
-
-  @override
-  String get goalsSubtitle => 'งานที่เอเจนต์ทำต่อจนกว่าจะถึงนิยามของเสร็จแล้ว';
-
-  @override
-  String get goalsEmpty => 'ยังไม่มีเป้าหมาย';
-
-  @override
-  String get goalsEmptyHint => 'เริ่มด้วย /goal ในการสนทนา';
-
-  @override
-  String get goalsGroupReview => 'รอการรีวิว';
-
-  @override
-  String get goalsGroupOpen => 'เปิดอยู่';
-
-  @override
-  String get goalsGroupEnded => 'สิ้นสุดแล้ว';
 
   @override
   String get scheduleStatusActive => 'ใช้งานอยู่';
@@ -21040,9 +20981,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get scheduleSectionHistory => 'การปลุกและการรันล่าสุด';
 
   @override
-  String get scheduleNoRuns => 'ยังไม่มีการรัน';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21332,9 +21270,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'เป้าหมาย';
-
-  @override
-  String get improvementRecordCrumb => 'ข้อเสนอ';
 
   @override
   String get goalNodeNeedsAgent => 'เลือกเอเจนต์ที่จะดำเนินการตามเป้าหมาย';
@@ -21868,15 +21803,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentsPinned => 'ปักหมุดแล้ว';
 
   @override
-  String get documentsKindText => 'ข้อความ';
-
-  @override
-  String get documentsKindCanvas => 'แคนวาส';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -21906,9 +21832,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -21924,7 +21847,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get documentShare => 'แชร์';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'แชร์…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22404,9 +22327,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22607,4 +22527,149 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'ตอบกลับ';
+
+  @override
+  String get settingsUserGeneral => 'ทั่วไป';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'ฟีดข่าวของคุณ และที่ที่ลิงก์จากภายนอก Control Center จะเปิด';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'ฟีเจอร์ที่ลองใช้ได้ก่อนพัฒนาเสร็จ แต่ละรายการบอกว่างานของคุณจะเป็นอย่างไรเมื่อปิดอยู่';
+
+  @override
+  String get settingsLabsEmptyTitle => 'ยังไม่มีอะไรให้ลองตอนนี้';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'ฟีเจอร์ที่ยังอยู่ในช่วงทดสอบจะปรากฏที่นี่พร้อมสวิตช์ของตัวเอง ทุกอย่างในเวอร์ชันนี้เปิดให้ทุกคนใช้อยู่แล้ว';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'การบำรุงรักษา';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'การวินิจฉัยและความเป็นส่วนตัว การสำรองข้อมูล และบิลด์ที่เซิร์ฟเวอร์นี้ทำงานอยู่';
+
+  @override
+  String settingsChangedCount(int count) {
+    return 'เปลี่ยนแล้ว $count รายการ';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'คืนค่าเริ่มต้นของอุปกรณ์';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'คืนค่าเริ่มต้นของอุปกรณ์ใช่หรือไม่?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'คืนค่าเริ่มต้น';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'การตั้งค่าทั้งหมดในหน้านี้เป็นค่าเริ่มต้นอยู่แล้ว';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'การแซนด์บ็อกซ์จะกลับมาเปิดใช้งาน โดยเลือกกลไกให้อัตโนมัติ คอมพิวเตอร์จะไม่หลับขณะเอเจนต์ทำงาน และการบันทึกล็อกจะปิด การรายงานความขัดข้องและการแชร์ diff คงตามที่คุณตั้งไว้ มีเพียงอุปกรณ์นี้ที่เปลี่ยน';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'ไอคอนถาดระบบจะแสดงอีกครั้ง การปิดหน้าต่างจะให้แอปทำงานต่อ และการเปิดตอนล็อกอินจะเปิดหน้าต่าง การเปิดแอปตอนล็อกอินไม่เปลี่ยน มีเพียงอุปกรณ์นี้ที่เปลี่ยน';
+
+  @override
+  String get settingsDesktopAppOnly => 'ใช้ได้ในแอปเดสก์ท็อปเท่านั้น';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'ติดตั้ง libmpv บนคอมพิวเตอร์เครื่องนี้แล้วเปิดแอปใหม่ เพื่อเลือกว่าเสียงจะเล่นที่ไหน';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'เบราว์เซอร์ใช้เวอร์ชันที่เว็บไซต์นี้ให้บริการ การอัปเดตจึงมาถึงเมื่อเว็บไซต์ได้รับการอัปเดต';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'การบล็อกเนื้อหาใช้ได้ในตัวอ่านในตัวของแอปเดสก์ท็อป';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'เปิดการบล็อกโฆษณาและตัวติดตามเพื่อใช้รายการตัวกรอง';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'เปิดการบล็อกโฆษณาและตัวติดตามเพื่อเลือกเว็บไซต์ที่เชื่อถือ';
+
+  @override
+  String get notificationsOffSoundReason => 'เปิดการแจ้งเตือนเพื่อเลือกเสียง';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'เปิดการแจ้งเตือนเพื่อตั้งเวลาการแจ้งเตือน';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'เปิดการแจ้งเตือนเพื่อเลือกว่าเหตุการณ์ใดจะแจ้งเตือนคุณ';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return 'ปิดเสียง $muted จาก $total ที่เก็บ';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'ช่วงเวลา';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'เวลาเริ่มและเวลาสิ้นสุด ในรูปแบบ 24 ชั่วโมง';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'มีเพียงผู้ดูแลพื้นที่ทำงานเท่านั้นที่เชิญสมาชิกได้';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'เพิ่มบัญชีที่สองเพื่อตั้งค่าการหมุนเวียน';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return 'เปิด $count จาก $total';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'เปิดการแซนด์บ็อกซ์เพื่อเลือกกลไก';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request พร้อมให้รีวิว';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'เอเจนต์สองตัวทำงานเสร็จแล้ว และทุกการตรวจสอบผ่านหมด';
+
+  @override
+  String get settingsPreviewSampleCaption => 'กำลังรอผู้รีวิวหนึ่งคน';
+
+  @override
+  String get settingsSearchHint => 'ค้นหาการตั้งค่า';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'ไม่พบการตั้งค่าที่ตรงกับ “$query”';
+  }
+
+  @override
+  String get settingsSearchClear => 'ล้างการค้นหา';
 }

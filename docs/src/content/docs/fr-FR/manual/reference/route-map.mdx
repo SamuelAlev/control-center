@@ -2,7 +2,7 @@
 title: Carte des routes
 description: Toutes les routes que Control Center enregistre, avec leur écran et ses paramètres de requête.
 slug: fr-FR/manuel/reference/carte-des-routes
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Coquille de l’application
@@ -81,8 +81,8 @@ Les chemins des paramètres sont répartis par **portée** — `you/`, `workspac
 | `/settings/you/commits` | Qui est crédité dans les commits issus de travaux que vous lancez, et votre clé de signature des commits |
 | `/settings/you/desktop` | Application de bureau uniquement : icône de la barre d’état système, fermeture de la fenêtre et ouverture au démarrage de session
 | `/settings/you/devices`       | Téléphones appairés et contrôle à distance                                  |
-| `/settings/you/newsfeed`      | Gestion du fil : sources, actualisation, état de lecture  |
-| `/settings/you/links` | Où s’ouvrent les liens provenant de l’extérieur de Control Center                    |
+| `/settings/you/general`       | Deux sujets, chacun sous son propre titre. `?section=newsfeed` : flux, ouverture des articles, blocage de contenu. `?section=links` : où s’ouvrent les liens venant de l’extérieur de Control Center |
+| `/settings/you/labs`          | Fonctionnalités à essayer avant leur achèvement. Vide lorsque la version n’en propose aucune |
 
 ### Espace de travail
 
@@ -116,13 +116,15 @@ Les chemins des paramètres sont répartis par **portée** — `you/`, `workspac
 | `/settings/server/voice`       | Modèles vocaux et de réunion (ASR, diarisation)                                         |
 | `/settings/server/rigs`        | Rigs : ce que cet hôte peut démarrer, images de base, images personnalisées, machines en cours d’exécution |
 | `/settings/server/sandbox`     | Autorisations d’exécution du bac à sable : programmes que les agents peuvent lancer depuis leur copie de travail de vos dépôts |
-| `/settings/server/diagnostics` | Diagnostics et confidentialité : isolation, indexation, journalisation, rapports d’erreur |
 | `/settings/server/people`      | Personnes de ce serveur et confirmation de chaque adresse (propriétaire du serveur uniquement)       |
 | `/settings/server/audit`       | Journal d’audit : celui du serveur et celui des espaces de travail que vous administrez                            |
-| `/settings/server/backup`      | Sauvegarde et restauration : instantanés de l’installation, export par espace de travail, import et suppression |
-| `/settings/server/about`       | À propos et mises à jour                                                                |
+| `/settings/server/maintenance` | Trois sujets, chacun sous son propre titre. `?section=diagnostics` : bac à sable, intégration, journalisation, rapports de plantage. `?section=backup` : instantanés de l’installation, export par espace de travail, import et suppression. `?section=about` : la version et ses mises à jour |
 
-`kSettingsNav` dans `lib/features/settings/settings_nav.dart` est l’unique source de vérité de cette liste. `settings_nav_test.dart` fige les identifiants uniques, les routes uniques, l’ordre aplati J/K et les trois portées. Il ne parcourt pas chaque `GoRoute` enregistrée.
+Une page qui regroupe plusieurs sujets s’ouvre sur l’un d’eux avec `?section=<id>` ; sans ce paramètre, elle s’ouvre en haut de page. La palette de commandes liste chaque sujet sous son propre nom, donc **Sauvegarde et restauration** ou **Fil d'actualités** retrouve toujours sa place.
+
+Le champ de recherche en haut de la barre latérale des paramètres (touche `/`) trouve une page par son nom, par l’un de ses sujets, ou par une carte ou une ligne qu’elle contient : taper le nom d’un modèle vocal affiche **Modèles vocaux et de réunion**.
+
+`kSettingsNav`, dans `lib/features/settings/settings_nav.dart`, est la source unique de cette liste, y compris les sujets de chaque page. `settings_nav_test.dart` verrouille l’unicité des identifiants, l’unicité des routes, l’ordre aplati J/K, les trois portées et les liens vers les sujets. Il ne parcourt pas chaque `GoRoute` enregistrée.
 
 ## Configuration des routes
 

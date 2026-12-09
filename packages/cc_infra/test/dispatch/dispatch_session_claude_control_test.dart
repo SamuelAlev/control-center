@@ -140,7 +140,7 @@ String _init() => jsonEncode({
   'subtype': 'init',
   'session_id': 'sess-1',
   'tools': ['Bash', 'mcp__control-center__ask_user'],
-  'mcp_servers': const [],
+  'mcp_servers': const <Object?>[],
 });
 
 String _success({int inputTokens = 0}) => jsonEncode({
@@ -247,7 +247,7 @@ void main() {
     Directory('${temp.path}/acct').createSync();
     File(
       '${temp.path}/acct/.credentials.json',
-    ).writeAsStringSync(jsonEncode({'claudeAiOauth': {}}));
+    ).writeAsStringSync(jsonEncode({'claudeAiOauth': <String, Object?>{}}));
   });
 
   tearDown(() => deleteDirBestEffort(temp));
@@ -418,7 +418,7 @@ void main() {
             'subtype': 'init',
             'session_id': 's',
             'tools': ['Bash'],
-            'mcp_servers': const [],
+            'mcp_servers': const <Object?>[],
           }),
           _success(),
         ];
@@ -873,5 +873,46 @@ void main() {
     await run.session.run();
 
     expect(run.specs.single.superviseProcessGroup, isTrue);
+  });
+
+  test('a tool call cut off mid-input still reaches the transcript', () async {
+    String event(Map<String, Object?> e) => jsonEncode({
+      'type': 'stream_event',
+      'parent_tool_use_id': null,
+      'event': e,
+    });
+    final sandbox = _ConversingSandbox((frame, attempt) {
+      if (frame['type'] == 'control_request') {
+        return healthy(frame, attempt);
+      }
+      return [
+        _init(),
+        event({
+          'type': 'content_block_start',
+          'index': 0,
+          'content_block': {'type': 'tool_use', 'id': 'tu_cut', 'name': 'Bash'},
+        }),
+        event({
+          'type': 'content_block_delta',
+          'index': 0,
+          'delta': {
+            'type': 'input_json_delta',
+            'partial_json': '{"command": "ls',
+          },
+        }),
+        event({'type': 'content_block_stop', 'index': 0}),
+        _success(),
+      ];
+    });
+    final run = build(sandbox);
+    final events = <AgentProcessEvent>[];
+    run.session.controller.stream.listen(events.add);
+
+    await run.session.run();
+
+    final call = events.whereType<ToolCallEvent>().single;
+    expect(call.toolCallId, 'tu_cut');
+    expect(call.toolName, 'Bash');
+    expect(call.inputs, isNull);
   });
 }

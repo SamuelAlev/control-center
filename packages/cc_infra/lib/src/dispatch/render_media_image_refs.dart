@@ -10,7 +10,7 @@ List<ToolImageRef> renderMediaImageRefs(String? toolName, Object? content) {
   }
   final texts = content is List
       ? content
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .where((piece) => piece['type'] == 'text')
             .map((piece) => piece['text'])
             .whereType<String>()

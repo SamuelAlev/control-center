@@ -156,7 +156,7 @@ void main() {
       expect(restored.activatedToolNames, isEmpty);
       final junk = HarnessMessage.fromJson({
         'role': 'user',
-        'content': const [],
+        'content': const <Object?>[],
         'activated_tool_names': ['ok', 42, null],
       });
       expect(junk.activatedToolNames, ['ok']);

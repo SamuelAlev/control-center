@@ -17,6 +17,7 @@ import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/di/providers.dart';
+import 'package:control_center/features/pipelines/providers/pipeline_run_agent_logs.dart';
 import 'package:control_center/features/pipelines/providers/tracked_pipeline_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -211,14 +212,29 @@ final pipelineStepCostProvider =
     });
 
 /// The agent run logs dispatched during a pipeline run (newest first),
-/// workspace-scoped. The step detail panel filters these to a single step run
-/// (by `pipelineStepId`) so it can show what the step's agent actually did —
-/// status, summary, duration, cost — not just the step's terminal status.
-final pipelineRunAgentLogsProvider =
-    FutureProvider.family<List<AgentRunLog>, PipelineRunKey>((ref, key) async {
-      return ref
-          .watch(agentRunLogRepositoryProvider)
-          .forPipelineRun(key.workspaceId, key.runId);
+/// workspace-scoped and live: a run dispatched or finished after the panel
+/// opened shows up (see [watchPipelineRunAgentLogs]). The step detail panel
+/// filters these to a single step run (by `pipelineStepId`) so it can show
+/// what the step's agent is doing, not just the step's terminal status.
+final pipelineRunAgentLogsProvider = StreamProvider.autoDispose
+    .family<List<AgentRunLog>, PipelineRunKey>((ref, key) {
+      return watchPipelineRunAgentLogs(
+        reader: ref.watch(agentRunLogRepositoryProvider),
+        workspaceId: key.workspaceId,
+        pipelineRunId: key.runId,
+        // A step that changed state (finished, retried) may have settled or
+        // dispatched a run; only the states matter, not every row write.
+        stepChanges: ref
+            .watch(pipelineRunRepositoryProvider)
+            .watchStepRunsForPipeline(key.runId)
+            .map(
+              (steps) => [
+                for (final s in steps)
+                  '${s.id}:${s.status.name}:${s.priorAttempts.length}',
+              ].join(','),
+            )
+            .distinct(),
+      );
     });
 
 /// Clock that ticks every second so duration displays stay live for active runs.

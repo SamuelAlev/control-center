@@ -146,7 +146,10 @@ class _AgentTranscriptState extends State<AgentTranscript> {
     if (s.text.trim().isEmpty) {
       return null;
     }
-    return PhoneMarkdown(data: s.text);
+    // While the turn streams, only the open tail re-parses per delta.
+    return widget.isLive
+        ? PhoneMarkdown.streaming(data: s.text)
+        : PhoneMarkdown(data: s.text);
   }
 
   /// The row of the tool call [s], the segment at [index]; [calls] are the

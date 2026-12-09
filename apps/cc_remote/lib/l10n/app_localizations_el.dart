@@ -469,11 +469,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get messageHint => 'Μήνυμα';
 
   @override
-  String removeAttachment(String name) {
-    return 'Αφαίρεση $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Δεν ήταν δυνατή η φόρτωση των άρθρων';
 
   @override

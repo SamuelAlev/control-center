@@ -155,7 +155,11 @@ void main() {
       file.writeAsStringSync(
         jsonEncode({
           ..._doc(),
-          'openai': {'id': 'openai', 'name': 'OpenAI', 'models': const {}},
+          'openai': {
+            'id': 'openai',
+            'name': 'OpenAI',
+            'models': const <String, Object?>{},
+          },
         }),
       );
       final json = await source.refresh();

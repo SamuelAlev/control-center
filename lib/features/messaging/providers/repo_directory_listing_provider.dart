@@ -62,7 +62,9 @@ fetchRepoDirectoryListing(
     'space_id': ?spaceId,
   });
   final entries = <RepoDirectoryEntry>[
-    for (final e in ((data['entries'] as List?) ?? const []).whereType<Map>())
+    for (final e
+        in ((data['entries'] as List?) ?? const [])
+            .whereType<Map<Object?, Object?>>())
       (
         relativePath: e['relativePath'] as String? ?? '',
         isDirectory: e['isDirectory'] as bool? ?? false,
@@ -126,6 +128,10 @@ class RepoDirectoryListingNotifier
     if (current == null || !current.hasMore || current.loadingMore) {
       return;
     }
+    // The Ref of the build this page continues. A rebuild (an invalidate) runs
+    // the same notifier under a new Ref and disposal unmounts this one, so a
+    // page that lands for an older build must leave the state alone.
+    final buildRef = ref;
     // Set synchronously (before any await) so a rebuild triggered by this
     // write cannot schedule a second concurrent loadMore.
     state = AsyncData((
@@ -143,6 +149,9 @@ class RepoDirectoryListingNotifier
         cursor: _cursor,
         spaceId: args.spaceId,
       );
+      if (!buildRef.mounted) {
+        return;
+      }
       if (page.entries.isNotEmpty) {
         _cursor = page.entries.last.relativePath;
       }
@@ -154,6 +163,9 @@ class RepoDirectoryListingNotifier
         failed: false,
       ));
     } on Object catch (e) {
+      if (!buildRef.mounted) {
+        return;
+      }
       _lastFailure = e;
       // Keep what we have; `failed` stops the auto-drain from spinning on a
       // persistent error and shows the retry affordance.

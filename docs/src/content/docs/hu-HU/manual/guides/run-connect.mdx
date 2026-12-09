@@ -2,7 +2,7 @@
 title: Connect-szerver futtatása
 description: Futtassa a saját Control Center Connectjét a cc-connect Docker-image-ből, vagy csatolja a cc_server-be, hogy a szerverei az Ön által regisztrált szolgáltatói alkalmazásokon keresztül jelentkeztessék be az embereket.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/connect-szerver-futtatasa
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 A Control Center Connect futtatja a szolgáltatói bejelentkezéseket (GitHub,
@@ -258,7 +258,7 @@ fájlból is: a `NAME` helyett adja meg a `NAME_FILE` változót. A Connect legf
 | `CONNECT_REDIS_URL`                                       |                            | Titok. `redis://` vagy `rediss://`. Redis 6.2 vagy újabb, `maxmemory-policy noeviction` beállítással; mindkettőt induláskor ellenőrzi                                                                         |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | CA-csomag a `rediss://` számára                                                                            |
 | `CONNECT_BINDINGS`                                        | `file`                     | Hol élnek a Slack-csapat-kötések: `file` vagy `firestore`                                                  |
-| `CONNECT_DATA_DIR`                                        | `data` (az image-ben `/data`) | A `bindings.json` helye. Egy Connect zárolja: egy második, ugyanabban a könyvtárban indított példány nem indul el                                                                                 |
+| `CONNECT_DATA_DIR`                                        | `data` (az image-ben `/data`) | A `bindings.json` és a `sightings.txt` helye. Egy Connect zárolja: egy második, ugyanabban a könyvtárban indított példány nem indul el |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` adatbázis      | A `CONNECT_BINDINGS=firestore` beállításhoz. A Connect nem indul el, ha a Firestore nem válaszol                                                                |
 
 ### Konfiguráció, naplók és korlátok
@@ -269,8 +269,11 @@ fájlból is: a `NAME` helyett adja meg a `NAME_FILE` változót. A Connect legf
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Kulcsok, amelyekkel az aláírt konfigurációnak ellenőrizhetőnek kell lennie                          |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | A saját üzemeltetésű Connect által generált konfiguráció epochja                                    |
 | `CONNECT_LOG_HMAC_KEY`                  | folyamatonként véletlen | Titok. Adja meg, hogy a telepítési azonosítókat helyettesítő címkék újraindítások és példányok között is stabilak maradjanak |
-| `CONNECT_SENTRY_DSN` | | Titok. Egy https Sentry DSN, amelyre a hibasorok jelentésre kerülnek: a hibatípus, a veremkeretek, az útvonal és a kérésazonosító, soha nem üzenet, törzs vagy fejléc |
+| `CONNECT_SENTRY_DSN` | | Titok. Egy https Sentry DSN, amelyre a hibasorok és a biztonsági jelzések kerülnek jelentésre: a hibatípus, a veremkeretek, az útvonal és a kérésazonosító, soha nem üzenet, törzs vagy fejléc |
 | `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | A Sentry-környezet |
+| `CONNECT_LOG_PUSH_URL` | | Egy `https` cím, amelyre minden naplósor kötegekben szintén elküldésre kerül. Sima `http` csak helyi visszacsatolási címen vagy `.internal` gépnéven |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Titok. Az `Authorization` fejléc, amelyet minden köteggel elküld, például `Basic …` vagy `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` kötegenként egy tömböt küld, `ndjson` naplósoronként egy sort |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | A `/v1/version` jelenti                                                                             |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Kérések telepítésenként                                                                             |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Kérések címenként (IPv6-címeknél /64-enként)                                                                                   |
@@ -299,7 +302,7 @@ Ha egy korlátot túllépnek, a válasz `rate_limited`. A szerverek később új
 A legtöbb szervezetnek elég egy példány `CONNECT_STATE=memory` beállítással. Egy
 cím mögötti több példányhoz `CONNECT_STATE=redis` és `CONNECT_BINDINGS=firestore` kell,
 hogy az egyik példányon elkezdett bejelentkezés egy másikon is befejeződhessen, és minden
-példány ugyanazokat a Slack-kötéseket és visszavont telepítési azonosítókat lássa. Közös
+példány ugyanazokat a Slack-kötéseket, visszavont telepítési azonosítókat és első bejelentkezéseket lássa. Közös
 `CONNECT_DATA_DIR` nem működik: az első Connect zárolja. A telepítésenkénti, címenkénti és
 példányszintű kérési korlátok példányonként érvényesek; a bejelentkezések, a GitHub-tokenek,
 a bot-tokenek, a címenkénti GIF-keresések, a visszavonások és a Slack-csapatok korlátai az
@@ -336,6 +339,20 @@ indítsa újra. A tulajdonosa ezt látja: „A Connect letiltotta a szerver tele
 azonosítóját. Fordulj a Connect-szervered üzemeltetőjéhez.”, és minden Connectes bejelentkezés leáll rajta.
 
 A szerver a saját régi telepítési azonosítóját is visszavonja, amikor a tulajdonosa lecseréli a kulcsot. Igazolja, hogy az azonosító az övé, egy pecsétjével, amelyet ez a Connect készített hozzá, így csak az a szerver vonhat vissza azonosítót, amely már bejelentkeztetett valakit. A Connect a visszavont azonosítókat véglegesen megőrzi, így a régi kulcs és az ahhoz készült összes pecsét nem működik többé, és felszabadítja a régi azonosítóhoz kötött Slack-munkaterületeket. A már kiadott tokenek maguktól lejárnak: egy személyé legfeljebb 8 órán belül, egy boté 1 órán belül. A Connect legfeljebb 100 000 visszavont azonosítót tart nyilván; ennél többnél a rotáció elutasításra kerül, és a napló hibaszinten ezt jelzi.
+
+## Értesülés a támadásokról
+
+Egyetlen elutasított kérés kevés, ezért a Connect típusonként számolja az elutasításokat. Ha egy típus ismétlődik, `security.refusals` sort ír hibaszinten. Egy letiltott vagy visszavont szerver, amely továbbra is hívja a Connectet, azonnal számít, ahogy a rossz megerősítő kódok miatt véglegesen megszakított bejelentkezés is. A hibás aláírások, az újrajátszott kérések és a kimerült korlátok csak egy kitöréskor számítanak.
+
+A Connect minden befejezett bejelentkezést is figyel:
+
+- `security.install_first_seen`, figyelmeztetés: egy szerver először jelentkeztetett be valakit
+- `security.account_new_install`, hiba: olyan fiók, amely már bejelentkezett az egyik szerveren, bejelentkezett egy másikon. Így néz ki, amikor valakit becsapnak, hogy egy idegen szerverét hagyja jóvá, és így néz ki az is, ha valakinek két szervere van
+
+Az új és az ismert megkülönböztetéséhez a Connect a telepítési azonosítók és a fiókazonosítók kivonatait tartja nyilván a `sightings.txt` fájlban, sosem magukat az azonosítókat.
+
+1. Állítsa be a `CONNECT_SENTRY_DSN` változót, és adjon a Sentry-ben riasztási szabályt az új problémákra. A Sentry azt kapja meg, hogy mi történt és milyen gyakran, sosem a szervert, a címet vagy a fiókot
+2. Állítsa be a `CONNECT_LOG_PUSH_URL` változót, hogy minden naplósor egy saját naplótárolóban maradjon meg, így később utána tudjon nézni, melyik szerver, cím vagy fiók állt a történés mögött. Ezt a tárolót a Connectet üzemeltető fiókon kívül tartsa
 
 ## Hibaelhárítás
 

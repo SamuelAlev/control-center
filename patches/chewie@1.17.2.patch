@@ -1,0 +1,33 @@
+diff --git a/lib/src/player_with_controls.dart b/lib/src/player_with_controls.dart
+index 0c19cfe3afe4c2d9891d2301b7ef713e1fc5f5b9..3ebbe9c892b4a727e45586bf316a59e1fd24fd49 100644
+--- a/lib/src/player_with_controls.dart
++++ b/lib/src/player_with_controls.dart
+@@ -51,25 +51,9 @@ class PlayerWithControls extends StatelessWidget {
+             chewieController.placeholder!,
+           _VideoSurface(chewieController: chewieController),
+           if (chewieController.overlay != null) chewieController.overlay!,
+-          if (Theme.of(context).platform != TargetPlatform.iOS)
+-            Consumer<PlayerNotifier>(
+-              builder:
+-                  (
+-                    BuildContext context,
+-                    PlayerNotifier notifier,
+-                    Widget? widget,
+-                  ) => Visibility(
+-                    visible: !notifier.hideStuff,
+-                    child: AnimatedOpacity(
+-                      opacity: notifier.hideStuff ? 0.0 : 0.8,
+-                      duration: const Duration(milliseconds: 250),
+-                      child: const DecoratedBox(
+-                        decoration: BoxDecoration(color: Colors.black54),
+-                        child: SizedBox.expand(),
+-                      ),
+-                    ),
+-                  ),
+-            ),
++          // Control Center patch: upstream dimmed the whole video with a
++          // black scrim whenever the controls were showing. The controls draw
++          // on the video directly here.
+           if (!chewieController.isFullScreen)
+             buildControls(context, chewieController)
+           else

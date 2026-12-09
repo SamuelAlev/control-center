@@ -53,6 +53,7 @@ class ForgeRepositoryFactory implements ForgeProviderFactory {
   @override
   PrReviewRepository create(ForgeProviderContext ctx) {
     final userId = ctx.userId;
+    final workspaceId = ctx.workspaceId;
     if (!ctx.linkedToWorkspace && (userId == null || userId.isEmpty)) {
       throw StateError(
         'A PR repository for a repo not linked to the workspace needs the '
@@ -65,8 +66,11 @@ class ForgeRepositoryFactory implements ForgeProviderFactory {
       actingUserId: userId,
     );
     return CachedPrReviewRepository(
-      db: _dbs.of(ctx.workspaceId),
+      workspaceId: workspaceId,
+      db: () => _dbs.of(workspaceId),
+      cacheDb: () => _dbs.cacheOf(workspaceId),
       cacheMemberId: ctx.linkedToWorkspace ? null : userId,
+      draftUserId: userId == null || userId.isEmpty ? null : userId,
       codeOwners: DaoPrCodeOwnerRepository(_dbs),
       forgeClient: client,
       owner: ctx.repo.remoteOwner,

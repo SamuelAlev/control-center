@@ -104,7 +104,7 @@ Because one workspace is one file, handing a workspace around is a file operatio
 - `server.backupNow` snapshots the whole install into a timestamped directory that mirrors the live data dir — `manifest.json`, `global.db` and one `<workspaceId>/workspace.db` per workspace — so restoring is copying it back.
 - `server.listBackups` reads that directory back, newest first, with the size and workspace list of each snapshot. A snapshot whose manifest is missing or names files that are not there is still reported, flagged incomplete — hiding it is how an operator comes to believe they have a backup they do not.
 
-The backup operations live under **Settings → Server → Backup & restore**:
+The backup operations live under **Settings → Server → Maintenance**, under **Backup & restore**:
 **Back up now** takes an install snapshot, the list shows which snapshots are
 complete and lets the install owner delete one after confirmation, and each
 workspace offers export and import. The built-in **Workspace backup** pipeline

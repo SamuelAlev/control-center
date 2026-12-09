@@ -2,7 +2,7 @@
 title: Routekaart
 description: Elke route die Control Center registreert, met het bijbehorende scherm en de queryparameters.
 slug: nl-NL/handleiding/referentie/routekaart
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## App-shell
@@ -81,8 +81,8 @@ Instellingenpaden zijn genamespaced per **bereik** — `you/`, `workspace/`, `se
 | `/settings/you/commits`       | Wie wordt vermeld bij commits van werk dat je start, en je ondertekeningssleutel voor commits |
 | `/settings/you/desktop`       | Alleen desktopapp: het traypictogram, het sluiten van het venster en openen bij het aanmelden |
 | `/settings/you/devices`       | Gekoppelde telefoons en afstandsbediening                                   |
-| `/settings/you/newsfeed`      | Feedbeheer: bronnen, verversen, leesstatus                                  |
-| `/settings/you/links`         | Waar links van buiten Control Center worden geopend                         |
+| `/settings/you/general`       | Twee onderdelen onder eigen koppen. `?section=newsfeed`: feeds, hoe artikelen worden geopend, inhoudsblokkering. `?section=links`: waar links van buiten Control Center worden geopend |
+| `/settings/you/labs`          | Functies die je kunt uitproberen voordat ze af zijn. Leeg wanneer de versie er geen heeft |
 
 ### Werkruimte
 
@@ -116,13 +116,15 @@ Instellingenpaden zijn genamespaced per **bereik** — `you/`, `workspace/`, `se
 | `/settings/server/voice`       | Spraak- en vergadermodellen (ASR, diarisatie)                                         |
 | `/settings/server/rigs`        | Rigs: wat deze host kan starten, basis-images, aangepaste images, draaiende machines   |
 | `/settings/server/sandbox`     | Sandbox-uitvoeringsrechten: programma's die agents mogen uitvoeren vanuit hun werkkopie van je repository's |
-| `/settings/server/diagnostics` | Diagnose en privacy: sandboxing, embedding, logging, crashrapportage |
 | `/settings/server/people`      | Mensen op deze server en of elk adres is bevestigd (alleen de servereigenaar)       |
 | `/settings/server/audit`       | Auditlog: van de server en van de werkruimtes die je beheert                            |
-| `/settings/server/backup`      | Back-up en herstel: momentopnamen van de installatie, export per werkruimte, importeren en verwijderen |
-| `/settings/server/about`       | Over en updates                                                                       |
+| `/settings/server/maintenance` | Drie onderdelen onder eigen koppen. `?section=diagnostics`: sandboxing, embedding, logging, crashrapportage. `?section=backup`: momentopnamen van de installatie, export per werkruimte, importeren en verwijderen. `?section=about`: de build en de updates ervan |
 
-`kSettingsNav` in `lib/features/settings/settings_nav.dart` is de enige bron van waarheid voor deze lijst. `settings_nav_test.dart` legt unieke id's, unieke routes, de afgevlakte J/K-volgorde en de drie bereiken vast. De test loopt niet elke geregistreerde `GoRoute` af.
+Een pagina met meerdere onderdelen opent bij een van hen met `?section=<id>`; zonder die opent de pagina bovenaan. Het opdrachtenpalet toont elk onderdeel met de eigen naam, dus **Back-up en herstel** of **Nieuwsfeed** vindt nog steeds zijn plek.
+
+Het zoekveld bovenaan de instellingenzijbalk (druk op `/`) vindt een pagina op naam, op een van haar onderdelen, of op een kaart of rij erop: typ je de naam van een spraakmodel, dan verschijnt **Spraak- en vergadermodellen**.
+
+`kSettingsNav` in `lib/features/settings/settings_nav.dart` is de enige bron van waarheid voor deze lijst, inclusief de onderdelen van elke pagina. `settings_nav_test.dart` legt unieke id's, unieke routes, de afgevlakte J/K-volgorde, de drie bereiken en de koppelingen naar onderdelen vast. De test loopt niet elke geregistreerde `GoRoute` af.
 
 ## Routeconfiguratie
 

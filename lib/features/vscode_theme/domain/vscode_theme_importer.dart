@@ -39,7 +39,12 @@ VsCodeEditorTheme parseVsCodeTheme(String jsonString) {
 
 /// Builds a [VsCodeEditorTheme] from an already-decoded VS Code theme map.
 VsCodeEditorTheme vsCodeThemeFromMap(Map<String, dynamic> map) {
-  final colors = (map['colors'] as Map?)?.cast<String, dynamic>() ?? const {};
+  // A malformed field falls back like a missing one, so a partial theme
+  // still imports instead of failing on a cast.
+  final colors = switch (map['colors']) {
+    final Map<Object?, Object?> colors => colors,
+    _ => const <Object?, Object?>{},
+  };
   final background =
       _color(colors['editor.background']) ?? const Color(0xFF1E1E1E);
   final foreground =
@@ -47,9 +52,10 @@ VsCodeEditorTheme vsCodeThemeFromMap(Map<String, dynamic> map) {
   final brightness = _brightness(map['type'], background);
 
   return VsCodeEditorTheme(
-    name: (map['name'] as String?)?.trim().isNotEmpty == true
-        ? map['name'] as String
-        : 'Imported theme',
+    name: switch (map['name']) {
+      final String name when name.trim().isNotEmpty => name,
+      _ => 'Imported theme',
+    },
     brightness: brightness,
     background: background,
     foreground: foreground,
@@ -97,8 +103,10 @@ Map<String, Color> _syntax(Object? tokenColors) {
     if (entry is! Map) {
       continue;
     }
-    final settings = (entry['settings'] as Map?)?.cast<String, dynamic>();
-    final color = _color(settings?['foreground']);
+    final color = switch (entry['settings']) {
+      final Map<Object?, Object?> settings => _color(settings['foreground']),
+      _ => null,
+    };
     if (color == null) {
       continue;
     }

@@ -2,7 +2,7 @@
 title: Felsök en agent
 description: Arbeta dig igenom körningsloggen, adapterproben, serverns status och värddiagnostiken när en agent slutar producera körningar.
 slug: sv-SE/handbok/how-to-guider/felsok-agent
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Den här guiden visar hur du tar reda på varför en agent inte producerar några körningar.
@@ -58,13 +58,15 @@ Två saker värda att känna till när en ändring "fungerar i tester men inte i
 
 ## 4. Kontrollera värden
 
-**Inställningar → Server → Diagnostik och integritet** (`/settings/server/diagnostics`) är värdnivåsidan. Den innehåller:
+**Inställningar → Server → Underhåll** öppnas på **Diagnostik och integritet** (`/settings/server/maintenance?section=diagnostics`), som är värdnivådelen av sidan. Den innehåller:
 
-- **Sandlåda** — huvudväxeln, den upptäckta backenden och ett installationstips. Endast den upptäckta backenden kommer från servern; se varningen nedan. Det finns ingen återställningskontroll.
+- **Sandlåda** — huvudväxeln, den upptäckta backenden och ett installationstips. Endast den upptäckta backenden kommer från servern; se varningen nedan.
 - **Semantisk sökning** — inbäddningsmodellen på enheten och dess livscykel: installerad, laddar ned med en procentandel, inte installerad eller ett installationsfel. Tills den är installerad förblir minnes- och kodsökning enbart nyckelordsbaserad.
 - **Systembeteende** — håll datorn vaken medan agenter körs.
 - **Loggnivå** — höj den innan du återskapar ett fel.
 - **Integritet** — huruvida rå diff-innehåll får vidarebefordras till agentens modell och huruvida kraschrapporter skickas.
+
+**Återställ enhetens standardvärden**, bredvid rubriken, återställer det som den här enheten sparar för den här delen av sidan: sandlådan på med backend vald automatiskt, förhindra viloläge på och loggningen av. Den lämnar de två integritetsväxlarna som du har ställt in, och den är inaktiverad medan inget skiljer sig från standardvärdena.
 
 :::caution[Det här avsnittet rapporterar värden, men reglagen finns på klientsidan]
 Detektion och verkställighet stämmer överens: där detektorn rapporterar en nativ backend är agentkörningar på den värden verkligen inpackade i den. Men detektorn är det enda levande i det här avsnittet. Huvudväxeln och backendväljaren är inställningar som lagras på din enhet, och servern läser ingen av dem — serverns egen växel är `--sandbox` (`on` som standard, `off` för att avstå).
@@ -86,7 +88,7 @@ Läs vad git eller agenten skrev ut. `Control Center policy: …` betyder att en
 
 ### Semantisk sökning ger inget användbart
 
-Kontrollera **Inställningar → Server → Diagnostik och integritet → Semantisk sökning**. Tills inbäddningsmodellen är installerad är sökningen enbart nyckelordsbaserad. Rader som skrivits innan modellen installerades efterfylls aldrig, så de förblir enbart nyckelordsbaserade även efteråt.
+Kontrollera **Inställningar → Server → Underhåll → Semantisk sökning**. Tills inbäddningsmodellen är installerad är sökningen enbart nyckelordsbaserad. Rader som skrivits innan modellen installerades efterfylls aldrig, så de förblir enbart nyckelordsbaserade även efteråt.
 
 ### Servern startar inte alls
 

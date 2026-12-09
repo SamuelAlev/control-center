@@ -69,13 +69,20 @@ Uri oauthDoneDeepLink({required String loginId, required String code}) => Uri(
   queryParameters: {'login_id': loginId, 'code': code},
 );
 
-/// Parses [oauthDoneDeepLink]; null for anything else.
+/// Parses [oauthDoneDeepLink]; null for anything else, including a query
+/// that does not decode.
 ({String loginId, String code})? parseOauthDoneDeepLink(Uri uri) {
   if (uri.scheme != 'control-center' || uri.host != 'oauth-done') {
     return null;
   }
-  final loginId = uri.queryParameters['login_id'];
-  final code = normaliseConfirmCode(uri.queryParameters['code'] ?? '');
+  final Map<String, String> query;
+  try {
+    query = uri.queryParameters;
+  } on FormatException {
+    return null;
+  }
+  final loginId = query['login_id'];
+  final code = normaliseConfirmCode(query['code'] ?? '');
   if (loginId == null || !isLoginId(loginId) || code == null) {
     return null;
   }

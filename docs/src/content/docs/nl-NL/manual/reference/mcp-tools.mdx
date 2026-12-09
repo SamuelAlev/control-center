@@ -2,7 +2,7 @@
 title: MCP-tools
 description: Volledige catalogus van de MCP-tools die cc_server registreert, per familie.
 slug: nl-NL/handleiding/referentie/mcp-tools
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` host één MCP-toolregister (JSON-RPC 2.0), aangeboden op de hoofdpoort van de server (standaard `9030`) via `POST /mcp` en `GET /sse`, met protocolversie `2024-11-05`. Elke client komt op hetzelfde register uit: de desktop, de webbuild, externe MCP-clients en de ingebouwde agentruntime. Externe MCP-servers worden in eigen lagen in hetzelfde register opgenomen: één per werkruimte voor de MCP-servers die de beheerders ervan instellen, en één voor de eigen MCP-servers van elk lid daarin. Dit eindpunt somt ze alleen op, roept ze alleen aan en doorzoekt ze alleen voor een agent-run: de MCP-servers van de eigen werkruimte, plus de eigen servers van het lid dat de run startte. Het MCP-token en gekoppelde apparaten zien ze nooit (zie [MCP-servers die agents gebruiken](/nl-NL/handleiding/gidsen/mcp-server/#mcp-servers-die-agents-gebruiken)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Maatstaf                                                                  | Aantal |
 | ------------------------------------------------------------------------- | ------ |
-| Tools die `cc_server` registreert                                         | 116    |
-| Uit `packages/cc_mcp`                                                     | 114    |
+| Tools die `cc_server` registreert                                         | 118    |
+| Uit `packages/cc_mcp`                                                     | 116    |
 | Uit `packages/cc_mcp_client` (tooldiscovery)                              | 2      |
 | Geregistreerd in het baseregister (`server_mcp_registry.dart`)            | 64     |
-| Geregistreerd na het opstarten, zodra hun services beschikbaar komen (`cc_server_runtime.dart`) | 52 |
+| Geregistreerd na het opstarten, zodra hun services beschikbaar komen (`cc_server_runtime.dart`) | 54 |
 | Van de 64 van het baseregister, voorwaardelijk op een codegraaf-repository | 5     |
 | Van het basisregister van 64, afhankelijk van de codemodus-runner (`repl`) | 1 |
 
-De vijf codegraaftools worden alleen geregistreerd wanneer de host een codegraaf-repository doorgeeft aan `buildServerMcpRegistry`, en `repl` alleen wanneer hij de codemodus-runner doorgeeft. `cc_server` geeft altijd beide door (hij start niet zonder de runner), dus alle 111 zijn geregistreerd in de meegeleverde binary; de publieke demoserver registreert geen `repl`.
+De vijf codegraaftools worden alleen geregistreerd wanneer de host een codegraaf-repository doorgeeft aan `buildServerMcpRegistry`, en `repl` alleen wanneer hij de codemodus-runner doorgeeft. `cc_server` geeft altijd beide door (hij start niet zonder de runner), dus alle 118 zijn geregistreerd in de meegeleverde binary; de publieke demoserver registreert geen `repl`.
 
 Het volledige register wordt aangekondigd in `tools/list`, zonder beperking op discovery, behalve door een agentrun die scripts kan draaien (hieronder). Ticketbewerkingen zijn getypeerde tools.
 
@@ -142,6 +142,17 @@ Elke installatie en update passeert een fail-closed scanpoort voordat skillinhou
 | `update_space_notes`   | Vervang het gedeelde overdrachtsdocument van een ruimte                     |
 | `todo_write`           | Vervang de takenchecklist van dit gesprek in één aanroep (geef de volledige lijst mee) |
 
+### Mappen in de zijbalk
+
+Mappen groeperen ruimtes in de zijbalk. Beide tools handelen namens de persoon die de run startte, en weigeren een run die namens geen enkele persoon handelt. Een wijziging verschijnt in de app van die persoon terwijl hij wordt gemaakt.
+
+| Tool | Beschrijving |
+|---|---|
+| `list_space_folders` | Geeft de mappen van de persoon weer met de ruimtes erin, de ruimtes zonder map, en de eigen sortering, vastgezette mappen en volgorde van de persoon |
+| `organize_space_folders` | Past mapwijzigingen in volgorde toe (aanmaken, hernoemen en pictogram of kleur aanpassen, verwijderen, een ruimte in een map plaatsen) en stelt de eigen sortering, vastgezette mappen en volgorde van de persoon in |
+
+`organize_space_folders` stopt bij de eerste geweigerde bewerking en meldt welke er wel zijn toegepast. Een map die het aanmaakt, is privé voor de persoon. Het deelt nooit een map en verwijdert nooit een ruimte, en het weigert een verplaatsing die zou veranderen wie een ruimte kan lezen: een privéruimte in een map plaatsen, of er een uit een gedeelde map halen, is een beslissing van de persoon in de app.
+
 ## Reviewtools
 
 | Tool                       | Beschrijving                                                                                            |
@@ -198,8 +209,6 @@ Elke installatie en update passeert een fail-closed scanpoort voordat skillinhou
 | `save_work_product_revision` | Sla een nieuwe revisie op; geef `base_revision_id` mee om bij een gelijktijdige bewerking te worden geweigerd |
 | `list_work_products`         | Toon deliverables, optioneel gefilterd op één ticket                                                  |
 | `get_work_product`           | Lees een deliverable met zijn revisiegeschiedenis                                                     |
-| `create_runtime_profile`     | Definieer een herbruikbaar runtimeprofiel (protocolfamilie, CLI-commando, vaste startargumenten)      |
-| `list_runtime_profiles`      | Toon de runtimeprofielen van de werkruimte                                                            |
 
 ## Codegraaftools
 
@@ -316,7 +325,7 @@ Op een allowlist staan maakt een tool niet aanroepbaar, en het omgekeerde geldt 
 
 Een tool kan `requiresApproval` declareren. De dispatcher bouwt dan een `ApprovalPayload` en toont die via de `ConfirmationPort` voordat de tool draait; `cc_server` koppelt die poort, dus de poort is actief.
 
-Geregistreerde tools die het declareren: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Geregistreerde tools die het declareren: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Los daarvan bewaken de uniforme actiebeveiligingen elke tool die een niet-lege `ActionClass`-set declareert. Een `prompt`-beslissing zonder aangesloten goedkeurder wordt geweigerd. Zie [Beveiligingen](/nl-NL/handleiding/concepten/beveiligingen/).
 

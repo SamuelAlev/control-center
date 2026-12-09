@@ -405,10 +405,11 @@ LIMIT 1
   /// reads the open-question partial index. No row's metadata is touched.
   static const rebuildActivitySql = """
 INSERT INTO conversation_activity (
-  conversation_id, space_id, last_message_at, last_agent_message_at,
-  last_agent_message_seq, open_question_count
+  conversation_id, space_id, last_message_at, last_user_message_at,
+  last_agent_message_at, last_agent_message_seq, open_question_count
 )
 SELECT conversation_id, space_id, MAX(created_at),
+  MAX(CASE WHEN sender_type = 'user' THEN created_at END),
   (SELECT a.created_at FROM conversation_messages a
     WHERE a.conversation_id = ?1 AND a.reverted = 0 AND a.sender_type <> 'user'
     ORDER BY a.created_at DESC, a.rowid DESC LIMIT 1),
@@ -442,6 +443,7 @@ GROUP BY conversation_id, space_id
 SELECT a.space_id AS space_id,
        a.conversation_id AS conversation_id,
        a.last_message_at AS last_message_at,
+       a.last_user_message_at AS last_user_message_at,
        CASE WHEN s.kind = 'agentPeer' OR c.status = 'archived' THEN NULL
             ELSE a.last_agent_message_at END AS last_agent_message_at,
        CASE WHEN s.kind = 'agentPeer' OR c.status = 'archived' THEN NULL
@@ -811,15 +813,19 @@ LIMIT 1
     readsFrom: {conversationMessagesTable},
   ).getSingleOrNull().then((row) => row?.read<String>('content'));
 
-  /// Content of the newest live message from one agent.
+  /// Content of the newest live reply from one agent.
   ///
   /// Pipeline harvest uses this when a run ends without `submit_output`.
-  /// The row's transcript stays on disk.
+  /// The row's transcript stays on disk. Only what the agent SAID counts: a
+  /// row one of its tools posted in its name (the announcement of a published
+  /// artifact, a review finding, a plan card) lands after the turn it was
+  /// called from and is not the answer.
   static const latestAgentContentSql = '''
 SELECT content
 FROM conversation_messages
 WHERE conversation_id = ? AND reverted = 0
   AND sender_type = 'agent' AND sender_id = ?
+  AND message_type IN ('text', 'agent_turn')
 ORDER BY created_at DESC, rowid DESC
 LIMIT 1
 ''';
@@ -874,20 +880,21 @@ LIMIT 1
             .map((row) => row.read(conversationMessagesTable.spaceId))
             .get();
     var stamp = revertedAtMs;
-    for (final spaceId in spaceIds.whereType<String>().toSet()) {
-      final maxRow =
+    final spaces = spaceIds.whereType<String>().toSet();
+    if (spaces.isNotEmpty) {
+      // One aggregate over every touched space: the stamp must clear the
+      // latest batch of each, so it clears the latest of all of them.
+      final latest = conversationMessagesTable.revertedAt.max();
+      final currentMax =
           await (selectOnly(conversationMessagesTable)
-                ..addColumns([conversationMessagesTable.revertedAt])
+                ..addColumns([latest])
                 ..where(
-                  conversationMessagesTable.spaceId.equals(spaceId) &
+                  conversationMessagesTable.spaceId.isIn(spaces) &
                       conversationMessagesTable.reverted.equals(true) &
                       conversationMessagesTable.revertedAt.isNotNull(),
                 ))
-              .map((row) => row.read(conversationMessagesTable.revertedAt) ?? 0)
-              .get();
-      final currentMax = maxRow.isEmpty
-          ? 0
-          : maxRow.reduce((a, b) => a > b ? a : b);
+              .map((row) => row.read(latest) ?? 0)
+              .getSingle();
       if (stamp <= currentMax) {
         stamp = currentMax + 1;
       }

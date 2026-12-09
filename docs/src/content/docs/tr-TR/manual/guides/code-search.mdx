@@ -2,7 +2,7 @@
 title: Kod grafiğiyle kod arama
 description: Bir depoyu indeksleyin, kod grafiği araçlarıyla sembolleri bulun ve bir değişikliğin neleri bozacağını görün.
 slug: tr-TR/kilavuz/nasil-yapilir/kod-arama
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Bu kılavuz, bir depoyu kod grafiğine nasıl alacağınızı ve ardından bir yeniden düzenlemeden önce gerçekten sorduğunuz soruyu yanıtlamak için ondan nasıl yararlanacağınızı gösterir: buna ne bağlı?
@@ -98,7 +98,7 @@ Bir değişikliğin etki yarıçapını istediğinizde bir ajandan `code_impact`
 
 Semboller ve olgular, yazma anında ve yalnızca cihazdaki gömme modeli kuruluysa gömülür. Model kurulana kadar `mode: "semantic"` ile hybrid'in anlamsal yarısının eşleştirecek bir şeyi yoktur ve arama fiilen yalnızca anahtar sözcükle çalışır.
 
-İndekslemeden önce modeli **Ayarlar → Sunucu → Tanılama ve gizlilik → Anlamsal arama** yolundan kurun. Semboller, dosyaları içeri alındığında bir vektör edinir.
+İndekslemeden önce modeli **Ayarlar → Sunucu → Bakım → Anlamsal arama** yolundan kurun. Semboller, dosyaları içeri alındığında bir vektör edinir.
 
 Ayrıca sunucu ikili dosyasının her yeniden derlenmesinin gramer dylib'lerini yeniden hazırladığını ve mtime'larını değiştirdiğini unutmayın; bu, her indeks denetim noktasını geçersiz kılar ve bir sonraki çalıştırmada her checkout için tam bir yeniden tarama zorunlu kılar. Yeniden karma hesaplanır, ancak değişmemiş dosyalar yeniden çıkarılmaz.
 

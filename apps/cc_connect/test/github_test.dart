@@ -1873,7 +1873,7 @@ void main() {
           'repo_name': 'api',
           'pr_number': 1,
           'commit_sha': 'deadbeef',
-          'comments': const [],
+          'comments': const <Map<String, Object?>>[],
         },
         {
           'seal': 's',

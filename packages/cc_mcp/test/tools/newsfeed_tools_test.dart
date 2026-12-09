@@ -24,7 +24,7 @@ void main() {
     final enabledBody =
         jsonDecode(enabled.content.first.text) as Map<String, dynamic>;
     expect(enabledBody['count'], 1);
-    expect((enabledBody['feeds'] as List).single, isA<Map>());
+    expect((enabledBody['feeds'] as List).single, isA<Map<Object?, Object?>>());
     expect(((enabledBody['feeds'] as List).single as Map)['name'], 'Active');
   });
 

@@ -2,12 +2,12 @@
 title: Cấu hình chính sách sandbox
 description: Điều gì ràng buộc một lượt chạy agent, làm sao biết sandbox hệ điều hành có đang bọc nó hay không và các quy tắc hành động quyết định agent được push hay truy cập những gì ra sao.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chinh-sach-sandbox
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Việc một lượt chạy agent có được sandbox hay không được quyết định trên máy chủ,
 lúc khởi động (`--sandbox`). Nút gạt **Bật sandboxing** và hộp chọn **Backend**
-trong **Cài đặt → Máy chủ → Chẩn đoán & quyền riêng tư** là những tùy chọn lưu
+trong **Cài đặt → Máy chủ → Bảo trì** là những tùy chọn lưu
 trên thiết bị của bạn. Phần dò host của thẻ **Sandbox** cho biết máy chủ có thể
 bọc được những gì.
 
@@ -108,7 +108,7 @@ token và ghi chú của nó nói rõ lý do.
 Hai thứ quyết định điều đó, cả hai đều trên máy chủ: máy chủ có cung cấp backend
 hay không và `--sandbox` có bật hay không. Hãy kiểm tra theo đúng thứ tự đó.
 
-1. Vào **Cài đặt → Máy chủ → Chẩn đoán & quyền riêng tư**
+1. Vào **Cài đặt → Máy chủ → Bảo trì**
 2. Đọc thẻ **Sandbox**. Mục **Host** là cỗ máy mà `cc_server` chạy trên đó, không
    phải cỗ máy bạn đang nhìn. Trường **Backend** liệt kê **Sandbox gốc** (Seatbelt
    trên macOS, bubblewrap trên Linux và WSL2) hoặc **Không cô lập**. Mục **Đang

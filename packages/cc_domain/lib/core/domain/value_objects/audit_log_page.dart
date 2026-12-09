@@ -279,16 +279,16 @@ class AuditLogPageDto {
           if (e.value is num) '${e.key}': (e.value as num).toInt(),
     };
     final facets = json['facets'];
-    final f = facets is Map ? facets : const {};
+    final f = facets is Map ? facets : const <Object?, Object?>{};
     final byName = AuditOutcome.values.asNameMap();
     return AuditLogPageDto(
       entries: [
-        if (json['entries'] case final List rows)
+        if (json['entries'] case final List<Object?> rows)
           for (final row in rows.whereType<Map<Object?, Object?>>())
             ?AuditLogEntryDto.tryParse(row.cast<String, dynamic>()),
       ],
       scopes: [
-        if (json['scopes'] case final List rows)
+        if (json['scopes'] case final List<Object?> rows)
           for (final row in rows.whereType<Map<Object?, Object?>>())
             ?AuditLogScopeDto.tryParse(row.cast<String, dynamic>()),
       ],

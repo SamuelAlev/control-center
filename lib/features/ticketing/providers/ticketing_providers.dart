@@ -19,7 +19,6 @@ import 'package:control_center/core/providers/event_bus_provider.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/core/utils/app_log.dart';
-import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/features/ticketing/presentation/ticket_view_mode.dart';
 import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
@@ -230,25 +229,6 @@ final ticketLinksProvider = StreamProvider.autoDispose
           .watchForTicket(args.workspaceId, args.ticketId);
     });
 
-/// Watches tickets assigned to the signed-in user.
-final myAssignedTicketsProvider = StreamProvider.family<List<Ticket>, String>((
-  ref,
-  workspaceId,
-) {
-  final me = ref.watch(currentUserIdProvider);
-  return ref
-      .watch(ticketRepositoryProvider)
-      .watchForWorkspace(workspaceId)
-      .map(
-        (tickets) => tickets
-            .where(
-              (t) =>
-                  t.isAssignedToUser && (me == null || t.assignedAgentId == me),
-            )
-            .toList(),
-      );
-});
-
 /// The currently selected ticket id (drives the detail pane).
 final selectedTicketIdProvider =
     NotifierProvider<SelectedTicketNotifier, String?>(
@@ -299,7 +279,11 @@ TicketStatus ticketBoardColumnFor(TicketStatus status) => switch (status) {
   TicketStatus.blocked => TicketStatus.inProgress,
   TicketStatus.failed => TicketStatus.done,
   TicketStatus.cancelled => TicketStatus.done,
-  _ => status,
+  TicketStatus.backlog ||
+  TicketStatus.open ||
+  TicketStatus.inProgress ||
+  TicketStatus.inReview ||
+  TicketStatus.done => status,
 };
 
 /// The persisted tickets-screen view mode (list vs board). Defaults to

@@ -2,7 +2,7 @@
 title: Referens för Control Center Connect
 description: Vad Connect ser och aldrig ser, de tre lägena, arbetsytans eget val, installationsidentitet, förseglade inloggningsuppgifter, förtroende för konfigurationen och varje inställning, åtgärd och statuskod.
 slug: sv-SE/handbok/referens/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect kör leverantörsinloggningar för servrar som inte har
@@ -51,7 +51,7 @@ timvisa användningsräknare i högst två timmar. En GitHub-token för ett enda
 utfärdats som person ligger kvar registrerad, förseglad till inloggningen som bad om
 den, tills den går ut (högst 8 timmar), så att Connect kan lämna ut den igen och
 återkalla den vid frånkoppling. Dess enda varaktiga poster är Slack-bindningar (vilken
-server varje Slack-team är bundet till) och utfasade installations-id:n. Fel bär en kod,
+server varje Slack-team är bundet till), utfasade installations-id:n och, som hashar i stället för id:n, vilka servrar och konton som har loggat in. Fel bär en kod,
 aldrig leverantörens svar. Loggarna registrerar installations-id:n bara som nyckelade
 hashar, och en GitHub-token bara som den `hashed_token` som GitHubs granskningslogg för
 organisationen visar för den, så att en organisationsägare kan matcha de två.

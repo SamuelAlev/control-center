@@ -25,7 +25,7 @@ void main() {
             _delta(finishReason: 'stop'),
           ],
         );
-        final provider = OpenAiProvider(http: http);
+        final provider = OpenAiProvider(http: http, supportsImageInput: false);
         final events = await provider
             .complete(messages: [HarnessMessage.user('hi')])
             .toList();
@@ -48,7 +48,7 @@ void main() {
           _delta(content: 'should-not-emit'),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -62,11 +62,101 @@ void main() {
           _delta(content: 'ok', finishReason: 'stop'),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
       expect(events.whereType<LlmTextDelta>().map((e) => e.text).join(), 'ok');
+    });
+
+    test('skips well-formed JSON that is not an event object', () async {
+      final http = _ScriptedHttp(
+        sse: [
+          const SseMessage(event: null, data: '[]'),
+          const SseMessage(event: null, data: '"keepalive"'),
+          const SseMessage(event: null, data: '{"choices": ["not a choice"]}'),
+          _delta(content: 'ok', finishReason: 'stop'),
+        ],
+      );
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList();
+      expect(events.whereType<LlmError>(), isEmpty);
+      expect(events.whereType<LlmTextDelta>().map((e) => e.text).join(), 'ok');
+      expect(
+        events.whereType<LlmDone>().single.stopReason,
+        LlmStopReason.endTurn,
+      );
+    });
+
+    test('skips tool-call fields of the wrong type', () async {
+      final http = _ScriptedHttp(
+        sse: [
+          const SseMessage(
+            event: null,
+            data:
+                '{"choices": [{"delta": {"tool_calls": ["x", {"index": 0, '
+                '"id": 7, "function": {"name": "read", '
+                r'"arguments": "{\"path\": \"a.txt\"}"}}]}, '
+                '"finish_reason": "tool_calls"}]}',
+          ),
+        ],
+      );
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList();
+      expect(events.whereType<LlmError>(), isEmpty);
+      final call = events.whereType<LlmToolUseDelta>().single;
+      expect(call.id, 'call_0');
+      expect(call.name, 'read');
+      expect(call.argumentsJson, '{"path": "a.txt"}');
+    });
+
+    test("uses a tool call's arguments object as its arguments", () async {
+      final http = _ScriptedHttp(
+        sse: [
+          const SseMessage(
+            event: null,
+            data:
+                '{"choices": [{"delta": {"tool_calls": [{"index": 0, '
+                '"id": "c1", "function": {"name": "read", '
+                '"arguments": {"path": "a.txt"}}}]}, '
+                '"finish_reason": "tool_calls"}]}',
+          ),
+        ],
+      );
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList();
+      expect(events.whereType<LlmError>(), isEmpty);
+      final call = events.whereType<LlmToolUseDelta>().single;
+      expect(call.id, 'c1');
+      expect(jsonDecode(call.argumentsJson), {'path': 'a.txt'});
+    });
+
+    test('fails the attempt on tool call arguments that are neither a string '
+        'nor an object', () async {
+      final http = _ScriptedHttp(
+        sse: [
+          const SseMessage(
+            event: null,
+            data:
+                '{"choices": [{"delta": {"tool_calls": [{"index": 0, '
+                '"id": "c1", "function": {"name": "read", "arguments": 5}}]}, '
+                '"finish_reason": "tool_calls"}]}',
+          ),
+        ],
+      );
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList();
+      expect(events.whereType<LlmToolUseDelta>(), isEmpty);
+      expect(events.whereType<LlmError>().single.retryable, isTrue);
+      expect(events.last, isA<LlmDone>());
     });
   });
 
@@ -88,7 +178,7 @@ void main() {
           _delta(finishReason: 'stop'),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final usage =
           (await provider
                   .complete(messages: [HarnessMessage.user('hi')])
@@ -105,7 +195,7 @@ void main() {
       final http = _ScriptedHttp(
         sse: [_delta(content: 'x', finishReason: 'stop')],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -121,7 +211,7 @@ void main() {
           _delta(content: 'answer', finishReason: 'stop'),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -133,6 +223,91 @@ void main() {
     });
   });
 
+  group('OpenAiProvider.complete — chunked content', () {
+    test('reads a list-shaped content delta as thinking + text', () async {
+      final http = _ScriptedHttp(
+        sse: [
+          _rawDelta({
+            'content': [
+              {
+                'type': 'thinking',
+                'thinking': [
+                  {'type': 'text', 'text': 'pondering'},
+                ],
+              },
+            ],
+          }),
+          _rawDelta({
+            'content': [
+              {'type': 'text', 'text': 'A '},
+              {'type': 'text', 'text': 'title'},
+            ],
+          }),
+          _delta(content: '!', finishReason: 'stop'),
+        ],
+      );
+      final provider = OpenAiProvider(
+        http: http,
+        providerName: 'Mistral',
+        supportsImageInput: false,
+      );
+      final events = await provider
+          .complete(messages: [HarnessMessage.user('hi')])
+          .toList();
+
+      expect(events.whereType<LlmError>(), isEmpty);
+      expect(
+        events.whereType<LlmThinkingDelta>().map((e) => e.thinking).join(),
+        'pondering',
+      );
+      expect(
+        events.whereType<LlmTextDelta>().map((e) => e.text).join(),
+        'A title!',
+      );
+      expect(
+        events.whereType<LlmDone>().single.stopReason,
+        LlmStopReason.endTurn,
+      );
+    });
+
+    test(
+      'ignores chunks it does not know and a list-shaped reasoning field',
+      () async {
+        final http = _ScriptedHttp(
+          sse: [
+            _rawDelta({
+              'reasoning_content': [
+                {'type': 'text', 'text': 'why'},
+              ],
+              'content': [
+                {
+                  'type': 'image_url',
+                  'image_url': 'https://example.test/a.png',
+                },
+                {'type': 'text', 'text': 'ok'},
+              ],
+            }),
+            _delta(finishReason: 'stop'),
+          ],
+        );
+        final provider = OpenAiProvider(http: http, supportsImageInput: false);
+        final events = await provider
+            .complete(messages: [HarnessMessage.user('hi')])
+            .toList();
+
+        expect(events.whereType<LlmError>(), isEmpty);
+        expect(
+          events.whereType<LlmThinkingDelta>().map((e) => e.thinking).join(),
+          'why',
+        );
+        expect(
+          events.whereType<LlmTextDelta>().map((e) => e.text).join(),
+          'ok',
+        );
+      },
+    );
+  });
+
   group('OpenAiProvider.complete — think tags', () {
     test('splits <think>…</think> into thinking + text', () async {
       final http = _ScriptedHttp(
@@ -142,7 +317,11 @@ void main() {
           _delta(finishReason: 'stop'),
         ],
       );
-      final provider = OpenAiProvider(http: http, extractThinkTags: true);
+      final provider = OpenAiProvider(
+        http: http,
+        extractThinkTags: true,
+        supportsImageInput: false,
+      );
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -162,7 +341,11 @@ void main() {
           _delta(content: 'nk>x</think>b', finishReason: 'stop'),
         ],
       );
-      final provider = OpenAiProvider(http: http, extractThinkTags: true);
+      final provider = OpenAiProvider(
+        http: http,
+        extractThinkTags: true,
+        supportsImageInput: false,
+      );
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -221,7 +404,7 @@ void main() {
           _delta(finishReason: 'tool_calls'),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -257,7 +440,7 @@ void main() {
             ),
           ],
         );
-        final provider = OpenAiProvider(http: http);
+        final provider = OpenAiProvider(http: http, supportsImageInput: false);
         final events = await provider
             .complete(messages: [HarnessMessage.user('hi')])
             .toList();
@@ -295,7 +478,7 @@ void main() {
           ),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -326,7 +509,7 @@ void main() {
           ),
         ],
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -340,6 +523,7 @@ void main() {
       () async {
         final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
         final provider = OpenAiProvider(
+          supportsImageInput: false,
           http: http,
           supportsPromptCacheKey: true,
         );
@@ -369,7 +553,7 @@ void main() {
 
     test('omits prompt_cache_key when not supported', () async {
       final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       await provider
           .complete(
             messages: [HarnessMessage.user('hi')],
@@ -381,7 +565,7 @@ void main() {
 
     test('serializes assistant tool_calls back into the request', () async {
       final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       await provider
           .complete(
             messages: [
@@ -407,9 +591,64 @@ void main() {
       expect(function['arguments'], '{"a":1}');
     });
 
+    // A resumed transcript keeps the images of earlier turns whatever model
+    // the conversation runs on now.
+    const imageHistory = [
+      HarnessMessage(
+        role: HarnessRole.user,
+        content: [
+          HarnessTextBlock('what is this?'),
+          HarnessImageBlock(data: 'AAAA', mediaType: 'image/png'),
+        ],
+      ),
+      HarnessMessage(
+        role: HarnessRole.assistant,
+        content: [HarnessTextBlock('a cat')],
+      ),
+      HarnessMessage(
+        role: HarnessRole.user,
+        content: [HarnessTextBlock('and now?')],
+      ),
+    ];
+
+    test('sends user images as image_url parts to a vision model', () async {
+      final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
+      final provider = OpenAiProvider(http: http, supportsImageInput: true);
+      await provider.complete(messages: imageHistory).toList();
+      final messages = http.lastBody!['messages'] as List<Object?>;
+      final user = messages.first as Map<String, dynamic>;
+      expect(user['role'], 'user');
+      expect(user['content'], [
+        {'type': 'text', 'text': 'what is this?'},
+        {
+          'type': 'image_url',
+          'image_url': {'url': 'data:image/png;base64,AAAA'},
+        },
+      ]);
+    });
+
+    test('sends a text-only model the user turn as a plain string', () async {
+      final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
+      await provider.complete(messages: imageHistory).toList();
+      final messages = http.lastBody!['messages'] as List<Object?>;
+      final user = messages.first as Map<String, dynamic>;
+      expect(user['role'], 'user');
+      expect(user['content'], 'what is this?');
+    });
+
+    test('keeps a text-only user turn a plain string', () async {
+      final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
+      await provider.complete(messages: [HarnessMessage.user('hi')]).toList();
+      final messages = http.lastBody!['messages'] as List<Object?>;
+      final user = messages.last as Map<String, dynamic>;
+      expect(user['content'], 'hi');
+    });
+
     test('includes tools when provided', () async {
       final http = _ScriptedHttp(sse: [_delta(finishReason: 'stop')]);
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       await provider
           .complete(
             messages: [HarnessMessage.user('hi')],
@@ -436,7 +675,11 @@ void main() {
           retryAfter: const Duration(seconds: 2),
         ),
       );
-      final provider = OpenAiProvider(http: http, providerName: 'TestProvider');
+      final provider = OpenAiProvider(
+        http: http,
+        providerName: 'TestProvider',
+        supportsImageInput: false,
+      );
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -462,7 +705,7 @@ void main() {
             '"type":"insufficient_quota","code":"insufficient_quota"}}',
           ),
         );
-        final provider = OpenAiProvider(http: http);
+        final provider = OpenAiProvider(http: http, supportsImageInput: false);
         final events = await provider
             .complete(messages: [HarnessMessage.user('hi')])
             .toList();
@@ -484,7 +727,11 @@ void main() {
           'resource package. Please recharge."}}',
         ),
       );
-      final provider = OpenAiProvider(http: http, providerName: 'z.ai');
+      final provider = OpenAiProvider(
+        http: http,
+        providerName: 'z.ai',
+        supportsImageInput: false,
+      );
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -496,7 +743,7 @@ void main() {
 
     test('HTTP 401 → non-retryable LlmError', () async {
       final http = _ScriptedHttp.throws(ProviderHttpException(401, 'no key'));
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -505,7 +752,7 @@ void main() {
 
     test('HTTP 503 → retryable LlmError', () async {
       final http = _ScriptedHttp.throws(ProviderHttpException(503, 'down'));
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -514,7 +761,7 @@ void main() {
 
     test('non-HTTP exception → retryable LlmError', () async {
       final http = _ScriptedHttp.throws(StateError('socket died'));
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
           .toList();
@@ -529,6 +776,7 @@ void main() {
       final http = _AuthScriptedHttp(sse: [_delta(finishReason: 'stop')]);
       final tokens = _TokenScript();
       final provider = OpenAiProvider(
+        supportsImageInput: false,
         http: http,
         apiKey: 'built-at-start',
         tokenResolver: tokens.resolve,
@@ -553,6 +801,7 @@ void main() {
       );
       final tokens = _TokenScript();
       final provider = OpenAiProvider(
+        supportsImageInput: false,
         http: http,
         tokenResolver: tokens.resolve,
       );
@@ -572,6 +821,7 @@ void main() {
       final http = _AuthScriptedHttp(unauthorizedCalls: 2);
       final tokens = _TokenScript();
       final provider = OpenAiProvider(
+        supportsImageInput: false,
         http: http,
         providerName: 'Kimi Code',
         tokenResolver: tokens.resolve,
@@ -591,7 +841,11 @@ void main() {
 
     test('an API key never retries — the key did not change', () async {
       final http = _AuthScriptedHttp(unauthorizedCalls: 2);
-      final provider = OpenAiProvider(http: http, apiKey: 'k');
+      final provider = OpenAiProvider(
+        http: http,
+        apiKey: 'k',
+        supportsImageInput: false,
+      );
 
       final events = await provider
           .complete(messages: [HarnessMessage.user('hi')])
@@ -609,6 +863,7 @@ void main() {
       () async {
         final http = _AuthScriptedHttp(sse: [_delta(finishReason: 'stop')]);
         final provider = OpenAiProvider(
+          supportsImageInput: false,
           http: http,
           apiKey: 'fallback-key',
           tokenResolver: ({bool force = false}) async => null,
@@ -631,7 +886,7 @@ void main() {
           ],
         }),
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final models = await provider.listModels();
       expect(models.map((m) => m.id).toList(), ['gpt-4o', 'gpt-4o-mini']);
       expect(models.last.contextWindow, 128000);
@@ -648,7 +903,7 @@ void main() {
           ],
         }),
       );
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       final models = await provider.listModels();
       expect(models.single.inputCostPerMTokens, 1.0);
       expect(models.single.outputCostPerMTokens, 2.0);
@@ -656,7 +911,7 @@ void main() {
 
     test('returns empty on HTTP error', () async {
       final http = _CatalogThrowingHttp();
-      final provider = OpenAiProvider(http: http);
+      final provider = OpenAiProvider(http: http, supportsImageInput: false);
       expect(await provider.listModels(), isEmpty);
     });
 
@@ -675,6 +930,7 @@ void main() {
         }),
       );
       final provider = OpenAiProvider(
+        supportsImageInput: false,
         http: http,
         servesOnlyModels: const {'glm-5.3', 'glm-5.3-flash'},
       );
@@ -686,6 +942,7 @@ void main() {
 
     test('exposes displayName and defaultModel', () {
       final provider = OpenAiProvider(
+        supportsImageInput: false,
         http: _FakeCatalogHttp(body: '{}'),
         defaultModel: 'gpt-4o',
         providerName: 'OpenAI',
@@ -694,6 +951,18 @@ void main() {
       expect(provider.defaultModel, 'gpt-4o');
     });
   });
+}
+
+/// Builds a chat-completion SSE message around a hand-written delta.
+SseMessage _rawDelta(Map<String, dynamic> delta) {
+  return SseMessage(
+    event: null,
+    data: jsonEncode({
+      'choices': [
+        {'delta': delta},
+      ],
+    }),
+  );
 }
 
 /// Builds a chat-completion SSE delta message.

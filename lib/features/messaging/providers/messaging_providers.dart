@@ -7,7 +7,6 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
-import 'package:cc_domain/features/messaging/domain/services/prompt_history.dart';
 import 'package:cc_domain/features/messaging/domain/services/question_answer_submitter.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_outline_entry.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/thread_summary.dart';
@@ -272,24 +271,6 @@ final conversationUserHistoryProvider = StreamProvider.autoDispose
             key.conversationId,
           );
     });
-
-/// Extracts the recallable prompt history from a conversation's messages:
-/// the given user's plain-text messages, trimmed, without compacted rows
-/// (those are folded context, not prompts) and with consecutive duplicates
-/// collapsed.
-@visibleForTesting
-List<String> userHistoryFromMessages(List<Message> messages, String? userId) {
-  if (userId == null) {
-    return const [];
-  }
-  // Same collapse the server applies. Kept here so the attribution rules
-  // (this user, plain text only) stay next to the tests that pin them.
-  return collapsePromptHistory([
-    for (final message in messages)
-      if (message.senderId == userId && message.messageType == MessageType.text)
-        (content: message.content, compacted: message.compacted),
-  ]);
-}
 
 /// How many of the newest messages the feed keeps subscribed (the live
 /// window). Older messages come from the conversation outline and load in

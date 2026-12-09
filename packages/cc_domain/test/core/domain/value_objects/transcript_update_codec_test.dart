@@ -163,7 +163,10 @@ void main() {
 
     test('updates frame without a message id yields null', () {
       expect(
-        spaceTurnEventFromWire(const {'kind': 'updates', 'updates': []}),
+        spaceTurnEventFromWire(const {
+          'kind': 'updates',
+          'updates': <Object?>[],
+        }),
         isNull,
       );
     });

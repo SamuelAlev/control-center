@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cc_markdown/cc_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +48,21 @@ void main() {
 
     final blocks = const CcParser().parse(markdown.toString());
     expect(blocks, isNotEmpty);
+  });
+
+  test('footnote definitions nested past the cap degrade to text', () {
+    // A definition's body is parsed recursively, and a body may open with
+    // another definition: `[^1]: [^2]: …` recursed once per label with no cap.
+    const options = CcParseOptions(maxBlockDepth: 4);
+    final doc = const CcParser(
+      options: options,
+    ).parseDocument('See [^4].\n\n[^1]: [^2]: [^3]: [^4]: [^5]: [^6]: body\n');
+
+    final fourth = doc.footnotes.singleWhere((f) => f.label == '4');
+    expect(
+      jsonEncode(encodeCcDocument(CcDocument(blocks: fourth.children))),
+      contains('[^5]: [^6]: body'),
+    );
   });
 
   test('deeply nested blockquotes and lists still degrade gracefully', () {

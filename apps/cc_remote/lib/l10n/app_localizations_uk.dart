@@ -467,11 +467,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get messageHint => 'Повідомлення';
 
   @override
-  String removeAttachment(String name) {
-    return 'Видалити $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Не вдалося завантажити статті';
 
   @override

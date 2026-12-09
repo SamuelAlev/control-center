@@ -2,7 +2,7 @@
 title: Outils MCP
 description: Catalogue complet, par famille, des outils MCP que cc_server enregistre.
 slug: fr-CA/manuel/reference/outils-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` héberge un seul registre d’outils MCP (JSON-RPC 2.0), servi sur le port principal du serveur (`9030` par défaut) à `POST /mcp` et `GET /sse`, version de protocole `2024-11-05`. Tous les clients atteignent le même registre : l’application de bureau, la version web, les clients MCP externes et l’environnement d’exécution d’agents intégré. Les serveurs MCP externes sont raccordés au même registre dans leurs propres couches : une par espace de travail, pour les serveurs que configurent ses administrateurs, et une pour les serveurs propres de chaque membre de cet espace de travail. Ce point de terminaison ne les liste, ne les appelle et ne les recherche que pour une exécution d’agent : les serveurs de son propre espace de travail et, pour le membre qui a démarré l’exécution, ses serveurs propres. Le jeton MCP et les appareils jumelés ne les voient jamais (voir [Serveurs MCP utilisés par vos agents](/fr-CA/manuel/guides/serveur-mcp/#serveurs-mcp-utilisés-par-vos-agents)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Mesure                                                                                     | Nombre |
 | ------------------------------------------------------------------------------------------ | ------ |
-| Outils enregistrés par `cc_server`                                                          | 116    |
-| Provenant de `packages/cc_mcp`                                                              | 114    |
+| Outils enregistrés par `cc_server`                                                          | 118    |
+| Provenant de `packages/cc_mcp`                                                              | 116    |
 | Provenant de `packages/cc_mcp_client` (découverte des outils)                               | 2      |
 | Enregistrés dans le registre de base (`server_mcp_registry.dart`)                           | 64     |
-| Enregistrés après le démarrage, à mesure que leurs services se lancent (`cc_server_runtime.dart`) | 52     |
+| Enregistrés après le démarrage, à mesure que leurs services se lancent (`cc_server_runtime.dart`) | 54     |
 | Parmi les 64 du registre de base, conditionnés à un dépôt de graphe de code                 | 5      |
 | Sur les 64 du registre de base, conditionnel à l’exécuteur du mode code (`repl`) | 1 |
 
-Les cinq outils de graphe de code ne sont enregistrés que lorsque l’hôte passe un dépôt de graphe de code à `buildServerMcpRegistry`, et `repl` seulement lorsqu’il passe l’exécuteur du mode code. `cc_server` passe toujours les deux (il ne démarre pas sans l’exécuteur), donc les 111 sont enregistrés dans le binaire livré ; le serveur de démonstration public n’enregistre aucun `repl`.
+Les cinq outils de graphe de code ne sont enregistrés que lorsque l’hôte passe un dépôt de graphe de code à `buildServerMcpRegistry`, et `repl` seulement lorsqu’il passe l’exécuteur du mode code. `cc_server` passe toujours les deux (il ne démarre pas sans l’exécuteur), donc les 118 sont enregistrés dans le binaire livré ; le serveur de démonstration public n’enregistre aucun `repl`.
 
 Le registre complet est annoncé dans `tools/list` sans filtrage de découverte, sauf pour une exécution d’agent qui peut exécuter des scripts (voir plus bas). Les modifications de tickets sont des outils typés.
 
@@ -142,6 +142,17 @@ Chaque installation et chaque mise à jour passe par une barrière d’analyse �
 | `update_space_notes` | Remplacer le document de passation partagé d’un espace                                  |
 | `todo_write`         | Remplacer la liste de tâches de cette conversation en un seul appel (transmettre la liste complète) |
 
+### Dossiers de la barre latérale
+
+Les dossiers regroupent les espaces dans la barre latérale. Les deux outils agissent au nom de la personne qui a lancé l’exécution, et refusent une exécution qui n’agit au nom d’aucune personne unique. Chaque modification apparaît dans l’application de cette personne au fur et à mesure qu’elle est faite.
+
+| Outil | Description |
+|---|---|
+| `list_space_folders` | Liste les dossiers de la personne avec les espaces qu’ils contiennent, les espaces non classés, ainsi que son propre tri, ses épingles et son ordre |
+| `organize_space_folders` | Applique les modifications de dossiers dans l’ordre (créer, renommer et modifier l’icône et la couleur, supprimer, classer un espace) et définit le tri, les dossiers épinglés et l’ordre propres à la personne |
+
+`organize_space_folders` s’arrête à la première opération refusée et indique lesquelles ont été appliquées. Un dossier qu’il crée est privé pour la personne. Il ne partage jamais un dossier et ne supprime jamais un espace ; il refuse un déplacement qui changerait qui peut lire un espace. Classer un espace privé dans un dossier partagé, ou le retirer d’un dossier partagé, est une décision de la personne dans l’application.
+
 ## Outils de révision
 
 | Outil                      | Description                                                                                                                           |
@@ -198,8 +209,6 @@ Chaque installation et chaque mise à jour passe par une barrière d’analyse �
 | `save_work_product_revision` | Enregistrer une nouvelle révision ; passer `base_revision_id` pour être rejeté en cas de modification concurrente |
 | `list_work_products`         | Lister les livrables, avec filtrage facultatif sur un ticket                                                  |
 | `get_work_product`           | Lire un livrable avec son historique de révisions                                                             |
-| `create_runtime_profile`     | Définir un profil d’exécution réutilisable (famille de protocoles, commande CLI, arguments de lancement fixes) |
-| `list_runtime_profiles`      | Lister les profils d’exécution de l’espace de travail                                                         |
 
 ## Outils de graphe de code
 
@@ -316,7 +325,7 @@ Figurer sur une liste d’autorisation ne rend pas un outil appelable, et l’in
 
 Un outil peut déclarer `requiresApproval`. Le répartiteur construit alors un `ApprovalPayload` et le présente par le `ConfirmationPort` avant l’exécution de l’outil ; `cc_server` câble ce port, donc la barrière est active.
 
-Outils enregistrés qui le déclarent : `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Outils enregistrés qui le déclarent : `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Indépendamment, les garde-fous d’action unifiés filtrent tout outil qui déclare un ensemble `ActionClass` non vide. Une décision `prompt` sans approbateur connecté est refusée. Voir [Garde-fous](/fr-CA/manuel/concepts/garde-fous/).
 

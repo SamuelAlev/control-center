@@ -37,6 +37,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart';
 
 import '../../../../helpers/fake_rpc_client.dart';
 
@@ -103,7 +104,7 @@ void main() {
     prefs = AppPreferences.inMemory();
   });
 
-  List baseOverrides({int prNumber = 42}) {
+  List<Override> baseOverrides({int prNumber = 42}) {
     return [
       appPreferencesProvider.overrideWithValue(prefs),
       codeFontFamilyProvider.overrideWithValue('Fira Code'),

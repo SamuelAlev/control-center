@@ -304,6 +304,18 @@ void main() {
       expect(result.content, isNot(contains('showing lines')));
       expect(result.content, isNot(contains('omitted')));
     });
+
+    test('refuses a file over the size cap without loading it', () async {
+      final raf = File('${temp.path}/huge.log').openSync(mode: FileMode.write)
+        ..setPositionSync(64 * 1024 * 1024)
+        ..writeByteSync(0x0A);
+      raf.closeSync();
+      final result = await ReadTool().execute({
+        'path': 'huge.log',
+      }, _ctx(temp.path));
+      expect(result.isError, isTrue);
+      expect(result.content, contains('64 MiB'));
+    });
   });
 }
 

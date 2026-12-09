@@ -210,7 +210,9 @@ dependencies:
   system_audio_capture:
     path: packages/system_audio_capture
   video_player: ^2.14.1
-  chewie: ^1.17.2
+  # Exact: patched (patches/chewie@1.17.2.patch drops the scrim that dimmed
+  # the video while the controls show).
+  chewie: 1.17.2
   # QR matrix encoder behind the pairing/invite QR widget (lib/shared/widgets/qr_code_view.dart).
   qr: ^4.0.0
   flutter_svg: ^2.3.0

@@ -119,7 +119,8 @@ PullRequest _pr(Repo repo, int number) => PullRequest(
 );
 
 List<Object?> _repoIds(Map<String, dynamic> frame) => [
-  for (final r in (frame['repos'] as List).cast<Map>()) r['repo_id'],
+  for (final r in (frame['repos'] as List).cast<Map<Object?, Object?>>())
+    r['repo_id'],
 ];
 
 /// Behavioral workspace isolation of the PR surfaces, through the real
@@ -403,7 +404,9 @@ void main() {
             as Map<String, dynamic>;
     expect(
       [
-        for (final e in (repoAccess['repo_access'] as List).cast<Map>())
+        for (final e
+            in (repoAccess['repo_access'] as List)
+                .cast<Map<Object?, Object?>>())
           e['name'],
       ],
       ['widgets'],
@@ -479,7 +482,9 @@ void main() {
           ),
         );
     List<Object?> names(Map<String, dynamic> frame) => [
-      for (final e in (frame['repo_access'] as List).cast<Map>()) e['name'],
+      for (final e
+          in (frame['repo_access'] as List).cast<Map<Object?, Object?>>())
+        e['name'],
     ];
 
     final access = <Map<String, dynamic>>[];
@@ -554,7 +559,8 @@ void main() {
 
   test('review spaces follow PR visibility', () async {
     List<Object?> repos(Map<String, dynamic> frame) => [
-      for (final a in (frame['associations'] as List).cast<Map>())
+      for (final a
+          in (frame['associations'] as List).cast<Map<Object?, Object?>>())
         a['repo_full_name'],
     ];
 
@@ -643,7 +649,8 @@ void main() {
     // signed in to GitLab. nora: forge reach everywhere, no grant. ada: admin
     // who reads all three.
     List<Object?> ids(Map<String, dynamic> frame, String key) => [
-      for (final row in (frame[key] as List).cast<Map>()) row['id'],
+      for (final row in (frame[key] as List).cast<Map<Object?, Object?>>())
+        row['id'],
     ];
 
     test('space lists leave out review spaces of hidden PRs', () async {
@@ -806,7 +813,8 @@ void main() {
 
     test('repo listings follow the caller\'s grants, live', () async {
       List<Object?> repoIds(Map<String, dynamic> frame) => [
-        for (final r in (frame['repos'] as List).cast<Map>()) r['id'],
+        for (final r in (frame['repos'] as List).cast<Map<Object?, Object?>>())
+          r['id'],
       ];
       for (final query in [
         'repos.watchAll',
@@ -863,7 +871,7 @@ void main() {
           )
           .listen(events.add, onError: events.add, onDone: done.complete);
       await _settle();
-      expect(events.whereType<Map>(), isNotEmpty);
+      expect(events.whereType<Map<Object?, Object?>>(), isNotEmpty);
       // Her GitHub sign-in loses the repository.
       access.readable[('gina', ForgeHost.github)] = {};
       visibility.invalidateUser('gina', workspaceId: 'ws1');
@@ -876,7 +884,8 @@ void main() {
   test('the notification feed hides PR rows of repos the caller cannot '
       'see', () async {
     List<Object?> ids(Map<String, dynamic> frame) => [
-      for (final i in (frame['items'] as List).cast<Map>()) i['id'],
+      for (final i in (frame['items'] as List).cast<Map<Object?, Object?>>())
+        i['id'],
     ];
 
     final gina = await watchWith('notifications.watch', 'gina', {});
@@ -897,7 +906,8 @@ void main() {
   test('the notification feed windows stored rows, and says when older '
       'ones exist', () async {
     List<Object?> ids(Map<String, dynamic> frame) => [
-      for (final i in (frame['items'] as List).cast<Map>()) i['id'],
+      for (final i in (frame['items'] as List).cast<Map<Object?, Object?>>())
+        i['id'],
     ];
 
     // `has_more` is about the stored rows: gina's window of two holds a vault

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/project.dart';
@@ -145,11 +147,15 @@ List<_MenuEntry> _buildEntries({
         label: ticketStatusLabel(l10n, s),
         selected: s == ticket.status,
         onTap: () {
-          workflow.transitionStatus(
-            ticket.id,
-            s,
-            workspaceId: workspaceId,
-            force: true,
+          unawaited(
+            runTicketWrite(
+              () => workflow.transitionStatus(
+                ticket.id,
+                s,
+                workspaceId: workspaceId,
+                force: true,
+              ),
+            ),
           );
           dismiss();
         },
@@ -182,7 +188,11 @@ List<_MenuEntry> _buildEntries({
       label: l10n.unassigned,
       selected: ticket.assignedAgentId == null,
       onTap: () {
-        workflow.assign(ticket.id, workspaceId: workspaceId);
+        unawaited(
+          runTicketWrite(
+            () => workflow.assign(ticket.id, workspaceId: workspaceId),
+          ),
+        );
         dismiss();
       },
     ),
@@ -193,11 +203,15 @@ List<_MenuEntry> _buildEntries({
       onTap: () {
         final me = ref.read(currentUserIdProvider);
         if (me != null) {
-          workflow.assign(
-            ticket.id,
-            workspaceId: workspaceId,
-            assigneeId: me,
-            assigneeType: PrincipalType.user,
+          unawaited(
+            runTicketWrite(
+              () => workflow.assign(
+                ticket.id,
+                workspaceId: workspaceId,
+                assigneeId: me,
+                assigneeType: PrincipalType.user,
+              ),
+            ),
           );
         }
         dismiss();
@@ -209,10 +223,14 @@ List<_MenuEntry> _buildEntries({
         label: a.name,
         selected: ticket.assignedAgentId == a.id,
         onTap: () {
-          workflow.assign(
-            ticket.id,
-            workspaceId: workspaceId,
-            assigneeId: a.id,
+          unawaited(
+            runTicketWrite(
+              () => workflow.assign(
+                ticket.id,
+                workspaceId: workspaceId,
+                assigneeId: a.id,
+              ),
+            ),
           );
           dismiss();
         },
@@ -226,7 +244,12 @@ List<_MenuEntry> _buildEntries({
       label: l10n.noProject,
       selected: ticket.projectId == null,
       onTap: () {
-        workflow.setProject(ticket.id, null, workspaceId: workspaceId);
+        unawaited(
+          runTicketWrite(
+            () =>
+                workflow.setProject(ticket.id, null, workspaceId: workspaceId),
+          ),
+        );
         dismiss();
       },
     ),
@@ -236,7 +259,15 @@ List<_MenuEntry> _buildEntries({
         label: p.name,
         selected: ticket.projectId == p.id,
         onTap: () {
-          workflow.setProject(ticket.id, p.id, workspaceId: workspaceId);
+          unawaited(
+            runTicketWrite(
+              () => workflow.setProject(
+                ticket.id,
+                p.id,
+                workspaceId: workspaceId,
+              ),
+            ),
+          );
           dismiss();
         },
       ),
@@ -268,7 +299,11 @@ List<_MenuEntry> _buildEntries({
             ticket.id,
             workspaceId: workspaceId,
           );
-        default:
+        case TicketRelationKind.blockedBy ||
+            TicketRelationKind.blocking ||
+            TicketRelationKind.relatedTo ||
+            TicketRelationKind.duplicateOf ||
+            TicketRelationKind.duplicatedBy:
           await linkService.addRelation(
             workspaceId: workspaceId,
             subjectTicketId: ticket.id,
@@ -392,9 +427,13 @@ Future<void> _confirmDelete(
   if (confirmed != true) {
     return;
   }
-  await ref
-      .read(ticketWorkflowServiceProvider)
-      .deleteTicket(ticket.id, workspaceId: workspaceId);
+  final workflow = ref.read(ticketWorkflowServiceProvider);
+  final deleted = await runTicketWrite(
+    () => workflow.deleteTicket(ticket.id, workspaceId: workspaceId),
+  );
+  if (!deleted) {
+    return;
+  }
   // If the deleted ticket is the one open in the detail pane, navigate away.
   if (context.mounted && ref.read(selectedTicketIdProvider) == ticket.id) {
     ref.read(selectedTicketIdProvider.notifier).select(null);

@@ -469,11 +469,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get messageHint => 'Üzenet';
 
   @override
-  String removeAttachment(String name) {
-    return '$name eltávolítása';
-  }
-
-  @override
   String get articlesLoadFailed => 'Nem sikerült betölteni a cikkeket';
 
   @override

@@ -88,7 +88,7 @@ Future<void> main(List<String> args) async {
     maxJobs: maxJobs,
   );
 
-  final runner = WorkerRunner(config);
+  final runner = WorkerRunner(config, capabilities: await detectCapabilities());
   final signals = <StreamSubscription<ProcessSignal>>[
     ProcessSignal.sigint.watch().listen((_) => unawaited(runner.stop())),
   ];

@@ -6,6 +6,7 @@ import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_reso
 import 'package:cc_domain/features/memory/domain/usecases/record_memory_fact_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:cc_mcp/src/log/cc_mcp_log.dart';
 import 'package:cc_mcp/src/tools/memory_repo_scope_arg.dart';
 
@@ -114,6 +115,18 @@ class ProposeFactTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'confidence': ArgShape.number,
+      'agent_id': ArgShape.string,
+      'agent_role': ArgShape.string,
+      'domain_label': ArgShape.string,
+      'domain_description': ArgShape.string,
+      'veracity': ArgShape.string,
+      'repo': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final domainInput = arguments['domain'];
     final topic = arguments['topic'];

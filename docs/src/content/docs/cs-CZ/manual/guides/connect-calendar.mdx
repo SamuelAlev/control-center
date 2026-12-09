@@ -2,7 +2,7 @@
 title: Připojte Google Calendar
 description: Připoj Google Calendar k pracovnímu prostoru, spravuj víc účtů a účet znovu připoj, když přihlášení vyprší.
 slug: cs-CZ/prirucka/navody/pripojeni-kalendare
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Tenhle návod ukáže, jak připojit Google Calendar k pracovnímu prostoru. Váže se
@@ -58,10 +58,12 @@ pracovních prostorů a události zapíše do databáze daného prostoru. Klient
 čtou to, co zapsal server. S Googlem komunikuje on.
 
 Průchod je přírůstkový. První průchod každého kalendáře stáhne posuvné okno
-(60 dní zpět, 90 dní dopředu) a uloží sync token od Google. Další průchody ten
+(90 dní zpět, 90 dní dopředu) a uloží sync token od Google. Další průchody ten
 token předloží a dostanou jen to, co se změnilo, proto dvouminutový interval
 vyjde levně. Okno se znovu ukotví plnou synchronizací každých 24 hodin a
 kdykoli Google token zneplatní.
+
+Ukládá se pouze toto okno. Jednou denně server odstraní události mimo něj, kromě události, ke které je navázán zaznamenaný záznam schůzky. Když otevřete měsíc mimo okno, server ho pro vaše vlastní účty stáhne z Google, takže starší i pozdější měsíce se dál zobrazují; jen se chvíli načítají.
 
 Pověření leží na serveru v `secrets.json` v datovém adresáři serveru,
 zapsaná s právy jen pro vlastníka (`0600`). Nejsou v klíčence operačního

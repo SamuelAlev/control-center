@@ -7,6 +7,9 @@ import 'package:cc_infra/src/network/google_calendar_api_client.dart';
 import 'package:cc_infra/src/network/models/google_calendar_event.dart';
 import 'package:uuid/uuid.dart';
 
+/// A date range fetched on demand.
+typedef _Range = ({DateTime start, DateTime end, DateTime fetchedAt});
+
 /// Periodically syncs the active workspace's connected Google Calendar into
 /// the local store.
 ///
@@ -27,11 +30,15 @@ class CalendarSyncService {
     required this._repository,
     required this._activeWorkspaceId,
     this._interval = const Duration(minutes: 2),
-    this._lookBack = const Duration(days: 60),
+    this._lookBack = const Duration(days: 90),
     this._lookAhead = const Duration(days: 90),
     this._reAnchorAfter = const Duration(hours: 24),
+    this._rangeFreshFor = const Duration(hours: 1),
+    this._evictEvery = const Duration(hours: 24),
+    DateTime Function() clock = DateTime.now,
     Uuid? uuid,
-  }) : _uuid = uuid ?? const Uuid();
+  }) : _clock = clock,
+       _uuid = uuid ?? const Uuid();
 
   final GoogleCalendarApiClient _apiClient;
   final CalendarRepository _repository;
@@ -48,21 +55,29 @@ class CalendarSyncService {
   /// stored and could not be shown in the week/month/day views.
   final Duration _lookBack;
   final Duration _lookAhead;
+
+  /// How long a range fetched on demand stands in for a new fetch. The
+  /// rolling sync never visits it, so this is also how stale a month outside
+  /// the window can be while someone keeps looking at it.
+  final Duration _rangeFreshFor;
+
+  /// How often a workspace's events outside the window are evicted.
+  final Duration _evictEvery;
+  final DateTime Function() _clock;
   final Uuid _uuid;
 
   Timer? _timer;
 
-  /// Date ranges already fetched on demand (for the [_coveredWorkspaceId]),
-  /// so navigating back to a previously-loaded month doesn't refetch.
-  final List<({DateTime start, DateTime end})> _covered = [];
+  /// The ranges fetched on demand, by workspace and account, each with when
+  /// its fetch started. A range is entered before its fetch, so a second
+  /// request for it does not fetch again and an eviction pass running beside
+  /// it keeps its rows; a failed fetch takes it out again. The service
+  /// instance outlives a workspace switch, and one account's range says
+  /// nothing about another's.
+  final Map<String, Map<String, List<_Range>>> _covered = {};
 
-  /// Ranges currently being fetched (keyed) — guards against firing the same
-  /// on-demand fetch twice while one is in flight.
-  final Set<String> _inFlight = {};
-
-  /// The workspace [_covered] applies to. The service instance outlives a
-  /// workspace switch, so coverage is reset when the active workspace changes.
-  String? _coveredWorkspaceId;
+  /// When each workspace's events outside the window were last evicted.
+  final Map<String, DateTime> _evictedAt = {};
 
   /// Starts the periodic sync (runs an immediate sync too).
   void start() {
@@ -85,31 +100,35 @@ class CalendarSyncService {
   /// Triggers an immediate sync (used after connecting + for manual refresh).
   Future<void> refreshNow() => _sync();
 
-  /// Ensures events for `[from, to]` are loaded for [workspaceId], fetching
-  /// them on demand. Used when the user navigates the calendar to a month
-  /// outside the rolling sync window so past/future months lazily populate.
+  /// Ensures the events of [accountIds] in `[from, to]` are stored for
+  /// [workspaceId], fetching them on demand: only the rolling window is kept
+  /// (see [_evictOutsideWindow]), so a month outside it is loaded when
+  /// somebody opens it, for the accounts that person can see.
   ///
-  /// No-op when the range is already inside the rolling window (the periodic
-  /// sync covers it) or was already fetched on demand this session.
+  /// No-op when the range is inside the rolling window (the periodic sync
+  /// covers it). An account whose range was fetched within [_rangeFreshFor]
+  /// is not fetched again. One account failing does not stop the others.
   Future<void> ensureRangeLoaded(
-    String workspaceId,
-    DateTime from,
-    DateTime to,
-  ) async {
-    _resetCoverageIfWorkspaceChanged(workspaceId);
-    if (_isWithinRollingWindow(from, to) || _isCovered(from, to)) {
+    String workspaceId, {
+    required Set<String> accountIds,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    if (accountIds.isEmpty || _isWithinRollingWindow(from, to)) {
       return;
     }
-    final key = '${from.toIso8601String()}/${to.toIso8601String()}';
-    if (!_inFlight.add(key)) {
-      return; // an identical fetch is already running
-    }
-    try {
-      final accounts = await _repository.getAccounts(workspaceId);
-      if (accounts.isEmpty) {
-        return;
+    final accounts = await _repository.getAccounts(workspaceId);
+    for (final account in accounts) {
+      if (!accountIds.contains(account.id) ||
+          _isCovered(workspaceId, account.id, from, to)) {
+        continue;
       }
-      for (final account in accounts) {
+      final range = (start: from, end: to, fetchedAt: _clock());
+      final ranges = _covered
+          .putIfAbsent(workspaceId, () => {})
+          .putIfAbsent(account.id, () => [])
+        ..add(range);
+      try {
         // On-demand range loads use the plain windowed fetch: the range lies
         // outside the rolling window, so it must not disturb the per-calendar
         // sync tokens (which encode the rolling window).
@@ -120,14 +139,12 @@ class CalendarSyncService {
           to,
           incremental: false,
         );
+      } on Object catch (e) {
+        ranges.remove(range);
+        CcInfraLog.warning(
+          'calendar_sync: Range load failed for ${account.id}: $e',
+        );
       }
-      _covered.add((start: from, end: to));
-    } on Object catch (e) {
-      CcInfraLog.warning(
-        'calendar_sync: Range load failed for $workspaceId: $e',
-      );
-    } finally {
-      _inFlight.remove(key);
     }
   }
 
@@ -136,12 +153,11 @@ class CalendarSyncService {
     if (workspaceId == null) {
       return;
     }
-    _resetCoverageIfWorkspaceChanged(workspaceId);
     final accounts = await _repository.getAccounts(workspaceId);
     if (accounts.isEmpty) {
       return; // not connected
     }
-    final now = DateTime.now();
+    final now = _clock();
     for (final account in accounts) {
       try {
         await _fetchAndUpsert(
@@ -157,6 +173,41 @@ class CalendarSyncService {
         CcInfraLog.warning('calendar_sync: Sync failed for ${account.id}: $e');
       }
     }
+    await _evictOutsideWindow(workspaceId, now);
+  }
+
+  /// Removes [workspaceId]'s stored events outside the rolling window, once
+  /// per [_evictEvery]: the table holds the window plus whatever was opened
+  /// on demand in the last [_rangeFreshFor], not every month anyone ever
+  /// looked at. A range that lost its rows is forgotten with them, so the
+  /// next visit fetches it again.
+  Future<void> _evictOutsideWindow(String workspaceId, DateTime now) async {
+    final last = _evictedAt[workspaceId];
+    if (last != null && now.difference(last) < _evictEvery) {
+      return;
+    }
+    final byAccount = _covered[workspaceId] ?? const {};
+    for (final ranges in byAccount.values) {
+      ranges.removeWhere((r) => now.difference(r.fetchedAt) >= _rangeFreshFor);
+    }
+    try {
+      await _repository.deleteEventsOutside(
+        workspaceId: workspaceId,
+        from: now.subtract(_lookBack),
+        to: now.add(_lookAhead),
+        keep: [
+          for (final MapEntry(key: accountId, value: ranges)
+              in byAccount.entries)
+            for (final r in ranges)
+              (accountId: accountId, from: r.start, to: r.end),
+        ],
+      );
+      _evictedAt[workspaceId] = now;
+    } on Object catch (e) {
+      CcInfraLog.warning(
+        'calendar_sync: Eviction failed for $workspaceId: $e',
+      );
+    }
   }
 
   /// Fetches `[from, to]` from the provider and upserts the result. Throws
@@ -171,7 +222,7 @@ class CalendarSyncService {
     DateTime to, {
     required bool incremental,
   }) async {
-    final now = DateTime.now();
+    final now = _clock();
 
     // Sync every calendar the user has (not just `primary`) so secondary
     // calendars — Family, Sports, holidays… — show up and can be toggled.
@@ -366,22 +417,23 @@ class CalendarSyncService {
   static bool _isCancelled(GoogleCalendarEvent dto) =>
       dto.status == 'cancelled';
 
-  void _resetCoverageIfWorkspaceChanged(String workspaceId) {
-    if (_coveredWorkspaceId != workspaceId) {
-      _coveredWorkspaceId = workspaceId;
-      _covered.clear();
-    }
-  }
-
   bool _isWithinRollingWindow(DateTime from, DateTime to) {
-    final now = DateTime.now();
+    final now = _clock();
     return !from.isBefore(now.subtract(_lookBack)) &&
         !to.isAfter(now.add(_lookAhead));
   }
 
-  bool _isCovered(DateTime from, DateTime to) {
-    for (final r in _covered) {
-      if (!from.isBefore(r.start) && !to.isAfter(r.end)) {
+  bool _isCovered(
+    String workspaceId,
+    String accountId,
+    DateTime from,
+    DateTime to,
+  ) {
+    final now = _clock();
+    for (final r in _covered[workspaceId]?[accountId] ?? const <_Range>[]) {
+      if (now.difference(r.fetchedAt) < _rangeFreshFor &&
+          !from.isBefore(r.start) &&
+          !to.isAfter(r.end)) {
         return true;
       }
     }

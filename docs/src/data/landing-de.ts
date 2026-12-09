@@ -355,7 +355,7 @@ export const de: LandingCopy = {
     resources: "Ressourcen",
     source: "Quellcode auf GitHub",
     compare: "Vergleich",
-    changelog: "Änderungsprotokoll",
+    blog: "Blog",
     about: "Über uns",
     contact: "Kontakt",
     privacy: "Datenschutz",

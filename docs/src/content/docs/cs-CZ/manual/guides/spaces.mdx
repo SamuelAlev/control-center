@@ -1,8 +1,8 @@
 ---
 title: Používejte prostory
-description: Založ prostory, nastav režim konverzace, spravuj účastníky a autonomii a otevírej konverzace a vlákna.
+description: Vytvářejte prostory, nastavujte režim konverzace, spravujte účastníky a autonomii, otevírejte konverzace a vlákna a řaďte prostory do složek.
 slug: cs-CZ/prirucka/navody/prostory
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Tenhle návod ukáže, jak používat prostory. **Prostor** je plocha pro zprávy v
@@ -137,6 +137,38 @@ nezablokuje.
 ## Stav přečtení
 
 Stav přečtení patří ke každé konverzaci a k vám: přečtení jedné konverzace nechá ostatní v prostoru nepřečtené a to, že ji přečte jiný člen, vám ji nevymaže. Konverzace je přečtená, když dojdete k její nejnovější zprávě. Prostor ukazuje tečku nepřečteného, dokud je nepřečtená některá z jeho konverzací; archivované konverzace se nepočítají. Když jsou konverzace vypsané pod prostorem, tečka nepřečteného sedí na konverzaci, která má neviděnou práci, ne na rodičovském řádku.
+
+## Uspořádání prostorů do složek
+
+Složky seskupují prostory v postranním panelu podle toho, co odpovídá vaší práci: projektu, funkci, repozitáři nebo větvi. Klikněte pravým tlačítkem na prázdnou část seznamu a vyberte **Nová složka**, nebo přetáhněte jeden prostor na jiný. Prostor je vždy v jedné složce, a to stejně pro každého, kdo složku vidí.
+
+Klikněte pravým tlačítkem na složku (nebo použijte ovládací prvek, který se objeví po najetí myší), abyste:
+
+- **Připnout složku**, aby zůstala nahoře v seznamu.
+- **Přejmenovat složku** nebo **Upravit…**, aby dostala ikonu, emoji nebo jednopísmenný či dvoupísmenný monogram a barvu.
+- **Sdílet…**, aby byla přístupná lidem nebo celému pracovnímu prostoru.
+- **Posunout nahoru** / **Posunout dolů**, aby se změnilo její pořadí.
+- **Smazat složku**. Její prostory zůstanou bez složky, pokud nezaškrtnete políčko, které smaže i je.
+
+### Sdílení složky
+
+Nová složka je soukromá, viditelná jen vám. Sdílením dáte osobě nebo každému členovi pracovního prostoru roli na složce a role se přenáší na prostory, které jsou v ní zařazeny:
+
+| Role ve složce | Ve složce | V jejích prostorech |
+|---|---|---|
+| Čtenář | Vidí ji | Čte je |
+| Editor | Přejmenovává, upravuje, zařazuje a vyřazuje prostory | Čte a přispívá |
+| Vlastník | Navíc ji sdílí a maže | Čte a přispívá |
+
+Zařazení soukromého prostoru do sdílené složky proto zpřístupní prostor lidem ze složky, a proto je k tomu potřeba právo sdílet daný prostor. Jeho vyjmutím nebo smazáním složky jim jej zase uzavřete. Složka nikdy neotevírá kód: prostor s repozitáři stále u každého čtenáře vyžaduje jeho vlastní [přístup k repozitáři](/cs-CZ/prirucka/koncepty/autorizace/#prostory-se-řídí-svými-repozitáři).
+
+### Řazení postranního panelu
+
+Tlačítko řazení nad seznamem seřadí prostory, uvnitř každé složky i pod nimi, podle **Poslední zpráva uživatele**, **Vytvořeno** nebo **Ručně**. Posunutí prostoru nahoru nebo dolů přepne na **Ručně** a vychází z pořadí, které je právě na obrazovce. Řazení, připnuté složky a pořadí složek patří jen vám a následují vás mezi zařízeními; spolupracovníci si drží vlastní.
+
+### Nechte uspořádat agentem
+
+Požádejte agenta v libovolné konverzaci, například: „seskup mé prostory podle repozitáře a připni složku release“. Použije `list_space_folders` a `organize_space_folders`, aby vytvářel, měnil ikonu a barvu a mazal složky, zařazoval prostory a nastavoval vaše řazení a pořadí. Postranní panel se během jeho práce aktualizuje. Agent jedná s vašimi právy ke složkám a má dvě vlastní omezení: nikdy nesdílí složku a nemůže provést přesun, který by změnil, kdo smí prostor číst. Tato rozhodnutí zůstávají na vás.
 
 ## Prostory mezi agenty
 

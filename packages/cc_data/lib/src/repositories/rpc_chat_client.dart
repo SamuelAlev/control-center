@@ -266,7 +266,7 @@ class RpcChatClient {
       'workspace_id': workspaceId,
     });
     return ((data['providers'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => ChatProviderView.fromWire(m.cast<String, dynamic>()))
         .toList();
   }
@@ -321,7 +321,7 @@ class RpcChatClient {
       'provider': ?provider?.wire,
     }, const {});
     return ((data['links'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => ChatUserLinkView.fromWire(m.cast<String, dynamic>()))
         .toList();
   }
@@ -339,7 +339,7 @@ class RpcChatClient {
       })
       .map(
         (data) => ((data['links'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ChatUserLinkView.fromWire(m.cast<String, dynamic>()))
             .toList(),
       );
@@ -545,7 +545,7 @@ class RpcChatClient {
 
   static List<ChatTicketDraftView> _draftsFromWire(Map<String, dynamic> data) =>
       ((data['drafts'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => ChatTicketDraftView.fromWire(m.cast<String, dynamic>()))
           .toList();
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/improvement_proposal.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/improvement_inbox_repository.dart';
@@ -7,8 +8,6 @@ import 'package:cc_domain/features/dispatch/domain/repositories/improvement_prop
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_evaluation_summary.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/improvement_values.dart';
 import 'package:cc_rpc/cc_rpc.dart';
-
-DateTime? _at(Object? raw) => raw is String ? DateTime.parse(raw) : null;
 
 T _enum<T>(T? value, Object? raw, String what) =>
     value ?? (throw FormatException('unknown $what $raw'));
@@ -63,7 +62,7 @@ ImprovementProposal improvementProposalFromWire(Map<String, dynamic> w) =>
           ) ??
           ImprovementCampaignState.none,
       decidedByUserId: w['decided_by_user_id'] as String?,
-      decidedAt: _at(w['decided_at']),
+      decidedAt: wireDateOrNull(w['decided_at']),
       createdAt: DateTime.parse(w['created_at'] as String),
       expiresAt: DateTime.parse(w['expires_at'] as String),
     );

@@ -345,5 +345,21 @@ void main() {
       expect(pr.number, 10);
       expect(pr.owner, 'flutter');
     });
+
+    test('a number past the int range is no reference, not a throw', () {
+      const digits = '99999999999999999999999';
+      expect(
+        parseAnyGitHubReference('https://github.com/o/r/pull/$digits'),
+        isNull,
+      );
+      expect(
+        parseAnyGitHubReference('https://github.com/o/r/issues/$digits'),
+        isNull,
+      );
+      expect(
+        parseAnyGitHubReference('control-center://pr/o/r/$digits'),
+        isNull,
+      );
+    });
   });
 }

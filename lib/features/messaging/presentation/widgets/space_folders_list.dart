@@ -1,8 +1,13 @@
 import 'dart:async';
 
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_customize_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_delete_dialog.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_share_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_layout.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
@@ -15,31 +20,40 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 part 'space_folders_list_drag_row.dart';
+part 'space_folders_list_folder_drag.dart';
+part 'space_folders_list_folder_menu.dart';
+part 'space_folders_list_folder_row.dart';
+part 'space_folders_list_unfile_zone.dart';
 
 typedef _SpaceDragData = ({String workspaceId, String spaceId});
 
-/// Creates a folder in the current workspace's personal space list.
+/// Asks for a new folder's name and appearance, then creates it in the
+/// workspace, private to this person, with [spaceIds] filed inside.
 Future<void> showNewSpaceFolderDialog(
   BuildContext context,
   WidgetRef ref,
-  String workspaceId,
-) async {
-  final l10n = AppLocalizations.of(context);
-  final name = await showRenameDialog(
-    context,
-    title: l10n.newSpaceFolder,
-    initialValue: '',
-    hintText: l10n.folderName,
-    confirmLabel: l10n.create,
-  );
-  if (name != null && context.mounted) {
-    await ref.read(spaceFolderActionsProvider(workspaceId)).create(name);
+  String workspaceId, {
+  required List<String> spaceIds,
+}) async {
+  final actions = ref.read(spaceFolderActionsProvider(workspaceId));
+  final style = await showSpaceFolderStyleDialog(context, folder: null);
+  if (style != null && context.mounted) {
+    await runSpaceFolderAction(
+      context,
+      () => actions.create(
+        name: style.name,
+        icon: style.icon,
+        color: style.color,
+        spaceIds: spaceIds,
+      ),
+    );
   }
 }
 
-/// Renders human spaces in personal folders, followed by unfiled spaces.
-/// The caller supplies its existing row so the two sidebar layouts keep their
-/// own selection and conversation treatment.
+/// Renders human spaces in the workspace's folders, followed by unfiled
+/// spaces, each group in the person's chosen order. The caller supplies its
+/// existing row so the two sidebar layouts keep their own selection and
+/// conversation treatment.
 class SpaceFoldersList extends ConsumerStatefulWidget {
   /// Renders workspace folders and unfiled [spaces].
   const SpaceFoldersList({
@@ -50,10 +64,10 @@ class SpaceFoldersList extends ConsumerStatefulWidget {
     this.filter = '',
   });
 
-  /// Workspace whose personal folder preference is displayed.
+  /// Workspace whose folders are displayed.
   final String workspaceId;
 
-  /// Visible, human-facing spaces in their current recency order.
+  /// Visible, human-facing spaces.
   final List<Space> spaces;
 
   /// Builds the layout-specific row for one space.
@@ -69,6 +83,21 @@ class SpaceFoldersList extends ConsumerStatefulWidget {
 class _SpaceFoldersListState extends ConsumerState<SpaceFoldersList> {
   final Map<String, bool> _expanded = {};
   String? _draggingSpaceId;
+
+  SpaceFolderActions get _actions =>
+      ref.read(spaceFolderActionsProvider(widget.workspaceId));
+
+  bool _isFiled(String spaceId) => ref
+      .read(spaceFoldersProvider(widget.workspaceId))
+      .any((folder) => folder.spaceIds.contains(spaceId));
+
+  void _unfile(String spaceId) {
+    if (_isFiled(spaceId)) {
+      unawaited(
+        runSpaceFolderAction(context, () => _actions.move(spaceId, null)),
+      );
+    }
+  }
 
   Widget _draggableSpace(Space space, Map<String, Space> available) {
     final workspaceId = widget.workspaceId;
@@ -96,100 +125,20 @@ class _SpaceFoldersListState extends ConsumerState<SpaceFoldersList> {
     );
   }
 
-  Widget _unfileDropZone(Map<String, Space> available) {
-    final workspaceId = widget.workspaceId;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(top: AppSpacing.xs),
-      child: DragTarget<_SpaceDragData>(
-        onWillAcceptWithDetails: (details) =>
-            details.data.workspaceId == workspaceId &&
-            available.containsKey(details.data.spaceId) &&
-            ref
-                .read(spaceFoldersProvider(workspaceId))
-                .any(
-                  (folder) => folder.spaceIds.contains(details.data.spaceId),
-                ),
-        onAcceptWithDetails: (details) {
-          if (workspaceId != widget.workspaceId ||
-              details.data.workspaceId != workspaceId ||
-              !available.containsKey(details.data.spaceId)) {
-            return;
-          }
-          final spaceId = details.data.spaceId;
-          if (ref
-              .read(spaceFoldersProvider(workspaceId))
-              .any((folder) => folder.spaceIds.contains(spaceId))) {
-            unawaited(
-              ref
-                  .read(spaceFolderActionsProvider(workspaceId))
-                  .move(spaceId, null),
-            );
-          }
-        },
-        builder: (context, candidates, _) {
-          final tokens = context.ds;
-          final active = candidates.isNotEmpty;
-          return AnimatedContainer(
-            key: const ValueKey('unfile-space-drop-zone'),
-            duration: CcMotion.resolve(context, CcMotion.fast),
-            width: double.infinity,
-            height: 48,
-            decoration: BoxDecoration(
-              color: active ? tokens.accentSoft : tokens.bgSecondary,
-              border: Border.all(
-                color: active ? tokens.accent : tokens.borderSecondary,
-              ),
-              borderRadius: AppRadii.brSm,
-            ),
-            padding: const EdgeInsetsDirectional.only(
-              start: AppSpacing.md,
-              end: AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                Icon(AppIcons.folder, size: 16, color: tokens.textSecondary),
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: Text(
-                    AppLocalizations.of(context).removeSpaceFromFolder,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: CcTypography.bodySm.copyWith(
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   Future<void> _createFolderFromDrop(String sourceId, String targetId) async {
     if (sourceId == targetId) {
-      return;
-    }
-    final workspaceId = widget.workspaceId;
-    final l10n = AppLocalizations.of(context);
-    final name = await showRenameDialog(
-      context,
-      title: l10n.newSpaceFolder,
-      initialValue: '',
-      hintText: l10n.folderName,
-      confirmLabel: l10n.create,
-    );
-    if (!mounted || name == null || workspaceId != widget.workspaceId) {
       return;
     }
     final visible = {for (final space in widget.spaces) space.id};
     if (!visible.contains(sourceId) || !visible.contains(targetId)) {
       return;
     }
-    await ref
-        .read(spaceFolderActionsProvider(workspaceId))
-        .create(name, spaceIds: [targetId, sourceId]);
+    await showNewSpaceFolderDialog(
+      context,
+      ref,
+      widget.workspaceId,
+      spaceIds: [targetId, sourceId],
+    );
   }
 
   void _unfileOnFreeDrop(
@@ -214,12 +163,7 @@ class _SpaceFoldersListState extends ConsumerState<SpaceFoldersList> {
         position.dy >= MediaQuery.sizeOf(context).height) {
       return;
     }
-    final folders = ref.read(spaceFoldersProvider(workspaceId));
-    if (folders.any((folder) => folder.spaceIds.contains(spaceId))) {
-      unawaited(
-        ref.read(spaceFolderActionsProvider(workspaceId)).move(spaceId, null),
-      );
-    }
+    _unfile(spaceId);
   }
 
   @override
@@ -240,8 +184,8 @@ class _SpaceFoldersListState extends ConsumerState<SpaceFoldersList> {
     final reopened = [
       for (final folder in ref.read(spaceFoldersProvider(widget.workspaceId)))
         if (folder.spaceIds.contains(spaceId) &&
-            _expanded.containsKey(folder.id))
-          folder.id,
+            _expanded.containsKey(folder.folder.id))
+          folder.folder.id,
     ];
     if (reopened.isNotEmpty) {
       setState(() => reopened.forEach(_expanded.remove));
@@ -260,237 +204,87 @@ class _SpaceFoldersListState extends ConsumerState<SpaceFoldersList> {
       )),
       (_, spaceId) => _revealRouteSpace(spaceId),
     );
-    final folders = ref.watch(spaceFoldersProvider(widget.workspaceId));
-    final filter = widget.filter.trim().toLowerCase();
+    final workspaceId = widget.workspaceId;
+    final layout = watchSpaceSidebarLayout(ref, workspaceId, widget.spaces);
+    final pinned = ref.watch(
+      spaceSidebarArrangementProvider(
+        workspaceId,
+      ).select((arrangement) => arrangement.pinnedFolderIds),
+    );
+    final filtering = widget.filter.trim().isNotEmpty;
     final available = {for (final space in widget.spaces) space.id: space};
-    final filed = <String>{};
+    final drawnFolderIds = [
+      for (final entry in layout.folders) entry.folder.folder.id,
+    ];
     final children = <Widget>[];
+    var draggingFiled = false;
 
-    for (final folder in folders) {
-      // Only workspace-visible spaces render; older archived memberships
-      // remain in the preference until explicitly removed.
-      final members = <Space>[];
-      for (final id in folder.spaceIds) {
-        final space = available[id];
-        if (space != null && filed.add(id)) {
-          members.add(space);
-        }
-      }
-      if (filter.isNotEmpty && members.isEmpty) {
+    for (final (:folder, :spaces) in layout.folders) {
+      // Only spaces this sidebar shows are drawn; an archived one keeps its
+      // place in the folder and returns to it when restored.
+      if (filtering && spaces.isEmpty) {
         continue;
       }
-      final expanded = _expanded[folder.id] ?? true;
+      final id = folder.folder.id;
+      final expanded = _expanded[id] ?? true;
+      draggingFiled =
+          draggingFiled || spaces.any((space) => space.id == _draggingSpaceId);
       children.add(
-        _FolderRow(
-          key: ValueKey(folder.id),
-          folder: folder,
-          hasSpaces: members.isNotEmpty,
-          available: available,
-          expanded: expanded,
-          onToggle: () => setState(() => _expanded[folder.id] = !expanded),
-          workspaceId: widget.workspaceId,
-        ),
-      );
-      children.add(
-        CcCollapsible(
-          key: ValueKey('children-${folder.id}'),
-          expanded: expanded || filter.isNotEmpty,
-          child: CcSidebarBranch(
+        SpaceFolderBlock(
+          key: ValueKey('folder-$id'),
+          color: folder.folder.color,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final space in members) _draggableSpace(space, available),
+              _FolderReorder(
+                workspaceId: workspaceId,
+                folderId: id,
+                name: folder.folder.name,
+                pinned: pinned,
+                drawn: drawnFolderIds,
+                child: _FolderRow(
+                  key: ValueKey(id),
+                  view: folder,
+                  hasSpaces: spaces.isNotEmpty,
+                  available: available,
+                  expanded: expanded,
+                  pinned: pinned.contains(id),
+                  drawnFolderIds: drawnFolderIds,
+                  onToggle: () => setState(() => _expanded[id] = !expanded),
+                  workspaceId: workspaceId,
+                ),
+              ),
+              CcCollapsible(
+                key: ValueKey('children-$id'),
+                expanded: expanded || filtering,
+                child: CcSidebarBranch(
+                  children: [
+                    for (final space in spaces)
+                      _draggableSpace(space, available),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       );
     }
-    if (_draggingSpaceId != null && filed.contains(_draggingSpaceId)) {
-      children.add(_unfileDropZone(available));
+    if (draggingFiled) {
+      children.add(
+        _UnfileDropZone(
+          accepts: (data) =>
+              data.workspaceId == widget.workspaceId &&
+              available.containsKey(data.spaceId) &&
+              _isFiled(data.spaceId),
+          onUnfile: _unfile,
+        ),
+      );
     }
-    for (final space in widget.spaces) {
-      if (!filed.contains(space.id)) {
-        children.add(_draggableSpace(space, available));
-      }
+    for (final space in layout.unfiled) {
+      children.add(_draggableSpace(space, available));
     }
     return children.isEmpty
         ? const SizedBox.shrink()
         : CcSidebarGroup(children: children);
-  }
-}
-
-class _FolderRow extends ConsumerStatefulWidget implements CcFluidHoverTarget {
-  const _FolderRow({
-    super.key,
-    required this.folder,
-    required this.hasSpaces,
-    required this.available,
-    required this.expanded,
-    required this.onToggle,
-    required this.workspaceId,
-  });
-
-  final SpaceFolder folder;
-  final bool hasSpaces;
-  final Map<String, Space> available;
-  final bool expanded;
-  final VoidCallback onToggle;
-  final String workspaceId;
-
-  @override
-  bool get fluidHoverEnabled => true;
-
-  @override
-  ConsumerState<_FolderRow> createState() => _FolderRowState();
-}
-
-class _FolderRowState extends ConsumerState<_FolderRow> {
-  bool _hovered = false;
-  bool _focused = false;
-  bool _contextMenuOpen = false;
-
-  void _openContextMenu(
-    BuildContext context,
-    Offset position,
-    List<CcMenuItem> items,
-  ) {
-    setState(() => _contextMenuOpen = true);
-    showCcMenuAt(
-      context: context,
-      position: position,
-      items: items,
-      onDismissed: () {
-        if (mounted) {
-          setState(() => _contextMenuOpen = false);
-        }
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final actions = ref.read(spaceFolderActionsProvider(widget.workspaceId));
-    final folder = widget.folder;
-    final menuItems = <CcMenuItem>[
-      CcMenuItem(
-        label: l10n.renameSpaceFolder,
-        icon: AppIcons.pencil,
-        onSelected: () => unawaited(_rename(context, actions)),
-      ),
-      const CcMenuItem.divider(),
-      CcMenuItem(
-        label: l10n.deleteSpaceFolder,
-        icon: AppIcons.trash2,
-        destructive: true,
-        onSelected: () => unawaited(
-          showDeleteSpaceFolderDialog(
-            context,
-            ref,
-            workspaceId: widget.workspaceId,
-            folder: folder,
-          ),
-        ),
-      ),
-    ];
-    return DragTarget<_SpaceDragData>(
-      onWillAcceptWithDetails: (details) =>
-          details.data.workspaceId == widget.workspaceId &&
-          widget.available.containsKey(details.data.spaceId),
-      onAcceptWithDetails: (details) =>
-          unawaited(actions.move(details.data.spaceId, folder.id)),
-      builder: (context, candidates, _) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: _contextMenuOpen ? context.ds.hover : null,
-          border: Border.all(
-            color: candidates.isEmpty
-                ? const Color(0x00000000)
-                : context.ds.accent,
-          ),
-          borderRadius: AppRadii.brSm,
-        ),
-        child: Focus(
-          canRequestFocus: false,
-          onFocusChange: (focused) => setState(() => _focused = focused),
-          child: MouseRegion(
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onSecondaryTapDown: (details) =>
-                  _openContextMenu(context, details.globalPosition, menuItems),
-              child: Stack(
-                children: [
-                  CcSidebarItem(
-                    icon: widget.expanded
-                        ? AppIcons.folderOpen
-                        : AppIcons.folder,
-                    label: folder.name,
-                    // As tall as the space cards it holds.
-                    extent: kCcSidebarItemExtent + 2 * kSpaceSidebarCardInset,
-                    onPressed: widget.onToggle,
-                    badge: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: kSpaceSidebarOverflowSlot,
-                      ),
-                      child: widget.hasSpaces
-                          ? AnimatedRotation(
-                              duration: CcMotion.resolveToggle(
-                                context,
-                                CcMotion.fast,
-                              ),
-                              turns: widget.expanded
-                                  ? 0
-                                  : Directionality.of(context) ==
-                                        TextDirection.rtl
-                                  ? 0.25
-                                  : -0.25,
-                              child: Icon(
-                                AppIcons.chevronDown,
-                                size: 14,
-                                color: context.ds.textSecondary,
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                  PositionedDirectional(
-                    top: 0,
-                    bottom: 0,
-                    end: kSpaceSidebarPad,
-                    child: Center(
-                      // The row reveals this action, but only the trigger's
-                      // own pointer hover should paint its active wash.
-                      child: CcFluidHover.consumeTappable(
-                        SpaceRowOverflowMenu(
-                          semanticLabel: l10n.spaceFolderActions,
-                          color: context.ds.textSecondary,
-                          revealed:
-                              _hovered ||
-                              (_focused && FocusModality.instance.isKeyboard),
-                          selected: false,
-                          items: menuItems,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _rename(BuildContext context, SpaceFolderActions actions) async {
-    final name = await showRenameDialog(
-      context,
-      title: AppLocalizations.of(context).renameSpaceFolder,
-      initialValue: widget.folder.name,
-      hintText: AppLocalizations.of(context).folderName,
-    );
-    if (name != null) {
-      await actions.rename(widget.folder.id, name);
-    }
   }
 }

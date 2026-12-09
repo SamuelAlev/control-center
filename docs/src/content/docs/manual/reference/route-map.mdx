@@ -79,8 +79,8 @@ Settings paths are namespaced by **scope** â€” `you/`, `workspace/`, `server/` â
 | `/settings/you/commits`       | Who is credited on commits from work you start, and your commit signing key |
 | `/settings/you/desktop`       | Desktop app only: the tray icon, closing the window and opening at login   |
 | `/settings/you/devices`       | Paired phones and remote control                                           |
-| `/settings/you/newsfeed`      | Feed management: sources, refresh, read state                              |
-| `/settings/you/links`         | Where links from outside Control Center open                               |
+| `/settings/you/general`       | Two subjects under their own headings. `?section=newsfeed`: feeds, how articles open, content blocking. `?section=links`: where links from outside Control Center open |
+| `/settings/you/labs`          | Features you can try before they are finished. Empty when the version has none |
 
 ### Workspace
 
@@ -114,13 +114,15 @@ Settings paths are namespaced by **scope** â€” `you/`, `workspace/`, `server/` â
 | `/settings/server/voice`       | Voice and meeting models (ASR, diarization)                                           |
 | `/settings/server/rigs`        | Rigs: what this host can boot, base images, custom images, running machines           |
 | `/settings/server/sandbox`     | Sandbox exec grants: programs agents may run from their working copy of your repositories |
-| `/settings/server/diagnostics` | Diagnostics and privacy: sandboxing, embedding, logging, crash reporting |
 | `/settings/server/people`      | People on this server and whether each address is confirmed (server owner only)       |
 | `/settings/server/audit`       | Audit log: the server's, and the workspaces you administer                            |
-| `/settings/server/backup`      | Backup and restore: install snapshots, per-workspace export, import and delete        |
-| `/settings/server/about`       | About and updates                                                                     |
+| `/settings/server/maintenance` | Three subjects under their own headings. `?section=diagnostics`: sandboxing, embedding, logging, crash reporting. `?section=backup`: install snapshots, per-workspace export, import and delete. `?section=about`: the build and its updates |
 
-`kSettingsNav` in `lib/features/settings/settings_nav.dart` is the single source of truth for this list. `settings_nav_test.dart` pins unique ids, unique routes, flattened J/K order and the three scopes. It does not walk every registered `GoRoute`.
+A page that holds several subjects opens at one of them with `?section=<id>`; without it the page opens at its top. The command palette lists each subject by its own name, so **Backup & restore** or **Newsfeed** still finds its place.
+
+The search field at the top of the settings sidebar (press `/`) finds a page by its name, by one of its subjects, or by a card or row on it: typing the name of a voice model lists **Voice & meeting models**.
+
+`kSettingsNav` in `lib/features/settings/settings_nav.dart` is the single source of truth for this list, including each page's subjects. `settings_nav_test.dart` pins unique ids, unique routes, flattened J/K order, the three scopes and the subject links. It does not walk every registered `GoRoute`.
 
 ## Route configuration
 

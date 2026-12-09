@@ -235,7 +235,7 @@ class _HeaderRow extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: t.borderPrimary)),
             ),
-            padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 6, 4),
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
               // Preview hides the toolbar (GitHub parity — nothing in it
@@ -272,7 +272,7 @@ class _FooterRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: t.borderSecondary)),
       ),
-      padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
       child: Row(
         // spaceBetween, not a Spacer: a Spacer between two loose Flexibles
         // claims a full flex share, so the attach hint's unused allotment

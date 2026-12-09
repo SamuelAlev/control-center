@@ -9,29 +9,35 @@ sealed class PresenceLocus {
   /// Parses a locus from its wire map; null for a tag this build does not
   /// read, which is simply not rendered.
   static PresenceLocus? fromWire(Map<String, dynamic> wire) {
+    // A client sends this: a field of the wrong type reads as missing.
+    String? text(String key) => switch (wire[key]) {
+      final String value => value,
+      _ => null,
+    };
+    int? number(String key) => switch (wire[key]) {
+      final num value => value.toInt(),
+      _ => null,
+    };
     switch (wire['t']) {
       case 'sp':
-        return SpaceLocus(
-          spaceId: wire['c'] as String? ?? '',
-          conversationId: wire['cv'] as String?,
-        );
+        return SpaceLocus(spaceId: text('c') ?? '', conversationId: text('cv'));
       case 'file':
         return FileLocus(
-          repoId: wire['r'] as String? ?? '',
-          path: wire['p'] as String? ?? '',
-          line: (wire['l'] as num?)?.toInt(),
+          repoId: text('r') ?? '',
+          path: text('p') ?? '',
+          line: number('l'),
         );
       case 'pr':
         return PrLocus(
-          repoFullName: wire['r'] as String? ?? '',
-          prNumber: (wire['n'] as num?)?.toInt() ?? 0,
+          repoFullName: text('r') ?? '',
+          prNumber: number('n') ?? 0,
         );
       case 'tk':
-        return TicketLocus(ticketId: wire['id'] as String? ?? '');
+        return TicketLocus(ticketId: text('id') ?? '');
       case 'plan':
         return PlanNodeLocus(
-          orchestrationId: wire['o'] as String? ?? '',
-          nodeId: wire['n'] as String? ?? '',
+          orchestrationId: text('o') ?? '',
+          nodeId: text('n') ?? '',
         );
       default:
         return null;

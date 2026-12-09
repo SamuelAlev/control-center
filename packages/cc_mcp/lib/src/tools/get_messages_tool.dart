@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -25,7 +26,8 @@ class GetSpaceMessagesTool extends McpTool {
   String get description =>
       'Fetches messages from a space, optionally limited. Pass conversation_id '
       'to read a specific conversation (stream) inside the space — for '
-      'example a thread; omit it to read the standing conversation.';
+      'example a thread; omit it to read your own conversation when it is in '
+      'this space, or the space\'s standing conversation otherwise.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -40,8 +42,9 @@ class GetSpaceMessagesTool extends McpTool {
         'type': 'string',
         'description':
             'The conversation (stream) to read, inside the space — for '
-            'example a thread. Defaults to the space\'s standing '
-            'conversation.',
+            'example a thread. Defaults to your own conversation when it is '
+            'in this space, and to the space\'s standing conversation '
+            'otherwise.',
       },
       McpCallScope.callerConversationKey: callerConversationProperty,
       'limit': {
@@ -88,13 +91,43 @@ class GetSpaceMessagesTool extends McpTool {
       return CallResult.error(hiddenSpaceRefusal);
     }
 
-    final messages = await _repository.getMessages(
-      workspaceId,
-      spaceId,
-      conversationId: arguments['conversation_id'] is String
-          ? arguments['conversation_id'] as String
-          : null,
-    );
+    // Which conversation: the one named, else the calling run's own when it
+    // lives in this space, else the space's standing one. A run in a side
+    // conversation that asked for "the messages" used to get the standing
+    // conversation's, which is another piece of work.
+    final named = arguments['conversation_id'];
+    List<Message> inSpace(List<Message> rows) => [
+      // A conversation id is not proof it belongs to [spaceId], which is the
+      // space the checks above cleared.
+      for (final m in rows)
+        if (m.spaceId == spaceId) m,
+    ];
+    var messages = const <Message>[];
+    if (named is String) {
+      messages = inSpace(
+        await _repository.getMessages(
+          workspaceId,
+          spaceId,
+          conversationId: named,
+        ),
+      );
+    } else {
+      final own = callerConversationOf(arguments);
+      if (own != null) {
+        messages = inSpace(
+          await _repository.getMessages(
+            workspaceId,
+            spaceId,
+            conversationId: own,
+          ),
+        );
+      }
+      // A running turn is a row of its conversation, so none here means the
+      // caller's conversation is in another space (or there is no caller).
+      if (messages.isEmpty) {
+        messages = await _repository.getMessages(workspaceId, spaceId);
+      }
+    }
 
     final list = messages
         .take(limit)

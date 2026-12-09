@@ -40,18 +40,28 @@ void main() {
       }
     });
 
-    test('primary picks the dark-mode tinted-ink path on dark palettes', () {
+    test('primary is ink in light and the accent signal in dark', () {
       final dark = DesignSystemTokens.dark();
       final light = DesignSystemTokens.light();
       final darkPrimary = CcButtonTokens.primary(dark);
       final lightPrimary = CcButtonTokens.primary(light);
-      // Light primary uses the opaque ink fg as bg; dark primary lerps surface
-      // toward the accent. The two must differ.
-      expect(darkPrimary.bg, isNot(equals(lightPrimary.bg)));
-      // Hover warms both to the accessible solid brand fill (not the raw
-      // `accent`, which in dark mode stays bright and can't carry white text).
-      expect(darkPrimary.bgHover, dark.bgBrandSolid);
+      // Light rests in ink and warms to the accessible solid brand fill.
+      expect(lightPrimary.bg, light.fg);
       expect(lightPrimary.bgHover, light.bgBrandSolid);
+      expect(lightPrimary.bgPressed, light.bgBrandSolidHover);
+      // Dark carries the same fill as a checked checkbox / on switch, and
+      // deepens to the solid brand fills on hover and press.
+      expect(darkPrimary.bg, dark.accent);
+      expect(darkPrimary.bgHover, dark.bgBrandSolid);
+      expect(darkPrimary.bgPressed, dark.bgBrandSolidHover);
+      expect(darkPrimary.fg, dark.accentOn);
+      // The label never gets harder to read under the pointer.
+      double ratio(Color bg) =>
+          (darkPrimary.fg.computeLuminance() + 0.05) /
+          (bg.computeLuminance() + 0.05);
+      expect(ratio(darkPrimary.bg), greaterThanOrEqualTo(3));
+      expect(ratio(darkPrimary.bgHover), greaterThanOrEqualTo(4.5));
+      expect(ratio(darkPrimary.bgPressed), greaterThanOrEqualTo(4.5));
     });
 
     test('line + destructive + surface card token fields', () {

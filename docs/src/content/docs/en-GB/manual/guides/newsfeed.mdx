@@ -3,7 +3,7 @@ title: Curate your newsfeed
 description: Add and manage RSS/Atom feeds, read articles with content blocking and know that your feeds follow you across every workspace.
 dateModified: 2026-09-19
 slug: en-GB/manual/guides/newsfeed
-sourceHash: 4b5a28e185c6f36bb101f1ae9fed9882d0b09c8e
+sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
 ---
 
 This guide shows you how to shape the newsfeed: which sources it pulls, how
@@ -31,9 +31,9 @@ The layout choice persists across launches.
 
 ## Add a feed
 
-1. Open **Settings → You → Newsfeed** (the settings icon in the newsfeed header
-   goes straight there)
-2. Press **Add feed**
+1. Open **Settings → You → General** (the settings icon in the newsfeed header
+   opens it at **Newsfeed**)
+2. On the **Feeds** card, press **Add feed**
 3. Fill in a **name** and the **feed URL** (RSS or Atom)
 4. Optionally expand **Advanced** and set a custom **User-Agent** — some
    publishers serve a different response to a default client
@@ -71,7 +71,7 @@ for accounts created later), then every 30 minutes.
 
 ## Block ads and trackers in the reader
 
-1. In Settings → You → Newsfeed, find **Reader preferences**
+1. In Settings → You → General, under Newsfeed, find **Reader preferences**
 2. Leave **Open articles in app** on to use the built-in reader, or turn it off to
    hand articles to your system browser
 3. Leave **Block ads, trackers & cookie banners** on
@@ -79,7 +79,7 @@ for accounts created later), then every 30 minutes.
 Blocking is on by default. The embedded reader is macOS and Windows only: on
 the web build and on Linux the system browser _is_ the reader and an article
 opens there (a new tab on web). On web the blocking toggle, **Filter lists**
-card and **Trusted sites** card are hidden.
+card and **Trusted sites** card are shown but cannot be changed, and each says that content blocking works in the desktop app. With blocking turned off, the two cards stay in view the same way and say to turn it on.
 
 The in-app reader does not reformat the article. It renders the publisher's page
 in an embedded webview and suppresses ads, trackers and cookie banners using
@@ -101,7 +101,7 @@ uses a built-in default set.
 
 Some sites break under blocking.
 
-1. In Settings → You → Newsfeed, go to **Trusted sites**
+1. In Settings → You → General, under Newsfeed, go to **Trusted sites**
 2. Press **Add trusted site** and enter the domain
 
 Blocking is skipped there.

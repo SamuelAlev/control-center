@@ -147,6 +147,23 @@ void main() {
       expect(dispatchService.failedRuns, hasLength(1));
     });
 
+    test('a failed turn records how its run ended, for its retry', () async {
+      await emit(ErrorEvent(content: 'Stopped by user'));
+      await emit(DoneEvent(endReason: RunEndReason.stoppedByUser));
+      await finish();
+
+      expect(repo.lastMetadata?['error'], isTrue);
+      expect(repo.lastMetadata?['endReason'], 'stopped_by_user');
+    });
+
+    test('a failure with no better account ends as an error', () async {
+      await emit(ErrorEvent(content: 'claude exited with code 1'));
+      await emit(DoneEvent());
+      await finish();
+
+      expect(repo.lastMetadata?['endReason'], 'error');
+    });
+
     test('an answer after a recovered error still completes', () async {
       await emit(ErrorEvent(content: 'Transient provider failure'));
       await emit(TextEvent(content: 'Retried successfully.'));

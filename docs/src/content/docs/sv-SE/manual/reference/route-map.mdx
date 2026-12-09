@@ -2,7 +2,7 @@
 title: Routkarta
 description: Varje rutt som Control Center registrerar, med sin skärm och sina query-parametrar.
 slug: sv-SE/handbok/referens/routkarta
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Appskalet
@@ -81,8 +81,8 @@ Inställningssökvägarna är namnrymdsindelade efter **omfång** — `you/`, `w
 | `/settings/you/commits`       | Vem som krediteras på commits från arbete du startar, och din commit-signeringsnyckel |
 | `/settings/you/desktop`       | Endast skrivbordsappen: aktivitetsfältsikonen, stängning av fönstret och öppning vid inloggning |
 | `/settings/you/devices`       | Parkopplade telefoner och fjärrstyrning                            |
-| `/settings/you/newsfeed`      | Flödeshantering: källor, uppdatering, lässtatus                    |
-| `/settings/you/links`         | Var länkar utanför Control Center öppnas                           |
+| `/settings/you/general`       | Två delavsnitt under egna rubriker. `?section=newsfeed`: flöden, hur artiklar öppnas, innehållsblockering. `?section=links`: var länkar utanför Control Center öppnas |
+| `/settings/you/labs`          | Funktioner du kan prova innan de är färdiga. Tom när versionen inte har några |
 
 ### Arbetsyta
 
@@ -116,13 +116,15 @@ Inställningssökvägarna är namnrymdsindelade efter **omfång** — `you/`, `w
 | `/settings/server/voice`       | Röst- och mötesmodeller (ASR, diarisering)                                                    |
 | `/settings/server/rigs`        | Stationer: vad den här värden kan starta, basavbildningar, egna avbildningar, maskiner som körs |
 | `/settings/server/sandbox`     | Exekveringsbeviljanden i sandlådan: program agenter får köra från sin arbetskopia av dina arkiv |
-| `/settings/server/diagnostics` | Diagnostik och integritet: sandlådeisolering, inbäddning, loggning, kraschrapportering |
 | `/settings/server/people`      | Personer på den här servern och om varje adress är bekräftad (endast serverägaren)       |
 | `/settings/server/audit`       | Granskningslogg: serverns och de arbetsytor du administrerar                            |
-| `/settings/server/backup`      | Säkerhetskopiering och återställning: installationsögonblicksbilder, export per arbetsyta, import och borttagning |
-| `/settings/server/about`       | Om och uppdateringar                                                                          |
+| `/settings/server/maintenance` | Tre delavsnitt under egna rubriker. `?section=diagnostics`: sandlåda, inbäddning, loggning, kraschrapportering. `?section=backup`: installationsögonblicksbilder, export per arbetsyta, import och borttagning. `?section=about`: bygget och dess uppdateringar |
 
-`kSettingsNav` i `lib/features/settings/settings_nav.dart` är den enda källan till sanning för den här listan. `settings_nav_test.dart` låser unika id:n, unika rutter, den tillplattade J/K-ordningen och de tre omfången. Den går inte igenom varje registrerad `GoRoute`.
+En sida som har flera delavsnitt öppnas på ett av dem med `?section=<id>`; utan den öppnas sidan överst. Kommandopaletten listar varje delavsnitt under sitt eget namn, så **Säkerhetskopiering och återställning** eller **Nyhetsflöde** hittar fortfarande rätt plats.
+
+Sökfältet överst i inställningarnas sidofält (tryck på `/`) hittar en sida efter dess namn, efter ett av dess delavsnitt eller efter ett kort eller en rad på den: när du skriver namnet på en röstmodell listas **Röst- och mötesmodeller**.
+
+`kSettingsNav` i `lib/features/settings/settings_nav.dart` är den enda källan till sanning för den här listan, inklusive varje sidas delavsnitt. `settings_nav_test.dart` låser unika id:n, unika rutter, den tillplattade J/K-ordningen, de tre omfången och delavsnittslänkarna. Den går inte igenom varje registrerad `GoRoute`.
 
 ## Ruttkonfiguration
 

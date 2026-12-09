@@ -209,6 +209,20 @@ void main() {
         expect(await c.watchCampaign('w1', 'run1').first, isNull);
       },
     );
+
+    test('one malformed campaign costs that row, not the history', () async {
+      host.snapshotFor('evals.watchCampaignsForSkill', {
+        'campaigns': [
+          _campaignWire(),
+          {..._campaignWire(), 'id': null},
+          {..._campaignWire(), 'comparison': 'unheard-of'},
+        ],
+      });
+      final history = await RpcEvalsClient(
+        client,
+      ).watchCampaignsForSkill('w1').first;
+      expect(history.map((c) => c.id), ['run1']);
+    });
   });
 }
 

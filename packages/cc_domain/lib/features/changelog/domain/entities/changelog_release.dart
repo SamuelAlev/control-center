@@ -77,7 +77,7 @@ final class ChangelogRelease {
   /// The changes, grouped by type in published order.
   final List<ChangelogChangeGroup> groups;
 
-  /// Parses the website's `/changelog.md`, newest release first. Text outside
+  /// Parses the website's `/blog/releases.md`, newest release first. Text outside
   /// a release heading is ignored; an unreadable document yields no releases.
   static List<ChangelogRelease> parseMarkdown(String source) {
     final releases = <ChangelogRelease>[];

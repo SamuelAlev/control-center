@@ -1,6 +1,7 @@
 import 'package:cc_domain/features/settings/domain/services/branch_template_resolver.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/providers/workspace_settings_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -75,9 +76,12 @@ class _BranchTemplateSectionState extends ConsumerState<BranchTemplateSection> {
     final l10n = AppLocalizations.of(context);
     final tokens = context.designSystem;
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final isAdmin =
-        workspaceId != null &&
-        (ref.watch(myWorkspaceRoleProvider(workspaceId))?.isAdmin ?? false);
+    // Null while the identity loads: disabled then, with no reason until the
+    // role is known.
+    final role = workspaceId == null
+        ? null
+        : ref.watch(myWorkspaceRoleProvider(workspaceId));
+    final isAdmin = role?.isAdmin ?? false;
 
     _seed(ref.watch(workspaceBranchTemplateProvider));
 
@@ -104,6 +108,10 @@ class _BranchTemplateSectionState extends ConsumerState<BranchTemplateSection> {
             ),
           ),
           const SizedBox(height: 12),
+          if (role != null && !isAdmin) ...[
+            SettingsReason(l10n.settingsWorkspaceAdminOnly),
+            const SizedBox(height: 8),
+          ],
           CcTextField(
             controller: _controller,
             enabled: isAdmin,

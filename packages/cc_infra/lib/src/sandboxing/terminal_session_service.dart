@@ -831,11 +831,34 @@ class TerminalSessionService
 
   Future<void> _end(String sessionId, _Session session) async {
     _sessions.remove(sessionId);
-    await _hostShellPorts?.detach(sessionId);
-    await session.dispose();
+    await _teardown(sessionId, session);
+  }
+
+  /// Tears [session] down step by step. A step that fails is logged and the
+  /// rest still run: a PTY that will not die must not strand the sandbox
+  /// session it ran in (profile files, proxy listeners) for the life of the
+  /// server.
+  Future<void> _teardown(String sessionId, _Session session) async {
+    await _teardownStep(
+      'detach the ports of $sessionId',
+      () async => _hostShellPorts?.detach(sessionId),
+    );
+    await _teardownStep('dispose $sessionId', session.dispose);
+    await _teardownStep(
+      'release the sandbox of $sessionId',
+      () => _manager.disposeSession(session.sandboxSessionId),
+    );
+  }
+
+  static Future<void> _teardownStep(
+    String what,
+    Future<void> Function() step,
+  ) async {
     try {
-      await _manager.disposeSession(session.sandboxSessionId);
-    } catch (_) {}
+      await step();
+    } on Object catch (e) {
+      CcInfraLog.warning('terminal: could not $what: $e');
+    }
   }
 
   @override
@@ -948,11 +971,7 @@ class TerminalSessionService
     final sessions = Map<String, _Session>.from(_sessions);
     _sessions.clear();
     for (final entry in sessions.entries) {
-      await _hostShellPorts?.detach(entry.key);
-      await entry.value.dispose();
-      try {
-        await _manager.disposeSession(entry.value.sandboxSessionId);
-      } catch (_) {}
+      await _teardown(entry.key, entry.value);
     }
   }
 }

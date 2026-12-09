@@ -3,10 +3,10 @@
 // soundscape, meeting playback and a rig's audio lane all route through it.
 //
 // Desktop-only by construction: the web player cannot choose an output device
-// (the browser routes audio), so [AudioOutputRow.isSupported] is false there and
-// every host hides the row rather than showing a picker that silently does
-// nothing. A Linux desktop without libmpv has no player to route either, which
-// [AudioOutputRow.isAvailable] adds.
+// (the browser routes audio), and a Linux desktop without libmpv has no player
+// to route. Where it cannot work the row stays in place, disabled, with the
+// reason [AudioOutputRow.unavailableReason] gives, rather than a picker that
+// silently does nothing.
 library;
 
 import 'dart:async';
@@ -14,10 +14,11 @@ import 'dart:async';
 import 'package:cc_domain/core/domain/notifications/notification_sound.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/infrastructure/audio/audio_output_settings.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/general/settings_shared.dart';
+import 'package:control_center/features/settings/providers/settings_platform.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
@@ -32,12 +33,23 @@ class AudioOutputRow extends ConsumerStatefulWidget {
   /// (onboarding) pass "Audio output" so it pairs with the input row above it.
   final String? title;
 
-  /// Whether this platform can route audio to a chosen device at all.
-  static bool get isSupported => !kIsWeb;
-
-  /// Whether this process can: [isSupported], and media playback started.
+  /// Whether this process can route audio to a chosen device: it is the
+  /// desktop app, and media playback started.
   static bool isAvailable(WidgetRef ref) =>
-      isSupported && ref.watch(mediaPlaybackAvailableProvider);
+      !ref.watch(runsInBrowserProvider) &&
+      ref.watch(mediaPlaybackAvailableProvider);
+
+  /// Why the picker cannot be used here, or null when it can. The browser
+  /// routes its own audio; a desktop without libmpv has no player to route.
+  static String? unavailableReason(WidgetRef ref, AppLocalizations l10n) {
+    if (ref.watch(runsInBrowserProvider)) {
+      return l10n.settingsDesktopAppOnly;
+    }
+    if (!ref.watch(mediaPlaybackAvailableProvider)) {
+      return l10n.settingsAudioOutputNeedsLibmpv;
+    }
+    return null;
+  }
 
   @override
   ConsumerState<AudioOutputRow> createState() => _AudioOutputRowState();
@@ -90,10 +102,14 @@ class _AudioOutputRowState extends ConsumerState<AudioOutputRow> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AudioOutputRow.isAvailable(ref)) {
-      return const SizedBox.shrink();
-    }
     final l10n = AppLocalizations.of(context);
+    final title = widget.title ?? l10n.audioOutputDeviceTitle;
+    final reason = AudioOutputRow.unavailableReason(ref, l10n);
+    if (reason != null) {
+      // No device list here: reading it would construct a player, which is
+      // exactly what this process cannot do.
+      return _UnavailableOutputRow(title: title, reason: reason);
+    }
     final devicesAsync = ref.watch(audioOutputDevicesProvider);
     final selected = ref.watch(audioOutputDeviceProvider);
 
@@ -117,7 +133,6 @@ class _AudioOutputRowState extends ConsumerState<AudioOutputRow> {
       subtitle = selectable.firstWhere((d) => d.name == selected).description;
     }
 
-    final title = widget.title ?? l10n.audioOutputDeviceTitle;
     return SettingsRow(
       icon: AppIcons.volume2,
       title: title,
@@ -159,6 +174,51 @@ class _AudioOutputRowState extends ConsumerState<AudioOutputRow> {
             const SizedBox(width: 8),
             CcButton(
               onPressed: _playTest,
+              variant: CcButtonVariant.secondary,
+              icon: AppIcons.play,
+              child: Text(l10n.testLabel),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The output row where no device can be chosen: the same picker and test
+/// button, inert, over the reason.
+class _UnavailableOutputRow extends StatelessWidget {
+  const _UnavailableOutputRow({required this.title, required this.reason});
+
+  final String title;
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SettingsUnavailable(
+      reason: reason,
+      placement: SettingsReasonPlacement.below,
+      child: SettingsRow(
+        icon: AppIcons.volume2,
+        title: title,
+        subtitle: '',
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 220),
+              child: CcSelect<String>(
+                semanticLabel: title,
+                value: '',
+                options: [CcSelectOption(value: '', label: l10n.systemDefault)],
+                enabled: false,
+                onChanged: (_) {},
+              ),
+            ),
+            const SizedBox(width: 8),
+            CcButton(
+              onPressed: null,
               variant: CcButtonVariant.secondary,
               icon: AppIcons.play,
               child: Text(l10n.testLabel),

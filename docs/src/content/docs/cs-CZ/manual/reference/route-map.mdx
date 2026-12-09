@@ -2,7 +2,7 @@
 title: Mapa tras
 description: Každá trasa, kterou Control Center registruje, s její obrazovkou a parametry dotazu.
 slug: cs-CZ/prirucka/referencni-prirucka/mapa-tras
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Shell aplikace
@@ -81,8 +81,8 @@ Cesty nastavení jsou členěné podle **rozsahu** — `you/`, `workspace/`, `se
 | `/settings/you/commits`       | Kdo je uveden jako autor commitů z práce, kterou spustíte, a váš klíč pro podepisování commitů |
 | `/settings/you/desktop`       | Jen desktopová aplikace: ikona v liště, zavření okna a otevření při přihlášení |
 | `/settings/you/devices`       | Spárované telefony a vzdálené ovládání                                |
-| `/settings/you/newsfeed`      | Správa kanálu novinek: zdroje, obnovení, stav přečtení                |
-| `/settings/you/links`         | Kam se otevírají odkazy zvenku Control Center                         |
+| `/settings/you/general`       | Dva díly, každý pod vlastním nadpisem. `?section=newsfeed`: kanály, jak se otevírají články, blokování obsahu. `?section=links`: kam se otevírají odkazy zvenku Control Center |
+| `/settings/you/labs`          | Funkce, které můžeš vyzkoušet dřív, než budou hotové. Prázdné, když verze žádné nemá |
 
 ### Pracovní prostor
 
@@ -116,13 +116,15 @@ Cesty nastavení jsou členěné podle **rozsahu** — `you/`, `workspace/`, `se
 | `/settings/server/voice`       | Hlasové a schůzkové modely (ASR, diarizace)                                                        |
 | `/settings/server/rigs`        | Stanice: co na tomhle hostiteli může naběhnout, základní obrazy, vlastní obrazy, běžící stroje   |
 | `/settings/server/sandbox`     | Povolení spustitelných souborů v sandboxu: programy, které agenti smí spouštět ze své pracovní kopie tvých repozitářů |
-| `/settings/server/diagnostics` | Diagnostika a soukromí: sandboxování, embeddingy, protokolování, hlášení pádů |
 | `/settings/server/people`      | Lidé na tomto serveru a to, zda je každá adresa potvrzená (jen vlastník serveru)      |
 | `/settings/server/audit`       | Auditní log: serveru a pracovních prostorů, které spravuješ                           |
-| `/settings/server/backup`      | Záloha a obnovení: snímky instalace, export po pracovních prostorech, import a smazání            |
-| `/settings/server/about`       | O aplikaci a aktualizace                                                                           |
+| `/settings/server/maintenance` | Tři díly, každý pod vlastním nadpisem. `?section=diagnostics`: sandboxing, embedding, logování, hlášení pádů. `?section=backup`: snímky instalace, export, import a smazání po pracovních prostorech. `?section=about`: sestavení a jeho aktualizace |
 
-`kSettingsNav` v `lib/features/settings/settings_nav.dart` je pro tenhle seznam jediný zdroj pravdy. `settings_nav_test.dart` hlídá jedinečná id, jedinečné trasy, zploštělé pořadí J/K a tři rozsahy. Každou zaregistrovanou `GoRoute` neprochází.
+Stránka s několika díly se otevře u jednoho z nich pomocí `?section=<id>`; bez něj se otevře nahoře. Paleta příkazů uvádí každý díl pod jeho vlastním názvem, takže **Záloha a obnovení** nebo **Kanál novinek** pořád najdou své místo.
+
+Vyhledávací pole nahoře v postranním panelu nastavení (stiskni `/`) najde stránku podle jejího názvu, podle jednoho z jejích dílů nebo podle karty či řádku na ní: když napíšeš název hlasového modelu, vypíše se **Hlasové a schůzkové modely**.
+
+`kSettingsNav` v `lib/features/settings/settings_nav.dart` je pro tenhle seznam jediný zdroj pravdy, včetně dílů každé stránky. `settings_nav_test.dart` hlídá jedinečná id, jedinečné trasy, zploštělé pořadí J/K, tři rozsahy a odkazy na díly. Každou zaregistrovanou `GoRoute` neprochází.
 
 ## Konfigurace tras
 

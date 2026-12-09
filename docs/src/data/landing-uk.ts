@@ -350,7 +350,7 @@ export const uk: LandingCopy = {
     resources: "Ресурси",
     source: "Джерело на GitHub",
     compare: "Порівняння",
-    changelog: "Журнал змін",
+    blog: "Блог",
     about: "Про продукт",
     contact: "Контакт",
     privacy: "Конфіденційність",

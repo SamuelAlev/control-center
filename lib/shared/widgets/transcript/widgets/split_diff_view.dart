@@ -82,6 +82,25 @@ class _SplitDiffViewState extends State<SplitDiffView> {
   /// start a second one.
   (String, String)? _loadingDiff;
 
+  /// The aligned rows for [_rowsFor], computed once per text pair.
+  ///
+  /// The line diff underneath is cached, but pairing its lines into rows runs
+  /// a word-level diff for every changed pair; that ran again on every
+  /// rebuild (a hover, a sibling segment streaming in) for a diff that had
+  /// not changed.
+  List<SplitDiffRow>? _rows;
+  (String, String)? _rowsFor;
+
+  List<SplitDiffRow> _splitRows() {
+    final key = (widget.oldText, widget.newText);
+    final rows = _rows;
+    if (rows != null && _rowsFor == key) {
+      return rows;
+    }
+    _rowsFor = key;
+    return _rows = computeSplitDiff(widget.oldText, widget.newText);
+  }
+
   void _scheduleDiff() {
     final key = (widget.oldText, widget.newText);
     if (_loadingDiff == key) {
@@ -175,7 +194,7 @@ class _SplitDiffViewState extends State<SplitDiffView> {
         child: CcSpinner(size: 16, color: tokens.textTertiary),
       );
     }
-    final allRows = computeSplitDiff(widget.oldText, widget.newText);
+    final allRows = _splitRows();
     final truncated = !_showAll && allRows.length > widget.maxRows;
     final rows = truncated ? allRows.take(widget.maxRows).toList() : allRows;
     // While truncated, no cell can reference a line index past the rendered

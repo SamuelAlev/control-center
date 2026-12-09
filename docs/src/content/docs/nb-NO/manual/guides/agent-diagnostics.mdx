@@ -2,7 +2,7 @@
 title: Diagnostiser en agent
 description: Gå gjennom kjøreloggen, adaptersonderingen, serverstatusen og vertsdiagnostikken når en agent slutter å produsere kjøringer.
 slug: nb-NO/handbok/slik-gjor-du/diagnostiser-agent
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Denne guiden viser deg hvordan du finner ut hvorfor en agent ikke produserer kjøringer.
@@ -58,13 +58,15 @@ To ting det er verdt å vite når en endring «fungerer i tester, men ikke i app
 
 ## 4. Sjekk verten
 
-**Innstillinger → Server → Diagnostikk og personvern** (`/settings/server/diagnostics`) er siden på vertsnivå. Den inneholder:
+**Innstillinger → Server → Vedlikehold** åpnes på **Diagnostikk og personvern** (`/settings/server/maintenance?section=diagnostics`), den delen av siden som gjelder vertsnivå. Den inneholder:
 
-- **Sandkasse** — hovedbryteren, den oppdagede backenden og et installasjonstips. Bare den oppdagede backenden kommer fra serveren; se advarselen nedenfor. Det finnes ingen nullstillingskontroll.
+- **Sandkasse** — hovedbryteren, den oppdagede backenden og et installasjonstips. Bare den oppdagede backenden kommer fra serveren; se advarselen nedenfor.
 - **Semantisk søk** — livssyklusen til embedding-modellen på enheten: installert, laster ned med en prosentandel, ikke installert eller en installasjonsfeil. Inntil den er installert, holder minne- og kodesøk seg til kun nøkkelord.
 - **Systematferd** — hold datamaskinen våken mens agenter kjører.
 - **Loggnivå** — øk det før du reproduserer en feil.
 - **Personvern** — om rå diff-innhold kan videresendes til agentens modell, og om krasjrapporter sendes.
+
+**Gjenopprett standardinnstillinger for enheten**, ved siden av overskriften, setter tilbake det denne enheten lagrer for denne delen av siden: sandkasse på med backend valgt automatisk, holde våken på, logging av. Den lar de to personvernbryterne stå slik du har satt dem, og den er deaktivert så lenge ingenting avviker fra standardinnstillingene.
 
 :::caution[Denne delen rapporterer om verten, og kontrollene er klientside]
 Deteksjon og håndheving stemmer overens: der detektoren rapporterer en innebygd backend, er agentkjøringer på den verten faktisk pakket inn i den. Men detektoren er det eneste levende i denne delen. Hovedbryteren og backend-velgeren er innstillinger som lagres på enheten din, og serveren leser ingen av dem — serverens egen bryter er `--sandbox` (`on` som standard, `off` for å velge det bort).
@@ -86,7 +88,7 @@ Les hva git eller agenten skrev ut. `Control Center policy: …` betyr at en han
 
 ### Semantisk søk gir ingenting nyttig
 
-Sjekk **Innstillinger → Server → Diagnostikk og personvern → Semantisk søk**. Inntil embedding-modellen er installert, er søket kun nøkkelord. Rader som ble skrevet før modellen ble installert, etterfylles aldri, så de forblir kun nøkkelord selv etterpå.
+Sjekk **Innstillinger → Server → Vedlikehold → Semantisk søk**. Inntil embedding-modellen er installert, er søket kun nøkkelord. Rader som ble skrevet før modellen ble installert, etterfylles aldri, så de forblir kun nøkkelord selv etterpå.
 
 ### Serveren starter ikke i det hele tatt
 

@@ -356,7 +356,7 @@ export const nl: LandingCopy = {
     resources: "Bronnen",
     source: "Bron op GitHub",
     compare: "Vergelijken",
-    changelog: "Wijzigingslog",
+    blog: "Blog",
     about: "Over",
     contact: "Contact",
     privacy: "Privacy",

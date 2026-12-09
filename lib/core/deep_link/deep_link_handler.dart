@@ -161,6 +161,16 @@ final class DeepLinkHandler {
     if (uri == null || uri.scheme != scheme) {
       return null;
     }
+    try {
+      return _resolveUri(uri, rawUrl);
+    } on FormatException {
+      // The query and path decode lazily, so a malformed percent-escape such
+      // as `%FF` throws here: that link names nothing.
+      return null;
+    }
+  }
+
+  static DeepLinkTarget? _resolveUri(Uri uri, String rawUrl) {
     final oauthDone = _parseOauthDone(uri);
     if (oauthDone != null) {
       return oauthDone;

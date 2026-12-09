@@ -2,12 +2,12 @@
 title: Configura le policy del sandbox
 description: Cosa vincola un'esecuzione di agente, come capire se il sandbox del sistema operativo la incapsula e come le regole delle azioni decidono cosa un agente può inviare o raggiungere.
 slug: it-IT/manuale/guide/policy-sandbox
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Se un'esecuzione di agente venga incapsulata in un sandbox si decide sul server,
 all'avvio (`--sandbox`). L'interruttore **Abilita sandboxing** e il selettore
-**Backend** sotto **Impostazioni → Server → Diagnostica e privacy** sono
+**Backend** sotto **Impostazioni → Server → Manutenzione** sono
 preferenze memorizzate sul tuo dispositivo. Il rilevamento dell'host della
 scheda **Sandbox** segnala cosa l'host del server può incapsulare.
 
@@ -114,7 +114,7 @@ possibile emetterne uno, l'esecuzione parte senza e le sue note spiegano perché
 Due cose lo decidono, entrambe sul server: se l'host offre un backend e se
 `--sandbox` è attivo. Controllale in quest'ordine.
 
-1. Vai su **Impostazioni → Server → Diagnostica e privacy**
+1. Vai su **Impostazioni → Server → Manutenzione**
 2. Leggi la scheda **Sandbox**. La voce **Host** è la macchina su cui gira
    `cc_server`, non quella che stai guardando. Il campo **Backend** elenca
    **Native sandbox** (Seatbelt su macOS, bubblewrap su Linux e WSL2) oppure

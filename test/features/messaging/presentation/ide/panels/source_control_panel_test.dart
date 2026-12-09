@@ -180,7 +180,7 @@ Widget _stackApp({
         ..onCall = (op, args) => {
           'ok': true,
           'content': '',
-          'files': const [],
+          'files': const <Object?>[],
         }),
 );
 
@@ -198,7 +198,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final host = _CommitHost()
-        ..onCall = (op, args) => {'ok': true, 'content': '', 'files': const []};
+        ..onCall = (op, args) => {
+          'ok': true,
+          'content': '',
+          'files': const <Object?>[],
+        };
       await _show(tester, host, _panel('workspace-a', 'space-a'));
       await tester.enterText(find.byType(EditableText).at(0), 'Alpha draft');
       await tester.enterText(find.byType(EditableText).at(1), 'Beta draft');
@@ -235,7 +239,7 @@ void main() {
             calls.add(args);
             return {'ok': true, 'committed': committed, 'pushed': pushed};
           }
-          return {'ok': true, 'content': '', 'files': const []};
+          return {'ok': true, 'content': '', 'files': const <Object?>[]};
         };
       await _show(tester, host, _panel('workspace-a', 'space-a'));
       await tester.enterText(find.byType(EditableText).at(0), 'Alpha draft');
@@ -275,7 +279,11 @@ void main() {
     // on disk before it answers.
     var recorded = 'feature/space-a';
     final host = _CommitHost()
-      ..onCall = (op, args) => {'ok': true, 'content': '', 'files': const []};
+      ..onCall = (op, args) => {
+        'ok': true,
+        'content': '',
+        'files': const <Object?>[],
+      };
     await tester.pumpWidget(
       _app(
         ProviderScope(
@@ -400,7 +408,7 @@ void main() {
             calls.add(args);
             layers[1] = _layer(1, prNumber: 11);
           }
-          return {'ok': true, 'content': '', 'files': const []};
+          return {'ok': true, 'content': '', 'files': const <Object?>[]};
         };
       await tester.pumpWidget(
         _stackApp(

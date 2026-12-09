@@ -5,6 +5,7 @@ import 'package:cc_domain/features/governance/domain/repositories/work_product_r
 import 'package:cc_domain/features/governance/domain/services/work_product_service.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 Map<String, dynamic> _productJson(WorkProduct w) => {
   'id': w.id,
@@ -58,6 +59,14 @@ class CreateWorkProductTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'artifact_type': ArgShape.string,
+      'ticket_id': ArgShape.string,
+      'agent_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');
@@ -122,6 +131,14 @@ class SaveWorkProductRevisionTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'base_revision_id': ArgShape.string,
+      'agent_id': ArgShape.string,
+      'summary': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');

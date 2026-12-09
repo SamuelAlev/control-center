@@ -57,7 +57,7 @@ void main() {
       id: 4120001,
     );
     await dbs
-        .of(workspaceId)
+        .cacheOf(workspaceId)
         .cacheDao
         .put(
           workspaceId,
@@ -328,7 +328,7 @@ Future<void> _cachePr(
   required int id,
 }) {
   return dbs
-      .of(workspaceId)
+      .cacheOf(workspaceId)
       .cacheDao
       .put(
         workspaceId,

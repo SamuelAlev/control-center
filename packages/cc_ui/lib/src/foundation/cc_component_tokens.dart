@@ -21,18 +21,29 @@ class CcButtonTokens {
   ///
   /// `fg` is ink-black in light mode, but it doubles as the primary-text token
   /// and flips to near-white in dark mode — so using it as the button fill would
-  /// render the CTA white-on-white. In dark mode the primary uses a brand-tinted
-  /// dark ink instead: still calm and dark at rest, but its warm tint separates
-  /// it from the neutral `secondary` surface (so the primary action stays the
-  /// clear CTA) and previews the orange hover.
+  /// render the CTA white-on-white. In dark mode the primary instead carries the
+  /// `accent` signal itself, the same fill as a checked [CcCheckbox] or an on
+  /// [CcSwitch], so the default action reads as clearly as the controls beside
+  /// it. Hover and press deepen to the solid brand fills rather than taking
+  /// `accentHover`: that step is lighter, and the white label, already 3.05:1
+  /// on `accent`, would fall to 2.4:1 under the pointer. On `bgBrandSolid` it
+  /// is 5.3:1.
   factory CcButtonTokens.primary(DesignSystemTokens t) {
     final dark = t.fg.computeLuminance() > 0.5;
+    if (dark) {
+      return CcButtonTokens(
+        bg: t.accent,
+        bgHover: t.bgBrandSolid,
+        bgPressed: t.bgBrandSolidHover,
+        fg: t.accentOn,
+        border: _transparent,
+        borderHover: _transparent,
+      );
+    }
     return CcButtonTokens(
-      bg: dark ? Color.lerp(t.surface, t.accent, 0.2)! : t.fg,
+      bg: t.fg,
       // The orange warm-up uses the accessible solid brand fill (not the raw
-      // `accent`, which in dark mode stays bright for text-on-dark and can't
-      // carry white — white on it is 3.0:1). `bgBrandSolid` clears 4.5:1 with
-      // white in both themes.
+      // signal orange): `bgBrandSolid` clears 4.5:1 with white.
       bgHover: t.bgBrandSolid,
       bgPressed: t.bgBrandSolidHover,
       fg: t.accentOn,

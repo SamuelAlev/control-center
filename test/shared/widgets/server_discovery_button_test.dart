@@ -74,6 +74,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the count badge sits on the trailing corner in RTL', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CcTheme(
+          data: CcThemeData.light(),
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Center(
+                child: ServerDiscoveryButton(
+                  discovery: _FakeServerDiscovery(const [lanServer]),
+                  onSelected: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byType(CcIconButton));
+    final badge = tester.getRect(find.byType(CcBadge));
+    // Trailing in RTL is the left edge: the badge overhangs it, not the right.
+    expect(badge.left, lessThan(button.left));
+    expect(badge.right, lessThan(button.right));
+  });
+
   testWidgets('opens the dialog, lists both sources, pick reports the server', (
     tester,
   ) async {

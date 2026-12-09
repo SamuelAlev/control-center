@@ -81,6 +81,13 @@ class CloseActionNotifier extends Notifier<CloseAction> {
         .setBool(closeToTrayKey, value: action == CloseAction.keepRunning);
     state = action;
   }
+
+  /// Forgets the operator's choice, so closing behaves as on a fresh install
+  /// (including the one-time question where the platform asks it).
+  Future<void> reset() async {
+    await ref.read(appPreferencesProvider).remove(closeToTrayKey);
+    state = CloseAction.keepRunning;
+  }
 }
 
 /// Whether a login launch starts hidden in the tray. Defaults to opening the

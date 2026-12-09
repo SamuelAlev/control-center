@@ -416,7 +416,9 @@ class MessagingService implements MessagingPort {
           messageId,
           Uint8List.view(vec.buffer),
         );
-      } catch (_) {}
+      } on Object catch (e) {
+        CcInfraLog.warning('messaging: embedding $messageId failed: $e');
+      }
     }());
   }
 
@@ -1294,7 +1296,44 @@ class MessagingService implements MessagingPort {
   }
 
   /// The one place a failed turn is retried from; see [AgentTurnRetrier].
-  late final _retrier = AgentTurnRetrier(_repo, dispatchAgent);
+  late final _retrier = AgentTurnRetrier(_repo, dispatchAgent, _retryInput);
+
+  /// [message] as the send that first dispatched it handed it to its run
+  /// ([dispatchResponderForText]): mentions stripped, every `@[file:…]` token
+  /// given a path the agent can open, pictures riding the turn as images, and
+  /// its documents resolved for [requestedByUserId], the person retrying.
+  Future<RetryInput?> _retryInput({
+    required String workspaceId,
+    required Message message,
+    String? requestedByUserId,
+  }) async {
+    final attachments = MessageAttachment.attachmentsFromMetadata(
+      message.metadata,
+    );
+    final mentionedDocuments = await documentsMentionedIn(
+      workspaceId: workspaceId,
+      senderUserId: requestedByUserId,
+      text: message.content,
+      entityRefs: message.entityRefs,
+    );
+    final stripped = _mentionParser.stripMentions(message.content);
+    if (stripped.isEmpty && mentionedDocuments.isEmpty) {
+      return null;
+    }
+    return (
+      prompt: await withAttachmentPaths(
+        workspaceId: workspaceId,
+        spaceId: message.spaceId,
+        text: stripped.isEmpty ? message.content : stripped,
+        attachments: attachments,
+      ),
+      promptImageRefs: [
+        for (final a in attachments)
+          if (a.isImage && a.isUploaded) a.path,
+      ],
+      mentionedDocuments: mentionedDocuments,
+    );
+  }
 
   @override
   Future<void> retryAgentTurn({

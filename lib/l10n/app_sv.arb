@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Anslut ett Google-konto för att synka händelser till det här arbetsområdet. De här kalendrarna är dina här.",
   "calendarSyncNow": "Synka nu",
   "calendarNoWorkspace": "Välj en arbetsyta för att se dess kalender",
-  "calendarConnectError": "Kunde inte ansluta Google Calendar",
   "notificationMeetingStartsSoon": "Mötet börjar snart",
   "notifyMeetingStartsSoon": "När ett kalendermöte är på väg att börja",
   "notificationCalendarAuthExpiredTitle": "Kalender frånkopplad",
@@ -747,7 +746,6 @@
   },
   "summary": "Sammanfattning",
   "kbMove": "flytta",
-  "kbTabs": "flikar",
   "kbSearch": "sök",
   "kbViewed": "visad",
   "kbCollapse": "fäll ihop",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Föregående sida",
   "activityNextPage": "Nästa sida",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Rensa filter",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Lägg till arbetsyta…",
   "added": "Tillagd",
   "addingEllipsis": "Lägger till…",
-  "advancedLabel": "Avancerat",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{1 samtal} other{{count} samtal}}",
   "agentCount": "{count, plural, one{1 agent} other{{count} agenter}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Ljudingång",
   "audioOutput": "Ljudutgång",
   "authenticationToken": "Autentiseringstoken",
-  "authoredByLabel": "Av: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Auto (rekommenderas)",
   "available": "Tillgänglig",
-  "awaitingYourReview": "Väntar på din granskning",
   "back": "Tillbaka",
   "backLabel": "Tillbaka",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Skapa eller välj en arbetsyta innan du lägger till arkiv.",
   "createPullRequest": "Skapa pull request",
   "createdByMe": "Skapade av mig",
-  "createdLabel": "Skapad: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Aktuella deltagare",
   "customSystemPrompt": "Egen systemprompt för den här agenten...",
   "daysAgo": "{count, plural, one{1 dag sedan} other{{count} dagar sedan}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Misslyckades",
-  "failedToDispatch": "Kunde inte skicka ut: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Kunde inte läsa in",
   "failedToLoadAgents": "Kunde inte läsa in agenter: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Neutral",
   "newCommitsPushed": "Nya commits pushades – klicka för att läsa in diffen igen",
-  "newFact": "Ny fakta",
-  "newPolicy": "Ny policy",
   "newsfeed": "Nyhetsflöde",
   "newsfeedLabel": "Nyhetsflöde",
   "newsfeedSettingsDescription": "Hantera dina prenumererade flöden och läsarpreferenser.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Begär ändringar",
   "requested": "Begärd",
   "requestedChanges": "Ändringar begärda",
-  "requiredRoleLabel": "Obligatorisk roll: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Obligatorisk roll (valfritt)",
   "requirements": "Krav",
   "reset": "Återställ",
@@ -2782,15 +2739,6 @@
   "send": "Skicka",
   "sendFirstMessage": "Skicka det första meddelandet",
   "sendMessage": "Skicka meddelande",
-  "sentFindingsToAgent": "Skickade {count} fynd till agenten.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Ange GitHub-ägare och arkivnamn för {name}. Används för att lösa PR- och issue-referenser som #123 i markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Språk",
   "settingsLanguageDescription": "Välj appspråk.",
   "showNativeNotifications": "Visa systemaviseringar för händelser.",
-  "showSuperseded": "Visa ersatta",
   "signedIn": "Inloggad.",
   "signedInAs": "Inloggad som {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Källfakta:",
   "splitDiff": "Delad (sida vid sida) diff",
   "startLabel": "Starta",
   "startOnAppLaunch": "Starta vid applansering",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Ärende",
   "titleLabel": "Titel",
   "todayLabel": "Idag",
-  "toggleTheme": "Växla tema",
   "topic": "Ämne",
   "topicHint": "t.ex. Tech Stack, Design System",
   "totalRuns": "Totalt antal körningar",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Startad",
   "pipelineStepFinished": "Avslutad",
   "pipelineStepDurationLabel": "Varaktighet",
-  "pipelineStepViewConversation": "Visa samtal",
   "pipelineStepError": "Fel",
   "pipelineStepInput": "Indata",
   "pipelineStepOutput": "Utdata",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Dra en nod från biblioteket för att börja.",
   "pipelineWhenThisHappens": "När detta händer",
   "pipelineDoThis": "Gör detta",
-  "pipelineAddStep": "Lägg till steg",
   "pipelineTidyUp": "Städa upp layouten",
   "pipelineEditorHint": "Dra steg för att ordna · dra ett handtag för att koppla",
   "pipelineRemoveConnection": "Ta bort anslutning",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "av",
   "pipelineInputTypeRepo": "Arkiv",
   "pipelineRunNoRepos": "Inga arkiv i den här arbetsytan ännu.",
-  "ticketingApiKey": "API-nyckel för ärenden",
   "ticketingProvider": "Ärendeleverantör",
   "connectGitHubAndTicketing": "Anslut en kodvärd så att Control Center kan läsa dina pull requests, issues och granskningar. Anslut valfritt en ärendeleverantör. Inloggningsuppgifter hålls av din server, aldrig av den här maskinen.",
   "triggerEventTicketAssigned": "Ärende tilldelat",
@@ -3830,7 +3772,6 @@
   "assignTo": "Tilldela till…",
   "sectionMembers": "Medlemmar",
   "sectionAgents": "Agenter",
-  "sidebarGroupWorkspace": "Arbetsyta",
   "notificationsTitle": "Aviseringar",
   "notificationsTooltip": "Aviseringar",
   "notificationsEmpty": "Du är ikapp",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Misslyckades",
   "goalRunStatusCancelled": "Avbrutet",
   "goalRunStatusBudgetExhausted": "Budgeten är slut",
-  "goalRunProgress": "Körning {run} av {max} · {cost} av {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Körning {run} · {cost} av {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Förfaller {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Pausa mål",
   "goalRunResume": "Återuppta mål",
   "goalRunResumeRaise": "Återuppta · höj taket till {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Växla sidofält",
   "ideNewTab": "Öppna redigerare",
   "ideNewTabMenu": "Ny flik",
-  "ideReviewCode": "Granska kod",
   "ideReviewCodeInRepo": "Granska kod ({repo})",
   "ideRevertConfirmTitle": "Ångra ändringar",
   "ideRevertUntracked": "Ospårade filer kan inte återställas",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Ta bort mapp och utrymmen",
   "keepSpacesInFolder": "Annars blir utrymmena kvar utanför mappar.",
   "noSpaceFoldersYet": "Inga mappar än",
+  "spaceFolderPin": "Fäst mapp",
+  "spaceFolderUnpin": "Lösgör mapp",
+  "spaceFolderCustomize": "Anpassa…",
+  "spaceFolderCustomizeTitle": "Anpassa mapp",
+  "spaceFolderIconKindIcon": "Ikon",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Skriv eller klistra in en emoji",
+  "spaceFolderMonogramHint": "En till tre bokstäver",
+  "spaceFolderRemoveIcon": "Ta bort ikon",
+  "spaceFolderNoIconsMatch": "Inga ikoner matchar",
+  "spaceFolderColor": "Färg",
+  "spaceFolderColorNeutral": "Standard",
+  "spaceFolderColorRed": "Röd",
+  "spaceFolderColorOrange": "Orange",
+  "spaceFolderColorAmber": "Bärnsten",
+  "spaceFolderColorGreen": "Grön",
+  "spaceFolderColorTeal": "Blågrön",
+  "spaceFolderColorBlue": "Blå",
+  "spaceFolderColorPurple": "Lila",
+  "spaceFolderColorPink": "Rosa",
+  "spaceFolderPinnedTooltip": "Fäst",
+  "spaceFolderSharedTooltip": "Delad",
+  "spaceFolderShareTitle": "Dela ”{name}”",
+  "spaceFolderShareSubtitle": "Privat tills du delar den. Personer du delar med kan öppna ytorna i mappen, så långt deras åtkomst till förråden tillåter.",
+  "spaceFolderShareWorkspaceDesc": "Alla i denna arbetsyta ser denna mapp",
+  "spaceFolderShareAddPerson": "Lägg till person",
+  "spaceFolderShareRole": "Roll",
+  "sidebarMoveUp": "Flytta upp",
+  "sidebarMoveDown": "Flytta ned",
+  "spaceSortTooltip": "Sortera ytor",
+  "spaceSortSection": "Sortera efter",
+  "spaceSortLastUserMessage": "Senaste användarmeddelande",
+  "spaceSortCreatedAt": "Skapad vid",
+  "spaceSortManual": "Manuell",
+  "spaceFolderDenied": "Du kan inte ändra denna mapp.",
+  "spaceFolderLocked": "Bara den som kan redigera denna mapp eller dela ytan kan flytta ut den.",
+  "spaceFolderNeedsShare": "Om du flyttar denna yta ändras vem som kan läsa den. Bara den som kan dela ytan kan göra det.",
+  "spaceFolderActionFailed": "Mappen kunde inte uppdateras.",
   "ideSourceControl": "Källkontroll",
   "stagedChanges": "Stagade ändringar",
   "changes": "Ändringar",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Aldrig ansluten",
   "deviceAwaitingApproval": "Väntar på godkännande",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Hur du syns för teamet och i git-commit-författarskap i det här arbetsområdet. Tomma fält ärver kontots namn och e-post.",
   "displayNameLabel": "Visningsnamn",
   "emailLabel": "E-post",
   "gitAuthorNameLabel": "Git-författarnamn",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Commit misslyckades",
   "moreCommitActions": "Fler commit-åtgärder",
   "sourceControl": "Källkontroll",
-  "fixFindingTitle": "Åtgärda: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Öppna i redigeraren",
   "regexTesterTitle": "Testa reguljärt uttryck",
   "regexTesterHint": "Skriv ett exempel",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Push misslyckades",
   "reviewFindings": "Fynd",
   "treeLabel": "Träd",
-  "toggleFileTree": "Visa eller dölj filträdet",
   "diffViewSettings": "Inställningar för diffvy",
   "splitViewLabel": "Delad",
   "unifiedViewLabel": "Enhetlig",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, med connections:write-omfånget.",
   "chatStepInstallHint": "Install app → kopiera bot user OAuth-token.",
-  "aboutTitle": "Om",
   "aboutAppVersion": "Appversion",
   "aboutServerVersion": "Ansluten server",
   "aboutRpcCatalog": "RPC-katalog",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Kunde inte nå den servern för enkel inloggning",
   "ssoOpensBrowser": "Öppnar webbläsaren för att slutföra inloggningen",
   "ssoWaitingForBrowser": "Väntar på att webbläsaren ska slutföra inloggningen…",
   "ssoBrowserOpenFailed": "Kunde inte öppna webbläsaren för enkel inloggning",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Åtgärda {count} fynd",
+  "reviewArtifactFixAll": "Skicka {count} fynd till agent",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Åtgärda {count} valda",
+  "reviewArtifactFixSelected": "Skicka {count} valda till agent",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Välj agenter",
-  "agentCountPlural": "{count, plural, one{1 agent} other{{count} agenter}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Nytt samtal",
   "untitledConversation": "Namnlöst samtal",
   "conversationTitleOptionalHint": "Valfritt – lämna tomt så namnger titelmodellen den automatiskt",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Logga in med {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Gruppnamn från din leverantör",
   "ssoRoleMapAdd": "Lägg till mappning",
   "ssoRoleMapEmpty": "Inga mappningar – alla får standardrollen.",
-  "ssoAdvancedSummary": "Klockskevning, IdP-initierad inloggning, signaturpolicy",
   "ssoClockSkewShortLabel": "Klockskevning",
   "ssoClockSkewDescription": "Sekunder tolerans på assertion-tidsstämplar. 90 passar de flesta leverantörer.",
   "ssoScimGenerate": "Generera token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Byt namn på yta",
   "renameConversation": "Byt namn på samtal",
   "spaceActions": "Åtgärder för ytan",
-  "conversationActions": "Åtgärder för konversationen",
   "editSpaceRepos": "Redigera arkiv",
   "editSpaceReposTitle": "Ytans arkiv",
   "editSpaceReposWarning": "Att lägga till ett arkiv checkar ut det i den här ytan; att ta bort ett tar bort dess mapp.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Skicka urklipp från den här enheten till valfri miljö utan att fråga.",
   "rigClipboardAlwaysCopyTitle": "Tillåt alltid kopiering från miljöer",
   "rigClipboardAlwaysCopyDescription": "Lägg urklippsinnehåll från valfri miljö på den här enheten utan att fråga.",
-  "imageDiffBefore": "Före",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Efter",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Sida vid sida",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Delens namn",
   "stackPartNameHint": "t.ex. migrering",
   "stackPublish": "Publicera stacken",
-  "stackCurrentPart": "Aktuell",
   "stackSwitchDirty": "Checka in eller släng ändringar innan du byter del",
   "stackCutFailed": "Nästa del kunde inte startas",
   "stackPublishFailed": "Stacken kunde inte publiceras",
   "stackPublished": "Stacken publicerades som utkast",
-  "stackOpenPullRequest": "Öppna pull request",
   "stackSection": "Stack",
   "mergeConflictsButton": "Konflikter",
   "mergeConflictsFileCount": "{count, plural, =1{1 fil är i konflikt med {base}} other{{count} filer är i konflikt med {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} upprepningar",
   "skillEvalCoverageComplete": "Alla planerade försök har observerats",
   "skillEvalCurrentHash": "Aktuell pakethash: {hash}",
-  "skillEvalDisableUpdates": "Inaktivera uppdateringsutvärderingar",
-  "skillEvalEnableUpdates": "Aktivera uppdateringsutvärderingar",
   "skillEvalExport": "Kopiera maskerad JSON",
   "skillEvalFailed": "Misslyckades",
   "skillEvalForced": "Tvingad inläsning jämfört med frånvaro",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "{minutes} min kvar",
   "demoUnavailableEnvironments": "Miljöer kör riktiga processer på värden, så demon har inga.",
   "environmentChecksFailing": "Vissa kontroller misslyckas på servern",
-  "environmentCliEndpoints": "Slutpunkter: {names}",
-  "environmentCliServices": "Tjänster: {names}",
   "environmentCopied": "Kopierat",
   "environmentCopyCommand": "Kopiera kommando",
   "environmentCopyUrl": "Kopiera URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Öppna Control Center",
   "trayMenuSettings": "Inställningar…",
   "trayMenuQuit": "Avsluta Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Öppna Control Center för att välja en arbetsyta.",
   "trayPanelOpenApp": "Öppna Control Center",
   "trayPanelSettings": "Inställningar för skrivbordsappen",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Ny gräns i dollar",
   "raiseCapMustExceed": "Ange mer än {cap}.",
   "raiseCapConfirm": "Höj gränsen",
-  "goalsBackToList": "Alla mål",
   "goalPursuedBy": "Drivs av {agent}",
   "goalOpenConversation": "Öppna samtalet",
   "goalStarted": "Startade {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Väntande väckningar",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Målet finns inte, eller så ligger det i en yta du inte kan öppna.",
-  "goalsTitle": "Mål",
-  "goalsSubtitle": "Arbete som en agent fortsätter med tills det som klart innebär är uppfyllt.",
-  "goalsEmpty": "Inga mål ännu",
-  "goalsEmptyHint": "Starta ett med /goal i ett samtal.",
-  "goalsGroupReview": "Väntar på granskning",
-  "goalsGroupOpen": "Öppna",
-  "goalsGroupEnded": "Avslutade",
   "scheduleStatusActive": "Aktiv",
   "scheduleStatusPaused": "Pausad",
   "scheduleStatusEnded": "Avslutat",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{1 körning kvar} other{{runs} körningar kvar}} i kedjan, som slutar {time}",
   "scheduleFactCreated": "Skapad",
   "scheduleSectionHistory": "Senaste väckningar och körningar",
-  "scheduleNoRuns": "Inga körningar ännu.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Väntar på att starta",
   "scheduleRunRunning": "Körs",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "I {zone}, tidszonen ovan.",
   "dispatchDigestHourRange": "0 till 23",
   "goalRecordCrumb": "Mål",
-  "improvementRecordCrumb": "Förslag",
   "goalNodeNeedsAgent": "Välj agenten som driver målet.",
   "goalNodeNeedsObjective": "Skriv målet.",
   "goalNodeContractInvalid": "Kontraktet har ett fält över sin gräns; det sparas inte förrän det är rättat.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Fästa",
-  "documentsKindText": "Text",
-  "documentsKindCanvas": "Arbetsyta",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Dela",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Dela…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Läsare",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Föreslagen ändring",
   "reviewFilters": "Filter",
   "reviewClearFilters": "Rensa",
-  "reviewFindingReply": "Svara"
+  "reviewFindingReply": "Svara",
+  "settingsUserGeneral": "Allmänt",
+  "settingsUserGeneralDescription": "Ditt flöde och var länkar från utanför Control Center öppnas.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Funktioner du kan testa innan de är färdiga. Varje funktion visar vad som händer med ditt arbete när den är avstängd.",
+  "settingsLabsEmptyTitle": "Inget att testa just nu",
+  "settingsLabsEmptyDescription": "En funktion som fortfarande testas visas här med egen omkopplare. Allt i den här versionen är redan på för alla.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Underhåll",
+  "settingsMaintenanceDescription": "Diagnostik och integritet, säkerhetskopior och bygget som servern kör.",
+  "settingsChangedCount": "{count} ändrade",
+  "settingsRestoreDeviceDefaults": "Återställ enhetens standardvärden",
+  "settingsRestoreDeviceDefaultsTitle": "Återställ enhetens standardvärden?",
+  "settingsRestoreDeviceDefaultsConfirm": "Återställ standardvärden",
+  "settingsRestoreDeviceDefaultsNothing": "Alla inställningar här har redan standardvärden.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing slås på igen med backend som väljs automatiskt, datorn hålls vaken medan agenter körs och loggningen stängs av. Kraschrapporter och delning av diffar behålls som du angett. Endast den här enheten ändras.",
+  "desktopRestoreDefaultsMessage": "Ikonen i systemfältet visas igen, att stänga fönstret håller appen igång och en start vid inloggning öppnar fönstret. Om appen startar vid inloggning ändras inte. Endast den här enheten ändras.",
+  "settingsDesktopAppOnly": "Finns i skrivbordsappen.",
+  "settingsAudioOutputNeedsLibmpv": "Installera libmpv på datorn och starta om appen för att välja var ljudet spelas upp.",
+  "settingsUpdatesComeWithSite": "Webbläsaren kör den version som sajten erbjuder, så uppdateringar kommer när sajten uppdateras.",
+  "newsfeedContentBlockingDesktopOnly": "Innehållsblockering fungerar i skrivbordsappens inbyggda läsare.",
+  "newsfeedFilterListsNeedBlocking": "Slå på blockering av annonser och spårare för att använda filterlistor.",
+  "newsfeedTrustedSitesNeedBlocking": "Slå på blockering av annonser och spårare för att välja betrodda sajter.",
+  "notificationsOffSoundReason": "Slå på aviseringar för att välja ett ljud.",
+  "notificationsOffScheduleReason": "Slå på aviseringar för att välja när de kommer.",
+  "notificationsOffEventsReason": "Slå på aviseringar för att välja vilka händelser som ska meddela dig.",
+  "notificationsMutedReposOfTotal": "{muted} av {total} tystade",
+  "notificationsQuietHoursWindow": "Tider",
+  "notificationsQuietHoursWindowHint": "Start och slut, i 24-timmarsformat.",
+  "settingsMembersInviteAdminOnly": "Endast en administratör för arbetsytan kan bjuda in medlemmar.",
+  "accountPoolNeedsSecondAccount": "Lägg till ett andra konto för att ställa in rotation.",
+  "settingsCountOfTotalOn": "{count} av {total} på",
+  "settingsSandboxBackendNeedsSandboxing": "Slå på sandboxing för att välja en backend.",
+  "settingsPreviewSampleHeading": "Pull request redo för granskning",
+  "settingsPreviewSampleBody": "Två agenter är klara med sina ändringar och alla kontroller är godkända.",
+  "settingsPreviewSampleCaption": "Väntar på en granskare",
+  "settingsSearchHint": "Sök i inställningar",
+  "settingsSearchNoResults": "Ingen inställning matchar ”{query}”.",
+  "settingsSearchClear": "Rensa sökningen"
 }

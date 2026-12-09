@@ -125,7 +125,6 @@
   "agent": "Agen",
   "attachFile": "Lampirkan file",
   "messageHint": "Pesan",
-  "removeAttachment": "Hapus {name}",
   "articlesLoadFailed": "Artikel tidak dapat dimuat",
   "noArticles": "Tidak ada artikel",
   "articlesEmptyDescription": "Artikel baru muncul di sini saat feed diperbarui.",

@@ -100,10 +100,6 @@ class RebacSchema {
   String? sharePermissionFor(String objectType) =>
       namespaces[objectType]?.sharePermission;
 
-  /// Returns assignable (non-structural) relations for [objectType].
-  Set<String> assignableRelationsFor(String objectType) =>
-      namespaces[objectType]?.assignableRelations ?? const {};
-
   /// Validates that [subject] is a supported grant target for [relation] on
   /// [objectType] within [workspaceId].
   ///
@@ -176,6 +172,20 @@ class RebacSchema {
         );
       }
     }
+    // A folder's grants reach every space filed in it. Team seats are agents,
+    // so a team (or an agent) on a folder would hand agents those spaces.
+    if (objectType == 'space_folder' &&
+        subject.type != 'user' &&
+        subject.type != 'workspace') {
+      throw const ValidationException(
+        'A folder is shared with people or the workspace.',
+      );
+    }
+    if (objectType == 'space_folder' &&
+        relation == 'owner' &&
+        subject.type != 'user') {
+      throw const ValidationException('A folder is owned by a person.');
+    }
     if (objectType == 'document' &&
         relation == 'owner' &&
         subject.type != 'user' &&
@@ -219,7 +229,11 @@ class RebacSchema {
     ),
     const RebacNamespace(
       objectType: 'space',
-      relations: {'owner', 'participant', 'editor', 'viewer'},
+      // `folder` points at the folder the space is filed in. A folder's grants
+      // reach the spaces inside it, so filing is a lifecycle write
+      // (`SpaceFolderService.moveSpace`), never a `rebac.grant`.
+      relations: {'owner', 'participant', 'editor', 'viewer', 'folder'},
+      structuralRelations: {'folder'},
       permissions: {
         'delete': RebacPermissionRule(
           directRelations: {'owner'},
@@ -231,9 +245,43 @@ class RebacSchema {
         ),
         'post': RebacPermissionRule(
           directRelations: {'owner', 'participant', 'editor'},
+          parentArrows: [
+            RebacParentArrow(
+              relation: 'folder',
+              targetObjectType: 'space_folder',
+              targetPermission: 'edit',
+            ),
+          ],
         ),
         'view': RebacPermissionRule(
           directRelations: {'owner', 'participant', 'editor', 'viewer'},
+          parentArrows: [
+            RebacParentArrow(
+              relation: 'folder',
+              targetObjectType: 'space_folder',
+              targetPermission: 'view',
+            ),
+          ],
+        ),
+      },
+    ),
+    const RebacNamespace(
+      objectType: 'space_folder',
+      // A folder is private to its owner until shared. Like a private space,
+      // a workspace admin can hand it over or remove it but not read it.
+      relations: {'owner', 'editor', 'viewer'},
+      permissions: {
+        'delete': RebacPermissionRule(
+          directRelations: {'owner'},
+          implicitMinWorkspaceRole: WorkspaceRole.admin,
+        ),
+        'share': RebacPermissionRule(
+          directRelations: {'owner'},
+          implicitMinWorkspaceRole: WorkspaceRole.admin,
+        ),
+        'edit': RebacPermissionRule(directRelations: {'owner', 'editor'}),
+        'view': RebacPermissionRule(
+          directRelations: {'owner', 'editor', 'viewer'},
         ),
       },
     ),

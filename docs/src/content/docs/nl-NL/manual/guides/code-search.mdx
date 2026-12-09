@@ -2,7 +2,7 @@
 title: Code zoeken met de codegraph
 description: Indexeer een repo en gebruik de codegraph-tools om symbolen te vinden en te zien wat een wijziging zou breken.
 slug: nl-NL/handleiding/gidsen/code-zoeken
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Deze gids laat zien hoe je een repo in de codegraph krijgt en hem daarna gebruikt om de vraag te beantwoorden die je vóór een refactor echt hebt: wat hangt hiervan af?
@@ -98,7 +98,7 @@ Vraag een agent om `code_impact` (of `review_studio.blastRadius`) te draaien als
 
 Symbolen en feiten worden op het moment van schrijven geëmbed en alleen als het embeddingmodel op het apparaat is geïnstalleerd. Tot dan hebben `mode: "semantic"` en de semantische helft van hybrid niets om tegen te matchen en is zoeken in de praktijk alleen op trefwoorden gebaseerd.
 
-Installeer het model via **Instellingen → Server → Diagnose en privacy → Semantisch zoeken** voordat je indexeert. Symbolen krijgen een vector zodra hun bestand wordt ingelezen.
+Installeer het model via **Instellingen → Server → Onderhoud → Semantisch zoeken** voordat je indexeert. Symbolen krijgen een vector zodra hun bestand wordt ingelezen.
 
 Let ook op dat elke herbouw van de serverbinary de grammatica-dylibs opnieuw klaarzet en hun mtimes wijzigt, wat elk indexcontrolepunt ongeldig maakt en bij de volgende run één volledige herwandeling van elke checkout afdwingt. Hij herhasht wel, maar extraheert ongewijzigde bestanden niet opnieuw.
 

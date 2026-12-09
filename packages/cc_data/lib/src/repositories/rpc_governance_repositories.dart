@@ -1,3 +1,4 @@
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/cc_domain.dart' show RpcErrorCodes;
 import 'package:cc_domain/features/governance/domain/entities/approval.dart';
@@ -19,10 +20,6 @@ import 'package:cc_rpc/cc_rpc.dart';
 // persistence + the decision/heartbeat state machines, so every WRITE method
 // throws — writes flow through the governance MCP tools server-side, never here.
 
-DateTime _parseDate(Object? iso) => iso is String
-    ? DateTime.parse(iso)
-    : DateTime.fromMillisecondsSinceEpoch(0);
-
 OrgGoal _goalFromWire(Map<String, dynamic> w) => OrgGoal(
   id: w['id'] as String,
   workspaceId: w['workspace_id'] as String? ?? '',
@@ -35,8 +32,8 @@ OrgGoal _goalFromWire(Map<String, dynamic> w) => OrgGoal(
   teamId: w['team_id'] as String?,
   targetTicketId: w['target_ticket_id'] as String?,
   progress: (w['progress'] as num?)?.toInt() ?? 0,
-  createdAt: _parseDate(w['created_at']),
-  updatedAt: _parseDate(w['updated_at']),
+  createdAt: wireDateOrEpoch(w['created_at']),
+  updatedAt: wireDateOrEpoch(w['updated_at']),
 );
 
 Approval _approvalFromWire(Map<String, dynamic> w) => Approval(
@@ -56,11 +53,11 @@ Approval _approvalFromWire(Map<String, dynamic> w) => Approval(
   decidedByActorType: w['decided_by_actor_type'] as String?,
   decidedById: w['decided_by_id'] as String?,
   decisionReason: w['decision_reason'] as String?,
-  createdAt: _parseDate(w['created_at']),
+  createdAt: wireDateOrEpoch(w['created_at']),
   decidedAt: w['decided_at'] is String
       ? DateTime.parse(w['decided_at'] as String)
       : null,
-  updatedAt: _parseDate(w['updated_at']),
+  updatedAt: wireDateOrEpoch(w['updated_at']),
 );
 
 ApprovalComment _commentFromWire(Map<String, dynamic> w) => ApprovalComment(
@@ -70,7 +67,7 @@ ApprovalComment _commentFromWire(Map<String, dynamic> w) => ApprovalComment(
   authorType: w['author_type'] as String? ?? 'user',
   authorId: w['author_id'] as String?,
   body: w['body'] as String? ?? '',
-  createdAt: _parseDate(w['created_at']),
+  createdAt: wireDateOrEpoch(w['created_at']),
 );
 
 AgentPresence _presenceFromWire(Map<String, dynamic> w) => AgentPresence(
@@ -84,7 +81,7 @@ AgentPresence _presenceFromWire(Map<String, dynamic> w) => AgentPresence(
 );
 
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
-    .whereType<Map>()
+    .whereType<Map<Object?, Object?>>()
     .map((m) => m.cast<String, dynamic>())
     .toList();
 

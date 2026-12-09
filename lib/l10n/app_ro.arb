@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Conectează un cont Google pentru a sincroniza evenimentele în acest spațiu. Aceste calendare sunt ale tale aici.",
   "calendarSyncNow": "Sincronizează acum",
   "calendarNoWorkspace": "Selectează un spațiu de lucru ca să-i vezi calendarul",
-  "calendarConnectError": "Nu s-a putut conecta Google Calendar",
   "notificationMeetingStartsSoon": "Întâlnirea începe curând",
   "notifyMeetingStartsSoon": "Când o întâlnire din calendar e pe cale să înceapă",
   "notificationCalendarAuthExpiredTitle": "Calendar deconectat",
@@ -747,7 +746,6 @@
   },
   "summary": "Rezumat",
   "kbMove": "mută",
-  "kbTabs": "file",
   "kbSearch": "caută",
   "kbViewed": "vizualizat",
   "kbCollapse": "restrânge",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Pagina anterioară",
   "activityNextPage": "Pagina următoare",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Șterge filtrul",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Adaugă spațiu de lucru…",
   "added": "Adăugat",
   "addingEllipsis": "Se adaugă…",
-  "advancedLabel": "Avansat",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{{count} conversație} few{{count} conversații} other{{count} de conversații}}",
   "agentCount": "{count, plural, one{{count} agent} few{{count} agenți} other{{count} de agenți}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Intrare audio",
   "audioOutput": "Ieșire audio",
   "authenticationToken": "Token de autentificare",
-  "authoredByLabel": "De: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Auto (recomandat)",
   "available": "Disponibil",
-  "awaitingYourReview": "Așteaptă revizuirea ta",
   "back": "Înapoi",
   "backLabel": "Înapoi",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Creează sau selectează un spațiu de lucru înainte de a adăuga depozite.",
   "createPullRequest": "Creează pull request",
   "createdByMe": "Create de mine",
-  "createdLabel": "Creat: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Participanți curenți",
   "customSystemPrompt": "Prompt de sistem personalizat pentru acest agent...",
   "daysAgo": "{count, plural, one{acum 1 zi} few{acum # zile} other{acum # de zile}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Eșuat",
-  "failedToDispatch": "Nu s-a putut trimite: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Nu s-a putut încărca",
   "failedToLoadAgents": "Nu s-au putut încărca agenții: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Neutru",
   "newCommitsPushed": "S-au făcut push de commit-uri noi — apasă pentru a reîncărca diff-ul",
-  "newFact": "Fapt nou",
-  "newPolicy": "Politică nouă",
   "newsfeed": "Flux de știri",
   "newsfeedLabel": "Flux de știri",
   "newsfeedSettingsDescription": "Gestionează fluxurile la care ești abonat și preferințele cititorului.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Cere modificări",
   "requested": "Solicitat",
   "requestedChanges": "Modificări solicitate",
-  "requiredRoleLabel": "Rol obligatoriu: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Rol obligatoriu (opțional)",
   "requirements": "Cerințe",
   "reset": "Resetează",
@@ -2782,15 +2739,6 @@
   "send": "Trimite",
   "sendFirstMessage": "Trimite primul mesaj",
   "sendMessage": "Trimite mesajul",
-  "sentFindingsToAgent": "S-au trimis {count} constatare(ări) către agent.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Setează proprietarul GitHub și numele depozitului pentru {name}. Se folosește pentru a rezolva referințele la PR-uri și issue-uri precum #123 în conținutul Markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Limbă",
   "settingsLanguageDescription": "Alege limba aplicației.",
   "showNativeNotifications": "Afișează notificări de sistem pentru evenimente.",
-  "showSuperseded": "Afișează înlocuite",
   "signedIn": "Autentificat.",
   "signedInAs": "Autentificat ca {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Fapte sursă:",
   "splitDiff": "Diff împărțit (alăturat)",
   "startLabel": "Pornește",
   "startOnAppLaunch": "Pornește la lansarea aplicației",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Tichet",
   "titleLabel": "Titlu",
   "todayLabel": "Azi",
-  "toggleTheme": "Comută tema",
   "topic": "Subiect",
   "topicHint": "de ex. Tech Stack, Design System",
   "totalRuns": "Total rulări",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Pornit",
   "pipelineStepFinished": "Terminat",
   "pipelineStepDurationLabel": "Durată",
-  "pipelineStepViewConversation": "Vezi conversația",
   "pipelineStepError": "Eroare",
   "pipelineStepInput": "Intrare",
   "pipelineStepOutput": "Ieșire",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Trage un nod din bibliotecă ca să începi.",
   "pipelineWhenThisHappens": "Când se întâmplă asta",
   "pipelineDoThis": "Fă asta",
-  "pipelineAddStep": "Adaugă pas",
   "pipelineTidyUp": "Ordonează aspectul",
   "pipelineEditorHint": "Trage pașii ca să-i aranjezi · trage un mâner ca să conectezi",
   "pipelineRemoveConnection": "Elimină conexiunea",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "oprit",
   "pipelineInputTypeRepo": "Depozit",
   "pipelineRunNoRepos": "Niciun depozit în acest spațiu de lucru încă.",
-  "ticketingApiKey": "Cheie API ticketing",
   "ticketingProvider": "Provider de ticketing",
   "connectGitHubAndTicketing": "Conectează un host de cod ca Control Center să-ți poată citi pull request-urile, issue-urile și revizuirile. Opțional, conectează un provider de ticketing. Datele de autentificare sunt deținute de serverul tău, niciodată de această mașină.",
   "triggerEventTicketAssigned": "Tichet asignat",
@@ -3830,7 +3772,6 @@
   "assignTo": "Asignează către…",
   "sectionMembers": "Membri",
   "sectionAgents": "Agenți",
-  "sidebarGroupWorkspace": "Spațiu de lucru",
   "notificationsTitle": "Notificări",
   "notificationsTooltip": "Notificări",
   "notificationsEmpty": "Ești la zi",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Eșuat",
   "goalRunStatusCancelled": "Anulat",
   "goalRunStatusBudgetExhausted": "Buget epuizat",
-  "goalRunProgress": "Rularea {run} din {max} · {cost} din {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Rularea {run} · {cost} din {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Termen {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Pune obiectivul în pauză",
   "goalRunResume": "Reia obiectivul",
   "goalRunResumeRaise": "Reia · ridică plafonul la {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Comută bara laterală",
   "ideNewTab": "Deschide editorul",
   "ideNewTabMenu": "Filă nouă",
-  "ideReviewCode": "Revizuiește codul",
   "ideReviewCodeInRepo": "Revizuiește codul ({repo})",
   "ideRevertConfirmTitle": "Revino asupra modificărilor",
   "ideRevertUntracked": "Fișierele untracked nu pot fi revertate",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Șterge dosarul și spațiile",
   "keepSpacesInFolder": "Altfel, spațiile vor rămâne în afara dosarelor.",
   "noSpaceFoldersYet": "Nu există încă dosare",
+  "spaceFolderPin": "Fixează dosarul",
+  "spaceFolderUnpin": "Anulează fixarea dosarului",
+  "spaceFolderCustomize": "Personalizează…",
+  "spaceFolderCustomizeTitle": "Personalizează dosarul",
+  "spaceFolderIconKindIcon": "Pictogramă",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogramă",
+  "spaceFolderEmojiHint": "Scrie sau lipește un emoji",
+  "spaceFolderMonogramHint": "Una până la trei litere",
+  "spaceFolderRemoveIcon": "Elimină iconița",
+  "spaceFolderNoIconsMatch": "Nicio pictogramă nu corespunde",
+  "spaceFolderColor": "Culoare",
+  "spaceFolderColorNeutral": "Implicit",
+  "spaceFolderColorRed": "Roșu",
+  "spaceFolderColorOrange": "Portocaliu",
+  "spaceFolderColorAmber": "Chihlimbariu",
+  "spaceFolderColorGreen": "Verde",
+  "spaceFolderColorTeal": "Verde-albastru",
+  "spaceFolderColorBlue": "Albastru",
+  "spaceFolderColorPurple": "Mov",
+  "spaceFolderColorPink": "Roz",
+  "spaceFolderPinnedTooltip": "Fixat",
+  "spaceFolderSharedTooltip": "Partajat",
+  "spaceFolderShareTitle": "Partajează „{name}”",
+  "spaceFolderShareSubtitle": "Privat până îl partajezi. Persoanele cu care îl partajezi pot deschide spațiile din interior, în măsura în care accesul lor la depozite le permite.",
+  "spaceFolderShareWorkspaceDesc": "Toți din acest spațiu de lucru văd acest dosar",
+  "spaceFolderShareAddPerson": "Adaugă persoană",
+  "spaceFolderShareRole": "Rol",
+  "sidebarMoveUp": "Mută în sus",
+  "sidebarMoveDown": "Mută în jos",
+  "spaceSortTooltip": "Sortează spațiile",
+  "spaceSortSection": "Sortează după",
+  "spaceSortLastUserMessage": "Ultimul mesaj de la o persoană",
+  "spaceSortCreatedAt": "Data creării",
+  "spaceSortManual": "Manual",
+  "spaceFolderDenied": "Nu poți modifica acest dosar.",
+  "spaceFolderLocked": "Doar cine poate edita acest dosar sau partaja spațiul îl poate scoate din dosar.",
+  "spaceFolderNeedsShare": "Mutarea acestui spațiu ar schimba cine îl poate citi. Doar cine poate partaja spațiul poate face asta.",
+  "spaceFolderActionFailed": "Nu s-a putut actualiza dosarul.",
   "ideSourceControl": "Control sursă",
   "stagedChanges": "Modificări în staging",
   "changes": "Modificări",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Niciodată conectat",
   "deviceAwaitingApproval": "Se așteaptă aprobarea",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Cum apari echipei și în autoratul commit-urilor git în acest spațiu. Câmpurile goale moștenesc numele și e-mailul contului.",
   "displayNameLabel": "Nume afișat",
   "emailLabel": "Email",
   "gitAuthorNameLabel": "Nume autor Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Commit-ul a eșuat",
   "moreCommitActions": "Mai multe acțiuni de commit",
   "sourceControl": "Control sursă",
-  "fixFindingTitle": "Repară: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Deschide în editor",
   "regexTesterTitle": "Testează expresia regulată",
   "regexTesterHint": "Tastează un exemplu",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Push-ul a eșuat",
   "reviewFindings": "Constatări",
   "treeLabel": "Arbore",
-  "toggleFileTree": "Afișează sau ascunde arborele de fișiere",
   "diffViewSettings": "Setări vizualizare diff",
   "splitViewLabel": "Împărțit",
   "unifiedViewLabel": "Unificat",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, cu scope-ul connections:write.",
   "chatStepInstallHint": "Install app → copiază tokenul OAuth al utilizatorului bot.",
-  "aboutTitle": "Despre",
   "aboutAppVersion": "Versiune aplicație",
   "aboutServerVersion": "Server conectat",
   "aboutRpcCatalog": "Catalog RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Nu s-a putut atinge acel server pentru autentificare unică",
   "ssoOpensBrowser": "Deschide browserul ca să termini autentificarea",
   "ssoWaitingForBrowser": "Se așteaptă ca browserul să termine autentificarea…",
   "ssoBrowserOpenFailed": "Nu s-a putut deschide browserul pentru autentificare unică",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Repară {count} constatări",
+  "reviewArtifactFixAll": "Trimite {count} constatări agentului",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Repară {count} selectate",
+  "reviewArtifactFixSelected": "Trimite {count} selectate agentului",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Selectează agenți",
-  "agentCountPlural": "{count, plural, one{1 agent} few{# agenți} other{# de agenți}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Conversație nouă",
   "untitledConversation": "Conversație fără titlu",
   "conversationTitleOptionalHint": "Opțional — lasă gol și modelul de titluri o numește automat",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Autentifică-te cu {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Numele grupului de la provider",
   "ssoRoleMapAdd": "Adaugă mapare",
   "ssoRoleMapEmpty": "Nicio mapare — toți primesc rolul implicit.",
-  "ssoAdvancedSummary": "Decalaj de ceas, autentificare inițiată de IdP, politică de semnătură",
   "ssoClockSkewShortLabel": "Decalaj de ceas",
   "ssoClockSkewDescription": "Secunde de toleranță pe timestamp-urile aserțiunilor. 90 se potrivește majorității providerilor.",
   "ssoScimGenerate": "Generează token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Redenumește spațiul",
   "renameConversation": "Redenumește conversația",
   "spaceActions": "Acțiuni spațiu",
-  "conversationActions": "Acțiuni conversație",
   "editSpaceRepos": "Editează depozitele",
   "editSpaceReposTitle": "Depozitele spațiului",
   "editSpaceReposWarning": "Adăugarea unui depozit îl face checkout în acest spațiu; eliminarea unuia îi șterge folderul.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Trimiteți clipboardul acestui dispozitiv către orice mediu fără confirmare.",
   "rigClipboardAlwaysCopyTitle": "Permiteți întotdeauna copierea din medii",
   "rigClipboardAlwaysCopyDescription": "Puneți conținutul clipboardului din orice mediu pe acest dispozitiv fără confirmare.",
-  "imageDiffBefore": "Înainte",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "După",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Una lângă alta",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Numele părții",
   "stackPartNameHint": "ex. migrare",
   "stackPublish": "Publică stiva",
-  "stackCurrentPart": "Curentă",
   "stackSwitchDirty": "Confirmă sau renunță la modificări înainte de a schimba partea",
   "stackCutFailed": "Partea următoare nu a putut fi începută",
   "stackPublishFailed": "Stiva nu a putut fi publicată",
   "stackPublished": "Stiva a fost publicată ca ciorne",
-  "stackOpenPullRequest": "Deschide pull request",
   "stackSection": "Stivă",
   "mergeConflictsButton": "Conflicte",
   "mergeConflictsFileCount": "{count, plural, =1{1 fișier este în conflict cu {base}} few{{count} fișiere sunt în conflict cu {base}} other{{count} de fișiere sunt în conflict cu {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} repetări",
   "skillEvalCoverageComplete": "Toate testele planificate au fost observate",
   "skillEvalCurrentHash": "Hash-ul pachetului curent: {hash}",
-  "skillEvalDisableUpdates": "Dezactivează evaluările la actualizare",
-  "skillEvalEnableUpdates": "Activează evaluările la actualizare",
   "skillEvalExport": "Copiază JSON-ul cu date mascate",
   "skillEvalFailed": "Eșuată",
   "skillEvalForced": "Încărcare forțată vs absent",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Au mai rămas {minutes} min",
   "demoUnavailableEnvironments": "Mediile rulează procese reale pe gazdă, așa că demo-ul nu are niciunul.",
   "environmentChecksFailing": "Unele verificări eșuează pe server",
-  "environmentCliEndpoints": "Puncte finale: {names}",
-  "environmentCliServices": "Servicii: {names}",
   "environmentCopied": "Copiat",
   "environmentCopyCommand": "Copiază comanda",
   "environmentCopyUrl": "Copiază URL-ul",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Deschide Control Center",
   "trayMenuSettings": "Setări…",
   "trayMenuQuit": "Ieși din Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Deschide Control Center ca să alegi un spațiu de lucru.",
   "trayPanelOpenApp": "Deschide Control Center",
   "trayPanelSettings": "Setările aplicației desktop",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Noul plafon în dolari",
   "raiseCapMustExceed": "Introdu o valoare mai mare decât {cap}.",
   "raiseCapConfirm": "Mărește plafonul",
-  "goalsBackToList": "Toate obiectivele",
   "goalPursuedBy": "Urmărit de {agent}",
   "goalOpenConversation": "Deschide conversația",
   "goalStarted": "Pornit {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Treziri în așteptare",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Acest obiectiv nu există sau se află într-un spațiu la care nu poți accesa.",
-  "goalsTitle": "Obiective",
-  "goalsSubtitle": "Lucrul pe care un agent îl duce până când este îndeplinit ce înseamnă terminat.",
-  "goalsEmpty": "Încă niciun obiectiv",
-  "goalsEmptyHint": "Pornește unul cu /goal într-o conversație.",
-  "goalsGroupReview": "Așteaptă revizuire",
-  "goalsGroupOpen": "Deschise",
-  "goalsGroupEnded": "Încheiate",
   "scheduleStatusActive": "Activ",
   "scheduleStatusPaused": "Pauză",
   "scheduleStatusEnded": "Încheiat",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{1 rulare rămasă} few{{runs} rulări rămase} other{{runs} de rulări rămase}} în lanț, care se termină {time}",
   "scheduleFactCreated": "Creat",
   "scheduleSectionHistory": "Treziri și rulări recente",
-  "scheduleNoRuns": "Încă nicio rulare.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Așteaptă să pornească",
   "scheduleRunRunning": "În rulare",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "În {zone}, fusul orar de mai sus.",
   "dispatchDigestHourRange": "De la 0 la 23",
   "goalRecordCrumb": "Obiectiv",
-  "improvementRecordCrumb": "Propunere",
   "goalNodeNeedsAgent": "Alege agentul care urmărește obiectivul.",
   "goalNodeNeedsObjective": "Scrie obiectivul.",
   "goalNodeContractInvalid": "Contractul are un câmp peste limită; nu se salvează până nu este corectat.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Fixate",
-  "documentsKindText": "Text",
-  "documentsKindCanvas": "Canva",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Partajează",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Partajează…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Cititor",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Modificare sugerată",
   "reviewFilters": "Filtre",
   "reviewClearFilters": "Șterge",
-  "reviewFindingReply": "Răspunde"
+  "reviewFindingReply": "Răspunde",
+  "settingsUserGeneral": "General",
+  "settingsUserGeneralDescription": "Fluxul tău de noutăți și locul în care se deschid linkurile din afara Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Funcții pe care le poți încerca înainte să fie finalizate. Fiecare arată ce se întâmplă cu munca ta cât timp este dezactivată.",
+  "settingsLabsEmptyTitle": "Nimic de încercat momentan",
+  "settingsLabsEmptyDescription": "Aici apare o funcție aflată încă în testare, cu propriul comutator. Tot ce există în această versiune este deja activat pentru toată lumea.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Întreținere",
+  "settingsMaintenanceDescription": "Diagnostic și confidențialitate, copii de rezervă și versiunea de build pe care rulează serverul.",
+  "settingsChangedCount": "{count} modificate",
+  "settingsRestoreDeviceDefaults": "Restabilește setările implicite ale dispozitivului",
+  "settingsRestoreDeviceDefaultsTitle": "Restabilești setările implicite ale dispozitivului?",
+  "settingsRestoreDeviceDefaultsConfirm": "Restabilește setările implicite",
+  "settingsRestoreDeviceDefaultsNothing": "Toate setările de aici sunt deja la valorile implicite.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing-ul revine, cu backend-ul ales automat, computerul rămâne treaz cât rulează agenții, iar jurnalizarea se oprește. Raportarea erorilor și partajarea diff-urilor rămân cum le-ai setat. Se modifică doar acest dispozitiv.",
+  "desktopRestoreDefaultsMessage": "Pictograma din tava de sistem apare din nou, închiderea ferestrei ține aplicația pornită, iar pornirea la autentificare deschide fereastra. Pornirea aplicației la autentificare nu se schimbă. Se modifică doar acest dispozitiv.",
+  "settingsDesktopAppOnly": "Disponibil în aplicația desktop.",
+  "settingsAudioOutputNeedsLibmpv": "Instalează libmpv pe acest computer și repornește aplicația ca să alegi unde se redă sunetul.",
+  "settingsUpdatesComeWithSite": "Browserul rulează versiunea pe care o servește site-ul, deci actualizările sosesc când se actualizează site-ul.",
+  "newsfeedContentBlockingDesktopOnly": "Blocarea conținutului funcționează în cititorul încorporat al aplicației desktop.",
+  "newsfeedFilterListsNeedBlocking": "Activează blocarea reclamelor și a urmăritoarelor ca să folosești listele de filtrare.",
+  "newsfeedTrustedSitesNeedBlocking": "Activează blocarea reclamelor și a urmăritoarelor ca să alegi site-urile de încredere.",
+  "notificationsOffSoundReason": "Activează notificările ca să alegi un sunet.",
+  "notificationsOffScheduleReason": "Activează notificările ca să stabilești când sosesc.",
+  "notificationsOffEventsReason": "Activează notificările ca să alegi ce evenimente te notifică.",
+  "notificationsMutedReposOfTotal": "{muted} din {total} silențioase",
+  "notificationsQuietHoursWindow": "Interval orar",
+  "notificationsQuietHoursWindowHint": "Început și sfârșit, în format de 24 de ore.",
+  "settingsMembersInviteAdminOnly": "Doar un administrator al spațiului de lucru poate invita membri.",
+  "accountPoolNeedsSecondAccount": "Adaugă un al doilea cont ca să configurezi rotația.",
+  "settingsCountOfTotalOn": "{count} din {total} activate",
+  "settingsSandboxBackendNeedsSandboxing": "Activează sandboxing-ul ca să alegi un backend.",
+  "settingsPreviewSampleHeading": "Pull request pregătit pentru revizuire",
+  "settingsPreviewSampleBody": "Doi agenți și-au terminat modificările, iar toate verificările au trecut.",
+  "settingsPreviewSampleCaption": "Se așteaptă un revizor",
+  "settingsSearchHint": "Caută în setări",
+  "settingsSearchNoResults": "Nicio setare nu corespunde cu „{query}”.",
+  "settingsSearchClear": "Șterge căutarea"
 }

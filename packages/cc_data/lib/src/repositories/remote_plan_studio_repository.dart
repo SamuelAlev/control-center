@@ -183,31 +183,11 @@ class RemotePlanStudioRepository {
     'status': status.name,
   });
 
-  /// Deletes a plan document.
-  Future<void> deletePlan(String planId) =>
-      _client.call('plan.delete', {'plan_id': planId});
-
   // ── Playbooks (PRD 17 §10) ──
 
   /// Live playbooks for the workspace, by name.
   Stream<List<Playbook>> watchPlaybooks() =>
       _client.subscribe('playbook.watchForWorkspace', const {}).map(_playbooks);
-
-  /// A playbook by id, or null.
-  Future<Playbook?> getPlaybook(String playbookId) async {
-    final data = await _client.call('playbook.getById', {
-      'playbook_id': playbookId,
-    });
-    return _playbook(data['playbook']);
-  }
-
-  /// Saves (creates or version-bumps) a playbook.
-  Future<Playbook?> savePlaybook(Playbook playbook) async {
-    final data = await _client.call('playbook.save', {
-      'playbook': _playbookToWire(playbook),
-    });
-    return _playbook(data['playbook']);
-  }
 
   /// Deletes a playbook.
   Future<void> deletePlaybook(String playbookId) =>
@@ -229,7 +209,7 @@ class RemotePlanStudioRepository {
 
   List<OrchestrationRevision> _revisions(Map<String, dynamic> data) =>
       ((data['revisions'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => _revision(m.cast<String, dynamic>()))
           .toList();
 
@@ -251,7 +231,7 @@ class RemotePlanStudioRepository {
 
   List<PlanDocument> _plans(Map<String, dynamic> data) =>
       ((data['plans'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => _planFromWire(m.cast<String, dynamic>()))
           .toList();
 
@@ -276,12 +256,9 @@ class RemotePlanStudioRepository {
 
   List<Playbook> _playbooks(Map<String, dynamic> data) =>
       ((data['playbooks'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => _playbookFromWire(m.cast<String, dynamic>()))
           .toList();
-
-  Playbook? _playbook(Object? raw) =>
-      raw is Map ? _playbookFromWire(raw.cast<String, dynamic>()) : null;
 
   Playbook _playbookFromWire(Map<String, dynamic> w) => Playbook(
     id: w['id'] as String,
@@ -300,16 +277,6 @@ class RemotePlanStudioRepository {
         DateTime.tryParse(w['updated_at'] as String? ?? '') ??
         DateTime.fromMillisecondsSinceEpoch(0),
   );
-
-  Map<String, dynamic> _playbookToWire(Playbook p) => {
-    'id': p.id,
-    'workspace_id': p.workspaceId,
-    'name': p.name,
-    'description': p.description,
-    'params_json': p.paramsToJsonString(),
-    'source_proposal_json': p.sourceProposal.toJsonString(),
-    'version': p.version,
-  };
 
   Map<String, dynamic> _decodeBody(String raw) {
     try {

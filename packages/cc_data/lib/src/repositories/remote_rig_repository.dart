@@ -809,9 +809,6 @@ class RigPortView {
 
   /// The guest process listening on it, when known.
   final String? process;
-
-  /// Whether this forward is loopback-only (not published on the LAN).
-  bool get loopbackOnly => lanPort == null;
 }
 
 /// The forwarded-ports snapshot for one rig.

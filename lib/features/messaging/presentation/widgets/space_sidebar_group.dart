@@ -6,6 +6,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/messaging/presentation/widgets/archived_conversations_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_conversation_activity_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_conversations_accordion.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_height_reveal.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_hover_prefetch.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_route_selection.dart';
@@ -155,10 +156,17 @@ class _SpaceSidebarGroupState extends ConsumerState<SpaceSidebarGroup> {
     // focus re-run only the wash and the menu-reveal scope around this
     // (identical) subtree, so the reveal, title and conversation rows are
     // skipped by the framework instead of rebuilt on every pointer change.
+    final folderHue = SpaceFolderHue.maybeOf(context);
     final body = SpaceHeightReveal(
       open: showBody,
       selected: selected,
-      fillColor: t.bgTertiary,
+      // Inside a folder with a hue the open card takes that hue.
+      fillColor: folderHue == null
+          ? t.bgTertiary
+          : spaceFolderActiveFill(
+              folderHue,
+              dark: context.ccTheme?.isDark ?? false,
+            ),
       header: SpaceSidebarItem(
         space: space,
         selected: selected,

@@ -300,6 +300,21 @@ void main() {
       );
     });
 
+    test('a run\'s detection is dropped when the run ends', () async {
+      // Detection is cached for the run that asked. A server that outlives
+      // thousands of runs must not keep every root any of them touched.
+      final supervisor = LspSupervisor();
+      addTearDown(supervisor.dispose);
+      final root = Directory.systemTemp.createTempSync('cc_sup');
+      addTearDown(() => root.deleteSync(recursive: true));
+      const run = HostToolProcessLauncher();
+      final first = supervisor.serversFor(root.path, run);
+
+      await supervisor.closeStartedBy(run);
+
+      expect(identical(supervisor.serversFor(root.path, run), first), isFalse);
+    });
+
     test('dispose is safe with nothing running', () async {
       await LspSupervisor().dispose();
     });

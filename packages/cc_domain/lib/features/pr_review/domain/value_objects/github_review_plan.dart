@@ -41,6 +41,18 @@ class GitHubInlineComment {
   /// Whether this is a multi-line anchor.
   bool get isMultiLine => startLine != null && startLine != line;
 
+  /// This comment on its last line only. A committable suggestion written
+  /// for the whole span would replace just that line, so it becomes a plain
+  /// code block.
+  GitHubInlineComment singleLine() => isMultiLine
+      ? GitHubInlineComment(
+          path: path,
+          line: line,
+          body: _withoutCommittableSuggestion(body),
+          side: side,
+        )
+      : this;
+
   /// Serializes to the GitHub reviews `comments[]` entry shape.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{
@@ -80,9 +92,10 @@ class GitHubReviewPlan {
     required this.event,
     required this.body,
     required this.inlineComments,
+    required this.bodyFindingCount,
   });
 
-  /// `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`.
+  /// The review event. Always `COMMENT` for a published AI review.
   final String event;
 
   /// Summary body, including the verdict banner and any findings that could
@@ -92,9 +105,29 @@ class GitHubReviewPlan {
   /// Line-anchored inline comments.
   final List<GitHubInlineComment> inlineComments;
 
-  /// A flattened plan that folds every inline comment into the body. Used as
-  /// the fallback when GitHub rejects a line anchor that is not part of the
-  /// diff (422), so the findings are never silently dropped.
+  /// How many findings the [body] itself carries (no line in the diff, set
+  /// aside as nitpicks, or on code that moved), not counting ones an earlier
+  /// review already posted.
+  final int bodyFindingCount;
+
+  /// Whether this plan says anything an earlier review has not.
+  bool get carriesNewFindings =>
+      inlineComments.isNotEmpty || bodyFindingCount > 0;
+
+  /// The same plan with every multi-line comment anchored to its last line
+  /// only. The first retry when the forge refuses the review: a span whose
+  /// two ends it will not pair is the usual reason, and one line still puts
+  /// the comment on the code.
+  GitHubReviewPlan withSingleLineAnchors() => GitHubReviewPlan(
+    event: event,
+    body: body,
+    inlineComments: [for (final c in inlineComments) c.singleLine()],
+    bodyFindingCount: bodyFindingCount,
+  );
+
+  /// A flattened plan that folds every inline comment into the body. The last
+  /// resort when the forge still refuses the line anchors (422), so the
+  /// findings are never silently dropped.
   GitHubReviewPlan flattenedToBody() {
     if (inlineComments.isEmpty) {
       return this;
@@ -102,22 +135,28 @@ class GitHubReviewPlan {
     final buf = StringBuffer(body.trimRight())
       ..writeln()
       ..writeln()
-      ..writeln('## Inline findings')
+      ..writeln('### Findings')
+      ..writeln()
+      ..writeln(
+        '_These could not be attached to their lines, so they are listed '
+        'here._',
+      )
       ..writeln();
     for (final c in inlineComments) {
       final anchor = c.isMultiLine
           ? '`${c.path}:${c.startLine}-${c.line}`'
           : '`${c.path}:${c.line}`';
       buf
-        ..writeln('### $anchor')
+        ..writeln('#### $anchor')
         ..writeln()
-        ..writeln(c.body.trim())
+        ..writeln(_withoutCommittableSuggestion(c.body).trim())
         ..writeln();
     }
     return GitHubReviewPlan(
       event: event,
       body: buf.toString().trimRight(),
       inlineComments: const [],
+      bodyFindingCount: bodyFindingCount + inlineComments.length,
     );
   }
 
@@ -128,10 +167,16 @@ class GitHubReviewPlan {
           runtimeType == other.runtimeType &&
           event == other.event &&
           body == other.body &&
+          bodyFindingCount == other.bodyFindingCount &&
           _listEquals(inlineComments, other.inlineComments);
 
   @override
-  int get hashCode => Object.hash(event, body, Object.hashAll(inlineComments));
+  int get hashCode => Object.hash(
+    event,
+    body,
+    bodyFindingCount,
+    Object.hashAll(inlineComments),
+  );
 
   static bool _listEquals(
     List<GitHubInlineComment> a,
@@ -148,3 +193,13 @@ class GitHubReviewPlan {
     return true;
   }
 }
+
+/// [body] with its GitHub suggestion fences turned into plain code fences.
+/// A suggestion only means something on an inline comment sitting on exactly
+/// the lines it replaces; anywhere else it renders as a button that would
+/// commit the wrong change, or as nothing at all.
+String _withoutCommittableSuggestion(String body) =>
+    body.replaceAllMapped(
+      RegExp(r'^(`{3,})suggestion[ \t]*$', multiLine: true),
+      (m) => m[1]!,
+    );

@@ -2,10 +2,10 @@
 title: Tastenkürzel
 description: Die vollständige Registry der Tastenkürzel, nach Geltungsbereich, mit den Bedingungen, unter denen jedes Kürzel auslöst.
 slug: de-DE/handbuch/referenz/tastenkuerzel
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Die Kürzel kommen aus einer `const`-Registry, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Sie enthält **49 Bindungen**. Der Dialog **Tastenkürzel** (drücke `?` oder öffne ihn über das Hilfe-Menü) zeigt die globalen Kürzel und die des aktuellen Bildschirms. Er ist eine **schreibgeschützte Referenz**: Es gibt keine Oberfläche zum Umbelegen und keine Datei für eigene Tastenkürzel.
+Die Kürzel kommen aus einer `const`-Registry, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Sie enthält **50 Bindungen**. Der Dialog **Tastenkürzel** (drücke `?` oder öffne ihn über das Hilfe-Menü) zeigt die globalen Kürzel und die des aktuellen Bildschirms. Er ist eine **schreibgeschützte Referenz**: Es gibt keine Oberfläche zum Umbelegen und keine Datei für eigene Tastenkürzel.
 
 `Cmd` unten ist der primäre Befehlsmodifikator — ⌘ auf macOS, Ctrl unter Windows und Linux. Eine Bindung löst nur aus, wenn ihr Befehl auf dem aktuellen Bildschirm einen registrierten Handler hat und ihre `when`-Klausel zutrifft; `!textInputFocus` heißt, die Taste wird an ein fokussiertes Textfeld durchgereicht.
 
@@ -103,12 +103,13 @@ Geltungsbereich `/workspaces`, gilt nur auf der Auswahl selbst.
 
 `Enter` verlangt kein fokussiertes Textfeld.
 
-## Einstellungen (5)
+## Einstellungen (6)
 
 | Tastenkürzel   | Aktion                      | Bildschirm                              |
 | -------------- | --------------------------- | --------------------------------------- |
 | `J`            | Next settings page          | Jede `/settings`-Route, ohne Tippen     |
 | `K`            | Previous settings page      | Jede `/settings`-Route, ohne Tippen     |
+| `/`            | Einstellungen durchsuchen      | Jede `/settings`-Route, ohne Tippen   |
 | `Cmd/Ctrl + N` | Neuer Agent                 | Einstellungen → Arbeitsbereich → Agenten |
 | `Cmd/Ctrl + N` | Repository hinzufügen       | Einstellungen → Arbeitsbereich → Repositorys |
 | `R`            | Nach Adaptern neu scannen   | Einstellungen → Server → Modellanbieter |

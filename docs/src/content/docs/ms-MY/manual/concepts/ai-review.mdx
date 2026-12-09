@@ -2,7 +2,7 @@
 title: Semakan AI
 description: Bagaimana satu pull request menjadi pull request yang telah disemak — ruang semakan, nod semakan dan konsensus rakan sebaya, kohort dan paksi, keputusan Ship/Hold/Block, dan sebab penerbitan kekal sebagai langkah yang anda ambil.
 slug: ms-MY/manual-pengguna/konsep/semakan-ai
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Bentuk satu semakan
@@ -52,7 +52,7 @@ kerja**:
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Jurutera sahaja                               | Hanya apa yang benar-benar penting            |
 | `balanced`  | Jurutera, QA, arkitek (lalai)                 | Pemeriksaan tetap                             |
-| `thorough`  | Kelima-limanya, termasuk keselamatan dan prestasi | Tiada yang diturunkan                     |
+| `thorough`  | Kelima-limanya, termasuk keselamatan dan prestasi | Hanya yang diragui penyemak diturunkan |
 
 Tahap itu menggerakkan dua dail sekali gus: penyemak mana yang disebar, yang
 dikuatkuasakan oleh pintu keadaan `runWhen` templat pipeline dan bukan oleh
@@ -87,13 +87,13 @@ Setiap nod membawa:
 | Sauh                 | Laluan fail, baris mula dan akhir                                          |
 | Pembawaan pembetulan | Baris penggantian yang dicadangkan, diff pilihan, prompt pembetulan pilihan |
 | Keyakinan           | Skor [0, 1]                                                                 |
-| Penaakulan          | Analisis, yang ditulis sebelum penemuan                                     |
+| Rasional            | Analisis, yang ditulis sebelum penemuan                                     |
 
 Dua perincian bersifat sengaja. Cadangan GitHub sekali klik hanya ditawarkan
 apabila penyemak menyediakan baris penggantian yang tepat — menyimpulkannya
 daripada diff bersatu akan tersilap secara senyap, dan commit sekali klik
 daripada simpulan yang salah lebih buruk daripada tiada butang langsung. Dan
-skema `add_review_node` meletakkan `reasoning` sebelum penemuan, jadi model yang
+skema `add_review_node` meletakkan `rationale` sebelum penemuan, jadi model yang
 mengisi objek mengikut urutan skema akan menulis analisis dahulu. Medan itu
 pilihan: meninggalkannya tidak menolak nod berkenaan. Nod yang muatannya cacat
 akan hilang dan bukan mencemarkan semakan.
@@ -103,10 +103,14 @@ akan hilang dan bukan mencemarkan semakan.
 Sesuatu nod bergerak melalui `open` → `consensus-ready` → `resolved` atau
 `dismissed`. Langkah tengah itu ialah nadi model ini: **sesuatu penemuan hanya
 naik taraf apabila penyemak rakan sebaya mengesahkannya, dan ejen tidak pernah
-boleh mengesahkan penemuannya sendiri.** Alat MCP `publish_review_to_github` dan
-nilai lalai RPC masih menerbitkan penemuan yang disahkan rakan sebaya sahaja.
-Sebaliknya, butang **Terbitkan ke GitHub** pada tab Semakan menghantar setiap
-penemuan terbuka yang tinggal.
+boleh mengesahkan penemuannya sendiri.** Selepas penyemak selesai, ejen ketua,
+yang tidak melaporkan penemuan sendiri, menyemak setiap penemuan terbuka
+terhadap kod: ia mengesahkan yang benar, menutup yang tidak benar, dan
+menandakannya sebagai diselesaikan jika telah dibetulkan oleh komit kemudian.
+Alat MCP `publish_review_to_github` menerbitkan penemuan yang disahkan rakan
+sebaya sahaja melainkan diarahkan sebaliknya. Sebaliknya, butang **Terbitkan ke
+GitHub** pada tab Semakan dan penerbitan automatik menghantar setiap penemuan
+terbuka yang tinggal.
 
 Peraturan itu dikuatkuasakan di tiga tempat yang bebas — alat pengesahan,
 pengakhir dan penerbit — jadi ia bertahan walaupun terdapat pemanggil bermasalah
@@ -119,8 +123,13 @@ dua tahap atau lebih, atau seorang menyebutnya `bug` manakala yang lain
 menyebutnya `suggestion` — perselisihan itu dipaparkan di atas senarai penemuan.
 Di situlah pendapat penyemak menyimpang dan pertimbangan manusia paling bernilai.
 
-Menutup sesuatu penemuan juga menulis fakta penindasan lembut ke dalam domain
-memori, pada keyakinan rendah — satu penutupan ialah keutamaan, bukan peraturan.
+Apabila seseorang menutup sesuatu penemuan, fakta penindasan lembut juga ditulis
+ke dalam domain memori, pada keyakinan rendah — satu penutupan ialah keutamaan,
+bukan peraturan. Penutupan oleh ejen hanya membetulkan semakan yang sedang
+dijalankan, jadi penyemak tidak pernah diajar oleh amaran palsu mereka sendiri.
+Tanda 👎 pada komen yang diterbitkan dikira sebagai penutupan hanya apabila
+datang daripada ahli ruang kerja yang peranannya membenarkan perubahan, dan
+penindasan tidak pernah senyapkan penemuan kritikal atau major.
 
 ## Kohort: asas pengelompokan semakan
 
@@ -153,6 +162,10 @@ hanya `pass` atau `warn` yang melepasi pintu. Perbezaan antara `fail`, `partial`
 dan `unavailable` amat menentukan: paksi berpintu yang tidak dapat diselesaikan
 atau tidak dapat dijalankan langsung menahan keputusan keseluruhan dan bukan
 meloloskannya. **Ketiadaan bukti tidak pernah bertukar menjadi pintu hijau.**
+Perkara yang sama berlaku untuk larian semakan pakar yang bermula tetapi tidak
+selesai: bagi semakan itu paksinya direkodkan sebagai `partial` dan berpintu,
+jadi larian keselamatan yang ranap menahan keputusan dan bukan kelihatan sebagai
+semakan bersih.
 
 Sesetengah paksi bersifat nasihat dengan sengaja. Paksi jurang ujian yang
 diterbitkan daripada kohort tidak dapat melihat liputan suntikan kebergantungan
@@ -182,7 +195,8 @@ sengaja bertindih, jadi kecacatan yang sama sampai kepada pengakhir tiga kali
 bermakna sistem berfungsi; menerbitkannya tiga kali bermakna sistem membocorkan
 seni bina sendiri ke dalam peti masuk pembaca. Pada semakan semula, penemuan
 dijejak cap jari dan di-diff terhadap pusingan sebelumnya, jadi perbezaan itulah
-yang muncul ke permukaan.
+yang muncul ke permukaan. Penyemak diberi penemuan yang masih terbuka, jadi
+mereka hanya melaporkan apa yang diperkenalkan oleh komit baharu sahaja.
 
 Akhirnya paksi dilipat masuk, dan ia hanya boleh menjadikan keputusan **lebih**
 berat: paksi gagal yang berpintu memaksa Block — ia tidak boleh dikalahkan
@@ -198,16 +212,29 @@ supaya sesuatu semakan tidak pernah diterbitkan dua kali. Apabila anda menekan
 - Satu semakan GitHub diserahkan. Penemuan yang sudah diselesaikan atau ditutup
   dilangkau. Butang itu menerbitkan setiap penemuan terbuka yang tinggal
   (`selection: all_open`). Alat MCP `publish_review_to_github` masih secara lalai
-  hanya menerbitkan penemuan yang disahkan rakan sebaya (`consensus`).
-- Penemuan yang bersauh pada fail dan baris menjadi komen sebaris; semua yang
-  lain dilipat ke dalam badan ringkasan, masing-masing membawa pengaki
-  "— Control Center AI review" supaya sumbernya tidak kabur.
+  hanya menerbitkan penemuan yang disahkan rakan sebaya (`consensus`). Penemuan
+  yang telah diterbitkan tidak diterbitkan semula, walaupun selepas seseorang
+  menyelesaikan utasnya.
+- Setiap penemuan yang mempunyai baris dalam diff PR menjadi komen sebaris pada
+  baris itu, termasuk perkara remeh. Badan semakan hanya membawa apa yang tidak
+  dapat dibawa oleh komen-komen itu: keputusan, kiraan, dan penemuan yang tiada
+  baris dalam diff secara penuh. Penemuan yang mengulangi sesuatu yang anda tolak
+  sebelum ini kekal dilipat dalam badan dan tidak disematkan semula pada kod.
 - Sauh disemak semula terhadap diff _semasa_ PR pada masa penerbitan. Komen pada
   kod yang sudah ditulis semula ialah perkara paling merosakkan kepercayaan yang
-  boleh ditinggalkan oleh penyemak; jika GitHub tetap menolak sauh sebaris,
-  seluruh semakan dihantar semula dengan setiap penemuan dilipat ke dalam badan
-  supaya tiada apa-apa digugurkan secara senyap.
-- Keputusan **Block** diserahkan sebagai `REQUEST_CHANGES`; **Hold** dan **Ship** sebagai `COMMENT`. Semakan yang diterbitkan tidak pernah meluluskan: meluluskan ialah tugas anda sendiri, sebagai diri anda, di halaman PR.
+  boleh ditinggalkan oleh penyemak. Penemuan yang barisnya melangkaui blok yang
+  diubah disauh pada bahagian dalam blok itu. Jika GitHub tetap menolak sauh,
+  setiap komen berbilang baris dicuba semula pada baris terakhirnya, dan hanya
+  jika itu pun gagal, seluruh semakan dihantar semula dengan setiap penemuan
+  dilipat ke dalam badan supaya tiada apa-apa digugurkan secara senyap. Penemuan
+  dalam fail yang berubah selepas komit yang dibaca semakan disenaraikan dalam
+  badan tanpa baris: nombor barisnya tergolong pada kod lama.
+- Setiap keputusan diserahkan sebagai `COMMENT`. Semakan yang diterbitkan tidak
+  pernah meluluskan atau meminta perubahan: semakan yang meminta perubahan
+  menyekat percantuman sehingga seseorang yang mempunyai akses tulis menutupnya,
+  yang bot tidak dapat lakukan, jadi semakan bersih kemudian tidak dapat menarik
+  balik sekatannya sendiri. Meluluskan ialah tugas anda sendiri, sebagai diri
+  anda, di halaman PR.
 - Semakan ini ialah hasil AI, maka bot menyiarkannya, sama ada anda menekan **Terbitkan ke GitHub** atau ejen menerbitkannya: pintu keluaran ialah milik anda, pendapat tidak. Bot bertindak dalam had apa yang orang yang menekan butang itu boleh lakukan pada repositori dan menamakan mereka dengan awalan `**Control Center** (for @login):`; penerbitan yang tidak ditekan sesiapa terikat kepada orang yang bertanggungjawab. @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, Connect sendiri menghantar semakan sebagai bot: orang yang bertanggungjawab perlu mempunyai akses tolak ke repositori dan sentiasa dinamakan dalam awalan. Ejen yang memanggil alat MCP hanya boleh menerbitkan semakan ruangnya sendiri.
 
 Penerbitan mengisytiharkan kelas tindakan `prPublish`, jadi titik kawalan

@@ -5,6 +5,7 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/l
 import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
 import 'package:control_center/features/messaging/presentation/widgets/feed/feed_rows.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Whether the pointer is over any row of one message.
 ///
@@ -28,6 +29,29 @@ class TurnHover extends ValueNotifier<bool> {
       _inside--;
     }
     value = _inside > 0;
+  }
+
+  /// A row that reported [enter] left the tree with the pointer still on it.
+  /// A `MouseRegion` removed under the pointer gets no exit, so the row
+  /// balances its enter here. Rows unmount while the tree is locked, so the
+  /// new value is published after the frame, unless the group is gone by then.
+  void leaveUnmounted() {
+    if (_inside > 0) {
+      _inside--;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!_disposed) {
+        value = _inside > 0;
+      }
+    });
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }
 

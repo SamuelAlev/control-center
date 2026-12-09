@@ -16,6 +16,7 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/b
 import 'package:control_center/features/messaging/presentation/widgets/conversation_permission_prompt.dart';
 import 'package:control_center/features/messaging/presentation/widgets/manage_space_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/message_feed.dart';
+import 'package:control_center/features/messaging/presentation/widgets/pending_space_sends_list.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_header.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_input_bar.dart';
 import 'package:control_center/features/messaging/presentation/widgets/steering_queue_list.dart';
@@ -167,6 +168,13 @@ class ConversationPane extends ConsumerWidget {
               children: [
                 SpaceProvisioningBanner(spaceId: spaceId),
                 _TypingIndicator(spaceId: spaceId),
+                // What this conversation parked while the space prepares:
+                // shown as cards, so a message that has not been sent yet is
+                // still on screen.
+                PendingSpaceSendsList(
+                  spaceId: spaceId,
+                  conversationId: convId,
+                ),
                 // Queued steering cards: mid-run nudges the user typed while
                 // an agent works, waiting to be injected. Between the trail
                 // and the composer, where "what I asked for that hasn't
@@ -292,10 +300,10 @@ class ConversationPane extends ConsumerWidget {
           ),
         ],
       ),
-    );
+    ).whenComplete(controller.dispose);
     // Null is a cancel; an EMPTY title is a real choice — the thread starts
     // untitled and the title model names it after its first message.
-    if (title == null) {
+    if (title == null || !context.mounted) {
       return;
     }
     final conv = await ref

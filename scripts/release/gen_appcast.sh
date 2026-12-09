@@ -38,13 +38,14 @@ export SPARKLE_ED25519_KEY SPARKLE_DSA_PRIVATE_KEY
 # shellcheck source=../lib/artifact_names.sh
 source "$REPO_ROOT/scripts/lib/artifact_names.sh"
 
-# The update dialog shows this release's entry on the site changelog, not the
-# GitHub release page. Entry ids are the version with dots as dashes
-# (docs/src/data/changelog.ts); refuse a feed that would land on no entry.
+# The update dialog shows this release's post on the site blog, not the
+# GitHub release page. A release's post is docs/src/content/blog/<id>.mdx,
+# published at /blog/<id>/, its id being the version with dots as dashes
+# (docs/src/data/blog.ts); refuse a feed that would land on no post.
 NOTES_ID="v${VERSION//./-}"
-NOTES_URL="https://usectrl.dev/changelog#${NOTES_ID}"
-grep -q "id: \"${NOTES_ID}\"" "$REPO_ROOT/docs/src/data/changelog.ts" || {
-  echo "gen_appcast: no changelog entry \"${NOTES_ID}\" in docs/src/data/changelog.ts" >&2
+NOTES_URL="https://usectrl.dev/blog/${NOTES_ID}/"
+[[ -f "$REPO_ROOT/docs/src/content/blog/${NOTES_ID}.mdx" ]] || {
+  echo "gen_appcast: no release notes docs/src/content/blog/${NOTES_ID}.mdx" >&2
   exit 1
 }
 

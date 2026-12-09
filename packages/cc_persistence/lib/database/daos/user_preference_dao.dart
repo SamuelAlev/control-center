@@ -23,6 +23,18 @@ class UserPreferenceDao extends DatabaseAccessor<GlobalDatabase>
     return row?.value;
   }
 
+  /// Every user's row whose key starts with [prefix], ordered by key then
+  /// user. For a one-time server pass over a retired key family; no op reads
+  /// another person's preferences.
+  Future<List<UserPreferencesTableData>> getByKeyPrefix(String prefix) =>
+      (select(userPreferencesTable)
+            ..where((t) => t.key.like('${prefix.replaceAll('%', r'\%').replaceAll('_', r'\_')}%', escapeChar: r'\'))
+            ..orderBy([
+              (t) => OrderingTerm.asc(t.key),
+              (t) => OrderingTerm.asc(t.userId),
+            ]))
+          .get();
+
   /// All preferences of [userId].
   Future<List<UserPreferencesTableData>> getForUser(String userId) => (select(
     userPreferencesTable,

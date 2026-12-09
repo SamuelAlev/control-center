@@ -12,7 +12,6 @@ import 'dart:async';
 
 import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/core/domain/authz/rebac_client_repository.dart';
-import 'package:cc_domain/core/domain/entities/activity_entry.dart';
 import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/ports/audit_log_port.dart';
 import 'package:cc_domain/core/domain/ports/import_hold_review.dart';
@@ -29,7 +28,6 @@ import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart
 import 'package:cc_domain/core/domain/repositories/repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
-import 'package:cc_domain/core/domain/services/agent_mention_parser.dart';
 import 'package:cc_domain/core/domain/services/json_schema_validator.dart';
 import 'package:cc_domain/core/domain/value_objects/repo_path_issue.dart';
 import 'package:cc_domain/features/calendar/domain/repositories/calendar_repository.dart';
@@ -43,7 +41,6 @@ import 'package:cc_domain/features/meetings/domain/repositories/voice_profile_re
 import 'package:cc_domain/features/meetings/domain/services/meeting_audio_capture_port.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_recording_control_port.dart';
 import 'package:cc_domain/features/memory/domain/repositories/agent_working_memory_repository.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_access_grant_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_domain_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_policy_repository.dart';
@@ -53,6 +50,7 @@ import 'package:cc_domain/features/messaging/domain/ports/space_turn_relay_port.
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_read_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/messaging/domain/repositories/space_folder_client_repository.dart';
 import 'package:cc_domain/features/model_routing/domain/services/model_catalog_service.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_repository.dart';
@@ -213,6 +211,14 @@ final rebacRepositoryProvider = Provider.family<RebacClientRepository, String>((
   return RpcRebacRepository(ref.watch(rpcClientProvider), workspaceId);
 });
 
+/// Provides the [SpaceFolderClientRepository]: the workspace's sidebar folders
+/// as the server lists them for this person.
+final spaceFolderRepositoryProvider = Provider<SpaceFolderClientRepository>((
+  ref,
+) {
+  return RpcSpaceFolderRepository(ref.watch(rpcClientProvider));
+});
+
 /// Provides the [MessagingRepository] the UI reads through.
 final messagingRepositoryProvider = Provider<MessagingRepository>((ref) {
   return RpcMessagingRepository(ref.watch(rpcClientProvider));
@@ -282,20 +288,9 @@ final memoryDomainRepositoryProvider = Provider<MemoryDomainRepository>((ref) {
   return RpcMemoryDomainRepository(ref.watch(rpcClientProvider));
 });
 
-/// Provides the [MemoryAccessGrantRepository] the UI reads through.
-final memoryAccessGrantRepositoryProvider =
-    Provider<MemoryAccessGrantRepository>((ref) {
-      return RpcMemoryAccessGrantRepository(ref.watch(rpcClientProvider));
-    });
-
 /// Provides the [VoiceProfileRepository] the UI reads through.
 final voiceProfileRepositoryProvider = Provider<VoiceProfileRepository>((ref) {
   return RpcVoiceProfileRepository(ref.watch(rpcClientProvider));
-});
-
-/// Provides the [AgentMentionParser] instance.
-final agentMentionParserProvider = Provider<AgentMentionParser>((ref) {
-  return const AgentMentionParser();
 });
 
 // The connected server's host capabilities and host-owned data. Each is the
@@ -420,19 +415,6 @@ final serverNoticeFeedProvider = Provider<ServerNoticeFeed>(
 final importHoldReviewProvider = Provider<ImportHoldReview>(
   (ref) => RemoteImportHolds(ref.watch(rpcClientProvider)),
 );
-
-/// Watches the audit trail for one entity, mapped to domain [ActivityEntry]s
-/// so presentation never touches the data layer. Streamed over RPC from the
-/// server that owns the audit trail.
-final entityActivityProvider = StreamProvider.autoDispose
-    .family<
-      List<ActivityEntry>,
-      ({String workspaceId, String entityType, String entityId})
-    >(
-      (ref, args) => RemoteActivityLog(
-        ref.watch(rpcClientProvider),
-      ).watchForEntity(args.workspaceId, args.entityType, args.entityId),
-    );
 
 /// How often the viewer lookup is retried while no user has resolved.
 ///
@@ -565,7 +547,7 @@ Map<String, Set<String>> parseViewerGitHubTeams(Object? raw) {
     return const {};
   }
   final byOrg = <String, Set<String>>{};
-  for (final entry in raw.whereType<Map>()) {
+  for (final entry in raw.whereType<Map<Object?, Object?>>()) {
     final org = (entry['org'] as String?)?.toLowerCase() ?? '';
     final slug = (entry['slug'] as String?)?.toLowerCase() ?? '';
     if (org.isEmpty || slug.isEmpty) {
@@ -601,8 +583,12 @@ final privacyPreferencesProvider = Provider<PrivacyPreferences>((ref) {
 final notificationSoundServiceProvider = Provider<NotificationSoundService>((
   ref,
 ) {
-  return NotificationSoundService(
+  final service = NotificationSoundService(
     outputDeviceName: () => ref.read(audioOutputDeviceProvider),
     playbackAvailable: ref.watch(mediaPlaybackAvailableProvider),
   );
+  // Each server switch disposes the session container; the libmpv player
+  // goes with it.
+  ref.onDispose(() => unawaited(service.dispose()));
+  return service;
 });

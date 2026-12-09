@@ -5,6 +5,7 @@ import 'package:cc_domain/features/service_status/domain/entities/github_service
 import 'package:cc_domain/features/subscriptions/subscriptions.dart';
 import 'package:cc_harness/provider.dart' show HarnessProviderInfo;
 import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/settings/providers/harness_providers_providers.dart';
 import 'package:control_center/features/subscriptions/providers/subscription_usage_providers.dart';
@@ -97,9 +98,18 @@ class ServiceStatusesNotifier extends AsyncNotifier<ServiceStatuses> {
         .call('serviceStatus.getAll', const {});
     GitHubServiceStatus? parse(String key) {
       final summary = data[key];
-      return summary is Map
-          ? GitHubServiceStatus.fromSummaryJson(summary.cast<String, dynamic>())
-          : null;
+      if (summary is! Map) {
+        return null;
+      }
+      // One malformed summary drops only that service, never the snapshot.
+      try {
+        return GitHubServiceStatus.fromSummaryJson(
+          summary.cast<String, dynamic>(),
+        );
+      } on Object catch (e, st) {
+        AppLog.e('ServiceStatus', 'Malformed $key status summary', e, st);
+        return null;
+      }
     }
 
     return ServiceStatuses(

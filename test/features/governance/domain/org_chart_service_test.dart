@@ -161,29 +161,4 @@ void main() {
       );
     });
   });
-
-  group('assertDeletable', () {
-    test('a manager with reports cannot be deleted', () async {
-      final svc = OrgChartService(
-        agentRepository: _FakeAgentRepo([
-          _agent('ceo'),
-          _agent('coder', reportsTo: 'ceo'),
-        ]),
-      );
-      expect(
-        () => svc.assertDeletable(workspaceId: 'ws1', agentId: 'ceo'),
-        throwsA(isA<OrgChartException>()),
-      );
-    });
-
-    test('a leaf agent can be deleted', () async {
-      final svc = OrgChartService(
-        agentRepository: _FakeAgentRepo([
-          _agent('ceo'),
-          _agent('coder', reportsTo: 'ceo'),
-        ]),
-      );
-      await svc.assertDeletable(workspaceId: 'ws1', agentId: 'coder');
-    });
-  });
 }

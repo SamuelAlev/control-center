@@ -2,7 +2,7 @@
 title: Peta rute
 description: Setiap rute yang didaftarkan Control Center, beserta layar dan parameter kuerinya.
 slug: id-ID/panduan-pengguna/referensi/peta-rute
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## Shell aplikasi
@@ -81,8 +81,8 @@ Jalur Pengaturan diberi ruang nama berdasarkan **cakupan** — `you/`, `workspac
 | `/settings/you/commits`       | Siapa yang dicantumkan pada commit dari pekerjaan yang Anda mulai, dan kunci penandatanganan commit Anda |
 | `/settings/you/desktop`       | Hanya aplikasi desktop: ikon tray, menutup jendela, dan membuka saat login  |
 | `/settings/you/devices`       | Ponsel yang dipasangkan dan kontrol jarak jauh                              |
-| `/settings/you/newsfeed`      | Manajemen umpan: sumber, penyegaran, status dibaca                          |
-| `/settings/you/links`         | Tempat tautan dari luar Control Center dibuka                               |
+| `/settings/you/general`       | Dua bagian, masing-masing di bawah judulnya sendiri. `?section=newsfeed`: feed, cara artikel dibuka, pemblokiran konten. `?section=links`: tempat tautan dari luar Control Center dibuka |
+| `/settings/you/labs`          | Fitur yang bisa dicoba sebelum selesai. Kosong jika versi ini tidak memilikinya |
 
 ### Ruang kerja
 
@@ -116,13 +116,15 @@ Jalur Pengaturan diberi ruang nama berdasarkan **cakupan** — `you/`, `workspac
 | `/settings/server/voice`       | Model suara dan rapat (ASR, diarisasi)                                                |
 | `/settings/server/rigs`        | Rigs: apa yang dapat di-boot host ini, image dasar, image kustom, mesin yang berjalan  |
 | `/settings/server/sandbox`     | Hibah eksekusi sandbox: program yang boleh dijalankan agen dari salinan kerja repositori Anda |
-| `/settings/server/diagnostics` | Diagnostik dan privasi: sandboxing, embedding, logging, pelaporan crash |
 | `/settings/server/people`      | Orang di server ini dan apakah tiap alamat sudah dikonfirmasi (hanya pemilik server)       |
 | `/settings/server/audit`       | Log audit: milik server dan ruang kerja yang Anda administrasikan                            |
-| `/settings/server/backup`      | Cadangan dan pemulihan: snapshot instalasi, ekspor per ruang kerja, impor, dan penghapusan |
-| `/settings/server/about`       | Tentang dan pembaruan                                                                 |
+| `/settings/server/maintenance` | Tiga bagian, masing-masing di bawah judulnya sendiri. `?section=diagnostics`: sandboxing, embedding, logging, pelaporan crash. `?section=backup`: snapshot instalasi, ekspor per ruang kerja, impor, dan penghapusan. `?section=about`: build dan pembaruannya |
 
-`kSettingsNav` di `lib/features/settings/settings_nav.dart` adalah satu-satunya sumber kebenaran untuk daftar ini. `settings_nav_test.dart` mematok id unik, rute unik, urutan J/K yang diratakan, dan ketiga cakupan. Pengujian itu tidak menelusuri setiap `GoRoute` yang terdaftar.
+Halaman yang memuat beberapa bagian dibuka di salah satunya dengan `?section=<id>`; tanpa itu, halaman dibuka dari atas. Palet perintah mencantumkan setiap bagian dengan namanya sendiri, sehingga **Cadangan & pemulihan** atau **Umpan berita** tetap menemukan tempatnya.
+
+Kolom pencarian di bagian atas sidebar pengaturan (tekan `/`) menemukan halaman berdasarkan namanya, salah satu bagiannya, atau kartu dan baris di dalamnya: mengetik nama model suara menampilkan **Model suara & rapat**.
+
+`kSettingsNav` di `lib/features/settings/settings_nav.dart` adalah satu-satunya sumber kebenaran untuk daftar ini, termasuk bagian setiap halaman. `settings_nav_test.dart` mematok id unik, rute unik, urutan J/K yang diratakan, ketiga cakupan, dan tautan bagian. Pengujian itu tidak menelusuri setiap `GoRoute` yang terdaftar.
 
 ## Konfigurasi rute
 

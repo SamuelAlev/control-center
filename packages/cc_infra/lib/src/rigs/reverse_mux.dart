@@ -293,6 +293,7 @@ class ReverseMuxHost {
     required this._stdin,
     required Stream<List<int>> stdout,
     required this._dialTarget,
+    required this.maxStreams,
     this.onTraffic,
     Stream<List<int>>? stderr,
   }) {
@@ -320,6 +321,11 @@ class ReverseMuxHost {
 
   final IOSink _stdin;
   final Future<Socket?> Function() _dialTarget;
+
+  /// The most streams open at once: the guest mux's own slot count. The guest
+  /// end runs inside the VM, so an OPEN past it is refused here rather than
+  /// trusted to never arrive.
+  final int maxStreams;
 
   /// Called the first time a stream carries a byte, so the respawn loop can
   /// tell a live mux from a guest that never listened.
@@ -406,6 +412,16 @@ class ReverseMuxHost {
   }
 
   Future<void> _onOpen(int streamId) async {
+    // An OPEN for a live stream is a guest that lost track of its own table:
+    // reset the stream on both ends rather than orphan the socket it had.
+    if (_streams.containsKey(streamId)) {
+      _drop(streamId, reply: kReverseMuxReset);
+      return;
+    }
+    if (_streams.length >= maxStreams) {
+      _write(kReverseMuxReset, streamId);
+      return;
+    }
     Socket? socket;
     try {
       socket = await _dialTarget();

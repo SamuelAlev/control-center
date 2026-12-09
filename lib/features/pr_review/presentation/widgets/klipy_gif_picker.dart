@@ -201,7 +201,7 @@ class _GifPickerBodyState extends State<_GifPickerBody> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 12, 0),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 0),
             child: Row(
               children: [
                 const Icon(AppIcons.clapperboard, size: 18),

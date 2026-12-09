@@ -2,7 +2,7 @@
 title: MCP araçları
 description: cc_server'ın kaydettiği MCP araçlarının ailelere göre eksiksiz kataloğu.
 slug: tr-TR/kilavuz/referans/mcp-araclari
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` tek bir MCP (JSON-RPC 2.0) araç kayıt defteri barındırır; bu kayıt defteri ana sunucu portunda (varsayılan `9030`) `POST /mcp` ve `GET /sse` üzerinden sunulur ve protokol sürümü `2024-11-05`'tir. Her istemci aynı kayıt defterine ulaşır: masaüstü, web derlemesi, harici MCP istemcileri ve yerleşik ajan çalışma zamanı. Harici MCP sunucuları kendi katmanlarında aynı kayıt defterine köprülenir: çalışma alanı yöneticilerinin yapılandırdığı sunucular için çalışma alanı başına bir katman, her üyenin o çalışma alanındaki kendi sunucuları için bir katman. Bu uç nokta, bunları yalnızca bir ajan çalıştırması için listeler, çağırır ve arar: kendi çalışma alanının sunucuları ve çalıştırmayı başlatan üyenin kendi sunucuları. MCP belirteci ve eşlenmiş cihazlar bunları hiçbir zaman görmez (bkz. [Ajanlarınızın kullandığı MCP sunucuları](/tr-TR/kilavuz/nasil-yapilir/mcp-sunucusu/#ajanlarınızın-kullandığı-mcp-sunucuları)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Ölçüm                                                                              | Sayı |
 | ---------------------------------------------------------------------------------- | ----- |
-| `cc_server` tarafından kaydedilen araçlar                                          | 116   |
-| `packages/cc_mcp` kaynaklı                                                         | 114   |
+| `cc_server` tarafından kaydedilen araçlar                                          | 118   |
+| `packages/cc_mcp` kaynaklı                                                         | 116   |
 | `packages/cc_mcp_client` kaynaklı (araç keşfi)                                     | 2     |
 | Temel kayıt defterinde kayıtlı (`server_mcp_registry.dart`)                        | 64    |
-| Servisleri ayağa kalktıkça önyükleme sonrası kaydedilen (`cc_server_runtime.dart`) | 52    |
+| Servisleri ayağa kalktıkça önyükleme sonrası kaydedilen (`cc_server_runtime.dart`) | 54    |
 | Temel kayıt defterindeki 64 araçtan kod grafiği deposuna bağlı olanlar             | 5     |
 | Temel kayıt defterinin 64'ünden, kod modu runner'ına (`repl`) koşullu olan | 1 |
 
-Beş kod grafiği aracı yalnızca ana makine `buildServerMcpRegistry`'ye bir kod grafiği deposu geçirdiğinde kaydedilir ve `repl` yalnızca kod modu runner'ını geçirdiğinde. `cc_server` her zaman ikisini de geçirir (runner olmadan başlamaz); bu yüzden dağıtılan ikilide 111 aracın tamamı kayıtlıdır; herkese açık demo sunucusu `repl` kaydetmez.
+Beş kod grafiği aracı yalnızca ana makine `buildServerMcpRegistry`'ye bir kod grafiği deposu geçirdiğinde kaydedilir ve `repl` yalnızca kod modu runner'ını geçirdiğinde. `cc_server` her zaman ikisini de geçirir (runner olmadan başlamaz); bu yüzden dağıtılan ikilide 118 aracın tamamı kayıtlıdır; herkese açık demo sunucusu `repl` kaydetmez.
 
 Kayıt defterinin tamamı `tools/list` içinde duyurulur ve betik çalıştırabilen bir ajan çalıştırması hariç (aşağıda), hiçbir keşif kapısına takılmaz. Bilet düzenlemeleri tipli araçlardır.
 
@@ -143,6 +143,17 @@ Her kurulum ve güncelleme, herhangi bir beceri içeriği diske ya da bir ajan i
 | `update_space_notes` | Bir alanın paylaşılan devir teslim belgesini değiştirir                        |
 | `todo_write`           | Bu konuşmanın görev kontrol listesini tek çağrıda değiştirir (tam listeyi geçirin) |
 
+### Kenar çubuğu klasörleri
+
+Klasörler kenar çubuğundaki alanları gruplar. İki araç da çalıştırmayı başlatan kişi adına hareket eder ve tek bir kişi adına hareket etmeyen bir çalıştırmayı reddeder. Her değişiklik yapıldığı anda o kişinin uygulamasında görünür.
+
+| Araç | Açıklama |
+|---|---|
+| `list_space_folders` | Kişinin klasörlerini, içindeki alanlarla birlikte, klasörsüz alanları ve kişinin kendi sıralamasını, sabitlemelerini ve sırasını listeler |
+| `organize_space_folders` | Klasör değişikliklerini sırayla uygular (oluşturma, yeniden adlandırma ve simge ile renk değiştirme, silme, bir alanı klasöre ekleme) ve kişinin kendi sıralamasını, sabitli klasörlerini ve sırasını ayarlar |
+
+`organize_space_folders` ilk reddedilen işlemde durur ve hangilerinin uygulandığını bildirir. Oluşturduğu klasör kişiye özeldir. Hiçbir zaman bir klasörü paylaşmaz, hiçbir zaman bir alanı silmez ve bir alanın kimin okuyabileceğini değiştirecek bir taşımayı reddeder: özel bir alanı bir klasöre eklemek ya da paylaşılan bir klasörden çıkarmak, uygulamada kişinin kendi kararıdır.
+
 ## İnceleme araçları
 
 | Araç                       | Açıklama                                                                                                   |
@@ -199,8 +210,6 @@ Her kurulum ve güncelleme, herhangi bir beceri içeriği diske ya da bir ajan i
 | `save_work_product_revision` | Yeni bir revizyon kaydeder; eşzamanlı bir düzenlemede reddedilmek için `base_revision_id` geçirin       |
 | `list_work_products`         | İş ürünlerini listeler, isteğe bağlı olarak tek bir bilete filtreler                                    |
 | `get_work_product`           | Bir iş ürününü revizyon geçmişiyle birlikte okur                                                        |
-| `create_runtime_profile`     | Yeniden kullanılabilir bir çalışma zamanı profili tanımlar (protokol ailesi, CLI komutu, sabit başlatma argümanları) |
-| `list_runtime_profiles`      | Çalışma alanının çalışma zamanı profillerini listeler                                                   |
 
 ## Kod grafiği araçları
 
@@ -316,7 +325,7 @@ Bir izin listesinde olmak bir aracı çağrılabilir kılmaz; tersi de geçerlid
 
 Bir araç `requiresApproval` bildirebilir. Bu durumda gönderici bir `ApprovalPayload` oluşturur ve aracı çalıştırmadan önce bunu `ConfirmationPort` üzerinden yüzeye çıkarır; `cc_server` bu portu bağlar, böylece kapı etkindir.
 
-Bunu bildiren kayıtlı araçlar: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Bunu bildiren kayıtlı araçlar: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Bunun yanı sıra, birleşik eylem korumaları boş olmayan bir `ActionClass` kümesi bildiren her aracı kapıdan geçirir. Bağlı bir onaylayıcı yokken verilen `prompt` kararı reddedilir. Bkz. [Korumalar](/tr-TR/kilavuz/kavramlar/korumalar/).
 

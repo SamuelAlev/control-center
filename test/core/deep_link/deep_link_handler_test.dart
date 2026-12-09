@@ -239,5 +239,15 @@ void main() {
         expect(DeepLinkHandler.resolve(url), isNull, reason: url);
       }
     });
+
+    test('a malformed percent-escape is not a link', () {
+      for (final url in [
+        'control-center://oauth-done?login_id=x&code=%FF',
+        'control-center://oauth-done?login_id=%FF&code=K7Q29WXM',
+        'control-center://workspaces/ws-1/spaces/%FF',
+      ]) {
+        expect(DeepLinkHandler.resolve(url), isNull, reason: url);
+      }
+    });
   });
 }

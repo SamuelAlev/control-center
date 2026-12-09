@@ -38,11 +38,12 @@ class ResolveReviewNodeTool extends McpTool {
 
   @override
   String get description =>
-      'Marks a review node finding as fixed. Call this after actually making '
-      'the change the finding asked for — it sets the status to "resolved" and '
-      'posts a trace into the review space. Use dismiss_review_node instead '
-      'when the finding does not apply; do not resolve a finding you did not '
-      'fix.';
+      'Marks a review node finding as fixed. Call this after making the '
+      'change the finding asked for, or after checking that the code at the '
+      'pull request head no longer has the defect (say which in `note`). It '
+      'sets the status to "resolved". Use dismiss_review_node instead when '
+      'the finding was never right; resolved means it was right and is now '
+      'fixed.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -104,6 +105,7 @@ class ResolveReviewNodeTool extends McpTool {
         nodeMessageId: rawNodeMessageId,
         status: ReviewNodeStatus.resolved,
         actorLabel: rawAgentId,
+        automated: true,
         reason: rawNote is String ? rawNote : null,
       );
       return CallResult.success(

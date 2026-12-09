@@ -18,16 +18,8 @@ Map<String, String> extractUserAttachmentUrls(String? bodyHtml) {
     return const <String, String>{};
   }
 
-  final pattern = RegExp(
-    r'https://private-user-images\.githubusercontent\.com/[^\s"'
-    r"'"
-    r']*?-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\.[a-zA-Z0-9]+\?[^\s"'
-    r"'"
-    r']+',
-  );
-
   final out = <String, String>{};
-  for (final match in pattern.allMatches(bodyHtml)) {
+  for (final match in _signedAttachmentUrlRe.allMatches(bodyHtml)) {
     final uuid = match.group(1)!;
     out.putIfAbsent(uuid, () => match.group(0)!);
   }
@@ -42,17 +34,8 @@ Set<String> extractUserAttachmentVideoUuids(String? bodyHtml) {
   if (bodyHtml == null || bodyHtml.isEmpty) {
     return const <String>{};
   }
-  // Match: <video ... src="https://.../-<UUID>.<ext>?...">
-  final pattern = RegExp(
-    r'<video\b[^>]*\bsrc\s*=\s*["'
-    "'"
-    r']https?://[^"'
-    r"'"
-    r']*?-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})',
-    caseSensitive: false,
-  );
   final out = <String>{};
-  for (final m in pattern.allMatches(bodyHtml)) {
+  for (final m in _videoAttachmentSrcRe.allMatches(bodyHtml)) {
     out.add(m.group(1)!.toLowerCase());
   }
   return out;
@@ -98,11 +81,6 @@ String rewriteUserAttachmentUrls(
   final result = <String>[];
   var inFencedCodeBlock = false;
 
-  final pattern = RegExp(
-    r'https://github\.com/user-attachments/assets/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})',
-    caseSensitive: false,
-  );
-
   for (final line in lines) {
     final fenceMatch = _fenceOpenRe.firstMatch(line);
     if (fenceMatch != null) {
@@ -115,7 +93,7 @@ String rewriteUserAttachmentUrls(
       continue;
     }
     result.add(
-      line.replaceAllMapped(pattern, (m) {
+      line.replaceAllMapped(_attachmentAssetUrlRe, (m) {
         final uuid = m.group(1)!.toLowerCase();
         return urlMap[uuid] ?? m.group(0)!;
       }),
@@ -152,8 +130,7 @@ String stripHtmlComments(String markdown) {
     offset += line.length + 1;
   }
 
-  final commentRe = RegExp(r'<!--[\s\S]*?-->');
-  return markdown.replaceAllMapped(commentRe, (m) {
+  return markdown.replaceAllMapped(_htmlCommentRe, (m) {
     for (final (a, b) in fences) {
       if (m.start >= a && m.start < b) {
         return m.group(0)!;
@@ -226,26 +203,23 @@ String _processMediaLine(String line) {
   var processed = line;
 
   processed = processed.replaceAllMapped(
-    RegExp(r'<img\b[^>]*/?\s*>', caseSensitive: false),
+    _imgTagRe,
     (m) => _convertImgTag(m.group(0)!),
   );
 
   processed = processed.replaceAllMapped(
-    RegExp(r'<video\b[^>]*>.*?</video\s*>', caseSensitive: false, dotAll: true),
+    _videoBlockRe,
     (m) => _convertVideoTag(m.group(0)!),
   );
 
   processed = processed.replaceAllMapped(
-    RegExp(r'<video\b[^>]*/?\s*>', caseSensitive: false),
+    _videoTagRe,
     (m) => _convertVideoTag(m.group(0)!),
   );
 
   // Catches both the raw `github.com/user-attachments/assets/<uuid>` form
   // and the spliced `private-user-images.*?jwt=...` form (post-rewrite).
-  final bareUrlMatch = RegExp(
-    r'^\s*(https://github\.com/user-attachments/assets/[a-f0-9-]+'
-    r'|https://private-user-images\.githubusercontent\.com/[^\s]+)\s*$',
-  ).firstMatch(processed);
+  final bareUrlMatch = _bareAttachmentLineRe.firstMatch(processed);
   if (bareUrlMatch != null) {
     final url = bareUrlMatch.group(1)!;
     return '![GitHub attachment]($url)';
@@ -255,12 +229,12 @@ String _processMediaLine(String line) {
 }
 
 String _convertImgTag(String tag) {
-  final src = _extractAttr(tag, 'src');
+  final src = _extractAttr(tag, _srcAttrRe);
   if (src == null) {
     return tag;
   }
 
-  final alt = _escapeAlt(_extractAttr(tag, 'alt') ?? '');
+  final alt = _escapeAlt(_extractAttr(tag, _altAttrRe) ?? '');
   return '![${_encodeAltWithDimensions(tag, alt)}]($src)';
 }
 
@@ -292,11 +266,11 @@ const String ccDimDelimiter = ';';
 /// `ccdim:w=NNN&h=NNN;<alt>`. Otherwise returns [alt] unchanged.
 String _encodeAltWithDimensions(String tag, String alt) {
   final parts = <String>[];
-  final w = _parseDimension(_extractAttr(tag, 'width'));
+  final w = _parseDimension(_extractAttr(tag, _widthAttrRe));
   if (w != null) {
     parts.add('w=$w');
   }
-  final h = _parseDimension(_extractAttr(tag, 'height'));
+  final h = _parseDimension(_extractAttr(tag, _heightAttrRe));
   if (h != null) {
     parts.add('h=$h');
   }
@@ -400,24 +374,21 @@ String? _parseDimension(String? raw) {
 }
 
 String _convertVideoTag(String tag) {
-  final poster = _extractAttr(tag, 'poster');
+  final poster = _extractAttr(tag, _posterAttrRe);
   if (poster != null) {
-    final alt = _extractAttr(tag, 'alt') ?? '';
+    final alt = _extractAttr(tag, _altAttrRe) ?? '';
     final label = alt.isNotEmpty ? alt : 'video';
     return '![🎬 $label]($poster)';
   }
 
-  final src = _extractAttr(tag, 'src');
+  final src = _extractAttr(tag, _srcAttrRe);
   if (src != null) {
-    final alt = _extractAttr(tag, 'alt') ?? '';
+    final alt = _extractAttr(tag, _altAttrRe) ?? '';
     final label = alt.isNotEmpty ? alt : 'video';
     return '[🎬 $label]($src)';
   }
 
-  final sourceSrc = RegExp(
-    "<source\\b[^>]*src\\s*=\\s*[\"']([^\"']*)[\"']",
-    caseSensitive: false,
-  ).firstMatch(tag);
+  final sourceSrc = _sourceSrcRe.firstMatch(tag);
   if (sourceSrc != null) {
     return '[🎬 video](${sourceSrc.group(1)})';
   }
@@ -425,13 +396,9 @@ String _convertVideoTag(String tag) {
   return tag;
 }
 
-String? _extractAttr(String tag, String name) {
-  final match = RegExp(
-    "$name\\s*=\\s*[\"']([^\"']*)[\"']",
-    caseSensitive: false,
-  ).firstMatch(tag);
-  return match?.group(1);
-}
+/// The quoted value of the attribute [attr] (one of the `_*AttrRe` patterns
+/// below) in [tag].
+String? _extractAttr(String tag, RegExp attr) => attr.firstMatch(tag)?.group(1);
 
 /// Converts GitHub shorthand references inside markdown text into proper markdown links
 /// with the app's deep-link scheme.
@@ -808,6 +775,52 @@ final RegExp _issueRefRe = RegExp(r'(?<![.\w/&])#(\d{1,7})\b');
 final RegExp _urlTrailingPunctRe = RegExp(r'''[.,;:!?)\]}'"]+$''');
 final RegExp _percentSizeRe = RegExp(r'^(\d+(?:\.\d+)?)\s*%$');
 final RegExp _pxSizeRe = RegExp(r'^(\d+(?:\.\d+)?)\s*(?:px)?$');
+
+final RegExp _signedAttachmentUrlRe = RegExp(
+  r'https://private-user-images\.githubusercontent\.com/[^\s"'
+  r"'"
+  r']*?-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\.[a-zA-Z0-9]+\?[^\s"'
+  r"'"
+  r']+',
+);
+// Match: <video ... src="https://.../-<UUID>.<ext>?...">
+final RegExp _videoAttachmentSrcRe = RegExp(
+  r'<video\b[^>]*\bsrc\s*=\s*["'
+  "'"
+  r']https?://[^"'
+  r"'"
+  r']*?-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})',
+  caseSensitive: false,
+);
+final RegExp _attachmentAssetUrlRe = RegExp(
+  r'https://github\.com/user-attachments/assets/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})',
+  caseSensitive: false,
+);
+final RegExp _htmlCommentRe = RegExp(r'<!--[\s\S]*?-->');
+final RegExp _imgTagRe = RegExp(r'<img\b[^>]*/?\s*>', caseSensitive: false);
+final RegExp _videoBlockRe = RegExp(
+  r'<video\b[^>]*>.*?</video\s*>',
+  caseSensitive: false,
+  dotAll: true,
+);
+final RegExp _videoTagRe = RegExp(r'<video\b[^>]*/?\s*>', caseSensitive: false);
+final RegExp _bareAttachmentLineRe = RegExp(
+  r'^\s*(https://github\.com/user-attachments/assets/[a-f0-9-]+'
+  r'|https://private-user-images\.githubusercontent\.com/[^\s]+)\s*$',
+);
+final RegExp _sourceSrcRe = RegExp(
+  "<source\\b[^>]*src\\s*=\\s*[\"']([^\"']*)[\"']",
+  caseSensitive: false,
+);
+
+/// A quoted `name="value"` attribute, for [_extractAttr].
+RegExp _attrRe(String name) =>
+    RegExp("$name\\s*=\\s*[\"']([^\"']*)[\"']", caseSensitive: false);
+final RegExp _srcAttrRe = _attrRe('src');
+final RegExp _altAttrRe = _attrRe('alt');
+final RegExp _widthAttrRe = _attrRe('width');
+final RegExp _heightAttrRe = _attrRe('height');
+final RegExp _posterAttrRe = _attrRe('poster');
 
 final RegExp _mdLinkInlineRe = RegExp(
   r'''\[[^\]]*\]\(\s*<?([^()\s]+?)>?(?:\s+"[^"]*"|\s+'[^']*')?\s*\)''',

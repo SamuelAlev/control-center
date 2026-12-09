@@ -73,45 +73,43 @@ class SpaceMessageBubble extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final codeFont = ref.watch(codeFontFamilyProvider);
-    if (message.isCompaction) {
+    final Widget? card = switch (message.messageType) {
       // A compaction is a boundary, not a message: what the reader needs at
       // this point is "the agent's memory of everything above is now a
       // summary", not the summary itself. Collapsed by default, expandable.
-      return CompactionDivider(message: message);
-    }
-    if (message.isSystem) {
-      return isWorkSystemRow(message)
-          ? WorkSystemRow(message: message)
-          : SystemMessage(content: message.content);
-    }
-    if (message.isTicket) {
-      return TicketCard(message: message);
-    }
-    if (message.isPlan) {
-      return PlanBubble(message: message);
-    }
-    if (message.isArtifact) {
-      return ArtifactBubble(message: message);
-    }
-    if (message.isUserQuestion) {
-      return QuestionBubble(message: message);
-    }
-    if (message.isReviewNode) {
-      return ReviewNodeBubble(
+      MessageType.compaction => CompactionDivider(message: message),
+      MessageType.system =>
+        isWorkSystemRow(message)
+            ? WorkSystemRow(message: message)
+            : SystemMessage(content: message.content),
+      MessageType.ticketCard => TicketCard(message: message),
+      MessageType.plan => PlanBubble(message: message),
+      MessageType.artifact => ArtifactBubble(message: message),
+      MessageType.userQuestion => QuestionBubble(message: message),
+      MessageType.reviewNode => ReviewNodeBubble(
         message: message,
         legacyTrace: legacyFindingTraces[message.id],
-      );
-    }
-    if (message.isOrchestrationProposal) {
-      return OrchestrationProposalBubble(message: message);
-    }
-    if (message.isSteering) {
+      ),
+      MessageType.orchestrationProposal => OrchestrationProposalBubble(
+        message: message,
+      ),
       // An injected steering message: it already rendered in the queue strip
       // while queued; here it reads as the user's words with a quiet marker
       // that they steered a running agent mid-turn rather than starting one.
       // (`isSteeringQueued` rows never reach the feed — see
       // `_buildFeedItems`.)
-      return SteeringBubble(message: message, codeFont: codeFont);
+      MessageType.steering => SteeringBubble(
+        message: message,
+        codeFont: codeFont,
+      ),
+      // Rendered by sender below: the user's bubble or the agent's turn.
+      MessageType.text ||
+      MessageType.agentTurn ||
+      MessageType.hireProposal ||
+      MessageType.reviewSummary => null,
+    };
+    if (card != null) {
+      return card;
     }
     final Widget bubble = message.isUser
         ? UserBubble(

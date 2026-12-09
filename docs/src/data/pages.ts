@@ -59,7 +59,7 @@ export const aboutPage: SitePageData = {
     {
       id: 'open-source',
       title: 'Open source',
-      html: `<p>The whole product — app, server, worker, clients and this site — is MIT-licensed and developed in the open at <a href="${REPO_URL}">github.com/SamuelAlev/control-center</a>. The <a href="/changelog">changelog</a> records what shipped and the <a href="/compare/">comparison pages</a> say plainly where Control Center pulls ahead of alternatives and where it does not.</p>
+      html: `<p>The whole product — app, server, worker, clients and this site — is MIT-licensed and developed in the open at <a href="${REPO_URL}">github.com/SamuelAlev/control-center</a>. The <a href="/blog/">release notes</a> record what shipped and the <a href="/compare/">comparison pages</a> say plainly where Control Center pulls ahead of alternatives and where it does not.</p>
 <p>The project is maintained by Samuel Alev and contributors.</p>`,
     },
     {
@@ -103,7 +103,7 @@ export const contactPage: SitePageData = {
     {
       id: 'answers',
       title: 'Before you write',
-      html: `<p>Most operational questions are already answered in the manual: <a href="/manual/quick-start/">quick start</a>, <a href="/manual/guides/">how-to guides</a> and the <a href="/manual/reference/">reference</a> section (routes, MCP tools, CLI flags, glossary). The <a href="/changelog">changelog</a> says what changed between versions.</p>`,
+      html: `<p>Most operational questions are already answered in the manual: <a href="/manual/quick-start/">quick start</a>, <a href="/manual/guides/">how-to guides</a> and the <a href="/manual/reference/">reference</a> section (routes, MCP tools, CLI flags, glossary). The <a href="/blog/">release notes</a> say what changed between versions.</p>`,
     },
   ],
 };

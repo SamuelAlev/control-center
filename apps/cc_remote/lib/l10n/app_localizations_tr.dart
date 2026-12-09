@@ -468,11 +468,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get messageHint => 'Mesaj';
 
   @override
-  String removeAttachment(String name) {
-    return '$name öğesini kaldır';
-  }
-
-  @override
   String get articlesLoadFailed => 'Makaleler yüklenemedi';
 
   @override

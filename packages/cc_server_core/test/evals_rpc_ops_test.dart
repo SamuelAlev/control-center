@@ -572,7 +572,7 @@ void main() {
           // Only the graded version contributes (4 runs, 0.75 pass-rate).
           expect(reliability['score'], 0.75);
           expect(reliability['recommended'], isA<String>());
-          expect(reliability['rationale'], isA<List>());
+          expect(reliability['rationale'], isA<List<Object?>>());
         },
       );
 

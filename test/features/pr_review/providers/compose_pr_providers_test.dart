@@ -14,6 +14,19 @@ import 'package:flutter_test/flutter_test.dart';
 class _RecordingLifecycleRepository implements PrLifecycleRepository {
   String? createdDraftWorkspaceId;
   Map<String, dynamic>? lastCreateOnGitHub;
+  ({String workspaceId, String id})? deleted;
+
+  /// Runs while the draft row is being created.
+  void Function()? onCreateDraft;
+
+  /// Runs while the create request is in flight (between draft and publish).
+  void Function()? onPublish;
+
+  /// What the forge answers; no `number` means it returned no pull request.
+  Map<String, dynamic> publishResult = const {
+    'number': 42,
+    'html_url': 'https://github.com/o/r/pull/42',
+  };
 
   @override
   Future<String> createDraft({
@@ -22,6 +35,7 @@ class _RecordingLifecycleRepository implements PrLifecycleRepository {
     required String body,
     String? diffSummary,
   }) async {
+    onCreateDraft?.call();
     createdDraftWorkspaceId = workspaceId;
     return 'draft-1';
   }
@@ -41,6 +55,7 @@ class _RecordingLifecycleRepository implements PrLifecycleRepository {
     List<String> reviewerUsers = const [],
     List<String> reviewerTeams = const [],
   }) async {
+    onPublish?.call();
     lastCreateOnGitHub = {
       'prId': prId,
       'owner': owner,
@@ -54,11 +69,13 @@ class _RecordingLifecycleRepository implements PrLifecycleRepository {
       'reviewerUsers': reviewerUsers,
       'reviewerTeams': reviewerTeams,
     };
-    return {'number': 42, 'html_url': 'https://github.com/o/r/pull/42'};
+    return publishResult;
   }
 
   @override
-  Future<void> delete(String workspaceId, String id) async {}
+  Future<void> delete(String workspaceId, String id) async {
+    deleted = (workspaceId: workspaceId, id: id);
+  }
 
   @override
   Future<PrGeneration?> getById(String workspaceId, String id) async => null;
@@ -83,6 +100,9 @@ class _RecordingLifecycleRepository implements PrLifecycleRepository {
 class _FixedActiveWorkspaceId extends ActiveWorkspaceIdNotifier {
   @override
   String? build() => 'ws-1';
+
+  /// Switches the active workspace without the prefs/db side effects.
+  void switchTo(String id) => state = id;
 }
 
 void main() {
@@ -149,6 +169,43 @@ void main() {
       expect(call['reviewerTeams'], ['core']);
     },
   );
+
+  test('a draft the forge did not publish is deleted in the workspace it was '
+      'created in, even after the active workspace changed', () async {
+    final lifecycle = _RecordingLifecycleRepository()..publishResult = const {};
+    final container = makeContainer(lifecycle);
+    container.listen(composePrProvider, (_, _) {});
+    lifecycle.onPublish = () =>
+        (container.read(activeWorkspaceIdProvider.notifier)
+                as _FixedActiveWorkspaceId)
+            .switchTo('ws-2');
+    final notifier = container.read(composePrProvider.notifier);
+
+    notifier.setBase('main');
+    notifier.setHead('feature/w');
+    notifier.setTitle('Orphan check');
+
+    final number = await notifier.submit(asDraft: false);
+
+    expect(number, isNull);
+    expect(lifecycle.createdDraftWorkspaceId, 'ws-1');
+    expect(lifecycle.deleted, (workspaceId: 'ws-1', id: 'draft-1'));
+  });
+
+  test('submit publishes the form as it was when submit started', () async {
+    final lifecycle = _RecordingLifecycleRepository();
+    final container = makeContainer(lifecycle);
+    container.listen(composePrProvider, (_, _) {});
+    final notifier = container.read(composePrProvider.notifier);
+    lifecycle.onCreateDraft = () => notifier.setTitle('Edited mid-flight');
+
+    notifier.setBase('main');
+    notifier.setHead('feature/v');
+    notifier.setTitle('Original');
+
+    expect(await notifier.submit(asDraft: false), 42);
+    expect(lifecycle.lastCreateOnGitHub!['title'], 'Original');
+  });
 
   test('submit passes draft=true for create-as-draft', () async {
     final lifecycle = _RecordingLifecycleRepository();

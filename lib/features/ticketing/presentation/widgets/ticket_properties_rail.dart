@@ -121,11 +121,15 @@ class TicketPropertiesRail extends ConsumerWidget {
                                 ? const Icon(AppIcons.check, size: 16)
                                 : null,
                             onTap: () {
-                              workflow.transitionStatus(
-                                ticket.id,
-                                s,
-                                workspaceId: workspaceId,
-                                force: true,
+                              unawaited(
+                                runTicketWrite(
+                                  () => workflow.transitionStatus(
+                                    ticket.id,
+                                    s,
+                                    workspaceId: workspaceId,
+                                    force: true,
+                                  ),
+                                ),
                               );
                               toggle();
                             },
@@ -214,9 +218,13 @@ class TicketPropertiesRail extends ConsumerWidget {
                           ),
                           title: l10n.unassigned,
                           onTap: () {
-                            workflow.assign(
-                              ticket.id,
-                              workspaceId: workspaceId,
+                            unawaited(
+                              runTicketWrite(
+                                () => workflow.assign(
+                                  ticket.id,
+                                  workspaceId: workspaceId,
+                                ),
+                              ),
                             );
                             toggle();
                           },
@@ -233,11 +241,15 @@ class TicketPropertiesRail extends ConsumerWidget {
                           onTap: () {
                             final me = ref.read(currentUserIdProvider);
                             if (me != null) {
-                              workflow.assign(
-                                ticket.id,
-                                workspaceId: workspaceId,
-                                assigneeId: me,
-                                assigneeType: PrincipalType.user,
+                              unawaited(
+                                runTicketWrite(
+                                  () => workflow.assign(
+                                    ticket.id,
+                                    workspaceId: workspaceId,
+                                    assigneeId: me,
+                                    assigneeType: PrincipalType.user,
+                                  ),
+                                ),
                               );
                             }
                             toggle();
@@ -258,10 +270,14 @@ class TicketPropertiesRail extends ConsumerWidget {
                                   ? const Icon(AppIcons.check, size: 16)
                                   : null,
                               onTap: () {
-                                workflow.assign(
-                                  ticket.id,
-                                  workspaceId: workspaceId,
-                                  assigneeId: a.id,
+                                unawaited(
+                                  runTicketWrite(
+                                    () => workflow.assign(
+                                      ticket.id,
+                                      workspaceId: workspaceId,
+                                      assigneeId: a.id,
+                                    ),
+                                  ),
                                 );
                                 toggle();
                               },
@@ -317,10 +333,14 @@ class TicketPropertiesRail extends ConsumerWidget {
                           leadingIcon: AppIcons.circleSlash,
                           title: l10n.noProject,
                           onTap: () {
-                            workflow.setProject(
-                              ticket.id,
-                              null,
-                              workspaceId: workspaceId,
+                            unawaited(
+                              runTicketWrite(
+                                () => workflow.setProject(
+                                  ticket.id,
+                                  null,
+                                  workspaceId: workspaceId,
+                                ),
+                              ),
                             );
                             toggle();
                           },
@@ -334,10 +354,14 @@ class TicketPropertiesRail extends ConsumerWidget {
                                 ? const Icon(AppIcons.check, size: 16)
                                 : null,
                             onTap: () {
-                              workflow.setProject(
-                                ticket.id,
-                                p.id,
-                                workspaceId: workspaceId,
+                              unawaited(
+                                runTicketWrite(
+                                  () => workflow.setProject(
+                                    ticket.id,
+                                    p.id,
+                                    workspaceId: workspaceId,
+                                  ),
+                                ),
                               );
                               toggle();
                             },
@@ -354,10 +378,12 @@ class TicketPropertiesRail extends ConsumerWidget {
                             );
                             if (id != null) {
                               unawaited(
-                                workflow.setProject(
-                                  ticket.id,
-                                  id,
-                                  workspaceId: workspaceId,
+                                runTicketWrite(
+                                  () => workflow.setProject(
+                                    ticket.id,
+                                    id,
+                                    workspaceId: workspaceId,
+                                  ),
                                 ),
                               );
                             }
@@ -396,10 +422,14 @@ class TicketPropertiesRail extends ConsumerWidget {
                       leading: TicketAssigneeAvatar(name: a.name, size: 20),
                       title: a.name,
                       onTap: () {
-                        workflow.addCollaborator(
-                          ticket.id,
-                          workspaceId: workspaceId,
-                          principalId: a.id,
+                        unawaited(
+                          runTicketWrite(
+                            () => workflow.addCollaborator(
+                              ticket.id,
+                              workspaceId: workspaceId,
+                              principalId: a.id,
+                            ),
+                          ),
                         );
                         toggle();
                       },

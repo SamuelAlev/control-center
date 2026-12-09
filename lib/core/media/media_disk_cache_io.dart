@@ -93,8 +93,12 @@ class MediaDiskCache {
     final key = _keyFor(cacheKey ?? url);
     final body = _bodyFile(key);
     try {
-      if (body.existsSync()) {
-        final age = DateTime.now().difference(body.lastModifiedSync());
+      // One stat, not `existsSync` + `lastModifiedSync`: this runs for every
+      // image a page shows. Sync on purpose (`avoid_slow_async_io`): a local
+      // metadata read costs less than a round trip through the IO pool.
+      final stat = body.statSync();
+      if (stat.type != FileSystemEntityType.notFound) {
+        final age = DateTime.now().difference(stat.modified);
         if (age <= ttl) {
           final bytes = await body.readAsBytes();
           _stats.hit();
@@ -122,8 +126,9 @@ class MediaDiskCache {
   Future<Uint8List?> _load(String url, String key) async {
     final body = _bodyFile(key);
     try {
-      if (body.existsSync()) {
-        final age = DateTime.now().difference(body.lastModifiedSync());
+      final stat = body.statSync();
+      if (stat.type != FileSystemEntityType.notFound) {
+        final age = DateTime.now().difference(stat.modified);
         if (age <= ttl) {
           final bytes = await body.readAsBytes();
           _stats.hit();

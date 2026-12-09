@@ -346,7 +346,7 @@ export const he: LandingCopy = {
     resources: "משאבים",
     source: "המקור ב-GitHub",
     compare: "השוואה",
-    changelog: "יומן שינויים",
+    blog: "בלוג",
     about: "אודות",
     contact: "יצירת קשר",
     privacy: "פרטיות",

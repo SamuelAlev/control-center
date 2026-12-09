@@ -100,7 +100,7 @@ void main() {
     test('the tool message itself stays a string', () async {
       final http = _CapturingHttp();
       final body = await capture(
-        OpenAiProvider(apiKey: 'test', http: http),
+        OpenAiProvider(apiKey: 'test', http: http, supportsImageInput: false),
         http,
         [
           HarnessMessage.toolResults(const [
@@ -120,7 +120,7 @@ void main() {
     test('images are relayed as a following user turn', () async {
       final http = _CapturingHttp();
       final body = await capture(
-        OpenAiProvider(apiKey: 'test', http: http),
+        OpenAiProvider(apiKey: 'test', http: http, supportsImageInput: false),
         http,
         [
           HarnessMessage.toolResults(const [
@@ -155,7 +155,7 @@ void main() {
     test('a text-only result adds no extra turn', () async {
       final http = _CapturingHttp();
       final body = await capture(
-        OpenAiProvider(apiKey: 'test', http: http),
+        OpenAiProvider(apiKey: 'test', http: http, supportsImageInput: false),
         http,
         [
           HarnessMessage.toolResults(const [

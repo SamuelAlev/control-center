@@ -90,7 +90,7 @@ DocumentDetail documentDetailFromWire(Map<String, dynamic> map) => (
   capabilities: documentCapabilitiesFromWire(map['capabilities']),
   prefs: documentUserPrefsFromWire(map['prefs']),
   children: ((map['children'] as List?) ?? const [])
-      .whereType<Map>()
+      .whereType<Map<Object?, Object?>>()
       .map((c) => documentSummaryFromWire(c.cast<String, dynamic>()))
       .toList(),
 );

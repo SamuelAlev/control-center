@@ -2,10 +2,10 @@
 title: Sneltoetsen
 description: Het volledige register van toetscombinaties, per scope, met de voorwaarden waaronder elke sneltoets afgaat.
 slug: nl-NL/handleiding/referentie/sneltoetsen
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Sneltoetsen komen uit één `const`-register, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Het bevat **49 bindings**. Het dialoogvenster **Sneltoetsen** (druk op `?`, of open het via het Help-menu) toont de globale sneltoetsen en die van het huidige scherm. Het is een **alleen-lezen naslagwerk**: er is geen UI om sneltoetsen opnieuw toe te wijzen, en er is geen bestand met gebruikerssneltoetsen.
+Sneltoetsen komen uit één `const`-register, `KeybindingRegistry` in `lib/core/constants/keybindings.dart`. Het bevat **50 bindings**. Het dialoogvenster **Sneltoetsen** (druk op `?`, of open het via het Help-menu) toont de globale sneltoetsen en die van het huidige scherm. Het is een **alleen-lezen naslagwerk**: er is geen UI om sneltoetsen opnieuw toe te wijzen, en er is geen bestand met gebruikerssneltoetsen.
 
 Hieronder is `Cmd` de primaire commandotoets — ⌘ op macOS, Ctrl op Windows en Linux. Een binding gaat alleen af wanneer het bijbehorende commando een geregistreerde handler heeft op het huidige scherm en de `when`-clausule ervan waar is; `!textInputFocus` betekent dat de toets in plaats daarvan wordt doorgegeven aan een tekstveld met focus.
 
@@ -103,12 +103,13 @@ Scope `/workspaces`, alleen actief in de kiezer zelf.
 
 `Enter` vereist dat er geen tekstveld focus heeft.
 
-## Instellingen (5)
+## Instellingen (6)
 
 | Sneltoets      | Actie                    | Scherm                              |
 | -------------- | ------------------------ | ----------------------------------- |
 | `J`            | Volgende instellingenpagina | Elke `/settings`-route, niet terwijl je typt |
 | `K`            | Vorige instellingenpagina | Elke `/settings`-route, niet terwijl je typt |
+| `/`            | Instellingen doorzoeken | Elke `/settings`-route, niet terwijl je typt |
 | `Cmd/Ctrl + N` | Nieuwe agent             | Instellingen → Werkruimte → Agenten |
 | `Cmd/Ctrl + N` | Repository toevoegen     | Instellingen → Werkruimte → Repository's |
 | `R`            | Opnieuw scannen naar adapters | Instellingen → Server → Modelaanbieders |

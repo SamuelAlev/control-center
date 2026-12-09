@@ -2,7 +2,7 @@
 title: Alat MCP
 description: Katalog lengkap alat MCP yang didaftarkan oleh cc_server, mengikut keluarga.
 slug: ms-MY/manual-pengguna/rujukan/alat-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` mengehoskan satu daftar alat MCP (JSON-RPC 2.0), disajikan pada port pelayan utama (lalai `9030`) di `POST /mcp` dan `GET /sse`, versi protokol `2024-11-05`. Setiap klien mencapai daftar yang sama: desktop, binaan web, klien MCP luaran dan masa jalan ejen terbina. Pelayan MCP luaran dijembatani ke dalam daftar yang sama dalam lapisannya sendiri: satu bagi setiap ruang kerja untuk pelayan yang dikonfigurasi oleh adminnya, dan satu untuk pelayan sendiri setiap ahli di dalamnya. Titik akhir ini hanya menyenaraikan, memanggil dan mencarinya untuk larian ejen: pelayan ruang kerja tersebut sendiri, serta pelayan sendiri ahli yang memulakan larian itu. Token MCP dan peranti yang dipasangkan tidak pernah melihatnya (lihat [Pelayan MCP yang digunakan oleh ejen anda](/ms-MY/manual-pengguna/panduan-cara/pelayan-mcp/#pelayan-mcp-yang-digunakan-oleh-ejen-anda)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Ukuran                                                                   | Kiraan |
 | ------------------------------------------------------------------------ | ------ |
-| Alat yang didaftarkan oleh `cc_server`                                    | 116    |
-| Daripada `packages/cc_mcp`                                                | 114    |
+| Alat yang didaftarkan oleh `cc_server`                                    | 118    |
+| Daripada `packages/cc_mcp`                                                | 116    |
 | Daripada `packages/cc_mcp_client` (penemuan alat)                         | 2      |
 | Didaftarkan dalam daftar asas (`server_mcp_registry.dart`)                | 64     |
-| Didaftarkan selepas boot apabila perkhidmatannya muncul (`cc_server_runtime.dart`) | 52 |
+| Didaftarkan selepas boot apabila perkhidmatannya muncul (`cc_server_runtime.dart`) | 54 |
 | Daripada 64 dalam daftar asas, bersyarat pada repositori graf kod         | 5      |
 | Daripada 64 pendaftaran asas, bersyarat kepada pelari mod kod (`repl`) | 1 |
 
-Kelima-limanya alat graf kod didaftarkan hanya apabila hos menghantar repositori graf kod kepada `buildServerMcpRegistry`, dan `repl` hanya apabila ia menghantar pelari mod kod. `cc_server` sentiasa menghantar kedua-duanya (ia tidak bermula tanpa pelari), jadi kesemua 111 didaftarkan dalam binari yang dihantar; pelayan demo awam tidak mendaftarkan `repl`.
+Kelima-limanya alat graf kod didaftarkan hanya apabila hos menghantar repositori graf kod kepada `buildServerMcpRegistry`, dan `repl` hanya apabila ia menghantar pelari mod kod. `cc_server` sentiasa menghantar kedua-duanya (ia tidak bermula tanpa pelari), jadi kesemua 118 didaftarkan dalam binari yang dihantar; pelayan demo awam tidak mendaftarkan `repl`.
 
 Daftar penuh diiklankan dalam `tools/list` tanpa pengawalan penemuan, kecuali larian ejen yang boleh menjalankan skrip (di bawah). Suntingan tiket ialah alat bertaip.
 
@@ -142,6 +142,17 @@ Setiap pemasangan dan kemas kini melalui get imbasan yang gagal secara tertutup 
 | `update_space_notes` | Gantikan dokumen serahan bersama sesuatu ruang                             |
 | `todo_write`           | Gantikan senarai semak tugasan perbualan ini dalam satu panggilan (hantar senarai penuh) |
 
+### Folder bar sisi
+
+Folder mengumpulkan ruang dalam bar sisi. Kedua-dua alat bertindak untuk orang yang memulakan larian dan menolak larian yang tidak bertindak untuk seorang individu. Sesuatu perubahan dipaparkan dalam aplikasi orang itu semasa ia dibuat.
+
+| Alat | Penerangan |
+|---|---|
+| `list_space_folders` | Senaraikan folder orang itu beserta ruang di dalamnya, ruang tanpa folder, serta isihan, sematan dan susunan milik orang itu sendiri |
+| `organize_space_folders` | Gunakan perubahan folder mengikut urutan (cipta, namakan semula dan tukar gaya, padam, masukkan ruang) dan tetapkan isihan, folder yang disematkan dan susunan milik orang itu sendiri |
+
+`organize_space_folders` berhenti pada operasi pertama yang ditolak dan melaporkan operasi mana yang telah digunakan. Folder yang dicipta olehnya adalah persendirian bagi orang itu. Ia tidak pernah berkongsi folder dan tidak pernah memadam ruang, dan ia menolak pemindahan yang akan menukar siapa yang boleh membaca sesuatu ruang: memasukkan ruang persendirian ke dalam folder, atau mengeluarkan satu ruang daripada folder yang dikongsi, ialah keputusan orang itu dalam aplikasi.
+
 ## Alat semakan
 
 | Alat                       | Huraian                                                                                                |
@@ -198,8 +209,6 @@ Setiap pemasangan dan kemas kini melalui get imbasan yang gagal secara tertutup 
 | `save_work_product_revision` | Simpan revisi baharu; hantar `base_revision_id` untuk ditolak apabila berlaku suntingan serentak      |
 | `list_work_products`         | Senaraikan hasil kerja, dengan penapisan pilihan kepada satu tiket                                    |
 | `get_work_product`           | Baca hasil kerja berserta sejarah revisinya                                                           |
-| `create_runtime_profile`     | Takrifkan profil masa jalan yang boleh diguna semula (keluarga protokol, perintah CLI, argumen pelancaran tetap) |
-| `list_runtime_profiles`      | Senaraikan profil masa jalan ruang kerja                                                              |
 
 ## Alat graf kod
 
@@ -316,7 +325,7 @@ Berada dalam senarai kebenaran tidak menjadikan sesuatu alat boleh dipanggil, da
 
 Sesuatu alat boleh mengisytiharkan `requiresApproval`. Penghantar kemudian membina `ApprovalPayload` dan menampilkannya melalui `ConfirmationPort` sebelum alat itu berjalan; `cc_server` menyambungkan port itu, jadi get itu hidup.
 
-Alat terdaftar yang mengisytiharkannya: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Alat terdaftar yang mengisytiharkannya: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Secara berasingan, guardrail tindakan bersatu mengawal mana-mana alat yang mengisytiharkan set `ActionClass` yang tidak kosong. Keputusan `prompt` tanpa pelulus yang bersambung ditolak. Lihat [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/).
 

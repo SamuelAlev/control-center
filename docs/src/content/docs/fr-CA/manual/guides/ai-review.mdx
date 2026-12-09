@@ -2,7 +2,7 @@
 title: Utiliser la révision assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les constats et le verdict, puis publiez la révision sur GitHub.
 slug: fr-CA/manuel/guides/revision-par-ia
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Ce guide vous montre comment faire relire une demande de tirage par des agents
@@ -25,8 +25,9 @@ Control Center démarre le pipeline préconfiguré `pr_review` et ouvre l’ongl
 2. Déploie les relecteurs selon le niveau de revue de l’espace de travail — trois
    par défaut (les agents préconfigurés **qa**, **architect** et **engineer**, en
    parallèle). Il n’y a aucune détection de langue ni de domaine
-3. Demande à l’agent principal (CEO) de consolider leurs constats en un parcours
-   guidé
+3. Demande à l’agent principal (CEO) de vérifier chaque constat par rapport au
+   code — le confirmer, l'écarter ou le marquer comme corrigé — puis de consolider
+   ce qui reste en un parcours guidé
 4. Finalise : classe les constats dans des catégories de consensus et calcule le
    verdict. Quand l’association atteint `awaiting approval`, **Publier sur
    GitHub** apparaît dans l’onglet Revue
@@ -119,7 +120,15 @@ sur GitHub.
 1. Dans l’onglet **Revue**, attendez que **Publier sur GitHub** apparaisse
 2. Appuyez sur **Publier sur GitHub**
 
-Control Center envoie **une seule** révision GitHub. Les constats déjà résolus ou rejetés sont ignorés. Le bouton inclut tous les constats ouverts restants. (L’outil MCP `publish_review_to_github` se limite par défaut aux constats confirmés par un pair.) Les constats qui portent un ancrage de fichier et de ligne deviennent des commentaires en ligne ; tout le reste est regroupé dans le corps du résumé, chacun accompagné d’une mention « — Control Center AI review » pour que la source soit sans ambiguïté. Un verdict **Block** est soumis comme `REQUEST_CHANGES` ; **Hold** et **Ship** comme `COMMENT`. Une notification affiche alors **Publié**.
+Control Center envoie **une seule** révision GitHub. Les constats déjà résolus ou
+rejetés sont ignorés. Le bouton inclut tous les constats ouverts restants. (L’outil
+MCP `publish_review_to_github` se limite par défaut aux constats confirmés par un
+pair.) Les constats qui portent un ancrage de fichier et de ligne deviennent des
+commentaires en ligne ; tout le reste est regroupé dans le corps du résumé,
+chacun accompagné d’une mention « — Control Center AI review » pour que la source
+soit sans ambiguïté. Chaque verdict est soumis comme `COMMENT` : la révision
+n’approuve jamais et ne demande jamais de modifications. Une notification affiche
+alors **Publié**.
 
 La révision est celle de l’IA : elle est donc publiée par le bot Control Center, et non par vous, et elle n’approuve jamais la demande de tirage. Pour l’approuver, faites-le vous-même depuis la page de la PR. Le bot agit dans la limite de ce que vous pouvez faire sur le dépôt et vous nomme avec le préfixe `**Control Center** (for @login):`. Les @-mentions des constats sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la révision est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
 

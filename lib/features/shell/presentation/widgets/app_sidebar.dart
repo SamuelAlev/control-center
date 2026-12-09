@@ -6,6 +6,7 @@ import 'package:control_center/core/infrastructure/audio/audio_output_settings.d
 import 'package:control_center/features/focus_mode/presentation/widgets/focus_sidebar_entry.dart';
 import 'package:control_center/features/inbox/providers/inbox_providers.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
+import 'package:control_center/features/messaging/presentation/widgets/spaces_list_area_menu.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/service_status/presentation/widgets/service_status_indicator.dart';
 import 'package:control_center/features/settings/presentation/widgets/settings_sidebar_nav.dart';
@@ -220,6 +221,9 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
       // Held above the scroll area, so the list's actions (archive, new
       // folder, new space) stay reachable however far the list is scrolled.
       childrenHeader: const _SpacesHeaderSlot(),
+      // Right-click anywhere in the list area, below the last row too.
+      childrenFrame: (_, list) =>
+          SpacesListAreaMenu(workspaceId: workspaceId, child: list),
       children: [
         // The conversation surface (DMs + groups) lives inline so spaces are
         // reachable directly from the global sidebar; the messaging screen

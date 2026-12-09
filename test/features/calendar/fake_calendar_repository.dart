@@ -157,6 +157,14 @@ class FakeCalendarRepository implements CalendarRepository {
   Stream<CalendarEvent?> watchEventById(String workspaceId, String eventId) =>
       Stream.value(upsertedEvents.where((e) => e.id == eventId).firstOrNull);
 
+  @override
+  Future<int> deleteEventsOutside({
+    required String workspaceId,
+    required DateTime from,
+    required DateTime to,
+    required List<({String accountId, DateTime from, DateTime to})> keep,
+  }) async => 0;
+
   /// `deleteEventsMissingFrom` reconciliation calls, in order.
   final List<
     ({

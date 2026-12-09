@@ -127,7 +127,7 @@ void main() {
         throwsUnsupportedError,
       );
       final projected = campaign.toJson();
-      (projected['configuration'] as Map)['events'] = [];
+      (projected['configuration'] as Map)['events'] = <Object?>[];
       expect(campaign.configuration['events'] as List, hasLength(1));
       expect(
         () => SkillEvaluationCampaign.fromJson({

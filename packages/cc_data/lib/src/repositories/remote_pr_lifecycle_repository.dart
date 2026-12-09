@@ -118,7 +118,7 @@ class RemotePrLifecycleRepository {
 
   List<PrGenerationDto> _list(Map<String, dynamic> data) =>
       ((data['prs'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((p) => PrGenerationDto.fromJson(p.cast<String, dynamic>()))
           .toList();
 }

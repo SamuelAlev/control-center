@@ -66,7 +66,9 @@ final runTranscriptProvider = StreamProvider.autoDispose
             case RunTranscriptUpdates(:final updates):
               segments = _apply(segments, updates);
           }
-          yield List<TranscriptSegment>.unmodifiable(segments);
+          // Both arms built a fresh list nothing else holds or changes, so a
+          // read-only view of it is enough; a second copy is not needed.
+          yield UnmodifiableListView(segments);
         }
       } on Object {
         // The watch op is absent or the subscription failed. A finished run's

@@ -7,6 +7,7 @@ import 'package:control_center/features/inbox/presentation/inbox_screen.dart';
 import 'package:control_center/features/inbox/providers/inbox_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
+import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -244,6 +245,88 @@ void main() {
     router.go(_detail);
     await _settle(tester);
     router.go(_inbox);
+    await _settle(tester);
+    expect(position().pixels, 600);
+  });
+
+  testWidgets('each workspace keeps its own offset when the active one '
+      'changes in place', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    const other = 'ws-other';
+    final data = PrInboxData(
+      sections: {
+        for (final s in PrInboxSection.values) s: const <PrInboxItem>[],
+        PrInboxSection.needsYourReview: [
+          for (var i = 1; i <= 40; i++) _item(i),
+        ],
+      },
+    );
+    final router = GoRouter(
+      initialLocation: _inbox,
+      routes: [
+        GoRoute(
+          path: _inbox,
+          pageBuilder: (context, state) =>
+              NoTransitionPage(key: state.pageKey, child: const InboxScreen()),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    final container = ProviderContainer(
+      overrides: [
+        activeWorkspaceIdOverride(),
+        inboxDataProvider.overrideWithValue(AsyncData(data)),
+        prsByRepoProvider.overrideWith(_StubPrsByRepo.new),
+        recentlyMergedPrsProvider.overrideWith(_StubMerged.new),
+        reviewedByMePrKeysProvider.overrideWith(_StubReviewed.new),
+        reposForWorkspaceProvider(
+          kTestWorkspaceId,
+        ).overrideWith((ref) => Stream.value([_repo()])),
+        reposForWorkspaceProvider(
+          other,
+        ).overrideWith((ref) => Stream.value([_repo()])),
+        inboxAttentionSourcesProvider.overrideWithValue(const []),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: testRouterWrap(router),
+      ),
+    );
+    await _settle(tester);
+
+    ScrollPosition position() => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byKey(const PageStorageKey('inbox-sections')),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    position().jumpTo(600);
+    await tester.pump();
+
+    // The route keeps the same inbox State across workspaces.
+    await container.read(activeWorkspaceIdProvider.notifier).setActive(other);
+    await _settle(tester);
+    expect(position().pixels, 0);
+
+    position().jumpTo(300);
+    await tester.pump();
+    final offsets = container.read(inboxScrollOffsetsProvider);
+    expect(offsets.of(kTestWorkspaceId), 600);
+    expect(offsets.of(other), 300);
+
+    await container
+        .read(activeWorkspaceIdProvider.notifier)
+        .setActive(kTestWorkspaceId);
     await _settle(tester);
     expect(position().pixels, 600);
   });

@@ -21,11 +21,14 @@ import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.d
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_engine.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_start.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_step_resume_listener.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_process_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../../../../fakes/fake_agent_run_log_repository.dart';
 
@@ -742,6 +745,95 @@ void main() {
       expect(stored.state['joined'], 1);
     });
 
+    test('the pr_review seed collects the findings, then verifies them, '
+        'at a level that skips four of the five reviewers', () async {
+      // The verifier used to be the join itself. It now listens to a join
+      // that runs a server step, so this drives the seed the workspace
+      // really gets through those two steps.
+      final def = builtInTemplateSeeds(
+        workspaceId: 'ws',
+        agentIds: const BuiltInAgentIds(
+          qa: 'qa',
+          architect: 'arch',
+          engineer: 'eng',
+          librarian: 'lib',
+          ceo: 'ceo',
+        ),
+      ).firstWhere((d) => d.templateId == 'pr_review');
+      templateRepo.seed(def);
+
+      final ran = <String>[];
+      Map<String, dynamic>? verifierState;
+      Future<StepResult> record(PipelineContext ctx) async {
+        ran.add(ctx.stepId);
+        final key = def.step(ctx.stepId)?.config.outputKey;
+        return StepResult.ok(
+          mutatedState: {if (key != null) key: 'out:${ctx.stepId}'},
+        );
+      }
+
+      for (final step in def.steps) {
+        bodies.registerBody(step.bodyKey, record);
+      }
+      bodies
+        ..registerBody(BuiltInBodyKeys.prReviewPrepareContext, (ctx) async {
+          ran.add(ctx.stepId);
+          return StepResult.ok(
+            mutatedState: {
+              'review_context_pack': 'pack',
+              ...computeReviewRouting(
+                level: ReviewLevel.light,
+                changedFiles: const [],
+              ).toState(),
+            },
+          );
+        })
+        ..registerBody(BuiltInBodyKeys.prReviewCollectFindings, (ctx) async {
+          ran.add(ctx.stepId);
+          return StepResult.ok(
+            mutatedState: {'open_findings_ledger': '- id `m1`'},
+          );
+        })
+        ..registerBody(BuiltInBodyKeys.promptAgent, (ctx) async {
+          if (ctx.stepId == 'verify_findings') {
+            verifierState = Map<String, dynamic>.from(ctx.state);
+          }
+          return record(ctx);
+        });
+
+      final run = await engine.start(
+        'pr_review',
+        workspaceId: 'ws',
+        triggerPayload: {'repo_full_name': 'acme/widget', 'pr_number': 42},
+      );
+      await _waitFor(
+        () => runRepo.runs[run!.id]?.status == PipelineRunStatus.completed,
+        reason: 'the review should run to its end',
+      );
+
+      final stepRuns = await runRepo.stepRunsForPipeline(run!.id);
+      final status = {for (final sr in stepRuns) sr.stepId: sr.status};
+      expect(status['engineer_review'], PipelineStepStatus.completed);
+      expect(status['qa_review'], PipelineStepStatus.skipped);
+      expect(status['security_review'], PipelineStepStatus.skipped);
+      expect(status['collect_findings'], PipelineStepStatus.completed);
+      expect(status['verify_findings'], PipelineStepStatus.completed);
+      expect(status['finalize'], PipelineStepStatus.completed);
+      expect(
+        ran.indexOf('collect_findings'),
+        greaterThan(ran.indexOf('engineer_review')),
+      );
+      expect(
+        ran.indexOf('verify_findings'),
+        greaterThan(ran.indexOf('collect_findings')),
+      );
+      expect(
+        ran.indexOf('consolidate'),
+        greaterThan(ran.indexOf('verify_findings')),
+      );
+      expect(verifierState!['open_findings_ledger'], '- id `m1`');
+    });
+
     test('join step receives merged state from both branches', () async {
       final def = _parallelDefinition();
       templateRepo.seed(def);
@@ -958,7 +1050,7 @@ void main() {
 
       // Error stashed under _stepErrors.
       final errors = stored.state[kStepErrorsKey];
-      expect(errors, isA<Map>());
+      expect(errors, isA<Map<Object?, Object?>>());
       expect((errors as Map)['stepA'], 'soft failure');
 
       final stepRuns = await runRepo.stepRunsForPipeline(run.id);
@@ -2009,7 +2101,7 @@ void main() {
 
       // Step errors stashed.
       final errors = stored.state[kStepErrorsKey];
-      expect(errors, isA<Map>());
+      expect(errors, isA<Map<Object?, Object?>>());
       expect((errors as Map)['stepA'], 'branch A failed');
 
       final stepRuns = await runRepo.stepRunsForPipeline(run.id);
@@ -3724,7 +3816,7 @@ void main() {
 
       // Error should be stashed under _stepErrors
       final errors = stored.state[kStepErrorsKey];
-      expect(errors, isA<Map>());
+      expect(errors, isA<Map<Object?, Object?>>());
       expect((errors as Map)['stepA'], contains('invalid argument'));
 
       final stepRuns = await runRepo.stepRunsForPipeline(run.id);

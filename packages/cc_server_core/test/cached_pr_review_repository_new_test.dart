@@ -952,17 +952,25 @@ index 3333333..4444444 100644
  }
 ''';
 
+final Expando<CacheDatabase> _cacheDbs = Expando<CacheDatabase>();
+
 CachedPrReviewRepository _makeRepo({
   required WorkspaceDatabase db,
+  CacheDatabase? cacheDb,
   required FakeGitHubApiClient apiClient,
   PrDiffSource? apiDiffSource,
   PrDiffSource? localDiffSource,
   DomainEventBus? eventBus,
   PrChangeSignals? changeSignals,
   String? cacheMemberId,
+  String? draftUserId = 'u1',
   PrCodeOwnerRepository? codeOwners,
+  WorkspaceDatabase Function()? openDb,
 }) => CachedPrReviewRepository(
-  db: db,
+  workspaceId: db.workspaceId,
+  db: openDb ?? () => db,
+  draftUserId: draftUserId,
+  cacheDb: () => cacheDb ?? _cacheDbs[db]!,
   cacheMemberId: cacheMemberId,
   codeOwners: codeOwners ?? _MemoryCodeOwners(),
   // The repository is forge-agnostic now, so the fake HTTP surface is driven
@@ -1000,18 +1008,30 @@ class _MemoryCodeOwners implements PrCodeOwnerRepository {
 // Tests
 void main() {
   late WorkspaceDatabase db;
+  late CacheDatabase cacheDb;
 
   /// A SECOND workspace's database. Two workspaces are two files now, so a test
   /// that used to prove "the cache key carries a workspace id" proves something
   /// stronger here: the other workspace's rows are not reachable at all.
   late WorkspaceDatabase otherDb;
+  late CacheDatabase otherCacheDb;
   late FakeGitHubPrClient mockPr;
   late FakeGitHubContentClient mockContent;
   late FakeGitHubApiClient apiClient;
 
   setUp(() {
     db = createTestDatabase(workspaceId: 'ws1');
+    cacheDb = createTestCacheDatabase(workspaceId: 'ws1');
+    _cacheDbs[db] = cacheDb;
     otherDb = createTestDatabase(workspaceId: 'ws2');
+    otherCacheDb = createTestCacheDatabase(workspaceId: 'ws2');
+    _cacheDbs[otherDb] = otherCacheDb;
+    addTearDown(() async {
+      await cacheDb.close();
+      await otherCacheDb.close();
+      await db.close();
+      await otherDb.close();
+    });
     mockPr = FakeGitHubPrClient();
     mockContent = FakeGitHubContentClient();
     apiClient = FakeGitHubApiClient(pr: mockPr, content: mockContent);
@@ -1171,14 +1191,14 @@ void main() {
       await repo.watchPullRequest(7).toList();
       await repo.watchCheckRuns(7).toList();
       expect(
-        await db.cacheDao.read('ws1', 'prCheckRuns', 'o/r|abc123'),
+        await cacheDb.cacheDao.read('ws1', 'prCheckRuns', 'o/r|abc123'),
         isNotNull,
       );
 
       await repo.invalidatePullRequest(7);
 
       expect(
-        await db.cacheDao.read('ws1', 'prCheckRuns', 'o/r|abc123'),
+        await cacheDb.cacheDao.read('ws1', 'prCheckRuns', 'o/r|abc123'),
         isNull,
       );
     },
@@ -1895,9 +1915,9 @@ void main() {
       );
       final sub = repo.watchPullRequest(7).listen((_) {});
       await pump();
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#7'), isNotNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#7'), isNotNull);
       // The bare-number key of the pre-repo-scoped scheme must stay unused.
-      expect(await db.cacheDao.read('ws1', 'prDetail', '7'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', '7'), isNull);
       await sub.cancel();
     });
 
@@ -1914,11 +1934,11 @@ void main() {
         final sub = alice.watchPullRequest(7).listen((_) {});
         await pump();
         expect(
-          await db.cacheDao.read('ws1', 'prDetail', 'u:u-alice|o/r#7'),
+          await cacheDb.cacheDao.read('ws1', 'prDetail', 'u:u-alice|o/r#7'),
           isNotNull,
         );
         expect(
-          await db.cacheDao.read('ws1', 'prDetail', 'o/r#7'),
+          await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#7'),
           isNull,
           reason: 'the shared key is for linked repos only',
         );
@@ -1936,7 +1956,7 @@ void main() {
         expect(seen.whereType<PullRequest>(), isEmpty);
         // Bob's own row holds only what his fetch found: nothing.
         expect(
-          await db.cacheDao.read('ws1', 'prDetail', 'u:u-bob|o/r#7'),
+          await cacheDb.cacheDao.read('ws1', 'prDetail', 'u:u-bob|o/r#7'),
           anyOf(isNull, 'null'),
         );
       },
@@ -1990,7 +2010,7 @@ void main() {
   group('CachedPrReviewRepository - cache hit/miss', () {
     test('cache hit emits stale then fresh for watchPullRequest', () async {
       mockPr.pullRequests['o/r/42'] = _testPR(42);
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2017,7 +2037,7 @@ void main() {
     });
 
     test('swallows network error when cache exists', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#1',
@@ -2037,7 +2057,7 @@ void main() {
 
     test('corrupt cache falls through to fetch', () async {
       mockPr.pullRequests['o/r/99'] = _testPR(99);
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#99', '{invalid json');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#99', '{invalid json');
 
       final repo = _makeRepo(db: db, apiClient: apiClient);
       final results = await repo.watchPullRequest(99).toList();
@@ -2047,7 +2067,7 @@ void main() {
 
     test('cache hit for watchDiff emits stale then fresh', () async {
       mockPr.diffs['o/r/42'] = 'fresh diff';
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
 
       final repo = _makeRepo(db: db, apiClient: apiClient);
       final results = await repo.watchDiff(42).toList();
@@ -2055,7 +2075,7 @@ void main() {
     });
 
     test('cache hit for watchFiles emits cached files', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFiles',
         'o/r#1',
@@ -2070,7 +2090,7 @@ void main() {
     });
 
     test('cache hit for watchCommits', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prCommits',
         'o/r#1',
@@ -2094,7 +2114,7 @@ void main() {
     });
 
     test('cache hit for watchReviews', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prReviews',
         'o/r#1',
@@ -2180,7 +2200,7 @@ void main() {
     });
 
     test('cache hit for watchReviewComments', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prReviewComments',
         'o/r#1',
@@ -2203,7 +2223,7 @@ void main() {
     });
 
     test('cache hit for watchIssueComments', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prIssueComments',
         'o/r#1',
@@ -2222,7 +2242,7 @@ void main() {
 
     test('watchFileContent caches and returns stale then fresh', () async {
       mockContent.fileContents['o/r/src/a.dart|main'] = 'fresh content';
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFileContent',
         'o/r|src/a.dart|main',
@@ -2241,63 +2261,63 @@ void main() {
 
   group('CachedPrReviewRepository - invalidation on mutations', () {
     test('invalidatePullRequest removes all PR-scoped cache entries', () async {
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#42', '{}');
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'diff');
-      await db.cacheDao.put('ws1', 'prFiles', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'prCommits', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'prReviews', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'prReviewComments', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'prIssueComments', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'prReviewerState', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'assignableUsers', 'o/r', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', '{}');
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'diff');
+      await cacheDb.cacheDao.put('ws1', 'prFiles', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prCommits', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prReviews', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prReviewComments', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prIssueComments', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prReviewerState', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'assignableUsers', 'o/r', '[]');
 
       final repo = _makeRepo(db: db, apiClient: apiClient);
       await repo.invalidatePullRequest(42);
 
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prCommits', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prReviews', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prCommits', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prReviews', 'o/r#42'), isNull);
       expect(
-        await db.cacheDao.read('ws1', 'prReviewComments', 'o/r#42'),
+        await cacheDb.cacheDao.read('ws1', 'prReviewComments', 'o/r#42'),
         isNull,
       );
       expect(
-        await db.cacheDao.read('ws1', 'prIssueComments', 'o/r#42'),
+        await cacheDb.cacheDao.read('ws1', 'prIssueComments', 'o/r#42'),
         isNull,
       );
       // Check runs live under the head SHA, not the PR number (see the
       // head-SHA invalidation test).
       expect(
-        await db.cacheDao.read('ws1', 'prReviewerState', 'o/r#42'),
+        await cacheDb.cacheDao.read('ws1', 'prReviewerState', 'o/r#42'),
         isNull,
       );
-      expect(await db.cacheDao.read('ws1', 'assignableUsers', 'o/r'), '[]');
+      expect(await cacheDb.cacheDao.read('ws1', 'assignableUsers', 'o/r'), '[]');
     });
 
     test('invalidateDiff removes only diff and files entries', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'diff');
-      await db.cacheDao.put('ws1', 'prFiles', 'o/r#42', '[]');
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#42', '{}');
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'diff');
+      await cacheDb.cacheDao.put('ws1', 'prFiles', 'o/r#42', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', '{}');
 
       final repo = _makeRepo(db: db, apiClient: apiClient);
       await repo.invalidateDiff(42);
 
-      expect(await db.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#42'), '{}');
+      expect(await cacheDb.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#42'), '{}');
     });
 
     test('invalidatePullRequest does not affect unrelated PR', () async {
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#42', 'data42');
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#99', 'data99');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', 'data42');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#99', 'data99');
 
       final repo = _makeRepo(db: db, apiClient: apiClient);
       await repo.invalidatePullRequest(42);
 
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#99'), 'data99');
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#99'), 'data99');
     });
   });
 
@@ -2305,7 +2325,7 @@ void main() {
 
   group('CachedPrReviewRepository - workspace scoping', () {
     test('different workspace IDs are isolated', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#1',
@@ -2314,7 +2334,7 @@ void main() {
             '"head_sha":"s","head_ref":"f","base_sha":"old","base_ref":"m",'
             '"requested_reviewers":[],"assignees":[]}',
       );
-      await otherDb.cacheDao.put(
+      await otherCacheDb.cacheDao.put(
         'ws2',
         'prDetail',
         'o/r#1',
@@ -2338,19 +2358,19 @@ void main() {
     });
 
     test('invalidation cannot reach another workspace', () async {
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#1', 'ws1');
-      await otherDb.cacheDao.put('ws2', 'prDetail', 'o/r#1', 'ws2');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#1', 'ws1');
+      await otherCacheDb.cacheDao.put('ws2', 'prDetail', 'o/r#1', 'ws2');
 
       await _makeRepo(db: db, apiClient: apiClient).invalidatePullRequest(1);
 
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#1'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#1'), isNull);
       // Structurally out of reach: ws2's entry lives in a different database
       // file, so no invalidation issued against ws1 can touch it.
-      expect(await otherDb.cacheDao.read('ws2', 'prDetail', 'o/r#1'), 'ws2');
+      expect(await otherCacheDb.cacheDao.read('ws2', 'prDetail', 'o/r#1'), 'ws2');
     });
 
     test('same workspace id shares cache', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2376,23 +2396,71 @@ void main() {
   // -- Draft methods --------------------------------------------------------
 
   group('CachedPrReviewRepository - draft methods', () {
-    test('upsertDraft delegates to draftDao', () async {
+    Future<String?> stored(String userId) => db.reviewDao.getDraft(
+      userId: userId,
+      forge: 'github',
+      owner: 'o',
+      repo: 'r',
+      prNumber: 1,
+    );
+
+    test('a draft is saved for the acting member on the forge of the '
+        'repository', () async {
       final repo = _makeRepo(db: db, apiClient: apiClient);
       await repo.upsertDraft(1, 'my draft');
-      expect(await db.reviewDao.getDraft('o', 'r', 1), 'my draft');
+      expect(await stored('u1'), 'my draft');
+      expect(await repo.getDraft(1), 'my draft');
     });
 
-    test('getDraft delegates to draftDao', () async {
-      await db.reviewDao.upsertDraft('o', 'r', 1, 'saved draft');
-      final repo = _makeRepo(db: db, apiClient: apiClient);
-      expect(await repo.getDraft(1), 'saved draft');
+    test('a repository kept across a close of the workspace file works on '
+        'the reopened one', () async {
+      var open = createTestDatabase(workspaceId: 'ws1');
+      final repo = _makeRepo(
+        db: db,
+        apiClient: apiClient,
+        openDb: () => open,
+      );
+      await repo.upsertDraft(1, 'before the close');
+      await open.close();
+      open = createTestDatabase(workspaceId: 'ws1');
+      addTearDown(() => open.close());
+
+      await repo.upsertDraft(1, 'after the reopen');
+      expect(await repo.getDraft(1), 'after the reopen');
     });
 
-    test('clearDraft delegates to draftDao', () async {
-      await db.reviewDao.upsertDraft('o', 'r', 1, 'temp');
+    test('a member never reads or clears another member\'s draft', () async {
+      await _makeRepo(db: db, apiClient: apiClient).upsertDraft(1, 'mine');
+      final other = _makeRepo(db: db, apiClient: apiClient, draftUserId: 'u2');
+
+      expect(await other.getDraft(1), isNull);
+      await other.upsertDraft(1, 'theirs');
+      await other.clearDraft(1);
+
+      expect(await stored('u1'), 'mine');
+      expect(await stored('u2'), isNull);
+    });
+
+    test('clearDraft removes the acting member\'s draft', () async {
       final repo = _makeRepo(db: db, apiClient: apiClient);
+      await repo.upsertDraft(1, 'temp');
       await repo.clearDraft(1);
-      expect(await db.reviewDao.getDraft('o', 'r', 1), isNull);
+      expect(await stored('u1'), isNull);
+    });
+
+    test('with nobody acting there is no draft to read or clear, and '
+        'saving one is refused', () async {
+      await _makeRepo(db: db, apiClient: apiClient).upsertDraft(1, 'mine');
+      final automation = _makeRepo(
+        db: db,
+        apiClient: apiClient,
+        draftUserId: null,
+      );
+
+      expect(await automation.getDraft(1), isNull);
+      await automation.clearDraft(1);
+      expect(await stored('u1'), 'mine');
+      await expectLater(automation.upsertDraft(1, 'x'), throwsStateError);
     });
   });
 
@@ -2400,8 +2468,8 @@ void main() {
 
   group('CachedPrReviewRepository - diff freshness', () {
     test('reuses cache when head and base sha unchanged', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2418,8 +2486,8 @@ void main() {
     });
 
     test('fetches fresh diff when head sha changed', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2452,8 +2520,8 @@ void main() {
     });
 
     test('fetches fresh diff when base sha changed', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'stale diff');
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'stale diff');
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2509,8 +2577,8 @@ void main() {
     );
 
     test('watchDiff swallows a cancellation in the freshness probe', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#42', prDetailJson);
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', prDetailJson);
       // The freshness probe's getPullRequest is cancelled.
       mockPr.getPullRequestError = cancelException();
 
@@ -2525,8 +2593,8 @@ void main() {
     test(
       'cancelling the diff subscription mid-probe raises no unhandled error',
       () async {
-        await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
-        await db.cacheDao.put('ws1', 'prDetail', 'o/r#42', prDetailJson);
+        await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'cached diff');
+        await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', prDetailJson);
 
         // Hold the freshness probe in-flight until the subscription is
         // cancelled, then abort the way an rhttp request does once its
@@ -2592,7 +2660,7 @@ void main() {
     });
 
     test('cache hit emits stale then fresh', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prCommitFiles',
         'o/r|abc123',
@@ -2662,14 +2730,14 @@ void main() {
     });
 
     test('cache stale yields cached then fresh', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFiles',
         'o/r#42',
         '[{"filename":"old.dart","status":"modified","additions":1,'
             '"deletions":0,"changes":1,"patch":""}]',
       );
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2719,7 +2787,7 @@ void main() {
     });
 
     test('cache current skips re-fetch when sha unchanged', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFiles',
         'o/r#42',
@@ -2727,7 +2795,7 @@ void main() {
             '"deletions":0,"changes":2,'
             r'"patch":"@@ -0,0 +1,2 @@\n+one\n+two"}]',
       );
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -2811,7 +2879,7 @@ void main() {
       // Files that already had a patch are untouched.
       expect(filled[0].patch, '@@ -1,2 +1,2 @@\n-old\n+new\n keep');
       // The refilled list is what gets cached, so the next open is instant.
-      final cached = await db.cacheDao.read('ws1', 'prFiles', 'o/r#42');
+      final cached = await cacheDb.cacheDao.read('ws1', 'prFiles', 'o/r#42');
       expect(cached, contains('@@ -1,3 +1,3 @@'));
       // Local clone is the fallback, not the common path.
       expect(localSource.watchFilesCalls, 0);
@@ -2963,14 +3031,14 @@ void main() {
       // Written by a pass whose backfill never ran (or could not complete).
       // The head SHA has not moved, so the SWR fast path would normally serve
       // this and return — leaving the file bodyless until the PR is pushed to.
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFiles',
         'o/r#42',
         '[{"filename":"huge.json","status":"modified","additions":1,'
             '"deletions":1,"changes":2,"patch":""}]',
       );
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -3067,14 +3135,14 @@ void main() {
       // Cached before the counts could be restored. Head and base have not
       // moved, so only the shortfall against the PR's totals shows it is
       // incomplete.
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFiles',
         'o/r#42',
         '[{"filename":"huge.json","status":"modified","additions":0,'
             '"deletions":0,"changes":0,"patch":""}]',
       );
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -3148,7 +3216,7 @@ void main() {
     });
 
     test('fetch error with cache swallows and uses cache', () async {
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prFiles',
         'o/r#42',
@@ -3192,9 +3260,9 @@ void main() {
 
   group('CachedPrReviewRepository - watchDiff freshness null sha', () {
     test('revalidates when cached head sha is missing', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
       // Cached PR detail without head.sha.
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -3212,9 +3280,9 @@ void main() {
     });
 
     test('revalidates when cached base sha is missing', () async {
-      await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'stale diff');
+      await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'stale diff');
       // Cached PR detail without base.sha.
-      await db.cacheDao.put(
+      await cacheDb.cacheDao.put(
         'ws1',
         'prDetail',
         'o/r#42',
@@ -3243,17 +3311,17 @@ void main() {
 
     test('postIssueComment POSTs a conversation comment and invalidates caches', () async {
       final repo = _makeRepo(db: db, apiClient: apiClient);
-      await db.cacheDao.put('ws1', 'prIssueComments', 'o/r#1', '[]');
-      await db.cacheDao.put('ws1', 'prTimelineEvents', 'o/r#1', '[]');
-      await db.cacheDao.put('ws1', 'prDetail', 'o/r#1', '{}');
+      await cacheDb.cacheDao.put('ws1', 'prIssueComments', 'o/r#1', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prTimelineEvents', 'o/r#1', '[]');
+      await cacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#1', '{}');
 
       await repo.postIssueComment(prNumber: 1, body: 'Looks good!');
 
       expect(mockPr.createdIssueComments, [(prNumber: 1, body: 'Looks good!')]);
       expect(mockPr.submittedReviewEvents, isEmpty);
-      expect(await db.cacheDao.read('ws1', 'prIssueComments', 'o/r#1'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prTimelineEvents', 'o/r#1'), isNull);
-      expect(await db.cacheDao.read('ws1', 'prDetail', 'o/r#1'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prIssueComments', 'o/r#1'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prTimelineEvents', 'o/r#1'), isNull);
+      expect(await cacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#1'), isNull);
     });
 
     test('updateIssueComment PATCHes the conversation comment', () async {
@@ -3319,6 +3387,7 @@ void main() {
       });
       await seedTestWorkspace(global, dbs, 'ws1');
       final wsDb = dbs.of('ws1');
+      final wsCacheDb = dbs.cacheOf('ws1');
       final owners = DaoPrCodeOwnerRepository(dbs);
       await owners.addAndList(
         'ws1',
@@ -3326,16 +3395,17 @@ void main() {
         prNumber: 42,
         identities: {'alice', 'bob'},
       );
-      await wsDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', 'data');
+      await wsCacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', 'data');
 
       final repo = _makeRepo(
         db: wsDb,
+        cacheDb: wsCacheDb,
         apiClient: apiClient,
         codeOwners: owners,
       );
       await repo.invalidatePullRequest(42);
 
-      expect(await wsDb.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
+      expect(await wsCacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
       expect(
         await owners.addAndList(
           'ws1',
@@ -3350,15 +3420,15 @@ void main() {
     test(
       'watchPullRequest deletes cached diff and files when headSha changes',
       () async {
-        await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
-        await db.cacheDao.put(
+        await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
+        await cacheDb.cacheDao.put(
           'ws1',
           'prFiles',
           'o/r#42',
           '[{"filename":"old.dart","status":"modified","additions":1,'
               '"deletions":0,"changes":1,"patch":""}]',
         );
-        await db.cacheDao.put(
+        await cacheDb.cacheDao.put(
           'ws1',
           'prDetail',
           'o/r#42',
@@ -3393,8 +3463,8 @@ void main() {
 
         // Stale diff & files rows were cleared before storing the new detail,
         // so subsequent diff/files subscriptions immediately fetch fresh data.
-        expect(await db.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
-        expect(await db.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
+        expect(await cacheDb.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
+        expect(await cacheDb.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
         expect(await repo.watchDiff(42).toList(), ['new diff']);
         final files = await repo.watchFiles(42).toList();
         expect(files.single.single.filename, 'new.dart');
@@ -3404,15 +3474,15 @@ void main() {
     test(
       'watchPullRequest deletes cached diff and files when baseSha changes',
       () async {
-        await db.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
-        await db.cacheDao.put(
+        await cacheDb.cacheDao.put('ws1', 'prDiff', 'o/r#42', 'old diff');
+        await cacheDb.cacheDao.put(
           'ws1',
           'prFiles',
           'o/r#42',
           '[{"filename":"old.dart","status":"modified","additions":1,'
               '"deletions":0,"changes":1,"patch":""}]',
         );
-        await db.cacheDao.put(
+        await cacheDb.cacheDao.put(
           'ws1',
           'prDetail',
           'o/r#42',
@@ -3428,8 +3498,8 @@ void main() {
         final repo = _makeRepo(db: db, apiClient: apiClient);
         await repo.watchPullRequest(42).toList();
 
-        expect(await db.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
-        expect(await db.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
+        expect(await cacheDb.cacheDao.read('ws1', 'prDiff', 'o/r#42'), isNull);
+        expect(await cacheDb.cacheDao.read('ws1', 'prFiles', 'o/r#42'), isNull);
         expect(await repo.watchDiff(42).toList(), ['rebased diff']);
       },
     );
@@ -3437,14 +3507,14 @@ void main() {
     test(
       'concurrent watchPullRequest and watchFiles still refreshes stale files',
       () async {
-        await db.cacheDao.put(
+        await cacheDb.cacheDao.put(
           'ws1',
           'prFiles',
           'o/r#42',
           '[{"filename":"old.dart","status":"modified","additions":1,'
               '"deletions":0,"changes":1,"patch":""}]',
         );
-        await db.cacheDao.put(
+        await cacheDb.cacheDao.put(
           'ws1',
           'prDetail',
           'o/r#42',

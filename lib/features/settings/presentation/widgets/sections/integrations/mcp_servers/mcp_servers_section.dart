@@ -137,7 +137,7 @@ class McpServersSection extends ConsumerWidget {
       scope: key.scope,
       onSave: (draft) => control.save(key.workspaceId, key.scope, draft),
     );
-    if (saved) {
+    if (saved && context.mounted) {
       ref.invalidate(workspaceMcpServersProvider(key));
     }
   }

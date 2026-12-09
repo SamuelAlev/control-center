@@ -487,7 +487,7 @@ class SpaceProvisioningService {
       SpaceProvisioningStatus.ready => 'Workspace ready',
       SpaceProvisioningStatus.failed => 'Workspace preparation failed',
       SpaceProvisioningStatus.cancelled => 'Workspace preparation stopped',
-      _ => null,
+      SpaceProvisioningStatus.provisioning => null,
     };
     if (ending != null) {
       _log?.write(workspaceId, spaceId, ending);

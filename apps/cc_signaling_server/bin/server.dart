@@ -71,6 +71,14 @@ const String _usage =
     'usage: dart run bin/server.dart [--host <address>] [--port <0-65535>] '
     '[--max-peers <n>]';
 
+/// Reports a usage error and sets the conventional usage exit code (64,
+/// `EX_USAGE`), so a supervisor sees a misconfigured start as a failure.
+Null _usageError(String message) {
+  stderr.writeln('error: $message\n$_usage');
+  exitCode = 64;
+  return null;
+}
+
 _Settings? _parse(List<String> arguments) {
   var host = defaultSignalingHost;
   var port = defaultSignalingPort;
@@ -78,8 +86,7 @@ _Settings? _parse(List<String> arguments) {
 
   String? value(List<String> args, int i, String flag) {
     if (i + 1 == args.length) {
-      stderr.writeln('error: $flag requires a value\n$_usage');
-      return null;
+      return _usageError('$flag requires a value');
     }
     return args[i + 1];
   }
@@ -110,8 +117,7 @@ _Settings? _parse(List<String> arguments) {
       }
       final parsed = int.tryParse(v);
       if (parsed == null || parsed < 0 || parsed > 65535) {
-        stderr.writeln('error: --port must be an integer in 0..65535\n$_usage');
-        return null;
+        return _usageError('--port must be an integer in 0..65535');
       }
       port = parsed;
       i++;
@@ -122,16 +128,12 @@ _Settings? _parse(List<String> arguments) {
       }
       final parsed = int.tryParse(v);
       if (parsed == null || parsed < 2 || parsed > 256) {
-        stderr.writeln(
-          'error: --max-peers must be an integer in 2..256\n$_usage',
-        );
-        return null;
+        return _usageError('--max-peers must be an integer in 2..256');
       }
       maxPeers = parsed;
       i++;
     } else {
-      stderr.writeln('error: unknown argument "$arg"\n$_usage');
-      return null;
+      return _usageError('unknown argument "$arg"');
     }
   }
   return _Settings(host: host, port: port, maxPeers: maxPeers);

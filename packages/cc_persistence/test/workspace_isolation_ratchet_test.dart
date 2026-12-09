@@ -81,6 +81,10 @@ void main() {
   final codeIndexSrc = pkgFile(
     'lib/database/code_index/code_index_database.dart',
   ).readAsStringSync();
+  // One workspace's reconstructible HTTP/forge cache, in a file of its own.
+  final cacheSrc = pkgFile(
+    'lib/database/cache/cache_database.dart',
+  ).readAsStringSync();
 
   /// The `tables: [...]` / `daos: [...]` members of a `@DriftDatabase`.
   Set<String> members(String src, String key) {
@@ -100,9 +104,11 @@ void main() {
   final workspaceDaos = members(workspaceSrc, 'daos');
   final codeIndexTables = members(codeIndexSrc, 'tables');
   final codeIndexDaos = members(codeIndexSrc, 'daos');
+  final cacheTables = members(cacheSrc, 'tables');
+  final cacheDaos = members(cacheSrc, 'daos');
 
   /// DAOs bound to one workspace's files: a field holding one pins it.
-  final perWorkspaceDaos = {...workspaceDaos, ...codeIndexDaos};
+  final perWorkspaceDaos = {...workspaceDaos, ...codeIndexDaos, ...cacheDaos};
 
   // ── Every declared table class in the schema ──────────────────────────────
   final allTableClasses = <String, String>{}; // class -> file
@@ -130,13 +136,18 @@ void main() {
       'CodeIndexCheckpointsTable',
     });
     expect(codeIndexDaos, {'CodeGraphDao'});
+    expect(cacheTables, {'CachesTable'});
+    expect(cacheDaos, {'CacheDao'});
   });
 
   test('every table belongs to exactly one database', () {
     final both = {
       ...globalTables.intersection(workspaceTables),
       ...globalTables.intersection(codeIndexTables),
+      ...globalTables.intersection(cacheTables),
       ...workspaceTables.intersection(codeIndexTables),
+      ...workspaceTables.intersection(cacheTables),
+      ...codeIndexTables.intersection(cacheTables),
     };
     expect(
       both,
@@ -147,7 +158,12 @@ void main() {
           '${both.join(', ')}',
     );
 
-    final routed = {...globalTables, ...workspaceTables, ...codeIndexTables};
+    final routed = {
+      ...globalTables,
+      ...workspaceTables,
+      ...codeIndexTables,
+      ...cacheTables,
+    };
     final unrouted = allTableClasses.keys.toSet().difference(routed);
     expect(
       unrouted,
@@ -259,7 +275,10 @@ void main() {
     final both = {
       ...globalDaos.intersection(workspaceDaos),
       ...globalDaos.intersection(codeIndexDaos),
+      ...globalDaos.intersection(cacheDaos),
       ...workspaceDaos.intersection(codeIndexDaos),
+      ...workspaceDaos.intersection(cacheDaos),
+      ...codeIndexDaos.intersection(cacheDaos),
     };
     expect(both, isEmpty, reason: 'DAOs in two databases: ${both.join(', ')}');
   });
@@ -293,6 +312,7 @@ void main() {
         _ when src.contains('DatabaseAccessor<GlobalDatabase>') => 'global',
         _ when src.contains('DatabaseAccessor<CodeIndexDatabase>') =>
           'code index',
+        _ when src.contains('DatabaseAccessor<CacheDatabase>') => 'cache',
         _ => null,
       };
       if (side == null) {
@@ -302,6 +322,7 @@ void main() {
       final own = switch (side) {
         'workspace' => workspaceTables,
         'global' => globalTables,
+        'cache' => cacheTables,
         _ => codeIndexTables,
       };
       final wrongSide = declared.difference(own);

@@ -209,6 +209,7 @@ void main() {
 
     test('constructs with required fields', () {
       const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'LGTM',
         inlineComments: [sampleComment],
@@ -220,6 +221,7 @@ void main() {
 
     test('constructs with empty inline comments', () {
       const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'Just a note',
         inlineComments: [],
@@ -231,6 +233,7 @@ void main() {
 
     test('flattenedToBody returns self when no inline comments', () {
       const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'Looks great',
         inlineComments: [],
@@ -252,6 +255,7 @@ void main() {
         startLine: 8,
       );
       const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'REQUEST_CHANGES',
         body: 'Two issues found.',
         inlineComments: [c1, c2],
@@ -259,7 +263,7 @@ void main() {
       final flat = plan.flattenedToBody();
       expect(flat.event, 'REQUEST_CHANGES');
       expect(flat.inlineComments, isEmpty);
-      expect(flat.body, contains('## Inline findings'));
+      expect(flat.body, contains('### Findings'));
       expect(flat.body, contains('src/a.dart:5'));
       expect(flat.body, contains('src/b.dart:8-10'));
       expect(flat.body, contains('Fix this'));
@@ -268,6 +272,7 @@ void main() {
 
     test('flattenedToBody preserves original event', () {
       const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'Preview',
         inlineComments: [sampleComment],
@@ -276,18 +281,50 @@ void main() {
       expect(flat.event, 'COMMENT');
     });
 
-    group('flattenedToBody header behavior', () {
-      test('does not deduplicate "Inline findings" header '
-          'when body already contains it', () {
-        const plan = GitHubReviewPlan(
-          event: 'COMMENT',
-          body: 'Something\n## Inline findings',
-          inlineComments: [sampleComment],
+    test('flattenedToBody turns a committable suggestion into plain code', () {
+      // A suggestion fence in a review body commits nothing and renders as a
+      // stray block; the replacement lines themselves are kept.
+      const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
+        event: 'COMMENT',
+        body: 'Preview',
+        inlineComments: [
+          GitHubInlineComment(
+            path: 'src/a.dart',
+            line: 5,
+            body: 'Close it.\n\n```suggestion\nclient.close();\n```',
+          ),
+        ],
+      );
+      final flat = plan.flattenedToBody();
+      expect(flat.body, isNot(contains('```suggestion')));
+      expect(flat.body, contains('client.close();'));
+    });
+
+    group('withSingleLineAnchors', () {
+      test('anchors each span on its last line and leaves the rest', () {
+        const span = GitHubInlineComment(
+          path: 'src/b.dart',
+          line: 10,
+          startLine: 8,
+          body: 'Rewrite.\n\n```suggestion\nnext();\n```',
         );
-        final flat = plan.flattenedToBody();
-        // The body already had the header AND the method appends its own
-        final count = '## Inline findings'.allMatches(flat.body).length;
-        expect(count, 2);
+        const plan = GitHubReviewPlan(
+          bodyFindingCount: 0,
+          event: 'COMMENT',
+          body: 'Preview',
+          inlineComments: [sampleComment, span],
+        );
+        final single = plan.withSingleLineAnchors();
+        expect(single.body, 'Preview');
+        expect(single.inlineComments.first, sampleComment);
+        final cut = single.inlineComments.last;
+        expect(cut.line, 10);
+        expect(cut.isMultiLine, isFalse);
+        expect(cut.toJson().containsKey('start_line'), isFalse);
+        // Written for three lines; on one it would commit the wrong change.
+        expect(cut.body, isNot(contains('```suggestion')));
+        expect(cut.body, contains('next();'));
       });
     });
 
@@ -295,11 +332,13 @@ void main() {
 
     test('identical instances are equal', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'LGTM',
         inlineComments: [sampleComment],
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'LGTM',
         inlineComments: [sampleComment],
@@ -310,11 +349,13 @@ void main() {
 
     test('differs by event', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'x',
         inlineComments: [],
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'REQUEST_CHANGES',
         body: 'x',
         inlineComments: [],
@@ -324,11 +365,13 @@ void main() {
 
     test('differs by body', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'a',
         inlineComments: [],
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'b',
         inlineComments: [],
@@ -338,6 +381,7 @@ void main() {
 
     test('differs by inlineComments contents', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [sampleComment],
@@ -348,6 +392,7 @@ void main() {
         body: 'different',
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [diffComment],
@@ -357,11 +402,13 @@ void main() {
 
     test('differs by inlineComments length', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [sampleComment],
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [sampleComment, sampleComment],
@@ -371,6 +418,7 @@ void main() {
 
     test('not equal to other types', () {
       const plan = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [],
@@ -383,6 +431,7 @@ void main() {
 
     test('hashCode is consistent across identical values', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'Ship it',
         inlineComments: [
@@ -391,6 +440,7 @@ void main() {
         ],
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'APPROVE',
         body: 'Ship it',
         inlineComments: [
@@ -403,11 +453,13 @@ void main() {
 
     test('empty comments vs non-empty produce different hashCodes', () {
       const a = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [],
       );
       const b = GitHubReviewPlan(
+        bodyFindingCount: 0,
         event: 'COMMENT',
         body: 'x',
         inlineComments: [sampleComment],

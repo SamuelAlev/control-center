@@ -16,7 +16,8 @@ import 'package:flutter/widgets.dart';
 
 /// Visual treatment for a [CcButton], resolved through [CcButtonTokens].
 enum CcButtonVariant {
-  /// Ink-black at rest, warming to orange on hover — the default action.
+  /// The default action. Ink-black warming to orange on hover in light; the
+  /// accent fill deepening on hover in dark.
   primary,
 
   /// Bordered surface, border strengthens on hover.

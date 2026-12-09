@@ -3,6 +3,7 @@ import 'package:control_center/features/documents/presentation/editor/canvas/can
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_frame_label_editor.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_resize_cursor.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_theme.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas_dark_mapping.dart';
 import 'package:flutter/gestures.dart' show kMiddleMouseButton;
 import 'package:flutter/widgets.dart' hide Element, SelectionOverlay;
 import 'package:markdraw/markdraw.dart' hide TextAlign;

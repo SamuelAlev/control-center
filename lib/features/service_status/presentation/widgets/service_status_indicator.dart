@@ -344,7 +344,7 @@ class _StatusFlyout extends StatelessWidget {
           // Same inset as the subscription-usage flyout: one pad around the
           // whole overlay, not a second inset on every row.
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.md,
               AppSpacing.sm,
               AppSpacing.sm,

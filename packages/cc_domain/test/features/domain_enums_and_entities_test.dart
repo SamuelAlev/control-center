@@ -298,11 +298,8 @@ void main() {
       createdAt: DateTime(2025, 1, 1),
     );
 
-    test('predicates: isPinned, leaseExpired, canRetry', () {
+    test('predicates: isPinned, canRetry', () {
       expect(base.isPinned, isTrue);
-      expect(base.leaseExpired(DateTime(2025, 1, 1)), isFalse);
-      expect(base.leaseExpired(DateTime(2025, 1, 3)), isTrue);
-      // no lease -> never expired
       final noLease = Job(
         id: 'j',
         workspaceId: 'w',
@@ -311,7 +308,6 @@ void main() {
         status: JobStatus.queued,
         createdAt: DateTime(2025, 1, 1),
       );
-      expect(noLease.leaseExpired(DateTime(2030, 1, 1)), isFalse);
       expect(noLease.isPinned, isFalse);
       expect(base.canRetry, isTrue);
       final exhausted = Job(

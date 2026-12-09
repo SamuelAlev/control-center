@@ -2,7 +2,7 @@
 title: Công cụ MCP
 description: Danh mục đầy đủ các công cụ MCP mà cc_server đăng ký, theo từng nhóm.
 slug: vi-VN/so-tay/tham-chieu/cong-cu-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` vận hành một sổ đăng ký công cụ MCP (JSON-RPC 2.0), được phục vụ trên cổng chính của máy chủ (mặc định `9030`) tại `POST /mcp` và `GET /sse`, phiên bản giao thức `2024-11-05`. Mọi máy khách đều tiếp cận cùng một sổ đăng ký: ứng dụng desktop, bản web, các máy khách MCP bên ngoài và runtime agent tích hợp. Máy chủ MCP bên ngoài được kết nối vào cùng sổ đăng ký trong các lớp riêng của chúng: mỗi không gian làm việc một lớp cho các máy chủ do quản trị viên của không gian đó cấu hình, và một lớp cho máy chủ riêng của từng thành viên trong đó. Endpoint này chỉ liệt kê, gọi và tìm kiếm chúng cho một lượt chạy agent: các máy chủ của chính không gian làm việc đó, cộng với máy chủ riêng của thành viên đã khởi động lượt chạy. Token MCP và thiết bị đã ghép nối không bao giờ thấy chúng (xem [Máy chủ MCP mà các agent của bạn sử dụng](/vi-VN/so-tay/huong-dan-thuc-hanh/may-chu-mcp/#máy-chủ-mcp-mà-các-agent-của-bạn-sử-dụng)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Chỉ số | Số lượng |
 | --- | --- |
-| Công cụ do `cc_server` đăng ký | 116 |
-| Đến từ `packages/cc_mcp` | 114 |
+| Công cụ do `cc_server` đăng ký | 118 |
+| Đến từ `packages/cc_mcp` | 116 |
 | Đến từ `packages/cc_mcp_client` (khám phá công cụ) | 2 |
 | Được đăng ký trong sổ đăng ký cơ sở (`server_mcp_registry.dart`) | 64 |
-| Được đăng ký sau khi khởi động, khi các dịch vụ của chúng sẵn sàng (`cc_server_runtime.dart`) | 52 |
+| Được đăng ký sau khi khởi động, khi các dịch vụ của chúng sẵn sàng (`cc_server_runtime.dart`) | 54 |
 | Trong số 64 công cụ của sổ đăng ký cơ sở, phụ thuộc vào một kho mã đồ thị mã | 5 |
 | Trong 64 công cụ của sổ đăng ký cơ sở, tùy thuộc vào trình chạy chế độ code (`repl`) | 1 |
 
-Năm công cụ đồ thị mã chỉ được đăng ký khi máy chủ truyền một kho mã đồ thị mã cho `buildServerMcpRegistry`, và `repl` chỉ khi truyền trình chạy chế độ code. `cc_server` luôn truyền cả hai (nó không khởi động nếu thiếu trình chạy), nên cả 111 công cụ đều được đăng ký trong bản nhị phân phát hành; máy chủ demo công khai không đăng ký `repl`.
+Năm công cụ đồ thị mã chỉ được đăng ký khi máy chủ truyền một kho mã đồ thị mã cho `buildServerMcpRegistry`, và `repl` chỉ khi truyền trình chạy chế độ code. `cc_server` luôn truyền cả hai (nó không khởi động nếu thiếu trình chạy), nên cả 118 công cụ đều được đăng ký trong bản nhị phân phát hành; máy chủ demo công khai không đăng ký `repl`.
 
 Toàn bộ sổ đăng ký được quảng bá trong `tools/list` mà không có cổng gác khám phá nào, ngoài một lần chạy agent có thể chạy tập lệnh (xem bên dưới). Các thao tác chỉnh sửa phiếu là công cụ có kiểu.
 
@@ -142,6 +142,17 @@ Mọi lần cài đặt và cập nhật đều đi qua một cổng quét đón
 | `update_space_notes` | Thay thế tài liệu bàn giao dùng chung của một space |
 | `todo_write` | Thay thế danh sách việc cần làm của cuộc hội thoại này trong một lần gọi (truyền toàn bộ danh sách) |
 
+### Thư mục trên thanh bên
+
+Thư mục nhóm các không gian trên thanh bên. Cả hai công cụ đều hành động thay cho người đã khởi chạy lần chạy, và từ chối lần chạy không hành động cho đúng một người. Mỗi thay đổi hiển thị trong ứng dụng của người đó ngay khi được thực hiện.
+
+| Công cụ | Mô tả |
+|---|---|
+| `list_space_folders` | Liệt kê các thư mục của người đó cùng các không gian bên trong, các không gian chưa xếp, và cách sắp xếp, ghim và thứ tự riêng của họ |
+| `organize_space_folders` | Áp dụng các thay đổi thư mục theo thứ tự (tạo, đổi tên và đổi kiểu dáng, xóa, xếp không gian vào thư mục) và đặt cách sắp xếp, thư mục đã ghim và thứ tự riêng của người đó |
+
+`organize_space_folders` dừng ở thao tác bị từ chối đầu tiên và báo cáo những thao tác nào đã được áp dụng. Thư mục nó tạo là riêng tư đối với người đó. Nó không bao giờ chia sẻ thư mục, không bao giờ xóa không gian, và từ chối thao tác di chuyển làm thay đổi ai được đọc một không gian: xếp một không gian riêng tư vào thư mục, hoặc gỡ một không gian khỏi thư mục đã chia sẻ, là quyết định của người đó trong ứng dụng.
+
 ## Công cụ đánh giá
 
 | Công cụ | Mô tả |
@@ -198,8 +209,6 @@ Mọi lần cài đặt và cập nhật đều đi qua một cổng quét đón
 | `save_work_product_revision` | Lưu một bản sửa đổi mới; truyền `base_revision_id` để bị từ chối khi có chỉnh sửa đồng thời |
 | `list_work_products` | Liệt kê các sản phẩm công việc, tùy chọn lọc theo một phiếu |
 | `get_work_product` | Đọc một sản phẩm công việc cùng lịch sử sửa đổi của nó |
-| `create_runtime_profile` | Định nghĩa một hồ sơ runtime dùng lại được (họ giao thức, lệnh CLI, đối số khởi chạy cố định) |
-| `list_runtime_profiles` | Liệt kê các hồ sơ runtime của không gian làm việc |
 
 ## Công cụ đồ thị mã
 
@@ -316,7 +325,7 @@ Nằm trong danh sách cho phép không khiến một công cụ gọi được,
 
 Một công cụ có thể khai báo `requiresApproval`. Khi đó bộ điều phối dựng một `ApprovalPayload` và phơi nó ra qua `ConfirmationPort` trước khi công cụ chạy; `cc_server` đấu nối cổng đó, nên cổng gác này đang hoạt động.
 
-Các công cụ đã đăng ký khai báo thuộc tính này: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Các công cụ đã đăng ký khai báo thuộc tính này: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Độc lập với đó, rào chắn hành động thống nhất gác mọi công cụ khai báo một tập `ActionClass` không rỗng. Một quyết định `prompt` không có người phê duyệt kết nối sẽ bị từ chối. Xem [Rào chắn](/vi-VN/so-tay/khai-niem/rao-chan/).
 

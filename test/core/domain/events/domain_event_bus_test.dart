@@ -29,7 +29,7 @@ void main() {
         );
         bus.publish(event);
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, hasLength(1));
         expect(received.first.workspaceId, 'ws-1');
       },
@@ -45,7 +45,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, hasLength(1));
 
         await subscription.cancel();
@@ -53,7 +53,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-2', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         // Cancelled subscription should not receive new events.
         expect(received, hasLength(1));
         expect(received.first.workspaceId, 'ws-1');
@@ -76,7 +76,7 @@ void main() {
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received1, hasLength(1));
         expect(received2, hasLength(1));
         expect(received3, hasLength(1));
@@ -95,7 +95,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, isEmpty);
       },
     );
@@ -114,7 +114,7 @@ void main() {
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(workspaceReceived, hasLength(1));
         expect(agentReceived, isEmpty);
       },
@@ -139,7 +139,7 @@ void main() {
           ),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(allReceived, hasLength(2));
         expect(allReceived[0], isA<WorkspaceCreated>());
         expect(allReceived[1], isA<AgentRunCompleted>());
@@ -159,7 +159,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
 
         expect(received1, hasLength(1));
         expect(received2, hasLength(1));
@@ -169,7 +169,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-2', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
 
         expect(received1, hasLength(1)); // stopped after cancel
         expect(received2, hasLength(2)); // still active
@@ -197,7 +197,7 @@ void main() {
         final received = <WorkspaceCreated>[];
         bus.on<WorkspaceCreated>().listen(received.add);
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, isEmpty);
       },
     );
@@ -215,7 +215,7 @@ void main() {
           );
         }
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, ['ws-0', 'ws-1', 'ws-2', 'ws-3', 'ws-4']);
       },
     );
@@ -253,7 +253,7 @@ void main() {
           ),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, hasLength(2));
         expect(received[0], isA<TaskDispatched>());
         expect(received[1], isA<TaskRunning>());
@@ -280,7 +280,7 @@ void main() {
           ),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(exact, hasLength(1));
         expect(base, hasLength(1));
         expect(all, hasLength(1));
@@ -299,7 +299,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
 
         final late = <DomainEvent>[];
         bus.on<DomainEvent>().listen(late.add);
@@ -307,7 +307,7 @@ void main() {
           WorkspaceCreated(workspaceId: 'ws-2', occurredAt: DateTime.now()),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(first, hasLength(2));
         expect(late, hasLength(1));
         expect(late.first, isA<WorkspaceCreated>());
@@ -334,7 +334,7 @@ void main() {
           );
         }
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(received, isEmpty);
       },
     );
@@ -358,7 +358,7 @@ void main() {
         bus.publish(
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
 
         expect(a, isEmpty);
         expect(c, isEmpty);
@@ -382,7 +382,7 @@ void main() {
           WorkspaceCreated(workspaceId: 'ws-1', occurredAt: DateTime.now()),
         );
 
-        await Future.delayed(const Duration(milliseconds: 10));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
         expect(first, isEmpty);
         expect(second, hasLength(1));
       },

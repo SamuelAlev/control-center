@@ -127,7 +127,7 @@ void main() {
       expect(result.isError, isFalse);
       final data =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
-      expect(data['workspaces'], isA<List>());
+      expect(data['workspaces'], isA<List<Object?>>());
       expect(data['count'], 1);
     });
 

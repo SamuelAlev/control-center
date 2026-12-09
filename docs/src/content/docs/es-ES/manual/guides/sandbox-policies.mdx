@@ -2,12 +2,12 @@
 title: Configurar políticas del entorno aislado
 description: Qué limita una ejecución de agente, cómo saber si el entorno aislado del sistema operativo la está envolviendo y cómo deciden las reglas de acciones lo que un agente puede enviar o alcanzar.
 slug: es-ES/manual/guias/politicas-de-entorno-aislado
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Que una ejecución de agente esté en un entorno aislado se decide en el servidor,
 al arrancar (`--sandbox`). El interruptor **Activar sandboxing** y el selector
-**Backend** de **Ajustes → Servidor → Diagnóstico y privacidad** son
+**Backend** de **Ajustes → Servidor → Mantenimiento** son
 preferencias que se guardan en tu dispositivo. La detección de host de la
 tarjeta **Aislamiento** informa de qué puede envolver el host del servidor.
 
@@ -112,7 +112,7 @@ qué.
 Lo deciden dos cosas, ambas en el servidor: si el host ofrece un backend y si
 `--sandbox` está activado. Compruébalas en ese orden.
 
-1. Ve a **Ajustes → Servidor → Diagnóstico y privacidad**
+1. Ve a **Ajustes → Servidor → Mantenimiento**
 2. Consulta la tarjeta **Aislamiento**. El dato **Host** es la máquina en la que
    se ejecuta `cc_server`, no la que estás mirando. El campo **Backend** muestra
    **Native sandbox** (Seatbelt en macOS, bubblewrap en Linux y WSL2) o

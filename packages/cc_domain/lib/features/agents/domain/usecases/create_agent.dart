@@ -100,7 +100,8 @@ class CreateAgentUseCase {
   ///
   /// Throws [DuplicateAgentNameException] when the target workspace already
   /// has an agent with the same name. The check runs before any filesystem
-  /// writes so a rejected create leaves no orphan files on disk.
+  /// writes so a rejected create leaves no orphan files on disk. Throws
+  /// [ValidationException] when `reportsTo` names no agent of the workspace.
   Future<Agent> execute(CreateAgentCommand command) async {
     // Agents are always owned by a workspace (Agent.workspaceId is non-null) —
     // refuse to create a workspace-less agent rather than silently inventing
@@ -119,6 +120,18 @@ class CreateAgentUseCase {
         name: command.name,
         workspaceId: workspaceId,
       );
+    }
+
+    // The manager is an agent of this same workspace: a missing or foreign id
+    // is refused here, before any file is written.
+    final reportsTo = command.reportsTo;
+    if (reportsTo != null && reportsTo.isNotEmpty) {
+      final manager = await _repository.getById(workspaceId, reportsTo);
+      if (manager == null || manager.workspaceId != workspaceId) {
+        throw ValidationException(
+          'Manager $reportsTo does not exist in this workspace.',
+        );
+      }
     }
 
     String filePath = '';

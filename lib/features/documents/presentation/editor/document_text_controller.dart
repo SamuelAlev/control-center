@@ -105,7 +105,7 @@ class DocumentSlashQuery {
     final text = value.text;
     final lineStart = text.lastIndexOf('\n', caret - 1) + 1;
     final lineBefore = text.substring(lineStart, caret);
-    final match = RegExp(r'(?:^|\s)(/[^\s/]*)$').firstMatch(lineBefore);
+    final match = _slashQuery.firstMatch(lineBefore);
     if (match == null) {
       return null;
     }
@@ -354,6 +354,9 @@ void insertMarkdownSnippet(TextEditingController controller, String snippet) {
     selection: TextSelection.collapsed(offset: start + snippet.length),
   );
 }
+
+/// A `/command` token ending at the caret, at line start or after whitespace.
+final RegExp _slashQuery = RegExp(r'(?:^|\s)(/[^\s/]*)$');
 
 final RegExp _blobMdImage = RegExp(r'!\[([^\]]*)\]\((blob:sha256:[0-9a-fA-F]+)\)');
 

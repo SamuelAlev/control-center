@@ -2,7 +2,7 @@
 title: Referenz zu Control Center Connect
 description: Was Connect sieht und nie sieht, die drei Modi, die Wahl je Arbeitsbereich, die Installationsidentität, versiegelte Zugangsdaten, das Vertrauen in die Konfiguration und jede Einstellung, Operation und jeder Statuscode.
 slug: de-DE/handbuch/referenz/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect führt Anbieter-Anmeldungen für Server aus, die keine
@@ -52,7 +52,7 @@ einzelnes Repository, das als Person ausgestellt wurde, bleibt, an die Anmeldung
 gesiegelt, die es angefordert hat, bis es abläuft (höchstens 8 Stunden), damit
 Connect es erneut ausgeben und beim Trennen widerrufen kann. Seine einzigen
 dauerhaften Einträge sind Slack-Bindungen (an welchen Server jedes Slack-Team
-gebunden ist) und zurückgezogene Installations-IDs. Fehler tragen einen Code,
+gebunden ist), zurückgezogene Installations-IDs sowie, als Hashes statt IDs, welche Server und Konten sich angemeldet haben. Fehler tragen einen Code,
 nie die Antwort des Anbieters. Logs halten Installations-IDs nur als
 schlüsselbasierte Hashes fest, und ein GitHub-Token nur als den `hashed_token`,
 den das Audit-Protokoll der GitHub-Organisation dafür zeigt, damit ein

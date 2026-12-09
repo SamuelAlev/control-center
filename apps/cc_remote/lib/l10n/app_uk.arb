@@ -125,7 +125,6 @@
   "agent": "Агент",
   "attachFile": "Прикріпити файл",
   "messageHint": "Повідомлення",
-  "removeAttachment": "Видалити {name}",
   "articlesLoadFailed": "Не вдалося завантажити статті",
   "noArticles": "Немає статей",
   "articlesEmptyDescription": "Нові статті з’являються тут, коли оновлюються стрічки.",

@@ -133,6 +133,7 @@ class ReviewFinalizer {
     Map<ReviewAxis, String> axisNotes = const {},
     ReviewLevel level = ReviewLevel.balanced,
     String? conversationId,
+    List<String> incompletePasses = const [],
   }) async {
     final association = await _reviewSpaces
         .watchBySpace(workspaceId, spaceId)
@@ -151,8 +152,12 @@ class ReviewFinalizer {
 
     final activeOpenNodes = <_ClassifiedNode>[];
     final resolvedNodes = <_ClassifiedNode>[];
+    final dismissedIds = <String>{};
     for (final node in nodes) {
       final payload = ReviewNodePayload.fromMetadata(node.metadata);
+      if (payload?.status == ReviewNodeStatus.dismissed) {
+        dismissedIds.add(node.id);
+      }
       if (payload == null ||
           payload.status == ReviewNodeStatus.dismissed ||
           payload.isDuplicate) {
@@ -240,6 +245,9 @@ class ReviewFinalizer {
 
     final consensusReady = <_ClassifiedNode>[];
     final needsAdjudication = <_ClassifiedNode>[];
+    // Settled, and so neither waiting on anyone nor a reason to write more
+    // than one line: a review whose every finding was fixed is a clean one.
+    final resolved = <_ClassifiedNode>[];
     for (final entry in survivingNodes) {
       final payload = entry.payload;
       // Defensive: drop the author from confirmedBy in case a buggy caller
@@ -251,7 +259,9 @@ class ReviewFinalizer {
         message: entry.message,
         payload: payload.copyWith(confirmedBy: peers),
       );
-      if (peers.isNotEmpty && payload.status != ReviewNodeStatus.resolved) {
+      if (payload.status == ReviewNodeStatus.resolved) {
+        resolved.add(classified);
+      } else if (peers.isNotEmpty) {
         consensusReady.add(classified);
       } else {
         needsAdjudication.add(classified);
@@ -260,9 +270,7 @@ class ReviewFinalizer {
 
     final openPayloads = [
       ...consensusReady.map((c) => c.payload),
-      ...needsAdjudication
-          .where((c) => c.payload.status != ReviewNodeStatus.resolved)
-          .map((c) => c.payload),
+      ...needsAdjudication.map((c) => c.payload),
     ];
     var verdict = _computeVerdict.execute(openPayloads);
 
@@ -274,24 +282,33 @@ class ReviewFinalizer {
     // untouched. Studio rows key on the PR's real GitHub node id (migration 46),
     // which is exactly `association.prExternalId`.
     await _upsertTokenAxes(association, openPayloads, axisNotes);
-    final axisResults = await _loadAxisResults(association);
+    final incomplete = _incompleteAxes(incompletePasses);
+    final axisResults = [
+      for (final a in await _loadAxisResults(association))
+        if (!incomplete.any((i) => i.axis == a.axis)) a,
+      ...incomplete,
+    ];
     if (axisResults.isNotEmpty) {
       verdict = verdict.withAxisResults(axisResults);
     }
 
-    // What moved since the previous pass. Computed over EVERY parsed finding,
-    // not just the open ones, so a finding the author resolved between passes
-    // is reported as resolved rather than silently vanishing.
-    final allClassified = [...consensusReady, ...needsAdjudication];
+    // What moved since the previous pass.
+    final allClassified = [
+      ...consensusReady,
+      ...needsAdjudication,
+      ...resolved,
+    ];
     final currentFingerprints = [
       for (final c in allClassified) _fingerprintOf(c),
     ];
     final previous = await _latestSnapshot(association);
     final delta = previous == null
         ? null
-        : _fingerprinter.classify(
-            previous: previous.fingerprints,
-            current: currentFingerprints,
+        : _deltaSince(
+            previous,
+            open: [...consensusReady, ...needsAdjudication],
+            resolved: resolved,
+            dismissedIds: dismissedIds,
           );
 
     // Demote what this level reports quietly. Demotion is a rendering
@@ -337,6 +354,7 @@ class ReviewFinalizer {
       previousHeadSha: previous?.headSha,
       nitpickIds: nitpickIds,
       effort: effort,
+      incompletePasses: incompletePasses,
     );
 
     final summaryId = const Uuid().v4();
@@ -377,6 +395,11 @@ class ReviewFinalizer {
         // either choice on its own.
         'reviewLevel': level.wireName,
         if (nitpickIds.isNotEmpty) 'nitpickMessageIds': nitpickIds.toList(),
+        // Kept apart from the demoted set it is folded into above: a
+        // publisher may pin a small finding to its line, but not one a
+        // person has already dismissed the like of.
+        if (suppressedIds.isNotEmpty)
+          'suppressedMessageIds': suppressedIds.toList(),
         if (dedup.duplicateIds.isNotEmpty)
           'duplicateMessageIds': dedup.duplicateIds.toList(),
         if (delta != null) 'deltaSinceLast': _deltaMetadata(delta, previous),
@@ -409,6 +432,74 @@ class ReviewFinalizer {
       delta: delta,
       nitpickMessageIds: nitpickIds.toList(),
       duplicateMessageIds: dedup.duplicateIds.toList(),
+    );
+  }
+
+  /// A gated, unfinished result for each specialist pass that started and
+  /// did not finish, so its area holds the verdict instead of reading as
+  /// clean. In memory only: the next pass, where the specialist runs to the
+  /// end, must not inherit it.
+  List<ReviewAxisResult> _incompleteAxes(List<String> passes) => [
+    for (final pass in passes)
+      if (_axisOfPass[pass] case final axis?)
+        ReviewAxisResult(
+          axis: axis,
+          verdict: ReviewAxisVerdict.partial,
+          findingsCount: 0,
+          gated: true,
+          confidence: 0,
+          note: 'the $pass review did not complete',
+        ),
+  ];
+
+  static const Map<String, ReviewAxis> _axisOfPass = {
+    'security': ReviewAxis.security,
+    'performance': ReviewAxis.performance,
+  };
+
+  /// What moved since [previous].
+  ///
+  /// "Resolved" is read from the findings themselves, not from the earlier
+  /// pass's record of them: that record is rewritten when a person settles a
+  /// finding, so by the time the next pass runs it already says "resolved"
+  /// and the plain comparison files the fixed finding under "new". A finding
+  /// the earlier pass reported that was marked fixed after it finalized is
+  /// what this pass resolved.
+  FindingDelta _deltaSince(
+    ReviewRunSnapshot previous, {
+    required List<_ClassifiedNode> open,
+    required List<_ClassifiedNode> resolved,
+    required Set<String> dismissedIds,
+  }) {
+    final byOpen = _fingerprinter.classify(
+      previous: previous.fingerprints,
+      current: [for (final c in open) _fingerprintOf(c)],
+    );
+    final reportedBefore = {for (final f in previous.fingerprints) f.messageId};
+    final already = {for (final f in byOpen.resolvedSinceLast) f.messageId};
+    final fixedSince = <FindingFingerprint>[];
+    for (final c in resolved) {
+      final id = c.message.id;
+      if (!reportedBefore.contains(id) || already.contains(id)) {
+        continue;
+      }
+      final at = DateTime.tryParse(c.payload.statusUpdatedAt ?? '');
+      if (at == null || !at.isAfter(previous.finalizedAt.toUtc())) {
+        continue;
+      }
+      fixedSince.add(_fingerprintOf(c));
+    }
+    return FindingDelta(
+      resolvedSinceLast: [
+        // Thrown out is not fixed. A finding the verifier dismissed as wrong
+        // is still open in the earlier pass's record (an agent's dismissal
+        // does not rewrite it), and would otherwise be counted as addressed.
+        for (final f in byOpen.resolvedSinceLast)
+          if (!dismissedIds.contains(f.messageId)) f,
+        ...fixedSince,
+      ],
+      stillOpen: byOpen.stillOpen,
+      newFindings: byOpen.newFindings,
     );
   }
 
@@ -714,20 +805,35 @@ class ReviewFinalizer {
         // say) may still have something to say about it. Never invent a
         // verdict here — that is the deterministic pass's job — only attach
         // the note to whatever row already exists.
+        //
+        // A row an EARLIER pass wrote from its findings is a different
+        // matter: those findings are gone, and a `fail` left standing would
+        // keep rendering under a review that found nothing on the axis.
         final note = axisNotes[axis];
-        if (note != null && note.isNotEmpty) {
-          final existing = await repo.forPr(association.workspaceId, key);
-          for (final row in existing) {
-            if (row.axis != axis) {
-              continue;
-            }
-            await repo.upsert(
-              association.workspaceId,
-              key,
-              row.copyWith(note: _mergeNote(row.note, note)),
-            );
+        final existing = await repo.forPr(association.workspaceId, key);
+        for (final row in existing) {
+          if (row.axis != axis) {
+            continue;
+          }
+          final stale = !row.gated && row.findingsCount > 0;
+          if (!stale && (note == null || note.isEmpty)) {
             break;
           }
+          await repo.upsert(
+            association.workspaceId,
+            key,
+            ReviewAxisResult(
+              axis: axis,
+              verdict: stale ? ReviewAxisVerdict.pass : row.verdict,
+              findingsCount: stale ? 0 : row.findingsCount,
+              gated: row.gated,
+              confidence: stale ? 1 : row.confidence,
+              note: note == null || note.isEmpty
+                  ? (stale ? '' : row.note)
+                  : (stale ? note : _mergeNote(row.note, note)),
+            ),
+          );
+          break;
         }
         continue;
       }
@@ -775,7 +881,13 @@ class ReviewFinalizer {
     String? previousHeadSha,
     Set<String> nitpickIds = const {},
     ReviewEffortEstimate? effort,
+    List<String> incompletePasses = const [],
   }) {
+    final incompleteNote = incompletePasses.isEmpty
+        ? null
+        : '**Not fully reviewed.** ${incompletePasses.map((p) => 'The $p '
+              'review did not complete').join('. ')}. That area is not '
+              'covered by this verdict.';
     final demoted = <_ClassifiedNode>[];
     void split(List<_ClassifiedNode> from, List<_ClassifiedNode> into) {
       for (final c in from) {
@@ -796,7 +908,17 @@ class ReviewFinalizer {
     // that stops opening them. Everything the review computed is still in the
     // message metadata for the app to render; the body just stops narrating it.
     if (promotedCount == 0 && demoted.isEmpty) {
-      final buf = StringBuffer()..writeln(_renderCleanLine(verdict, delta));
+      final buf = StringBuffer()
+        ..writeln(
+          incompleteNote == null
+              ? _renderCleanLine(verdict, delta)
+              : '**No issues found in the parts that were reviewed.**',
+        );
+      if (incompleteNote != null) {
+        buf
+          ..writeln()
+          ..writeln(incompleteNote);
+      }
       if (delta != null && !delta.isEmpty) {
         buf
           ..writeln()
@@ -810,6 +932,11 @@ class ReviewFinalizer {
     buf
       ..writeln()
       ..writeln(_renderVerdictBanner(verdict, effort));
+    if (incompleteNote != null) {
+      buf
+        ..writeln()
+        ..writeln(incompleteNote);
+    }
     if (delta != null && !delta.isEmpty) {
       buf
         ..writeln()
@@ -865,7 +992,7 @@ class ReviewFinalizer {
   /// nothing to narrate.
   String _renderCleanLine(ReviewVerdict v, FindingDelta? delta) {
     final resolved = delta?.resolvedSinceLast.length ?? 0;
-    if (resolved > 0) {
+    if (resolved > 0 && v.overall == ReviewVerdictOverall.ship) {
       return '**All reported issues were addressed.**';
     }
     final tag = switch (v.overall) {

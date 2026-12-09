@@ -7,6 +7,7 @@ import 'package:cc_domain/features/memory/domain/services/memory_repo_scope_reso
 import 'package:cc_domain/features/memory/domain/usecases/promote_facts_to_policy_use_case.dart';
 import 'package:cc_domain/features/memory/domain/usecases/resolve_or_create_domain_use_case.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_domain_scope.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:cc_mcp/src/tools/memory_repo_scope_arg.dart';
 
 /// MCP tool that stores a policy in shared workspace memory.
@@ -97,6 +98,16 @@ class ProposePolicyTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'source_fact_ids': ArgShape.list,
+      'agent_role': ArgShape.string,
+      'domain_label': ArgShape.string,
+      'domain_description': ArgShape.string,
+      'repo': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     final domainInput = arguments['domain'];
     final rule = arguments['rule'];

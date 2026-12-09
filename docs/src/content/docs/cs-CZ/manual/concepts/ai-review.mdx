@@ -2,7 +2,7 @@
 title: AI kontrola
 description: Jak se z pull requestu stane zkontrolovaný — prostory kontroly, uzly kontroly a shoda recenzentů, kohorty a osy, verdikt Ship/Hold/Block a proč zveřejnění zůstává krokem, který uděláš ty.
 slug: cs-CZ/prirucka/koncepty/ai-kontrola
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Podoba kontroly
@@ -48,7 +48,7 @@ pracovního prostoru**:
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | jen Engineer                                  | jen to, co podstatně záleží                   |
 | `balanced`  | Engineer, QA, architect (výchozí)             | běžný průchod                                 |
-| `thorough`  | všech pět, včetně zabezpečení a výkonu        | nic se neodsouvá                              |
+| `thorough`  | všech pět, včetně zabezpečení a výkonu        | odsouvá se jen to, o čem recenzent sám pochybuje |
 
 Úroveň hýbe dvěma ovladači najednou. První je, kteří recenzenti se rozešlou.
 To vynucují stavové brány `runWhen` v šabloně pipeline. Znění promptu se dá
@@ -85,7 +85,7 @@ Každý uzel nese:
 Dvě věci jsou záměrné. Návrh změny na GitHubu na jedno kliknutí se nabídne jen
 tehdy, když recenzent dodal přesné náhradní řádky. Odvozovat je z unified
 diffu se potichu pokazí a commit špatného odvození na jedno kliknutí je horší
-než tlačítko, které chybí. Schéma `add_review_node` dává `reasoning` před
+než tlačítko, které chybí. Schéma `add_review_node` dává `rationale` před
 zjištění, takže model, který objekt plní v pořadí schématu, napíše analýzu
 jako první. Pole je volitelné a jeho vynechání uzel neodmítne.
 Uzel s poškozeným payloadem zmizí. Kontrolu neznečistí.
@@ -94,10 +94,13 @@ Uzel s poškozeným payloadem zmizí. Kontrolu neznečistí.
 
 Uzel prochází `open` → `consensus-ready` → `resolved` nebo `dismissed`.
 Prostřední krok je jádro modelu: **zjištění postoupí jen tehdy, když ho potvrdí
-jiný recenzent, a agent vlastní zjištění potvrdit nemůže.** Nástroj MCP
-`publish_review_to_github` a výchozí RPC pořád zveřejňují jen zjištění
-potvrzená kolegou. Tlačítko **Zveřejnit na GitHub** na záložce Kontrola odešle
-každé zbývající otevřené zjištění.
+jiný recenzent, a agent vlastní zjištění potvrdit nemůže.** Až recenzenti
+skončí, vedoucí agent, který sám žádná zjištění nehlásí, prověří každé otevřené
+zjištění proti kódu: potvrdí ta, která obstojí, zamítne ta, která ne, a označí
+jako vyřešená ta, která už opravil pozdější commit. Nástroj MCP
+`publish_review_to_github` zveřejňuje jen zjištění potvrzená kolegou, pokud
+není řečeno jinak. Tlačítko **Zveřejnit na GitHub** na záložce Kontrola a
+automatické zveřejňování naopak odešlou každé zbývající otevřené zjištění.
 
 Pravidlo se vynucuje na třech nezávislých místech, v nástroji pro potvrzení,
 ve finalizátoru a při zveřejnění, takže ho chyba volajícího na jednom z nich
@@ -110,8 +113,12 @@ a víc úrovní, nebo jeden to nazve `bug` a druhý `suggestion`, neshoda se uk�
 nad seznamem zjištění. Tam se názory recenzentů rozcházejí a lidský úsudek má
 největší cenu.
 
-Zamítnutí zjištění zapíše do domény paměti i měkký fakt o potlačení, s nízkou
-jistotou. Jedno zamítnutí je preference, ne pravidlo.
+Když člověk zamítne zjištění, zapíše se do domény paměti i měkký fakt o
+potlačení, s nízkou jistotou. Jedno zamítnutí je preference, ne pravidlo.
+Zamítnutí od agenta opraví jen aktuální revizi, takže recenzenti se nikdy
+nepoučí z vlastního šumu. Hodnocení 👎 u zveřejněného komentáře se počítá jako
+zamítnutí, jen pokud pochází od člena workspace, který může zapisovat, a
+potlačení nikdy neumlčí kritické ani závažné zjištění.
 
 ## Kohorty: podle čeho se kontrola seskupuje
 
@@ -139,8 +146,10 @@ Vedle zjištění recenzentů kontrola sbírá **výsledky os**: šest os dvou d
 Verdikt osy je `pass`, `warn`, `fail`, `partial` nebo `unavailable` a bránu
 projde jen `pass` nebo `warn`. Rozdíl mezi `fail`, `partial` a `unavailable`
 je nosný: osa s bránou, která nedoběhla nebo se vůbec nespustila, celkový
-verdikt podrží a dál ho nepustí.
-**Chybějící důkaz se v zelenou bránu nepromění.**
+verdikt podrží a dál ho nepustí. **Chybějící důkaz se v zelenou bránu
+nepromění.** Totéž platí pro specialistický průchod, který se spustil, ale
+nedoběhl: pro tuto revizi se jeho osa zapíše jako `partial` a s bránou, takže
+bezpečnostní průchod, který spadl, drží verdikt a nečte se jako čistý.
 
 Některé osy jsou schválně jen poradní. Osa mezery v testech, odvozená
 z kohort, nevidí pokrytí injekcí závislostí ani továren. Neindexovaný
@@ -168,6 +177,8 @@ která se schválně překrývají, takže když tatáž vada dojde k finalizát
 třikrát, systém funguje. Zveřejnit ji třikrát znamená, že se vlastní stavba
 systému vylije čtenáři do schránky. Při opakované kontrole dostanou zjištění
 otisk a porovnají se s předchozím kolem, takže na povrch vyjde rozdíl.
+Recenzentům se předávají zjištění, která jsou stále otevřená, takže hlásí jen
+to, co přinesou nové commity.
 
 Nakonec vstoupí osy a verdikt umějí jen **zpřísnit**: osa s bránou, která
 selže, vynutí Block a zjištění ji nepřehlasují. Osa s bránou, která
@@ -181,15 +192,27 @@ jedna kontrola neodeslala dvakrát. Když stiskneš **Zveřejnit na GitHub**:
 - Odešle se jedna revize na GitHub. Zjištění už vyřešená nebo zamítnutá se
   přeskočí. Tlačítko zveřejní každé zbývající otevřené zjištění
   (`selection: all_open`). Nástroj MCP `publish_review_to_github` má pořád
-  výchozí jen zjištění potvrzená kolegou (`consensus`).
-- Zjištění ukotvená na soubor a řádek se stanou vloženými komentáři. Všechno
-  ostatní splyne do těla shrnutí a každé nese patičku
-  "— Control Center AI review", aby byl zdroj jednoznačný.
-- Kotvy se při zveřejnění znovu ověří proti _aktuálnímu_ diffu PR.
-  Komentář u kódu, který už byl přepsaný, důvěru podkope nejvíc. Když GitHub
-  vloženou kotvu stejně odmítne, celá revize se pošle znovu a každé zjištění
-  se složí do těla, takže se nic potichu nezahodí.
-- Verdikt **Block** se odešle jako `REQUEST_CHANGES`, **Hold** a **Ship** jako `COMMENT`. Publikovaná revize nikdy neschvaluje: schválit je věc tvoje, osobně, na stránce PR.
+  výchozí jen zjištění potvrzená kolegou (`consensus`). Zjištění, které už bylo
+  zveřejněno, se znovu nezveřejní, ani když někdo jeho vlákno označil jako
+  vyřešené.
+- Každé zjištění, které má řádek v diffu pull requestu, se stane vloženým
+  komentářem na tomto řádku, včetně drobností (nitpicks). Tělo revize nese jen
+  to, co tyto komentáře nemohou: verdikt, počty a úplně ta zjištění, která
+  nemají řádek v diffu. Zjištění, které opakuje dříve zamítnuté, zůstane
+  sbalené v těle a znovu se nepřipne ke kódu.
+- Kotvy se při zveřejnění znovu ověří proti _aktuálnímu_ diffu PR. Komentář u
+  kódu, který už byl přepsán, důvěru podkope nejvíc, jaký může revizor zanechat.
+  Zjištění, jehož řádky zasahují za změněný blok, se ukotví k části uvnitř něj.
+  Když GitHub vloženou kotvu stejně odmítne, zkusí se znovu každý vícřádkový
+  komentář na jeho posledním řádku, a teprve když to selže, se celá revize
+  pošle znovu se všemi zjištěními složenými do těla, takže se nic potichu
+  nezahodí. Zjištění v souboru, který se po commitu, jehož revize četla, změnil,
+  se uvede v těle bez řádku, protože jeho číslo řádku patří staršímu kódu.
+- Všechny verdikty se odešlou jako `COMMENT`. Publikovaná revize nikdy
+  neschvaluje ani nežádá změny: revize se žádostí o změny blokuje sloučení, dokud
+  ji člověk s právem zápisu nezamítne, což bot udělat nemůže, takže pozdější
+  čistá revize by nemohla vlastní blokování zrušit. Schválit je věc tvoje,
+  osobně, na stránce PR.
 - Revizi píše AI, proto ji zveřejňuje bot, ať jsi stiskl **Zveřejnit na GitHub**, nebo ji zveřejnil agent: brána vydání je tvoje, názor ne. Bot jedná jen v tom, co smí na repozitáři dělat osoba, která tlačítko stiskla, a označuje ji předponou `**Control Center** (for @login):`; zveřejnění, za kterým nestojí žádné stisknutí tlačítka, je omezeno odpovědnou osobou. Zmínky @ v nálezech jsou neúčinné, takže příspěvek nikoho neupozorní. Na sdílené aplikaci Control Center Connect revizi jako bot odešle samotný Connect: odpovědná osoba potřebuje na repozitáři právo push a je vždy uvedena v předponě. Agent, který volá nástroj MCP, smí zveřejnit jen revizi svého vlastního pracovního prostoru.
 
 Zveřejnění deklaruje třídu akce `prPublish`, takže ho úzké místo guardrailů

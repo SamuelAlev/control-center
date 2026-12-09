@@ -30,7 +30,7 @@ class RpcProviderPolicyRepository implements ProviderPolicyRepository {
 
   List<WorkspaceProviderPolicy> _parse(Map<String, dynamic> data) =>
       ((data['policies'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map(
             (p) =>
                 _fromDto(ProviderPolicyDto.fromJson(p.cast<String, dynamic>())),

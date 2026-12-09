@@ -1,6 +1,6 @@
 ---
 title: Use spaces
-description: Create spaces, set a conversation's mode, manage participants and autonomy and open conversations and threads.
+description: Create spaces, set a conversation's mode, manage participants and autonomy, open conversations and threads and organize spaces in folders.
 ---
 
 This guide shows you how to use spaces. A **space** is the messaging surface in
@@ -144,6 +144,59 @@ space shows the unread dot while any of its conversations is unread; archived
 conversations never count. When conversations are listed under the space, the
 dot sits on the conversation that has unseen work rather than on the parent
 row.
+
+## Organize spaces in folders
+
+Folders group spaces in the sidebar by whatever fits your work: a project, a
+feature, a repository, a branch. Right-click an empty part of the list and pick
+**New folder**, or drag one space onto another. A space is in one folder at a
+time, and that is the same for everyone who can see the folder.
+
+Right-click a folder (or use the control that appears on hover) to:
+
+- **Pin folder** to keep it at the top of your list.
+- **Rename folder** or **Customize…** to give it an icon, an emoji or a
+  one- or two-letter monogram, and a color.
+- **Share…** to open it to people or to the whole workspace.
+- **Move up** / **Move down** to reorder it.
+- **Delete folder**. Its spaces stay, unfiled, unless you tick the box that
+  deletes them too.
+
+### Share a folder
+
+A new folder is private to you. Sharing it gives a person, or every workspace
+member, a role on the folder, and the role carries down to the spaces filed in
+it:
+
+| Folder role | In the folder | In its spaces |
+|---|---|---|
+| Viewer | Sees it | Reads them |
+| Editor | Renames, customizes, files and unfiles spaces | Reads and posts |
+| Owner | Also shares and deletes it | Reads and posts |
+
+Filing a private space in a shared folder therefore opens it to the folder's
+people, so it needs the right to share that space. Taking it out, or deleting
+the folder, closes it to them again. A folder never opens code: a space with
+repositories still needs each reader's own
+[repository access](/manual/concepts/authorization/#spaces-follow-their-repositories).
+
+### Sort the sidebar
+
+The sort button above the list orders spaces, inside each folder and below
+them, by **Last user message**, **Created at** or **Manual**. Moving a space
+up or down switches to **Manual**, starting from the order on screen. The
+sort, your pinned folders and your folder order are yours alone and follow you
+between devices; teammates keep their own.
+
+### Let an agent organize it
+
+Ask an agent in any conversation, for example "group my spaces by repository
+and pin the release folder". It uses `list_space_folders` and
+`organize_space_folders` to create, restyle and delete folders, file spaces
+and set your sort and order, and the sidebar updates as it works. An agent
+acts with your rights on folders and with two limits of its own: it never
+shares a folder, and it cannot make a move that would change who can read a
+space. Those stay with you.
 
 ## Agent-to-agent spaces
 

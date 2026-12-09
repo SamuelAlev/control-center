@@ -15,8 +15,10 @@ export 'src/binding_store.dart'
         BindingStoreUnavailable,
         CachedBindingStore,
         FileBindingStore,
+        Sighting,
         SlackTeamBinding,
-        maxRetiredInstalls;
+        maxRetiredInstalls,
+        maxSightings;
 export 'src/connect_log.dart'
     show
         ConnectFailure,
@@ -26,6 +28,8 @@ export 'src/connect_log.dart'
         ConnectRequestScope,
         connectLogFields,
         githubHashedToken,
+        securityEventPrefix,
+        securitySignalFields,
         truncateIp;
 export 'src/connect_service.dart'
     show ConnectServerHandle, ConnectService, serveConnect;
@@ -39,6 +43,7 @@ export 'src/credential_seal.dart'
         sealDigest;
 export 'src/firestore_binding_store.dart' show FirestoreBindingStore;
 export 'src/gcp_auth.dart' show GcpMetadataTokenSource, GcpTokenSource;
+export 'src/log_push.dart' show LogPushFormat, LogPushSink, LogPushTarget;
 export 'src/pages.dart'
     show
         consentScopeFor,
@@ -59,6 +64,8 @@ export 'src/seal_cipher.dart'
         newSealKeyEntry,
         parseSealKeyring;
 export 'src/secrets.dart' show DualSecret, SecretSource, secretRefreshInterval;
+export 'src/security_watch.dart'
+    show SecurityRule, SecurityWatch, SignInSightings, securityRules;
 export 'src/sentry_reporter.dart' show SentryDsn, SentryReporter;
 export 'src/service_config.dart';
 export 'src/state_store.dart'

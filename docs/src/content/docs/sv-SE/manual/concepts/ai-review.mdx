@@ -2,7 +2,7 @@
 title: AI-granskning
 description: Hur en pull request blir granskad – granskningsytor, granskningsnoder och kollegakonsensus, kohorter och axlar, utfallet Ship/Hold/Block, och varför publiceringen är ett steg du själv tar.
 slug: sv-SE/handbok/koncept/ai-granskning
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Hur en granskning ser ut
@@ -48,7 +48,7 @@ under **Inställningar → Arbetsyta → Allmänt**, på kortet **Arbetsytepolic
 | ---------- | -------------------------------------------- | --------------------------------------------- |
 | `light`    | Endast ingenjör                              | Bara det som är väsentligt                    |
 | `balanced` | Ingenjör, QA, arkitekt (standard)            | Den ordinarie genomgången                     |
-| `thorough` | Alla fem, inklusive säkerhet och prestanda   | Inget nedgraderas                             |
+| `thorough` | Alla fem, inklusive säkerhet och prestanda | Endast det granskaren själv tvivlar på nedgraderas |
 
 Nivån vrider två rattar samtidigt: vilka granskare som skickas ut, vilket
 framtvingas av pipelinemallens `runWhen`-tillståndsgrindar i stället för av
@@ -82,12 +82,12 @@ Varje nod innehåller:
 | Ankare         | Filsökväg, radens början och slut                                           |
 | Åtgärdsförslag | Föreslagna ersättningsrader, en valfri diff, en valfri fix-prompt           |
 | Konfidens      | En poäng i [0, 1]                                                           |
-| Resonemang     | Analysen, skriven före fyndet                                               |
+| Motivering     | Analysen, skriven före fyndet                                               |
 
 Två detaljer är avsiktliga. Ett GitHub-förslag med ett klick erbjuds bara när
 granskaren har angett exakta ersättningsrader – att härleda dem ur en unified
 diff går fel i tysthet, och en ettklicks-commit av en felaktig härledning är
-värre än ingen knapp alls. Och schemat för `add_review_node` visar `reasoning`
+värre än ingen knapp alls. Och schemat för `add_review_node` visar `rationale`
 före fyndet, så en modell som fyller i objektet i schemats ordning skriver
 analysen först. Fältet är valfritt: att utelämna det avvisar inte noden. En nod
 med felaktig payload försvinner i stället för att förorena granskningen.
@@ -95,11 +95,15 @@ med felaktig payload försvinner i stället för att förorena granskningen.
 ## Kollegakonsensus
 
 En nod rör sig genom `open` → `consensus-ready` → `resolved` eller `dismissed`.
-Mellansteger är modellens kärna: **ett fynd godkänns bara när en kollegagranskare
-bekräftar det, och en agent kan aldrig bekräfta sitt eget fynd.** MCP-verktyget
-`publish_review_to_github` och RPC-standardvärdet publicerar fortfarande bara
-kollegabekräftade fynd. Knappen **Publicera till GitHub** på fliken Granskning
-skickar i stället samtliga återstående öppna fynd.
+Mellansteger är modellens kärna: **ett fynd godkänns bara när en
+kollegagranskare bekräftar det, och en agent kan aldrig bekräfta sitt eget
+fynd.** När granskarna är klara kontrollerar huvudagenten, som inte själv
+rapporterar några fynd, varje öppet fynd mot koden: den bekräftar de som
+stämmer, avvisar de som inte stämmer och markerar som åtgärdade de som en senare
+commit redan har åtgärdat. MCP-verktyget `publish_review_to_github` publicerar
+bara kollegabekräftade fynd om inte annat anges. Knappen **Publicera till
+GitHub** på fliken Granskning och automatisk publicering skickar i stället
+samtliga återstående öppna fynd.
 
 Regeln framtvingas på tre oberoende ställen – bekräftelseverktyget, finaliseraren
 och publiceraren – så den överlever en buggig anropare i vilket som helst av dem.
@@ -112,8 +116,12 @@ isär, eller att en kallar det en `bug` medan den andra kallar det en
 `suggestion` – lyfts oenigheten fram ovanför fyndlistan. Det är där granskarnas
 åsikter går isär och en människas omdöme är värt som mest.
 
-Att avvisa ett fynd skriver också ett mjukt undertryckningsfaktum till
+När en person avvisar ett fynd skrivs också ett mjukt undertryckningsfaktum till
 minnesdomänen, med låg konfidens – en avvisning är en preferens, inte en regel.
+En agents avvisning korrigerar bara den aktuella granskningen, så granskarna
+lär sig aldrig av sina egna falsklarm. Ett 👎 på en publicerad kommentar räknas
+bara som en avvisning när det kommer från en workspace-medlem som kan skriva, och
+en undertryckning tystar aldrig ett kritiskt eller allvarligt fynd.
 
 ## Kohorter: vad granskningen grupperas kring
 
@@ -145,7 +153,10 @@ Ett axelutfall är `pass`, `warn`, `fail`, `partial` eller `unavailable` – och
 bara `pass` eller `warn` passerar en grind. Åtskillnaden mellan `fail`, `partial`
 och `unavailable` är bärande: en grindad axel som inte kunde slutföras eller inte
 kunde köras alls håller kvar det samlade utfallet i stället för att passera det.
-**Frånvaro av bevis blir aldrig en grön grind.**
+**Frånvaro av bevis blir aldrig en grön grind.** Detsamma gäller för en
+specialistkörning som startade men inte slutfördes: för den granskningen
+registreras dess axel som `partial` och grindad, så att en säkerhetskörning som
+kraschade håller kvar utfallet i stället för att framstå som ren.
 
 Vissa axlar är rådgivande med avsikt. Testgapsaxeln som härleds ur kohorter kan
 inte se beroendeinjektions- eller fabrikstäckning – ett oindexerat repo med en
@@ -173,7 +184,8 @@ granskare riktas mot en och samma diff med avsiktligt överlappande uppdrag, så
 att samma defekt når finaliseraren tre gånger är systemet som fungerar; att
 publicera den tre gånger är systemet som läcker sin egen arkitektur in i läsarens
 inkorg. Vid en ny granskning får fynden fingeravtryck och diffas mot föregående
-runda, så det är deltat som lyfts fram.
+runda, så det är deltat som lyfts fram. Granskarna får de fynd som fortfarande är
+övppna, så att de bara lämnar in det som de nya commitsen introducerar.
 
 Slutligen vävs axlarna in, och de kan bara göra utfallet **mer** allvarligt: en
 grindad axel som fallerar tvingar fram Block – den kan inte överröstas av fynd –
@@ -188,15 +200,29 @@ användaren så att en granskning aldrig kan publiceras dubbelt. När du trycker
 - En GitHub-granskning skickas in. Fynd som redan är åtgärdade eller avvisade
   hoppas över. Knappen publicerar varje återstående öppet fynd
   (`selection: all_open`). MCP-verktyget `publish_review_to_github` använder
-  fortfarande som standard bara kollegabekräftade fynd (`consensus`).
-- Fynd som är ankrade till en fil och rad blir inline-kommentarer; allt annat
-  vävs in i sammanfattningstexten, och var och en bär en "— Control Center AI review"-fotnot så att källan är entydig.
-- Ankarna verifieras på nytt mot PR:ens _aktuella_ diff vid
-  publiceringstillfället. En kommentar på kod som redan har skrivits om är det
-  mest förtroenderaserande en granskare kan lämna efter sig; om GitHub ändå
-  avvisar ett inline-ankare skickas hela granskningen om med varje fynd invävt i
-  texten så att inget tyst tappas bort.
-- Ett **Block**-utfall skickas in som `REQUEST_CHANGES`; **Hold** och **Ship** som `COMMENT`. En publicerad granskning godkänner aldrig: att godkänna är ditt att göra, som dig själv, på PR-sidan.
+  fortfarande som standard bara kollegabekräftade fynd (`consensus`). Ett fynd
+  som redan har publicerats publiceras inte igen, inte ens efter att någon har
+  markerat dess tråd som åtgärdad.
+- Varje fynd som har en rad i PR:ens diff blir en inline-kommentar på den
+  raden, inklusive nitpicks. Granskningstexten innehåller bara det som
+  kommentarerna inte kan visa: omdömet, antalet fynd per allvarlighetsgrad
+  och i fullständig form de fynd som saknar rad i diffen. Ett fynd som
+  upprepar ett du tidigare avfärdat förblir hopfällt i texten i stället för
+  att återigen fästas vid koden.
+- Ankarna verifieras på nytt mot PR:ens _aktuella_ diff vid publiceringen.
+  En kommentar på kod som redan har skrivits om är det mest
+  förtroenderaserande en granskare kan lämna efter sig. Ett fynd vars rader
+  går längre än det ändrade blocket ankras till den del som ligger inom det.
+  Om GitHub ändå avvisar ett ankare skickas varje kommentar över flera rader
+  om med bara sin sista rad, och först om det också misslyckas skickas hela
+  granskningen om med varje fynd invävt i texten, så att inget tyst tappas
+  bort. Ett fynd i en fil som ändrats efter den commit granskningen läste visas
+  i texten utan rad: dess radnummer hör till äldre kod.
+- Varje utfall skickas in som `COMMENT`. En publicerad granskning godkänner
+  aldrig och begär aldrig ändringar: en granskning med status Begär ändringar
+  blockerar sammanfogningen tills någon med skrivbehörighet avvisar den, vilket
+  boten inte kan göra, så en senare ren granskning skulle inte kunna ta tillbaka
+  sitt eget block. Att godkänna är ditt att göra, som dig själv, på PR-sidan.
 - Granskningen är AI:ns, så det är boten som publicerar den, oavsett om du tryckte på **Publicera till GitHub** eller om en agent publicerade den: releasegrinden är din, åsikten är det inte. Boten agerar inom vad personen som tryckte på knappen kan göra på repositoryt och nämner hen med prefixet `**Control Center** (for @login):`; en publicering som ingen tryckte på begränsas av den ansvariga personen. @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickar Connect själv granskningen som boten: den ansvariga personen behöver push-åtkomst till repositoryt och nämns alltid i prefixet. En agent som anropar MCP-verktyget kan bara publicera ytans egen granskning.
 
 Publicering deklarerar åtgärdsklassen `prPublish`, så räckesflaskhalsen grindar

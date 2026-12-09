@@ -549,7 +549,9 @@ List<String> _predicateIssues(Map<String, dynamic> node) {
       final of = node['of'];
       final children = of is Map
           ? [of]
-          : (of is List ? of.whereType<Map>().toList() : const <Map>[]);
+          : (of is List
+                ? of.whereType<Map<Object?, Object?>>().toList()
+                : const <Map<Object?, Object?>>[]);
       if (children.isEmpty) {
         return ['has an empty "$type" condition group.'];
       }

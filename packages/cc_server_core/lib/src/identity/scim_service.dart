@@ -192,8 +192,12 @@ class ScimService {
     final displayName =
         _displayNameOf(body) ??
         Username.fromFreeText(email ?? '', fallback: 'member').value;
-    final externalId = body['externalId'] as String?;
-    final active = body['active'] as bool? ?? true;
+    final externalId = switch (body['externalId']) {
+      null => null,
+      final String id => id,
+      _ => throw const FormatException('externalId must be a string'),
+    };
+    final active = _scimBool(body['active']) ?? true;
 
     var matched = externalId == null
         ? null
@@ -261,7 +265,7 @@ class ScimService {
     if (user == null || !_isScimVisible(user)) {
       return _error(404, 'User not found');
     }
-    final active = body['active'] as bool? ?? true;
+    final active = _scimBool(body['active']) ?? true;
     final pushed = _userNameOf(body);
     // SCIM vouches for an address it pushes (taking it from accounts that
     // merely typed it, never from one holding it vouched); one it leaves out
@@ -311,7 +315,7 @@ class ScimService {
         final value = op['value'];
         if (op['op']?.toString().toLowerCase() == 'replace' &&
             (path == 'active' || value is Map && value.containsKey('active'))) {
-          active = value is Map ? value['active'] == true : value == true;
+          active = _scimBool(value is Map ? value['active'] : value) ?? false;
           handled = true;
         }
       }
@@ -453,6 +457,17 @@ class ScimService {
     }
     return decoded;
   }
+
+  /// A SCIM boolean: JSON `true`/`false`, or the `"True"`/`"False"` strings
+  /// Microsoft Entra ID sends. Null when absent; any other value is a 400
+  /// (a [FormatException]), never read as false.
+  static bool? _scimBool(Object? raw) => switch (raw) {
+    null => null,
+    final bool value => value,
+    final String value when value.toLowerCase() == 'true' => true,
+    final String value when value.toLowerCase() == 'false' => false,
+    _ => throw const FormatException('active must be a boolean'),
+  };
 
   String? _userNameOf(Map<String, dynamic> body) {
     final raw = body['userName'];

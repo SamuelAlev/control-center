@@ -2,7 +2,7 @@
 title: Revisione IA
 description: Come una pull request diventa revisionata — spazi di revisione, nodi di revisione e consenso tra pari, coorti e assi, il verdetto Ship/Hold/Block e perché la pubblicazione resta un passaggio che fai tu.
 slug: it-IT/manuale/concetti/revisione-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## La forma di una revisione
@@ -47,7 +47,7 @@ Quanto è profonda una revisione è una policy dello spazio di lavoro con tre li
 | ----------- | --------------------------------------------- | ---------------------------------------------- |
 | `light`     | Solo l'ingegnere                              | Solo ciò che conta davvero                     |
 | `balanced`  | Ingegnere, QA, architetto (predefinito)       | La passata ordinaria                           |
-| `thorough`  | Tutti e cinque, inclusi sicurezza e prestazioni | Nulla viene declassato                       |
+| `thorough`  | Tutti e cinque, inclusi sicurezza e prestazioni | Viene declassato solo ciò di cui il revisore stesso dubita |
 
 Il livello muove due manopole contemporaneamente: quali revisori vengono distribuiti, imposto dai
 gate di stato `runWhen` del modello di pipeline anziché dalla formulazione del prompt — la
@@ -78,12 +78,12 @@ Ogni nodo porta con sé:
 | Ancoraggio           | Percorso del file, riga iniziale e finale                                    |
 | Correzione suggerita | Righe di sostituzione suggerite, un diff opzionale, un prompt di correzione opzionale |
 | Confidenza           | Un punteggio in [0, 1]                                                       |
-| Ragionamento         | L'analisi, scritta prima del rilievo                                         |
+| Motivazione          | L'analisi, scritta prima del rilievo                                         |
 
 Due dettagli sono deliberati. Un suggerimento GitHub con un solo clic viene offerto solo quando il
 revisore ha fornito righe di sostituzione esatte: ricavarle da un diff unificato sbaglia in
 silenzio, e un commit con un clic di un'inferenza sbagliata è peggio di nessun pulsante. Inoltre lo
-schema di `add_review_node` presenta `reasoning` prima del rilievo, così un modello che compila
+schema di `add_review_node` presenta `rationale` prima del rilievo, così un modello che compila
 l'oggetto nell'ordine dello schema scrive prima l'analisi. Il campo è facoltativo: ometterlo non fa
 rifiutare il nodo. Un nodo il cui payload è malformato scompare anziché inquinare la revisione.
 
@@ -91,10 +91,12 @@ rifiutare il nodo. Un nodo il cui payload è malformato scompare anziché inquin
 
 Un nodo passa attraverso `open` → `consensus-ready` → `resolved` o `dismissed`. Il passaggio
 intermedio è il cuore del modello: **un rilievo viene promosso solo quando un revisore pari lo
-conferma, e un agente non può mai confermare un proprio rilievo.** Lo strumento MCP
-`publish_review_to_github` e l'impostazione predefinita RPC pubblicano ancora solo i rilievi
-confermati dai pari. Il pulsante **Pubblica su GitHub** della scheda Revisione invia invece ogni
-rilievo ancora aperto.
+conferma, e un agente non può mai confermare un proprio rilievo.** Terminata la revisione, l'agente
+lead, che non segnala rilievi propri, verifica ogni rilievo aperto rispetto al codice: conferma quelli
+che reggono, scarta quelli che non reggono e segna come risolti quelli che un commit successivo ha già
+corretto. Lo strumento MCP `publish_review_to_github` pubblica solo i rilievi confermati dai pari, salvo
+diversa indicazione del chiamante. Il pulsante **Pubblica su GitHub** della scheda Revisione, come la
+pubblicazione automatica, invia invece tutti i rilievi aperti rimasti.
 
 La regola è applicata in tre punti indipendenti — lo strumento di conferma, il finalizzatore e il
 componente di pubblicazione — così sopravvive a un chiamante difettoso in uno qualsiasi di essi.
@@ -106,8 +108,12 @@ livelli, oppure uno che lo chiama `bug` e l'altro che lo chiama `suggestion` —
 evidenziato sopra l'elenco dei rilievi. È lì che le opinioni dei revisori divergono e che il
 giudizio di una persona vale di più.
 
-Scartare un rilievo scrive anche un fatto di soppressione soft nel dominio della memoria, a bassa
-confidenza: uno scarto è una preferenza, non una regola.
+Quando una persona scarta un rilievo, viene scritto anche un fatto di soppressione soft
+nel dominio della memoria, a bassa confidenza: uno scarto è una preferenza, non una
+regola. Lo scarto di un agente corregge soltanto la revisione in corso, così i revisori
+non imparano mai dal proprio rumore. Un 👎 su un commento pubblicato conta come scarto
+solo se proviene da un membro del workspace che può scrivere, e una soppressione non
+mette mai a tacere un rilievo critico o importante.
 
 ## Coorti: ciò attorno a cui si raggruppa la revisione
 
@@ -137,7 +143,10 @@ tipi.
 Il verdetto di un asse è `pass`, `warn`, `fail`, `partial` o `unavailable` — e solo `pass` o `warn`
 supera un gate. La distinzione tra `fail`, `partial` e `unavailable` è portante: un asse con gate che
 non ha potuto completarsi o non ha potuto essere eseguito affatto trattiene il verdetto complessivo
-anziché farlo passare. **L'assenza di prove non si converte mai in un gate verde.**
+anziché farlo passare. **L'assenza di prove non si converte mai in un gate verde.** Lo stesso vale per
+una passata specialistica avviata ma non terminata: per quella revisione il suo asse viene registrato
+come `partial` e con gate, così una passata sulla sicurezza andata in crash trattiene il verdetto
+anziché apparire come una revisione pulita.
 
 Alcuni assi sono consultivi di proposito. L'asse dei gap di test derivato dalle coorti non può
 vedere la copertura di dependency injection o delle factory: un repo non indicizzato con una suite
@@ -157,13 +166,14 @@ Il finalizzatore calcola il verdetto sui rilievi con stato `open` o `consensus-r
 Il verdetto porta con sé una confidenza aggregata derivata dalla dispersione delle confidenze che vi
 contribuiscono: l'accordo la alza, la divergenza la abbassa.
 
-Il consolidamento dell'agente lead (CEO) è una passata editoriale, non un secondo elenco: una
-seconda copia scritta a mano dei rilievi è esattamente ciò che diverge da quella reale. I rilievi
-duplicati vengono declassati anziché ripetuti: diversi revisori sono puntati sullo stesso diff con
-ambiti deliberatamente sovrapposti, quindi lo stesso difetto che raggiunge tre volte il finalizzatore
-è il sistema che funziona; pubblicarlo tre volte è il sistema che lascia filtrare la propria
-architettura nella posta in arrivo del lettore. A una nuova revisione, i rilievi vengono improntati e
-messi in diff rispetto al giro precedente, così a emergere è il delta.
+La consolidazione dell'agente lead (CEO) è una passata editoriale, non un nuovo elenco: una seconda
+copia dei rilievi scritta a mano è esattamente ciò che diverge da quella reale. I rilievi duplicati
+vengono declassati anziché ripetuti: diversi revisori sono puntati sullo stesso diff con ambiti
+deliberatamente sovrapposti, quindi lo stesso difetto che raggiunge tre volte il finalizzatore è il
+sistema che funziona; pubblicarlo tre volte è il sistema che fa trapelare la propria architettura nella
+posta in arrivo del lettore. A una nuova revisione, i rilievi vengono improntati e messi a confronto con
+il giro precedente, così a emergere è il delta. Ai revisori vengono passati i rilievi ancora aperti,
+quindi segnalano solo ciò che introducono i nuovi commit.
 
 Infine subentrano gli assi, e possono solo rendere il verdetto **più** severo: un asse con gate in
 stato di errore forza Block — non può essere messo in minoranza dai rilievi — e un asse con gate che
@@ -178,15 +188,26 @@ GitHub**:
 - Viene inviata una sola revisione GitHub. I rilievi già risolti o scartati vengono saltati. Il
   pulsante pubblica ogni rilievo ancora aperto (`selection: all_open`). Lo strumento MCP
   `publish_review_to_github` usa ancora come impostazione predefinita solo i rilievi confermati dai
-  pari (`consensus`).
-- I rilievi ancorati a un file e a una riga diventano commenti inline; tutto il resto si ripiega nel
-  corpo del riepilogo, ciascuno con un piè di pagina “— Control Center AI review” perché la fonte
-  sia inequivocabile.
+  pari (`consensus`). Un rilievo già pubblicato non viene pubblicato di nuovo, anche dopo che qualcuno
+  ha risolto il suo thread.
+- Ogni rilievo che ha una riga nel diff della pull request diventa un commento
+  inline su quella riga, incluse le osservazioni minori. Il corpo della revisione
+  riporta solo ciò che quei commenti non possono contenere: il verdetto, i
+  conteggi e, per esteso, i rilievi che non hanno una riga nel diff. Un rilievo
+  che ripete uno già scartato resta ripiegato nel corpo invece di essere di nuovo
+  ancorato al codice.
 - Gli ancoraggi vengono riverificati rispetto al diff _attuale_ della PR al momento della
-  pubblicazione. Un commento su codice già riscritto è la cosa che distrugge di più la fiducia che
-  un revisore possa lasciare; se GitHub rifiuta comunque un ancoraggio inline, l'intera revisione
-  viene inviata di nuovo con ogni rilievo ripiegato nel corpo, così nulla viene perso in silenzio.
-- Un verdetto **Block** viene inviato come `REQUEST_CHANGES`; **Hold** e **Ship** come `COMMENT`. Una revisione pubblicata non approva mai: approvarla spetta a te, a tuo nome, dalla pagina della PR.
+  pubblicazione. Un commento su codice già riscritto è la cosa che distrugge di più la fiducia che un
+  revisore possa lasciare. Un rilievo le cui righe superano il blocco modificato viene ancorato alla
+  parte che sta al suo interno. Se GitHub rifiuta comunque un ancoraggio, ogni commento su più righe
+  viene ritentato sull'ultima riga; solo se anche questo fallisce l'intera revisione viene inviata di
+  nuovo con ogni rilievo ripiegato nel corpo, così nulla viene perso in silenzio. Un rilievo su un file
+  modificato dopo il commit letto dalla revisione viene elencato nel corpo senza riga: il suo numero di
+  riga appartiene a codice più vecchio.
+- Ogni verdetto viene inviato come `COMMENT`. Una revisione pubblicata non approva mai e non chiede
+  mai modifiche: una revisione che richiede modifiche blocca il merge finché qualcuno con accesso in
+  scrittura non la scarti, cosa che il bot non può fare, quindi una successiva revisione pulita non
+  potrebbe rimuovere da sola il proprio blocco. Approvare spetta a te, a tuo nome, dalla pagina della PR.
 - La revisione è dell'IA, quindi la pubblica il bot, sia che tu abbia premuto **Pubblica su GitHub** sia che l'abbia pubblicata un agente: la decisione di pubblicare è tua, il parere no. Il bot agisce entro ciò che può fare la persona che ha premuto il pulsante sul repository e la nomina con il prefisso `**Control Center** (for @login):`; una pubblicazione che nessuno ha premuto è limitata a ciò che può fare la persona responsabile. Le @-menzioni nei rilievi vengono rese inerti, così il post non notifica nessuno. Sull'app condivisa Control Center Connect è Connect stesso a inviare la revisione come bot: la persona responsabile deve avere l'accesso in push al repository ed è sempre nominata nel prefisso. Un agente che chiama lo strumento MCP può pubblicare solo la revisione del proprio spazio.
 
 La pubblicazione dichiara la classe di azione `prPublish`, quindi il punto di strozzatura dei

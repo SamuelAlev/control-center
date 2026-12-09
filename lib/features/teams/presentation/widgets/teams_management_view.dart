@@ -300,15 +300,15 @@ class _TeamRosterTile extends StatelessWidget {
               : states.contains(WidgetState.hovered)
               ? tokens.hover
               : null,
-          border: Border(
-            left: BorderSide(
+          border: BorderDirectional(
+            start: BorderSide(
               color: selected ? tokens.fgBrandPrimary : const Color(0x00000000),
               width: 2,
             ),
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 12, 8),
           child: Row(
             children: [
               const CcAvatar(size: 28, icon: AppIcons.users),

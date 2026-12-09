@@ -52,7 +52,7 @@ class RpcPipelineTemplateRepository implements PipelineTemplateRepository {
             (throw FormatException('Unknown step kind "${s['kind']}"')),
         bodyKey: s['bodyKey'] as String,
         triggers: ((s['triggers'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((t) => _triggerFromJson(t.cast<String, dynamic>()))
             .toList(),
         waitForStepIds:

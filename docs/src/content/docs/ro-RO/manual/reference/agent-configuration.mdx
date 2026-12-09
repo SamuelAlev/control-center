@@ -2,7 +2,7 @@
 title: Configurarea agenților
 description: Fiecare câmp al entității de agent și enumerările pe care le folosește.
 slug: ro-RO/manual/referinta/configurarea-agentilor
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Această referință listează fiecare câmp al entității de agent, plus enumerările și flag-urile pe care le folosește. Pentru un parcurs pas cu pas de creare sau editare a unui agent în aplicație, vezi [Creează și configurează un agent](/ro-RO/manual/ghiduri-practice/creeaza-agent/).
@@ -32,7 +32,6 @@ Această referință listează fiecare câmp al entității de agent, plus enume
 | `visibility`            | `AgentVisibility`      | Nu          | Implicit `workspace`                                                                                                                                                                                 |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Nu          | Starea de guvernanță (implicit `active`). Scrisă de oprirea dură a bugetului și afișată în organigramă și în lista de prezență. Trimiterea acceptă în continuare muncă de la un agent `paused`       |
 | `budgetPolicyId`        | `String?`              | Nu          | Id-ul politicii de buget partajate; când este null, se aplică direct `monthlyBudgetMicros`                                                                                                            |
-| `runtimeProfileId`      | `String?`              | Nu          | Id-ul profilului de runtime personalizat                                                                                                                                                             |
 | `createdAt`             | `DateTime`             | Da          | Marca temporală a creării                                                                                                                                                                            |
 
 `name` și `title` trebuie să fie ambele ne-goale (verificat în constructor). Valoarea

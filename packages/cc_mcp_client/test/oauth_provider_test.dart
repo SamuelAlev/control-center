@@ -13,6 +13,8 @@ void main() {
   late Map<String, Object?> metadataExtra;
   late Map<String, Object?> registrationAnswer;
   late int registrationStatus;
+  late Map<String, Object?>? tokenAnswer;
+  late Object? authorizationServers;
   late InMemoryOAuthTokenStore store;
 
   McpOAuthProvider provider() =>
@@ -27,6 +29,8 @@ void main() {
     metadataExtra = {};
     registrationAnswer = {'client_id': 'client-1'};
     registrationStatus = 200;
+    tokenAnswer = null;
+    authorizationServers = ['$base/tenant'];
     store = InMemoryOAuthTokenStore();
     server.listen((request) async {
       final res = request.response;
@@ -36,9 +40,7 @@ void main() {
       hits.add(request.uri.path);
       switch (request.uri.path) {
         case '/.well-known/oauth-protected-resource/mcp':
-          json({
-            'authorization_servers': ['$base/tenant'],
-          });
+          json({'authorization_servers': authorizationServers});
         case '/.well-known/oauth-authorization-server/tenant':
           json({
             'issuer': '$base/tenant',
@@ -60,11 +62,14 @@ void main() {
             form: Uri.splitQueryString(await utf8.decoder.bind(request).join()),
             authorization: request.headers.value('authorization'),
           ));
-          json({
-            'access_token': 'at-${tokenCalls.length}',
-            'refresh_token': 'rt',
-            'expires_in': 0,
-          });
+          json(
+            tokenAnswer ??
+                {
+                  'access_token': 'at-${tokenCalls.length}',
+                  'refresh_token': 'rt',
+                  'expires_in': 0,
+                },
+          );
         default:
           res.statusCode = HttpStatus.notFound;
       }
@@ -191,5 +196,61 @@ void main() {
         ),
       ),
     );
+  });
+
+  group('a server answering with the wrong types', () {
+    const redirect = 'https://cc.example.com/oauth/mcp/callback';
+
+    test('mistyped metadata lists read as empty', () async {
+      metadataExtra = {
+        'scopes_supported': 'mcp:connect',
+        'token_endpoint_auth_methods_supported': 'none',
+      };
+      final pending = await provider().begin(
+        redirectUri: redirect,
+        state: 'st',
+      );
+      expect(pending.authorizationUrl.queryParameters['scope'], isNull);
+    });
+
+    test('an authorization server that is not a URL is ignored', () async {
+      authorizationServers = ['http://[not a url'];
+      await expectLater(
+        provider().begin(redirectUri: redirect, state: 'st'),
+        throwsA(isA<OAuthException>()),
+      );
+    });
+
+    test('a mistyped client_id refuses the sign-in', () async {
+      registrationAnswer = {'client_id': 7};
+      await expectLater(
+        provider().begin(redirectUri: redirect, state: 'st'),
+        throwsA(isA<OAuthException>()),
+      );
+    });
+
+    test('a mistyped access_token refuses the exchange', () async {
+      final p = provider();
+      final pending = await p.begin(redirectUri: redirect, state: 'st');
+      tokenAnswer = {'access_token': 5};
+      await expectLater(
+        p.complete(pending, 'code-1'),
+        throwsA(isA<OAuthException>()),
+      );
+    });
+
+    test('mistyped optional token fields read as absent', () async {
+      final p = provider();
+      final pending = await p.begin(redirectUri: redirect, state: 'st');
+      tokenAnswer = {
+        'access_token': 'at',
+        'refresh_token': 3,
+        'expires_in': 'soon',
+        'token_type': false,
+        'scope': ['a'],
+      };
+      await p.complete(pending, 'code-1');
+      expect(await provider().authHeaders(), {'Authorization': 'Bearer at'});
+    });
   });
 }

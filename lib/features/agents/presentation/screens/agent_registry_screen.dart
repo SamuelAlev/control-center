@@ -561,7 +561,7 @@ class _AgentDetailPaneState extends ConsumerState<_AgentDetailPane> {
         children: [
           if (widget.onClose != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.md,
                 AppSpacing.md,
                 AppSpacing.lg,

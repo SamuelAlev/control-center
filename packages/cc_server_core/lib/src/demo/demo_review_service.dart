@@ -519,7 +519,7 @@ class DemoReviewService {
     int prNumber,
   ) async {
     final raw = await _databases
-        .of(workspaceId)
+        .cacheOf(workspaceId)
         .cacheDao
         .read(
           workspaceId,
@@ -538,7 +538,7 @@ class DemoReviewService {
       return null;
     }
     final raw = await _databases
-        .of(session.workspaceId)
+        .cacheOf(session.workspaceId)
         .cacheDao
         .read(
           session.workspaceId,

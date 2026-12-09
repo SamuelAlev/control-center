@@ -2,7 +2,7 @@
 title: Utiliser la revue assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les remarques et le verdict, puis publiez la revue sur GitHub.
 slug: fr-FR/manuel/guides/revue-par-ia
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Ce guide vous montre comment faire relire une pull request par des agents
@@ -25,8 +25,9 @@ Control Center démarre le pipeline `pr_review` fourni d’origine et ouvre l’
 2. Déploie les relecteurs selon le niveau de revue de l’espace de travail —
    trois par défaut (les agents **qa**, **architect** et **engineer** fournis
    d’origine, en parallèle). Aucune détection de langage ni de domaine n’a lieu
-3. Charge l’agent chef de file (le CEO) de consolider leurs remarques en un
-   parcours
+3. Charge l’agent chef de file (le CEO) de vérifier chaque remarque par rapport
+   au code — la confirmer, la rejeter ou la marquer comme corrigée — puis de
+   consolider ce qui reste en un parcours
 4. Finalise : trie les remarques en catégories de consensus et calcule le
    verdict. Quand l’association atteint `awaiting approval`, **Publier sur
    GitHub** apparaît dans l’onglet Revue
@@ -120,7 +121,14 @@ ne publie rien sur GitHub.
 1. Dans l’onglet **Revue**, attendez que **Publier sur GitHub** apparaisse
 2. Appuyez sur **Publier sur GitHub**
 
-Control Center envoie **une seule** revue GitHub. Les remarques déjà résolues ou rejetées sont ignorées. Le bouton inclut toutes les remarques encore ouvertes. (L’outil MCP `publish_review_to_github` se limite par défaut aux remarques confirmées par un pair.) Celles qui portent une ancre de fichier et de ligne deviennent des commentaires en ligne ; tout le reste est replié dans le corps du résumé, chacune avec une signature « — Control Center AI review » pour que la source soit sans ambiguïté. Un verdict **Block** est soumis comme `REQUEST_CHANGES` ; **Hold** et **Ship** comme `COMMENT`. Une notification affiche alors **Publié**.
+Control Center envoie **une seule** revue GitHub. Les remarques déjà résolues ou
+rejetées sont ignorées. Le bouton inclut toutes les remarques encore ouvertes.
+(L’outil MCP `publish_review_to_github` se limite par défaut aux remarques
+confirmées par un pair.) Celles qui portent une ancre de fichier et de ligne
+deviennent des commentaires en ligne ; tout le reste est replié dans le corps du
+résumé, chacune avec une signature « — Control Center AI review » pour que la
+source soit sans ambiguïté. Chaque verdict est soumis comme `COMMENT` : la revue
+n’approuve jamais et ne demande jamais de modifications. Une notification affiche alors **Publié**.
 
 La revue est celle de l’IA : elle est publiée par le bot Control Center, et non par vous, et elle n’approuve jamais la pull request. Pour approuver la pull request, faites-le vous-même depuis la page de la PR. Le bot n’agit que dans les limites de ce que vous pouvez faire sur le dépôt et vous nomme avec le préfixe `**Control Center** (for @login):` ; les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la revue est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
 

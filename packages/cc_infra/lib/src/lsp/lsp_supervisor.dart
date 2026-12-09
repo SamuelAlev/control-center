@@ -48,20 +48,24 @@ class LspSupervisor {
   final Map<ToolProcessLauncher, Map<String, _Entry>> _clients = {};
   final Map<ToolProcessLauncher, Map<String, Future<LspClient?>>> _starting =
       {};
-  final Map<String, List<LspServerConfig>> _detected = {};
+  /// Detected servers by the launcher that asked, then root. Dropped with the
+  /// launcher's run, so a long-lived host does not keep every root any run
+  /// ever touched.
+  final Map<ToolProcessLauncher, Map<String, List<LspServerConfig>>>
+  _detected = {};
   Timer? _sweepTimer;
   bool _disposed = false;
 
   /// The servers detected for [root], computed once and cached.
   ///
   /// Detection touches the filesystem (root markers, binary lookup) and the
-  /// answer cannot change within a run, so it is cached per root rather than
-  /// recomputed on every tool call. A project-local binary counts only when
-  /// [launcher] is confined.
+  /// answer cannot change within a run, so it is cached per run and root
+  /// rather than recomputed on every tool call. A project-local binary counts
+  /// only when [launcher] is confined.
   List<LspServerConfig> serversFor(
     String root,
     ToolProcessLauncher launcher,
-  ) => _detected.putIfAbsent(_keyOf('${launcher.confined}', root), () {
+  ) => _detected.putIfAbsent(launcher, () => {}).putIfAbsent(root, () {
     final servers = detectLspServers(
       projectRoot: root,
       projectLocalBins: launcher.confined,
@@ -214,7 +218,9 @@ class LspSupervisor {
 
   /// Restarts every server under [root] (the `reload` action).
   Future<void> reload(String root) async {
-    _detected.removeWhere((key, _) => key.endsWith('\x00$root'));
+    for (final roots in _detected.values) {
+      roots.remove(root);
+    }
     for (final clients in _clients.values) {
       final keys = clients.keys.where((k) => k.endsWith('\x00$root')).toList();
       for (final key in keys) {
@@ -227,6 +233,7 @@ class LspSupervisor {
   /// Called when the run that owns [launcher] ends, before its sandbox session
   /// is released: a later run starts its own.
   Future<void> closeStartedBy(ToolProcessLauncher launcher) async {
+    _detected.remove(launcher);
     final clients = _clients.remove(launcher);
     final starting = _starting.remove(launcher);
     for (final pending in [...?starting?.values]) {

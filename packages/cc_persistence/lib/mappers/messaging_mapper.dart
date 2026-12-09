@@ -1,11 +1,9 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
-import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_step.dart';
@@ -166,17 +164,4 @@ class MessagingMapper {
     row.data,
     listed: (hasTranscript: row.hasTranscript, segmentCount: row.segmentCount),
   );
-
-  /// Converts a row and its vector into an [EmbeddedMessage].
-  EmbeddedMessage embeddedMessageToDomain(
-    ({ConversationMessagesTableData data, Uint8List embedding}) row,
-  ) => EmbeddedMessage(
-    message: messageToDomain(row.data),
-    embedding: row.embedding,
-  );
-
-  /// Converts rows and their vectors into [EmbeddedMessage]s.
-  List<EmbeddedMessage> embeddedMessagesToDomain(
-    List<({ConversationMessagesTableData data, Uint8List embedding})> rows,
-  ) => rows.map(embeddedMessageToDomain).toList(growable: false);
 }

@@ -68,6 +68,14 @@ class CreatePlaybookTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'orchestration_id': ArgShape.string,
+      'params': ArgShape.list,
+      'description': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');
@@ -104,7 +112,7 @@ class CreatePlaybookTool extends McpTool {
     final List<PlaybookParam> params;
     try {
       params = (arguments['params'] as List? ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => PlaybookParam.fromJson(m.cast<String, dynamic>()))
           .toList();
     } on Object catch (e) {
@@ -219,6 +227,12 @@ class RunPlaybookTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'playbook_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');

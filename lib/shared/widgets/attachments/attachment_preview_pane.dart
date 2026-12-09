@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data' show BytesBuilder;
 
 import 'package:cc_markdown/cc_markdown.dart' show CcSelectionRegion;
 import 'package:cc_syntax/syntax_languages.dart';
@@ -140,6 +141,9 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
   /// first. On web there is no scratch directory, and the pane says so.
   Future<void> _resolve() async {
     final attachment = widget.attachment;
+    // A swap to another attachment starts its own resolve; this one must not
+    // land its source on the attachment now shown when it finishes later.
+    bool stale() => !mounted || widget.attachment.id != attachment.id;
     final bytes = attachment.bytes;
     final path = attachment.path;
     final url = attachment.remoteUrl;
@@ -157,7 +161,7 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
           // a file nor a URL behind them have to be staged.
           final resolved =
               path ?? (url == null ? await _stage(attachment) : null);
-          if (!mounted) {
+          if (stale()) {
             return;
           }
           setState(() => _source = _PreviewSource(path: resolved, url: url));
@@ -168,7 +172,7 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
               (path != null
                   ? await readLocalBytes(path, maxBytes: kMaxTextPreviewBytes)
                   : (url == null ? null : await _fetch(url)));
-          if (!mounted) {
+          if (stale()) {
             return;
           }
           if (data != null && data.length > kMaxTextPreviewBytes) {
@@ -189,7 +193,7 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
       }
     } on Object catch (e, st) {
       AppLog.d('attachment-preview', 'resolving ${attachment.label}: $e\n$st');
-      if (mounted) {
+      if (!stale()) {
         setState(() => _error = e);
       }
     }
@@ -216,19 +220,36 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
   ///
   /// Only the text renderers need this: an image, a player and a webview all
   /// take the URL directly, so nothing else pulls the bytes into the client.
+  ///
+  /// Streamed and capped: the attachment can be any size someone uploaded,
+  /// and buffering a whole log only to discard it past [kMaxTextPreviewBytes]
+  /// put all of it in the client's heap first. Past the cap this returns
+  /// `kMaxTextPreviewBytes + 1` bytes, which the caller reads as too large.
   Future<List<int>?> _fetch(String url) async {
+    final client = http.Client();
     try {
-      final response = await http
-          .get(Uri.parse(url))
+      final response = await client
+          .send(http.Request('GET', Uri.parse(url)))
           .timeout(const Duration(seconds: 20));
       if (response.statusCode != 200) {
         AppLog.d('attachment-preview', 'fetch failed: ${response.statusCode}');
         return null;
       }
-      return response.bodyBytes;
+      final body = BytesBuilder(copy: false);
+      await for (final chunk in response.stream.timeout(
+        const Duration(seconds: 20),
+      )) {
+        body.add(chunk);
+        if (body.length > kMaxTextPreviewBytes) {
+          break;
+        }
+      }
+      return body.takeBytes();
     } on Object catch (e) {
       AppLog.d('attachment-preview', 'fetch failed: $e');
       return null;
+    } finally {
+      client.close();
     }
   }
 
@@ -261,6 +282,10 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
       case AttachmentMediaKind.video:
       case AttachmentMediaKind.audio:
         return _MediaPreview(
+          // Keyed: the player is opened once, in initState, so a swap to
+          // another attachment must replace it rather than keep playing the
+          // first one.
+          key: ValueKey(widget.attachment.id),
           source: source,
           tokens: tokens,
           attachment: widget.attachment,
@@ -268,6 +293,8 @@ class _AttachmentPreviewBodyState extends State<AttachmentPreviewBody> {
         );
       case AttachmentMediaKind.pdf:
         return _PdfPreview(
+          // Keyed for the same reason: the webview only loads its initial URL.
+          key: ValueKey(widget.attachment.id),
           source: source,
           tokens: tokens,
           attachment: widget.attachment,
@@ -430,6 +457,7 @@ class _ImagePreview extends StatelessWidget {
 /// Video and audio, over the platform player.
 class _MediaPreview extends StatefulWidget {
   const _MediaPreview({
+    super.key,
     required this.source,
     required this.tokens,
     required this.attachment,
@@ -536,6 +564,7 @@ class _MediaPreviewState extends State<_MediaPreview> {
 /// PDF, rendered by the platform webview or the browser's document viewer.
 class _PdfPreview extends StatelessWidget {
   const _PdfPreview({
+    super.key,
     required this.source,
     required this.tokens,
     required this.attachment,

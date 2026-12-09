@@ -28,6 +28,11 @@ class CachesTable extends Table {
   /// Serialized payload (JSON string, raw text, …).
   TextColumn get payload => text()();
 
+  /// Stamp of the write that produced this row, different for every write
+  /// (`CacheDao.put`). A watch reads it in place of the payload to tell
+  /// whether its row changed.
+  IntColumn get revision => integer()();
+
   /// When the entry was last refreshed.
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 

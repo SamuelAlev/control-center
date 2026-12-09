@@ -2,7 +2,7 @@
 title: Kjør en Connect-server
 description: Kjør din egen Control Center Connect fra Docker-imaget cc-connect, eller monter den i cc_server, slik at serverne dine logger inn folk via leverandørapper du registrerer.
 slug: nb-NO/handbok/slik-gjor-du/kjor-connect-server
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect kjører leverandørpålogginger (GitHub, Google Calendar,
@@ -214,7 +214,7 @@ rotasjon.
 | `CONNECT_REDIS_URL`                                       |                            | Hemmelighet. `redis://` eller `rediss://`. Redis 6.2 eller nyere med `maxmemory-policy noeviction`, begge sjekkes ved oppstart                                                                  |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | CA-pakke for `rediss://`                                                                                   |
 | `CONNECT_BINDINGS`                                        | `file`                     | Hvor bindinger til Slack-team ligger: `file` eller `firestore`                                             |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` i imaget)  | Inneholder `bindings.json`. Låst av én Connect: en andre Connect på samme katalog starter ikke                                                                                 |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` i imaget)  | Inneholder `bindings.json` og `sightings.txt`. Låst av én Connect: en andre Connect på samme katalog starter ikke |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | databasen `(default)`      | For `CONNECT_BINDINGS=firestore`. Connect starter ikke når Firestore ikke svarer                                                                           |
 
 ### Konfigurasjon, logger og grenser
@@ -225,8 +225,11 @@ rotasjon.
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Nøkler den signerte konfigurasjonen må verifiseres mot                                              |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoken til konfigurasjonen en selvhostet Connect genererer                                          |
 | `CONNECT_LOG_HMAC_KEY`                  | tilfeldig per prosess | Hemmelighet. Sett den for å holde merkene som står for installasjons-ID-er, stabile på tvers av omstarter og instanser |
-| `CONNECT_SENTRY_DSN`                    |                    | Hemmelighet. En https-Sentry-DSN som feillinjer rapporteres til: feiltypen, stakkrammer, rute og forespørsels-id, aldri en melding, kropp eller header |
+| `CONNECT_SENTRY_DSN`                    |                    | Hemmelighet. En https-Sentry-DSN som feillinjer og sikkerhetssignaler rapporteres til: feiltypen, stakkrammer, rute og forespørsels-id, aldri en melding, kropp eller header |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Sentry-miljøet                                                                                      |
+| `CONNECT_LOG_PUSH_URL` | | En `https`-adresse som hver logglinje også sendes til, i batcher. Vanlig `http` bare på loopback eller på en `.internal`-vert |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Hemmelighet. `Authorization`-headeren som sendes med hver batch, for eksempel `Basic …` eller `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` sender én matrise per batch, `ndjson` én linje per logglinje |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Rapporteres av `/v1/version`                                                                        |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Forespørsler per installasjon                                                                       |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Forespørsler per adresse (en IPv6-adresse teller per /64)                                                                            |
@@ -253,7 +256,7 @@ Et kall som går over en grense, får svaret `rate_limited`. Servere prøver igj
 ## Kjør mer enn én instans
 
 Én instans med `CONNECT_STATE=memory` er nok for de fleste organisasjoner. Flere
-instanser bak én adresse trenger `CONNECT_STATE=redis` og `CONNECT_BINDINGS=firestore`, slik at en pålogging som startet på én instans, kan fullføres på en annen, og alle instanser ser de samme Slack-bindingene og pensjonerte installasjons-ID-ene. En delt `CONNECT_DATA_DIR` fungerer ikke: den første Connect låser den. Forespørselsgrensene per installasjon, per adresse og per instans er per instans; grensene for pålogginger, GitHub-tokener, bot-tokener, GIF-søk per adresse, pensjoneringer og Slack-team deles gjennom tilstandslageret.
+instanser bak én adresse trenger `CONNECT_STATE=redis` og `CONNECT_BINDINGS=firestore`, slik at en pålogging som startet på én instans, kan fullføres på en annen, og alle instanser ser de samme Slack-bindingene, pensjonerte installasjons-ID-ene og førstegangspålogginger. En delt `CONNECT_DATA_DIR` fungerer ikke: den første Connect låser den. Forespørselsgrensene per installasjon, per adresse og per instans er per instans; grensene for pålogginger, GitHub-tokener, bot-tokener, GIF-søk per adresse, pensjoneringer og Slack-team deles gjennom tilstandslageret.
 
 ## Roter en leverandørhemmelighet
 
@@ -285,6 +288,20 @@ ser «Connect har blokkert installasjons-ID-en til denne serveren. Kontakt den s
 Connect-pålogging på den stopper.
 
 En server pensjonerer også sin egen gamle installasjons-ID når eieren bytter nøkkel. Den beviser at ID-en er dens egen med ett seglet legitimasjon som denne Connect laget for den, så bare en server som har logget noen inn, kan pensjonere en ID. Connect beholder pensjonerte ID-er for godt, så den gamle nøkkelen og hvert segl laget for den slutter å virke, og Slack-arbeidsområdene bundet til den gamle ID-en frigjøres. Tokener som allerede er utstedt, utløper av seg selv: innen 8 timer for en persons, og 1 time for en bots. Connect holder høyst 100 000 pensjonerte ID-er; over det avvises en bytte av nøkkel, og loggen sier det på feilnivå.
+
+## Bli varslet om angrep
+
+Én avvist forespørsel betyr lite, så Connect teller avvisninger etter type. Når én type gjentas, skriver den en `security.refusals`-linje på feilnivå. En blokkert eller pensjonert server som likevel kaller, teller med én gang, og det samme gjelder en pålogging som er avbrutt for godt etter for mange feile bekreftelseskoder. Ugyldige signaturer, gjenavspilte forespørsler og oppbrukte grenser teller først når mange kommer på kort tid.
+
+Connect ser også på hver fullført pålogging:
+
+- `security.install_first_seen`, en advarsel: en server logget noen inn for første gang
+- `security.account_new_install`, en feil: en konto som allerede har logget inn på én server, har logget inn på en annen. Slik ser det ut når noen er lurt til å godkjenne en fremmed server, og også når en person har to servere
+
+For å skille nye fra kjente holder Connect hasher av installasjons-ID-er og konto-ID-er i `sightings.txt`, aldri ID-ene selv.
+
+1. Sett `CONNECT_SENTRY_DSN` og legg til en varselregel i Sentry for nye problemer. Sentry får vite hva som skjedde og hvor ofte, aldri serveren, adressen eller kontoen
+2. Sett `CONNECT_LOG_PUSH_URL` for å beholde hver logglinje i en egen loggtjeneste, slik at du senere kan slå opp hvem det var. Hold den tjenesten utenfor kontoen som er vert for Connect
 
 ## Feilsøking
 

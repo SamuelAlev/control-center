@@ -417,7 +417,13 @@ extension _ClaudeCliMethods on DispatchSession {
               ToolCallEvent(
                 toolName: tu.name,
                 toolCallId: tu.id,
-                inputs: tu.input as Map<String, dynamic>?,
+                // A call cut off mid-input arrives as the raw text the parser
+                // could not decode: it has no structured inputs.
+                inputs: switch (tu.input) {
+                  final Map<Object?, Object?> input =>
+                    input.cast<String, dynamic>(),
+                  _ => null,
+                },
               ),
             );
           },

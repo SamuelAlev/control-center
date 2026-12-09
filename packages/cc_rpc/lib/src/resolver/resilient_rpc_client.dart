@@ -653,6 +653,14 @@ class ResilientRpcClient implements RemoteRpcClient {
   }
 
   @override
+  Future<void> flushSends() async {
+    // A call issued just before reaches the live client a microtask later
+    // ([call] awaits it first); let every such call queue its frame.
+    await Future<void>.delayed(Duration.zero);
+    await _inner?.flushSends();
+  }
+
+  @override
   Future<void> close() async {
     if (_closed) {
       return;
@@ -744,6 +752,7 @@ const _safeSubscriptions = <String>{
   'pipeline_template.watchForWorkspace',
   'pipeline_trigger.watchForWorkspace',
   'messaging.watchSpaces',
+  'messaging.watchSpaceFolders',
   'messaging.watchMessages',
   'messaging.watchSpaceMessages',
   'messaging.watchMessagesWindow',

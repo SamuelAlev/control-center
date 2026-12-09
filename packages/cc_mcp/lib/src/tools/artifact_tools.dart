@@ -4,6 +4,7 @@ import 'package:cc_domain/cc_domain.dart' show ConcurrencyConflictException;
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
+import 'package:cc_domain/features/governance/domain/services/artifact_announcement.dart';
 import 'package:cc_domain/features/governance/domain/services/artifact_document_codec.dart';
 import 'package:cc_domain/features/governance/domain/services/artifact_plain_text.dart';
 import 'package:cc_domain/features/governance/domain/services/work_product_service.dart';
@@ -186,9 +187,10 @@ class PublishArtifactTool extends McpTool {
           workspaceId: workspaceId,
           spaceId: context.spaceId!,
           conversationId: conversationId,
-          content:
-              'Published an artifact: ${product.title} '
-              '(${_blocksLabel(blocks.length)})',
+          content: artifactAnnouncement(
+            product.title,
+            _blocksLabel(blocks.length),
+          ),
           senderId: agentId,
           senderType: 'agent',
           messageType: 'artifact',

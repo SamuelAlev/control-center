@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace_member.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
@@ -7,7 +8,10 @@ import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
+import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart'
+    show ErrorSegment, TextSegment, TranscriptSegment, encodeTranscript;
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
@@ -347,7 +351,11 @@ InboundGitHubPrComment _reviewComment(
   isReviewComment: true,
 );
 
-Message _turnMessage(String id, String content) => Message(
+Message _turnMessage(
+  String id,
+  String content, {
+  List<TranscriptSegment>? transcript,
+}) => Message(
   id: id,
   spaceId: _spaceId,
   conversationId: 'main',
@@ -356,6 +364,44 @@ Message _turnMessage(String id, String content) => Message(
   content: content,
   messageType: MessageType.agentTurn,
   createdAt: DateTime(2026, 8, 26),
+  metadata: transcript == null
+      ? null
+      : {'segments': encodeTranscript(transcript)},
+);
+
+/// What a provider's usage limit leaves as the turn's failure.
+const _limitNotice = "You've hit your usage limit · resets 3pm";
+
+/// A turn's transcript: the [answer] it wrote, then the [failure] that
+/// ended it. The final write stores the answer as the message, or the
+/// failure when there is no answer.
+List<TranscriptSegment> _transcript({String answer = '', String? failure}) => [
+  if (answer.isNotEmpty)
+    TextSegment(text: answer, startedAt: DateTime(2026, 8, 26)),
+  if (failure != null)
+    ErrorSegment(message: failure, startedAt: DateTime(2026, 8, 26)),
+];
+
+/// The settlement of [runId]: published after its terminal row (and so its
+/// final answer) is written.
+AgentRunSettled _settled(
+  String runId, {
+  RunStatus status = RunStatus.completed,
+  RunEndReason endReason = RunEndReason.completed,
+}) => AgentRunSettled(
+  agentId: 'agent-ceo',
+  workspaceId: _workspaceId,
+  spaceId: _spaceId,
+  conversationId: _spaceId,
+  runId: runId,
+  status: status,
+  endReason: endReason,
+  costMicros: 0,
+  limitResetsAt: null,
+  wakeIds: const [],
+  requestedByUserId: 'u1',
+  wakeReason: null,
+  occurredAt: DateTime(2026, 8, 26),
 );
 
 WorkspaceMember _member(String id, String userId, WorkspaceRole role) =>
@@ -514,15 +560,7 @@ void main() {
 
   Future<void> completeRun(String content) async {
     messagingRepository.messagesById['run-1'] = _turnMessage('run-1', content);
-    eventBus.publish(
-      AgentRunCompleted(
-        agentId: 'agent-ceo',
-        workspaceId: _workspaceId,
-        conversationId: _spaceId,
-        runId: 'run-1',
-        occurredAt: DateTime(2026, 8, 26),
-      ),
-    );
+    eventBus.publish(_settled('run-1'));
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
   }
@@ -1114,19 +1152,231 @@ void main() {
         'other-run',
         'unrelated',
       );
-      eventBus.publish(
-        AgentRunCompleted(
-          agentId: 'agent-9',
-          workspaceId: _workspaceId,
-          conversationId: _spaceId,
-          runId: 'other-run',
-          occurredAt: DateTime(2026, 8, 26),
-        ),
-      );
+      eventBus.publish(_settled('other-run'));
       await Future<void>.delayed(Duration.zero);
 
       expect(gateway.conversationComments, isEmpty);
       expect(gateway.reviewReplies, isEmpty);
+    });
+
+    // The run's process ends (AgentRunCompleted) before its final answer and
+    // terminal row are written; only the settlement follows both.
+    Future<void> endRun(
+      String flushed,
+      String last, {
+      RunStatus status = RunStatus.completed,
+      RunEndReason endReason = RunEndReason.completed,
+      List<TranscriptSegment>? transcript,
+    }) async {
+      messagingRepository.messagesById['run-1'] = _turnMessage(
+        'run-1',
+        flushed,
+      );
+      eventBus.publish(
+        AgentRunCompleted(
+          agentId: 'agent-ceo',
+          workspaceId: _workspaceId,
+          conversationId: _spaceId,
+          runId: 'run-1',
+          occurredAt: DateTime(2026, 8, 26),
+        ),
+      );
+      for (var i = 0; i < 4; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      messagingRepository.messagesById['run-1'] = _turnMessage(
+        'run-1',
+        last,
+        transcript: transcript,
+      );
+      eventBus.publish(_settled('run-1', status: status, endReason: endReason));
+      for (var i = 0; i < 4; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    test('the reply is the final answer, not an earlier flush', () async {
+      await inbound(_issueComment(47, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+
+      await endRun('It adds', 'It adds the polling lane.');
+
+      expect(gateway.conversationComments.length, before + 1);
+      expect(
+        gateway.conversationComments.last.body,
+        '**Control Center** (for @octocat): It adds the polling lane.',
+      );
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a failed run posts nothing, not even its failure', () async {
+      await inbound(_issueComment(48, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+
+      await endRun(
+        '',
+        'claude exited with code 1',
+        status: RunStatus.error,
+        endReason: RunEndReason.error,
+        transcript: _transcript(failure: 'claude exited with code 1'),
+      );
+
+      expect(gateway.conversationComments.length, before);
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a server-stopped run posts no fragment and no warning', () async {
+      await inbound(_issueComment(49, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+      warnings.clear();
+
+      await endRun(
+        'It adds',
+        'It adds',
+        status: RunStatus.error,
+        endReason: RunEndReason.serverStopped,
+        transcript: _transcript(answer: 'It adds'),
+      );
+
+      expect(gateway.conversationComments.length, before);
+      expect(warnings, isEmpty);
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a stopped run posts what it answered so far', () async {
+      await inbound(_issueComment(50, '@usectrl what does this PR do?'));
+
+      await endRun(
+        'It adds',
+        'It adds',
+        status: RunStatus.error,
+        endReason: RunEndReason.stoppedByUser,
+        transcript: _transcript(answer: 'It adds', failure: 'Stopped by user'),
+      );
+
+      expect(
+        gateway.conversationComments.last.body,
+        '**Control Center** (for @octocat): It adds',
+      );
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a stop before any answer posts nothing, not its notice', () async {
+      await inbound(_issueComment(51, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+
+      await endRun(
+        '',
+        'Stopped by user',
+        status: RunStatus.error,
+        endReason: RunEndReason.stoppedByUser,
+        transcript: _transcript(failure: 'Stopped by user'),
+      );
+
+      expect(gateway.conversationComments.length, before);
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a usage-limit end posts what it answered so far', () async {
+      await inbound(_issueComment(52, '@usectrl what does this PR do?'));
+
+      await endRun(
+        'It adds',
+        'It adds',
+        status: RunStatus.error,
+        endReason: RunEndReason.usageLimit,
+        transcript: _transcript(answer: 'It adds', failure: _limitNotice),
+      );
+
+      expect(
+        gateway.conversationComments.last.body,
+        '**Control Center** (for @octocat): It adds',
+      );
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a usage limit before any answer posts nothing', () async {
+      await inbound(_issueComment(53, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+
+      await endRun(
+        '',
+        _limitNotice,
+        status: RunStatus.error,
+        endReason: RunEndReason.usageLimit,
+        transcript: _transcript(failure: _limitNotice),
+      );
+
+      expect(gateway.conversationComments.length, before);
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a budget end posts what it answered so far', () async {
+      await inbound(_issueComment(54, '@usectrl what does this PR do?'));
+
+      await endRun(
+        'It adds',
+        'It adds',
+        status: RunStatus.error,
+        endReason: RunEndReason.budget,
+        transcript: _transcript(answer: 'It adds', failure: 'Budget reached'),
+      );
+
+      expect(
+        gateway.conversationComments.last.body,
+        '**Control Center** (for @octocat): It adds',
+      );
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a budget end before any answer posts nothing', () async {
+      await inbound(_issueComment(55, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+
+      await endRun(
+        '',
+        'Budget reached',
+        status: RunStatus.error,
+        endReason: RunEndReason.budget,
+        transcript: _transcript(failure: 'Budget reached'),
+      );
+
+      expect(gateway.conversationComments.length, before);
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a silence end posts what it answered so far', () async {
+      await inbound(_issueComment(56, '@usectrl what does this PR do?'));
+
+      await endRun(
+        'It adds',
+        'It adds',
+        status: RunStatus.error,
+        endReason: RunEndReason.silence,
+        transcript: _transcript(answer: 'It adds', failure: 'No output'),
+      );
+
+      expect(
+        gateway.conversationComments.last.body,
+        '**Control Center** (for @octocat): It adds',
+      );
+      expect(await _readPending(dbs, 'run-1'), isNull);
+    });
+
+    test('a silence end before any answer posts nothing', () async {
+      await inbound(_issueComment(57, '@usectrl what does this PR do?'));
+      final before = gateway.conversationComments.length;
+
+      await endRun(
+        '',
+        'No output',
+        status: RunStatus.error,
+        endReason: RunEndReason.silence,
+        transcript: _transcript(failure: 'No output'),
+      );
+
+      expect(gateway.conversationComments.length, before);
+      expect(await _readPending(dbs, 'run-1'), isNull);
     });
 
     test('a lane change between ask and reply drops the reply', () async {

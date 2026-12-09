@@ -2,7 +2,7 @@
 title: 에이전트 구성
 description: 에이전트 엔터티의 모든 필드와 에이전트가 사용하는 열거형입니다.
 slug: ko-KR/매뉴얼/레퍼런스/에이전트-구성
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 이 레퍼런스는 에이전트 엔터티의 모든 필드와, 에이전트가 사용하는 열거형 및 플래그를 나열합니다. 앱에서 에이전트를 만들거나 편집하는 단계별 안내는 [에이전트 생성 및 구성](/ko-KR/매뉴얼/사용-가이드/에이전트-생성/)을 참고하세요.
@@ -32,7 +32,6 @@ sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
 | `visibility`            | `AgentVisibility`      | 아니요 | 기본값 `workspace`                                                                                                                                                                                 |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | 아니요 | 거버넌스 상태(기본값 `active`)입니다. 예산 강제 중지가 기록하며, 조직도와 프레즌스 로스터에 렌더링됩니다. `paused` 에이전트의 작업도 디스패치는 여전히 받습니다                                       |
 | `budgetPolicyId`        | `String?`              | 아니요 | 공유 예산 정책 id입니다. null이면 `monthlyBudgetMicros`가 직접 적용됩니다                                                                                                                            |
-| `runtimeProfileId`      | `String?`              | 아니요 | 사용자 지정 런타임 프로필 id                                                                                                                                                                       |
 | `createdAt`             | `DateTime`             | 예   | 생성 타임스탬프                                                                                                                                                                                    |
 
 `name`과 `title`은 모두 비어 있으면 안 됩니다(생성자에서 강제). `monthlyBudgetMicros`의

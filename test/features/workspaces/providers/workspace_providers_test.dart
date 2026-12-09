@@ -121,7 +121,7 @@ void main() {
       await _emitWhenSubscribed(host, 'workspace.watchAll', {
         'workspaces': [_wsJson('ws-1', 'First')],
       });
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(container.read(activeWorkspaceIdProvider), 'ws-new');
     });
 
@@ -224,7 +224,7 @@ void main() {
       await _emitWhenSubscribed(host, 'workspace.watchAll', {
         'workspaces': [_wsJson('ws-1', 'Real name')],
       });
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       expect(container.read(activeWorkspaceDisplayProvider)?.name, 'Real name');
     });
 
@@ -252,7 +252,7 @@ void main() {
       await _emitWhenSubscribed(host, 'workspace.watchAll', {
         'workspaces': <Map<String, dynamic>>[],
       });
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(container.read(activeWorkspaceDisplayProvider), isNull);
     });
@@ -282,7 +282,7 @@ void main() {
       await _emitWhenSubscribed(host, 'workspace.watchAll', {
         'workspaces': [_wsJson('ws-1', 'First', logoPath: '/icon.png')],
       });
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(prefs.getString(_scoped(_wsNameKey)), 'First');
       expect(prefs.getBool(_scoped(_wsHasLogoKey)), isTrue);

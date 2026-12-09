@@ -57,7 +57,15 @@ class Pty {
     int columns = 80,
     bool ackRead = false,
   }) {
-    final bindings = _ensureBindings();
+    final PtyBindings bindings;
+    try {
+      bindings = _ensureBindings();
+    } on Object {
+      // The ports opened with this object; an open one keeps the isolate
+      // alive, so a start that never reaches the native must close them.
+      _closePorts();
+      rethrow;
+    }
 
     final effectiveEnv = <String, String>{
       'TERM': 'xterm-256color',
@@ -132,6 +140,7 @@ class Pty {
     }
 
     if (_handle == nullptr) {
+      _closePorts();
       throw StateError('Failed to create PTY: ${_ptyError(bindings)}');
     }
 
@@ -146,6 +155,12 @@ class Pty {
 
   final _stdoutPort = ReceivePort();
   final _exitPort = ReceivePort();
+
+  void _closePorts() {
+    _stdoutPort.close();
+    _exitPort.close();
+  }
+
   final _exitCodeCompleter = Completer<int>();
   late final Pointer<PtyHandle> _handle;
 

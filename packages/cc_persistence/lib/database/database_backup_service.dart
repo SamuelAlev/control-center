@@ -79,6 +79,10 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
   /// restored.
   static const codeIndexFileName = 'code_index.db';
 
+  /// Filename of a workspace's disposable cache, which is cleared on restore
+  /// rather than restored.
+  static const cacheFileName = 'cache.db';
+
   /// A snapshot directory younger than this with no manifest may still be
   /// being written, so pruning leaves it alone.
   static const inProgressGrace = Duration(hours: 1);
@@ -920,16 +924,18 @@ class AppDatabaseBackupService implements DatabaseBackupPort {
     await _workspaces.close(workspaceId);
   }
 
-  /// Deletes the workspace's code index so it is rebuilt against the
-  /// restored rows rather than describing the replaced ones.
+  /// Deletes the workspace's code index and disposable cache so derived files
+  /// are rebuilt/refetched against the restored rows rather than describing the
+  /// replaced ones.
   void _removeCodeIndex(String workspaceId) {
-    final index =
-        '${_workspaces.dirFor(workspaceId)}${Platform.pathSeparator}'
-        '$codeIndexFileName';
-    for (final suffix in const ['', '-wal', '-shm', '-journal']) {
-      final file = File('$index$suffix');
-      if (file.existsSync()) {
-        file.deleteSync();
+    final dir = _workspaces.dirFor(workspaceId);
+    for (final fileName in const [codeIndexFileName, cacheFileName]) {
+      final path = '$dir${Platform.pathSeparator}$fileName';
+      for (final suffix in const ['', '-wal', '-shm', '-journal']) {
+        final file = File('$path$suffix');
+        if (file.existsSync()) {
+          file.deleteSync();
+        }
       }
     }
   }

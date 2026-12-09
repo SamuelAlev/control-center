@@ -5,6 +5,7 @@ import 'package:cc_domain/features/governance/domain/repositories/goal_repositor
 import 'package:cc_domain/features/governance/domain/services/goal_progress_service.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_goal_level.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 Map<String, dynamic> _goalJson(OrgGoal g) => {
   'id': g.id,
@@ -79,6 +80,16 @@ class CreateGoalTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'parent_goal_id': ArgShape.string,
+      'description': ArgShape.string,
+      'owner_agent_id': ArgShape.string,
+      'team_id': ArgShape.string,
+      'target_ticket_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');

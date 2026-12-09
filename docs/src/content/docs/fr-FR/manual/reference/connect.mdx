@@ -2,7 +2,7 @@
 title: Référence de Control Center Connect
 description: Ce que Connect voit et ne voit jamais, les trois modes, le choix propre à un espace de travail, l’identité d’installation, les identifiants scellés, la confiance dans la configuration, et chaque réglage, opération et code d’état.
 slug: fr-FR/manuel/reference/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect exécute les connexions aux fournisseurs pour les serveurs
@@ -52,7 +52,7 @@ déconnecte personne d’un espace de travail qui a fait son propre choix.
 | Les termes de recherche de GIF, lorsqu’il relaie Klipy                                        | Les mots de passe, les clés d’appairage ou les clés des fournisseurs de modèles |
 | Les références d’événements Slack (équipe, canal, identifiant de message) et le texte des commandes slash | Le texte des messages Slack : Connect le supprime à l’arrivée et le serveur lit lui-même le message depuis Slack |
 
-Connect garde les connexions en attente, les nonces et les caches pendant au plus 10 minutes, et les compteurs d’usage horaires pendant au plus deux heures. Un jeton GitHub limité à un dépôt émis pour une personne reste enregistré, scellé à la connexion qui l’a demandé, jusqu’à son expiration (au plus 8 heures), afin que Connect puisse le remettre de nouveau et le révoquer à la déconnexion. Ses seuls enregistrements durables sont les liaisons Slack (à quel serveur chaque équipe Slack est liée) et les identifiants d’installation retirés. Les erreurs portent un code, jamais la réponse du fournisseur. Les journaux n’enregistrent les identifiants d’installation que sous forme de hachages à clé, et un jeton GitHub seulement sous la forme `hashed_token` que présente pour lui le journal d’audit de l’organisation GitHub, afin qu’un propriétaire d’organisation puisse faire correspondre les deux.
+Connect garde les connexions en attente, les nonces et les caches pendant au plus 10 minutes, et les compteurs d’usage horaires pendant au plus deux heures. Un jeton GitHub limité à un dépôt émis pour une personne reste enregistré, scellé à la connexion qui l’a demandé, jusqu’à son expiration (au plus 8 heures), afin que Connect puisse le remettre de nouveau et le révoquer à la déconnexion. Ses seuls enregistrements durables sont les liaisons Slack (à quel serveur chaque équipe Slack est liée), les identifiants d’installation retirés et, sous forme d’empreintes plutôt que d’identifiants, les serveurs et comptes qui se sont connectés. Les erreurs portent un code, jamais la réponse du fournisseur. Les journaux n’enregistrent les identifiants d’installation que sous forme de hachages à clé, et un jeton GitHub seulement sous la forme `hashed_token` que présente pour lui le journal d’audit de l’organisation GitHub, afin qu’un propriétaire d’organisation puisse faire correspondre les deux.
 
 ## Modes
 

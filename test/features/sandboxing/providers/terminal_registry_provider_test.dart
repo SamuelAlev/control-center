@@ -211,4 +211,21 @@ void main() {
       expect(space.killCount, 1);
     },
   );
+
+  test('disposing the container ends every kept shell', () async {
+    final space = _FakeChannel();
+    final client = RemoteRpcClient(space)..start();
+    final container = ProviderContainer(
+      overrides: [rpcClientProvider.overrideWithValue(client)],
+    );
+    final notifier = container.read(terminalRegistryProvider.notifier);
+    await notifier.obtain(sessionFor('s1')).ensureBooted();
+    await notifier.obtain(sessionFor('s2')).ensureBooted();
+    expect(space.killCount, 0);
+
+    container.dispose();
+    await pumpEventQueue();
+
+    expect(space.killCount, 2);
+  });
 }

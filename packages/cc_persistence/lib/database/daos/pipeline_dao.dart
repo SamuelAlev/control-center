@@ -200,8 +200,7 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
     'space_id',
   ];
 
-  /// Most runs a list watch returns (the newest). Older runs are read a
-  /// page at a time with [runsPage].
+  /// Most runs a list watch returns (the newest).
   static const int listLimit = 200;
 
   /// SELECT list for run lists: every column of `pipeline_runs`, except that
@@ -224,37 +223,21 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
   ].join(', ');
 
   /// Run-list statement: the newest [listLimit] rows, optionally of one
-  /// workspace, optionally strictly older than a `(started_at, id)` cursor.
-  String _listSql({required bool byWorkspace, required bool hasCursor}) =>
+  /// workspace.
+  String _listSql({required bool byWorkspace}) =>
       'SELECT $_listColumns FROM pipeline_runs'
-      '${byWorkspace || hasCursor ? ' WHERE ' : ''}'
-      '${byWorkspace ? 'workspace_id = ?' : ''}'
-      '${byWorkspace && hasCursor ? ' AND ' : ''}'
-      '${hasCursor ? '(started_at < ? OR (started_at = ? AND rowid < '
-                '(SELECT rowid FROM pipeline_runs WHERE id = ?)))' : ''}'
+      '${byWorkspace ? ' WHERE workspace_id = ?' : ''}'
       ' ORDER BY started_at DESC, rowid DESC LIMIT ?';
 
-  Selectable<PipelineRunsTableData> _list({
-    String? workspaceId,
-    DateTime? beforeStartedAt,
-    String? beforeId,
-    int limit = listLimit,
-  }) {
-    final hasCursor = beforeStartedAt != null && beforeId != null;
-    return customSelect(
-      _listSql(byWorkspace: workspaceId != null, hasCursor: hasCursor),
-      variables: [
-        if (workspaceId != null) Variable.withString(workspaceId),
-        if (hasCursor) ...[
-          Variable<DateTime>(beforeStartedAt),
-          Variable<DateTime>(beforeStartedAt),
-          Variable.withString(beforeId),
+  Selectable<PipelineRunsTableData> _list({String? workspaceId}) =>
+      customSelect(
+        _listSql(byWorkspace: workspaceId != null),
+        variables: [
+          if (workspaceId != null) Variable.withString(workspaceId),
+          Variable.withInt(listLimit),
         ],
-        Variable.withInt(limit),
-      ],
-      readsFrom: {pipelineRunsTable},
-    ).map((row) => pipelineRunsTable.map(row.data));
-  }
+        readsFrom: {pipelineRunsTable},
+      ).map((row) => pipelineRunsTable.map(row.data));
 
   /// Watches the newest [listLimit] pipeline runs of this workspace file,
   /// most recent first, as list rows (see [_listColumns]).
@@ -269,21 +252,6 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
   /// admit.
   Stream<List<PipelineRunsTableData>> watchForWorkspace(String workspaceId) =>
       _list(workspaceId: workspaceId).watch();
-
-  /// One keyset page of [workspaceId]'s runs as list rows, most recent
-  /// first: at most [limit] runs strictly older than run [beforeId] (which
-  /// started at [beforeStartedAt]), in the order the list watch uses.
-  Future<List<PipelineRunsTableData>> runsPage(
-    String workspaceId, {
-    required DateTime beforeStartedAt,
-    required String beforeId,
-    int limit = listLimit,
-  }) => _list(
-    workspaceId: workspaceId,
-    beforeStartedAt: beforeStartedAt,
-    beforeId: beforeId,
-    limit: limit,
-  ).get();
 
   /// Updates just the state JSON for a run.
   Future<void> updateRunState(String runId, String stateJson) async {
@@ -462,7 +430,7 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
       if (decoded is! List) {
         return [];
       }
-      return [for (final e in decoded.whereType<Map>()) e.cast()];
+      return [for (final e in decoded.whereType<Map<Object?, Object?>>()) e.cast()];
     } on Object {
       return [];
     }

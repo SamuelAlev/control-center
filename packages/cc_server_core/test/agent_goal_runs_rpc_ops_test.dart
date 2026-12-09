@@ -502,7 +502,8 @@ void main() {
               .handler(_watchCtx({'conversation_id': 'c-1'}, userId: userId))
               .first;
           return {
-            for (final g in (snapshot['goals'] as List).cast<Map>())
+            for (final g
+                in (snapshot['goals'] as List).cast<Map<Object?, Object?>>())
               g['id'] as String: g['can_resume'],
           };
         }
@@ -515,7 +516,8 @@ void main() {
         ).handler(_watchCtx(const {}, userId: 'admin-1')).first;
         expect(
           {
-            for (final g in (workspace['goals'] as List).cast<Map>())
+            for (final g
+                in (workspace['goals'] as List).cast<Map<Object?, Object?>>())
               g['id']: g['can_resume'],
           },
           {'g-ada': false, 'g-bot': true},
@@ -685,7 +687,8 @@ void main() {
             repository,
           ).handler(_watchCtx(const {}, userId: userId)).first;
           return {
-            for (final g in (snapshot['goals'] as List).cast<Map>())
+            for (final g
+                in (snapshot['goals'] as List).cast<Map<Object?, Object?>>())
               g['id']: g['can_approve'],
           };
         }

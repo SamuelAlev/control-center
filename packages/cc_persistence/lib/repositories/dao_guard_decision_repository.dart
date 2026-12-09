@@ -144,15 +144,26 @@ class DaoGuardDecisionRepository implements GuardDecisionRepository {
     );
   }
 
-  @override
-  Future<void> truncateWithCheckpoint(
+  /// Drops every row of [workspaceId]'s chain at or below [uptoSeq] and
+  /// writes a checkpoint in the slot the last of them held, carrying that
+  /// row's hash, so the rows that remain still verify ([verifyChain]).
+  ///
+  /// A hash chain cannot lose rows from its middle, so this is the only way
+  /// the audit shrinks: the retention sweep cuts it at its window. It takes
+  /// the [dao] of a file the caller already holds open, so a sweep does not
+  /// claim the workspace's database for itself. Nothing happens when no row
+  /// sits at or below [uptoSeq].
+  static Future<void> truncateThrough(
+    GuardDecisionDao dao,
     String workspaceId, {
     required int uptoSeq,
     required DateTime at,
   }) async {
-    final tail = await _dao(
+    final tail = await dao.recent(
       workspaceId,
-    ).recent(workspaceId, limit: 1, beforeSeq: uptoSeq + 1);
+      limit: 1,
+      beforeSeq: uptoSeq + 1,
+    );
     if (tail.isEmpty) {
       return;
     }
@@ -171,7 +182,7 @@ class DaoGuardDecisionRepository implements GuardDecisionRepository {
       prevHash: terminalHash,
       kind: GuardDecisionKind.checkpoint.wire,
     );
-    await _dao(workspaceId).truncateWithCheckpoint(
+    await dao.truncateWithCheckpoint(
       workspaceId,
       uptoSeq: uptoSeq,
       terminalHash: terminalHash,

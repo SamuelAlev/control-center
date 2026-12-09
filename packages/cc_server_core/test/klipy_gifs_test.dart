@@ -288,7 +288,9 @@ class _FakeConnect {
             ..write(jsonEncode({'error': 'provider_unavailable'}));
           break;
         }
-        final decoded = body.isEmpty ? const {} : jsonDecode(body) as Map;
+        final decoded = body.isEmpty
+            ? const <String, Object?>{}
+            : jsonDecode(body) as Map;
         lastQuery = '${decoded['q'] ?? ''}';
         response.write(
           jsonEncode({

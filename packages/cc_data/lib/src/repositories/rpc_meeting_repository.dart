@@ -1,4 +1,5 @@
 import 'package:cc_data/src/repositories/remote_meeting_repository.dart';
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_action_item.dart';
@@ -30,10 +31,6 @@ class RpcMeetingRepository implements MeetingRepository {
 
   final RemoteMeetingRepository _remote;
 
-  static DateTime _parse(Object? iso) => iso is String
-      ? DateTime.parse(iso)
-      : DateTime.fromMillisecondsSinceEpoch(0);
-
   /// Rebuilds a [Meeting] from its wire map.
   static Meeting _meetingFromWire(Map<String, dynamic> w) => Meeting(
     id: w['id'] as String,
@@ -48,12 +45,12 @@ class RpcMeetingRepository implements MeetingRepository {
     summaryInstructions: w['summary_instructions'] as String?,
     audioPath: w['audio_path'] as String?,
     titleIsCustom: w['title_is_custom'] as bool? ?? false,
-    startedAt: _parse(w['started_at']),
+    startedAt: wireDateOrEpoch(w['started_at']),
     endedAt: w['ended_at'] is String
         ? DateTime.parse(w['ended_at'] as String)
         : null,
-    createdAt: _parse(w['created_at']),
-    updatedAt: _parse(w['updated_at']),
+    createdAt: wireDateOrEpoch(w['created_at']),
+    updatedAt: wireDateOrEpoch(w['updated_at']),
   );
 
   /// Rebuilds a [MeetingSegment] from its wire map.
@@ -68,7 +65,7 @@ class RpcMeetingRepository implements MeetingRepository {
         text: w['text'] as String? ?? '',
         startMs: (w['start_ms'] as num?)?.toInt() ?? 0,
         endMs: (w['end_ms'] as num?)?.toInt() ?? 0,
-        createdAt: _parse(w['created_at']),
+        createdAt: wireDateOrEpoch(w['created_at']),
       );
 
   /// Rebuilds a [MeetingSpeakerLabel] from its wire map.
@@ -84,7 +81,7 @@ class RpcMeetingRepository implements MeetingRepository {
             ?.map((e) => (e as num).toDouble())
             .toList(),
         enrolledProfileName: w['enrolled_profile_name'] as String?,
-        createdAt: _parse(w['created_at']),
+        createdAt: wireDateOrEpoch(w['created_at']),
       );
 
   /// Rebuilds a [MeetingActionItem] from its wire map.
@@ -99,7 +96,7 @@ class RpcMeetingRepository implements MeetingRepository {
         ticketId: w['ticket_id'] as String?,
         sortOrder: (w['sort_order'] as num?)?.toInt() ?? 0,
         isManual: w['is_manual'] as bool? ?? false,
-        createdAt: _parse(w['created_at']),
+        createdAt: wireDateOrEpoch(w['created_at']),
       );
 
   /// Serializes a [MeetingActionItem] to its wire map (the inverse of
@@ -126,7 +123,7 @@ class RpcMeetingRepository implements MeetingRepository {
         content: w['content'] as String? ?? '',
         sortOrder: (w['sort_order'] as num?)?.toInt() ?? 0,
         isManual: w['is_manual'] as bool? ?? false,
-        createdAt: _parse(w['created_at']),
+        createdAt: wireDateOrEpoch(w['created_at']),
       );
 
   /// Serializes a [MeetingDecision] to its wire map, for `meeting.addDecision`.

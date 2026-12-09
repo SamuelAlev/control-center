@@ -171,7 +171,7 @@ class SequenceDiagram extends ReviewDiagram {
             (json['participants'] as List?)?.whereType<String>().toList() ??
             const [],
         messages: (json['messages'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => SequenceMessage.fromJson(m.cast<String, dynamic>()))
             .toList(),
       );
@@ -279,7 +279,7 @@ class ErEntity {
   factory ErEntity.fromJson(Map<String, dynamic> json) => ErEntity(
     name: json['name'] as String? ?? '',
     fields: (json['fields'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => ErField.fromJson(m.cast<String, dynamic>()))
         .toList(),
   );
@@ -382,11 +382,11 @@ class EntityRelationDiagram extends ReviewDiagram {
       EntityRelationDiagram(
         title: json['title'] as String? ?? '',
         entities: (json['entities'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ErEntity.fromJson(m.cast<String, dynamic>()))
             .toList(),
         relations: (json['relations'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ErRelation.fromJson(m.cast<String, dynamic>()))
             .toList(),
       );
@@ -524,7 +524,7 @@ class StateMachineDiagram extends ReviewDiagram {
         states:
             (json['states'] as List?)?.whereType<String>().toList() ?? const [],
         transitions: (json['transitions'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => StateTransition.fromJson(m.cast<String, dynamic>()))
             .toList(),
         initialState: json['initialState'] as String?,

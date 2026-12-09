@@ -124,7 +124,8 @@ class RecentFilesNotifier extends Notifier<List<RecentFile>> {
         for (final e in decoded.entries)
           if (e.key is String && e.value is List)
             e.key as String: [
-              for (final f in (e.value as List).whereType<Map>())
+              for (final f
+                  in (e.value as List).whereType<Map<Object?, Object?>>())
                 if (f['p'] is String && (f['p'] as String).isNotEmpty)
                   (
                     repoId: f['r'] is String ? f['r'] as String : '',

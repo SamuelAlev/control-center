@@ -99,6 +99,9 @@ class _SsoScimCardState extends ConsumerState<SsoScimCard> {
     if (_tokenPresent && !await _confirm(l10n)) {
       return;
     }
+    if (!mounted) {
+      return;
+    }
     setState(() => _busy = true);
     try {
       final result = await ref

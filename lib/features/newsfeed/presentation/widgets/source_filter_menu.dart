@@ -51,7 +51,7 @@ class SourceFilterMenu extends ConsumerWidget {
               CcSelectOption(value: entry.value, label: entry.key),
           ],
           values: effectiveSelected,
-          countLabel: (count) => count == 1
+          countLabel: (count, _) => count == 1
               ? (byId[effectiveSelected.first]?.name ?? l10n.sourceCount(1))
               : l10n.sourceCountPlural(count),
           onChanged: (values) => ref.read(provider.notifier).replaceAll(values),

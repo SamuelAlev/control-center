@@ -4,6 +4,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/providers/governance_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -39,9 +40,7 @@ class _PolicyTemplatesSectionState
   /// The toast is shown HERE rather than inside each action so there is one
   /// `mounted` check on this State after the await, instead of a BuildContext
   /// captured across an async gap in every closure.
-  Future<void> _run(
-    Future<String?> Function(String workspaceId) action,
-  ) async {
+  Future<void> _run(Future<String?> Function(String workspaceId) action) async {
     final workspaceId = ref.read(activeWorkspaceIdProvider);
     if (workspaceId == null || _busy) {
       return;
@@ -77,10 +76,20 @@ class _PolicyTemplatesSectionState
     // that must not be editable from inside the demo), so the controls are
     // inert there rather than failing on press.
     final isDemo = ref.watch(isDemoServerProvider);
-    final isAdmin =
-        !isDemo &&
-        workspaceId != null &&
-        (ref.watch(myWorkspaceRoleProvider(workspaceId))?.isAdmin ?? false);
+    // Null while the identity loads: disabled then, with no reason until the
+    // role is known.
+    final role = workspaceId == null
+        ? null
+        : ref.watch(myWorkspaceRoleProvider(workspaceId));
+    final isAdmin = !isDemo && (role?.isAdmin ?? false);
+    final String? reason;
+    if (isDemo) {
+      reason = l10n.demoUnavailableTitle;
+    } else if (role != null && !role.isAdmin) {
+      reason = l10n.settingsWorkspaceAdminOnly;
+    } else {
+      reason = null;
+    }
 
     return SectionCard(
       label: l10n.policyTemplatesLabel,
@@ -92,6 +101,10 @@ class _PolicyTemplatesSectionState
             style: CcTypography.bodySm.copyWith(color: t.textTertiary),
           ),
           const SizedBox(height: 12),
+          if (reason != null) ...[
+            SettingsReason(reason),
+            const SizedBox(height: 8),
+          ],
           Row(
             children: [
               ConstrainedBox(

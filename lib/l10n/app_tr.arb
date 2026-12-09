@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Etkinlikleri bu çalışma alanına eşitlemek için bir Google hesabı bağlayın. Bu takvimler burada size aittir.",
   "calendarSyncNow": "Şimdi eşitle",
   "calendarNoWorkspace": "Takvimini görmek için bir çalışma alanı seçin",
-  "calendarConnectError": "Google Calendar bağlanamadı",
   "notificationMeetingStartsSoon": "Toplantı yakında başlıyor",
   "notifyMeetingStartsSoon": "Takvim toplantısı başlamak üzereyken",
   "notificationCalendarAuthExpiredTitle": "Takvim bağlantısı kesildi",
@@ -747,7 +746,6 @@
   },
   "summary": "Özet",
   "kbMove": "taşı",
-  "kbTabs": "sekmeler",
   "kbSearch": "ara",
   "kbViewed": "görüldü",
   "kbCollapse": "daralt",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Önceki sayfa",
   "activityNextPage": "Sonraki sayfa",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Filtreyi temizle",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Çalışma alanı ekle…",
   "added": "Eklendi",
   "addingEllipsis": "Ekleniyor…",
-  "advancedLabel": "Gelişmiş",
   "agent": "Ajan",
   "conversationCount": "{count, plural, =1{1 sohbet} other{{count} sohbet}}",
   "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Ses girişi",
   "audioOutput": "Ses çıkışı",
   "authenticationToken": "Kimlik doğrulama token'ı",
-  "authoredByLabel": "Yazan: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Otomatik (önerilen)",
   "available": "Kullanılabilir",
-  "awaitingYourReview": "İncelemenizi bekliyor",
   "back": "Geri",
   "backLabel": "Geri",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Depo eklemeden önce bir çalışma alanı oluşturun veya seçin.",
   "createPullRequest": "Pull request oluştur",
   "createdByMe": "Benim oluşturduklarım",
-  "createdLabel": "Oluşturulma: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Mevcut katılımcılar",
   "customSystemPrompt": "Bu ajan için özel sistem promptu...",
   "daysAgo": "{count, plural, =1{1 gün önce} other{{count} gün önce}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Başarısız",
-  "failedToDispatch": "Gönderilemedi: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Yüklenemedi",
   "failedToLoadAgents": "Ajanlar yüklenemedi: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Nötr",
   "newCommitsPushed": "Yeni commit'ler gönderildi — farkı yeniden yüklemek için tıkla",
-  "newFact": "Yeni olgu",
-  "newPolicy": "Yeni politika",
   "newsfeed": "Haber akışı",
   "newsfeedLabel": "Haber akışı",
   "newsfeedSettingsDescription": "Abone olunan akışları ve okuyucu tercihlerini yönet.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Değişiklik iste",
   "requested": "İstendi",
   "requestedChanges": "İstenen değişiklikler",
-  "requiredRoleLabel": "Gerekli rol: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Gerekli rol (isteğe bağlı)",
   "requirements": "Gereksinimler",
   "reset": "Sıfırla",
@@ -2782,15 +2739,6 @@
   "send": "Gönder",
   "sendFirstMessage": "İlk mesajı gönder",
   "sendMessage": "Mesaj gönder",
-  "sentFindingsToAgent": "{count} bulgu ajana gönderildi.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "{name} için GitHub sahibi ve depo adını ayarlayın. Markdown içeriğindeki #123 gibi PR ve issue referanslarını çözümlemek için kullanılır.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Dil",
   "settingsLanguageDescription": "Uygulama dilini seçin.",
   "showNativeNotifications": "Olaylar için sistem bildirimlerini göster.",
-  "showSuperseded": "Geçersiz kılınanları göster",
   "signedIn": "Oturum açıldı.",
   "signedInAs": "{username} olarak oturum açıldı.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Kaynak bilgileri:",
   "splitDiff": "Bölünmüş (yan yana) diff",
   "startLabel": "Başlat",
   "startOnAppLaunch": "Uygulama açılışında başlat",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Bilet",
   "titleLabel": "Başlık",
   "todayLabel": "Bugün",
-  "toggleTheme": "Temayı değiştir",
   "topic": "Konu",
   "topicHint": "örn. Tech Stack, Design System",
   "totalRuns": "Toplam çalıştırma",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Başladı",
   "pipelineStepFinished": "Bitti",
   "pipelineStepDurationLabel": "Süre",
-  "pipelineStepViewConversation": "Konuşmayı görüntüle",
   "pipelineStepError": "Hata",
   "pipelineStepInput": "Girdi",
   "pipelineStepOutput": "Çıktı",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Başlamak için kitaplıktan bir düğüm sürükleyin.",
   "pipelineWhenThisHappens": "Bu olduğunda",
   "pipelineDoThis": "Bunu yap",
-  "pipelineAddStep": "Adım ekle",
   "pipelineTidyUp": "Yerleşimi düzenle",
   "pipelineEditorHint": "Adımları sürükleyerek yerleştirin · tutamacı sürükleyerek bağlayın",
   "pipelineRemoveConnection": "Bağlantıyı kaldır",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "kapalı",
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Bu çalışma alanında henüz repository yok.",
-  "ticketingApiKey": "Bilet API anahtarı",
   "ticketingProvider": "Bilet sağlayıcısı",
   "connectGitHubAndTicketing": "Control Center'ın pull request'lerinizi, issue'larınızı ve incelemelerinizi okuyabilmesi için bir kod barındırıcısı bağlayın. İsteğe bağlı olarak bir bilet sağlayıcısı da bağlayabilirsiniz. Kimlik bilgileri bu makinede değil, sunucunuzda tutulur.",
   "triggerEventTicketAssigned": "Bilet atandı",
@@ -3830,7 +3772,6 @@
   "assignTo": "Ata…",
   "sectionMembers": "Üyeler",
   "sectionAgents": "Ajanlar",
-  "sidebarGroupWorkspace": "Çalışma alanı",
   "notificationsTitle": "Bildirimler",
   "notificationsTooltip": "Bildirimler",
   "notificationsEmpty": "Güncelsiniz",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Başarısız",
   "goalRunStatusCancelled": "İptal edildi",
   "goalRunStatusBudgetExhausted": "Bütçe tükendi",
-  "goalRunProgress": "Çalıştırma {run}/{max} · {cost}/{cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Çalıştırma {run} · {cost}/{cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Son tarih {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Hedefi duraklat",
   "goalRunResume": "Hedefe devam et",
   "goalRunResumeRaise": "Devam et · tavanı {cap} yap",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Kenar çubuğunu aç/kapat",
   "ideNewTab": "Editörü aç",
   "ideNewTabMenu": "Yeni sekme",
-  "ideReviewCode": "Kodu incele",
   "ideReviewCodeInRepo": "Kodu incele ({repo})",
   "ideRevertConfirmTitle": "Değişiklikleri geri al",
   "ideRevertUntracked": "İzlenmeyen dosyalar geri alınamaz",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Klasörü ve alanları sil",
   "keepSpacesInFolder": "Aksi takdirde alanlar klasör dışında kalır.",
   "noSpaceFoldersYet": "Henüz klasör yok",
+  "spaceFolderPin": "Klasörü sabitle",
+  "spaceFolderUnpin": "Klasörün sabitlemesini kaldır",
+  "spaceFolderCustomize": "Özelleştir…",
+  "spaceFolderCustomizeTitle": "Klasörü özelleştir",
+  "spaceFolderIconKindIcon": "Simge",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Bir emoji yazın veya yapıştırın",
+  "spaceFolderMonogramHint": "Bir ila üç harf",
+  "spaceFolderRemoveIcon": "Simgeyi kaldır",
+  "spaceFolderNoIconsMatch": "Eşleşen simge yok",
+  "spaceFolderColor": "Renk",
+  "spaceFolderColorNeutral": "Varsayılan",
+  "spaceFolderColorRed": "Kırmızı",
+  "spaceFolderColorOrange": "Turuncu",
+  "spaceFolderColorAmber": "Kehribar",
+  "spaceFolderColorGreen": "Yeşil",
+  "spaceFolderColorTeal": "Turkuaz",
+  "spaceFolderColorBlue": "Mavi",
+  "spaceFolderColorPurple": "Mor",
+  "spaceFolderColorPink": "Pembe",
+  "spaceFolderPinnedTooltip": "Sabitlendi",
+  "spaceFolderSharedTooltip": "Paylaşıldı",
+  "spaceFolderShareTitle": "\"{name}\" paylaş",
+  "spaceFolderShareSubtitle": "Siz paylaşana kadar özeldir. Paylaştığınız kişiler, depo erişimleri izin verdiği ölçüde içindeki alanları açabilir.",
+  "spaceFolderShareWorkspaceDesc": "Bu çalışma alanındaki herkes bu klasörü görür",
+  "spaceFolderShareAddPerson": "Kişi ekle",
+  "spaceFolderShareRole": "Rol",
+  "sidebarMoveUp": "Yukarı taşı",
+  "sidebarMoveDown": "Aşağı taşı",
+  "spaceSortTooltip": "Alanları sırala",
+  "spaceSortSection": "Sıralama ölçütü",
+  "spaceSortLastUserMessage": "Son kullanıcı mesajı",
+  "spaceSortCreatedAt": "Oluşturulma tarihi",
+  "spaceSortManual": "Elle",
+  "spaceFolderDenied": "Bu klasörü değiştiremezsiniz.",
+  "spaceFolderLocked": "Yalnızca bu klasörü düzenleyebilen veya alanı paylaşabilen biri, alanı klasörden çıkarabilir.",
+  "spaceFolderNeedsShare": "Bu alanı taşımak, alanı kimin okuyabileceğini değiştirir. Bunu yalnızca alanı paylaşabilen biri yapabilir.",
+  "spaceFolderActionFailed": "Klasör güncellenemedi.",
   "ideSourceControl": "Kaynak denetimi",
   "stagedChanges": "Hazırlanan değişiklikler",
   "changes": "Değişiklikler",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Hiç bağlanmadı",
   "deviceAwaitingApproval": "Onay bekleniyor",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Bu çalışma alanında ekibe ve git commit yazarlığına nasıl göründüğünüz. Boş alanlar hesap adı ve e-postasını miras alır.",
   "displayNameLabel": "Görünen ad",
   "emailLabel": "E-posta",
   "gitAuthorNameLabel": "Git yazar adı",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Commit başarısız",
   "moreCommitActions": "Diğer commit işlemleri",
   "sourceControl": "Kaynak denetimi",
-  "fixFindingTitle": "Düzelt: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Düzenleyicide aç",
   "regexTesterTitle": "Düzenli ifadeyi dene",
   "regexTesterHint": "Bir örnek yazın",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Push başarısız",
   "reviewFindings": "Bulgular",
   "treeLabel": "Ağaç",
-  "toggleFileTree": "Dosya ağacını göster veya gizle",
   "diffViewSettings": "Diff görünümü ayarları",
   "splitViewLabel": "Bölünmüş",
   "unifiedViewLabel": "Birleşik",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, connections:write kapsamıyla.",
   "chatStepInstallHint": "Install app → bot user OAuth token'ı kopyala.",
-  "aboutTitle": "Hakkında",
   "aboutAppVersion": "Uygulama sürümü",
   "aboutServerVersion": "Bağlı sunucu",
   "aboutRpcCatalog": "RPC kataloğu",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Tek oturum açma için o sunucuya ulaşılamadı",
   "ssoOpensBrowser": "Oturum açmayı tamamlamak için tarayıcınızı açar",
   "ssoWaitingForBrowser": "Tarayıcınızın oturum açmayı tamamlaması bekleniyor…",
   "ssoBrowserOpenFailed": "Tek oturum açma için tarayıcınız açılamadı",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "{count} bulguyu düzelt",
+  "reviewArtifactFixAll": "{count} bulguyu aracıya gönder",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "{count} seçiliyi düzelt",
+  "reviewArtifactFixSelected": "{count} seçiliyi aracıya gönder",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Ajanları seç",
-  "agentCountPlural": "{count, plural, =1{1 ajan} other{{count} ajan}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Yeni sohbet",
   "untitledConversation": "Adsız sohbet",
   "conversationTitleOptionalHint": "İsteğe bağlı — boş bırakırsanız başlık modeli otomatik adlandırır",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "{provider} ile oturum aç",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Sağlayıcınızdaki grup adı",
   "ssoRoleMapAdd": "Eşleme ekle",
   "ssoRoleMapEmpty": "Eşleme yok — herkes varsayılan rolü alır.",
-  "ssoAdvancedSummary": "Saat sapması, IdP başlatmalı oturum açma, imza politikası",
   "ssoClockSkewShortLabel": "Saat sapması",
   "ssoClockSkewDescription": "Assertion zaman damgalarındaki tolerans, saniye cinsinden. Çoğu sağlayıcı için 90 yeterlidir.",
   "ssoScimGenerate": "Token oluştur",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Çalışma alanını yeniden adlandır",
   "renameConversation": "Sohbeti yeniden adlandır",
   "spaceActions": "Alan işlemleri",
-  "conversationActions": "Konuşma işlemleri",
   "editSpaceRepos": "Depoları düzenle",
   "editSpaceReposTitle": "Çalışma alanı depoları",
   "editSpaceReposWarning": "Depo eklemek onu bu çalışma alanına çıkarır; kaldırmak klasörünü siler.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Bu cihazın panosunu sormadan herhangi bir ortama gönder.",
   "rigClipboardAlwaysCopyTitle": "Ortamdan kopyalamaya her zaman izin ver",
   "rigClipboardAlwaysCopyDescription": "Herhangi bir ortamdan pano içeriğini sormadan bu cihaza koy.",
-  "imageDiffBefore": "Önce",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Sonra",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Yan yana",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Parça adı",
   "stackPartNameHint": "ör. geçiş",
   "stackPublish": "Yığını yayınla",
-  "stackCurrentPart": "Geçerli",
   "stackSwitchDirty": "Parça değiştirmeden önce değişiklikleri işle veya at",
   "stackCutFailed": "Sonraki parça başlatılamadı",
   "stackPublishFailed": "Yığın yayınlanamadı",
   "stackPublished": "Yığın taslak olarak yayınlandı",
-  "stackOpenPullRequest": "Çekme isteğini aç",
   "stackSection": "Yığın",
   "mergeConflictsButton": "Çakışmalar",
   "mergeConflictsFileCount": "{count, plural, =1{1 dosya {base} ile çakışıyor} other{{count} dosya {base} ile çakışıyor}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} tekrar",
   "skillEvalCoverageComplete": "Planlanan tüm denemeler gözlemlendi",
   "skillEvalCurrentHash": "Mevcut paket hash'i: {hash}",
-  "skillEvalDisableUpdates": "Güncelleme değerlendirmelerini devre dışı bırak",
-  "skillEvalEnableUpdates": "Güncelleme değerlendirmelerini etkinleştir",
   "skillEvalExport": "Gizlenmiş JSON'u kopyala",
   "skillEvalFailed": "Başarısız",
   "skillEvalForced": "Zorunlu yükleme ve yokluk karşılaştırması",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "{minutes} dk kaldı",
   "demoUnavailableEnvironments": "Ortamlar ana makinede gerçek süreçler çalıştırır, bu yüzden demoda hiç yoktur.",
   "environmentChecksFailing": "Bazı kontroller sunucuda başarısız oluyor",
-  "environmentCliEndpoints": "Uç noktalar: {names}",
-  "environmentCliServices": "Hizmetler: {names}",
   "environmentCopied": "Kopyalandı",
   "environmentCopyCommand": "Komutu kopyala",
   "environmentCopyUrl": "URL'yi kopyala",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Control Center'ı aç",
   "trayMenuSettings": "Ayarlar…",
   "trayMenuQuit": "Control Center'dan çık",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Bir çalışma alanı seçmek için Control Center'ı açın.",
   "trayPanelOpenApp": "Control Center'ı aç",
   "trayPanelSettings": "Masaüstü uygulaması ayarları",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Dolar cinsinden yeni sınır",
   "raiseCapMustExceed": "{cap} değerinden büyük bir değer girin.",
   "raiseCapConfirm": "Sınırı artır",
-  "goalsBackToList": "Tüm hedefler",
   "goalPursuedBy": "Üzerinde çalışan: {agent}",
   "goalOpenConversation": "Konuşmayı aç",
   "goalStarted": "Başladı {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Bekleyen uyandırmalar",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Bu hedef yok veya açamayacağınız bir space’te.",
-  "goalsTitle": "Hedefler",
-  "goalsSubtitle": "Bir ajanın, tamamlanma ölçütleri karşılanana kadar üzerinde çalıştığı işler.",
-  "goalsEmpty": "Henüz hedef yok",
-  "goalsEmptyHint": "Bir konuşmada /goal ile bir tane başlatın.",
-  "goalsGroupReview": "İnceleme bekliyor",
-  "goalsGroupOpen": "Açık",
-  "goalsGroupEnded": "Sona erdi",
   "scheduleStatusActive": "Etkin",
   "scheduleStatusPaused": "Duraklatıldı",
   "scheduleStatusEnded": "Sona erdi",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "Zincirde {runs, plural, =1{1 çalıştırma kaldı} other{{runs} çalıştırma kaldı}}, zincir {time} tarihinde biter",
   "scheduleFactCreated": "Oluşturuldu",
   "scheduleSectionHistory": "Son uyandırmalar ve çalıştırmalar",
-  "scheduleNoRuns": "Henüz çalıştırma yok.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Başlamayı bekliyor",
   "scheduleRunRunning": "Çalışıyor",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "{zone} dilimine göre, yukarıdaki saat dilimi.",
   "dispatchDigestHourRange": "0 ile 23 arası",
   "goalRecordCrumb": "Hedef",
-  "improvementRecordCrumb": "Öneri",
   "goalNodeNeedsAgent": "Hedefi yürütecek ajanı seçin.",
   "goalNodeNeedsObjective": "Amacı yazın.",
   "goalNodeContractInvalid": "Sözleşmede bir alan sınırını aşıyor; düzeltilene kadar kaydedilmez.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Sabitlenenler",
-  "documentsKindText": "Metin",
-  "documentsKindCanvas": "Tuval",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Paylaş",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Paylaş…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Görüntüleyici",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Önerilen değişiklik",
   "reviewFilters": "Filtreler",
   "reviewClearFilters": "Temizle",
-  "reviewFindingReply": "Yanıtla"
+  "reviewFindingReply": "Yanıtla",
+  "settingsUserGeneral": "Genel",
+  "settingsUserGeneralDescription": "Haber akışınız ve Control Center dışındaki bağlantıların açıldığı yer.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Bitmeden önce denenebilen özellikler. Her birinde, kapalıyken işlerinize ne olduğu yazar.",
+  "settingsLabsEmptyTitle": "Şimdilik denenecek bir şey yok",
+  "settingsLabsEmptyDescription": "Hâlâ test edilen bir özellik kendi anahtarıyla burada görünür. Bu sürümdeki her şey zaten herkes için açık.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Bakım",
+  "settingsMaintenanceDescription": "Tanılama ve gizlilik, yedeklemeler ve bu sunucunun çalıştırdığı derleme.",
+  "settingsChangedCount": "{count} değişti",
+  "settingsRestoreDeviceDefaults": "Cihaz varsayılanlarını geri yükle",
+  "settingsRestoreDeviceDefaultsTitle": "Cihaz varsayılanları geri yüklensin mi?",
+  "settingsRestoreDeviceDefaultsConfirm": "Varsayılanları geri yükle",
+  "settingsRestoreDeviceDefaultsNothing": "Buradaki her ayar zaten varsayılan değerinde.",
+  "settingsDiagnosticsRestoreMessage": "Sandbox'lama, mekanizma otomatik seçilerek yeniden açılır; ajanlar çalışırken bilgisayar uyanık kalır ve günlük kaydı kapanır. Çökme raporlama ve diff paylaşımı ayarladığınız şekilde kalır. Yalnızca bu cihaz değişir.",
+  "desktopRestoreDefaultsMessage": "Sistem tepsisi simgesi yeniden gösterilir, pencereyi kapatmak uygulamayı çalışır durumda tutar ve oturum açılışında başlatma pencereyi açar. Uygulamanın oturum açıldığında açılması değişmez. Yalnızca bu cihaz değişir.",
+  "settingsDesktopAppOnly": "Yalnızca masaüstü uygulamasında kullanılabilir.",
+  "settingsAudioOutputNeedsLibmpv": "Sesin nereden çalacağını seçmek için bu bilgisayara libmpv kurun ve uygulamayı yeniden başlatın.",
+  "settingsUpdatesComeWithSite": "Tarayıcı, bu sitenin sunduğu sürümü çalıştırır; bu yüzden güncellemeler site güncellendiğinde gelir.",
+  "newsfeedContentBlockingDesktopOnly": "İçerik engelleme, masaüstü uygulamasının yerleşik okuyucusunda çalışır.",
+  "newsfeedFilterListsNeedBlocking": "Filtre listelerini kullanmak için reklam ve izleyici engellemeyi açın.",
+  "newsfeedTrustedSitesNeedBlocking": "Güvenilir siteleri seçmek için reklam ve izleyici engellemeyi açın.",
+  "notificationsOffSoundReason": "Ses seçmek için bildirimleri açın.",
+  "notificationsOffScheduleReason": "Bildirimlerin ne zaman geleceğini ayarlamak için bildirimleri açın.",
+  "notificationsOffEventsReason": "Hangi olayların sizi bilgilendireceğini seçmek için bildirimleri açın.",
+  "notificationsMutedReposOfTotal": "{total} depodan {muted} tanesi sessize alındı",
+  "notificationsQuietHoursWindow": "Saatler",
+  "notificationsQuietHoursWindowHint": "Başlangıç ve bitiş, 24 saat biçiminde.",
+  "settingsMembersInviteAdminOnly": "Üyeleri yalnızca çalışma alanı yöneticileri davet edebilir.",
+  "accountPoolNeedsSecondAccount": "Sıralamayı ayarlamak için ikinci bir hesap ekleyin.",
+  "settingsCountOfTotalOn": "{total} seçenekten {count} tanesi açık",
+  "settingsSandboxBackendNeedsSandboxing": "Bir mekanizma seçmek için sandbox'lamayı açın.",
+  "settingsPreviewSampleHeading": "İnceleme için hazır pull request",
+  "settingsPreviewSampleBody": "İki ajan değişikliklerini bitirdi ve her kontrol geçti.",
+  "settingsPreviewSampleCaption": "Bir incelemeciyi bekliyor",
+  "settingsSearchHint": "Ayarlarda ara",
+  "settingsSearchNoResults": "“{query}” ile eşleşen ayar yok.",
+  "settingsSearchClear": "Aramayı temizle"
 }

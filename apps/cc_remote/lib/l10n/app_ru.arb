@@ -125,7 +125,6 @@
   "agent": "Агент",
   "attachFile": "Прикрепить файл",
   "messageHint": "Сообщение",
-  "removeAttachment": "Удалить {name}",
   "articlesLoadFailed": "Не удалось загрузить статьи",
   "noArticles": "Нет статей",
   "articlesEmptyDescription": "Новые статьи появятся здесь по мере обновления лент.",

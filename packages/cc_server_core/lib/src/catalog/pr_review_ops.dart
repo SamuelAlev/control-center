@@ -16,6 +16,7 @@ import 'package:cc_domain/features/pr_review/domain/ports/review_finding_status_
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show neutralizeMentions;
+import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pr_review_cache_kinds.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
@@ -407,7 +408,13 @@ List<RepoOp> buildPrReviewOps({
           path: path,
           line: endLine,
           startLine: startLine,
-          rawBody: m.content,
+          rawBody: const BuildGitHubReviewUseCase().renderInlineComment(
+            ReviewFindingDraft(
+              payload: payload,
+              content: m.content,
+              messageId: m.id,
+            ),
+          ),
         ));
       }
 
@@ -824,6 +831,7 @@ List<RepoOp> buildPrReviewOps({
           nodeMessageId: ctx.args['node_message_id'] as String,
           status: status,
           actorLabel: actor,
+          automated: false,
           reason: rawReason is String ? rawReason : null,
         );
         return {
@@ -982,7 +990,9 @@ List<RepoOp> buildPrReviewOps({
           (n as num).toInt(),
       ];
       if (prNumbers.length < 2) {
-        throw ArgumentError('A stack needs at least two pull requests');
+        throw const ValidationException(
+          'A stack needs at least two pull requests',
+        );
       }
       final stack = await repo.createStack(prNumbers: prNumbers);
       return {'stack': prStackToWire(stack)};
@@ -1005,7 +1015,7 @@ List<RepoOp> buildPrReviewOps({
           (n as num).toInt(),
       ];
       if (prNumbers.isEmpty) {
-        throw ArgumentError('pull_requests must not be empty');
+        throw const ValidationException('pull_requests must not be empty');
       }
       final stack = await repo.addToStack(
         stackNumber: (ctx.args['stack_number'] as num).toInt(),

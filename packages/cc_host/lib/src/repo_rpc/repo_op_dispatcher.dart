@@ -8,6 +8,8 @@ import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_storage_state.dart';
 import 'package:cc_domain/features/guardrails/domain/services/action_guard_service.dart';
+import 'package:cc_domain/features/guardrails/domain/services/policy_resolver.dart';
+import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
 import 'package:cc_host/src/errors/rpc_error_mapping.dart';
 import 'package:cc_host/src/log/cc_host_log.dart';
 import 'package:cc_host/src/policy/session_capability.dart';
@@ -49,10 +51,16 @@ typedef GuardDecisionRecorder =
       required bool allowed,
       required String sourceScope,
       String? reason,
+      String? ruleId,
       String? ip,
       String? correlationId,
       List<String> actionClasses,
     });
+
+/// The reason on the audit row of a call the action policy allowed and whose
+/// handler then failed.
+const kGuardedCallFailedReason =
+    'Allowed by the action policy; the call then failed.';
 
 /// Resolves the calling user's grant level on one repo in a workspace.
 /// Absence of a grant is [RepoGrantLevel.none].
@@ -836,44 +844,47 @@ class RepoOpDispatcher {
     // and deduplicated replays return before this, so it never re-checks them.
     //
     // Repo-RPC callers are always HUMAN (agents act via MCP), so agentId is null
-    // and only space/workspace/preset scopes resolve — and `operatorInitiated`
-    // is set. That is what makes `prompt` proceed here: the whole taxonomy
-    // governs AGENT-initiated effects, and a confirmation for a repo/call would
-    // pop on the very operator who just pressed "create pull request" (the
-    // pending-confirmation registry has no notion of a second approver — it
-    // broadcasts to whoever is connected, which includes them). `deny` is NOT
-    // waived: a rule that forbids an effect forbids it however it was started.
+    // and only space/workspace/preset scopes resolve. The policy is resolved,
+    // not checked, which is what makes `prompt` proceed here: the whole
+    // taxonomy governs AGENT-initiated effects, and a confirmation for a
+    // repo/call would pop on the very operator who just pressed "create pull
+    // request" (the pending-confirmation registry has no notion of a second
+    // approver — it broadcasts to whoever is connected, which includes them).
+    // `deny` is NOT waived: a rule that forbids an effect forbids it however it
+    // was started.
     final guard = actionGuard;
+    ActionResolution? actionResolution;
     if (guard != null && op.actionClasses.isNotEmpty && workspaceId != null) {
       final spaceArg = args['space_id'] ?? args['conversation_id'];
-      final verdict = await guard.check(
+      final resolution = await guard.resolve(
         workspaceId: workspaceId,
         classes: op.actionClasses,
         spaceId: spaceArg is String ? spaceArg : null,
-        actionSummary: op.name,
-        operatorInitiated: true,
       );
-      if (!verdict.allowed) {
+      actionResolution = resolution;
+      if (resolution.decision == ActionDecision.deny) {
         CcHostLog.warning(
           'Denying repo/call "$opName" for $userId@$deviceId — action policy: '
-          '${verdict.reason}',
+          '${resolution.driving.reason}',
         );
-        // The guard service audits its own verdict on the agent lane; this
-        // row records the HUMAN whose click was refused.
+        // A person's call is resolved, never checked: `resolve` writes no
+        // audit row, so `_auditDecision` is the one writer of this lane, for
+        // a refusal here and for the outcome below.
         _auditDecision(
           workspaceId: workspaceId,
           userId: userId,
           deviceId: deviceId,
           op: op,
           allowed: false,
-          sourceScope: verdict.source ?? 'action_policy',
-          reason: verdict.reason,
+          sourceScope: resolution.driving.source,
+          reason: resolution.driving.reason,
+          ruleId: resolution.driving.rule?.id,
           ip: remoteAddress,
         );
         return _error(
           id,
           RpcErrorCodes.unauthorized,
-          'Denied by action policy: ${verdict.reason}',
+          'Denied by action policy: ${resolution.driving.reason}',
         );
       }
     }
@@ -893,6 +904,9 @@ class RepoOpDispatcher {
       return _error(id, RpcErrorCodes.requestCancelled, 'Request cancelled');
     }
 
+    // One decision per call: once the outcome is recorded, a later throw on
+    // this path (the activity trail, the reply) must not record a second.
+    var decisionRecorded = false;
     try {
       final data = await op.handler(ctx);
       await onApplied?.call(data);
@@ -905,13 +919,15 @@ class RepoOpDispatcher {
         // of the authorization verdict behind it. They share a correlation id
         // so an investigation can read one call across both.
         final correlationId = _nextDiagnosticId();
+        decisionRecorded = true;
         _auditDecision(
           workspaceId: workspaceId,
           userId: userId,
           deviceId: deviceId,
           op: op,
           allowed: true,
-          sourceScope: 'role',
+          sourceScope: actionResolution?.driving.source ?? 'role',
+          ruleId: actionResolution?.driving.rule?.id,
           ip: ctx.remoteAddress,
           correlationId: correlationId,
         );
@@ -946,6 +962,29 @@ class RepoOpDispatcher {
         'result': {'op': op.name, 'data': data},
       };
     } catch (e, st) {
+      // The policy allowed an effect and the call then failed, possibly
+      // partway through it. The verdict is recorded all the same: a trail
+      // holding only the calls that finished cannot say what was attempted.
+      // An op that audits by its result ([RepoOp.auditWhen]) has no result
+      // to ask, and is one that fires per keystroke or frame.
+      if (!decisionRecorded &&
+          actionResolution != null &&
+          op.kind != RepoOpKind.read &&
+          op.audited &&
+          op.auditWhen == null &&
+          workspaceId != null) {
+        _auditDecision(
+          workspaceId: workspaceId,
+          userId: userId,
+          deviceId: deviceId,
+          op: op,
+          allowed: true,
+          sourceScope: actionResolution.driving.source,
+          reason: kGuardedCallFailedReason,
+          ruleId: actionResolution.driving.rule?.id,
+          ip: ctx.remoteAddress,
+        );
+      }
       return _mapHandlerError(id, opName, e, st);
     }
   }
@@ -1001,6 +1040,7 @@ class RepoOpDispatcher {
     required bool allowed,
     required String sourceScope,
     String? reason,
+    String? ruleId,
     String? ip,
     String? correlationId,
   }) {
@@ -1017,6 +1057,7 @@ class RepoOpDispatcher {
       allowed: allowed,
       sourceScope: sourceScope,
       reason: reason,
+      ruleId: ruleId,
       ip: ip,
       correlationId: correlationId,
       actionClasses: [for (final c in op.actionClasses) c.wire],

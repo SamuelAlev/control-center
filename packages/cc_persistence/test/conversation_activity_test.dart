@@ -102,6 +102,32 @@ void main() {
     expect(await rebuilt('c'), row);
   });
 
+  test(
+    'the last message a person wrote is kept apart from agent replies',
+    () async {
+      await message('a1', second: 1);
+      expect((await activityOf('c'))!.lastUserMessageAt, isNull);
+
+      await message('u1', second: 2, senderType: 'user');
+      await message('a2', second: 5);
+      var row = (await activityOf('c'))!;
+      expect(row.lastUserMessageAt?.toUtc(), at(2));
+      expect(row.lastMessageAt.toUtc(), at(5));
+
+      // An older message from a person, written late, does not move it back.
+      await message('u0', second: 0, senderType: 'user');
+      await message('u2', second: 7, senderType: 'user');
+      row = (await activityOf('c'))!;
+      expect(row.lastUserMessageAt?.toUtc(), at(7));
+      // The incremental row and a full recompute agree.
+      expect((await rebuilt('c'))!.lastUserMessageAt?.toUtc(), at(7));
+
+      // Deleting the newest one falls back to the one before.
+      await dao.deleteMessageById('u2');
+      expect((await activityOf('c'))!.lastUserMessageAt?.toUtc(), at(2));
+    },
+  );
+
   test('open questions follow answer, expiry and type changes', () async {
     await message('q1', second: 1, type: 'user_question');
     await message('q2', second: 2, type: 'user_question');

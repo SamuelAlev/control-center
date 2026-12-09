@@ -157,7 +157,7 @@ class PipelineStepRunDto {
         errorMessage: json['error_message'] as String?,
         attemptCount: (json['attempt_count'] as num?)?.toInt() ?? 0,
         priorAttempts: ((json['prior_attempts'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((a) => a.cast<String, dynamic>())
             .toList(),
         startedAt: json['started_at'] as String? ?? '',
@@ -221,11 +221,11 @@ class PipelineTemplateDto {
         name: json['name'] as String? ?? '',
         description: json['description'] as String?,
         steps: ((json['steps'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((s) => s.cast<String, dynamic>())
             .toList(),
         inputs: ((json['inputs'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((i) => i.cast<String, dynamic>())
             .toList(),
         isBuiltIn: json['is_built_in'] as bool? ?? false,

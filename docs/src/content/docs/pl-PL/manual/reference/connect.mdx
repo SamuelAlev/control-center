@@ -2,7 +2,7 @@
 title: Dokumentacja referencyjna Control Center Connect
 description: Co Connect widzi, a czego nigdy, trzy tryby, wybór każdego obszaru roboczego, tożsamość instalacji, zapieczętowane poświadczenia, zaufanie do konfiguracji oraz każde ustawienie, operacja i kod stanu.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect obsługuje logowanie do dostawców dla serwerów, które nie
@@ -46,7 +46,7 @@ nigdy w ciche przejście na Connect. Obszar roboczy na **Użyj własnych aplikac
 | Wyszukiwane frazy GIF-ów, gdy działa jako proxy dla Klipy                                     | Haseł, kluczy parowania ani kluczy dostawców modeli                   |
 | Odnośniki do zdarzeń Slack (zespół, kanał, identyfikator wiadomości) i tekst poleceń z ukośnikiem | Tekstu wiadomości Slack: Connect odrzuca go po odebraniu, a serwer sam odczytuje wiadomość ze Slacka |
 
-Connect trzyma rozpoczęte logowania, wartości nonce i pamięci podręczne najwyżej przez 10 minut, a godzinowe liczniki użycia najwyżej przez dwie godziny. Token GitHub dla jednego repozytorium, wydany jako osoba, pozostaje zapisany, zapieczętowany dla logowania, które o niego poprosiło, aż do wygaśnięcia (najwyżej 8 godzin), dzięki czemu Connect może wydać go ponownie i cofnąć przy rozłączeniu. Jego jedyne trwałe zapisy to powiązania Slack (z którym serwerem powiązany jest każdy zespół Slack) i wycofane identyfikatory instalacji. Błędy niosą kod, nigdy odpowiedź dostawcy. Dzienniki zapisują identyfikatory instalacji tylko jako skróty z kluczem, a token GitHub tylko jako `hashed_token`, który pokazuje dla niego dziennik audytu organizacji GitHub, dzięki czemu właściciel organizacji może oba dopasować.
+Connect trzyma rozpoczęte logowania, wartości nonce i pamięci podręczne najwyżej przez 10 minut, a godzinowe liczniki użycia najwyżej przez dwie godziny. Token GitHub dla jednego repozytorium, wydany jako osoba, pozostaje zapisany, zapieczętowany dla logowania, które o niego poprosiło, aż do wygaśnięcia (najwyżej 8 godzin), dzięki czemu Connect może wydać go ponownie i cofnąć przy rozłączeniu. Jego jedyne trwałe zapisy to powiązania Slack (z którym serwerem powiązany jest każdy zespół Slack), wycofane identyfikatory instalacji oraz, jako skróty zamiast identyfikatorów, serwery i konta, które się zalogowały. Błędy niosą kod, nigdy odpowiedź dostawcy. Dzienniki zapisują identyfikatory instalacji tylko jako skróty z kluczem, a token GitHub tylko jako `hashed_token`, który pokazuje dla niego dziennik audytu organizacji GitHub, dzięki czemu właściciel organizacji może oba dopasować.
 
 ## Tryby
 

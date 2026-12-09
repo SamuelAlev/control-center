@@ -248,6 +248,45 @@ void main() {
     );
   });
 
+  test('cancelling before the first frame leaves no trail followed', () async {
+    // The caller's scopes resolve only after the subscriber has gone.
+    final ownerCheck = Completer<bool>();
+    var followed = 0;
+    final query = buildAuditLogWatchQueries(
+      serverAudit: serverAudit,
+      activity: activity,
+      members: members,
+      workspaces: DaoWorkspaceRepository(global.workspaceRegistryDao, dbs),
+      isServerOwner: (_) => ownerCheck.future,
+      prData: PrDataGate(
+        reviewSpaces: _NoReviewSpaces(),
+        resolve: (_, _) async => RepoVisibility.empty,
+        watch: (_, _) => Stream<RepoVisibility>.multi((out) {
+          followed++;
+          out
+            ..add(RepoVisibility.empty)
+            ..onCancel = () => followed--;
+        }),
+      ),
+      eventBus: bus,
+    ).single;
+    final subscription = query
+        .handler(
+          const WatchQueryContext(
+            args: {},
+            workspaceId: null,
+            deviceId: 'd-1',
+            userId: owner,
+          ),
+        )
+        .listen((_) {});
+    await pumpEventQueue();
+    await subscription.cancel();
+    ownerCheck.complete(true);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(followed, 0);
+  });
+
   group('readAuditLogPage', () {
     test('an empty page past the end keeps the total', () async {
       final page = await readAuditLogPage(

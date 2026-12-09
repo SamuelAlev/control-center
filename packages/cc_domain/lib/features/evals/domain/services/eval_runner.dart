@@ -140,7 +140,7 @@ class EvalRunner {
 
   List<GraderSpec> _parseGraders(String gradersJson) {
     final decoded = gradersJson.trim().isEmpty
-        ? const []
+        ? const <Object?>[]
         : jsonDecode(gradersJson) as List;
     if (decoded.isEmpty) {
       // A suite with no graders still checks the run completed.

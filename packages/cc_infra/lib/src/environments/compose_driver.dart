@@ -163,7 +163,7 @@ class ComposeDriver {
       context.workingDirectory,
       explicit: component.file,
     );
-    assertNoRemoteComposeResources(file);
+    assertNoRemoteComposeResources(file, untrusted: context.untrusted);
 
     final envFiles = context.untrusted
         ? await _envFiles(context, file)

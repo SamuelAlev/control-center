@@ -23,6 +23,7 @@ class OpenAiProvider extends LlmProviderPort {
     this._supportsPromptCacheKey = false,
     this._servesOnlyModels,
     this._extraHeaders = const {},
+    required this._supportsImageInput,
     ProviderHttp? http,
   }) : _http = http ?? ProviderHttp.shared;
 
@@ -37,6 +38,13 @@ class OpenAiProvider extends LlmProviderPort {
 
   /// Extra request headers (e.g. an OAuth account id) merged into every call.
   final Map<String, String> _extraHeaders;
+
+  /// Whether the model takes image input. A user turn's images go out as
+  /// `image_url` parts only when it does; otherwise the turn is its text, as
+  /// before images were sent at all. A resumed transcript keeps the images of
+  /// earlier turns whatever model the conversation runs on now, and a
+  /// text-only endpoint can refuse the whole request over one image part.
+  final bool _supportsImageInput;
 
   /// Some local reasoning models (QwQ, DeepSeek-R1) emit `<think>…</think>`
   /// tags in the content stream; when true, that text is surfaced as
@@ -178,7 +186,13 @@ class OpenAiProvider extends LlmProviderPort {
         }
         final Map<String, dynamic> json;
         try {
-          json = jsonDecode(data) as Map<String, dynamic>;
+          // Valid JSON that is not an event object is skipped like invalid
+          // JSON, not a cast error that ends the whole stream.
+          final decoded = jsonDecode(data);
+          if (decoded is! Map<String, dynamic>) {
+            continue;
+          }
+          json = decoded;
         } on FormatException {
           continue;
         }
@@ -220,20 +234,34 @@ class OpenAiProvider extends LlmProviderPort {
         if (choices == null || choices.isEmpty) {
           continue;
         }
-        final choice = choices.first as Map<String, dynamic>;
+        final choice = choices.first;
+        if (choice is! Map<String, dynamic>) {
+          continue;
+        }
         final delta = choice['delta'] as Map<String, dynamic>?;
 
         // DeepSeek / OpenRouter / some routers stream reasoning as a separate
         // `reasoning_content` (or `reasoning`) delta field — surface it as
         // thinking rather than dropping it.
-        final reasoning =
-            (delta?['reasoning_content'] ?? delta?['reasoning']) as String?;
-        if (reasoning != null && reasoning.isNotEmpty) {
+        final reasoning = _chunkText(
+          delta?['reasoning_content'] ?? delta?['reasoning'],
+        );
+        if (reasoning.isNotEmpty) {
           yield LlmThinkingDelta(reasoning);
         }
 
-        final content = delta?['content'] as String?;
-        if (content != null && content.isNotEmpty) {
+        // `content` is a string on most endpoints, but Mistral's reasoning
+        // models stream it as a list of typed chunks, with the thinking in its
+        // own chunk beside the answer text.
+        final rawContent = delta?['content'];
+        if (rawContent is List) {
+          final thinking = _chunkText(rawContent, type: 'thinking');
+          if (thinking.isNotEmpty) {
+            yield LlmThinkingDelta(thinking);
+          }
+        }
+        final content = _chunkText(rawContent, type: 'text');
+        if (content.isNotEmpty) {
           if (_extractThinkTags) {
             for (final event in thinkSplitter.split(content)) {
               if (event is LlmTextDelta) {
@@ -258,20 +286,44 @@ class OpenAiProvider extends LlmProviderPort {
         final toolCalls = delta?['tool_calls'] as List<dynamic>?;
         if (toolCalls != null) {
           sawToolCalls = true;
-          for (final raw in toolCalls) {
-            final call = raw as Map<String, dynamic>;
-            final index = (call['index'] as num?)?.toInt() ?? 0;
-            final fn = call['function'] as Map<String, dynamic>?;
-            if (call['id'] != null) {
-              toolIds[index] = call['id'] as String;
+          for (final call in toolCalls) {
+            // A fragment of the wrong shape is dropped, not a cast error that
+            // ends the stream; a call left without a name is skipped below.
+            if (call is! Map<String, dynamic>) {
+              continue;
             }
-            if (fn?['name'] != null) {
-              toolNames[index] = fn!['name'] as String;
+            final rawIndex = call['index'];
+            final index = rawIndex is num ? rawIndex.toInt() : 0;
+            final fn = call['function'];
+            final id = call['id'];
+            if (id is String) {
+              toolIds[index] = id;
             }
-            if (fn?['arguments'] != null) {
-              (toolArgs[index] ??= StringBuffer()).write(
-                fn!['arguments'] as String,
-              );
+            if (fn is! Map<String, dynamic>) {
+              continue;
+            }
+            final name = fn['name'];
+            if (name is String) {
+              toolNames[index] = name;
+            }
+            // Some gateways send the arguments as an object rather than as
+            // JSON text. Any other shape fails the attempt (retried below):
+            // a call never runs on arguments the model did not send.
+            final arguments = fn['arguments'];
+            switch (arguments) {
+              case null:
+                break;
+              case String():
+                (toolArgs[index] ??= StringBuffer()).write(arguments);
+              case Map<String, dynamic>():
+                (toolArgs[index] ??= StringBuffer()).write(
+                  jsonEncode(arguments),
+                );
+              default:
+                throw FormatException(
+                  'tool call arguments are neither a string nor an object: '
+                  '$arguments',
+                );
             }
           }
         }
@@ -395,6 +447,28 @@ class OpenAiProvider extends LlmProviderPort {
     }
   }
 
+  /// A user turn's wire content: the plain string when it is text only or the
+  /// model takes no images, so a cached prompt prefix is unchanged, else its
+  /// text and images as parts in order.
+  Object _userContent(HarnessMessage message) {
+    if (!_supportsImageInput ||
+        !message.content.any((block) => block is HarnessImageBlock)) {
+      return message.textContent;
+    }
+    return <Map<String, Object>>[
+      for (final block in message.content)
+        if (block is HarnessTextBlock && block.text.isNotEmpty)
+          {'type': 'text', 'text': block.text}
+        else if (block is HarnessImageBlock)
+          {
+            'type': 'image_url',
+            'image_url': {
+              'url': 'data:${block.mediaType};base64,${block.data}',
+            },
+          },
+    ];
+  }
+
   Map<String, dynamic> _buildRequest(
     List<HarnessMessage> messages,
     List<LlmToolSchema> tools,
@@ -409,7 +483,7 @@ class OpenAiProvider extends LlmProviderPort {
         case HarnessRole.system:
           wire.add({'role': 'system', 'content': message.textContent});
         case HarnessRole.user:
-          wire.add({'role': 'user', 'content': message.textContent});
+          wire.add({'role': 'user', 'content': _userContent(message)});
         case HarnessRole.tool:
           // A Chat Completions `tool` message carries a string only — there is
           // no image slot in it. Images returned by a tool are therefore
@@ -604,6 +678,41 @@ class _ToolTextGate {
     }
     return best;
   }
+}
+
+/// Reads the text of a streamed delta field that is either a plain string or
+/// a list of typed chunks (`{"type": "text", "text": "…"}`,
+/// `{"type": "thinking", "thinking": [chunks]}`), keeping only chunks of
+/// [type] when one is given. A plain string counts as text. Anything else
+/// (null, an unknown chunk such as an image reference) contributes nothing.
+String _chunkText(Object? value, {String? type}) {
+  if (value is String) {
+    return type == null || type == 'text' ? value : '';
+  }
+  if (value is! List) {
+    return '';
+  }
+  final out = StringBuffer();
+  for (final chunk in value) {
+    if (chunk is String) {
+      if (type == null || type == 'text') {
+        out.write(chunk);
+      }
+      continue;
+    }
+    if (chunk is! Map) {
+      continue;
+    }
+    final chunkType = chunk['type'];
+    if (type != null && chunkType != type) {
+      continue;
+    }
+    // A thinking chunk nests its own chunk list under `thinking`.
+    out.write(
+      _chunkText(chunkType == 'thinking' ? chunk['thinking'] : chunk['text']),
+    );
+  }
+  return out.toString();
 }
 
 /// Splits a streamed content string into thinking / text [LlmEvent]s around

@@ -34,19 +34,14 @@ Future<void> main(List<String> args) async {
 }
 
 Future<void> _run(List<String> args) async {
-  final CcServer server;
+  final CcServer? server;
   try {
-    server = await runCcServer(args: args, demoBuilder: buildDemoWiring);
-  } on ProviderSecretInEnvironmentException catch (e) {
-    // An exported provider secret is an operator mistake, not a crash: say
-    // what to do instead and end the process.
-    stderr.writeln(e.message);
-    exit(78);
-  } on ServerBootRefusal catch (e) {
-    // A data dir others can read, an identity file that cannot be read: the
-    // operator has to resolve it, and the message says how.
-    stderr.writeln(e.message);
-    exit(78);
+    // An exported provider secret, a data dir others can read, an identity
+    // file that cannot be read: the operator has to resolve it, and the
+    // message says how, on one line and without a stack ([runOrRefuse]).
+    server = await runOrRefuse(
+      () => runCcServer(args: args, demoBuilder: buildDemoWiring),
+    );
   } on SocketException catch (e) {
     stderr.writeln(
       'cc_demo_server: cannot start — ${e.osError?.message ?? e.message} '
@@ -54,6 +49,16 @@ Future<void> _run(List<String> args) async {
       'port — stop it, or pass --port.',
     );
     exit(1);
+  } on Object catch (e, stack) {
+    // Anything else before ready ends the process too, non-zero and in one
+    // line, as in cc_server: the guarded zone only records an error, so one
+    // that escaped here left a process with no listener that never exited.
+    final logged = recordBootFailure(e, stack);
+    stderr.writeln(bootFailureLine(e, logged: logged));
+    exit(failedExitCode);
+  }
+  if (server == null) {
+    exit(refusedExitCode);
   }
 
   final done = Completer<void>();

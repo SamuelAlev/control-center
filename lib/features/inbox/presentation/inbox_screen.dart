@@ -58,7 +58,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   /// a pull request lands where the operator left the list.
   late final ScrollController _scrollController;
   late final InboxScrollOffsets _scrollOffsets;
-  late final String? _workspaceId;
+
+  /// The workspace whose offset the list is remembered under. The route keeps
+  /// this State when the workspace changes, so it follows the active one.
+  String? _workspaceId;
 
   /// The remembered offset this visit still owes the list. The controller's
   /// initial offset alone is not enough: the inbox is progressive, so the
@@ -143,6 +146,27 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       _scrollOffsets.remember(workspaceId, _scrollController.offset);
     }
     _syncRailToScroll();
+  }
+
+  /// Re-keys the remembered offset to [next] and owes the list that
+  /// workspace's own offset, rather than carrying the previous one over.
+  void _onWorkspaceChanged(String? next) {
+    if (next == _workspaceId) {
+      return;
+    }
+    _workspaceId = next;
+    final remembered = _scrollOffsets.of(next);
+    _pendingRestore = remembered > 0 ? remembered : null;
+    if (remembered == 0) {
+      // Jump after the frame: this runs from a provider notification, where
+      // moving the list would notify its listeners mid-build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.hasClients) {
+          _scrollController.jumpTo(0);
+        }
+      });
+    }
+    _scheduleAfterLayout();
   }
 
   /// Runs the layout-dependent syncs once the current frame has laid out.
@@ -257,6 +281,10 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final dataAsync = ref.watch(inboxDataProvider);
     final openState = ref.watch(prsByRepoProvider).value;
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
+    ref.listen(
+      activeWorkspaceIdProvider,
+      (_, next) => _onWorkspaceChanged(next),
+    );
     final repos = forgeLinkedReposOf(
       workspaceId == null
           ? const AsyncData([])

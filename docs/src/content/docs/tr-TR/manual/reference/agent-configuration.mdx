@@ -2,7 +2,7 @@
 title: Ajan yapılandırması
 description: Ajan varlığındaki her alan ve kullandığı enum'lar.
 slug: tr-TR/kilavuz/referans/ajan-yapilandirmasi
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Bu referans, ajan varlığındaki her alanı ve ajanın kullandığı enum'ları ve bayrakları listeler. Uygulamada bir ajan oluşturma ya da düzenlemenin adım adım anlatımı için [Ajan oluşturma ve yapılandırma](/tr-TR/kilavuz/nasil-yapilir/ajan-olusturma/) sayfasına bakın.
@@ -32,7 +32,6 @@ Bu referans, ajan varlığındaki her alanı ve ajanın kullandığı enum'ları
 | `visibility`            | `AgentVisibility`      | Hayır   | Varsayılan `workspace`                                                                                                                                                                        |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Hayır   | Yönetişim durumu (varsayılan `active`). Bütçe katı durdurması tarafından yazılır ve organizasyon şemasında ve varlık listesinde gösterilir. Gönderim, `paused` bir ajandan hâlâ iş kabul eder |
 | `budgetPolicyId`        | `String?`              | Hayır   | Paylaşılan bütçe politikası kimliği; null olduğunda doğrudan `monthlyBudgetMicros` uygulanır                                                                                                   |
-| `runtimeProfileId`      | `String?`              | Hayır   | Özel çalışma zamanı profili kimliği                                                                                                                                                           |
 | `createdAt`             | `DateTime`             | Evet    | Oluşturma zaman damgası                                                                                                                                                                       |
 
 `name` ve `title` ikisi de boş olmamalıdır (kurucu tarafından doğrulanır). Varsayılan

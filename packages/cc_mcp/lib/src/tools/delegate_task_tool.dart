@@ -138,6 +138,15 @@ class DelegateTaskTool extends McpScopedTool {
     McpCallContext context, {
     Future<void>? abandoned,
   }) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'parent_ticket_id': ArgShape.string,
+      'space_id': ArgShape.string,
+      'description': ArgShape.string,
+      'acceptance_criteria': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');

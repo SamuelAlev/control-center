@@ -2,7 +2,7 @@
 title: Chẩn đoán một agent
 description: Lần theo nhật ký chạy, thăm dò adapter, trạng thái máy chủ và chẩn đoán máy đang chạy khi một agent không còn tạo ra lần chạy nào.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/chan-doan-agent
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Hướng dẫn này chỉ cách tìm ra vì sao một agent không tạo ra lần chạy nào.
@@ -58,13 +58,15 @@ Hai điều đáng biết khi một thay đổi "chạy được trong kiểm th
 
 ## 4. Kiểm tra máy đang chạy
 
-**Cài đặt → Máy chủ → Chẩn đoán & quyền riêng tư** (`/settings/server/diagnostics`) là trang cấp máy đang chạy. Trang này gồm:
+**Cài đặt → Máy chủ → Bảo trì** mở ở **Chẩn đoán & quyền riêng tư** (`/settings/server/maintenance?section=diagnostics`), phần cấp máy đang chạy của trang. Trang này gồm:
 
-- **Sandbox** — công tắc tổng, backend đã phát hiện và gợi ý cài đặt. Chỉ backend đã phát hiện là đến từ máy chủ; xem phần chú ý bên dưới. Không có điều khiển đặt lại.
+- **Sandbox** — công tắc tổng, backend đã phát hiện và gợi ý cài đặt. Chỉ backend đã phát hiện là đến từ máy chủ; xem phần chú ý bên dưới.
 - **Tìm kiếm ngữ nghĩa** — vòng đời của mô hình embedding trên thiết bị: đã cài, đang tải xuống kèm tỷ lệ phần trăm, chưa cài, hoặc lỗi cài đặt. Cho tới khi nó được cài, bộ nhớ và tìm kiếm mã vẫn chỉ dùng từ khóa.
 - **Hành vi hệ thống** — giữ máy tính luôn thức trong khi agent chạy.
 - **Mức nhật ký** — hãy nâng mức này trước khi tái hiện một lỗi.
 - **Quyền riêng tư** — liệu nội dung diff thô có được chuyển tiếp tới mô hình của agent hay không và liệu báo cáo sự cố có được gửi đi hay không.
+
+**Khôi phục mặc định của thiết bị** nằm cạnh tiêu đề, đưa lại những gì thiết bị này lưu cho phần này của trang: sandbox bật với backend tự chọn, giữ máy thức bật, ghi nhật ký tắt. Hai công tắc quyền riêng tư giữ nguyên theo cách bạn đã đặt, và nút này bị vô hiệu khi không có gì khác mặc định.
 
 :::caution[Phần này báo cáo về máy đang chạy, còn các điều khiển của nó nằm ở phía máy khách]
 Việc phát hiện và việc thực thi khớp với nhau: ở nơi bộ phát hiện báo có backend gốc, các lần chạy agent trên máy đó thực sự được bao bọc trong backend ấy. Nhưng bộ phát hiện là thứ duy nhất còn sống trong phần này. Công tắc tổng và bộ chọn backend là những tùy chọn được lưu trên thiết bị của bạn và máy chủ không đọc thứ nào trong số đó — công tắc riêng của máy chủ là `--sandbox` (`on` theo mặc định, `off` để từ chối).
@@ -86,7 +88,7 @@ Hãy đọc những gì git hoặc agent in ra. `Control Center policy: …` ngh
 
 ### Tìm kiếm ngữ nghĩa không trả về gì hữu ích
 
-Kiểm tra **Cài đặt → Máy chủ → Chẩn đoán & quyền riêng tư → Tìm kiếm ngữ nghĩa**. Cho tới khi mô hình embedding được cài, tìm kiếm chỉ dùng từ khóa. Các bản ghi được tạo trước khi mô hình được cài sẽ không bao giờ được bù dữ liệu, nên chúng vẫn chỉ dùng từ khóa kể cả sau đó.
+Kiểm tra **Cài đặt → Máy chủ → Bảo trì → Tìm kiếm ngữ nghĩa**. Cho tới khi mô hình embedding được cài, tìm kiếm chỉ dùng từ khóa. Các bản ghi được tạo trước khi mô hình được cài sẽ không bao giờ được bù dữ liệu, nên chúng vẫn chỉ dùng từ khóa kể cả sau đó.
 
 ### Máy chủ hoàn toàn không khởi động
 

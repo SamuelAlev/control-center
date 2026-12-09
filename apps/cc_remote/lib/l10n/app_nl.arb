@@ -125,7 +125,6 @@
   "agent": "Agent",
   "attachFile": "Bestand bijvoegen",
   "messageHint": "Bericht",
-  "removeAttachment": "{name} verwijderen",
   "articlesLoadFailed": "Artikelen laden mislukt",
   "noArticles": "Geen artikelen",
   "articlesEmptyDescription": "Nieuwe artikelen verschijnen hier wanneer feeds worden bijgewerkt.",

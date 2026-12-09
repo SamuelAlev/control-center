@@ -140,31 +140,47 @@ class _CcStreamingMarkdownState extends State<CcStreamingMarkdown> {
   void initState() {
     super.initState();
     if (widget.controller == null) {
-      _ownedController = CcMarkdownStreamController(
-        plugins: widget.plugins,
-        options: widget.options,
-      );
-      if (widget.data != null) {
-        _ownedController!.setText(widget.data!);
-        if (widget.complete) {
-          _ownedController!.complete();
-        }
-      }
-      if (widget.source != null) {
-        _ownedController!.setText(widget.source!.value);
-        widget.source!.addListener(_onSource);
-      }
+      _createOwnedController();
     }
     _controller.addListener(_onController);
+  }
+
+  /// The internal controller behind the value/listenable constructors, seeded
+  /// from the current widget.
+  void _createOwnedController() {
+    final owned = _ownedController = CcMarkdownStreamController(
+      plugins: widget.plugins,
+      options: widget.options,
+    );
+    if (widget.data != null) {
+      owned.setText(widget.data!);
+      if (widget.complete) {
+        owned.complete();
+      }
+    }
+    if (widget.source != null) {
+      owned.setText(widget.source!.value);
+      widget.source!.addListener(_onSource);
+    }
   }
 
   @override
   void didUpdateWidget(covariant CcStreamingMarkdown old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
-      old.controller?.removeListener(_onController);
-      widget.controller?.addListener(_onController);
+      // Either side may be the internal controller: a parent can switch
+      // between a controller and inline data/source across rebuilds.
+      (old.controller ?? _ownedController)?.removeListener(_onController);
+      if (widget.controller == null) {
+        _createOwnedController();
+      } else if (old.controller == null) {
+        old.source?.removeListener(_onSource);
+        _ownedController?.dispose();
+        _ownedController = null;
+      }
+      _controller.addListener(_onController);
       _memo.clear();
+      return;
     }
     if (old.source != widget.source && _ownedController != null) {
       old.source?.removeListener(_onSource);

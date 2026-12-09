@@ -1,5 +1,6 @@
 import 'dart:ui' show Tristate;
 
+import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_diff_file_tree.dart';
@@ -9,15 +10,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-DiffTreeNode _leaf(String path, int index, {String status = 'modified'}) =>
-    DiffTreeNode.file(
-      name: path.split('/').last,
-      path: path,
-      additions: 1,
-      deletions: 0,
-      fileIndex: index,
-      status: status,
-    );
+DiffTreeNode _leaf(
+  String path,
+  int index, {
+  PrFileStatus status = PrFileStatus.modified,
+}) => DiffTreeNode.file(
+  name: path.split('/').last,
+  path: path,
+  additions: 1,
+  deletions: 0,
+  fileIndex: index,
+  status: status,
+);
 
 DiffTreeNode _dir(String path, List<DiffTreeNode> children) => DiffTreeNode.dir(
   name: path.split('/').last,
@@ -30,7 +34,7 @@ DiffTreeNode _dir(String path, List<DiffTreeNode> children) => DiffTreeNode.dir(
 
 final _roots = [
   _dir('lib', [_leaf('lib/a.dart', 0), _leaf('lib/b.dart', 1)]),
-  _dir('test', [_leaf('test/c.dart', 2, status: 'added')]),
+  _dir('test', [_leaf('test/c.dart', 2, status: PrFileStatus.added)]),
 ];
 
 Widget _wrap(Widget child, {TextDirection? textDirection}) {

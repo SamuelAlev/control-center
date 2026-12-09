@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
+import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
@@ -101,6 +102,35 @@ void main() {
       spaceId: space.id,
     );
     expect(again.id, standing.id);
+  });
+
+  test('archiving stamps when it happened and restoring clears it', () async {
+    final space = await messaging.createSpace('ws-1', 'Build', const []);
+    final standing = await conversations.ensure(
+      workspaceId: 'ws-1',
+      spaceId: space.id,
+    );
+    expect(standing.archivedAt, isNull);
+    Future<Conversation?> reread() =>
+        conversations.getById(workspaceId: 'ws-1', conversationId: standing.id);
+
+    final before = DateTime.now().subtract(const Duration(seconds: 2));
+    await conversations.setStatus(
+      workspaceId: 'ws-1',
+      conversationId: standing.id,
+      status: ConversationStatus.archived,
+    );
+    final archived = (await reread())!;
+    expect(archived.isArchived, isTrue);
+    expect(archived.archivedAt, isNotNull);
+    expect(archived.archivedAt!.isAfter(before), isTrue);
+
+    await conversations.setStatus(
+      workspaceId: 'ws-1',
+      conversationId: standing.id,
+      status: ConversationStatus.active,
+    );
+    expect((await reread())!.archivedAt, isNull);
   });
 
   test('create stores a thread anchor and reads it back', () async {

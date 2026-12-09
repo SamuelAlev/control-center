@@ -63,10 +63,20 @@ abstract final class MeetingFormat {
   /// Classifies [when] relative to [now] into a [MeetingDayBucket].
   static MeetingDayBucket bucketFor(DateTime when, DateTime now) {
     final startOfToday = DateTime(now.year, now.month, now.day);
-    final startOfYesterday = startOfToday.subtract(const Duration(days: 1));
+    // Calendar days, not elapsed time: across a daylight-saving change a
+    // 24-hour step lands on 23:00 or 01:00 and shifts the boundary.
+    final startOfYesterday = DateTime(now.year, now.month, now.day - 1);
     // Monday as the first day of the week.
-    final startOfWeek = startOfToday.subtract(Duration(days: now.weekday - 1));
-    final startOfLastWeek = startOfWeek.subtract(const Duration(days: 7));
+    final startOfWeek = DateTime(
+      now.year,
+      now.month,
+      now.day - (now.weekday - 1),
+    );
+    final startOfLastWeek = DateTime(
+      startOfWeek.year,
+      startOfWeek.month,
+      startOfWeek.day - 7,
+    );
 
     if (!when.isBefore(startOfToday)) {
       return MeetingDayBucket.today;

@@ -2,7 +2,7 @@
 title: Connect 서버 실행
 description: cc-connect Docker 이미지로 자체 Control Center Connect를 실행하거나 cc_server 안에 마운트해, 서버들이 직접 등록한 프로바이더 앱으로 사람들을 로그인시키도록 합니다.
 slug: ko-KR/매뉴얼/사용-가이드/connect-서버-실행
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect는 자체 앱을 등록하지 않은 서버를 위해 프로바이더
@@ -210,7 +210,7 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 | `CONNECT_REDIS_URL`                                       |                                | 시크릿. `redis://` 또는 `rediss://`. Redis 6.2 이상이며 `maxmemory-policy noeviction`이어야 합니다. 둘 다 시작할 때 확인됩니다                                                                   |
 | `CONNECT_REDIS_CA_FILE`                                   |                                | `rediss://`용 CA 번들                                                                                 |
 | `CONNECT_BINDINGS`                                        | `file`                         | Slack 팀 바인딩을 두는 곳: `file` 또는 `firestore`                                                   |
-| `CONNECT_DATA_DIR`                                        | `data`(이미지에서는 `/data`)   | `bindings.json`을 보관합니다. Connect 하나가 잠급니다. 같은 디렉터리의 두 번째 Connect는 시작하지 않습니다                                                                          |
+| `CONNECT_DATA_DIR`                                        | `data`(이미지에서는 `/data`)   | `bindings.json`과 `sightings.txt`를 보관합니다. Connect 하나가 잠급니다. 같은 디렉터리의 두 번째 Connect는 시작하지 않습니다 |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` 데이터베이스       | `CONNECT_BINDINGS=firestore`용. Firestore가 응답하지 않으면 Connect는 시작하지 않습니다                                                                        |
 
 ### 구성, 로그, 제한
@@ -221,8 +221,11 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 | `CONNECT_CONFIG_PUBLIC_KEYS`              |                      | 서명된 구성을 검증할 키                                                                       |
 | `CONNECT_CONFIG_EPOCH`                    | `1`                  | 자체 호스팅 Connect가 생성하는 구성의 에포크                                                  |
 | `CONNECT_LOG_HMAC_KEY`                    | 프로세스마다 무작위  | 시크릿. 설정하면 설치 ID를 대신하는 태그가 재시작과 인스턴스 간에 안정적으로 유지됩니다       |
-| `CONNECT_SENTRY_DSN`                      |                      | 시크릿. 오류 줄이 보고될 https Sentry DSN입니다. 오류 유형, 스택 프레임, 경로와 요청 id만 보내며, 메시지, 본문, 헤더는 결코 보내지 않습니다 |
+| `CONNECT_SENTRY_DSN`                      |                      | 시크릿. 오류 줄과 보안 신호가 보고될 https Sentry DSN입니다. 오류 유형, 스택 프레임, 경로와 요청 id만 보내며, 메시지, 본문, 헤더는 결코 보내지 않습니다 |
 | `CONNECT_SENTRY_ENVIRONMENT`              | `self-hosted`        | Sentry 환경                                                                                   |
+| `CONNECT_LOG_PUSH_URL` | | 모든 로그 줄이 배치로 함께 게시되는 `https` 주소입니다. 평문 `http`는 루프백 또는 `.internal` 호스트에서만 허용됩니다 |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | 시크릿. 각 배치와 함께 보내는 `Authorization` 헤더입니다. 예: `Basic …` 또는 `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json`은 배치마다 배열 하나를, `ndjson`은 로그 줄마다 한 줄을 보냅니다 |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                      | `/v1/version`이 보고합니다                                                                    |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`         | `600`                | 설치당 요청 수                                                                                |
 | `CONNECT_RATE_IP_PER_MINUTE`              | `300`                | 주소당 요청 수(IPv6 주소는 /64마다 셉니다)                                                                                |
@@ -251,7 +254,7 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 대부분의 조직에는 `CONNECT_STATE=memory`인 인스턴스 하나면 충분합니다. 한 주소 뒤에
 인스턴스 여러 개를 두려면 `CONNECT_STATE=redis`와 `CONNECT_BINDINGS=firestore`가
 필요합니다. 그래야 한 인스턴스에서 시작한 로그인을 다른 인스턴스에서 마칠 수 있고,
-모든 인스턴스가 같은 Slack 바인딩과 폐기된 설치 ID를 봅니다. 공유 `CONNECT_DATA_DIR`은
+모든 인스턴스가 같은 Slack 바인딩, 폐기된 설치 ID, 첫 로그인을 봅니다. 공유 `CONNECT_DATA_DIR`은
 동작하지 않습니다. 처음 실행된 Connect가 이를 잠그기 때문입니다. 설치별, 주소별, 인스턴스
 요청 제한은 인스턴스마다 적용되며, 로그인, GitHub 토큰, 봇 토큰, 주소별 GIF 검색,
 폐기, Slack 팀에 대한 제한은 상태 저장소를 통해 공유됩니다.
@@ -284,6 +287,20 @@ CONNECT_GITHUB_APP_PRIVATE_KEY_FILE=/etc/cc/github_app_key.pem
 Connect 로그인이 중단됩니다.
 
 서버는 소유자가 키를 교체할 때 자신의 이전 설치 ID도 폐기합니다. 서버는 이 Connect가 그 서버를 위해 만든 자격 증명 봉인 하나로 ID가 자기 것임을 증명하며, 그래서 누군가를 로그인시킨 적이 있는 서버만 ID를 폐기할 수 있습니다. Connect는 폐기된 ID를 영구히 보관하므로, 이전 키와 그 키로 만들어진 모든 봉인은 동작을 멈추고, 이전 ID에 묶여 있던 Slack 워크스페이스는 해제됩니다. 이미 발급된 토큰은 자체적으로 만료됩니다. 사람의 토큰은 8시간 이내, 봇의 토큰은 1시간 이내입니다. Connect는 폐기된 ID를 최대 100,000개까지 보관하며, 그 이상이면 교체가 거부되고 로그에 오류 수준으로 기록됩니다.
+
+## 공격 알림 받기
+
+거부된 요청 하나는 의미가 작으므로 Connect는 거부를 종류별로 셉니다. 같은 종류가 반복되면 오류 수준으로 `security.refusals` 줄을 기록합니다. 차단되었거나 폐기된 서버가 여전히 호출하면 즉시 세고, 잘못된 확인 코드 때문에 중단된 로그인도 마찬가지입니다. 잘못된 서명, 재전송된 요청, 소진된 제한은 급증한 뒤에 셉니다.
+
+Connect는 완료된 각 로그인도 살펴봅니다:
+
+- `security.install_first_seen`, 경고: 서버가 누군가를 처음으로 로그인시켰습니다
+- `security.account_new_install`, 오류: 한 서버에서 이미 로그인한 계정이 다른 서버에서도 로그인했습니다. 낯선 사람의 서버를 승인하도록 속은 사람도, 서버를 두 개 가진 사람도 이렇게 보입니다
+
+새 것과 이미 본 것을 구분하기 위해 Connect는 설치 ID와 계정 ID의 다이제스트를 `sightings.txt`에 보관하며, ID 자체는 보관하지 않습니다.
+
+1. `CONNECT_SENTRY_DSN`을 설정하고 Sentry에서 새 이슈에 대한 알림 규칙을 추가합니다. Sentry는 무슨 일이 얼마나 자주 일어났는지만 받으며, 서버, 주소, 계정은 결코 받지 않습니다
+2. `CONNECT_LOG_PUSH_URL`을 설정해 모든 로그 줄을 직접 운영하는 로그 저장소에 보관하면, 나중에 그 이벤트 뒤에 있던 서버, 주소, 계정을 찾아볼 수 있습니다. 그 저장소는 Connect를 호스팅하는 계정 바깥에 두어야 합니다
 
 ## 문제 해결
 

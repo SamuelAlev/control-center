@@ -14,7 +14,7 @@ ReviewWalkthroughSummary? parseReviewWalkthrough(
     return null;
   }
 
-  final lines = markdown.replaceAll('\r\n', '\n').split('\n');
+  final lines = reviewWalkthroughBody(markdown).split('\n');
   var inFence = false;
   String? headline;
   String? currentHeading;
@@ -100,6 +100,39 @@ ReviewWalkthroughSummary? parseReviewWalkthrough(
     riskNotes: riskNotes,
     headSha: headSha,
   );
+}
+
+/// The walkthrough inside a lead reviewer's reply, without the chat around it.
+///
+/// A reply is the whole turn: progress notes, "here is the same text", a
+/// rule, and then the walkthrough. Read from the top, the first progress note
+/// becomes the review's headline. When a rule (`---`) comes before the first
+/// heading and something follows it, the walkthrough is what follows.
+String reviewWalkthroughBody(String markdown) {
+  final lines = markdown.replaceAll('\r\n', '\n').split('\n');
+  var inFence = false;
+  for (var i = 0; i < lines.length; i++) {
+    final trimmed = lines[i].trim();
+    if (trimmed.startsWith('```')) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) {
+      continue;
+    }
+    if (trimmed.startsWith('#')) {
+      break;
+    }
+    if (RegExp(r'^(-{3,}|\*{3,}|_{3,})$').hasMatch(trimmed)) {
+      final rest = lines.sublist(i + 1).join('\n').trim();
+      final hasPreamble = lines.sublist(0, i).any((l) => l.trim().isNotEmpty);
+      if (rest.isNotEmpty && hasPreamble) {
+        return rest;
+      }
+      break;
+    }
+  }
+  return lines.join('\n').trim();
 }
 
 bool _isRiskHeading(String lower) =>

@@ -58,6 +58,21 @@ class NavigationHistoryController extends Notifier<NavigationHistoryState> {
   /// URL).
   void backOr(String parent) => state.canGoBack ? goBack() : replace(parent);
 
+  /// Drops the callbacks a handler registered through [update], when they
+  /// are still its own: a handler that replaced it has registered its own
+  /// before this one is disposed, and those must stay.
+  ///
+  /// Without this the controller keeps calling into a disposed handler:
+  /// [replace] reports a handler attached that cannot navigate.
+  void detach(VoidCallback onGoBack) {
+    if (_onGoBack != onGoBack) {
+      return;
+    }
+    _onGoBack = null;
+    _onGoForward = null;
+    _onReplace = null;
+  }
+
   /// Updates the navigation state and callbacks.
   void update({
     required bool canBack,
@@ -106,6 +121,10 @@ class MouseNavigationHandler extends StatefulWidget {
 }
 
 class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
+  /// How many entries Back can reach. The stack grew with every navigation of
+  /// a session that never restarts (a desktop app left open for days).
+  static const int _maxBackEntries = 200;
+
   final List<String> _backStack = [];
   final List<String> _forwardStack = [];
   String? _currentRoute;
@@ -131,7 +150,15 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
     _autoScrollTimer = null;
     _overlayEntry?.remove();
     _overlayEntry = null;
+    widget.historyController?.detach(_goBack);
     super.dispose();
+  }
+
+  void _pushBack(String location) {
+    _backStack.add(location);
+    if (_backStack.length > _maxBackEntries) {
+      _backStack.removeAt(0);
+    }
   }
 
   void _syncController() {
@@ -154,7 +181,7 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
     if (location != _currentRoute) {
       if (!_navigating) {
         if (_currentRoute != null) {
-          _backStack.add(_currentRoute!);
+          _pushBack(_currentRoute!);
         }
         _forwardStack.clear();
       } else if (_replacing != null &&
@@ -243,7 +270,7 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
     }
     if (_forwardStack.isNotEmpty) {
       final router = GoRouter.of(context);
-      _backStack.add(_currentRoute!);
+      _pushBack(_currentRoute!);
       final target = _forwardStack.removeLast();
       _navigating = true;
       router.go(target);

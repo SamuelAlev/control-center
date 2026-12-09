@@ -2,10 +2,10 @@
 title: Tangentbordsgenvägar
 description: Hela registret över tangentbindningar, per omfång, med villkoren som avgör när varje genväg utlöses.
 slug: sv-SE/handbok/referens/tangentbordsgenvagar
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Genvägarna kommer från ett enda `const`-register, `KeybindingRegistry` i `lib/core/constants/keybindings.dart`. Det innehåller **49 bindningar**. Dialogrutan **Tangentbordsgenvägar** (tryck på `?` eller öppna den från Hjälp-menyn) visar de globala genvägarna och dem för den aktuella skärmen. Den är en **skrivskyddad referens**: det finns inget gränssnitt för att tilldela om genvägar och ingen fil för egna tangentbindningar.
+Genvägarna kommer från ett enda `const`-register, `KeybindingRegistry` i `lib/core/constants/keybindings.dart`. Det innehåller **50 bindningar**. Dialogrutan **Tangentbordsgenvägar** (tryck på `?` eller öppna den från Hjälp-menyn) visar de globala genvägarna och dem för den aktuella skärmen. Den är en **skrivskyddad referens**: det finns inget gränssnitt för att tilldela om genvägar och ingen fil för egna tangentbindningar.
 
 `Cmd` nedan är den primära kommandomodifieraren — ⌘ på macOS, Ctrl på Windows och Linux. En bindning utlöses bara när dess kommando har en registrerad hanterare på den aktuella skärmen och dess `when`-villkor är uppfyllt; `!textInputFocus` betyder att tangenten i stället skickas vidare till ett fokuserat textfält.
 
@@ -103,12 +103,13 @@ Omfånget `/workspaces`, aktiva bara i själva väljaren.
 
 `Enter` kräver att inget textfält är fokuserat.
 
-## Inställningar (5)
+## Inställningar (6)
 
 | Genväg        | Åtgärd                  | Skärm                              |
 | ------------- | ----------------------- | ---------------------------------- |
 | `J`           | Nästa inställningssida  | Vilken `/settings`-rutt som helst, inte medan du skriver |
 | `K`           | Föregående inställningssida | Vilken `/settings`-rutt som helst, inte medan du skriver |
+| `/`           | Sök i inställningar    | Vilken `/settings`-rutt som helst, inte medan du skriver |
 | `Cmd/Ctrl + N` | Ny agent               | Inställningar → Arbetsyta → Agenter |
 | `Cmd/Ctrl + N` | Lägg till arkiv        | Inställningar → Arbetsyta → Arkiv |
 | `R`           | Sök igen efter adaptrar | Inställningar → Server → Modellleverantörer |

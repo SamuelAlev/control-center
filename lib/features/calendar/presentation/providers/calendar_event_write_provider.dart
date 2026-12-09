@@ -159,16 +159,18 @@ class CalendarSlot {
 
   /// An all-day span running through [lastDay].
   CalendarSlot through(DateTime lastDay) =>
-      _with(start, dayKey(lastDay).add(const Duration(days: 1)));
+      _with(start, DateTime(lastDay.year, lastDay.month, lastDay.day + 1));
 
   /// The same day as a whole-day span, or as a 9:00 hour when [allDay] is
   /// turned off.
   CalendarSlot asAllDay(bool allDay) {
     final day = dayKey(start);
-    final from = allDay ? day : day.add(const Duration(hours: 9));
+    final from = allDay ? day : DateTime(day.year, day.month, day.day, 9);
     return _with(
       from,
-      from.add(allDay ? const Duration(days: 1) : const Duration(hours: 1)),
+      allDay
+          ? DateTime(day.year, day.month, day.day + 1)
+          : from.add(const Duration(hours: 1)),
       allDay: allDay,
     );
   }

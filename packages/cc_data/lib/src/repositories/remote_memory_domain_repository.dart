@@ -43,7 +43,7 @@ class RemoteMemoryDomainRepository {
 
   List<MemoryDomainDto> _domains(Map<String, dynamic> data) =>
       ((data['domains'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((d) => MemoryDomainDto.fromJson(d.cast<String, dynamic>()))
           .toList();
 }

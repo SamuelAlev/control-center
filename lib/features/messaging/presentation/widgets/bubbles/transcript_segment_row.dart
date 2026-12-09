@@ -306,7 +306,7 @@ Color _iconColor(TranscriptSegment seg, DesignSystemTokens tokens) =>
       ToolSegment(:final status) when status == ToolSegmentStatus.error =>
         tokens.fgErrorPrimary,
       ToolSegment() => tokens.textPrimary,
-      _ => tokens.textTertiary,
+      TextSegment() || ReasoningSegment() => tokens.textTertiary,
     };
 
 /// Left-rail accent color for a transcript row: tool categories get a distinct

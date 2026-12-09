@@ -1102,7 +1102,7 @@ void main() {
   });
 
   group('embeddings', () {
-    test('updateMessageEmbedding + getMessagesWithEmbedding', () async {
+    test('updateMessageEmbedding + getConversationEmbeddings', () async {
       final space = await repo.createSpace('ws-1', 'Chat', ['agent-1']);
       await repo.sendMessage(
         workspaceId: 'ws-1',
@@ -1114,9 +1114,13 @@ void main() {
       );
       final embedding = Uint8List.fromList([1, 2, 3, 4]);
       await repo.updateMessageEmbedding('ws-1', 'e1', embedding);
-      final withEmb = await repo.getMessagesWithEmbedding('ws-1', space.id);
-      expect(withEmb, hasLength(1));
-      expect(withEmb.first.message.id, 'e1');
+      final standing = await repo.ensureStandingConversation('ws-1', space.id);
+      final convEmb = await repo.getConversationEmbeddings('ws-1', standing);
+      expect(convEmb, hasLength(1));
+      expect(convEmb.first.messageId, 'e1');
+      final hydrated = await repo.getMessagesByIds('ws-1', ['e1']);
+      expect(hydrated, hasLength(1));
+      expect(hydrated.first.content, 'with embedding');
     });
   });
 

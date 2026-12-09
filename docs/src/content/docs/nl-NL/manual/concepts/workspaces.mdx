@@ -2,7 +2,7 @@
 title: Werkruimtes en isolatie
 description: Waarom een werkruimte een harde tenantgrens is, hoe de databasesplitsing die grens structureel maakt en wat er bewust overheen gaat.
 slug: nl-NL/handleiding/concepten/werkruimtes
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Wat is een werkruimte?
@@ -106,7 +106,7 @@ Omdat één werkruimte één bestand is, is een werkruimte doorgeven een bestand
 - `server.backupNow` maakt een momentopname van de hele installatie in een map met tijdstempel die de live datadir spiegelt — `manifest.json`, `global.db` en één `<workspaceId>/workspace.db` per werkruimte — dus herstellen is hem terugkopiëren.
 - `server.listBackups` leest die map terug, nieuwste eerst, met de grootte en de werkruimtelijst van elke momentopname. Een momentopname waarvan het manifest ontbreekt of bestanden noemt die er niet zijn, wordt nog steeds gerapporteerd, gemarkeerd als onvolledig — hem verbergen is hoe een operator gaat geloven dat hij een back-up heeft die hij niet heeft.
 
-De back-upbewerkingen staan onder **Instellingen → Server → Back-up en herstel**:
+De back-upbewerkingen staan onder **Instellingen → Server → Onderhoud**, onder **Back-up en herstel**:
 **Nu back-uppen** maakt een momentopname van de installatie, de lijst toont welke momentopnamen
 volledig zijn en laat de eigenaar van de installatie er na bevestiging een verwijderen, en elke
 werkruimte biedt exporteren en importeren. De ingebouwde pipeline **Workspace backup**

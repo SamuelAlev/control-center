@@ -11,8 +11,6 @@ mixin _$WakeDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.conversationsTable;
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $AgentWakesTableTable get agentWakesTable => attachedDatabase.agentWakesTable;
   WakeDaoManager get managers => WakeDaoManager(this);
@@ -37,11 +35,6 @@ class WakeDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);

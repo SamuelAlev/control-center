@@ -567,7 +567,7 @@ class _ChangesList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.sm,
               AppSpacing.xs,
               AppSpacing.xs,

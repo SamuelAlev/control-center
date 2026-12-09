@@ -1,4 +1,5 @@
 import 'package:cc_markdown/cc_markdown.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -179,6 +180,54 @@ void main() {
       );
       expect(find.textContaining('bbb', findRichText: true), findsOneWidget);
     });
+
+    testWidgets('an external controller can give way to inline data', (
+      tester,
+    ) async {
+      final external = CcMarkdownStreamController()..append('from controller');
+      await tester.pumpWidget(_host(CcStreamingMarkdown(controller: external)));
+      expect(
+        find.textContaining('from controller', findRichText: true),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(
+        _host(const CcStreamingMarkdown.value(data: 'from data')),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('from data', findRichText: true), findsOne);
+
+      // The old controller no longer drives the widget.
+      external.append(' and more');
+      await tester.pump();
+      expect(find.textContaining('and more', findRichText: true), findsNothing);
+      external.dispose();
+    });
+
+    testWidgets('inline sources are released when a controller takes over', (
+      tester,
+    ) async {
+      final source = _CountingSource('from source');
+      await tester.pumpWidget(
+        _host(CcStreamingMarkdown.listenable(source: source)),
+      );
+      expect(source.listeners, 1);
+
+      final external = CcMarkdownStreamController()..append('from controller');
+      await tester.pumpWidget(_host(CcStreamingMarkdown(controller: external)));
+      expect(source.listeners, 0);
+      expect(
+        find.textContaining('from controller', findRichText: true),
+        findsOneWidget,
+      );
+
+      external.append(' and more');
+      await tester.pump();
+      expect(find.textContaining('and more', findRichText: true), findsOne);
+
+      await tester.pumpWidget(const SizedBox());
+      external.dispose();
+    });
   });
 
   group('CcStreamingMarkdown.listenable', () {
@@ -338,4 +387,28 @@ class _ChipBuilder extends CcNodeBuilder {
   @override
   Widget build(CcNode node, CcMarkdownStyle style, CcRenderContext context) =>
       Text('[${(node as CcInlineCode).code}]');
+}
+
+/// A text source that counts its subscribers, so a test can see a listener
+/// the widget forgot to remove.
+class _CountingSource extends ChangeNotifier
+    implements ValueListenable<String> {
+  _CountingSource(this.value);
+
+  @override
+  final String value;
+
+  int listeners = 0;
+
+  @override
+  void addListener(VoidCallback listener) {
+    listeners++;
+    super.addListener(listener);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    listeners--;
+    super.removeListener(listener);
+  }
 }

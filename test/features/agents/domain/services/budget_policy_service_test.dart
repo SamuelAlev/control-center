@@ -444,50 +444,5 @@ void main() {
         expect(events, isEmpty);
       },
     );
-
-    test(
-      'getSpentPercent returns 0 for unknown agent',
-      timeout: const Timeout.factor(2),
-      () async {
-        final pct = await service.getSpentPercent('ws-1', 'missing');
-        expect(pct, 0);
-      },
-    );
-
-    test(
-      'getSpentPercent returns 0 for unlimited budget',
-      timeout: const Timeout.factor(2),
-      () async {
-        await agentRepo.upsert(makeAgent(monthlyBudgetMicros: 0));
-        runLogRepo.seed(makeLog(costMicros: 5000000));
-
-        final pct = await service.getSpentPercent('ws-1', 'agent-1');
-        expect(pct, 0);
-      },
-    );
-
-    test(
-      'getSpentPercent returns clamped percentage',
-      timeout: const Timeout.factor(2),
-      () async {
-        await agentRepo.upsert(makeAgent(monthlyBudgetMicros: 2000000));
-        runLogRepo.seed(makeLog(costMicros: 1000000));
-
-        final pct = await service.getSpentPercent('ws-1', 'agent-1');
-        expect(pct, 50);
-      },
-    );
-
-    test(
-      'getSpentPercent clamps to 100 when over budget',
-      timeout: const Timeout.factor(2),
-      () async {
-        await agentRepo.upsert(makeAgent(monthlyBudgetMicros: 1000000));
-        runLogRepo.seed(makeLog(costMicros: 3000000));
-
-        final pct = await service.getSpentPercent('ws-1', 'agent-1');
-        expect(pct, 100);
-      },
-    );
   });
 }

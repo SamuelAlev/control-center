@@ -259,6 +259,164 @@ void main() {
     });
   });
 
+  group('CalendarDao.deleteEventsOutside', () {
+    final from = DateTime.utc(2026, 3);
+    final to = DateTime.utc(2026, 9);
+
+    Future<Set<String>> remaining() async => {
+      for (final row in await db.select(db.calendarEventsTable).get()) row.id,
+    };
+
+    Future<void> seed() => db.calendarDao.upsertEvents([
+      event(
+        id: 'long-past',
+        workspaceId: 'ws-A',
+        accountId: 'acc-A',
+        externalEventId: 'x-long-past',
+        start: DateTime.utc(2025, 1, 10),
+      ),
+      event(
+        id: 'ends-at-edge',
+        workspaceId: 'ws-A',
+        accountId: 'acc-A',
+        externalEventId: 'x-ends-at-edge',
+        start: from.subtract(const Duration(hours: 1)),
+        end: from,
+      ),
+      event(
+        id: 'straddles-start',
+        workspaceId: 'ws-A',
+        accountId: 'acc-A',
+        externalEventId: 'x-straddles-start',
+        start: from.subtract(const Duration(hours: 1)),
+        end: from.add(const Duration(hours: 1)),
+      ),
+      event(
+        id: 'inside',
+        workspaceId: 'ws-A',
+        accountId: 'acc-A',
+        externalEventId: 'x-inside',
+        start: DateTime.utc(2026, 6, 11, 10),
+      ),
+      event(
+        id: 'starts-at-edge',
+        workspaceId: 'ws-A',
+        accountId: 'acc-A',
+        externalEventId: 'x-starts-at-edge',
+        start: to,
+      ),
+      event(
+        id: 'far-future',
+        workspaceId: 'ws-A',
+        accountId: 'acc-B',
+        externalEventId: 'x-far-future',
+        start: DateTime.utc(2027, 5, 2),
+      ),
+      event(
+        id: 'other-workspace',
+        workspaceId: 'ws-B',
+        accountId: 'acc-C',
+        externalEventId: 'x-other',
+        start: DateTime.utc(2025, 1, 10),
+      ),
+    ]);
+
+    test('removes what lies wholly outside the window, in this workspace '
+        'only', () async {
+      await seed();
+
+      final removed = await db.calendarDao.deleteEventsOutside(
+        workspaceId: 'ws-A',
+        from: from,
+        to: to,
+        keep: const [],
+      );
+
+      expect(removed, 4);
+      expect(await remaining(), {
+        'straddles-start',
+        'inside',
+        'other-workspace',
+      });
+    });
+
+    test('what it keeps is what the range watch shows for the window', () async {
+      await seed();
+      await db.calendarDao.deleteEventsOutside(
+        workspaceId: 'ws-A',
+        from: from,
+        to: to,
+        keep: const [],
+      );
+
+      final shown = await db.calendarDao
+          .watchEventsInRange('ws-A', DateTime.utc(2000), DateTime.utc(2100))
+          .first;
+      final inWindow = await db.calendarDao
+          .watchEventsInRange('ws-A', from, to)
+          .first;
+      expect({for (final e in shown) e.id}, {for (final e in inWindow) e.id});
+    });
+
+    test('a range kept for an account spares that account\'s events in it '
+        'and no other', () async {
+      await seed();
+      await db.calendarDao.upsertEvents([
+        event(
+          id: 'same-month-other-account',
+          workspaceId: 'ws-A',
+          accountId: 'acc-B',
+          externalEventId: 'x-same-month',
+          start: DateTime.utc(2025, 1, 12),
+        ),
+      ]);
+
+      await db.calendarDao.deleteEventsOutside(
+        workspaceId: 'ws-A',
+        from: from,
+        to: to,
+        keep: [
+          (
+            accountId: 'acc-A',
+            from: DateTime.utc(2025),
+            to: DateTime.utc(2025, 2),
+          ),
+        ],
+      );
+
+      final left = await remaining();
+      expect(left, contains('long-past'));
+      expect(left, isNot(contains('same-month-other-account')));
+      expect(left, isNot(contains('far-future')));
+    });
+
+    test('an event a meeting is linked to stays, with its link', () async {
+      await seed();
+      await seedMeeting(db, 'm1');
+      await db.calendarDao.linkMeetingToEvent(
+        MeetingCalendarLinksTableCompanion.insert(
+          id: 'l1',
+          workspaceId: 'ws-A',
+          meetingId: 'm1',
+          calendarEventId: 'long-past',
+        ),
+      );
+
+      await db.calendarDao.deleteEventsOutside(
+        workspaceId: 'ws-A',
+        from: from,
+        to: to,
+        keep: const [],
+      );
+
+      expect(await remaining(), contains('long-past'));
+      expect(
+        await db.calendarDao.getMeetingIdForEvent('ws-A', 'long-past'),
+        'm1',
+      );
+    });
+  });
+
   group('CalendarDao workspace isolation', () {
     test(
       'watchEventsInRange never returns another workspace\'s events',

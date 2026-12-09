@@ -49,7 +49,7 @@ class RemoteCredentialGateRepository {
 
   static List<RunCredentialBlockDto> _blocked(Map<String, dynamic> data) =>
       ((data['blocked'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => RunCredentialBlockDto.fromJson(m.cast<String, dynamic>()))
           .toList();
 }

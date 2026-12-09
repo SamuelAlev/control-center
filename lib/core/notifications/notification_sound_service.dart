@@ -39,6 +39,10 @@ class NotificationSoundService {
 
   Player? _player;
 
+  /// Set by [dispose]: a retired service (its session container is gone)
+  /// never builds another player, which nothing would release.
+  bool _disposed = false;
+
   /// The device last handed to [_player], so a chime does not re-route (which
   /// makes mpv reinitialize its audio output) on every notification.
   /// `_deviceApplied` distinguishes "never applied" from "applied null", which
@@ -53,7 +57,8 @@ class NotificationSoundService {
   /// Does nothing if [sound] is [NotificationSound.none].
   /// Silently catches playback errors — notification sounds are non-critical.
   Future<void> play(NotificationSound sound, {double volume = 1.0}) async {
-    if (!_playbackAvailable ||
+    if (_disposed ||
+        !_playbackAvailable ||
         sound == NotificationSound.none ||
         sound.assetPath == null) {
       return;
@@ -112,10 +117,11 @@ class NotificationSoundService {
   }
 
   /// Releases the underlying audio player resources, if any were created.
+  /// Final: later [play] calls are ignored.
   Future<void> dispose() async {
+    _disposed = true;
     final player = _player;
     _player = null;
-    // The next play() builds a fresh player, which inherits no routing.
     _appliedDevice = null;
     _deviceApplied = false;
     if (player == null) {

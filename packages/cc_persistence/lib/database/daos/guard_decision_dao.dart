@@ -19,7 +19,8 @@ class GuardDecisionDao extends DatabaseAccessor<WorkspaceDatabase>
   GuardDecisionDao(super.attachedDatabase);
 
   /// Appends one decision row. [build] receives the allocated `seq` and the
-  /// previous row's `entryHash` ('' for a fresh chain) and returns the
+  /// hash the chain ends with (the previous row's `entryHash`, the removed
+  /// rows' last hash after a checkpoint, '' for a fresh chain) and returns the
   /// complete companion (which must carry that seq/prevHash and the computed
   /// entryHash).
   Future<void> append(
@@ -33,7 +34,15 @@ class GuardDecisionDao extends DatabaseAccessor<WorkspaceDatabase>
               ..limit(1))
             .getSingleOrNull();
     final seq = (last?.seq ?? 0) + 1;
-    final prevHash = last?.entryHash ?? '';
+    // A checkpoint stands in for the rows it replaced: the row after it
+    // links to the hash those rows ended with (the checkpoint's `prevHash`),
+    // which is what verification expects, also when the checkpoint is the
+    // newest row because everything before it aged out.
+    final prevHash = last == null
+        ? ''
+        : last.kind == 'checkpoint'
+        ? last.prevHash
+        : last.entryHash;
     await into(guardDecisionsTable).insert(build(seq, prevHash));
   });
 
@@ -82,7 +91,19 @@ class GuardDecisionDao extends DatabaseAccessor<WorkspaceDatabase>
             ..limit(limit))
           .get();
 
-  /// Export-then-truncate: deletes every row with `seq <= [uptoSeq]` and
+  /// Highest `seq` of a normal (`kind <> 'checkpoint'`) guard decision in
+  /// [workspaceId] strictly older than [cutoff], or `null` if none qualifies.
+  Future<int?> latestPrunableSeq(String workspaceId, DateTime cutoff) async {
+    final row = await customSelect(
+      'SELECT MAX(seq) AS max_seq FROM guard_decisions '
+      "WHERE workspace_id = ?1 AND occurred_at < ?2 AND kind <> 'checkpoint'",
+      variables: [Variable<String>(workspaceId), Variable<DateTime>(cutoff)],
+      readsFrom: {guardDecisionsTable},
+    ).getSingleOrNull();
+    return row?.readNullable<int>('max_seq');
+  }
+
+  /// Deletes every row with `seq <= [uptoSeq]` and
   /// writes a checkpoint row carrying [terminalHash] (the deleted segment's
   /// last `entryHash`) so the surviving chain still verifies. The checkpoint
   /// takes `seq = uptoSeq` — the slot the last deleted row held.

@@ -2,7 +2,7 @@ import 'package:rhttp/rhttp.dart';
 
 /// The website's changelog as Markdown, generated from the same data as its
 /// changelog page.
-const String changelogMarkdownUrl = 'https://usectrl.dev/changelog.md';
+const String changelogMarkdownUrl = 'https://usectrl.dev/blog/releases.md';
 
 /// Fetches the published changelog.
 class ChangelogService {

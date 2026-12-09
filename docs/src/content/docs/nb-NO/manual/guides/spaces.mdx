@@ -1,8 +1,8 @@
 ---
 title: Bruk områder
-description: Opprett områder, sett modusen for en samtale, administrer deltakere og autonomi, og åpne samtaler og tråder.
+description: Opprett områder, angi modusen for en samtale, administrer deltakere og autonomi, åpne samtaler og tråder, og organiser områder i mapper.
 slug: nb-NO/handbok/slik-gjor-du/omrader
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Denne veiledningen viser hvordan du bruker områder. Et **område** er
@@ -143,6 +143,38 @@ eksisterende trådene.
 ## Lesestatus
 
 Lesestatus hører til hver samtale, og til deg: å lese én samtale lar de andre i området stå som uleste, og at et annet medlem leser den, fjerner ikke den for deg. En samtale er lest når du når den nyeste meldingen. Et område viser den uleste prikken så lenge en av samtalene er ulest; arkiverte samtaler teller aldri. Når samtaler listes opp under området, sitter prikken på samtalen som har usett arbeid, ikke på foreldreraden.
+
+## Organiser områder i mapper
+
+Mapper grupperer områder i sidepanelet etter det som passer arbeidet ditt: et prosjekt, en funksjon, et repo, en gren. Høyreklikk en tom del av listen og velg **Ny mappe**, eller dra ett område over et annet. Et område ligger i én mappe om gangen, og det er likt for alle som kan se mappen.
+
+Høyreklikk en mappe (eller bruk knappen som vises når du holder musepekeren over den) for å:
+
+- **Fest mappen** for å feste den øverst i listen.
+- **Gi mappen nytt navn** eller **Tilpass…** for å gi den et ikon, en emoji eller en monogram på én eller to bokstaver, og en farge.
+- **Del…** for å åpne den for personer eller for hele arbeidsområdet.
+- **Flytt opp** / **Flytt ned** for å endre rekkefølgen.
+- **Slett mappe**. Områdene i den blir, uten mappe, med mindre du krysser av boksen som sletter dem også.
+
+### Del en mappe
+
+En ny mappe er privat for deg. Når du deler den, får en person, eller alle medlemmer av arbeidsområdet, en rolle i mappen, og rollen gjelder også for områdene som ligger i den:
+
+| Mapperolle | I mappen | I områdene i den |
+|---|---|---|
+| Leser | Ser den | Leser dem |
+| Redigerer | Gir nytt navn, tilpasser, legger områder i mappen og tar dem ut | Leser og legger ut innlegg |
+| Eier | Deler den også og sletter den | Leser og legger ut innlegg |
+
+Når du legger et privat område i en delt mappe, åpner du det derfor for mappens personer, så du må ha rett til å dele det området. Når du tar det ut, eller sletter mappen, fratar du dem tilgangen igjen. En mappe åpner aldri kode: et område med repoer krever fortsatt at hver leser har sin egen [repotilgang](/nb-NO/handbok/konsepter/autorisasjon/#områder-følger-repoene-sine).
+
+### Sorter sidepanelet
+
+Sorteringsknappen over listen sorterer områdene, inne i hver mappe og under dem, etter **Siste brukermelding**, **Opprettet** eller **Manuell**. Når du flytter et område opp eller ned, byttes det til **Manuell**, med utgangspunkt i rekkefølgen på skjermen. Sorteringen, de festede mappene og rekkefølgen på mappene er bare dine, og de følger deg mellom enhetene. Medarbeiderne beholder sine egne.
+
+### La en agent organisere den
+
+Be en agent i en hvilken som helst samtale, for eksempel «grupper områdene mine etter repo og fest release-mappen». Den bruker `list_space_folders` og `organize_space_folders` til å opprette mapper, endre ikon og farge på dem, slette dem, legge områder i mapper og sette sorteringen og rekkefølgen din, og sidepanelet oppdateres mens den jobber. En agent handler med dine rettigheter på mapper, med to egne begrensninger: den deler aldri en mappe, og den kan ikke gjøre en flytting som endrer hvem som kan lese et område. Disse avgjørelsene er fortsatt dine.
 
 ## Områder mellom agenter
 

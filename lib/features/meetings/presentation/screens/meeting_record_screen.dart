@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart';
 import 'package:cc_domain/features/meetings/domain/services/meeting_diarization.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_detection_controller.dart';
 import 'package:control_center/features/meetings/presentation/notifiers/meeting_recorder_controller.dart';
@@ -33,6 +34,9 @@ const double _kContentMaxWidth = 1400.0;
 /// Below this the two panes stack instead of sitting side by side.
 const double _kSplitBreakpoint = 880.0;
 
+/// The longest Stop waits for the title and notes still debouncing to save.
+const Duration _flushOnStopLimit = Duration(seconds: 3);
+
 /// The live recording view: the running clock, the editable title and the
 /// pause/stop controls live in the page header (pinned, so they never scroll
 /// away), over a split of the notes pane and the streaming, speaker-attributed
@@ -61,9 +65,18 @@ class _MeetingRecordScreenState extends ConsumerState<MeetingRecordScreen> {
   bool _initialized = false;
   int _lastSegmentCount = 0;
 
+  /// The title and notes edits still debouncing, flushed on close so leaving
+  /// within the debounce window does not drop them.
+  ({String workspaceId, String meetingId, String title})? _pendingTitle;
+  ({String workspaceId, String meetingId, String notes})? _pendingNotes;
+
+  /// Held from [initState] so a save flushed from [dispose] needs no `ref`.
+  late final MeetingRecorderController _recorder;
+
   @override
   void initState() {
     super.initState();
+    _recorder = ref.read(meetingRecorderControllerProvider.notifier);
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) {
         setState(() {});
@@ -76,33 +89,93 @@ class _MeetingRecordScreenState extends ConsumerState<MeetingRecordScreen> {
     _ticker?.cancel();
     _titleDebounce?.cancel();
     _notesDebounce?.cancel();
+    unawaited(_flushTitle());
+    unawaited(_flushNotes());
     _titleController.dispose();
     _notesController.dispose();
     _transcriptScroll.dispose();
     super.dispose();
   }
 
-  void _onTitleChanged(String meetingId, String value) {
+  void _onTitleChanged(String workspaceId, String meetingId, String value) {
     _titleDebounce?.cancel();
-    _titleDebounce = Timer(const Duration(milliseconds: 500), () {
-      ref
-          .read(meetingRecorderControllerProvider.notifier)
-          .updateTitle(meetingId, value);
-    });
+    _pendingTitle = (
+      workspaceId: workspaceId,
+      meetingId: meetingId,
+      title: value,
+    );
+    _titleDebounce = Timer(
+      const Duration(milliseconds: 500),
+      () => unawaited(_flushTitle()),
+    );
   }
 
-  void _onNotesChanged(String meetingId, String value) {
+  void _onNotesChanged(String workspaceId, String meetingId, String value) {
     _notesDebounce?.cancel();
-    _notesDebounce = Timer(const Duration(milliseconds: 500), () {
-      ref
-          .read(meetingRecorderControllerProvider.notifier)
-          .updateNotes(meetingId, value);
-    });
+    _pendingNotes = (
+      workspaceId: workspaceId,
+      meetingId: meetingId,
+      notes: value,
+    );
+    _notesDebounce = Timer(
+      const Duration(milliseconds: 500),
+      () => unawaited(_flushNotes()),
+    );
+  }
+
+  /// Saves the title edit still debouncing, if any.
+  Future<void> _flushTitle() async {
+    final pending = _pendingTitle;
+    if (pending == null) {
+      return;
+    }
+    _pendingTitle = null;
+    // Also runs from dispose, so a refusal is logged, never shown or thrown.
+    try {
+      await _recorder.updateTitle(
+        workspaceId: pending.workspaceId,
+        meetingId: pending.meetingId,
+        title: pending.title,
+      );
+    } on Object catch (e, st) {
+      AppLog.e('Meetings', 'Saving the meeting title failed', e, st);
+    }
+  }
+
+  /// Saves the notes edit still debouncing, if any.
+  Future<void> _flushNotes() async {
+    final pending = _pendingNotes;
+    if (pending == null) {
+      return;
+    }
+    _pendingNotes = null;
+    // Also runs from dispose, so a refusal is logged, never shown or thrown.
+    try {
+      await _recorder.updateNotes(
+        workspaceId: pending.workspaceId,
+        meetingId: pending.meetingId,
+        notes: pending.notes,
+      );
+    } on Object catch (e, st) {
+      AppLog.e('Meetings', 'Saving the meeting notes failed', e, st);
+    }
   }
 
   Future<void> _stop(String meetingId) async {
+    // Read before the flush: the screen may be left while it runs, and the
+    // stop still happens; only the navigation needs the screen.
     final controller = ref.read(meetingRecorderControllerProvider.notifier);
-    if (ref.read(isDemoServerProvider)) {
+    final demo = ref.read(isDemoServerProvider);
+    // Save what is still debouncing before stopping, so the summary and the
+    // detail page read it. Bounded: a save that hangs does not block Stop, and
+    // a refused one is logged by its flush.
+    _titleDebounce?.cancel();
+    _notesDebounce?.cancel();
+    await Future.wait([
+      _flushTitle(),
+      _flushNotes(),
+    ]).timeout(_flushOnStopLimit, onTimeout: () => const []);
+    if (demo) {
       await controller.stop();
       if (!mounted) {
         return;
@@ -135,7 +208,21 @@ class _MeetingRecordScreenState extends ConsumerState<MeetingRecordScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final recorder = ref.watch(meetingRecorderControllerProvider);
+    // Everything but the input level, which the recorder pushes several times
+    // a second and only the meter shows (see [_InputLevelMeter]).
+    final recorder = ref.watch(
+      meetingRecorderControllerProvider.select(
+        (r) => (
+          meetingId: r.meetingId,
+          isRecording: r.isRecording,
+          paused: r.paused,
+          micWarning: r.micWarning,
+          startedAt: r.startedAt,
+          pausedTotal: r.pausedTotal,
+          pausedSince: r.pausedSince,
+        ),
+      ),
+    );
     final demo = ref.watch(isDemoServerProvider);
 
     if (workspaceId == null || recorder.meetingId == null) {
@@ -167,14 +254,16 @@ class _MeetingRecordScreenState extends ConsumerState<MeetingRecordScreen> {
 
     return PageWrapper(
       overline: _CaptureLine(
-        recorder: recorder,
+        active: recorder.isRecording && !recorder.paused,
         sourceApp: meeting?.sourceApp,
         demo: demo,
       ),
       titleWidget: _RecordTitle(
-        recorder: recorder,
+        // The clock fields are selected above, so this snapshot is current on
+        // every build, and the one-second ticker rebuilds the clock.
+        recorder: ref.read(meetingRecorderControllerProvider),
         controller: _titleController,
-        onChanged: (v) => _onTitleChanged(meetingId, v),
+        onChanged: (v) => _onTitleChanged(workspaceId, meetingId, v),
       ),
       actions: [
         // Pop-out is the one control here that can lose its label without
@@ -246,7 +335,8 @@ class _MeetingRecordScreenState extends ConsumerState<MeetingRecordScreen> {
                 Expanded(
                   child: _RecordSplit(
                     notesController: _notesController,
-                    onNotesChanged: (v) => _onNotesChanged(meetingId, v),
+                    onNotesChanged: (v) =>
+                        _onNotesChanged(workspaceId, meetingId, v),
                     segments: segments,
                     transcriptScroll: _transcriptScroll,
                     paused: recorder.paused,
@@ -268,12 +358,13 @@ class _MeetingRecordScreenState extends ConsumerState<MeetingRecordScreen> {
 /// fiction notice in the demo. No demo screen claims to be tapping a mic.
 class _CaptureLine extends StatelessWidget {
   const _CaptureLine({
-    required this.recorder,
+    required this.active,
     required this.sourceApp,
     required this.demo,
   });
 
-  final MeetingRecorderState recorder;
+  /// Whether audio is being captured right now (recording, not paused).
+  final bool active;
   final String? sourceApp;
   final bool demo;
 
@@ -281,7 +372,6 @@ class _CaptureLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ds = context.ds;
-    final active = recorder.isRecording && !recorder.paused;
     final source = sourceApp?.isNotEmpty ?? false
         ? sourceApp!
         : l10n.meetingRecordSystemAudio;
@@ -339,13 +429,7 @@ class _CaptureLine extends StatelessWidget {
               ),
               if (!demo) ...[
                 const SizedBox(width: AppSpacing.md),
-                MeetingLevelMeter(
-                  active: active,
-                  color: ds.success,
-                  seed: 0,
-                  level: recorder.inputLevel,
-                  height: 18,
-                ),
+                _InputLevelMeter(active: active, color: ds.success),
                 const SizedBox(width: 4),
                 MeetingLevelMeter(
                   active: active,
@@ -358,6 +442,29 @@ class _CaptureLine extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// The live input meter: the only part of the page that follows the input
+/// level the recorder pushes several times a second.
+class _InputLevelMeter extends ConsumerWidget {
+  const _InputLevelMeter({required this.active, required this.color});
+
+  final bool active;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final level = ref.watch(
+      meetingRecorderControllerProvider.select((r) => r.inputLevel),
+    );
+    return MeetingLevelMeter(
+      active: active,
+      color: color,
+      seed: 0,
+      level: level,
+      height: 18,
     );
   }
 }

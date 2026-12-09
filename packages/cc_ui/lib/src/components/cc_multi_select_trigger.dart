@@ -28,7 +28,7 @@ class _CcMultiSelectTrigger<T> extends StatelessWidget {
   final bool enabled;
   final bool showChips;
   final bool filterable;
-  final String Function(int count)? countLabel;
+  final String Function(int selected, int total)? countLabel;
   final IconData chevronIcon;
   final bool isOpen;
   final String? semanticLabel;
@@ -60,6 +60,15 @@ class _CcMultiSelectTrigger<T> extends StatelessWidget {
   List<CcSelectOption<T>> get _selectedOptions =>
       options.where((o) => values.contains(o.value)).toList(growable: false);
 
+  /// The count tag's text. The caller's label counts only values that still
+  /// have an option, so a stale id never reads as "3 of 2 on".
+  String _countText(CcStrings strings) {
+    final label = countLabel;
+    return label == null
+        ? strings.selectedCount(values.length)
+        : label(_selectedOptions.length, options.length);
+  }
+
   /// Whether the field currently shows an interactive clear affordance (the
   /// count tag's ✕, removable chips, or the clear-filter ✕) — that plus the
   /// interactive chevron is exactly when Carbon puts a vertical divider
@@ -85,8 +94,7 @@ class _CcMultiSelectTrigger<T> extends StatelessWidget {
     if (showChips) {
       return _selectedOptions.map((o) => o.label).join(', ');
     }
-    return countLabel?.call(values.length) ??
-        strings.selectedCount(values.length);
+    return _countText(strings);
   }
 
   @override
@@ -186,12 +194,11 @@ class _CcMultiSelectTrigger<T> extends StatelessWidget {
     bool hasValue,
     CcStrings strings,
   ) {
-    final count = values.length;
     return Row(
       children: [
         if (hasValue && !showChips) ...[
           _CcCountTag(
-            label: countLabel?.call(count) ?? strings.selectedCount(count),
+            label: _countText(strings),
             enabled: enabled,
             clearLabel: strings.clearAll,
             onClear: onClearAll,
@@ -265,8 +272,7 @@ class _CcMultiSelectTrigger<T> extends StatelessWidget {
     // A count tag (with its own ✕ to clear the whole selection in place)
     // sits before the persistent hint text, so the field keeps saying what
     // it selects even while values are chosen.
-    final count = values.length;
-    final text = countLabel?.call(count) ?? strings.selectedCount(count);
+    final text = _countText(strings);
     return Row(
       children: [
         _CcCountTag(

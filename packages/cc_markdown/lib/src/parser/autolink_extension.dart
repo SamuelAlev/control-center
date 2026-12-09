@@ -70,21 +70,25 @@ CcBareAutolink? tryParseBareAutolink(String text, int start, int before) {
   // GFM trailing trimming: strip trailing punctuation; balance parens; strip
   // an entity-looking `&...;` tail.
   var linkEnd = end;
+  // Parens in text[start, linkEnd), counted once and kept current as the tail
+  // shrinks — recounting for every trailing `)` was quadratic in the tail.
+  var opens = 0;
+  var closes = 0;
+  debugInlineScanSteps += end - start;
+  for (var i = start; i < end; i++) {
+    final u = text.codeUnitAt(i);
+    if (u == _openParen) {
+      opens++;
+    } else if (u == _closeParen) {
+      closes++;
+    }
+  }
   while (linkEnd > schemeEnd) {
     final unit = text.codeUnitAt(linkEnd - 1);
     if (unit == _closeParen) {
-      var opens = 0;
-      var closes = 0;
-      for (var i = start; i < linkEnd; i++) {
-        final u = text.codeUnitAt(i);
-        if (u == _openParen) {
-          opens++;
-        } else if (u == _closeParen) {
-          closes++;
-        }
-      }
       if (closes > opens) {
         linkEnd--;
+        closes--;
         continue;
       }
       break;

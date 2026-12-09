@@ -120,18 +120,6 @@ class ApiContractSnapshotsTable extends Table {
   /// Repository-relative path of the changed spec file.
   TextColumn get specPath => text()();
 
-  /// Raw before-spec JSON (base SHA), when captured.
-  TextColumn get beforeJson => text()
-      // ignore: recursive_getters
-      .check(isJson(beforeJson))
-      .withDefault(const Constant('{}'))();
-
-  /// Raw after-spec JSON (head SHA), when captured.
-  TextColumn get afterJson => text()
-      // ignore: recursive_getters
-      .check(isJson(afterJson))
-      .withDefault(const Constant('{}'))();
-
   /// JSON array of classified `ApiContractChange`s (with per-change decisions).
   TextColumn get changesJson => text()
       // ignore: recursive_getters

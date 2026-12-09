@@ -32,219 +32,92 @@ class _FakeResolver implements ModeResolver {
 
 void main() {
   group('ModeToolGuard', () {
-    test('chat mode lets all tools through', () async {
-      final guard = ModeToolGuard(_FakeResolver(Mode.chat));
-      expect(
-        await guard.rejectIfDisallowed(
-          'create_workspace',
-          workspaceId: _wsId,
-          conversationId: 'ch-chat',
-        ),
-        isNull,
-      );
-      expect(
-        await guard.rejectIfDisallowed(
-          'add_review_node',
-          workspaceId: _wsId,
-          conversationId: 'ch-chat',
-        ),
-        isNull,
-      );
+    final guard = ModeToolGuard(_FakeResolver(Mode.chat));
+
+    test('chat mode lets all tools through', () {
+      expect(guard.isAllowed('create_workspace', Mode.chat), isTrue);
+      expect(guard.isAllowed('add_review_node', Mode.chat), isTrue);
     });
 
-    test('review mode lets review-safe tools through', () async {
-      final guard = ModeToolGuard(_FakeResolver(Mode.review));
-      expect(
-        await guard.rejectIfDisallowed(
-          'add_review_node',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
-      expect(
-        await guard.rejectIfDisallowed(
-          'finalize_review',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
-      expect(
-        await guard.rejectIfDisallowed(
-          'create_ticket',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
+    test('review mode lets review-safe tools through', () {
+      expect(guard.isAllowed('add_review_node', Mode.review), isTrue);
+      expect(guard.isAllowed('finalize_review', Mode.review), isTrue);
+      expect(guard.isAllowed('create_ticket', Mode.review), isTrue);
     });
 
-    test('review mode allows ticket completion and memory writes', () async {
-      final guard = ModeToolGuard(_FakeResolver(Mode.review));
+    test('review mode allows ticket completion and memory writes', () {
       // Pipeline agents run in review mode and must close out their tickets.
-      expect(
-        await guard.rejectIfDisallowed(
-          'close_ticket',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
-      expect(
-        await guard.rejectIfDisallowed(
-          'submit_output',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
-      expect(
-        await guard.rejectIfDisallowed(
-          'fail_ticket',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
+      expect(guard.isAllowed('close_ticket', Mode.review), isTrue);
+      expect(guard.isAllowed('submit_output', Mode.review), isTrue);
+      expect(guard.isAllowed('fail_ticket', Mode.review), isTrue);
       // Knowledge contribution is never blocked by mode.
-      expect(
-        await guard.rejectIfDisallowed(
-          'propose_fact',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
-      expect(
-        await guard.rejectIfDisallowed(
-          'propose_policy',
-          workspaceId: _wsId,
-          conversationId: 'ch-review',
-        ),
-        isNull,
-      );
+      expect(guard.isAllowed('propose_fact', Mode.review), isTrue);
+      expect(guard.isAllowed('propose_policy', Mode.review), isTrue);
     });
 
-    test('run-mechanics tools work in every non-chat mode', () async {
+    test('run-mechanics tools work in every non-chat mode', () {
       // search_tool_bm25 is read-only catalogue discovery and todo_write is
       // how agents plan multi-step work — blocking them in review/plan mode
       // broke pipeline agents (librarian) and planning agents outright.
       for (final mode in [Mode.review, Mode.plan, Mode.orchestrate]) {
-        final guard = ModeToolGuard(_FakeResolver(mode));
         expect(
-          await guard.rejectIfDisallowed(
-            'search_tool_bm25',
-            workspaceId: _wsId,
-            conversationId: 'ch',
-          ),
-          isNull,
+          guard.isAllowed('search_tool_bm25', mode),
+          isTrue,
           reason: 'search_tool_bm25 in $mode',
         );
         // The authoritative "what can I call" introspection is read-only and
         // must never be gated — it is how an agent learns its restrictions.
         expect(
-          await guard.rejectIfDisallowed(
-            'list_my_tools',
-            workspaceId: _wsId,
-            conversationId: 'ch',
-          ),
-          isNull,
+          guard.isAllowed('list_my_tools', mode),
+          isTrue,
           reason: 'list_my_tools in $mode',
         );
         expect(
-          await guard.rejectIfDisallowed(
-            'todo_write',
-            workspaceId: _wsId,
-            conversationId: 'ch',
-          ),
-          isNull,
+          guard.isAllowed('todo_write', mode),
+          isTrue,
           reason: 'todo_write in $mode',
         );
       }
     });
 
     test('the typed ticket-edit tool is allowed in review and plan, blocked in '
-        'orchestrate', () async {
+        'orchestrate', () {
       for (final mode in [Mode.review, Mode.plan]) {
-        final guard = ModeToolGuard(_FakeResolver(mode));
         expect(
-          await guard.rejectIfDisallowed(
-            'update_ticket',
-            workspaceId: _wsId,
-            conversationId: 'ch',
-          ),
-          isNull,
+          guard.isAllowed('update_ticket', mode),
+          isTrue,
           reason: 'update_ticket in $mode',
         );
       }
-      final orchestrate = ModeToolGuard(_FakeResolver(Mode.orchestrate));
       expect(
-        await orchestrate.rejectIfDisallowed(
-          'update_ticket',
-          workspaceId: _wsId,
-          conversationId: 'ch',
-        ),
-        isNotNull,
+        guard.isAllowed('update_ticket', Mode.orchestrate),
+        isFalse,
         reason: 'orchestrators propose; ticket mutations happen post-approval',
       );
     });
 
-    test('review mode blocks mutating tools', () async {
-      final guard = ModeToolGuard(_FakeResolver(Mode.review));
-      final rejection = await guard.rejectIfDisallowed(
-        'create_workspace',
-        workspaceId: _wsId,
-        conversationId: 'ch-review',
+    test('review mode blocks mutating tools', () {
+      expect(guard.isAllowed('create_workspace', Mode.review), isFalse);
+      expect(
+        guard.refusalMessage('create_workspace', Mode.review),
+        contains('review-mode'),
       );
-      expect(rejection, isNotNull);
-      expect(rejection, contains('review-mode'));
     });
 
-    test(
-      'plan mode allows read + comms + memory, blocks ticket creation',
-      () async {
-        final guard = ModeToolGuard(_FakeResolver(Mode.plan));
-        expect(
-          await guard.rejectIfDisallowed(
-            'send_message',
-            workspaceId: _wsId,
-            conversationId: 'ch-plan',
-          ),
-          isNull,
-        );
-        expect(
-          await guard.rejectIfDisallowed(
-            'search_memory',
-            workspaceId: _wsId,
-            conversationId: 'ch-plan',
-          ),
-          isNull,
-        );
-        expect(
-          await guard.rejectIfDisallowed(
-            'propose_fact',
-            workspaceId: _wsId,
-            conversationId: 'ch-plan',
-          ),
-          isNull,
-        );
-        final rejection = await guard.rejectIfDisallowed(
-          'create_ticket',
-          workspaceId: _wsId,
-          conversationId: 'ch-plan',
-        );
-        expect(rejection, isNotNull);
-        expect(rejection, contains('plan-mode'));
-      },
-    );
+    test('plan mode allows read + comms + memory, blocks ticket creation', () {
+      expect(guard.isAllowed('send_message', Mode.plan), isTrue);
+      expect(guard.isAllowed('search_memory', Mode.plan), isTrue);
+      expect(guard.isAllowed('propose_fact', Mode.plan), isTrue);
+      expect(guard.isAllowed('create_ticket', Mode.plan), isFalse);
+      expect(
+        guard.refusalMessage('create_ticket', Mode.plan),
+        contains('plan-mode'),
+      );
+    });
 
     test('no conversation and no agent bypasses guard', () async {
-      final guard = ModeToolGuard(_FakeResolver(Mode.review));
-      expect(
-        await guard.rejectIfDisallowed('create_workspace', workspaceId: _wsId),
-        isNull,
-      );
+      final review = ModeToolGuard(_FakeResolver(Mode.review));
+      expect(await review.resolveMode(workspaceId: _wsId), isNull);
     });
 
     test(
@@ -261,17 +134,14 @@ void main() {
               status: RunStatus.running,
             ),
           );
-        final guard = ModeToolGuard(
+        final review = ModeToolGuard(
           _FakeResolver(Mode.review),
           runLogs: runLogs,
         );
-        final rejection = await guard.rejectIfDisallowed(
-          'create_workspace',
-          workspaceId: _wsId,
-          agentId: 'agent-1',
+        expect(
+          await review.resolveMode(workspaceId: _wsId, agentId: 'agent-1'),
+          Mode.review,
         );
-        expect(rejection, isNotNull);
-        expect(rejection, contains('review-mode'));
       },
     );
 

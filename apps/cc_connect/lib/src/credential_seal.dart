@@ -261,7 +261,8 @@ final class CredentialSealer {
       if (json is! Map) {
         throw denied;
       }
-      final provider = ConnectProvider.fromWire(json['p']);
+      final wire = json['p'];
+      final provider = wire is String ? ConnectProvider.fromWire(wire) : null;
       final account = json['a'];
       final app = json['app'];
       final generation = json['g'];

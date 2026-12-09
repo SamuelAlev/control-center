@@ -2,7 +2,7 @@
 title: 智能体配置
 description: 智能体实体上的每个字段，以及它使用的各个枚举。
 slug: zh-CN/手册/参考/智能体配置
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 本参考列出智能体实体上的每个字段，以及它使用的枚举和标志。关于在应用中创建或编辑智能体的分步讲解，见[创建并配置智能体](/zh-CN/手册/操作指南/创建智能体/)。
@@ -32,7 +32,6 @@ sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
 | `visibility`            | `AgentVisibility`      | 否   | 默认 `workspace`                                                                                                                                                                                    |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | 否   | 治理状态（默认 `active`）。由预算硬性停止写入，并渲染在组织架构图和在线状态名册上。派发仍然会接受来自 `paused` 智能体的工作                                                                        |
 | `budgetPolicyId`        | `String?`              | 否   | 共享预算策略 id；为 null 时直接应用 `monthlyBudgetMicros`                                                                                                                                            |
-| `runtimeProfileId`      | `String?`              | 否   | 自定义运行时配置 id                                                                                                                                                                                 |
 | `createdAt`             | `DateTime`             | 是   | 创建时间戳                                                                                                                                                                                          |
 
 `name` 和 `title` 都必须非空（由构造函数断言）。`monthlyBudgetMicros` 的默认值

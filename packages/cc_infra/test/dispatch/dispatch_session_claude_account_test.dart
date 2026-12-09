@@ -125,7 +125,7 @@ String _init(String sessionId) => jsonEncode({
   'session_id': sessionId,
   'model': 'claude-sonnet-4-5-20250929',
   'tools': ['Bash'],
-  'mcp_servers': const [],
+  'mcp_servers': const <Object?>[],
 });
 
 class _UnusedAgentRepo implements AgentRepository {

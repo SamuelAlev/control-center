@@ -203,9 +203,13 @@ void main() {
   });
 
   group('remote resources', () {
-    Future<void> expectRefused(String yaml) async {
+    Future<void> expectRefused(
+      String yaml, {
+      bool untrusted = false,
+      String code = 'compose-remote-include',
+    }) async {
       File('$worktree/compose.yaml').writeAsStringSync(yaml);
-      await expectLater(plan(), failsWith('compose-remote-include'));
+      await expectLater(plan(untrusted: untrusted), failsWith(code));
       expect(runner.calls, isEmpty, reason: 'refused before config fetches');
     }
 
@@ -248,6 +252,121 @@ services:
       service: web
 '''),
     );
+
+    test(
+      'remote extends behind a merge key',
+      () => expectRefused('''
+x-base: &base
+  extends:
+    file: oci://registry.example/shop:latest
+    service: web
+services:
+  web:
+    <<: *base
+'''),
+    );
+
+    test(
+      'remote include behind a list of merge keys',
+      () => expectRefused('''
+x-remote: &remote
+  include:
+    - oci://registry.example/shop:latest
+<<: [*remote]
+services: {}
+'''),
+    );
+
+    test(
+      'an untrusted file the scan can\'t read is refused',
+      () => expectRefused(
+        'services: [unclosed\n',
+        untrusted: true,
+        code: 'compose-file-invalid',
+      ),
+    );
+
+    test(
+      'an untrusted include compose would interpolate is refused',
+      () => expectRefused(r'''
+include:
+  - ${BASE:-oci://registry.example/shop:latest}
+services: {}
+''', untrusted: true),
+    );
+
+    test(
+      'an untrusted stack may use compose\'s !reset and !override',
+      () async {
+        File('$worktree/base.yaml').writeAsStringSync('''
+services:
+  web:
+    environment: !override
+      MODE: dev
+''');
+        File('$worktree/compose.yaml').writeAsStringSync('''
+include:
+  - base.yaml
+services:
+  web:
+    image: nginx
+    ports: !reset []
+    container_name: !reset null
+    labels: &labels !override {tier: web}
+''');
+        await plan(untrusted: true);
+        expect(runner.callsWith('config'), isNotEmpty);
+      },
+    );
+
+    test('a compose tag spelled inside a path is not read as a tag', () async {
+      File('$worktree/base !reset .yaml').writeAsStringSync('''
+include:
+  - oci://registry.example/shop:latest
+''');
+      await expectRefused('''
+include:
+  - base !reset .yaml
+services:
+  web:
+    ports: !reset []
+''', untrusted: true);
+    });
+
+    String mergeBomb(int levels) => [
+      'x0: &a0 {k: v}',
+      for (var i = 1; i <= levels; i++)
+        'x$i: &a$i {<<: [*a${i - 1}, *a${i - 1}]}',
+      'services: {web: {<<: *a$levels, image: nginx}}',
+    ].join('\n');
+
+    test('nested merge aliases cost each anchor once', () async {
+      File('$worktree/compose.yaml').writeAsStringSync(mergeBomb(22));
+      final clock = Stopwatch()..start();
+      await plan();
+      expect(clock.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
+    test('an untrusted merge-alias bomb is refused, promptly', () async {
+      File('$worktree/compose.yaml').writeAsStringSync(mergeBomb(40));
+      final clock = Stopwatch()..start();
+      await expectLater(
+        plan(untrusted: true),
+        failsWith('compose-file-invalid'),
+      );
+      expect(clock.elapsed, lessThan(const Duration(seconds: 1)));
+      expect(runner.calls, isEmpty);
+    });
+
+    test('a trusted merge-alias bomb is refused too, promptly', () async {
+      // Past the bound the scan can't vouch for the file, and compose would
+      // happily read a merge chain that is deep but cheap.
+      File('$worktree/compose.yaml').writeAsStringSync(mergeBomb(40));
+      final clock = Stopwatch()..start();
+      await expectLater(plan(), failsWith('compose-file-invalid'));
+      expect(clock.elapsed, lessThan(const Duration(seconds: 1)));
+      expect(runner.calls, isEmpty);
+    });
 
     test('behind a local include', () async {
       File('$worktree/base.yaml').writeAsStringSync('''

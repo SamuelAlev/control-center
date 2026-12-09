@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cc_host/cc_host.dart' show CcHostLog;
 import 'package:cc_rpc/cc_rpc.dart';
 
 /// Only these first-party byte paths may cross an authenticated resource lane.
@@ -230,7 +231,9 @@ final class SecureResourceHost {
       // Incoming HttpRequest headers are immutable. Egress proxies strip the
       // internal capability headers rather than mutating this request.
       await _handle(request, binding.principal, operation.transfer);
-    } catch (_) {
+    } on Object catch (e) {
+      // The type only: a handler's message can carry host paths.
+      CcHostLog.warning('resource tunnel: handler failed (${e.runtimeType})');
       try {
         request.response.statusCode = HttpStatus.badGateway;
         await request.response.close();

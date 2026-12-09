@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_palette.dart';
@@ -35,10 +36,10 @@ class PrDiffTreeFilterBar extends StatefulWidget {
   final ValueChanged<String> onChanged;
 
   /// The applied status, or null for all.
-  final String? statusFilter;
+  final PrFileStatus? statusFilter;
 
   /// Invoked with the chosen status, or null for all.
-  final ValueChanged<String?> onStatusFilterChanged;
+  final ValueChanged<PrFileStatus?> onStatusFilterChanged;
 
   /// The viewer's code ownership. Null hides the owned-only row.
   final PrViewerCodeOwnership? ownership;
@@ -64,7 +65,7 @@ class _PrDiffTreeFilterBarState extends State<PrDiffTreeFilterBar> {
   final _menu = CcOverlayController();
 
   /// File counts, recounted only when the tree or the ownership changes.
-  Map<String, int>? _statusCounts;
+  Map<PrFileStatus, int>? _statusCounts;
   int _ownedCount = 0;
   List<DiffTreeNode>? _countsRoots;
   PrViewerCodeOwnership? _countsOwnership;
@@ -76,7 +77,7 @@ class _PrDiffTreeFilterBarState extends State<PrDiffTreeFilterBar> {
     super.dispose();
   }
 
-  Map<String, int> _counts() {
+  Map<PrFileStatus, int> _counts() {
     final roots = widget.roots;
     final ownership = widget.ownership;
     final cached = _statusCounts;
@@ -85,14 +86,15 @@ class _PrDiffTreeFilterBarState extends State<PrDiffTreeFilterBar> {
         identical(_countsOwnership, ownership)) {
       return cached;
     }
-    final counts = <String, int>{};
+    final counts = <PrFileStatus, int>{};
     var owned = 0;
     void walk(List<DiffTreeNode> nodes) {
       for (final node in nodes) {
-        if (node.isDirectory) {
+        final status = node.status;
+        if (status == null) {
           walk(node.children);
         } else {
-          counts[node.status] = (counts[node.status] ?? 0) + 1;
+          counts[status] = (counts[status] ?? 0) + 1;
           if (ownership?.owns(node.path) ?? false) {
             owned++;
           }
@@ -117,7 +119,7 @@ class _PrDiffTreeFilterBarState extends State<PrDiffTreeFilterBar> {
     final selected = widget.statusFilter;
     final ownedOnly = widget.ownedOnly && widget.ownership != null;
 
-    CcMenuItem statusItem(String status, String label, Color dot) {
+    CcMenuItem statusItem(PrFileStatus status, String label, Color dot) {
       final count = counts[status] ?? 0;
       // A status with no files filters to nothing; it stays reachable only
       // while it is the applied one, so it can still be seen and cleared.
@@ -178,18 +180,26 @@ class _PrDiffTreeFilterBarState extends State<PrDiffTreeFilterBar> {
                         onSelected: () => widget.onStatusFilterChanged(null),
                       ),
                       const CcMenuItem.divider(),
-                      statusItem('added', l10n.added, palette.additionAccent),
                       statusItem(
-                        'modified',
+                        PrFileStatus.added,
+                        l10n.added,
+                        palette.additionAccent,
+                      ),
+                      statusItem(
+                        PrFileStatus.modified,
                         l10n.modified,
                         palette.modifiedAccent,
                       ),
                       statusItem(
-                        'removed',
+                        PrFileStatus.removed,
                         l10n.removed,
                         palette.deletionAccent,
                       ),
-                      statusItem('renamed', l10n.renamed, tokens.textTertiary),
+                      statusItem(
+                        PrFileStatus.renamed,
+                        l10n.renamed,
+                        tokens.textTertiary,
+                      ),
                       if (widget.ownership != null) ...[
                         const CcMenuItem.divider(),
                         CcMenuItem(

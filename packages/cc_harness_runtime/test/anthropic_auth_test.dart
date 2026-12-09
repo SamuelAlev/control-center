@@ -37,7 +37,7 @@ String _systemText(Object? system) {
   }
   if (system is List) {
     return system
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((b) => b['text'] as String? ?? '')
         .join('\n\n');
   }

@@ -8,6 +8,7 @@ import 'package:cc_domain/features/newsfeed/domain/entities/rss_article.dart';
 import 'package:cc_domain/features/newsfeed/domain/social_media_url_transformer.dart';
 import 'package:cc_domain/features/newsfeed/domain/tracking_param_stripper.dart';
 import 'package:cc_infra/src/network/app_network.dart';
+import 'package:cc_infra/src/newsfeed/newsfeed_address_policy.dart';
 import 'package:cc_infra/src/newsfeed/summary_text.dart';
 import 'package:html/parser.dart' as html_parser;
 import 'package:rhttp/rhttp.dart';
@@ -65,10 +66,22 @@ class RssFetcherService {
   /// error logging (Cloudflare/paywall 403s are routine for page fetches, not
   /// warnings worth logging). It is created on first use, so a caller than
   /// never resolves an og:image never needs the native runtime.
-  RssFetcherService(this._httpClient, {RhttpClient? pageHttpClient})
-    : _pageHttpClientOverride = pageHttpClient;
+  ///
+  /// [_addressPolicy] judges every URL either client requests, and the
+  /// clients built here resolve names through it with redirects off, so each
+  /// hop is admitted before it is dialled. [feedHttpClient] and
+  /// [pageHttpClient] inject those clients directly, for tests.
+  RssFetcherService(
+    this._httpClient, {
+    required this._addressPolicy,
+    RhttpClient? feedHttpClient,
+    RhttpClient? pageHttpClient,
+  }) : _feedHttpClientOverride = feedHttpClient,
+       _pageHttpClientOverride = pageHttpClient;
 
   final RhttpClient _httpClient;
+  final NewsfeedAddressPolicy _addressPolicy;
+  final RhttpClient? _feedHttpClientOverride;
   final RhttpClient? _pageHttpClientOverride;
 
   /// The page-fetch client: the injected one, or a plain client bounded like
@@ -80,14 +93,34 @@ class RssFetcherService {
       _pageHttpClientOverride ??
       RhttpClient.createSync(
         settings: httpClientSettings(
-          settings: const ClientSettings(
-            timeoutSettings: TimeoutSettings(
-              connectTimeout: Duration(seconds: 5),
-              timeout: Duration(seconds: 10),
+          settings: _addressPolicy.clientSettings(
+            const ClientSettings(
+              timeoutSettings: TimeoutSettings(
+                connectTimeout: Duration(seconds: 5),
+                timeout: Duration(seconds: 10),
+              ),
             ),
           ),
         ),
       );
+
+  /// The feed-fetch client: the injected one, or [_httpClient]'s settings and
+  /// interceptor chain with redirects off and names resolved through the
+  /// address policy.
+  late final RhttpClient _feedHttpClient =
+      _feedHttpClientOverride ??
+      RhttpClient.createSync(
+        settings: httpClientSettings(
+          settings: _addressPolicy.clientSettings(_httpClient.settings),
+        ),
+        interceptors: [
+          if (_httpClient.interceptor != null) _httpClient.interceptor!,
+        ],
+      );
+
+  /// Redirects followed for a feed or an article page: the transport's own
+  /// default before the hops were followed here.
+  static const _maxRedirects = 10;
 
   final _uuid = const Uuid();
 
@@ -142,19 +175,23 @@ class RssFetcherService {
     CancelToken? cancelToken,
     required Map<String, String> knownImages,
   }) async {
-    final response = await _httpClient.getText(
-      url,
-      cancelToken: cancelToken,
-      headers: HttpHeaders.rawMap({
-        'User-Agent': userAgent?.isNotEmpty == true
-            ? userAgent!
-            : _defaultUserAgent,
-        'Accept':
-            'application/rss+xml, application/atom+xml, '
-            'application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5',
-      }),
+    final fetched = await _addressPolicy.follow(
+      Uri.parse(url),
+      maxRedirects: _maxRedirects,
+      fetch: (hop) => _feedHttpClient.getText(
+        hop.toString(),
+        cancelToken: cancelToken,
+        headers: HttpHeaders.rawMap({
+          'User-Agent': userAgent?.isNotEmpty == true
+              ? userAgent!
+              : _defaultUserAgent,
+          'Accept':
+              'application/rss+xml, application/atom+xml, '
+              'application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5',
+        }),
+      ),
     );
-    final body = response.body;
+    final body = fetched.response.body;
     if (body.isEmpty) {
       return const ParsedFeed(articles: []);
     }
@@ -309,17 +346,22 @@ class RssFetcherService {
       );
     }
     try {
-      final response = await _pageHttpClient.getStream(
-        url,
-        cancelToken: pageToken,
-        headers: HttpHeaders.rawMap({
-          'User-Agent': userAgent?.isNotEmpty == true
-              ? userAgent!
-              : _defaultUserAgent,
-          'Accept': 'text/html, application/xhtml+xml;q=0.9, */*;q=0.5',
-        }),
+      final fetched = await _addressPolicy.follow(
+        uri,
+        maxRedirects: _maxRedirects,
+        fetch: (hop) => _pageHttpClient.getStream(
+          hop.toString(),
+          cancelToken: pageToken,
+          headers: HttpHeaders.rawMap({
+            'User-Agent': userAgent?.isNotEmpty == true
+                ? userAgent!
+                : _defaultUserAgent,
+            'Accept': 'text/html, application/xhtml+xml;q=0.9, */*;q=0.5',
+          }),
+        ),
+        discard: (redirect) => redirect.body.listen(null).cancel(),
       );
-      final head = await _readHead(response.body);
+      final head = await _readHead(fetched.response.body);
       final image = head.isEmpty ? null : _extractOgImage(head, uri);
       if (image == null) {
         _rememberPageWithoutImage(url);

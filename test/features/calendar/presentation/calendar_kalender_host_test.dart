@@ -722,6 +722,120 @@ void main() {
     });
   });
 
+  testWidgets('an equal but fresh event list does not rebuild the tiles', (
+    tester,
+  ) async {
+    CalendarEvent standup(String title) => CalendarEvent(
+      id: 'evt-1',
+      workspaceId: 'ws',
+      accountId: 'acct',
+      externalEventId: 'g-1',
+      calendarId: 'primary',
+      title: title,
+      startTime: _midMorning,
+      endTime: _midMorning.add(const Duration(hours: 1)),
+      updatedAt: _midMorning,
+    );
+    // The composer preview is drawn while the tiles are rebuilt, so its
+    // builder counts the rebuilds.
+    var rebuilds = 0;
+    Widget host(String title) => testWrap(
+      CalendarKalenderHost(
+        mode: CalendarViewMode.day,
+        focusedDate: _midMorning,
+        events: [standup(title)],
+        now: _midMorning,
+        onOpenEvent: (_) {},
+        onCreate: (_) {},
+        composing: CalendarSlot(
+          start: _midMorning.add(const Duration(hours: 2)),
+          end: _midMorning.add(const Duration(hours: 3)),
+          allDay: false,
+          anchor: Offset.zero,
+        ),
+        draft: (_) {
+          rebuilds++;
+          return null;
+        },
+      ),
+    );
+
+    await tester.pumpWidget(host('Standup'));
+    await _pumpUntilBodyVisible(tester);
+    expect(rebuilds, 1);
+
+    await tester.pumpWidget(host('Standup'));
+    await tester.pump();
+    expect(rebuilds, 1);
+
+    await tester.pumpWidget(host('Retro'));
+    await tester.pump();
+    expect(rebuilds, 2);
+  });
+
+  testWidgets('an RSVP or calendar change on the same event rebuilds the '
+      'tiles', (tester) async {
+    // CalendarEvent's `==` leaves out attendees and the calendar, but the tile
+    // draws both: an unanswered invitation is dashed, the fill is the
+    // calendar's colour.
+    CalendarEvent invite(String response, {String calendarId = 'primary'}) =>
+        CalendarEvent(
+          id: 'evt-1',
+          workspaceId: 'ws',
+          accountId: 'acct',
+          externalEventId: 'g-1',
+          calendarId: calendarId,
+          title: 'Planning',
+          startTime: _midMorning,
+          endTime: _midMorning.add(const Duration(hours: 1)),
+          updatedAt: _midMorning,
+          attendees: [
+            CalendarAttendee(
+              email: 'me@example.com',
+              self: true,
+              responseStatus: response,
+            ),
+          ],
+        );
+    var rebuilds = 0;
+    Widget host(CalendarEvent event) => testWrap(
+      CalendarKalenderHost(
+        mode: CalendarViewMode.day,
+        focusedDate: _midMorning,
+        events: [event],
+        now: _midMorning,
+        onOpenEvent: (_) {},
+        onCreate: (_) {},
+        composing: CalendarSlot(
+          start: _midMorning.add(const Duration(hours: 2)),
+          end: _midMorning.add(const Duration(hours: 3)),
+          allDay: false,
+          anchor: Offset.zero,
+        ),
+        draft: (_) {
+          rebuilds++;
+          return null;
+        },
+      ),
+    );
+
+    await tester.pumpWidget(host(invite('needsAction')));
+    await _pumpUntilBodyVisible(tester);
+    expect(rebuilds, 1);
+
+    await tester.pumpWidget(host(invite('needsAction')));
+    await tester.pump();
+    expect(rebuilds, 1, reason: 'nothing the tile draws changed');
+
+    await tester.pumpWidget(host(invite('accepted')));
+    await tester.pump();
+    expect(rebuilds, 2, reason: 'the RSVP changed');
+
+    await tester.pumpWidget(host(invite('accepted', calendarId: 'work')));
+    await tester.pump();
+    expect(rebuilds, 3, reason: 'the event moved to another calendar');
+  });
+
   group('CalendarKalenderHost drag to move', () {
     CalendarEvent standup() => CalendarEvent(
       id: 'evt-1',
@@ -803,6 +917,29 @@ void main() {
       await drag(tester, 'Standup');
 
       expect(tester.getTopLeft(find.text('Standup')), before);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('a tile whose move permission is withdrawn stays put', (
+      tester,
+    ) async {
+      final moves = <CalendarEvent>[];
+      Future<bool> onMove(CalendarEvent e, CalendarSlot _) async {
+        moves.add(e);
+        return true;
+      }
+
+      await tester.pumpWidget(host(events: [standup()], onMove: onMove));
+      await _pumpUntilBodyVisible(tester);
+      await tester.pumpAndSettle();
+      // Same events, fresh list: only the calendar's write access changed.
+      await tester.pumpWidget(
+        host(events: [standup()], movable: false, onMove: onMove),
+      );
+      await tester.pumpAndSettle();
+
+      await drag(tester, 'Standup');
+
+      expect(moves, isEmpty);
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     testWidgets('an event the person may not move stays put', (tester) async {

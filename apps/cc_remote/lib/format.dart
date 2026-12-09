@@ -96,11 +96,17 @@ String churn(int additions, int deletions) {
   return '+$additions −$deletions';
 }
 
-/// Days since the epoch, in LOCAL time — the key that makes "same calendar
-/// day" a comparison instead of a three-field test.
+/// Days since the epoch of [when]'s LOCAL calendar date — the key that makes
+/// "same calendar day" a comparison instead of a three-field test. Counted on
+/// the UTC calendar so the zone's offset (and a DST change flipping its sign,
+/// as BST does) cannot shift one date onto its neighbour.
 int _dayKey(DateTime when) {
   final local = when.toLocal();
-  return DateTime(local.year, local.month, local.day).millisecondsSinceEpoch ~/
+  return DateTime.utc(
+        local.year,
+        local.month,
+        local.day,
+      ).millisecondsSinceEpoch ~/
       Duration.millisecondsPerDay;
 }
 

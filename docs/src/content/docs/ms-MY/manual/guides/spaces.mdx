@@ -1,8 +1,8 @@
 ---
 title: Gunakan ruang
-description: Cipta ruang, tetapkan modus perbualan, urus peserta dan autonomi serta buka perbualan dan benang.
+description: Cipta ruang, tetapkan modus perbualan, urus peserta dan autonomi, buka perbualan dan benang serta susun ruang dalam folder.
 slug: ms-MY/manual-pengguna/panduan-cara/ruang
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Panduan ini menunjukkan cara menggunakan ruang. **Ruang** ialah permukaan
@@ -139,6 +139,38 @@ induk tidak menyekat benang sedia ada.
 ## Status baca
 
 Status baca dimiliki oleh setiap perbualan, dan oleh anda: membaca satu perbualan membiarkan yang lain dalam ruang itu belum dibaca, dan ahli lain yang membacanya tidak mengosongkannya untuk anda. Sesuatu perbualan dibaca apabila anda sampai ke mesej terbarunya. Sesuatu ruang menunjukkan titik belum dibaca selagi mana-mana perbualannya belum dibaca; perbualan yang diarkibkan tidak pernah dikira. Apabila perbualan disenaraikan di bawah ruang, titik itu terletak pada perbualan yang mempunyai kerja yang belum dilihat dan bukan pada baris induk.
+
+## Susun ruang dalam folder
+
+Folder mengumpulkan ruang dalam bar sisi mengikut apa sahaja yang sesuai dengan kerja anda: projek, ciri, repo atau cabang. Klik kanan pada bahagian kosong senarai dan pilih **Folder baharu**, atau seret satu ruang ke atas ruang lain. Sesuatu ruang hanya berada dalam satu folder pada satu-satu masa, dan itu sama untuk semua orang yang dapat melihat folder tersebut.
+
+Klik kanan folder (atau gunakan kawalan yang muncul apabila dihalakan penuding) untuk:
+
+- **Sematkan folder** bagi mengekalkannya di bahagian atas senarai anda.
+- **Namakan semula folder** atau **Sesuaikan…** bagi memberikannya ikon, emoji atau monogram satu atau dua huruf, dan warna.
+- **Kongsi…** bagi membukanya kepada orang tertentu atau kepada seluruh ruang kerja.
+- **Alih ke atas** / **Alih ke bawah** bagi menyusun semula kedudukannya.
+- **Padam folder**. Ruang di dalamnya kekal, tanpa folder, melainkan anda menanda kotak yang turut memadam ruang-ruang tersebut.
+
+### Kongsi folder
+
+Folder baharu hanya persendirian untuk anda. Berkongsinya memberikan seseorang, atau setiap ahli ruang kerja, satu peranan pada folder itu, dan peranan tersebut turun kepada ruang yang dimasukkan ke dalamnya:
+
+| Peranan folder | Dalam folder | Dalam ruangnya |
+|---|---|---|
+| Pemerhati | Melihatnya | Membacanya |
+| Editor | Menamakan semula, menyesuaikan, memasukkan dan mengeluarkan ruang | Membaca dan menghantar mesej |
+| Pemilik | Juga berkongsi dan memadamkannya | Membaca dan menghantar mesej |
+
+Memasukkan ruang persendirian ke dalam folder yang dikongsi maka membukanya kepada orang dalam folder itu, jadi ia memerlukan hak untuk berkongsi ruang tersebut. Mengeluarkannya, atau memadamkan folder, menutupnya semula daripada mereka. Folder tidak pernah membuka kod: ruang yang mempunyai repo tetap memerlukan [akses repo](/ms-MY/manual-pengguna/konsep/kebenaran/#ruang-mengikut-repositorinya) milik setiap pembaca.
+
+### Susun bar sisi
+
+Butang isihan di atas senarai menyusun ruang, dalam setiap folder dan di bawahnya, mengikut **Mesej pengguna terakhir**, **Dicipta pada** atau **Secara manual**. Mengalihkan ruang ke atas atau ke bawah bertukar kepada **Secara manual**, bermula daripada susunan yang kelihatan pada skrin. Isihan, folder yang disematkan dan susunan folder anda hanya milik anda dan mengikut anda antara peranti; rakan sepasukan mengekalkan milik mereka sendiri.
+
+### Biarkan ejen menyusunnya
+
+Minta ejen dalam mana-mana perbualan, contohnya "kumpulkan ruang saya mengikut repo dan sematkan folder release". Ejen menggunakan `list_space_folders` dan `organize_space_folders` untuk mencipta, menukar gaya dan memadam folder, memasukkan ruang serta menetapkan isihan dan susunan anda, dan bar sisi dikemas kini semasa ejen bekerja. Ejen bertindak dengan hak anda ke atas folder dan dengan dua had tersendiri: ia tidak pernah berkongsi folder, dan ia tidak boleh membuat pemindahan yang akan menukar siapa yang boleh membaca sesuatu ruang. Keputusan tersebut kekal di tangan anda.
 
 ## Ruang antara ejen
 

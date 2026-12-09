@@ -2,7 +2,7 @@
 title: Uruchom serwer Connect
 description: Uruchom własny Control Center Connect z obrazu Docker cc-connect albo zamontuj go wewnątrz cc_server, aby Twoje serwery logowały ludzi przez zarejestrowane przez Ciebie aplikacje dostawców.
 slug: pl-PL/podrecznik/poradniki/uruchamianie-serwera-connect
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect obsługuje logowanie do dostawców (GitHub, Google
@@ -227,7 +227,7 @@ wartość. Sekrety oznaczone jako **podwójne** przyjmują w trakcie rotacji tak
 | `CONNECT_REDIS_URL`                                       |                            | Sekret. `redis://` albo `rediss://`. Redis 6.2 lub nowszy z `maxmemory-policy noeviction`, oba sprawdzane przy starcie |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | Pakiet CA dla `rediss://`                                                                                  |
 | `CONNECT_BINDINGS`                                        | `file`                     | Gdzie przechowywane są powiązania zespołów Slack: `file` albo `firestore`                                  |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` w obrazie) | Zawiera `bindings.json`. Blokowany przez jeden Connect: drugi na tym samym katalogu nie startuje           |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` w obrazie) | Zawiera `bindings.json` i `sightings.txt`. Blokowany przez jeden Connect: drugi na tym samym katalogu nie startuje |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | baza `(default)`           | Dla `CONNECT_BINDINGS=firestore`. Connect nie startuje, gdy Firestore nie odpowiada                        |
 
 ### Konfiguracja, dzienniki i limity
@@ -238,8 +238,11 @@ wartość. Sekrety oznaczone jako **podwójne** przyjmują w trakcie rotacji tak
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Klucze, względem których musi się weryfikować podpisana konfiguracja                                |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoka konfiguracji, którą generuje samodzielnie hostowany Connect                                   |
 | `CONNECT_LOG_HMAC_KEY`                  | losowy na proces   | Sekret. Ustaw go, aby znaczniki zastępujące identyfikatory instalacji były stabilne między restartami i instancjami |
-| `CONNECT_SENTRY_DSN`                    |                    | Sekret. Sentry DSN (HTTPS), do którego zgłaszane są linie błędów: typ błędu, ramki stosu, trasa i identyfikator żądania, nigdy komunikat, treść ani nagłówek |
+| `CONNECT_SENTRY_DSN`                    |                    | Sekret. Sentry DSN (HTTPS), do którego zgłaszane są linie błędów i sygnały bezpieczeństwa: typ błędu, ramki stosu, trasa i identyfikator żądania, nigdy komunikat, treść ani nagłówek |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Środowisko Sentry                                                                                   |
+| `CONNECT_LOG_PUSH_URL` | | Adres `https`, na który w partiach wysyłana jest też każda linia logu. Zwykłe `http` tylko na loopback lub na hoście `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Sekret. Nagłówek `Authorization` wysyłany z każdą partią, na przykład `Basic …` lub `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` wysyła jedną tablicę na partię, `ndjson` jedną linię na każdą linię logu |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Zgłaszane przez `/v1/version`                                                                       |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Żądania na instalację                                                                               |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Żądania na adres (adres IPv6 liczony na /64)                                                        |
@@ -267,7 +270,7 @@ Wywołanie powyżej limitu dostaje odpowiedź `rate_limited`. Serwery ponawiają
 
 Jedna instancja z `CONNECT_STATE=memory` wystarcza większości organizacji. Kilka
 instancji za jednym adresem wymaga `CONNECT_STATE=redis` i `CONNECT_BINDINGS=firestore`, aby
-logowanie rozpoczęte na jednej instancji mogło zakończyć się na innej, a wszystkie instancje widziały te same powiązania Slack i wycofane identyfikatory instalacji. Współdzielony `CONNECT_DATA_DIR` nie działa: pierwszy Connect go blokuje. Limity żądań na instalację, na adres i na instancję są liczone osobno dla każdej instancji; limity logowań, tokenów GitHub, tokenów bota, wyszukiwań GIF-ów na adres, wycofań i zespołów Slack są współdzielone przez magazyn stanu.
+logowanie rozpoczęte na jednej instancji mogło zakończyć się na innej, a wszystkie instancje widziały te same powiązania Slack, wycofane identyfikatory instalacji i pierwsze logowania. Współdzielony `CONNECT_DATA_DIR` nie działa: pierwszy Connect go blokuje. Limity żądań na instalację, na adres i na instancję są liczone osobno dla każdej instancji; limity logowań, tokenów GitHub, tokenów bota, wyszukiwań GIF-ów na adres, wycofań i zespołów Slack są współdzielone przez magazyn stanu.
 
 ## Wymień sekret dostawcy
 
@@ -300,6 +303,20 @@ Jego właściciel zobaczy „Connect zablokował identyfikator instalacji tego
 serwera. Skontaktuj się z operatorem swojego serwera Connect.” i każde logowanie przez Connect na nim przestanie działać.
 
 Serwer sam wycofuje też swój stary identyfikator instalacji, gdy jego właściciel wymienia klucz. Dowodzi, że identyfikator jest jego, jedną pieczęcią poświadczenia, którą ten Connect dla niego utworzył, więc tylko serwer, który zalogował kogoś przez Connect, może wycofać identyfikator. Connect na stałe zachowuje wycofane identyfikatory, więc stary klucz i każda pieczęć z nim utworzona przestają działać, a zespoły Slack powiązane ze starym identyfikatorem są zwalniane. Tokeny już wydane wygasają same: w ciągu 8 godzin tokeny osoby, a 1 godziny tokeny bota. Connect przechowuje co najwyżej 100 000 wycofanych identyfikatorów; po przekroczeniu tej liczby rotacja jest odrzucana, a dziennik mówi o tym na poziomie błędu.
+
+## Dowiedz się o atakach
+
+Jedno odrzucone żądanie niewiele znaczy, dlatego Connect liczy odrzucenia według rodzaju. Gdy jeden rodzaj się powtarza, zapisuje linię `security.refusals` na poziomie błędu. Zablokowany lub wycofany serwer, który mimo to wysyła żądania, liczy się od razu, tak samo jak logowanie przerwane na stałe przez błędne kody potwierdzające. Złe podpisy, powtórzone żądania i wyczerpane limity liczą się dopiero po serii.
+
+Connect sprawdza też każde zakończone logowanie:
+
+- `security.install_first_seen`, ostrzeżenie: serwer po raz pierwszy zalogował kogoś
+- `security.account_new_install`, błąd: konto, które już zalogowało się na jednym serwerze, zalogowało się na innym. Tak wygląda sytuacja, gdy ktoś dał się nakłonić do zatwierdzenia cudzego serwera, a także gdy ktoś ma dwa serwery
+
+Aby odróżnić nowe od znanych, Connect przechowuje skróty identyfikatorów instalacji i kont w `sightings.txt`, nigdy same identyfikatory.
+
+1. Ustaw `CONNECT_SENTRY_DSN` i dodaj w Sentry regułę alertu dla nowych problemów. Sentry otrzymuje informację, co się stało i jak często, nigdy serwera, adresu ani konta
+2. Ustaw `CONNECT_LOG_PUSH_URL`, aby przechowywać każdą linię logu we własnym magazynie logów, dzięki czemu później można sprawdzić, kto to był. Trzymaj ten magazyn poza kontem, na którym działa Connect
 
 ## Rozwiązywanie problemów
 

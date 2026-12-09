@@ -91,7 +91,7 @@ String? _clip(Object? raw, int max) => raw is! String
     : raw.substring(0, max);
 
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
-    .whereType<Map>()
+    .whereType<Map<Object?, Object?>>()
     .map((m) => m.cast<String, dynamic>())
     .toList();
 
@@ -169,16 +169,6 @@ class RpcAgentGoalRunRepository {
     'agentGoalRuns.cancel',
     {'workspace_id': workspaceId, 'goal_id': goalId},
   );
-
-  /// One goal of [workspaceId] (`agentGoalRuns.get`); the server refuses a
-  /// goal of a space the caller may not read.
-  Future<GoalRunView> getGoal(String workspaceId, String goalId) async {
-    final data = await _client.call('agentGoalRuns.get', {
-      'workspace_id': workspaceId,
-      'goal_id': goalId,
-    });
-    return _goalOf(data);
-  }
 
   /// Replaces a paused goal's contract (what done means), or clears it with
   /// null. Refused with `goal_not_paused` unless the goal is paused and

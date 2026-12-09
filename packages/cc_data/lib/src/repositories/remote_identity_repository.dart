@@ -93,12 +93,6 @@ class RemoteIdentityRepository {
     return IdentityMe.fromJson(await _client.call('identity.me', args));
   }
 
-  /// Users visible to the caller (self + co-members; the owner sees all).
-  Future<List<UserDto>> listUsers() async {
-    final data = await _client.call('users.list', const {});
-    return _users(data);
-  }
-
   /// Live stream of all users (authorship display).
   Stream<List<UserDto>> watchUsers() =>
       _client.subscribe('users.watchAll', const {}).map(_users);
@@ -317,15 +311,6 @@ class RemoteIdentityRepository {
         'invite_id': inviteId,
       });
 
-  /// The caller's own preferences.
-  Future<Map<String, String>> prefsGetAll() async {
-    final data = await _client.call('prefs.getAll', const {});
-    final prefs = data['prefs'];
-    return prefs is Map
-        ? prefs.map((k, v) => MapEntry(k as String, v as String))
-        : const {};
-  }
-
   /// Sets one of the caller's own preferences (null deletes the key).
   Future<void> prefsSet(String key, String? value) =>
       _client.call('prefs.set', {'key': key, 'value': ?value});
@@ -341,19 +326,19 @@ class RemoteIdentityRepository {
 
   static List<UserDto> _users(Map<String, dynamic> data) =>
       ((data['users'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((u) => UserDto.fromJson(u.cast<String, dynamic>()))
           .toList();
 
   static List<WorkspaceMemberDto> _members(Map<String, dynamic> data) =>
       ((data['members'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => WorkspaceMemberDto.fromJson(m.cast<String, dynamic>()))
           .toList();
 
   static List<WorkspaceInviteDto> _invites(Map<String, dynamic> data) =>
       ((data['invites'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((i) => WorkspaceInviteDto.fromJson(i.cast<String, dynamic>()))
           .toList();
 }

@@ -358,7 +358,7 @@ export const ptPt: LandingCopy = {
     resources: "Recursos",
     source: "Código-fonte no GitHub",
     compare: "Comparar",
-    changelog: "Registo de alterações",
+    blog: "Blogue",
     about: "Sobre",
     contact: "Contacto",
     privacy: "Privacidade",

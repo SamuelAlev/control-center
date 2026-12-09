@@ -2,7 +2,7 @@
 title: Lebenszyklus der Agenten-Ausführung
 description: Was zwischen einer eintreffenden Nachricht und dem Schließen eines Laufprotokolls passiert, von Prompt-Aufbau und Worktrees über Identität bis zu den Grenzen eines Laufs und der ehrlichen Aufzeichnung seines Ergebnisses.
 slug: de-DE/handbuch/konzepte/ausfuehrungs-lebenszyklus
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Was eine Ausführung ist
@@ -44,7 +44,7 @@ Der Prompt entsteht in Schichten. Jede Schicht ist ein beschrifteter Abschnitt:
 - **Aufwachkontext** und **Erwähnungskontext**: wer den Agenten gerufen hat und wer sonst noch dabei ist.
 - **Modusblock**: erzeugt aus dem Fähigkeitsprofil des Modus *und der tatsächlich bereitgestellten Werkzeugliste*, damit ein Prompt nie ein Werkzeug nennt, das der Lauf nicht hat.
 - **Gedächtniskontext**: Fakten, die zur Aufgabe geholt wurden.
-- **Unterhaltungskontext**: der jüngere Verlauf des Bereichs, gedeckelt bei 50.000 Zeichen wörtlichem Fenster, unabhängig von der konfigurierten Kontextgröße des Agenten. Älterer Verlauf wird nicht abgeschnitten. Der Agent holt ihn bei Bedarf mit `get_messages`, und semantisch passende ältere Nachrichten tauchen weiter auf.
+- **Unterhaltungskontext**: der jüngere Verlauf der Unterhaltung des Laufs, niemals einer anderen Unterhaltung im selben Bereich, gedeckelt bei 50.000 Zeichen wörtlichem Fenster, unabhängig von der konfigurierten Kontextgröße des Agenten. Älterer Verlauf wird nicht abgeschnitten. Der Agent holt ihn bei Bedarf mit `get_messages`, und semantisch passende ältere Nachrichten tauchen weiter auf.
 
 :::note[Slash-Befehle werden aus dem rohen Nachrichtentext gelesen]
 Der geschichtete Prompt beginnt mit einem Kontextblock und deshalb nicht mit einem Schrägstrich. Befehle werden wörtlich aus der Nachricht gelesen und danach aus dem Ende des geschichteten Prompts herausgeschnitten, damit jede Kontextschicht erhalten bleibt.

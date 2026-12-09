@@ -137,6 +137,24 @@ void main() {
     expect(router.state.uri.toString(), '/b');
   });
 
+  testWidgets('an unmounted handler no longer claims replace', (
+    tester,
+  ) async {
+    final (router: _, :container) = await _pump(tester);
+    final history = container.read(navigationHistoryProvider.notifier);
+    expect(history.replace('/a'), isTrue);
+
+    // The shell goes away (sign-out, a window closing) while the provider
+    // lives on: callers must fall back instead of calling into a dead page.
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const SizedBox.shrink(),
+      ),
+    );
+    expect(history.replace('/b'), isFalse);
+  });
+
   testWidgets('unrelated rebuild before replace lands does not leak to back', (
     tester,
   ) async {

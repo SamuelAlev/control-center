@@ -31,7 +31,6 @@ class Agent {
     this.visibility = AgentVisibility.workspace,
     this.lifecycleStatus = AgentLifecycleStatus.active,
     this.budgetPolicyId,
-    this.runtimeProfileId,
     required this.createdAt,
   }) {
     if (name.isEmpty) {
@@ -121,9 +120,6 @@ class Agent {
   /// per-agent [monthlyBudgetMicros] applies directly.
   final String? budgetPolicyId;
 
-  /// Custom runtime profile id backing this agent, if any.
-  final String? runtimeProfileId;
-
   /// When the agent was created.
   final DateTime createdAt;
 
@@ -165,7 +161,6 @@ class Agent {
           visibility == other.visibility &&
           lifecycleStatus == other.lifecycleStatus &&
           budgetPolicyId == other.budgetPolicyId &&
-          runtimeProfileId == other.runtimeProfileId &&
           createdAt == other.createdAt;
 
   @override
@@ -191,7 +186,6 @@ class Agent {
     visibility,
     lifecycleStatus,
     budgetPolicyId,
-    runtimeProfileId,
     createdAt,
   ]);
 
@@ -228,8 +222,6 @@ class Agent {
     AgentLifecycleStatus? lifecycleStatus,
     String? budgetPolicyId,
     bool removeBudgetPolicyId = false,
-    String? runtimeProfileId,
-    bool removeRuntimeProfileId = false,
     DateTime? createdAt,
   }) {
     return Agent(
@@ -260,9 +252,6 @@ class Agent {
       budgetPolicyId: removeBudgetPolicyId
           ? null
           : (budgetPolicyId ?? this.budgetPolicyId),
-      runtimeProfileId: removeRuntimeProfileId
-          ? null
-          : (runtimeProfileId ?? this.runtimeProfileId),
       createdAt: createdAt ?? this.createdAt,
     );
   }

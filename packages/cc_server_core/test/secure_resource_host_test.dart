@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cc_host/cc_host.dart' show CcHostLog, CcHostLogLevel;
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_server_core/src/secure_resource_host.dart';
 import 'package:test/test.dart';
@@ -165,4 +166,31 @@ void main() {
       );
     },
   );
+
+  test('a failing resource handler answers 502 and is logged', () async {
+    final logged = <(CcHostLogLevel, String)>[];
+    final previous = CcHostLog.sink;
+    CcHostLog.sink = (level, message, [error, stackTrace]) =>
+        logged.add((level, message));
+    addTearDown(() => CcHostLog.sink = previous);
+    final host = await SecureResourceHost.start(
+      handleRequest: (_, _, _) async => throw StateError('handler bug'),
+      handleEditorBridge: (_, _, _) => throw StateError('Unexpected bridge'),
+    );
+    addTearDown(host.close);
+    final client = await _connect(host, 'device-one', 'user-one');
+
+    final response = await client.request('GET', Uri.parse('/proxy/media'));
+    await response.close();
+
+    expect(response.statusCode, HttpStatus.badGateway);
+    expect(
+      logged,
+      contains(
+        isA<(CcHostLogLevel, String)>()
+            .having((r) => r.$1, 'level', CcHostLogLevel.warning)
+            .having((r) => r.$2, 'message', contains('StateError')),
+      ),
+    );
+  });
 }

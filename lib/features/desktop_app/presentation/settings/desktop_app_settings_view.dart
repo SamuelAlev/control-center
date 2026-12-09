@@ -2,22 +2,17 @@ import 'dart:async';
 
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/desktop/desktop_shell.dart';
+import 'package:control_center/features/desktop_app/presentation/settings/desktop_login_section.dart';
 import 'package:control_center/features/desktop_app/providers/desktop_app_preferences.dart';
 import 'package:control_center/features/desktop_app/providers/desktop_shell_state_providers.dart';
 import 'package:control_center/features/settings/presentation/screens/settings_page.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
-import 'package:control_center/shared/utils/open_url.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// System Settings → General → Login Items, where macOS asks the operator to
-/// approve an app that registered itself.
-const String _macLoginItemsUrl =
-    'x-apple.systempreferences:com.apple.LoginItems-Settings.extension';
 
 bool get _isMac => defaultTargetPlatform == TargetPlatform.macOS;
 
@@ -58,7 +53,13 @@ class _DesktopAppSettingsViewState
     return SettingsPage(
       title: l10n.navDesktopApp,
       subtitle: l10n.desktopAppSettingsSubtitle,
-      sections: const [_TraySection(), _ClosingSection(), _LoginSection()],
+      // Every value on this page is stored on this device only.
+      actions: const [_RestoreDefaults()],
+      sections: const [
+        _TraySection(),
+        _ClosingSection(),
+        DesktopLoginSection(),
+      ],
     );
   }
 }
@@ -103,6 +104,30 @@ class _TraySection extends ConsumerWidget {
   }
 }
 
+/// Puts the three preferences this page stores back to a fresh install's.
+/// Opening at login is the operating system's record, not a preference here,
+/// so it stays as it is.
+class _RestoreDefaults extends ConsumerWidget {
+  const _RestoreDefaults();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final modified =
+        !ref.watch(trayIconVisibleProvider) ||
+        ref.watch(closeActionProvider) != CloseAction.keepRunning ||
+        ref.watch(startHiddenAtLoginProvider);
+    return SettingsRestoreDefaultsButton(
+      modified: modified,
+      message: AppLocalizations.of(context).desktopRestoreDefaultsMessage,
+      onRestore: () async {
+        await ref.read(trayIconVisibleProvider.notifier).set(value: true);
+        await ref.read(closeActionProvider.notifier).reset();
+        await ref.read(startHiddenAtLoginProvider.notifier).set(value: false);
+      },
+    );
+  }
+}
+
 class _ClosingSection extends ConsumerWidget {
   const _ClosingSection();
 
@@ -143,78 +168,6 @@ class _ClosingSection extends ConsumerWidget {
             CcSegment(value: CloseAction.quit, label: l10n.desktopCloseQuit),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LoginSection extends ConsumerWidget {
-  const _LoginSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final login = ref.watch(launchAtLoginProvider);
-    final supported = login.state != LaunchAtLoginState.unsupported;
-    // Starting hidden needs a way back: the Dock on macOS, the tray icon
-    // elsewhere. Without one the app opens its window as usual.
-    final canStartHidden = _isMac || ref.watch(trayIconShownProvider);
-    final startHidden = ref.watch(startHiddenAtLoginProvider);
-    return SectionCard(
-      label: l10n.desktopSectionLogin,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SettingsToggle(
-            icon: AppIcons.power,
-            title: l10n.desktopLoginTitle,
-            description: supported
-                ? l10n.desktopLoginSubtitle
-                : l10n.desktopLoginUnsupported,
-            value: login.enabled,
-            onChanged: supported
-                ? (value) => ref
-                      .read(launchAtLoginProvider.notifier)
-                      .set(enabled: value)
-                : null,
-          ),
-          if (login.refused) ...[
-            const SizedBox(height: AppSpacing.md),
-            CcAlert(
-              variant: CcAlertVariant.warning,
-              title: _isMac
-                  ? l10n.desktopLoginNeedsApproval
-                  : l10n.desktopLoginRefused,
-              action: _isMac
-                  ? CcButton(
-                      variant: CcButtonVariant.secondary,
-                      size: CcButtonSize.sm,
-                      icon: AppIcons.externalLink,
-                      onPressed: () => openExternalUrl(_macLoginItemsUrl),
-                      child: Text(l10n.desktopLoginOpenLoginItems),
-                    )
-                  : null,
-            ),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          SettingsToggle(
-            icon: AppIcons.layers,
-            title: l10n.desktopLoginStartHiddenTitle,
-            description: canStartHidden
-                ? (_isMac
-                      ? l10n.desktopLoginStartHiddenSubtitleMac
-                      : l10n.desktopLoginStartHiddenSubtitle)
-                : l10n.desktopLoginStartHiddenNeedsTray,
-            value: startHidden && login.enabled && canStartHidden,
-            onChanged: login.enabled && canStartHidden
-                ? (value) => unawaited(
-                    ref
-                        .read(startHiddenAtLoginProvider.notifier)
-                        .set(value: value),
-                  )
-                : null,
-          ),
-        ],
       ),
     );
   }

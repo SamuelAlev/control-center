@@ -93,7 +93,10 @@ class _FailingTool extends McpTool {
   String get description => 'Always fails';
 
   @override
-  Map<String, dynamic> get inputSchema => {'type': 'object', 'properties': {}};
+  Map<String, dynamic> get inputSchema => {
+    'type': 'object',
+    'properties': <String, Object?>{},
+  };
 
   @override
   Future<CallResult> call(
@@ -216,7 +219,7 @@ void main() {
         final tools = result['result']['tools'] as List<dynamic>;
         expect(tools, hasLength(2));
         expect(tools[0]['name'], isA<String>());
-        expect(tools[0]['inputSchema'], isA<Map>());
+        expect(tools[0]['inputSchema'], isA<Map<Object?, Object?>>());
       });
     });
 
@@ -242,7 +245,7 @@ void main() {
       test('returns error for unknown tool', () async {
         final request = JsonRpcRequest(
           method: 'tools/call',
-          params: {'name': 'nonexistent', 'arguments': {}},
+          params: {'name': 'nonexistent', 'arguments': <String, Object?>{}},
           id: 4,
         );
 
@@ -254,7 +257,7 @@ void main() {
       test('returns error when tool throws', () async {
         final request = JsonRpcRequest(
           method: 'tools/call',
-          params: {'name': 'failing', 'arguments': {}},
+          params: {'name': 'failing', 'arguments': <String, Object?>{}},
           id: 5,
         );
 
@@ -276,7 +279,7 @@ void main() {
       test('returns error for missing tool name', () async {
         final request = JsonRpcRequest(
           method: 'tools/call',
-          params: {'arguments': {}},
+          params: {'arguments': <String, Object?>{}},
           id: 6,
         );
 

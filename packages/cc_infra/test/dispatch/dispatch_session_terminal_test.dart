@@ -175,6 +175,7 @@ class _UsageFactory extends HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) => _UsageProvider();
 }
 
@@ -244,6 +245,7 @@ class _Factory extends HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) {
     created.add(credential);
     return super.create(
@@ -251,6 +253,7 @@ class _Factory extends HarnessProviderFactory {
       model: model,
       credential: credential,
       tokenResolver: tokenResolver,
+      supportsImageInput: supportsImageInput,
     );
   }
 }
@@ -542,4 +545,81 @@ void main() {
     expect(errors, anyElement(contains('does not run ACP agents unsandboxed')));
     expect(events.whereType<DoneEvent>(), hasLength(1));
   });
+
+  test('the last output stamp survives a run that ends mid-write', () async {
+    final repo = _SlowStampRunLogRepo();
+    final loop = _GatedLoop();
+    final s = session(loop: loop, runLogRepo: repo);
+    s.controller.stream.listen((_) {});
+    final running = s.run();
+
+    // The debounced write of the first output is in flight and held.
+    await repo.firstWrite.future.timeout(const Duration(seconds: 5));
+    loop.gate.complete();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    repo.release.complete();
+    await running;
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(repo.stamps, hasLength(2));
+    expect(repo.stamps.last.isAfter(repo.stamps.first), isTrue);
+  });
+}
+
+/// Holds the first `lastOutputAt` write until [release] completes.
+class _SlowStampRunLogRepo extends _UnusedRunLogRepo {
+  final stamps = <DateTime>[];
+  final firstWrite = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<bool> updateRuntime(
+    String workspaceId,
+    String runId, {
+    int? pid,
+    bool markRunning = false,
+    String? logPath,
+    String? contextSnapshotJson,
+    DateTime? lastOutputAt,
+    RunLiveness? liveness,
+    RunErrorFamily? errorFamily,
+    String? summary,
+    String? modelId,
+    String? effort,
+    String? taskFamily,
+  }) async {
+    if (lastOutputAt == null) {
+      return true;
+    }
+    stamps.add(lastOutputAt);
+    if (!firstWrite.isCompleted) {
+      firstWrite.complete();
+      await release.future;
+    }
+    return true;
+  }
+}
+
+/// Says something, waits for [gate], then says more and finishes.
+class _GatedLoop extends _Loop {
+  final gate = Completer<void>();
+
+  @override
+  Stream<AgentLoopEvent> run({
+    required List<HarnessMessage> history,
+    required String userMessage,
+    required List<HarnessTool> tools,
+    List<HarnessTool> deferredTools = const [],
+    List<HarnessTool> scriptTools = const [],
+    required LlmProviderPort provider,
+    HarnessToolContext? context,
+    AgentLoopConfig config = const AgentLoopConfig(),
+    CancellationToken? cancel,
+    List<HarnessImageBlock> userImages = const [],
+  }) async* {
+    yield const LoopTextDelta('one');
+    await gate.future;
+    yield const LoopTextDelta('two');
+    yield const LoopDone(LoopDoneReason.completed);
+  }
 }

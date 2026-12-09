@@ -2,7 +2,7 @@
 title: Exécuter un serveur Connect
 description: Exécutez votre propre Control Center Connect à partir de l’image Docker cc-connect, ou montez-le dans cc_server, pour que vos serveurs connectent les personnes au travers d’applications fournisseur que vous enregistrez.
 slug: fr-FR/manuel/guides/executer-serveur-connect
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect exécute les connexions aux fournisseurs (GitHub, Google
@@ -235,7 +235,7 @@ valide. Les secrets marqués **double** acceptent aussi `NAME_PREVIOUS` (ou
 | `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` ou `rediss://`. Redis 6.2 ou ultérieur avec `maxmemory-policy noeviction`, deux points vérifiés au démarrage                                                                          |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | Bundle d’AC pour `rediss://`                                                                               |
 | `CONNECT_BINDINGS`                                        | `file`                     | Emplacement des liaisons d’équipes Slack : `file` ou `firestore`                                          |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` dans l’image) | Contient `bindings.json`. Verrouillé par un seul Connect : un second sur le même répertoire ne démarre pas                                                                                |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` dans l’image) | Contient `bindings.json` et `sightings.txt`. Verrouillé par un seul Connect : un second sur le même répertoire ne démarre pas |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | base `(default)`           | Pour `CONNECT_BINDINGS=firestore`. Connect ne démarre pas lorsque Firestore ne répond pas                                                                          |
 
 ### Configuration, journaux et limites
@@ -246,8 +246,11 @@ valide. Les secrets marqués **double** acceptent aussi `NAME_PREVIOUS` (ou
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Les clés par rapport auxquelles la configuration signée doit être vérifiée                          |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | L’époque de la configuration que génère un Connect auto-hébergé                                     |
 | `CONNECT_LOG_HMAC_KEY`                  | aléatoire par processus | Secret. Définissez-la pour que les étiquettes qui remplacent les identifiants d’installation restent stables d’un redémarrage et d’une instance à l’autre |
-| `CONNECT_SENTRY_DSN`                    |                    | Secret. Un DSN Sentry https vers lequel les lignes d’erreur sont signalées : le type d’erreur, les cadres de pile, la route et l’identifiant de requête, jamais un message, un corps ni un en-tête |
+| `CONNECT_SENTRY_DSN`                    |                    | Secret. Un DSN Sentry https vers lequel les lignes d’erreur et les signaux de sécurité sont signalés : le type d’erreur, les cadres de pile, la route et l’identifiant de requête, jamais un message, un corps ni un en-tête |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | L’environnement Sentry                                                                              |
+| `CONNECT_LOG_PUSH_URL` | | Une adresse `https` à laquelle chaque ligne de journal est aussi envoyée, par lots. `http` en clair seulement sur la boucle locale ou un hôte `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. L’en-tête `Authorization` envoyé avec chaque lot, comme `Basic …` ou `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` envoie un tableau par lot, `ndjson` une ligne par ligne de journal |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Renvoyées par `/v1/version`                                                                         |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Requêtes par installation                                                                           |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Requêtes par adresse (une adresse IPv6 compte par /64)                                                                                |
@@ -276,7 +279,7 @@ Un appel au-delà d’une limite reçoit la réponse `rate_limited`. Les serveur
 Une seule instance avec `CONNECT_STATE=memory` suffit à la plupart des
 organisations. Plusieurs instances derrière une même adresse exigent
 `CONNECT_STATE=redis` et `CONNECT_BINDINGS=firestore`, afin qu’une connexion commencée sur une instance
-puisse se terminer sur une autre et que chaque instance voie les mêmes liaisons Slack et les mêmes identifiants d’installation retirés. Un `CONNECT_DATA_DIR` partagé ne fonctionne pas : le premier Connect le verrouille. Les limites de requêtes par installation, par adresse et pour l’instance entière sont propres à chaque instance ; celles portant sur les connexions, les jetons GitHub, les jetons de bot, les recherches de GIF par adresse, les retraits et les équipes Slack sont partagées via le magasin d’état.
+puisse se terminer sur une autre et que chaque instance voie les mêmes liaisons Slack, les mêmes identifiants d’installation retirés et les premières connexions. Un `CONNECT_DATA_DIR` partagé ne fonctionne pas : le premier Connect le verrouille. Les limites de requêtes par installation, par adresse et pour l’instance entière sont propres à chaque instance ; celles portant sur les connexions, les jetons GitHub, les jetons de bot, les recherches de GIF par adresse, les retraits et les équipes Slack sont partagées via le magasin d’état.
 
 ## Renouveler un secret de fournisseur
 
@@ -309,6 +312,20 @@ Ajoutez son identifiant d’installation à `CONNECT_DENY_INSTALLS` et redémarr
 Son propriétaire voit « Connect a bloqué l'identifiant d'installation de ce serveur. Contactez l'opérateur de votre serveur Connect. » et toutes les connexions Connect sur ce serveur s’arrêtent.
 
 Un serveur retire aussi son propre ancien identifiant d’installation lorsque son propriétaire renouvelle la clé. Il prouve que l’identifiant lui appartient grâce à un scellé d’identifiant que ce Connect a créé pour lui ; seul un serveur qui a connecté quelqu’un peut donc retirer un identifiant. Connect conserve les identifiants retirés définitivement : l’ancienne clé et tous les scellés créés pour elle cessent de fonctionner, et les espaces de travail Slack liés à l’ancien identifiant sont libérés. Les jetons déjà remis expirent d’eux-mêmes : dans un délai de 8 heures pour ceux d’une personne, 1 heure pour ceux d’un bot. Connect conserve au plus 100 000 identifiants retirés ; au-delà, une rotation est refusée et le journal le signale au niveau error.
+
+## Être alerté des attaques
+
+Un seul refus compte peu, alors Connect compte les refus par type. Quand un même type se répète, il écrit une ligne `security.refusals` au niveau erreur. Un serveur bloqué ou retiré qui continue d’appeler compte tout de suite, de même qu’une connexion annulée après trop de mauvais codes de confirmation. Les signatures invalides, les requêtes rejouées et les limites épuisées ne comptent qu’après une rafale.
+
+Connect examine aussi chaque connexion terminée :
+
+- `security.install_first_seen`, un avertissement : un serveur a connecté quelqu’un pour la première fois
+- `security.account_new_install`, une erreur : un compte déjà connecté sur un serveur s’est connecté sur un autre. Une personne trompée qui approuve le serveur d’un inconnu produit ce cas, tout comme une personne qui possède deux serveurs
+
+Pour distinguer les nouveaux des connus, Connect conserve des empreintes des identifiants d’installation et des identifiants de compte dans `sightings.txt`, jamais les identifiants eux-mêmes.
+
+1. Définissez `CONNECT_SENTRY_DSN` et ajoutez dans Sentry une règle d’alerte pour les nouveaux problèmes. Sentry reçoit ce qui s’est produit et à quelle fréquence, jamais le serveur, l’adresse ou le compte
+2. Définissez `CONNECT_LOG_PUSH_URL` pour conserver chaque ligne de journal dans un stockage de journaux qui vous appartient, afin de pouvoir retrouver ensuite le serveur, l’adresse ou le compte à l’origine de l’événement. Gardez ce stockage hors du compte qui héberge Connect
 
 ## Dépannage
 

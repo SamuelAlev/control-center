@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/server/pairing_link.dart';
@@ -245,6 +247,37 @@ void main() {
       await _open(tester, (_) => dialog(prefillPsk: 'secret'));
       expect(find.text('Pairing key').hitTestable(), findsOneWidget);
     });
+
+    testWidgets('a slow probe for an earlier address does not replace the '
+        'current one', (tester) async {
+      final slowGate = Completer<void>();
+      final client = _ProbeClient((uri) async {
+        if (uri.host == 'slow') {
+          await slowGate.future;
+          return '{"providers":[],"pairingEnabled":true}';
+        }
+        return '{"providers":[{"id":"acme","kind":"oidc","label":"Acme"}],'
+            '"pairingEnabled":true}';
+      });
+
+      await HttpOverrides.runZoned(() async {
+        await _open(tester, (_) => dialog(prefillUrl: 'wss://slow:9030/rpc'));
+        // The debounced probe for the prefilled address starts and hangs.
+        await tester.pump(const Duration(milliseconds: 500));
+
+        await tester.enterText(_field('Server URL'), 'wss://fast:9030/rpc');
+        await tester.pump(const Duration(milliseconds: 500));
+        await tester.pumpAndSettle();
+        expect(find.text('Sign in with Acme'), findsOneWidget);
+
+        // The earlier address answers last: it must not wipe the providers
+        // the address now in the field offers.
+        slowGate.complete();
+        await tester.pumpAndSettle();
+      }, createHttpClient: (_) => client);
+
+      expect(find.text('Sign in with Acme'), findsOneWidget);
+    });
   });
 
   testWidgets('the dialog host rebuilds its surface with its parent', (
@@ -273,4 +306,59 @@ void main() {
     await tester.pump();
     expect(find.text('after'), findsOneWidget);
   });
+}
+
+/// An [HttpClient] answering `/auth/providers` with [respond]'s body.
+class _ProbeClient extends Fake implements HttpClient {
+  _ProbeClient(this.respond);
+
+  final Future<String> Function(Uri uri) respond;
+
+  @override
+  Duration? connectionTimeout;
+
+  @override
+  bool Function(X509Certificate cert, String host, int port)?
+  badCertificateCallback;
+
+  @override
+  Future<HttpClientRequest> getUrl(Uri url) async =>
+      _ProbeRequest(respond(url));
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _ProbeRequest extends Fake implements HttpClientRequest {
+  _ProbeRequest(this.body);
+
+  final Future<String> body;
+
+  @override
+  Future<HttpClientResponse> close() async => _ProbeResponse(await body);
+}
+
+class _ProbeResponse extends Stream<List<int>> implements HttpClientResponse {
+  _ProbeResponse(this.body);
+
+  final String body;
+
+  @override
+  int get statusCode => HttpStatus.ok;
+
+  @override
+  StreamSubscription<List<int>> listen(
+    void Function(List<int> event)? onData, {
+    Function? onError,
+    void Function()? onDone,
+    bool? cancelOnError,
+  }) => Stream<List<int>>.value(utf8.encode(body)).listen(
+    onData,
+    onError: onError,
+    onDone: onDone,
+    cancelOnError: cancelOnError,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

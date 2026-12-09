@@ -467,11 +467,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get messageHint => 'Tin nhắn';
 
   @override
-  String removeAttachment(String name) {
-    return 'Gỡ $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Không tải được bài viết';
 
   @override

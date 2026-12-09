@@ -43,7 +43,7 @@ void main() {
         GoRoute(
           path: settingsAccountProfileRoute(':workspaceId'),
           builder: (_, state) => Text(
-            opensAtConnectedAccounts(state.uri)
+            settingsSectionOf(state.uri) == 'accounts'
                 ? 'profile at the accounts'
                 : 'profile',
           ),

@@ -19,22 +19,28 @@ String stripTags(String html) {
       .replaceAll(RegExp('</li>', caseSensitive: false), '\n')
       .replaceAll(RegExp(r'<[^>]+>'), '');
   const entities = {
-    '&nbsp;': ' ',
-    '&amp;': '&',
-    '&lt;': '<',
-    '&gt;': '>',
-    '&quot;': '"',
-    '&#39;': "'",
-    '&apos;': "'",
-    '&mdash;': '—',
-    '&ndash;': '–',
-    '&hellip;': '…',
+    'nbsp': ' ',
+    'amp': '&',
+    'lt': '<',
+    'gt': '>',
+    'quot': '"',
+    'apos': "'",
+    'mdash': '—',
+    'ndash': '–',
+    'hellip': '…',
   };
-  entities.forEach((from, to) => text = text.replaceAll(from, to));
-  text = text.replaceAllMapped(
-    RegExp(r'&#(\d+);'),
-    (m) => String.fromCharCode(int.parse(m.group(1)!)),
-  );
+  // One pass, so `&amp;lt;` decodes to the text `&lt;` and not to `<`. An
+  // entity it does not know, or a code point past Unicode, stays as written.
+  text = text.replaceAllMapped(RegExp(r'&(#\d+|[a-z]+);'), (m) {
+    final name = m.group(1)!;
+    if (name.startsWith('#')) {
+      final code = int.tryParse(name.substring(1));
+      return code != null && code <= 0x10FFFF
+          ? String.fromCharCode(code)
+          : m[0]!;
+    }
+    return entities[name] ?? m[0]!;
+  });
   return text.replaceAll(RegExp(r'[ \t]+'), ' ').trim();
 }
 

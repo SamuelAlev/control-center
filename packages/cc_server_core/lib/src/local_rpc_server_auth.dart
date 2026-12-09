@@ -911,7 +911,9 @@ extension _AuthMethods on LocalRpcServer {
         ..statusCode = HttpStatus.ok
         ..headers.contentType = ContentType.json
         ..headers.set('Cache-Control', 'no-store')
-        ..write(jsonEncode({'providers': const [], 'pairingEnabled': true}));
+        ..write(
+          jsonEncode({'providers': const <Object?>[], 'pairingEnabled': true}),
+        );
       await res.close();
       return;
     }

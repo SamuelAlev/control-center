@@ -6,6 +6,7 @@ import 'package:cc_domain/features/governance/domain/services/approval_workflow_
 import 'package:cc_domain/features/governance/domain/value_objects/approval_kind.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/approval_status.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 Map<String, dynamic> _approvalJson(Approval a) => {
   'id': a.id,
@@ -108,6 +109,13 @@ class CreateApprovalTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'kind': ArgShape.string,
+      'description': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');
@@ -235,6 +243,12 @@ class DecideApprovalTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'reason': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');

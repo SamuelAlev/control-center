@@ -110,7 +110,6 @@ class MemoryConsolidationService {
       startedAt: startedAt,
       finishedAt: DateTime.now(),
     );
-    await _working.recordConsolidationPass(report);
     return report;
   }
 

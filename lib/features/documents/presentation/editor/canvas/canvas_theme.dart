@@ -1,6 +1,7 @@
-import 'dart:ui' show Color, ColorFilter;
+import 'dart:ui' show Color;
 
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/documents/presentation/editor/canvas_dark_mapping.dart';
 import 'package:flutter/widgets.dart' show BuildContext;
 import 'package:markdraw/markdraw.dart'
     show Element, ElementId, ImageElement, ImageFile, Scene, TextElement;
@@ -8,21 +9,8 @@ import 'package:markdraw/markdraw.dart'
 // A board is stored in its light colours whatever theme drew it, so everyone
 // who opens it sees it in their own theme and exports stay the same. Under
 // the dark theme the colours are mapped on the way to the screen with
-// Excalidraw's dark filter, `invert(93%) hue-rotate(180deg)`: lightness
-// flips, hue stays. Rows are red, green and blue: three weights, then the
-// offset.
-const _dark = <List<double>>[
-  [0.49364, -1.2298, -0.12384, 0.93],
-  [-0.36636, -0.3698, -0.12384, 0.93],
-  [-0.36636, -1.2298, 0.73616, 0.93],
-];
-
-/// The dark mapping as a filter, for board content that paints a stored
-/// colour itself.
-final ColorFilter canvasDarkFilter = ColorFilter.matrix([
-  for (final row in _dark) ...[row[0], row[1], row[2], 0, row[3] * 255],
-  0, 0, 0, 1, 0, //
-]);
+// `canvasDarkMatrix`.
+const _dark = canvasDarkMatrix;
 
 /// Whether the board shows under the dark theme.
 bool canvasIsDark(BuildContext context) =>

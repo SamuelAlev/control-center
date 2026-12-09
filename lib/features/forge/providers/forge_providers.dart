@@ -6,6 +6,7 @@ import 'package:cc_domain/core/domain/value_objects/forge_connection.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_urls.dart';
 import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
+import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcClient;
 import 'package:control_center/core/offline/offline_queue_provider.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/demo_providers.dart';
@@ -282,10 +283,9 @@ Future<ForgeConnection> setForgeToken(
 }
 
 /// Clears the caller's pasted token for the token-only [forge], in every
-/// workspace. A GitHub grant is revoked through `oauth.disconnect` instead.
-Future<void> clearForgeToken(WidgetRef ref, ForgeHost forge) async {
-  await ref.read(rpcClientProvider).call('credentials.clearForgeToken', {
-    'forge': forge.wire,
-  });
-  invalidateForgeState(ref.invalidate);
+/// workspace, through [rpc]. A GitHub grant is revoked through
+/// `oauth.disconnect` instead. The caller refreshes the forge state
+/// ([invalidateForgeState]) once it is done.
+Future<void> clearForgeToken(RemoteRpcClient rpc, ForgeHost forge) async {
+  await rpc.call('credentials.clearForgeToken', {'forge': forge.wire});
 }

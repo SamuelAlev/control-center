@@ -284,7 +284,7 @@ void main() {
     test('fromJson round-trips via toJson', () {
       final json = base.toJson();
       expect(json['name'], 'Widget');
-      expect(json['fields'], isA<List>());
+      expect(json['fields'], isA<List<Object?>>());
       expect(ErEntity.fromJson(json), base);
     });
 
@@ -409,7 +409,7 @@ void main() {
         final d = EntityRelationDiagram.fromJson(const {
           'entities': [
             'junk',
-            {'name': 'Widget', 'fields': []},
+            {'name': 'Widget', 'fields': <Object?>[]},
           ],
           'relations': [
             1,

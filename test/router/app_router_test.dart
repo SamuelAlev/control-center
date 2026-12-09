@@ -836,7 +836,7 @@ void main() {
       expect(location, contains(newsfeedRoute('ws-1')));
     });
 
-    testWidgets('newsfeed settings route navigates correctly', (tester) async {
+    testWidgets('newsfeed settings link navigates correctly', (tester) async {
       final router = buildRouter();
       addTearDown(router.dispose);
 
@@ -851,7 +851,7 @@ void main() {
       expect(location, contains(settingsNewsfeedRoute('ws-1')));
     });
 
-    testWidgets('links settings route navigates correctly', (tester) async {
+    testWidgets('links settings link navigates correctly', (tester) async {
       final router = buildRouter();
       addTearDown(router.dispose);
 

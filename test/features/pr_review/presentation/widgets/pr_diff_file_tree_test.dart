@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/code_owners.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/diff_file_tree.dart';
@@ -17,7 +18,7 @@ DiffTreeNode _leaf({
   int additions = 0,
   int deletions = 0,
   int fileIndex = 0,
-  String status = 'modified',
+  PrFileStatus status = PrFileStatus.modified,
 }) {
   return DiffTreeNode.file(
     name: name,
@@ -60,6 +61,54 @@ Widget _wrap(Widget child) {
 
 void main() {
   group('PrDiffFileTree', () {
+    testWidgets('a parent rebuild with the same files neither re-sorts nor '
+        're-builds the tree, and keeps folds and rows', (tester) async {
+      PrFile file(String name) => PrFile(
+        filename: name,
+        status: PrFileStatus.modified,
+        additions: 1,
+        deletions: 0,
+        patch: '',
+      );
+      final files = [
+        file('lib/b.dart'),
+        file('test/a.dart'),
+        file('lib/c.dart'),
+      ];
+      late StateSetter rebuildParent;
+      var parentBuilds = 0;
+      await tester.pumpWidget(
+        _wrap(
+          StatefulBuilder(
+            builder: (context, setState) {
+              rebuildParent = setState;
+              parentBuilds++;
+              // What the sidebar does in its own build().
+              final sorted = sortFilesByTreeOrder(files);
+              return PrDiffFileTree(
+                roots: buildDiffFileTree(sorted),
+                onSelectFile: (_) {},
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await tester.tap(find.text('test'));
+      await tester.pumpAndSettle();
+      expect(find.text('a.dart'), findsNothing);
+      final builds = debugDiffFileTreeBuilds;
+
+      rebuildParent(() {});
+      await tester.pumpAndSettle();
+
+      expect(parentBuilds, 2);
+      expect(debugDiffFileTreeBuilds, builds);
+      expect(find.text('b.dart'), findsOneWidget);
+      expect(find.text('c.dart'), findsOneWidget);
+      expect(find.text('a.dart'), findsNothing, reason: 'the fold survives');
+    });
+
     testWidgets('renders empty state when no roots', (tester) async {
       await tester.pumpWidget(
         _wrap(PrDiffFileTree(roots: const [], onSelectFile: (_) {})),
@@ -427,16 +476,20 @@ void main() {
 
     testWidgets('filters files by status', (tester) async {
       final roots = [
-        _leaf(name: 'added.dart', path: 'lib/added.dart', status: 'added'),
+        _leaf(
+          name: 'added.dart',
+          path: 'lib/added.dart',
+          status: PrFileStatus.added,
+        ),
         _leaf(
           name: 'modified.dart',
           path: 'lib/modified.dart',
-          status: 'modified',
+          status: PrFileStatus.modified,
         ),
         _leaf(
           name: 'removed.dart',
           path: 'lib/removed.dart',
-          status: 'removed',
+          status: PrFileStatus.removed,
         ),
       ];
 
@@ -482,19 +535,19 @@ void main() {
         _leaf(
           name: 'added.dart',
           path: 'added.dart',
-          status: 'added',
+          status: PrFileStatus.added,
           additions: 3,
         ),
         _leaf(
           name: 'removed.dart',
           path: 'removed.dart',
-          status: 'removed',
+          status: PrFileStatus.removed,
           deletions: 5,
         ),
         _leaf(
           name: 'renamed.dart',
           path: 'renamed.dart',
-          status: 'renamed',
+          status: PrFileStatus.renamed,
           additions: 1,
           deletions: 1,
         ),

@@ -58,16 +58,20 @@ final class SentryDsn {
 
 final RegExp _frame = RegExp(r'^#\d+\s+(.+?) \((.+?):(\d+)(?::\d+)?\)$');
 
-/// Reports error-level log lines to Sentry without the SDK. An event holds,
-/// by construction, only an event id, timestamp, level, logger, release,
-/// environment, the `route`, `request_id` and `error` tags, and for an
-/// exception its runtime type and code positions: never its message, a
-/// request body, header, cookie, query or install id.
+/// Reports error-level log lines and security signals to Sentry without
+/// the SDK. An event holds, by construction, only an event id, timestamp,
+/// level, logger, release, environment, the `route`, `request_id` and
+/// `error` tags, and for an exception its runtime type and code positions:
+/// never its message, a request body, header, cookie, query or install id.
+/// A security signal adds its [securitySignalFields] as tags, the same
+/// values as its title and a fingerprint that keeps one Sentry issue per
+/// kind of signal: what happened and how often, never who.
 ///
 /// Fire-and-forget: at most [maxInFlight] sends at once, each bounded by
-/// [timeout]; at most [maxPerMinute] events a minute, one per (type, route).
-/// A failed send is logged once a minute at warn and never reaches the
-/// request.
+/// [timeout]; at most [maxPerMinute] events a minute, one per (type, route),
+/// and for a security signal one per kind (its source event, reason or
+/// bucket, and provider) whatever the route. A failed send is logged once a
+/// minute at warn and never reaches the request.
 final class SentryReporter {
   /// Creates a reporter.
   SentryReporter({
@@ -117,12 +121,24 @@ final class SentryReporter {
     }
     if (_inFlight >= maxInFlight ||
         _seen.length >= maxPerMinute ||
-        !_seen.add('${failure.type}\u0000${failure.route}')) {
+        !_seen.add(
+          failure.isSecuritySignal
+              ? _signalKind(failure).join('\u0000')
+              : '${failure.type}\u0000${failure.route}',
+        )) {
       return;
     }
     _inFlight++;
     unawaited(_send(envelope(failure, now)).whenComplete(() => _inFlight--));
   }
+
+  /// What tells one kind of security signal from another: its name and
+  /// what it is about, never its count.
+  static List<String> _signalKind(ConnectFailure failure) => [
+    failure.type,
+    for (final field in const ['source_event', 'reason', 'bucket', 'provider'])
+      if (failure.signal[field] case final Object value) '$value',
+  ];
 
   Future<void> _send(List<int> body) async {
     try {
@@ -164,6 +180,8 @@ final class SentryReporter {
     ].join();
     final timestamp = now.toUtc().toIso8601String();
     final frames = _frames(failure.stack);
+    final signal = failure.isSecuritySignal;
+    final kind = _signalKind(failure);
     final event = <String, Object?>{
       'event_id': eventId,
       'timestamp': timestamp,
@@ -175,13 +193,22 @@ final class SentryReporter {
         'route': ?failure.route,
         'request_id': ?failure.requestId,
         'error': ?failure.error,
+        for (final MapEntry(:key, :value) in failure.signal.entries)
+          key: '$value',
       },
+      if (signal) 'fingerprint': kind,
       'exception': {
         'values': [
           {
             'type': failure.type.length > 100
                 ? failure.type.substring(0, 100)
                 : failure.type,
+            // Allowlisted, identifier-shaped log values only.
+            if (signal && kind.length > 1)
+              'value': [
+                kind.skip(1).join(' '),
+                if (failure.signal['count'] case final Object count) 'x$count',
+              ].join(' '),
             if (frames.isNotEmpty) 'stacktrace': {'frames': frames},
           },
         ],

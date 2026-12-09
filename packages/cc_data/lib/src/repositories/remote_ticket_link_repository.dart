@@ -61,7 +61,7 @@ class RemoteTicketLinkRepository {
 
   List<TicketLinkDto> _links(Map<String, dynamic> data) =>
       ((data['links'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((l) => TicketLinkDto.fromJson(l.cast<String, dynamic>()))
           .toList();
 }

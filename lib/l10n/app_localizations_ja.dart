@@ -1227,9 +1227,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get calendarNoWorkspace => 'カレンダーを表示するワークスペースを選択してください';
 
   @override
-  String get calendarConnectError => 'Google Calendarに接続できませんでした';
-
-  @override
   String get notificationMeetingStartsSoon => 'まもなく会議開始';
 
   @override
@@ -1622,9 +1619,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get kbMove => '移動';
 
   @override
-  String get kbTabs => 'タブ';
-
-  @override
   String get kbSearch => '検索';
 
   @override
@@ -1901,9 +1895,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'ローカルホスト';
-
-  @override
-  String get activityClearFilter => 'フィルターをクリア';
 
   @override
   String activityFilterIp(String ip) {
@@ -2605,9 +2596,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get addingEllipsis => '追加中…';
 
   @override
-  String get advancedLabel => '詳細';
-
-  @override
   String get agent => 'エージェント';
 
   @override
@@ -2789,18 +2777,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get authenticationToken => '認証トークン';
 
   @override
-  String authoredByLabel(String role) {
-    return '作成者: $role';
-  }
-
-  @override
   String get autoRecommended => '自動（推奨）';
 
   @override
   String get available => '利用可能';
-
-  @override
-  String get awaitingYourReview => 'レビュー待ち';
 
   @override
   String get back => '戻る';
@@ -3058,11 +3038,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get createdByMe => '自分が作成';
-
-  @override
-  String createdLabel(String date) {
-    return '作成日: $date';
-  }
 
   @override
   String get currentParticipants => '現在の参加者';
@@ -3366,11 +3341,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get failed => '失敗';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'ディスパッチに失敗しました: $error';
-  }
 
   @override
   String get failedToLoad => '読み込みに失敗しました';
@@ -3886,12 +3856,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get newCommitsPushed => '新しいコミットがプッシュされました — クリックして差分を再読み込み';
-
-  @override
-  String get newFact => '新しいファクト';
-
-  @override
-  String get newPolicy => '新しいポリシー';
 
   @override
   String get newsfeed => 'ニュースフィード';
@@ -4512,11 +4476,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get requestedChanges => '変更リクエスト';
 
   @override
-  String requiredRoleLabel(String role) {
-    return '必須ロール: $role';
-  }
-
-  @override
   String get requiredRoleOptional => '必須ロール（任意）';
 
   @override
@@ -4719,11 +4678,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sendMessage => 'メッセージを送信';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'エージェントに$count件の検出結果を送信しました。';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '$nameのGitHubオーナーとリポジトリ名を設定します。Markdown内の #123 のようなPRやIssueの参照を解決するために使います。';
   }
@@ -4742,9 +4696,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get showNativeNotifications => 'イベントのシステム通知を表示します。';
-
-  @override
-  String get showSuperseded => '置き換え済みを表示';
 
   @override
   String get signedIn => 'サインインしました。';
@@ -4994,9 +4945,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'ソース情報:';
-
-  @override
   String get splitDiff => '左右分割diff';
 
   @override
@@ -5091,9 +5039,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayLabel => '今日';
-
-  @override
-  String get toggleTheme => 'テーマを切り替え';
 
   @override
   String get topic => 'トピック';
@@ -5740,9 +5685,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pipelineStepDurationLabel => '所要時間';
 
   @override
-  String get pipelineStepViewConversation => '会話を表示';
-
-  @override
   String get pipelineStepError => 'エラー';
 
   @override
@@ -6031,9 +5973,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'これを実行';
-
-  @override
-  String get pipelineAddStep => 'ステップを追加';
 
   @override
   String get pipelineTidyUp => 'レイアウトを整える';
@@ -6378,9 +6317,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pipelineRunNoRepos => 'このワークスペースにはまだリポジトリがありません。';
 
   @override
-  String get ticketingApiKey => 'チケット API キー';
-
-  @override
   String get ticketingProvider => 'チケットプロバイダー';
 
   @override
@@ -6654,9 +6590,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sectionAgents => 'エージェント';
-
-  @override
-  String get sidebarGroupWorkspace => 'ワークスペース';
 
   @override
   String get notificationsTitle => '通知';
@@ -7294,12 +7227,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get preview => 'プレビュー';
-
-  @override
-  String get imageDiffBefore => '変更前';
-
-  @override
-  String get imageDiffAfter => '変更後';
 
   @override
   String get imageDiffModeTwoUp => '2 画面';
@@ -8287,21 +8214,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => '予算切れ';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return '$max 回中 $run 回目 · $cap 中 $cost';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return '実行 $run · $cap 中 $cost';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return '期限 $deadline';
-  }
-
-  @override
   String get goalRunPause => 'ゴールを一時停止';
 
   @override
@@ -8488,9 +8400,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => '新しいタブ';
-
-  @override
-  String get ideReviewCode => 'コードをレビュー';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -8880,6 +8789,128 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'フォルダーはまだありません';
+
+  @override
+  String get spaceFolderPin => 'フォルダーを固定';
+
+  @override
+  String get spaceFolderUnpin => 'フォルダーの固定を解除';
+
+  @override
+  String get spaceFolderCustomize => 'カスタマイズ…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'フォルダーをカスタマイズ';
+
+  @override
+  String get spaceFolderIconKindIcon => 'アイコン';
+
+  @override
+  String get spaceFolderIconKindEmoji => '絵文字';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'モノグラム';
+
+  @override
+  String get spaceFolderEmojiHint => '絵文字を入力または貼り付け';
+
+  @override
+  String get spaceFolderMonogramHint => '1〜3文字';
+
+  @override
+  String get spaceFolderRemoveIcon => 'アイコンを削除';
+
+  @override
+  String get spaceFolderNoIconsMatch => '一致するアイコンがありません';
+
+  @override
+  String get spaceFolderColor => '色';
+
+  @override
+  String get spaceFolderColorNeutral => 'デフォルト';
+
+  @override
+  String get spaceFolderColorRed => '赤';
+
+  @override
+  String get spaceFolderColorOrange => 'オレンジ';
+
+  @override
+  String get spaceFolderColorAmber => 'アンバー';
+
+  @override
+  String get spaceFolderColorGreen => '緑';
+
+  @override
+  String get spaceFolderColorTeal => 'ティール';
+
+  @override
+  String get spaceFolderColorBlue => '青';
+
+  @override
+  String get spaceFolderColorPurple => '紫';
+
+  @override
+  String get spaceFolderColorPink => 'ピンク';
+
+  @override
+  String get spaceFolderPinnedTooltip => '固定済み';
+
+  @override
+  String get spaceFolderSharedTooltip => '共有済み';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '\"$name\" を共有';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      '共有するまで非公開です。共有した相手は、リポジトリへのアクセス権の範囲内で、フォルダー内のスペースを開けます。';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc => 'このワークスペースの全員がこのフォルダーを見られます';
+
+  @override
+  String get spaceFolderShareAddPerson => 'メンバーを追加';
+
+  @override
+  String get spaceFolderShareRole => 'ロール';
+
+  @override
+  String get sidebarMoveUp => '上に移動';
+
+  @override
+  String get sidebarMoveDown => '下に移動';
+
+  @override
+  String get spaceSortTooltip => 'スペースを並べ替え';
+
+  @override
+  String get spaceSortSection => '並べ替え';
+
+  @override
+  String get spaceSortLastUserMessage => 'ユーザーの最新メッセージ順';
+
+  @override
+  String get spaceSortCreatedAt => '作成日時';
+
+  @override
+  String get spaceSortManual => '手動';
+
+  @override
+  String get spaceFolderDenied => 'このフォルダーは変更できません。';
+
+  @override
+  String get spaceFolderLocked =>
+      'このフォルダーを編集できる人か、スペースを共有できる人だけが、スペースをフォルダーから取り出せます。';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'このスペースを移動すると、閲覧できる相手が変わります。スペースを共有できる人だけが行えます。';
+
+  @override
+  String get spaceFolderActionFailed => 'フォルダーを更新できませんでした。';
 
   @override
   String get ideSourceControl => 'ソース管理';
@@ -9413,10 +9444,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'プロフィール';
-
-  @override
-  String get profileSectionDescription =>
-      'このワークスペースでチームと git コミット作者にどう見えるかです。空欄はアカウントの名前とメールを継承します。';
 
   @override
   String get displayNameLabel => '表示名';
@@ -10466,11 +10493,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sourceControl => 'ソース管理';
 
   @override
-  String fixFindingTitle(String location) {
-    return '修正: $location';
-  }
-
-  @override
   String get openInEditor => 'エディタで開く';
 
   @override
@@ -10520,9 +10542,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get treeLabel => 'ツリー';
-
-  @override
-  String get toggleFileTree => 'ファイルツリーの表示を切り替え';
 
   @override
   String get diffViewSettings => '差分ビューの設定';
@@ -11986,9 +12005,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get chatStepInstallHint => 'アプリのインストール → ボットユーザーOAuthトークンをコピー。';
 
   @override
-  String get aboutTitle => 'このアプリについて';
-
-  @override
   String get aboutAppVersion => 'アプリのバージョン';
 
   @override
@@ -12373,9 +12389,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'シングルサインオンでそのサーバーに到達できませんでした';
-
-  @override
   String get ssoOpensBrowser => 'サインインを完了するためにブラウザを開きます';
 
   @override
@@ -12483,12 +12496,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '$count件の指摘を修正';
+    return '$count件の指摘をエージェントに送る';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '選択した$count件を修正';
+    return '選択した$count件をエージェントに送る';
   }
 
   @override
@@ -12514,17 +12527,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get selectAgents => 'エージェントを選択';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$countエージェント',
-      one: '1エージェント',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => '新しい会話';
@@ -12577,11 +12579,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return '最終返信 $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '$providerでサインイン';
   }
 
   @override
@@ -12879,9 +12876,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'マッピングなし — 全員にデフォルトロールが付与されます。';
-
-  @override
-  String get ssoAdvancedSummary => '時計ずれ、IdP開始サインイン、署名ポリシー';
 
   @override
   String get ssoClockSkewShortLabel => '時計ずれ';
@@ -13653,9 +13647,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get spaceActions => 'スペースの操作';
-
-  @override
-  String get conversationActions => '会話の操作';
 
   @override
   String get editSpaceRepos => 'リポジトリを編集';
@@ -14588,9 +14579,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get stackPublish => 'スタックを公開';
 
   @override
-  String get stackCurrentPart => '現在';
-
-  @override
   String get stackSwitchDirty => 'パートを切り替える前に変更をコミットするか破棄してください';
 
   @override
@@ -14601,9 +14589,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get stackPublished => 'スタックを下書きとして公開しました';
-
-  @override
-  String get stackOpenPullRequest => 'プルリクエストを開く';
 
   @override
   String get stackSection => 'スタック';
@@ -15031,12 +15016,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => '更新時の評価を無効化';
-
-  @override
-  String get skillEvalEnableUpdates => '更新時の評価を有効化';
-
-  @override
   String get skillEvalExport => '編集済みJSONをコピー';
 
   @override
@@ -15449,16 +15428,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => 'サーバーで失敗しているチェックがあります';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'エンドポイント: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'サービス: $names';
-  }
 
   @override
   String get environmentCopied => 'コピーしました';
@@ -16344,9 +16313,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Control Center を終了';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace => 'Control Center を開いてワークスペースを選択してください。';
@@ -20151,9 +20117,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get raiseCapConfirm => '上限を引き上げ';
 
   @override
-  String get goalsBackToList => 'すべてのゴール';
-
-  @override
   String goalPursuedBy(String agent) {
     return '担当: $agent';
   }
@@ -20297,27 +20260,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get goalNotFound => 'このゴールは存在しないか、開けないスペースにあります。';
-
-  @override
-  String get goalsTitle => 'ゴール';
-
-  @override
-  String get goalsSubtitle => 'エージェントが完了の条件を満たすまで取り組み続ける作業です。';
-
-  @override
-  String get goalsEmpty => 'まだゴールはありません';
-
-  @override
-  String get goalsEmptyHint => '会話で /goal を使って始めてください。';
-
-  @override
-  String get goalsGroupReview => 'レビュー待ち';
-
-  @override
-  String get goalsGroupOpen => '進行中';
-
-  @override
-  String get goalsGroupEnded => '終了';
 
   @override
   String get scheduleStatusActive => 'アクティブ';
@@ -20690,9 +20632,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get scheduleSectionHistory => '最近の起動予約と実行';
 
   @override
-  String get scheduleNoRuns => 'まだ実行はありません。';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -20974,9 +20913,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'ゴール';
-
-  @override
-  String get improvementRecordCrumb => '提案';
 
   @override
   String get goalNodeNeedsAgent => 'ゴールを進めるエージェントを選んでください。';
@@ -21498,15 +21434,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentsPinned => 'ピン留め';
 
   @override
-  String get documentsKindText => 'テキスト';
-
-  @override
-  String get documentsKindCanvas => 'キャンバス';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -21536,9 +21463,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -21554,7 +21478,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get documentShare => '共有';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => '共有…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22033,9 +21957,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22236,4 +22157,142 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get reviewFindingReply => '返信';
+
+  @override
+  String get settingsUserGeneral => '一般';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'ニュースフィードと、Control Center の外からのリンクを開く場所です。';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      '完成前に試せる機能です。各機能はオフのときに作業内容がどうなるかを示します。';
+
+  @override
+  String get settingsLabsEmptyTitle => '今試せる機能はありません';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'テスト中の機能は、専用のスイッチと一緒にここに表示されます。このバージョンの機能はすべて、すでに全員に対して有効です。';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'メンテナンス';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      '診断とプライバシー、バックアップ、このサーバーで動作しているビルドです。';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count 件変更';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'デバイスの既定値に戻す';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle => 'デバイスの既定値に戻しますか？';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => '既定値に戻す';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing => 'ここのすべての設定はすでに既定値です。';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'サンドボックスは自動で選ばれた方式で再び有効になり、エージェントの実行中はコンピューターがスリープしなくなり、ログ記録は無効になります。クラッシュレポートと diff の共有は現在の設定のままです。変わるのはこのデバイスだけです。';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'トレイアイコンが再び表示され、ウィンドウを閉じてもアプリは動き続け、ログイン時の起動ではウィンドウが開きます。ログイン時にアプリを開くかどうかは変わりません。変わるのはこのデバイスだけです。';
+
+  @override
+  String get settingsDesktopAppOnly => 'デスクトップアプリで利用できます。';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'このコンピューターに libmpv をインストールしてからアプリを再起動すると、再生先を選べます。';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'ブラウザーではこのサイトが配信するバージョンが実行されるため、更新はサイトが更新されたときに反映されます。';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'コンテンツのブロックは、デスクトップアプリ内蔵のリーダーで動作します。';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'フィルターリストを使うには、広告とトラッカーのブロックをオンにしてください。';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      '信頼するサイトを選ぶには、広告とトラッカーのブロックをオンにしてください。';
+
+  @override
+  String get notificationsOffSoundReason => 'サウンドを選ぶには、通知をオンにしてください。';
+
+  @override
+  String get notificationsOffScheduleReason => '通知が届く時間を設定するには、通知をオンにしてください。';
+
+  @override
+  String get notificationsOffEventsReason => 'どのイベントで通知するかを選ぶには、通知をオンにしてください。';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$total 件中 $muted 件をミュート中';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => '時間帯';
+
+  @override
+  String get notificationsQuietHoursWindowHint => '開始と終了を24時間表記で入力します。';
+
+  @override
+  String get settingsMembersInviteAdminOnly => 'メンバーを招待できるのはワークスペースの管理者だけです。';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'ローテーションを設定するには、2つ目のアカウントを追加してください。';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$total 件中 $count 件がオン';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      '方式を選ぶには、サンドボックスをオンにしてください。';
+
+  @override
+  String get settingsPreviewSampleHeading => 'レビュー可能なプルリクエスト';
+
+  @override
+  String get settingsPreviewSampleBody => '2つのエージェントが変更を終え、すべてのチェックが通過しました。';
+
+  @override
+  String get settingsPreviewSampleCaption => 'レビュアー1名の確認待ち';
+
+  @override
+  String get settingsSearchHint => '設定を検索';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '「$query」に一致する設定はありません。';
+  }
+
+  @override
+  String get settingsSearchClear => '検索をクリア';
 }

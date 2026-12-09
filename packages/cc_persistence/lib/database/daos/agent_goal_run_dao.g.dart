@@ -11,8 +11,6 @@ mixin _$AgentGoalRunDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.conversationsTable;
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $ProjectsTableTable get projectsTable => attachedDatabase.projectsTable;
   $TeamsTableTable get teamsTable => attachedDatabase.teamsTable;
@@ -43,11 +41,6 @@ class AgentGoalRunDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);

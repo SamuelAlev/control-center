@@ -236,7 +236,7 @@ final class _GitHubAutomation {
     if (login.isEmpty) {
       return null;
     }
-    return (body) => GitHubPrConversationBridge.attributed(login, body);
+    return (String body) => GitHubPrConversationBridge.attributed(login, body);
   }
 
   /// The GitHub account [userId] signed in with for [workspaceId], or null

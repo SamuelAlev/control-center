@@ -7,6 +7,7 @@ import 'package:cc_domain/features/governance/domain/services/org_chart_service.
 import 'package:cc_domain/features/governance/domain/value_objects/heartbeat_status.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/org_node.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 /// Records a heartbeat for an agent (alive / idle / stuck), updating its
 /// runtime liveness.
@@ -49,6 +50,14 @@ class AgentHeartbeatTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'status': ArgShape.string,
+      'run_id': ArgShape.string,
+      'note': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String) {
       return CallResult.error('Missing or invalid argument: workspace_id');

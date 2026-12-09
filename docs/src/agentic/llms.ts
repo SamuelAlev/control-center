@@ -12,7 +12,8 @@
  */
 import { getCollection } from 'astro:content';
 import { agentText, type AgentCopyKey } from '../data/agent-copy';
-import { releases } from '../data/changelog';
+import { releaseEntries, releaseFeedLines } from '../data/blog';
+import { getBlogEntries } from '../data/blog-posts';
 import { columns, compareReviewed, compareSummary, priceNote, reviewScopeNote, tools, vsTools } from '../data/compare';
 import { faqs } from '../data/faq';
 import { landingCopy } from '../data/landing';
@@ -61,7 +62,6 @@ const nativeName = (locale: SiteLocale) => siteLocales.find(({ id }) => id === l
 export const llmsPath = (locale: SiteLocale) => (locale === 'en-US' ? '/llms.txt' : `/${locale}/llms.txt`);
 export const llmsFullPath = (locale: SiteLocale) => (locale === 'en-US' ? '/llms-full.txt' : `/${locale}/llms-full.txt`);
 
-const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '');
 const stripImports = (body: string) => body.replace(/^import\s[^\n]*$/gm, '').trim();
 
 interface Doc {
@@ -101,7 +101,7 @@ export async function llmsIndex(origin: string, locale: SiteLocale): Promise<str
   const inEnglish = english ? '' : ` (${t('llms.inEnglish')})`;
   const landing = landingCopy[locale];
   const titleOf = (englishId: string) => docs.find(doc => doc.englishId === englishId)?.title ?? englishId;
-  const latest = releases[0];
+  const latest = releaseEntries(await getBlogEntries())[0];
 
   const lines: string[] = [
     '# Control Center',
@@ -117,8 +117,8 @@ export async function llmsIndex(origin: string, locale: SiteLocale): Promise<str
     `- [${english ? 'Compare Control Center' : landing.footer.compare}](${href('/compare/')})${inEnglish}: ${t('llms.compare', {
       tools: vsTools.map(tool => tool.name).join(', '),
     })}`,
-    `- [${english ? 'Changelog' : landing.footer.changelog}](${href('/changelog/')})${inEnglish}: ${t('llms.changelog', {
-      version: latest.version,
+    `- [${english ? 'Blog and release notes' : landing.footer.blog}](${href('/blog/')})${inEnglish}: ${t('llms.changelog', {
+      version: latest.release.version,
       title: latest.title,
       date: latest.date,
     })}`,
@@ -215,15 +215,11 @@ export async function llmsFull(origin: string, locale: SiteLocale): Promise<stri
     out.push('', 'When to pick each:', '');
     for (const tool of tools) out.push(`- ${tool.name} (${tool.url}, starts at ${tool.price}): ${tool.bestFor}`);
     out.push('', '## Changelog', '');
-    for (const release of releases) {
-      out.push(`### ${release.version} — ${release.date} — ${release.title}`, '', release.lead, '', `Notes: ${release.note ?? ''}`, '');
-      for (const group of release.changes) {
-        for (const item of group.items) out.push(`- [${group.type}] ${stripHtml(item)}`);
-      }
-      out.push('');
+    for (const entry of releaseEntries(await getBlogEntries())) {
+      out.push(`### ${entry.release.version} — ${entry.date} — ${entry.title}`, '', entry.description, '', ...releaseFeedLines(entry), '');
     }
   } else {
-    out.push(t('llmsFull.englishOnly', { compareUrl: href('/compare/'), changelogUrl: href('/changelog/') }), '');
+    out.push(t('llmsFull.englishOnly', { compareUrl: href('/compare/'), changelogUrl: href('/blog/') }), '');
   }
 
   out.push(`## ${english ? 'Documentation' : ui(locale, 'docs.documentation')}`, '');

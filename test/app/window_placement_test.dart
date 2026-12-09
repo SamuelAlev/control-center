@@ -293,4 +293,48 @@ void main() {
       );
     });
   });
+
+  // The saved frame comes from user-editable preferences, where "NaN" and
+  // "Infinity" parse as doubles. A non-finite frame is no frame at all.
+  group('a non-finite saved frame is treated as absent', () {
+    for (final (label, saved) in [
+      ('NaN', const Rect.fromLTWH(double.nan, 100, 1200, 800)),
+      ('Infinity', const Rect.fromLTWH(100, 100, double.infinity, 800)),
+    ]) {
+      test('main window: $label', () {
+        expect(
+          resolveMainWindowBounds(
+            saved: saved,
+            workAreas: const [kLaptop],
+            primaryWorkArea: kLaptop,
+          ),
+          resolveMainWindowBounds(
+            saved: null,
+            workAreas: const [kLaptop],
+            primaryWorkArea: kLaptop,
+          ),
+        );
+      });
+    }
+
+    test('HUD', () {
+      const fallback = Offset(700, 30);
+      expect(
+        resolveHudPosition(
+          saved: const Offset(double.nan, 200),
+          fallback: fallback,
+          hudSize: const Size(420, 52),
+          workAreas: const [kLaptop],
+          primaryWorkArea: kLaptop,
+        ),
+        resolveHudPosition(
+          saved: null,
+          fallback: fallback,
+          hudSize: const Size(420, 52),
+          workAreas: const [kLaptop],
+          primaryWorkArea: kLaptop,
+        ),
+      );
+    });
+  });
 }

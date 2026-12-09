@@ -2,7 +2,7 @@
 title: Agent dispatch lifecycle
 description: What happens between a message arriving and a run log closing — prompt assembly, worktrees, identity, what bounds a run and how its outcome is recorded honestly.
 slug: en-GB/manual/concepts/dispatch-lifecycle
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## What a dispatch is
@@ -44,7 +44,7 @@ The prompt is built in layers, each one a labelled section:
 - **Wake context** and **mention context**: who summoned the agent and the roster around it.
 - **Mode block** — generated from the mode's capability profile _and its materialised tool list_, so a prompt can never name a tool the run does not actually have.
 - **Memory context** — facts retrieved for the task.
-- **Conversation context** — recent space history, capped at 50,000 characters of verbatim window regardless of the agent's configured context size. Older history is not truncated away: the agent retrieves it on demand with `get_messages` and semantically relevant older messages still surface.
+- **Conversation context** — recent history of the run's own conversation, never another conversation in the same space, capped at 50,000 characters of verbatim window regardless of the agent's configured context size. Older history is not truncated away: the agent retrieves it on demand with `get_messages` and semantically relevant older messages still surface.
 
 :::note[Slash commands are parsed from the raw user text]
 The layered prompt starts with a context block, so it does not begin with a slash. Commands are parsed from the user's message verbatim and then spliced out of the tail of the layered prompt so every context layer survives.

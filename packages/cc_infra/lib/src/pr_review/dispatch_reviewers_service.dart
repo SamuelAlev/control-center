@@ -13,6 +13,7 @@ import 'package:cc_domain/features/pipelines/domain/ports/dispatch_reviewers_por
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
 import 'package:cc_domain/features/pr_review/domain/services/reviewer_matching_service.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
+import 'package:cc_infra/src/pr_review/repo_review_instructions.dart';
 import 'package:path/path.dart' as p;
 import 'package:pool/pool.dart';
 
@@ -50,8 +51,8 @@ class DispatchReviewersService implements DispatchReviewersPort {
     required this._workspaces,
     required WorkspaceFilesystemPort filesystemPort,
     ReviewerMatchingService? matching,
+    required this._changedFilesLookup,
     this._guidelineLookup,
-    this._changedFilesLookup,
   }) : _fs = filesystemPort,
        _matching = matching ?? const ReviewerMatchingService();
 
@@ -67,8 +68,9 @@ class DispatchReviewersService implements DispatchReviewersPort {
   final ReviewGuidelineLookup? _guidelineLookup;
 
   /// Reads a PR's changed files, so path-scoped guidelines can be filtered to
-  /// the ones this change actually touches.
-  final ReviewChangedFilesLookup? _changedFilesLookup;
+  /// the ones this change actually touches, and so the head's `REVIEW.md` is
+  /// applied only when the change leaves it alone.
+  final ReviewChangedFilesLookup _changedFilesLookup;
   final ReviewerMatchingService _matching;
   static const _guidelineResolver = ReviewGuidelineResolver();
 
@@ -275,20 +277,35 @@ class DispatchReviewersService implements DispatchReviewersPort {
     required int? prNumber,
     required String? repoPath,
   }) async {
-    var repoInstructions = '';
-    if (repoPath != null) {
+    // For a pull request, null unless the lookup answered: whether it changes
+    // REVIEW.md is then unknown, and the head's copy is not applied.
+    List<String>? changedFiles;
+    if (prNumber != null && repoFullName.isEmpty) {
+      CcInfraLog.warning(
+        'dispatchReviewers: pull request #$prNumber names no repository, so '
+        'REVIEW.md is not applied',
+      );
+    } else if (prNumber != null) {
       try {
-        final file = File('$repoPath/REVIEW.md');
-        if (file.existsSync()) {
-          final raw = await file.readAsString();
-          repoInstructions = raw.length > _maxRepoInstructionBytes
-              ? '${raw.substring(0, _maxRepoInstructionBytes)}\n…(truncated)'
-              : raw;
-        }
-      } on Object catch (_) {
-        // Unreadable REVIEW.md — proceed without it.
+        changedFiles = await _changedFilesLookup(
+          workspaceId: workspaceId,
+          repoFullName: repoFullName,
+          prNumber: prNumber,
+        );
+      } on Object catch (e) {
+        CcInfraLog.warning(
+          'dispatchReviewers: could not list the files of $repoFullName'
+          '#$prNumber, so REVIEW.md is not applied: $e',
+        );
       }
     }
+
+    final repoInstructions = await repoReviewInstructions(
+      repoPath: repoPath,
+      forPullRequest: prNumber != null,
+      changedFiles: changedFiles,
+      maxBytes: _maxRepoInstructionBytes,
+    );
 
     var guidelines = <ReviewGuideline>[];
     final lookup = _guidelineLookup;
@@ -304,22 +321,9 @@ class DispatchReviewersService implements DispatchReviewersPort {
     }
 
     if (guidelines.isNotEmpty) {
-      var changedFiles = <String>[];
-      final filesLookup = _changedFilesLookup;
-      if (filesLookup != null && prNumber != null && repoFullName.isNotEmpty) {
-        try {
-          changedFiles = await filesLookup(
-            workspaceId: workspaceId,
-            repoFullName: repoFullName,
-            prNumber: prNumber,
-          );
-        } on Object catch (_) {
-          changedFiles = const [];
-        }
-      }
       guidelines = _guidelineResolver.applicable(
         all: guidelines,
-        changedFiles: changedFiles,
+        changedFiles: changedFiles ?? const [],
       );
     }
 

@@ -29,7 +29,7 @@ void main() {
       expect(source.length, greaterThanOrEqualTo(kJsonIsolateThresholdBytes));
       final m = await decodeJsonMapInIsolate(source);
       expect(m, isNotNull);
-      expect(m!['data'], isA<List>());
+      expect(m!['data'], isA<List<Object?>>());
     });
   });
 

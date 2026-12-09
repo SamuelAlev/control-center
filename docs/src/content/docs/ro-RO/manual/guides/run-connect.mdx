@@ -2,7 +2,7 @@
 title: Rulează un server Connect
 description: Rulează propriul Control Center Connect din imaginea Docker cc-connect sau montează-l în cc_server, ca serverele tale să autentifice oamenii prin aplicații provider pe care le înregistrezi tu.
 slug: ro-RO/manual/ghiduri-practice/ruleaza-server-connect
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect rulează autentificările la provideri (GitHub, Google
@@ -256,7 +256,7 @@ Secretele marcate **dual** acceptă și `NAME_PREVIOUS` (sau `NAME_PREVIOUS_FILE
 | `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` sau `rediss://`. Redis 6.2 sau mai nou cu `maxmemory-policy noeviction`, ambele verificate la pornire                                                                         |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | Pachetul CA pentru `rediss://`                                                                             |
 | `CONNECT_BINDINGS`                                        | `file`                     | Unde stau legăturile echipelor Slack: `file` sau `firestore`                                           |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` în imagine) | Conține `bindings.json`. Blocat de un singur Connect: un al doilea pe același director nu pornește                                                                                   |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` în imagine) | Conține `bindings.json` și `sightings.txt`. Blocat de un singur Connect: un al doilea pe același director nu pornește |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | baza de date `(default)`   | Pentru `CONNECT_BINDINGS=firestore`. Connect nu pornește când Firestore nu răspunde                                                                        |
 
 ### Configurație, jurnale și limite
@@ -267,8 +267,11 @@ Secretele marcate **dual** acceptă și `NAME_PREVIOUS` (sau `NAME_PREVIOUS_FILE
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Cheile pe care configurația semnată trebuie să le verifice                                          |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | Epoca configurației pe care o generează un Connect găzduit de tine                                  |
 | `CONNECT_LOG_HMAC_KEY`                  | aleatorie per proces | Secret. Seteaz-o ca etichetele care țin locul ID-urilor de instalare să rămână stabile între reporniri și instanțe |
-| `CONNECT_SENTRY_DSN` | | Secret. Un DSN Sentry https către care sunt raportate liniile de eroare: tipul erorii, cadrele de stivă, ruta și ID-ul cererii, niciodată un mesaj, corp sau antet |
+| `CONNECT_SENTRY_DSN` | | Secret. Un DSN Sentry https către care sunt raportate liniile de eroare și semnalele de securitate: tipul erorii, cadrele de stivă, ruta și ID-ul cererii, niciodată un mesaj, corp sau antet |
 | `CONNECT_SENTRY_ENVIRONMENT` | `self-hosted` | Mediul Sentry |
+| `CONNECT_LOG_PUSH_URL` | | O adresă `https` la care este trimisă, în loturi, și fiecare linie de jurnal. `http` simplu doar pe loopback sau pe o gazdă `.internal` |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. Antetul `Authorization` trimis cu fiecare lot, cum ar fi `Basic …` sau `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` trimite un tablou pe lot, `ndjson` o linie pentru fiecare linie de jurnal |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Raportate de `/v1/version`                                                                          |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Cereri per instalare                                                                                |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Cereri per adresă (o adresă IPv6 se numără per /64)                                                                                   |
@@ -299,7 +302,7 @@ O singură instanță cu `CONNECT_STATE=memory` este suficientă pentru majorita
 organizațiilor. Mai multe instanțe în spatele unei singure adrese au nevoie de
 `CONNECT_STATE=redis` și de `CONNECT_BINDINGS=firestore`, ca o autentificare
 pornită pe o instanță să se poată încheia pe alta și ca fiecare instanță să vadă
-aceleași legături Slack și aceleași ID-uri de instalare retrase. Un
+aceleași legături Slack, aceleași ID-uri de instalare retrase și primele autentificări. Un
 `CONNECT_DATA_DIR` partajat nu funcționează: primul Connect îl blochează. Limitele
 de cereri per instalare, per adresă și per instanță sunt per instanță; limitele
 pentru autentificări, tokenuri GitHub, tokenuri de bot, căutări de GIF-uri per
@@ -336,6 +339,20 @@ Proprietarul lui vede „Connect a blocat ID-ul de instalare al acestui server. 
 iar fiecare autentificare prin Connect de pe el se oprește.
 
 Un server își retrage și propriul ID de instalare vechi când proprietarul lui schimbă cheia. Dovedește că ID-ul îi aparține cu un singur sigiliu de credențial pe care acest Connect l-a făcut pentru el, deci doar un server care a autentificat pe cineva poate retrage un ID. Connect păstrează ID-urile retrase definitiv, așa că vechea cheie și fiecare sigiliu făcut pentru ea încetează să funcționeze, iar echipele Slack legate de vechiul ID sunt eliberate. Tokenurile deja emise expiră singure: în 8 ore pentru cele ale unei persoane, 1 oră pentru cele ale unui bot. Connect ține cel mult 100.000 de ID-uri retrase; peste această limită, o rotire este refuzată, iar jurnalul o spune la nivel de eroare.
+
+## Să fii informat despre atacuri
+
+O cerere refuzată înseamnă puțin, așa că Connect numără refuzurile pe tip. Când un tip se repetă, scrie o linie `security.refusals` la nivel de eroare. Un server blocat sau retras care continuă să apeleze se numără imediat, la fel și o autentificare anulată definitiv din cauza codurilor de confirmare greșite. Semnăturile greșite, cererile reluate și limitele epuizate se numără după o rafală.
+
+Connect analizează și fiecare autentificare finalizată:
+
+- `security.install_first_seen`, un avertisment: un server a finalizat pentru prima dată autentificarea cuiva
+- `security.account_new_install`, o eroare: un cont care era deja autentificat pe un server s-a autentificat pe altul. Așa arată o persoană păcălită să aprobe serverul unui străin, și tot așa o persoană cu două servere
+
+Pentru a deosebi noul de cunoscut, Connect păstrează hash-uri ale ID-urilor de instalare și ale ID-urilor de cont în `sightings.txt`, niciodată ID-urile în sine.
+
+1. Setează `CONNECT_SENTRY_DSN` și adaugă în Sentry o regulă de alertă pentru probleme noi. Sentry primește ce s-a întâmplat și cât de des, niciodată serverul, adresa sau contul
+2. Setează `CONNECT_LOG_PUSH_URL` ca fiecare linie de jurnal să fie păstrată într-un depozit de jurnale propriu, ca să poți căuta ulterior cine a fost în spatele evenimentului. Păstrează depozitul în afara contului care găzduiește Connect
 
 ## Depanare
 

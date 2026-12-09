@@ -162,7 +162,7 @@ void main() {
         );
 
         expect(handle.dispatchId, isNotEmpty);
-        expect(handle.events, isA<Stream>());
+        expect(handle.events, isA<Stream<Object?>>());
         expect(handle.onStop, isNotNull);
 
         // Allow run() to proceed so the session can clean up.

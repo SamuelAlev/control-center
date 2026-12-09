@@ -14,7 +14,7 @@ class _SocketReader {
         _buffer.addAll(chunk);
         _flush();
       },
-      onError: (e) {
+      onError: (Object e) {
         for (final r in _pending) {
           if (!r.completer.isCompleted) {
             r.completer.completeError(e);

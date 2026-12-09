@@ -135,4 +135,78 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(_selectedRowIndex(tester), 4, reason: 'wraps to last row');
   });
+
+  testWidgets('Enter after the list shrinks under the selection runs the '
+      'last command instead of throwing', (tester) async {
+    final dispatcher = KeybindingDispatcher();
+    addTearDown(dispatcher.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        appPreferencesProvider.overrideWithValue(prefs),
+        codeFontFamilyProvider.overrideWithValue('Fira Code'),
+      ],
+    );
+    addTearDown(container.dispose);
+    final executed = <String>[];
+    List<CommandItem> commands(int count) => List.generate(
+      count,
+      (i) => CommandItem(
+        id: 'cmd-$i',
+        label: 'Command ${i + 1}',
+        icon: AppIcons.star,
+        category: 'Tools',
+        onExecute: () => executed.add('cmd-$i'),
+      ),
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: CcTheme(
+            data: CcThemeData.light(),
+            child: Scaffold(
+              body: Builder(
+                builder: (context) => CcButton(
+                  onPressed: () => showCommandPalette(
+                    context,
+                    (_, ref) => commands(ref.watch(_commandCount)),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+    }
+    expect(_selectedRowIndex(tester), 4);
+
+    // A watched source emits fewer commands while the palette is open.
+    container.read(_commandCount.notifier).set(2);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    expect(tester.takeException(), isNull);
+    expect(executed, ['cmd-1']);
+  });
 }
+
+class _CommandCount extends Notifier<int> {
+  @override
+  int build() => 5;
+
+  void set(int value) => state = value;
+}
+
+final _commandCount = NotifierProvider<_CommandCount, int>(_CommandCount.new);

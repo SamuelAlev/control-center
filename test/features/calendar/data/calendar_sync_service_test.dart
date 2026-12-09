@@ -295,7 +295,7 @@ void main() {
     });
 
     test('is a no-op when no account is connected', () async {
-      final client = _clientReturning({'items': []});
+      final client = _clientReturning({'items': <Map<String, dynamic>>[]});
       final service = CalendarSyncService(
         apiClient: client,
         repository: repo,
@@ -313,7 +313,7 @@ void main() {
         providerId: 'google',
         accountEmail: 'a@x.com',
       );
-      final client = _clientReturning({'items': []});
+      final client = _clientReturning({'items': <Map<String, dynamic>>[]});
       final service = CalendarSyncService(
         apiClient: client,
         repository: repo,
@@ -350,8 +350,9 @@ void main() {
       // Inside the default ±window — the periodic sync owns this range.
       await service.ensureRangeLoaded(
         'ws-A',
-        now.add(const Duration(days: 1)),
-        now.add(const Duration(days: 2)),
+        accountIds: const {'acc-1'},
+        from: now.add(const Duration(days: 1)),
+        to: now.add(const Duration(days: 2)),
       );
       expect(repo.upsertedEvents, isEmpty);
     });
@@ -385,12 +386,22 @@ void main() {
         final from = now.add(const Duration(days: 180));
         final to = now.add(const Duration(days: 210));
 
-        await service.ensureRangeLoaded('ws-A', from, to);
+        await service.ensureRangeLoaded(
+          'ws-A',
+          accountIds: const {'acc-1'},
+          from: from,
+          to: to,
+        );
         await Future<void>.delayed(Duration.zero);
         expect(repo.upsertedEvents, hasLength(1));
 
         // Same range again is served from the in-memory coverage — no refetch.
-        await service.ensureRangeLoaded('ws-A', from, to);
+        await service.ensureRangeLoaded(
+          'ws-A',
+          accountIds: const {'acc-1'},
+          from: from,
+          to: to,
+        );
         expect(repo.upsertedEvents, hasLength(1));
       },
     );

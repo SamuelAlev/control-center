@@ -1,8 +1,8 @@
 ---
 title: Bereiche nutzen
-description: Lege Bereiche an, setze den Modus einer Unterhaltung, verwalte Teilnehmer und Autonomie und öffne Unterhaltungen und Threads.
+description: Bereiche anlegen, den Modus einer Unterhaltung festlegen, Teilnehmer und Autonomie verwalten, Unterhaltungen und Threads öffnen und Bereiche in Ordnern organisieren.
 slug: de-DE/handbuch/anleitungen/bereiche
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Diese Anleitung zeigt, wie du Bereiche nutzt. Ein **Bereich** ist die
@@ -142,6 +142,38 @@ nicht.
 ## Lesestatus
 
 Der Lesestatus gehört jeder Unterhaltung, und dir: Liest du eine Unterhaltung, bleiben die anderen im Bereich ungelesen, und wenn ein anderes Mitglied sie liest, wird sie für dich nicht als gelesen markiert. Eine Unterhaltung gilt als gelesen, sobald du ihre neueste Nachricht erreichst. Ein Bereich zeigt den Punkt für Ungelesenes, solange eine seiner Unterhaltungen ungelesen ist; archivierte Unterhaltungen zählen nie. Sind die Unterhaltungen unter dem Bereich aufgelistet, sitzt der Punkt für Ungelesenes an der Unterhaltung mit ungesehener Arbeit, nicht an der übergeordneten Zeile.
+
+## Bereiche in Ordnern ordnen
+
+Ordner gruppieren Bereiche in der Seitenleiste nach dem, was zu deiner Arbeit passt: einem Projekt, einem Feature, einem Repo, einem Branch. Klicke mit der rechten Maustaste auf einen leeren Bereich der Liste und wähle **Neuer Ordner**, oder ziehe einen Bereich auf einen anderen. Ein Bereich liegt immer in genau einem Ordner, und das gilt für alle, die den Ordner sehen können.
+
+Klicke mit der rechten Maustaste auf einen Ordner (oder nutze das Steuerelement, das beim Überfahren erscheint), um:
+
+- **Ordner anheften**, damit er oben in deiner Liste bleibt.
+- **Ordner umbenennen** oder **Anpassen…**, um ihm ein Symbol, ein Emoji oder ein ein- oder zweibuchstabiges Monogramm und eine Farbe zu geben.
+- **Teilen…**, um ihn Personen oder dem ganzen Arbeitsbereich zu öffnen.
+- **Nach oben verschieben** / **Nach unten verschieben**, um ihn neu einzuordnen.
+- **Ordner löschen**. Seine Bereiche bleiben, ohne Ordner, sofern du nicht das Kontrollkästchen markierst, mit dem auch sie gelöscht werden.
+
+### Einen Ordner teilen
+
+Ein neuer Ordner ist nur für dich sichtbar. Wenn du ihn teilst, erhält eine Person oder jedes Mitglied des Arbeitsbereichs eine Rolle für den Ordner, und die Rolle gilt auch für die Bereiche, die darin abgelegt sind:
+
+| Ordnerrolle | Im Ordner | In seinen Bereichen |
+|---|---|---|
+| Betrachter | Sieht ihn | Liest sie |
+| Bearbeiter | Benennt um, passt an, legt Bereiche ab und nimmt sie heraus | Liest und schreibt |
+| Eigentümer | Teilt und löscht ihn außerdem | Liest und schreibt |
+
+Einen privaten Bereich in einen geteilten Ordner zu legen, öffnet ihn deshalb den Personen des Ordners, daher braucht es das Recht, diesen Bereich zu teilen. Nimmst du ihn wieder heraus oder löschst du den Ordner, schließt du ihn für sie wieder. Ein Ordner öffnet nie Code: Ein Bereich mit Repos braucht für jeden Leser weiterhin dessen eigenen [Repo-Zugriff](/de-DE/handbuch/konzepte/autorisierung/#bereiche-folgen-ihren-repositorys).
+
+### Die Seitenleiste sortieren
+
+Die Sortierschaltfläche über der Liste ordnet die Bereiche, innerhalb jedes Ordners und darunter, nach **Letzte Nutzernachricht**, **Erstellt am** oder **Manuell**. Einen Bereich nach oben oder unten zu verschieben, wechselt auf **Manuell** und beginnt bei der Reihenfolge, die gerade auf dem Bildschirm steht. Die Sortierung, deine angehefteten Ordner und deine Ordnerreihenfolge gehören nur dir und folgen dir zwischen Geräten; Teammitglieder behalten ihre eigenen.
+
+### Einen Agenten aufräumen lassen
+
+Bitte in einer beliebigen Unterhaltung einen Agenten, zum Beispiel mit „Gruppiere meine Bereiche nach Repo und hefte den Release-Ordner an“. Er nutzt `list_space_folders` und `organize_space_folders`, um Ordner anzulegen, Symbol und Farbe zu ändern und Ordner zu löschen, Bereiche abzulegen und deine Sortierung und Reihenfolge festzulegen, und die Seitenleiste aktualisiert sich dabei. Ein Agent handelt bei Ordnern mit deinen Rechten, mit zwei eigenen Grenzen: Er teilt nie einen Ordner, und er kann keine Verschiebung ausführen, die ändert, wer einen Bereich lesen kann. Diese Entscheidungen bleiben bei dir.
 
 ## Agent-zu-Agent-Bereiche
 

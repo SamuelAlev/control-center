@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:flutter/foundation.dart';
 
@@ -14,7 +13,7 @@ class DiffTreeNode {
     required this.deletions,
     required this.fileCount,
   }) : fileIndex = null,
-       status = '';
+       status = null;
 
   /// Diff tree node.file.
   const DiffTreeNode.file({
@@ -22,7 +21,7 @@ class DiffTreeNode {
     required this.path,
     required this.additions,
     required this.deletions,
-    required this.status,
+    required PrFileStatus this.status,
     required this.fileIndex,
   }) : children = const [],
        fileCount = 1;
@@ -45,8 +44,8 @@ class DiffTreeNode {
   /// Total files under this node.
   final int fileCount;
 
-  /// Git file status (added, modified, removed, renamed).
-  final String status;
+  /// Git file status; null for a directory.
+  final PrFileStatus? status;
 
   /// int?.
   final int? fileIndex;
@@ -55,7 +54,26 @@ class DiffTreeNode {
   bool get isDirectory => fileIndex == null;
 }
 
+/// Trees already built for a file list, keyed by the list's identity.
+///
+/// Callers build the tree in `build()` from a provider's list; without this a
+/// rebuild for an unrelated reason (a comment, a viewed toggle) re-sorted and
+/// re-built the whole tree and handed the tree widget a new identity, which
+/// defeated its own filter and flatten memos.
+final Expando<List<DiffTreeNode>> _treeByFiles = Expando('diff file tree');
+
+/// Tree-ordered copies of a file list, keyed by the list's identity.
+final Expando<List<PrFile>> _treeOrderByFiles = Expando('diff tree order');
+
+/// How many trees [buildDiffFileTree] has actually built, for tests that pin
+/// the memo.
+@visibleForTesting
+int debugDiffFileTreeBuilds = 0;
+
 /// Build diff file tree.
+///
+/// The default (collapsed) tree is memoised per [files] identity, so callers
+/// must not mutate a list after handing it in.
 List<DiffTreeNode> buildDiffFileTree(
   List<PrFile> files, {
   bool collapseSingleChildDirs = true,
@@ -63,19 +81,35 @@ List<DiffTreeNode> buildDiffFileTree(
   if (files.isEmpty) {
     return const [];
   }
+  if (collapseSingleChildDirs) {
+    return _treeByFiles[files] ??= _buildDiffFileTree(
+      files,
+      collapseSingleChildDirs: true,
+    );
+  }
+  return _buildDiffFileTree(files, collapseSingleChildDirs: false);
+}
 
-  final root = _MutableDir(name: '', path: '');
+List<DiffTreeNode> _buildDiffFileTree(
+  List<PrFile> files, {
+  required bool collapseSingleChildDirs,
+}) {
+  debugDiffFileTreeBuilds++;
+  final root = _MutableDir(name: '', path: '', minFileIndex: 0);
   for (var i = 0; i < files.length; i++) {
     final f = files[i];
     final parts = f.filename.split('/');
     var cursor = root;
     for (var j = 0; j < parts.length - 1; j++) {
       final segment = parts[j];
+      // Files arrive in index order, so the file that creates a directory has
+      // the smallest index under it.
       cursor = cursor.dirs.putIfAbsent(
         segment,
         () => _MutableDir(
           name: segment,
           path: cursor.path.isEmpty ? segment : '${cursor.path}/$segment',
+          minFileIndex: i,
         ),
       );
     }
@@ -85,7 +119,7 @@ List<DiffTreeNode> buildDiffFileTree(
         path: f.filename,
         additions: f.additions,
         deletions: f.deletions,
-        status: f.status.name,
+        status: f.status,
         fileIndex: i,
       ),
     );
@@ -125,13 +159,19 @@ List<String> flattenDiffFileTreePaths(List<DiffTreeNode> roots) {
 /// Calling [buildDiffFileTree] on the returned list produces a tree whose
 /// `fileIndex` values equal each file's position in the list, keeping
 /// jump-to-file actions and flat-list iteration in sync.
+///
+/// Memoised per [files] identity (see [buildDiffFileTree]).
 List<PrFile> sortFilesByTreeOrder(List<PrFile> files) {
   if (files.length < 2) {
     return files;
   }
-  final orderedPaths = flattenDiffFileTreePaths(buildDiffFileTree(files));
-  final byPath = {for (final f in files) f.filename: f};
-  return [for (final p in orderedPaths) byPath[p]!];
+  return _treeOrderByFiles[files] ??= () {
+    final orderedPaths = flattenDiffFileTreePaths(buildDiffFileTree(files));
+    final byPath = {for (final f in files) f.filename: f};
+    return List<PrFile>.unmodifiable([
+      for (final p in orderedPaths) byPath[p]!,
+    ]);
+  }();
 }
 
 DiffTreeNode _freeze(_MutableDir dir, {required bool collapseSingleChildDirs}) {
@@ -190,31 +230,19 @@ DiffTreeNode _freeze(_MutableDir dir, {required bool collapseSingleChildDirs}) {
 }
 
 class _MutableDir {
-  _MutableDir({required this.name, required this.path});
+  _MutableDir({
+    required this.name,
+    required this.path,
+    required this.minFileIndex,
+  });
   final String name;
   final String path;
   final Map<String, _MutableDir> dirs = {};
   final List<_MutableFile> files = [];
 
-  /// Minimum file index among all descendant files.
-  int get minFileIndex {
-    // A sentinel larger than any real file index. Uses JS's max safe integer
-    // (2^53-1) rather than the int64 max so this compiles for the web target;
-    // file indices are small diff positions, so the bound is never approached.
-    const noIndexSentinel = 0x1FFFFFFFFFFFFF;
-    var min = files.isEmpty
-        ? dirs.isEmpty
-              ? noIndexSentinel
-              : dirs.values.map((d) => d.minFileIndex).reduce(math.min)
-        : files.map((f) => f.fileIndex).reduce(math.min);
-    if (dirs.isNotEmpty) {
-      final dirMin = dirs.values.map((d) => d.minFileIndex).reduce(math.min);
-      if (dirMin < min) {
-        min = dirMin;
-      }
-    }
-    return min;
-  }
+  /// Minimum file index among all descendant files: the index of the file
+  /// whose insertion created this directory.
+  final int minFileIndex;
 }
 
 class _MutableFile {
@@ -230,6 +258,6 @@ class _MutableFile {
   final String path;
   final int additions;
   final int deletions;
-  final String status;
+  final PrFileStatus status;
   final int fileIndex;
 }

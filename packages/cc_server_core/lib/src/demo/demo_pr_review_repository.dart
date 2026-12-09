@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/check_run.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
@@ -14,6 +15,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
+import 'package:cc_persistence/database/cache/cache_database.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_server_core/src/demo/demo_pr_cache.dart';
 import 'package:cc_server_core/src/pr_review/pr_cache_codec.dart';
@@ -22,15 +24,31 @@ import 'package:cc_server_core/src/pr_review/pr_cache_codec.dart';
 ///
 /// Mutating forge writes no-op or return canned success so the UI stays interactive.
 class DemoPrReviewRepository extends EmptyPrReviewRepository {
-  /// Creates a repository over one workspace database and one `owner/repo`.
+  /// Creates a repository over one workspace and one `owner/repo`. It is kept
+  /// across idle closes of the workspace's files, so it holds no database:
+  /// [db] and [cacheDb] answer with the open one on each call.
   DemoPrReviewRepository({
-    required this._db,
+    required this._workspaceId,
+    required WorkspaceDatabase Function() db,
+    required CacheDatabase Function() cacheDb,
+    required this.forge,
+    required this.draftUserId,
     required this.owner,
     required this.repo,
     required this.visitor,
-  });
+  }) : _openDb = db,
+       _openCacheDb = cacheDb;
 
-  final WorkspaceDatabase _db;
+  final String _workspaceId;
+  final WorkspaceDatabase Function() _openDb;
+  final CacheDatabase Function() _openCacheDb;
+
+  /// Forge host this repository serves.
+  final ForgeHost forge;
+
+  /// The visitor whose review drafts this repository reads and writes, or
+  /// null when nobody is acting: there is then no draft.
+  final String? draftUserId;
 
   /// Repo owner (the fictional org).
   final String owner;
@@ -58,22 +76,20 @@ class DemoPrReviewRepository extends EmptyPrReviewRepository {
 
   String get _repoFullName => '$owner/$repo';
 
-  String get _workspaceId => _db.workspaceId;
-
   String _key(int prNumber) => demoPrCacheKey(_repoFullName, prNumber);
 
   Future<String?> _read(String kind, String key) =>
-      _db.cacheDao.read(_workspaceId, kind, key);
+      _openCacheDb().cacheDao.read(_workspaceId, kind, key);
 
   Future<void> _put(String kind, String key, String payload) =>
-      _db.cacheDao.put(_workspaceId, kind, key, payload);
+      _openCacheDb().cacheDao.put(_workspaceId, kind, key, payload);
 
   /// Watches a JSON-list cache row, decoding each element with [decode].
   Stream<List<T>> _watchList<T>(
     String kind,
     String key,
     T Function(Map<String, dynamic>) decode,
-  ) => _db.cacheDao.watch(_workspaceId, kind, key).map((raw) {
+  ) => _openCacheDb().cacheDao.watch(_workspaceId, kind, key).map((raw) {
     if (raw == null || raw.isEmpty) {
       return <T>[];
     }
@@ -106,7 +122,7 @@ class DemoPrReviewRepository extends EmptyPrReviewRepository {
   // ── Reads ────────────────────────────────────────────────────────────────
 
   @override
-  Stream<PullRequest?> watchPullRequest(int prNumber) => _db.cacheDao
+  Stream<PullRequest?> watchPullRequest(int prNumber) => _openCacheDb().cacheDao
       .watch(_workspaceId, DemoPrCacheKind.detail, _key(prNumber))
       .map((raw) {
         if (raw == null || raw.isEmpty) {
@@ -123,15 +139,12 @@ class DemoPrReviewRepository extends EmptyPrReviewRepository {
   /// The diff is stored as RAW text, not JSON — matching how the production
   /// cache stores it (`decode: (raw) => raw`).
   @override
-  Stream<String> watchDiff(int prNumber) => _db.cacheDao
+  Stream<String> watchDiff(int prNumber) => _openCacheDb().cacheDao
       .watch(_workspaceId, DemoPrCacheKind.diff, _key(prNumber))
       .map((raw) => raw ?? '');
 
   @override
-  Stream<List<PrFile>> watchFiles(
-    int prNumber, {
-    bool includePatches = true,
-  }) {
+  Stream<List<PrFile>> watchFiles(int prNumber, {bool includePatches = true}) {
     final raw = _watchList(
       DemoPrCacheKind.files,
       _key(prNumber),
@@ -144,7 +157,8 @@ class DemoPrReviewRepository extends EmptyPrReviewRepository {
   }
 
   @override
-  Stream<String> watchFileContent(String path, String ref) => _db.cacheDao
+  Stream<String> watchFileContent(String path, String ref) => _openCacheDb()
+      .cacheDao
       .watch(
         _workspaceId,
         DemoPrCacheKind.fileContent,
@@ -241,16 +255,50 @@ class DemoPrReviewRepository extends EmptyPrReviewRepository {
   // file that gets deleted with them.
 
   @override
-  Future<void> upsertDraft(int prNumber, String text) =>
-      _db.reviewDao.upsertDraft(owner, repo, prNumber, text);
+  Future<void> upsertDraft(int prNumber, String text) async {
+    final userId = draftUserId;
+    if (userId == null) {
+      throw StateError('A review draft belongs to a person; none is acting.');
+    }
+    await _openDb().reviewDao.upsertDraft(
+      userId: userId,
+      forge: forge.wire,
+      owner: owner,
+      repo: repo,
+      prNumber: prNumber,
+      commentText: text,
+    );
+  }
 
   @override
-  Future<String?> getDraft(int prNumber) =>
-      _db.reviewDao.getDraft(owner, repo, prNumber);
+  Future<String?> getDraft(int prNumber) async {
+    final userId = draftUserId;
+    if (userId == null) {
+      return null;
+    }
+    return _openDb().reviewDao.getDraft(
+      userId: userId,
+      forge: forge.wire,
+      owner: owner,
+      repo: repo,
+      prNumber: prNumber,
+    );
+  }
 
   @override
-  Future<void> clearDraft(int prNumber) =>
-      _db.reviewDao.clearDraft(owner, repo, prNumber);
+  Future<void> clearDraft(int prNumber) async {
+    final userId = draftUserId;
+    if (userId == null) {
+      return;
+    }
+    await _openDb().reviewDao.clearDraft(
+      userId: userId,
+      forge: forge.wire,
+      owner: owner,
+      repo: repo,
+      prNumber: prNumber,
+    );
+  }
 
   // ── Writes, all of them into the cache the reads watch ───────────────────
 
@@ -567,9 +615,10 @@ class DemoPrReviewRepository extends EmptyPrReviewRepository {
     }
     final group = groups[index];
     final names = <String>[
-      for (final n in (group['usernames'] is List
-          ? group['usernames'] as List
-          : const []))
+      for (final n
+          in (group['usernames'] is List
+              ? group['usernames'] as List
+              : const []))
         n.toString(),
     ]..removeWhere((n) => n == visitor.login);
     if (add) {

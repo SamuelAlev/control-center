@@ -2,12 +2,12 @@
 title: Skonfiguruj polityki sandboxa
 description: Co ogranicza uruchomienie agenta, jak rozpoznać, czy opakowuje je sandbox systemowy, i jak reguły akcji decydują, co agent może wypchnąć lub osiągnąć.
 slug: pl-PL/podrecznik/poradniki/polityki-sandboxa
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 O tym, czy uruchomienie agenta działa w sandboxie, decyduje serwer przy starcie
 (`--sandbox`). Przełącznik **Włącz sandboxowanie** i selektor **Backend** w
-sekcji **Ustawienia → Serwer → Diagnostyka i prywatność** to preferencje
+sekcji **Ustawienia → Serwer → Konserwacja** to preferencje
 przechowywane na Twoim urządzeniu. Wykrywanie hosta na karcie **Piaskownica**
 pokazuje, co host serwera potrafi opakować.
 
@@ -105,7 +105,7 @@ wydać, uruchomienie startuje bez niego, a jego notatki wyjaśniają dlaczego.
 Decydują o tym dwie rzeczy, obie po stronie serwera: czy host oferuje backend i
 czy `--sandbox` jest włączone. Sprawdź je w tej kolejności.
 
-1. Przejdź do **Ustawienia → Serwer → Diagnostyka i prywatność**
+1. Przejdź do **Ustawienia → Serwer → Konserwacja**
 2. Odczytaj kartę **Piaskownica**. Element **Host** to maszyna, na której
    działa `cc_server`, a nie ta, na którą patrzysz. Pole **Backend** wymienia
    **Natywny sandbox** (Seatbelt w macOS, bubblewrap w Linuksie i WSL2) lub

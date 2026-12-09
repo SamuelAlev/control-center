@@ -262,7 +262,7 @@ class SlackManifestService {
     final assistantView = _map(features['assistant_view']);
     final agent = agentView.isNotEmpty ? agentView : assistantView;
     final commands = ((features['slash_commands'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map(_map)
         .toList();
     // Ours if it carries our marker; otherwise the app's only/first command is
@@ -370,7 +370,7 @@ class SlackManifestService {
     // Everything except our own command (identified by its marker description,
     // so a rename replaces it rather than accumulating) is carried over.
     final commands = ((features['slash_commands'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map(Map<String, dynamic>.from)
         .where(
           (c) =>

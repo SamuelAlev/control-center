@@ -149,7 +149,11 @@ class McpToolDispatcher implements RpcDispatcher, McpScriptSurface {
       case 'tools/call':
         return _handleToolsCall(request, scope, abandoned);
       case 'ping':
-        return {'jsonrpc': '2.0', 'id': request.id, 'result': {}};
+        return {
+          'jsonrpc': '2.0',
+          'id': request.id,
+          'result': <String, Object?>{},
+        };
       default:
         return _errorResponse(
           -32601,

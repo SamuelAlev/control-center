@@ -2,7 +2,7 @@
 title: Conectează un Google Calendar
 description: Conectează Google Calendar la un spațiu de lucru, gestionează mai multe conturi și reconectează când expiră o autentificare.
 slug: ro-RO/manual/ghiduri-practice/conecteaza-calendar
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Acest ghid îți arată cum să conectezi Google Calendar la un spațiu de lucru.
@@ -75,11 +75,17 @@ lucru la fiecare două minute și scrie evenimentele în baza de date a spațiul
 lucru. Clienții nu vorbesc niciodată cu Google — citesc ce a scris serverul.
 
 Parcurgerea este incrementală. Prima trecere pentru fiecare calendar preia o
-fereastră glisantă (60 de zile în urmă, 90 de zile înainte) și captează tokenul
+fereastră glisantă (90 de zile în urmă, 90 de zile înainte) și captează tokenul
 de sincronizare al Google; trecerile ulterioare prezintă acel token și primesc
 doar ce s-a schimbat, ceea ce face sustenabilă o cadență de două minute. Fereastra
 este reancorată printr-o sincronizare completă la fiecare 24 de ore și ori de câte
 ori Google invalidează tokenul.
+
+Se stochează doar această fereastră. Zilnic, serverul elimină evenimentele din
+afara ei, cu excepția unui eveniment de care este legată o întâlnire
+înregistrată. Când deschizi o lună din afara ferestrei, serverul o preia de la
+Google pentru conturile tale, astfel încât lunile anterioare și cele ulterioare
+se văd în continuare; doar că durează un moment până apar.
 
 Acreditările stau pe server, în `secrets.json`, în directorul de date al
 serverului, scrise cu acces doar pentru proprietar (`0600`) — nu în

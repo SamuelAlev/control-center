@@ -878,6 +878,7 @@ class _Factory extends HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) => provider;
 }
 

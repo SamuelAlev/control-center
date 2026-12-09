@@ -89,10 +89,6 @@ class AgentDao extends DatabaseAccessor<WorkspaceDatabase>
   /// Deletes all agents.
   Future<int> deleteAll() => delete(agentsTable).go();
 
-  /// Deletes an agent and all its run logs: `agent_run_logs.agent_id` is
-  /// `ON DELETE CASCADE`, so the one delete takes them.
-  Future<void> deleteAgentWithLogs(String id) => deleteById(id);
-
   // ── Agent run log methods ──
 
   /// Run-log order, newest first. `started_at` has whole-second resolution,
@@ -615,8 +611,4 @@ class AgentDao extends DatabaseAccessor<WorkspaceDatabase>
   /// Whether [companion] carries at least one column to write.
   static bool _carriesColumns(UpdateCompanion<Object?> companion) =>
       companion.toColumns(false).isNotEmpty;
-
-  /// Deletes run logs by agent id.
-  Future<int> deleteLogsByAgentId(String agentId) =>
-      (delete(agentRunLogsTable)..where((t) => t.agentId.equals(agentId))).go();
 }

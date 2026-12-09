@@ -338,11 +338,13 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   // ---- Data edits (served over RPC) ----
 
   /// Persists the user's notes for [meetingId] over RPC.
-  Future<void> updateNotes(String meetingId, String notes) async {
-    final workspaceId = ref.read(activeWorkspaceIdProvider);
-    if (workspaceId == null) {
-      return;
-    }
+  /// [workspaceId] is the one the edit was made in, never resolved here: the
+  /// active workspace may have changed since.
+  Future<void> updateNotes({
+    required String workspaceId,
+    required String meetingId,
+    required String notes,
+  }) async {
     await ref
         .read(meetingRepositoryProvider)
         .updateNotes(
@@ -353,13 +355,14 @@ class MeetingRecorderController extends Notifier<MeetingRecorderState> {
   }
 
   /// Persists an edited [title] for [meetingId] over RPC.
-  Future<void> updateTitle(String meetingId, String title) async {
+  /// [workspaceId] is the one the edit was made in, never resolved here.
+  Future<void> updateTitle({
+    required String workspaceId,
+    required String meetingId,
+    required String title,
+  }) async {
     final trimmed = title.trim();
     if (trimmed.isEmpty) {
-      return;
-    }
-    final workspaceId = ref.read(activeWorkspaceIdProvider);
-    if (workspaceId == null) {
       return;
     }
     await ref

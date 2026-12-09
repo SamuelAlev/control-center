@@ -1275,9 +1275,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Selectează un spațiu de lucru ca să-i vezi calendarul';
 
   @override
-  String get calendarConnectError => 'Nu s-a putut conecta Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => 'Întâlnirea începe curând';
 
   @override
@@ -1681,9 +1678,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get kbMove => 'mută';
 
   @override
-  String get kbTabs => 'file';
-
-  @override
   String get kbSearch => 'caută';
 
   @override
@@ -1969,9 +1963,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Șterge filtrul';
 
   @override
   String activityFilterIp(String ip) {
@@ -2680,9 +2671,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get addingEllipsis => 'Se adaugă…';
 
   @override
-  String get advancedLabel => 'Avansat';
-
-  @override
   String get agent => 'Agent';
 
   @override
@@ -2873,18 +2861,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get authenticationToken => 'Token de autentificare';
 
   @override
-  String authoredByLabel(String role) {
-    return 'De: $role';
-  }
-
-  @override
   String get autoRecommended => 'Auto (recomandat)';
 
   @override
   String get available => 'Disponibil';
-
-  @override
-  String get awaitingYourReview => 'Așteaptă revizuirea ta';
 
   @override
   String get back => 'Înapoi';
@@ -3150,11 +3130,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get createdByMe => 'Create de mine';
-
-  @override
-  String createdLabel(String date) {
-    return 'Creat: $date';
-  }
 
   @override
   String get currentParticipants => 'Participanți curenți';
@@ -3467,11 +3442,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get failed => 'Eșuat';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Nu s-a putut trimite: $error';
-  }
 
   @override
   String get failedToLoad => 'Nu s-a putut încărca';
@@ -4000,12 +3970,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'S-au făcut push de commit-uri noi — apasă pentru a reîncărca diff-ul';
-
-  @override
-  String get newFact => 'Fapt nou';
-
-  @override
-  String get newPolicy => 'Politică nouă';
 
   @override
   String get newsfeed => 'Flux de știri';
@@ -4653,11 +4617,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get requestedChanges => 'Modificări solicitate';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Rol obligatoriu: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Rol obligatoriu (opțional)';
 
   @override
@@ -4864,11 +4823,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sendMessage => 'Trimite mesajul';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'S-au trimis $count constatare(ări) către agent.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Setează proprietarul GitHub și numele depozitului pentru $name. Se folosește pentru a rezolva referințele la PR-uri și issue-uri precum #123 în conținutul Markdown.';
   }
@@ -4888,9 +4842,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'Afișează notificări de sistem pentru evenimente.';
-
-  @override
-  String get showSuperseded => 'Afișează înlocuite';
 
   @override
   String get signedIn => 'Autentificat.';
@@ -5143,9 +5094,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Fapte sursă:';
-
-  @override
   String get splitDiff => 'Diff împărțit (alăturat)';
 
   @override
@@ -5240,9 +5188,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get todayLabel => 'Azi';
-
-  @override
-  String get toggleTheme => 'Comută tema';
 
   @override
   String get topic => 'Subiect';
@@ -5912,9 +5857,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Durată';
 
   @override
-  String get pipelineStepViewConversation => 'Vezi conversația';
-
-  @override
   String get pipelineStepError => 'Eroare';
 
   @override
@@ -6214,9 +6156,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Fă asta';
-
-  @override
-  String get pipelineAddStep => 'Adaugă pas';
 
   @override
   String get pipelineTidyUp => 'Ordonează aspectul';
@@ -6567,9 +6506,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Niciun depozit în acest spațiu de lucru încă.';
 
   @override
-  String get ticketingApiKey => 'Cheie API ticketing';
-
-  @override
   String get ticketingProvider => 'Provider de ticketing';
 
   @override
@@ -6868,9 +6804,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Agenți';
-
-  @override
-  String get sidebarGroupWorkspace => 'Spațiu de lucru';
 
   @override
   String get notificationsTitle => 'Notificări';
@@ -7526,12 +7459,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get preview => 'Previzualizare';
-
-  @override
-  String get imageDiffBefore => 'Înainte';
-
-  @override
-  String get imageDiffAfter => 'După';
 
   @override
   String get imageDiffModeTwoUp => 'Una lângă alta';
@@ -8557,21 +8484,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Buget epuizat';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Rularea $run din $max · $cost din $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Rularea $run · $cost din $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Termen $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Pune obiectivul în pauză';
 
   @override
@@ -8759,9 +8671,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Filă nouă';
-
-  @override
-  String get ideReviewCode => 'Revizuiește codul';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9166,6 +9075,129 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Nu există încă dosare';
+
+  @override
+  String get spaceFolderPin => 'Fixează dosarul';
+
+  @override
+  String get spaceFolderUnpin => 'Anulează fixarea dosarului';
+
+  @override
+  String get spaceFolderCustomize => 'Personalizează…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Personalizează dosarul';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Pictogramă';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Monogramă';
+
+  @override
+  String get spaceFolderEmojiHint => 'Scrie sau lipește un emoji';
+
+  @override
+  String get spaceFolderMonogramHint => 'Una până la trei litere';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Elimină iconița';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Nicio pictogramă nu corespunde';
+
+  @override
+  String get spaceFolderColor => 'Culoare';
+
+  @override
+  String get spaceFolderColorNeutral => 'Implicit';
+
+  @override
+  String get spaceFolderColorRed => 'Roșu';
+
+  @override
+  String get spaceFolderColorOrange => 'Portocaliu';
+
+  @override
+  String get spaceFolderColorAmber => 'Chihlimbariu';
+
+  @override
+  String get spaceFolderColorGreen => 'Verde';
+
+  @override
+  String get spaceFolderColorTeal => 'Verde-albastru';
+
+  @override
+  String get spaceFolderColorBlue => 'Albastru';
+
+  @override
+  String get spaceFolderColorPurple => 'Mov';
+
+  @override
+  String get spaceFolderColorPink => 'Roz';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Fixat';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Partajat';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'Partajează „$name”';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Privat până îl partajezi. Persoanele cu care îl partajezi pot deschide spațiile din interior, în măsura în care accesul lor la depozite le permite.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Toți din acest spațiu de lucru văd acest dosar';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Adaugă persoană';
+
+  @override
+  String get spaceFolderShareRole => 'Rol';
+
+  @override
+  String get sidebarMoveUp => 'Mută în sus';
+
+  @override
+  String get sidebarMoveDown => 'Mută în jos';
+
+  @override
+  String get spaceSortTooltip => 'Sortează spațiile';
+
+  @override
+  String get spaceSortSection => 'Sortează după';
+
+  @override
+  String get spaceSortLastUserMessage => 'Ultimul mesaj de la o persoană';
+
+  @override
+  String get spaceSortCreatedAt => 'Data creării';
+
+  @override
+  String get spaceSortManual => 'Manual';
+
+  @override
+  String get spaceFolderDenied => 'Nu poți modifica acest dosar.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Doar cine poate edita acest dosar sau partaja spațiul îl poate scoate din dosar.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Mutarea acestui spațiu ar schimba cine îl poate citi. Doar cine poate partaja spațiul poate face asta.';
+
+  @override
+  String get spaceFolderActionFailed => 'Nu s-a putut actualiza dosarul.';
 
   @override
   String get ideSourceControl => 'Control sursă';
@@ -9723,10 +9755,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Profil';
-
-  @override
-  String get profileSectionDescription =>
-      'Cum apari echipei și în autoratul commit-urilor git în acest spațiu. Câmpurile goale moștenesc numele și e-mailul contului.';
 
   @override
   String get displayNameLabel => 'Nume afișat';
@@ -10793,11 +10821,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sourceControl => 'Control sursă';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Repară: $location';
-  }
-
-  @override
   String get openInEditor => 'Deschide în editor';
 
   @override
@@ -10848,9 +10871,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get treeLabel => 'Arbore';
-
-  @override
-  String get toggleFileTree => 'Afișează sau ascunde arborele de fișiere';
 
   @override
   String get diffViewSettings => 'Setări vizualizare diff';
@@ -12361,9 +12381,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Install app → copiază tokenul OAuth al utilizatorului bot.';
 
   @override
-  String get aboutTitle => 'Despre';
-
-  @override
   String get aboutAppVersion => 'Versiune aplicație';
 
   @override
@@ -12770,10 +12787,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed =>
-      'Nu s-a putut atinge acel server pentru autentificare unică';
-
-  @override
   String get ssoOpensBrowser =>
       'Deschide browserul ca să termini autentificarea';
 
@@ -12892,12 +12905,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'Repară $count constatări';
+    return 'Trimite $count constatări agentului';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'Repară $count selectate';
+    return 'Trimite $count selectate agentului';
   }
 
   @override
@@ -12924,18 +12937,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get selectAgents => 'Selectează agenți';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de agenți',
-      few: '# agenți',
-      one: '1 agent',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Conversație nouă';
@@ -12993,11 +12994,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Ultimul răspuns $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Autentifică-te cu $provider';
   }
 
   @override
@@ -13311,10 +13307,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'Nicio mapare — toți primesc rolul implicit.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Decalaj de ceas, autentificare inițiată de IdP, politică de semnătură';
 
   @override
   String get ssoClockSkewShortLabel => 'Decalaj de ceas';
@@ -14113,9 +14105,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get spaceActions => 'Acțiuni spațiu';
-
-  @override
-  String get conversationActions => 'Acțiuni conversație';
 
   @override
   String get editSpaceRepos => 'Editează depozitele';
@@ -15082,9 +15071,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get stackPublish => 'Publică stiva';
 
   @override
-  String get stackCurrentPart => 'Curentă';
-
-  @override
   String get stackSwitchDirty =>
       'Confirmă sau renunță la modificări înainte de a schimba partea';
 
@@ -15096,9 +15082,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get stackPublished => 'Stiva a fost publicată ca ciorne';
-
-  @override
-  String get stackOpenPullRequest => 'Deschide pull request';
 
   @override
   String get stackSection => 'Stivă';
@@ -15543,13 +15526,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates =>
-      'Dezactivează evaluările la actualizare';
-
-  @override
-  String get skillEvalEnableUpdates => 'Activează evaluările la actualizare';
-
-  @override
   String get skillEvalExport => 'Copiază JSON-ul cu date mascate';
 
   @override
@@ -15981,16 +15957,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => 'Unele verificări eșuează pe server';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Puncte finale: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Servicii: $names';
-  }
 
   @override
   String get environmentCopied => 'Copiat';
@@ -16916,9 +16882,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Ieși din Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20915,9 +20878,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get raiseCapConfirm => 'Mărește plafonul';
 
   @override
-  String get goalsBackToList => 'Toate obiectivele';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Urmărit de $agent';
   }
@@ -21068,28 +21028,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Acest obiectiv nu există sau se află într-un spațiu la care nu poți accesa.';
-
-  @override
-  String get goalsTitle => 'Obiective';
-
-  @override
-  String get goalsSubtitle =>
-      'Lucrul pe care un agent îl duce până când este îndeplinit ce înseamnă terminat.';
-
-  @override
-  String get goalsEmpty => 'Încă niciun obiectiv';
-
-  @override
-  String get goalsEmptyHint => 'Pornește unul cu /goal într-o conversație.';
-
-  @override
-  String get goalsGroupReview => 'Așteaptă revizuire';
-
-  @override
-  String get goalsGroupOpen => 'Deschise';
-
-  @override
-  String get goalsGroupEnded => 'Încheiate';
 
   @override
   String get scheduleStatusActive => 'Activ';
@@ -21479,9 +21417,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get scheduleSectionHistory => 'Treziri și rulări recente';
 
   @override
-  String get scheduleNoRuns => 'Încă nicio rulare.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21772,9 +21707,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Obiectiv';
-
-  @override
-  String get improvementRecordCrumb => 'Propunere';
 
   @override
   String get goalNodeNeedsAgent => 'Alege agentul care urmărește obiectivul.';
@@ -22322,15 +22254,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentsPinned => 'Fixate';
 
   @override
-  String get documentsKindText => 'Text';
-
-  @override
-  String get documentsKindCanvas => 'Canva';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22360,9 +22283,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22378,7 +22298,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentShare => 'Partajează';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Partajează…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22861,9 +22781,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -23064,4 +22981,153 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Răspunde';
+
+  @override
+  String get settingsUserGeneral => 'General';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Fluxul tău de noutăți și locul în care se deschid linkurile din afara Control Center.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Funcții pe care le poți încerca înainte să fie finalizate. Fiecare arată ce se întâmplă cu munca ta cât timp este dezactivată.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Nimic de încercat momentan';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Aici apare o funcție aflată încă în testare, cu propriul comutator. Tot ce există în această versiune este deja activat pentru toată lumea.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Întreținere';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Diagnostic și confidențialitate, copii de rezervă și versiunea de build pe care rulează serverul.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count modificate';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults =>
+      'Restabilește setările implicite ale dispozitivului';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Restabilești setările implicite ale dispozitivului?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm =>
+      'Restabilește setările implicite';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Toate setările de aici sunt deja la valorile implicite.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandboxing-ul revine, cu backend-ul ales automat, computerul rămâne treaz cât rulează agenții, iar jurnalizarea se oprește. Raportarea erorilor și partajarea diff-urilor rămân cum le-ai setat. Se modifică doar acest dispozitiv.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Pictograma din tava de sistem apare din nou, închiderea ferestrei ține aplicația pornită, iar pornirea la autentificare deschide fereastra. Pornirea aplicației la autentificare nu se schimbă. Se modifică doar acest dispozitiv.';
+
+  @override
+  String get settingsDesktopAppOnly => 'Disponibil în aplicația desktop.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Instalează libmpv pe acest computer și repornește aplicația ca să alegi unde se redă sunetul.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Browserul rulează versiunea pe care o servește site-ul, deci actualizările sosesc când se actualizează site-ul.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Blocarea conținutului funcționează în cititorul încorporat al aplicației desktop.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Activează blocarea reclamelor și a urmăritoarelor ca să folosești listele de filtrare.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Activează blocarea reclamelor și a urmăritoarelor ca să alegi site-urile de încredere.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Activează notificările ca să alegi un sunet.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Activează notificările ca să stabilești când sosesc.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Activează notificările ca să alegi ce evenimente te notifică.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted din $total silențioase';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Interval orar';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Început și sfârșit, în format de 24 de ore.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Doar un administrator al spațiului de lucru poate invita membri.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Adaugă un al doilea cont ca să configurezi rotația.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count din $total activate';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Activează sandboxing-ul ca să alegi un backend.';
+
+  @override
+  String get settingsPreviewSampleHeading =>
+      'Pull request pregătit pentru revizuire';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Doi agenți și-au terminat modificările, iar toate verificările au trecut.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Se așteaptă un revizor';
+
+  @override
+  String get settingsSearchHint => 'Caută în setări';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Nicio setare nu corespunde cu „$query”.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Șterge căutarea';
 }

@@ -59,14 +59,6 @@ class IsolatedReposTable extends Table {
     onDelete: KeyAction.setNull,
   )();
 
-  /// Vendor the linked ticket is mirrored to (e.g. `linear`), when the worktree
-  /// is linked to an external ticket. Null for an unlinked / CC-only worktree.
-  /// Open set: whatever ticket integration mirrors it.
-  TextColumn get linkedTicketVendor => text().nullable()();
-
-  /// Vendor-native key / id for the linked ticket (e.g. `ENG-123`), when known.
-  TextColumn get linkedTicketExternalId => text().nullable()();
-
   /// Creation timestamp.
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 

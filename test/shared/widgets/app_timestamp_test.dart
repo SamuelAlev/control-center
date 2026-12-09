@@ -89,5 +89,24 @@ void main() {
       );
       handle.dispose();
     });
+
+    testWidgets('follows a runtime language switch', (tester) async {
+      final dt = DateTime(2026, 7, 17, 19, 40, 5);
+      final child = AppTimestamp(dateTime: dt, child: const Text('1m ago'));
+
+      await tester.pumpWidget(testWrap(child));
+      expect(
+        tester.getSemantics(find.text('1m ago')).label,
+        contains('17 Jul 2026'),
+      );
+
+      // The format used to be a process-wide final, so the month stayed in
+      // whichever language formatted the first timestamp.
+      await tester.pumpWidget(testWrap(child, locale: const Locale('fr')));
+      await tester.pumpAndSettle();
+      final label = tester.getSemantics(find.text('1m ago')).label;
+      expect(label, isNot(contains('Jul ')));
+      expect(label, contains('juil.'));
+    });
   });
 }

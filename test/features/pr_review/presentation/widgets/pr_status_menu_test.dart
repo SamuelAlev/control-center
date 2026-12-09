@@ -69,7 +69,7 @@ Widget _app(PullRequest pr, _RecordingRepo repo, {required String login}) {
       repoPermissionProvider((
         owner: 'test',
         repo: 'repo',
-      )).overrideWith((ref) async => 'read'),
+      )).overrideWith((ref) async => RepoPermission.read),
       prRepositoryProvider(_prRef).overrideWith((ref) => repo),
       prReviewRepositoryProvider.overrideWith((ref) => repo),
     ],

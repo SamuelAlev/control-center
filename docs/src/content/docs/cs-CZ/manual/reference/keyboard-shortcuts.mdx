@@ -2,10 +2,10 @@
 title: Klávesové zkratky
 description: Úplný registr klávesových zkratek podle rozsahu, včetně podmínek, za kterých se každá zkratka spustí.
 slug: cs-CZ/prirucka/referencni-prirucka/klavesove-zkratky
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Zkratky vycházejí z jednoho registru `const`, `KeybindingRegistry` v `lib/core/constants/keybindings.dart`. Je v něm **49 vazeb**. Dialog **Klávesové zkratky** (stiskni `?` nebo ho otevři z nabídky Nápověda) ukazuje globální zkratky a zkratky aktuální obrazovky. Je to **reference jen ke čtení**: zkratky nejdou přemapovat a uživatelský soubor zkratek neexistuje.
+Zkratky vycházejí z jednoho registru `const`, `KeybindingRegistry` v `lib/core/constants/keybindings.dart`. Je v něm **50 vazeb**. Dialog **Klávesové zkratky** (stiskni `?` nebo ho otevři z nabídky Nápověda) ukazuje globální zkratky a zkratky aktuální obrazovky. Je to **reference jen ke čtení**: zkratky nejdou přemapovat a uživatelský soubor zkratek neexistuje.
 
 `Cmd` níže je hlavní modifikátor příkazu — ⌘ na macOS, Ctrl na Windows a Linuxu. Vazba se spustí jen tehdy, když má její příkaz na aktuální obrazovce zaregistrovaný handler a platí její klauzule `when`. `!textInputFocus` znamená, že se klávesa předá zaměřenému textovému poli.
 
@@ -103,12 +103,13 @@ Rozsah `/workspaces`, platí jen na samotném výběru.
 
 `Enter` vyžaduje, aby nebylo zaměřené textové pole.
 
-## Nastavení (5)
+## Nastavení (6)
 
 | Zkratka        | Akce                        | Obrazovka                                |
 | -------------- | --------------------------- | ---------------------------------------- |
 | `J`            | Další stránka nastavení     | Libovolná trasa `/settings`, mimo psaní  |
 | `K`            | Předchozí stránka nastavení | Libovolná trasa `/settings`, mimo psaní  |
+| `/`            | Hledat v nastavení     | Libovolná trasa `/settings`, mimo psaní   |
 | `Cmd/Ctrl + N` | Nový agent                  | Nastavení → Pracovní prostor → Agenti    |
 | `Cmd/Ctrl + N` | Přidat repozitář            | Nastavení → Pracovní prostor → Repozitáře |
 | `R`            | Znovu vyhledat adaptéry     | Nastavení → Server → Poskytovatelé modelů |

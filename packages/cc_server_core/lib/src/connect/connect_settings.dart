@@ -651,7 +651,8 @@ class ConnectSettings {
     }
 
     add(serverRoute.target);
-    for (final workspace in await workspaceList?.call() ?? const []) {
+    final workspaces = await workspaceList?.call() ?? const <Workspace>[];
+    for (final workspace in workspaces) {
       add(routeOf(workspace, serverRoute).target);
     }
     return [...byBase.values];

@@ -350,7 +350,7 @@ void main() {
       }) as Map<String, dynamic>;
       expect(
         (bobList['documents'] as List)
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((d) => (d['document'] as Map)['id']),
         contains(docId),
       );

@@ -129,7 +129,8 @@ void main() {
   test('subsecond retention checkpoint verifies after persistence', () async {
     await repo.append(decision('d1'));
     await repo.append(decision('d2'));
-    await repo.truncateWithCheckpoint(
+    await DaoGuardDecisionRepository.truncateThrough(
+      dbs.of(ws).guardDecisionDao,
       ws,
       uptoSeq: 1,
       at: DateTime.utc(2026, 2, 1, 12, 30, 0, 123, 456),
@@ -196,7 +197,8 @@ void main() {
     for (var i = 1; i <= 6; i++) {
       await repo.append(decision('d$i'));
     }
-    await repo.truncateWithCheckpoint(
+    await DaoGuardDecisionRepository.truncateThrough(
+      dbs.of(ws).guardDecisionDao,
       ws,
       uptoSeq: 3,
       at: DateTime.utc(2026, 2, 1),
@@ -267,7 +269,8 @@ void main() {
     for (var i = 1; i <= 5; i++) {
       await repo.append(decision('d$i'));
     }
-    await repo.truncateWithCheckpoint(
+    await DaoGuardDecisionRepository.truncateThrough(
+      dbs.of(ws).guardDecisionDao,
       ws,
       uptoSeq: 2,
       at: DateTime.utc(2026, 3, 1),

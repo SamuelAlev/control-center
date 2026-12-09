@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/environments/domain/ports/environment_port.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
-import 'package:cc_harness/tools.dart' show ActionClass;
+import 'package:cc_harness/tools.dart'
+    show ActionClass, ArgShape, wrongArgumentType;
 import 'package:cc_mcp/src/tools/environment_read_tools.dart';
 
 const Map<String, dynamic> _scope = {
@@ -149,6 +150,12 @@ class EnvironmentUpTool extends EnvironmentTool {
     String spaceId,
     Map<String, dynamic> arguments,
   ) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'definition_id': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final options = arguments['options'];
     final environment = await environments.ensure(
       workspaceId: workspaceId,
@@ -343,7 +350,9 @@ class EnvironmentExecTool extends EnvironmentTool {
   @override
   String? executedContent(Map<String, dynamic> arguments) =>
       switch (arguments['command']) {
-        final List command => jsonEncode([for (final part in command) '$part']),
+        final List<Object?> command => jsonEncode([
+          for (final part in command) '$part',
+        ]),
         _ => null,
       };
 

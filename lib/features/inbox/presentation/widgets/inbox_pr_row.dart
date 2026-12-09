@@ -9,6 +9,7 @@ import 'package:control_center/features/pr_review/providers/pr_list_display_pref
 import 'package:control_center/features/pr_review/providers/pr_stack_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
 import 'package:control_center/shared/widgets/pr_title_text.dart';
 import 'package:flutter/widgets.dart';
@@ -481,7 +482,7 @@ class _UpdatedCell extends StatelessWidget {
     final style = CcTypography.caption.copyWith(color: tokens.textTertiary);
     final date = pr.isMerged ? (pr.mergedAt ?? pr.updatedAt) : pr.updatedAt;
     final age = AgeText(
-      ageText: formatRelativeCompact(date),
+      ageText: formatCompactAge(context, date),
       date: date,
       neutral: tokens.muted,
       style: style,
@@ -558,30 +559,4 @@ class _InboxSelectCheckbox extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Formats [dt] as the inbox's compact age ("22m", "4d", "2mo") — the table
-/// column is too narrow for the prose form.
-String formatRelativeCompact(DateTime? dt, {DateTime? now}) {
-  if (dt == null) {
-    return '';
-  }
-  final reference = now ?? DateTime.now();
-  final diff = reference.difference(dt);
-  if (diff.isNegative || diff.inMinutes < 1) {
-    return 'now';
-  }
-  if (diff.inMinutes < 60) {
-    return '${diff.inMinutes}m';
-  }
-  if (diff.inHours < 24) {
-    return '${diff.inHours}h';
-  }
-  if (diff.inDays < 30) {
-    return '${diff.inDays}d';
-  }
-  if (diff.inDays < 365) {
-    return '${(diff.inDays / 30).floor()}mo';
-  }
-  return '${(diff.inDays / 365).floor()}y';
 }

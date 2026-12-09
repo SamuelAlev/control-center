@@ -102,6 +102,15 @@ final RegExp _setextUnderline = RegExp(r'^ {0,3}(=+|-+)[ \t]*$');
 final RegExp _tableDelimiterRow = RegExp(
   r'^ {0,3}\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$',
 );
+final RegExp _whitespaceRun = RegExp(r'\s+');
+
+/// Whether [text] starts with an ASCII digit (what `\d` matches in a Dart
+/// [RegExp] without the unicode flag).
+bool _isAsciiDigit(String text) {
+  final unit = text.codeUnitAt(0);
+  return unit >= 0x30 && unit <= 0x39;
+}
+
 final RegExp _footnoteDefStart = RegExp(r'^ {0,3}\[\^([^\s\]]+)\]:[ \t]*(.*)$');
 final RegExp _linkRefDef = RegExp(
   r'''^ {0,3}\[([^\]]+)\]:[ \t]*<?([^\s>]+)>?(?:[ \t]+(?:"([^"]*)"|'([^']*)'|\(([^)]*)\)))?[ \t]*$''',
@@ -157,7 +166,7 @@ bool _interruptsParagraph(String line, CcParseOptions options) {
     final rest = line.substring(item.end);
     // Empty items can't interrupt; ordered lists only when starting at 1.
     if (rest.trim().isNotEmpty || item.group(3)!.isNotEmpty) {
-      if (marker.length == 1 && !RegExp(r'\d').hasMatch(marker)) {
+      if (marker.length == 1 && !_isAsciiDigit(marker)) {
         return true;
       }
       final number = marker.substring(0, marker.length - 1);
@@ -319,8 +328,11 @@ final class _BlockParser {
         continue;
       }
 
-      // Footnote definition.
-      if (options.footnotes && paragraph.isEmpty) {
+      // Footnote definition. Its body is parsed one level deeper, and a body
+      // may open with another definition, so it shares the depth cap.
+      if (options.footnotes &&
+          paragraph.isEmpty &&
+          depth < options.maxBlockDepth) {
         final def = _footnoteDefStart.firstMatch(line);
         if (def != null) {
           i = _parseFootnoteDef(lines, i, def, depth);
@@ -410,7 +422,7 @@ final class _BlockParser {
     final indent = fence.group(1)!.length;
     final marker = fence.group(2)!;
     final info = fence.group(3)!.trim();
-    final language = info.isEmpty ? null : info.split(RegExp(r'\s+')).first;
+    final language = info.isEmpty ? null : info.split(_whitespaceRun).first;
     final markerChar = marker[0];
     final content = <String>[];
     var i = start + 1;
@@ -487,7 +499,7 @@ final class _BlockParser {
   int _parseList(List<String> lines, int start, List<_Raw> out, int depth) {
     final firstMatch = _listItemStart.firstMatch(lines[start])!;
     final firstMarker = firstMatch.group(2)!;
-    final ordered = RegExp(r'\d').hasMatch(firstMarker[0]);
+    final ordered = _isAsciiDigit(firstMarker);
     final bulletChar = ordered ? '' : firstMarker;
     final listStart = ordered
         ? int.tryParse(firstMarker.substring(0, firstMarker.length - 1)) ?? 1
@@ -505,7 +517,7 @@ final class _BlockParser {
         break;
       }
       final marker = match.group(2)!;
-      final markerIsOrdered = RegExp(r'\d').hasMatch(marker[0]);
+      final markerIsOrdered = _isAsciiDigit(marker);
       if (markerIsOrdered != ordered || (!ordered && marker != bulletChar)) {
         break;
       }

@@ -14,7 +14,6 @@ library;
 export 'src/repositories/key_value_site_allowlist_repository.dart';
 export 'src/repositories/pr_dto_mapping.dart'
     show pullRequestFromWireDto, prFileFromWireDto, prCommitFromWireDto;
-export 'src/repositories/remote_activity_log.dart';
 export 'src/repositories/remote_agent_repository.dart';
 export 'src/repositories/remote_agent_run_log_repository.dart';
 export 'src/repositories/remote_agent_working_memory_repository.dart';
@@ -128,6 +127,7 @@ export 'src/repositories/rpc_provider_policy_repository.dart';
 export 'src/repositories/rpc_rebac_repository.dart';
 export 'src/repositories/rpc_repo_repository.dart';
 export 'src/repositories/rpc_review_space_repository.dart';
+export 'src/repositories/rpc_space_folder_repository.dart';
 export 'src/repositories/rpc_subscriptions_repository.dart';
 export 'src/repositories/rpc_team_repository.dart';
 export 'src/repositories/rpc_ticket_link_repository.dart';

@@ -4,6 +4,8 @@
 /// interpreter (whole-string, via [decodeHtmlEntities]).
 library;
 
+import 'package:cc_markdown/src/parser/delimiter_stack.dart';
+
 /// Common named HTML entities tolerated in chat/PR bodies. Numeric entities
 /// are decoded generically.
 const Map<String, String> namedHtmlEntities = {
@@ -59,8 +61,15 @@ String decodeHtmlEntities(String text) {
 
 /// `&name;` / `&#123;` / `&#x1F;` at [pos] → (decoded, consumed) or null.
 (String, int)? decodeHtmlEntityAt(String text, int pos) {
-  final semi = text.indexOf(';', pos + 1);
-  if (semi == -1 || semi - pos > 32) {
+  // A `;` more than 32 units on never closes an entity, so the search stops
+  // there rather than scanning the rest of the text for every `&`.
+  final limit = pos + 33 < text.length ? pos + 33 : text.length;
+  var semi = pos + 1;
+  while (semi < limit && text.codeUnitAt(semi) != 0x3B /* ; */ ) {
+    semi++;
+  }
+  debugInlineScanSteps += semi - pos;
+  if (semi >= limit) {
     return null;
   }
   final body = text.substring(pos + 1, semi);

@@ -1069,10 +1069,23 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
           isVisible: isVisible,
         );
       case PrTabKinds.reviewArtifact:
-        return PrReviewArtifactTab(pr: widget.pr);
+        return PrReviewArtifactTab(
+          pr: widget.pr,
+          onFixConversation: _showFixConversation,
+        );
       default:
         return const SizedBox.shrink();
     }
+  }
+
+  /// Opens Chat on the conversation a "fix findings" run was started in, the
+  /// same way sending a comment to the agent does.
+  void _showFixConversation(String conversationId) {
+    final focus = ref.read(prChatFocusProvider(widget.prRef));
+    ref.read(prChatFocusProvider(widget.prRef).notifier).state = PrChatFocus(
+      conversationId: conversationId,
+      nonce: (focus?.nonce ?? 0) + 1,
+    );
   }
 
   /// The browsers the connected server can boot.

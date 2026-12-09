@@ -143,13 +143,27 @@ class _EnvironmentsSettingsViewState
             )
           : const Center(child: CcSpinner());
     }
-    final isAdmin =
-        ref.watch(myWorkspaceRoleProvider(workspaceId))?.isAdmin ?? false;
+    // Null while the identity loads: disabled then, with no reason until the
+    // role is known.
+    final role = ref.watch(myWorkspaceRoleProvider(workspaceId));
+    final isAdmin = role?.isAdmin ?? false;
     final unsupported = definitions.error is EnvironmentsUnsupported;
     return PageWrapper(
       title: l10n.environmentsTitle,
       subtitle: l10n.environmentsDescription,
       actions: [
+        // A server without environments says so in the body; a member sees
+        // the button disabled, with who can add definitions.
+        if (!unsupported && !isAdmin)
+          CcTooltip(
+            message: role == null ? '' : l10n.environmentsAdminOnly,
+            child: CcButton(
+              size: CcButtonSize.sm,
+              icon: AppIcons.plus,
+              onPressed: null,
+              child: Text(l10n.environmentsNew),
+            ),
+          ),
         if (isAdmin && !unsupported)
           CcMenu(
             controller: _newMenu,

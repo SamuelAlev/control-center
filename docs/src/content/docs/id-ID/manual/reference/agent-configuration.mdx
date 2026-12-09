@@ -2,7 +2,7 @@
 title: Konfigurasi agen
 description: Setiap bidang pada entitas agen dan enum yang digunakannya.
 slug: id-ID/panduan-pengguna/referensi/konfigurasi-agen
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Referensi ini mencantumkan setiap bidang pada entitas agen, beserta enum dan flag yang digunakannya. Untuk panduan langkah demi langkah dalam membuat atau mengedit agen di aplikasi, lihat [Buat dan konfigurasi agen](/id-ID/panduan-pengguna/panduan-praktis/buat-agen/).
@@ -32,7 +32,6 @@ Referensi ini mencantumkan setiap bidang pada entitas agen, beserta enum dan fla
 | `visibility`            | `AgentVisibility`      | Tidak | Default `workspace`                                                                                                                                                                                 |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Tidak | Status tata kelola (default `active`). Ditulis oleh penghentian paksa anggaran dan ditampilkan pada bagan organisasi serta daftar kehadiran. Pengiriman tetap menerima pekerjaan dari agen `paused` |
 | `budgetPolicyId`        | `String?`              | Tidak | ID kebijakan anggaran bersama; saat null `monthlyBudgetMicros` berlaku langsung                                                                                                                      |
-| `runtimeProfileId`      | `String?`              | Tidak | ID profil runtime kustom                                                                                                                                                                            |
 | `createdAt`             | `DateTime`             | Ya    | Stempel waktu pembuatan                                                                                                                                                                             |
 
 `name` dan `title` keduanya harus tidak kosong (ditegaskan oleh konstruktor).

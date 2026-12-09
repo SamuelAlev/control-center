@@ -42,7 +42,10 @@ mixin _ServerAuthFlow on State<ServerConnectDialog> {
     }
     _probeDebounce = Timer(const Duration(milliseconds: 400), () async {
       final snapshot = await probeAuthProviders(origin);
-      if (!mounted) {
+      // A probe for an origin typed earlier can finish after the one for the
+      // current text (a partial hostname takes longest to fail); it must not
+      // replace what the current origin offers.
+      if (!mounted || httpOriginFor(_url.text) != origin) {
         return;
       }
       setState(() {

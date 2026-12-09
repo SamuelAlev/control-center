@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Sambungkan akaun Google untuk menyegerakkan acara ke ruang kerja ini. Kalendar ini milik anda di sini.",
   "calendarSyncNow": "Segerak sekarang",
   "calendarNoWorkspace": "Pilih ruang kerja untuk melihat kalendarnya",
-  "calendarConnectError": "Tidak dapat menyambung Google Calendar",
   "notificationMeetingStartsSoon": "Mesyuarat akan bermula tidak lama lagi",
   "notifyMeetingStartsSoon": "Apabila mesyuarat kalendar hampir bermula",
   "notificationCalendarAuthExpiredTitle": "Kalendar terputus",
@@ -747,7 +746,6 @@
   },
   "summary": "Ringkasan",
   "kbMove": "alih",
-  "kbTabs": "tab",
   "kbSearch": "cari",
   "kbViewed": "dilihat",
   "kbCollapse": "runtuh",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Halaman sebelumnya",
   "activityNextPage": "Halaman seterusnya",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Kosongkan penapis",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Tambah ruang kerja…",
   "added": "Ditambah",
   "addingEllipsis": "Menambah…",
-  "advancedLabel": "Lanjutan",
   "agent": "Ejen",
   "conversationCount": "{count, plural, =1{1 perbualan} other{{count} perbualan}}",
   "agentCount": "{count, plural, =1{1 ejen} other{{count} ejen}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Input audio",
   "audioOutput": "Output audio",
   "authenticationToken": "Token pengesahan",
-  "authoredByLabel": "Oleh: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Auto (disyorkan)",
   "available": "Tersedia",
-  "awaitingYourReview": "Menunggu semakan anda",
   "back": "Kembali",
   "backLabel": "Kembali",
   "backend": "Bahagian belakang",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Cipta atau pilih ruang kerja sebelum menambah repositori.",
   "createPullRequest": "Cipta pull request",
   "createdByMe": "Dicipta oleh saya",
-  "createdLabel": "Dicipta: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Peserta semasa",
   "customSystemPrompt": "Prompt sistem tersuai untuk ejen ini...",
   "daysAgo": "{count, plural, =1{1 hari yang lalu} other{{count} hari yang lalu}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Gagal",
-  "failedToDispatch": "Gagal menghantar: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Gagal memuatkan",
   "failedToLoadAgents": "Gagal memuatkan ejen: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Neutral",
   "newCommitsPushed": "Commit baharu telah di-push — klik untuk memuat semula diff",
-  "newFact": "Fakta baharu",
-  "newPolicy": "Polisi baharu",
   "newsfeed": "Suapan berita",
   "newsfeedLabel": "Suapan berita",
   "newsfeedSettingsDescription": "Urus suapan langganan dan keutamaan pembaca anda.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Minta perubahan",
   "requested": "Diminta",
   "requestedChanges": "Perubahan diminta",
-  "requiredRoleLabel": "Peranan diperlukan: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Peranan diperlukan (pilihan)",
   "requirements": "Keperluan",
   "reset": "Tetapkan semula",
@@ -2782,15 +2739,6 @@
   "send": "Hantar",
   "sendFirstMessage": "Hantar mesej pertama",
   "sendMessage": "Hantar mesej",
-  "sentFindingsToAgent": "{count} penemuan dihantar kepada ejen.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Tetapkan pemilik GitHub dan nama repositori untuk {name}. Ini digunakan untuk menyelesaikan rujukan PR dan isu seperti #123 dalam kandungan markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Bahasa",
   "settingsLanguageDescription": "Pilih bahasa apl.",
   "showNativeNotifications": "Tunjukkan pemberitahuan sistem untuk peristiwa.",
-  "showSuperseded": "Tunjuk yang diganti",
   "signedIn": "Telah log masuk.",
   "signedInAs": "Log masuk sebagai {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Fakta sumber:",
   "splitDiff": "Diff belah (sebelah-menyebelah)",
   "startLabel": "Mula",
   "startOnAppLaunch": "Mula pada pelancaran apl",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Tiket",
   "titleLabel": "Tajuk",
   "todayLabel": "Hari ini",
-  "toggleTheme": "Togol tema",
   "topic": "Topik",
   "topicHint": "e.g. Tech Stack, Design System",
   "totalRuns": "Jumlah larian",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Dimulakan",
   "pipelineStepFinished": "Selesai",
   "pipelineStepDurationLabel": "Tempoh",
-  "pipelineStepViewConversation": "Lihat perbualan",
   "pipelineStepError": "Ralat",
   "pipelineStepInput": "Input",
   "pipelineStepOutput": "Output",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Seret nod dari pustaka untuk bermula.",
   "pipelineWhenThisHappens": "Apabila ini berlaku",
   "pipelineDoThis": "Lakukan ini",
-  "pipelineAddStep": "Tambah langkah",
   "pipelineTidyUp": "Kemas susun atur",
   "pipelineEditorHint": "Seret langkah untuk menyusun · seret pemegang untuk sambung",
   "pipelineRemoveConnection": "Buang sambungan",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "mati",
   "pipelineInputTypeRepo": "Repositori",
   "pipelineRunNoRepos": "Belum ada repositori dalam ruang kerja ini.",
-  "ticketingApiKey": "Kunci API tiket",
   "ticketingProvider": "Penyedia tiket",
   "connectGitHubAndTicketing": "Sambungkan hos kod supaya Control Center boleh membaca pull request, isu dan semakan anda. Secara pilihan sambungkan penyedia tiket. Kelayakan dipegang oleh pelayan anda, bukan oleh mesin ini.",
   "triggerEventTicketAssigned": "Tiket ditugaskan",
@@ -3830,7 +3772,6 @@
   "assignTo": "Tugaskan kepada…",
   "sectionMembers": "Ahli",
   "sectionAgents": "Ejen",
-  "sidebarGroupWorkspace": "Ruang kerja",
   "notificationsTitle": "Pemberitahuan",
   "notificationsTooltip": "Pemberitahuan",
   "notificationsEmpty": "Anda sudah mengejar semuanya",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Gagal",
   "goalRunStatusCancelled": "Dibatalkan",
   "goalRunStatusBudgetExhausted": "Bajet habis",
-  "goalRunProgress": "Larian {run} daripada {max} · {cost} daripada {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Larian {run} · {cost} daripada {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Tamat {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Jeda matlamat",
   "goalRunResume": "Sambung matlamat",
   "goalRunResumeRaise": "Sambung · naikkan had kepada {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Togol bar sisi",
   "ideNewTab": "Buka editor",
   "ideNewTabMenu": "Tab baharu",
-  "ideReviewCode": "Semak kod",
   "ideReviewCodeInRepo": "Semak kod ({repo})",
   "ideRevertConfirmTitle": "Kembalikan perubahan",
   "ideRevertUntracked": "Fail tidak dijejak tidak dapat dikembalikan",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Padam folder dan ruang",
   "keepSpacesInFolder": "Jika tidak, ruang akan kekal di luar folder.",
   "noSpaceFoldersYet": "Belum ada folder",
+  "spaceFolderPin": "Sematkan folder",
+  "spaceFolderUnpin": "Nyahsematkan folder",
+  "spaceFolderCustomize": "Sesuaikan…",
+  "spaceFolderCustomizeTitle": "Sesuaikan folder",
+  "spaceFolderIconKindIcon": "Ikon",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Taip atau tampal emoji",
+  "spaceFolderMonogramHint": "Satu hingga tiga huruf",
+  "spaceFolderRemoveIcon": "Alih keluar ikon",
+  "spaceFolderNoIconsMatch": "Tiada ikon yang sepadan",
+  "spaceFolderColor": "Warna",
+  "spaceFolderColorNeutral": "Lalai",
+  "spaceFolderColorRed": "Merah",
+  "spaceFolderColorOrange": "Oren",
+  "spaceFolderColorAmber": "Kuning ambar",
+  "spaceFolderColorGreen": "Hijau",
+  "spaceFolderColorTeal": "Hijau kebiruan",
+  "spaceFolderColorBlue": "Biru",
+  "spaceFolderColorPurple": "Ungu",
+  "spaceFolderColorPink": "Merah jambu",
+  "spaceFolderPinnedTooltip": "Disematkan",
+  "spaceFolderSharedTooltip": "Dikongsi",
+  "spaceFolderShareTitle": "Kongsi \"{name}\"",
+  "spaceFolderShareSubtitle": "Persendirian sehingga anda berkongsinya. Orang yang anda kongsikan boleh membuka ruang di dalamnya, setakat yang dibenarkan oleh akses repositori mereka.",
+  "spaceFolderShareWorkspaceDesc": "Semua orang dalam ruang kerja ini dapat melihat folder ini",
+  "spaceFolderShareAddPerson": "Tambah orang",
+  "spaceFolderShareRole": "Peranan",
+  "sidebarMoveUp": "Alih ke atas",
+  "sidebarMoveDown": "Alih ke bawah",
+  "spaceSortTooltip": "Isih ruang",
+  "spaceSortSection": "Isih mengikut",
+  "spaceSortLastUserMessage": "Mesej pengguna terakhir",
+  "spaceSortCreatedAt": "Dicipta pada",
+  "spaceSortManual": "Secara manual",
+  "spaceFolderDenied": "Anda tidak boleh menukar folder ini.",
+  "spaceFolderLocked": "Hanya orang yang boleh mengedit folder ini, atau berkongsi ruang, boleh mengalihkannya keluar.",
+  "spaceFolderNeedsShare": "Mengalihkan ruang ini akan mengubah siapa yang boleh membacanya. Hanya orang yang boleh berkongsi ruang ini boleh berbuat demikian.",
+  "spaceFolderActionFailed": "Tidak dapat mengemas kini folder.",
   "ideSourceControl": "Kawalan sumber",
   "stagedChanges": "Perubahan disediakan",
   "changes": "Perubahan",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Tidak pernah disambungkan",
   "deviceAwaitingApproval": "Menunggu kelulusan",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Bagaimana anda kelihatan kepada pasukan dan dalam pengarang commit git dalam ruang kerja ini. Medan kosong mewarisi nama dan e-mel akaun.",
   "displayNameLabel": "Nama paparan",
   "emailLabel": "E-mel",
   "gitAuthorNameLabel": "Nama pengarang Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Commit gagal",
   "moreCommitActions": "Tindakan commit lanjut",
   "sourceControl": "Kawalan sumber",
-  "fixFindingTitle": "Betulkan: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Buka dalam editor",
   "regexTesterTitle": "Uji ungkapan nalar",
   "regexTesterHint": "Taip contoh",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Push gagal",
   "reviewFindings": "Penemuan",
   "treeLabel": "Pokok",
-  "toggleFileTree": "Tunjuk atau sembunyi pokok fail",
   "diffViewSettings": "Tetapan paparan diff",
   "splitViewLabel": "Belah",
   "unifiedViewLabel": "Bersatu",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, dengan skop connections:write.",
   "chatStepInstallHint": "Install app → salin token OAuth pengguna bot.",
-  "aboutTitle": "Perihal",
   "aboutAppVersion": "Versi apl",
   "aboutServerVersion": "Pelayan disambungkan",
   "aboutRpcCatalog": "Katalog RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Tidak dapat mencapai pelayan itu untuk daftar masuk tunggal",
   "ssoOpensBrowser": "Membuka penyemak imbas anda untuk menyelesaikan log masuk",
   "ssoWaitingForBrowser": "Menunggu penyemak imbas anda menyelesaikan log masuk…",
   "ssoBrowserOpenFailed": "Tidak dapat membuka penyemak imbas anda untuk daftar masuk tunggal",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Betulkan {count} penemuan",
+  "reviewArtifactFixAll": "Hantar {count} penemuan kepada ejen",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Betulkan {count} yang dipilih",
+  "reviewArtifactFixSelected": "Hantar {count} yang dipilih kepada ejen",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Pilih ejen",
-  "agentCountPlural": "{count, plural, =1{1 ejen} other{{count} ejen}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Perbualan baharu",
   "untitledConversation": "Perbualan tanpa tajuk",
   "conversationTitleOptionalHint": "Pilihan — biarkan kosong dan model tajuk menamakannya secara automatik",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Log masuk dengan {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Nama kumpulan dari penyedia anda",
   "ssoRoleMapAdd": "Tambah pemetaan",
   "ssoRoleMapEmpty": "Tiada pemetaan — semua orang mendapat peranan lalai.",
-  "ssoAdvancedSummary": "Penyimpangan jam, log masuk dimulakan IdP, polisi tandatangan",
   "ssoClockSkewShortLabel": "Penyimpangan jam",
   "ssoClockSkewDescription": "Saat toleransi pada cap masa penegasan. 90 sesuai kebanyakan penyedia.",
   "ssoScimGenerate": "Jana token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Namakan semula ruang",
   "renameConversation": "Namakan semula perbualan",
   "spaceActions": "Tindakan ruang",
-  "conversationActions": "Tindakan perbualan",
   "editSpaceRepos": "Sunting repositori",
   "editSpaceReposTitle": "Repositori ruang",
   "editSpaceReposWarning": "Menambah repositori menyemak keluarnya ke dalam ruang ini; membuang satu memadam foldernya.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Hantar papan klip peranti ini ke mana-mana persekitaran tanpa bertanya.",
   "rigClipboardAlwaysCopyTitle": "Sentiasa benarkan salin daripada persekitaran",
   "rigClipboardAlwaysCopyDescription": "Letakkan kandungan papan klip daripada mana-mana persekitaran pada peranti ini tanpa bertanya.",
-  "imageDiffBefore": "Sebelum",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Selepas",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Bersebelahan",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Nama bahagian",
   "stackPartNameHint": "cth. migrasi",
   "stackPublish": "Terbitkan tindanan",
-  "stackCurrentPart": "Semasa",
   "stackSwitchDirty": "Komit atau buang perubahan sebelum menukar bahagian",
   "stackCutFailed": "Bahagian seterusnya tidak dapat dimulakan",
   "stackPublishFailed": "Tindanan tidak dapat diterbitkan",
   "stackPublished": "Tindanan diterbitkan sebagai draf",
-  "stackOpenPullRequest": "Buka pull request",
   "stackSection": "Tindanan",
   "mergeConflictsButton": "Konflik",
   "mergeConflictsFileCount": "{count, plural, other{{count} fail berkonflik dengan {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} ulangan",
   "skillEvalCoverageComplete": "Semua percubaan yang dirancang telah diperhatikan",
   "skillEvalCurrentHash": "Hash pakej semasa: {hash}",
-  "skillEvalDisableUpdates": "Lumpuhkan penilaian kemas kini",
-  "skillEvalEnableUpdates": "Dayakan penilaian kemas kini",
   "skillEvalExport": "Salin JSON yang telah disunting",
   "skillEvalFailed": "Gagal",
   "skillEvalForced": "Muat paksa lwn tiada",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Tinggal {minutes} min",
   "demoUnavailableEnvironments": "Persekitaran menjalankan proses sebenar pada hos, jadi demo tidak mempunyainya.",
   "environmentChecksFailing": "Sesetengah semakan gagal pada pelayan",
-  "environmentCliEndpoints": "Titik akhir: {names}",
-  "environmentCliServices": "Perkhidmatan: {names}",
   "environmentCopied": "Disalin",
   "environmentCopyCommand": "Salin arahan",
   "environmentCopyUrl": "Salin URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Buka Control Center",
   "trayMenuSettings": "Tetapan…",
   "trayMenuQuit": "Keluar dari Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Buka Control Center untuk memilih ruang kerja.",
   "trayPanelOpenApp": "Buka Control Center",
   "trayPanelSettings": "Tetapan apl desktop",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Had baharu dalam dolar",
   "raiseCapMustExceed": "Masukkan jumlah yang melebihi {cap}.",
   "raiseCapConfirm": "Naikkan had",
-  "goalsBackToList": "Semua matlamat",
   "goalPursuedBy": "Diusahakan oleh {agent}",
   "goalOpenConversation": "Buka perbualan",
   "goalStarted": "Dimulakan {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Panggilan bangun yang menunggu",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Matlamat ini tidak wujud, atau ia berada dalam ruang yang tidak dapat anda buka.",
-  "goalsTitle": "Matlamat",
-  "goalsSubtitle": "Kerja yang diteruskan oleh ejen sehingga maksud siap dipenuhi.",
-  "goalsEmpty": "Belum ada matlamat",
-  "goalsEmptyHint": "Mulakan satu dengan /goal dalam perbualan.",
-  "goalsGroupReview": "Menunggu kajian",
-  "goalsGroupOpen": "Terbuka",
-  "goalsGroupEnded": "Tamat",
   "scheduleStatusActive": "Aktif",
   "scheduleStatusPaused": "Dijeda",
   "scheduleStatusEnded": "Tamat",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{tinggal 1 larian} other{tinggal {runs} larian}} dalam rantaian, yang tamat pada {time}",
   "scheduleFactCreated": "Dicipta",
   "scheduleSectionHistory": "Panggilan bangun dan larian terkini",
-  "scheduleNoRuns": "Belum ada larian.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Menunggu untuk dimulakan",
   "scheduleRunRunning": "Berjalan",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "Dalam {zone}, zon masa di atas.",
   "dispatchDigestHourRange": "0 hingga 23",
   "goalRecordCrumb": "Matlamat",
-  "improvementRecordCrumb": "Cadangan",
   "goalNodeNeedsAgent": "Pilih ejen yang mengusahakan matlamat ini.",
   "goalNodeNeedsObjective": "Tulis objektif.",
   "goalNodeContractInvalid": "Kontrak ada medan yang melebihi had; ia tidak disimpan sehingga dibetulkan.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Disematkan",
-  "documentsKindText": "Teks",
-  "documentsKindCanvas": "Kanvas",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Kongsi",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Kongsi…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Pemerhati",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Perubahan dicadangkan",
   "reviewFilters": "Penapis",
   "reviewClearFilters": "Kosongkan",
-  "reviewFindingReply": "Balas"
+  "reviewFindingReply": "Balas",
+  "settingsUserGeneral": "Umum",
+  "settingsUserGeneralDescription": "Suapan berita anda dan tempat pautan dari luar Control Center dibuka.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Ciri yang boleh anda cuba sebelum siap. Setiap satu menyatakan apa yang berlaku kepada kerja anda semasa ia dimatikan.",
+  "settingsLabsEmptyTitle": "Tiada apa untuk dicuba buat masa ini",
+  "settingsLabsEmptyDescription": "Ciri yang masih diuji akan muncul di sini dengan suis sendiri. Semua dalam versi ini sudah dihidupkan untuk semua orang.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Penyelenggaraan",
+  "settingsMaintenanceDescription": "Diagnostik dan privasi, sandaran, serta binaan yang dijalankan oleh pelayan ini.",
+  "settingsChangedCount": "{count} diubah",
+  "settingsRestoreDeviceDefaults": "Pulihkan lalai peranti",
+  "settingsRestoreDeviceDefaultsTitle": "Pulihkan lalai peranti?",
+  "settingsRestoreDeviceDefaultsConfirm": "Pulihkan lalai",
+  "settingsRestoreDeviceDefaultsNothing": "Setiap tetapan di sini sudah pada nilai lalainya.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing dihidupkan semula dengan backend yang dipilih secara automatik, komputer kekal berjaga semasa ejen berjalan, dan pengelogan dimatikan. Pelaporan ranap dan perkongsian diff kekal seperti yang anda tetapkan. Hanya peranti ini yang berubah.",
+  "desktopRestoreDefaultsMessage": "Ikon dulang dipaparkan semula, menutup tetingkap membiarkan apl terus berjalan, dan pelancaran log masuk membuka tetingkap. Sama ada apl dibuka semasa log masuk tidak diubah. Hanya peranti ini yang berubah.",
+  "settingsDesktopAppOnly": "Tersedia dalam apl desktop.",
+  "settingsAudioOutputNeedsLibmpv": "Pasang libmpv pada komputer ini dan mulakan semula apl untuk memilih tempat bunyi dimainkan.",
+  "settingsUpdatesComeWithSite": "Pelayar menjalankan versi yang dihidangkan oleh laman ini, jadi kemas kini tiba apabila laman dikemas kini.",
+  "newsfeedContentBlockingDesktopOnly": "Sekatan kandungan berfungsi dalam pembaca terbina dalam apl desktop.",
+  "newsfeedFilterListsNeedBlocking": "Hidupkan sekatan iklan dan penjejak untuk menggunakan senarai penapis.",
+  "newsfeedTrustedSitesNeedBlocking": "Hidupkan sekatan iklan dan penjejak untuk memilih laman yang dipercayai.",
+  "notificationsOffSoundReason": "Hidupkan pemberitahuan untuk memilih bunyi.",
+  "notificationsOffScheduleReason": "Hidupkan pemberitahuan untuk menetapkan masa ia tiba.",
+  "notificationsOffEventsReason": "Hidupkan pemberitahuan untuk memilih acara yang memberitahu anda.",
+  "notificationsMutedReposOfTotal": "{muted} daripada {total} dibisukan",
+  "notificationsQuietHoursWindow": "Waktu",
+  "notificationsQuietHoursWindowHint": "Mula dan tamat, dalam format 24 jam.",
+  "settingsMembersInviteAdminOnly": "Hanya pentadbir ruang kerja boleh menjemput ahli.",
+  "accountPoolNeedsSecondAccount": "Tambah akaun kedua untuk menyediakan giliran.",
+  "settingsCountOfTotalOn": "{count} daripada {total} dihidupkan",
+  "settingsSandboxBackendNeedsSandboxing": "Hidupkan sandboxing untuk memilih backend.",
+  "settingsPreviewSampleHeading": "Pull request sedia untuk semakan",
+  "settingsPreviewSampleBody": "Dua ejen selesai dengan perubahan mereka dan setiap semakan lulus.",
+  "settingsPreviewSampleCaption": "Menunggu seorang pengulas",
+  "settingsSearchHint": "Cari tetapan",
+  "settingsSearchNoResults": "Tiada tetapan sepadan dengan “{query}”.",
+  "settingsSearchClear": "Kosongkan carian"
 }

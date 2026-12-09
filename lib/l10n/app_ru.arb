@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Подключите аккаунт Google, чтобы синхронизировать события в это пространство. Эти календари здесь ваши.",
   "calendarSyncNow": "Синхронизировать",
   "calendarNoWorkspace": "Выберите рабочее пространство, чтобы просмотреть его календарь",
-  "calendarConnectError": "Не удалось подключить Google Calendar",
   "notificationMeetingStartsSoon": "Встреча скоро начнётся",
   "notifyMeetingStartsSoon": "Когда встреча в календаре скоро начнётся",
   "notificationCalendarAuthExpiredTitle": "Календарь отключён",
@@ -747,7 +746,6 @@
   },
   "summary": "Сводка",
   "kbMove": "переместить",
-  "kbTabs": "вкладки",
   "kbSearch": "поиск",
   "kbViewed": "просмотрено",
   "kbCollapse": "свернуть",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Предыдущая страница",
   "activityNextPage": "Следующая страница",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Сбросить фильтр",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Добавить рабочее пространство…",
   "added": "Добавлено",
   "addingEllipsis": "Добавление…",
-  "advancedLabel": "Дополнительно",
   "agent": "Агент",
   "conversationCount": "{count, plural, one{{count} беседа} few{{count} беседы} many{{count} бесед} other{{count} беседы}}",
   "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Аудиовход",
   "audioOutput": "Аудиовыход",
   "authenticationToken": "Токен аутентификации",
-  "authoredByLabel": "Автор: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Автоматически (рекомендуется)",
   "available": "Доступно",
-  "awaitingYourReview": "Ожидает вашего ревью",
   "back": "Назад",
   "backLabel": "Назад",
   "backend": "Бэкенд",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Создайте или выберите рабочее пространство, прежде чем добавлять репозитории.",
   "createPullRequest": "Создать pull request",
   "createdByMe": "Созданные мной",
-  "createdLabel": "Создано: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Текущие участники",
   "customSystemPrompt": "Пользовательский системный промпт для этого агента...",
   "daysAgo": "{count, plural, one{{count} день назад} few{{count} дня назад} many{{count} дней назад} other{{count} дня назад}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Не удалось",
-  "failedToDispatch": "Не удалось отправить: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Не удалось загрузить",
   "failedToLoadAgents": "Не удалось загрузить агентов: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Нейтральный",
   "newCommitsPushed": "Появились новые коммиты — нажмите, чтобы обновить diff",
-  "newFact": "Новый факт",
-  "newPolicy": "Новая политика",
   "newsfeed": "Лента новостей",
   "newsfeedLabel": "Лента новостей",
   "newsfeedSettingsDescription": "Управляйте подписками и настройками чтения.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Запросить изменения",
   "requested": "Запрошено",
   "requestedChanges": "Запрошены изменения",
-  "requiredRoleLabel": "Обязательная роль: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Обязательная роль (необязательно)",
   "requirements": "Требования",
   "reset": "Сбросить",
@@ -2782,15 +2739,6 @@
   "send": "Отправить",
   "sendFirstMessage": "Отправьте первое сообщение",
   "sendMessage": "Отправить сообщение",
-  "sentFindingsToAgent": "Агенту отправлено {count} находок.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Укажите владельца GitHub и имя репозитория для {name}. Нужно, чтобы разрешать ссылки на PR и issue вроде #123 в markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Язык",
   "settingsLanguageDescription": "Выберите язык приложения.",
   "showNativeNotifications": "Показывать системные уведомления для событий.",
-  "showSuperseded": "Показывать заменённые",
   "signedIn": "Вы вошли.",
   "signedInAs": "Вы вошли как {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Факты источника:",
   "splitDiff": "Разделённый (бок о бок) diff",
   "startLabel": "Запустить",
   "startOnAppLaunch": "Запускать при старте приложения",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Тикет",
   "titleLabel": "Название",
   "todayLabel": "Сегодня",
-  "toggleTheme": "Переключить тему",
   "topic": "Тема",
   "topicHint": "напр. Tech Stack, Design System",
   "totalRuns": "Всего запусков",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Начато",
   "pipelineStepFinished": "Завершено",
   "pipelineStepDurationLabel": "Длительность",
-  "pipelineStepViewConversation": "Открыть диалог",
   "pipelineStepError": "Ошибка",
   "pipelineStepInput": "Вход",
   "pipelineStepOutput": "Выход",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Перетащите узел из библиотеки, чтобы начать.",
   "pipelineWhenThisHappens": "Когда это происходит",
   "pipelineDoThis": "Сделать это",
-  "pipelineAddStep": "Добавить шаг",
   "pipelineTidyUp": "Упорядочить схему",
   "pipelineEditorHint": "Перетащите шаги, чтобы расставить · перетащите маркер, чтобы соединить",
   "pipelineRemoveConnection": "Удалить соединение",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "выкл.",
   "pipelineInputTypeRepo": "Репозиторий",
   "pipelineRunNoRepos": "В этом рабочем пространстве пока нет репозиториев.",
-  "ticketingApiKey": "API-ключ тикетов",
   "ticketingProvider": "Провайдер тикетов",
   "connectGitHubAndTicketing": "Подключите хост кода, чтобы Control Center мог читать ваши pull requests, issues и ревью. При необходимости подключите провайдера тикетов. Учётные данные хранятся на вашем сервере, а не на этой машине.",
   "triggerEventTicketAssigned": "Тикет назначен",
@@ -3830,7 +3772,6 @@
   "assignTo": "Назначить…",
   "sectionMembers": "Участники",
   "sectionAgents": "Агенты",
-  "sidebarGroupWorkspace": "Рабочее пространство",
   "notificationsTitle": "Уведомления",
   "notificationsTooltip": "Уведомления",
   "notificationsEmpty": "Вы всё просмотрели",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Ошибка",
   "goalRunStatusCancelled": "Отменена",
   "goalRunStatusBudgetExhausted": "Бюджет исчерпан",
-  "goalRunProgress": "Запуск {run} из {max} · {cost} из {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Запуск {run} · {cost} из {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Срок {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Приостановить цель",
   "goalRunResume": "Возобновить цель",
   "goalRunResumeRaise": "Возобновить · поднять лимит до {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Боковая панель",
   "ideNewTab": "Открыть редактор",
   "ideNewTabMenu": "Новая вкладка",
-  "ideReviewCode": "Проверить код",
   "ideReviewCodeInRepo": "Проверить код ({repo})",
   "ideRevertConfirmTitle": "Откатить изменения",
   "ideRevertUntracked": "Неотслеживаемые файлы нельзя откатить",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Удалить папку и пространства",
   "keepSpacesInFolder": "В противном случае пространства останутся вне папок.",
   "noSpaceFoldersYet": "Папок пока нет",
+  "spaceFolderPin": "Закрепить папку",
+  "spaceFolderUnpin": "Открепить папку",
+  "spaceFolderCustomize": "Настроить…",
+  "spaceFolderCustomizeTitle": "Настройка папки",
+  "spaceFolderIconKindIcon": "Значок",
+  "spaceFolderIconKindEmoji": "Эмодзи",
+  "spaceFolderIconKindMonogram": "Монограмма",
+  "spaceFolderEmojiHint": "Введите или вставьте эмодзи",
+  "spaceFolderMonogramHint": "От одной до трёх букв",
+  "spaceFolderRemoveIcon": "Убрать значок",
+  "spaceFolderNoIconsMatch": "Значки не найдены",
+  "spaceFolderColor": "Цвет",
+  "spaceFolderColorNeutral": "По умолчанию",
+  "spaceFolderColorRed": "Красный",
+  "spaceFolderColorOrange": "Оранжевый",
+  "spaceFolderColorAmber": "Янтарный",
+  "spaceFolderColorGreen": "Зелёный",
+  "spaceFolderColorTeal": "Сине-зелёный",
+  "spaceFolderColorBlue": "Синий",
+  "spaceFolderColorPurple": "Фиолетовый",
+  "spaceFolderColorPink": "Розовый",
+  "spaceFolderPinnedTooltip": "Закреплено",
+  "spaceFolderSharedTooltip": "Общий доступ",
+  "spaceFolderShareTitle": "Открыть доступ к «{name}»",
+  "spaceFolderShareSubtitle": "Папка видна только вам, пока вы не откроете к ней доступ. Люди, которым вы его откроете, смогут открывать пространства внутри, насколько позволяет их доступ к репозиториям.",
+  "spaceFolderShareWorkspaceDesc": "Все в этом рабочем пространстве видят эту папку",
+  "spaceFolderShareAddPerson": "Добавить участника",
+  "spaceFolderShareRole": "Роль",
+  "sidebarMoveUp": "Переместить вверх",
+  "sidebarMoveDown": "Переместить вниз",
+  "spaceSortTooltip": "Сортировка пространств",
+  "spaceSortSection": "Сортировать по",
+  "spaceSortLastUserMessage": "Последнее сообщение пользователя",
+  "spaceSortCreatedAt": "Дата создания",
+  "spaceSortManual": "Вручную",
+  "spaceFolderDenied": "Вы не можете изменить эту папку.",
+  "spaceFolderLocked": "Вынести пространство из папки может только тот, кто может редактировать эту папку или открывать доступ к пространству.",
+  "spaceFolderNeedsShare": "Перемещение этого пространства изменит, кто может его читать. Это может сделать только тот, кто может открывать к нему доступ.",
+  "spaceFolderActionFailed": "Не удалось обновить папку.",
   "ideSourceControl": "Контроль версий",
   "stagedChanges": "Индексированные изменения",
   "changes": "Изменения",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Никогда не подключалось",
   "deviceAwaitingApproval": "Ждёт одобрения",
   "profileSectionLabel": "Профиль",
-  "profileSectionDescription": "Как вас видит команда и авторство git-коммитов в этом пространстве. Пустые поля наследуют имя и почту аккаунта.",
   "displayNameLabel": "Отображаемое имя",
   "emailLabel": "Email",
   "gitAuthorNameLabel": "Имя автора Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Не удалось создать коммит",
   "moreCommitActions": "Другие действия коммита",
   "sourceControl": "Контроль версий",
-  "fixFindingTitle": "Исправление: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Открыть в редакторе",
   "regexTesterTitle": "Проверить регулярное выражение",
   "regexTesterHint": "Введите пример",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Не удалось выполнить push",
   "reviewFindings": "Замечания",
   "treeLabel": "Дерево",
-  "toggleFileTree": "Показать или скрыть дерево файлов",
   "diffViewSettings": "Параметры представления diff",
   "splitViewLabel": "Раздельный",
   "unifiedViewLabel": "Объединённый",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, с правом connections:write.",
   "chatStepInstallHint": "Install app → скопируйте OAuth-токен пользователя бота.",
-  "aboutTitle": "О программе",
   "aboutAppVersion": "Версия приложения",
   "aboutServerVersion": "Подключённый сервер",
   "aboutRpcCatalog": "Каталог RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Не удалось связаться с этим сервером для единого входа",
   "ssoOpensBrowser": "Откроется браузер, чтобы завершить вход",
   "ssoWaitingForBrowser": "Ожидание завершения входа в браузере…",
   "ssoBrowserOpenFailed": "Не удалось открыть браузер для единого входа",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Исправить {count} замечаний",
+  "reviewArtifactFixAll": "Отправить {count} замечаний агенту",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Исправить выбранные: {count}",
+  "reviewArtifactFixSelected": "Отправить выбранные агенту: {count}",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Выберите агентов",
-  "agentCountPlural": "{count, plural, one{{count} агент} few{{count} агента} many{{count} агентов} other{{count} агента}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Новый разговор",
   "untitledConversation": "Разговор без названия",
   "conversationTitleOptionalHint": "Необязательно — оставьте пустым, и модель заголовков назовёт его автоматически",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Войти через {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Имя группы у провайдера",
   "ssoRoleMapAdd": "Добавить сопоставление",
   "ssoRoleMapEmpty": "Нет сопоставлений — всем назначается роль по умолчанию.",
-  "ssoAdvancedSummary": "Расхождение часов, вход по инициативе IdP, политика подписи",
   "ssoClockSkewShortLabel": "Расхождение часов",
   "ssoClockSkewDescription": "Допустимое расхождение меток времени утверждений в секундах. Для большинства провайдеров подходит 90.",
   "ssoScimGenerate": "Создать токен",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Переименовать пространство",
   "renameConversation": "Переименовать беседу",
   "spaceActions": "Действия с пространством",
-  "conversationActions": "Действия с беседой",
   "editSpaceRepos": "Изменить репозитории",
   "editSpaceReposTitle": "Репозитории пространства",
   "editSpaceReposWarning": "Добавление репозитория извлекает его в это пространство; удаление стирает его папку.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Отправлять буфер обмена этого устройства в любую среду без запроса.",
   "rigClipboardAlwaysCopyTitle": "Всегда разрешать копирование из сред",
   "rigClipboardAlwaysCopyDescription": "Помещать содержимое буфера обмена из любой среды на это устройство без запроса.",
-  "imageDiffBefore": "До",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "После",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Рядом",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Имя части",
   "stackPartNameHint": "напр. миграция",
   "stackPublish": "Опубликовать стек",
-  "stackCurrentPart": "Текущая",
   "stackSwitchDirty": "Зафиксируйте или отмените изменения перед переключением частей",
   "stackCutFailed": "Не удалось начать следующую часть",
   "stackPublishFailed": "Не удалось опубликовать стек",
   "stackPublished": "Стек опубликован как черновики",
-  "stackOpenPullRequest": "Открыть pull request",
   "stackSection": "Стек",
   "mergeConflictsButton": "Конфликты",
   "mergeConflictsFileCount": "{count, plural, =1{1 файл конфликтует с {base}} few{{count} файла конфликтуют с {base}} many{{count} файлов конфликтуют с {base}} other{{count} файла конфликтуют с {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} повторов",
   "skillEvalCoverageComplete": "Все запланированные испытания проведены",
   "skillEvalCurrentHash": "Хеш текущего пакета: {hash}",
-  "skillEvalDisableUpdates": "Отключить оценки обновлений",
-  "skillEvalEnableUpdates": "Включить оценки обновлений",
   "skillEvalExport": "Скопировать JSON со скрытыми данными",
   "skillEvalFailed": "Ошибка",
   "skillEvalForced": "Принудительная загрузка или отсутствие",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Осталось {minutes} мин",
   "demoUnavailableEnvironments": "Окружения запускают настоящие процессы на хосте, поэтому в демо их нет.",
   "environmentChecksFailing": "Некоторые проверки на сервере не проходят",
-  "environmentCliEndpoints": "Конечные точки: {names}",
-  "environmentCliServices": "Сервисы: {names}",
   "environmentCopied": "Скопировано",
   "environmentCopyCommand": "Копировать команду",
   "environmentCopyUrl": "Копировать URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Открыть Control Center",
   "trayMenuSettings": "Настройки…",
   "trayMenuQuit": "Завершить Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Откройте Control Center, чтобы выбрать рабочее пространство.",
   "trayPanelOpenApp": "Открыть Control Center",
   "trayPanelSettings": "Настройки приложения для компьютера",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Новый лимит в долларах",
   "raiseCapMustExceed": "Введите сумму больше {cap}.",
   "raiseCapConfirm": "Повысить лимит",
-  "goalsBackToList": "Все цели",
   "goalPursuedBy": "Над ней работает {agent}",
   "goalOpenConversation": "Открыть разговор",
   "goalStarted": "Начата {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Ожидающие пробуждения",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Этой цели нет или она находится в пространстве, которое вы не можете открыть.",
-  "goalsTitle": "Цели",
-  "goalsSubtitle": "Работа, над которой агент продолжает трудиться, пока не выполнены критерии готовности.",
-  "goalsEmpty": "Целей пока нет",
-  "goalsEmptyHint": "Начните с /goal в разговоре.",
-  "goalsGroupReview": "Ждут ревью",
-  "goalsGroupOpen": "Открытые",
-  "goalsGroupEnded": "Завершённые",
   "scheduleStatusActive": "Активно",
   "scheduleStatusPaused": "На паузе",
   "scheduleStatusEnded": "Завершено",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, one{Осталось {runs} запуск} few{Осталось {runs} запуска} many{Осталось {runs} запусков} other{Осталось {runs} запуска}} в цепочке, которая заканчивается {time}",
   "scheduleFactCreated": "Создано",
   "scheduleSectionHistory": "Последние пробуждения и запуски",
-  "scheduleNoRuns": "Запусков пока нет.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Ждёт запуска",
   "scheduleRunRunning": "Выполняется",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "В {zone}, в часовом поясе выше.",
   "dispatchDigestHourRange": "От 0 до 23",
   "goalRecordCrumb": "Цель",
-  "improvementRecordCrumb": "Предложение",
   "goalNodeNeedsAgent": "Выберите агента, который ведёт цель.",
   "goalNodeNeedsObjective": "Опишите задачу.",
   "goalNodeContractInvalid": "В условиях есть поле вне лимита; оно не сохранится, пока не будет исправлено.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Закреплённые",
-  "documentsKindText": "Текст",
-  "documentsKindCanvas": "Холст",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Поделиться",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Поделиться…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Читатель",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Предлагаемое изменение",
   "reviewFilters": "Фильтры",
   "reviewClearFilters": "Очистить",
-  "reviewFindingReply": "Ответить"
+  "reviewFindingReply": "Ответить",
+  "settingsUserGeneral": "Общие",
+  "settingsUserGeneralDescription": "Лента новостей и место, где открываются ссылки из-за пределов Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Функции, которые можно попробовать до их завершения. Для каждой указано, что происходит с вашей работой, пока она выключена.",
+  "settingsLabsEmptyTitle": "Сейчас попробовать нечего",
+  "settingsLabsEmptyDescription": "Здесь появляются функции, которые еще тестируются, с собственным переключателем. Все, что есть в этой версии, уже включено для всех.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Обслуживание",
+  "settingsMaintenanceDescription": "Диагностика и конфиденциальность, резервные копии и сборка, которую запускает этот сервер.",
+  "settingsChangedCount": "Изменено: {count}",
+  "settingsRestoreDeviceDefaults": "Восстановить настройки устройства по умолчанию",
+  "settingsRestoreDeviceDefaultsTitle": "Восстановить настройки устройства по умолчанию?",
+  "settingsRestoreDeviceDefaultsConfirm": "Восстановить",
+  "settingsRestoreDeviceDefaultsNothing": "Все настройки здесь уже имеют значения по умолчанию.",
+  "settingsDiagnosticsRestoreMessage": "Песочница снова включится с автоматически выбранным бэкендом, компьютер не будет засыпать, пока работают агенты, а журналирование выключится. Отправка отчетов о сбоях и передача diff сохранят ваши настройки. Изменится только это устройство.",
+  "desktopRestoreDefaultsMessage": "Значок в трее снова появится, закрытие окна будет оставлять приложение запущенным, а запуск при входе в систему откроет окно. Запуск приложения при входе в систему не меняется. Изменится только это устройство.",
+  "settingsDesktopAppOnly": "Доступно в настольном приложении.",
+  "settingsAudioOutputNeedsLibmpv": "Установите libmpv на этот компьютер и перезапустите приложение, чтобы выбрать, куда выводить звук.",
+  "settingsUpdatesComeWithSite": "Браузер работает с той версией, которую отдает сайт, поэтому обновления приходят вместе с обновлением сайта.",
+  "newsfeedContentBlockingDesktopOnly": "Блокировка контента работает во встроенном читателе настольного приложения.",
+  "newsfeedFilterListsNeedBlocking": "Включите блокировку рекламы и трекеров, чтобы использовать списки фильтров.",
+  "newsfeedTrustedSitesNeedBlocking": "Включите блокировку рекламы и трекеров, чтобы выбрать доверенные сайты.",
+  "notificationsOffSoundReason": "Включите уведомления, чтобы выбрать звук.",
+  "notificationsOffScheduleReason": "Включите уведомления, чтобы настроить время их получения.",
+  "notificationsOffEventsReason": "Включите уведомления, чтобы выбрать события, о которых вас уведомлять.",
+  "notificationsMutedReposOfTotal": "{muted} из {total} без уведомлений",
+  "notificationsQuietHoursWindow": "Часы",
+  "notificationsQuietHoursWindowHint": "Начало и конец в 24-часовом формате.",
+  "settingsMembersInviteAdminOnly": "Пригласить участников может только администратор рабочего пространства.",
+  "accountPoolNeedsSecondAccount": "Добавьте второй аккаунт, чтобы настроить ротацию.",
+  "settingsCountOfTotalOn": "{count} из {total} включено",
+  "settingsSandboxBackendNeedsSandboxing": "Включите песочницу, чтобы выбрать бэкенд.",
+  "settingsPreviewSampleHeading": "Pull request готов к проверке",
+  "settingsPreviewSampleBody": "Два агента завершили свои изменения, и все проверки прошли.",
+  "settingsPreviewSampleCaption": "Ожидание одного рецензента",
+  "settingsSearchHint": "Поиск по настройкам",
+  "settingsSearchNoResults": "Нет настроек, соответствующих «{query}».",
+  "settingsSearchClear": "Очистить поиск"
 }

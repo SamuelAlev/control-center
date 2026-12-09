@@ -988,7 +988,14 @@ extension _DispatchSessionHarness on DispatchSession {
         history: history,
         userMessage: promptForRun,
         userImages: <HarnessImageBlock>[
-          ...await _loadPromptImages(),
+          ...await _loadPromptImages(
+            supportsImageInput: _imageInputFor(
+              factory,
+              providerId: providerId,
+              model: parsed.model,
+              credential: credential,
+            ),
+          ),
           ...resolvedDocs.images,
         ],
         tools: tools,
@@ -1474,16 +1481,29 @@ extension _DispatchSessionHarness on DispatchSession {
     }
     final textBlocks = <String>[];
     final images = <HarnessImageBlock>[];
-    for (final doc in docs) {
-      final blobRef = doc.previewBlobRef;
-      HarnessImageBlock? image;
-      if (supportsImageInput &&
-          doc.kind == DocumentKind.canvas &&
-          doc.hasFreshPreview &&
-          blobRef != null &&
-          blobRef.isNotEmpty) {
-        image = await _loadImageBlock(blobRef);
-      }
+    final pool = Pool(_blobConcurrency);
+    final List<HarnessImageBlock?> previews;
+    try {
+      previews = await Future.wait([
+        for (final doc in docs)
+          pool.withResource(() async {
+            final blobRef = doc.previewBlobRef;
+            if (supportsImageInput &&
+                doc.kind == DocumentKind.canvas &&
+                doc.hasFreshPreview &&
+                blobRef != null &&
+                blobRef.isNotEmpty) {
+              return _loadImageBlock(blobRef);
+            }
+            return null;
+          }),
+      ]);
+    } finally {
+      await pool.close();
+    }
+    for (var i = 0; i < docs.length; i++) {
+      final doc = docs[i];
+      final image = previews[i];
       if (image != null) {
         images.add(image);
         textBlocks.add(doc.toCanvasImageNote());
@@ -1498,18 +1518,32 @@ extension _DispatchSessionHarness on DispatchSession {
     );
   }
 
-  Future<List<HarnessImageBlock>> _loadPromptImages() async {
+  /// The images attached to the prompt, or none for a model that takes no
+  /// image input ([_imageInputFor]): a text-only model on an OpenAI-compatible
+  /// endpoint can refuse the whole request over one image part.
+  Future<List<HarnessImageBlock>> _loadPromptImages({
+    required bool supportsImageInput,
+  }) async {
     if (promptImageRefs.isEmpty) {
       return const [];
     }
-    final blocks = <HarnessImageBlock>[];
-    for (final ref in promptImageRefs) {
-      final block = await _loadImageBlock(ref);
-      if (block != null) {
-        blocks.add(block);
-      }
+    if (!supportsImageInput) {
+      CcInfraLog.info(
+        'Model reports no image input; not sending '
+        '${promptImageRefs.length} prompt image(s).',
+      );
+      return const [];
     }
-    return blocks;
+    final pool = Pool(_blobConcurrency);
+    try {
+      final blocks = await Future.wait([
+        for (final ref in promptImageRefs)
+          pool.withResource(() => _loadImageBlock(ref)),
+      ]);
+      return [...blocks.nonNulls];
+    } finally {
+      await pool.close();
+    }
   }
 
   Future<List<ToolImageRef>> _toolImageRefs(
@@ -1531,8 +1565,7 @@ extension _DispatchSessionHarness on DispatchSession {
     if (store == null || ws == null || ws.isEmpty || images.isEmpty) {
       return const [];
     }
-    final refs = <ToolImageRef>[];
-    for (final image in images) {
+    Future<ToolImageRef?> storeOne(HarnessImageBlock image) async {
       try {
         final stored = await store.putBase64(
           ws,
@@ -1540,19 +1573,31 @@ extension _DispatchSessionHarness on DispatchSession {
           mediaType: image.mediaType,
           creatorId: agentId,
         );
-        if (stored != null) {
-          refs.add(
-            ToolImageRef(
-              ref: stored.ref,
-              mediaType: stored.mediaType,
-              bytes: stored.bytes,
-            ),
-          );
+        if (stored == null) {
+          return null;
         }
+        return ToolImageRef(
+          ref: stored.ref,
+          mediaType: stored.mediaType,
+          bytes: stored.bytes,
+        );
       } on Object catch (e) {
         CcInfraLog.warning('Failed to store tool-result image: $e');
+        return null;
       }
     }
-    return refs;
+
+    final pool = Pool(_blobConcurrency);
+    try {
+      final refs = await Future.wait([
+        for (final image in images) pool.withResource(() => storeOne(image)),
+      ]);
+      return [...refs.nonNulls];
+    } finally {
+      await pool.close();
+    }
   }
+
+  /// How many blobs a run loads or stores at once.
+  static const int _blobConcurrency = 6;
 }

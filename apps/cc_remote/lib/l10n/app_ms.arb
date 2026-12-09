@@ -190,13 +190,6 @@
   "agent": "Ejen",
   "attachFile": "Lampirkan fail",
   "messageHint": "Mesej",
-  "removeAttachment": "Buang {name}",
-  "@removeAttachment": {
-    "description": "Semantic label of the remove button on a pending attachment chip.",
-    "placeholders": {
-      "name": { "type": "String" }
-    }
-  },
 
   "articlesLoadFailed": "Tidak dapat memuatkan artikel",
   "noArticles": "Tiada artikel",

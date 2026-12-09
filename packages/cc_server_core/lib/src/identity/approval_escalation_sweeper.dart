@@ -77,7 +77,10 @@ class ApprovalEscalationSweeper {
   Future<ApprovalRoutingPolicy> policyFor(String workspaceId) async {
     try {
       return await _policies.get(workspaceId) ?? ApprovalRoutingPolicy.defaults;
-    } catch (_) {
+    } catch (e) {
+      _onError?.call(
+        'approval routing policy read failed for $workspaceId: $e',
+      );
       return ApprovalRoutingPolicy.defaults;
     }
   }

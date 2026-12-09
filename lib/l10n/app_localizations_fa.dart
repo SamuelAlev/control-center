@@ -1252,9 +1252,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'یک فضای کاری انتخاب کنید تا تقویمش را ببینید';
 
   @override
-  String get calendarConnectError => 'اتصال Google Calendar ممکن نشد';
-
-  @override
   String get notificationMeetingStartsSoon => 'جلسه به‌زودی شروع می‌شود';
 
   @override
@@ -1651,9 +1648,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get kbMove => 'جابه‌جایی';
 
   @override
-  String get kbTabs => 'زبانه‌ها';
-
-  @override
   String get kbSearch => 'جستجو';
 
   @override
@@ -1936,9 +1930,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'پاک کردن فیلتر';
 
   @override
   String activityFilterIp(String ip) {
@@ -2643,9 +2634,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addingEllipsis => 'در حال افزودن…';
 
   @override
-  String get advancedLabel => 'پیشرفته';
-
-  @override
   String get agent => 'عامل';
 
   @override
@@ -2830,18 +2818,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get authenticationToken => 'توکن احراز هویت';
 
   @override
-  String authoredByLabel(String role) {
-    return 'توسط: ⁨$role⁩';
-  }
-
-  @override
   String get autoRecommended => 'خودکار (پیشنهادی)';
 
   @override
   String get available => 'در دسترس';
-
-  @override
-  String get awaitingYourReview => 'در انتظار بازبینی شما';
 
   @override
   String get back => 'بازگشت';
@@ -3105,11 +3085,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get createdByMe => 'ایجادشده توسط من';
-
-  @override
-  String createdLabel(String date) {
-    return 'ایجادشده: $date';
-  }
 
   @override
   String get currentParticipants => 'مشارکت‌کنندگان فعلی';
@@ -3419,11 +3394,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get failed => 'ناموفق';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'اعزام ناموفق: ⁨$error⁩';
-  }
 
   @override
   String get failedToLoad => 'بارگذاری ناموفق بود';
@@ -3947,12 +3917,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'کامیت‌های جدید پوش شد — برای بارگذاری دوبارهٔ دیف کلیک کنید';
-
-  @override
-  String get newFact => 'واقعیت جدید';
-
-  @override
-  String get newPolicy => 'سیاست جدید';
 
   @override
   String get newsfeed => 'خوراک خبری';
@@ -4588,11 +4552,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get requestedChanges => 'تغییرات درخواست‌شده';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'نقش لازم: ⁨$role⁩';
-  }
-
-  @override
   String get requiredRoleOptional => 'نقش لازم (اختیاری)';
 
   @override
@@ -4797,11 +4756,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sendMessage => 'ارسال پیام';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '$count یافته به عامل فرستاده شد.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'مالک GitHub و نام مخزن را برای ⁨$name⁩ تنظیم کنید. برای حل ارجاع‌های PR و ایشو مثل ⁨#123⁩ در محتوای Markdown استفاده می‌شود.';
   }
@@ -4821,9 +4775,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'اعلان‌های سیستم را برای رویدادها نشان بده.';
-
-  @override
-  String get showSuperseded => 'نمایش منسوخ‌شده‌ها';
 
   @override
   String get signedIn => 'وارد شده‌اید.';
@@ -5074,9 +5025,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'واقعیت‌های منبع:';
-
-  @override
   String get splitDiff => 'دیف شکافته (کنار هم)';
 
   @override
@@ -5171,9 +5119,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get todayLabel => 'امروز';
-
-  @override
-  String get toggleTheme => 'تغییر تم';
 
   @override
   String get topic => 'موضوع';
@@ -5837,9 +5782,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get pipelineStepDurationLabel => 'مدت';
 
   @override
-  String get pipelineStepViewConversation => 'نمایش گفتگو';
-
-  @override
   String get pipelineStepError => 'خطا';
 
   @override
@@ -6132,9 +6074,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'این کار را بکن';
-
-  @override
-  String get pipelineAddStep => 'افزودن گام';
 
   @override
   String get pipelineTidyUp => 'مرتب‌سازی چیدمان';
@@ -6483,9 +6422,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get pipelineRunNoRepos => 'هنوز مخزنی در این فضای کاری نیست.';
 
   @override
-  String get ticketingApiKey => 'کلید API تیکتینگ';
-
-  @override
   String get ticketingProvider => 'ارائه‌دهندهٔ تیکتینگ';
 
   @override
@@ -6772,9 +6708,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get sectionAgents => 'عامل‌ها';
-
-  @override
-  String get sidebarGroupWorkspace => 'فضای کاری';
 
   @override
   String get notificationsTitle => 'اعلان‌ها';
@@ -7417,12 +7350,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get preview => 'پیش‌نمایش';
-
-  @override
-  String get imageDiffBefore => 'قبل';
-
-  @override
-  String get imageDiffAfter => 'بعد';
 
   @override
   String get imageDiffModeTwoUp => 'دو ستونه';
@@ -8431,21 +8358,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'بودجه تمام شد';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'اجرای $run از $max · $cost از $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'اجرای $run · $cost از $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'موعد $deadline';
-  }
-
-  @override
   String get goalRunPause => 'مکث هدف';
 
   @override
@@ -8633,9 +8545,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'زبانهٔ جدید';
-
-  @override
-  String get ideReviewCode => 'بازبینی کد';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9036,6 +8945,129 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'هنوز پوشه‌ای وجود ندارد';
+
+  @override
+  String get spaceFolderPin => 'سنجاق کردن پوشه';
+
+  @override
+  String get spaceFolderUnpin => 'برداشتن سنجاق پوشه';
+
+  @override
+  String get spaceFolderCustomize => 'سفارشی‌سازی…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'سفارشی‌سازی پوشه';
+
+  @override
+  String get spaceFolderIconKindIcon => 'نماد';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'ایموجی';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'مونوگرام';
+
+  @override
+  String get spaceFolderEmojiHint => 'تایپ یا چسباندن یک ایموجی';
+
+  @override
+  String get spaceFolderMonogramHint => 'یک تا سه حرف';
+
+  @override
+  String get spaceFolderRemoveIcon => 'حذف نماد';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'نمادی پیدا نشد';
+
+  @override
+  String get spaceFolderColor => 'رنگ';
+
+  @override
+  String get spaceFolderColorNeutral => 'پیش‌فرض';
+
+  @override
+  String get spaceFolderColorRed => 'قرمز';
+
+  @override
+  String get spaceFolderColorOrange => 'نارنجی';
+
+  @override
+  String get spaceFolderColorAmber => 'کهربایی';
+
+  @override
+  String get spaceFolderColorGreen => 'سبز';
+
+  @override
+  String get spaceFolderColorTeal => 'سبز‌آبی';
+
+  @override
+  String get spaceFolderColorBlue => 'آبی';
+
+  @override
+  String get spaceFolderColorPurple => 'بنفش';
+
+  @override
+  String get spaceFolderColorPink => 'صورتی';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'سنجاق‌شده';
+
+  @override
+  String get spaceFolderSharedTooltip => 'به‌اشتراک‌گذاشته‌شده';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'اشتراک‌گذاری «$name»';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'تا وقتی به اشتراک نگذاشته‌اید خصوصی است. افرادی که با آنها به اشتراک می‌گذارید می‌توانند فضاهای داخل آن را، تا جایی که دسترسی‌شان به مخزن‌ها اجازه می‌دهد، باز کنند.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'همه در این فضای کاری این پوشه را می‌بینند';
+
+  @override
+  String get spaceFolderShareAddPerson => 'افزودن فرد';
+
+  @override
+  String get spaceFolderShareRole => 'نقش';
+
+  @override
+  String get sidebarMoveUp => 'انتقال به بالا';
+
+  @override
+  String get sidebarMoveDown => 'انتقال به پایین';
+
+  @override
+  String get spaceSortTooltip => 'مرتب‌سازی فضاها';
+
+  @override
+  String get spaceSortSection => 'مرتب‌سازی بر اساس';
+
+  @override
+  String get spaceSortLastUserMessage => 'آخرین پیام کاربر';
+
+  @override
+  String get spaceSortCreatedAt => 'تاریخ ایجاد';
+
+  @override
+  String get spaceSortManual => 'دستی';
+
+  @override
+  String get spaceFolderDenied => 'شما نمی‌توانید این پوشه را تغییر دهید.';
+
+  @override
+  String get spaceFolderLocked =>
+      'فقط کسی که می‌تواند این پوشه را ویرایش کند یا فضا را به اشتراک بگذارد، می‌تواند آن را از پوشه خارج کند.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'انتقال این فضا تغییر می‌دهد که چه کسی می‌تواند آن را بخواند. فقط کسی که می‌تواند فضا را به اشتراک بگذارد، می‌تواند این کار را انجام دهد.';
+
+  @override
+  String get spaceFolderActionFailed => 'به‌روزرسانی پوشه انجام نشد.';
 
   @override
   String get ideSourceControl => 'کنترل منبع';
@@ -9580,10 +9612,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'نمایه';
-
-  @override
-  String get profileSectionDescription =>
-      'چگونه در این فضا برای تیم و نویسندگی commit گیت دیده می‌شوید. فیلدهای خالی نام و ایمیل حساب را به ارث می‌برند.';
 
   @override
   String get displayNameLabel => 'نام نمایشی';
@@ -10641,11 +10669,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sourceControl => 'کنترل منبع';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'رفع: ⁨$location⁩';
-  }
-
-  @override
   String get openInEditor => 'باز کردن در ویرایشگر';
 
   @override
@@ -10696,9 +10719,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get treeLabel => 'درخت';
-
-  @override
-  String get toggleFileTree => 'نمایش یا پنهان کردن درخت فایل';
 
   @override
   String get diffViewSettings => 'تنظیمات نمای دیف';
@@ -12180,9 +12200,6 @@ class AppLocalizationsFa extends AppLocalizations {
       '⁨Install app⁩ ← توکن OAuth کاربر ربات را کپی کنید.';
 
   @override
-  String get aboutTitle => 'درباره';
-
-  @override
   String get aboutAppVersion => 'نسخهٔ برنامه';
 
   @override
@@ -12583,9 +12600,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'دسترسی به آن سرور برای ورود یکپارچه ممکن نشد';
-
-  @override
   String get ssoOpensBrowser => 'مرورگر را برای اتمام ورود باز می‌کند';
 
   @override
@@ -12702,12 +12716,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'رفع $count یافته';
+    return 'ارسال $count یافته به عامل';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'رفع $count انتخاب‌شده';
+    return 'ارسال $count انتخاب‌شده به عامل';
   }
 
   @override
@@ -12734,17 +12748,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get selectAgents => 'انتخاب عامل‌ها';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count عامل',
-      one: '1 عامل',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'گفتگوی جدید';
@@ -12801,11 +12804,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'آخرین پاسخ $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'ورود با ⁨$provider⁩';
   }
 
   @override
@@ -13114,10 +13112,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'بدون نگاشت — همه نقش پیش‌فرض می‌گیرند.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'انحراف ساعت، ورود آغازشده از IdP، سیاست امضا';
 
   @override
   String get ssoClockSkewShortLabel => 'انحراف ساعت';
@@ -13900,9 +13894,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get spaceActions => 'کنش‌های فضا';
-
-  @override
-  String get conversationActions => 'کنش‌های گفتگو';
 
   @override
   String get editSpaceRepos => 'ویرایش مخزن‌ها';
@@ -14851,9 +14842,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get stackPublish => 'انتشار پشته';
 
   @override
-  String get stackCurrentPart => 'فعلی';
-
-  @override
   String get stackSwitchDirty =>
       'پیش از جابه‌جایی بخش‌ها تغییرات را ثبت یا کنار بگذارید';
 
@@ -14865,9 +14853,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get stackPublished => 'پشته به‌صورت پیش‌نویس منتشر شد';
-
-  @override
-  String get stackOpenPullRequest => 'باز کردن پول‌ریکوئست';
 
   @override
   String get stackSection => 'پشته';
@@ -15306,12 +15291,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'غیرفعال‌کردن ارزیابی به‌روزرسانی‌ها';
-
-  @override
-  String get skillEvalEnableUpdates => 'فعال‌کردن ارزیابی به‌روزرسانی‌ها';
-
-  @override
   String get skillEvalExport => 'کپی JSON با اطلاعات پوشانده‌شده';
 
   @override
@@ -15738,16 +15717,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get environmentChecksFailing => 'برخی بررسی‌ها روی سرور ناموفق هستند';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'نقاط پایانی: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'سرویس‌ها: $names';
-  }
 
   @override
   String get environmentCopied => 'کپی شد';
@@ -16664,9 +16633,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'خروج از Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20607,9 +20573,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get raiseCapConfirm => 'افزایش سقف';
 
   @override
-  String get goalsBackToList => 'همه اهداف';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'پیگیری‌شده توسط $agent';
   }
@@ -20759,28 +20722,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get goalNotFound =>
       'این هدف وجود ندارد، یا در فضایی است که شما نمی‌توانید بازش کنید.';
-
-  @override
-  String get goalsTitle => 'اهداف';
-
-  @override
-  String get goalsSubtitle =>
-      'کاری که عامل تا برآورده شدن معنای انجام‌شدن ادامه می‌دهد.';
-
-  @override
-  String get goalsEmpty => 'هنوز هدفی نیست';
-
-  @override
-  String get goalsEmptyHint => 'در یک گفتگو با /goal یکی شروع کنید.';
-
-  @override
-  String get goalsGroupReview => 'در انتظار بازبینی';
-
-  @override
-  String get goalsGroupOpen => 'باز';
-
-  @override
-  String get goalsGroupEnded => 'پایان‌یافته';
 
   @override
   String get scheduleStatusActive => 'فعال';
@@ -21163,9 +21104,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get scheduleSectionHistory => 'بیدارباش‌ها و اجراهای اخیر';
 
   @override
-  String get scheduleNoRuns => 'هنوز اجرایی نیست.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21455,9 +21393,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'هدف';
-
-  @override
-  String get improvementRecordCrumb => 'پیشنهاد';
 
   @override
   String get goalNodeNeedsAgent =>
@@ -21994,15 +21929,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentsPinned => 'سنجاق‌شده';
 
   @override
-  String get documentsKindText => 'متن';
-
-  @override
-  String get documentsKindCanvas => 'بوم';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22032,9 +21958,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22050,7 +21973,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get documentShare => 'اشتراک‌گذاری';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'اشتراک‌گذاری…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22531,9 +22454,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22734,4 +22654,151 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'پاسخ';
+
+  @override
+  String get settingsUserGeneral => 'عمومی';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'فید خبری شما و جایی که پیوندهای بیرون از Control Center باز می‌شوند.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'قابلیت‌هایی که پیش از تکمیل شدن می‌توانید امتحان کنید. هر کدام نشان می‌دهد وقتی خاموش است، کارتان چه می‌شود.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'فعلاً چیزی برای امتحان نیست';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'قابلیتی که هنوز در حال آزمایش است، اینجا با کلید مخصوص خودش نشان داده می‌شود. هر چیزی که در این نسخه است از قبل برای همه روشن است.';
+
+  @override
+  String get settingsLabsStageAlpha => 'آلفا';
+
+  @override
+  String get settingsLabsStageBeta => 'بتا';
+
+  @override
+  String get settingsMaintenance => 'نگهداری';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'تشخیص و حریم خصوصی، پشتیبان‌گیری و نسخه‌ای که این سرور اجرا می‌کند.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count تغییر';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults =>
+      'بازگردانی پیش‌فرض‌های این دستگاه';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'پیش‌فرض‌های این دستگاه بازگردانی شود؟';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'بازگردانی پیش‌فرض‌ها';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'همه تنظیمات این بخش از قبل روی پیش‌فرض هستند.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'sandboxing با بک‌اند انتخاب‌شده به‌طور خودکار دوباره روشن می‌شود، رایانه هنگام اجرای عامل‌ها بیدار می‌ماند و ثبت وقایع خاموش می‌شود. گزارش خطاها و اشتراک‌گذاری diff مانند تنظیماتتان باقی می‌مانند. فقط این دستگاه تغییر می‌کند.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'نماد سینی سیستم دوباره نشان داده می‌شود، بستن پنجره برنامه را در حال اجرا نگه می‌دارد و اجرا هنگام ورود به سیستم، پنجره را باز می‌کند. اینکه برنامه هنگام ورود باز شود تغییر نمی‌کند. فقط این دستگاه تغییر می‌کند.';
+
+  @override
+  String get settingsDesktopAppOnly => 'در برنامه دسکتاپ موجود است.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'libmpv را روی این رایانه نصب کنید و برنامه را دوباره راه‌اندازی کنید تا محل پخش صدا را انتخاب کنید.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'مرورگر نسخه‌ای را اجرا می‌کند که این سایت ارائه می‌دهد، بنابراین به‌روزرسانی‌ها وقتی سایت به‌روز شود می‌رسند.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'مسدودسازی محتوا در خواننده داخلی برنامه دسکتاپ کار می‌کند.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'برای استفاده از فهرست‌های فیلتر، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'برای انتخاب سایت‌های مطمئن، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'برای انتخاب صدا، اعلان‌ها را روشن کنید.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'برای تعیین زمان رسیدن اعلان‌ها، آن‌ها را روشن کنید.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'برای انتخاب رویدادهایی که اعلان می‌دهند، اعلان‌ها را روشن کنید.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted از $total بی‌صدا';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'ساعت‌ها';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'شروع و پایان، با قالب ۲۴ ساعته.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'فقط مدیر فضای کاری می‌تواند عضو دعوت کند.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'برای تنظیم چرخش، یک حساب دوم اضافه کنید.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count از $total روشن';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'برای انتخاب بک‌اند، sandboxing را روشن کنید.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'pull request آماده بررسی است';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'دو عامل تغییراتشان را تمام کردند و همه بررسی‌ها موفق بودند.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'در انتظار یک بازبین';
+
+  @override
+  String get settingsSearchHint => 'جستجو در تنظیمات';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'هیچ تنظیمی با «$query» مطابقت ندارد.';
+  }
+
+  @override
+  String get settingsSearchClear => 'پاک کردن جستجو';
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:cc_harness_runtime/src/providers/provider_http.dart';
 import 'package:test/test.dart';
 
@@ -45,6 +48,46 @@ void main() {
     test('retryAfter is optional', () {
       final e = ProviderHttpException(401, 'unauthorized');
       expect(e.retryAfter, isNull);
+    });
+  });
+
+  group('postSse error body', () {
+    test('times out a non-2xx body that never finishes', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final hold = Completer<void>();
+      addTearDown(() async {
+        if (!hold.isCompleted) {
+          hold.complete();
+        }
+        await server.close(force: true);
+      });
+      server.listen((request) async {
+        request.response
+          ..statusCode = 502
+          ..bufferOutput = false
+          ..write('partial');
+        await request.response.flush();
+        // The body never ends: the gateway stalls after the first chunk.
+        await hold.future;
+        await request.response.close();
+      });
+      final http = ProviderHttp(idleTimeout: const Duration(milliseconds: 300));
+      addTearDown(http.close);
+
+      await expectLater(
+        http
+            .postSse(
+              Uri.parse('http://127.0.0.1:${server.port}/v1/messages'),
+              headers: const {},
+              body: const {},
+            )
+            .drain<void>()
+            .timeout(
+              const Duration(seconds: 10),
+              onTimeout: () => throw StateError('the error body hung'),
+            ),
+        throwsA(isA<TimeoutException>()),
+      );
     });
   });
 }

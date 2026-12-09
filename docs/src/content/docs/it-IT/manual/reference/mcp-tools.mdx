@@ -2,7 +2,7 @@
 title: Strumenti MCP
 description: Catalogo completo degli strumenti MCP che cc_server registra, per famiglia.
 slug: it-IT/manuale/riferimento/strumenti-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` ospita un unico registro di strumenti MCP (JSON-RPC 2.0), servito sulla porta principale del server (predefinita `9030`) su `POST /mcp` e `GET /sse`, versione del protocollo `2024-11-05`. Ogni client raggiunge lo stesso registro: il desktop, la build web, i client MCP esterni e il runtime integrato degli agenti. I server MCP esterni sono collegati allo stesso registro, ciascuno nel proprio livello: uno per spazio di lavoro, per i server configurati dai suoi amministratori, e uno per i server propri di ciascun membro al suo interno. Questo endpoint li elenca, li chiama e li cerca solo per un'esecuzione di agente: quelli del proprio spazio di lavoro e, in più, i server propri del membro che ha avviato l'esecuzione. Il token MCP e i dispositivi associati non li vedono mai (vedi [Server MCP usati dai tuoi agenti](/it-IT/manuale/guide/server-mcp/#server-mcp-usati-dai-tuoi-agenti)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Voce | Conteggio |
 | --- | --- |
-| Strumenti registrati da `cc_server` | 116 |
-| Da `packages/cc_mcp` | 114 |
+| Strumenti registrati da `cc_server` | 118 |
+| Da `packages/cc_mcp` | 116 |
 | Da `packages/cc_mcp_client` (scoperta degli strumenti) | 2 |
 | Registrati nel registro di base (`server_mcp_registry.dart`) | 64 |
-| Registrati dopo l'avvio man mano che i loro servizi partono (`cc_server_runtime.dart`) | 52 |
+| Registrati dopo l'avvio man mano che i loro servizi partono (`cc_server_runtime.dart`) | 54 |
 | Dei 64 del registro di base, condizionati a un repository con grafo del codice | 5 |
 | Dei 64 del registro di base, subordinato al runner della modalità codice (`repl`) | 1 |
 
-I cinque strumenti del grafo del codice vengono registrati solo quando l'host passa un repository con grafo del codice a `buildServerMcpRegistry`, e `repl` solo quando passa il runner della modalità codice. `cc_server` passa sempre entrambi (non si avvia senza il runner), quindi tutti e 111 sono registrati nel binario distribuito; il server demo pubblico non registra `repl`.
+I cinque strumenti del grafo del codice vengono registrati solo quando l'host passa un repository con grafo del codice a `buildServerMcpRegistry`, e `repl` solo quando passa il runner della modalità codice. `cc_server` passa sempre entrambi (non si avvia senza il runner), quindi tutti e 118 sono registrati nel binario distribuito; il server demo pubblico non registra `repl`.
 
 Il registro completo è annunciato in `tools/list` senza filtri di scoperta, a parte un'esecuzione di agente che può eseguire script (più sotto). Le modifiche ai ticket sono strumenti tipizzati.
 
@@ -142,6 +142,17 @@ Ogni installazione e ogni aggiornamento passa attraverso un gate di scansione fa
 | `update_space_notes` | Sostituisci il documento condiviso di passaggio di consegne di uno spazio |
 | `todo_write` | Sostituisci la checklist delle attività di questa conversazione in una sola chiamata (passa l'elenco completo) |
 
+### Cartelle nella barra laterale
+
+Le cartelle raggruppano gli spazi nella barra laterale. Entrambi gli strumenti agiscono per la persona che ha avviato l'esecuzione e rifiutano un'esecuzione che non agisce per una sola persona. Ogni modifica compare nell'app di quella persona man mano che viene fatta.
+
+| Strumento | Descrizione |
+|---|---|
+| `list_space_folders` | Elenca le cartelle della persona con gli spazi al loro interno, gli spazi senza cartella e il suo ordinamento, i fissaggi e l'ordine |
+| `organize_space_folders` | Applica le modifiche alle cartelle in ordine (creare, rinominare e cambiare aspetto, eliminare, inserire uno spazio) e imposta ordinamento, cartelle fissate e ordine della persona |
+
+`organize_space_folders` si ferma alla prima operazione rifiutata e riferisce quali sono state applicate. Una cartella che crea è privata per la persona. Non condivide mai una cartella e non elimina mai uno spazio, e rifiuta uno spostamento che cambierebbe chi può leggere uno spazio: inserire uno spazio privato in una cartella, o toglierne uno da una cartella condivisa, è una decisione della persona nell'app.
+
 ## Strumenti di revisione
 
 | Strumento | Descrizione |
@@ -198,8 +209,6 @@ Ogni installazione e ogni aggiornamento passa attraverso un gate di scansione fa
 | `save_work_product_revision` | Salva una nuova revisione; passa `base_revision_id` per essere rifiutato in caso di modifica concorrente |
 | `list_work_products` | Elenca i prodotti di lavoro, facoltativamente filtrati a un solo ticket |
 | `get_work_product` | Leggi un prodotto di lavoro con la sua cronologia delle revisioni |
-| `create_runtime_profile` | Definisci un profilo di runtime riutilizzabile (famiglia di protocolli, comando CLI, argomenti di avvio fissi) |
-| `list_runtime_profiles` | Elenca i profili di runtime dello spazio di lavoro |
 
 ## Strumenti del grafo del codice
 
@@ -316,7 +325,7 @@ Stare in una lista di autorizzazione non rende invocabile uno strumento, e vale 
 
 Uno strumento può dichiarare `requiresApproval`. Il dispatcher costruisce allora un `ApprovalPayload` e lo mostra attraverso la `ConfirmationPort` prima che lo strumento venga eseguito; `cc_server` collega quella porta, quindi il gate è attivo.
 
-Strumenti registrati che lo dichiarano: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Strumenti registrati che lo dichiarano: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 In modo indipendente, i guardrail unificati delle azioni filtrano qualsiasi strumento che dichiari un insieme `ActionClass` non vuoto. Una decisione `prompt` senza alcun approvatore collegato viene negata. Vedi [Guardrail](/it-IT/manuale/concetti/guardrail/).
 

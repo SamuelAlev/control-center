@@ -163,10 +163,11 @@ class GuestAgentClient {
     final response = await _get('/version');
     // Drain unconditionally: an unread body holds the connection open in the
     // client's pool.
-    final text = await response
-        .transform(utf8.decoder)
-        .join()
-        .timeout(_requestTimeout);
+    final text = await _readReply(
+      response,
+      '/version',
+      maxBytes: _maxReplyBytes,
+    ).timeout(_requestTimeout);
     if (response.statusCode == HttpStatus.notFound) {
       throw const GuestAgentTooOld('/version');
     }
@@ -321,6 +322,7 @@ class GuestAgentClient {
       // a read that gives up BEFORE the guest does turns a slow clipboard
       // owner into "the rig is not responding".
       timeout: const Duration(seconds: 12),
+      maxBytes: _maxClipboardReplyBytes,
     );
     final image = body['image'];
     final imageBytes = image is String ? image.length * 3 ~/ 4 : 0;
@@ -391,12 +393,21 @@ class GuestAgentClient {
   /// answering `/frame` with an endless body.
   static const int _maxCaptureBytes = 32 * 1024 * 1024;
 
+  /// The most a JSON reply may be. Every endpoint but the clipboard answers
+  /// with a few hundred bytes.
+  static const int _maxReplyBytes = 1024 * 1024;
+
+  /// The most a clipboard reply may be: the guest caps a selection at 24 MB,
+  /// which base64 grows to 32 MB, with room for text alongside it.
+  static const int _maxClipboardReplyBytes = 64 * 1024 * 1024;
+
   Future<Map<String, dynamic>> _getJson(
     String path, {
     Duration timeout = _requestTimeout,
+    int maxBytes = _maxReplyBytes,
   }) async {
     final response = await _get(path, timeout: timeout);
-    return _decode(response, path, timeout: timeout);
+    return _decode(response, path, timeout: timeout, maxBytes: maxBytes);
   }
 
   Future<Map<String, dynamic>> _postJson(
@@ -441,8 +452,13 @@ class GuestAgentClient {
     HttpClientResponse response,
     String path, {
     Duration timeout = _requestTimeout,
+    int maxBytes = _maxReplyBytes,
   }) async {
-    final text = await response.transform(utf8.decoder).join().timeout(timeout);
+    final text = await _readReply(
+      response,
+      path,
+      maxBytes: maxBytes,
+    ).timeout(timeout);
     if (response.statusCode == HttpStatus.notFound) {
       // An endpoint this image never had. Every agent serves /health and
       // /frame, so a 404 is always "this image is older than the caller",
@@ -464,5 +480,25 @@ class GuestAgentClient {
       CcInfraLog.warning('rig/guest-agent: unparseable reply from $path');
     }
     throw GuestAgentException('Guest agent $path returned a malformed reply');
+  }
+
+  /// Reads [response] as UTF-8 text, refusing past [maxBytes]: everything a
+  /// guest sends is untrusted, including how much of it there is.
+  static Future<String> _readReply(
+    HttpClientResponse response,
+    String path, {
+    required int maxBytes,
+  }) async {
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in response) {
+      builder.add(chunk);
+      if (builder.length > maxBytes) {
+        throw GuestAgentException(
+          'Guest agent $path replied with more than '
+          '${maxBytes ~/ (1024 * 1024)} MB',
+        );
+      }
+    }
+    return utf8.decode(builder.takeBytes());
   }
 }

@@ -11,6 +11,7 @@ import 'package:cc_harness_runtime/src/providers/cursor/cursor_history.dart';
 import 'package:cc_harness_runtime/src/providers/cursor/cursor_http2.dart';
 import 'package:cc_harness_runtime/src/providers/cursor/cursor_proto.dart';
 import 'package:cc_harness_runtime/src/providers/cursor/cursor_transport.dart';
+import 'package:cc_harness_runtime/src/providers/provider_http.dart';
 
 final _resourceExhausted = RegExp(r'resource.?exhausted', caseSensitive: false);
 
@@ -29,14 +30,24 @@ class CursorProvider extends LlmProviderPort {
     String? baseUrl,
     this._defaultModel = 'auto',
     CursorAgentTransport? transport,
+    required this._idleTimeout,
   }) : _baseUrl = Uri.parse(baseUrl ?? CursorOAuth.defaultApiBase),
        _transport = transport ?? const Http2CursorAgentTransport();
+
+  /// The production idle timeout: the bound `ProviderHttp` puts on an SSE
+  /// body.
+  static const Duration streamIdleTimeout = Duration(seconds: 120);
 
   final String? _accessToken;
   final ProviderTokenResolver? _tokenResolver;
   final Uri _baseUrl;
   final String _defaultModel;
   final CursorAgentTransport _transport;
+
+  /// How long the Run stream may go without a frame before the turn fails
+  /// retryably. Cursor heartbeats a live stream, so silence this long is a
+  /// wedged connection, the same bound [ProviderHttp] puts on an SSE body.
+  final Duration _idleTimeout;
 
   @override
   String get displayName => 'Cursor';
@@ -162,7 +173,7 @@ class CursorProvider extends LlmProviderPort {
         session.send(encodeClientHeartbeat());
       });
 
-      await for (final frame in session.frames) {
+      await for (final frame in idleGuarded(session.frames, _idleTimeout)) {
         if (frame.isEndStream) {
           final error = parseConnectEndStreamError(frame.payload);
           if (error != null) {

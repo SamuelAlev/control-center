@@ -2,7 +2,7 @@
 title: Narzędzia MCP
 description: Kompletny katalog narzędzi MCP, które rejestruje cc_server, według rodzin.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/narzedzia-mcp
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` hostuje jeden rejestr narzędzi MCP (JSON-RPC 2.0), udostępniany na głównym porcie serwera (domyślnie `9030`) pod `POST /mcp` i `GET /sse`, w wersji protokołu `2024-11-05`. Każdy klient trafia do tego samego rejestru: aplikacja desktopowa, wersja webowa, zewnętrzni klienci MCP i wbudowany runtime agentów. Zewnętrzne serwery MCP są podłączane do tego samego rejestru we własnych warstwach: jedna na każdy obszar roboczy dla serwerów, które konfigurują jego administratorzy, i jedna dla własnych serwerów każdego członka w nim. Ten endpoint wylicza je, wywołuje i przeszukuje tylko dla uruchomienia agenta: serwery własnego obszaru roboczego oraz własne serwery członka, który rozpoczął uruchomienie. Token MCP i sparowane urządzenia nigdy ich nie widzą (zob. [Serwery MCP używane przez agentów](/pl-PL/podrecznik/poradniki/serwer-mcp/#serwery-mcp-używane-przez-agentów)).
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | Miara                                                                      | Liczba |
 | -------------------------------------------------------------------------- | ------ |
-| Narzędzia zarejestrowane przez `cc_server`                                 | 116    |
-| Z `packages/cc_mcp`                                                        | 114    |
+| Narzędzia zarejestrowane przez `cc_server`                                 | 118    |
+| Z `packages/cc_mcp`                                                        | 116    |
 | Z `packages/cc_mcp_client` (odkrywanie narzędzi)                           | 2      |
 | Zarejestrowane w rejestrze podstawowym (`server_mcp_registry.dart`)        | 64     |
-| Zarejestrowane po starcie wraz z uruchamianiem ich usług (`cc_server_runtime.dart`) | 52     |
+| Zarejestrowane po starcie wraz z uruchamianiem ich usług (`cc_server_runtime.dart`) | 54     |
 | Z 64 w rejestrze podstawowym — warunkowe wobec repozytorium grafu kodu     | 5      |
 | Z 64 w rejestrze bazowym, zależnie od runnera trybu kodu (`repl`) | 1 |
 
-Pięć narzędzi grafu kodu jest rejestrowanych tylko wtedy, gdy host przekaże repozytorium grafu kodu do `buildServerMcpRegistry`, a `repl` tylko wtedy, gdy przekaże runner trybu kodu. `cc_server` zawsze przekazuje oba (nie startuje bez runnera), więc w dostarczanym pliku binarnym zarejestrowanych jest wszystkich 111; publiczny serwer demo nie rejestruje `repl`.
+Pięć narzędzi grafu kodu jest rejestrowanych tylko wtedy, gdy host przekaże repozytorium grafu kodu do `buildServerMcpRegistry`, a `repl` tylko wtedy, gdy przekaże runner trybu kodu. `cc_server` zawsze przekazuje oba (nie startuje bez runnera), więc w dostarczanym pliku binarnym zarejestrowanych jest wszystkich 118; publiczny serwer demo nie rejestruje `repl`.
 
 Pełny rejestr jest ogłaszany w `tools/list` bez bramkowania wykrywania, poza uruchomieniem agenta, które może uruchamiać skrypty (niżej). Narzędzia edytujące zgłoszenia są typowane.
 
@@ -142,6 +142,17 @@ Każda instalacja i aktualizacja przechodzi przez bramkę skanowania z domyślny
 | `update_space_notes` | Zastępuje wspólny dokument przekazania przestrzeni                               |
 | `todo_write`         | Zastępuje listę kontrolną zadań tej rozmowy w jednym wywołaniu (przekaż pełną listę) |
 
+### Foldery na pasku bocznym
+
+Foldery grupują przestrzenie na pasku bocznym. Oba narzędzia działają w imieniu osoby, która rozpoczęła uruchomienie, i odrzucają uruchomienie, które nie działa w imieniu jednej osoby. Zmiana pojawia się w aplikacji tej osoby w miarę jej wykonywania.
+
+| Narzędzie | Opis |
+|---|---|
+| `list_space_folders` | Wyświetla foldery osoby wraz z przestrzeniami w nich, przestrzeniami bez folderu oraz jej własnym sortowaniem, przypięciami i kolejnością |
+| `organize_space_folders` | Stosuje zmiany w folderach po kolei (tworzy, zmienia nazwę i wygląd, usuwa, umieszcza przestrzeń) i ustawia własne sortowanie, przypięte foldery oraz kolejność osoby |
+
+`organize_space_folders` zatrzymuje się na pierwszej odrzuconej operacji i zgłasza, które zostały zastosowane. Utworzony przez nią folder jest prywatny dla osoby. Narzędzie nigdy nie udostępnia folderu i nigdy nie usuwa przestrzeni, a odrzuca przeniesienie, które zmieniłoby, kto może czytać przestrzeń: umieszczenie prywatnej przestrzeni w folderze albo wyjęcie jej ze wspólnego folderu to decyzja osoby w aplikacji.
+
 ## Narzędzia recenzji
 
 | Narzędzie                  | Opis                                                                                                                            |
@@ -198,8 +209,6 @@ Każda instalacja i aktualizacja przechodzi przez bramkę skanowania z domyślny
 | `save_work_product_revision` | Zapisuje nową wersję; przekaż `base_revision_id`, aby zostać odrzuconym przy współbieżnej edycji         |
 | `list_work_products`         | Wylicza produkty pracy, opcjonalnie przefiltrowane do jednego zgłoszenia                               |
 | `get_work_product`           | Odczytuje produkt pracy wraz z historią jego wersji                                                    |
-| `create_runtime_profile`     | Definiuje profil uruchomieniowy wielokrotnego użytku (rodzina protokołów, polecenie CLI, stałe argumenty uruchomienia) |
-| `list_runtime_profiles`      | Wylicza profile uruchomieniowe obszaru roboczego                                                       |
 
 ## Narzędzia grafu kodu
 
@@ -316,7 +325,7 @@ Obecność na liście dozwolonych nie czyni narzędzia wywoływalnym, a zachodzi
 
 Narzędzie może deklarować `requiresApproval`. Dyspozytor buduje wtedy `ApprovalPayload` i udostępnia go przez `ConfirmationPort`, zanim narzędzie się uruchomi; `cc_server` podłącza ten port, więc bramka działa.
 
-Zarejestrowane narzędzia, które ją deklarują: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Zarejestrowane narzędzia, które ją deklarują: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Niezależnie od tego ujednolicone guardraile działań obejmują bramką każde narzędzie, które deklaruje niepusty zbiór `ActionClass`. Decyzja `prompt` bez podłączonego zatwierdzającego jest odrzucana. Zobacz [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/).
 

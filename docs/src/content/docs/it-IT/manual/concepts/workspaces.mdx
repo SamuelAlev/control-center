@@ -2,7 +2,7 @@
 title: Spazi di lavoro e isolamento
 description: Perché uno spazio di lavoro è un confine di tenant rigido, come la separazione dei database rende strutturale quel confine e cosa lo attraversa deliberatamente.
 slug: it-IT/manuale/concetti/spazi-di-lavoro
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Che cos'è uno spazio di lavoro?
@@ -106,7 +106,7 @@ Poiché uno spazio di lavoro è un unico file, passare uno spazio di lavoro da u
 - `server.backupNow` crea un'istantanea dell'intera installazione in una directory con marca temporale che rispecchia la directory dati attiva — `manifest.json`, `global.db` e un `<workspaceId>/workspace.db` per spazio di lavoro — quindi ripristinare significa ricopiarla indietro.
 - `server.listBackups` rilegge quella directory, dal più recente, con la dimensione e l'elenco degli spazi di lavoro di ogni istantanea. Un'istantanea il cui manifest è assente o che nomina file non presenti viene comunque segnalata, contrassegnata come incompleta — nasconderla è il modo in cui un operatore arriva a credere di avere un backup che non ha.
 
-Le operazioni di backup si trovano in **Impostazioni → Server → Backup e ripristino**:
+Le operazioni di backup si trovano in **Impostazioni → Server → Manutenzione**, sotto **Backup e ripristino**:
 **Esegui backup ora** crea un'istantanea dell'installazione, l'elenco mostra quali
 istantanee sono complete e consente al proprietario dell'installazione di
 eliminarne una dopo conferma, e ogni spazio di lavoro offre esportazione e

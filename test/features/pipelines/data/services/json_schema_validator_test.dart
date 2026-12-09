@@ -251,7 +251,7 @@ void main() {
 
     test('nested array validation', timeout: const Timeout.factor(2), () {
       final errs = validator.validate(
-        [{}],
+        [<String, Object?>{}],
         {
           'type': 'array',
           'items': {

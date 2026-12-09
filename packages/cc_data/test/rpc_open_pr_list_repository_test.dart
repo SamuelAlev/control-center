@@ -150,7 +150,9 @@ void main() {
     });
 
     test('closedByAuthorForWorkspace sends no login', () async {
-      host.callResults['pr.closedByAuthorForWorkspace'] = {'repos': []};
+      host.callResults['pr.closedByAuthorForWorkspace'] = {
+        'repos': <Object?>[],
+      };
       final repo = RpcOpenPrListRepository(client);
       await repo.closedByAuthorForWorkspace('ws');
       final args = host.lastCall('pr.closedByAuthorForWorkspace')!.args;
@@ -208,7 +210,7 @@ void main() {
       () async {
         host.callResults['pr.closedByAuthorForWorkspace'] = {
           'repos': [
-            {'prs': []},
+            {'prs': <Object?>[]},
           ],
         };
         final repo = RpcOpenPrListRepository(client);

@@ -113,7 +113,7 @@ void main() {
 
     // Decoded by the SAME cc_domain codec the server validates with — there is
     // no second wire schema for blocks that could drift.
-    final document = RpcWorkProductRepository.documentOf(revision);
+    final document = ArtifactDocument.tryParseContent(revision.content);
     expect(document, isNotNull);
     expect(document!.blocks.map((b) => b.type), ['markdown', 'code']);
     expect(document.blocks.map((b) => b.id), ['b1', 'b2']);
@@ -134,7 +134,10 @@ void main() {
       ],
     };
     final revisions = await RpcWorkProductRepository(client).revisions('wp-1');
-    expect(RpcWorkProductRepository.documentOf(revisions.single), isNull);
+    expect(
+      ArtifactDocument.tryParseContent(revisions.single.content),
+      isNull,
+    );
   });
 
   test('watchById subscribes with the id and streams the row', () async {

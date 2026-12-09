@@ -213,12 +213,20 @@ class PrEditNotifier extends Notifier<PrEditState> {
     state = state.copyWith(savingTitle: true);
     try {
       await repo.updatePullRequest(prNumber: prNumber, title: title);
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshDetail();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       return _fail(e);
     } finally {
-      state = state.copyWith(savingTitle: false);
+      if (ref.mounted) {
+        state = state.copyWith(savingTitle: false);
+      }
     }
   }
 
@@ -231,13 +239,21 @@ class PrEditNotifier extends Notifier<PrEditState> {
     state = state.copyWith(savingBody: true, optimisticBody: body);
     try {
       await repo.updatePullRequest(prNumber: prNumber, body: body);
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshDetail();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       state = state.copyWith(clearOptimisticBody: true);
       return _fail(e);
     } finally {
-      state = state.copyWith(savingBody: false);
+      if (ref.mounted) {
+        state = state.copyWith(savingBody: false);
+      }
     }
   }
 
@@ -296,17 +312,25 @@ class PrEditNotifier extends Notifier<PrEditState> {
         commentId: commentId,
         body: body,
       );
+      if (!ref.mounted) {
+        return null;
+      }
       ref.invalidate(prIssueCommentsProvider(pr));
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       final remaining = Map<int, String>.of(state.optimisticComments)
         ..remove(commentId);
       state = state.copyWith(optimisticComments: remaining);
       return _fail(e);
     } finally {
-      state = state.copyWith(
-        savingCommentIds: state.savingCommentIds.difference({commentId}),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          savingCommentIds: state.savingCommentIds.difference({commentId}),
+        );
+      }
     }
   }
 
@@ -337,9 +361,15 @@ class PrEditNotifier extends Notifier<PrEditState> {
         commentId: commentId,
         body: body,
       );
+      if (!ref.mounted) {
+        return null;
+      }
       _dropReviewBodyWhenShown(commentId, body);
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       if (state.optimisticReviewComments[commentId] == body) {
         final remaining = Map<int, String>.of(state.optimisticReviewComments);
         if (previous == null) {
@@ -443,9 +473,15 @@ class PrEditNotifier extends Notifier<PrEditState> {
     state = write({...hidden, commentId});
     try {
       await send(repo);
+      if (!ref.mounted) {
+        return null;
+      }
       refresh();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       state = write(hidden);
       return _fail(e);
     }
@@ -474,14 +510,22 @@ class PrEditNotifier extends Notifier<PrEditState> {
       if (remove.isNotEmpty) {
         await repo.removeAssignees(prNumber: prNumber, logins: remove);
       }
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshDetail();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       return _fail(e);
     } finally {
-      state = state.copyWith(
-        pendingAssignees: state.pendingAssignees.difference(keys),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          pendingAssignees: state.pendingAssignees.difference(keys),
+        );
+      }
     }
   }
 
@@ -510,14 +554,22 @@ class PrEditNotifier extends Notifier<PrEditState> {
       if (remove.isNotEmpty) {
         await repo.removeLabels(prNumber: prNumber, names: remove);
       }
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshDetail();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       return _fail(e);
     } finally {
-      state = state.copyWith(
-        pendingLabels: state.pendingLabels.difference(keys),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          pendingLabels: state.pendingLabels.difference(keys),
+        );
+      }
     }
   }
 
@@ -556,9 +608,15 @@ class PrEditNotifier extends Notifier<PrEditState> {
           teamSlugs: removeTeams,
         );
       }
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshReviewers();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       return _fail(e);
     }
   }
@@ -580,14 +638,22 @@ class PrEditNotifier extends Notifier<PrEditState> {
         userLogins: userLogin != null ? [userLogin] : const [],
         teamSlugs: teamSlug != null ? [teamSlug] : const [],
       );
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshReviewers();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       return _fail(e);
     } finally {
-      state = state.copyWith(
-        pendingReviewers: state.pendingReviewers.difference({key}),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          pendingReviewers: state.pendingReviewers.difference({key}),
+        );
+      }
     }
   }
 
@@ -608,14 +674,22 @@ class PrEditNotifier extends Notifier<PrEditState> {
         userLogins: userLogin != null ? [userLogin] : const [],
         teamSlugs: teamSlug != null ? [teamSlug] : const [],
       );
+      if (!ref.mounted) {
+        return null;
+      }
       _refreshReviewers();
       return null;
     } catch (e) {
+      if (!ref.mounted) {
+        return _msg(e);
+      }
       return _fail(e);
     } finally {
-      state = state.copyWith(
-        pendingReviewers: state.pendingReviewers.difference({key}),
-      );
+      if (ref.mounted) {
+        state = state.copyWith(
+          pendingReviewers: state.pendingReviewers.difference({key}),
+        );
+      }
     }
   }
 }

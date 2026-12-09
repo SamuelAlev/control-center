@@ -54,6 +54,7 @@ DeduplicableFinding _item({
   String? fixSuggestion,
   String? fixDiff,
   DateTime? createdAt,
+  ReviewFindingCategory? category,
 }) {
   return DeduplicableFinding(
     id: id,
@@ -72,6 +73,7 @@ DeduplicableFinding _item({
       ),
       status: ReviewNodeStatus.open,
       ruleId: ruleId,
+      category: category,
       fixSuggestion: fixSuggestion,
       fixDiff: fixDiff,
     ),
@@ -150,6 +152,71 @@ void main() {
       expect(result.survivors.map((s) => s.id), ['strong']);
       expect(result.duplicateIds, {'weak'});
       expect(result.duplicateToCanonical, {'weak': 'strong'});
+    });
+
+    test('two different defects on the same lines stay two findings', () async {
+      // Overlap alone merged them, and the loser was hidden for good: an
+      // injection and a null dereference on one line are both worth fixing.
+      final result = await deduplicator.deduplicate([
+        _item(
+          id: 'sec',
+          content: 'SQL built by string concatenation from `userId`',
+          filePath: 'lib/db.dart',
+          lineNumber: 40,
+          lineEnd: 42,
+          category: ReviewFindingCategory.security,
+        ),
+        _item(
+          id: 'null',
+          senderId: 'agent-b',
+          content: 'Result row dereferenced before the empty check',
+          filePath: 'lib/db.dart',
+          lineNumber: 41,
+          category: ReviewFindingCategory.stability,
+        ),
+      ]);
+      expect(result.survivors, hasLength(2));
+    });
+
+    test('the same defect filed under two categories still merges', () async {
+      final result = await deduplicator.deduplicate([
+        _item(
+          id: 'a',
+          content: 'SQL injection: query concatenates `userId` unescaped',
+          filePath: 'lib/db.dart',
+          lineNumber: 40,
+          category: ReviewFindingCategory.security,
+        ),
+        _item(
+          id: 'b',
+          senderId: 'agent-b',
+          content: 'SQL injection via unescaped `userId` in the query',
+          filePath: 'lib/db.dart',
+          lineNumber: 40,
+          category: ReviewFindingCategory.correctness,
+        ),
+      ]);
+      expect(result.survivors, hasLength(1));
+    });
+
+    test('one rule hitting twice in a file is two findings', () async {
+      final result = await deduplicator.deduplicate([
+        _item(
+          id: 'first',
+          content: 'Hardcoded secret',
+          filePath: 'lib/config.dart',
+          lineNumber: 10,
+          ruleId: 'hardcoded_secret',
+        ),
+        _item(
+          id: 'second',
+          content: 'Hardcoded secret',
+          filePath: 'lib/config.dart',
+          lineNumber: 300,
+          ruleId: 'hardcoded_secret',
+        ),
+      ]);
+      expect(result.survivors, hasLength(2));
     });
 
     test('does not blindly collapse unrelated findings inside a huge span', () async {

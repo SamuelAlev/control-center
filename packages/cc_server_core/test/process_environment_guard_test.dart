@@ -72,6 +72,8 @@ void main() {
         // A DSN carries Sentry's ingest key.
         'CONNECT_SENTRY_DSN',
         'connect_sentry_dsn',
+        // A log store's credentials.
+        'CONNECT_LOG_PUSH_AUTHORIZATION',
         // The five secrets Connect reads a previous generation of.
         'CONNECT_GOOGLE_CLIENT_SECRET_PREVIOUS',
         'CONNECT_SLACK_CLIENT_SECRET_PREVIOUS',
@@ -95,6 +97,9 @@ void main() {
         'CONNECT_SEAL_KEYS_PREVIOUS',
         'CONNECT_REDIS_URL_PREVIOUS',
         'CONNECT_SENTRY_DSN_FILE',
+        'CONNECT_LOG_PUSH_AUTHORIZATION_FILE',
+        'CONNECT_LOG_PUSH_URL',
+        'CONNECT_LOG_PUSH_FORMAT',
       ]) {
         expect(isRefusedProcessSecret(key), isFalse, reason: key);
       }

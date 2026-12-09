@@ -75,7 +75,6 @@ import 'package:cc_persistence/repositories/dao_calendar_repository.dart';
 import 'package:cc_persistence/repositories/dao_conversation_repository.dart';
 import 'package:cc_persistence/repositories/dao_evals_repository.dart';
 import 'package:cc_persistence/repositories/dao_fleet_repository.dart';
-import 'package:cc_persistence/repositories/dao_identity_repositories.dart';
 import 'package:cc_persistence/repositories/dao_meeting_repository.dart';
 import 'package:cc_persistence/repositories/dao_memory_policy_repository.dart';
 import 'package:cc_server_core/src/demo/demo_observability.dart';
@@ -83,6 +82,7 @@ import 'package:cc_server_core/src/demo/demo_pipeline_fixtures.dart';
 import 'package:cc_server_core/src/demo/demo_pr_cache.dart';
 import 'package:cc_server_core/src/demo/demo_repo_files.dart';
 import 'package:cc_server_core/src/demo/demo_skills.dart';
+import 'package:cc_server_core/src/demo/demo_space_folder_seed.dart';
 import 'package:cc_server_core/src/demo/demo_world.dart';
 import 'package:cc_server_core/src/demo/fixtures/demo_fixtures.g.dart';
 import 'package:drift/drift.dart' as drift;
@@ -2360,7 +2360,7 @@ class DemoSeeder {
   /// `PrCacheCodec.*FromCache` functions.
   Future<void> _seedPullRequests(String workspaceId) async {
     final world = jsonDecode(kDemoPullRequestsJson) as Map<String, dynamic>;
-    final cache = _dbs.of(workspaceId).cacheDao;
+    final cache = _dbs.cacheOf(workspaceId).cacheDao;
     final resolved = _resolveDates(world) as Map<String, dynamic>;
 
     Future<void> put(String kind, String key, Object? payload) => cache.put(
@@ -2573,21 +2573,17 @@ class DemoSeeder {
             }),
       );
     }
-    final folders = [
-      {
-        'id': 'demo-evaluation',
-        'name': 'Evaluation',
-        'spaceIds': [idsByName['eval-review']!, idsByName['eval-progress']!],
+    await seedDemoSpaceFolders(
+      _dbs,
+      workspaceId: workspaceId,
+      userId: userId,
+      now: _now(),
+      folders: {
+        'evaluation': ('Evaluation', ['eval-review', 'eval-progress']),
+        'planning': ('Planning', ['eval-reports']),
       },
-      {
-        'id': 'demo-planning',
-        'name': 'Planning',
-        'spaceIds': [idsByName['eval-reports']!],
-      },
-    ];
-    await DaoUserPreferencesRepository(
-      _globalDb.userPreferenceDao,
-    ).set(userId, 'space_folders.$workspaceId', jsonEncode(folders));
+      spaceIdsByName: idsByName,
+    );
 
     // The product's OWN default feeds, verbatim — no demo-specific list.
     // A fictional in-house feed used to sit at the top carrying two hardcoded

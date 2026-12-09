@@ -96,7 +96,7 @@ void main() {
     test('query payload carries the GraphQL query string', () async {
       nextBody = {
         'data': {
-          'issues': {'nodes': const []},
+          'issues': {'nodes': const <Object?>[]},
         },
       };
       await client.getAssignedIssues();

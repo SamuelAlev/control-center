@@ -67,7 +67,7 @@ class RemotePipelineTriggerRepository {
 
   List<PipelineTriggerDto> _triggers(Map<String, dynamic> data) =>
       ((data['triggers'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((t) => PipelineTriggerDto.fromJson(t.cast<String, dynamic>()))
           .toList();
 }

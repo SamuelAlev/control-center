@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Kết nối tài khoản Google để đồng bộ sự kiện vào không gian này. Các lịch này là của bạn ở đây.",
   "calendarSyncNow": "Đồng bộ ngay",
   "calendarNoWorkspace": "Chọn không gian làm việc để xem lịch",
-  "calendarConnectError": "Không thể kết nối Google Calendar",
   "notificationMeetingStartsSoon": "Cuộc họp sắp bắt đầu",
   "notifyMeetingStartsSoon": "Khi cuộc họp trên lịch sắp bắt đầu",
   "notificationCalendarAuthExpiredTitle": "Lịch đã ngắt kết nối",
@@ -747,7 +746,6 @@
   },
   "summary": "Tóm tắt",
   "kbMove": "di chuyển",
-  "kbTabs": "tab",
   "kbSearch": "tìm kiếm",
   "kbViewed": "đã xem",
   "kbCollapse": "thu gọn",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Trang trước",
   "activityNextPage": "Trang sau",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Xóa bộ lọc",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Thêm không gian làm việc…",
   "added": "Đã thêm",
   "addingEllipsis": "Đang thêm…",
-  "advancedLabel": "Nâng cao",
   "agent": "Agent",
   "conversationCount": "{count, plural, =1{1 cuộc trò chuyện} other{{count} cuộc trò chuyện}}",
   "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Đầu vào âm thanh",
   "audioOutput": "Đầu ra âm thanh",
   "authenticationToken": "Token xác thực",
-  "authoredByLabel": "Bởi: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Tự động (khuyên dùng)",
   "available": "Khả dụng",
-  "awaitingYourReview": "Đang chờ bạn đánh giá",
   "back": "Quay lại",
   "backLabel": "Quay lại",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Tạo hoặc chọn không gian làm việc trước khi thêm kho lưu trữ.",
   "createPullRequest": "Tạo pull request",
   "createdByMe": "Do tôi tạo",
-  "createdLabel": "Đã tạo: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Người tham gia hiện tại",
   "customSystemPrompt": "Lời nhắc hệ thống tùy chỉnh cho agent này...",
   "daysAgo": "{count, plural, =1{1 ngày trước} other{{count} ngày trước}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Thất bại",
-  "failedToDispatch": "Không thể gửi: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Không thể tải",
   "failedToLoadAgents": "Không thể tải agents: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Trung tính",
   "newCommitsPushed": "Đã đẩy commit mới — nhấn để tải lại diff",
-  "newFact": "Thông tin mới",
-  "newPolicy": "Chính sách mới",
   "newsfeed": "Bảng tin",
   "newsfeedLabel": "Bảng tin",
   "newsfeedSettingsDescription": "Quản lý nguồn đã đăng ký và tùy chọn đọc.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Yêu cầu thay đổi",
   "requested": "Đã yêu cầu",
   "requestedChanges": "Thay đổi được yêu cầu",
-  "requiredRoleLabel": "Vai trò bắt buộc: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Vai trò bắt buộc (tùy chọn)",
   "requirements": "Yêu cầu",
   "reset": "Đặt lại",
@@ -2782,15 +2739,6 @@
   "send": "Gửi",
   "sendFirstMessage": "Gửi tin nhắn đầu tiên",
   "sendMessage": "Gửi tin nhắn",
-  "sentFindingsToAgent": "Đã gửi {count} phát hiện tới agent.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Đặt owner GitHub và tên repository cho {name}. Dùng để phân giải tham chiếu PR và issue như #123 trong nội dung markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Ngôn ngữ",
   "settingsLanguageDescription": "Chọn ngôn ngữ ứng dụng.",
   "showNativeNotifications": "Hiện thông báo hệ thống cho sự kiện.",
-  "showSuperseded": "Hiện bản bị thay thế",
   "signedIn": "Đã đăng nhập.",
   "signedInAs": "Đã đăng nhập với tên {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Thông tin nguồn:",
   "splitDiff": "Diff tách (cạnh nhau)",
   "startLabel": "Bắt đầu",
   "startOnAppLaunch": "Khởi động khi mở ứng dụng",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Phiếu",
   "titleLabel": "Tiêu đề",
   "todayLabel": "Hôm nay",
-  "toggleTheme": "Chuyển chủ đề",
   "topic": "Chủ đề",
   "topicHint": "vd. Tech Stack, Design System",
   "totalRuns": "Tổng số lần chạy",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Bắt đầu",
   "pipelineStepFinished": "Kết thúc",
   "pipelineStepDurationLabel": "Thời lượng",
-  "pipelineStepViewConversation": "Xem hội thoại",
   "pipelineStepError": "Lỗi",
   "pipelineStepInput": "Đầu vào",
   "pipelineStepOutput": "Đầu ra",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Kéo một nút từ thư viện để bắt đầu.",
   "pipelineWhenThisHappens": "Khi việc này xảy ra",
   "pipelineDoThis": "Làm điều này",
-  "pipelineAddStep": "Thêm bước",
   "pipelineTidyUp": "Sắp xếp bố cục",
   "pipelineEditorHint": "Kéo các bước để sắp xếp · kéo tay cầm để nối",
   "pipelineRemoveConnection": "Xóa kết nối",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "tắt",
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Chưa có repository nào trong không gian làm việc này.",
-  "ticketingApiKey": "Khóa API phiếu",
   "ticketingProvider": "Nhà cung cấp phiếu",
   "connectGitHubAndTicketing": "Kết nối máy chủ mã nguồn để Control Center đọc pull request, issue và đánh giá của bạn. Có thể kết nối thêm nhà cung cấp phiếu. Thông tin xác thực được lưu trên máy chủ của bạn, không phải trên máy này.",
   "triggerEventTicketAssigned": "Phiếu được gán",
@@ -3830,7 +3772,6 @@
   "assignTo": "Gán cho…",
   "sectionMembers": "Thành viên",
   "sectionAgents": "Agents",
-  "sidebarGroupWorkspace": "Không gian làm việc",
   "notificationsTitle": "Thông báo",
   "notificationsTooltip": "Thông báo",
   "notificationsEmpty": "Bạn đã xem hết",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Thất bại",
   "goalRunStatusCancelled": "Đã hủy",
   "goalRunStatusBudgetExhausted": "Hết ngân sách",
-  "goalRunProgress": "Lần chạy {run} trên {max} · {cost} trên {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Lần chạy {run} · {cost} trên {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Hạn {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Tạm dừng mục tiêu",
   "goalRunResume": "Tiếp tục mục tiêu",
   "goalRunResumeRaise": "Tiếp tục · tăng hạn mức lên {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Bật/tắt thanh bên",
   "ideNewTab": "Mở trình soạn thảo",
   "ideNewTabMenu": "Tab mới",
-  "ideReviewCode": "Review mã",
   "ideReviewCodeInRepo": "Review mã ({repo})",
   "ideRevertConfirmTitle": "Hoàn nguyên thay đổi",
   "ideRevertUntracked": "Không thể hoàn nguyên tệp chưa theo dõi",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Xóa thư mục và không gian",
   "keepSpacesInFolder": "Nếu không, các không gian sẽ không thuộc thư mục nào.",
   "noSpaceFoldersYet": "Chưa có thư mục nào",
+  "spaceFolderPin": "Ghim thư mục",
+  "spaceFolderUnpin": "Bỏ ghim thư mục",
+  "spaceFolderCustomize": "Tùy chỉnh…",
+  "spaceFolderCustomizeTitle": "Tùy chỉnh thư mục",
+  "spaceFolderIconKindIcon": "Biểu tượng",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Chữ viết tắt",
+  "spaceFolderEmojiHint": "Nhập hoặc dán một emoji",
+  "spaceFolderMonogramHint": "Một đến ba chữ cái",
+  "spaceFolderRemoveIcon": "Xóa biểu tượng",
+  "spaceFolderNoIconsMatch": "Không có biểu tượng phù hợp",
+  "spaceFolderColor": "Màu",
+  "spaceFolderColorNeutral": "Mặc định",
+  "spaceFolderColorRed": "Đỏ",
+  "spaceFolderColorOrange": "Cam",
+  "spaceFolderColorAmber": "Hổ phách",
+  "spaceFolderColorGreen": "Xanh lá",
+  "spaceFolderColorTeal": "Xanh mòng két",
+  "spaceFolderColorBlue": "Xanh dương",
+  "spaceFolderColorPurple": "Tím",
+  "spaceFolderColorPink": "Hồng",
+  "spaceFolderPinnedTooltip": "Đã ghim",
+  "spaceFolderSharedTooltip": "Đã chia sẻ",
+  "spaceFolderShareTitle": "Chia sẻ “{name}”",
+  "spaceFolderShareSubtitle": "Riêng tư cho đến khi bạn chia sẻ. Những người bạn chia sẻ có thể mở các không gian bên trong, trong phạm vi quyền truy cập kho mã của họ.",
+  "spaceFolderShareWorkspaceDesc": "Mọi người trong không gian làm việc này đều thấy thư mục này",
+  "spaceFolderShareAddPerson": "Thêm người",
+  "spaceFolderShareRole": "Vai trò",
+  "sidebarMoveUp": "Di chuyển lên",
+  "sidebarMoveDown": "Di chuyển xuống",
+  "spaceSortTooltip": "Sắp xếp không gian",
+  "spaceSortSection": "Sắp xếp theo",
+  "spaceSortLastUserMessage": "Tin nhắn người dùng gần nhất",
+  "spaceSortCreatedAt": "Ngày tạo",
+  "spaceSortManual": "Thủ công",
+  "spaceFolderDenied": "Bạn không thể thay đổi thư mục này.",
+  "spaceFolderLocked": "Chỉ người có quyền chỉnh sửa thư mục này hoặc chia sẻ không gian mới có thể đưa không gian ra khỏi thư mục.",
+  "spaceFolderNeedsShare": "Chuyển không gian này vào thư mục sẽ thay đổi những người có thể đọc nó. Chỉ người có quyền chia sẻ không gian mới làm được điều đó.",
+  "spaceFolderActionFailed": "Không thể cập nhật thư mục.",
   "ideSourceControl": "Quản lý mã nguồn",
   "stagedChanges": "Thay đổi đã lưu tạm",
   "changes": "Thay đổi",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Chưa từng kết nối",
   "deviceAwaitingApproval": "Đang chờ phê duyệt",
   "profileSectionLabel": "Hồ sơ",
-  "profileSectionDescription": "Bạn hiện ra với nhóm và trong tác giả commit git thế nào trong không gian này. Trường trống kế thừa tên và email tài khoản.",
   "displayNameLabel": "Tên hiển thị",
   "emailLabel": "Email",
   "gitAuthorNameLabel": "Tên tác giả Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Commit thất bại",
   "moreCommitActions": "Thêm thao tác commit",
   "sourceControl": "Kiểm soát mã nguồn",
-  "fixFindingTitle": "Sửa: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Mở trong trình soạn thảo",
   "regexTesterTitle": "Kiểm tra biểu thức chính quy",
   "regexTesterHint": "Nhập một mẫu",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Đẩy thất bại",
   "reviewFindings": "Phát hiện",
   "treeLabel": "Cây",
-  "toggleFileTree": "Hiện hoặc ẩn cây tệp",
   "diffViewSettings": "Cài đặt xem diff",
   "splitViewLabel": "Chia",
   "unifiedViewLabel": "Gộp",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, với scope connections:write.",
   "chatStepInstallHint": "Install app → sao chép bot user OAuth token.",
-  "aboutTitle": "Giới thiệu",
   "aboutAppVersion": "Phiên bản app",
   "aboutServerVersion": "Máy chủ đã kết nối",
   "aboutRpcCatalog": "Danh mục RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Không kết nối được máy chủ đó cho đăng nhập một lần",
   "ssoOpensBrowser": "Mở trình duyệt để hoàn tất đăng nhập",
   "ssoWaitingForBrowser": "Đang chờ trình duyệt hoàn tất đăng nhập…",
   "ssoBrowserOpenFailed": "Không mở được trình duyệt cho đăng nhập một lần",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Sửa {count} phát hiện",
+  "reviewArtifactFixAll": "Gửi {count} phát hiện cho tác nhân",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Sửa {count} mục đã chọn",
+  "reviewArtifactFixSelected": "Gửi {count} mục đã chọn cho tác nhân",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Chọn agent",
-  "agentCountPlural": "{count, plural, =1{1 agent} other{{count} agent}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Cuộc trò chuyện mới",
   "untitledConversation": "Cuộc trò chuyện chưa có tiêu đề",
   "conversationTitleOptionalHint": "Tùy chọn — để trống thì mô hình tiêu đề sẽ đặt tên tự động",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Đăng nhập với {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Tên nhóm từ nhà cung cấp",
   "ssoRoleMapAdd": "Thêm ánh xạ",
   "ssoRoleMapEmpty": "Chưa có ánh xạ — mọi người nhận vai trò mặc định.",
-  "ssoAdvancedSummary": "Độ lệch đồng hồ, đăng nhập do IdP khởi tạo, chính sách chữ ký",
   "ssoClockSkewShortLabel": "Độ lệch đồng hồ",
   "ssoClockSkewDescription": "Số giây dung sai cho dấu thời gian assertion. 90 phù hợp hầu hết nhà cung cấp.",
   "ssoScimGenerate": "Tạo token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Đổi tên không gian",
   "renameConversation": "Đổi tên cuộc trò chuyện",
   "spaceActions": "Thao tác không gian",
-  "conversationActions": "Thao tác hội thoại",
   "editSpaceRepos": "Sửa kho lưu trữ",
   "editSpaceReposTitle": "Kho lưu trữ của không gian",
   "editSpaceReposWarning": "Thêm kho lưu trữ sẽ checkout vào không gian này; gỡ một kho sẽ xóa thư mục của nó.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Gửi bảng nhớ tạm của thiết bị này đến bất kỳ môi trường nào mà không cần hỏi.",
   "rigClipboardAlwaysCopyTitle": "Luôn cho phép sao chép từ môi trường",
   "rigClipboardAlwaysCopyDescription": "Đặt nội dung bảng nhớ tạm từ bất kỳ môi trường nào trên thiết bị này mà không cần hỏi.",
-  "imageDiffBefore": "Trước",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Sau",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Song song",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Tên phần",
   "stackPartNameHint": "vd. migration",
   "stackPublish": "Xuất bản ngăn xếp",
-  "stackCurrentPart": "Hiện tại",
   "stackSwitchDirty": "Hãy commit hoặc hủy thay đổi trước khi chuyển phần",
   "stackCutFailed": "Không bắt đầu được phần tiếp theo",
   "stackPublishFailed": "Không xuất bản được ngăn xếp",
   "stackPublished": "Đã xuất bản ngăn xếp dưới dạng bản nháp",
-  "stackOpenPullRequest": "Mở pull request",
   "stackSection": "Ngăn xếp",
   "mergeConflictsButton": "Xung đột",
   "mergeConflictsFileCount": "{count, plural, other{{count} tệp xung đột với {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · lặp lại {repeats} lần",
   "skillEvalCoverageComplete": "Đã ghi nhận mọi lượt thử theo kế hoạch",
   "skillEvalCurrentHash": "Hash gói hiện tại: {hash}",
-  "skillEvalDisableUpdates": "Tắt đánh giá khi cập nhật",
-  "skillEvalEnableUpdates": "Bật đánh giá khi cập nhật",
   "skillEvalExport": "Sao chép JSON đã ẩn dữ liệu nhạy cảm",
   "skillEvalFailed": "Thất bại",
   "skillEvalForced": "Buộc tải so với không có",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Còn {minutes} phút",
   "demoUnavailableEnvironments": "Môi trường chạy các tiến trình thật trên máy chủ, nên bản demo không có môi trường nào.",
   "environmentChecksFailing": "Một số kiểm tra đang thất bại trên máy chủ",
-  "environmentCliEndpoints": "Điểm cuối: {names}",
-  "environmentCliServices": "Dịch vụ: {names}",
   "environmentCopied": "Đã sao chép",
   "environmentCopyCommand": "Sao chép lệnh",
   "environmentCopyUrl": "Sao chép URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Mở Control Center",
   "trayMenuSettings": "Cài đặt…",
   "trayMenuQuit": "Thoát Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Mở Control Center để chọn một không gian làm việc.",
   "trayPanelOpenApp": "Mở Control Center",
   "trayPanelSettings": "Cài đặt ứng dụng máy tính",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Ngân sách mới bằng đô la",
   "raiseCapMustExceed": "Nhập số lớn hơn {cap}.",
   "raiseCapConfirm": "Tăng ngân sách",
-  "goalsBackToList": "Tất cả mục tiêu",
   "goalPursuedBy": "Được theo đuổi bởi {agent}",
   "goalOpenConversation": "Mở cuộc trò chuyện",
   "goalStarted": "Bắt đầu lúc {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Lượt đánh thức đang chờ",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Mục tiêu này không tồn tại, hoặc nằm trong một space mà bạn không mở được.",
-  "goalsTitle": "Mục tiêu",
-  "goalsSubtitle": "Công việc mà agent tiếp tục làm cho đến khi đạt định nghĩa hoàn thành.",
-  "goalsEmpty": "Chưa có mục tiêu nào",
-  "goalsEmptyHint": "Hãy bắt đầu một mục tiêu bằng /goal trong cuộc trò chuyện.",
-  "goalsGroupReview": "Đang chờ đánh giá",
-  "goalsGroupOpen": "Đang mở",
-  "goalsGroupEnded": "Đã kết thúc",
   "scheduleStatusActive": "Đang hoạt động",
   "scheduleStatusPaused": "Tạm dừng",
   "scheduleStatusEnded": "Đã kết thúc",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{Còn 1 lần chạy} other{Còn {runs} lần chạy}} trong chuỗi, kết thúc lúc {time}",
   "scheduleFactCreated": "Đã tạo",
   "scheduleSectionHistory": "Lượt đánh thức và lần chạy gần đây",
-  "scheduleNoRuns": "Chưa có lần chạy nào.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Đang chờ bắt đầu",
   "scheduleRunRunning": "Đang chạy",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "Theo {zone}, múi giờ ở trên.",
   "dispatchDigestHourRange": "0 đến 23",
   "goalRecordCrumb": "Mục tiêu",
-  "improvementRecordCrumb": "Đề xuất",
   "goalNodeNeedsAgent": "Chọn agent sẽ theo đuổi mục tiêu.",
   "goalNodeNeedsObjective": "Hãy viết mục tiêu cần đạt.",
   "goalNodeContractInvalid": "Hợp đồng có một trường vượt giới hạn; nó sẽ không được lưu cho đến khi sửa.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Đã ghim",
-  "documentsKindText": "Văn bản",
-  "documentsKindCanvas": "Bảng vẽ",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Chia sẻ",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Chia sẻ…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Người xem",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Thay đổi được đề xuất",
   "reviewFilters": "Bộ lọc",
   "reviewClearFilters": "Xóa",
-  "reviewFindingReply": "Trả lời"
+  "reviewFindingReply": "Trả lời",
+  "settingsUserGeneral": "Chung",
+  "settingsUserGeneralDescription": "Nguồn tin của bạn và nơi mở các liên kết từ bên ngoài Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Các tính năng bạn có thể thử trước khi hoàn thiện. Mỗi tính năng cho biết điều gì xảy ra với công việc của bạn khi tắt.",
+  "settingsLabsEmptyTitle": "Hiện chưa có gì để thử",
+  "settingsLabsEmptyDescription": "Tính năng đang được thử nghiệm sẽ xuất hiện ở đây với công tắc riêng. Mọi thứ trong phiên bản này đã được bật cho tất cả mọi người.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Bảo trì",
+  "settingsMaintenanceDescription": "Chẩn đoán và quyền riêng tư, sao lưu, và bản dựng mà máy chủ này đang chạy.",
+  "settingsChangedCount": "{count} thay đổi",
+  "settingsRestoreDeviceDefaults": "Khôi phục mặc định của thiết bị",
+  "settingsRestoreDeviceDefaultsTitle": "Khôi phục mặc định của thiết bị?",
+  "settingsRestoreDeviceDefaultsConfirm": "Khôi phục mặc định",
+  "settingsRestoreDeviceDefaultsNothing": "Mọi cài đặt ở đây đã ở mức mặc định.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing sẽ bật lại với backend được chọn tự động, máy tính vẫn thức khi agent đang chạy, và ghi nhật ký sẽ tắt. Báo cáo sự cố và chia sẻ diff vẫn giữ theo cài đặt của bạn. Chỉ thiết bị này thay đổi.",
+  "desktopRestoreDefaultsMessage": "Biểu tượng khay hệ thống sẽ hiện lại, đóng cửa sổ vẫn giữ ứng dụng chạy, và khi khởi động cùng hệ thống thì cửa sổ sẽ mở. Việc ứng dụng có tự mở khi đăng nhập hay không sẽ không đổi. Chỉ thiết bị này thay đổi.",
+  "settingsDesktopAppOnly": "Chỉ có trong ứng dụng máy tính.",
+  "settingsAudioOutputNeedsLibmpv": "Cài libmpv trên máy tính này và khởi động lại ứng dụng để chọn nơi phát âm thanh.",
+  "settingsUpdatesComeWithSite": "Trình duyệt chạy phiên bản mà trang web này cung cấp, nên bản cập nhật sẽ đến khi trang web được cập nhật.",
+  "newsfeedContentBlockingDesktopOnly": "Chặn nội dung hoạt động trong trình đọc tích hợp của ứng dụng máy tính.",
+  "newsfeedFilterListsNeedBlocking": "Bật chặn quảng cáo và trình theo dõi để dùng danh sách bộ lọc.",
+  "newsfeedTrustedSitesNeedBlocking": "Bật chặn quảng cáo và trình theo dõi để chọn trang web đáng tin cậy.",
+  "notificationsOffSoundReason": "Bật thông báo để chọn âm thanh.",
+  "notificationsOffScheduleReason": "Bật thông báo để đặt thời điểm nhận thông báo.",
+  "notificationsOffEventsReason": "Bật thông báo để chọn sự kiện nào sẽ thông báo cho bạn.",
+  "notificationsMutedReposOfTotal": "Đã tắt {muted} trên {total}",
+  "notificationsQuietHoursWindow": "Giờ",
+  "notificationsQuietHoursWindowHint": "Bắt đầu và kết thúc, theo định dạng 24 giờ.",
+  "settingsMembersInviteAdminOnly": "Chỉ quản trị viên không gian làm việc mới có thể mời thành viên.",
+  "accountPoolNeedsSecondAccount": "Thêm tài khoản thứ hai để thiết lập luân phiên.",
+  "settingsCountOfTotalOn": "{count} trên {total} đang bật",
+  "settingsSandboxBackendNeedsSandboxing": "Bật sandboxing để chọn backend.",
+  "settingsPreviewSampleHeading": "Pull request sẵn sàng để xem xét",
+  "settingsPreviewSampleBody": "Hai agent đã hoàn tất thay đổi và mọi kiểm tra đều đạt.",
+  "settingsPreviewSampleCaption": "Đang chờ một người xem xét",
+  "settingsSearchHint": "Tìm kiếm cài đặt",
+  "settingsSearchNoResults": "Không có cài đặt nào khớp với “{query}”.",
+  "settingsSearchClear": "Xóa tìm kiếm"
 }

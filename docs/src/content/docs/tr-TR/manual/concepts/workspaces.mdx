@@ -2,7 +2,7 @@
 title: Çalışma alanları ve yalıtım
 description: Bir çalışma alanının neden katı bir kiracı sınırı olduğu, veritabanı bölünmesinin bu sınırı nasıl yapısal kıldığı ve onu bilinçli olarak neyin aştığı.
 slug: tr-TR/kilavuz/kavramlar/calisma-alanlari
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Çalışma alanı nedir?
@@ -106,8 +106,7 @@ Bir çalışma alanı tek bir dosya olduğundan, bir çalışma alanını elden 
 - `server.backupNow`, kurulumun tamamının anlık görüntüsünü, canlı veri dizinini yansıtan zaman damgalı bir dizine alır — `manifest.json`, `global.db` ve her çalışma alanı için bir `<workspaceId>/workspace.db` — böylece geri yüklemek, onu geri kopyalamaktır.
 - `server.listBackups` o dizini en yeniden en eskiye doğru geri okur; her anlık görüntünün boyutunu ve çalışma alanı listesini verir. Manifestosu eksik olan ya da orada olmayan dosyaları adlandıran bir anlık görüntü yine de bildirilir ve eksik olarak işaretlenir — onu gizlemek, bir operatörün aslında sahip olmadığı bir yedeğe sahip olduğuna inanmasının yoludur.
 
-Yedekleme işlemleri **Ayarlar → Sunucu → Yedekleme ve geri yükleme**
-altında yaşar: **Şimdi yedekle** bir kurulum anlık görüntüsü alır, liste
+Yedekleme işlemleri **Ayarlar → Sunucu → Bakım** altında, **Yedekleme ve geri yükleme** bölümünde yaşar: **Şimdi yedekle** bir kurulum anlık görüntüsü alır, liste
 hangi anlık görüntülerin tam olduğunu gösterir ve kurulum sahibinin onaydan
 sonra birini silmesine izin verir; her çalışma alanı da dışa ve içe aktarma
 sunar. Yerleşik **Workspace backup** pipeline'ı haftalık bir programla yalnızca

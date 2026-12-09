@@ -5,17 +5,15 @@ library;
 
 /// Token-set Jaccard similarity of [a] and [b] in `[0,1]` (lowercased,
 /// whitespace-split). Returns 0 when either side is empty.
-double jaccardSimilarity(String a, String b) {
-  final wordsA = a
-      .toLowerCase()
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .toSet();
-  final wordsB = b
-      .toLowerCase()
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .toSet();
+double jaccardSimilarity(String a, String b) =>
+    _jaccard(_tokens(a), _tokens(b));
+
+final RegExp _whitespace = RegExp(r'\s+');
+
+Set<String> _tokens(String text) =>
+    text.toLowerCase().split(_whitespace).where((w) => w.isNotEmpty).toSet();
+
+double _jaccard(Set<String> wordsA, Set<String> wordsB) {
   if (wordsA.isEmpty || wordsB.isEmpty) {
     return 0;
   }
@@ -65,26 +63,29 @@ List<T> mmrRerank<T>(
   final sorted = [...items]..sort((l, r) => r.score.compareTo(l.score));
   final selected = <MmrItem<T>>[sorted.first];
   final remaining = sorted.sublist(1);
+  // Each candidate is tokenized once, and its highest similarity to anything
+  // selected so far is kept and compared against the newest pick only.
+  final remainingTokens = [for (final item in remaining) _tokens(item.content)];
+  final maxSims = List<double>.filled(remaining.length, 0, growable: true);
+  var newest = _tokens(sorted.first.content);
 
   while (remaining.isNotEmpty && selected.length < limit) {
     var bestIdx = 0;
     var bestScore = double.negativeInfinity;
     for (var i = 0; i < remaining.length; i++) {
-      final candidate = remaining[i];
-      var maxSim = 0.0;
-      for (final s in selected) {
-        final sim = jaccardSimilarity(candidate.content, s.content);
-        if (sim > maxSim) {
-          maxSim = sim;
-        }
+      final sim = _jaccard(remainingTokens[i], newest);
+      if (sim > maxSims[i]) {
+        maxSims[i] = sim;
       }
-      final mmr = lambda * candidate.score - (1.0 - lambda) * maxSim;
+      final mmr = lambda * remaining[i].score - (1.0 - lambda) * maxSims[i];
       if (mmr > bestScore) {
         bestScore = mmr;
         bestIdx = i;
       }
     }
     selected.add(remaining.removeAt(bestIdx));
+    newest = remainingTokens.removeAt(bestIdx);
+    maxSims.removeAt(bestIdx);
   }
   if (selected.length < limit) {
     selected.addAll(remaining.take(limit - selected.length));

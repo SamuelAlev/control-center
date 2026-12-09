@@ -721,8 +721,10 @@ class _CcSliderTrack extends StatelessWidget {
             ),
           ),
           if (showFocusRing)
-            Positioned(
-              left: travel * (isRtl ? 1.0 - fraction : fraction) - 3,
+            // Measured from the start edge, this lands on the thumb the
+            // painter mirrors itself: travel is the width less the thumb.
+            PositionedDirectional(
+              start: travel * fraction - 3,
               top: (CcSlider._hitHeight - thumb) / 2 - 3,
               child: Container(
                 width: thumb + 6,

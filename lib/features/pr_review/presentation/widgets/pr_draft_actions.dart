@@ -42,7 +42,7 @@ bool canToggleDraft(WidgetRef ref, PullRequest pr, PrRef prRef) {
         )),
       )
       .value;
-  return perm == 'admin' || perm == 'write';
+  return perm?.canWrite ?? false;
 }
 
 /// Whether the viewer may close [pr]: it is open, and they authored it or hold
@@ -67,7 +67,7 @@ bool canClosePullRequest(WidgetRef ref, PullRequest pr, PrRef prRef) {
         )),
       )
       .value;
-  return perm == 'admin' || perm == 'write';
+  return perm?.canWrite ?? false;
 }
 
 /// The primary action on a draft pull request: take it out of draft so

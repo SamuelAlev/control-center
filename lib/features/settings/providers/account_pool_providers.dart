@@ -49,8 +49,9 @@ final accountPoolProvider = FutureProvider.autoDispose
 /// Whether [scope]'s pool is configured but every account on it is gone from
 /// [existingIds]. False while the pool is still loading.
 ///
-/// Surfaces that hide the editor below two accounts check this first: the
-/// Claude lane refuses to dispatch on such a pool, so it must stay fixable.
+/// A surface that lists editors only when there is a choice checks this
+/// first: the Claude lane refuses to dispatch on such a pool, so it must
+/// stay fixable.
 bool watchPoolNamesOnlyRemoved(
   WidgetRef ref,
   AccountPoolScope scope,
@@ -66,9 +67,9 @@ bool watchPoolNamesOnlyRemoved(
 /// Whether [scope]'s editor has anything to show: a choice between two or
 /// more credentials, or a pool naming only removed ones that must stay fixable.
 ///
-/// THE visibility rule for every pool editor, on every lane and scope — the
-/// editor applies it to itself and a surface listing editors (the agent tab)
-/// asks the same question to decide whether it has anything to list.
+/// What a surface listing editors (the agent tab) asks to decide whether it
+/// has anything to list. An editor shown on its own page does not hide below
+/// two accounts: it stays, inert, and says a second account is needed.
 bool watchAccountPoolEditorVisible(
   WidgetRef ref,
   AccountPoolScope scope,

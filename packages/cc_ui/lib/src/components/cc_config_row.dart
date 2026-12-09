@@ -190,8 +190,8 @@ class CcConfigRow extends StatelessWidget {
     final body = Stack(
       children: [
         if (override)
-          Positioned(
-            left: 0,
+          PositionedDirectional(
+            start: 0,
             top: 0,
             bottom: 0,
             child: Container(width: 2, color: t.accent),

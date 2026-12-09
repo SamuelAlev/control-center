@@ -41,6 +41,15 @@ void main() {
     expect(violations, isEmpty, reason: describe(violations));
   });
 
+  test('every cache table follows the schema rules', () async {
+    final db = createTestCacheDatabase();
+    addTearDown(db.close);
+
+    final violations = await lintSchema(db, perWorkspaceFile: true);
+
+    expect(violations, isEmpty, reason: describe(violations));
+  });
+
   test('every global table follows the schema rules', () async {
     final db = createTestGlobalDatabase();
     addTearDown(db.close);

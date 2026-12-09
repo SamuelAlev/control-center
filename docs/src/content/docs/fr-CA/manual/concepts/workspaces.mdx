@@ -2,7 +2,7 @@
 title: Espaces de travail et isolation
 description: Pourquoi un espace de travail est une frontière de locataire étanche, comment la séparation des bases de données rend cette frontière structurelle et ce qui la franchit délibérément.
 slug: fr-CA/manuel/concepts/espaces-de-travail
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## Qu’est-ce qu’un espace de travail ?
@@ -106,7 +106,7 @@ Comme un espace de travail correspond à un fichier, faire circuler un espace de
 - `server.backupNow` prend un instantané de toute l’installation dans un répertoire horodaté qui reflète le répertoire de données actif — `manifest.json`, `global.db` et un `<workspaceId>/workspace.db` par espace de travail — de sorte que restaurer consiste à le recopier à sa place.
 - `server.listBackups` relit ce répertoire, du plus récent au plus ancien, avec la taille et la liste des espaces de travail de chaque instantané. Un instantané dont le manifeste manque ou qui nomme des fichiers absents est tout de même signalé, marqué comme incomplet — le masquer, c’est ainsi qu’un opérateur en vient à croire qu’il dispose d’une sauvegarde qui n’existe pas.
 
-Les opérations de sauvegarde se trouvent sous **Paramètres → Serveur → Sauvegarde et restauration** :
+Les opérations de sauvegarde se trouvent sous **Paramètres → Serveur → Maintenance**, dans la partie **Sauvegarde et restauration** :
 **Sauvegarder maintenant** prend un instantané de l’installation, la liste montre quels instantanés sont
 complets et permet au propriétaire de l’installation d’en supprimer un après confirmation, et chaque
 espace de travail offre l’export et l’import. Le pipeline intégré **Workspace backup**

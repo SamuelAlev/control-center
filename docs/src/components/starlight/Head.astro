@@ -14,14 +14,15 @@
  * Translations say so: a locale page's article is the `translationOfWork` of
  * its English original, which lists every translation as `workTranslation`.
  * Pages the route middleware keeps out of the index (Starlight's prefixed
- * English fallbacks, untranslated copies) carry no structured data.
+ * English fallbacks, untranslated copies, locales outside `indexedSiteLocales`)
+ * carry no structured data.
  */
 import Default from '@astrojs/starlight/components/Head.astro';
 import StructuredData from '../shared/StructuredData.astro';
 import WebMcpScript from '../shared/WebMcpScript.astro';
 import AcquisitionScript from '../shared/AcquisitionScript.astro';
 import { cdn } from '../../data/cdn';
-import { landingPath, localeFromPath, siteLocales } from '../../data/locales';
+import { hreflangLocales, isIndexedLocale, landingPath, localeFromPath, siteLocales } from '../../data/locales';
 import { localeManualPage, localizeSitePath, manualPath } from '../../data/manual-paths';
 import { getManualRoutes } from '../../data/manual-routes';
 
@@ -37,14 +38,15 @@ const { title, description, datePublished, dateModified } = entry.data;
 
 // The 404 entry isn't a real article — skip structured data there.
 const isError = entry.id === '404' || entry.id.endsWith('/404');
-const indexed = !isError && !starlightRoute.isFallback;
+const indexed = !isError && !starlightRoute.isFallback && isIndexedLocale(locale);
 
 const englishId = localeManualPage((entry.filePath ?? '').replace(/^src\/content\/docs\//, ''))?.id ?? entry.id;
 const urlIn = (target: (typeof siteLocales)[number]['id']) =>
   new URL(localizeSitePath(`/${englishId}/`, target, routes), Astro.site).href;
-const translation = locale === 'en-US'
-  ? { workTranslation: siteLocales.filter(({ id }) => id !== 'en-US').map(({ id }) => ({ '@type': 'TechArticle', '@id': urlIn(id), url: urlIn(id), inLanguage: id })) }
+const translationLinks = locale === 'en-US'
+  ? { workTranslation: hreflangLocales().filter(({ id }) => id !== 'en-US').map(({ id }) => ({ '@type': 'TechArticle', '@id': urlIn(id), url: urlIn(id), inLanguage: id })) }
   : { translationOfWork: { '@type': 'TechArticle', '@id': urlIn('en-US'), url: urlIn('en-US'), inLanguage: 'en' } };
+const translation = 'workTranslation' in translationLinks && translationLinks.workTranslation.length === 0 ? {} : translationLinks;
 
 const crumbs = [{ name: Astro.locals.t('docs.home'), item: landingHref }];
 if (canonical !== docsHref) crumbs.push({ name: Astro.locals.t('docs.documentation'), item: docsHref });

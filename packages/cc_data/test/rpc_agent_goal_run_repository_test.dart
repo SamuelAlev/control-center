@@ -264,29 +264,9 @@ void main() {
         'old': false,
       });
     });
-
-    test('rides on a single goal too', () async {
-      host.callResults['agentGoalRuns.get'] = {
-        'goal': {...wireGoal(id: 'goal-9'), 'can_resume': true},
-      };
-      final view = await RpcAgentGoalRunRepository(
-        client,
-      ).getGoal('ws-1', 'goal-9');
-      expect(view.canResume, isTrue);
-    });
   });
 
   group('contract', () {
-    test('getGoal calls agentGoalRuns.get and maps the goal', () async {
-      host.callResults['agentGoalRuns.get'] = {'goal': wireGoal(id: 'goal-9')};
-      final goal = await RpcAgentGoalRunRepository(
-        client,
-      ).getGoal('ws-1', 'goal-9');
-      expect(goal.goal.id, 'goal-9');
-      final call = host.lastCall('agentGoalRuns.get')!;
-      expect(call.args, {'workspace_id': 'ws-1', 'goal_id': 'goal-9'});
-    });
-
     test('setContract sends the contract JSON; null clears it', () async {
       host.callResults['agentGoalRuns.setContract'] = {
         'goal': wireGoal(status: 'paused'),
@@ -340,13 +320,6 @@ void main() {
       expect(view.goal.status, AgentGoalStatus.completed);
       final call = host.lastCall('agentGoalRuns.approveCompletion')!;
       expect(call.args, {'workspace_id': 'ws-1', 'goal_id': 'goal-9'});
-    });
-
-    test('a reply without a goal is an error', () async {
-      expect(
-        RpcAgentGoalRunRepository(client).getGoal('ws-1', 'goal-1'),
-        throwsFormatException,
-      );
     });
   });
 }

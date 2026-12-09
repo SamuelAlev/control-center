@@ -97,7 +97,7 @@ List<RepoOp> buildMemoryOps({
     requiredArgs: ['grants'],
     handler: (ctx) async {
       final grants = ((ctx.args['grants'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((g) => memoryAccessGrantFromWire(g.cast<String, dynamic>()))
           .toList();
       // Every grant must belong to the bound session's workspace — reject the

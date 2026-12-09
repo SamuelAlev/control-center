@@ -2,10 +2,10 @@
 title: Pintasan keyboard
 description: Registri binding yang lengkap, menurut cakupan, beserta kondisi yang memicu setiap pintasan.
 slug: id-ID/panduan-pengguna/referensi/pintasan-keyboard
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Pintasan berasal dari satu registri `const`, `KeybindingRegistry` di `lib/core/constants/keybindings.dart`. Registri ini memuat **49 binding**. Dialog **Pintasan keyboard** (tekan `?`, atau buka dari menu Bantuan) menampilkan pintasan global dan pintasan untuk layar saat ini. Dialog ini adalah **referensi hanya-baca**: tidak ada UI untuk mengubah binding dan tidak ada berkas binding milik pengguna.
+Pintasan berasal dari satu registri `const`, `KeybindingRegistry` di `lib/core/constants/keybindings.dart`. Registri ini memuat **50 binding**. Dialog **Pintasan keyboard** (tekan `?`, atau buka dari menu Bantuan) menampilkan pintasan global dan pintasan untuk layar saat ini. Dialog ini adalah **referensi hanya-baca**: tidak ada UI untuk mengubah binding dan tidak ada berkas binding milik pengguna.
 
 `Cmd` di bawah ini adalah modifikator perintah utama — ⌘ di macOS, Ctrl di Windows dan Linux. Sebuah binding hanya terpicu bila perintahnya memiliki handler terdaftar di layar saat ini dan klausa `when`-nya terpenuhi; `!textInputFocus` berarti tombol tersebut diteruskan ke kolom teks yang sedang difokuskan.
 
@@ -103,12 +103,13 @@ Cakupan `/workspaces`, hanya aktif di pemilih itu sendiri.
 
 `Enter` mensyaratkan tidak ada kolom teks yang difokuskan.
 
-## Pengaturan (5)
+## Pengaturan (6)
 
 | Pintasan       | Tindakan                    | Layar                               |
 | -------------- | --------------------------- | ----------------------------------- |
 | `J`            | Halaman pengaturan berikutnya | Rute `/settings` mana pun, tidak sedang mengetik |
 | `K`            | Halaman pengaturan sebelumnya | Rute `/settings` mana pun, tidak sedang mengetik |
+| `/`            | Cari pengaturan | Rute `/settings` mana pun, selama tidak sedang mengetik |
 | `Cmd/Ctrl + N` | Agen baru                   | Pengaturan → Ruang kerja → Agen     |
 | `Cmd/Ctrl + N` | Tambah repositori           | Pengaturan → Ruang kerja → Repositori |
 | `R`            | Pindai ulang adapter        | Pengaturan → Server → Penyedia model |

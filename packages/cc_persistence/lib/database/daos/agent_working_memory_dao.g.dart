@@ -6,8 +6,6 @@ part of 'agent_working_memory_dao.dart';
 mixin _$AgentWorkingMemoryDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $AgentWorkingMemoryTableTable get agentWorkingMemoryTable =>
       attachedDatabase.agentWorkingMemoryTable;
@@ -22,11 +20,6 @@ class AgentWorkingMemoryDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);

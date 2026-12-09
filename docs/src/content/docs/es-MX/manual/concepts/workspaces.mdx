@@ -2,7 +2,7 @@
 title: Espacios de trabajo y aislamiento
 description: Por qué un espacio de trabajo es una frontera de inquilino infranqueable, cómo la separación de bases de datos hace que esa frontera sea estructural y qué la cruza de forma deliberada.
 slug: es-MX/manual/conceptos/espacios-de-trabajo
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## ¿Qué es un espacio de trabajo?
@@ -106,7 +106,7 @@ Como un espacio de trabajo es un archivo, pasar un espacio de trabajo de un luga
 - `server.backupNow` hace una instantánea de toda la instalación en un directorio con marca de tiempo que replica el directorio de datos activo —`manifest.json`, `global.db` y un `<workspaceId>/workspace.db` por espacio de trabajo—, así que restaurar es copiarlo de vuelta.
 - `server.listBackups` vuelve a leer ese directorio, de la instantánea más reciente a la más antigua, con el tamaño y la lista de espacios de trabajo de cada instantánea. Una instantánea cuyo manifiesto falte o que nombre archivos que no están se sigue reportando, marcada como incompleta: ocultarla es como un operador llega a creer que tiene un respaldo que en realidad no tiene.
 
-Las operaciones de respaldo están en **Ajustes → Servidor → Copia de seguridad y restauración**:
+Las operaciones de respaldo están en **Ajustes → Servidor → Mantenimiento**, en **Copia de seguridad y restauración**:
 **Crear copia ahora** toma una instantánea de la instalación, la lista muestra qué instantáneas están
 completas y permite al propietario de la instalación eliminar una tras confirmarlo, y cada
 espacio de trabajo ofrece exportación e importación. El pipeline integrado **Workspace backup**

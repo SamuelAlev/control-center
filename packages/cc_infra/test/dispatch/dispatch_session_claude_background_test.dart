@@ -124,7 +124,7 @@ String _init() => jsonEncode({
   'subtype': 'init',
   'session_id': 'sess-1',
   'tools': ['Bash'],
-  'mcp_servers': const [],
+  'mcp_servers': const <Object?>[],
 });
 
 String _success() => jsonEncode({

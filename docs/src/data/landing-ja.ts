@@ -346,7 +346,7 @@ export const ja: LandingCopy = {
     resources: "リソース",
     source: "GitHub のソース",
     compare: "比較",
-    changelog: "変更履歴",
+    blog: "ブログ",
     about: "概要",
     contact: "連絡先",
     privacy: "プライバシー",

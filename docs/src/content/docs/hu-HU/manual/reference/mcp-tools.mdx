@@ -2,7 +2,7 @@
 title: MCP-eszközök
 description: A cc_server által regisztrált MCP-eszközök teljes katalógusa, eszközcsaládonként.
 slug: hu-HU/kezikonyv/referencia/mcp-eszkozok
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 A `cc_server` egyetlen MCP (JSON-RPC 2.0) eszközregisztert üzemeltet, amely a fő szerverporton (alapértelmezés szerint `9030`) érhető el a `POST /mcp` és a `GET /sse` végponton, `2024-11-05` protokollverzióval. Minden kliens ugyanezt a regisztert éri el: az asztali alkalmazás, a webes build, a külső MCP-kliensek és a beépített ügynökfuttató. A külső MCP-szerverek saját rétegekben kapcsolódnak ugyanabba a regiszterbe: munkaterületenként egy réteg a munkaterület adminisztrátorai által beállított szervereknek, és egy réteg minden tag saját szerverei számára benne. Ez a végpont csak ügynökfuttatáshoz listázza, hívja és keresi őket: a saját munkaterület szervereit, valamint annak a tagnak a saját szervereit, aki a futtatást indította. Az MCP-token és a párosított eszközök soha nem látják őket (lásd: [Az ügynökök által használt MCP-szerverek](/hu-HU/kezikonyv/gyakorlati-utmutatok/mcp-szerver/#az-ügynökök-által-használt-mcp-szerverek)).
@@ -11,15 +11,15 @@ A `cc_server` egyetlen MCP (JSON-RPC 2.0) eszközregisztert üzemeltet, amely a 
 
 | Mérőszám | Darabszám |
 | --- | --- |
-| A `cc_server` által regisztrált eszközök | 116 |
-| A `packages/cc_mcp` csomagból | 114 |
+| A `cc_server` által regisztrált eszközök | 118 |
+| A `packages/cc_mcp` csomagból | 116 |
 | A `packages/cc_mcp_client` csomagból (eszközfelfedezés) | 2 |
 | Az alapregiszterben regisztrálva (`server_mcp_registry.dart`) | 64 |
-| Indítás után regisztrálva, ahogy a szolgáltatásaik elindulnak (`cc_server_runtime.dart`) | 52 |
+| Indítás után regisztrálva, ahogy a szolgáltatásaik elindulnak (`cc_server_runtime.dart`) | 54 |
 | Az alapregiszter 64 eszközéből kódgráfrepozitóriumtól függő | 5 |
 | Az alapregiszter 64 eszközéből, feltéve hogy a kódmód-futtató (`repl`) elérhető | 1 |
 
-Az öt kódgráf-eszköz csak akkor kerül regisztrálásra, ha a gazdagép kódgráfrepozitóriumot ad át a `buildServerMcpRegistry` számára, a `repl` pedig csak akkor, ha a kódmód futtatóját adja át. A `cc_server` mindkettőt átadja (futtató nélkül nem indul el), így mind a 111 eszköz regisztrálva van a szállított binárisban; a nyilvános demószerver nem regisztrálja a `repl`-t.
+Az öt kódgráf-eszköz csak akkor kerül regisztrálásra, ha a gazdagép kódgráfrepozitóriumot ad át a `buildServerMcpRegistry` számára, a `repl` pedig csak akkor, ha a kódmód futtatóját adja át. A `cc_server` mindkettőt átadja (futtató nélkül nem indul el), így mind a 118 eszköz regisztrálva van a szállított binárisban; a nyilvános demószerver nem regisztrálja a `repl`-t.
 
 A teljes regiszter megjelenik a `tools/list` válaszában, felfedezési kapuzás nélkül, kivéve az olyan ügynökfuttatást, amely tud szkripteket futtatni (lent). A jegy módosításai típusos eszközök.
 
@@ -142,6 +142,17 @@ Minden telepítés és frissítés egy fail-closed vizsgálati kapun halad át, 
 | `update_space_notes` | Lecseréli egy tér megosztott átadási dokumentumát |
 | `todo_write` | Egyetlen hívásban lecseréli e beszélgetés feladatlistáját (a teljes listát adja át) |
 
+### Oldalsávi mappák
+
+A mappák csoportosítják a tereket az oldalsávon. Mindkét eszköz annak a személynek a nevében jár el, aki a futást indította, és visszautasít minden futást, amely nem egyetlen személy nevében működik. Minden módosítás azonnal megjelenik az adott személy alkalmazásában.
+
+| Eszköz | Leírás |
+|---|---|
+| `list_space_folders` | Listázza a személy mappáit a bennük lévő terekkel, a mappa nélküli tereket, valamint a személy saját rendezését, kitűzéseit és sorrendjét |
+| `organize_space_folders` | Mappa-módosításokat alkalmaz sorrendben (létrehozás, átnevezés és megjelenés módosítása, törlés, tér mappába helyezése), és beállítja a személy saját rendezését, kitűzött mappáit és sorrendjét |
+
+Az `organize_space_folders` az első visszautasított műveletnél megáll, és jelzi, melyek kerültek alkalmazásra. Az általa létrehozott mappa a személy számára privát. Soha nem oszt meg mappát, soha nem töröl teret, és visszautasít minden olyan áthelyezést, amely megváltoztatná, ki olvashat egy teret: egy privát tér mappába helyezése, illetve kivétele egy megosztott mappából a személy döntése, amelyet az alkalmazásban hoz meg.
+
 ## Átnéző eszközök
 
 | Eszköz | Leírás |
@@ -198,8 +209,6 @@ Minden telepítés és frissítés egy fail-closed vizsgálati kapun halad át, 
 | `save_work_product_revision` | Új revíziót ment; adja át a `base_revision_id` értéket, hogy egy egyidejű szerkesztés esetén elutasításra kerüljön |
 | `list_work_products` | Felsorolja a munkatermékeket, opcionálisan egyetlen jegyre szűrve |
 | `get_work_product` | Elolvas egy munkaterméket a revíziótörténetével |
-| `create_runtime_profile` | Újrafelhasználható futásidejű profilt definiál (protokollcsalád, CLI-parancs, rögzített indítási argumentumok) |
-| `list_runtime_profiles` | Felsorolja a munkaterület futásidejű profiljait |
 
 ## Kódgráf-eszközök
 
@@ -317,7 +326,7 @@ Az, hogy valami szerepel egy engedélyezési listán, még nem teszi hívhatóv�
 
 Egy eszköz deklarálhatja a `requiresApproval` tulajdonságot. A diszpécser ilyenkor egy `ApprovalPayload` objektumot épít, és azt a `ConfirmationPort`-on keresztül a felszínre hozza, mielőtt az eszköz lefutna; a `cc_server` beköti ezt a portot, így a kapu éles.
 
-Az ezt deklaráló regisztrált eszközök: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Az ezt deklaráló regisztrált eszközök: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Ettől függetlenül az egységes műveleti korlátok kapuzzák minden olyan eszközt, amely nem üres `ActionClass`-halmazt deklarál. Egy `prompt` döntés, amelyhez nincs csatlakoztatva jóváhagyó, elutasításra kerül. Lásd: [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/).
 

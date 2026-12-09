@@ -19,6 +19,7 @@ import 'package:control_center/features/workspaces/providers/workspace_providers
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,11 +48,11 @@ class _TestAdapterDetectionNotifier extends AdapterDetectionNotifier {
 /// state, the last-active hint and the activity heatmap). Overridden to
 /// inert values so tests need no database — per-agent run-log streams are
 /// still overridden individually where a test exercises the Logs tab.
-List _derivedAgentStateOverrides() => [
+List<Override> _derivedAgentStateOverrides() => [
   agentLiveStateProvider.overrideWith((ref, key) => AgentLiveState.idle),
 ];
 
-List _agentContentOverrides(
+List<Override> _agentContentOverrides(
   AppPreferences prefs,
   List<Agent> agents, {
   String? workspaceId,
@@ -103,7 +104,7 @@ AgentRunLog _testLog({
 }
 
 /// Overrides for CRUD tests that need a real agent repository.
-List _crudOverrides(
+List<Override> _crudOverrides(
   AppPreferences prefs,
   FakeAgentRepository repo, {
   String? workspaceId = 'ws-1',
@@ -134,7 +135,10 @@ List _crudOverrides(
 }
 
 /// Common pump setup for the agent settings widget.
-Future<void> _pumpAgentsSettings(WidgetTester tester, List overrides) async {
+Future<void> _pumpAgentsSettings(
+  WidgetTester tester,
+  List<Override> overrides,
+) async {
   tester.view.physicalSize = const Size(1000, 700);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {

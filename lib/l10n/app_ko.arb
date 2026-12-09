@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Google 계정을 연결해 이 작업 공간으로 일정을 동기화합니다. 이 캘린더는 여기에서 당신 것입니다.",
   "calendarSyncNow": "지금 동기화",
   "calendarNoWorkspace": "캘린더를 보려면 워크스페이스를 선택하세요",
-  "calendarConnectError": "Google Calendar에 연결할 수 없습니다",
   "notificationMeetingStartsSoon": "회의가 곧 시작됩니다",
   "notifyMeetingStartsSoon": "캘린더 회의가 곧 시작될 때",
   "notificationCalendarAuthExpiredTitle": "캘린더 연결 해제됨",
@@ -747,7 +746,6 @@
   },
   "summary": "요약",
   "kbMove": "이동",
-  "kbTabs": "탭",
   "kbSearch": "검색",
   "kbViewed": "확인",
   "kbCollapse": "접기",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "이전 페이지",
   "activityNextPage": "다음 페이지",
   "activityNetworkLocal": "로컬호스트",
-  "activityClearFilter": "필터 지우기",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "워크스페이스 추가…",
   "added": "추가됨",
   "addingEllipsis": "추가하는 중…",
-  "advancedLabel": "고급",
   "agent": "에이전트",
   "conversationCount": "{count, plural, =1{{count}개의 대화} other{{count}개의 대화}}",
   "agentCount": "{count, plural, =1{{count}개의 에이전트} other{{count}개의 에이전트}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "오디오 입력",
   "audioOutput": "오디오 출력",
   "authenticationToken": "인증 토큰",
-  "authoredByLabel": "작성자: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "자동 (권장)",
   "available": "사용 가능",
-  "awaitingYourReview": "리뷰 대기 중",
   "back": "뒤로",
   "backLabel": "뒤로",
   "backend": "백엔드",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "리포지토리를 추가하기 전에 워크스페이스를 만들거나 선택하세요.",
   "createPullRequest": "풀 리퀘스트 만들기",
   "createdByMe": "내가 만듦",
-  "createdLabel": "생성: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "현재 참가자",
   "customSystemPrompt": "이 에이전트의 커스텀 시스템 프롬프트...",
   "daysAgo": "{count, plural, =1{1일 전} other{{count}일 전}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "실패",
-  "failedToDispatch": "디스패치 실패: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "불러오기 실패",
   "failedToLoadAgents": "에이전트 불러오기 실패: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "중립",
   "newCommitsPushed": "새 커밋이 푸시되었습니다 — 클릭해 diff를 다시 불러오세요",
-  "newFact": "새 팩트",
-  "newPolicy": "새 정책",
   "newsfeed": "뉴스피드",
   "newsfeedLabel": "뉴스피드",
   "newsfeedSettingsDescription": "구독 중인 피드와 리더 환경설정을 관리합니다.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "변경 요청",
   "requested": "요청됨",
   "requestedChanges": "변경 요청함",
-  "requiredRoleLabel": "필요한 역할: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "필요한 역할 (선택)",
   "requirements": "요구 사항",
   "reset": "초기화",
@@ -2782,15 +2739,6 @@
   "send": "보내기",
   "sendFirstMessage": "첫 메시지 보내기",
   "sendMessage": "메시지 보내기",
-  "sentFindingsToAgent": "에이전트에 발견 항목 {count}개를 보냈습니다.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "{name}의 GitHub 소유자와 저장소 이름을 설정하세요. 마크다운에서 #123과 같은 PR 및 이슈 참조를 해석하는 데 사용됩니다.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "언어",
   "settingsLanguageDescription": "앱 언어를 선택하세요.",
   "showNativeNotifications": "이벤트에 대해 시스템 알림을 표시합니다.",
-  "showSuperseded": "대체된 항목 표시",
   "signedIn": "로그인했습니다.",
   "signedInAs": "{username}(으)로 로그인했습니다.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "소스 팩트:",
   "splitDiff": "분할(나란히) diff",
   "startLabel": "시작",
   "startOnAppLaunch": "앱 실행 시 시작",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "티켓",
   "titleLabel": "제목",
   "todayLabel": "오늘",
-  "toggleTheme": "테마 전환",
   "topic": "주제",
   "topicHint": "예: Tech Stack, Design System",
   "totalRuns": "총 실행 횟수",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "시작",
   "pipelineStepFinished": "종료",
   "pipelineStepDurationLabel": "소요 시간",
-  "pipelineStepViewConversation": "대화 보기",
   "pipelineStepError": "오류",
   "pipelineStepInput": "입력",
   "pipelineStepOutput": "출력",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "라이브러리에서 노드를 끌어다 놓아 시작하세요.",
   "pipelineWhenThisHappens": "이 일이 발생하면",
   "pipelineDoThis": "이 작업을 실행",
-  "pipelineAddStep": "단계 추가",
   "pipelineTidyUp": "레이아웃 정리",
   "pipelineEditorHint": "단계를 끌어 배치하세요 · 핸들을 끌어 연결하세요",
   "pipelineRemoveConnection": "연결 제거",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "꺼짐",
   "pipelineInputTypeRepo": "저장소",
   "pipelineRunNoRepos": "이 워크스페이스에 아직 저장소가 없습니다.",
-  "ticketingApiKey": "티켓팅 API 키",
   "ticketingProvider": "티켓팅 제공자",
   "connectGitHubAndTicketing": "코드 호스트를 연결하면 Control Center가 풀 리퀘스트, 이슈, 리뷰를 읽을 수 있습니다. 티켓팅 제공자도 선택적으로 연결할 수 있습니다. 자격 증명은 이 기기가 아니라 서버에 보관됩니다.",
   "triggerEventTicketAssigned": "티켓 할당됨",
@@ -3830,7 +3772,6 @@
   "assignTo": "할당할 대상…",
   "sectionMembers": "멤버",
   "sectionAgents": "에이전트",
-  "sidebarGroupWorkspace": "워크스페이스",
   "notificationsTitle": "알림",
   "notificationsTooltip": "알림",
   "notificationsEmpty": "새 알림이 없습니다",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "실패",
   "goalRunStatusCancelled": "취소됨",
   "goalRunStatusBudgetExhausted": "예산 소진됨",
-  "goalRunProgress": "실행 {run}/{max} · {cap} 중 {cost}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "실행 {run} · {cap} 중 {cost}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "기한 {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "목표 일시 중지",
   "goalRunResume": "목표 재개",
   "goalRunResumeRaise": "재개 · 한도를 {cap}으로 올리기",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "사이드바 전환",
   "ideNewTab": "편집기 열기",
   "ideNewTabMenu": "새 탭",
-  "ideReviewCode": "코드 검토",
   "ideReviewCodeInRepo": "코드 검토 ({repo})",
   "ideRevertConfirmTitle": "변경 사항 되돌리기",
   "ideRevertUntracked": "추적되지 않은 파일은 되돌릴 수 없습니다",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "폴더와 스페이스 삭제",
   "keepSpacesInFolder": "그렇지 않으면 스페이스가 폴더에 속하지 않은 상태로 남습니다.",
   "noSpaceFoldersYet": "아직 폴더가 없습니다",
+  "spaceFolderPin": "폴더 고정",
+  "spaceFolderUnpin": "폴더 고정 해제",
+  "spaceFolderCustomize": "사용자 지정…",
+  "spaceFolderCustomizeTitle": "폴더 사용자 지정",
+  "spaceFolderIconKindIcon": "아이콘",
+  "spaceFolderIconKindEmoji": "이모지",
+  "spaceFolderIconKindMonogram": "모노그램",
+  "spaceFolderEmojiHint": "이모지를 입력하거나 붙여넣기",
+  "spaceFolderMonogramHint": "글자 1~3개",
+  "spaceFolderRemoveIcon": "아이콘 제거",
+  "spaceFolderNoIconsMatch": "일치하는 아이콘 없음",
+  "spaceFolderColor": "색상",
+  "spaceFolderColorNeutral": "기본",
+  "spaceFolderColorRed": "빨강",
+  "spaceFolderColorOrange": "주황",
+  "spaceFolderColorAmber": "호박색",
+  "spaceFolderColorGreen": "초록",
+  "spaceFolderColorTeal": "청록",
+  "spaceFolderColorBlue": "파랑",
+  "spaceFolderColorPurple": "보라",
+  "spaceFolderColorPink": "분홍",
+  "spaceFolderPinnedTooltip": "고정됨",
+  "spaceFolderSharedTooltip": "공유됨",
+  "spaceFolderShareTitle": "\"{name}\" 공유",
+  "spaceFolderShareSubtitle": "공유하기 전까지는 비공개입니다. 공유한 사람은 저장소 접근 권한이 허용하는 범위에서 폴더 안의 스페이스를 열 수 있습니다.",
+  "spaceFolderShareWorkspaceDesc": "이 워크스페이스의 모든 사람이 이 폴더를 볼 수 있습니다",
+  "spaceFolderShareAddPerson": "사람 추가",
+  "spaceFolderShareRole": "역할",
+  "sidebarMoveUp": "위로 이동",
+  "sidebarMoveDown": "아래로 이동",
+  "spaceSortTooltip": "스페이스 정렬",
+  "spaceSortSection": "정렬 기준",
+  "spaceSortLastUserMessage": "마지막 사용자 메시지",
+  "spaceSortCreatedAt": "생성일",
+  "spaceSortManual": "직접 정렬",
+  "spaceFolderDenied": "이 폴더는 변경할 수 없습니다.",
+  "spaceFolderLocked": "이 폴더를 편집할 수 있거나 스페이스를 공유할 수 있는 사람만 스페이스를 폴더 밖으로 꺼낼 수 있습니다.",
+  "spaceFolderNeedsShare": "이 스페이스를 옮기면 읽을 수 있는 사람이 바뀝니다. 스페이스를 공유할 수 있는 사람만 옮길 수 있습니다.",
+  "spaceFolderActionFailed": "폴더를 업데이트하지 못했습니다.",
   "ideSourceControl": "소스 제어",
   "stagedChanges": "스테이징된 변경",
   "changes": "변경 사항",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "한 번도 연결되지 않음",
   "deviceAwaitingApproval": "승인 대기 중",
   "profileSectionLabel": "프로필",
-  "profileSectionDescription": "이 작업 공간에서 팀과 git 커밋 작성자에 어떻게 보이는지입니다. 빈 필드는 계정의 이름과 이메일을 상속합니다.",
   "displayNameLabel": "표시 이름",
   "emailLabel": "이메일",
   "gitAuthorNameLabel": "Git 작성자 이름",
@@ -6087,14 +6023,6 @@
   "commitFailed": "커밋 실패",
   "moreCommitActions": "추가 커밋 작업",
   "sourceControl": "소스 제어",
-  "fixFindingTitle": "수정: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "편집기에서 열기",
   "regexTesterTitle": "정규식 테스트",
   "regexTesterHint": "샘플을 입력하세요",
@@ -6111,7 +6039,6 @@
   "pushFailed": "푸시 실패",
   "reviewFindings": "발견 항목",
   "treeLabel": "트리",
-  "toggleFileTree": "파일 트리 표시 또는 숨기기",
   "diffViewSettings": "Diff 보기 설정",
   "splitViewLabel": "분할",
   "unifiedViewLabel": "통합",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, connections:write 스코프 포함.",
   "chatStepInstallHint": "Install app → bot user OAuth 토큰을 복사하세요.",
-  "aboutTitle": "정보",
   "aboutAppVersion": "앱 버전",
   "aboutServerVersion": "연결된 서버",
   "aboutRpcCatalog": "RPC 카탈로그",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "싱글 사인온을 위해 해당 서버에 연결할 수 없습니다",
   "ssoOpensBrowser": "브라우저를 열어 로그인을 완료합니다",
   "ssoWaitingForBrowser": "브라우저에서 로그인을 마칠 때까지 기다리는 중…",
   "ssoBrowserOpenFailed": "싱글 사인온을 위해 브라우저를 열 수 없습니다",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "발견 항목 {count}개 수정",
+  "reviewArtifactFixAll": "발견 항목 {count}개 에이전트에게 보내기",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "선택한 {count}개 수정",
+  "reviewArtifactFixSelected": "선택한 {count}개 에이전트에게 보내기",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "에이전트 선택",
-  "agentCountPlural": "{count, plural, =1{에이전트 1개} other{에이전트 {count}개}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "새 대화",
   "untitledConversation": "제목 없는 대화",
   "conversationTitleOptionalHint": "선택 사항 — 비워 두면 제목 모델이 자동으로 이름을 붙입니다",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "{provider}로 로그인",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "제공자의 그룹 이름",
   "ssoRoleMapAdd": "매핑 추가",
   "ssoRoleMapEmpty": "매핑이 없습니다. 모든 사용자에게 기본 역할이 부여됩니다.",
-  "ssoAdvancedSummary": "시간 오차, IdP 시작 로그인, 서명 정책",
   "ssoClockSkewShortLabel": "시간 오차",
   "ssoClockSkewDescription": "어설션 타임스탬프에 허용하는 초 단위 오차입니다. 대부분의 제공자는 90이면 충분합니다.",
   "ssoScimGenerate": "토큰 생성",
@@ -8052,7 +7958,6 @@
   "renameSpace": "스페이스 이름 변경",
   "renameConversation": "대화 이름 변경",
   "spaceActions": "스페이스 작업",
-  "conversationActions": "대화 작업",
   "editSpaceRepos": "저장소 편집",
   "editSpaceReposTitle": "스페이스 저장소",
   "editSpaceReposWarning": "저장소를 추가하면 이 스페이스에 체크아웃되고, 제거하면 해당 폴더가 삭제됩니다.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "확인 없이 이 기기의 클립보드를 모든 환경으로 보냅니다.",
   "rigClipboardAlwaysCopyTitle": "환경에서 복사 항상 허용",
   "rigClipboardAlwaysCopyDescription": "확인 없이 모든 환경의 클립보드 내용을 이 기기에 넣습니다.",
-  "imageDiffBefore": "이전",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "이후",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "나란히",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "부분 이름",
   "stackPartNameHint": "예: migration",
   "stackPublish": "스택 게시",
-  "stackCurrentPart": "현재",
   "stackSwitchDirty": "부분을 전환하기 전에 변경 사항을 커밋하거나 버리세요",
   "stackCutFailed": "다음 부분을 시작하지 못했습니다",
   "stackPublishFailed": "스택을 게시하지 못했습니다",
   "stackPublished": "스택을 초안으로 게시했습니다",
-  "stackOpenPullRequest": "풀 리퀘스트 열기",
   "stackSection": "스택",
   "mergeConflictsButton": "충돌",
   "mergeConflictsFileCount": "{count, plural, other{파일 {count}개가 {base}와 충돌합니다}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats}회 반복",
   "skillEvalCoverageComplete": "계획된 모든 시험 관측됨",
   "skillEvalCurrentHash": "현재 패키지 해시: {hash}",
-  "skillEvalDisableUpdates": "업데이트 평가 비활성화",
-  "skillEvalEnableUpdates": "업데이트 평가 활성화",
   "skillEvalExport": "민감 정보 제거된 JSON 복사",
   "skillEvalFailed": "실패",
   "skillEvalForced": "강제 로드 vs 없음",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "{minutes}분 남음",
   "demoUnavailableEnvironments": "환경은 호스트에서 실제 프로세스를 실행하므로 데모에는 없습니다.",
   "environmentChecksFailing": "서버에서 일부 검사가 실패하고 있습니다",
-  "environmentCliEndpoints": "엔드포인트: {names}",
-  "environmentCliServices": "서비스: {names}",
   "environmentCopied": "복사됨",
   "environmentCopyCommand": "명령 복사",
   "environmentCopyUrl": "URL 복사",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Control Center 열기",
   "trayMenuSettings": "설정…",
   "trayMenuQuit": "Control Center 종료",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Control Center를 열어 워크스페이스를 선택하세요.",
   "trayPanelOpenApp": "Control Center 열기",
   "trayPanelSettings": "데스크톱 앱 설정",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "새 상한(달러)",
   "raiseCapMustExceed": "{cap}보다 큰 금액을 입력하세요.",
   "raiseCapConfirm": "상한 올리기",
-  "goalsBackToList": "모든 목표",
   "goalPursuedBy": "{agent}가 진행 중",
   "goalOpenConversation": "대화 열기",
   "goalStarted": "{time}에 시작됨",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "대기 중인 깨우기",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "이 목표는 없거나, 열 수 없는 스페이스에 있습니다.",
-  "goalsTitle": "목표",
-  "goalsSubtitle": "완료 기준이 충족될 때까지 에이전트가 붙들고 작업하는 일입니다.",
-  "goalsEmpty": "아직 목표가 없습니다",
-  "goalsEmptyHint": "대화에서 /goal로 하나 시작하세요.",
-  "goalsGroupReview": "리뷰 대기 중",
-  "goalsGroupOpen": "진행 중",
-  "goalsGroupEnded": "종료됨",
   "scheduleStatusActive": "활성",
   "scheduleStatusPaused": "일시 중지됨",
   "scheduleStatusEnded": "종료됨",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{체인에 실행 1회 남음} other{체인에 실행 {runs}회 남음}}, {time}에 종료",
   "scheduleFactCreated": "만든 시각",
   "scheduleSectionHistory": "최근 깨우기와 실행",
-  "scheduleNoRuns": "아직 실행이 없습니다.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "시작 대기 중",
   "scheduleRunRunning": "실행 중",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "{zone} 기준, 위에서 고른 시간대입니다.",
   "dispatchDigestHourRange": "0~23",
   "goalRecordCrumb": "목표",
-  "improvementRecordCrumb": "제안",
   "goalNodeNeedsAgent": "목표를 추진할 에이전트를 고르세요.",
   "goalNodeNeedsObjective": "목표를 입력하세요.",
   "goalNodeContractInvalid": "계약의 한 필드가 한도를 넘었습니다. 고치기 전까지 저장되지 않습니다.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "고정됨",
-  "documentsKindText": "텍스트",
-  "documentsKindCanvas": "캔버스",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "공유",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "공유…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "뷰어",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "제안된 변경 사항",
   "reviewFilters": "필터",
   "reviewClearFilters": "지우기",
-  "reviewFindingReply": "답글"
+  "reviewFindingReply": "답글",
+  "settingsUserGeneral": "일반",
+  "settingsUserGeneralDescription": "뉴스피드와 외부 링크를 여는 방식을 설정합니다.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "완성되기 전에 미리 써 볼 수 있는 기능입니다. 각 기능을 끄면 작업 내용이 어떻게 되는지 함께 표시됩니다.",
+  "settingsLabsEmptyTitle": "지금 써 볼 수 있는 기능이 없습니다",
+  "settingsLabsEmptyDescription": "아직 테스트 중인 기능은 자체 스위치와 함께 여기에 표시됩니다. 이 버전의 모든 기능은 이미 모든 사용자에게 켜져 있습니다.",
+  "settingsLabsStageAlpha": "알파",
+  "settingsLabsStageBeta": "베타",
+  "settingsMaintenance": "유지 관리",
+  "settingsMaintenanceDescription": "진단과 개인정보 보호, 백업, 이 서버에서 실행 중인 빌드를 관리합니다.",
+  "settingsChangedCount": "{count}개 변경됨",
+  "settingsRestoreDeviceDefaults": "기기 기본값 복원",
+  "settingsRestoreDeviceDefaultsTitle": "기기 기본값을 복원할까요?",
+  "settingsRestoreDeviceDefaultsConfirm": "기본값 복원",
+  "settingsRestoreDeviceDefaultsNothing": "이 페이지의 모든 설정이 이미 기본값입니다.",
+  "settingsDiagnosticsRestoreMessage": "샌드박싱은 자동으로 선택된 백엔드로 다시 켜지고, 에이전트가 실행되는 동안 컴퓨터는 깨어 있으며, 로깅은 꺼집니다. 충돌 보고와 코드 diff 공유는 설정한 대로 유지됩니다. 이 기기의 설정만 변경됩니다.",
+  "desktopRestoreDefaultsMessage": "트레이 아이콘이 다시 표시되고, 창을 닫아도 앱이 계속 실행되며, 로그인 시 실행하면 창이 열립니다. 앱의 로그인 시 실행 여부는 바뀌지 않습니다. 이 기기의 설정만 변경됩니다.",
+  "settingsDesktopAppOnly": "데스크톱 앱에서 사용할 수 있습니다.",
+  "settingsAudioOutputNeedsLibmpv": "이 컴퓨터에 libmpv를 설치하고 앱을 다시 시작하면 소리가 재생될 출력 장치를 선택할 수 있습니다.",
+  "settingsUpdatesComeWithSite": "브라우저는 이 사이트가 제공하는 버전을 실행하므로, 사이트가 업데이트되면 업데이트도 함께 적용됩니다.",
+  "newsfeedContentBlockingDesktopOnly": "콘텐츠 차단은 데스크톱 앱의 내장 리더에서 작동합니다.",
+  "newsfeedFilterListsNeedBlocking": "필터 목록을 사용하려면 광고 및 추적기 차단을 켜세요.",
+  "newsfeedTrustedSitesNeedBlocking": "신뢰할 수 있는 사이트를 고르려면 광고 및 추적기 차단을 켜세요.",
+  "notificationsOffSoundReason": "소리를 고르려면 알림을 켜세요.",
+  "notificationsOffScheduleReason": "알림이 도착하는 시간을 설정하려면 알림을 켜세요.",
+  "notificationsOffEventsReason": "어떤 이벤트를 알림으로 받을지 고르려면 알림을 켜세요.",
+  "notificationsMutedReposOfTotal": "{total}개 중 {muted}개 알림 끔",
+  "notificationsQuietHoursWindow": "시간",
+  "notificationsQuietHoursWindowHint": "시작 시간과 종료 시간을 24시간 형식으로 입력합니다.",
+  "settingsMembersInviteAdminOnly": "워크스페이스 관리자만 멤버를 초대할 수 있습니다.",
+  "accountPoolNeedsSecondAccount": "순환을 설정하려면 두 번째 계정을 추가하세요.",
+  "settingsCountOfTotalOn": "{total}개 중 {count}개 켜짐",
+  "settingsSandboxBackendNeedsSandboxing": "백엔드를 고르려면 샌드박싱을 켜세요.",
+  "settingsPreviewSampleHeading": "검토 준비가 된 풀 리퀘스트",
+  "settingsPreviewSampleBody": "에이전트 두 개가 변경 작업을 마쳤고 모든 검사를 통과했습니다.",
+  "settingsPreviewSampleCaption": "리뷰어 한 명의 확인을 기다리는 중",
+  "settingsSearchHint": "설정 검색",
+  "settingsSearchNoResults": "“{query}”와(과) 일치하는 설정이 없습니다.",
+  "settingsSearchClear": "검색 지우기"
 }

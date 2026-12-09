@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Підключіть обліковий запис Google, щоб синхронізувати події в цей простір. Ці календарі тут ваші.",
   "calendarSyncNow": "Синхронізувати зараз",
   "calendarNoWorkspace": "Виберіть робочий простір, щоб переглянути його календар",
-  "calendarConnectError": "Не вдалося підключити Google Calendar",
   "notificationMeetingStartsSoon": "Зустріч незабаром почнеться",
   "notifyMeetingStartsSoon": "Коли зустріч у календарі ось-ось почнеться",
   "notificationCalendarAuthExpiredTitle": "Календар відключено",
@@ -747,7 +746,6 @@
   },
   "summary": "Зведення",
   "kbMove": "перемістити",
-  "kbTabs": "вкладки",
   "kbSearch": "пошук",
   "kbViewed": "переглянуто",
   "kbCollapse": "згорнути",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Попередня сторінка",
   "activityNextPage": "Наступна сторінка",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Скинути фільтр",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Додати робочий простір…",
   "added": "Додано",
   "addingEllipsis": "Додавання…",
-  "advancedLabel": "Розширені",
   "agent": "Агент",
   "conversationCount": "{count, plural, one{{count} розмова} few{{count} розмови} many{{count} розмов} other{{count} розмови}}",
   "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Аудіовхід",
   "audioOutput": "Аудіовихід",
   "authenticationToken": "Токен автентифікації",
-  "authoredByLabel": "Від: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Автоматично (рекомендовано)",
   "available": "Доступно",
-  "awaitingYourReview": "Очікує вашого рев'ю",
   "back": "Назад",
   "backLabel": "Назад",
   "backend": "Бекенд",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Створіть або виберіть робочий простір, перш ніж додавати репозиторії.",
   "createPullRequest": "Створити pull request",
   "createdByMe": "Створені мною",
-  "createdLabel": "Створено: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Поточні учасники",
   "customSystemPrompt": "Власний системний промпт для цього агента...",
   "daysAgo": "{count, plural, one{{count} день тому} few{{count} дні тому} many{{count} днів тому} other{{count} днів тому}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Не вдалося",
-  "failedToDispatch": "Не вдалося надіслати: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Не вдалося завантажити",
   "failedToLoadAgents": "Не вдалося завантажити агентів: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Нейтральний",
   "newCommitsPushed": "Надіслано нові коміти — натисніть, щоб оновити diff",
-  "newFact": "Новий факт",
-  "newPolicy": "Нова політика",
   "newsfeed": "Стрічка новин",
   "newsfeedLabel": "Стрічка новин",
   "newsfeedSettingsDescription": "Керуйте підписаними стрічками та параметрами читання.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Запросити зміни",
   "requested": "Запитано",
   "requestedChanges": "Запитані зміни",
-  "requiredRoleLabel": "Обов'язкова роль: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Обов'язкова роль (необов'язково)",
   "requirements": "Вимоги",
   "reset": "Скинути",
@@ -2782,15 +2739,6 @@
   "send": "Надіслати",
   "sendFirstMessage": "Надіслати перше повідомлення",
   "sendMessage": "Надіслати повідомлення",
-  "sentFindingsToAgent": "Надіслано {count} знахідки агенту.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Укажіть власника та назву репозиторію GitHub для {name}. Це потрібно, щоб розпізнавати посилання на PR і issue на кшталт #123 у markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Мова",
   "settingsLanguageDescription": "Виберіть мову застосунку.",
   "showNativeNotifications": "Показувати системні сповіщення про події.",
-  "showSuperseded": "Показувати замінені",
   "signedIn": "Вхід виконано.",
   "signedInAs": "Ви увійшли як {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Факти джерел:",
   "splitDiff": "Розділений diff (поряд)",
   "startLabel": "Запустити",
   "startOnAppLaunch": "Запускати разом із додатком",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Тікет",
   "titleLabel": "Назва",
   "todayLabel": "Сьогодні",
-  "toggleTheme": "Перемкнути тему",
   "topic": "Тема",
   "topicHint": "напр. стек технологій, дизайн-система",
   "totalRuns": "Усього запусків",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Почато",
   "pipelineStepFinished": "Завершено",
   "pipelineStepDurationLabel": "Тривалість",
-  "pipelineStepViewConversation": "Переглянути розмову",
   "pipelineStepError": "Помилка",
   "pipelineStepInput": "Вхід",
   "pipelineStepOutput": "Вихід",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Перетягніть вузол із бібліотеки, щоб почати.",
   "pipelineWhenThisHappens": "Коли це відбувається",
   "pipelineDoThis": "Зробити це",
-  "pipelineAddStep": "Додати крок",
   "pipelineTidyUp": "Упорядкувати схему",
   "pipelineEditorHint": "Перетягніть кроки, щоб розташувати · перетягніть маркер, щоб з’єднати",
   "pipelineRemoveConnection": "Видалити з’єднання",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "вимк.",
   "pipelineInputTypeRepo": "Репозиторій",
   "pipelineRunNoRepos": "У цьому робочому просторі ще немає репозиторіїв.",
-  "ticketingApiKey": "Ключ ticketing API",
   "ticketingProvider": "Провайдер тікетів",
   "connectGitHubAndTicketing": "Підключіть хост коду, щоб Control Center міг читати ваші pull requests, issues і reviews. За бажанням підключіть провайдера тікетів. Облікові дані зберігаються на вашому сервері, а не на цій машині.",
   "triggerEventTicketAssigned": "Тікет призначено",
@@ -3830,7 +3772,6 @@
   "assignTo": "Призначити…",
   "sectionMembers": "Учасники",
   "sectionAgents": "Агенти",
-  "sidebarGroupWorkspace": "Робочий простір",
   "notificationsTitle": "Сповіщення",
   "notificationsTooltip": "Сповіщення",
   "notificationsEmpty": "Усе переглянуто",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Помилка",
   "goalRunStatusCancelled": "Скасована",
   "goalRunStatusBudgetExhausted": "Бюджет вичерпано",
-  "goalRunProgress": "Запуск {run} з {max} · {cost} з {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Запуск {run} · {cost} з {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "До {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Призупинити ціль",
   "goalRunResume": "Відновити ціль",
   "goalRunResumeRaise": "Відновити · підняти ліміт до {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Перемкнути бічну панель",
   "ideNewTab": "Відкрити редактор",
   "ideNewTabMenu": "Нова вкладка",
-  "ideReviewCode": "Рев'ю коду",
   "ideReviewCodeInRepo": "Рев'ю коду ({repo})",
   "ideRevertConfirmTitle": "Відкотити зміни",
   "ideRevertUntracked": "Невідстежувані файли не можна відкотити",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Видалити папку й простори",
   "keepSpacesInFolder": "Інакше простори залишаться поза папками.",
   "noSpaceFoldersYet": "Папок ще немає",
+  "spaceFolderPin": "Закріпити папку",
+  "spaceFolderUnpin": "Відкріпити папку",
+  "spaceFolderCustomize": "Налаштувати…",
+  "spaceFolderCustomizeTitle": "Налаштування папки",
+  "spaceFolderIconKindIcon": "Значок",
+  "spaceFolderIconKindEmoji": "Емодзі",
+  "spaceFolderIconKindMonogram": "Монограма",
+  "spaceFolderEmojiHint": "Введіть або вставте емодзі",
+  "spaceFolderMonogramHint": "Від однієї до трьох літер",
+  "spaceFolderRemoveIcon": "Прибрати значок",
+  "spaceFolderNoIconsMatch": "Значків не знайдено",
+  "spaceFolderColor": "Колір",
+  "spaceFolderColorNeutral": "Типовий",
+  "spaceFolderColorRed": "Червоний",
+  "spaceFolderColorOrange": "Помаранчевий",
+  "spaceFolderColorAmber": "Бурштиновий",
+  "spaceFolderColorGreen": "Зелений",
+  "spaceFolderColorTeal": "Бірюзовий",
+  "spaceFolderColorBlue": "Синій",
+  "spaceFolderColorPurple": "Фіолетовий",
+  "spaceFolderColorPink": "Рожевий",
+  "spaceFolderPinnedTooltip": "Закріплено",
+  "spaceFolderSharedTooltip": "Спільний доступ",
+  "spaceFolderShareTitle": "Поділитися «{name}»",
+  "spaceFolderShareSubtitle": "Приватна, доки ви не поділитеся. Ті, з ким ви поділилися, можуть відкривати простори всередині, наскільки дозволяє їхній доступ до репозиторіїв.",
+  "spaceFolderShareWorkspaceDesc": "Усі в цьому робочому просторі бачать цю папку",
+  "spaceFolderShareAddPerson": "Додати особу",
+  "spaceFolderShareRole": "Роль",
+  "sidebarMoveUp": "Перемістити вище",
+  "sidebarMoveDown": "Перемістити нижче",
+  "spaceSortTooltip": "Упорядкувати простори",
+  "spaceSortSection": "Упорядкувати за",
+  "spaceSortLastUserMessage": "Останнє повідомлення користувача",
+  "spaceSortCreatedAt": "Дата створення",
+  "spaceSortManual": "Вручну",
+  "spaceFolderDenied": "Ви не можете змінити цю папку.",
+  "spaceFolderLocked": "Вийняти простір можуть лише ті, хто може редагувати цю папку або ділитися простором.",
+  "spaceFolderNeedsShare": "Переміщення цього простору змінить, хто може його читати. Це може зробити лише той, хто може ділитися простором.",
+  "spaceFolderActionFailed": "Не вдалося оновити папку.",
   "ideSourceControl": "Контроль версій",
   "stagedChanges": "Проіндексовані зміни",
   "changes": "Зміни",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Ніколи не підключався",
   "deviceAwaitingApproval": "Очікує підтвердження",
   "profileSectionLabel": "Профіль",
-  "profileSectionDescription": "Як вас бачить команда й авторство git-комітів у цьому просторі. Порожні поля успадковують ім'я й пошту облікового запису.",
   "displayNameLabel": "Ім’я для відображення",
   "emailLabel": "Email",
   "gitAuthorNameLabel": "Ім’я автора Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Не вдалося закомітити",
   "moreCommitActions": "Інші дії коміту",
   "sourceControl": "Керування кодом",
-  "fixFindingTitle": "Виправлення: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Відкрити в редакторі",
   "regexTesterTitle": "Перевірити регулярний вираз",
   "regexTesterHint": "Введіть приклад",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Не вдалося надіслати",
   "reviewFindings": "Зауваження",
   "treeLabel": "Дерево",
-  "toggleFileTree": "Показати або сховати дерево файлів",
   "diffViewSettings": "Параметри перегляду diff",
   "splitViewLabel": "Поділений",
   "unifiedViewLabel": "Об’єднаний",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, зі scope connections:write.",
   "chatStepInstallHint": "Install app → скопіюйте bot user OAuth token.",
-  "aboutTitle": "Про програму",
   "aboutAppVersion": "Версія застосунку",
   "aboutServerVersion": "Підключений сервер",
   "aboutRpcCatalog": "Каталог RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Не вдалося з'єднатися з цим сервером для єдиного входу",
   "ssoOpensBrowser": "Відкриває браузер, щоб завершити вхід",
   "ssoWaitingForBrowser": "Очікування, поки браузер завершить вхід…",
   "ssoBrowserOpenFailed": "Не вдалося відкрити браузер для єдиного входу",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Виправити {count} зауважень",
+  "reviewArtifactFixAll": "Надіслати {count} зауважень агенту",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Виправити {count} вибраних",
+  "reviewArtifactFixSelected": "Надіслати {count} вибраних агенту",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Вибрати агентів",
-  "agentCountPlural": "{count, plural, one {{count} агент} few {{count} агенти} many {{count} агентів} other {{count} агента}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Нова розмова",
   "untitledConversation": "Розмова без назви",
   "conversationTitleOptionalHint": "Необов’язково — залиште порожнім, і модель назв задасть назву автоматично",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Увійти через {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Назва групи від провайдера",
   "ssoRoleMapAdd": "Додати зіставлення",
   "ssoRoleMapEmpty": "Немає зіставлень — усім призначається типова роль.",
-  "ssoAdvancedSummary": "Розсинхронізація годинників, вхід з ініціативи IdP, політика підпису",
   "ssoClockSkewShortLabel": "Розсинхронізація",
   "ssoClockSkewDescription": "Секунди допуску для часових міток тверджень. 90 підходить більшості провайдерів.",
   "ssoScimGenerate": "Згенерувати токен",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Перейменувати простір",
   "renameConversation": "Перейменувати розмову",
   "spaceActions": "Дії з простором",
-  "conversationActions": "Дії з розмовою",
   "editSpaceRepos": "Редагувати репозиторії",
   "editSpaceReposTitle": "Репозиторії простору",
   "editSpaceReposWarning": "Додавання репозиторію вивантажує його в цей простір; вилучення видаляє його теку.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Надсилати буфер обміну цього пристрою в будь-яке середовище без запиту.",
   "rigClipboardAlwaysCopyTitle": "Завжди дозволяти копіювання із середовищ",
   "rigClipboardAlwaysCopyDescription": "Розміщувати вміст буфера обміну з будь-якого середовища на цьому пристрої без запиту.",
-  "imageDiffBefore": "До",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Після",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Поруч",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Назва частини",
   "stackPartNameHint": "напр. міграція",
   "stackPublish": "Опублікувати стек",
-  "stackCurrentPart": "Поточна",
   "stackSwitchDirty": "Зафіксуйте або скасуйте зміни перед перемиканням частин",
   "stackCutFailed": "Не вдалося почати наступну частину",
   "stackPublishFailed": "Не вдалося опублікувати стек",
   "stackPublished": "Стек опубліковано як чернетки",
-  "stackOpenPullRequest": "Відкрити pull request",
   "stackSection": "Стек",
   "mergeConflictsButton": "Конфлікти",
   "mergeConflictsFileCount": "{count, plural, =1{1 файл конфліктує з {base}} few{{count} файли конфліктують з {base}} many{{count} файлів конфліктують з {base}} other{{count} файлу конфліктують з {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} повторів",
   "skillEvalCoverageComplete": "Усі заплановані спроби зафіксовано",
   "skillEvalCurrentHash": "Хеш поточного пакета: {hash}",
-  "skillEvalDisableUpdates": "Вимкнути оцінювання оновлень",
-  "skillEvalEnableUpdates": "Увімкнути оцінювання оновлень",
   "skillEvalExport": "Скопіювати JSON із прихованими даними",
   "skillEvalFailed": "Помилка",
   "skillEvalForced": "Примусове завантаження чи відсутність",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Залишилося {minutes} хв",
   "demoUnavailableEnvironments": "Середовища запускають справжні процеси на хості, тому в демо їх немає.",
   "environmentChecksFailing": "Деякі перевірки на сервері не проходять",
-  "environmentCliEndpoints": "Кінцеві точки: {names}",
-  "environmentCliServices": "Сервіси: {names}",
   "environmentCopied": "Скопійовано",
   "environmentCopyCommand": "Копіювати команду",
   "environmentCopyUrl": "Копіювати URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Відкрити Control Center",
   "trayMenuSettings": "Налаштування…",
   "trayMenuQuit": "Вийти з Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Відкрийте Control Center, щоб вибрати робочий простір.",
   "trayPanelOpenApp": "Відкрити Control Center",
   "trayPanelSettings": "Налаштування настільної програми",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Новий ліміт у доларах",
   "raiseCapMustExceed": "Введіть більше, ніж {cap}.",
   "raiseCapConfirm": "Підняти ліміт",
-  "goalsBackToList": "Усі цілі",
   "goalPursuedBy": "Виконує {agent}",
   "goalOpenConversation": "Відкрити розмову",
   "goalStarted": "Розпочато {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Очікувані пробудження",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Цієї цілі не існує або вона в просторі, який ви не можете відкрити.",
-  "goalsTitle": "Цілі",
-  "goalsSubtitle": "Робота, над якою агент працює, доки не буде виконано те, що означає готово.",
-  "goalsEmpty": "Цілей ще немає",
-  "goalsEmptyHint": "Розпочніть одну командою /goal у розмові.",
-  "goalsGroupReview": "Очікують на рев’ю",
-  "goalsGroupOpen": "Відкриті",
-  "goalsGroupEnded": "Завершені",
   "scheduleStatusActive": "Активний",
   "scheduleStatusPaused": "Призупинено",
   "scheduleStatusEnded": "Завершено",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, one{Залишився {runs} запуск} few{Залишилося {runs} запуски} many{Залишилося {runs} запусків} other{Залишилося {runs} запусків}} в ланцюжку, який завершується {time}",
   "scheduleFactCreated": "Створено",
   "scheduleSectionHistory": "Останні пробудження й запуски",
-  "scheduleNoRuns": "Запусків ще немає.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Очікує на початок",
   "scheduleRunRunning": "Працює",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "У {zone}, часовий пояс вище.",
   "dispatchDigestHourRange": "Від 0 до 23",
   "goalRecordCrumb": "Ціль",
-  "improvementRecordCrumb": "Пропозиція",
   "goalNodeNeedsAgent": "Виберіть агента, який виконує ціль.",
   "goalNodeNeedsObjective": "Напишіть завдання.",
   "goalNodeContractInvalid": "У контракті є поле, що перевищує ліміт; його не буде збережено, доки це не виправлено.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Закріплені",
-  "documentsKindText": "Текст",
-  "documentsKindCanvas": "Полотно",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Поділитися",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Поділитися…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Читач",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Запропонована зміна",
   "reviewFilters": "Фільтри",
   "reviewClearFilters": "Очистити",
-  "reviewFindingReply": "Відповісти"
+  "reviewFindingReply": "Відповісти",
+  "settingsUserGeneral": "Загальні",
+  "settingsUserGeneralDescription": "Ваша стрічка новин і місце, де відкриваються посилання ззовні Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Функції, які можна спробувати до їх завершення. Кожна пояснює, що станеться з вашою роботою, поки вона вимкнена.",
+  "settingsLabsEmptyTitle": "Зараз немає чого спробувати",
+  "settingsLabsEmptyDescription": "Функція, що ще тестується, з'явиться тут зі своїм перемикачем. Усе в цій версії вже увімкнено для всіх.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Обслуговування",
+  "settingsMaintenanceDescription": "Діагностика та приватність, резервні копії й збірка, на якій працює цей сервер.",
+  "settingsChangedCount": "змінено: {count}",
+  "settingsRestoreDeviceDefaults": "Відновити значення пристрою за замовчуванням",
+  "settingsRestoreDeviceDefaultsTitle": "Відновити значення пристрою за замовчуванням?",
+  "settingsRestoreDeviceDefaultsConfirm": "Відновити",
+  "settingsRestoreDeviceDefaultsNothing": "Усі налаштування тут уже мають значення за замовчуванням.",
+  "settingsDiagnosticsRestoreMessage": "Пісочницю буде знову увімкнено з механізмом, який обрано автоматично. Комп'ютер не засинатиме, поки працюють агенти, а ведення журналу вимкнеться. Звіти про збої та спільний доступ до diff залишаться такими, як ви їх налаштували. Змінюється лише цей пристрій.",
+  "desktopRestoreDefaultsMessage": "Значок у системному лотку знову з'явиться, закриття вікна залишатиме застосунок запущеним, а запуск після входу відкриватиме вікно. Чи запускається застосунок після входу, не змінюється. Змінюється лише цей пристрій.",
+  "settingsDesktopAppOnly": "Доступно в настільному застосунку.",
+  "settingsAudioOutputNeedsLibmpv": "Встановіть libmpv на цей комп'ютер і перезапустіть застосунок, щоб вибрати, де відтворюватиметься звук.",
+  "settingsUpdatesComeWithSite": "Браузер працює з версією, яку надає цей сайт, тож оновлення приходять разом з оновленням сайту.",
+  "newsfeedContentBlockingDesktopOnly": "Блокування вмісту працює у вбудованому читачі настільного застосунку.",
+  "newsfeedFilterListsNeedBlocking": "Щоб користуватися списками фільтрів, увімкніть блокування реклами та трекерів.",
+  "newsfeedTrustedSitesNeedBlocking": "Щоб вибрати довірені сайти, увімкніть блокування реклами та трекерів.",
+  "notificationsOffSoundReason": "Щоб вибрати звук, увімкніть сповіщення.",
+  "notificationsOffScheduleReason": "Щоб налаштувати час надходження сповіщень, увімкніть їх.",
+  "notificationsOffEventsReason": "Щоб вибрати, про які події сповіщати, увімкніть сповіщення.",
+  "notificationsMutedReposOfTotal": "вимкнено {muted} з {total}",
+  "notificationsQuietHoursWindow": "Години",
+  "notificationsQuietHoursWindowHint": "Початок і кінець, у 24-годинному форматі.",
+  "settingsMembersInviteAdminOnly": "Запрошувати учасників може лише адміністратор робочого простору.",
+  "accountPoolNeedsSecondAccount": "Щоб налаштувати ротацію, додайте другий обліковий запис.",
+  "settingsCountOfTotalOn": "увімкнено {count} з {total}",
+  "settingsSandboxBackendNeedsSandboxing": "Щоб вибрати механізм, увімкніть пісочницю.",
+  "settingsPreviewSampleHeading": "Pull request готовий до перевірки",
+  "settingsPreviewSampleBody": "Два агенти завершили свої зміни, і всі перевірки пройшли.",
+  "settingsPreviewSampleCaption": "Очікування на одного рецензента",
+  "settingsSearchHint": "Пошук у налаштуваннях",
+  "settingsSearchNoResults": "Жодне налаштування не відповідає «{query}».",
+  "settingsSearchClear": "Очистити пошук"
 }

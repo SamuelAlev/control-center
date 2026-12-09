@@ -164,9 +164,10 @@ class ReviewLevelProfile {
       confidenceFloor: 0.5,
       reportingBrief:
           '\n\nReporting level: THOROUGH. Report everything you find, down to '
-          'polish, naming and consistency with surrounding code. Nothing is '
-          'grouped away at this level, so keep each finding short and make the '
-          'severity honest — an inflated severity is worse than a low one.',
+          'polish, naming and consistency with surrounding code. Only a '
+          'finding you hold at under 50% confidence is grouped away at this '
+          'level, so keep each finding short and make the severity honest — '
+          'an inflated severity is worse than a low one.',
     ),
   };
 

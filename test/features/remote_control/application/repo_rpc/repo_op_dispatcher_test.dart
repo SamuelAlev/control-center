@@ -91,7 +91,10 @@ void main() {
     );
 
     test('denies a workspace-scoped op when args lack workspace_id', () async {
-      final r = await call({'op': 'tickets.list', 'args': {}}, ws: null);
+      final r = await call({
+        'op': 'tickets.list',
+        'args': <String, dynamic>{},
+      }, ws: null);
       expect(_errorCode(r), RpcErrorCodes.validation);
       expect(
         (r['error'] as Map)['message'],
@@ -119,24 +122,37 @@ void main() {
     });
 
     test('missing required arg fails validation', () async {
-      final r = await call({'op': 'tickets.assign', 'args': {}});
+      final r = await call({
+        'op': 'tickets.assign',
+        'args': <String, dynamic>{},
+      });
       expect(_errorCode(r), RpcErrorCodes.validation);
     });
 
     test('destructive op with no approver is denied', () async {
-      final r = await call({'op': 'tickets.delete', 'args': {}});
+      final r = await call({
+        'op': 'tickets.delete',
+        'args': <String, dynamic>{},
+      });
       expect(_errorCode(r), RpcErrorCodes.unauthorized);
     });
 
     test('op-version mismatch is reported', () async {
-      final r = await call({'op': 'tickets.list', 'opVersion': 99, 'args': {}});
+      final r = await call({
+        'op': 'tickets.list',
+        'opVersion': 99,
+        'args': <String, dynamic>{},
+      });
       expect(_errorCode(r), RpcErrorCodes.opVersionUnsupported);
     });
 
     test(
       'handler ConcurrencyConflictException maps to conflict code',
       () async {
-        final r = await call({'op': 'tickets.getStale', 'args': {}});
+        final r = await call({
+          'op': 'tickets.getStale',
+          'args': <String, dynamic>{},
+        });
         expect(_errorCode(r), RpcErrorCodes.conflict);
       },
     );

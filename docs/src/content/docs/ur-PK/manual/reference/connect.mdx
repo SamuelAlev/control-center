@@ -2,7 +2,7 @@
 title: Control Center Connect کا حوالہ
 description: Connect کیا دیکھتا ہے اور کیا کبھی نہیں دیکھتا، تین modes، ایک workspace کا اپنا انتخاب، install identity، sealed credentials، configuration پر اعتماد، اور ہر setting، operation اور status code۔
 slug: ur-PK/ہدایت-نامہ/حوالہ/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect ان سرورز کے لیے provider sign-ins چلاتا ہے جنہوں نے اپنی apps رجسٹر نہیں کیں۔ ایک سرور یا تو Control Center کے hosted Connect کو استعمال کرتا ہے، یا اس Connect کو جسے اس کی تنظیم چلاتی ہے ([Connect سرور چلائیں](/ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں/))، یا کوئی نہیں۔ انتخاب **ترتیبات → سرور → سنگل سائن آن → Control Center Connect** میں، `cc_server connect` کمانڈ میں، یا `CC_CONNECT_URL` میں ہوتا ہے۔ ایک workspace اس کی پیروی کرتا ہے، جب تک کوئی ایڈمن **ترتیبات → ورک اسپیس → انٹیگریشنز** کے تحت اس workspace کے لیے کوئی اور انتخاب نہ کرے ([ہر workspace کا اپنا انتخاب](#ہر-workspace-کا-اپنا-انتخاب))۔
@@ -34,7 +34,7 @@ Control Center Connect ان سرورز کے لیے provider sign-ins چلاتا 
 | GIF search terms، جب وہ Klipy proxy کرتا ہے                                                         | passwords، pairing keys یا model provider keys                                              |
 | Slack event references (team، channel، message id) اور slash-command text                           | Slack message text: Connect اسے پہنچتے ہی drop کر دیتا ہے اور سرور خود Slack سے message پڑھتا ہے |
 
-Connect تیار کیے گئے sign-ins، nonces اور caches کو زیادہ سے زیادہ 10 منٹ، اور گھنٹہ وار استعمال کے counters کو زیادہ سے زیادہ دو گھنٹے رکھتا ہے۔ ایک فرد کے طور پر جاری ہونے والا one-repository GitHub token اُس sign-in سے سیل شدہ رہتا ہے جس نے اسے مانگا، جب تک وہ ختم نہ ہو (زیادہ سے زیادہ 8 گھنٹے)، تاکہ Connect اسے دوبارہ دے سکے اور disconnect پر منسوخ کر سکے۔ اس کے صرف دیرپا ریکارڈز Slack bindings ہیں (ہر Slack team کس سرور سے منسلک ہے) اور retired install ids۔ errors میں صرف ایک code ہوتا ہے، provider کا response کبھی نہیں۔ logs install ids کو صرف keyed hashes کے طور پر ریکارڈ کرتے ہیں، اور GitHub token کو صرف وہ `hashed_token` جو GitHub کا organization audit log اس کے لیے دکھاتا ہے، تاکہ کوئی organization owner دونوں کو ملا سکے۔
+Connect تیار کیے گئے sign-ins، nonces اور caches کو زیادہ سے زیادہ 10 منٹ، اور گھنٹہ وار استعمال کے counters کو زیادہ سے زیادہ دو گھنٹے رکھتا ہے۔ ایک فرد کے طور پر جاری ہونے والا one-repository GitHub token اُس sign-in سے سیل شدہ رہتا ہے جس نے اسے مانگا، جب تک وہ ختم نہ ہو (زیادہ سے زیادہ 8 گھنٹے)، تاکہ Connect اسے دوبارہ دے سکے اور disconnect پر منسوخ کر سکے۔ اس کے صرف دیرپا ریکارڈز Slack bindings ہیں (ہر Slack team کس سرور سے منسلک ہے) اور retired install ids، اور، ids کی بجائے digests کے طور پر، وہ سرور اور accounts جنہوں نے sign in کیا۔ errors میں صرف ایک code ہوتا ہے، provider کا response کبھی نہیں۔ logs install ids کو صرف keyed hashes کے طور پر ریکارڈ کرتے ہیں، اور GitHub token کو صرف وہ `hashed_token` جو GitHub کا organization audit log اس کے لیے دکھاتا ہے، تاکہ کوئی organization owner دونوں کو ملا سکے۔
 
 ## موڈز
 

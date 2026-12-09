@@ -512,6 +512,42 @@ sequenceDiagram
       final message = s.steps.whereType<CcMermaidMessage>().single;
       expect(message.fromId, message.toId);
     });
+
+    test('blocks nested past the depth cap flatten into the deepest one', () {
+      // Block parsing recurses once per level; past the same cap the markdown
+      // parser uses (32), deeper openers are dropped with their `end`s rather
+      // than recursing without bound.
+      const depth = 40;
+      final s = sequence(
+        'sequenceDiagram\n'
+        '${'loop again\n' * depth}'
+        'A->>B: inner\n'
+        'alt yes\nA->>B: deep\nelse no\nB->>A: other\nend\n'
+        '${'end\n' * depth}'
+        'B->>A: after\n',
+      );
+
+      var nesting = 0;
+      var level = s.steps;
+      while (true) {
+        final block = level.whereType<CcMermaidBlock>().firstOrNull;
+        if (block == null) {
+          break;
+        }
+        nesting++;
+        level = block.sections.first.steps;
+      }
+      expect(nesting, 32);
+      // The capped level keeps every message, the dropped `alt` included.
+      expect(level.whereType<CcMermaidMessage>().map((m) => m.lines.single), [
+        'inner',
+        'deep',
+        'other',
+      ]);
+      // The dropped blocks' `end`s did not close the enclosing ones early.
+      expect(s.steps, hasLength(2));
+      expect((s.steps.last as CcMermaidMessage).lines, ['after']);
+    });
   });
 
   group('pie', () {

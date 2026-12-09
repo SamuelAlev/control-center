@@ -70,8 +70,18 @@ class _Bzip2InputFileStream extends InputFileStream {
 }
 
 /// Writes one tar [entry] under [destinationPath], streaming its content.
+///
+/// An entry whose name leads outside [destinationPath] (`..`, an absolute
+/// path) is refused: the archive is a download, and its entry names are the
+/// publisher's.
 void _writeEntry(String destinationPath, ArchiveFile entry) {
-  final outPath = p.join(destinationPath, entry.name);
+  final outPath = p.normalize(p.join(destinationPath, entry.name));
+  if (!p.isWithin(destinationPath, outPath) &&
+      !p.equals(destinationPath, outPath)) {
+    throw ArchiveException(
+      'Archive entry ${entry.name} leads outside the destination',
+    );
+  }
   if (!entry.isFile) {
     Directory(outPath).createSync(recursive: true);
     return;

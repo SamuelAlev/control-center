@@ -53,12 +53,15 @@ void main() {
   const useCase = BuildGitHubReviewUseCase();
 
   group('event mapping', () {
-    test('block verdict → REQUEST_CHANGES', () {
+    test('block verdict → COMMENT: the app never requests changes', () {
+      // A changes-requested review blocks the merge under branch protection
+      // and only someone with write access can dismiss it, which the app
+      // never has. A later clean pass could not take its own block back.
       final plan = useCase.execute(
         findings: const [],
         verdict: _verdict(ReviewVerdictOverall.block, p0: 1),
       );
-      expect(plan.event, 'REQUEST_CHANGES');
+      expect(plan.event, 'COMMENT');
     });
 
     test('hold verdict → COMMENT', () {
@@ -127,21 +130,21 @@ void main() {
         verdict: _verdict(ReviewVerdictOverall.hold, p1: 2),
       );
       expect(plan.inlineComments, isEmpty);
-      expect(plan.body, contains('Findings not tied to a line (2)'));
+      expect(plan.body, contains('Outside the diff (2)'));
       expect(plan.body, contains('Repo-wide concern'));
       expect(plan.body, contains('lib/a.dart'));
     });
 
-    test('body always carries the verdict banner', () {
+    test('body always leads with the verdict', () {
       final plan = useCase.execute(
         findings: const [],
         verdict: _verdict(ReviewVerdictOverall.block, p0: 2, confidence: 0.95),
       );
-      expect(plan.body, contains('Verdict'));
-      expect(plan.body, contains('Block'));
-      expect(plan.body, contains('95% confidence'));
-      // Same counts, named for the surface that reads them.
-      expect(plan.body, contains('Critical: 2'));
+      expect(plan.body, startsWith('**⛔ Block**'));
+      // The reason is in the review's own words: no P-tags, no percentage.
+      expect(plan.body, contains('critical finding'));
+      expect(plan.body, isNot(contains('P0')));
+      expect(plan.body, isNot(contains('% confidence')));
     });
   });
 
@@ -159,7 +162,7 @@ void main() {
       final flat = plan.flattenedToBody();
       expect(flat.inlineComments, isEmpty);
       expect(flat.event, plan.event);
-      expect(flat.body, contains('Inline findings'));
+      expect(flat.body, contains('### Findings'));
       expect(flat.body, contains('lib/a.dart:5'));
       expect(flat.body, contains('Bug A'));
       expect(flat.body, contains('lib/b.dart:9'));

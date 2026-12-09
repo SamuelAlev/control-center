@@ -9,10 +9,21 @@ class FakeServerTransport implements McpTransport {
   FakeServerTransport({
     this.tools = const ['echo'],
     this.failInitialize = false,
+    this.resources = false,
   });
 
   List<String> tools;
   final bool failInitialize;
+
+  /// Advertises resources (with `listChanged`) when true.
+  final bool resources;
+
+  /// Answers `resources/list` with a JSON-RPC error when true.
+  bool failResourceList = false;
+
+  /// Answers every `tools/list` page with one tool and a fresh cursor.
+  bool endlessToolPages = false;
+  int _toolPage = 0;
 
   final _incoming = StreamController<Map<String, dynamic>>.broadcast();
   final _done = Completer<void>();
@@ -45,10 +56,32 @@ class FakeServerTransport implements McpTransport {
             'serverInfo': {'name': 'fake'},
             'capabilities': {
               'tools': {'listChanged': true},
+              if (resources) 'resources': {'listChanged': true},
             },
           });
+        case 'resources/list':
+          if (failResourceList) {
+            _incoming.add({
+              'jsonrpc': '2.0',
+              'id': id,
+              'error': {'code': -32000, 'message': 'listing broke'},
+            });
+          } else {
+            _reply(id, {'resources': <Object?>[]});
+          }
         case 'notifications/initialized':
           break;
+        case 'tools/list' when endlessToolPages:
+          final page = _toolPage++;
+          _reply(id, {
+            'tools': [
+              {
+                'name': 'tool$page',
+                'inputSchema': {'type': 'object'},
+              },
+            ],
+            'nextCursor': 'c$page',
+          });
         case 'tools/list':
           _reply(id, {
             'tools': [
@@ -56,7 +89,10 @@ class FakeServerTransport implements McpTransport {
                 {
                   'name': t,
                   'description': 'tool $t',
-                  'inputSchema': {'type': 'object', 'properties': {}},
+                  'inputSchema': {
+                    'type': 'object',
+                    'properties': <String, dynamic>{},
+                  },
                 },
             ],
           });
@@ -85,6 +121,15 @@ class FakeServerTransport implements McpTransport {
     _incoming.add({
       'jsonrpc': '2.0',
       'method': 'notifications/tools/list_changed',
+      'params': <String, dynamic>{},
+    });
+  }
+
+  /// Pushes a resources/list_changed notification.
+  void pushResourceListChanged() {
+    _incoming.add({
+      'jsonrpc': '2.0',
+      'method': 'notifications/resources/list_changed',
       'params': <String, dynamic>{},
     });
   }
@@ -148,9 +193,8 @@ void main() {
   });
 
   test('failed initialize → failed lifecycle', () async {
-    final manager = ConnectionManager(
-      transportFactory: (_) async => FakeServerTransport(failInitialize: true),
-    );
+    final transport = FakeServerTransport(failInitialize: true);
+    final manager = ConnectionManager(transportFactory: (_) async => transport);
     addTearDown(manager.shutdown);
 
     await manager.connectAll([
@@ -158,6 +202,53 @@ void main() {
     ]);
 
     expect(manager.statuses.single.lifecycle, McpServerLifecycle.failed);
+    expect(
+      transport.closeCount,
+      1,
+      reason: 'a dial that fails still closes the transport it started',
+    );
+  });
+
+  test('a server listing more pages than the cap still connects, with the '
+      'capped list and a warning', () async {
+    final logs = <String>[];
+    final transport = FakeServerTransport()..endlessToolPages = true;
+    final manager = ConnectionManager(
+      transportFactory: (_) async => transport,
+      log: (level, message, {error}) => logs.add('$level $message'),
+    );
+    addTearDown(manager.shutdown);
+    await manager.connectAll([
+      McpServerConfig.stdio(name: 'srv', command: 'noop'),
+    ]);
+
+    expect(manager.statuses.single.lifecycle, McpServerLifecycle.connected);
+    expect(manager.tools, hasLength(McpClient.maxListPages));
+    expect(
+      logs.where((l) => l.startsWith('warn') && l.contains('tools/list')),
+      hasLength(1),
+    );
+  });
+
+  test('a failed resource refresh is logged, not thrown', () async {
+    final logs = <String>[];
+    final transport = FakeServerTransport(resources: true);
+    final manager = ConnectionManager(
+      transportFactory: (_) async => transport,
+      log: (level, message, {error}) => logs.add('$level $message'),
+    );
+    addTearDown(manager.shutdown);
+    await manager.connectAll([
+      McpServerConfig.stdio(name: 'srv', command: 'noop'),
+    ]);
+    expect(manager.statuses.single.lifecycle, McpServerLifecycle.connected);
+
+    transport.failResourceList = true;
+    transport.pushResourceListChanged();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+
+    expect(logs, contains(contains('resource refresh failed for "srv"')));
+    expect(manager.statuses.single.lifecycle, McpServerLifecycle.connected);
   });
 
   test('hot-reload re-lists tools on tools/list_changed', () async {

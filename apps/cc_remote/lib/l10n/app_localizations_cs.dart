@@ -467,11 +467,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get messageHint => 'Zpráva';
 
   @override
-  String removeAttachment(String name) {
-    return 'Odebrat $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Články se nepodařilo načíst';
 
   @override

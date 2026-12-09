@@ -105,8 +105,8 @@ void main() {
     /// A registry that has loaded one unreachable repository, over a
     /// database that is then replaced by an empty one, as a restore does.
     Future<void> restoreOver() async {
-      final before = createTestDatabase(workspaceId: 'ws-1');
-      final after = createTestDatabase(workspaceId: 'ws-1');
+      final before = createTestCacheDatabase(workspaceId: 'ws-1');
+      final after = createTestCacheDatabase(workspaceId: 'ws-1');
       addTearDown(before.close);
       addTearDown(after.close);
       var current = before;

@@ -569,6 +569,7 @@ void main() {
             ),
           ),
           workspaces: FakeWorkspaceRepository(),
+          requireSpace: _spaceReadable,
         ).single;
 
         Future<String> historyFor(String selectedId) async {
@@ -663,6 +664,38 @@ void main() {
     );
   });
 
+  test('context.inspect refuses a space the caller cannot read', () async {
+    // The inspection returns the conversation's history; the repository
+    // grant is not the space's read gate.
+    final asked = <(String, String, String)>[];
+    final op = buildContextOps(
+      inspection: buildService(),
+      workspaces: FakeWorkspaceRepository(),
+      requireSpace: (ws, user, space) async {
+        asked.add((ws, user, space));
+        throw StateError('private space');
+      },
+    ).single;
+
+    await expectLater(
+      op.handler(
+        const RepoOpContext(
+          args: {
+            'space_id': spaceId,
+            'conversation_id': conversationId,
+            'agent_id': agentId,
+            'include_content': true,
+          },
+          workspaceId: workspaceId,
+          deviceId: 'device-1',
+          userId: 'user-1',
+        ),
+      ),
+      throwsStateError,
+    );
+    expect(asked, [(workspaceId, 'user-1', spaceId)]);
+  });
+
   test('foreign-space, foreign-workspace and unknown conversations are refused'
       ' before resource inspection', () async {
     spaces.seed(workspaceId, 'space-2');
@@ -672,6 +705,7 @@ void main() {
     final op = buildContextOps(
       inspection: buildService(),
       workspaces: FakeWorkspaceRepository(),
+      requireSpace: _spaceReadable,
     ).single;
 
     for (final id in [
@@ -729,6 +763,7 @@ void main() {
       final ops = buildContextOps(
         inspection: buildService(),
         workspaces: FakeWorkspaceRepository(),
+        requireSpace: _spaceReadable,
       );
       expect(ops, hasLength(1));
       final op = ops.single;
@@ -987,6 +1022,13 @@ class _FakeMcpTool extends McpTool {
       CallResult.error('not implemented in tests');
 }
 
+/// A space read gate that lets every caller through.
+Future<void> _spaceReadable(
+  String workspaceId,
+  String userId,
+  String spaceId,
+) async {}
+
 /// The history block a Claude Code dispatch would inline, fixed.
 class _FakeHistory extends BuildConversationContextUseCase {
   _FakeHistory(MessagingRepository repo, this._block)
@@ -1002,6 +1044,6 @@ class _FakeHistory extends BuildConversationContextUseCase {
     required String selfAgentName,
     required String taskDescription,
     required int characterBudget,
-    String? conversationId,
+    required String conversationId,
   }) async => _block;
 }

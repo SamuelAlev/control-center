@@ -44,6 +44,9 @@ Connect holds:
   hours): which install and account may revoke it, and a copy sealed to the
   sign-in that minted it, so a later mint can reuse it and a disconnect can
   revoke it.
+- For good, as SHA-256 digests only: which servers have signed somebody in,
+  which accounts have signed in, and which account signed in on which
+  server (see [First sign-ins](#first-sign-ins)).
 - The retired installs: every install id whose own key retired it
   (`POST /v1/install/retire`), for good, in the binding store, at most
   100,000 of them.
@@ -278,15 +281,18 @@ previous generation.
 | `CONNECT_REDIS_URL` | | Secret. `redis://` or `rediss://[user:pass@]host[:port][/db]`. Needs Redis 6.2 or later (`GETDEL`) and `maxmemory-policy noeviction`, both checked at boot (`INFO memory`; anything else exits 78): an evicted nonce, lease or budget counter would allow a replay, a double rotation or a fresh budget. |
 | `CONNECT_REDIS_CA_FILE` | | PEM bundle for `rediss://`, for example the Memorystore server CA. |
 | `CONNECT_BINDINGS` | `file` | `file` or `firestore`. |
-| `CONNECT_DATA_DIR` | `data` (`/data` in the image) | Where `bindings.json` lives. The directory is mode 0700. The file is written to a temporary file created 0600 (never chmod-ed after the fact) and renamed. Connect holds an exclusive lock on `bindings.lock` there, so a second Connect on the same directory refuses to start. A `bindings.json` in any other shape is refused. |
-| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` database | Slack bindings in `cc_connect_slack`. Uses metadata-server credentials. Boot reads one document and refuses to start if Firestore does not answer. |
+| `CONNECT_DATA_DIR` | `data` (`/data` in the image) | Where `bindings.json` and `sightings.txt` live. The directory is mode 0700. The file is written to a temporary file created 0600 (never chmod-ed after the fact) and renamed. Connect holds an exclusive lock on `bindings.lock` there, so a second Connect on the same directory refuses to start. A `bindings.json` in any other shape is refused. |
+| `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` database | Slack bindings in `cc_connect_slack`, sightings in `cc_connect_sightings`. Uses metadata-server credentials. Boot reads one document and refuses to start if Firestore does not answer. |
 | `CONNECT_SIGNED_CONFIG_FILE` | | Hosted only. The offline-signed `/v1/config`, served verbatim and re-read every 30 s. An epoch rollback is ignored. Its lanes must match the credentials above, or Connect will not start. |
 | `CONNECT_SIGNED_CONFIG` | | The same signed config inline, for hosts that cannot mount a file. Read once at boot: a new one needs a restart. Setting both is refused. |
 | `CONNECT_CONFIG_PUBLIC_KEYS` | | Comma-separated Ed25519 keys the signed file must verify against. Also checked: the built-in `hostedConfigRootKeys`. A signed file with no key at all (neither here nor built in) refuses boot. When `CONNECT_ALLOWED_INSTALLS=*` is served under a config that verifies only under a key from this list, boot logs `config.open_to_any_install` at error: every install on the internet may then use this Connect's apps and secrets. |
 | `CONNECT_CONFIG_EPOCH` | `1` | The epoch of a generated (self-hosted) config. |
 | `CONNECT_LOG_HMAC_KEY` | random per process | Secret. Set it to keep log tags stable across instances and restarts. |
-| `CONNECT_SENTRY_DSN` | | Secret. Reports error lines to Sentry (see [Sentry](#sentry)). Must be an https DSN. |
+| `CONNECT_SENTRY_DSN` | | Secret. Reports error lines and security signals to Sentry (see [Sentry](#sentry)). Must be an https DSN. |
 | `CONNECT_SENTRY_ENVIRONMENT` | `hosted` or `self-hosted` | The Sentry environment, up to 64 letters, digits, `_`, `.` or `-`. |
+| `CONNECT_LOG_PUSH_URL` | | Posts every log line to this URL as well, in batches (see [Log push](#log-push)). `https`, without credentials or a fragment; plain `http` only for loopback or a host under `.internal`. |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | Secret. The `Authorization` header sent with each batch, for example `Basic <base64>` or `Bearer <token>`. Needs `CONNECT_LOG_PUSH_URL`. |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` (one array of objects per request) or `ndjson` (one object per line). |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` | | Reported by `/v1/version`. |
 | `CONNECT_RATE_INSTALL_PER_MINUTE` | `600` | Per-install request budget. |
 | `CONNECT_RATE_IP_PER_MINUTE` | `300` | Per-IP budget, per instance. Not used by the Slack hooks. |
@@ -478,6 +484,11 @@ Audit and security events:
 | `config.changed`, `config.reload_failed`, `config.rollback_ignored` | warn, error | The signed config file changed (`epoch`, `lanes`, `paused`), or a new one was not taken. |
 | `slack.signature_refused`, `slack.event_dropped`, `slack.event_failed` | warn, error | A Slack hook refused (`reason`: `headers`, `stale`, `signature`), or an event not queued. |
 | `state.full` | error | The memory state store refused a write. |
+| `security.refusals` | error | A kind of refusal repeated often enough to be a sign of an attack: `source_event`, its `reason` or `bucket`, and the `count` so far in the window (see [Security signals](#security-signals)). Reported to Sentry. |
+| `security.install_first_seen` | warn | A server completed its first sign-in ever: `install` tag, `provider`. Reported to Sentry as a warning. |
+| `security.account_new_install` | error | An account that is known from another server signed in on this one for the first time: `install` tag, `provider`, and `github_user_id` for GitHub. Reported to Sentry. |
+| `security.sightings_unrecorded` | warn, error | A first sign-in could not be recorded: the store failed (`reason: store_unavailable`, warn) or holds 200,000 digests (`reason: full`, error). The sign-in went through. |
+| `log.push_failed`, `log.push_dropped` | warn | A batch was not taken by the log store (`reason`: `status_<code>`, `timeout`, `unavailable`), or `count` lines were dropped because the store stayed down or refused them. |
 | `readyz.failed` | warn | `/readyz` found a backend down. |
 | `readyz.eviction_policy` | error, info | Once per change: Redis's `maxmemory-policy` is no longer `noeviction` (`reason` is the policy; `/readyz` answers 503), or is again. |
 
@@ -486,10 +497,82 @@ Refusal events (`auth.refused`, `ratelimit.hit`, `seal.refused`,
 the first line per key and minute is written, and the next one counts what
 was held back in `suppressed`.
 
+### Security signals
+
+A single refusal is ordinary: a clock drifts, a request is retried, a scanner
+finds the port. Connect counts every refusal, also the ones sampling holds
+back, and writes `security.refusals` when one kind reaches its threshold
+inside a window. The counters are keyed by the event and its reason or
+bucket only, never by an address, an install or an account: a signal says
+what happened and how often across everybody. Its `request_id`, `route` and
+`install` tag are those of the one request that reached the threshold; the
+refusal lines around it carry each caller's `ip` and `install` tag.
+
+| Refusal | Signals at | Window |
+| --- | --- | --- |
+| `auth.refused` `retired`, `blocked` | 1 | 1 hour |
+| `auth.refused` `replay` | 3 | 10 minutes |
+| `auth.refused` `signature`, `digest` | 20 | 10 minutes |
+| `auth.refused` `stale` | 50 | 10 minutes |
+| `auth.refused` `malformed` | 100 | 10 minutes |
+| `seal.refused` `decrypt` | 5 | 10 minutes |
+| `seal.refused` `malformed` | 20 | 10 minutes |
+| `oauth.claim_refused` `attempts` (a sign-in burned by wrong codes) | 1 | 1 hour |
+| `oauth.claim_refused` `other_login` | 3 | 10 minutes |
+| `oauth.claim_refused` `code`, `verifier` | 10 | 10 minutes |
+| `oauth.done_refused` `cross_site`, `origin`, `no_origin`, `token` | 5 | 10 minutes |
+| `slack.signature_refused` `signature` | 5 | 10 minutes |
+| `slack.signature_refused` `stale` | 20 | 10 minutes |
+| `ratelimit.hit` on a budget everybody shares (`global`, `hook_global`, `verify`, `github_ceiling`, `github_exchange_ceiling`, `github_app_ceiling`) | 1 | 1 hour |
+| `ratelimit.hit` on any other bucket, each counted apart | 50 | 10 minutes |
+| `github.token_cap` | 1 | 1 hour |
+
+A signal is written when the count reaches the threshold, and again at 10
+and 100 times it (and so on) inside the same window, so a burst that keeps
+growing says so. A threshold of 1 is kept for what has no innocent cause, and
+counts per hour: a blocked server that keeps polling raises one signal an
+hour, not one a request. The thresholds are fixed (`securityRules`); they are
+not configurable.
+
+The counters are per process: with several replicas each counts what it
+sees, and a restart starts them again.
+
+### First sign-ins
+
+A seal opens only for the install it was made for, so a sign-in is the only
+way an account reaches another server. Connect therefore looks at each
+completed sign-in:
+
+- `security.install_first_seen` (warn): the first sign-in a server ever
+  completes. On a Connect open to any install this is every new server, so
+  it is a notice rather than an alarm.
+- `security.account_new_install` (error): a GitHub or Google account that
+  already signed in on one server signs in on another. It is what a person
+  talked into approving somebody else's server looks like; it is also what
+  a person with two servers looks like.
+
+To tell new from known, Connect keeps three kinds of 128-bit SHA-256 digest
+for good: of an install id, of a provider and account id, and of the two
+together. With `CONNECT_BINDINGS=file` they are lines in `sightings.txt`
+beside `bindings.json` (0600, at most 200,000, held in memory); with
+`firestore` they are documents in `cc_connect_sightings`, shared by every
+replica. No id is stored, and the digests are not keyed: a GitHub account id
+is a small number, so somebody holding the file could find which ids are in
+it by trying them.
+
+A refresh records the grant it renews without writing a line, so the
+sign-ins made before a Connect kept sightings become known within one token
+lifetime (8 hours for GitHub). Until then the same account on a second
+server is not noticed. Recording never changes an answer: when the store
+fails or is full, `security.sightings_unrecorded` is written and the sign-in
+or refresh goes on. Slack and Linear sign-ins count for the server only: a
+Slack team is bound to one install anyway, and Connect never learns a Linear
+account.
+
 ### Sentry
 
-Set `CONNECT_SENTRY_DSN` (or `CONNECT_SENTRY_DSN_FILE`) to report `http.error`
-and every other `error` line to Sentry. Connect posts an envelope to
+Set `CONNECT_SENTRY_DSN` (or `CONNECT_SENTRY_DSN_FILE`) to report `http.error`,
+every other `error` line and every security signal to Sentry. Connect posts an envelope to
 `https://<dsn host>/api/<project>/envelope/` itself; there is no SDK, and the
 DSN's host is added to the upstream allowlist only when the variable is set.
 An event holds only: an event id, the timestamp, the level, logger
@@ -498,11 +581,63 @@ a signed config is served, otherwise `self-hosted`, or
 `CONNECT_SENTRY_ENVIRONMENT`), the tags `route`, `request_id` and `error`,
 and for an exception its type and stack frames (function, file, line). Never
 an exception message, a body, a header, a cookie, a query string or an
-install id. Refusals (a wire error code) are never reported.
+install id. A single refusal (a wire error code) is never reported.
+
+A security signal (`security.*`) is reported at its own level, so
+`security.install_first_seen` arrives as a Sentry warning and the others as
+errors. Its event adds the tags `source_event`, `reason` or `bucket`,
+`provider` and `count` (those the line carries), the same values as the
+title, and a fingerprint of the signal and what it is about, so Sentry keeps
+one issue per kind of signal. It never carries the `install` tag, the `ip`
+or the `github_user_id` of the log line: Sentry says that something
+happened, the logs say to whom.
+
+To be told, add an alert rule in Sentry: one for new issues at level `error`
+pages on an attack or an account on a second server, and a second one at
+level `warning` for new servers, if you want them.
 
 Reporting never touches a request: at most 4 sends at once, each bounded to
-5 seconds, at most 30 events a minute, one per exception type and route. A
-failed send is logged once a minute as `sentry.report_failed` at warn.
+5 seconds, at most 30 events a minute, one per exception type and route, and
+one per kind of security signal whatever the route. So two new servers in
+the same minute are one Sentry event and two log lines. A failed send is
+logged once a minute as `sentry.report_failed` at warn.
+
+### Log push
+
+Sentry says that something happened. To look into it afterwards (which
+install, which account, from where, what else it did) the log lines have to
+be kept somewhere they can be searched, for longer than the platform keeps
+its own logs. Set `CONNECT_LOG_PUSH_URL` and Connect posts every line it
+writes to that URL as well, the audit lines (`github.signed_in`,
+`github.mint`, `oauth.claimed`, `grant.refreshed`) and `http.request`
+included. They are the same lines as on stdout: the same allowlisted fields,
+the same sampling.
+
+- A request carries up to 500 lines or 512 KB, sent every 2 seconds, one at
+  a time, each bounded to 5 seconds. `CONNECT_LOG_PUSH_FORMAT=json` posts
+  one JSON array (`application/json`); `ndjson` posts one object per line
+  (`application/x-ndjson`).
+- `CONNECT_LOG_PUSH_AUTHORIZATION` is sent as the `Authorization` header.
+  Credentials in the URL are refused.
+- The URL's host joins the upstream allowlist only when the variable is
+  set. It must be `https`; plain `http` is taken for loopback and for a host
+  under `.internal`, the names of a platform's private network.
+- Pushing never touches a request. While the store does not answer, lines
+  wait in memory, at most 10,000; past that the oldest are dropped and
+  counted in `log.push_dropped`. A failed batch is retried after 2, 4, 8 …
+  up to 60 seconds; one the store refused as a request (a 4xx other than
+  408 and 429) is dropped, since no retry would get it through.
+- On shutdown Connect gives what is queued 3 more seconds. Lines queued
+  when the process is killed are lost: stdout stays the complete record.
+
+Any store with an HTTP ingest endpoint that takes a JSON array or JSON lines
+works. Checked against OpenObserve: `CONNECT_LOG_PUSH_URL` is
+`https://<host>/api/<organization>/<stream>/_json` with a `Basic`
+authorization, and an alert on `event` starting with `security.` then fires
+from the store as well.
+
+Keep the store outside the account that hosts Connect when you can: whoever
+gets into that account can otherwise delete the trail with everything else.
 
 ## Hosted operation
 
@@ -539,7 +674,11 @@ supports.
     appends a client-sent value) decides whether the per-IP budget sees the
     real client.
   - `CONNECT_LOG_HMAC_KEY`, so log tags survive deploys.
-  - `CONNECT_SENTRY_DSN`: without a log drain, Sentry is where errors alert.
+  - `CONNECT_SENTRY_DSN`: without a log drain, Sentry is where errors and
+    [security signals](#security-signals) alert.
+  - `CONNECT_LOG_PUSH_URL` with `CONNECT_LOG_PUSH_AUTHORIZATION`, when a log
+    store keeps the trail (see [Log push](#log-push)). Platforms without a
+    log drain keep their own logs only for days.
   - `CONNECT_VERSION` and `CONNECT_IMAGE_DIGEST` from the release.
 - **Health checks:** point the platform's healthcheck at `/readyz`, so a
   deploy whose Redis is unreachable is not promoted. The image's own
@@ -558,6 +697,12 @@ What a single-container deployment lacks, compared with the GCP design:
   keeping an App's private key in a key vault that only signs; a variable is
   readable in full by anyone with access to it. This is a known gap.
 - **No edge WAF.** Only Connect's own per-replica buckets limit traffic.
+- **Nothing shows who read a secret.** A platform's audit log records
+  changes to variables, not reads: a person who opens the seal keyring or
+  the App private key in the dashboard leaves no line Connect or its
+  operator can alert on. Keep the people with access few. What Connect can
+  show is use: `github.signed_in` and `github.mint` carry `hashed_token`,
+  the value GitHub's organization audit log shows for the same token.
 - **Platform request logs.** Verify before relying on it: whether the
   platform's HTTP logs record query strings. If they do, the `code` and
   `state` of OAuth callbacks reach them; both are single use and expire

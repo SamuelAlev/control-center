@@ -111,7 +111,7 @@ export function notFoundMarkdown(pathname: string, { origin }: SiteLinks): strin
     '',
     '## Where to look next',
     '',
-    `- [Sitemap](${abs(origin, '/sitemap-index.xml')}) — every published page`,
+    `- [Sitemap](${abs(origin, '/sitemap-index.xml')}) — every published English page`,
     `- [llms.txt](${abs(origin, '/llms.txt')}) — curated index of the whole site`,
     `- [llms-full.txt](${abs(origin, '/llms-full.txt')}) — the entire site as one markdown file`,
     `- [Documentation](${abs(origin, '/manual/')}) — the manual (tutorials, guides, concepts, reference)`,

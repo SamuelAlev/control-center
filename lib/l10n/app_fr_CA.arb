@@ -62,7 +62,6 @@
   "goalContractChecksHelp": "Le serveur les exécute quand l'agent dit avoir terminé. Un objectif sans vérification ne repose que sur la révision.",
   "goalVerificationReview": "Révision",
   "goalVerificationNoVerdict": "Pas encore de révision.",
-  "goalsGroupReview": "En attente de révision",
   "improvementRefusalQueued": "Une révision de cette conversation attend déjà d'être lancée.",
   "documentCanvasUngroup": "Dégrouper",
   "documentCanvasMinimapHide": "Cacher la mini-carte"

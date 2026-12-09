@@ -57,7 +57,7 @@ void main() {
       expect(definitions[0].name, 'tool_a');
       expect(definitions[1].name, 'tool_b');
       expect(definitions[0].toJson()['name'], 'tool_a');
-      expect(definitions[0].toJson()['inputSchema'], isA<Map>());
+      expect(definitions[0].toJson()['inputSchema'], isA<Map<Object?, Object?>>());
     });
 
     test('toolNames returns all registered names', () {
@@ -161,7 +161,7 @@ void main() {
       final result = CallResult.success('ok');
       final json = result.toJson();
       expect(json['isError'], false);
-      expect(json['content'], isA<List>());
+      expect(json['content'], isA<List<Object?>>());
       expect(json['content'][0]['type'], 'text');
       expect(json['content'][0]['text'], 'ok');
     });
@@ -187,7 +187,7 @@ void main() {
       final def = tool.definition;
       expect(def.name, 'example');
       expect(def.description, 'A mock tool');
-      expect(def.inputSchema, isA<Map>());
+      expect(def.inputSchema, isA<Map<Object?, Object?>>());
     });
   });
 }

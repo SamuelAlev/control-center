@@ -234,8 +234,8 @@ class _OrgChartViewState extends ConsumerState<OrgChartView> {
               );
             },
           ),
-          Positioned(
-            right: kCanvasControlInset,
+          PositionedDirectional(
+            end: kCanvasControlInset,
             bottom: kCanvasControlInset,
             child: CanvasZoomControls(
               controller: _transform,

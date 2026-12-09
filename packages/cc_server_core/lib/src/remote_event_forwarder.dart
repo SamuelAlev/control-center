@@ -82,7 +82,7 @@ class RemoteEventForwarder {
   /// Optional resolver for events without a workspace id ([TicketReassigned]).
   final TicketWorkspaceResolver? resolveTicketWorkspace;
 
-  final List<StreamSubscription> _subs = [];
+  final List<StreamSubscription<Object?>> _subs = [];
 
   /// Per-workspace membership verdicts for [userId]. Entries are invalidated
   /// on this user's membership add/remove events — never cached across them.

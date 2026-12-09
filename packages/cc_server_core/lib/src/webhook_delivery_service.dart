@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cc_connect_core/cc_connect_core.dart' show constantTimeEquals;
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/webhook_delivery.dart';
@@ -216,7 +217,7 @@ class WebhookDeliveryService {
       sha256,
       utf8.encode(secret),
     ).convert(utf8.encode(body)).toString();
-    return _constantTimeEquals(provided.toLowerCase(), expected.toLowerCase())
+    return constantTimeEquals(provided.toLowerCase(), expected.toLowerCase())
         ? WebhookSignatureStatus.valid
         : WebhookSignatureStatus.invalid;
   }
@@ -258,16 +259,5 @@ class WebhookDeliveryService {
       // Non-JSON body — only the raw text is forwarded.
     }
     return payload;
-  }
-
-  bool _constantTimeEquals(String a, String b) {
-    if (a.length != b.length) {
-      return false;
-    }
-    var result = 0;
-    for (var i = 0; i < a.length; i++) {
-      result |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-    }
-    return result == 0;
   }
 }

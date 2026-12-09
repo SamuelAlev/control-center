@@ -113,6 +113,27 @@ void main() {
     expect(await repo.dismissedFindingTitles(ws), ['Prefer const here']);
   });
 
+  test('two decisions taken at once both land', () async {
+    // Each call reads the pass, rewrites it and writes it back. Interleaved,
+    // the second write was built from the first one's stale read, so one of
+    // the two decisions vanished.
+    await record(fingerprints: [fp('m1'), fp('m2'), fp('m3')]);
+    await Future.wait([
+      repo.applyFindingStatus(ws, pr, 'm1', ReviewNodeStatus.resolved),
+      repo.applyFindingStatus(ws, pr, 'm2', ReviewNodeStatus.dismissed),
+    ]);
+
+    final snapshot = await repo.latestForPr(ws, pr);
+    final byId = {for (final f in snapshot!.fingerprints) f.messageId: f};
+    expect(byId['m1']!.status, ReviewNodeStatus.resolved);
+    expect(byId['m2']!.status, ReviewNodeStatus.dismissed);
+    expect(byId['m3']!.status, ReviewNodeStatus.open);
+    final stats = await repo.statsForWorkspace(ws);
+    expect(stats.resolved, 1);
+    expect(stats.dismissed, 1);
+    expect(stats.stillOpen, 1);
+  });
+
   test('pressing twice does not drift the counters', () async {
     // Recomputed from the fingerprints rather than nudged by one, so a
     // double-press (or a redo) cannot inflate `resolved` past the total.

@@ -368,9 +368,9 @@ class _CcResizableState extends State<CcResizable> {
             for (var i = 0; i < widget.regions.length; i++) {
               final extent = extents[i];
               children.add(
-                Positioned(
-                  left: isHorizontal ? (isRtl ? null : offset) : 0,
-                  right: isHorizontal ? (isRtl ? offset : null) : 0,
+                PositionedDirectional(
+                  start: isHorizontal ? offset : 0,
+                  end: isHorizontal ? null : 0,
                   top: isHorizontal ? 0 : offset,
                   bottom: isHorizontal ? 0 : null,
                   width: isHorizontal ? extent : null,
@@ -398,9 +398,9 @@ class _CcResizableState extends State<CcResizable> {
               offset += extents[i];
               final start = offset - startOverlap;
               children.add(
-                Positioned(
-                  left: isHorizontal ? (isRtl ? null : start) : 0,
-                  right: isHorizontal ? (isRtl ? start : null) : 0,
+                PositionedDirectional(
+                  start: isHorizontal ? start : 0,
+                  end: isHorizontal ? null : 0,
                   top: isHorizontal ? 0 : start,
                   bottom: isHorizontal ? 0 : null,
                   width: isHorizontal ? widget.dividerHitSize : null,

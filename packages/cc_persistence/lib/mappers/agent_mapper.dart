@@ -42,7 +42,6 @@ class AgentMapper {
       visibility: visibility,
       lifecycleStatus: AgentLifecycleStatus.fromStorage(row.lifecycleStatus),
       budgetPolicyId: row.budgetPolicyId,
-      runtimeProfileId: row.runtimeProfileId,
       createdAt: row.createdAt,
     );
   }

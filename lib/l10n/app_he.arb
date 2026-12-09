@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "חברו חשבון Google כדי לסנכרן אירועים למרחב הזה. לוחות השנה האלה הם שלך כאן.",
   "calendarSyncNow": "סנכרן עכשיו",
   "calendarNoWorkspace": "בחר סביבת עבודה כדי לצפות בלוח השנה שלה",
-  "calendarConnectError": "לא ניתן לחבר את Google Calendar",
   "notificationMeetingStartsSoon": "פגישה מתחילה בקרוב",
   "notifyMeetingStartsSoon": "כאשר פגישה מלוח השנה עומדת להתחיל",
   "notificationCalendarAuthExpiredTitle": "לוח השנה נותק",
@@ -747,7 +746,6 @@
   },
   "summary": "סיכום",
   "kbMove": "מעבר",
-  "kbTabs": "כרטיסיות",
   "kbSearch": "חיפוש",
   "kbViewed": "נצפה",
   "kbCollapse": "כיווץ",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "העמוד הקודם",
   "activityNextPage": "העמוד הבא",
   "activityNetworkLocal": "מארח מקומי",
-  "activityClearFilter": "ניקוי סינון",
   "activityFilterIp": "IP ⁨{ip}⁩",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "הוספת סביבת עבודה…",
   "added": "נוסף",
   "addingEllipsis": "מוסיף…",
-  "advancedLabel": "מתקדם",
   "agent": "סוכן",
   "conversationCount": "{count, plural, one{{count} שיחה} two{{count} שיחות} many{{count} שיחות} other{{count} שיחות}}",
   "agentCount": "{count, plural, one{{count} סוכן} two{{count} סוכנים} many{{count} סוכנים} other{{count} סוכנים}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "כניסת שמע",
   "audioOutput": "יציאת שמע",
   "authenticationToken": "אסימון גישה",
-  "authoredByLabel": "מאת: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "אוטומטי (מומלץ)",
   "available": "זמין",
-  "awaitingYourReview": "ממתין לסקירה שלך",
   "back": "חזרה",
   "backLabel": "חזרה",
   "backend": "בקאנד",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "צרו או בחרו סביבת עבודה לפני הוספת מאגרים.",
   "createPullRequest": "יצירת בקשת משיכה",
   "createdByMe": "נוצרו על ידיי",
-  "createdLabel": "נוצר: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "משתתפים נוכחיים",
   "customSystemPrompt": "הנחיית מערכת מותאמת אישית לסוכן זה...",
   "daysAgo": "{count, plural, one{לפני יום} two{לפני יומיים} many{לפני {count} ימים} other{לפני {count} ימים}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "נכשל",
-  "failedToDispatch": "השיגור נכשל: ⁨{error}⁩",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "הטעינה נכשלה",
   "failedToLoadAgents": "טעינת הסוכנים נכשלה: ⁨{error}⁩",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "ניטרלי",
   "newCommitsPushed": "נדחפו קומיטים חדשים — לחץ כדי לטעון מחדש את ה־diff",
-  "newFact": "עובדה חדשה",
-  "newPolicy": "מדיניות חדשה",
   "newsfeed": "עדכוני חדשות",
   "newsfeedLabel": "עדכוני חדשות",
   "newsfeedSettingsDescription": "נהל את הפידים שלך ואת העדפות הקריאה.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "בקש שינויים",
   "requested": "התבקש",
   "requestedChanges": "ביקש שינויים",
-  "requiredRoleLabel": "תפקיד נדרש: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "תפקיד נדרש (אופציונלי)",
   "requirements": "דרישות",
   "reset": "אפס",
@@ -2782,15 +2739,6 @@
   "send": "שלח",
   "sendFirstMessage": "שלח את ההודעה הראשונה",
   "sendMessage": "שלח הודעה",
-  "sentFindingsToAgent": "נשלחו {count} ממצאים לסוכן.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "הגדר את הבעלים ואת שם המאגר ב־GitHub עבור ⁨{name}⁩. משמש לפענוח הפניות ל־PR ול־issues כמו #123 בתוכן Markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "שפה",
   "settingsLanguageDescription": "בחר את שפת היישום.",
   "showNativeNotifications": "הצג התראות מערכת על אירועים.",
-  "showSuperseded": "הצג עובדות שהוחלפו",
   "signedIn": "מחובר.",
   "signedInAs": "מחובר בתור ⁨{username}⁩.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "עובדות מקור:",
   "splitDiff": "diff מפוצל (זה לצד זה)",
   "startLabel": "התחל",
   "startOnAppLaunch": "הפעל בעת עליית היישום",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "כרטיס",
   "titleLabel": "כותרת",
   "todayLabel": "היום",
-  "toggleTheme": "החלף ערכת נושא",
   "topic": "נושא",
   "topicHint": "למשל סטאק טכנולוגי, מערכת עיצוב",
   "totalRuns": "סך כל ההרצות",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "התחיל",
   "pipelineStepFinished": "הסתיים",
   "pipelineStepDurationLabel": "משך",
-  "pipelineStepViewConversation": "הצגת השיחה",
   "pipelineStepError": "שגיאה",
   "pipelineStepInput": "קלט",
   "pipelineStepOutput": "פלט",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "גררו צומת מהספרייה כדי להתחיל.",
   "pipelineWhenThisHappens": "כשזה קורה",
   "pipelineDoThis": "עשה זאת",
-  "pipelineAddStep": "הוספת שלב",
   "pipelineTidyUp": "סידור הפריסה",
   "pipelineEditorHint": "גררו שלבים כדי לסדר · גררו ידית כדי לחבר",
   "pipelineRemoveConnection": "הסר חיבור",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "כבוי",
   "pipelineInputTypeRepo": "מאגר",
   "pipelineRunNoRepos": "אין עדיין מאגרים בסביבת העבודה הזו.",
-  "ticketingApiKey": "מפתח API לניהול כרטיסים",
   "ticketingProvider": "ספק ניהול כרטיסים",
   "connectGitHubAndTicketing": "חברו שירות אחסון קוד כדי ש-Control Center יוכל לקרוא את בקשות המשיכה, הסוגיות והסקירות שלכם. אפשר גם לחבר ספק ניהול כרטיסים. פרטי הגישה נשמרים בשרת שלכם, לעולם לא במחשב הזה.",
   "triggerEventTicketAssigned": "כרטיס הוקצה",
@@ -3830,7 +3772,6 @@
   "assignTo": "הקצאה ל…",
   "sectionMembers": "חברים",
   "sectionAgents": "סוכנים",
-  "sidebarGroupWorkspace": "סביבת עבודה",
   "notificationsTitle": "התראות",
   "notificationsTooltip": "התראות",
   "notificationsEmpty": "אתם מעודכנים בהכול",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "נכשל",
   "goalRunStatusCancelled": "בוטל",
   "goalRunStatusBudgetExhausted": "התקציב מוצה",
-  "goalRunProgress": "הרצה {run} מתוך {max} · {cost} מתוך {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "הרצה {run} · {cost} מתוך {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "עד {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "השהיית היעד",
   "goalRunResume": "חידוש היעד",
   "goalRunResumeRaise": "חידוש · העלאת התקרה ל-{cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "הצגה/הסתרה של סרגל הצד",
   "ideNewTab": "פתיחת עורך",
   "ideNewTabMenu": "כרטיסייה חדשה",
-  "ideReviewCode": "סקירת קוד",
   "ideReviewCodeInRepo": "סקירת קוד (⁨{repo}⁩)",
   "ideRevertConfirmTitle": "שחזור שינויים",
   "ideRevertUntracked": "לא ניתן לשחזר קבצים שאינם במעקב",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "מחיקת התיקייה והמרחבים",
   "keepSpacesInFolder": "אחרת, המרחבים יישארו מחוץ לתיקיות.",
   "noSpaceFoldersYet": "עדיין אין תיקיות",
+  "spaceFolderPin": "הצמדת התיקייה",
+  "spaceFolderUnpin": "ביטול הצמדת התיקייה",
+  "spaceFolderCustomize": "התאמה אישית…",
+  "spaceFolderCustomizeTitle": "התאמה אישית של התיקייה",
+  "spaceFolderIconKindIcon": "אייקון",
+  "spaceFolderIconKindEmoji": "אמוג׳י",
+  "spaceFolderIconKindMonogram": "מונוגרמה",
+  "spaceFolderEmojiHint": "הקלידו או הדביקו אמוג׳י",
+  "spaceFolderMonogramHint": "אות אחת עד שלוש",
+  "spaceFolderRemoveIcon": "הסרת האייקון",
+  "spaceFolderNoIconsMatch": "לא נמצאו אייקונים",
+  "spaceFolderColor": "צבע",
+  "spaceFolderColorNeutral": "ברירת מחדל",
+  "spaceFolderColorRed": "אדום",
+  "spaceFolderColorOrange": "כתום",
+  "spaceFolderColorAmber": "ענבר",
+  "spaceFolderColorGreen": "ירוק",
+  "spaceFolderColorTeal": "טורקיז",
+  "spaceFolderColorBlue": "כחול",
+  "spaceFolderColorPurple": "סגול",
+  "spaceFolderColorPink": "ורוד",
+  "spaceFolderPinnedTooltip": "מוצמדת",
+  "spaceFolderSharedTooltip": "משותפת",
+  "spaceFolderShareTitle": "שיתוף של ״{name}״",
+  "spaceFolderShareSubtitle": "פרטית עד שתשתפו אותה. אנשים שתשתפו איתם יוכלו לפתוח את המרחבים שבתוכה, במידה שההרשאות שלהם למאגרים מאפשרות זאת.",
+  "spaceFolderShareWorkspaceDesc": "כל חברי סביבת העבודה הזאת רואים את התיקייה",
+  "spaceFolderShareAddPerson": "הוספת אדם",
+  "spaceFolderShareRole": "תפקיד",
+  "sidebarMoveUp": "העברה למעלה",
+  "sidebarMoveDown": "העברה למטה",
+  "spaceSortTooltip": "מיון מרחבים",
+  "spaceSortSection": "מיון לפי",
+  "spaceSortLastUserMessage": "הודעה אחרונה של אדם",
+  "spaceSortCreatedAt": "תאריך יצירה",
+  "spaceSortManual": "ידני",
+  "spaceFolderDenied": "אין לכם הרשאה לשנות את התיקייה הזו.",
+  "spaceFolderLocked": "רק מי שיכול לערוך את התיקייה הזו, או לשתף את המרחב, יכול להוציא אותו ממנה.",
+  "spaceFolderNeedsShare": "העברת המרחב הזה תשנה את מי שיכול לקרוא אותו. רק מי שיכול לשתף את המרחב יכול לעשות זאת.",
+  "spaceFolderActionFailed": "לא ניתן לעדכן את התיקייה.",
   "ideSourceControl": "בקרת מקור",
   "stagedChanges": "שינויים ב-staging",
   "changes": "שינויים",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "מעולם לא התחבר",
   "deviceAwaitingApproval": "ממתין לאישור",
   "profileSectionLabel": "פרופיל",
-  "profileSectionDescription": "איך אתה מופיע לצוות ובמחבר commit של git במרחב הזה. שדות ריקים יורשים שם ואימייל מהחשבון.",
   "displayNameLabel": "שם תצוגה",
   "emailLabel": "אימייל",
   "gitAuthorNameLabel": "שם המחבר ב-Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "הקומיט נכשל",
   "moreCommitActions": "פעולות קומיט נוספות",
   "sourceControl": "בקרת מקור",
-  "fixFindingTitle": "תיקון: ⁨{location}⁩",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "פתיחה בעורך",
   "regexTesterTitle": "בדיקת ביטוי רגולרי",
   "regexTesterHint": "הקלד דוגמה",
@@ -6111,7 +6039,6 @@
   "pushFailed": "הדחיפה נכשלה",
   "reviewFindings": "ממצאים",
   "treeLabel": "עץ",
-  "toggleFileTree": "הצגה או הסתרה של עץ הקבצים",
   "diffViewSettings": "הגדרות תצוגת ה-diff",
   "splitViewLabel": "מפוצלת",
   "unifiedViewLabel": "מאוחדת",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "בתוך ⁨Basic information⁩, תחת ⁨App-level tokens⁩, עם ההרשאה ⁨connections:write⁩.",
   "chatStepInstallHint": "בעמוד ⁨Install app⁩, העתיקו את אסימון ה-OAuth של משתמש הבוט.",
-  "aboutTitle": "אודות",
   "aboutAppVersion": "גרסת האפליקציה",
   "aboutServerVersion": "השרת המחובר",
   "aboutRpcCatalog": "קטלוג RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "לא ניתן להגיע לשרת הזה לצורך כניסה מאוחדת",
   "ssoOpensBrowser": "פותח את הדפדפן שלכם להשלמת הכניסה",
   "ssoWaitingForBrowser": "ממתין שהדפדפן ישלים את הכניסה…",
   "ssoBrowserOpenFailed": "לא ניתן לפתוח את הדפדפן לכניסה מאוחדת",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "תיקון {count} ממצאים",
+  "reviewArtifactFixAll": "שליחה של {count} ממצאים לסוכן",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "תיקון {count} שנבחרו",
+  "reviewArtifactFixSelected": "שליחה של {count} שנבחרו לסוכן",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "בחירת סוכנים",
-  "agentCountPlural": "{count, plural, one{סוכן אחד} two{שני סוכנים} many{{count} סוכנים} other{{count} סוכנים}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "שיחה חדשה",
   "untitledConversation": "שיחה ללא שם",
   "conversationTitleOptionalHint": "אופציונלי — השאירו ריק ומודל הכותרות ייתן שם אוטומטית",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "כניסה עם {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "שם קבוצה מהספק שלכם",
   "ssoRoleMapAdd": "הוספת מיפוי",
   "ssoRoleMapEmpty": "אין מיפויים — כולם מקבלים את תפקיד ברירת המחדל.",
-  "ssoAdvancedSummary": "סטיית שעון, כניסה ביוזמת ה-IdP, מדיניות חתימה",
   "ssoClockSkewShortLabel": "סטיית שעון",
   "ssoClockSkewDescription": "שניות של סובלנות על חותמות הזמן של ההצהרות. 90 מתאים לרוב הספקים.",
   "ssoScimGenerate": "יצירת אסימון גישה",
@@ -8052,7 +7958,6 @@
   "renameSpace": "שינוי שם המרחב",
   "renameConversation": "שינוי שם השיחה",
   "spaceActions": "פעולות המרחב",
-  "conversationActions": "פעולות השיחה",
   "editSpaceRepos": "עריכת מאגרים",
   "editSpaceReposTitle": "מאגרי המרחב",
   "editSpaceReposWarning": "הוספת מאגר משכפלת אותו לתוך המרחב הזה; הסרת מאגר מוחקת את התיקייה שלו.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "שליחת הלוח של המכשיר הזה לכל סביבה ללא בקשה.",
   "rigClipboardAlwaysCopyTitle": "לאפשר תמיד העתקה מסביבות",
   "rigClipboardAlwaysCopyDescription": "הצבת תוכן לוח מכל סביבה במכשיר הזה ללא בקשה.",
-  "imageDiffBefore": "לפני",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "אחרי",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "זה לצד זה",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "שם החלק",
   "stackPartNameHint": "למשל migration",
   "stackPublish": "פרסום המחסנית",
-  "stackCurrentPart": "נוכחי",
   "stackSwitchDirty": "בצעו commit או בטלו שינויים לפני מעבר בין חלקים",
   "stackCutFailed": "לא ניתן להתחיל את החלק הבא",
   "stackPublishFailed": "לא ניתן לפרסם את המחסנית",
   "stackPublished": "המחסנית פורסמה כטיוטות",
-  "stackOpenPullRequest": "פתיחת בקשת משיכה",
   "stackSection": "מחסנית",
   "mergeConflictsButton": "התנגשויות",
   "mergeConflictsFileCount": "{count, plural, =1{קובץ אחד מתנגש עם {base}} other{{count} קבצים מתנגשים עם {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} חזרות",
   "skillEvalCoverageComplete": "כל הניסויים המתוכננים נצפו",
   "skillEvalCurrentHash": "גיבוב החבילה הנוכחית: {hash}",
-  "skillEvalDisableUpdates": "השבתת הערכות של עדכונים",
-  "skillEvalEnableUpdates": "הפעלת הערכות של עדכונים",
   "skillEvalExport": "העתקת JSON מושחר",
   "skillEvalFailed": "נכשל",
   "skillEvalForced": "טעינה כפויה לעומת היעדרות",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "נותרו {minutes} דק׳",
   "demoUnavailableEnvironments": "סביבות מריצות תהליכים אמיתיים במארח, ולכן בהדגמה אין סביבות.",
   "environmentChecksFailing": "חלק מהבדיקות נכשלות בשרת",
-  "environmentCliEndpoints": "נקודות קצה: {names}",
-  "environmentCliServices": "שירותים: {names}",
   "environmentCopied": "הועתק",
   "environmentCopyCommand": "העתקת פקודה",
   "environmentCopyUrl": "העתקת כתובת URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "פתיחת Control Center",
   "trayMenuSettings": "הגדרות…",
   "trayMenuQuit": "יציאה מ-Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "פתחו את Control Center כדי לבחור סביבת עבודה.",
   "trayPanelOpenApp": "פתיחת Control Center",
   "trayPanelSettings": "הגדרות אפליקציית שולחן העבודה",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "המגבלה החדשה בדולרים",
   "raiseCapMustExceed": "הזינו סכום גבוה מ-{cap}.",
   "raiseCapConfirm": "העלאת המגבלה",
-  "goalsBackToList": "כל המטרות",
   "goalPursuedBy": "עובד עליה: {agent}",
   "goalOpenConversation": "פתיחת השיחה",
   "goalStarted": "התחילה ב-{time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "השכמות ממתינות",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "המטרה הזו לא קיימת, או שהיא נמצאת במרחב שאין לכם הרשאה לפתוח.",
-  "goalsTitle": "מטרות",
-  "goalsSubtitle": "עבודה שסוכן ממשיך לקדם עד שמה שנחשב כהושלם מתקיים.",
-  "goalsEmpty": "עדיין אין מטרות",
-  "goalsEmptyHint": "התחילו אחת עם /goal בשיחה.",
-  "goalsGroupReview": "ממתין לסקירה",
-  "goalsGroupOpen": "פתוח",
-  "goalsGroupEnded": "הסתיים",
   "scheduleStatusActive": "פעיל",
   "scheduleStatusPaused": "מושהה",
   "scheduleStatusEnded": "הסתיים",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{הרצה אחת נותרה} two{שתי הרצות נותרו} other{{runs} הרצות נותרו}} בשרשרת, שמסתיימת ב-{time}",
   "scheduleFactCreated": "נוצר",
   "scheduleSectionHistory": "השכמות והרצות אחרונות",
-  "scheduleNoRuns": "עדיין אין הרצות.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "ממתינה להתחלה",
   "scheduleRunRunning": "פועלת",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "ב-{zone}, אזור הזמן שלמעלה.",
   "dispatchDigestHourRange": "0 עד 23",
   "goalRecordCrumb": "מטרה",
-  "improvementRecordCrumb": "הצעה",
   "goalNodeNeedsAgent": "בחרו את הסוכן שמקדם את המטרה.",
   "goalNodeNeedsObjective": "כתבו את היעד.",
   "goalNodeContractInvalid": "לחוזה יש שדה שחורג מהמגבלה שלו; הוא לא יישמר עד לתיקון.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "מוצמדים",
-  "documentsKindText": "טקסט",
-  "documentsKindCanvas": "קנבס",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "שיתוף",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "שיתוף…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "צופה",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "שינוי מוצע",
   "reviewFilters": "מסננים",
   "reviewClearFilters": "נקה",
-  "reviewFindingReply": "השב"
+  "reviewFindingReply": "השב",
+  "settingsUserGeneral": "כללי",
+  "settingsUserGeneralDescription": "פיד החדשות שלך והמקום שבו נפתחים קישורים מחוץ ל-Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "תכונות שאפשר לנסות לפני שהן מוכנות. לכל אחת מוצג מה קורה לעבודה שלך כשהיא כבויה.",
+  "settingsLabsEmptyTitle": "אין כרגע מה לנסות",
+  "settingsLabsEmptyDescription": "תכונה שעדיין נבדקת מופיעה כאן עם המתג שלה. כל מה שיש בגרסה הזאת כבר פעיל אצל כולם.",
+  "settingsLabsStageAlpha": "אלפא",
+  "settingsLabsStageBeta": "בטא",
+  "settingsMaintenance": "תחזוקה",
+  "settingsMaintenanceDescription": "אבחון ופרטיות, גיבויים והבנייה שהשרת הזה מריץ.",
+  "settingsChangedCount": "{count} שונו",
+  "settingsRestoreDeviceDefaults": "שחזור ברירות המחדל של המכשיר",
+  "settingsRestoreDeviceDefaultsTitle": "לשחזר את ברירות המחדל של המכשיר?",
+  "settingsRestoreDeviceDefaultsConfirm": "שחזור ברירות המחדל",
+  "settingsRestoreDeviceDefaultsNothing": "כל ההגדרות כאן כבר בברירת המחדל שלהן.",
+  "settingsDiagnosticsRestoreMessage": "ה-sandboxing יופעל שוב עם ה-backend שנבחר אוטומטית, המחשב יישאר ער בזמן שהסוכנים פועלים, והרישום ייכבה. דיווחי קריסות ושיתוף ה-diff יישארו כפי שהגדרת. ישתנה רק במכשיר הזה.",
+  "desktopRestoreDefaultsMessage": "סמל המגש יוצג שוב, סגירת החלון תשאיר את האפליקציה פועלת, והפעלה בעת כניסה למערכת תפתח את החלון. ההפעלה של האפליקציה בעת כניסה למערכת לא תשתנה. ישתנה רק במכשיר הזה.",
+  "settingsDesktopAppOnly": "זמין באפליקציית שולחן העבודה.",
+  "settingsAudioOutputNeedsLibmpv": "התקן את libmpv במחשב הזה והפעל מחדש את האפליקציה כדי לבחור איפה יתנגן הצליל.",
+  "settingsUpdatesComeWithSite": "הדפדפן מריץ את הגרסה שהאתר הזה מציע, ולכן העדכונים מגיעים כשהאתר מתעדכן.",
+  "newsfeedContentBlockingDesktopOnly": "חסימת תוכן פועלת בקורא המובנה של אפליקציית שולחן העבודה.",
+  "newsfeedFilterListsNeedBlocking": "הפעל חסימת מודעות ומעקבים כדי להשתמש ברשימות סינון.",
+  "newsfeedTrustedSitesNeedBlocking": "הפעל חסימת מודעות ומעקבים כדי לבחור אתרים מהימנים.",
+  "notificationsOffSoundReason": "הפעל התראות כדי לבחור צליל.",
+  "notificationsOffScheduleReason": "הפעל התראות כדי לקבוע מתי הן מגיעות.",
+  "notificationsOffEventsReason": "הפעל התראות כדי לבחור אילו אירועים יתריעו לך.",
+  "notificationsMutedReposOfTotal": "{muted} מתוך {total} מושתקים",
+  "notificationsQuietHoursWindow": "שעות",
+  "notificationsQuietHoursWindowHint": "התחלה וסיום, בשעון 24 שעות.",
+  "settingsMembersInviteAdminOnly": "רק מנהל סביבת עבודה יכול להזמין חברים.",
+  "accountPoolNeedsSecondAccount": "הוסף חשבון שני כדי להגדיר רוטציה.",
+  "settingsCountOfTotalOn": "{count} מתוך {total} פעילים",
+  "settingsSandboxBackendNeedsSandboxing": "הפעל sandboxing כדי לבחור backend.",
+  "settingsPreviewSampleHeading": "Pull Request מוכן לבדיקה",
+  "settingsPreviewSampleBody": "שני סוכנים סיימו את השינויים שלהם וכל הבדיקות עברו.",
+  "settingsPreviewSampleCaption": "ממתין לבודק אחד",
+  "settingsSearchHint": "חיפוש בהגדרות",
+  "settingsSearchNoResults": "אין הגדרה התואמת ל-“{query}”.",
+  "settingsSearchClear": "ניקוי החיפוש"
 }

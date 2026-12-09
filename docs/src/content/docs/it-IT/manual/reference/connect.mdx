@@ -2,7 +2,7 @@
 title: Riferimento di Control Center Connect
 description: Cosa Connect vede e non vede mai, le tre modalità, la scelta propria di uno spazio di lavoro, l'identità di installazione, le credenziali sigillate, la fiducia nella configurazione e ogni impostazione, operazione e codice di stato.
 slug: it-IT/manuale/riferimento/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect esegue gli accessi ai provider per i server che non hanno
@@ -52,7 +52,7 @@ d'uso orari per al massimo due ore. Un token GitHub limitato a un repository eme
 persona resta registrato, sigillato all'accesso che l'ha richiesto, finché non scade (al
 massimo 8 ore), così Connect può riemetterlo e revocarlo alla disconnessione. I suoi unici
 record duraturi sono le associazioni Slack (a quale server è associato ogni team Slack) e
-gli id di installazione ritirati. Gli errori riportano un codice, mai la risposta del
+gli id di installazione ritirati e, come digest e non come id, quali server e account hanno effettuato l'accesso. Gli errori riportano un codice, mai la risposta del
 provider. I log registrano gli id di installazione solo come hash con chiave, e un token
 GitHub solo come `hashed_token` che il registro di audit dell'organizzazione GitHub mostra
 per esso, così un proprietario dell'organizzazione può far corrispondere i due.

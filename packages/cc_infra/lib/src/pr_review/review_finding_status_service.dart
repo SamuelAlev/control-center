@@ -74,6 +74,7 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     required String nodeMessageId,
     required ReviewNodeStatus status,
     required String actorLabel,
+    required bool automated,
     String? reason,
   }) async {
     // Space-wide: the finding lives in whichever reviewer's stream filed it,
@@ -131,7 +132,12 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
     // happens in. Skip it and `actionRate` stays structurally zero and the
     // suppression memory never sees a dismissal, which is precisely the state
     // this whole surface exists to leave behind.
-    if (association != null) {
+    //
+    // An agent's own dismissal stays out: the finalized passes are what the
+    // suppression corpus is read from, and one model overruling another is
+    // not the team saying it does not want to hear about a pattern.
+    final teaches = !(automated && status == ReviewNodeStatus.dismissed);
+    if (association != null && teaches) {
       await _applyToRunSnapshots(
         workspaceId: workspaceId,
         prExternalId: association.prExternalId,
@@ -140,12 +146,10 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
       );
     }
 
-    final isAutomatedVerifier =
-        trimmedReason != null && trimmedReason.startsWith('[verifier]');
     final suppressionRecorded =
         status == ReviewNodeStatus.dismissed &&
             association != null &&
-            !isAutomatedVerifier
+            !automated
         ? await _recordSuppression(
             workspaceId: workspaceId,
             node: target,

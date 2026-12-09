@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:cc_domain/core/domain/repositories/isolated_repo_repository.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
@@ -16,6 +15,7 @@ import 'package:cc_infra/src/network/models/github_commit.dart';
 import 'package:cc_infra/src/network/models/github_pull_request_file.dart';
 import 'package:cc_infra/src/pr_review/dispatch_reviewers_service.dart'
     show ReviewGuidelineLookup;
+import 'package:cc_infra/src/pr_review/repo_review_instructions.dart';
 
 /// Deterministic context preparation service behind `prReview.prepareContext`.
 ///
@@ -138,11 +138,13 @@ class PrReviewContextPreparer {
       actingUserId: actingUserId,
     );
 
-    final files = await _safe(
+    // Null when the forge could not list them.
+    final listedFiles = await _safe<List<GitHubPullRequestFile>?>(
       () => client.listPullRequestFiles(owner, repo, prNumber),
-      const <GitHubPullRequestFile>[],
+      null,
       'listPullRequestFiles',
     );
+    final files = listedFiles ?? const <GitHubPullRequestFile>[];
     final commits = await _safe(
       () => client.listPullRequestCommits(owner, repo, prNumber),
       const <GitHubCommit>[],
@@ -182,12 +184,13 @@ class PrReviewContextPreparer {
         priorHeadSha != effectiveHeadSha;
 
     final scopeBrief = isIncremental
-        ? 'Incremental re-review mode: a prior pass already reviewed commit '
-              '`$priorHeadSha` (resolved=${priorSnapshot!.stats.resolved}, '
-              'dismissed=${priorSnapshot.stats.dismissed}). Prioritize commits '
-              'and changes in `git diff $priorHeadSha..HEAD`, and verify '
-              'whether previously flagged issues are fixed without re-filing '
-              'suppressed findings.'
+        ? 'Incremental re-review: an earlier pass already reviewed commit '
+              '`$priorHeadSha`. Review what changed since, with '
+              '`git diff $priorHeadSha..HEAD`, and file only what those '
+              'commits introduce. The findings that pass left open are '
+              'listed below as already filed: do not file them again, '
+              'reworded or not. A verifier checks afterwards which of them '
+              'the new commits fixed.'
         : 'Full PR review scope against the base branch.';
 
     var staticHeadlines = const <String>[];
@@ -210,7 +213,8 @@ class PrReviewContextPreparer {
       workspaceId: workspaceId,
       repoFullName: repoFullName,
       repoPath: repoPath,
-      changedFiles: changedFiles,
+      // Unknown files can't rule out a changed REVIEW.md.
+      changedFiles: listedFiles == null ? null : changedFiles,
     );
     final cohorts = cohortsRepo != null
         ? await _safe(
@@ -233,6 +237,11 @@ class PrReviewContextPreparer {
     );
 
     final contextPack = _buildContextPack(
+      alreadyOpen: [
+        for (final f
+            in priorSnapshot?.fingerprints ?? const <FindingFingerprint>[])
+          if (f.isOpen) f,
+      ],
       files: files,
       cohorts: cohorts,
       axes: axes,
@@ -290,22 +299,14 @@ class PrReviewContextPreparer {
     required String workspaceId,
     required String repoFullName,
     required String? repoPath,
-    required List<String> changedFiles,
+    required List<String>? changedFiles,
   }) async {
-    var repoInstructions = '';
-    if (repoPath != null && repoPath.isNotEmpty) {
-      try {
-        final file = File('$repoPath/REVIEW.md');
-        if (file.existsSync()) {
-          final raw = await file.readAsString();
-          repoInstructions = raw.length > _maxRepoInstructionBytes
-              ? '${raw.substring(0, _maxRepoInstructionBytes)}\n…(truncated)'
-              : raw;
-        }
-      } on Object {
-        // Unreadable REVIEW.md — proceed without it.
-      }
-    }
+    final repoInstructions = await repoReviewInstructions(
+      repoPath: repoPath,
+      forPullRequest: true,
+      changedFiles: changedFiles,
+      maxBytes: _maxRepoInstructionBytes,
+    );
 
     var guidelines = <ReviewGuideline>[];
     final lookup = guidelineLookup;
@@ -322,7 +323,7 @@ class PrReviewContextPreparer {
     if (guidelines.isNotEmpty) {
       guidelines = _guidelineResolver.applicable(
         all: guidelines,
-        changedFiles: changedFiles,
+        changedFiles: changedFiles ?? const [],
       );
     }
     return _guidelineResolver.render(
@@ -332,6 +333,7 @@ class PrReviewContextPreparer {
   }
 
   String _buildContextPack({
+    required List<FindingFingerprint> alreadyOpen,
     required List<GitHubPullRequestFile> files,
     required List<ReviewCohort> cohorts,
     required List<ReviewAxisResult> axes,
@@ -406,6 +408,18 @@ class PrReviewContextPreparer {
       buf.writeln();
     }
 
+    if (alreadyOpen.isNotEmpty) {
+      buf.writeln(
+        '## Already filed and still open (${alreadyOpen.length} — do not '
+        'file again)',
+      );
+      for (final f in alreadyOpen.take(25)) {
+        final where = f.filePath == null ? '' : ' — `${f.filePath}`';
+        buf.writeln('- ${f.title.isEmpty ? '(untitled)' : f.title}$where');
+      }
+      buf.writeln();
+    }
+
     if (staticHeadlines.isNotEmpty) {
       buf.writeln(
         '## Already Filed by Static Rules (${staticHeadlines.length} — do not duplicate)',
@@ -418,7 +432,8 @@ class PrReviewContextPreparer {
 
     if (dismissedTitles.isNotEmpty) {
       buf.writeln(
-        '## Workspace Suppressions (previously dismissed patterns — avoid unless concrete bug)',
+        '## Workspace Suppressions (patterns the team dismissed before — do '
+        'not re-flag; never applies to a critical or major finding)',
       );
       for (final t in dismissedTitles.take(12)) {
         buf.writeln('- $t');

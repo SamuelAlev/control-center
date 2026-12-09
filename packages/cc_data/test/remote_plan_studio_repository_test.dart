@@ -2,7 +2,6 @@ import 'package:cc_data/cc_data.dart';
 import 'package:cc_domain/cc_domain.dart' show RpcMethods;
 import 'package:cc_domain/features/orchestration/domain/entities/orchestration_proposal.dart';
 import 'package:cc_domain/features/plan_studio/domain/entities/plan_document.dart';
-import 'package:cc_domain/features/plan_studio/domain/entities/playbook.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:test/test.dart';
 
@@ -141,7 +140,7 @@ void main() {
       final repo = RemotePlanStudioRepository(client);
       await repo.approve('o-1', approvedNodeKeys: {'n-1', 'n-2'});
       final call = host.lastCall('orchestration.approve')!;
-      expect(call.args['approved_node_keys'], isA<List>());
+      expect(call.args['approved_node_keys'], isA<List<Object?>>());
       expect((call.args['approved_node_keys'] as List).toSet(), {'n-1', 'n-2'});
     });
 
@@ -164,7 +163,7 @@ void main() {
   group('RemotePlanStudioRepository estimate + drift', () {
     test('estimateOrchestration returns the estimate payload', () async {
       host.callResults['plan.estimate'] = {
-        'estimate': {'nodes': [], 'total_micros': 100},
+        'estimate': {'nodes': <Object?>[], 'total_micros': 100},
       };
       final repo = RemotePlanStudioRepository(client);
       final estimate = await repo.estimateOrchestration('o-1');
@@ -206,7 +205,7 @@ void main() {
       };
       final repo = RemotePlanStudioRepository(client);
       final markers = await repo.divergence('o-1');
-      expect(markers['n-1'], isA<Map>());
+      expect(markers['n-1'], isA<Map<Object?, Object?>>());
       final call = host.lastCall('orchestration.divergence')!;
       expect(call.args['orchestration_id'], 'o-1');
     });
@@ -350,13 +349,6 @@ void main() {
       expect(call.args['plan_id'], 'p-1');
       expect(call.args['status'], 'rejected');
     });
-
-    test('deletePlan forwards the plan_id', () async {
-      final repo = RemotePlanStudioRepository(client);
-      await repo.deletePlan('p-1');
-      final call = host.lastCall('plan.delete')!;
-      expect(call.args['plan_id'], 'p-1');
-    });
   });
 
   group('RemotePlanStudioRepository playbooks', () {
@@ -392,59 +384,6 @@ void main() {
       expect(sub.args, isEmpty);
     });
 
-    test('getPlaybook maps a playbook', () async {
-      host.callResults['playbook.getById'] = {
-        'playbook': {
-          'id': 'pb-1',
-          'workspace_id': 'ws-1',
-          'name': 'Daily Standup',
-          'params_json': '[]',
-          'source_proposal_json': '{}',
-        },
-      };
-      final repo = RemotePlanStudioRepository(client);
-      final pb = await repo.getPlaybook('pb-1');
-      expect(pb, isNotNull);
-      expect(pb!.name, 'Daily Standup');
-      final call = host.lastCall('playbook.getById')!;
-      expect(call.args['playbook_id'], 'pb-1');
-    });
-
-    test('getPlaybook returns null when the playbook key is absent', () async {
-      host.callResults['playbook.getById'] = const {};
-      final repo = RemotePlanStudioRepository(client);
-      expect(await repo.getPlaybook('pb-1'), isNull);
-    });
-
-    test('savePlaybook serializes + returns the saved playbook', () async {
-      host.callResults['playbook.save'] = {
-        'playbook': {
-          'id': 'pb-1',
-          'workspace_id': 'ws-1',
-          'name': 'Saved',
-          'params_json': '[]',
-          'source_proposal_json': '{}',
-          'version': 2,
-        },
-      };
-      final repo = RemotePlanStudioRepository(client);
-      final saved = await repo.savePlaybook(_playbook());
-      expect(saved, isNotNull);
-      expect(saved!.version, 2);
-      final call = host.lastCall('playbook.save')!;
-      final sent = (call.args['playbook'] as Map).cast<String, dynamic>();
-      expect(sent['id'], 'pb-1');
-      expect(sent['name'], 'Daily Standup');
-      expect(sent['params_json'], isA<String>());
-      expect(sent['source_proposal_json'], isA<String>());
-    });
-
-    test('savePlaybook returns null when no playbook returned', () async {
-      host.callResults['playbook.save'] = const {};
-      final repo = RemotePlanStudioRepository(client);
-      expect(await repo.savePlaybook(_playbook()), isNull);
-    });
-
     test('deletePlaybook forwards the playbook_id', () async {
       final repo = RemotePlanStudioRepository(client);
       await repo.deletePlaybook('pb-1');
@@ -477,26 +416,6 @@ void main() {
     );
   });
 }
-
-Playbook _playbook() => Playbook(
-  id: 'pb-1',
-  workspaceId: 'ws-1',
-  name: 'Daily Standup',
-  description: 'Runs a standup',
-  params: [PlaybookParam(name: 'team')],
-  sourceProposal: const OrchestrationProposal(
-    goal: 'standup',
-    roles: [],
-    subTickets: [],
-    synthesis: SynthesisSpec(
-      roleKey: 'lead',
-      prompt: 'synthesize',
-      outputSchema: {'type': 'object'},
-    ),
-  ),
-  createdAt: DateTime(2026),
-  updatedAt: DateTime(2026),
-);
 
 /// Records a `repo/call` invocation.
 class _Call {

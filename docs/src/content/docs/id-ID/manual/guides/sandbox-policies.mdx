@@ -2,12 +2,12 @@
 title: Konfigurasi kebijakan sandbox
 description: Apa yang membatasi sebuah run agen, cara mengetahui apakah sandbox OS membungkusnya, dan bagaimana aturan aksi menentukan apa yang boleh di-push atau dijangkau agen.
 slug: id-ID/panduan-pengguna/panduan-praktis/kebijakan-sandbox
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Apakah sebuah run agen di-sandbox ditentukan di server, saat boot
 (`--sandbox`). Tombol **Aktifkan sandboxing** dan pemilih **Backend** di bawah
-**Pengaturan → Server → Diagnostik & privasi** adalah preferensi yang disimpan di
+**Pengaturan → Server → Pemeliharaan** adalah preferensi yang disimpan di
 perangkat Anda. Deteksi host pada kartu **Sandboxing** melaporkan apa yang dapat
 dibungkus oleh host server.
 
@@ -103,7 +103,7 @@ dicetak, run berjalan tanpa token dan catatannya menjelaskan alasannya.
 Dua hal yang menentukannya, keduanya di server: apakah host menyediakan backend
 dan apakah `--sandbox` menyala. Periksa keduanya dalam urutan itu.
 
-1. Buka **Pengaturan → Server → Diagnostik & privasi**
+1. Buka **Pengaturan → Server → Pemeliharaan**
 2. Baca kartu **Sandboxing**. Fakta **Host** adalah mesin tempat `cc_server`
    berjalan, bukan mesin yang sedang Anda lihat. Kolom **Backend** mencantumkan
    **Sandbox native** (Seatbelt di macOS, bubblewrap di Linux dan WSL2) atau

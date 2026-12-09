@@ -403,7 +403,7 @@ void main() {
     });
 
     test('propagates cancel token', () async {
-      respond({'files': []});
+      respond({'files': <Object?>[]});
       final ct = CancelToken();
       await client.getCommitFiles('owner', 'repo', 'sha', cancelToken: ct);
       expect(fake.requests.single.cancelToken, same(ct));

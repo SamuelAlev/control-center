@@ -1,4 +1,5 @@
 import 'package:cc_data/cc_data.dart';
+import 'package:cc_domain/features/fleet/domain/value_objects/job_status.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_status.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/utils/money_format.dart';
@@ -487,21 +488,29 @@ String _workerStatusLabel(AppLocalizations l10n, WorkerStatus status) =>
       WorkerStatus.revoked => l10n.fleetStatusRevoked,
     };
 
-CcStatusTone _jobStatusTone(String status) => switch (status) {
-  'leased' || 'running' => CcStatusTone.info,
-  'done' => CcStatusTone.positive,
-  'failed' => CcStatusTone.negative,
-  _ => CcStatusTone.neutral,
+/// [status] as a [JobStatus]; null for a value this build does not know,
+/// which is then shown as sent.
+JobStatus? _jobStatusOf(String status) =>
+    JobStatus.values.where((s) => s.wire == status).firstOrNull;
+
+CcStatusTone _jobStatusTone(String status) => switch (_jobStatusOf(status)) {
+  JobStatus.leased || JobStatus.running => CcStatusTone.info,
+  JobStatus.done => CcStatusTone.positive,
+  JobStatus.failed => CcStatusTone.negative,
+  JobStatus.queued ||
+  JobStatus.reaped ||
+  JobStatus.cancelled ||
+  null => CcStatusTone.neutral,
 };
 
 String _jobStatusLabel(AppLocalizations l10n, String status) =>
-    switch (status) {
-      'queued' || 'reaped' => l10n.fleetJobStatusQueued,
-      'leased' || 'running' => l10n.fleetJobStatusRunning,
-      'done' => l10n.fleetJobStatusSucceeded,
-      'failed' => l10n.fleetJobStatusFailed,
-      'cancelled' => l10n.fleetJobStatusCancelled,
-      _ => status,
+    switch (_jobStatusOf(status)) {
+      JobStatus.queued || JobStatus.reaped => l10n.fleetJobStatusQueued,
+      JobStatus.leased || JobStatus.running => l10n.fleetJobStatusRunning,
+      JobStatus.done => l10n.fleetJobStatusSucceeded,
+      JobStatus.failed => l10n.fleetJobStatusFailed,
+      JobStatus.cancelled => l10n.fleetJobStatusCancelled,
+      null => status,
     };
 
 /// Runs [action], surfacing a toast on failure. Fleet streams update on their

@@ -95,7 +95,7 @@ class _FakeFleetRepo implements FleetRepository {
       .where(
         (j) =>
             (j.status == JobStatus.leased || j.status == JobStatus.running) &&
-            j.leaseExpired(now),
+            (j.leaseExpiresAt?.isBefore(now) ?? false),
       )
       .toList();
 
@@ -1298,5 +1298,113 @@ void main() {
       }
       await _pump();
     });
+
+    test('a multi-slot worker takes only its free slots in one pass', () async {
+      final repo = _FakeFleetRepo();
+      repo.workers['w'] = Worker(
+        id: 'w',
+        name: 'w',
+        capabilities: _caps(parallel: true, cores: 2),
+        status: WorkerStatus.online,
+        protocolVersion: kFleetProtocolVersion,
+        createdAt: _t(0),
+      );
+      repo.add(_job(id: 'busy', status: JobStatus.running, workerId: 'w'));
+      for (final id in ['q1', 'q2', 'q3']) {
+        repo.add(_job(id: id));
+      }
+      final executor = _ScriptedExecutor();
+      final svc = FleetSchedulerService(
+        repository: repo,
+        executorResolver: (w) => w.id == 'w' ? executor : null,
+        now: () => _t(0),
+      );
+
+      await svc.tick();
+      await _pump();
+
+      final onWorker = repo.jobs.values.where(
+        (j) => j.workerId == 'w' && j.status.isActive,
+      );
+      expect(onWorker, hasLength(2));
+      expect(executor.started, hasLength(1));
+      expect(
+        repo.jobs.values.where((j) => j.status == JobStatus.queued),
+        hasLength(2),
+      );
+    });
   });
+
+  group('FleetSchedulerService execution teardown', () {
+    test('a failed execution stops forwarding its events', () async {
+      final repo = _FakeFleetRepo();
+      final execution = _FailingExecution('jf');
+      final events = <AgentProcessEvent>[];
+      final svc = FleetSchedulerService(
+        repository: repo,
+        executorResolver: (w) =>
+            w.id == kLocalWorkerId ? _SingleExecutor(execution) : null,
+        newId: () => 'jf',
+        now: () => _t(0),
+        onJobEvent: (e, _) => events.add(e),
+      );
+      await svc.ensureLocalWorker(_caps());
+      await svc.submit(
+        workspaceId: 'ws',
+        spec: const AgentRunJobSpec(agentId: 'a'),
+      );
+      await _pump();
+
+      execution.result.ignore();
+      execution.fail(StateError('boom'));
+      await _pump();
+      expect(execution.listening, isFalse);
+      execution.emit(TextEvent(content: 'late'));
+      await _pump();
+      expect(events, isEmpty);
+      await execution.close();
+    });
+  });
+}
+
+/// An execution whose result fails while its event stream stays open, as a
+/// transport that dies without closing its feed does.
+class _FailingExecution implements JobExecution {
+  _FailingExecution(this.jobId);
+
+  @override
+  final String jobId;
+
+  final _events = StreamController<AgentProcessEvent>.broadcast();
+  final _result = Completer<JobResult>();
+
+  bool get listening => _events.hasListener;
+
+  void emit(AgentProcessEvent e) => _events.add(e);
+
+  void fail(Object error) => _result.completeError(error);
+
+  Future<void> close() => _events.close();
+
+  @override
+  Stream<AgentProcessEvent> get events => _events.stream;
+
+  @override
+  Future<JobResult> get result => _result.future;
+
+  @override
+  Future<void> Function() get cancel => () async {};
+}
+
+/// Hands out [execution] for every job.
+class _SingleExecutor implements JobExecutorPort {
+  _SingleExecutor(this.execution);
+
+  final _FailingExecution execution;
+
+  @override
+  bool canExecute(Job job) => true;
+
+  @override
+  Future<JobExecution> execute(Job job) async => execution;
 }

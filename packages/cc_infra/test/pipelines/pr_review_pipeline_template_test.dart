@@ -44,7 +44,7 @@ void main() {
           ({required workspaceId, required owner, actingUserId}) async {
             attributedFor.add(actingUserId);
             return postsAsPerson
-                ? (body) => '**Control Center** (for @octocat): $body'
+                ? (String body) => '**Control Center** (for @octocat): $body'
                 : null;
           },
       finalizeReview: finalize.call,
@@ -91,6 +91,62 @@ void main() {
     ctx(state: state, trigger: trigger),
   );
 
+  group('prReview.collectFindings', () {
+    PipelineBodyRegistry withLedger(
+      Future<String> Function({
+        required String workspaceId,
+        required String spaceId,
+      })
+      ledger,
+    ) {
+      final r = PipelineBodyRegistry();
+      registerPrReviewBodies(
+        r,
+        githubPrClientFor: (_, _, {actingUserId}) => prClient,
+        automatedAttribution:
+            ({required workspaceId, required owner, actingUserId}) async =>
+                null,
+        openFindingsLedger: ledger,
+      );
+      return r;
+    }
+
+    test('hands the verifier the space-wide list', () async {
+      String? asked;
+      final r = withLedger(({required workspaceId, required spaceId}) async {
+        asked = '$workspaceId/$spaceId';
+        return '- id `m1` · `lib/a.dart:3`';
+      });
+      final res = await r.body(BuiltInBodyKeys.prReviewCollectFindings)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(asked, endsWith('/space-1'));
+      expect(res.mutatedState!['open_findings_ledger'], contains('`m1`'));
+    });
+
+    test('says so when nothing is open', () async {
+      final r = withLedger(({required workspaceId, required spaceId}) async => '');
+      final res = await r.body(BuiltInBodyKeys.prReviewCollectFindings)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(res.mutatedState!['open_findings_ledger'], '(no open findings)');
+    });
+
+    test('a failed listing does not fail the review', () async {
+      final r = withLedger(
+        ({required workspaceId, required spaceId}) async =>
+            throw StateError('db closed'),
+      );
+      final res = await r.body(BuiltInBodyKeys.prReviewCollectFindings)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(
+        res.mutatedState!['open_findings_ledger'],
+        contains('could not be listed'),
+      );
+    });
+  });
+
   group('prReview.finalize', () {
     test(
       'passes the consolidated report through as the editorial note',
@@ -107,6 +163,22 @@ void main() {
         expect(res.mutatedState!['review_verdict'], isNotNull);
       },
     );
+
+    test('names the specialists that started and did not finish', () async {
+      await finalizeStep(
+        state: {
+          'review_space_id': 'space-1',
+          'security_review_findings': kReviewerFailedOutput,
+          'perf_review_findings': 'Filed 2 findings.',
+        },
+      );
+      expect(finalize.lastIncompletePasses, ['security']);
+    });
+
+    test('a specialist that was skipped is not an incomplete one', () async {
+      await finalizeStep(state: {'review_space_id': 'space-1'});
+      expect(finalize.lastIncompletePasses, isEmpty);
+    });
 
     test('still finalizes when the note is not a string', () async {
       // The close-out is what turns filed `review_node` findings into the
@@ -126,6 +198,23 @@ void main() {
       expect(finalize.calls, 1);
       expect(finalize.lastEditorialNote, isNull);
       expect(res.mutatedState!['review_verdict'], isNotNull);
+    });
+
+    test('an artifact announcement is not a walkthrough', () async {
+      // A lead reviewer that publishes its report as an artifact answers with
+      // the announcement line alone. Passed on as the note, that line became
+      // the review's headline, in the app and on the pull request.
+      final res = await finalizeStep(
+        state: {
+          'review_space_id': 'space-1',
+          'consolidated_findings':
+              'Published an artifact: Review: PR #7 (3 blocks)',
+        },
+      );
+
+      expect(res.errorMessage, isNull);
+      expect(finalize.calls, 1);
+      expect(finalize.lastEditorialNote, isNull);
     });
 
     test('carries the reviewed commit through to the finalizer', () async {
@@ -452,6 +541,7 @@ class _RecordingFinalize {
   String? lastEditorialNote;
   ReviewLevel? lastLevel;
   String? lastHeadSha;
+  List<String>? lastIncompletePasses;
 
   Future<Map<String, dynamic>> call({
     required String workspaceId,
@@ -459,7 +549,9 @@ class _RecordingFinalize {
     String? editorialNote,
     ReviewLevel level = ReviewLevel.balanced,
     String? headSha,
+    List<String> incompletePasses = const [],
   }) async {
+    lastIncompletePasses = incompletePasses;
     calls++;
     lastSpaceId = spaceId;
     lastEditorialNote = editorialNote;

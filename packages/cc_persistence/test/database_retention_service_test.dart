@@ -1,9 +1,11 @@
 import 'package:cc_domain/core/domain/services/cache_kind_registry.dart';
 import 'package:cc_domain/core/domain/value_objects/editor_layout_cache_kinds.dart';
+import 'package:cc_domain/features/guardrails/domain/entities/guard_decision.dart';
+import 'package:cc_domain/features/guardrails/domain/value_objects/action_decision.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_takeover.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_persistence/cc_persistence.dart';
-import 'package:drift/drift.dart' show Variable;
+import 'package:drift/drift.dart' show Value, Variable;
 import 'package:sqlite3/sqlite3.dart' show SqliteException;
 import 'package:test/test.dart';
 
@@ -90,10 +92,10 @@ void main() {
   /// Inserts a `caches` row without the store's declared-kind check, the way
   /// a row written before a kind moved to its own table is still on disk.
   Future<void> seedRawCache(String kind, String key, int daysAgo) => dbs
-      .of('ws-1')
+      .cacheOf('ws-1')
       .customInsert(
-        'INSERT INTO caches (workspace_id, kind, key, payload, updated_at) '
-        "VALUES ('ws-1', ?, ?, '{}', ?)",
+        'INSERT INTO caches (workspace_id, kind, key, payload, revision, '
+        "updated_at) VALUES ('ws-1', ?, ?, '{}', 1, ?)",
         variables: [
           Variable(kind),
           Variable(key),
@@ -159,7 +161,7 @@ void main() {
 
       expect(await service().runOnce(), 1);
 
-      final db = dbs.of('ws-1');
+      final db = dbs.cacheOf('ws-1');
       final rows = await db.select(db.cachesTable).get();
       expect(rows.map((r) => r.key), ['fresh']);
     });
@@ -178,7 +180,7 @@ void main() {
           throwsA(isA<SqliteException>()),
         );
       }
-      final db = dbs.of('ws-1');
+      final db = dbs.cacheOf('ws-1');
       expect(await db.select(db.cachesTable).get(), isEmpty);
     });
 
@@ -605,7 +607,7 @@ void main() {
       final steps = [
         for (final row
             in await dbs
-                .of('ws-1')
+                .cacheOf('ws-1')
                 .customSelect(
                   'EXPLAIN QUERY PLAN DELETE FROM caches '
                   'WHERE kind = ? AND updated_at < ?',
@@ -623,4 +625,362 @@ void main() {
       expect(steps, [search]);
     },
   );
+
+  group('expanded retention sweeps', () {
+    test('guard_decisions prunes past 180d via checkpoint and preserves '
+        'hash chain verification', () async {
+      final guardRepo = DaoGuardDecisionRepository(dbs);
+      Future<void> decide(String id, int daysAgo) => guardRepo.append(
+        GuardDecision(
+          id: id,
+          workspaceId: 'ws-1',
+          occurredAt: at(daysAgo),
+          actorType: 'agent',
+          actorId: 'a-1',
+          surface: GuardSurface.mcp,
+          actionName: id,
+          decision: ActionDecision.allow,
+        ),
+      );
+      await decide('old_tool_1', 220);
+      await decide('old_tool_2', 200);
+      await decide('recent_tool', 10);
+
+      final deleted = await service().runOnce();
+      expect(deleted, 2);
+
+      final rows = await dbs.of('ws-1').guardDecisionDao.pageFrom('ws-1', 1);
+      expect(rows.map((r) => (r.seq, r.kind)), [
+        (2, 'checkpoint'),
+        (3, 'decision'),
+      ]);
+
+      final check = await guardRepo.verifyChain('ws-1');
+      expect(check.intact, isTrue);
+      expect(check.checkpoints, 1);
+
+      // Re-running with only the checkpoint older than 180d must be a no-op.
+      expect(await service().runOnce(), 0);
+    });
+
+    test('a chain whose every decision aged out still verifies, and so does '
+        'the decision appended after the checkpoint', () async {
+      final guardRepo = DaoGuardDecisionRepository(dbs);
+      GuardDecision decision(String id, int daysAgo) => GuardDecision(
+        id: id,
+        workspaceId: 'ws-1',
+        occurredAt: at(daysAgo),
+        actorType: 'agent',
+        actorId: 'a-1',
+        surface: GuardSurface.mcp,
+        actionName: id,
+        decision: ActionDecision.allow,
+      );
+      await guardRepo.append(decision('old-1', 400));
+      await guardRepo.append(decision('old-2', 300));
+
+      expect(await service().runOnce(), 2);
+      await guardRepo.append(decision('new-1', 0));
+      await guardRepo.append(decision('new-2', 0));
+
+      final rows = await dbs.of('ws-1').guardDecisionDao.pageFrom('ws-1', 1);
+      expect(rows.map((r) => (r.seq, r.kind)), [
+        (2, 'checkpoint'),
+        (3, 'decision'),
+        (4, 'decision'),
+      ]);
+      final check = await guardRepo.verifyChain('ws-1');
+      expect(check.reason, isNull);
+      expect(check.intact, isTrue);
+    });
+
+    test('session_recordings prunes old non-golden recordings and spares '
+        'golden_sessions recordings', () async {
+      final db = dbs.of('ws-1');
+      await seed.seedParents(db, agents: ['a-1'], runLogs: ['r-1']);
+      await db.customInsert(
+        'INSERT INTO session_recordings (id, workspace_id, run_log_id, '
+        "config_hash, created_at) VALUES ('rec-old', 'ws-1', 'r-1', 'h', ?)",
+        variables: [Variable<DateTime>(at(120))],
+      );
+      await db.customInsert(
+        'INSERT INTO session_recordings (id, workspace_id, run_log_id, '
+        "config_hash, created_at) VALUES ('rec-golden', 'ws-1', 'r-1', 'h', ?)",
+        variables: [Variable<DateTime>(at(120))],
+      );
+      await db.customInsert(
+        'INSERT INTO session_recordings (id, workspace_id, run_log_id, '
+        "config_hash, created_at) VALUES ('rec-new', 'ws-1', 'r-1', 'h', ?)",
+        variables: [Variable<DateTime>(at(5))],
+      );
+      await db.customStatement(
+        'INSERT INTO golden_sessions (id, workspace_id, agent_id, recording_id) '
+        "VALUES ('g-1', 'ws-1', 'a-1', 'rec-golden')",
+      );
+
+      expect(await service().runOnce(), 1);
+      final remaining = await db
+          .customSelect('SELECT id FROM session_recordings ORDER BY id')
+          .get();
+      expect(
+        remaining.map((r) => r.read<String>('id')).toList(),
+        ['rec-golden', 'rec-new'],
+      );
+    });
+
+    test('calendar_events are kept however long ago they ended', () async {
+      final db = dbs.of('ws-1');
+      await db.customStatement(
+        'INSERT INTO calendar_accounts (id, workspace_id, user_id, '
+        "account_email) VALUES ('cal-acc', 'ws-1', 'u-1', 'u@example.com')",
+      );
+      await db.customInsert(
+        'INSERT INTO calendar_events (id, workspace_id, account_id, '
+        'external_event_id, calendar_id, title, start_time, end_time) VALUES '
+        "('ev-old', 'ws-1', 'cal-acc', 'ext-1', 'primary', 'Old Meeting', ?, ?)",
+        variables: [
+          Variable<DateTime>(at(400)),
+          Variable<DateTime>(at(400)),
+        ],
+      );
+
+      await service().runOnce();
+
+      final events = await db.select(db.calendarEventsTable).get();
+      expect(events.map((e) => e.id), ['ev-old']);
+    });
+
+    test('prunes terminal wakes, wake_rules, peer_asks, orphan '
+        'run_call_usages, environment_runs, ticket_sync_log, and '
+        'rig_sessions while sparing live rows and the script records of a '
+        'run that is still kept', () async {
+      final db = dbs.of('ws-1');
+      await seed.seedParents(
+        db,
+        agents: ['a-1', 'a-2'],
+        conversations: ['c-1'],
+        runLogs: ['r-live'],
+      );
+
+      // agent_wakes: old settled pruned, pending & recent spared.
+      await db.customInsert(
+        'INSERT INTO agent_wakes (id, workspace_id, space_id, conversation_id, '
+        'agent_id, reason, payload, dedup_key, not_before, state, created_at, '
+        "settled_at) VALUES ('wk-old', 'ws-1', 'c-1', 'c-1', 'a-1', 'watch', "
+        "'hi', 'dk-1', ?, 'delivered', ?, ?)",
+        variables: [
+          Variable<DateTime>(at(200)),
+          Variable<DateTime>(at(200)),
+          Variable<DateTime>(at(200)),
+        ],
+      );
+      await db.customInsert(
+        'INSERT INTO agent_wakes (id, workspace_id, space_id, conversation_id, '
+        'agent_id, reason, payload, dedup_key, not_before, state, created_at) '
+        "VALUES ('wk-pending', 'ws-1', 'c-1', 'c-1', 'a-1', 'watch', 'hi', "
+        "'dk-2', ?, 'pending', ?)",
+        variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(200))],
+      );
+
+      // wake_rules: old ended pruned, active spared.
+      await db.customInsert(
+        'INSERT INTO wake_rules (id, workspace_id, space_id, conversation_id, '
+        'agent_id, trigger_kind, trigger_at, note, origin, cost_cap_micros, '
+        'expires_at, status, end_reason, created_at, updated_at) VALUES '
+        "('wr-old', 'ws-1', 'c-1', 'c-1', 'a-1', 'at', ?, 'note', 'agent', "
+        "1000, ?, 'ended', 'fired', ?, ?)",
+        variables: [
+          Variable<DateTime>(at(220)),
+          Variable<DateTime>(at(210)),
+          Variable<DateTime>(at(220)),
+          Variable<DateTime>(at(205)),
+        ],
+      );
+      await db.customInsert(
+        'INSERT INTO wake_rules (id, workspace_id, space_id, conversation_id, '
+        'agent_id, trigger_kind, trigger_at, note, origin, cost_cap_micros, '
+        'expires_at, status, created_at, updated_at) VALUES '
+        "('wr-active', 'ws-1', 'c-1', 'c-1', 'a-1', 'at', ?, 'note', 'agent', "
+        "1000, ?, 'active', ?, ?)",
+        variables: [
+          Variable<DateTime>(at(220)),
+          Variable<DateTime>(at(1)),
+          Variable<DateTime>(at(220)),
+          Variable<DateTime>(at(205)),
+        ],
+      );
+
+      // peer_asks: old settled pruned, pending spared.
+      await db.customInsert(
+        'INSERT INTO peer_asks (id, workspace_id, asker_agent_id, '
+        'asker_conversation_id, asker_space_id, recipient_agent_id, '
+        'question_hash, status, created_at, expires_at, settled_at) VALUES '
+        "('pa-old', 'ws-1', 'a-1', 'c-1', 'c-1', 'a-2', 'qh1', 'answered', "
+        '?, ?, ?)',
+        variables: [
+          Variable<DateTime>(at(200)),
+          Variable<DateTime>(at(199)),
+          Variable<DateTime>(at(200)),
+        ],
+      );
+      await db.customInsert(
+        'INSERT INTO peer_asks (id, workspace_id, asker_agent_id, '
+        'asker_conversation_id, asker_space_id, recipient_agent_id, '
+        'question_hash, status, created_at, expires_at) VALUES '
+        "('pa-pending', 'ws-1', 'a-1', 'c-1', 'c-1', 'a-2', 'qh2', 'pending', "
+        '?, ?)',
+        variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(1))],
+      );
+
+      // code_executions: a script record is part of its run's record and is
+      // kept exactly as long as the run is, whatever its own age.
+      final oldMs = at(200).millisecondsSinceEpoch;
+      await db.customInsert(
+        'INSERT INTO code_executions (id, run_id, tool_call_id, id_suffix, '
+        'surface, started_at_ms, duration_ms, status, source_hash, '
+        "source_bytes, limits_json) VALUES ('ce-old', 'r-live', 'tc-1', 1, "
+        "'harness', ?, 10, 'completed', 'h', 1, '{}')",
+        variables: [Variable<int>(oldMs)],
+      );
+      await db.customInsert(
+        'INSERT INTO code_executions (id, run_id, tool_call_id, id_suffix, '
+        'surface, started_at_ms, duration_ms, status, source_hash, '
+        "source_bytes, limits_json) VALUES ('ce-running', 'r-live', 'tc-2', "
+        "1, 'harness', ?, 0, 'running', 'h', 1, '{}')",
+        variables: [Variable<int>(oldMs)],
+      );
+
+      // run_call_usages: old orphan pruned, run-attached spared.
+      await db.customInsert(
+        'INSERT INTO run_call_usages (id, workspace_id, run_id, request_id, '
+        "started_at, recorded_at) VALUES ('rcu-orphan', 'ws-1', NULL, 'req-1', ?, ?)",
+        variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(200))],
+      );
+      await db.customInsert(
+        'INSERT INTO run_call_usages (id, workspace_id, run_id, request_id, '
+        "started_at, recorded_at) VALUES ('rcu-run', 'ws-1', 'r-live', 'req-2', ?, ?)",
+        variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(200))],
+      );
+
+      // environment_runs: finished old pruned, running spared.
+      await db.customInsert(
+        'INSERT INTO environment_runs (id, workspace_id, kind, status, '
+        "started_at) VALUES ('er-old', 'ws-1', 'task', 'succeeded', ?)",
+        variables: [Variable<DateTime>(at(200))],
+      );
+      await db.customInsert(
+        'INSERT INTO environment_runs (id, workspace_id, kind, status, '
+        "started_at) VALUES ('er-live', 'ws-1', 'task', 'running', ?)",
+        variables: [Variable<DateTime>(at(200))],
+      );
+
+      // ticket_sync_log: old pruned, fresh spared.
+      await db.customInsert(
+        'INSERT INTO ticket_sync_log (id, workspace_id, vendor, direction, '
+        "outcome, created_at) VALUES ('tsl-old', 'ws-1', 'linear', 'pull', "
+        "'ok', ?)",
+        variables: [Variable<DateTime>(at(200))],
+      );
+      await db.customInsert(
+        'INSERT INTO ticket_sync_log (id, workspace_id, vendor, direction, '
+        "outcome, created_at) VALUES ('tsl-new', 'ws-1', 'linear', 'pull', "
+        "'ok', ?)",
+        variables: [Variable<DateTime>(at(5))],
+      );
+
+      // rig_sessions: closed old pruned, ready old spared.
+      await db.customInsert(
+        'INSERT INTO rig_sessions (id, workspace_id, surface, backend, phase, '
+        'created_by, last_activity_at, closed_at) VALUES '
+        "('rig-old', 'ws-1', 'browser', 'smolvm', 'closed', 'user:u1', ?, ?)",
+        variables: [Variable<DateTime>(at(200)), Variable<DateTime>(at(200))],
+      );
+      await db.customInsert(
+        'INSERT INTO rig_sessions (id, workspace_id, surface, backend, phase, '
+        'created_by, last_activity_at) VALUES '
+        "('rig-ready', 'ws-1', 'browser', 'smolvm', 'ready', 'user:u1', ?)",
+        variables: [Variable<DateTime>(at(200))],
+      );
+
+      await service().runOnce();
+
+      expect(
+        (await db.select(db.agentWakesTable).get()).map((r) => r.id),
+        ['wk-pending'],
+      );
+      expect(
+        (await db.select(db.wakeRulesTable).get()).map((r) => r.id),
+        ['wr-active'],
+      );
+      expect(
+        (await db.select(db.peerAsksTable).get()).map((r) => r.id),
+        ['pa-pending'],
+      );
+      expect(
+        (await db.select(db.codeExecutionsTable).get()).map((r) => r.id),
+        unorderedEquals(['ce-old', 'ce-running']),
+      );
+      expect(
+        (await db.select(db.runCallUsagesTable).get()).map((r) => r.id),
+        ['rcu-run'],
+      );
+      expect(
+        (await db.select(db.environmentRunsTable).get()).map((r) => r.id),
+        ['er-live'],
+      );
+      expect(
+        (await db.select(db.ticketSyncLogTable).get()).map((r) => r.id),
+        ['tsl-new'],
+      );
+      expect(
+        (await db.select(db.rigSessionsTable).get()).map((r) => r.id),
+        ['rig-ready'],
+      );
+    });
+
+    test('code_index maintenance prunes orphaned repos and worktree checkouts '
+        'while preserving base checkout_id NULL', () async {
+      final db = dbs.of('ws-1');
+      await db.customStatement(
+        'INSERT INTO repos (id, name, path) VALUES '
+        "('repo-live', 'live', '/tmp/live')",
+      );
+      await db.customStatement(
+        'INSERT INTO spaces (id, name, workspace_id) '
+        "VALUES ('sp-1', 'Main', 'ws-1')",
+      );
+      await db.customStatement(
+        'INSERT INTO isolated_repos (id, workspace_id, space_id, repo_id, '
+        "path, branch, source_path) VALUES ('wt-live', 'ws-1', 'sp-1', "
+        "'repo-live', '/tmp/wt-live', 'main', '/tmp/live')",
+      );
+
+      final codeDao = dbs.codeIndexOf('ws-1').codeGraphDao;
+      Future<void> file(String id, String repoId, {String? checkoutId}) =>
+          codeDao.upsertFile(
+            CodeFilesTableCompanion.insert(
+              id: id,
+              repoId: repoId,
+              checkoutId: Value(checkoutId),
+              path: 'lib/a.dart',
+              contentHash: id,
+              indexedAt: Value(at(100)),
+            ),
+          );
+      await file('f1', 'repo-live');
+      await file('f2', 'repo-live', checkoutId: 'wt-live');
+      await file('f3', 'repo-live', checkoutId: 'wt-gone');
+      await file('f4', 'repo-gone');
+
+      await service().runOnce();
+
+      expect(await codeDao.hasFiles('repo-live'), isTrue);
+      expect(await codeDao.hasFiles('repo-live', checkoutId: 'wt-live'), isTrue);
+      expect(
+        await codeDao.hasFiles('repo-live', checkoutId: 'wt-gone'),
+        isFalse,
+      );
+      expect(await codeDao.hasFiles('repo-gone'), isFalse);
+    });
+  });
 }

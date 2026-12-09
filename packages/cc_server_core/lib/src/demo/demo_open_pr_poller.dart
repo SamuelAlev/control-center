@@ -103,7 +103,7 @@ class DemoOpenPrPoller extends OpenPrPollingService {
          fetchPort: const _OfflineOpenPrFetchPort(),
          // Never written: nothing sweeps, so no repo is ever parked.
          repoAccess: RepoAccessRegistry(
-           cacheFor: (workspaceId) => workspaceDbs.of(workspaceId).cacheDao,
+           cacheFor: (workspaceId) => workspaceDbs.cacheOf(workspaceId).cacheDao,
          ),
        );
 

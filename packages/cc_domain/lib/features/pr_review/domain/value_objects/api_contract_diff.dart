@@ -251,7 +251,7 @@ class ApiContractDiff {
         prExternalId: json['prExternalId'] as String? ?? '',
         specPath: json['specPath'] as String? ?? '',
         changes: (json['changes'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ApiContractChange.fromJson(m.cast<String, dynamic>()))
             .toList(),
         headSha: json['headSha'] as String?,

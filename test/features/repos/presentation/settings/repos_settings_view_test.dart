@@ -634,7 +634,7 @@ void main() {
     expect(find.text('Add repository'), findsAtLeast(1));
   });
 
-  testWidgets('someone who is not the server owner is offered no add', (
+  testWidgets('someone who is not the server owner sees add disabled', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(800, 600);
@@ -662,7 +662,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('Add repository'), findsNothing);
+    // The header button stays, disabled, its tooltip naming who can add.
+    final add = find.ancestor(
+      of: find.text('Add repository'),
+      matching: find.byType(CcButton),
+    );
+    expect(add, findsOneWidget);
+    expect(tester.widget<CcButton>(add).onPressed, isNull);
+    expect(
+      tester
+          .widget<CcTooltip>(
+            find.ancestor(of: add, matching: find.byType(CcTooltip)).first,
+          )
+          .message,
+      'Only the server owner can do this',
+    );
     expect(
       find.text(
         "The server owner adds repositories from the server's folders.",

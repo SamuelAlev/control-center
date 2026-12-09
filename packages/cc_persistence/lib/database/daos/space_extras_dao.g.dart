@@ -10,8 +10,6 @@ mixin _$SpaceExtrasDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $SpaceNotesTableTable get spaceNotesTable => attachedDatabase.spaceNotesTable;
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $SpaceAutonomyTableTable get spaceAutonomyTable =>
       attachedDatabase.spaceAutonomyTable;
@@ -41,11 +39,6 @@ class SpaceExtrasDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);

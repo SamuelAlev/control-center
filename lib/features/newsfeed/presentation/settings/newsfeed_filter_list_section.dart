@@ -1,6 +1,8 @@
 import 'package:cc_domain/features/newsfeed/domain/filter_list_update_state.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/newsfeed/providers/newsfeed_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
+import 'package:control_center/features/settings/providers/settings_platform.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
@@ -9,23 +11,40 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Settings → You → Newsfeed: status of the host-cached ad-block filter lists
-/// (rule counts, last update, manual refresh). Only shown while content
-/// blocking is on.
+/// (rule counts, last update, manual refresh).
+///
+/// Always in view. While content blocking is off, or in the browser where
+/// only the desktop app's reader blocks anything, the card is inert under a
+/// sentence saying what it needs. Reading the counts is safe everywhere (the
+/// host serves the same cache to every client); the refresh is what it holds
+/// back.
 class NewsfeedFilterListSection extends ConsumerWidget {
   /// Creates a [NewsfeedFilterListSection].
   const NewsfeedFilterListSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(filterListUpdateProvider);
-    return _FilterListStatus(state: state);
+    final String? reason;
+    if (ref.watch(runsInBrowserProvider)) {
+      reason = l10n.newsfeedContentBlockingDesktopOnly;
+    } else if (!ref.watch(contentBlockingProvider)) {
+      reason = l10n.newsfeedFilterListsNeedBlocking;
+    } else {
+      reason = null;
+    }
+    return _FilterListStatus(state: state, reason: reason);
   }
 }
 
 class _FilterListStatus extends ConsumerWidget {
-  const _FilterListStatus({required this.state});
+  const _FilterListStatus({required this.state, required this.reason});
 
   final FilterListUpdateState state;
+
+  /// Why the card cannot be used; null when it can.
+  final String? reason;
 
   String _lastUpdatedLabel(AppLocalizations l10n) {
     if (state.lastSuccess == null) {
@@ -75,59 +94,68 @@ class _FilterListStatus extends ConsumerWidget {
             size: CcButtonSize.sm,
             loading: isUpdating,
             icon: AppIcons.refreshCw,
-            onPressed: isUpdating
+            // The header sits outside the inert body, so the button is
+            // disabled here rather than by the wrapper.
+            onPressed: isUpdating || reason != null
                 ? null
                 : () => ref.read(filterListUpdateProvider.notifier).refresh(),
             child: Text(l10n.checkForUpdates),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SettingsUnavailable(reason: reason, child: _body(l10n, t)),
+      ),
+    );
+  }
+
+  Widget _body(AppLocalizations l10n, DesignSystemTokens t) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              _CountChip(
+                icon: AppIcons.cookie,
+                label: l10n.cookieRulesCount(state.cookieHidingRules),
+              ),
+              _CountChip(
+                icon: AppIcons.shield,
+                label: l10n.adRulesCount(state.adHidingRules),
+              ),
+              _CountChip(
+                icon: AppIcons.globe,
+                label: l10n.networkBlockCount(state.networkBlockRules),
+              ),
+              _CountChip(
+                icon: AppIcons.link,
+                label: l10n.trackingParamsCount(state.removeParamsCount),
+              ),
+            ],
+          ),
+        ),
+        if (state.errors.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 8,
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _CountChip(
-                  icon: AppIcons.cookie,
-                  label: l10n.cookieRulesCount(state.cookieHidingRules),
-                ),
-                _CountChip(
-                  icon: AppIcons.shield,
-                  label: l10n.adRulesCount(state.adHidingRules),
-                ),
-                _CountChip(
-                  icon: AppIcons.globe,
-                  label: l10n.networkBlockCount(state.networkBlockRules),
-                ),
-                _CountChip(
-                  icon: AppIcons.link,
-                  label: l10n.trackingParamsCount(state.removeParamsCount),
-                ),
+                for (final error in state.errors)
+                  Text(
+                    error,
+                    style: CcTypography.caption.copyWith(
+                      color: t.textErrorPrimary,
+                    ),
+                  ),
               ],
             ),
           ),
-          if (state.errors.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final error in state.errors)
-                    Text(
-                      error,
-                      style: CcTypography.caption.copyWith(
-                        color: t.textErrorPrimary,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

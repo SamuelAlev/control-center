@@ -2,7 +2,7 @@
 title: Reference Control Center Connect
 description: Co Connect vidí a co nikdy, tři režimy, vlastní volba pracovního prostoru, identita instalace, zapečetěná pověření, důvěra v konfiguraci a každé nastavení, operace a stavový kód.
 slug: cs-CZ/prirucka/referencni-prirucka/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect provádí přihlášení k poskytovatelům pro servery, které
@@ -46,7 +46,7 @@ hodinová počítadla použití nejvýš dvě hodiny. Token GitHubu pro jediný 
 vydaný jako člověk zůstává zaznamenaný, zapečetěný k přihlášení, které o něj
 požádalo, dokud nevyprší (nejvýš 8 hodin), takže ho Connect může znovu vydat
 a odvolat při odpojení. Jediné trvalé záznamy jsou vazby Slacku (ke kterému
-serveru je vázaný každý tým Slacku) a vyřazená ID instalací. Chyby nesou kód,
+serveru je vázaný každý tým Slacku), vyřazená ID instalací a jako hashe namísto ID také servery a účty, které se přihlásily. Chyby nesou kód,
 nikdy odpověď poskytovatele. Logy zapisují ID instalací jen jako klíčované hashe
 a token GitHubu jen jako `hashed_token`, který pro něj ukazuje auditní log
 organizace na GitHubu, takže vlastník organizace může obě položky spárovat.

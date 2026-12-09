@@ -427,6 +427,11 @@ class PrsByRepoNotifier extends AsyncNotifier<PrsByRepoState> {
     _setLoading(repoId, loading: true);
     try {
       final result = await _fetchPage(repo, page);
+      // The list closed (the queue was disposed) while the page loaded; there
+      // is no state left to write.
+      if (!ref.mounted) {
+        return;
+      }
       // Re-read: a pushed snapshot may have replaced the state meanwhile.
       final latest = state.value;
       if (latest == null || _repoById(latest, repoId) == null) {
@@ -446,7 +451,9 @@ class PrsByRepoNotifier extends AsyncNotifier<PrsByRepoState> {
         ),
       );
     } on Object {
-      _setLoading(repoId, loading: false, failed: true);
+      if (ref.mounted) {
+        _setLoading(repoId, loading: false, failed: true);
+      }
     }
   }
 
@@ -484,6 +491,9 @@ class PrsByRepoNotifier extends AsyncNotifier<PrsByRepoState> {
       var page = 2;
       for (; page <= throughPage && hasMore; page++) {
         final result = await _fetchPage(repo, page);
+        if (!ref.mounted) {
+          return;
+        }
         extras.addAll(result.prs);
         hasMore = result.hasMore;
       }
@@ -495,7 +505,9 @@ class PrsByRepoNotifier extends AsyncNotifier<PrsByRepoState> {
         _withExtras(latest, repoId, extras, hasMore: hasMore, nextPage: page),
       );
     } on Object {
-      _setLoading(repoId, loading: false, failed: true);
+      if (ref.mounted) {
+        _setLoading(repoId, loading: false, failed: true);
+      }
     }
   }
 

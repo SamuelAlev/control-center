@@ -240,7 +240,7 @@ void main() {
           ],
         );
         final meta = verdict.toMetadata();
-        expect(meta['axisResults'], isA<List>());
+        expect(meta['axisResults'], isA<List<Object?>>());
         final axisMap = (meta['axisResults'] as List).single as Map;
         expect(axisMap['axis'], 'security');
         expect(axisMap['verdict'], 'warn');

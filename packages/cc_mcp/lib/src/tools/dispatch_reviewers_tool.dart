@@ -131,7 +131,7 @@ class DispatchReviewersTool extends McpScopedTool {
           ? scope.runLogId
           : null,
       reviewers: reviewers
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => m.cast<String, dynamic>())
           .toList(),
       concurrency: concurrency as int?,

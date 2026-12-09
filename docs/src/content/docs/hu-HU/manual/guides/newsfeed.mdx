@@ -3,7 +3,7 @@ title: Hírfolyam gondozása
 description: Adjon hozzá és kezeljen RSS/Atom-hírfolyamokat, olvasson cikkeket tartalomblokkolással, és tudja, hogy a hírfolyamai minden munkaterületen elkísérik.
 dateModified: 2026-09-19
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/hirfolyam
-sourceHash: 4b5a28e185c6f36bb101f1ae9fed9882d0b09c8e
+sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
 ---
 
 Ez az útmutató megmutatja, hogyan alakíthatja a hírfolyamot: mely forrásokból
@@ -35,9 +35,9 @@ A választott elrendezés az indítások között is megmarad.
 
 ## Hírfolyam hozzáadása
 
-1. Nyissa meg a **Beállítások → Ön → Hírfolyam** oldalt (a hírfolyam
-   fejlécében lévő beállításikon egyenesen oda visz)
-2. Nyomja meg a **Hírfolyam hozzáadása** gombot
+1. Nyissa meg a **Beállítások → Ön → Általános** oldalt (a hírfolyam
+   fejlécében lévő beállításikon a **Hírfolyam** részhez visz)
+2. A **Hírfolyamok** kártyán nyomja meg a **Hírfolyam hozzáadása** gombot
 3. Töltse ki a **Név** és a **Hírfolyam URL** mezőt (RSS vagy Atom)
 4. Szükség esetén nyissa le a **Haladó** részt, és állítson be egyéni
    **User-Agent**et — egyes kiadók más választ adnak az alapértelmezett
@@ -78,7 +78,7 @@ A lekérés teljes egészében a szerveren fut: felhasználónként egyszer indu
 
 ## Hirdetések és követők blokkolása az olvasóban
 
-1. A Beállítások → Ön → Hírfolyam oldalon keresse meg az **Olvasóbeállítások**
+1. A Beállítások → Ön → Általános oldalon, a Hírfolyam részben keresse meg az **Olvasóbeállítások**
    részt
 2. Hagyja bekapcsolva a **Cikkek megnyitása az alkalmazásban** lehetőséget, hogy
    a beépített olvasót használja, vagy kapcsolja ki, hogy a cikkeket a rendszer
@@ -90,7 +90,7 @@ A blokkolás alapértelmezésben be van kapcsolva. A beágyazott olvasó csak
 macOS-en és Windows-on érhető el: a webes buildben és Linuxon a rendszer
 böngészője _maga_ az olvasó, és a cikk ott nyílik meg (weben új lapon). Weben a
 blokkolás kapcsolója, a **Szűrőlisták** kártya és a **Megbízható oldalak** kártya
-rejtve van.
+láthatók, de nem módosíthatók, és mindegyikük jelzi, hogy a tartalomblokkolás az asztali alkalmazásban működik. A blokkolás kikapcsolt állapotában a két kártya ugyanígy látható marad, és bekapcsolásra szólít fel.
 
 Az alkalmazáson belüli olvasó nem formázza át a cikket. A kiadó oldalát egy
 beágyazott webview-ban jeleníti meg, és a gyorsítótárazott szűrőlisták
@@ -114,7 +114,7 @@ alapértelmezett készletet használ.
 
 Egyes oldalak elromlanak a blokkolás mellett.
 
-1. A Beállítások → Ön → Hírfolyam oldalon lépjen a **Megbízható oldalak** részre
+1. A Beállítások → Ön → Általános oldalon, a Hírfolyam részben lépjen a **Megbízható oldalak** részre
 2. Nyomja meg a **Megbízható oldal hozzáadása** gombot, és adja meg a domaint
 
 Ott a blokkolás kimarad.

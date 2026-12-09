@@ -1,5 +1,6 @@
 import 'package:cc_connect_core/cc_connect_core.dart' show ConnectOAuthLane;
-import 'package:cc_data/cc_data.dart' show SignInLaneInfo, SignInLaneMode;
+import 'package:cc_data/cc_data.dart'
+    show RemoteProviderSignIn, SignInLaneInfo, SignInLaneMode;
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_connection.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
@@ -34,7 +35,10 @@ Widget _row(
 }) => ProviderScope(
   overrides: [
     activeWorkspaceIdOverride(workspaceId),
-    if (rpc != null) rpcClientProvider.overrideWithValue(rpc),
+    if (rpc != null)
+      rpcClientProvider.overrideWithValue(rpc)
+    else
+      providerSignInRepositoryProvider.overrideWithValue(_RecordingSignIn()),
     oauthLanesProvider.overrideWith(
       (ref, workspaceId) async => const {
         ConnectOAuthLane.github: SignInLaneInfo(
@@ -218,6 +222,169 @@ void main() {
       find.text(l10n.disconnectScopeWorkspaceBody('GitHub')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a disconnect goes to the workspace its dialog named, even '
+      'after a switch', (tester) async {
+    final signIn = _RecordingSignIn();
+    final container = ProviderContainer(
+      overrides: [
+        activeWorkspaceIdOverride(),
+        providerSignInRepositoryProvider.overrideWithValue(signIn),
+        oauthLanesProvider.overrideWith(
+          (ref, workspaceId) async => const {
+            ConnectOAuthLane.github: SignInLaneInfo(
+              lane: ConnectOAuthLane.github,
+              mode: SignInLaneMode.own,
+            ),
+          },
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: testWrap(
+          const ForgeConnectionRow(
+            forge: ForgeHost.github,
+            connection: ForgeConnection(
+              forge: ForgeHost.github,
+              status: ForgeConnectionStatus.connected,
+              scope: ForgeCredentialScope.workspace,
+              username: 'octocat',
+              source: ForgeCredentialSource.oauth,
+            ),
+            loading: false,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.disconnect));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(l10n.disconnectScopeWorkspaceBody('GitHub')),
+      findsOneWidget,
+    );
+
+    // Another workspace becomes active while the dialog is up.
+    await container
+        .read(activeWorkspaceIdProvider.notifier)
+        .setActive('ws-other');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.disconnect).last);
+    await tester.pumpAndSettle();
+
+    expect(signIn.disconnected, [kTestWorkspaceId]);
+  });
+
+  testWidgets('a confirmed disconnect is sent even if the row went away', (
+    tester,
+  ) async {
+    final signIn = _RecordingSignIn();
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdOverride(),
+          providerSignInRepositoryProvider.overrideWithValue(signIn),
+          oauthLanesProvider.overrideWith(
+            (ref, workspaceId) async => const {
+              ConnectOAuthLane.github: SignInLaneInfo(
+                lane: ConnectOAuthLane.github,
+                mode: SignInLaneMode.own,
+              ),
+            },
+          ),
+        ],
+        child: testWrap(
+          ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, show, _) => show
+                ? const ForgeConnectionRow(
+                    forge: ForgeHost.github,
+                    connection: ForgeConnection(
+                      forge: ForgeHost.github,
+                      status: ForgeConnectionStatus.connected,
+                      scope: ForgeCredentialScope.workspace,
+                      username: 'octocat',
+                      source: ForgeCredentialSource.oauth,
+                    ),
+                    loading: false,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.disconnect));
+    await tester.pumpAndSettle();
+
+    // The list rebuilds the row away while the dialog is up.
+    shown.value = false;
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.disconnect).last);
+    await tester.pumpAndSettle();
+
+    expect(signIn.disconnected, [kTestWorkspaceId]);
+  });
+
+  testWidgets('a confirmed token clear is sent even if the row went away', (
+    tester,
+  ) async {
+    final cleared = <Map<String, dynamic>>[];
+    final host = FakeRpcHost()
+      ..onCall = (op, args) => switch (op) {
+        'credentials.clearForgeToken' => () {
+          cleared.add(args);
+          return <String, dynamic>{'ok': true};
+        }(),
+        _ => <String, dynamic>{},
+      };
+    final rpc = host.client();
+    addTearDown(rpc.close);
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdOverride(),
+          rpcClientProvider.overrideWithValue(rpc),
+        ],
+        child: testWrap(
+          ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, show, _) => show
+                ? const ForgeConnectionRow(
+                    forge: ForgeHost.gitlab,
+                    connection: ForgeConnection(
+                      forge: ForgeHost.gitlab,
+                      status: ForgeConnectionStatus.connected,
+                      username: 'tanuki',
+                      source: ForgeCredentialSource.settings,
+                    ),
+                    loading: false,
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.disconnect));
+    await tester.pumpAndSettle();
+
+    shown.value = false;
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.disconnect).last);
+    await tester.pumpAndSettle();
+
+    expect(cleared, [
+      {'forge': 'gitlab'},
+    ]);
   });
 
   group('the card says where its accounts apply', () {
@@ -434,4 +601,13 @@ void main() {
     'sign in again closes after the new attempt is approved',
     (tester) => exerciseOwnSignIn(tester, alreadyConnected: true),
   );
+}
+
+/// Records which workspace each disconnect was sent for.
+class _RecordingSignIn extends Fake implements RemoteProviderSignIn {
+  final disconnected = <String?>[];
+
+  @override
+  Future<void> disconnect(ConnectOAuthLane lane, {String? workspaceId}) async =>
+      disconnected.add(workspaceId);
 }

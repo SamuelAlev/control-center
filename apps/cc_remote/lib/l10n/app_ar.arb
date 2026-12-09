@@ -189,13 +189,6 @@
   "agent": "وكيل",
   "attachFile": "إرفاق ملف",
   "messageHint": "رسالة",
-  "removeAttachment": "إزالة \u2068{name}\u2069",
-  "@removeAttachment": {
-    "description": "Semantic label of the remove button on a pending attachment chip.",
-    "placeholders": {
-      "name": { "type": "String" }
-    }
-  },
 
   "articlesLoadFailed": "تعذّر تحميل المقالات",
   "noArticles": "لا توجد مقالات",

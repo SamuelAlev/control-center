@@ -139,13 +139,16 @@ EditorWorkspaceLayout solveEditorWorkspaceLayout(
   final dividers = <EditorDividerPlacement>[];
 
   void visit(EditorNode node, Rect rect) {
-    if (node is EditorLeafNode) {
-      leafRects[node.id] = rect;
-      leaves[node.id] = node;
-      leafOrder.add(node.id);
-      return;
+    final EditorSplitNode split;
+    switch (node) {
+      case EditorLeafNode():
+        leafRects[node.id] = rect;
+        leaves[node.id] = node;
+        leafOrder.add(node.id);
+        return;
+      case EditorSplitNode():
+        split = node;
     }
-    final split = node as EditorSplitNode;
     final isHorizontal = split.axis == Axis.horizontal;
     final isRtl = isHorizontal && textDirection == TextDirection.rtl;
     final available = isHorizontal ? rect.width : rect.height;
@@ -275,10 +278,13 @@ List<EditorDividerPlacement> computeAnimatedDividers(
   final dividers = <EditorDividerPlacement>[];
 
   Rect? boundsOf(EditorNode node) {
-    if (node is EditorLeafNode) {
-      return animatedLeafRects[node.id];
+    final EditorSplitNode split;
+    switch (node) {
+      case EditorLeafNode():
+        return animatedLeafRects[node.id];
+      case EditorSplitNode():
+        split = node;
     }
-    final split = node as EditorSplitNode;
     final childBounds = [for (final c in split.children) boundsOf(c)];
     Rect? union;
     for (final b in childBounds) {

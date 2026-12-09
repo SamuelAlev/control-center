@@ -23,7 +23,9 @@ Control Center starts the seeded `pr_review` pipeline and opens the PR's
 2. Fans out the reviewers for the workspace's review level — three by default
    (the seeded **qa**, **architect** and **engineer** agents, in parallel).
    There is no language or domain detection
-3. Has the lead (CEO) agent consolidate their findings into a walkthrough
+3. Has the lead (CEO) agent check every finding against the code — confirming
+   it, dismissing it or marking it fixed — and then consolidate what is left
+   into a walkthrough
 4. Finalizes: sorts the findings into consensus buckets and computes the
    verdict. When the association reaches `awaiting approval`, **Publish to
    GitHub** appears on the Review tab
@@ -111,9 +113,9 @@ are skipped. The button includes every remaining open finding. (The MCP tool
 `publish_review_to_github` defaults to peer-confirmed findings only.) Those
 that carry a file and line anchor become inline
 comments; everything else folds into the summary body, each with a
-"— Control Center AI review" footer so the source is unambiguous. A **Block**
-verdict is submitted as `REQUEST_CHANGES`; **Hold** and **Ship** as `COMMENT`.
-A toast then reads **Published**.
+"— Control Center AI review" footer so the source is unambiguous. Every
+verdict is submitted as `COMMENT`: the review never approves and never
+requests changes. A toast then reads **Published**.
 
 The review is the AI's, so it is posted by the Control Center bot, not by you,
 and it never approves: to approve the pull request, do it yourself from the PR

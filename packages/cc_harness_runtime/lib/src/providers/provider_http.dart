@@ -200,9 +200,11 @@ class ProviderHttp {
     final response = await request.close().timeout(_idleTimeout);
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      final errorBody = await signalFirstBodyByte(
-        response,
-        onFirstBodyByte,
+      // Idle-guarded like the success body: a gateway that sends an error
+      // status and then stalls must not hold the turn open forever.
+      final errorBody = await idleGuarded(
+        signalFirstBodyByte(response, onFirstBodyByte),
+        _idleTimeout,
       ).transform(utf8.decoder).join();
       throw ProviderHttpException(
         response.statusCode,

@@ -200,13 +200,13 @@ class RemoteTicketRepository {
 
   List<TicketDto> _tickets(Map<String, dynamic> data) =>
       ((data['tickets'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((t) => TicketDto.fromJson(t.cast<String, dynamic>()))
           .toList();
 
   List<Map<String, dynamic>> _collaborators(Map<String, dynamic> data) =>
       ((data['collaborators'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((c) => c.cast<String, dynamic>())
           .toList();
 }

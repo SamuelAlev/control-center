@@ -59,8 +59,8 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
   final GlobalKey _canvasKey = GlobalKey();
   bool _historyOpen = false;
 
-  DocumentActions get _actions =>
-      ref.read(documentActionsProvider(widget.workspaceId));
+  // Held, not read when used: an editor's last save lands after `ref` is gone.
+  late final DocumentActions _actions;
 
   DocumentDetailActions get _helper =>
       DocumentDetailActions(ref: ref, workspaceId: widget.workspaceId);
@@ -68,6 +68,7 @@ class _DocumentDetailBodyState extends ConsumerState<DocumentDetailBody> {
   @override
   void initState() {
     super.initState();
+    _actions = ref.read(documentActionsProvider(widget.workspaceId));
     // Once per opened document (this State is keyed by it).
     _actions.keepPrefs(documentId: widget.detail.document.id, recordView: true);
   }

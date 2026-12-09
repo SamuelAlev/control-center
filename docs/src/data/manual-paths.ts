@@ -12,7 +12,7 @@
  * the Worker redirects the prefixed English paths those produce
  * (`manualRedirect`).
  */
-import { landingPath, siteLocales, type SiteLocale } from './locales.ts';
+import { hreflangLocales, isIndexedLocale, landingPath, siteLocales, type SiteLocale } from './locales.ts';
 
 /** Locale → English page id (`manual/guides/create-agent`) → translated path, no locale prefix or slashes. */
 export type ManualRoutes = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -139,11 +139,20 @@ export function localizeSitePath(pathname: string, locale: SiteLocale, routes: M
 
 export const manualPath = (locale: SiteLocale, routes: ManualRoutes) => localizeSitePath('/manual/', locale, routes);
 
-/** Sitemap `hreflang` alternates of a landing or manual page [url]; undefined for English-only pages. */
+/** Whether the sitemap lists [url]: pages of a locale search engines may not index stay out. */
+export function inSitemap(url: string): boolean {
+  return isIndexedLocale(splitLocale(decodePath(new URL(url).pathname)).locale);
+}
+
+/**
+ * Sitemap `hreflang` alternates of a landing or manual page [url] among the
+ * indexable locales; undefined for English-only pages or a single indexable locale.
+ */
 export function sitemapAlternates(url: string, routes: ManualRoutes): { url: string; lang: string }[] | undefined {
   const { origin, pathname } = new URL(url);
-  if (!isTranslatedSitePath(pathname, routes)) return undefined;
-  return siteLocales.map(({ id }) => ({
+  const alternates = hreflangLocales();
+  if (alternates.length === 0 || !isTranslatedSitePath(pathname, routes)) return undefined;
+  return alternates.map(({ id }) => ({
     lang: id === 'en-US' ? 'en' : id,
     url: new URL(localizeSitePath(pathname, id, routes), origin).href,
   }));

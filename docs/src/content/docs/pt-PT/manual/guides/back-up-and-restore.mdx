@@ -2,7 +2,7 @@
 title: Fazer cópia de segurança e restaurar
 description: Tire um instantâneo da instalação, mova um espaço de trabalho entre máquinas, restaure um espaço de trabalho ou todos eles e mantenha cópias noutro local.
 slug: pt-PT/manual/guias/copia-de-seguranca-e-restauro
-sourceHash: 8e3e9088952fefe2f0fedd86d99fb3af2eb3b7f3
+sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
 ---
 
 Este guia aborda as cinco coisas que as pessoas fazem realmente com cópias de
@@ -10,7 +10,7 @@ segurança: tirar uma, recolhê-la, mover um espaço de trabalho, repor uma e ma
 cópias fora da máquina. Para a forma exata de cada artefacto e de cada operação,
 consulte a [referência de cópia de segurança](/pt-PT/manual/referencia/copia-de-seguranca/).
 
-Está tudo em **Definições → Servidor → Backup e restauração**.
+Está tudo em **Definições → Servidor → Manutenção**, em **Backup e restauração**.
 
 ## Pré-requisitos
 
@@ -55,7 +55,7 @@ e cobrir isso é para o que serve a [secção sobre cópias fora da máquina](#c
 
 ## Tirar um instantâneo da instalação inteira
 
-1. Abra **Definições → Servidor → Backup e restauração**.
+1. Abra **Definições → Servidor → Manutenção**, em **Backup e restauração**.
 2. Em **Instantâneos da instalação**, prima **Fazer backup agora**.
 3. A notificação indica o diretório que foi escrito, no anfitrião do servidor. O novo instantâneo aparece no topo da lista.
 
@@ -149,7 +149,7 @@ Descompactar um arquivo de instantâneo reproduz exatamente a estrutura do insta
 Um espaço de trabalho é um ficheiro de base de dados, por isso entregá-lo é uma operação
 sobre ficheiros.
 
-1. No servidor de **origem**, em **Definições → Servidor → Backup e restauração → Dados do espaço de trabalho**, expanda o espaço de trabalho e prima **Descarregar**.
+1. No servidor de **origem**, em **Definições → Servidor → Manutenção → Dados do espaço de trabalho**, expanda o espaço de trabalho e prima **Descarregar**.
 2. No servidor de **destino**, crie (ou escolha) o espaço de trabalho que o vai receber.
 3. Expanda esse espaço de trabalho e, em **Restaurar a partir deste dispositivo**, prima **Escolher um ficheiro e enviar**. Escolha o `.db` que descarregou.
 

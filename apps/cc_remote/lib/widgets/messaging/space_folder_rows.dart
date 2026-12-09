@@ -1,9 +1,9 @@
 import 'package:cc_domain/cc_domain.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
 import 'package:cc_remote/operation_scope.dart';
-import 'package:cc_remote/space_folders.dart';
 import 'package:cc_remote/widgets/touch_target.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -21,7 +21,7 @@ class RemoteSpaceFolderRow extends StatelessWidget {
   });
 
   /// Personal folder displayed in the current workspace.
-  final SpaceFolder folder;
+  final SpaceFolderView folder;
 
   /// Whether its visible spaces are listed below.
   final bool expanded;
@@ -42,7 +42,8 @@ class RemoteSpaceFolderRow extends StatelessWidget {
           Expanded(
             child: CcTappable(
               onPressed: onToggle,
-              semanticLabel: folder.name,
+              semanticLabel: folder.folder.name,
+              semanticExpanded: expanded,
               builder: (context, _) => ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: kMinTouchTarget),
                 child: Row(
@@ -51,7 +52,7 @@ class RemoteSpaceFolderRow extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        folder.name,
+                        folder.folder.name,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,

@@ -342,11 +342,10 @@ Widget _jsonBody(
 ) {
   final theme = Theme.of(context);
   final l10n = AppLocalizations.of(context);
-  final inputs = seg.inputs;
-  final inputBody = (inputs == null || inputs.isEmpty)
-      ? null
-      : const JsonEncoder.withIndent('  ').convert(inputs);
-  final output = seg.outputs.isEmpty ? null : _prettyMaybeJson(seg.outputs);
+  final (input: inputBody, output: output) = _jsonBodies[seg] ??= (
+    input: _prettyInputs(seg.inputs),
+    output: seg.outputs.isEmpty ? null : _prettyMaybeJson(seg.outputs),
+  );
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -387,6 +386,28 @@ Widget buildLabeledToolBlock(
   tokens: tokens,
   theme: Theme.of(context),
 );
+
+/// The strings [_jsonBody] renders, per segment instance.
+///
+/// A segment is immutable and replaced when its tool streams more output, so
+/// its identity is the cache key: an expanded row used to re-encode its
+/// inputs and decode + re-encode up to 256 KB of output on every rebuild (a
+/// hover, a sibling segment streaming in). Weak, so it holds nothing a
+/// transcript has dropped.
+final Expando<({String? input, String? output})> _jsonBodies = Expando();
+
+String? _prettyInputs(Map<String, dynamic>? inputs) {
+  if (inputs == null || inputs.isEmpty) {
+    return null;
+  }
+  // The same giant-content guard as the output: past the ceiling, indenting
+  // only inflates text that is clamped downstream anyway.
+  final compact = jsonEncode(inputs);
+  if (compact.length > kToolOutputMaxJsonChars) {
+    return compact;
+  }
+  return const JsonEncoder.withIndent('  ').convert(inputs);
+}
 
 String _prettyMaybeJson(String raw) {
   // Giant-content guard: decoding + re-encoding hundreds of KB of JSON just to

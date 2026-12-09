@@ -348,7 +348,7 @@ export const vi: LandingCopy = {
     resources: "Tài nguyên",
     source: "Mã nguồn trên GitHub",
     compare: "So sánh",
-    changelog: "Nhật ký thay đổi",
+    blog: "Blog",
     about: "Giới thiệu",
     contact: "Liên hệ",
     privacy: "Quyền riêng tư",

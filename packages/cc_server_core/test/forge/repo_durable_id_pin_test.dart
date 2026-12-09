@@ -88,7 +88,7 @@ void main() {
 
   setUp(() {
     repos = _Repos();
-    final db = createTestDatabase(workspaceId: ws);
+    final db = createTestCacheDatabase(workspaceId: ws);
     addTearDown(db.close);
     registry = RepoAccessRegistry(cacheFor: (_) => db.cacheDao);
     pins = ForgeRepoPins(repos: repos, access: registry);

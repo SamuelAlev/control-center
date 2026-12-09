@@ -2,7 +2,7 @@
 title: MI-alapú átnézés használata
 description: Futtassa a pr_review pipeline-t egy PR-en, olvassa el a megállapításokat és az ítéletet, majd tegye közzé az átnézést a GitHubon.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Ez az útmutató bemutatja, hogyan végeztethet átnézést átnéző ügynökökkel egy
@@ -26,7 +26,9 @@ megnyitja a PR **Átnézés** fülét, hogy figyelemmel kísérhesse. A pipeline
 2. Szétosztja az átnézőket a munkaterület átnézési szintje szerint —
    alapértelmezés szerint hármat (az alapból létrehozott **qa**, **architect**
    és **engineer** ügynököt, párhuzamosan). Nincs nyelv- vagy domainfelismerés
-3. A vezető (CEO) ügynökkel bejárássá konszolidáltatja a megállapításaikat
+3. A vezető (CEO) ügynökkel minden megállapítást ellenőriztet a kóddal
+   (megerősítve, elvetve vagy javítottnak jelölve), majd a megmaradtakat
+   bejárássá konszolidáltatja
 4. Véglegesít: a megállapításokat konszenzuscsoportokba rendezi, és kiszámítja
    az ítéletet. Amikor a társítás eléri az `awaiting approval` állapotot, az
    **Átnézés** fülön megjelenik a **Közzététel a GitHubon**
@@ -120,7 +122,15 @@ GitHubra.
    **Közzététel a GitHubon**
 2. Nyomja meg a **Közzététel a GitHubon** gombot
 
-A Control Center **egyetlen** GitHub-átnézést küld. A már megoldott vagy elvetett megállapítások kimaradnak. A gomb minden még nyitott megállapítást tartalmaz. (A `publish_review_to_github` MCP eszköz alapértelmezés szerint csak a társak által megerősített megállapításokat veszi alapul.) Azok, amelyek fájl- és sorhorgonyt hordoznak, soron belüli megjegyzésekké válnak; minden más az összefoglaló törzsébe hajlik, mindegyik egy „— Control Center AI review” láblécet kap, hogy a forrás egyértelmű legyen. A **Block** ítélet `REQUEST_CHANGES`-ként, a **Hold** és a **Ship** `COMMENT`-ként kerül beküldésre. Ekkor egy felugró értesítés ezt írja: **Közzétéve**.
+A Control Center **egyetlen** GitHub-átnézést küld. A már megoldott vagy
+elvetett megállapítások kimaradnak. A gomb minden még nyitott megállapítást
+tartalmaz. (A `publish_review_to_github` MCP eszköz alapértelmezés szerint csak
+a társak által megerősített megállapításokat veszi alapul.) Azok, amelyek fájl-
+és sorhorgonyt hordoznak, soron belüli megjegyzésekké válnak; minden más az
+összefoglaló törzsébe hajlik, mindegyik egy „— Control Center AI review”
+láblécet kap, hogy a forrás egyértelmű legyen. Minden ítélet `COMMENT`-ként
+kerül beküldésre: az átnézés soha nem hagy jóvá, és nem kér változtatást. Ekkor
+egy felugró értesítés ezt írja: **Közzétéve**.
 
 Az átnézés az AI saját munkája és véleménye, ezért a Control Center bot teszi közzé, nem Ön, és soha nem hagy jóvá: a pull requestet Ön maga hagyja jóvá a PR oldalán. A bot csak azon belül jár el, amit Ön megtehet a tárolón, és az elején a `**Control Center** (for @login):` előtag nevezi meg Önt; a megállapításokban szereplő @-említések inaktívak, így a bejegyzés senkit sem értesít. A megosztott Control Center Connect alkalmazásban az átnézést maga a Connect küldi be, ehhez Önnek push-hozzáféréssel kell rendelkeznie a tárolóhoz.
 

@@ -128,7 +128,6 @@ class _Guard implements ActionGuardService {
     Mode mode = Mode.chat,
     String actionSummary = '',
     String? approvalRationale,
-    bool operatorInitiated = false,
     String? onBehalfOfUserId,
     String? runId,
     ActionRequest request = ActionRequest.empty,

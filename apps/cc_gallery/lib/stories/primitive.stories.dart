@@ -25,25 +25,63 @@ final $FocusedField = _Story(
   args: _Args.fixed(preview: focusRingStory),
 );
 
-Widget focusRingStory(BuildContext context) {
-  final t = context.designSystem!;
-  // requestFocus so the ring is visible the moment the preview renders.
-  final node = FocusNode(debugLabel: 'gallery-focus-ring')..requestFocus();
-  return Center(
-    child: FocusRing(
-      focusNode: node,
-      color: t.accent,
-      child: Container(
-        width: 240,
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: AppRadii.brSm,
-          border: Border.all(color: t.borderPrimary),
+Widget focusRingStory(BuildContext context) => const _FocusRingPreview();
+
+/// Owns the preview's focus node, so a rebuild neither leaks one nor swaps the
+/// ring onto a fresh, unfocused node.
+class _FocusRingPreview extends StatefulWidget {
+  const _FocusRingPreview();
+
+  @override
+  State<_FocusRingPreview> createState() => _FocusRingPreviewState();
+}
+
+class _FocusRingPreviewState extends State<_FocusRingPreview> {
+  final FocusNode _node = FocusNode(debugLabel: 'gallery-focus-ring');
+
+  @override
+  void initState() {
+    super.initState();
+    // Focus once the node is attached, so the ring is visible as soon as the
+    // preview renders.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _node.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.designSystem!;
+    return Center(
+      child: Focus(
+        focusNode: _node,
+        child: FocusRing(
+          focusNode: _node,
+          color: t.accent,
+          child: Container(
+            width: 240,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: t.surface,
+              borderRadius: AppRadii.brSm,
+              border: Border.all(color: t.borderPrimary),
+            ),
+            child: Text(
+              'Focused field',
+              style: TextStyle(color: t.textPrimary),
+            ),
+          ),
         ),
-        child: Text('Focused field', style: TextStyle(color: t.textPrimary)),
       ),
-    ),
-  );
+    );
+  }
 }

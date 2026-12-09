@@ -45,7 +45,7 @@ class RemoteMemoryAccessGrantRepository {
 
   List<MemoryAccessGrantDto> _grants(Map<String, dynamic> data) =>
       ((data['grants'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((g) => MemoryAccessGrantDto.fromJson(g.cast<String, dynamic>()))
           .toList();
 }

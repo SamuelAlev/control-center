@@ -1488,603 +1488,6 @@ class BudgetPolicyTableCompanion
   }
 }
 
-class $RuntimeProfilesTableTable extends RuntimeProfilesTable
-    with TableInfo<$RuntimeProfilesTableTable, RuntimeProfilesTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $RuntimeProfilesTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
-    'workspaceId',
-  );
-  @override
-  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
-    'workspace_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _nameMeta = const VerificationMeta('name');
-  @override
-  late final GeneratedColumn<String> name = GeneratedColumn<String>(
-    'name',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _protocolFamilyMeta = const VerificationMeta(
-    'protocolFamily',
-  );
-  @override
-  late final GeneratedColumn<String> protocolFamily = GeneratedColumn<String>(
-    'protocol_family',
-    aliasedName,
-    false,
-    check: () => protocolFamily.isIn(AgentsStoredValues.protocolFamily),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('cli'),
-  );
-  static const VerificationMeta _commandMeta = const VerificationMeta(
-    'command',
-  );
-  @override
-  late final GeneratedColumn<String> command = GeneratedColumn<String>(
-    'command',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _fixedArgsJsonMeta = const VerificationMeta(
-    'fixedArgsJson',
-  );
-  @override
-  late final GeneratedColumn<String> fixedArgsJson = GeneratedColumn<String>(
-    'fixed_args_json',
-    aliasedName,
-    false,
-    check: () => isJsonArray(fixedArgsJson),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('[]'),
-  );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta(
-    'description',
-  );
-  @override
-  late final GeneratedColumn<String> description = GeneratedColumn<String>(
-    'description',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    workspaceId,
-    name,
-    protocolFamily,
-    command,
-    fixedArgsJson,
-    description,
-    createdAt,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'runtime_profiles';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<RuntimeProfilesTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('workspace_id')) {
-      context.handle(
-        _workspaceIdMeta,
-        workspaceId.isAcceptableOrUnknown(
-          data['workspace_id']!,
-          _workspaceIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_workspaceIdMeta);
-    }
-    if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_nameMeta);
-    }
-    if (data.containsKey('protocol_family')) {
-      context.handle(
-        _protocolFamilyMeta,
-        protocolFamily.isAcceptableOrUnknown(
-          data['protocol_family']!,
-          _protocolFamilyMeta,
-        ),
-      );
-    }
-    if (data.containsKey('command')) {
-      context.handle(
-        _commandMeta,
-        command.isAcceptableOrUnknown(data['command']!, _commandMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_commandMeta);
-    }
-    if (data.containsKey('fixed_args_json')) {
-      context.handle(
-        _fixedArgsJsonMeta,
-        fixedArgsJson.isAcceptableOrUnknown(
-          data['fixed_args_json']!,
-          _fixedArgsJsonMeta,
-        ),
-      );
-    }
-    if (data.containsKey('description')) {
-      context.handle(
-        _descriptionMeta,
-        description.isAcceptableOrUnknown(
-          data['description']!,
-          _descriptionMeta,
-        ),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  RuntimeProfilesTableData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return RuntimeProfilesTableData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      workspaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workspace_id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
-      protocolFamily: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}protocol_family'],
-      )!,
-      command: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}command'],
-      )!,
-      fixedArgsJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}fixed_args_json'],
-      )!,
-      description: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}description'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $RuntimeProfilesTableTable createAlias(String alias) {
-    return $RuntimeProfilesTableTable(attachedDatabase, alias);
-  }
-}
-
-class RuntimeProfilesTableData extends DataClass
-    implements Insertable<RuntimeProfilesTableData> {
-  /// Unique profile identifier.
-  final String id;
-
-  /// Owning workspace.
-  final String workspaceId;
-
-  /// Display name of the profile.
-  final String name;
-
-  /// Protocol family the runtime speaks: `claude`, `acp`, or `cli`.
-  final String protocolFamily;
-
-  /// The CLI command (executable) the runtime launches.
-  final String command;
-
-  /// JSON array of fixed launch arguments always passed to the command.
-  final String fixedArgsJson;
-
-  /// Optional description of the profile.
-  final String? description;
-
-  /// When the profile was created.
-  final DateTime createdAt;
-
-  /// When the profile was last updated.
-  final DateTime updatedAt;
-  const RuntimeProfilesTableData({
-    required this.id,
-    required this.workspaceId,
-    required this.name,
-    required this.protocolFamily,
-    required this.command,
-    required this.fixedArgsJson,
-    this.description,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['workspace_id'] = Variable<String>(workspaceId);
-    map['name'] = Variable<String>(name);
-    map['protocol_family'] = Variable<String>(protocolFamily);
-    map['command'] = Variable<String>(command);
-    map['fixed_args_json'] = Variable<String>(fixedArgsJson);
-    if (!nullToAbsent || description != null) {
-      map['description'] = Variable<String>(description);
-    }
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  RuntimeProfilesTableCompanion toCompanion(bool nullToAbsent) {
-    return RuntimeProfilesTableCompanion(
-      id: Value(id),
-      workspaceId: Value(workspaceId),
-      name: Value(name),
-      protocolFamily: Value(protocolFamily),
-      command: Value(command),
-      fixedArgsJson: Value(fixedArgsJson),
-      description: description == null && nullToAbsent
-          ? const Value.absent()
-          : Value(description),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory RuntimeProfilesTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return RuntimeProfilesTableData(
-      id: serializer.fromJson<String>(json['id']),
-      workspaceId: serializer.fromJson<String>(json['workspaceId']),
-      name: serializer.fromJson<String>(json['name']),
-      protocolFamily: serializer.fromJson<String>(json['protocolFamily']),
-      command: serializer.fromJson<String>(json['command']),
-      fixedArgsJson: serializer.fromJson<String>(json['fixedArgsJson']),
-      description: serializer.fromJson<String?>(json['description']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'workspaceId': serializer.toJson<String>(workspaceId),
-      'name': serializer.toJson<String>(name),
-      'protocolFamily': serializer.toJson<String>(protocolFamily),
-      'command': serializer.toJson<String>(command),
-      'fixedArgsJson': serializer.toJson<String>(fixedArgsJson),
-      'description': serializer.toJson<String?>(description),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  RuntimeProfilesTableData copyWith({
-    String? id,
-    String? workspaceId,
-    String? name,
-    String? protocolFamily,
-    String? command,
-    String? fixedArgsJson,
-    Value<String?> description = const Value.absent(),
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) => RuntimeProfilesTableData(
-    id: id ?? this.id,
-    workspaceId: workspaceId ?? this.workspaceId,
-    name: name ?? this.name,
-    protocolFamily: protocolFamily ?? this.protocolFamily,
-    command: command ?? this.command,
-    fixedArgsJson: fixedArgsJson ?? this.fixedArgsJson,
-    description: description.present ? description.value : this.description,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  RuntimeProfilesTableData copyWithCompanion(
-    RuntimeProfilesTableCompanion data,
-  ) {
-    return RuntimeProfilesTableData(
-      id: data.id.present ? data.id.value : this.id,
-      workspaceId: data.workspaceId.present
-          ? data.workspaceId.value
-          : this.workspaceId,
-      name: data.name.present ? data.name.value : this.name,
-      protocolFamily: data.protocolFamily.present
-          ? data.protocolFamily.value
-          : this.protocolFamily,
-      command: data.command.present ? data.command.value : this.command,
-      fixedArgsJson: data.fixedArgsJson.present
-          ? data.fixedArgsJson.value
-          : this.fixedArgsJson,
-      description: data.description.present
-          ? data.description.value
-          : this.description,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RuntimeProfilesTableData(')
-          ..write('id: $id, ')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('name: $name, ')
-          ..write('protocolFamily: $protocolFamily, ')
-          ..write('command: $command, ')
-          ..write('fixedArgsJson: $fixedArgsJson, ')
-          ..write('description: $description, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    workspaceId,
-    name,
-    protocolFamily,
-    command,
-    fixedArgsJson,
-    description,
-    createdAt,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is RuntimeProfilesTableData &&
-          other.id == this.id &&
-          other.workspaceId == this.workspaceId &&
-          other.name == this.name &&
-          other.protocolFamily == this.protocolFamily &&
-          other.command == this.command &&
-          other.fixedArgsJson == this.fixedArgsJson &&
-          other.description == this.description &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
-}
-
-class RuntimeProfilesTableCompanion
-    extends UpdateCompanion<RuntimeProfilesTableData> {
-  final Value<String> id;
-  final Value<String> workspaceId;
-  final Value<String> name;
-  final Value<String> protocolFamily;
-  final Value<String> command;
-  final Value<String> fixedArgsJson;
-  final Value<String?> description;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const RuntimeProfilesTableCompanion({
-    this.id = const Value.absent(),
-    this.workspaceId = const Value.absent(),
-    this.name = const Value.absent(),
-    this.protocolFamily = const Value.absent(),
-    this.command = const Value.absent(),
-    this.fixedArgsJson = const Value.absent(),
-    this.description = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  RuntimeProfilesTableCompanion.insert({
-    required String id,
-    required String workspaceId,
-    required String name,
-    this.protocolFamily = const Value.absent(),
-    required String command,
-    this.fixedArgsJson = const Value.absent(),
-    this.description = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       workspaceId = Value(workspaceId),
-       name = Value(name),
-       command = Value(command);
-  static Insertable<RuntimeProfilesTableData> custom({
-    Expression<String>? id,
-    Expression<String>? workspaceId,
-    Expression<String>? name,
-    Expression<String>? protocolFamily,
-    Expression<String>? command,
-    Expression<String>? fixedArgsJson,
-    Expression<String>? description,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (workspaceId != null) 'workspace_id': workspaceId,
-      if (name != null) 'name': name,
-      if (protocolFamily != null) 'protocol_family': protocolFamily,
-      if (command != null) 'command': command,
-      if (fixedArgsJson != null) 'fixed_args_json': fixedArgsJson,
-      if (description != null) 'description': description,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  RuntimeProfilesTableCompanion copyWith({
-    Value<String>? id,
-    Value<String>? workspaceId,
-    Value<String>? name,
-    Value<String>? protocolFamily,
-    Value<String>? command,
-    Value<String>? fixedArgsJson,
-    Value<String?>? description,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return RuntimeProfilesTableCompanion(
-      id: id ?? this.id,
-      workspaceId: workspaceId ?? this.workspaceId,
-      name: name ?? this.name,
-      protocolFamily: protocolFamily ?? this.protocolFamily,
-      command: command ?? this.command,
-      fixedArgsJson: fixedArgsJson ?? this.fixedArgsJson,
-      description: description ?? this.description,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (workspaceId.present) {
-      map['workspace_id'] = Variable<String>(workspaceId.value);
-    }
-    if (name.present) {
-      map['name'] = Variable<String>(name.value);
-    }
-    if (protocolFamily.present) {
-      map['protocol_family'] = Variable<String>(protocolFamily.value);
-    }
-    if (command.present) {
-      map['command'] = Variable<String>(command.value);
-    }
-    if (fixedArgsJson.present) {
-      map['fixed_args_json'] = Variable<String>(fixedArgsJson.value);
-    }
-    if (description.present) {
-      map['description'] = Variable<String>(description.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('RuntimeProfilesTableCompanion(')
-          ..write('id: $id, ')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('name: $name, ')
-          ..write('protocolFamily: $protocolFamily, ')
-          ..write('command: $command, ')
-          ..write('fixedArgsJson: $fixedArgsJson, ')
-          ..write('description: $description, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $AgentsTableTable extends AgentsTable
     with TableInfo<$AgentsTableTable, AgentsTableData> {
   @override
@@ -2311,20 +1714,6 @@ class $AgentsTableTable extends AgentsTable
       'REFERENCES budget_policy (id) ON DELETE SET NULL',
     ),
   );
-  static const VerificationMeta _runtimeProfileIdMeta = const VerificationMeta(
-    'runtimeProfileId',
-  );
-  @override
-  late final GeneratedColumn<String> runtimeProfileId = GeneratedColumn<String>(
-    'runtime_profile_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES runtime_profiles (id) ON DELETE SET NULL',
-    ),
-  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2359,7 +1748,6 @@ class $AgentsTableTable extends AgentsTable
     maxConcurrentTasks,
     lifecycleStatus,
     budgetPolicyId,
-    runtimeProfileId,
     createdAt,
   ];
   @override
@@ -2530,15 +1918,6 @@ class $AgentsTableTable extends AgentsTable
         ),
       );
     }
-    if (data.containsKey('runtime_profile_id')) {
-      context.handle(
-        _runtimeProfileIdMeta,
-        runtimeProfileId.isAcceptableOrUnknown(
-          data['runtime_profile_id']!,
-          _runtimeProfileIdMeta,
-        ),
-      );
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2634,10 +2013,6 @@ class $AgentsTableTable extends AgentsTable
         DriftSqlType.string,
         data['${effectivePrefix}budget_policy_id'],
       ),
-      runtimeProfileId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}runtime_profile_id'],
-      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2720,11 +2095,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
   /// NULL` leaves when the policy is deleted.
   final String? budgetPolicyId;
 
-  /// Custom runtime profile backing this agent, if any. Null means the
-  /// adapter's default launch configuration applies, which is what `SET
-  /// NULL` leaves when the profile is deleted.
-  final String? runtimeProfileId;
-
   /// Creation timestamp.
   final DateTime createdAt;
   const AgentsTableData({
@@ -2748,7 +2118,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
     required this.maxConcurrentTasks,
     required this.lifecycleStatus,
     this.budgetPolicyId,
-    this.runtimeProfileId,
     required this.createdAt,
   });
   @override
@@ -2794,9 +2163,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
     if (!nullToAbsent || budgetPolicyId != null) {
       map['budget_policy_id'] = Variable<String>(budgetPolicyId);
     }
-    if (!nullToAbsent || runtimeProfileId != null) {
-      map['runtime_profile_id'] = Variable<String>(runtimeProfileId);
-    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -2841,9 +2207,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
       budgetPolicyId: budgetPolicyId == null && nullToAbsent
           ? const Value.absent()
           : Value(budgetPolicyId),
-      runtimeProfileId: runtimeProfileId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(runtimeProfileId),
       createdAt: Value(createdAt),
     );
   }
@@ -2878,7 +2241,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
       maxConcurrentTasks: serializer.fromJson<int>(json['maxConcurrentTasks']),
       lifecycleStatus: serializer.fromJson<String>(json['lifecycleStatus']),
       budgetPolicyId: serializer.fromJson<String?>(json['budgetPolicyId']),
-      runtimeProfileId: serializer.fromJson<String?>(json['runtimeProfileId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2906,7 +2268,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
       'maxConcurrentTasks': serializer.toJson<int>(maxConcurrentTasks),
       'lifecycleStatus': serializer.toJson<String>(lifecycleStatus),
       'budgetPolicyId': serializer.toJson<String?>(budgetPolicyId),
-      'runtimeProfileId': serializer.toJson<String?>(runtimeProfileId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2932,7 +2293,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
     int? maxConcurrentTasks,
     String? lifecycleStatus,
     Value<String?> budgetPolicyId = const Value.absent(),
-    Value<String?> runtimeProfileId = const Value.absent(),
     DateTime? createdAt,
   }) => AgentsTableData(
     id: id ?? this.id,
@@ -2959,9 +2319,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
     budgetPolicyId: budgetPolicyId.present
         ? budgetPolicyId.value
         : this.budgetPolicyId,
-    runtimeProfileId: runtimeProfileId.present
-        ? runtimeProfileId.value
-        : this.runtimeProfileId,
     createdAt: createdAt ?? this.createdAt,
   );
   AgentsTableData copyWithCompanion(AgentsTableCompanion data) {
@@ -3006,9 +2363,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
       budgetPolicyId: data.budgetPolicyId.present
           ? data.budgetPolicyId.value
           : this.budgetPolicyId,
-      runtimeProfileId: data.runtimeProfileId.present
-          ? data.runtimeProfileId.value
-          : this.runtimeProfileId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3036,7 +2390,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
           ..write('maxConcurrentTasks: $maxConcurrentTasks, ')
           ..write('lifecycleStatus: $lifecycleStatus, ')
           ..write('budgetPolicyId: $budgetPolicyId, ')
-          ..write('runtimeProfileId: $runtimeProfileId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -3064,7 +2417,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
     maxConcurrentTasks,
     lifecycleStatus,
     budgetPolicyId,
-    runtimeProfileId,
     createdAt,
   ]);
   @override
@@ -3091,7 +2443,6 @@ class AgentsTableData extends DataClass implements Insertable<AgentsTableData> {
           other.maxConcurrentTasks == this.maxConcurrentTasks &&
           other.lifecycleStatus == this.lifecycleStatus &&
           other.budgetPolicyId == this.budgetPolicyId &&
-          other.runtimeProfileId == this.runtimeProfileId &&
           other.createdAt == this.createdAt);
 }
 
@@ -3116,7 +2467,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
   final Value<int> maxConcurrentTasks;
   final Value<String> lifecycleStatus;
   final Value<String?> budgetPolicyId;
-  final Value<String?> runtimeProfileId;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const AgentsTableCompanion({
@@ -3140,7 +2490,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
     this.maxConcurrentTasks = const Value.absent(),
     this.lifecycleStatus = const Value.absent(),
     this.budgetPolicyId = const Value.absent(),
-    this.runtimeProfileId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3165,7 +2514,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
     this.maxConcurrentTasks = const Value.absent(),
     this.lifecycleStatus = const Value.absent(),
     this.budgetPolicyId = const Value.absent(),
-    this.runtimeProfileId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3195,7 +2543,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
     Expression<int>? maxConcurrentTasks,
     Expression<String>? lifecycleStatus,
     Expression<String>? budgetPolicyId,
-    Expression<String>? runtimeProfileId,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -3223,7 +2570,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
         'max_concurrent_tasks': maxConcurrentTasks,
       if (lifecycleStatus != null) 'lifecycle_status': lifecycleStatus,
       if (budgetPolicyId != null) 'budget_policy_id': budgetPolicyId,
-      if (runtimeProfileId != null) 'runtime_profile_id': runtimeProfileId,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3250,7 +2596,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
     Value<int>? maxConcurrentTasks,
     Value<String>? lifecycleStatus,
     Value<String?>? budgetPolicyId,
-    Value<String?>? runtimeProfileId,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -3276,7 +2621,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
       maxConcurrentTasks: maxConcurrentTasks ?? this.maxConcurrentTasks,
       lifecycleStatus: lifecycleStatus ?? this.lifecycleStatus,
       budgetPolicyId: budgetPolicyId ?? this.budgetPolicyId,
-      runtimeProfileId: runtimeProfileId ?? this.runtimeProfileId,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -3347,9 +2691,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
     if (budgetPolicyId.present) {
       map['budget_policy_id'] = Variable<String>(budgetPolicyId.value);
     }
-    if (runtimeProfileId.present) {
-      map['runtime_profile_id'] = Variable<String>(runtimeProfileId.value);
-    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -3382,7 +2723,6 @@ class AgentsTableCompanion extends UpdateCompanion<AgentsTableData> {
           ..write('maxConcurrentTasks: $maxConcurrentTasks, ')
           ..write('lifecycleStatus: $lifecycleStatus, ')
           ..write('budgetPolicyId: $budgetPolicyId, ')
-          ..write('runtimeProfileId: $runtimeProfileId, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5694,6 +5034,17 @@ class $ConversationsTableTable extends ConversationsTable
     $customConstraints:
         'REFERENCES conversation_messages(id) ON DELETE SET NULL',
   );
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
+    'archivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5729,6 +5080,7 @@ class $ConversationsTableTable extends ConversationsTable
     anchorMessageId,
     createdByPrincipalId,
     leafMessageId,
+    archivedAt,
     createdAt,
     updatedAt,
   ];
@@ -5813,6 +5165,12 @@ class $ConversationsTableTable extends ConversationsTable
         ),
       );
     }
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5869,6 +5227,10 @@ class $ConversationsTableTable extends ConversationsTable
       leafMessageId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}leaf_message_id'],
+      ),
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archived_at'],
       ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -5939,6 +5301,10 @@ class ConversationsTableData extends DataClass
   /// `ON DELETE SET NULL`: deleting the tip message falls back to that.
   final String? leafMessageId;
 
+  /// When the conversation was archived; null while it is active. Stamped
+  /// and cleared with `status` (`ConversationDao.updateStatus`).
+  final DateTime? archivedAt;
+
   /// Created at.
   final DateTime createdAt;
 
@@ -5954,6 +5320,7 @@ class ConversationsTableData extends DataClass
     this.anchorMessageId,
     this.createdByPrincipalId,
     this.leafMessageId,
+    this.archivedAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -5974,6 +5341,9 @@ class ConversationsTableData extends DataClass
     }
     if (!nullToAbsent || leafMessageId != null) {
       map['leaf_message_id'] = Variable<String>(leafMessageId);
+    }
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<DateTime>(archivedAt);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -5997,6 +5367,9 @@ class ConversationsTableData extends DataClass
       leafMessageId: leafMessageId == null && nullToAbsent
           ? const Value.absent()
           : Value(leafMessageId),
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -6019,6 +5392,7 @@ class ConversationsTableData extends DataClass
         json['createdByPrincipalId'],
       ),
       leafMessageId: serializer.fromJson<String?>(json['leafMessageId']),
+      archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -6036,6 +5410,7 @@ class ConversationsTableData extends DataClass
       'anchorMessageId': serializer.toJson<String?>(anchorMessageId),
       'createdByPrincipalId': serializer.toJson<String?>(createdByPrincipalId),
       'leafMessageId': serializer.toJson<String?>(leafMessageId),
+      'archivedAt': serializer.toJson<DateTime?>(archivedAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -6051,6 +5426,7 @@ class ConversationsTableData extends DataClass
     Value<String?> anchorMessageId = const Value.absent(),
     Value<String?> createdByPrincipalId = const Value.absent(),
     Value<String?> leafMessageId = const Value.absent(),
+    Value<DateTime?> archivedAt = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => ConversationsTableData(
@@ -6069,6 +5445,7 @@ class ConversationsTableData extends DataClass
     leafMessageId: leafMessageId.present
         ? leafMessageId.value
         : this.leafMessageId,
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -6091,6 +5468,9 @@ class ConversationsTableData extends DataClass
       leafMessageId: data.leafMessageId.present
           ? data.leafMessageId.value
           : this.leafMessageId,
+      archivedAt: data.archivedAt.present
+          ? data.archivedAt.value
+          : this.archivedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -6108,6 +5488,7 @@ class ConversationsTableData extends DataClass
           ..write('anchorMessageId: $anchorMessageId, ')
           ..write('createdByPrincipalId: $createdByPrincipalId, ')
           ..write('leafMessageId: $leafMessageId, ')
+          ..write('archivedAt: $archivedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -6125,6 +5506,7 @@ class ConversationsTableData extends DataClass
     anchorMessageId,
     createdByPrincipalId,
     leafMessageId,
+    archivedAt,
     createdAt,
     updatedAt,
   );
@@ -6141,6 +5523,7 @@ class ConversationsTableData extends DataClass
           other.anchorMessageId == this.anchorMessageId &&
           other.createdByPrincipalId == this.createdByPrincipalId &&
           other.leafMessageId == this.leafMessageId &&
+          other.archivedAt == this.archivedAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -6156,6 +5539,7 @@ class ConversationsTableCompanion
   final Value<String?> anchorMessageId;
   final Value<String?> createdByPrincipalId;
   final Value<String?> leafMessageId;
+  final Value<DateTime?> archivedAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
@@ -6169,6 +5553,7 @@ class ConversationsTableCompanion
     this.anchorMessageId = const Value.absent(),
     this.createdByPrincipalId = const Value.absent(),
     this.leafMessageId = const Value.absent(),
+    this.archivedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -6183,6 +5568,7 @@ class ConversationsTableCompanion
     this.anchorMessageId = const Value.absent(),
     this.createdByPrincipalId = const Value.absent(),
     this.leafMessageId = const Value.absent(),
+    this.archivedAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -6199,6 +5585,7 @@ class ConversationsTableCompanion
     Expression<String>? anchorMessageId,
     Expression<String>? createdByPrincipalId,
     Expression<String>? leafMessageId,
+    Expression<DateTime>? archivedAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
@@ -6214,6 +5601,7 @@ class ConversationsTableCompanion
       if (createdByPrincipalId != null)
         'created_by_principal_id': createdByPrincipalId,
       if (leafMessageId != null) 'leaf_message_id': leafMessageId,
+      if (archivedAt != null) 'archived_at': archivedAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -6230,6 +5618,7 @@ class ConversationsTableCompanion
     Value<String?>? anchorMessageId,
     Value<String?>? createdByPrincipalId,
     Value<String?>? leafMessageId,
+    Value<DateTime?>? archivedAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<int>? rowid,
@@ -6244,6 +5633,7 @@ class ConversationsTableCompanion
       anchorMessageId: anchorMessageId ?? this.anchorMessageId,
       createdByPrincipalId: createdByPrincipalId ?? this.createdByPrincipalId,
       leafMessageId: leafMessageId ?? this.leafMessageId,
+      archivedAt: archivedAt ?? this.archivedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -6282,6 +5672,9 @@ class ConversationsTableCompanion
     if (leafMessageId.present) {
       map['leaf_message_id'] = Variable<String>(leafMessageId.value);
     }
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -6306,6 +5699,7 @@ class ConversationsTableCompanion
           ..write('anchorMessageId: $anchorMessageId, ')
           ..write('createdByPrincipalId: $createdByPrincipalId, ')
           ..write('leafMessageId: $leafMessageId, ')
+          ..write('archivedAt: $archivedAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -7461,18 +6855,6 @@ class $TicketsTableTable extends TicketsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _externalSyncedAtMeta = const VerificationMeta(
-    'externalSyncedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> externalSyncedAt =
-      GeneratedColumn<DateTime>(
-        'external_synced_at',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
   static const VerificationMeta _parentTicketIdMeta = const VerificationMeta(
     'parentTicketId',
   );
@@ -7782,7 +7164,6 @@ class $TicketsTableTable extends TicketsTable
     labels,
     status,
     rawStatus,
-    externalSyncedAt,
     parentTicketId,
     projectId,
     assignedAgentId,
@@ -7896,15 +7277,6 @@ class $TicketsTableTable extends TicketsTable
       context.handle(
         _rawStatusMeta,
         rawStatus.isAcceptableOrUnknown(data['raw_status']!, _rawStatusMeta),
-      );
-    }
-    if (data.containsKey('external_synced_at')) {
-      context.handle(
-        _externalSyncedAtMeta,
-        externalSyncedAt.isAcceptableOrUnknown(
-          data['external_synced_at']!,
-          _externalSyncedAtMeta,
-        ),
       );
     }
     if (data.containsKey('parent_ticket_id')) {
@@ -8146,10 +7518,6 @@ class $TicketsTableTable extends TicketsTable
         DriftSqlType.string,
         data['${effectivePrefix}raw_status'],
       ),
-      externalSyncedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}external_synced_at'],
-      ),
       parentTicketId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}parent_ticket_id'],
@@ -8292,11 +7660,6 @@ class TicketsTableData extends DataClass
   /// provider's own workflow states.
   final String? rawStatus;
 
-  /// When this ticket was last synced to/from any external vendor (multi-vendor
-  /// sync). Null until the first sync. The per-vendor mapping lives in
-  /// `ticket_sync_links`.
-  final DateTime? externalSyncedAt;
-
   /// Parent ticket (delegation / breakdown tree).
   ///
   /// `SET NULL`: deleting a ticket leaves its children as roots instead of
@@ -8399,7 +7762,6 @@ class TicketsTableData extends DataClass
     required this.labels,
     required this.status,
     this.rawStatus,
-    this.externalSyncedAt,
     this.parentTicketId,
     this.projectId,
     this.assignedAgentId,
@@ -8446,9 +7808,6 @@ class TicketsTableData extends DataClass
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || rawStatus != null) {
       map['raw_status'] = Variable<String>(rawStatus);
-    }
-    if (!nullToAbsent || externalSyncedAt != null) {
-      map['external_synced_at'] = Variable<DateTime>(externalSyncedAt);
     }
     if (!nullToAbsent || parentTicketId != null) {
       map['parent_ticket_id'] = Variable<String>(parentTicketId);
@@ -8530,9 +7889,6 @@ class TicketsTableData extends DataClass
       rawStatus: rawStatus == null && nullToAbsent
           ? const Value.absent()
           : Value(rawStatus),
-      externalSyncedAt: externalSyncedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(externalSyncedAt),
       parentTicketId: parentTicketId == null && nullToAbsent
           ? const Value.absent()
           : Value(parentTicketId),
@@ -8608,9 +7964,6 @@ class TicketsTableData extends DataClass
       labels: serializer.fromJson<String>(json['labels']),
       status: serializer.fromJson<String>(json['status']),
       rawStatus: serializer.fromJson<String?>(json['rawStatus']),
-      externalSyncedAt: serializer.fromJson<DateTime?>(
-        json['externalSyncedAt'],
-      ),
       parentTicketId: serializer.fromJson<String?>(json['parentTicketId']),
       projectId: serializer.fromJson<String?>(json['projectId']),
       assignedAgentId: serializer.fromJson<String?>(json['assignedAgentId']),
@@ -8658,7 +8011,6 @@ class TicketsTableData extends DataClass
       'labels': serializer.toJson<String>(labels),
       'status': serializer.toJson<String>(status),
       'rawStatus': serializer.toJson<String?>(rawStatus),
-      'externalSyncedAt': serializer.toJson<DateTime?>(externalSyncedAt),
       'parentTicketId': serializer.toJson<String?>(parentTicketId),
       'projectId': serializer.toJson<String?>(projectId),
       'assignedAgentId': serializer.toJson<String?>(assignedAgentId),
@@ -8702,7 +8054,6 @@ class TicketsTableData extends DataClass
     String? labels,
     String? status,
     Value<String?> rawStatus = const Value.absent(),
-    Value<DateTime?> externalSyncedAt = const Value.absent(),
     Value<String?> parentTicketId = const Value.absent(),
     Value<String?> projectId = const Value.absent(),
     Value<String?> assignedAgentId = const Value.absent(),
@@ -8739,9 +8090,6 @@ class TicketsTableData extends DataClass
     labels: labels ?? this.labels,
     status: status ?? this.status,
     rawStatus: rawStatus.present ? rawStatus.value : this.rawStatus,
-    externalSyncedAt: externalSyncedAt.present
-        ? externalSyncedAt.value
-        : this.externalSyncedAt,
     parentTicketId: parentTicketId.present
         ? parentTicketId.value
         : this.parentTicketId,
@@ -8798,9 +8146,6 @@ class TicketsTableData extends DataClass
       labels: data.labels.present ? data.labels.value : this.labels,
       status: data.status.present ? data.status.value : this.status,
       rawStatus: data.rawStatus.present ? data.rawStatus.value : this.rawStatus,
-      externalSyncedAt: data.externalSyncedAt.present
-          ? data.externalSyncedAt.value
-          : this.externalSyncedAt,
       parentTicketId: data.parentTicketId.present
           ? data.parentTicketId.value
           : this.parentTicketId,
@@ -8874,7 +8219,6 @@ class TicketsTableData extends DataClass
           ..write('labels: $labels, ')
           ..write('status: $status, ')
           ..write('rawStatus: $rawStatus, ')
-          ..write('externalSyncedAt: $externalSyncedAt, ')
           ..write('parentTicketId: $parentTicketId, ')
           ..write('projectId: $projectId, ')
           ..write('assignedAgentId: $assignedAgentId, ')
@@ -8916,7 +8260,6 @@ class TicketsTableData extends DataClass
     labels,
     status,
     rawStatus,
-    externalSyncedAt,
     parentTicketId,
     projectId,
     assignedAgentId,
@@ -8957,7 +8300,6 @@ class TicketsTableData extends DataClass
           other.labels == this.labels &&
           other.status == this.status &&
           other.rawStatus == this.rawStatus &&
-          other.externalSyncedAt == this.externalSyncedAt &&
           other.parentTicketId == this.parentTicketId &&
           other.projectId == this.projectId &&
           other.assignedAgentId == this.assignedAgentId &&
@@ -8997,7 +8339,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
   final Value<String> labels;
   final Value<String> status;
   final Value<String?> rawStatus;
-  final Value<DateTime?> externalSyncedAt;
   final Value<String?> parentTicketId;
   final Value<String?> projectId;
   final Value<String?> assignedAgentId;
@@ -9035,7 +8376,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
     this.labels = const Value.absent(),
     this.status = const Value.absent(),
     this.rawStatus = const Value.absent(),
-    this.externalSyncedAt = const Value.absent(),
     this.parentTicketId = const Value.absent(),
     this.projectId = const Value.absent(),
     this.assignedAgentId = const Value.absent(),
@@ -9074,7 +8414,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
     this.labels = const Value.absent(),
     this.status = const Value.absent(),
     this.rawStatus = const Value.absent(),
-    this.externalSyncedAt = const Value.absent(),
     this.parentTicketId = const Value.absent(),
     this.projectId = const Value.absent(),
     this.assignedAgentId = const Value.absent(),
@@ -9115,7 +8454,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
     Expression<String>? labels,
     Expression<String>? status,
     Expression<String>? rawStatus,
-    Expression<DateTime>? externalSyncedAt,
     Expression<String>? parentTicketId,
     Expression<String>? projectId,
     Expression<String>? assignedAgentId,
@@ -9154,7 +8492,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
       if (labels != null) 'labels': labels,
       if (status != null) 'status': status,
       if (rawStatus != null) 'raw_status': rawStatus,
-      if (externalSyncedAt != null) 'external_synced_at': externalSyncedAt,
       if (parentTicketId != null) 'parent_ticket_id': parentTicketId,
       if (projectId != null) 'project_id': projectId,
       if (assignedAgentId != null) 'assigned_agent_id': assignedAgentId,
@@ -9198,7 +8535,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
     Value<String>? labels,
     Value<String>? status,
     Value<String?>? rawStatus,
-    Value<DateTime?>? externalSyncedAt,
     Value<String?>? parentTicketId,
     Value<String?>? projectId,
     Value<String?>? assignedAgentId,
@@ -9237,7 +8573,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
       labels: labels ?? this.labels,
       status: status ?? this.status,
       rawStatus: rawStatus ?? this.rawStatus,
-      externalSyncedAt: externalSyncedAt ?? this.externalSyncedAt,
       parentTicketId: parentTicketId ?? this.parentTicketId,
       projectId: projectId ?? this.projectId,
       assignedAgentId: assignedAgentId ?? this.assignedAgentId,
@@ -9303,9 +8638,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
     }
     if (rawStatus.present) {
       map['raw_status'] = Variable<String>(rawStatus.value);
-    }
-    if (externalSyncedAt.present) {
-      map['external_synced_at'] = Variable<DateTime>(externalSyncedAt.value);
     }
     if (parentTicketId.present) {
       map['parent_ticket_id'] = Variable<String>(parentTicketId.value);
@@ -9403,7 +8735,6 @@ class TicketsTableCompanion extends UpdateCompanion<TicketsTableData> {
           ..write('labels: $labels, ')
           ..write('status: $status, ')
           ..write('rawStatus: $rawStatus, ')
-          ..write('externalSyncedAt: $externalSyncedAt, ')
           ..write('parentTicketId: $parentTicketId, ')
           ..write('projectId: $projectId, ')
           ..write('assignedAgentId: $assignedAgentId, ')
@@ -9862,42 +9193,6 @@ class $AgentRunLogsTableTable extends AgentRunLogsTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _memoryReadsMeta = const VerificationMeta(
-    'memoryReads',
-  );
-  @override
-  late final GeneratedColumn<int> memoryReads = GeneratedColumn<int>(
-    'memory_reads',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _memoryWritesMeta = const VerificationMeta(
-    'memoryWrites',
-  );
-  @override
-  late final GeneratedColumn<int> memoryWrites = GeneratedColumn<int>(
-    'memory_writes',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _codeGraphCallsMeta = const VerificationMeta(
-    'codeGraphCalls',
-  );
-  @override
-  late final GeneratedColumn<int> codeGraphCalls = GeneratedColumn<int>(
-    'code_graph_calls',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
   static const VerificationMeta _lastOutputAtMeta = const VerificationMeta(
     'lastOutputAt',
   );
@@ -10084,9 +9379,6 @@ class $AgentRunLogsTableTable extends AgentRunLogsTable
     errorCode,
     pipelineRunId,
     pipelineStepId,
-    memoryReads,
-    memoryWrites,
-    codeGraphCalls,
     lastOutputAt,
     outputContractMode,
     outputRejections,
@@ -10385,33 +9677,6 @@ class $AgentRunLogsTableTable extends AgentRunLogsTable
         ),
       );
     }
-    if (data.containsKey('memory_reads')) {
-      context.handle(
-        _memoryReadsMeta,
-        memoryReads.isAcceptableOrUnknown(
-          data['memory_reads']!,
-          _memoryReadsMeta,
-        ),
-      );
-    }
-    if (data.containsKey('memory_writes')) {
-      context.handle(
-        _memoryWritesMeta,
-        memoryWrites.isAcceptableOrUnknown(
-          data['memory_writes']!,
-          _memoryWritesMeta,
-        ),
-      );
-    }
-    if (data.containsKey('code_graph_calls')) {
-      context.handle(
-        _codeGraphCallsMeta,
-        codeGraphCalls.isAcceptableOrUnknown(
-          data['code_graph_calls']!,
-          _codeGraphCallsMeta,
-        ),
-      );
-    }
     if (data.containsKey('last_output_at')) {
       context.handle(
         _lastOutputAtMeta,
@@ -10664,18 +9929,6 @@ class $AgentRunLogsTableTable extends AgentRunLogsTable
         DriftSqlType.string,
         data['${effectivePrefix}pipeline_step_id'],
       ),
-      memoryReads: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}memory_reads'],
-      )!,
-      memoryWrites: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}memory_writes'],
-      )!,
-      codeGraphCalls: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}code_graph_calls'],
-      )!,
       lastOutputAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_output_at'],
@@ -10881,15 +10134,6 @@ class AgentRunLogsTableData extends DataClass
   /// No foreign key: a template step id is not a row.
   final String? pipelineStepId;
 
-  /// Number of memory-read MCP calls made during this run (telemetry).
-  final int memoryReads;
-
-  /// Number of memory-write MCP calls made during this run (telemetry).
-  final int memoryWrites;
-
-  /// Number of code-graph MCP calls made during this run (telemetry).
-  final int codeGraphCalls;
-
   /// When the agent last produced output.
   final DateTime? lastOutputAt;
 
@@ -10993,9 +10237,6 @@ class AgentRunLogsTableData extends DataClass
     this.errorCode,
     this.pipelineRunId,
     this.pipelineStepId,
-    required this.memoryReads,
-    required this.memoryWrites,
-    required this.codeGraphCalls,
     this.lastOutputAt,
     this.outputContractMode,
     required this.outputRejections,
@@ -11094,9 +10335,6 @@ class AgentRunLogsTableData extends DataClass
     if (!nullToAbsent || pipelineStepId != null) {
       map['pipeline_step_id'] = Variable<String>(pipelineStepId);
     }
-    map['memory_reads'] = Variable<int>(memoryReads);
-    map['memory_writes'] = Variable<int>(memoryWrites);
-    map['code_graph_calls'] = Variable<int>(codeGraphCalls);
     if (!nullToAbsent || lastOutputAt != null) {
       map['last_output_at'] = Variable<DateTime>(lastOutputAt);
     }
@@ -11212,9 +10450,6 @@ class AgentRunLogsTableData extends DataClass
       pipelineStepId: pipelineStepId == null && nullToAbsent
           ? const Value.absent()
           : Value(pipelineStepId),
-      memoryReads: Value(memoryReads),
-      memoryWrites: Value(memoryWrites),
-      codeGraphCalls: Value(codeGraphCalls),
       lastOutputAt: lastOutputAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastOutputAt),
@@ -11294,9 +10529,6 @@ class AgentRunLogsTableData extends DataClass
       errorCode: serializer.fromJson<String?>(json['errorCode']),
       pipelineRunId: serializer.fromJson<String?>(json['pipelineRunId']),
       pipelineStepId: serializer.fromJson<String?>(json['pipelineStepId']),
-      memoryReads: serializer.fromJson<int>(json['memoryReads']),
-      memoryWrites: serializer.fromJson<int>(json['memoryWrites']),
-      codeGraphCalls: serializer.fromJson<int>(json['codeGraphCalls']),
       lastOutputAt: serializer.fromJson<DateTime?>(json['lastOutputAt']),
       outputContractMode: serializer.fromJson<String?>(
         json['outputContractMode'],
@@ -11355,9 +10587,6 @@ class AgentRunLogsTableData extends DataClass
       'errorCode': serializer.toJson<String?>(errorCode),
       'pipelineRunId': serializer.toJson<String?>(pipelineRunId),
       'pipelineStepId': serializer.toJson<String?>(pipelineStepId),
-      'memoryReads': serializer.toJson<int>(memoryReads),
-      'memoryWrites': serializer.toJson<int>(memoryWrites),
-      'codeGraphCalls': serializer.toJson<int>(codeGraphCalls),
       'lastOutputAt': serializer.toJson<DateTime?>(lastOutputAt),
       'outputContractMode': serializer.toJson<String?>(outputContractMode),
       'outputRejections': serializer.toJson<int>(outputRejections),
@@ -11410,9 +10639,6 @@ class AgentRunLogsTableData extends DataClass
     Value<String?> errorCode = const Value.absent(),
     Value<String?> pipelineRunId = const Value.absent(),
     Value<String?> pipelineStepId = const Value.absent(),
-    int? memoryReads,
-    int? memoryWrites,
-    int? codeGraphCalls,
     Value<DateTime?> lastOutputAt = const Value.absent(),
     Value<String?> outputContractMode = const Value.absent(),
     int? outputRejections,
@@ -11476,9 +10702,6 @@ class AgentRunLogsTableData extends DataClass
     pipelineStepId: pipelineStepId.present
         ? pipelineStepId.value
         : this.pipelineStepId,
-    memoryReads: memoryReads ?? this.memoryReads,
-    memoryWrites: memoryWrites ?? this.memoryWrites,
-    codeGraphCalls: codeGraphCalls ?? this.codeGraphCalls,
     lastOutputAt: lastOutputAt.present ? lastOutputAt.value : this.lastOutputAt,
     outputContractMode: outputContractMode.present
         ? outputContractMode.value
@@ -11580,15 +10803,6 @@ class AgentRunLogsTableData extends DataClass
       pipelineStepId: data.pipelineStepId.present
           ? data.pipelineStepId.value
           : this.pipelineStepId,
-      memoryReads: data.memoryReads.present
-          ? data.memoryReads.value
-          : this.memoryReads,
-      memoryWrites: data.memoryWrites.present
-          ? data.memoryWrites.value
-          : this.memoryWrites,
-      codeGraphCalls: data.codeGraphCalls.present
-          ? data.codeGraphCalls.value
-          : this.codeGraphCalls,
       lastOutputAt: data.lastOutputAt.present
           ? data.lastOutputAt.value
           : this.lastOutputAt,
@@ -11663,9 +10877,6 @@ class AgentRunLogsTableData extends DataClass
           ..write('errorCode: $errorCode, ')
           ..write('pipelineRunId: $pipelineRunId, ')
           ..write('pipelineStepId: $pipelineStepId, ')
-          ..write('memoryReads: $memoryReads, ')
-          ..write('memoryWrites: $memoryWrites, ')
-          ..write('codeGraphCalls: $codeGraphCalls, ')
           ..write('lastOutputAt: $lastOutputAt, ')
           ..write('outputContractMode: $outputContractMode, ')
           ..write('outputRejections: $outputRejections, ')
@@ -11720,9 +10931,6 @@ class AgentRunLogsTableData extends DataClass
     errorCode,
     pipelineRunId,
     pipelineStepId,
-    memoryReads,
-    memoryWrites,
-    codeGraphCalls,
     lastOutputAt,
     outputContractMode,
     outputRejections,
@@ -11776,9 +10984,6 @@ class AgentRunLogsTableData extends DataClass
           other.errorCode == this.errorCode &&
           other.pipelineRunId == this.pipelineRunId &&
           other.pipelineStepId == this.pipelineStepId &&
-          other.memoryReads == this.memoryReads &&
-          other.memoryWrites == this.memoryWrites &&
-          other.codeGraphCalls == this.codeGraphCalls &&
           other.lastOutputAt == this.lastOutputAt &&
           other.outputContractMode == this.outputContractMode &&
           other.outputRejections == this.outputRejections &&
@@ -11831,9 +11036,6 @@ class AgentRunLogsTableCompanion
   final Value<String?> errorCode;
   final Value<String?> pipelineRunId;
   final Value<String?> pipelineStepId;
-  final Value<int> memoryReads;
-  final Value<int> memoryWrites;
-  final Value<int> codeGraphCalls;
   final Value<DateTime?> lastOutputAt;
   final Value<String?> outputContractMode;
   final Value<int> outputRejections;
@@ -11884,9 +11086,6 @@ class AgentRunLogsTableCompanion
     this.errorCode = const Value.absent(),
     this.pipelineRunId = const Value.absent(),
     this.pipelineStepId = const Value.absent(),
-    this.memoryReads = const Value.absent(),
-    this.memoryWrites = const Value.absent(),
-    this.codeGraphCalls = const Value.absent(),
     this.lastOutputAt = const Value.absent(),
     this.outputContractMode = const Value.absent(),
     this.outputRejections = const Value.absent(),
@@ -11938,9 +11137,6 @@ class AgentRunLogsTableCompanion
     this.errorCode = const Value.absent(),
     this.pipelineRunId = const Value.absent(),
     this.pipelineStepId = const Value.absent(),
-    this.memoryReads = const Value.absent(),
-    this.memoryWrites = const Value.absent(),
-    this.codeGraphCalls = const Value.absent(),
     this.lastOutputAt = const Value.absent(),
     this.outputContractMode = const Value.absent(),
     this.outputRejections = const Value.absent(),
@@ -11994,9 +11190,6 @@ class AgentRunLogsTableCompanion
     Expression<String>? errorCode,
     Expression<String>? pipelineRunId,
     Expression<String>? pipelineStepId,
-    Expression<int>? memoryReads,
-    Expression<int>? memoryWrites,
-    Expression<int>? codeGraphCalls,
     Expression<DateTime>? lastOutputAt,
     Expression<String>? outputContractMode,
     Expression<int>? outputRejections,
@@ -12050,9 +11243,6 @@ class AgentRunLogsTableCompanion
       if (errorCode != null) 'error_code': errorCode,
       if (pipelineRunId != null) 'pipeline_run_id': pipelineRunId,
       if (pipelineStepId != null) 'pipeline_step_id': pipelineStepId,
-      if (memoryReads != null) 'memory_reads': memoryReads,
-      if (memoryWrites != null) 'memory_writes': memoryWrites,
-      if (codeGraphCalls != null) 'code_graph_calls': codeGraphCalls,
       if (lastOutputAt != null) 'last_output_at': lastOutputAt,
       if (outputContractMode != null)
         'output_contract_mode': outputContractMode,
@@ -12107,9 +11297,6 @@ class AgentRunLogsTableCompanion
     Value<String?>? errorCode,
     Value<String?>? pipelineRunId,
     Value<String?>? pipelineStepId,
-    Value<int>? memoryReads,
-    Value<int>? memoryWrites,
-    Value<int>? codeGraphCalls,
     Value<DateTime?>? lastOutputAt,
     Value<String?>? outputContractMode,
     Value<int>? outputRejections,
@@ -12161,9 +11348,6 @@ class AgentRunLogsTableCompanion
       errorCode: errorCode ?? this.errorCode,
       pipelineRunId: pipelineRunId ?? this.pipelineRunId,
       pipelineStepId: pipelineStepId ?? this.pipelineStepId,
-      memoryReads: memoryReads ?? this.memoryReads,
-      memoryWrites: memoryWrites ?? this.memoryWrites,
-      codeGraphCalls: codeGraphCalls ?? this.codeGraphCalls,
       lastOutputAt: lastOutputAt ?? this.lastOutputAt,
       outputContractMode: outputContractMode ?? this.outputContractMode,
       outputRejections: outputRejections ?? this.outputRejections,
@@ -12293,15 +11477,6 @@ class AgentRunLogsTableCompanion
     if (pipelineStepId.present) {
       map['pipeline_step_id'] = Variable<String>(pipelineStepId.value);
     }
-    if (memoryReads.present) {
-      map['memory_reads'] = Variable<int>(memoryReads.value);
-    }
-    if (memoryWrites.present) {
-      map['memory_writes'] = Variable<int>(memoryWrites.value);
-    }
-    if (codeGraphCalls.present) {
-      map['code_graph_calls'] = Variable<int>(codeGraphCalls.value);
-    }
     if (lastOutputAt.present) {
       map['last_output_at'] = Variable<DateTime>(lastOutputAt.value);
     }
@@ -12383,9 +11558,6 @@ class AgentRunLogsTableCompanion
           ..write('errorCode: $errorCode, ')
           ..write('pipelineRunId: $pipelineRunId, ')
           ..write('pipelineStepId: $pipelineStepId, ')
-          ..write('memoryReads: $memoryReads, ')
-          ..write('memoryWrites: $memoryWrites, ')
-          ..write('codeGraphCalls: $codeGraphCalls, ')
           ..write('lastOutputAt: $lastOutputAt, ')
           ..write('outputContractMode: $outputContractMode, ')
           ..write('outputRejections: $outputRejections, ')
@@ -14953,28 +14125,6 @@ class $PullRequestsTableTable extends PullRequestsTable
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
-  static const VerificationMeta _mergedAtMeta = const VerificationMeta(
-    'mergedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> mergedAt = GeneratedColumn<DateTime>(
-    'merged_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _closedAtMeta = const VerificationMeta(
-    'closedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> closedAt = GeneratedColumn<DateTime>(
-    'closed_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -14986,8 +14136,6 @@ class $PullRequestsTableTable extends PullRequestsTable
     status,
     diffSummary,
     createdAt,
-    mergedAt,
-    closedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -15066,18 +14214,6 @@ class $PullRequestsTableTable extends PullRequestsTable
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
-    if (data.containsKey('merged_at')) {
-      context.handle(
-        _mergedAtMeta,
-        mergedAt.isAcceptableOrUnknown(data['merged_at']!, _mergedAtMeta),
-      );
-    }
-    if (data.containsKey('closed_at')) {
-      context.handle(
-        _closedAtMeta,
-        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -15123,14 +14259,6 @@ class $PullRequestsTableTable extends PullRequestsTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
-      mergedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}merged_at'],
-      ),
-      closedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}closed_at'],
-      ),
     );
   }
 
@@ -15168,12 +14296,6 @@ class PullRequestsTableData extends DataClass
 
   /// Creation timestamp.
   final DateTime createdAt;
-
-  /// Timestamp when the PR was merged, if at all.
-  final DateTime? mergedAt;
-
-  /// Timestamp when the PR was closed, if at all.
-  final DateTime? closedAt;
   const PullRequestsTableData({
     required this.id,
     required this.workspaceId,
@@ -15184,8 +14306,6 @@ class PullRequestsTableData extends DataClass
     required this.status,
     this.diffSummary,
     required this.createdAt,
-    this.mergedAt,
-    this.closedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -15205,12 +14325,6 @@ class PullRequestsTableData extends DataClass
       map['diff_summary'] = Variable<String>(diffSummary);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
-    if (!nullToAbsent || mergedAt != null) {
-      map['merged_at'] = Variable<DateTime>(mergedAt);
-    }
-    if (!nullToAbsent || closedAt != null) {
-      map['closed_at'] = Variable<DateTime>(closedAt);
-    }
     return map;
   }
 
@@ -15231,12 +14345,6 @@ class PullRequestsTableData extends DataClass
           ? const Value.absent()
           : Value(diffSummary),
       createdAt: Value(createdAt),
-      mergedAt: mergedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(mergedAt),
-      closedAt: closedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(closedAt),
     );
   }
 
@@ -15255,8 +14363,6 @@ class PullRequestsTableData extends DataClass
       status: serializer.fromJson<String>(json['status']),
       diffSummary: serializer.fromJson<String?>(json['diffSummary']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      mergedAt: serializer.fromJson<DateTime?>(json['mergedAt']),
-      closedAt: serializer.fromJson<DateTime?>(json['closedAt']),
     );
   }
   @override
@@ -15272,8 +14378,6 @@ class PullRequestsTableData extends DataClass
       'status': serializer.toJson<String>(status),
       'diffSummary': serializer.toJson<String?>(diffSummary),
       'createdAt': serializer.toJson<DateTime>(createdAt),
-      'mergedAt': serializer.toJson<DateTime?>(mergedAt),
-      'closedAt': serializer.toJson<DateTime?>(closedAt),
     };
   }
 
@@ -15287,8 +14391,6 @@ class PullRequestsTableData extends DataClass
     String? status,
     Value<String?> diffSummary = const Value.absent(),
     DateTime? createdAt,
-    Value<DateTime?> mergedAt = const Value.absent(),
-    Value<DateTime?> closedAt = const Value.absent(),
   }) => PullRequestsTableData(
     id: id ?? this.id,
     workspaceId: workspaceId ?? this.workspaceId,
@@ -15299,8 +14401,6 @@ class PullRequestsTableData extends DataClass
     status: status ?? this.status,
     diffSummary: diffSummary.present ? diffSummary.value : this.diffSummary,
     createdAt: createdAt ?? this.createdAt,
-    mergedAt: mergedAt.present ? mergedAt.value : this.mergedAt,
-    closedAt: closedAt.present ? closedAt.value : this.closedAt,
   );
   PullRequestsTableData copyWithCompanion(PullRequestsTableCompanion data) {
     return PullRequestsTableData(
@@ -15317,8 +14417,6 @@ class PullRequestsTableData extends DataClass
           ? data.diffSummary.value
           : this.diffSummary,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      mergedAt: data.mergedAt.present ? data.mergedAt.value : this.mergedAt,
-      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
     );
   }
 
@@ -15333,9 +14431,7 @@ class PullRequestsTableData extends DataClass
           ..write('body: $body, ')
           ..write('status: $status, ')
           ..write('diffSummary: $diffSummary, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('mergedAt: $mergedAt, ')
-          ..write('closedAt: $closedAt')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
@@ -15351,8 +14447,6 @@ class PullRequestsTableData extends DataClass
     status,
     diffSummary,
     createdAt,
-    mergedAt,
-    closedAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -15366,9 +14460,7 @@ class PullRequestsTableData extends DataClass
           other.body == this.body &&
           other.status == this.status &&
           other.diffSummary == this.diffSummary &&
-          other.createdAt == this.createdAt &&
-          other.mergedAt == this.mergedAt &&
-          other.closedAt == this.closedAt);
+          other.createdAt == this.createdAt);
 }
 
 class PullRequestsTableCompanion
@@ -15382,8 +14474,6 @@ class PullRequestsTableCompanion
   final Value<String> status;
   final Value<String?> diffSummary;
   final Value<DateTime> createdAt;
-  final Value<DateTime?> mergedAt;
-  final Value<DateTime?> closedAt;
   final Value<int> rowid;
   const PullRequestsTableCompanion({
     this.id = const Value.absent(),
@@ -15395,8 +14485,6 @@ class PullRequestsTableCompanion
     this.status = const Value.absent(),
     this.diffSummary = const Value.absent(),
     this.createdAt = const Value.absent(),
-    this.mergedAt = const Value.absent(),
-    this.closedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PullRequestsTableCompanion.insert({
@@ -15409,8 +14497,6 @@ class PullRequestsTableCompanion
     this.status = const Value.absent(),
     this.diffSummary = const Value.absent(),
     this.createdAt = const Value.absent(),
-    this.mergedAt = const Value.absent(),
-    this.closedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        workspaceId = Value(workspaceId),
@@ -15426,8 +14512,6 @@ class PullRequestsTableCompanion
     Expression<String>? status,
     Expression<String>? diffSummary,
     Expression<DateTime>? createdAt,
-    Expression<DateTime>? mergedAt,
-    Expression<DateTime>? closedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -15440,8 +14524,6 @@ class PullRequestsTableCompanion
       if (status != null) 'status': status,
       if (diffSummary != null) 'diff_summary': diffSummary,
       if (createdAt != null) 'created_at': createdAt,
-      if (mergedAt != null) 'merged_at': mergedAt,
-      if (closedAt != null) 'closed_at': closedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -15456,8 +14538,6 @@ class PullRequestsTableCompanion
     Value<String>? status,
     Value<String?>? diffSummary,
     Value<DateTime>? createdAt,
-    Value<DateTime?>? mergedAt,
-    Value<DateTime?>? closedAt,
     Value<int>? rowid,
   }) {
     return PullRequestsTableCompanion(
@@ -15470,8 +14550,6 @@ class PullRequestsTableCompanion
       status: status ?? this.status,
       diffSummary: diffSummary ?? this.diffSummary,
       createdAt: createdAt ?? this.createdAt,
-      mergedAt: mergedAt ?? this.mergedAt,
-      closedAt: closedAt ?? this.closedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -15506,12 +14584,6 @@ class PullRequestsTableCompanion
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
-    if (mergedAt.present) {
-      map['merged_at'] = Variable<DateTime>(mergedAt.value);
-    }
-    if (closedAt.present) {
-      map['closed_at'] = Variable<DateTime>(closedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -15530,8 +14602,6 @@ class PullRequestsTableCompanion
           ..write('status: $status, ')
           ..write('diffSummary: $diffSummary, ')
           ..write('createdAt: $createdAt, ')
-          ..write('mergedAt: $mergedAt, ')
-          ..write('closedAt: $closedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -15544,10 +14614,19 @@ class $ReviewDraftsTable extends ReviewDrafts
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ReviewDraftsTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _forgeMeta = const VerificationMeta('forge');
+  @override
+  late final GeneratedColumn<String> forge = GeneratedColumn<String>(
+    'forge',
     aliasedName,
     false,
     type: DriftSqlType.string,
@@ -15607,7 +14686,8 @@ class $ReviewDraftsTable extends ReviewDrafts
   );
   @override
   List<GeneratedColumn> get $columns => [
-    id,
+    userId,
+    forge,
     owner,
     repo,
     prNumber,
@@ -15626,10 +14706,21 @@ class $ReviewDraftsTable extends ReviewDrafts
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     } else if (isInserting) {
-      context.missing(_idMeta);
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('forge')) {
+      context.handle(
+        _forgeMeta,
+        forge.isAcceptableOrUnknown(data['forge']!, _forgeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_forgeMeta);
     }
     if (data.containsKey('owner')) {
       context.handle(
@@ -15676,14 +14767,24 @@ class $ReviewDraftsTable extends ReviewDrafts
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {
+    userId,
+    forge,
+    owner,
+    repo,
+    prNumber,
+  };
   @override
   ReviewDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ReviewDraft(
-      id: attachedDatabase.typeMapping.read(
+      userId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}id'],
+        data['${effectivePrefix}user_id'],
+      )!,
+      forge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}forge'],
       )!,
       owner: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -15715,16 +14816,19 @@ class $ReviewDraftsTable extends ReviewDrafts
 }
 
 class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
-  /// Composite key: `{owner}/{repo}/{prNumber}`.
-  final String id;
+  /// The member whose draft this is.
+  final String userId;
 
-  /// GitHub owner (user or org).
+  /// The forge hosting the repository (`ForgeHost.wire`).
+  final String forge;
+
+  /// Repository owner (user, organization or group).
   final String owner;
 
-  /// GitHub repository name.
+  /// Repository name.
   final String repo;
 
-  /// GitHub pull request number.
+  /// Pull request number.
   final int prNumber;
 
   /// The draft comment text (markdown).
@@ -15733,7 +14837,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   /// Last update timestamp.
   final DateTime updatedAt;
   const ReviewDraft({
-    required this.id,
+    required this.userId,
+    required this.forge,
     required this.owner,
     required this.repo,
     required this.prNumber,
@@ -15743,7 +14848,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['forge'] = Variable<String>(forge);
     map['owner'] = Variable<String>(owner);
     map['repo'] = Variable<String>(repo);
     map['pr_number'] = Variable<int>(prNumber);
@@ -15754,7 +14860,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
 
   ReviewDraftsCompanion toCompanion(bool nullToAbsent) {
     return ReviewDraftsCompanion(
-      id: Value(id),
+      userId: Value(userId),
+      forge: Value(forge),
       owner: Value(owner),
       repo: Value(repo),
       prNumber: Value(prNumber),
@@ -15769,7 +14876,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ReviewDraft(
-      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      forge: serializer.fromJson<String>(json['forge']),
       owner: serializer.fromJson<String>(json['owner']),
       repo: serializer.fromJson<String>(json['repo']),
       prNumber: serializer.fromJson<int>(json['prNumber']),
@@ -15781,7 +14889,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'forge': serializer.toJson<String>(forge),
       'owner': serializer.toJson<String>(owner),
       'repo': serializer.toJson<String>(repo),
       'prNumber': serializer.toJson<int>(prNumber),
@@ -15791,14 +14900,16 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   }
 
   ReviewDraft copyWith({
-    String? id,
+    String? userId,
+    String? forge,
     String? owner,
     String? repo,
     int? prNumber,
     String? commentText,
     DateTime? updatedAt,
   }) => ReviewDraft(
-    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    forge: forge ?? this.forge,
     owner: owner ?? this.owner,
     repo: repo ?? this.repo,
     prNumber: prNumber ?? this.prNumber,
@@ -15807,7 +14918,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   );
   ReviewDraft copyWithCompanion(ReviewDraftsCompanion data) {
     return ReviewDraft(
-      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      forge: data.forge.present ? data.forge.value : this.forge,
       owner: data.owner.present ? data.owner.value : this.owner,
       repo: data.repo.present ? data.repo.value : this.repo,
       prNumber: data.prNumber.present ? data.prNumber.value : this.prNumber,
@@ -15821,7 +14933,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
   @override
   String toString() {
     return (StringBuffer('ReviewDraft(')
-          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('forge: $forge, ')
           ..write('owner: $owner, ')
           ..write('repo: $repo, ')
           ..write('prNumber: $prNumber, ')
@@ -15833,12 +14946,13 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
 
   @override
   int get hashCode =>
-      Object.hash(id, owner, repo, prNumber, commentText, updatedAt);
+      Object.hash(userId, forge, owner, repo, prNumber, commentText, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReviewDraft &&
-          other.id == this.id &&
+          other.userId == this.userId &&
+          other.forge == this.forge &&
           other.owner == this.owner &&
           other.repo == this.repo &&
           other.prNumber == this.prNumber &&
@@ -15847,7 +14961,8 @@ class ReviewDraft extends DataClass implements Insertable<ReviewDraft> {
 }
 
 class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
-  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> forge;
   final Value<String> owner;
   final Value<String> repo;
   final Value<int> prNumber;
@@ -15855,7 +14970,8 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
   final Value<DateTime> updatedAt;
   final Value<int> rowid;
   const ReviewDraftsCompanion({
-    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.forge = const Value.absent(),
     this.owner = const Value.absent(),
     this.repo = const Value.absent(),
     this.prNumber = const Value.absent(),
@@ -15864,20 +14980,23 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
     this.rowid = const Value.absent(),
   });
   ReviewDraftsCompanion.insert({
-    required String id,
+    required String userId,
+    required String forge,
     required String owner,
     required String repo,
     required int prNumber,
     required String commentText,
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : id = Value(id),
+  }) : userId = Value(userId),
+       forge = Value(forge),
        owner = Value(owner),
        repo = Value(repo),
        prNumber = Value(prNumber),
        commentText = Value(commentText);
   static Insertable<ReviewDraft> custom({
-    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? forge,
     Expression<String>? owner,
     Expression<String>? repo,
     Expression<int>? prNumber,
@@ -15886,7 +15005,8 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (forge != null) 'forge': forge,
       if (owner != null) 'owner': owner,
       if (repo != null) 'repo': repo,
       if (prNumber != null) 'pr_number': prNumber,
@@ -15897,7 +15017,8 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
   }
 
   ReviewDraftsCompanion copyWith({
-    Value<String>? id,
+    Value<String>? userId,
+    Value<String>? forge,
     Value<String>? owner,
     Value<String>? repo,
     Value<int>? prNumber,
@@ -15906,7 +15027,8 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
     Value<int>? rowid,
   }) {
     return ReviewDraftsCompanion(
-      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      forge: forge ?? this.forge,
       owner: owner ?? this.owner,
       repo: repo ?? this.repo,
       prNumber: prNumber ?? this.prNumber,
@@ -15919,8 +15041,11 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (forge.present) {
+      map['forge'] = Variable<String>(forge.value);
     }
     if (owner.present) {
       map['owner'] = Variable<String>(owner.value);
@@ -15946,388 +15071,12 @@ class ReviewDraftsCompanion extends UpdateCompanion<ReviewDraft> {
   @override
   String toString() {
     return (StringBuffer('ReviewDraftsCompanion(')
-          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('forge: $forge, ')
           ..write('owner: $owner, ')
           ..write('repo: $repo, ')
           ..write('prNumber: $prNumber, ')
           ..write('commentText: $commentText, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $CachesTableTable extends CachesTable
-    with TableInfo<$CachesTableTable, CachesTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $CachesTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
-    'workspaceId',
-  );
-  @override
-  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
-    'workspace_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
-  @override
-  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
-    'kind',
-    aliasedName,
-    false,
-    check: () => kind.isIn(PlatformStoredValues.cacheKind),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _keyMeta = const VerificationMeta('key');
-  @override
-  late final GeneratedColumn<String> key = GeneratedColumn<String>(
-    'key',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _payloadMeta = const VerificationMeta(
-    'payload',
-  );
-  @override
-  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
-    'payload',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    workspaceId,
-    kind,
-    key,
-    payload,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'caches';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<CachesTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('workspace_id')) {
-      context.handle(
-        _workspaceIdMeta,
-        workspaceId.isAcceptableOrUnknown(
-          data['workspace_id']!,
-          _workspaceIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_workspaceIdMeta);
-    }
-    if (data.containsKey('kind')) {
-      context.handle(
-        _kindMeta,
-        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_kindMeta);
-    }
-    if (data.containsKey('key')) {
-      context.handle(
-        _keyMeta,
-        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_keyMeta);
-    }
-    if (data.containsKey('payload')) {
-      context.handle(
-        _payloadMeta,
-        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_payloadMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {kind, key, workspaceId};
-  @override
-  CachesTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CachesTableData(
-      workspaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workspace_id'],
-      )!,
-      kind: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}kind'],
-      )!,
-      key: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}key'],
-      )!,
-      payload: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}payload'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $CachesTableTable createAlias(String alias) {
-    return $CachesTableTable(attachedDatabase, alias);
-  }
-}
-
-class CachesTableData extends DataClass implements Insertable<CachesTableData> {
-  /// Workspace this entry belongs to.
-  final String workspaceId;
-
-  /// Logical kind, e.g. `prDetail`, `prFiles`, `prDiff`: a declared
-  /// `CacheKind` name.
-  final String kind;
-
-  /// Sub-key within the kind, e.g. the PR number as a string.
-  final String key;
-
-  /// Serialized payload (JSON string, raw text, …).
-  final String payload;
-
-  /// When the entry was last refreshed.
-  final DateTime updatedAt;
-  const CachesTableData({
-    required this.workspaceId,
-    required this.kind,
-    required this.key,
-    required this.payload,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['workspace_id'] = Variable<String>(workspaceId);
-    map['kind'] = Variable<String>(kind);
-    map['key'] = Variable<String>(key);
-    map['payload'] = Variable<String>(payload);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  CachesTableCompanion toCompanion(bool nullToAbsent) {
-    return CachesTableCompanion(
-      workspaceId: Value(workspaceId),
-      kind: Value(kind),
-      key: Value(key),
-      payload: Value(payload),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory CachesTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CachesTableData(
-      workspaceId: serializer.fromJson<String>(json['workspaceId']),
-      kind: serializer.fromJson<String>(json['kind']),
-      key: serializer.fromJson<String>(json['key']),
-      payload: serializer.fromJson<String>(json['payload']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'workspaceId': serializer.toJson<String>(workspaceId),
-      'kind': serializer.toJson<String>(kind),
-      'key': serializer.toJson<String>(key),
-      'payload': serializer.toJson<String>(payload),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  CachesTableData copyWith({
-    String? workspaceId,
-    String? kind,
-    String? key,
-    String? payload,
-    DateTime? updatedAt,
-  }) => CachesTableData(
-    workspaceId: workspaceId ?? this.workspaceId,
-    kind: kind ?? this.kind,
-    key: key ?? this.key,
-    payload: payload ?? this.payload,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  CachesTableData copyWithCompanion(CachesTableCompanion data) {
-    return CachesTableData(
-      workspaceId: data.workspaceId.present
-          ? data.workspaceId.value
-          : this.workspaceId,
-      kind: data.kind.present ? data.kind.value : this.kind,
-      key: data.key.present ? data.key.value : this.key,
-      payload: data.payload.present ? data.payload.value : this.payload,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CachesTableData(')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('kind: $kind, ')
-          ..write('key: $key, ')
-          ..write('payload: $payload, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(workspaceId, kind, key, payload, updatedAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is CachesTableData &&
-          other.workspaceId == this.workspaceId &&
-          other.kind == this.kind &&
-          other.key == this.key &&
-          other.payload == this.payload &&
-          other.updatedAt == this.updatedAt);
-}
-
-class CachesTableCompanion extends UpdateCompanion<CachesTableData> {
-  final Value<String> workspaceId;
-  final Value<String> kind;
-  final Value<String> key;
-  final Value<String> payload;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const CachesTableCompanion({
-    this.workspaceId = const Value.absent(),
-    this.kind = const Value.absent(),
-    this.key = const Value.absent(),
-    this.payload = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  CachesTableCompanion.insert({
-    required String workspaceId,
-    required String kind,
-    required String key,
-    required String payload,
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : workspaceId = Value(workspaceId),
-       kind = Value(kind),
-       key = Value(key),
-       payload = Value(payload);
-  static Insertable<CachesTableData> custom({
-    Expression<String>? workspaceId,
-    Expression<String>? kind,
-    Expression<String>? key,
-    Expression<String>? payload,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (workspaceId != null) 'workspace_id': workspaceId,
-      if (kind != null) 'kind': kind,
-      if (key != null) 'key': key,
-      if (payload != null) 'payload': payload,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  CachesTableCompanion copyWith({
-    Value<String>? workspaceId,
-    Value<String>? kind,
-    Value<String>? key,
-    Value<String>? payload,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return CachesTableCompanion(
-      workspaceId: workspaceId ?? this.workspaceId,
-      kind: kind ?? this.kind,
-      key: key ?? this.key,
-      payload: payload ?? this.payload,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (workspaceId.present) {
-      map['workspace_id'] = Variable<String>(workspaceId.value);
-    }
-    if (kind.present) {
-      map['kind'] = Variable<String>(kind.value);
-    }
-    if (key.present) {
-      map['key'] = Variable<String>(key.value);
-    }
-    if (payload.present) {
-      map['payload'] = Variable<String>(payload.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('CachesTableCompanion(')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('kind: $kind, ')
-          ..write('key: $key, ')
-          ..write('payload: $payload, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -20711,6 +19460,18 @@ class $ConversationActivityTableTable extends ConversationActivityTable
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _lastUserMessageAtMeta = const VerificationMeta(
+    'lastUserMessageAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastUserMessageAt =
+      GeneratedColumn<DateTime>(
+        'last_user_message_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _openQuestionCountMeta = const VerificationMeta(
     'openQuestionCount',
   );
@@ -20730,6 +19491,7 @@ class $ConversationActivityTableTable extends ConversationActivityTable
     lastMessageAt,
     lastAgentMessageAt,
     lastAgentMessageSeq,
+    lastUserMessageAt,
     openQuestionCount,
   ];
   @override
@@ -20792,6 +19554,15 @@ class $ConversationActivityTableTable extends ConversationActivityTable
         ),
       );
     }
+    if (data.containsKey('last_user_message_at')) {
+      context.handle(
+        _lastUserMessageAtMeta,
+        lastUserMessageAt.isAcceptableOrUnknown(
+          data['last_user_message_at']!,
+          _lastUserMessageAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('open_question_count')) {
       context.handle(
         _openQuestionCountMeta,
@@ -20833,6 +19604,10 @@ class $ConversationActivityTableTable extends ConversationActivityTable
         DriftSqlType.int,
         data['${effectivePrefix}last_agent_message_seq'],
       ),
+      lastUserMessageAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_user_message_at'],
+      ),
       openQuestionCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}open_question_count'],
@@ -20865,6 +19640,10 @@ class ConversationActivityTableData extends DataClass
   /// a read cursor compares against, since several messages share a second.
   final int? lastAgentMessageSeq;
 
+  /// `created_at` of the newest live message written by a person, or null
+  /// when there is none: what the sidebar's "last user message" order reads.
+  final DateTime? lastUserMessageAt;
+
   /// Live `user_question` rows not yet answered or expired.
   final int openQuestionCount;
   const ConversationActivityTableData({
@@ -20873,6 +19652,7 @@ class ConversationActivityTableData extends DataClass
     required this.lastMessageAt,
     this.lastAgentMessageAt,
     this.lastAgentMessageSeq,
+    this.lastUserMessageAt,
     required this.openQuestionCount,
   });
   @override
@@ -20886,6 +19666,9 @@ class ConversationActivityTableData extends DataClass
     }
     if (!nullToAbsent || lastAgentMessageSeq != null) {
       map['last_agent_message_seq'] = Variable<int>(lastAgentMessageSeq);
+    }
+    if (!nullToAbsent || lastUserMessageAt != null) {
+      map['last_user_message_at'] = Variable<DateTime>(lastUserMessageAt);
     }
     map['open_question_count'] = Variable<int>(openQuestionCount);
     return map;
@@ -20902,6 +19685,9 @@ class ConversationActivityTableData extends DataClass
       lastAgentMessageSeq: lastAgentMessageSeq == null && nullToAbsent
           ? const Value.absent()
           : Value(lastAgentMessageSeq),
+      lastUserMessageAt: lastUserMessageAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastUserMessageAt),
       openQuestionCount: Value(openQuestionCount),
     );
   }
@@ -20921,6 +19707,9 @@ class ConversationActivityTableData extends DataClass
       lastAgentMessageSeq: serializer.fromJson<int?>(
         json['lastAgentMessageSeq'],
       ),
+      lastUserMessageAt: serializer.fromJson<DateTime?>(
+        json['lastUserMessageAt'],
+      ),
       openQuestionCount: serializer.fromJson<int>(json['openQuestionCount']),
     );
   }
@@ -20933,6 +19722,7 @@ class ConversationActivityTableData extends DataClass
       'lastMessageAt': serializer.toJson<DateTime>(lastMessageAt),
       'lastAgentMessageAt': serializer.toJson<DateTime?>(lastAgentMessageAt),
       'lastAgentMessageSeq': serializer.toJson<int?>(lastAgentMessageSeq),
+      'lastUserMessageAt': serializer.toJson<DateTime?>(lastUserMessageAt),
       'openQuestionCount': serializer.toJson<int>(openQuestionCount),
     };
   }
@@ -20943,6 +19733,7 @@ class ConversationActivityTableData extends DataClass
     DateTime? lastMessageAt,
     Value<DateTime?> lastAgentMessageAt = const Value.absent(),
     Value<int?> lastAgentMessageSeq = const Value.absent(),
+    Value<DateTime?> lastUserMessageAt = const Value.absent(),
     int? openQuestionCount,
   }) => ConversationActivityTableData(
     conversationId: conversationId ?? this.conversationId,
@@ -20954,6 +19745,9 @@ class ConversationActivityTableData extends DataClass
     lastAgentMessageSeq: lastAgentMessageSeq.present
         ? lastAgentMessageSeq.value
         : this.lastAgentMessageSeq,
+    lastUserMessageAt: lastUserMessageAt.present
+        ? lastUserMessageAt.value
+        : this.lastUserMessageAt,
     openQuestionCount: openQuestionCount ?? this.openQuestionCount,
   );
   ConversationActivityTableData copyWithCompanion(
@@ -20973,6 +19767,9 @@ class ConversationActivityTableData extends DataClass
       lastAgentMessageSeq: data.lastAgentMessageSeq.present
           ? data.lastAgentMessageSeq.value
           : this.lastAgentMessageSeq,
+      lastUserMessageAt: data.lastUserMessageAt.present
+          ? data.lastUserMessageAt.value
+          : this.lastUserMessageAt,
       openQuestionCount: data.openQuestionCount.present
           ? data.openQuestionCount.value
           : this.openQuestionCount,
@@ -20987,6 +19784,7 @@ class ConversationActivityTableData extends DataClass
           ..write('lastMessageAt: $lastMessageAt, ')
           ..write('lastAgentMessageAt: $lastAgentMessageAt, ')
           ..write('lastAgentMessageSeq: $lastAgentMessageSeq, ')
+          ..write('lastUserMessageAt: $lastUserMessageAt, ')
           ..write('openQuestionCount: $openQuestionCount')
           ..write(')'))
         .toString();
@@ -20999,6 +19797,7 @@ class ConversationActivityTableData extends DataClass
     lastMessageAt,
     lastAgentMessageAt,
     lastAgentMessageSeq,
+    lastUserMessageAt,
     openQuestionCount,
   );
   @override
@@ -21010,6 +19809,7 @@ class ConversationActivityTableData extends DataClass
           other.lastMessageAt == this.lastMessageAt &&
           other.lastAgentMessageAt == this.lastAgentMessageAt &&
           other.lastAgentMessageSeq == this.lastAgentMessageSeq &&
+          other.lastUserMessageAt == this.lastUserMessageAt &&
           other.openQuestionCount == this.openQuestionCount);
 }
 
@@ -21020,6 +19820,7 @@ class ConversationActivityTableCompanion
   final Value<DateTime> lastMessageAt;
   final Value<DateTime?> lastAgentMessageAt;
   final Value<int?> lastAgentMessageSeq;
+  final Value<DateTime?> lastUserMessageAt;
   final Value<int> openQuestionCount;
   final Value<int> rowid;
   const ConversationActivityTableCompanion({
@@ -21028,6 +19829,7 @@ class ConversationActivityTableCompanion
     this.lastMessageAt = const Value.absent(),
     this.lastAgentMessageAt = const Value.absent(),
     this.lastAgentMessageSeq = const Value.absent(),
+    this.lastUserMessageAt = const Value.absent(),
     this.openQuestionCount = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -21037,6 +19839,7 @@ class ConversationActivityTableCompanion
     required DateTime lastMessageAt,
     this.lastAgentMessageAt = const Value.absent(),
     this.lastAgentMessageSeq = const Value.absent(),
+    this.lastUserMessageAt = const Value.absent(),
     this.openQuestionCount = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : conversationId = Value(conversationId),
@@ -21048,6 +19851,7 @@ class ConversationActivityTableCompanion
     Expression<DateTime>? lastMessageAt,
     Expression<DateTime>? lastAgentMessageAt,
     Expression<int>? lastAgentMessageSeq,
+    Expression<DateTime>? lastUserMessageAt,
     Expression<int>? openQuestionCount,
     Expression<int>? rowid,
   }) {
@@ -21059,6 +19863,7 @@ class ConversationActivityTableCompanion
         'last_agent_message_at': lastAgentMessageAt,
       if (lastAgentMessageSeq != null)
         'last_agent_message_seq': lastAgentMessageSeq,
+      if (lastUserMessageAt != null) 'last_user_message_at': lastUserMessageAt,
       if (openQuestionCount != null) 'open_question_count': openQuestionCount,
       if (rowid != null) 'rowid': rowid,
     });
@@ -21070,6 +19875,7 @@ class ConversationActivityTableCompanion
     Value<DateTime>? lastMessageAt,
     Value<DateTime?>? lastAgentMessageAt,
     Value<int?>? lastAgentMessageSeq,
+    Value<DateTime?>? lastUserMessageAt,
     Value<int>? openQuestionCount,
     Value<int>? rowid,
   }) {
@@ -21079,6 +19885,7 @@ class ConversationActivityTableCompanion
       lastMessageAt: lastMessageAt ?? this.lastMessageAt,
       lastAgentMessageAt: lastAgentMessageAt ?? this.lastAgentMessageAt,
       lastAgentMessageSeq: lastAgentMessageSeq ?? this.lastAgentMessageSeq,
+      lastUserMessageAt: lastUserMessageAt ?? this.lastUserMessageAt,
       openQuestionCount: openQuestionCount ?? this.openQuestionCount,
       rowid: rowid ?? this.rowid,
     );
@@ -21104,6 +19911,9 @@ class ConversationActivityTableCompanion
     if (lastAgentMessageSeq.present) {
       map['last_agent_message_seq'] = Variable<int>(lastAgentMessageSeq.value);
     }
+    if (lastUserMessageAt.present) {
+      map['last_user_message_at'] = Variable<DateTime>(lastUserMessageAt.value);
+    }
     if (openQuestionCount.present) {
       map['open_question_count'] = Variable<int>(openQuestionCount.value);
     }
@@ -21121,6 +19931,7 @@ class ConversationActivityTableCompanion
           ..write('lastMessageAt: $lastMessageAt, ')
           ..write('lastAgentMessageAt: $lastAgentMessageAt, ')
           ..write('lastAgentMessageSeq: $lastAgentMessageSeq, ')
+          ..write('lastUserMessageAt: $lastUserMessageAt, ')
           ..write('openQuestionCount: $openQuestionCount, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -27380,1404 +26191,6 @@ class WorkingMemoryItemsTableCompanion
   }
 }
 
-class $MemoryConsolidationLogTableTable extends MemoryConsolidationLogTable
-    with
-        TableInfo<
-          $MemoryConsolidationLogTableTable,
-          MemoryConsolidationLogTableData
-        > {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $MemoryConsolidationLogTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
-    'workspaceId',
-  );
-  @override
-  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
-    'workspace_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _agentIdMeta = const VerificationMeta(
-    'agentId',
-  );
-  @override
-  late final GeneratedColumn<String> agentId = GeneratedColumn<String>(
-    'agent_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES agents (id) ON DELETE SET NULL',
-    ),
-  );
-  static const VerificationMeta _itemsConsideredMeta = const VerificationMeta(
-    'itemsConsidered',
-  );
-  @override
-  late final GeneratedColumn<int> itemsConsidered = GeneratedColumn<int>(
-    'items_considered',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _factsCreatedMeta = const VerificationMeta(
-    'factsCreated',
-  );
-  @override
-  late final GeneratedColumn<int> factsCreated = GeneratedColumn<int>(
-    'facts_created',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _factsUpdatedMeta = const VerificationMeta(
-    'factsUpdated',
-  );
-  @override
-  late final GeneratedColumn<int> factsUpdated = GeneratedColumn<int>(
-    'facts_updated',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _conflictsDetectedMeta = const VerificationMeta(
-    'conflictsDetected',
-  );
-  @override
-  late final GeneratedColumn<int> conflictsDetected = GeneratedColumn<int>(
-    'conflicts_detected',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _evictedMeta = const VerificationMeta(
-    'evicted',
-  );
-  @override
-  late final GeneratedColumn<int> evicted = GeneratedColumn<int>(
-    'evicted',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0),
-  );
-  static const VerificationMeta _startedAtMeta = const VerificationMeta(
-    'startedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
-    'started_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _finishedAtMeta = const VerificationMeta(
-    'finishedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> finishedAt = GeneratedColumn<DateTime>(
-    'finished_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    workspaceId,
-    agentId,
-    itemsConsidered,
-    factsCreated,
-    factsUpdated,
-    conflictsDetected,
-    evicted,
-    startedAt,
-    finishedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'memory_consolidation_log';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<MemoryConsolidationLogTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('workspace_id')) {
-      context.handle(
-        _workspaceIdMeta,
-        workspaceId.isAcceptableOrUnknown(
-          data['workspace_id']!,
-          _workspaceIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_workspaceIdMeta);
-    }
-    if (data.containsKey('agent_id')) {
-      context.handle(
-        _agentIdMeta,
-        agentId.isAcceptableOrUnknown(data['agent_id']!, _agentIdMeta),
-      );
-    }
-    if (data.containsKey('items_considered')) {
-      context.handle(
-        _itemsConsideredMeta,
-        itemsConsidered.isAcceptableOrUnknown(
-          data['items_considered']!,
-          _itemsConsideredMeta,
-        ),
-      );
-    }
-    if (data.containsKey('facts_created')) {
-      context.handle(
-        _factsCreatedMeta,
-        factsCreated.isAcceptableOrUnknown(
-          data['facts_created']!,
-          _factsCreatedMeta,
-        ),
-      );
-    }
-    if (data.containsKey('facts_updated')) {
-      context.handle(
-        _factsUpdatedMeta,
-        factsUpdated.isAcceptableOrUnknown(
-          data['facts_updated']!,
-          _factsUpdatedMeta,
-        ),
-      );
-    }
-    if (data.containsKey('conflicts_detected')) {
-      context.handle(
-        _conflictsDetectedMeta,
-        conflictsDetected.isAcceptableOrUnknown(
-          data['conflicts_detected']!,
-          _conflictsDetectedMeta,
-        ),
-      );
-    }
-    if (data.containsKey('evicted')) {
-      context.handle(
-        _evictedMeta,
-        evicted.isAcceptableOrUnknown(data['evicted']!, _evictedMeta),
-      );
-    }
-    if (data.containsKey('started_at')) {
-      context.handle(
-        _startedAtMeta,
-        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
-      );
-    }
-    if (data.containsKey('finished_at')) {
-      context.handle(
-        _finishedAtMeta,
-        finishedAt.isAcceptableOrUnknown(data['finished_at']!, _finishedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  MemoryConsolidationLogTableData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return MemoryConsolidationLogTableData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      workspaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workspace_id'],
-      )!,
-      agentId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}agent_id'],
-      ),
-      itemsConsidered: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}items_considered'],
-      )!,
-      factsCreated: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}facts_created'],
-      )!,
-      factsUpdated: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}facts_updated'],
-      )!,
-      conflictsDetected: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}conflicts_detected'],
-      )!,
-      evicted: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}evicted'],
-      )!,
-      startedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}started_at'],
-      )!,
-      finishedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}finished_at'],
-      )!,
-    );
-  }
-
-  @override
-  $MemoryConsolidationLogTableTable createAlias(String alias) {
-    return $MemoryConsolidationLogTableTable(attachedDatabase, alias);
-  }
-}
-
-class MemoryConsolidationLogTableData extends DataClass
-    implements Insertable<MemoryConsolidationLogTableData> {
-  /// Unique pass identifier.
-  final String id;
-
-  /// Owning workspace.
-  final String workspaceId;
-
-  /// Agent whose working memory was consolidated, when scoped to one.
-  /// `ON DELETE SET NULL`: the pass stays in the audit after its agent goes.
-  final String? agentId;
-
-  /// Working items examined.
-  final int itemsConsidered;
-
-  /// Durable facts created.
-  final int factsCreated;
-
-  /// Durable facts re-asserted (Bayesian update / dedup).
-  final int factsUpdated;
-
-  /// Conflicts detected during the pass.
-  final int conflictsDetected;
-
-  /// Hot items evicted by TTL/limit without consolidation.
-  final int evicted;
-
-  /// When the pass started.
-  final DateTime startedAt;
-
-  /// When the pass finished.
-  final DateTime finishedAt;
-  const MemoryConsolidationLogTableData({
-    required this.id,
-    required this.workspaceId,
-    this.agentId,
-    required this.itemsConsidered,
-    required this.factsCreated,
-    required this.factsUpdated,
-    required this.conflictsDetected,
-    required this.evicted,
-    required this.startedAt,
-    required this.finishedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['workspace_id'] = Variable<String>(workspaceId);
-    if (!nullToAbsent || agentId != null) {
-      map['agent_id'] = Variable<String>(agentId);
-    }
-    map['items_considered'] = Variable<int>(itemsConsidered);
-    map['facts_created'] = Variable<int>(factsCreated);
-    map['facts_updated'] = Variable<int>(factsUpdated);
-    map['conflicts_detected'] = Variable<int>(conflictsDetected);
-    map['evicted'] = Variable<int>(evicted);
-    map['started_at'] = Variable<DateTime>(startedAt);
-    map['finished_at'] = Variable<DateTime>(finishedAt);
-    return map;
-  }
-
-  MemoryConsolidationLogTableCompanion toCompanion(bool nullToAbsent) {
-    return MemoryConsolidationLogTableCompanion(
-      id: Value(id),
-      workspaceId: Value(workspaceId),
-      agentId: agentId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(agentId),
-      itemsConsidered: Value(itemsConsidered),
-      factsCreated: Value(factsCreated),
-      factsUpdated: Value(factsUpdated),
-      conflictsDetected: Value(conflictsDetected),
-      evicted: Value(evicted),
-      startedAt: Value(startedAt),
-      finishedAt: Value(finishedAt),
-    );
-  }
-
-  factory MemoryConsolidationLogTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return MemoryConsolidationLogTableData(
-      id: serializer.fromJson<String>(json['id']),
-      workspaceId: serializer.fromJson<String>(json['workspaceId']),
-      agentId: serializer.fromJson<String?>(json['agentId']),
-      itemsConsidered: serializer.fromJson<int>(json['itemsConsidered']),
-      factsCreated: serializer.fromJson<int>(json['factsCreated']),
-      factsUpdated: serializer.fromJson<int>(json['factsUpdated']),
-      conflictsDetected: serializer.fromJson<int>(json['conflictsDetected']),
-      evicted: serializer.fromJson<int>(json['evicted']),
-      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
-      finishedAt: serializer.fromJson<DateTime>(json['finishedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'workspaceId': serializer.toJson<String>(workspaceId),
-      'agentId': serializer.toJson<String?>(agentId),
-      'itemsConsidered': serializer.toJson<int>(itemsConsidered),
-      'factsCreated': serializer.toJson<int>(factsCreated),
-      'factsUpdated': serializer.toJson<int>(factsUpdated),
-      'conflictsDetected': serializer.toJson<int>(conflictsDetected),
-      'evicted': serializer.toJson<int>(evicted),
-      'startedAt': serializer.toJson<DateTime>(startedAt),
-      'finishedAt': serializer.toJson<DateTime>(finishedAt),
-    };
-  }
-
-  MemoryConsolidationLogTableData copyWith({
-    String? id,
-    String? workspaceId,
-    Value<String?> agentId = const Value.absent(),
-    int? itemsConsidered,
-    int? factsCreated,
-    int? factsUpdated,
-    int? conflictsDetected,
-    int? evicted,
-    DateTime? startedAt,
-    DateTime? finishedAt,
-  }) => MemoryConsolidationLogTableData(
-    id: id ?? this.id,
-    workspaceId: workspaceId ?? this.workspaceId,
-    agentId: agentId.present ? agentId.value : this.agentId,
-    itemsConsidered: itemsConsidered ?? this.itemsConsidered,
-    factsCreated: factsCreated ?? this.factsCreated,
-    factsUpdated: factsUpdated ?? this.factsUpdated,
-    conflictsDetected: conflictsDetected ?? this.conflictsDetected,
-    evicted: evicted ?? this.evicted,
-    startedAt: startedAt ?? this.startedAt,
-    finishedAt: finishedAt ?? this.finishedAt,
-  );
-  MemoryConsolidationLogTableData copyWithCompanion(
-    MemoryConsolidationLogTableCompanion data,
-  ) {
-    return MemoryConsolidationLogTableData(
-      id: data.id.present ? data.id.value : this.id,
-      workspaceId: data.workspaceId.present
-          ? data.workspaceId.value
-          : this.workspaceId,
-      agentId: data.agentId.present ? data.agentId.value : this.agentId,
-      itemsConsidered: data.itemsConsidered.present
-          ? data.itemsConsidered.value
-          : this.itemsConsidered,
-      factsCreated: data.factsCreated.present
-          ? data.factsCreated.value
-          : this.factsCreated,
-      factsUpdated: data.factsUpdated.present
-          ? data.factsUpdated.value
-          : this.factsUpdated,
-      conflictsDetected: data.conflictsDetected.present
-          ? data.conflictsDetected.value
-          : this.conflictsDetected,
-      evicted: data.evicted.present ? data.evicted.value : this.evicted,
-      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
-      finishedAt: data.finishedAt.present
-          ? data.finishedAt.value
-          : this.finishedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('MemoryConsolidationLogTableData(')
-          ..write('id: $id, ')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('agentId: $agentId, ')
-          ..write('itemsConsidered: $itemsConsidered, ')
-          ..write('factsCreated: $factsCreated, ')
-          ..write('factsUpdated: $factsUpdated, ')
-          ..write('conflictsDetected: $conflictsDetected, ')
-          ..write('evicted: $evicted, ')
-          ..write('startedAt: $startedAt, ')
-          ..write('finishedAt: $finishedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    workspaceId,
-    agentId,
-    itemsConsidered,
-    factsCreated,
-    factsUpdated,
-    conflictsDetected,
-    evicted,
-    startedAt,
-    finishedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is MemoryConsolidationLogTableData &&
-          other.id == this.id &&
-          other.workspaceId == this.workspaceId &&
-          other.agentId == this.agentId &&
-          other.itemsConsidered == this.itemsConsidered &&
-          other.factsCreated == this.factsCreated &&
-          other.factsUpdated == this.factsUpdated &&
-          other.conflictsDetected == this.conflictsDetected &&
-          other.evicted == this.evicted &&
-          other.startedAt == this.startedAt &&
-          other.finishedAt == this.finishedAt);
-}
-
-class MemoryConsolidationLogTableCompanion
-    extends UpdateCompanion<MemoryConsolidationLogTableData> {
-  final Value<String> id;
-  final Value<String> workspaceId;
-  final Value<String?> agentId;
-  final Value<int> itemsConsidered;
-  final Value<int> factsCreated;
-  final Value<int> factsUpdated;
-  final Value<int> conflictsDetected;
-  final Value<int> evicted;
-  final Value<DateTime> startedAt;
-  final Value<DateTime> finishedAt;
-  final Value<int> rowid;
-  const MemoryConsolidationLogTableCompanion({
-    this.id = const Value.absent(),
-    this.workspaceId = const Value.absent(),
-    this.agentId = const Value.absent(),
-    this.itemsConsidered = const Value.absent(),
-    this.factsCreated = const Value.absent(),
-    this.factsUpdated = const Value.absent(),
-    this.conflictsDetected = const Value.absent(),
-    this.evicted = const Value.absent(),
-    this.startedAt = const Value.absent(),
-    this.finishedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  MemoryConsolidationLogTableCompanion.insert({
-    required String id,
-    required String workspaceId,
-    this.agentId = const Value.absent(),
-    this.itemsConsidered = const Value.absent(),
-    this.factsCreated = const Value.absent(),
-    this.factsUpdated = const Value.absent(),
-    this.conflictsDetected = const Value.absent(),
-    this.evicted = const Value.absent(),
-    this.startedAt = const Value.absent(),
-    this.finishedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       workspaceId = Value(workspaceId);
-  static Insertable<MemoryConsolidationLogTableData> custom({
-    Expression<String>? id,
-    Expression<String>? workspaceId,
-    Expression<String>? agentId,
-    Expression<int>? itemsConsidered,
-    Expression<int>? factsCreated,
-    Expression<int>? factsUpdated,
-    Expression<int>? conflictsDetected,
-    Expression<int>? evicted,
-    Expression<DateTime>? startedAt,
-    Expression<DateTime>? finishedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (workspaceId != null) 'workspace_id': workspaceId,
-      if (agentId != null) 'agent_id': agentId,
-      if (itemsConsidered != null) 'items_considered': itemsConsidered,
-      if (factsCreated != null) 'facts_created': factsCreated,
-      if (factsUpdated != null) 'facts_updated': factsUpdated,
-      if (conflictsDetected != null) 'conflicts_detected': conflictsDetected,
-      if (evicted != null) 'evicted': evicted,
-      if (startedAt != null) 'started_at': startedAt,
-      if (finishedAt != null) 'finished_at': finishedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  MemoryConsolidationLogTableCompanion copyWith({
-    Value<String>? id,
-    Value<String>? workspaceId,
-    Value<String?>? agentId,
-    Value<int>? itemsConsidered,
-    Value<int>? factsCreated,
-    Value<int>? factsUpdated,
-    Value<int>? conflictsDetected,
-    Value<int>? evicted,
-    Value<DateTime>? startedAt,
-    Value<DateTime>? finishedAt,
-    Value<int>? rowid,
-  }) {
-    return MemoryConsolidationLogTableCompanion(
-      id: id ?? this.id,
-      workspaceId: workspaceId ?? this.workspaceId,
-      agentId: agentId ?? this.agentId,
-      itemsConsidered: itemsConsidered ?? this.itemsConsidered,
-      factsCreated: factsCreated ?? this.factsCreated,
-      factsUpdated: factsUpdated ?? this.factsUpdated,
-      conflictsDetected: conflictsDetected ?? this.conflictsDetected,
-      evicted: evicted ?? this.evicted,
-      startedAt: startedAt ?? this.startedAt,
-      finishedAt: finishedAt ?? this.finishedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (workspaceId.present) {
-      map['workspace_id'] = Variable<String>(workspaceId.value);
-    }
-    if (agentId.present) {
-      map['agent_id'] = Variable<String>(agentId.value);
-    }
-    if (itemsConsidered.present) {
-      map['items_considered'] = Variable<int>(itemsConsidered.value);
-    }
-    if (factsCreated.present) {
-      map['facts_created'] = Variable<int>(factsCreated.value);
-    }
-    if (factsUpdated.present) {
-      map['facts_updated'] = Variable<int>(factsUpdated.value);
-    }
-    if (conflictsDetected.present) {
-      map['conflicts_detected'] = Variable<int>(conflictsDetected.value);
-    }
-    if (evicted.present) {
-      map['evicted'] = Variable<int>(evicted.value);
-    }
-    if (startedAt.present) {
-      map['started_at'] = Variable<DateTime>(startedAt.value);
-    }
-    if (finishedAt.present) {
-      map['finished_at'] = Variable<DateTime>(finishedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('MemoryConsolidationLogTableCompanion(')
-          ..write('id: $id, ')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('agentId: $agentId, ')
-          ..write('itemsConsidered: $itemsConsidered, ')
-          ..write('factsCreated: $factsCreated, ')
-          ..write('factsUpdated: $factsUpdated, ')
-          ..write('conflictsDetected: $conflictsDetected, ')
-          ..write('evicted: $evicted, ')
-          ..write('startedAt: $startedAt, ')
-          ..write('finishedAt: $finishedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $MemoryBeliefsTableTable extends MemoryBeliefsTable
-    with TableInfo<$MemoryBeliefsTableTable, MemoryBeliefsTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $MemoryBeliefsTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
-    'workspaceId',
-  );
-  @override
-  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
-    'workspace_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
-  @override
-  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
-    'topic',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _contentMeta = const VerificationMeta(
-    'content',
-  );
-  @override
-  late final GeneratedColumn<String> content = GeneratedColumn<String>(
-    'content',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _confidenceMeta = const VerificationMeta(
-    'confidence',
-  );
-  @override
-  late final GeneratedColumn<double> confidence = GeneratedColumn<double>(
-    'confidence',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0.5),
-  );
-  static const VerificationMeta _harmonyScoreMeta = const VerificationMeta(
-    'harmonyScore',
-  );
-  @override
-  late final GeneratedColumn<double> harmonyScore = GeneratedColumn<double>(
-    'harmony_score',
-    aliasedName,
-    false,
-    type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(0.0),
-  );
-  static const VerificationMeta _provenanceFactIdsMeta = const VerificationMeta(
-    'provenanceFactIds',
-  );
-  @override
-  late final GeneratedColumn<String> provenanceFactIds =
-      GeneratedColumn<String>(
-        'provenance_fact_ids',
-        aliasedName,
-        false,
-        check: () => isJsonArray(provenanceFactIds),
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('[]'),
-      );
-  static const VerificationMeta _provenanceAgentIdsMeta =
-      const VerificationMeta('provenanceAgentIds');
-  @override
-  late final GeneratedColumn<String> provenanceAgentIds =
-      GeneratedColumn<String>(
-        'provenance_agent_ids',
-        aliasedName,
-        false,
-        check: () => isJsonArray(provenanceAgentIds),
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-        defaultValue: const Constant('[]'),
-      );
-  static const VerificationMeta _clusterIdMeta = const VerificationMeta(
-    'clusterId',
-  );
-  @override
-  late final GeneratedColumn<String> clusterId = GeneratedColumn<String>(
-    'cluster_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _actionMeta = const VerificationMeta('action');
-  @override
-  late final GeneratedColumn<String> action = GeneratedColumn<String>(
-    'action',
-    aliasedName,
-    false,
-    check: () => action.isIn(SpacesStoredValues.beliefAction),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('create'),
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    workspaceId,
-    topic,
-    content,
-    confidence,
-    harmonyScore,
-    provenanceFactIds,
-    provenanceAgentIds,
-    clusterId,
-    action,
-    createdAt,
-    updatedAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'memory_beliefs';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<MemoryBeliefsTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('workspace_id')) {
-      context.handle(
-        _workspaceIdMeta,
-        workspaceId.isAcceptableOrUnknown(
-          data['workspace_id']!,
-          _workspaceIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_workspaceIdMeta);
-    }
-    if (data.containsKey('topic')) {
-      context.handle(
-        _topicMeta,
-        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_topicMeta);
-    }
-    if (data.containsKey('content')) {
-      context.handle(
-        _contentMeta,
-        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_contentMeta);
-    }
-    if (data.containsKey('confidence')) {
-      context.handle(
-        _confidenceMeta,
-        confidence.isAcceptableOrUnknown(data['confidence']!, _confidenceMeta),
-      );
-    }
-    if (data.containsKey('harmony_score')) {
-      context.handle(
-        _harmonyScoreMeta,
-        harmonyScore.isAcceptableOrUnknown(
-          data['harmony_score']!,
-          _harmonyScoreMeta,
-        ),
-      );
-    }
-    if (data.containsKey('provenance_fact_ids')) {
-      context.handle(
-        _provenanceFactIdsMeta,
-        provenanceFactIds.isAcceptableOrUnknown(
-          data['provenance_fact_ids']!,
-          _provenanceFactIdsMeta,
-        ),
-      );
-    }
-    if (data.containsKey('provenance_agent_ids')) {
-      context.handle(
-        _provenanceAgentIdsMeta,
-        provenanceAgentIds.isAcceptableOrUnknown(
-          data['provenance_agent_ids']!,
-          _provenanceAgentIdsMeta,
-        ),
-      );
-    }
-    if (data.containsKey('cluster_id')) {
-      context.handle(
-        _clusterIdMeta,
-        clusterId.isAcceptableOrUnknown(data['cluster_id']!, _clusterIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_clusterIdMeta);
-    }
-    if (data.containsKey('action')) {
-      context.handle(
-        _actionMeta,
-        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
-      );
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  MemoryBeliefsTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return MemoryBeliefsTableData(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      workspaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workspace_id'],
-      )!,
-      topic: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}topic'],
-      )!,
-      content: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}content'],
-      )!,
-      confidence: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}confidence'],
-      )!,
-      harmonyScore: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}harmony_score'],
-      )!,
-      provenanceFactIds: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}provenance_fact_ids'],
-      )!,
-      provenanceAgentIds: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}provenance_agent_ids'],
-      )!,
-      clusterId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cluster_id'],
-      )!,
-      action: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}action'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}updated_at'],
-      )!,
-    );
-  }
-
-  @override
-  $MemoryBeliefsTableTable createAlias(String alias) {
-    return $MemoryBeliefsTableTable(attachedDatabase, alias);
-  }
-}
-
-class MemoryBeliefsTableData extends DataClass
-    implements Insertable<MemoryBeliefsTableData> {
-  /// Unique belief identifier.
-  final String id;
-
-  /// Owning workspace.
-  final String workspaceId;
-
-  /// Topic the belief is about.
-  final String topic;
-
-  /// The harmonized statement.
-  final String content;
-
-  /// Corroborated confidence in `[0,1]`.
-  final double confidence;
-
-  /// Resonance with the cluster centroid in `[0,1]`.
-  final double harmonyScore;
-
-  /// JSON array of source fact ids.
-  final String provenanceFactIds;
-
-  /// JSON array of contributing agent ids.
-  final String provenanceAgentIds;
-
-  /// The cluster this belief came from. No foreign key: clusters exist only
-  /// for the length of a harmonization pass.
-  final String clusterId;
-
-  /// What harmonization did: `create`, `update`, or `dampen`
-  /// (`MemoryBelief.actions`).
-  final String action;
-
-  /// When created.
-  final DateTime createdAt;
-
-  /// When last updated.
-  final DateTime updatedAt;
-  const MemoryBeliefsTableData({
-    required this.id,
-    required this.workspaceId,
-    required this.topic,
-    required this.content,
-    required this.confidence,
-    required this.harmonyScore,
-    required this.provenanceFactIds,
-    required this.provenanceAgentIds,
-    required this.clusterId,
-    required this.action,
-    required this.createdAt,
-    required this.updatedAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['workspace_id'] = Variable<String>(workspaceId);
-    map['topic'] = Variable<String>(topic);
-    map['content'] = Variable<String>(content);
-    map['confidence'] = Variable<double>(confidence);
-    map['harmony_score'] = Variable<double>(harmonyScore);
-    map['provenance_fact_ids'] = Variable<String>(provenanceFactIds);
-    map['provenance_agent_ids'] = Variable<String>(provenanceAgentIds);
-    map['cluster_id'] = Variable<String>(clusterId);
-    map['action'] = Variable<String>(action);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    map['updated_at'] = Variable<DateTime>(updatedAt);
-    return map;
-  }
-
-  MemoryBeliefsTableCompanion toCompanion(bool nullToAbsent) {
-    return MemoryBeliefsTableCompanion(
-      id: Value(id),
-      workspaceId: Value(workspaceId),
-      topic: Value(topic),
-      content: Value(content),
-      confidence: Value(confidence),
-      harmonyScore: Value(harmonyScore),
-      provenanceFactIds: Value(provenanceFactIds),
-      provenanceAgentIds: Value(provenanceAgentIds),
-      clusterId: Value(clusterId),
-      action: Value(action),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-    );
-  }
-
-  factory MemoryBeliefsTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return MemoryBeliefsTableData(
-      id: serializer.fromJson<String>(json['id']),
-      workspaceId: serializer.fromJson<String>(json['workspaceId']),
-      topic: serializer.fromJson<String>(json['topic']),
-      content: serializer.fromJson<String>(json['content']),
-      confidence: serializer.fromJson<double>(json['confidence']),
-      harmonyScore: serializer.fromJson<double>(json['harmonyScore']),
-      provenanceFactIds: serializer.fromJson<String>(json['provenanceFactIds']),
-      provenanceAgentIds: serializer.fromJson<String>(
-        json['provenanceAgentIds'],
-      ),
-      clusterId: serializer.fromJson<String>(json['clusterId']),
-      action: serializer.fromJson<String>(json['action']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'workspaceId': serializer.toJson<String>(workspaceId),
-      'topic': serializer.toJson<String>(topic),
-      'content': serializer.toJson<String>(content),
-      'confidence': serializer.toJson<double>(confidence),
-      'harmonyScore': serializer.toJson<double>(harmonyScore),
-      'provenanceFactIds': serializer.toJson<String>(provenanceFactIds),
-      'provenanceAgentIds': serializer.toJson<String>(provenanceAgentIds),
-      'clusterId': serializer.toJson<String>(clusterId),
-      'action': serializer.toJson<String>(action),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-      'updatedAt': serializer.toJson<DateTime>(updatedAt),
-    };
-  }
-
-  MemoryBeliefsTableData copyWith({
-    String? id,
-    String? workspaceId,
-    String? topic,
-    String? content,
-    double? confidence,
-    double? harmonyScore,
-    String? provenanceFactIds,
-    String? provenanceAgentIds,
-    String? clusterId,
-    String? action,
-    DateTime? createdAt,
-    DateTime? updatedAt,
-  }) => MemoryBeliefsTableData(
-    id: id ?? this.id,
-    workspaceId: workspaceId ?? this.workspaceId,
-    topic: topic ?? this.topic,
-    content: content ?? this.content,
-    confidence: confidence ?? this.confidence,
-    harmonyScore: harmonyScore ?? this.harmonyScore,
-    provenanceFactIds: provenanceFactIds ?? this.provenanceFactIds,
-    provenanceAgentIds: provenanceAgentIds ?? this.provenanceAgentIds,
-    clusterId: clusterId ?? this.clusterId,
-    action: action ?? this.action,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-  );
-  MemoryBeliefsTableData copyWithCompanion(MemoryBeliefsTableCompanion data) {
-    return MemoryBeliefsTableData(
-      id: data.id.present ? data.id.value : this.id,
-      workspaceId: data.workspaceId.present
-          ? data.workspaceId.value
-          : this.workspaceId,
-      topic: data.topic.present ? data.topic.value : this.topic,
-      content: data.content.present ? data.content.value : this.content,
-      confidence: data.confidence.present
-          ? data.confidence.value
-          : this.confidence,
-      harmonyScore: data.harmonyScore.present
-          ? data.harmonyScore.value
-          : this.harmonyScore,
-      provenanceFactIds: data.provenanceFactIds.present
-          ? data.provenanceFactIds.value
-          : this.provenanceFactIds,
-      provenanceAgentIds: data.provenanceAgentIds.present
-          ? data.provenanceAgentIds.value
-          : this.provenanceAgentIds,
-      clusterId: data.clusterId.present ? data.clusterId.value : this.clusterId,
-      action: data.action.present ? data.action.value : this.action,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('MemoryBeliefsTableData(')
-          ..write('id: $id, ')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('topic: $topic, ')
-          ..write('content: $content, ')
-          ..write('confidence: $confidence, ')
-          ..write('harmonyScore: $harmonyScore, ')
-          ..write('provenanceFactIds: $provenanceFactIds, ')
-          ..write('provenanceAgentIds: $provenanceAgentIds, ')
-          ..write('clusterId: $clusterId, ')
-          ..write('action: $action, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    workspaceId,
-    topic,
-    content,
-    confidence,
-    harmonyScore,
-    provenanceFactIds,
-    provenanceAgentIds,
-    clusterId,
-    action,
-    createdAt,
-    updatedAt,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is MemoryBeliefsTableData &&
-          other.id == this.id &&
-          other.workspaceId == this.workspaceId &&
-          other.topic == this.topic &&
-          other.content == this.content &&
-          other.confidence == this.confidence &&
-          other.harmonyScore == this.harmonyScore &&
-          other.provenanceFactIds == this.provenanceFactIds &&
-          other.provenanceAgentIds == this.provenanceAgentIds &&
-          other.clusterId == this.clusterId &&
-          other.action == this.action &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
-}
-
-class MemoryBeliefsTableCompanion
-    extends UpdateCompanion<MemoryBeliefsTableData> {
-  final Value<String> id;
-  final Value<String> workspaceId;
-  final Value<String> topic;
-  final Value<String> content;
-  final Value<double> confidence;
-  final Value<double> harmonyScore;
-  final Value<String> provenanceFactIds;
-  final Value<String> provenanceAgentIds;
-  final Value<String> clusterId;
-  final Value<String> action;
-  final Value<DateTime> createdAt;
-  final Value<DateTime> updatedAt;
-  final Value<int> rowid;
-  const MemoryBeliefsTableCompanion({
-    this.id = const Value.absent(),
-    this.workspaceId = const Value.absent(),
-    this.topic = const Value.absent(),
-    this.content = const Value.absent(),
-    this.confidence = const Value.absent(),
-    this.harmonyScore = const Value.absent(),
-    this.provenanceFactIds = const Value.absent(),
-    this.provenanceAgentIds = const Value.absent(),
-    this.clusterId = const Value.absent(),
-    this.action = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  MemoryBeliefsTableCompanion.insert({
-    required String id,
-    required String workspaceId,
-    required String topic,
-    required String content,
-    this.confidence = const Value.absent(),
-    this.harmonyScore = const Value.absent(),
-    this.provenanceFactIds = const Value.absent(),
-    this.provenanceAgentIds = const Value.absent(),
-    required String clusterId,
-    this.action = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       workspaceId = Value(workspaceId),
-       topic = Value(topic),
-       content = Value(content),
-       clusterId = Value(clusterId);
-  static Insertable<MemoryBeliefsTableData> custom({
-    Expression<String>? id,
-    Expression<String>? workspaceId,
-    Expression<String>? topic,
-    Expression<String>? content,
-    Expression<double>? confidence,
-    Expression<double>? harmonyScore,
-    Expression<String>? provenanceFactIds,
-    Expression<String>? provenanceAgentIds,
-    Expression<String>? clusterId,
-    Expression<String>? action,
-    Expression<DateTime>? createdAt,
-    Expression<DateTime>? updatedAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (workspaceId != null) 'workspace_id': workspaceId,
-      if (topic != null) 'topic': topic,
-      if (content != null) 'content': content,
-      if (confidence != null) 'confidence': confidence,
-      if (harmonyScore != null) 'harmony_score': harmonyScore,
-      if (provenanceFactIds != null) 'provenance_fact_ids': provenanceFactIds,
-      if (provenanceAgentIds != null)
-        'provenance_agent_ids': provenanceAgentIds,
-      if (clusterId != null) 'cluster_id': clusterId,
-      if (action != null) 'action': action,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  MemoryBeliefsTableCompanion copyWith({
-    Value<String>? id,
-    Value<String>? workspaceId,
-    Value<String>? topic,
-    Value<String>? content,
-    Value<double>? confidence,
-    Value<double>? harmonyScore,
-    Value<String>? provenanceFactIds,
-    Value<String>? provenanceAgentIds,
-    Value<String>? clusterId,
-    Value<String>? action,
-    Value<DateTime>? createdAt,
-    Value<DateTime>? updatedAt,
-    Value<int>? rowid,
-  }) {
-    return MemoryBeliefsTableCompanion(
-      id: id ?? this.id,
-      workspaceId: workspaceId ?? this.workspaceId,
-      topic: topic ?? this.topic,
-      content: content ?? this.content,
-      confidence: confidence ?? this.confidence,
-      harmonyScore: harmonyScore ?? this.harmonyScore,
-      provenanceFactIds: provenanceFactIds ?? this.provenanceFactIds,
-      provenanceAgentIds: provenanceAgentIds ?? this.provenanceAgentIds,
-      clusterId: clusterId ?? this.clusterId,
-      action: action ?? this.action,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (workspaceId.present) {
-      map['workspace_id'] = Variable<String>(workspaceId.value);
-    }
-    if (topic.present) {
-      map['topic'] = Variable<String>(topic.value);
-    }
-    if (content.present) {
-      map['content'] = Variable<String>(content.value);
-    }
-    if (confidence.present) {
-      map['confidence'] = Variable<double>(confidence.value);
-    }
-    if (harmonyScore.present) {
-      map['harmony_score'] = Variable<double>(harmonyScore.value);
-    }
-    if (provenanceFactIds.present) {
-      map['provenance_fact_ids'] = Variable<String>(provenanceFactIds.value);
-    }
-    if (provenanceAgentIds.present) {
-      map['provenance_agent_ids'] = Variable<String>(provenanceAgentIds.value);
-    }
-    if (clusterId.present) {
-      map['cluster_id'] = Variable<String>(clusterId.value);
-    }
-    if (action.present) {
-      map['action'] = Variable<String>(action.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<DateTime>(updatedAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('MemoryBeliefsTableCompanion(')
-          ..write('id: $id, ')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('topic: $topic, ')
-          ..write('content: $content, ')
-          ..write('confidence: $confidence, ')
-          ..write('harmonyScore: $harmonyScore, ')
-          ..write('provenanceFactIds: $provenanceFactIds, ')
-          ..write('provenanceAgentIds: $provenanceAgentIds, ')
-          ..write('clusterId: $clusterId, ')
-          ..write('action: $action, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $PipelineRunSnapshotsTableTable extends PipelineRunSnapshotsTable
     with
         TableInfo<
@@ -32047,6 +29460,595 @@ class TicketLinksTableCompanion extends UpdateCompanion<TicketLinksTableData> {
   }
 }
 
+class $SpaceFoldersTableTable extends SpaceFoldersTable
+    with TableInfo<$SpaceFoldersTableTable, SpaceFoldersTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpaceFoldersTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
+    'workspaceId',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+    'workspace_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconKindMeta = const VerificationMeta(
+    'iconKind',
+  );
+  @override
+  late final GeneratedColumn<String> iconKind = GeneratedColumn<String>(
+    'icon_kind',
+    aliasedName,
+    true,
+    check: () => iconKind.isIn(SpacesStoredValues.spaceFolderIconKind),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconValueMeta = const VerificationMeta(
+    'iconValue',
+  );
+  @override
+  late final GeneratedColumn<String> iconValue = GeneratedColumn<String>(
+    'icon_value',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    check: () =>
+        color.isIn(SpacesStoredValues.spaceFolderColor) |
+        CustomExpression<bool>(
+          "color GLOB '${SpacesStoredValues.spaceFolderCustomColorGlob}'",
+        ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('neutral'),
+  );
+  static const VerificationMeta _createdByUserIdMeta = const VerificationMeta(
+    'createdByUserId',
+  );
+  @override
+  late final GeneratedColumn<String> createdByUserId = GeneratedColumn<String>(
+    'created_by_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workspaceId,
+    name,
+    iconKind,
+    iconValue,
+    color,
+    createdByUserId,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'space_folders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpaceFoldersTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+        _workspaceIdMeta,
+        workspaceId.isAcceptableOrUnknown(
+          data['workspace_id']!,
+          _workspaceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('icon_kind')) {
+      context.handle(
+        _iconKindMeta,
+        iconKind.isAcceptableOrUnknown(data['icon_kind']!, _iconKindMeta),
+      );
+    }
+    if (data.containsKey('icon_value')) {
+      context.handle(
+        _iconValueMeta,
+        iconValue.isAcceptableOrUnknown(data['icon_value']!, _iconValueMeta),
+      );
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('created_by_user_id')) {
+      context.handle(
+        _createdByUserIdMeta,
+        createdByUserId.isAcceptableOrUnknown(
+          data['created_by_user_id']!,
+          _createdByUserIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByUserIdMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SpaceFoldersTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpaceFoldersTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      workspaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      iconKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_kind'],
+      ),
+      iconValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_value'],
+      ),
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      createdByUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_user_id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SpaceFoldersTableTable createAlias(String alias) {
+    return $SpaceFoldersTableTable(attachedDatabase, alias);
+  }
+}
+
+class SpaceFoldersTableData extends DataClass
+    implements Insertable<SpaceFoldersTableData> {
+  /// Unique folder id (UUID v4).
+  final String id;
+
+  /// Workspace scope.
+  final String workspaceId;
+
+  /// Display name.
+  final String name;
+
+  /// What [iconValue] names (a `SpaceFolderIconKind`), or null for the plain
+  /// folder icon.
+  final String? iconKind;
+
+  /// A glyph key, an emoji or a monogram; null exactly when [iconKind] is.
+  final String? iconValue;
+
+  /// Hue of the folder: a `SpaceFolderColor`, a preset's name or `#rrggbb`.
+  final String color;
+
+  /// The person who created the folder. A user of the global database, so it
+  /// carries no key.
+  final String createdByUserId;
+
+  /// Creation timestamp.
+  final DateTime createdAt;
+
+  /// Last change to the name or appearance.
+  final DateTime updatedAt;
+  const SpaceFoldersTableData({
+    required this.id,
+    required this.workspaceId,
+    required this.name,
+    this.iconKind,
+    this.iconValue,
+    required this.color,
+    required this.createdByUserId,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || iconKind != null) {
+      map['icon_kind'] = Variable<String>(iconKind);
+    }
+    if (!nullToAbsent || iconValue != null) {
+      map['icon_value'] = Variable<String>(iconValue);
+    }
+    map['color'] = Variable<String>(color);
+    map['created_by_user_id'] = Variable<String>(createdByUserId);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  SpaceFoldersTableCompanion toCompanion(bool nullToAbsent) {
+    return SpaceFoldersTableCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      name: Value(name),
+      iconKind: iconKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconKind),
+      iconValue: iconValue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconValue),
+      color: Value(color),
+      createdByUserId: Value(createdByUserId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SpaceFoldersTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpaceFoldersTableData(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      name: serializer.fromJson<String>(json['name']),
+      iconKind: serializer.fromJson<String?>(json['iconKind']),
+      iconValue: serializer.fromJson<String?>(json['iconValue']),
+      color: serializer.fromJson<String>(json['color']),
+      createdByUserId: serializer.fromJson<String>(json['createdByUserId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'name': serializer.toJson<String>(name),
+      'iconKind': serializer.toJson<String?>(iconKind),
+      'iconValue': serializer.toJson<String?>(iconValue),
+      'color': serializer.toJson<String>(color),
+      'createdByUserId': serializer.toJson<String>(createdByUserId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  SpaceFoldersTableData copyWith({
+    String? id,
+    String? workspaceId,
+    String? name,
+    Value<String?> iconKind = const Value.absent(),
+    Value<String?> iconValue = const Value.absent(),
+    String? color,
+    String? createdByUserId,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => SpaceFoldersTableData(
+    id: id ?? this.id,
+    workspaceId: workspaceId ?? this.workspaceId,
+    name: name ?? this.name,
+    iconKind: iconKind.present ? iconKind.value : this.iconKind,
+    iconValue: iconValue.present ? iconValue.value : this.iconValue,
+    color: color ?? this.color,
+    createdByUserId: createdByUserId ?? this.createdByUserId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  SpaceFoldersTableData copyWithCompanion(SpaceFoldersTableCompanion data) {
+    return SpaceFoldersTableData(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId: data.workspaceId.present
+          ? data.workspaceId.value
+          : this.workspaceId,
+      name: data.name.present ? data.name.value : this.name,
+      iconKind: data.iconKind.present ? data.iconKind.value : this.iconKind,
+      iconValue: data.iconValue.present ? data.iconValue.value : this.iconValue,
+      color: data.color.present ? data.color.value : this.color,
+      createdByUserId: data.createdByUserId.present
+          ? data.createdByUserId.value
+          : this.createdByUserId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpaceFoldersTableData(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('name: $name, ')
+          ..write('iconKind: $iconKind, ')
+          ..write('iconValue: $iconValue, ')
+          ..write('color: $color, ')
+          ..write('createdByUserId: $createdByUserId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workspaceId,
+    name,
+    iconKind,
+    iconValue,
+    color,
+    createdByUserId,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpaceFoldersTableData &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.name == this.name &&
+          other.iconKind == this.iconKind &&
+          other.iconValue == this.iconValue &&
+          other.color == this.color &&
+          other.createdByUserId == this.createdByUserId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SpaceFoldersTableCompanion
+    extends UpdateCompanion<SpaceFoldersTableData> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> name;
+  final Value<String?> iconKind;
+  final Value<String?> iconValue;
+  final Value<String> color;
+  final Value<String> createdByUserId;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const SpaceFoldersTableCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.iconKind = const Value.absent(),
+    this.iconValue = const Value.absent(),
+    this.color = const Value.absent(),
+    this.createdByUserId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SpaceFoldersTableCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String name,
+    this.iconKind = const Value.absent(),
+    this.iconValue = const Value.absent(),
+    this.color = const Value.absent(),
+    required String createdByUserId,
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workspaceId = Value(workspaceId),
+       name = Value(name),
+       createdByUserId = Value(createdByUserId);
+  static Insertable<SpaceFoldersTableData> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? name,
+    Expression<String>? iconKind,
+    Expression<String>? iconValue,
+    Expression<String>? color,
+    Expression<String>? createdByUserId,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (name != null) 'name': name,
+      if (iconKind != null) 'icon_kind': iconKind,
+      if (iconValue != null) 'icon_value': iconValue,
+      if (color != null) 'color': color,
+      if (createdByUserId != null) 'created_by_user_id': createdByUserId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SpaceFoldersTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? workspaceId,
+    Value<String>? name,
+    Value<String?>? iconKind,
+    Value<String?>? iconValue,
+    Value<String>? color,
+    Value<String>? createdByUserId,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return SpaceFoldersTableCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      name: name ?? this.name,
+      iconKind: iconKind ?? this.iconKind,
+      iconValue: iconValue ?? this.iconValue,
+      color: color ?? this.color,
+      createdByUserId: createdByUserId ?? this.createdByUserId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (iconKind.present) {
+      map['icon_kind'] = Variable<String>(iconKind.value);
+    }
+    if (iconValue.present) {
+      map['icon_value'] = Variable<String>(iconValue.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (createdByUserId.present) {
+      map['created_by_user_id'] = Variable<String>(createdByUserId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpaceFoldersTableCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('name: $name, ')
+          ..write('iconKind: $iconKind, ')
+          ..write('iconValue: $iconValue, ')
+          ..write('color: $color, ')
+          ..write('createdByUserId: $createdByUserId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $IsolatedReposTableTable extends IsolatedReposTable
     with TableInfo<$IsolatedReposTableTable, IsolatedReposTableData> {
   @override
@@ -32151,28 +30153,6 @@ class $IsolatedReposTableTable extends IsolatedReposTable
       'REFERENCES tickets (id) ON DELETE SET NULL',
     ),
   );
-  static const VerificationMeta _linkedTicketVendorMeta =
-      const VerificationMeta('linkedTicketVendor');
-  @override
-  late final GeneratedColumn<String> linkedTicketVendor =
-      GeneratedColumn<String>(
-        'linked_ticket_vendor',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _linkedTicketExternalIdMeta =
-      const VerificationMeta('linkedTicketExternalId');
-  @override
-  late final GeneratedColumn<String> linkedTicketExternalId =
-      GeneratedColumn<String>(
-        'linked_ticket_external_id',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -32196,8 +30176,6 @@ class $IsolatedReposTableTable extends IsolatedReposTable
     backend,
     sourcePath,
     ticketId,
-    linkedTicketVendor,
-    linkedTicketExternalId,
     createdAt,
   ];
   @override
@@ -32280,24 +30258,6 @@ class $IsolatedReposTableTable extends IsolatedReposTable
         ticketId.isAcceptableOrUnknown(data['ticket_id']!, _ticketIdMeta),
       );
     }
-    if (data.containsKey('linked_ticket_vendor')) {
-      context.handle(
-        _linkedTicketVendorMeta,
-        linkedTicketVendor.isAcceptableOrUnknown(
-          data['linked_ticket_vendor']!,
-          _linkedTicketVendorMeta,
-        ),
-      );
-    }
-    if (data.containsKey('linked_ticket_external_id')) {
-      context.handle(
-        _linkedTicketExternalIdMeta,
-        linkedTicketExternalId.isAcceptableOrUnknown(
-          data['linked_ticket_external_id']!,
-          _linkedTicketExternalIdMeta,
-        ),
-      );
-    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -32349,14 +30309,6 @@ class $IsolatedReposTableTable extends IsolatedReposTable
         DriftSqlType.string,
         data['${effectivePrefix}ticket_id'],
       ),
-      linkedTicketVendor: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}linked_ticket_vendor'],
-      ),
-      linkedTicketExternalId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}linked_ticket_external_id'],
-      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -32403,14 +30355,6 @@ class IsolatedReposTableData extends DataClass
   /// follows the space.
   final String? ticketId;
 
-  /// Vendor the linked ticket is mirrored to (e.g. `linear`), when the worktree
-  /// is linked to an external ticket. Null for an unlinked / CC-only worktree.
-  /// Open set: whatever ticket integration mirrors it.
-  final String? linkedTicketVendor;
-
-  /// Vendor-native key / id for the linked ticket (e.g. `ENG-123`), when known.
-  final String? linkedTicketExternalId;
-
   /// Creation timestamp.
   final DateTime createdAt;
   const IsolatedReposTableData({
@@ -32423,8 +30367,6 @@ class IsolatedReposTableData extends DataClass
     required this.backend,
     required this.sourcePath,
     this.ticketId,
-    this.linkedTicketVendor,
-    this.linkedTicketExternalId,
     required this.createdAt,
   });
   @override
@@ -32440,14 +30382,6 @@ class IsolatedReposTableData extends DataClass
     map['source_path'] = Variable<String>(sourcePath);
     if (!nullToAbsent || ticketId != null) {
       map['ticket_id'] = Variable<String>(ticketId);
-    }
-    if (!nullToAbsent || linkedTicketVendor != null) {
-      map['linked_ticket_vendor'] = Variable<String>(linkedTicketVendor);
-    }
-    if (!nullToAbsent || linkedTicketExternalId != null) {
-      map['linked_ticket_external_id'] = Variable<String>(
-        linkedTicketExternalId,
-      );
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -32466,12 +30400,6 @@ class IsolatedReposTableData extends DataClass
       ticketId: ticketId == null && nullToAbsent
           ? const Value.absent()
           : Value(ticketId),
-      linkedTicketVendor: linkedTicketVendor == null && nullToAbsent
-          ? const Value.absent()
-          : Value(linkedTicketVendor),
-      linkedTicketExternalId: linkedTicketExternalId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(linkedTicketExternalId),
       createdAt: Value(createdAt),
     );
   }
@@ -32491,12 +30419,6 @@ class IsolatedReposTableData extends DataClass
       backend: serializer.fromJson<String>(json['backend']),
       sourcePath: serializer.fromJson<String>(json['sourcePath']),
       ticketId: serializer.fromJson<String?>(json['ticketId']),
-      linkedTicketVendor: serializer.fromJson<String?>(
-        json['linkedTicketVendor'],
-      ),
-      linkedTicketExternalId: serializer.fromJson<String?>(
-        json['linkedTicketExternalId'],
-      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -32513,10 +30435,6 @@ class IsolatedReposTableData extends DataClass
       'backend': serializer.toJson<String>(backend),
       'sourcePath': serializer.toJson<String>(sourcePath),
       'ticketId': serializer.toJson<String?>(ticketId),
-      'linkedTicketVendor': serializer.toJson<String?>(linkedTicketVendor),
-      'linkedTicketExternalId': serializer.toJson<String?>(
-        linkedTicketExternalId,
-      ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -32531,8 +30449,6 @@ class IsolatedReposTableData extends DataClass
     String? backend,
     String? sourcePath,
     Value<String?> ticketId = const Value.absent(),
-    Value<String?> linkedTicketVendor = const Value.absent(),
-    Value<String?> linkedTicketExternalId = const Value.absent(),
     DateTime? createdAt,
   }) => IsolatedReposTableData(
     id: id ?? this.id,
@@ -32544,12 +30460,6 @@ class IsolatedReposTableData extends DataClass
     backend: backend ?? this.backend,
     sourcePath: sourcePath ?? this.sourcePath,
     ticketId: ticketId.present ? ticketId.value : this.ticketId,
-    linkedTicketVendor: linkedTicketVendor.present
-        ? linkedTicketVendor.value
-        : this.linkedTicketVendor,
-    linkedTicketExternalId: linkedTicketExternalId.present
-        ? linkedTicketExternalId.value
-        : this.linkedTicketExternalId,
     createdAt: createdAt ?? this.createdAt,
   );
   IsolatedReposTableData copyWithCompanion(IsolatedReposTableCompanion data) {
@@ -32567,12 +30477,6 @@ class IsolatedReposTableData extends DataClass
           ? data.sourcePath.value
           : this.sourcePath,
       ticketId: data.ticketId.present ? data.ticketId.value : this.ticketId,
-      linkedTicketVendor: data.linkedTicketVendor.present
-          ? data.linkedTicketVendor.value
-          : this.linkedTicketVendor,
-      linkedTicketExternalId: data.linkedTicketExternalId.present
-          ? data.linkedTicketExternalId.value
-          : this.linkedTicketExternalId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -32589,8 +30493,6 @@ class IsolatedReposTableData extends DataClass
           ..write('backend: $backend, ')
           ..write('sourcePath: $sourcePath, ')
           ..write('ticketId: $ticketId, ')
-          ..write('linkedTicketVendor: $linkedTicketVendor, ')
-          ..write('linkedTicketExternalId: $linkedTicketExternalId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -32607,8 +30509,6 @@ class IsolatedReposTableData extends DataClass
     backend,
     sourcePath,
     ticketId,
-    linkedTicketVendor,
-    linkedTicketExternalId,
     createdAt,
   );
   @override
@@ -32624,8 +30524,6 @@ class IsolatedReposTableData extends DataClass
           other.backend == this.backend &&
           other.sourcePath == this.sourcePath &&
           other.ticketId == this.ticketId &&
-          other.linkedTicketVendor == this.linkedTicketVendor &&
-          other.linkedTicketExternalId == this.linkedTicketExternalId &&
           other.createdAt == this.createdAt);
 }
 
@@ -32640,8 +30538,6 @@ class IsolatedReposTableCompanion
   final Value<String> backend;
   final Value<String> sourcePath;
   final Value<String?> ticketId;
-  final Value<String?> linkedTicketVendor;
-  final Value<String?> linkedTicketExternalId;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const IsolatedReposTableCompanion({
@@ -32654,8 +30550,6 @@ class IsolatedReposTableCompanion
     this.backend = const Value.absent(),
     this.sourcePath = const Value.absent(),
     this.ticketId = const Value.absent(),
-    this.linkedTicketVendor = const Value.absent(),
-    this.linkedTicketExternalId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -32669,8 +30563,6 @@ class IsolatedReposTableCompanion
     this.backend = const Value.absent(),
     required String sourcePath,
     this.ticketId = const Value.absent(),
-    this.linkedTicketVendor = const Value.absent(),
-    this.linkedTicketExternalId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -32690,8 +30582,6 @@ class IsolatedReposTableCompanion
     Expression<String>? backend,
     Expression<String>? sourcePath,
     Expression<String>? ticketId,
-    Expression<String>? linkedTicketVendor,
-    Expression<String>? linkedTicketExternalId,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -32705,10 +30595,6 @@ class IsolatedReposTableCompanion
       if (backend != null) 'backend': backend,
       if (sourcePath != null) 'source_path': sourcePath,
       if (ticketId != null) 'ticket_id': ticketId,
-      if (linkedTicketVendor != null)
-        'linked_ticket_vendor': linkedTicketVendor,
-      if (linkedTicketExternalId != null)
-        'linked_ticket_external_id': linkedTicketExternalId,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -32724,8 +30610,6 @@ class IsolatedReposTableCompanion
     Value<String>? backend,
     Value<String>? sourcePath,
     Value<String?>? ticketId,
-    Value<String?>? linkedTicketVendor,
-    Value<String?>? linkedTicketExternalId,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -32739,9 +30623,6 @@ class IsolatedReposTableCompanion
       backend: backend ?? this.backend,
       sourcePath: sourcePath ?? this.sourcePath,
       ticketId: ticketId ?? this.ticketId,
-      linkedTicketVendor: linkedTicketVendor ?? this.linkedTicketVendor,
-      linkedTicketExternalId:
-          linkedTicketExternalId ?? this.linkedTicketExternalId,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -32777,14 +30658,6 @@ class IsolatedReposTableCompanion
     if (ticketId.present) {
       map['ticket_id'] = Variable<String>(ticketId.value);
     }
-    if (linkedTicketVendor.present) {
-      map['linked_ticket_vendor'] = Variable<String>(linkedTicketVendor.value);
-    }
-    if (linkedTicketExternalId.present) {
-      map['linked_ticket_external_id'] = Variable<String>(
-        linkedTicketExternalId.value,
-      );
-    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -32806,8 +30679,6 @@ class IsolatedReposTableCompanion
           ..write('backend: $backend, ')
           ..write('sourcePath: $sourcePath, ')
           ..write('ticketId: $ticketId, ')
-          ..write('linkedTicketVendor: $linkedTicketVendor, ')
-          ..write('linkedTicketExternalId: $linkedTicketExternalId, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -44278,32 +42149,6 @@ class $ApiContractSnapshotsTableTable extends ApiContractSnapshotsTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _beforeJsonMeta = const VerificationMeta(
-    'beforeJson',
-  );
-  @override
-  late final GeneratedColumn<String> beforeJson = GeneratedColumn<String>(
-    'before_json',
-    aliasedName,
-    false,
-    check: () => isJson(beforeJson),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('{}'),
-  );
-  static const VerificationMeta _afterJsonMeta = const VerificationMeta(
-    'afterJson',
-  );
-  @override
-  late final GeneratedColumn<String> afterJson = GeneratedColumn<String>(
-    'after_json',
-    aliasedName,
-    false,
-    check: () => isJson(afterJson),
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('{}'),
-  );
   static const VerificationMeta _changesJsonMeta = const VerificationMeta(
     'changesJson',
   );
@@ -44362,8 +42207,6 @@ class $ApiContractSnapshotsTableTable extends ApiContractSnapshotsTable
     repoId,
     prExternalId,
     specPath,
-    beforeJson,
-    afterJson,
     changesJson,
     derived,
     headSha,
@@ -44423,18 +42266,6 @@ class $ApiContractSnapshotsTableTable extends ApiContractSnapshotsTable
       );
     } else if (isInserting) {
       context.missing(_specPathMeta);
-    }
-    if (data.containsKey('before_json')) {
-      context.handle(
-        _beforeJsonMeta,
-        beforeJson.isAcceptableOrUnknown(data['before_json']!, _beforeJsonMeta),
-      );
-    }
-    if (data.containsKey('after_json')) {
-      context.handle(
-        _afterJsonMeta,
-        afterJson.isAcceptableOrUnknown(data['after_json']!, _afterJsonMeta),
-      );
     }
     if (data.containsKey('changes_json')) {
       context.handle(
@@ -44499,14 +42330,6 @@ class $ApiContractSnapshotsTableTable extends ApiContractSnapshotsTable
         DriftSqlType.string,
         data['${effectivePrefix}spec_path'],
       )!,
-      beforeJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}before_json'],
-      )!,
-      afterJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}after_json'],
-      )!,
       changesJson: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}changes_json'],
@@ -44549,12 +42372,6 @@ class ApiContractSnapshotsTableData extends DataClass
   /// Repository-relative path of the changed spec file.
   final String specPath;
 
-  /// Raw before-spec JSON (base SHA), when captured.
-  final String beforeJson;
-
-  /// Raw after-spec JSON (head SHA), when captured.
-  final String afterJson;
-
   /// JSON array of classified `ApiContractChange`s (with per-change decisions).
   final String changesJson;
 
@@ -44573,8 +42390,6 @@ class ApiContractSnapshotsTableData extends DataClass
     required this.repoId,
     required this.prExternalId,
     required this.specPath,
-    required this.beforeJson,
-    required this.afterJson,
     required this.changesJson,
     required this.derived,
     this.headSha,
@@ -44588,8 +42403,6 @@ class ApiContractSnapshotsTableData extends DataClass
     map['repo_id'] = Variable<String>(repoId);
     map['pr_external_id'] = Variable<String>(prExternalId);
     map['spec_path'] = Variable<String>(specPath);
-    map['before_json'] = Variable<String>(beforeJson);
-    map['after_json'] = Variable<String>(afterJson);
     map['changes_json'] = Variable<String>(changesJson);
     map['derived'] = Variable<bool>(derived);
     if (!nullToAbsent || headSha != null) {
@@ -44606,8 +42419,6 @@ class ApiContractSnapshotsTableData extends DataClass
       repoId: Value(repoId),
       prExternalId: Value(prExternalId),
       specPath: Value(specPath),
-      beforeJson: Value(beforeJson),
-      afterJson: Value(afterJson),
       changesJson: Value(changesJson),
       derived: Value(derived),
       headSha: headSha == null && nullToAbsent
@@ -44628,8 +42439,6 @@ class ApiContractSnapshotsTableData extends DataClass
       repoId: serializer.fromJson<String>(json['repoId']),
       prExternalId: serializer.fromJson<String>(json['prExternalId']),
       specPath: serializer.fromJson<String>(json['specPath']),
-      beforeJson: serializer.fromJson<String>(json['beforeJson']),
-      afterJson: serializer.fromJson<String>(json['afterJson']),
       changesJson: serializer.fromJson<String>(json['changesJson']),
       derived: serializer.fromJson<bool>(json['derived']),
       headSha: serializer.fromJson<String?>(json['headSha']),
@@ -44645,8 +42454,6 @@ class ApiContractSnapshotsTableData extends DataClass
       'repoId': serializer.toJson<String>(repoId),
       'prExternalId': serializer.toJson<String>(prExternalId),
       'specPath': serializer.toJson<String>(specPath),
-      'beforeJson': serializer.toJson<String>(beforeJson),
-      'afterJson': serializer.toJson<String>(afterJson),
       'changesJson': serializer.toJson<String>(changesJson),
       'derived': serializer.toJson<bool>(derived),
       'headSha': serializer.toJson<String?>(headSha),
@@ -44660,8 +42467,6 @@ class ApiContractSnapshotsTableData extends DataClass
     String? repoId,
     String? prExternalId,
     String? specPath,
-    String? beforeJson,
-    String? afterJson,
     String? changesJson,
     bool? derived,
     Value<String?> headSha = const Value.absent(),
@@ -44672,8 +42477,6 @@ class ApiContractSnapshotsTableData extends DataClass
     repoId: repoId ?? this.repoId,
     prExternalId: prExternalId ?? this.prExternalId,
     specPath: specPath ?? this.specPath,
-    beforeJson: beforeJson ?? this.beforeJson,
-    afterJson: afterJson ?? this.afterJson,
     changesJson: changesJson ?? this.changesJson,
     derived: derived ?? this.derived,
     headSha: headSha.present ? headSha.value : this.headSha,
@@ -44692,10 +42495,6 @@ class ApiContractSnapshotsTableData extends DataClass
           ? data.prExternalId.value
           : this.prExternalId,
       specPath: data.specPath.present ? data.specPath.value : this.specPath,
-      beforeJson: data.beforeJson.present
-          ? data.beforeJson.value
-          : this.beforeJson,
-      afterJson: data.afterJson.present ? data.afterJson.value : this.afterJson,
       changesJson: data.changesJson.present
           ? data.changesJson.value
           : this.changesJson,
@@ -44713,8 +42512,6 @@ class ApiContractSnapshotsTableData extends DataClass
           ..write('repoId: $repoId, ')
           ..write('prExternalId: $prExternalId, ')
           ..write('specPath: $specPath, ')
-          ..write('beforeJson: $beforeJson, ')
-          ..write('afterJson: $afterJson, ')
           ..write('changesJson: $changesJson, ')
           ..write('derived: $derived, ')
           ..write('headSha: $headSha, ')
@@ -44730,8 +42527,6 @@ class ApiContractSnapshotsTableData extends DataClass
     repoId,
     prExternalId,
     specPath,
-    beforeJson,
-    afterJson,
     changesJson,
     derived,
     headSha,
@@ -44746,8 +42541,6 @@ class ApiContractSnapshotsTableData extends DataClass
           other.repoId == this.repoId &&
           other.prExternalId == this.prExternalId &&
           other.specPath == this.specPath &&
-          other.beforeJson == this.beforeJson &&
-          other.afterJson == this.afterJson &&
           other.changesJson == this.changesJson &&
           other.derived == this.derived &&
           other.headSha == this.headSha &&
@@ -44761,8 +42554,6 @@ class ApiContractSnapshotsTableCompanion
   final Value<String> repoId;
   final Value<String> prExternalId;
   final Value<String> specPath;
-  final Value<String> beforeJson;
-  final Value<String> afterJson;
   final Value<String> changesJson;
   final Value<bool> derived;
   final Value<String?> headSha;
@@ -44774,8 +42565,6 @@ class ApiContractSnapshotsTableCompanion
     this.repoId = const Value.absent(),
     this.prExternalId = const Value.absent(),
     this.specPath = const Value.absent(),
-    this.beforeJson = const Value.absent(),
-    this.afterJson = const Value.absent(),
     this.changesJson = const Value.absent(),
     this.derived = const Value.absent(),
     this.headSha = const Value.absent(),
@@ -44788,8 +42577,6 @@ class ApiContractSnapshotsTableCompanion
     required String repoId,
     required String prExternalId,
     required String specPath,
-    this.beforeJson = const Value.absent(),
-    this.afterJson = const Value.absent(),
     this.changesJson = const Value.absent(),
     this.derived = const Value.absent(),
     this.headSha = const Value.absent(),
@@ -44806,8 +42593,6 @@ class ApiContractSnapshotsTableCompanion
     Expression<String>? repoId,
     Expression<String>? prExternalId,
     Expression<String>? specPath,
-    Expression<String>? beforeJson,
-    Expression<String>? afterJson,
     Expression<String>? changesJson,
     Expression<bool>? derived,
     Expression<String>? headSha,
@@ -44820,8 +42605,6 @@ class ApiContractSnapshotsTableCompanion
       if (repoId != null) 'repo_id': repoId,
       if (prExternalId != null) 'pr_external_id': prExternalId,
       if (specPath != null) 'spec_path': specPath,
-      if (beforeJson != null) 'before_json': beforeJson,
-      if (afterJson != null) 'after_json': afterJson,
       if (changesJson != null) 'changes_json': changesJson,
       if (derived != null) 'derived': derived,
       if (headSha != null) 'head_sha': headSha,
@@ -44836,8 +42619,6 @@ class ApiContractSnapshotsTableCompanion
     Value<String>? repoId,
     Value<String>? prExternalId,
     Value<String>? specPath,
-    Value<String>? beforeJson,
-    Value<String>? afterJson,
     Value<String>? changesJson,
     Value<bool>? derived,
     Value<String?>? headSha,
@@ -44850,8 +42631,6 @@ class ApiContractSnapshotsTableCompanion
       repoId: repoId ?? this.repoId,
       prExternalId: prExternalId ?? this.prExternalId,
       specPath: specPath ?? this.specPath,
-      beforeJson: beforeJson ?? this.beforeJson,
-      afterJson: afterJson ?? this.afterJson,
       changesJson: changesJson ?? this.changesJson,
       derived: derived ?? this.derived,
       headSha: headSha ?? this.headSha,
@@ -44877,12 +42656,6 @@ class ApiContractSnapshotsTableCompanion
     }
     if (specPath.present) {
       map['spec_path'] = Variable<String>(specPath.value);
-    }
-    if (beforeJson.present) {
-      map['before_json'] = Variable<String>(beforeJson.value);
-    }
-    if (afterJson.present) {
-      map['after_json'] = Variable<String>(afterJson.value);
     }
     if (changesJson.present) {
       map['changes_json'] = Variable<String>(changesJson.value);
@@ -44910,8 +42683,6 @@ class ApiContractSnapshotsTableCompanion
           ..write('repoId: $repoId, ')
           ..write('prExternalId: $prExternalId, ')
           ..write('specPath: $specPath, ')
-          ..write('beforeJson: $beforeJson, ')
-          ..write('afterJson: $afterJson, ')
           ..write('changesJson: $changesJson, ')
           ..write('derived: $derived, ')
           ..write('headSha: $headSha, ')
@@ -56892,397 +54663,6 @@ class TicketSyncLogTableCompanion
           ..write('outcome: $outcome, ')
           ..write('message: $message, ')
           ..write('dedupeKey: $dedupeKey, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
-class $TicketWriteLedgerTableTable extends TicketWriteLedgerTable
-    with TableInfo<$TicketWriteLedgerTableTable, TicketWriteLedgerTableData> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $TicketWriteLedgerTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
-    'workspaceId',
-  );
-  @override
-  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
-    'workspace_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
-  static const VerificationMeta _writeIdMeta = const VerificationMeta(
-    'writeId',
-  );
-  @override
-  late final GeneratedColumn<String> writeId = GeneratedColumn<String>(
-    'write_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _operationMeta = const VerificationMeta(
-    'operation',
-  );
-  @override
-  late final GeneratedColumn<String> operation = GeneratedColumn<String>(
-    'operation',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _resultJsonMeta = const VerificationMeta(
-    'resultJson',
-  );
-  @override
-  late final GeneratedColumn<String> resultJson = GeneratedColumn<String>(
-    'result_json',
-    aliasedName,
-    false,
-    check: () => isJson(resultJson),
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
-    defaultValue: currentDateAndTime,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    workspaceId,
-    writeId,
-    operation,
-    resultJson,
-    createdAt,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'ticket_write_ledger';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<TicketWriteLedgerTableData> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('workspace_id')) {
-      context.handle(
-        _workspaceIdMeta,
-        workspaceId.isAcceptableOrUnknown(
-          data['workspace_id']!,
-          _workspaceIdMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_workspaceIdMeta);
-    }
-    if (data.containsKey('write_id')) {
-      context.handle(
-        _writeIdMeta,
-        writeId.isAcceptableOrUnknown(data['write_id']!, _writeIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_writeIdMeta);
-    }
-    if (data.containsKey('operation')) {
-      context.handle(
-        _operationMeta,
-        operation.isAcceptableOrUnknown(data['operation']!, _operationMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_operationMeta);
-    }
-    if (data.containsKey('result_json')) {
-      context.handle(
-        _resultJsonMeta,
-        resultJson.isAcceptableOrUnknown(data['result_json']!, _resultJsonMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_resultJsonMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {writeId};
-  @override
-  TicketWriteLedgerTableData map(
-    Map<String, dynamic> data, {
-    String? tablePrefix,
-  }) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return TicketWriteLedgerTableData(
-      workspaceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workspace_id'],
-      )!,
-      writeId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}write_id'],
-      )!,
-      operation: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}operation'],
-      )!,
-      resultJson: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}result_json'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}created_at'],
-      )!,
-    );
-  }
-
-  @override
-  $TicketWriteLedgerTableTable createAlias(String alias) {
-    return $TicketWriteLedgerTableTable(attachedDatabase, alias);
-  }
-}
-
-class TicketWriteLedgerTableData extends DataClass
-    implements Insertable<TicketWriteLedgerTableData> {
-  /// Workspace scope.
-  final String workspaceId;
-
-  /// Caller-supplied idempotency token (UUID).
-  final String writeId;
-
-  /// The operation that ran (e.g. `comment_add`, `status_set`).
-  final String operation;
-
-  /// JSON-encoded result that was returned.
-  final String resultJson;
-
-  /// When the write completed.
-  final DateTime createdAt;
-  const TicketWriteLedgerTableData({
-    required this.workspaceId,
-    required this.writeId,
-    required this.operation,
-    required this.resultJson,
-    required this.createdAt,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['workspace_id'] = Variable<String>(workspaceId);
-    map['write_id'] = Variable<String>(writeId);
-    map['operation'] = Variable<String>(operation);
-    map['result_json'] = Variable<String>(resultJson);
-    map['created_at'] = Variable<DateTime>(createdAt);
-    return map;
-  }
-
-  TicketWriteLedgerTableCompanion toCompanion(bool nullToAbsent) {
-    return TicketWriteLedgerTableCompanion(
-      workspaceId: Value(workspaceId),
-      writeId: Value(writeId),
-      operation: Value(operation),
-      resultJson: Value(resultJson),
-      createdAt: Value(createdAt),
-    );
-  }
-
-  factory TicketWriteLedgerTableData.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return TicketWriteLedgerTableData(
-      workspaceId: serializer.fromJson<String>(json['workspaceId']),
-      writeId: serializer.fromJson<String>(json['writeId']),
-      operation: serializer.fromJson<String>(json['operation']),
-      resultJson: serializer.fromJson<String>(json['resultJson']),
-      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'workspaceId': serializer.toJson<String>(workspaceId),
-      'writeId': serializer.toJson<String>(writeId),
-      'operation': serializer.toJson<String>(operation),
-      'resultJson': serializer.toJson<String>(resultJson),
-      'createdAt': serializer.toJson<DateTime>(createdAt),
-    };
-  }
-
-  TicketWriteLedgerTableData copyWith({
-    String? workspaceId,
-    String? writeId,
-    String? operation,
-    String? resultJson,
-    DateTime? createdAt,
-  }) => TicketWriteLedgerTableData(
-    workspaceId: workspaceId ?? this.workspaceId,
-    writeId: writeId ?? this.writeId,
-    operation: operation ?? this.operation,
-    resultJson: resultJson ?? this.resultJson,
-    createdAt: createdAt ?? this.createdAt,
-  );
-  TicketWriteLedgerTableData copyWithCompanion(
-    TicketWriteLedgerTableCompanion data,
-  ) {
-    return TicketWriteLedgerTableData(
-      workspaceId: data.workspaceId.present
-          ? data.workspaceId.value
-          : this.workspaceId,
-      writeId: data.writeId.present ? data.writeId.value : this.writeId,
-      operation: data.operation.present ? data.operation.value : this.operation,
-      resultJson: data.resultJson.present
-          ? data.resultJson.value
-          : this.resultJson,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('TicketWriteLedgerTableData(')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('writeId: $writeId, ')
-          ..write('operation: $operation, ')
-          ..write('resultJson: $resultJson, ')
-          ..write('createdAt: $createdAt')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(workspaceId, writeId, operation, resultJson, createdAt);
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is TicketWriteLedgerTableData &&
-          other.workspaceId == this.workspaceId &&
-          other.writeId == this.writeId &&
-          other.operation == this.operation &&
-          other.resultJson == this.resultJson &&
-          other.createdAt == this.createdAt);
-}
-
-class TicketWriteLedgerTableCompanion
-    extends UpdateCompanion<TicketWriteLedgerTableData> {
-  final Value<String> workspaceId;
-  final Value<String> writeId;
-  final Value<String> operation;
-  final Value<String> resultJson;
-  final Value<DateTime> createdAt;
-  final Value<int> rowid;
-  const TicketWriteLedgerTableCompanion({
-    this.workspaceId = const Value.absent(),
-    this.writeId = const Value.absent(),
-    this.operation = const Value.absent(),
-    this.resultJson = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  TicketWriteLedgerTableCompanion.insert({
-    required String workspaceId,
-    required String writeId,
-    required String operation,
-    required String resultJson,
-    this.createdAt = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : workspaceId = Value(workspaceId),
-       writeId = Value(writeId),
-       operation = Value(operation),
-       resultJson = Value(resultJson);
-  static Insertable<TicketWriteLedgerTableData> custom({
-    Expression<String>? workspaceId,
-    Expression<String>? writeId,
-    Expression<String>? operation,
-    Expression<String>? resultJson,
-    Expression<DateTime>? createdAt,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (workspaceId != null) 'workspace_id': workspaceId,
-      if (writeId != null) 'write_id': writeId,
-      if (operation != null) 'operation': operation,
-      if (resultJson != null) 'result_json': resultJson,
-      if (createdAt != null) 'created_at': createdAt,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  TicketWriteLedgerTableCompanion copyWith({
-    Value<String>? workspaceId,
-    Value<String>? writeId,
-    Value<String>? operation,
-    Value<String>? resultJson,
-    Value<DateTime>? createdAt,
-    Value<int>? rowid,
-  }) {
-    return TicketWriteLedgerTableCompanion(
-      workspaceId: workspaceId ?? this.workspaceId,
-      writeId: writeId ?? this.writeId,
-      operation: operation ?? this.operation,
-      resultJson: resultJson ?? this.resultJson,
-      createdAt: createdAt ?? this.createdAt,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (workspaceId.present) {
-      map['workspace_id'] = Variable<String>(workspaceId.value);
-    }
-    if (writeId.present) {
-      map['write_id'] = Variable<String>(writeId.value);
-    }
-    if (operation.present) {
-      map['operation'] = Variable<String>(operation.value);
-    }
-    if (resultJson.present) {
-      map['result_json'] = Variable<String>(resultJson.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<DateTime>(createdAt.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('TicketWriteLedgerTableCompanion(')
-          ..write('workspaceId: $workspaceId, ')
-          ..write('writeId: $writeId, ')
-          ..write('operation: $operation, ')
-          ..write('resultJson: $resultJson, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -92858,6 +90238,9 @@ class $ImprovementProposalsTableTable extends ImprovementProposalsTable
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES spaces (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _conversationIdMeta = const VerificationMeta(
     'conversationId',
@@ -93048,6 +90431,9 @@ class $ImprovementProposalsTableTable extends ImprovementProposalsTable
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES skill_eval_campaigns (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _campaignStateMeta = const VerificationMeta(
     'campaignState',
@@ -93477,7 +90863,7 @@ class ImprovementProposalsTableData extends DataClass
   /// The agent whose work was reviewed. `CASCADE`.
   final String agentId;
 
-  /// The space the work happened in. A value.
+  /// The space the work happened in. `SET NULL`.
   final String? spaceId;
 
   /// The conversation the work happened in. `SET NULL`.
@@ -93529,7 +90915,7 @@ class ImprovementProposalsTableData extends DataClass
   /// The candidate skill revision of a skill change. A value.
   final String? candidateRevisionId;
 
-  /// The evaluation campaign that gates a skill change. A value.
+  /// The evaluation campaign that gates a skill change. `SET NULL`.
   final String? campaignId;
 
   /// Where that campaign is: an `ImprovementCampaignState` wire name.
@@ -94504,6 +91890,9 @@ class $DocumentsTableTable extends DocumentsTable
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES spaces (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _originConversationIdMeta =
       const VerificationMeta('originConversationId');
@@ -94515,6 +91904,9 @@ class $DocumentsTableTable extends DocumentsTable
         true,
         type: DriftSqlType.string,
         requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES conversations (id) ON DELETE SET NULL',
+        ),
       );
   static const VerificationMeta _originTicketIdMeta = const VerificationMeta(
     'originTicketId',
@@ -94526,6 +91918,9 @@ class $DocumentsTableTable extends DocumentsTable
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES tickets (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _artifactSubtypeMeta = const VerificationMeta(
     'artifactSubtype',
@@ -97681,8 +95076,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final $ReposTableTable reposTable = $ReposTableTable(this);
   late final $BudgetPolicyTableTable budgetPolicyTable =
       $BudgetPolicyTableTable(this);
-  late final $RuntimeProfilesTableTable runtimeProfilesTable =
-      $RuntimeProfilesTableTable(this);
   late final $AgentsTableTable agentsTable = $AgentsTableTable(this);
   late final $PipelineRunsTableTable pipelineRunsTable =
       $PipelineRunsTableTable(this);
@@ -97701,7 +95094,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final $PullRequestsTableTable pullRequestsTable =
       $PullRequestsTableTable(this);
   late final $ReviewDraftsTable reviewDrafts = $ReviewDraftsTable(this);
-  late final $CachesTableTable cachesTable = $CachesTableTable(this);
   late final $SpaceReposTableTable spaceReposTable = $SpaceReposTableTable(
     this,
   );
@@ -97746,10 +95138,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
       $EpisodicEdgesTableTable(this);
   late final $WorkingMemoryItemsTableTable workingMemoryItemsTable =
       $WorkingMemoryItemsTableTable(this);
-  late final $MemoryConsolidationLogTableTable memoryConsolidationLogTable =
-      $MemoryConsolidationLogTableTable(this);
-  late final $MemoryBeliefsTableTable memoryBeliefsTable =
-      $MemoryBeliefsTableTable(this);
   late final $PipelineRunSnapshotsTableTable pipelineRunSnapshotsTable =
       $PipelineRunSnapshotsTableTable(this);
   late final $PipelineStepRunsTableTable pipelineStepRunsTable =
@@ -97761,6 +95149,8 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final $TicketLinksTableTable ticketLinksTable = $TicketLinksTableTable(
     this,
   );
+  late final $SpaceFoldersTableTable spaceFoldersTable =
+      $SpaceFoldersTableTable(this);
   late final $IsolatedReposTableTable isolatedReposTable =
       $IsolatedReposTableTable(this);
   late final $SpaceStackEntriesTableTable spaceStackEntriesTable =
@@ -97831,8 +95221,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
       $TicketSyncLinksTableTable(this);
   late final $TicketSyncLogTableTable ticketSyncLogTable =
       $TicketSyncLogTableTable(this);
-  late final $TicketWriteLedgerTableTable ticketWriteLedgerTable =
-      $TicketWriteLedgerTableTable(this);
   late final $WriteLedgerTableTable writeLedgerTable = $WriteLedgerTableTable(
     this,
   );
@@ -97963,10 +95351,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_agents_budget_policy',
     'CREATE INDEX idx_agents_budget_policy ON agents (budget_policy_id)',
   );
-  late final Index idxAgentsRuntimeProfile = Index(
-    'idx_agents_runtime_profile',
-    'CREATE INDEX idx_agents_runtime_profile ON agents (runtime_profile_id)',
-  );
   late final Index idxAgentRunLogsStarted = Index(
     'idx_agent_run_logs_started',
     'CREATE INDEX idx_agent_run_logs_started ON agent_run_logs (started_at, id)',
@@ -98042,10 +95426,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final Index idxPullRequestsWsCreated = Index(
     'idx_pull_requests_ws_created',
     'CREATE INDEX idx_pull_requests_ws_created ON pull_requests (created_at)',
-  );
-  late final Index idxCachesKindUpdated = Index(
-    'idx_caches_kind_updated',
-    'CREATE INDEX idx_caches_kind_updated ON caches (kind, updated_at)',
   );
   late final Index idxSpacesPipelineRunId = Index(
     'idx_spaces_pipelineRunId',
@@ -98206,10 +95586,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final Index idxWorkingMemoryItemsAgent = Index(
     'idx_working_memory_items_agent',
     'CREATE INDEX idx_working_memory_items_agent ON working_memory_items (agent_id)',
-  );
-  late final Index idxMemoryConsolidationLogAgent = Index(
-    'idx_memory_consolidation_log_agent',
-    'CREATE INDEX idx_memory_consolidation_log_agent ON memory_consolidation_log (agent_id)',
   );
   late final Index uqPipelineRunsActiveDedup = Index(
     'uq_pipeline_runs_active_dedup',
@@ -98507,10 +95883,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_agent_runtime_state_current_run',
     'CREATE INDEX idx_agent_runtime_state_current_run ON agent_runtime_state (current_run_id)',
   );
-  late final Index idxRuntimeProfilesName = Index(
-    'idx_runtime_profiles_name',
-    'CREATE INDEX idx_runtime_profiles_name ON runtime_profiles (name)',
-  );
   late final Index idxTeamActivityTeamCreated = Index(
     'idx_team_activity_team_created',
     'CREATE INDEX idx_team_activity_team_created ON team_activity_log (team_id, created_at)',
@@ -98667,6 +96039,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_sandbox_exec_grants_created',
     'CREATE INDEX idx_sandbox_exec_grants_created ON sandbox_exec_grants (created_at)',
   );
+  late final Index idxGuardDecisionsOccurredSeq = Index(
+    'idx_guard_decisions_occurred_seq',
+    'CREATE INDEX idx_guard_decisions_occurred_seq ON guard_decisions (occurred_at, seq)',
+  );
   late final Index idxTranscriptsRunId = Index(
     'idx_transcripts_run_id',
     'CREATE UNIQUE INDEX idx_transcripts_run_id ON transcripts (run_id)',
@@ -98735,6 +96111,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_run_call_usages_conversation',
     'CREATE INDEX idx_run_call_usages_conversation ON run_call_usages (conversation_id, started_at)',
   );
+  late final Index idxRunCallUsagesStarted = Index(
+    'idx_run_call_usages_started',
+    'CREATE INDEX idx_run_call_usages_started ON run_call_usages (started_at)',
+  );
   late final Index idxEnvironmentDefinitionsSourceRepo = Index(
     'idx_environment_definitions_source_repo',
     'CREATE INDEX idx_environment_definitions_source_repo ON environment_definitions (source_repo_id)',
@@ -98762,6 +96142,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final Index idxEnvironmentRunsRepo = Index(
     'idx_environment_runs_repo',
     'CREATE INDEX idx_environment_runs_repo ON environment_runs (repo_id)',
+  );
+  late final Index idxEnvironmentRunsStatusStarted = Index(
+    'idx_environment_runs_status_started',
+    'CREATE INDEX idx_environment_runs_status_started ON environment_runs (status, started_at)',
   );
   late final Index idxSpaceCheckersAgent = Index(
     'idx_space_checkers_agent',
@@ -98819,6 +96203,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_agent_wakes_agent_state',
     'CREATE INDEX idx_agent_wakes_agent_state ON agent_wakes (agent_id, state)',
   );
+  late final Index idxAgentWakesStateSettled = Index(
+    'idx_agent_wakes_state_settled',
+    'CREATE INDEX idx_agent_wakes_state_settled ON agent_wakes (state, settled_at)',
+  );
   late final Index idxWakeRulesConversationAgentStatus = Index(
     'idx_wake_rules_conversation_agent_status',
     'CREATE INDEX idx_wake_rules_conversation_agent_status ON wake_rules (conversation_id, agent_id, status)',
@@ -98838,6 +96226,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final Index idxWakeRulesRootRule = Index(
     'idx_wake_rules_root_rule',
     'CREATE INDEX idx_wake_rules_root_rule ON wake_rules (root_rule_id)',
+  );
+  late final Index idxWakeRulesStatusUpdated = Index(
+    'idx_wake_rules_status_updated',
+    'CREATE INDEX idx_wake_rules_status_updated ON wake_rules (status, updated_at)',
   );
   late final Index idxPeerAsksRecipientStatus = Index(
     'idx_peer_asks_recipient_status',
@@ -98859,6 +96251,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_peer_asks_status_expires',
     'CREATE INDEX idx_peer_asks_status_expires ON peer_asks (status, expires_at)',
   );
+  late final Index idxPeerAsksStatusSettled = Index(
+    'idx_peer_asks_status_settled',
+    'CREATE INDEX idx_peer_asks_status_settled ON peer_asks (status, settled_at)',
+  );
   late final Index idxImprovementProposalsStatusCreated = Index(
     'idx_improvement_proposals_status_created',
     'CREATE INDEX idx_improvement_proposals_status_created ON improvement_proposals (status, created_at)',
@@ -98867,9 +96263,17 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_improvement_proposals_goal',
     'CREATE INDEX idx_improvement_proposals_goal ON improvement_proposals (goal_id)',
   );
+  late final Index idxImprovementProposalsSpace = Index(
+    'idx_improvement_proposals_space',
+    'CREATE INDEX idx_improvement_proposals_space ON improvement_proposals (space_id)',
+  );
   late final Index idxImprovementProposalsConversation = Index(
     'idx_improvement_proposals_conversation',
     'CREATE INDEX idx_improvement_proposals_conversation ON improvement_proposals (conversation_id)',
+  );
+  late final Index idxImprovementProposalsCampaign = Index(
+    'idx_improvement_proposals_campaign',
+    'CREATE INDEX idx_improvement_proposals_campaign ON improvement_proposals (campaign_id)',
   );
   late final Index idxImprovementProposalsAgentStatus = Index(
     'idx_improvement_proposals_agent_status',
@@ -98883,9 +96287,17 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_documents_parent',
     'CREATE INDEX idx_documents_parent ON documents (parent_id)',
   );
+  late final Index idxDocumentsOriginSpace = Index(
+    'idx_documents_origin_space',
+    'CREATE INDEX idx_documents_origin_space ON documents (origin_space_id)',
+  );
   late final Index idxDocumentsOriginConv = Index(
     'idx_documents_origin_conv',
     'CREATE INDEX idx_documents_origin_conv ON documents (origin_conversation_id)',
+  );
+  late final Index idxDocumentsOriginTicket = Index(
+    'idx_documents_origin_ticket',
+    'CREATE INDEX idx_documents_origin_ticket ON documents (origin_ticket_id)',
   );
   late final Index idxDocumentRevisionsBase = Index(
     'idx_document_revisions_base',
@@ -98914,7 +96326,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     this as WorkspaceDatabase,
   );
   late final ReviewDao reviewDao = ReviewDao(this as WorkspaceDatabase);
-  late final CacheDao cacheDao = CacheDao(this as WorkspaceDatabase);
   late final MessagingDao messagingDao = MessagingDao(
     this as WorkspaceDatabase,
   );
@@ -98944,11 +96355,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final WorkingMemoryItemDao workingMemoryItemDao = WorkingMemoryItemDao(
     this as WorkspaceDatabase,
   );
-  late final MemoryConsolidationLogDao memoryConsolidationLogDao =
-      MemoryConsolidationLogDao(this as WorkspaceDatabase);
-  late final MemoryBeliefDao memoryBeliefDao = MemoryBeliefDao(
-    this as WorkspaceDatabase,
-  );
   late final PipelineDao pipelineDao = PipelineDao(this as WorkspaceDatabase);
   late final PipelineTemplateDao pipelineTemplateDao = PipelineTemplateDao(
     this as WorkspaceDatabase,
@@ -98961,6 +96367,9 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     this as WorkspaceDatabase,
   );
   late final ProjectDao projectDao = ProjectDao(this as WorkspaceDatabase);
+  late final SpaceFolderDao spaceFolderDao = SpaceFolderDao(
+    this as WorkspaceDatabase,
+  );
   late final TeamDao teamDao = TeamDao(this as WorkspaceDatabase);
   late final IsolatedRepoDao isolatedRepoDao = IsolatedRepoDao(
     this as WorkspaceDatabase,
@@ -98999,9 +96408,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final AgentRuntimeStateDao agentRuntimeStateDao = AgentRuntimeStateDao(
     this as WorkspaceDatabase,
   );
-  late final RuntimeProfileDao runtimeProfileDao = RuntimeProfileDao(
-    this as WorkspaceDatabase,
-  );
   late final TeamActivityDao teamActivityDao = TeamActivityDao(
     this as WorkspaceDatabase,
   );
@@ -99012,9 +96418,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     this as WorkspaceDatabase,
   );
   late final TicketSyncDao ticketSyncDao = TicketSyncDao(
-    this as WorkspaceDatabase,
-  );
-  late final TicketWriteLedgerDao ticketWriteLedgerDao = TicketWriteLedgerDao(
     this as WorkspaceDatabase,
   );
   late final WriteLedgerDao writeLedgerDao = WriteLedgerDao(
@@ -99084,7 +96487,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     reposTable,
     budgetPolicyTable,
-    runtimeProfilesTable,
     agentsTable,
     pipelineRunsTable,
     spacesTable,
@@ -99097,7 +96499,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     agentGoalRunsTable,
     pullRequestsTable,
     reviewDrafts,
-    cachesTable,
     spaceReposTable,
     conversationMessagesTable,
     catalogFilesTable,
@@ -99117,13 +96518,12 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     memoryConflictsTable,
     episodicEdgesTable,
     workingMemoryItemsTable,
-    memoryConsolidationLogTable,
-    memoryBeliefsTable,
     pipelineRunSnapshotsTable,
     pipelineStepRunsTable,
     pipelineTemplatesTable,
     pipelineTriggersTable,
     ticketLinksTable,
+    spaceFoldersTable,
     isolatedReposTable,
     spaceStackEntriesTable,
     meetingsTable,
@@ -99161,7 +96561,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     ticketSyncConfigsTable,
     ticketSyncLinksTable,
     ticketSyncLogTable,
-    ticketWriteLedgerTable,
     writeLedgerTable,
     todosTable,
     workspaceMembersTable,
@@ -99222,7 +96621,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     uqAgentsName,
     idxAgentsReportsTo,
     idxAgentsBudgetPolicy,
-    idxAgentsRuntimeProfile,
     idxAgentRunLogsStarted,
     idxAgentRunLogsAgentStarted,
     idxAgentRunLogsConversationStarted,
@@ -99242,7 +96640,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxAgentGoalRunsPipelineRun,
     uqAgentGoalRunsActiveAgent,
     idxPullRequestsWsCreated,
-    idxCachesKindUpdated,
     idxSpacesPipelineRunId,
     idxConversationsSpaceId,
     idxConversationsAnchorMessageId,
@@ -99283,7 +96680,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxEpisodicEdgesTarget,
     uqEpisodicEdgesTriple,
     idxWorkingMemoryItemsAgent,
-    idxMemoryConsolidationLogAgent,
     uqPipelineRunsActiveDedup,
     idxPipelineRunsTemplateStatus,
     idxPipelineRunsStarted,
@@ -99358,7 +96754,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxWorkProductsCurrentRevision,
     idxWorkProductRevisionsBase,
     idxAgentRuntimeStateCurrentRun,
-    idxRuntimeProfilesName,
     idxTeamActivityTeamCreated,
     idxTeamActivityTicket,
     idxTeamActivityLeader,
@@ -99398,6 +96793,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     uqActionPoliciesCommandRule,
     idxActionPoliciesScope,
     idxSandboxExecGrantsCreated,
+    idxGuardDecisionsOccurredSeq,
     idxTranscriptsRunId,
     idxTranscriptsMessageId,
     idxTranscriptsRunSweep,
@@ -99415,6 +96811,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxSkillSourcesCreated,
     idxRunCallUsagesRunId,
     idxRunCallUsagesConversation,
+    idxRunCallUsagesStarted,
     idxEnvironmentDefinitionsSourceRepo,
     idxSpaceEnvironmentsDefinition,
     idxSpaceEnvironmentsRig,
@@ -99422,6 +96819,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxEnvironmentRunsDefinition,
     idxEnvironmentRunsEnvironment,
     idxEnvironmentRunsRepo,
+    idxEnvironmentRunsStatusStarted,
     idxSpaceCheckersAgent,
     idxCodeExecutionsStarted,
     idxCodeExecutionsRunStarted,
@@ -99436,23 +96834,30 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxAgentWakesStateNotBefore,
     idxAgentWakesConversationAgentState,
     idxAgentWakesAgentState,
+    idxAgentWakesStateSettled,
     idxWakeRulesConversationAgentStatus,
     idxWakeRulesAgentStatus,
     idxWakeRulesStatusEventKind,
     idxWakeRulesGoal,
     idxWakeRulesRootRule,
+    idxWakeRulesStatusUpdated,
     idxPeerAsksRecipientStatus,
     idxPeerAsksAskerStatus,
     idxPeerAsksDispatchedRun,
     idxPeerAsksAskerConversationStatus,
     idxPeerAsksStatusExpires,
+    idxPeerAsksStatusSettled,
     idxImprovementProposalsStatusCreated,
     idxImprovementProposalsGoal,
+    idxImprovementProposalsSpace,
     idxImprovementProposalsConversation,
+    idxImprovementProposalsCampaign,
     idxImprovementProposalsAgentStatus,
     idxDocumentsDeletedUpdated,
     idxDocumentsParent,
+    idxDocumentsOriginSpace,
     idxDocumentsOriginConv,
+    idxDocumentsOriginTicket,
     idxDocumentRevisionsBase,
     idxDocUserPrefsUser,
     idxRebacSubject,
@@ -99469,13 +96874,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'budget_policy',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('agents', kind: UpdateKind.update)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'runtime_profiles',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('agents', kind: UpdateKind.update)],
@@ -99768,15 +97166,6 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('working_memory_items', kind: UpdateKind.delete)],
-    ),
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'agents',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [
-        TableUpdate('memory_consolidation_log', kind: UpdateKind.update),
-      ],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -100428,6 +97817,13 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'spaces',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('improvement_proposals', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'conversations',
         limitUpdateKind: UpdateKind.delete,
       ),
@@ -100442,7 +97838,35 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
+        'skill_eval_campaigns',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('improvement_proposals', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
         'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'spaces',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'conversations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('documents', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tickets',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('documents', kind: UpdateKind.update)],
@@ -101824,414 +99248,6 @@ typedef $$BudgetPolicyTableTableProcessedTableManager =
         bool budgetIncidentsTableRefs,
       })
     >;
-typedef $$RuntimeProfilesTableTableCreateCompanionBuilder =
-    RuntimeProfilesTableCompanion Function({
-      required String id,
-      required String workspaceId,
-      required String name,
-      Value<String> protocolFamily,
-      required String command,
-      Value<String> fixedArgsJson,
-      Value<String?> description,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$RuntimeProfilesTableTableUpdateCompanionBuilder =
-    RuntimeProfilesTableCompanion Function({
-      Value<String> id,
-      Value<String> workspaceId,
-      Value<String> name,
-      Value<String> protocolFamily,
-      Value<String> command,
-      Value<String> fixedArgsJson,
-      Value<String?> description,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-
-final class $$RuntimeProfilesTableTableReferences
-    extends
-        BaseReferences<
-          _$WorkspaceDatabase,
-          $RuntimeProfilesTableTable,
-          RuntimeProfilesTableData
-        > {
-  $$RuntimeProfilesTableTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static MultiTypedResultKey<$AgentsTableTable, List<AgentsTableData>>
-  _agentsTableRefsTable(_$WorkspaceDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.agentsTable,
-        aliasName: 'runtime_profiles__id__agents__runtime_profile_id',
-      );
-
-  $$AgentsTableTableProcessedTableManager get agentsTableRefs {
-    final manager = $$AgentsTableTableTableManager($_db, $_db.agentsTable)
-        .filter(
-          (f) => f.runtimeProfileId.id.sqlEquals($_itemColumn<String>('id')!),
-        );
-
-    final cache = $_typedResult.readTableOrNull(_agentsTableRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
-
-class $$RuntimeProfilesTableTableFilterComposer
-    extends Composer<_$WorkspaceDatabase, $RuntimeProfilesTableTable> {
-  $$RuntimeProfilesTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get protocolFamily => $composableBuilder(
-    column: $table.protocolFamily,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get command => $composableBuilder(
-    column: $table.command,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get fixedArgsJson => $composableBuilder(
-    column: $table.fixedArgsJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  Expression<bool> agentsTableRefs(
-    Expression<bool> Function($$AgentsTableTableFilterComposer f) f,
-  ) {
-    final $$AgentsTableTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.agentsTable,
-      getReferencedColumn: (t) => t.runtimeProfileId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AgentsTableTableFilterComposer(
-            $db: $db,
-            $table: $db.agentsTable,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$RuntimeProfilesTableTableOrderingComposer
-    extends Composer<_$WorkspaceDatabase, $RuntimeProfilesTableTable> {
-  $$RuntimeProfilesTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get protocolFamily => $composableBuilder(
-    column: $table.protocolFamily,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get command => $composableBuilder(
-    column: $table.command,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get fixedArgsJson => $composableBuilder(
-    column: $table.fixedArgsJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$RuntimeProfilesTableTableAnnotationComposer
-    extends Composer<_$WorkspaceDatabase, $RuntimeProfilesTableTable> {
-  $$RuntimeProfilesTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
-
-  GeneratedColumn<String> get protocolFamily => $composableBuilder(
-    column: $table.protocolFamily,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get command =>
-      $composableBuilder(column: $table.command, builder: (column) => column);
-
-  GeneratedColumn<String> get fixedArgsJson => $composableBuilder(
-    column: $table.fixedArgsJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get description => $composableBuilder(
-    column: $table.description,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  Expression<T> agentsTableRefs<T extends Object>(
-    Expression<T> Function($$AgentsTableTableAnnotationComposer a) f,
-  ) {
-    final $$AgentsTableTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.agentsTable,
-      getReferencedColumn: (t) => t.runtimeProfileId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AgentsTableTableAnnotationComposer(
-            $db: $db,
-            $table: $db.agentsTable,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
-}
-
-class $$RuntimeProfilesTableTableTableManager
-    extends
-        RootTableManager<
-          _$WorkspaceDatabase,
-          $RuntimeProfilesTableTable,
-          RuntimeProfilesTableData,
-          $$RuntimeProfilesTableTableFilterComposer,
-          $$RuntimeProfilesTableTableOrderingComposer,
-          $$RuntimeProfilesTableTableAnnotationComposer,
-          $$RuntimeProfilesTableTableCreateCompanionBuilder,
-          $$RuntimeProfilesTableTableUpdateCompanionBuilder,
-          (RuntimeProfilesTableData, $$RuntimeProfilesTableTableReferences),
-          RuntimeProfilesTableData,
-          PrefetchHooks Function({bool agentsTableRefs})
-        > {
-  $$RuntimeProfilesTableTableTableManager(
-    _$WorkspaceDatabase db,
-    $RuntimeProfilesTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$RuntimeProfilesTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$RuntimeProfilesTableTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$RuntimeProfilesTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> workspaceId = const Value.absent(),
-                Value<String> name = const Value.absent(),
-                Value<String> protocolFamily = const Value.absent(),
-                Value<String> command = const Value.absent(),
-                Value<String> fixedArgsJson = const Value.absent(),
-                Value<String?> description = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => RuntimeProfilesTableCompanion(
-                id: id,
-                workspaceId: workspaceId,
-                name: name,
-                protocolFamily: protocolFamily,
-                command: command,
-                fixedArgsJson: fixedArgsJson,
-                description: description,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String workspaceId,
-                required String name,
-                Value<String> protocolFamily = const Value.absent(),
-                required String command,
-                Value<String> fixedArgsJson = const Value.absent(),
-                Value<String?> description = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => RuntimeProfilesTableCompanion.insert(
-                id: id,
-                workspaceId: workspaceId,
-                name: name,
-                protocolFamily: protocolFamily,
-                command: command,
-                fixedArgsJson: fixedArgsJson,
-                description: description,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<
-                    $RuntimeProfilesTableTable,
-                    RuntimeProfilesTableData
-                  >(table),
-                  $$RuntimeProfilesTableTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({agentsTableRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (agentsTableRefs) db.agentsTable],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (agentsTableRefs)
-                    await $_getPrefetchedData<
-                      RuntimeProfilesTableData,
-                      $RuntimeProfilesTableTable,
-                      AgentsTableData
-                    >(
-                      currentTable: table,
-                      referencedTable: $$RuntimeProfilesTableTableReferences
-                          ._agentsTableRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$RuntimeProfilesTableTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).agentsTableRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.runtimeProfileId == item.id,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$RuntimeProfilesTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$WorkspaceDatabase,
-      $RuntimeProfilesTableTable,
-      RuntimeProfilesTableData,
-      $$RuntimeProfilesTableTableFilterComposer,
-      $$RuntimeProfilesTableTableOrderingComposer,
-      $$RuntimeProfilesTableTableAnnotationComposer,
-      $$RuntimeProfilesTableTableCreateCompanionBuilder,
-      $$RuntimeProfilesTableTableUpdateCompanionBuilder,
-      (RuntimeProfilesTableData, $$RuntimeProfilesTableTableReferences),
-      RuntimeProfilesTableData,
-      PrefetchHooks Function({bool agentsTableRefs})
-    >;
 typedef $$AgentsTableTableCreateCompanionBuilder =
     AgentsTableCompanion Function({
       required String id,
@@ -102254,7 +99270,6 @@ typedef $$AgentsTableTableCreateCompanionBuilder =
       Value<int> maxConcurrentTasks,
       Value<String> lifecycleStatus,
       Value<String?> budgetPolicyId,
-      Value<String?> runtimeProfileId,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -102280,7 +99295,6 @@ typedef $$AgentsTableTableUpdateCompanionBuilder =
       Value<int> maxConcurrentTasks,
       Value<String> lifecycleStatus,
       Value<String?> budgetPolicyId,
-      Value<String?> runtimeProfileId,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -102324,26 +99338,6 @@ final class $$AgentsTableTableReferences
       $_db.budgetPolicyTable,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_budgetPolicyIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-
-  static $RuntimeProfilesTableTable _runtimeProfileIdTable(
-    _$WorkspaceDatabase db,
-  ) => db.runtimeProfilesTable.createAlias(
-    'agents__runtime_profile_id__runtime_profiles__id',
-  );
-
-  $$RuntimeProfilesTableTableProcessedTableManager? get runtimeProfileId {
-    final $_column = $_itemColumn<String>('runtime_profile_id');
-    if ($_column == null) return null;
-    final manager = $$RuntimeProfilesTableTableTableManager(
-      $_db,
-      $_db.runtimeProfilesTable,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_runtimeProfileIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -102545,31 +99539,6 @@ final class $$AgentsTableTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _workingMemoryItemsTableRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-
-  static MultiTypedResultKey<
-    $MemoryConsolidationLogTableTable,
-    List<MemoryConsolidationLogTableData>
-  >
-  _memoryConsolidationLogTableRefsTable(_$WorkspaceDatabase db) =>
-      MultiTypedResultKey.fromTable(
-        db.memoryConsolidationLogTable,
-        aliasName: 'agents__id__memory_consolidation_log__agent_id',
-      );
-
-  $$MemoryConsolidationLogTableTableProcessedTableManager
-  get memoryConsolidationLogTableRefs {
-    final manager = $$MemoryConsolidationLogTableTableTableManager(
-      $_db,
-      $_db.memoryConsolidationLogTable,
-    ).filter((f) => f.agentId.id.sqlEquals($_itemColumn<String>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(
-      _memoryConsolidationLogTableRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -103091,29 +100060,6 @@ class $$AgentsTableTableFilterComposer
     return composer;
   }
 
-  $$RuntimeProfilesTableTableFilterComposer get runtimeProfileId {
-    final $$RuntimeProfilesTableTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.runtimeProfileId,
-      referencedTable: $db.runtimeProfilesTable,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$RuntimeProfilesTableTableFilterComposer(
-            $db: $db,
-            $table: $db.runtimeProfilesTable,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-
   Expression<bool> teamsTableRefs(
     Expression<bool> Function($$TeamsTableTableFilterComposer f) f,
   ) {
@@ -103332,35 +100278,6 @@ class $$AgentsTableTableFilterComposer
               }) => $$WorkingMemoryItemsTableTableFilterComposer(
                 $db: $db,
                 $table: $db.workingMemoryItemsTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
-  Expression<bool> memoryConsolidationLogTableRefs(
-    Expression<bool> Function(
-      $$MemoryConsolidationLogTableTableFilterComposer f,
-    )
-    f,
-  ) {
-    final $$MemoryConsolidationLogTableTableFilterComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.memoryConsolidationLogTable,
-          getReferencedColumn: (t) => t.agentId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$MemoryConsolidationLogTableTableFilterComposer(
-                $db: $db,
-                $table: $db.memoryConsolidationLogTable,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -103926,30 +100843,6 @@ class $$AgentsTableTableOrderingComposer
     );
     return composer;
   }
-
-  $$RuntimeProfilesTableTableOrderingComposer get runtimeProfileId {
-    final $$RuntimeProfilesTableTableOrderingComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.runtimeProfileId,
-          referencedTable: $db.runtimeProfilesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$RuntimeProfilesTableTableOrderingComposer(
-                $db: $db,
-                $table: $db.runtimeProfilesTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
 }
 
 class $$AgentsTableTableAnnotationComposer
@@ -104074,30 +100967,6 @@ class $$AgentsTableTableAnnotationComposer
               }) => $$BudgetPolicyTableTableAnnotationComposer(
                 $db: $db,
                 $table: $db.budgetPolicyTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return composer;
-  }
-
-  $$RuntimeProfilesTableTableAnnotationComposer get runtimeProfileId {
-    final $$RuntimeProfilesTableTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.runtimeProfileId,
-          referencedTable: $db.runtimeProfilesTable,
-          getReferencedColumn: (t) => t.id,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$RuntimeProfilesTableTableAnnotationComposer(
-                $db: $db,
-                $table: $db.runtimeProfilesTable,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -104330,35 +101199,6 @@ class $$AgentsTableTableAnnotationComposer
               }) => $$WorkingMemoryItemsTableTableAnnotationComposer(
                 $db: $db,
                 $table: $db.workingMemoryItemsTable,
-                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-                joinBuilder: joinBuilder,
-                $removeJoinBuilderFromRootComposer:
-                    $removeJoinBuilderFromRootComposer,
-              ),
-        );
-    return f(composer);
-  }
-
-  Expression<T> memoryConsolidationLogTableRefs<T extends Object>(
-    Expression<T> Function(
-      $$MemoryConsolidationLogTableTableAnnotationComposer a,
-    )
-    f,
-  ) {
-    final $$MemoryConsolidationLogTableTableAnnotationComposer composer =
-        $composerBuilder(
-          composer: this,
-          getCurrentColumn: (t) => t.id,
-          referencedTable: $db.memoryConsolidationLogTable,
-          getReferencedColumn: (t) => t.agentId,
-          builder:
-              (
-                joinBuilder, {
-                $addJoinBuilderToRootComposer,
-                $removeJoinBuilderFromRootComposer,
-              }) => $$MemoryConsolidationLogTableTableAnnotationComposer(
-                $db: $db,
-                $table: $db.memoryConsolidationLogTable,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -104797,7 +101637,6 @@ class $$AgentsTableTableTableManager
           PrefetchHooks Function({
             bool reportsTo,
             bool budgetPolicyId,
-            bool runtimeProfileId,
             bool teamsTableRefs,
             bool ticketsTableRefs,
             bool agentRunLogsTableRefs,
@@ -104807,7 +101646,6 @@ class $$AgentsTableTableTableManager
             bool agentWorkingMemoryTableRefs,
             bool memoryFactsTableRefs,
             bool workingMemoryItemsTableRefs,
-            bool memoryConsolidationLogTableRefs,
             bool orchestrationsTableRefs,
             bool planDocumentsTableRefs,
             bool goalsTableRefs,
@@ -104861,7 +101699,6 @@ class $$AgentsTableTableTableManager
                 Value<int> maxConcurrentTasks = const Value.absent(),
                 Value<String> lifecycleStatus = const Value.absent(),
                 Value<String?> budgetPolicyId = const Value.absent(),
-                Value<String?> runtimeProfileId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AgentsTableCompanion(
@@ -104885,7 +101722,6 @@ class $$AgentsTableTableTableManager
                 maxConcurrentTasks: maxConcurrentTasks,
                 lifecycleStatus: lifecycleStatus,
                 budgetPolicyId: budgetPolicyId,
-                runtimeProfileId: runtimeProfileId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -104911,7 +101747,6 @@ class $$AgentsTableTableTableManager
                 Value<int> maxConcurrentTasks = const Value.absent(),
                 Value<String> lifecycleStatus = const Value.absent(),
                 Value<String?> budgetPolicyId = const Value.absent(),
-                Value<String?> runtimeProfileId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AgentsTableCompanion.insert(
@@ -104935,7 +101770,6 @@ class $$AgentsTableTableTableManager
                 maxConcurrentTasks: maxConcurrentTasks,
                 lifecycleStatus: lifecycleStatus,
                 budgetPolicyId: budgetPolicyId,
-                runtimeProfileId: runtimeProfileId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -104951,7 +101785,6 @@ class $$AgentsTableTableTableManager
               ({
                 reportsTo = false,
                 budgetPolicyId = false,
-                runtimeProfileId = false,
                 teamsTableRefs = false,
                 ticketsTableRefs = false,
                 agentRunLogsTableRefs = false,
@@ -104961,7 +101794,6 @@ class $$AgentsTableTableTableManager
                 agentWorkingMemoryTableRefs = false,
                 memoryFactsTableRefs = false,
                 workingMemoryItemsTableRefs = false,
-                memoryConsolidationLogTableRefs = false,
                 orchestrationsTableRefs = false,
                 planDocumentsTableRefs = false,
                 goalsTableRefs = false,
@@ -104991,8 +101823,6 @@ class $$AgentsTableTableTableManager
                     if (agentWorkingMemoryTableRefs) db.agentWorkingMemoryTable,
                     if (memoryFactsTableRefs) db.memoryFactsTable,
                     if (workingMemoryItemsTableRefs) db.workingMemoryItemsTable,
-                    if (memoryConsolidationLogTableRefs)
-                      db.memoryConsolidationLogTable,
                     if (orchestrationsTableRefs) db.orchestrationsTable,
                     if (planDocumentsTableRefs) db.planDocumentsTable,
                     if (goalsTableRefs) db.goalsTable,
@@ -105054,21 +101884,6 @@ class $$AgentsTableTableTableManager
                                     referencedColumn:
                                         $$AgentsTableTableReferences
                                             ._budgetPolicyIdTable(db)
-                                            .id,
-                                  )
-                                  as T;
-                        }
-                        if (runtimeProfileId) {
-                          state =
-                              state.withJoin(
-                                    currentTable: table,
-                                    currentColumn: table.runtimeProfileId,
-                                    referencedTable:
-                                        $$AgentsTableTableReferences
-                                            ._runtimeProfileIdTable(db),
-                                    referencedColumn:
-                                        $$AgentsTableTableReferences
-                                            ._runtimeProfileIdTable(db)
                                             .id,
                                   )
                                   as T;
@@ -105261,27 +102076,6 @@ class $$AgentsTableTableTableManager
                                 table,
                                 p0,
                               ).workingMemoryItemsTableRefs,
-                          referencedItemsForCurrentItem:
-                              (item, referencedItems) => referencedItems.where(
-                                (e) => e.agentId == item.id,
-                              ),
-                          typedResults: items,
-                        ),
-                      if (memoryConsolidationLogTableRefs)
-                        await $_getPrefetchedData<
-                          AgentsTableData,
-                          $AgentsTableTable,
-                          MemoryConsolidationLogTableData
-                        >(
-                          currentTable: table,
-                          referencedTable: $$AgentsTableTableReferences
-                              ._memoryConsolidationLogTableRefsTable(db),
-                          managerFromTypedResult: (p0) =>
-                              $$AgentsTableTableReferences(
-                                db,
-                                table,
-                                p0,
-                              ).memoryConsolidationLogTableRefs,
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.agentId == item.id,
@@ -105647,7 +102441,6 @@ typedef $$AgentsTableTableProcessedTableManager =
       PrefetchHooks Function({
         bool reportsTo,
         bool budgetPolicyId,
-        bool runtimeProfileId,
         bool teamsTableRefs,
         bool ticketsTableRefs,
         bool agentRunLogsTableRefs,
@@ -105657,7 +102450,6 @@ typedef $$AgentsTableTableProcessedTableManager =
         bool agentWorkingMemoryTableRefs,
         bool memoryFactsTableRefs,
         bool workingMemoryItemsTableRefs,
-        bool memoryConsolidationLogTableRefs,
         bool orchestrationsTableRefs,
         bool planDocumentsTableRefs,
         bool goalsTableRefs,
@@ -107391,6 +104183,50 @@ final class $$SpacesTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $ImprovementProposalsTableTable,
+    List<ImprovementProposalsTableData>
+  >
+  _improvementProposalsTableRefsTable(_$WorkspaceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.improvementProposalsTable,
+        aliasName: 'spaces__id__improvement_proposals__space_id',
+      );
+
+  $$ImprovementProposalsTableTableProcessedTableManager
+  get improvementProposalsTableRefs {
+    final manager = $$ImprovementProposalsTableTableTableManager(
+      $_db,
+      $_db.improvementProposalsTable,
+    ).filter((f) => f.spaceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _improvementProposalsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$DocumentsTableTable, List<DocumentsTableData>>
+  _documentsTableRefsTable(_$WorkspaceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.documentsTable,
+        aliasName: 'spaces__id__documents__origin_space_id',
+      );
+
+  $$DocumentsTableTableProcessedTableManager get documentsTableRefs {
+    final manager = $$DocumentsTableTableTableManager(
+      $_db,
+      $_db.documentsTable,
+    ).filter((f) => f.originSpaceId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentsTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SpacesTableTableFilterComposer
@@ -107824,6 +104660,58 @@ class $$SpacesTableTableFilterComposer
           }) => $$CodeExecutionsTableTableFilterComposer(
             $db: $db,
             $table: $db.codeExecutionsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> improvementProposalsTableRefs(
+    Expression<bool> Function($$ImprovementProposalsTableTableFilterComposer f)
+    f,
+  ) {
+    final $$ImprovementProposalsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.improvementProposalsTable,
+          getReferencedColumn: (t) => t.spaceId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ImprovementProposalsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.improvementProposalsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> documentsTableRefs(
+    Expression<bool> Function($$DocumentsTableTableFilterComposer f) f,
+  ) {
+    final $$DocumentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentsTable,
+      getReferencedColumn: (t) => t.originSpaceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.documentsTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -108358,6 +105246,58 @@ class $$SpacesTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> improvementProposalsTableRefs<T extends Object>(
+    Expression<T> Function($$ImprovementProposalsTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$ImprovementProposalsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.improvementProposalsTable,
+          getReferencedColumn: (t) => t.spaceId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ImprovementProposalsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.improvementProposalsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> documentsTableRefs<T extends Object>(
+    Expression<T> Function($$DocumentsTableTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentsTable,
+      getReferencedColumn: (t) => t.originSpaceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$SpacesTableTableTableManager
@@ -108389,6 +105329,8 @@ class $$SpacesTableTableTableManager
             bool spaceTakeoversTableRefs,
             bool spaceCheckersTableRefs,
             bool codeExecutionsTableRefs,
+            bool improvementProposalsTableRefs,
+            bool documentsTableRefs,
           })
         > {
   $$SpacesTableTableTableManager(
@@ -108489,6 +105431,8 @@ class $$SpacesTableTableTableManager
                 spaceTakeoversTableRefs = false,
                 spaceCheckersTableRefs = false,
                 codeExecutionsTableRefs = false,
+                improvementProposalsTableRefs = false,
+                documentsTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -108507,6 +105451,9 @@ class $$SpacesTableTableTableManager
                     if (spaceTakeoversTableRefs) db.spaceTakeoversTable,
                     if (spaceCheckersTableRefs) db.spaceCheckersTable,
                     if (codeExecutionsTableRefs) db.codeExecutionsTable,
+                    if (improvementProposalsTableRefs)
+                      db.improvementProposalsTable,
+                    if (documentsTableRefs) db.documentsTable,
                   ],
                   addJoins:
                       <
@@ -108838,6 +105785,48 @@ class $$SpacesTableTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (improvementProposalsTableRefs)
+                        await $_getPrefetchedData<
+                          SpacesTableData,
+                          $SpacesTableTable,
+                          ImprovementProposalsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SpacesTableTableReferences
+                              ._improvementProposalsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SpacesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).improvementProposalsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.spaceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (documentsTableRefs)
+                        await $_getPrefetchedData<
+                          SpacesTableData,
+                          $SpacesTableTable,
+                          DocumentsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$SpacesTableTableReferences
+                              ._documentsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SpacesTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).documentsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.originSpaceId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -108874,6 +105863,8 @@ typedef $$SpacesTableTableProcessedTableManager =
         bool spaceTakeoversTableRefs,
         bool spaceCheckersTableRefs,
         bool codeExecutionsTableRefs,
+        bool improvementProposalsTableRefs,
+        bool documentsTableRefs,
       })
     >;
 typedef $$ConversationsTableTableCreateCompanionBuilder =
@@ -108887,6 +105878,7 @@ typedef $$ConversationsTableTableCreateCompanionBuilder =
       Value<String?> anchorMessageId,
       Value<String?> createdByPrincipalId,
       Value<String?> leafMessageId,
+      Value<DateTime?> archivedAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -108902,6 +105894,7 @@ typedef $$ConversationsTableTableUpdateCompanionBuilder =
       Value<String?> anchorMessageId,
       Value<String?> createdByPrincipalId,
       Value<String?> leafMessageId,
+      Value<DateTime?> archivedAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<int> rowid,
@@ -109208,6 +106201,26 @@ final class $$ConversationsTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DocumentsTableTable, List<DocumentsTableData>>
+  _documentsTableRefsTable(_$WorkspaceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.documentsTable,
+        aliasName: 'conversations__id__documents__origin_conversation_id',
+      );
+
+  $$DocumentsTableTableProcessedTableManager get documentsTableRefs {
+    final manager = $$DocumentsTableTableTableManager($_db, $_db.documentsTable)
+        .filter(
+          (f) =>
+              f.originConversationId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_documentsTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ConversationsTableTableFilterComposer
@@ -109256,6 +106269,11 @@ class $$ConversationsTableTableFilterComposer
 
   ColumnFilters<String> get leafMessageId => $composableBuilder(
     column: $table.leafMessageId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -109594,6 +106612,31 @@ class $$ConversationsTableTableFilterComposer
         );
     return f(composer);
   }
+
+  Expression<bool> documentsTableRefs(
+    Expression<bool> Function($$DocumentsTableTableFilterComposer f) f,
+  ) {
+    final $$DocumentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentsTable,
+      getReferencedColumn: (t) => t.originConversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ConversationsTableTableOrderingComposer
@@ -109642,6 +106685,11 @@ class $$ConversationsTableTableOrderingComposer
 
   ColumnOrderings<String> get leafMessageId => $composableBuilder(
     column: $table.leafMessageId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -109717,6 +106765,11 @@ class $$ConversationsTableTableAnnotationComposer
 
   GeneratedColumn<String> get leafMessageId => $composableBuilder(
     column: $table.leafMessageId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
     builder: (column) => column,
   );
 
@@ -110057,6 +107110,31 @@ class $$ConversationsTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> documentsTableRefs<T extends Object>(
+    Expression<T> Function($$DocumentsTableTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentsTable,
+      getReferencedColumn: (t) => t.originConversationId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ConversationsTableTableTableManager
@@ -110086,6 +107164,7 @@ class $$ConversationsTableTableTableManager
             bool wakeRulesTableRefs,
             bool peerAsksTableRefs,
             bool improvementProposalsTableRefs,
+            bool documentsTableRefs,
           })
         > {
   $$ConversationsTableTableTableManager(
@@ -110115,6 +107194,7 @@ class $$ConversationsTableTableTableManager
                 Value<String?> anchorMessageId = const Value.absent(),
                 Value<String?> createdByPrincipalId = const Value.absent(),
                 Value<String?> leafMessageId = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -110128,6 +107208,7 @@ class $$ConversationsTableTableTableManager
                 anchorMessageId: anchorMessageId,
                 createdByPrincipalId: createdByPrincipalId,
                 leafMessageId: leafMessageId,
+                archivedAt: archivedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -110143,6 +107224,7 @@ class $$ConversationsTableTableTableManager
                 Value<String?> anchorMessageId = const Value.absent(),
                 Value<String?> createdByPrincipalId = const Value.absent(),
                 Value<String?> leafMessageId = const Value.absent(),
+                Value<DateTime?> archivedAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -110156,6 +107238,7 @@ class $$ConversationsTableTableTableManager
                 anchorMessageId: anchorMessageId,
                 createdByPrincipalId: createdByPrincipalId,
                 leafMessageId: leafMessageId,
+                archivedAt: archivedAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -110185,6 +107268,7 @@ class $$ConversationsTableTableTableManager
                 wakeRulesTableRefs = false,
                 peerAsksTableRefs = false,
                 improvementProposalsTableRefs = false,
+                documentsTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -110202,6 +107286,7 @@ class $$ConversationsTableTableTableManager
                     if (peerAsksTableRefs) db.peerAsksTable,
                     if (improvementProposalsTableRefs)
                       db.improvementProposalsTable,
+                    if (documentsTableRefs) db.documentsTable,
                   ],
                   addJoins:
                       <
@@ -110491,6 +107576,27 @@ class $$ConversationsTableTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (documentsTableRefs)
+                        await $_getPrefetchedData<
+                          ConversationsTableData,
+                          $ConversationsTableTable,
+                          DocumentsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ConversationsTableTableReferences
+                              ._documentsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ConversationsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).documentsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.originConversationId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -110525,6 +107631,7 @@ typedef $$ConversationsTableTableProcessedTableManager =
         bool wakeRulesTableRefs,
         bool peerAsksTableRefs,
         bool improvementProposalsTableRefs,
+        bool documentsTableRefs,
       })
     >;
 typedef $$ProjectsTableTableCreateCompanionBuilder =
@@ -111782,7 +108889,6 @@ typedef $$TicketsTableTableCreateCompanionBuilder =
       Value<String> labels,
       Value<String> status,
       Value<String?> rawStatus,
-      Value<DateTime?> externalSyncedAt,
       Value<String?> parentTicketId,
       Value<String?> projectId,
       Value<String?> assignedAgentId,
@@ -111822,7 +108928,6 @@ typedef $$TicketsTableTableUpdateCompanionBuilder =
       Value<String> labels,
       Value<String> status,
       Value<String?> rawStatus,
-      Value<DateTime?> externalSyncedAt,
       Value<String?> parentTicketId,
       Value<String?> projectId,
       Value<String?> assignedAgentId,
@@ -112128,6 +109233,25 @@ final class $$TicketsTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DocumentsTableTable, List<DocumentsTableData>>
+  _documentsTableRefsTable(_$WorkspaceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.documentsTable,
+        aliasName: 'tickets__id__documents__origin_ticket_id',
+      );
+
+  $$DocumentsTableTableProcessedTableManager get documentsTableRefs {
+    final manager = $$DocumentsTableTableTableManager(
+      $_db,
+      $_db.documentsTable,
+    ).filter((f) => f.originTicketId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_documentsTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$TicketsTableTableFilterComposer
@@ -112191,11 +109315,6 @@ class $$TicketsTableTableFilterComposer
 
   ColumnFilters<String> get rawStatus => $composableBuilder(
     column: $table.rawStatus,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get externalSyncedAt => $composableBuilder(
-    column: $table.externalSyncedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -112601,6 +109720,31 @@ class $$TicketsTableTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> documentsTableRefs(
+    Expression<bool> Function($$DocumentsTableTableFilterComposer f) f,
+  ) {
+    final $$DocumentsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentsTable,
+      getReferencedColumn: (t) => t.originTicketId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TicketsTableTableOrderingComposer
@@ -112664,11 +109808,6 @@ class $$TicketsTableTableOrderingComposer
 
   ColumnOrderings<String> get rawStatus => $composableBuilder(
     column: $table.rawStatus,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get externalSyncedAt => $composableBuilder(
-    column: $table.externalSyncedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -112948,11 +110087,6 @@ class $$TicketsTableTableAnnotationComposer
 
   GeneratedColumn<String> get rawStatus =>
       $composableBuilder(column: $table.rawStatus, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get externalSyncedAt => $composableBuilder(
-    column: $table.externalSyncedAt,
-    builder: (column) => column,
-  );
 
   GeneratedColumn<String> get assignedAgentId => $composableBuilder(
     column: $table.assignedAgentId,
@@ -113350,6 +110484,31 @@ class $$TicketsTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> documentsTableRefs<T extends Object>(
+    Expression<T> Function($$DocumentsTableTableAnnotationComposer a) f,
+  ) {
+    final $$DocumentsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.documentsTable,
+      getReferencedColumn: (t) => t.originTicketId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TicketsTableTableTableManager
@@ -113379,6 +110538,7 @@ class $$TicketsTableTableTableManager
             bool workProductsTableRefs,
             bool teamActivityLogTableRefs,
             bool ticketSyncLogTableRefs,
+            bool documentsTableRefs,
           })
         > {
   $$TicketsTableTableTableManager(
@@ -113407,7 +110567,6 @@ class $$TicketsTableTableTableManager
                 Value<String> labels = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> rawStatus = const Value.absent(),
-                Value<DateTime?> externalSyncedAt = const Value.absent(),
                 Value<String?> parentTicketId = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
                 Value<String?> assignedAgentId = const Value.absent(),
@@ -113446,7 +110605,6 @@ class $$TicketsTableTableTableManager
                 labels: labels,
                 status: status,
                 rawStatus: rawStatus,
-                externalSyncedAt: externalSyncedAt,
                 parentTicketId: parentTicketId,
                 projectId: projectId,
                 assignedAgentId: assignedAgentId,
@@ -113486,7 +110644,6 @@ class $$TicketsTableTableTableManager
                 Value<String> labels = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> rawStatus = const Value.absent(),
-                Value<DateTime?> externalSyncedAt = const Value.absent(),
                 Value<String?> parentTicketId = const Value.absent(),
                 Value<String?> projectId = const Value.absent(),
                 Value<String?> assignedAgentId = const Value.absent(),
@@ -113525,7 +110682,6 @@ class $$TicketsTableTableTableManager
                 labels: labels,
                 status: status,
                 rawStatus: rawStatus,
-                externalSyncedAt: externalSyncedAt,
                 parentTicketId: parentTicketId,
                 projectId: projectId,
                 assignedAgentId: assignedAgentId,
@@ -113575,6 +110731,7 @@ class $$TicketsTableTableTableManager
                 workProductsTableRefs = false,
                 teamActivityLogTableRefs = false,
                 ticketSyncLogTableRefs = false,
+                documentsTableRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -113586,6 +110743,7 @@ class $$TicketsTableTableTableManager
                     if (workProductsTableRefs) db.workProductsTable,
                     if (teamActivityLogTableRefs) db.teamActivityLogTable,
                     if (ticketSyncLogTableRefs) db.ticketSyncLogTable,
+                    if (documentsTableRefs) db.documentsTable,
                   ],
                   addJoins:
                       <
@@ -113845,6 +111003,27 @@ class $$TicketsTableTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (documentsTableRefs)
+                        await $_getPrefetchedData<
+                          TicketsTableData,
+                          $TicketsTableTable,
+                          DocumentsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable: $$TicketsTableTableReferences
+                              ._documentsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$TicketsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).documentsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.originTicketId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -113879,6 +111058,7 @@ typedef $$TicketsTableTableProcessedTableManager =
         bool workProductsTableRefs,
         bool teamActivityLogTableRefs,
         bool ticketSyncLogTableRefs,
+        bool documentsTableRefs,
       })
     >;
 typedef $$AgentRunLogsTableTableCreateCompanionBuilder =
@@ -113919,9 +111099,6 @@ typedef $$AgentRunLogsTableTableCreateCompanionBuilder =
       Value<String?> errorCode,
       Value<String?> pipelineRunId,
       Value<String?> pipelineStepId,
-      Value<int> memoryReads,
-      Value<int> memoryWrites,
-      Value<int> codeGraphCalls,
       Value<DateTime?> lastOutputAt,
       Value<String?> outputContractMode,
       Value<int> outputRejections,
@@ -113974,9 +111151,6 @@ typedef $$AgentRunLogsTableTableUpdateCompanionBuilder =
       Value<String?> errorCode,
       Value<String?> pipelineRunId,
       Value<String?> pipelineStepId,
-      Value<int> memoryReads,
-      Value<int> memoryWrites,
-      Value<int> codeGraphCalls,
       Value<DateTime?> lastOutputAt,
       Value<String?> outputContractMode,
       Value<int> outputRejections,
@@ -114508,21 +111682,6 @@ class $$AgentRunLogsTableTableFilterComposer
 
   ColumnFilters<String> get pipelineStepId => $composableBuilder(
     column: $table.pipelineStepId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get memoryReads => $composableBuilder(
-    column: $table.memoryReads,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get memoryWrites => $composableBuilder(
-    column: $table.memoryWrites,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get codeGraphCalls => $composableBuilder(
-    column: $table.codeGraphCalls,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -115131,21 +112290,6 @@ class $$AgentRunLogsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get memoryReads => $composableBuilder(
-    column: $table.memoryReads,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get memoryWrites => $composableBuilder(
-    column: $table.memoryWrites,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get codeGraphCalls => $composableBuilder(
-    column: $table.codeGraphCalls,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get lastOutputAt => $composableBuilder(
     column: $table.lastOutputAt,
     builder: (column) => ColumnOrderings(column),
@@ -115495,21 +112639,6 @@ class $$AgentRunLogsTableTableAnnotationComposer
 
   GeneratedColumn<String> get pipelineStepId => $composableBuilder(
     column: $table.pipelineStepId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get memoryReads => $composableBuilder(
-    column: $table.memoryReads,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get memoryWrites => $composableBuilder(
-    column: $table.memoryWrites,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get codeGraphCalls => $composableBuilder(
-    column: $table.codeGraphCalls,
     builder: (column) => column,
   );
 
@@ -116043,9 +113172,6 @@ class $$AgentRunLogsTableTableTableManager
                 Value<String?> errorCode = const Value.absent(),
                 Value<String?> pipelineRunId = const Value.absent(),
                 Value<String?> pipelineStepId = const Value.absent(),
-                Value<int> memoryReads = const Value.absent(),
-                Value<int> memoryWrites = const Value.absent(),
-                Value<int> codeGraphCalls = const Value.absent(),
                 Value<DateTime?> lastOutputAt = const Value.absent(),
                 Value<String?> outputContractMode = const Value.absent(),
                 Value<int> outputRejections = const Value.absent(),
@@ -116096,9 +113222,6 @@ class $$AgentRunLogsTableTableTableManager
                 errorCode: errorCode,
                 pipelineRunId: pipelineRunId,
                 pipelineStepId: pipelineStepId,
-                memoryReads: memoryReads,
-                memoryWrites: memoryWrites,
-                codeGraphCalls: codeGraphCalls,
                 lastOutputAt: lastOutputAt,
                 outputContractMode: outputContractMode,
                 outputRejections: outputRejections,
@@ -116151,9 +113274,6 @@ class $$AgentRunLogsTableTableTableManager
                 Value<String?> errorCode = const Value.absent(),
                 Value<String?> pipelineRunId = const Value.absent(),
                 Value<String?> pipelineStepId = const Value.absent(),
-                Value<int> memoryReads = const Value.absent(),
-                Value<int> memoryWrites = const Value.absent(),
-                Value<int> codeGraphCalls = const Value.absent(),
                 Value<DateTime?> lastOutputAt = const Value.absent(),
                 Value<String?> outputContractMode = const Value.absent(),
                 Value<int> outputRejections = const Value.absent(),
@@ -116204,9 +113324,6 @@ class $$AgentRunLogsTableTableTableManager
                 errorCode: errorCode,
                 pipelineRunId: pipelineRunId,
                 pipelineStepId: pipelineStepId,
-                memoryReads: memoryReads,
-                memoryWrites: memoryWrites,
-                codeGraphCalls: codeGraphCalls,
                 lastOutputAt: lastOutputAt,
                 outputContractMode: outputContractMode,
                 outputRejections: outputRejections,
@@ -118406,8 +115523,6 @@ typedef $$PullRequestsTableTableCreateCompanionBuilder =
       Value<String> status,
       Value<String?> diffSummary,
       Value<DateTime> createdAt,
-      Value<DateTime?> mergedAt,
-      Value<DateTime?> closedAt,
       Value<int> rowid,
     });
 typedef $$PullRequestsTableTableUpdateCompanionBuilder =
@@ -118421,8 +115536,6 @@ typedef $$PullRequestsTableTableUpdateCompanionBuilder =
       Value<String> status,
       Value<String?> diffSummary,
       Value<DateTime> createdAt,
-      Value<DateTime?> mergedAt,
-      Value<DateTime?> closedAt,
       Value<int> rowid,
     });
 
@@ -118477,16 +115590,6 @@ class $$PullRequestsTableTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get mergedAt => $composableBuilder(
-    column: $table.mergedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get closedAt => $composableBuilder(
-    column: $table.closedAt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -118544,16 +115647,6 @@ class $$PullRequestsTableTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<DateTime> get mergedAt => $composableBuilder(
-    column: $table.mergedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get closedAt => $composableBuilder(
-    column: $table.closedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$PullRequestsTableTableAnnotationComposer
@@ -118595,12 +115688,6 @@ class $$PullRequestsTableTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get mergedAt =>
-      $composableBuilder(column: $table.mergedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get closedAt =>
-      $composableBuilder(column: $table.closedAt, builder: (column) => column);
 }
 
 class $$PullRequestsTableTableTableManager
@@ -118652,8 +115739,6 @@ class $$PullRequestsTableTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> diffSummary = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> mergedAt = const Value.absent(),
-                Value<DateTime?> closedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PullRequestsTableCompanion(
                 id: id,
@@ -118665,8 +115750,6 @@ class $$PullRequestsTableTableTableManager
                 status: status,
                 diffSummary: diffSummary,
                 createdAt: createdAt,
-                mergedAt: mergedAt,
-                closedAt: closedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -118680,8 +115763,6 @@ class $$PullRequestsTableTableTableManager
                 Value<String> status = const Value.absent(),
                 Value<String?> diffSummary = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime?> mergedAt = const Value.absent(),
-                Value<DateTime?> closedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PullRequestsTableCompanion.insert(
                 id: id,
@@ -118693,8 +115774,6 @@ class $$PullRequestsTableTableTableManager
                 status: status,
                 diffSummary: diffSummary,
                 createdAt: createdAt,
-                mergedAt: mergedAt,
-                closedAt: closedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -118739,7 +115818,8 @@ typedef $$PullRequestsTableTableProcessedTableManager =
     >;
 typedef $$ReviewDraftsTableCreateCompanionBuilder =
     ReviewDraftsCompanion Function({
-      required String id,
+      required String userId,
+      required String forge,
       required String owner,
       required String repo,
       required int prNumber,
@@ -118749,7 +115829,8 @@ typedef $$ReviewDraftsTableCreateCompanionBuilder =
     });
 typedef $$ReviewDraftsTableUpdateCompanionBuilder =
     ReviewDraftsCompanion Function({
-      Value<String> id,
+      Value<String> userId,
+      Value<String> forge,
       Value<String> owner,
       Value<String> repo,
       Value<int> prNumber,
@@ -118767,8 +115848,13 @@ class $$ReviewDraftsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get forge => $composableBuilder(
+    column: $table.forge,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -118807,8 +115893,13 @@ class $$ReviewDraftsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get forge => $composableBuilder(
+    column: $table.forge,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -118847,8 +115938,11 @@ class $$ReviewDraftsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get forge =>
+      $composableBuilder(column: $table.forge, builder: (column) => column);
 
   GeneratedColumn<String> get owner =>
       $composableBuilder(column: $table.owner, builder: (column) => column);
@@ -118905,7 +115999,8 @@ class $$ReviewDraftsTableTableManager
               $$ReviewDraftsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> forge = const Value.absent(),
                 Value<String> owner = const Value.absent(),
                 Value<String> repo = const Value.absent(),
                 Value<int> prNumber = const Value.absent(),
@@ -118913,7 +116008,8 @@ class $$ReviewDraftsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReviewDraftsCompanion(
-                id: id,
+                userId: userId,
+                forge: forge,
                 owner: owner,
                 repo: repo,
                 prNumber: prNumber,
@@ -118923,7 +116019,8 @@ class $$ReviewDraftsTableTableManager
               ),
           createCompanionCallback:
               ({
-                required String id,
+                required String userId,
+                required String forge,
                 required String owner,
                 required String repo,
                 required int prNumber,
@@ -118931,7 +116028,8 @@ class $$ReviewDraftsTableTableManager
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReviewDraftsCompanion.insert(
-                id: id,
+                userId: userId,
+                forge: forge,
                 owner: owner,
                 repo: repo,
                 prNumber: prNumber,
@@ -118971,223 +116069,6 @@ typedef $$ReviewDraftsTableProcessedTableManager =
         BaseReferences<_$WorkspaceDatabase, $ReviewDraftsTable, ReviewDraft>,
       ),
       ReviewDraft,
-      PrefetchHooks Function()
-    >;
-typedef $$CachesTableTableCreateCompanionBuilder =
-    CachesTableCompanion Function({
-      required String workspaceId,
-      required String kind,
-      required String key,
-      required String payload,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$CachesTableTableUpdateCompanionBuilder =
-    CachesTableCompanion Function({
-      Value<String> workspaceId,
-      Value<String> kind,
-      Value<String> key,
-      Value<String> payload,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-
-class $$CachesTableTableFilterComposer
-    extends Composer<_$WorkspaceDatabase, $CachesTableTable> {
-  $$CachesTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get key => $composableBuilder(
-    column: $table.key,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get payload => $composableBuilder(
-    column: $table.payload,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$CachesTableTableOrderingComposer
-    extends Composer<_$WorkspaceDatabase, $CachesTableTable> {
-  $$CachesTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get kind => $composableBuilder(
-    column: $table.kind,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get key => $composableBuilder(
-    column: $table.key,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get payload => $composableBuilder(
-    column: $table.payload,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$CachesTableTableAnnotationComposer
-    extends Composer<_$WorkspaceDatabase, $CachesTableTable> {
-  $$CachesTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => column);
-
-  GeneratedColumn<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => column);
-
-  GeneratedColumn<String> get payload =>
-      $composableBuilder(column: $table.payload, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-}
-
-class $$CachesTableTableTableManager
-    extends
-        RootTableManager<
-          _$WorkspaceDatabase,
-          $CachesTableTable,
-          CachesTableData,
-          $$CachesTableTableFilterComposer,
-          $$CachesTableTableOrderingComposer,
-          $$CachesTableTableAnnotationComposer,
-          $$CachesTableTableCreateCompanionBuilder,
-          $$CachesTableTableUpdateCompanionBuilder,
-          (
-            CachesTableData,
-            BaseReferences<
-              _$WorkspaceDatabase,
-              $CachesTableTable,
-              CachesTableData
-            >,
-          ),
-          CachesTableData,
-          PrefetchHooks Function()
-        > {
-  $$CachesTableTableTableManager(
-    _$WorkspaceDatabase db,
-    $CachesTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$CachesTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$CachesTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$CachesTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> workspaceId = const Value.absent(),
-                Value<String> kind = const Value.absent(),
-                Value<String> key = const Value.absent(),
-                Value<String> payload = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CachesTableCompanion(
-                workspaceId: workspaceId,
-                kind: kind,
-                key: key,
-                payload: payload,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String workspaceId,
-                required String kind,
-                required String key,
-                required String payload,
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => CachesTableCompanion.insert(
-                workspaceId: workspaceId,
-                kind: kind,
-                key: key,
-                payload: payload,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$CachesTableTable, CachesTableData>(table),
-                  BaseReferences<
-                    _$WorkspaceDatabase,
-                    $CachesTableTable,
-                    CachesTableData
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$CachesTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$WorkspaceDatabase,
-      $CachesTableTable,
-      CachesTableData,
-      $$CachesTableTableFilterComposer,
-      $$CachesTableTableOrderingComposer,
-      $$CachesTableTableAnnotationComposer,
-      $$CachesTableTableCreateCompanionBuilder,
-      $$CachesTableTableUpdateCompanionBuilder,
-      (
-        CachesTableData,
-        BaseReferences<_$WorkspaceDatabase, $CachesTableTable, CachesTableData>,
-      ),
-      CachesTableData,
       PrefetchHooks Function()
     >;
 typedef $$SpaceReposTableTableCreateCompanionBuilder =
@@ -122678,6 +119559,7 @@ typedef $$ConversationActivityTableTableCreateCompanionBuilder =
       required DateTime lastMessageAt,
       Value<DateTime?> lastAgentMessageAt,
       Value<int?> lastAgentMessageSeq,
+      Value<DateTime?> lastUserMessageAt,
       Value<int> openQuestionCount,
       Value<int> rowid,
     });
@@ -122688,6 +119570,7 @@ typedef $$ConversationActivityTableTableUpdateCompanionBuilder =
       Value<DateTime> lastMessageAt,
       Value<DateTime?> lastAgentMessageAt,
       Value<int?> lastAgentMessageSeq,
+      Value<DateTime?> lastUserMessageAt,
       Value<int> openQuestionCount,
       Value<int> rowid,
     });
@@ -122723,6 +119606,11 @@ class $$ConversationActivityTableTableFilterComposer
 
   ColumnFilters<int> get lastAgentMessageSeq => $composableBuilder(
     column: $table.lastAgentMessageSeq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastUserMessageAt => $composableBuilder(
+    column: $table.lastUserMessageAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -122766,6 +119654,11 @@ class $$ConversationActivityTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get lastUserMessageAt => $composableBuilder(
+    column: $table.lastUserMessageAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get openQuestionCount => $composableBuilder(
     column: $table.openQuestionCount,
     builder: (column) => ColumnOrderings(column),
@@ -122801,6 +119694,11 @@ class $$ConversationActivityTableTableAnnotationComposer
 
   GeneratedColumn<int> get lastAgentMessageSeq => $composableBuilder(
     column: $table.lastAgentMessageSeq,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastUserMessageAt => $composableBuilder(
+    column: $table.lastUserMessageAt,
     builder: (column) => column,
   );
 
@@ -122861,6 +119759,7 @@ class $$ConversationActivityTableTableTableManager
                 Value<DateTime> lastMessageAt = const Value.absent(),
                 Value<DateTime?> lastAgentMessageAt = const Value.absent(),
                 Value<int?> lastAgentMessageSeq = const Value.absent(),
+                Value<DateTime?> lastUserMessageAt = const Value.absent(),
                 Value<int> openQuestionCount = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationActivityTableCompanion(
@@ -122869,6 +119768,7 @@ class $$ConversationActivityTableTableTableManager
                 lastMessageAt: lastMessageAt,
                 lastAgentMessageAt: lastAgentMessageAt,
                 lastAgentMessageSeq: lastAgentMessageSeq,
+                lastUserMessageAt: lastUserMessageAt,
                 openQuestionCount: openQuestionCount,
                 rowid: rowid,
               ),
@@ -122879,6 +119779,7 @@ class $$ConversationActivityTableTableTableManager
                 required DateTime lastMessageAt,
                 Value<DateTime?> lastAgentMessageAt = const Value.absent(),
                 Value<int?> lastAgentMessageSeq = const Value.absent(),
+                Value<DateTime?> lastUserMessageAt = const Value.absent(),
                 Value<int> openQuestionCount = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ConversationActivityTableCompanion.insert(
@@ -122887,6 +119788,7 @@ class $$ConversationActivityTableTableTableManager
                 lastMessageAt: lastMessageAt,
                 lastAgentMessageAt: lastAgentMessageAt,
                 lastAgentMessageSeq: lastAgentMessageSeq,
+                lastUserMessageAt: lastUserMessageAt,
                 openQuestionCount: openQuestionCount,
                 rowid: rowid,
               ),
@@ -127954,829 +124856,6 @@ typedef $$WorkingMemoryItemsTableTableProcessedTableManager =
       WorkingMemoryItemsTableData,
       PrefetchHooks Function({bool agentId})
     >;
-typedef $$MemoryConsolidationLogTableTableCreateCompanionBuilder =
-    MemoryConsolidationLogTableCompanion Function({
-      required String id,
-      required String workspaceId,
-      Value<String?> agentId,
-      Value<int> itemsConsidered,
-      Value<int> factsCreated,
-      Value<int> factsUpdated,
-      Value<int> conflictsDetected,
-      Value<int> evicted,
-      Value<DateTime> startedAt,
-      Value<DateTime> finishedAt,
-      Value<int> rowid,
-    });
-typedef $$MemoryConsolidationLogTableTableUpdateCompanionBuilder =
-    MemoryConsolidationLogTableCompanion Function({
-      Value<String> id,
-      Value<String> workspaceId,
-      Value<String?> agentId,
-      Value<int> itemsConsidered,
-      Value<int> factsCreated,
-      Value<int> factsUpdated,
-      Value<int> conflictsDetected,
-      Value<int> evicted,
-      Value<DateTime> startedAt,
-      Value<DateTime> finishedAt,
-      Value<int> rowid,
-    });
-
-final class $$MemoryConsolidationLogTableTableReferences
-    extends
-        BaseReferences<
-          _$WorkspaceDatabase,
-          $MemoryConsolidationLogTableTable,
-          MemoryConsolidationLogTableData
-        > {
-  $$MemoryConsolidationLogTableTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
-
-  static $AgentsTableTable _agentIdTable(_$WorkspaceDatabase db) => db
-      .agentsTable
-      .createAlias('memory_consolidation_log__agent_id__agents__id');
-
-  $$AgentsTableTableProcessedTableManager? get agentId {
-    final $_column = $_itemColumn<String>('agent_id');
-    if ($_column == null) return null;
-    final manager = $$AgentsTableTableTableManager(
-      $_db,
-      $_db.agentsTable,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_agentIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
-class $$MemoryConsolidationLogTableTableFilterComposer
-    extends Composer<_$WorkspaceDatabase, $MemoryConsolidationLogTableTable> {
-  $$MemoryConsolidationLogTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get itemsConsidered => $composableBuilder(
-    column: $table.itemsConsidered,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get factsCreated => $composableBuilder(
-    column: $table.factsCreated,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get factsUpdated => $composableBuilder(
-    column: $table.factsUpdated,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get conflictsDetected => $composableBuilder(
-    column: $table.conflictsDetected,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get evicted => $composableBuilder(
-    column: $table.evicted,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get startedAt => $composableBuilder(
-    column: $table.startedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get finishedAt => $composableBuilder(
-    column: $table.finishedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  $$AgentsTableTableFilterComposer get agentId {
-    final $$AgentsTableTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.agentId,
-      referencedTable: $db.agentsTable,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AgentsTableTableFilterComposer(
-            $db: $db,
-            $table: $db.agentsTable,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$MemoryConsolidationLogTableTableOrderingComposer
-    extends Composer<_$WorkspaceDatabase, $MemoryConsolidationLogTableTable> {
-  $$MemoryConsolidationLogTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get itemsConsidered => $composableBuilder(
-    column: $table.itemsConsidered,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get factsCreated => $composableBuilder(
-    column: $table.factsCreated,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get factsUpdated => $composableBuilder(
-    column: $table.factsUpdated,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get conflictsDetected => $composableBuilder(
-    column: $table.conflictsDetected,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get evicted => $composableBuilder(
-    column: $table.evicted,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
-    column: $table.startedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get finishedAt => $composableBuilder(
-    column: $table.finishedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  $$AgentsTableTableOrderingComposer get agentId {
-    final $$AgentsTableTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.agentId,
-      referencedTable: $db.agentsTable,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AgentsTableTableOrderingComposer(
-            $db: $db,
-            $table: $db.agentsTable,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$MemoryConsolidationLogTableTableAnnotationComposer
-    extends Composer<_$WorkspaceDatabase, $MemoryConsolidationLogTableTable> {
-  $$MemoryConsolidationLogTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get itemsConsidered => $composableBuilder(
-    column: $table.itemsConsidered,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get factsCreated => $composableBuilder(
-    column: $table.factsCreated,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get factsUpdated => $composableBuilder(
-    column: $table.factsUpdated,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get conflictsDetected => $composableBuilder(
-    column: $table.conflictsDetected,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<int> get evicted =>
-      $composableBuilder(column: $table.evicted, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get finishedAt => $composableBuilder(
-    column: $table.finishedAt,
-    builder: (column) => column,
-  );
-
-  $$AgentsTableTableAnnotationComposer get agentId {
-    final $$AgentsTableTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.agentId,
-      referencedTable: $db.agentsTable,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$AgentsTableTableAnnotationComposer(
-            $db: $db,
-            $table: $db.agentsTable,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
-}
-
-class $$MemoryConsolidationLogTableTableTableManager
-    extends
-        RootTableManager<
-          _$WorkspaceDatabase,
-          $MemoryConsolidationLogTableTable,
-          MemoryConsolidationLogTableData,
-          $$MemoryConsolidationLogTableTableFilterComposer,
-          $$MemoryConsolidationLogTableTableOrderingComposer,
-          $$MemoryConsolidationLogTableTableAnnotationComposer,
-          $$MemoryConsolidationLogTableTableCreateCompanionBuilder,
-          $$MemoryConsolidationLogTableTableUpdateCompanionBuilder,
-          (
-            MemoryConsolidationLogTableData,
-            $$MemoryConsolidationLogTableTableReferences,
-          ),
-          MemoryConsolidationLogTableData,
-          PrefetchHooks Function({bool agentId})
-        > {
-  $$MemoryConsolidationLogTableTableTableManager(
-    _$WorkspaceDatabase db,
-    $MemoryConsolidationLogTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$MemoryConsolidationLogTableTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
-          createOrderingComposer: () =>
-              $$MemoryConsolidationLogTableTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$MemoryConsolidationLogTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> workspaceId = const Value.absent(),
-                Value<String?> agentId = const Value.absent(),
-                Value<int> itemsConsidered = const Value.absent(),
-                Value<int> factsCreated = const Value.absent(),
-                Value<int> factsUpdated = const Value.absent(),
-                Value<int> conflictsDetected = const Value.absent(),
-                Value<int> evicted = const Value.absent(),
-                Value<DateTime> startedAt = const Value.absent(),
-                Value<DateTime> finishedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => MemoryConsolidationLogTableCompanion(
-                id: id,
-                workspaceId: workspaceId,
-                agentId: agentId,
-                itemsConsidered: itemsConsidered,
-                factsCreated: factsCreated,
-                factsUpdated: factsUpdated,
-                conflictsDetected: conflictsDetected,
-                evicted: evicted,
-                startedAt: startedAt,
-                finishedAt: finishedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String workspaceId,
-                Value<String?> agentId = const Value.absent(),
-                Value<int> itemsConsidered = const Value.absent(),
-                Value<int> factsCreated = const Value.absent(),
-                Value<int> factsUpdated = const Value.absent(),
-                Value<int> conflictsDetected = const Value.absent(),
-                Value<int> evicted = const Value.absent(),
-                Value<DateTime> startedAt = const Value.absent(),
-                Value<DateTime> finishedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => MemoryConsolidationLogTableCompanion.insert(
-                id: id,
-                workspaceId: workspaceId,
-                agentId: agentId,
-                itemsConsidered: itemsConsidered,
-                factsCreated: factsCreated,
-                factsUpdated: factsUpdated,
-                conflictsDetected: conflictsDetected,
-                evicted: evicted,
-                startedAt: startedAt,
-                finishedAt: finishedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<
-                    $MemoryConsolidationLogTableTable,
-                    MemoryConsolidationLogTableData
-                  >(table),
-                  $$MemoryConsolidationLogTableTableReferences(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: ({agentId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (agentId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.agentId,
-                                referencedTable:
-                                    $$MemoryConsolidationLogTableTableReferences
-                                        ._agentIdTable(db),
-                                referencedColumn:
-                                    $$MemoryConsolidationLogTableTableReferences
-                                        ._agentIdTable(db)
-                                        .id,
-                              )
-                              as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
-        ),
-      );
-}
-
-typedef $$MemoryConsolidationLogTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$WorkspaceDatabase,
-      $MemoryConsolidationLogTableTable,
-      MemoryConsolidationLogTableData,
-      $$MemoryConsolidationLogTableTableFilterComposer,
-      $$MemoryConsolidationLogTableTableOrderingComposer,
-      $$MemoryConsolidationLogTableTableAnnotationComposer,
-      $$MemoryConsolidationLogTableTableCreateCompanionBuilder,
-      $$MemoryConsolidationLogTableTableUpdateCompanionBuilder,
-      (
-        MemoryConsolidationLogTableData,
-        $$MemoryConsolidationLogTableTableReferences,
-      ),
-      MemoryConsolidationLogTableData,
-      PrefetchHooks Function({bool agentId})
-    >;
-typedef $$MemoryBeliefsTableTableCreateCompanionBuilder =
-    MemoryBeliefsTableCompanion Function({
-      required String id,
-      required String workspaceId,
-      required String topic,
-      required String content,
-      Value<double> confidence,
-      Value<double> harmonyScore,
-      Value<String> provenanceFactIds,
-      Value<String> provenanceAgentIds,
-      required String clusterId,
-      Value<String> action,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$MemoryBeliefsTableTableUpdateCompanionBuilder =
-    MemoryBeliefsTableCompanion Function({
-      Value<String> id,
-      Value<String> workspaceId,
-      Value<String> topic,
-      Value<String> content,
-      Value<double> confidence,
-      Value<double> harmonyScore,
-      Value<String> provenanceFactIds,
-      Value<String> provenanceAgentIds,
-      Value<String> clusterId,
-      Value<String> action,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> rowid,
-    });
-
-class $$MemoryBeliefsTableTableFilterComposer
-    extends Composer<_$WorkspaceDatabase, $MemoryBeliefsTableTable> {
-  $$MemoryBeliefsTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get topic => $composableBuilder(
-    column: $table.topic,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get content => $composableBuilder(
-    column: $table.content,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<double> get harmonyScore => $composableBuilder(
-    column: $table.harmonyScore,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get provenanceFactIds => $composableBuilder(
-    column: $table.provenanceFactIds,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get provenanceAgentIds => $composableBuilder(
-    column: $table.provenanceAgentIds,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get clusterId => $composableBuilder(
-    column: $table.clusterId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get action => $composableBuilder(
-    column: $table.action,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$MemoryBeliefsTableTableOrderingComposer
-    extends Composer<_$WorkspaceDatabase, $MemoryBeliefsTableTable> {
-  $$MemoryBeliefsTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get topic => $composableBuilder(
-    column: $table.topic,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get content => $composableBuilder(
-    column: $table.content,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<double> get harmonyScore => $composableBuilder(
-    column: $table.harmonyScore,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get provenanceFactIds => $composableBuilder(
-    column: $table.provenanceFactIds,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get provenanceAgentIds => $composableBuilder(
-    column: $table.provenanceAgentIds,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get clusterId => $composableBuilder(
-    column: $table.clusterId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get action => $composableBuilder(
-    column: $table.action,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$MemoryBeliefsTableTableAnnotationComposer
-    extends Composer<_$WorkspaceDatabase, $MemoryBeliefsTableTable> {
-  $$MemoryBeliefsTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get topic =>
-      $composableBuilder(column: $table.topic, builder: (column) => column);
-
-  GeneratedColumn<String> get content =>
-      $composableBuilder(column: $table.content, builder: (column) => column);
-
-  GeneratedColumn<double> get confidence => $composableBuilder(
-    column: $table.confidence,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<double> get harmonyScore => $composableBuilder(
-    column: $table.harmonyScore,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get provenanceFactIds => $composableBuilder(
-    column: $table.provenanceFactIds,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get provenanceAgentIds => $composableBuilder(
-    column: $table.provenanceAgentIds,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get clusterId =>
-      $composableBuilder(column: $table.clusterId, builder: (column) => column);
-
-  GeneratedColumn<String> get action =>
-      $composableBuilder(column: $table.action, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-}
-
-class $$MemoryBeliefsTableTableTableManager
-    extends
-        RootTableManager<
-          _$WorkspaceDatabase,
-          $MemoryBeliefsTableTable,
-          MemoryBeliefsTableData,
-          $$MemoryBeliefsTableTableFilterComposer,
-          $$MemoryBeliefsTableTableOrderingComposer,
-          $$MemoryBeliefsTableTableAnnotationComposer,
-          $$MemoryBeliefsTableTableCreateCompanionBuilder,
-          $$MemoryBeliefsTableTableUpdateCompanionBuilder,
-          (
-            MemoryBeliefsTableData,
-            BaseReferences<
-              _$WorkspaceDatabase,
-              $MemoryBeliefsTableTable,
-              MemoryBeliefsTableData
-            >,
-          ),
-          MemoryBeliefsTableData,
-          PrefetchHooks Function()
-        > {
-  $$MemoryBeliefsTableTableTableManager(
-    _$WorkspaceDatabase db,
-    $MemoryBeliefsTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$MemoryBeliefsTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$MemoryBeliefsTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$MemoryBeliefsTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<String> workspaceId = const Value.absent(),
-                Value<String> topic = const Value.absent(),
-                Value<String> content = const Value.absent(),
-                Value<double> confidence = const Value.absent(),
-                Value<double> harmonyScore = const Value.absent(),
-                Value<String> provenanceFactIds = const Value.absent(),
-                Value<String> provenanceAgentIds = const Value.absent(),
-                Value<String> clusterId = const Value.absent(),
-                Value<String> action = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => MemoryBeliefsTableCompanion(
-                id: id,
-                workspaceId: workspaceId,
-                topic: topic,
-                content: content,
-                confidence: confidence,
-                harmonyScore: harmonyScore,
-                provenanceFactIds: provenanceFactIds,
-                provenanceAgentIds: provenanceAgentIds,
-                clusterId: clusterId,
-                action: action,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required String workspaceId,
-                required String topic,
-                required String content,
-                Value<double> confidence = const Value.absent(),
-                Value<double> harmonyScore = const Value.absent(),
-                Value<String> provenanceFactIds = const Value.absent(),
-                Value<String> provenanceAgentIds = const Value.absent(),
-                required String clusterId,
-                Value<String> action = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<DateTime> updatedAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => MemoryBeliefsTableCompanion.insert(
-                id: id,
-                workspaceId: workspaceId,
-                topic: topic,
-                content: content,
-                confidence: confidence,
-                harmonyScore: harmonyScore,
-                provenanceFactIds: provenanceFactIds,
-                provenanceAgentIds: provenanceAgentIds,
-                clusterId: clusterId,
-                action: action,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$MemoryBeliefsTableTable, MemoryBeliefsTableData>(
-                    table,
-                  ),
-                  BaseReferences<
-                    _$WorkspaceDatabase,
-                    $MemoryBeliefsTableTable,
-                    MemoryBeliefsTableData
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$MemoryBeliefsTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$WorkspaceDatabase,
-      $MemoryBeliefsTableTable,
-      MemoryBeliefsTableData,
-      $$MemoryBeliefsTableTableFilterComposer,
-      $$MemoryBeliefsTableTableOrderingComposer,
-      $$MemoryBeliefsTableTableAnnotationComposer,
-      $$MemoryBeliefsTableTableCreateCompanionBuilder,
-      $$MemoryBeliefsTableTableUpdateCompanionBuilder,
-      (
-        MemoryBeliefsTableData,
-        BaseReferences<
-          _$WorkspaceDatabase,
-          $MemoryBeliefsTableTable,
-          MemoryBeliefsTableData
-        >,
-      ),
-      MemoryBeliefsTableData,
-      PrefetchHooks Function()
-    >;
 typedef $$PipelineRunSnapshotsTableTableCreateCompanionBuilder =
     PipelineRunSnapshotsTableCompanion Function({
       required String runId,
@@ -131290,6 +127369,310 @@ typedef $$TicketLinksTableTableProcessedTableManager =
       TicketLinksTableData,
       PrefetchHooks Function()
     >;
+typedef $$SpaceFoldersTableTableCreateCompanionBuilder =
+    SpaceFoldersTableCompanion Function({
+      required String id,
+      required String workspaceId,
+      required String name,
+      Value<String?> iconKind,
+      Value<String?> iconValue,
+      Value<String> color,
+      required String createdByUserId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$SpaceFoldersTableTableUpdateCompanionBuilder =
+    SpaceFoldersTableCompanion Function({
+      Value<String> id,
+      Value<String> workspaceId,
+      Value<String> name,
+      Value<String?> iconKind,
+      Value<String?> iconValue,
+      Value<String> color,
+      Value<String> createdByUserId,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$SpaceFoldersTableTableFilterComposer
+    extends Composer<_$WorkspaceDatabase, $SpaceFoldersTableTable> {
+  $$SpaceFoldersTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconKind => $composableBuilder(
+    column: $table.iconKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconValue => $composableBuilder(
+    column: $table.iconValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByUserId => $composableBuilder(
+    column: $table.createdByUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SpaceFoldersTableTableOrderingComposer
+    extends Composer<_$WorkspaceDatabase, $SpaceFoldersTableTable> {
+  $$SpaceFoldersTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconKind => $composableBuilder(
+    column: $table.iconKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconValue => $composableBuilder(
+    column: $table.iconValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByUserId => $composableBuilder(
+    column: $table.createdByUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SpaceFoldersTableTableAnnotationComposer
+    extends Composer<_$WorkspaceDatabase, $SpaceFoldersTableTable> {
+  $$SpaceFoldersTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get iconKind =>
+      $composableBuilder(column: $table.iconKind, builder: (column) => column);
+
+  GeneratedColumn<String> get iconValue =>
+      $composableBuilder(column: $table.iconValue, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByUserId => $composableBuilder(
+    column: $table.createdByUserId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$SpaceFoldersTableTableTableManager
+    extends
+        RootTableManager<
+          _$WorkspaceDatabase,
+          $SpaceFoldersTableTable,
+          SpaceFoldersTableData,
+          $$SpaceFoldersTableTableFilterComposer,
+          $$SpaceFoldersTableTableOrderingComposer,
+          $$SpaceFoldersTableTableAnnotationComposer,
+          $$SpaceFoldersTableTableCreateCompanionBuilder,
+          $$SpaceFoldersTableTableUpdateCompanionBuilder,
+          (
+            SpaceFoldersTableData,
+            BaseReferences<
+              _$WorkspaceDatabase,
+              $SpaceFoldersTableTable,
+              SpaceFoldersTableData
+            >,
+          ),
+          SpaceFoldersTableData,
+          PrefetchHooks Function()
+        > {
+  $$SpaceFoldersTableTableTableManager(
+    _$WorkspaceDatabase db,
+    $SpaceFoldersTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpaceFoldersTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpaceFoldersTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpaceFoldersTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> workspaceId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> iconKind = const Value.absent(),
+                Value<String?> iconValue = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                Value<String> createdByUserId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpaceFoldersTableCompanion(
+                id: id,
+                workspaceId: workspaceId,
+                name: name,
+                iconKind: iconKind,
+                iconValue: iconValue,
+                color: color,
+                createdByUserId: createdByUserId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String workspaceId,
+                required String name,
+                Value<String?> iconKind = const Value.absent(),
+                Value<String?> iconValue = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                required String createdByUserId,
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpaceFoldersTableCompanion.insert(
+                id: id,
+                workspaceId: workspaceId,
+                name: name,
+                iconKind: iconKind,
+                iconValue: iconValue,
+                color: color,
+                createdByUserId: createdByUserId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpaceFoldersTableTable, SpaceFoldersTableData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$WorkspaceDatabase,
+                    $SpaceFoldersTableTable,
+                    SpaceFoldersTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SpaceFoldersTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$WorkspaceDatabase,
+      $SpaceFoldersTableTable,
+      SpaceFoldersTableData,
+      $$SpaceFoldersTableTableFilterComposer,
+      $$SpaceFoldersTableTableOrderingComposer,
+      $$SpaceFoldersTableTableAnnotationComposer,
+      $$SpaceFoldersTableTableCreateCompanionBuilder,
+      $$SpaceFoldersTableTableUpdateCompanionBuilder,
+      (
+        SpaceFoldersTableData,
+        BaseReferences<
+          _$WorkspaceDatabase,
+          $SpaceFoldersTableTable,
+          SpaceFoldersTableData
+        >,
+      ),
+      SpaceFoldersTableData,
+      PrefetchHooks Function()
+    >;
 typedef $$IsolatedReposTableTableCreateCompanionBuilder =
     IsolatedReposTableCompanion Function({
       required String id,
@@ -131301,8 +127684,6 @@ typedef $$IsolatedReposTableTableCreateCompanionBuilder =
       Value<String> backend,
       required String sourcePath,
       Value<String?> ticketId,
-      Value<String?> linkedTicketVendor,
-      Value<String?> linkedTicketExternalId,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -131317,8 +127698,6 @@ typedef $$IsolatedReposTableTableUpdateCompanionBuilder =
       Value<String> backend,
       Value<String> sourcePath,
       Value<String?> ticketId,
-      Value<String?> linkedTicketVendor,
-      Value<String?> linkedTicketExternalId,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -131403,16 +127782,6 @@ class $$IsolatedReposTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get linkedTicketVendor => $composableBuilder(
-    column: $table.linkedTicketVendor,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get linkedTicketExternalId => $composableBuilder(
-    column: $table.linkedTicketExternalId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnFilters(column),
@@ -131491,16 +127860,6 @@ class $$IsolatedReposTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get linkedTicketVendor => $composableBuilder(
-    column: $table.linkedTicketVendor,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get linkedTicketExternalId => $composableBuilder(
-    column: $table.linkedTicketExternalId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -131564,16 +127923,6 @@ class $$IsolatedReposTableTableAnnotationComposer
 
   GeneratedColumn<String> get sourcePath => $composableBuilder(
     column: $table.sourcePath,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get linkedTicketVendor => $composableBuilder(
-    column: $table.linkedTicketVendor,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get linkedTicketExternalId => $composableBuilder(
-    column: $table.linkedTicketExternalId,
     builder: (column) => column,
   );
 
@@ -131646,8 +127995,6 @@ class $$IsolatedReposTableTableTableManager
                 Value<String> backend = const Value.absent(),
                 Value<String> sourcePath = const Value.absent(),
                 Value<String?> ticketId = const Value.absent(),
-                Value<String?> linkedTicketVendor = const Value.absent(),
-                Value<String?> linkedTicketExternalId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => IsolatedReposTableCompanion(
@@ -131660,8 +128007,6 @@ class $$IsolatedReposTableTableTableManager
                 backend: backend,
                 sourcePath: sourcePath,
                 ticketId: ticketId,
-                linkedTicketVendor: linkedTicketVendor,
-                linkedTicketExternalId: linkedTicketExternalId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -131676,8 +128021,6 @@ class $$IsolatedReposTableTableTableManager
                 Value<String> backend = const Value.absent(),
                 required String sourcePath,
                 Value<String?> ticketId = const Value.absent(),
-                Value<String?> linkedTicketVendor = const Value.absent(),
-                Value<String?> linkedTicketExternalId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => IsolatedReposTableCompanion.insert(
@@ -131690,8 +128033,6 @@ class $$IsolatedReposTableTableTableManager
                 backend: backend,
                 sourcePath: sourcePath,
                 ticketId: ticketId,
-                linkedTicketVendor: linkedTicketVendor,
-                linkedTicketExternalId: linkedTicketExternalId,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -140347,8 +136688,6 @@ typedef $$ApiContractSnapshotsTableTableCreateCompanionBuilder =
       required String repoId,
       required String prExternalId,
       required String specPath,
-      Value<String> beforeJson,
-      Value<String> afterJson,
       Value<String> changesJson,
       Value<bool> derived,
       Value<String?> headSha,
@@ -140362,8 +136701,6 @@ typedef $$ApiContractSnapshotsTableTableUpdateCompanionBuilder =
       Value<String> repoId,
       Value<String> prExternalId,
       Value<String> specPath,
-      Value<String> beforeJson,
-      Value<String> afterJson,
       Value<String> changesJson,
       Value<bool> derived,
       Value<String?> headSha,
@@ -140428,16 +136765,6 @@ class $$ApiContractSnapshotsTableTableFilterComposer
 
   ColumnFilters<String> get specPath => $composableBuilder(
     column: $table.specPath,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get beforeJson => $composableBuilder(
-    column: $table.beforeJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get afterJson => $composableBuilder(
-    column: $table.afterJson,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -140514,16 +136841,6 @@ class $$ApiContractSnapshotsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get beforeJson => $composableBuilder(
-    column: $table.beforeJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get afterJson => $composableBuilder(
-    column: $table.afterJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get changesJson => $composableBuilder(
     column: $table.changesJson,
     builder: (column) => ColumnOrderings(column),
@@ -140592,14 +136909,6 @@ class $$ApiContractSnapshotsTableTableAnnotationComposer
 
   GeneratedColumn<String> get specPath =>
       $composableBuilder(column: $table.specPath, builder: (column) => column);
-
-  GeneratedColumn<String> get beforeJson => $composableBuilder(
-    column: $table.beforeJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get afterJson =>
-      $composableBuilder(column: $table.afterJson, builder: (column) => column);
 
   GeneratedColumn<String> get changesJson => $composableBuilder(
     column: $table.changesJson,
@@ -140686,8 +136995,6 @@ class $$ApiContractSnapshotsTableTableTableManager
                 Value<String> repoId = const Value.absent(),
                 Value<String> prExternalId = const Value.absent(),
                 Value<String> specPath = const Value.absent(),
-                Value<String> beforeJson = const Value.absent(),
-                Value<String> afterJson = const Value.absent(),
                 Value<String> changesJson = const Value.absent(),
                 Value<bool> derived = const Value.absent(),
                 Value<String?> headSha = const Value.absent(),
@@ -140699,8 +137006,6 @@ class $$ApiContractSnapshotsTableTableTableManager
                 repoId: repoId,
                 prExternalId: prExternalId,
                 specPath: specPath,
-                beforeJson: beforeJson,
-                afterJson: afterJson,
                 changesJson: changesJson,
                 derived: derived,
                 headSha: headSha,
@@ -140714,8 +137019,6 @@ class $$ApiContractSnapshotsTableTableTableManager
                 required String repoId,
                 required String prExternalId,
                 required String specPath,
-                Value<String> beforeJson = const Value.absent(),
-                Value<String> afterJson = const Value.absent(),
                 Value<String> changesJson = const Value.absent(),
                 Value<bool> derived = const Value.absent(),
                 Value<String?> headSha = const Value.absent(),
@@ -140727,8 +137030,6 @@ class $$ApiContractSnapshotsTableTableTableManager
                 repoId: repoId,
                 prExternalId: prExternalId,
                 specPath: specPath,
-                beforeJson: beforeJson,
-                afterJson: afterJson,
                 changesJson: changesJson,
                 derived: derived,
                 headSha: headSha,
@@ -149718,241 +146019,6 @@ typedef $$TicketSyncLogTableTableProcessedTableManager =
       TicketSyncLogTableData,
       PrefetchHooks Function({bool ticketId})
     >;
-typedef $$TicketWriteLedgerTableTableCreateCompanionBuilder =
-    TicketWriteLedgerTableCompanion Function({
-      required String workspaceId,
-      required String writeId,
-      required String operation,
-      required String resultJson,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-typedef $$TicketWriteLedgerTableTableUpdateCompanionBuilder =
-    TicketWriteLedgerTableCompanion Function({
-      Value<String> workspaceId,
-      Value<String> writeId,
-      Value<String> operation,
-      Value<String> resultJson,
-      Value<DateTime> createdAt,
-      Value<int> rowid,
-    });
-
-class $$TicketWriteLedgerTableTableFilterComposer
-    extends Composer<_$WorkspaceDatabase, $TicketWriteLedgerTableTable> {
-  $$TicketWriteLedgerTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get writeId => $composableBuilder(
-    column: $table.writeId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get operation => $composableBuilder(
-    column: $table.operation,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get resultJson => $composableBuilder(
-    column: $table.resultJson,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$TicketWriteLedgerTableTableOrderingComposer
-    extends Composer<_$WorkspaceDatabase, $TicketWriteLedgerTableTable> {
-  $$TicketWriteLedgerTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get writeId => $composableBuilder(
-    column: $table.writeId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get operation => $composableBuilder(
-    column: $table.operation,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get resultJson => $composableBuilder(
-    column: $table.resultJson,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$TicketWriteLedgerTableTableAnnotationComposer
-    extends Composer<_$WorkspaceDatabase, $TicketWriteLedgerTableTable> {
-  $$TicketWriteLedgerTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get workspaceId => $composableBuilder(
-    column: $table.workspaceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get writeId =>
-      $composableBuilder(column: $table.writeId, builder: (column) => column);
-
-  GeneratedColumn<String> get operation =>
-      $composableBuilder(column: $table.operation, builder: (column) => column);
-
-  GeneratedColumn<String> get resultJson => $composableBuilder(
-    column: $table.resultJson,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-}
-
-class $$TicketWriteLedgerTableTableTableManager
-    extends
-        RootTableManager<
-          _$WorkspaceDatabase,
-          $TicketWriteLedgerTableTable,
-          TicketWriteLedgerTableData,
-          $$TicketWriteLedgerTableTableFilterComposer,
-          $$TicketWriteLedgerTableTableOrderingComposer,
-          $$TicketWriteLedgerTableTableAnnotationComposer,
-          $$TicketWriteLedgerTableTableCreateCompanionBuilder,
-          $$TicketWriteLedgerTableTableUpdateCompanionBuilder,
-          (
-            TicketWriteLedgerTableData,
-            BaseReferences<
-              _$WorkspaceDatabase,
-              $TicketWriteLedgerTableTable,
-              TicketWriteLedgerTableData
-            >,
-          ),
-          TicketWriteLedgerTableData,
-          PrefetchHooks Function()
-        > {
-  $$TicketWriteLedgerTableTableTableManager(
-    _$WorkspaceDatabase db,
-    $TicketWriteLedgerTableTable table,
-  ) : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$TicketWriteLedgerTableTableFilterComposer(
-                $db: db,
-                $table: table,
-              ),
-          createOrderingComposer: () =>
-              $$TicketWriteLedgerTableTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$TicketWriteLedgerTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
-          updateCompanionCallback:
-              ({
-                Value<String> workspaceId = const Value.absent(),
-                Value<String> writeId = const Value.absent(),
-                Value<String> operation = const Value.absent(),
-                Value<String> resultJson = const Value.absent(),
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => TicketWriteLedgerTableCompanion(
-                workspaceId: workspaceId,
-                writeId: writeId,
-                operation: operation,
-                resultJson: resultJson,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String workspaceId,
-                required String writeId,
-                required String operation,
-                required String resultJson,
-                Value<DateTime> createdAt = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => TicketWriteLedgerTableCompanion.insert(
-                workspaceId: workspaceId,
-                writeId: writeId,
-                operation: operation,
-                resultJson: resultJson,
-                createdAt: createdAt,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<
-                    $TicketWriteLedgerTableTable,
-                    TicketWriteLedgerTableData
-                  >(table),
-                  BaseReferences<
-                    _$WorkspaceDatabase,
-                    $TicketWriteLedgerTableTable,
-                    TicketWriteLedgerTableData
-                  >(db, table, e),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$TicketWriteLedgerTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$WorkspaceDatabase,
-      $TicketWriteLedgerTableTable,
-      TicketWriteLedgerTableData,
-      $$TicketWriteLedgerTableTableFilterComposer,
-      $$TicketWriteLedgerTableTableOrderingComposer,
-      $$TicketWriteLedgerTableTableAnnotationComposer,
-      $$TicketWriteLedgerTableTableCreateCompanionBuilder,
-      $$TicketWriteLedgerTableTableUpdateCompanionBuilder,
-      (
-        TicketWriteLedgerTableData,
-        BaseReferences<
-          _$WorkspaceDatabase,
-          $TicketWriteLedgerTableTable,
-          TicketWriteLedgerTableData
-        >,
-      ),
-      TicketWriteLedgerTableData,
-      PrefetchHooks Function()
-    >;
 typedef $$WriteLedgerTableTableCreateCompanionBuilder =
     WriteLedgerTableCompanion Function({
       required String workspaceId,
@@ -154268,6 +150334,32 @@ final class $$SkillEvalCampaignsTableTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $ImprovementProposalsTableTable,
+    List<ImprovementProposalsTableData>
+  >
+  _improvementProposalsTableRefsTable(_$WorkspaceDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.improvementProposalsTable,
+        aliasName:
+            'skill_eval_campaigns__id__improvement_proposals__campaign_id',
+      );
+
+  $$ImprovementProposalsTableTableProcessedTableManager
+  get improvementProposalsTableRefs {
+    final manager = $$ImprovementProposalsTableTableTableManager(
+      $_db,
+      $_db.improvementProposalsTable,
+    ).filter((f) => f.campaignId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _improvementProposalsTableRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$SkillEvalCampaignsTableTableFilterComposer
@@ -154326,6 +150418,33 @@ class $$SkillEvalCampaignsTableTableFilterComposer
               }) => $$SkillEvalAttemptsTableTableFilterComposer(
                 $db: $db,
                 $table: $db.skillEvalAttemptsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> improvementProposalsTableRefs(
+    Expression<bool> Function($$ImprovementProposalsTableTableFilterComposer f)
+    f,
+  ) {
+    final $$ImprovementProposalsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.improvementProposalsTable,
+          getReferencedColumn: (t) => t.campaignId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ImprovementProposalsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.improvementProposalsTable,
                 $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
                 joinBuilder: joinBuilder,
                 $removeJoinBuilderFromRootComposer:
@@ -154432,6 +150551,33 @@ class $$SkillEvalCampaignsTableTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> improvementProposalsTableRefs<T extends Object>(
+    Expression<T> Function($$ImprovementProposalsTableTableAnnotationComposer a)
+    f,
+  ) {
+    final $$ImprovementProposalsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.improvementProposalsTable,
+          getReferencedColumn: (t) => t.campaignId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ImprovementProposalsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.improvementProposalsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$SkillEvalCampaignsTableTableTableManager
@@ -154450,7 +150596,10 @@ class $$SkillEvalCampaignsTableTableTableManager
             $$SkillEvalCampaignsTableTableReferences,
           ),
           SkillEvalCampaignsTableData,
-          PrefetchHooks Function({bool skillEvalAttemptsTableRefs})
+          PrefetchHooks Function({
+            bool skillEvalAttemptsTableRefs,
+            bool improvementProposalsTableRefs,
+          })
         > {
   $$SkillEvalCampaignsTableTableTableManager(
     _$WorkspaceDatabase db,
@@ -154521,38 +150670,69 @@ class $$SkillEvalCampaignsTableTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({skillEvalAttemptsTableRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (skillEvalAttemptsTableRefs) db.skillEvalAttemptsTable,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (skillEvalAttemptsTableRefs)
-                    await $_getPrefetchedData<
-                      SkillEvalCampaignsTableData,
-                      $SkillEvalCampaignsTableTable,
-                      SkillEvalAttemptsTableData
-                    >(
-                      currentTable: table,
-                      referencedTable: $$SkillEvalCampaignsTableTableReferences
-                          ._skillEvalAttemptsTableRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$SkillEvalCampaignsTableTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).skillEvalAttemptsTableRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.campaignId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                skillEvalAttemptsTableRefs = false,
+                improvementProposalsTableRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (skillEvalAttemptsTableRefs) db.skillEvalAttemptsTable,
+                    if (improvementProposalsTableRefs)
+                      db.improvementProposalsTable,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (skillEvalAttemptsTableRefs)
+                        await $_getPrefetchedData<
+                          SkillEvalCampaignsTableData,
+                          $SkillEvalCampaignsTableTable,
+                          SkillEvalAttemptsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$SkillEvalCampaignsTableTableReferences
+                                  ._skillEvalAttemptsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SkillEvalCampaignsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).skillEvalAttemptsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.campaignId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (improvementProposalsTableRefs)
+                        await $_getPrefetchedData<
+                          SkillEvalCampaignsTableData,
+                          $SkillEvalCampaignsTableTable,
+                          ImprovementProposalsTableData
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$SkillEvalCampaignsTableTableReferences
+                                  ._improvementProposalsTableRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$SkillEvalCampaignsTableTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).improvementProposalsTableRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.campaignId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -154569,7 +150749,10 @@ typedef $$SkillEvalCampaignsTableTableProcessedTableManager =
       $$SkillEvalCampaignsTableTableUpdateCompanionBuilder,
       (SkillEvalCampaignsTableData, $$SkillEvalCampaignsTableTableReferences),
       SkillEvalCampaignsTableData,
-      PrefetchHooks Function({bool skillEvalAttemptsTableRefs})
+      PrefetchHooks Function({
+        bool skillEvalAttemptsTableRefs,
+        bool improvementProposalsTableRefs,
+      })
     >;
 typedef $$SkillEvalAttemptsTableTableCreateCompanionBuilder =
     SkillEvalAttemptsTableCompanion Function({
@@ -173695,6 +169878,23 @@ final class $$ImprovementProposalsTableTableReferences
     );
   }
 
+  static $SpacesTableTable _spaceIdTable(_$WorkspaceDatabase db) =>
+      db.spacesTable.createAlias('improvement_proposals__space_id__spaces__id');
+
+  $$SpacesTableTableProcessedTableManager? get spaceId {
+    final $_column = $_itemColumn<String>('space_id');
+    if ($_column == null) return null;
+    final manager = $$SpacesTableTableTableManager(
+      $_db,
+      $_db.spacesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_spaceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
   static $ConversationsTableTable _conversationIdTable(
     _$WorkspaceDatabase db,
   ) => db.conversationsTable.createAlias(
@@ -173732,6 +169932,26 @@ final class $$ImprovementProposalsTableTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static $SkillEvalCampaignsTableTable _campaignIdTable(
+    _$WorkspaceDatabase db,
+  ) => db.skillEvalCampaignsTable.createAlias(
+    'improvement_proposals__campaign_id__skill_eval_campaigns__id',
+  );
+
+  $$SkillEvalCampaignsTableTableProcessedTableManager? get campaignId {
+    final $_column = $_itemColumn<String>('campaign_id');
+    if ($_column == null) return null;
+    final manager = $$SkillEvalCampaignsTableTableTableManager(
+      $_db,
+      $_db.skillEvalCampaignsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_campaignIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 }
 
 class $$ImprovementProposalsTableTableFilterComposer
@@ -173750,11 +169970,6 @@ class $$ImprovementProposalsTableTableFilterComposer
 
   ColumnFilters<String> get workspaceId => $composableBuilder(
     column: $table.workspaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get spaceId => $composableBuilder(
-    column: $table.spaceId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -173828,11 +170043,6 @@ class $$ImprovementProposalsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get campaignId => $composableBuilder(
-    column: $table.campaignId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get campaignState => $composableBuilder(
     column: $table.campaignState,
     builder: (column) => ColumnFilters(column),
@@ -173872,6 +170082,29 @@ class $$ImprovementProposalsTableTableFilterComposer
           }) => $$AgentsTableTableFilterComposer(
             $db: $db,
             $table: $db.agentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpacesTableTableFilterComposer get spaceId {
+    final $$SpacesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.spaceId,
+      referencedTable: $db.spacesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.spacesTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -173926,6 +170159,30 @@ class $$ImprovementProposalsTableTableFilterComposer
     );
     return composer;
   }
+
+  $$SkillEvalCampaignsTableTableFilterComposer get campaignId {
+    final $$SkillEvalCampaignsTableTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.campaignId,
+          referencedTable: $db.skillEvalCampaignsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SkillEvalCampaignsTableTableFilterComposer(
+                $db: $db,
+                $table: $db.skillEvalCampaignsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
 }
 
 class $$ImprovementProposalsTableTableOrderingComposer
@@ -173944,11 +170201,6 @@ class $$ImprovementProposalsTableTableOrderingComposer
 
   ColumnOrderings<String> get workspaceId => $composableBuilder(
     column: $table.workspaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get spaceId => $composableBuilder(
-    column: $table.spaceId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -174022,11 +170274,6 @@ class $$ImprovementProposalsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get campaignId => $composableBuilder(
-    column: $table.campaignId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get campaignState => $composableBuilder(
     column: $table.campaignState,
     builder: (column) => ColumnOrderings(column),
@@ -174066,6 +170313,29 @@ class $$ImprovementProposalsTableTableOrderingComposer
           }) => $$AgentsTableTableOrderingComposer(
             $db: $db,
             $table: $db.agentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpacesTableTableOrderingComposer get spaceId {
+    final $$SpacesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.spaceId,
+      referencedTable: $db.spacesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.spacesTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -174120,6 +170390,30 @@ class $$ImprovementProposalsTableTableOrderingComposer
     );
     return composer;
   }
+
+  $$SkillEvalCampaignsTableTableOrderingComposer get campaignId {
+    final $$SkillEvalCampaignsTableTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.campaignId,
+          referencedTable: $db.skillEvalCampaignsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SkillEvalCampaignsTableTableOrderingComposer(
+                $db: $db,
+                $table: $db.skillEvalCampaignsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
 }
 
 class $$ImprovementProposalsTableTableAnnotationComposer
@@ -174138,9 +170432,6 @@ class $$ImprovementProposalsTableTableAnnotationComposer
     column: $table.workspaceId,
     builder: (column) => column,
   );
-
-  GeneratedColumn<String> get spaceId =>
-      $composableBuilder(column: $table.spaceId, builder: (column) => column);
 
   GeneratedColumn<String> get reviewRunId => $composableBuilder(
     column: $table.reviewRunId,
@@ -174194,11 +170485,6 @@ class $$ImprovementProposalsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get campaignId => $composableBuilder(
-    column: $table.campaignId,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get campaignState => $composableBuilder(
     column: $table.campaignState,
     builder: (column) => column,
@@ -174232,6 +170518,29 @@ class $$ImprovementProposalsTableTableAnnotationComposer
           }) => $$AgentsTableTableAnnotationComposer(
             $db: $db,
             $table: $db.agentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpacesTableTableAnnotationComposer get spaceId {
+    final $$SpacesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.spaceId,
+      referencedTable: $db.spacesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.spacesTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -174288,6 +170597,30 @@ class $$ImprovementProposalsTableTableAnnotationComposer
         );
     return composer;
   }
+
+  $$SkillEvalCampaignsTableTableAnnotationComposer get campaignId {
+    final $$SkillEvalCampaignsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.campaignId,
+          referencedTable: $db.skillEvalCampaignsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SkillEvalCampaignsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.skillEvalCampaignsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
 }
 
 class $$ImprovementProposalsTableTableTableManager
@@ -174308,8 +170641,10 @@ class $$ImprovementProposalsTableTableTableManager
           ImprovementProposalsTableData,
           PrefetchHooks Function({
             bool agentId,
+            bool spaceId,
             bool conversationId,
             bool goalId,
+            bool campaignId,
           })
         > {
   $$ImprovementProposalsTableTableTableManager(
@@ -174462,7 +170797,13 @@ class $$ImprovementProposalsTableTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({agentId = false, conversationId = false, goalId = false}) {
+              ({
+                agentId = false,
+                spaceId = false,
+                conversationId = false,
+                goalId = false,
+                campaignId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -174497,6 +170838,21 @@ class $$ImprovementProposalsTableTableTableManager
                                   )
                                   as T;
                         }
+                        if (spaceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.spaceId,
+                                    referencedTable:
+                                        $$ImprovementProposalsTableTableReferences
+                                            ._spaceIdTable(db),
+                                    referencedColumn:
+                                        $$ImprovementProposalsTableTableReferences
+                                            ._spaceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
                         if (conversationId) {
                           state =
                               state.withJoin(
@@ -174523,6 +170879,21 @@ class $$ImprovementProposalsTableTableTableManager
                                     referencedColumn:
                                         $$ImprovementProposalsTableTableReferences
                                             ._goalIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (campaignId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.campaignId,
+                                    referencedTable:
+                                        $$ImprovementProposalsTableTableReferences
+                                            ._campaignIdTable(db),
+                                    referencedColumn:
+                                        $$ImprovementProposalsTableTableReferences
+                                            ._campaignIdTable(db)
                                             .id,
                                   )
                                   as T;
@@ -174554,7 +170925,13 @@ typedef $$ImprovementProposalsTableTableProcessedTableManager =
         $$ImprovementProposalsTableTableReferences,
       ),
       ImprovementProposalsTableData,
-      PrefetchHooks Function({bool agentId, bool conversationId, bool goalId})
+      PrefetchHooks Function({
+        bool agentId,
+        bool spaceId,
+        bool conversationId,
+        bool goalId,
+        bool campaignId,
+      })
     >;
 typedef $$DocumentsTableTableCreateCompanionBuilder =
     DocumentsTableCompanion Function({
@@ -174637,6 +171014,62 @@ final class $$DocumentsTableTableReferences
       $_db.documentsTable,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_parentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $SpacesTableTable _originSpaceIdTable(_$WorkspaceDatabase db) =>
+      db.spacesTable.createAlias('documents__origin_space_id__spaces__id');
+
+  $$SpacesTableTableProcessedTableManager? get originSpaceId {
+    final $_column = $_itemColumn<String>('origin_space_id');
+    if ($_column == null) return null;
+    final manager = $$SpacesTableTableTableManager(
+      $_db,
+      $_db.spacesTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_originSpaceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ConversationsTableTable _originConversationIdTable(
+    _$WorkspaceDatabase db,
+  ) => db.conversationsTable.createAlias(
+    'documents__origin_conversation_id__conversations__id',
+  );
+
+  $$ConversationsTableTableProcessedTableManager? get originConversationId {
+    final $_column = $_itemColumn<String>('origin_conversation_id');
+    if ($_column == null) return null;
+    final manager = $$ConversationsTableTableTableManager(
+      $_db,
+      $_db.conversationsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(
+      _originConversationIdTable($_db),
+    );
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $TicketsTableTable _originTicketIdTable(_$WorkspaceDatabase db) =>
+      db.ticketsTable.createAlias('documents__origin_ticket_id__tickets__id');
+
+  $$TicketsTableTableProcessedTableManager? get originTicketId {
+    final $_column = $_itemColumn<String>('origin_ticket_id');
+    if ($_column == null) return null;
+    final manager = $$TicketsTableTableTableManager(
+      $_db,
+      $_db.ticketsTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_originTicketIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -174778,21 +171211,6 @@ class $$DocumentsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get originSpaceId => $composableBuilder(
-    column: $table.originSpaceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get originConversationId => $composableBuilder(
-    column: $table.originConversationId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get originTicketId => $composableBuilder(
-    column: $table.originTicketId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get artifactSubtype => $composableBuilder(
     column: $table.artifactSubtype,
     builder: (column) => ColumnFilters(column),
@@ -174832,6 +171250,75 @@ class $$DocumentsTableTableFilterComposer
           }) => $$DocumentsTableTableFilterComposer(
             $db: $db,
             $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpacesTableTableFilterComposer get originSpaceId {
+    final $$SpacesTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originSpaceId,
+      referencedTable: $db.spacesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableTableFilterComposer(
+            $db: $db,
+            $table: $db.spacesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ConversationsTableTableFilterComposer get originConversationId {
+    final $$ConversationsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originConversationId,
+      referencedTable: $db.conversationsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.conversationsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TicketsTableTableFilterComposer get originTicketId {
+    final $$TicketsTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originTicketId,
+      referencedTable: $db.ticketsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TicketsTableTableFilterComposer(
+            $db: $db,
+            $table: $db.ticketsTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -174978,21 +171465,6 @@ class $$DocumentsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get originSpaceId => $composableBuilder(
-    column: $table.originSpaceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get originConversationId => $composableBuilder(
-    column: $table.originConversationId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get originTicketId => $composableBuilder(
-    column: $table.originTicketId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get artifactSubtype => $composableBuilder(
     column: $table.artifactSubtype,
     builder: (column) => ColumnOrderings(column),
@@ -175032,6 +171504,75 @@ class $$DocumentsTableTableOrderingComposer
           }) => $$DocumentsTableTableOrderingComposer(
             $db: $db,
             $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpacesTableTableOrderingComposer get originSpaceId {
+    final $$SpacesTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originSpaceId,
+      referencedTable: $db.spacesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.spacesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ConversationsTableTableOrderingComposer get originConversationId {
+    final $$ConversationsTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originConversationId,
+      referencedTable: $db.conversationsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ConversationsTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.conversationsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$TicketsTableTableOrderingComposer get originTicketId {
+    final $$TicketsTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originTicketId,
+      referencedTable: $db.ticketsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TicketsTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.ticketsTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -175112,21 +171653,6 @@ class $$DocumentsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get originSpaceId => $composableBuilder(
-    column: $table.originSpaceId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get originConversationId => $composableBuilder(
-    column: $table.originConversationId,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get originTicketId => $composableBuilder(
-    column: $table.originTicketId,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get artifactSubtype => $composableBuilder(
     column: $table.artifactSubtype,
     builder: (column) => column,
@@ -175160,6 +171686,76 @@ class $$DocumentsTableTableAnnotationComposer
           }) => $$DocumentsTableTableAnnotationComposer(
             $db: $db,
             $table: $db.documentsTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$SpacesTableTableAnnotationComposer get originSpaceId {
+    final $$SpacesTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originSpaceId,
+      referencedTable: $db.spacesTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpacesTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.spacesTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ConversationsTableTableAnnotationComposer get originConversationId {
+    final $$ConversationsTableTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.originConversationId,
+          referencedTable: $db.conversationsTable,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ConversationsTableTableAnnotationComposer(
+                $db: $db,
+                $table: $db.conversationsTable,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+
+  $$TicketsTableTableAnnotationComposer get originTicketId {
+    final $$TicketsTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.originTicketId,
+      referencedTable: $db.ticketsTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TicketsTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.ticketsTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -175237,6 +171833,9 @@ class $$DocumentsTableTableTableManager
           DocumentsTableData,
           PrefetchHooks Function({
             bool parentId,
+            bool originSpaceId,
+            bool originConversationId,
+            bool originTicketId,
             bool documentRevisionsTableRefs,
             bool documentUserPrefsTableRefs,
           })
@@ -175373,6 +171972,9 @@ class $$DocumentsTableTableTableManager
           prefetchHooksCallback:
               ({
                 parentId = false,
+                originSpaceId = false,
+                originConversationId = false,
+                originTicketId = false,
                 documentRevisionsTableRefs = false,
                 documentUserPrefsTableRefs = false,
               }) {
@@ -175409,6 +172011,51 @@ class $$DocumentsTableTableTableManager
                                     referencedColumn:
                                         $$DocumentsTableTableReferences
                                             ._parentIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (originSpaceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.originSpaceId,
+                                    referencedTable:
+                                        $$DocumentsTableTableReferences
+                                            ._originSpaceIdTable(db),
+                                    referencedColumn:
+                                        $$DocumentsTableTableReferences
+                                            ._originSpaceIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (originConversationId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.originConversationId,
+                                    referencedTable:
+                                        $$DocumentsTableTableReferences
+                                            ._originConversationIdTable(db),
+                                    referencedColumn:
+                                        $$DocumentsTableTableReferences
+                                            ._originConversationIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (originTicketId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.originTicketId,
+                                    referencedTable:
+                                        $$DocumentsTableTableReferences
+                                            ._originTicketIdTable(db),
+                                    referencedColumn:
+                                        $$DocumentsTableTableReferences
+                                            ._originTicketIdTable(db)
                                             .id,
                                   )
                                   as T;
@@ -175482,6 +172129,9 @@ typedef $$DocumentsTableTableProcessedTableManager =
       DocumentsTableData,
       PrefetchHooks Function({
         bool parentId,
+        bool originSpaceId,
+        bool originConversationId,
+        bool originTicketId,
         bool documentRevisionsTableRefs,
         bool documentUserPrefsTableRefs,
       })
@@ -176786,8 +173436,6 @@ class $WorkspaceDatabaseManager {
       $$ReposTableTableTableManager(_db, _db.reposTable);
   $$BudgetPolicyTableTableTableManager get budgetPolicyTable =>
       $$BudgetPolicyTableTableTableManager(_db, _db.budgetPolicyTable);
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(_db, _db.runtimeProfilesTable);
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db, _db.agentsTable);
   $$PipelineRunsTableTableTableManager get pipelineRunsTable =>
@@ -176812,8 +173460,6 @@ class $WorkspaceDatabaseManager {
       $$PullRequestsTableTableTableManager(_db, _db.pullRequestsTable);
   $$ReviewDraftsTableTableManager get reviewDrafts =>
       $$ReviewDraftsTableTableManager(_db, _db.reviewDrafts);
-  $$CachesTableTableTableManager get cachesTable =>
-      $$CachesTableTableTableManager(_db, _db.cachesTable);
   $$SpaceReposTableTableTableManager get spaceReposTable =>
       $$SpaceReposTableTableTableManager(_db, _db.spaceReposTable);
   $$ConversationMessagesTableTableTableManager get conversationMessagesTable =>
@@ -176874,14 +173520,6 @@ class $WorkspaceDatabaseManager {
         _db,
         _db.workingMemoryItemsTable,
       );
-  $$MemoryConsolidationLogTableTableTableManager
-  get memoryConsolidationLogTable =>
-      $$MemoryConsolidationLogTableTableTableManager(
-        _db,
-        _db.memoryConsolidationLogTable,
-      );
-  $$MemoryBeliefsTableTableTableManager get memoryBeliefsTable =>
-      $$MemoryBeliefsTableTableTableManager(_db, _db.memoryBeliefsTable);
   $$PipelineRunSnapshotsTableTableTableManager get pipelineRunSnapshotsTable =>
       $$PipelineRunSnapshotsTableTableTableManager(
         _db,
@@ -176898,6 +173536,8 @@ class $WorkspaceDatabaseManager {
       $$PipelineTriggersTableTableTableManager(_db, _db.pipelineTriggersTable);
   $$TicketLinksTableTableTableManager get ticketLinksTable =>
       $$TicketLinksTableTableTableManager(_db, _db.ticketLinksTable);
+  $$SpaceFoldersTableTableTableManager get spaceFoldersTable =>
+      $$SpaceFoldersTableTableTableManager(_db, _db.spaceFoldersTable);
   $$IsolatedReposTableTableTableManager get isolatedReposTable =>
       $$IsolatedReposTableTableTableManager(_db, _db.isolatedReposTable);
   $$SpaceStackEntriesTableTableTableManager get spaceStackEntriesTable =>
@@ -177021,11 +173661,6 @@ class $WorkspaceDatabaseManager {
       $$TicketSyncLinksTableTableTableManager(_db, _db.ticketSyncLinksTable);
   $$TicketSyncLogTableTableTableManager get ticketSyncLogTable =>
       $$TicketSyncLogTableTableTableManager(_db, _db.ticketSyncLogTable);
-  $$TicketWriteLedgerTableTableTableManager get ticketWriteLedgerTable =>
-      $$TicketWriteLedgerTableTableTableManager(
-        _db,
-        _db.ticketWriteLedgerTable,
-      );
   $$WriteLedgerTableTableTableManager get writeLedgerTable =>
       $$WriteLedgerTableTableTableManager(_db, _db.writeLedgerTable);
   $$TodosTableTableTableManager get todosTable =>

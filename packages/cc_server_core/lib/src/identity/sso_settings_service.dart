@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cc_connect_core/cc_connect_core.dart' show constantTimeEquals;
 import 'package:cc_domain/cc_domain.dart' show AuthException;
 import 'package:cc_domain/core/domain/entities/sso_connection.dart';
 import 'package:cc_domain/core/domain/repositories/sso_connection_repository.dart';
@@ -322,7 +323,7 @@ class SsoSettingsService {
     if (stored == null || stored.isEmpty) {
       return false;
     }
-    return _constantTimeEquals(stored, presented);
+    return constantTimeEquals(stored, presented);
   }
 
   Future<void> _apply(SsoConnection row) async {
@@ -392,14 +393,4 @@ class SsoSettingsService {
         : SsoAutoMemberMode.none,
     allowJit: row.allowJit,
   );
-
-  /// Length-checked, early-exit-free comparison (both branches always run so
-  /// the timing does not leak the stored length).
-  static bool _constantTimeEquals(String a, String b) {
-    var diff = a.length ^ b.length;
-    for (var i = 0; i < a.length && i < b.length; i++) {
-      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
-    }
-    return diff == 0;
-  }
 }

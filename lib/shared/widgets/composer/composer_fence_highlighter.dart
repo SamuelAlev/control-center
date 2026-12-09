@@ -92,9 +92,11 @@ class ComposerFenceHighlighter {
     if (trimmed.isEmpty) {
       return null;
     }
-    final first = trimmed.split(RegExp(r'\s+')).first.toLowerCase();
+    final first = trimmed.split(_whitespace).first.toLowerCase();
     return first == 'suggestion' ? suggestionLanguageId : null;
   }
+
+  static final RegExp _whitespace = RegExp(r'\s+');
 
   /// Stops reporting results; a tokenize still in flight lands nowhere.
   void dispose() {

@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "اس ورک اسپیس میں ایونٹس ہم آہنگ کرنے کے لیے Google اکاؤنٹ جوڑیں۔ یہ کیلنڈرز یہاں آپ کے ہیں۔",
   "calendarSyncNow": "اب سنک کریں",
   "calendarNoWorkspace": "اس کا کیلنڈر دیکھنے کے لیے ورک اسپیس منتخب کریں",
-  "calendarConnectError": "Google Calendar منسلک نہیں ہو سکا",
   "notificationMeetingStartsSoon": "میٹنگ جلد شروع ہو رہی ہے",
   "notifyMeetingStartsSoon": "جب کیلنڈر میٹنگ شروع ہونے والی ہو",
   "notificationCalendarAuthExpiredTitle": "کیلنڈر منقطع ہو گیا",
@@ -747,7 +746,6 @@
   },
   "summary": "خلاصہ",
   "kbMove": "منتقل",
-  "kbTabs": "ٹیبز",
   "kbSearch": "تلاش",
   "kbViewed": "دیکھا گیا",
   "kbCollapse": "سکیڑیں",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "پچھلا صفحہ",
   "activityNextPage": "اگلا صفحہ",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "فلٹر صاف کریں",
   "activityFilterIp": "IP ⁨{ip}⁩",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "ورک اسپیس شامل کریں…",
   "added": "شامل ہوا",
   "addingEllipsis": "شامل ہو رہا ہے…",
-  "advancedLabel": "اعلیٰ",
   "agent": "ایجنٹ",
   "conversationCount": "{count, plural, one{{count} گفتگو} other{{count} گفتگوئیں}}",
   "agentCount": "{count, plural, one{{count} ایجنٹ} other{{count} ایجنٹس}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "آڈیو ان پٹ",
   "audioOutput": "آڈیو آؤٹ پٹ",
   "authenticationToken": "تصدیقی ٹوکن",
-  "authoredByLabel": "از: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "آٹو (تجویز کردہ)",
   "available": "دستیاب",
-  "awaitingYourReview": "آپ کے ریویو کا انتظار",
   "back": "واپس",
   "backLabel": "واپس",
   "backend": "بیک اینڈ",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "ریپوزٹریز شامل کرنے سے پہلے ورک اسپیس بنائیں یا منتخب کریں۔",
   "createPullRequest": "pull request بنائیں",
   "createdByMe": "میرے بنائے ہوئے",
-  "createdLabel": "بنایا گیا: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "موجودہ شرکاء",
   "customSystemPrompt": "اس ایجنٹ کے لیے حسبِ ضرورت سسٹم پرامپٹ...",
   "daysAgo": "{count, plural, one{1 دن پہلے} other{{count} دن پہلے}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "ناکام",
-  "failedToDispatch": "ڈسپیچ ناکام: ⁨{error}⁩",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "لوڈ نہیں ہو سکا",
   "failedToLoadAgents": "ایجنٹس لوڈ نہیں ہو سکے: ⁨{error}⁩",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "غیر جانبدار",
   "newCommitsPushed": "نئے کمیٹس پش ہوئے — diff دوبارہ لوڈ کرنے کے لیے کلک کریں",
-  "newFact": "نیا فیکٹ",
-  "newPolicy": "نئی پالیسی",
   "newsfeed": "نیوز فیڈ",
   "newsfeedLabel": "نیوز فیڈ",
   "newsfeedSettingsDescription": "اپنی سبسکرائب شدہ فیڈز اور ریڈر ترجیحات منظم کریں۔",
@@ -2695,15 +2661,6 @@
   "requestChanges": "تبدیلیاں مانگیں",
   "requested": "درخواست شدہ",
   "requestedChanges": "مانگی گئی تبدیلیاں",
-  "requiredRoleLabel": "ضروری کردار: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "ضروری کردار (اختیاری)",
   "requirements": "ضروریات",
   "reset": "ری سیٹ",
@@ -2782,15 +2739,6 @@
   "send": "بھیجیں",
   "sendFirstMessage": "پہلا پیغام بھیجیں",
   "sendMessage": "پیغام بھیجیں",
-  "sentFindingsToAgent": "{count} نتیجہ(نتائج) ایجنٹ کو بھیجے گئے۔",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "⁨{name}⁩ کے لیے GitHub مالک اور ریپوزٹری نام سیٹ کریں۔ یہ markdown میں ⁨#123⁩ جیسے PR اور ایشو حوالے حل کرنے کے لیے استعمال ہوتا ہے۔",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "زبان",
   "settingsLanguageDescription": "ایپ کی زبان منتخب کریں۔",
   "showNativeNotifications": "ایونٹس کے لیے سسٹم اطلاعات دکھائیں۔",
-  "showSuperseded": "منسوخ شدہ دکھائیں",
   "signedIn": "سائن اِن۔",
   "signedInAs": "⁨{username}⁩ کے طور پر سائن اِن۔",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "ماخذ فیکٹس:",
   "splitDiff": "تقسیم (ساتھ ساتھ) diff",
   "startLabel": "شروع",
   "startOnAppLaunch": "ایپ لانچ پر شروع کریں",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "ٹکٹ",
   "titleLabel": "عنوان",
   "todayLabel": "آج",
-  "toggleTheme": "تھیم ٹوگل کریں",
   "topic": "موضوع",
   "topicHint": "مثال: ٹیک اسٹیک، ڈیزائن سسٹم",
   "totalRuns": "کل رنز",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "شروع ہوا",
   "pipelineStepFinished": "ختم ہوا",
   "pipelineStepDurationLabel": "مدت",
-  "pipelineStepViewConversation": "گفتگو دیکھیں",
   "pipelineStepError": "خرابی",
   "pipelineStepInput": "ان پٹ",
   "pipelineStepOutput": "آؤٹ پٹ",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "شروع کرنے کے لیے لائبریری سے نوڈ گھسیٹیں۔",
   "pipelineWhenThisHappens": "جب یہ ہوتا ہے",
   "pipelineDoThis": "یہ کریں",
-  "pipelineAddStep": "مرحلہ شامل کریں",
   "pipelineTidyUp": "لے آؤٹ سنواریں",
   "pipelineEditorHint": "مرحلے گھسیٹ کر ترتیب دیں · ہینڈل گھسیٹ کر جوڑیں",
   "pipelineRemoveConnection": "رابطہ ہٹائیں",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "آف",
   "pipelineInputTypeRepo": "ریپوزٹری",
   "pipelineRunNoRepos": "اس ورک اسپیس میں ابھی کوئی ریپوزٹری نہیں۔",
-  "ticketingApiKey": "ٹکٹنگ API کلید",
   "ticketingProvider": "ٹکٹنگ فراہم کنندہ",
   "connectGitHubAndTicketing": "کوڈ ہوسٹ منسلک کریں تاکہ Control Center آپ کے pull requests، ایشوز اور ریویوز پڑھ سکے۔ اختیاری طور پر ٹکٹنگ فراہم کنندہ منسلک کریں۔ کریڈینشلز آپ کے سرور پر رہتے ہیں، اس مشین پر نہیں۔",
   "triggerEventTicketAssigned": "ٹکٹ تفویض ہوا",
@@ -3830,7 +3772,6 @@
   "assignTo": "تفویض کریں…",
   "sectionMembers": "اراکین",
   "sectionAgents": "ایجنٹس",
-  "sidebarGroupWorkspace": "ورک اسپیس",
   "notificationsTitle": "اطلاعات",
   "notificationsTooltip": "اطلاعات",
   "notificationsEmpty": "آپ سب دیکھ چکے ہیں",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "ناکام",
   "goalRunStatusCancelled": "منسوخ",
   "goalRunStatusBudgetExhausted": "بجٹ ختم",
-  "goalRunProgress": "رن {run} از {max} · {cost} از {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "رن {run} · {cost} از {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "آخری تاریخ {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "ہدف توقف",
   "goalRunResume": "ہدف جاری رکھیں",
   "goalRunResumeRaise": "جاری رکھیں · حد ⁨{cap}⁩ تک بڑھائیں",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "سائڈ بار ٹوگل کریں",
   "ideNewTab": "ایڈیٹر کھولیں",
   "ideNewTabMenu": "نیا ٹیب",
-  "ideReviewCode": "کوڈ ریویو",
   "ideReviewCodeInRepo": "کوڈ ریویو (⁨{repo}⁩)",
   "ideRevertConfirmTitle": "تبدیلیاں واپس کریں",
   "ideRevertUntracked": "ان ٹریکڈ فائلیں واپس نہیں ہو سکتیں",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "فولڈر اور اسپیسز حذف کریں",
   "keepSpacesInFolder": "بصورتِ دیگر، اسپیسز کسی فولڈر میں نہیں رہیں گی۔",
   "noSpaceFoldersYet": "ابھی کوئی فولڈر نہیں",
+  "spaceFolderPin": "فولڈر پن کریں",
+  "spaceFolderUnpin": "فولڈر کا پن ہٹائیں",
+  "spaceFolderCustomize": "حسب ضرورت بنائیں…",
+  "spaceFolderCustomizeTitle": "فولڈر حسب ضرورت بنائیں",
+  "spaceFolderIconKindIcon": "آئیکن",
+  "spaceFolderIconKindEmoji": "ایموجی",
+  "spaceFolderIconKindMonogram": "مونوگرام",
+  "spaceFolderEmojiHint": "ایک ایموجی لکھیں یا چسپاں کریں",
+  "spaceFolderMonogramHint": "ایک سے تین حروف",
+  "spaceFolderRemoveIcon": "آئیکن ہٹائیں",
+  "spaceFolderNoIconsMatch": "کوئی آئیکن نہیں ملا",
+  "spaceFolderColor": "رنگ",
+  "spaceFolderColorNeutral": "ڈیفالٹ",
+  "spaceFolderColorRed": "سرخ",
+  "spaceFolderColorOrange": "نارنجی",
+  "spaceFolderColorAmber": "امبر",
+  "spaceFolderColorGreen": "سبز",
+  "spaceFolderColorTeal": "ٹیل",
+  "spaceFolderColorBlue": "نیلا",
+  "spaceFolderColorPurple": "جامنی",
+  "spaceFolderColorPink": "گلابی",
+  "spaceFolderPinnedTooltip": "پن کیا گیا",
+  "spaceFolderSharedTooltip": "شیئر کیا گیا",
+  "spaceFolderShareTitle": "“{name}” شیئر کریں",
+  "spaceFolderShareSubtitle": "شیئر کرنے تک یہ نجی رہتا ہے۔ جن لوگوں کے ساتھ آپ اسے شیئر کریں وہ اس کے اندر موجود اسپیسز کھول سکتے ہیں، جہاں تک ان کی ریپوزٹری تک رسائی اجازت دے۔",
+  "spaceFolderShareWorkspaceDesc": "اس ورک اسپیس کے تمام اراکین کو یہ فولڈر نظر آتا ہے",
+  "spaceFolderShareAddPerson": "شخص شامل کریں",
+  "spaceFolderShareRole": "کردار",
+  "sidebarMoveUp": "اوپر منتقل کریں",
+  "sidebarMoveDown": "نیچے منتقل کریں",
+  "spaceSortTooltip": "اسپیسز ترتیب دیں",
+  "spaceSortSection": "ترتیب بمطابق",
+  "spaceSortLastUserMessage": "آخری صارف پیغام",
+  "spaceSortCreatedAt": "تخلیق کی تاریخ",
+  "spaceSortManual": "دستی",
+  "spaceFolderDenied": "آپ یہ فولڈر تبدیل نہیں کر سکتے۔",
+  "spaceFolderLocked": "صرف وہی شخص اسپیس کو فولڈر سے باہر نکال سکتا ہے جو اس فولڈر میں ترمیم کر سکتا ہو یا اسپیس شیئر کر سکتا ہو۔",
+  "spaceFolderNeedsShare": "اس اسپیس کو فولڈر میں رکھنے سے بدل جائے گا کہ اسے کون پڑھ سکتا ہے۔ یہ صرف وہی شخص کر سکتا ہے جو اسپیس شیئر کر سکتا ہو۔",
+  "spaceFolderActionFailed": "فولڈر اپ ڈیٹ نہیں ہو سکا۔",
   "ideSourceControl": "سورس کنٹرول",
   "stagedChanges": "سٹیج شدہ تبدیلیاں",
   "changes": "تبدیلیاں",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "کبھی منسلک نہیں",
   "deviceAwaitingApproval": "منظوری کا انتظار",
   "profileSectionLabel": "پروفائل",
-  "profileSectionDescription": "اس ورک اسپیس میں ٹیم اور git کمیٹ تصنیف میں آپ کیسے نظر آتے ہیں۔ خالی فیلڈز اکاؤنٹ کا نام اور ای میل وراثت میں لیتی ہیں۔",
   "displayNameLabel": "ڈسپلے نام",
   "emailLabel": "ای میل",
   "gitAuthorNameLabel": "Git مصنف نام",
@@ -6087,14 +6023,6 @@
   "commitFailed": "کمیٹ ناکام",
   "moreCommitActions": "مزید کمیٹ ایکشنز",
   "sourceControl": "سورس کنٹرول",
-  "fixFindingTitle": "درست کریں: ⁨{location}⁩",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "ایڈیٹر میں کھولیں",
   "regexTesterTitle": "ریگولر ایکسپریشن آزمائیں",
   "regexTesterHint": "ایک نمونہ لکھیں",
@@ -6111,7 +6039,6 @@
   "pushFailed": "پش ناکام",
   "reviewFindings": "نتائج",
   "treeLabel": "ٹری",
-  "toggleFileTree": "فائل ٹری دکھائیں یا چھپائیں",
   "diffViewSettings": "Diff منظر ترتیبات",
   "splitViewLabel": "تقسیم",
   "unifiedViewLabel": "یکجا",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens، ⁨connections:write⁩ اسکوپ کے ساتھ۔",
   "chatStepInstallHint": "Install app → بوٹ یوزر OAuth ٹوکن کاپی کریں۔",
-  "aboutTitle": "کے بارے میں",
   "aboutAppVersion": "ایپ ورژن",
   "aboutServerVersion": "منسلک سرور",
   "aboutRpcCatalog": "RPC کیٹلاگ",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "سنگل سائن آن کے لیے اس سرور تک نہیں پہنچ سکے",
   "ssoOpensBrowser": "سائن اِن مکمل کرنے کے لیے آپ کا براؤزر کھلتا ہے",
   "ssoWaitingForBrowser": "براؤزر میں سائن اِن مکمل ہونے کا انتظار…",
   "ssoBrowserOpenFailed": "سنگل سائن آن کے لیے براؤزر نہیں کھل سکا",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "{count} نتائج درست کریں",
+  "reviewArtifactFixAll": "{count} نتائج ایجنٹ کو بھیجیں",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "{count} منتخب درست کریں",
+  "reviewArtifactFixSelected": "{count} منتخب ایجنٹ کو بھیجیں",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "ایجنٹس منتخب کریں",
-  "agentCountPlural": "{count, plural, one{1 ایجنٹ} other{{count} ایجنٹس}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "نئی گفتگو",
   "untitledConversation": "بے عنوان گفتگو",
   "conversationTitleOptionalHint": "اختیاری — خالی چھوڑیں تو عنوان ماڈل خود نام دے گا",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "⁨{provider}⁩ سے سائن اِن",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "آپ کے فراہم کنندہ کا گروپ نام",
   "ssoRoleMapAdd": "میپنگ شامل کریں",
   "ssoRoleMapEmpty": "کوئی میپنگ نہیں — سب کو ڈیفالٹ کردار ملتا ہے۔",
-  "ssoAdvancedSummary": "کلاک اسکیو، IdP سے شروع سائن اِن، دستخط پالیسی",
   "ssoClockSkewShortLabel": "کلاک اسکیو",
   "ssoClockSkewDescription": "Assertion ٹائم سٹیمپس پر سیکنڈز کی رواداری۔ 90 زیادہ تر فراہم کنندگان کے لیے موزوں۔",
   "ssoScimGenerate": "ٹوکن بنائیں",
@@ -8052,7 +7958,6 @@
   "renameSpace": "اسپیس کا نام بدلیں",
   "renameConversation": "گفتگو کا نام بدلیں",
   "spaceActions": "اسپیس کے اعمال",
-  "conversationActions": "گفتگو کے اعمال",
   "editSpaceRepos": "ریپوزٹریز میں ترمیم",
   "editSpaceReposTitle": "اسپیس ریپوزٹریز",
   "editSpaceReposWarning": "ریپوزٹری شامل کرنا اسے اس اسپیس میں چیک آؤٹ کرتا ہے؛ ہٹانا اس کا فولڈر حذف کرتا ہے۔",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "اس آلے کا کلپ بورڈ پوچھے بغیر کسی بھی ماحول کو بھیجیں۔",
   "rigClipboardAlwaysCopyTitle": "ماحولوں سے کاپی کرنے کی ہمیشہ اجازت دیں",
   "rigClipboardAlwaysCopyDescription": "کسی بھی ماحول سے کلپ بورڈ کا مواد پوچھے بغیر اس آلے پر رکھیں۔",
-  "imageDiffBefore": "پہلے",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "بعد",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "دو کالم",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "حصے کا نام",
   "stackPartNameHint": "مثلاً migration",
   "stackPublish": "اسٹیک شائع کریں",
-  "stackCurrentPart": "موجودہ",
   "stackSwitchDirty": "حصے بدلنے سے پہلے تبدیلیاں کمٹ کریں یا چھوڑ دیں",
   "stackCutFailed": "اگلا حصہ شروع نہیں ہو سکا",
   "stackPublishFailed": "اسٹیک شائع نہیں ہو سکی",
   "stackPublished": "اسٹیک مسودوں کے طور پر شائع ہو گئی",
-  "stackOpenPullRequest": "پل ریکوئسٹ کھولیں",
   "stackSection": "اسٹیک",
   "mergeConflictsButton": "تنازعات",
   "mergeConflictsFileCount": "{count, plural, =1{1 فائل {base} سے متصادم ہے} other{{count} فائلیں {base} سے متصادم ہیں}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} تکراریں",
   "skillEvalCoverageComplete": "تمام طے شدہ آزمائشوں کے نتائج مل گئے",
   "skillEvalCurrentHash": "موجودہ پیکیج کا ہیش: {hash}",
-  "skillEvalDisableUpdates": "اپ ڈیٹ کی جانچ بند کریں",
-  "skillEvalEnableUpdates": "اپ ڈیٹ کی جانچ چالو کریں",
   "skillEvalExport": "حذف شدہ حساس معلومات والا JSON کاپی کریں",
   "skillEvalFailed": "ناکام",
   "skillEvalForced": "زبردستی لوڈ بمقابلہ غیر موجود",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "{minutes} منٹ باقی",
   "demoUnavailableEnvironments": "ماحول میزبان پر حقیقی عمل چلاتے ہیں، اس لیے ڈیمو میں کوئی ماحول نہیں۔",
   "environmentChecksFailing": "سرور پر کچھ جانچیں ناکام ہو رہی ہیں",
-  "environmentCliEndpoints": "اینڈ پوائنٹس: {names}",
-  "environmentCliServices": "سروسز: {names}",
   "environmentCopied": "کاپی ہو گیا",
   "environmentCopyCommand": "کمانڈ کاپی کریں",
   "environmentCopyUrl": "URL کاپی کریں",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Control Center کھولیں",
   "trayMenuSettings": "ترتیبات…",
   "trayMenuQuit": "Control Center بند کریں",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "ورک اسپیس منتخب کرنے کے لیے Control Center کھولیں۔",
   "trayPanelOpenApp": "Control Center کھولیں",
   "trayPanelSettings": "ڈیسک ٹاپ ایپ کی ترتیبات",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "ڈالر میں نئی حد",
   "raiseCapMustExceed": "{cap} سے زیادہ رقم درج کریں۔",
   "raiseCapConfirm": "حد بڑھائیں",
-  "goalsBackToList": "تمام اہداف",
   "goalPursuedBy": "{agent} کی طرف سے",
   "goalOpenConversation": "گفتگو کھولیں",
   "goalStarted": "{time} پر شروع ہوا",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "انتظار میں بیداریاں",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "یہ ہدف موجود نہیں، یا یہ کسی ایسے اسپیس میں ہے جسے آپ کھول نہیں سکتے۔",
-  "goalsTitle": "اہداف",
-  "goalsSubtitle": "وہ کام جس پر ایجنٹ تب تک لگا رہتا ہے جب تک مکمل ہونے کا مطلب پورا نہ ہو۔",
-  "goalsEmpty": "ابھی کوئی ہدف نہیں",
-  "goalsEmptyHint": "کسی گفتگو میں /goal سے ایک شروع کریں۔",
-  "goalsGroupReview": "ریویو کا انتظار",
-  "goalsGroupOpen": "کھلے",
-  "goalsGroupEnded": "ختم شدہ",
   "scheduleStatusActive": "فعال",
   "scheduleStatusPaused": "توقف",
   "scheduleStatusEnded": "ختم",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "سلسلے میں {runs, plural, =1{1 رن باقی} other{{runs} رنز باقی}}، جو {time} پر ختم ہوگا",
   "scheduleFactCreated": "بنایا گیا",
   "scheduleSectionHistory": "حالیہ بیداریاں اور رنز",
-  "scheduleNoRuns": "ابھی کوئی رن نہیں۔",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "شروع ہونے کا انتظار",
   "scheduleRunRunning": "چل رہا ہے",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "{zone} میں، جو اوپر کا ٹائم زون ہے۔",
   "dispatchDigestHourRange": "0 سے 23",
   "goalRecordCrumb": "ہدف",
-  "improvementRecordCrumb": "تجویز",
   "goalNodeNeedsAgent": "وہ ایجنٹ چنیں جو ہدف پر کام کرے۔",
   "goalNodeNeedsObjective": "مقصد لکھیں۔",
   "goalNodeContractInvalid": "معاہدے کا ایک فیلڈ اپنی حد سے بڑا ہے؛ درست ہونے تک یہ محفوظ نہیں ہوگا۔",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "پن شدہ",
-  "documentsKindText": "متن",
-  "documentsKindCanvas": "کینوس",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "شیئر کریں",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "شیئر کریں…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "ناظر",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "تجویز کردہ تبدیلی",
   "reviewFilters": "فلٹرز",
   "reviewClearFilters": "صاف کریں",
-  "reviewFindingReply": "جواب دیں"
+  "reviewFindingReply": "جواب دیں",
+  "settingsUserGeneral": "عمومی",
+  "settingsUserGeneralDescription": "آپ کی نیوز فیڈ اور یہ کہ Control Center کے باہر سے آنے والے لنک کہاں کھلیں۔",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "ایسی خصوصیات جنہیں مکمل ہونے سے پہلے آزمایا جا سکتا ہے۔ ہر ایک بتاتی ہے کہ بند ہونے پر آپ کے کام کے ساتھ کیا ہوتا ہے۔",
+  "settingsLabsEmptyTitle": "ابھی آزمانے کے لیے کچھ نہیں ہے",
+  "settingsLabsEmptyDescription": "ابھی جانچی جانے والی خصوصیت اپنے سوئچ کے ساتھ یہاں ظاہر ہوگی۔ اس ورژن میں موجود ہر چیز پہلے ہی سب کے لیے آن ہے۔",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "دیکھ بھال",
+  "settingsMaintenanceDescription": "تشخیص اور رازداری، بیک اپ، اور وہ بلڈ جو یہ سرور چلاتا ہے۔",
+  "settingsChangedCount": "{count} تبدیل شدہ",
+  "settingsRestoreDeviceDefaults": "ڈیوائس کے ڈیفالٹ بحال کریں",
+  "settingsRestoreDeviceDefaultsTitle": "ڈیوائس کے ڈیفالٹ بحال کریں؟",
+  "settingsRestoreDeviceDefaultsConfirm": "ڈیفالٹ بحال کریں",
+  "settingsRestoreDeviceDefaultsNothing": "یہاں کی ہر ترتیب پہلے ہی اپنی ڈیفالٹ قدر پر ہے۔",
+  "settingsDiagnosticsRestoreMessage": "سینڈباکسنگ خودکار طور پر منتخب بیک اینڈ کے ساتھ دوبارہ آن ہو جائے گی، ایجنٹس چلنے کے دوران کمپیوٹر جاگتا رہے گا، اور لاگنگ بند ہو جائے گی۔ کریش رپورٹنگ اور diff شیئرنگ آپ کی ترتیب کے مطابق رہیں گی۔ صرف یہ ڈیوائس تبدیل ہوگی۔",
+  "desktopRestoreDefaultsMessage": "ٹرے آئیکن دوبارہ دکھایا جائے گا، ونڈو بند کرنے پر ایپ چلتی رہے گی، اور لاگ اِن پر شروع ہونے سے ونڈو کھلے گی۔ ایپ کا لاگ اِن پر کھلنا تبدیل نہیں ہوگا۔ صرف یہ ڈیوائس تبدیل ہوگی۔",
+  "settingsDesktopAppOnly": "صرف ڈیسک ٹاپ ایپ میں دستیاب ہے۔",
+  "settingsAudioOutputNeedsLibmpv": "آواز کہاں چلے یہ منتخب کرنے کے لیے اس کمپیوٹر پر libmpv انسٹال کریں اور ایپ دوبارہ شروع کریں۔",
+  "settingsUpdatesComeWithSite": "براؤزر وہی ورژن چلاتا ہے جو یہ سائٹ پیش کرتی ہے، اس لیے اپ ڈیٹس تب آتی ہیں جب سائٹ اپ ڈیٹ ہوتی ہے۔",
+  "newsfeedContentBlockingDesktopOnly": "مواد کو بلاک کرنا ڈیسک ٹاپ ایپ کے اندرونی ریڈر میں کام کرتا ہے۔",
+  "newsfeedFilterListsNeedBlocking": "فلٹر لسٹس استعمال کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔",
+  "newsfeedTrustedSitesNeedBlocking": "معتبر سائٹس منتخب کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔",
+  "notificationsOffSoundReason": "آواز منتخب کرنے کے لیے نوٹیفکیشنز آن کریں۔",
+  "notificationsOffScheduleReason": "یہ طے کرنے کے لیے کہ نوٹیفکیشنز کب آئیں، نوٹیفکیشنز آن کریں۔",
+  "notificationsOffEventsReason": "یہ منتخب کرنے کے لیے کہ کون سے واقعات پر آپ کو اطلاع ملے، نوٹیفکیشنز آن کریں۔",
+  "notificationsMutedReposOfTotal": "{total} میں سے {muted} خاموش",
+  "notificationsQuietHoursWindow": "اوقات",
+  "notificationsQuietHoursWindowHint": "شروع اور اختتام، 24 گھنٹے کے وقت میں۔",
+  "settingsMembersInviteAdminOnly": "صرف ورک اسپیس ایڈمن ممبران کو مدعو کر سکتا ہے۔",
+  "accountPoolNeedsSecondAccount": "گردش ترتیب دینے کے لیے دوسرا اکاؤنٹ شامل کریں۔",
+  "settingsCountOfTotalOn": "{total} میں سے {count} آن",
+  "settingsSandboxBackendNeedsSandboxing": "بیک اینڈ منتخب کرنے کے لیے سینڈباکسنگ آن کریں۔",
+  "settingsPreviewSampleHeading": "Pull request ریویو کے لیے تیار ہے",
+  "settingsPreviewSampleBody": "دو ایجنٹس نے اپنی تبدیلیاں مکمل کر لیں اور ہر چیک پاس ہو گیا۔",
+  "settingsPreviewSampleCaption": "ایک ریویور کے جواب کا انتظار ہے",
+  "settingsSearchHint": "ترتیبات تلاش کریں",
+  "settingsSearchNoResults": "“{query}” سے مطابقت رکھنے والی کوئی ترتیب نہیں ہے۔",
+  "settingsSearchClear": "تلاش صاف کریں"
 }

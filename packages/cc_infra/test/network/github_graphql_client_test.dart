@@ -52,7 +52,7 @@ void main() {
     });
 
     test('unmark POSTs the unmark mutation', () async {
-      final b = build((r) => _json(r, {'data': {}}));
+      final b = build((r) => _json(r, {'data': <String, Object?>{}}));
       await b.client.unmarkFileAsViewed(pullRequestId: 'PR_1', path: 'a.dart');
       final body = _bodyOf(b.fake.requests.single);
       expect(body['query'], contains('UnmarkFileAsViewed'));
@@ -151,7 +151,7 @@ void main() {
                   },
                   {
                     'name': '', // skipped
-                    'target': {},
+                    'target': <String, Object?>{},
                   },
                   {'name': 'orphan', 'target': null},
                 ],
@@ -659,7 +659,7 @@ void main() {
             'search': {
               'nodes': [
                 {'number': 1, 'title': 'A'},
-                {}, // empty (non-PR) hit filtered out
+                <String, Object?>{}, // empty (non-PR) hit filtered out
               ],
             },
           },
@@ -950,7 +950,7 @@ void main() {
     });
 
     test('getUserProfile does not query GitHub App bot logins', () async {
-      final b = build((r) => _json(r, {'data': {}}));
+      final b = build((r) => _json(r, {'data': <String, Object?>{}}));
       expect(await b.client.getUserProfile(login: 'renovate[bot]'), isNull);
       expect(await b.client.getUserProfile(login: 'dependabot[bot]'), isNull);
       expect(
@@ -965,7 +965,10 @@ void main() {
         (r) => _json(r, {
           'data': {
             'user': {
-              'contributionCalendar': {'totalContributions': 7, 'weeks': []},
+              'contributionCalendar': {
+                'totalContributions': 7,
+                'weeks': <Object?>[],
+              },
             },
           },
         }),
@@ -984,7 +987,7 @@ void main() {
     });
 
     test('getUserContributions does not query GitHub App bot logins', () async {
-      final b = build((r) => _json(r, {'data': {}}));
+      final b = build((r) => _json(r, {'data': <String, Object?>{}}));
       expect(
         await b.client.getUserContributions(login: 'renovate[bot]'),
         isNull,
@@ -1451,14 +1454,18 @@ void main() {
                               'content': 'THUMBS_UP',
                               'user': {'login': 'ada'},
                             },
-                            {'id': 'REACT_3', 'content': 'ROCKET', 'user': {}},
+                            {
+                              'id': 'REACT_3',
+                              'content': 'ROCKET',
+                              'user': <String, Object?>{},
+                            },
                           ],
                         },
                       }
                     else
                       {
                         // A node without databaseId/nodeId is skipped.
-                        'reactions': {'nodes': []},
+                        'reactions': {'nodes': <Object?>[]},
                       },
                   ],
                 },

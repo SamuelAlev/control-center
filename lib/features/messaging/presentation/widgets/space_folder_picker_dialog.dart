@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/providers/space_folder_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/focus_on_mount.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,8 +24,11 @@ Future<void> showMoveSpaceToFolderDialog(
     builder: (_) =>
         _MoveSpaceDialog(workspaceId: workspaceId, spaceId: spaceId),
   );
-  if (choice != null) {
-    await actions.move(spaceId, choice.folderId);
+  if (choice != null && context.mounted) {
+    await runSpaceFolderAction(
+      context,
+      () => actions.move(spaceId, choice.folderId),
+    );
   }
 }
 
@@ -56,11 +60,23 @@ class _MoveSpaceDialogState extends ConsumerState<_MoveSpaceDialog> {
     }
     setState(() => _busy = true);
     try {
-      final actions = ref.read(spaceFolderActionsProvider(widget.workspaceId));
-      final id = await actions.create(name);
-      await actions.move(widget.spaceId, id);
+      await ref
+          .read(spaceFolderActionsProvider(widget.workspaceId))
+          .create(
+            name: name,
+            icon: null,
+            color: SpaceFolderColor.neutral,
+            spaceIds: [widget.spaceId],
+          );
       if (mounted) {
         Navigator.of(context).pop();
+      }
+    } on Object catch (error) {
+      if (mounted) {
+        CcToastScope.maybeOf(context)?.show(
+          spaceFolderErrorMessage(AppLocalizations.of(context), error),
+          variant: CcToastVariant.danger,
+        );
       }
     } finally {
       if (mounted) {
@@ -72,10 +88,15 @@ class _MoveSpaceDialogState extends ConsumerState<_MoveSpaceDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final folders = ref.watch(spaceFoldersProvider(widget.workspaceId));
-    final current = folders
+    final all = ref.watch(spaceFoldersProvider(widget.workspaceId));
+    final current = all
         .where((folder) => folder.spaceIds.contains(widget.spaceId))
         .firstOrNull;
+    // A space is filed only in a folder this person can edit.
+    final folders = [
+      for (final folder in all)
+        if (folder.canEdit || folder == current) folder,
+    ];
     return CcDialog(
       title: l10n.moveSpaceToFolder,
       content: SizedBox(
@@ -99,11 +120,15 @@ class _MoveSpaceDialogState extends ConsumerState<_MoveSpaceDialog> {
                       ),
                     for (final folder in folders)
                       CcTile(
-                        title: folder.name,
-                        leadingIcon: AppIcons.folder,
-                        selected: folder.id == current?.id,
-                        onTap: () =>
-                            Navigator.pop(context, (folderId: folder.id)),
+                        title: folder.folder.name,
+                        leading: SpaceFolderGlyph(
+                          icon: folder.folder.icon,
+                          color: folder.folder.color,
+                        ),
+                        selected: folder == current,
+                        onTap: () => Navigator.pop(context, (
+                          folderId: folder.folder.id,
+                        )),
                       ),
                   ],
                 ),

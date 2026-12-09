@@ -2,13 +2,12 @@
 title: Configurer les politiques de bac à sable
 description: Ce qui limite une exécution d’agent, comment savoir si le bac à sable du système d’exploitation l’encapsule et comment les règles d’action décident de ce qu’un agent peut pousser ou atteindre.
 slug: fr-FR/manuel/guides/politiques-de-bac-a-sable
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Le fait qu’une exécution d’agent soit isolée dans un bac à sable se décide sur le
 serveur, au démarrage (`--sandbox`). L’interrupteur **Activer le bac à sable** et
-le sélecteur **Back-end** sous **Paramètres → Serveur → Diagnostics et
-confidentialité** sont des préférences stockées sur votre appareil. La détection
+le sélecteur **Back-end** sous **Paramètres → Serveur → Maintenance** sont des préférences stockées sur votre appareil. La détection
 d’hôte de la carte **Bac à sable** indique ce que l’hôte du serveur peut
 encapsuler.
 
@@ -118,7 +117,7 @@ notes en donnent la raison.
 Deux choses en décident, toutes deux sur le serveur : si l’hôte offre un backend
 et si `--sandbox` est activé. Vérifiez-les dans cet ordre.
 
-1. Ouvrez **Paramètres → Serveur → Diagnostics et confidentialité**
+1. Ouvrez **Paramètres → Serveur → Maintenance**
 2. Lisez la carte **Bac à sable**. Le fait **Hôte** est la machine sur laquelle
    s’exécute `cc_server`, pas celle que vous avez sous les yeux. Le champ
    **Back-end** indique **Native sandbox** (Seatbelt sous macOS, bubblewrap sous

@@ -128,7 +128,7 @@ class RemotePairingRepository {
     try {
       final data = await _client.call('pairing.list', {'status': ?status});
       return ((data['devices'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => _device(e.cast<String, dynamic>()))
           .toList();
     } on RemoteRpcException catch (e) {

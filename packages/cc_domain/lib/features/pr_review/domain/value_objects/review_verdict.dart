@@ -164,7 +164,7 @@ class ReviewVerdict {
       explanation: explanation is String ? explanation : '',
       counts: counts,
       axisResults: (meta['axisResults'] as List? ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => ReviewAxisResult.fromJson(m.cast<String, dynamic>()))
           .toList(),
     );

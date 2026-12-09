@@ -296,20 +296,25 @@ class DocumentService {
     }
 
     final trimmedSearch = search?.trim() ?? '';
-    final List<Document> rows;
+    final List<DocumentHead> heads;
     if (trimmedSearch.isNotEmpty && filter != DocumentListFilter.trash) {
-      rows = await _repo.search(
-        workspaceId,
-        trimmedSearch,
-        limit: _searchScanLimit,
-      );
+      heads = [
+        for (final found in await _repo.search(
+          workspaceId,
+          trimmedSearch,
+          limit: _searchScanLimit,
+        ))
+          DocumentHead.of(found),
+      ];
     } else {
-      rows = await _repo.listByWorkspace(
+      heads = await _repo.listByWorkspace(
         workspaceId,
         includeDeleted: filter == DocumentListFilter.trash,
         onlyDeleted: filter == DocumentListFilter.trash,
       );
     }
+    final bodyHeads = {for (final h in heads) h.document.id: h.bodyHead};
+    final rows = [for (final h in heads) h.document];
 
     final prefsMap = actor.type == 'user'
         ? await _repo.getUserPrefsForWorkspace(workspaceId, actor.id)
@@ -368,7 +373,7 @@ class DocumentService {
           childCount: childCounts[doc.id] ?? 0,
           isShared: shareInfo?.isShared ?? false,
           isWorkspaceShared: shareInfo?.isWorkspaceShared ?? false,
-          excerpt: documentExcerpt(doc),
+          excerpt: documentExcerpt(doc.kind, bodyHeads[doc.id] ?? ''),
         ),
       );
     }
@@ -383,9 +388,7 @@ class DocumentService {
         // Last edit, the time each card shows. Opening a document does not
         // move it.
         final byTime = b.document.updatedAt.compareTo(a.document.updatedAt);
-        return byTime != 0
-            ? byTime
-            : a.document.id.compareTo(b.document.id);
+        return byTime != 0 ? byTime : a.document.id.compareTo(b.document.id);
       });
     }
     if (trimmedSearch.isNotEmpty && out.length > _searchResultLimit) {
@@ -1188,8 +1191,11 @@ class DocumentService {
     while (level.isNotEmpty && height <= maxNestingDepth) {
       height++;
       final next = <String>[];
-      for (final id in level) {
-        for (final child in await _repo.listChildren(workspaceId, id)) {
+      final children = await Future.wait([
+        for (final id in level) _repo.listChildren(workspaceId, id),
+      ]);
+      for (final siblings in children) {
+        for (final child in siblings) {
           if (visited.add(child.id)) {
             next.add(child.id);
           }

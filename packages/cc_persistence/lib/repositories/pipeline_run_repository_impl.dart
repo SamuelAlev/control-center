@@ -255,30 +255,13 @@ class PipelineRunRepositoryImpl implements PipelineRunRepository {
 
   /// List rows, bounded to the newest [PipelineDao.listLimit]: only the
   /// scope keys of `state` and no template snapshot. [getRun] / [watchRun]
-  /// carry the whole run; [runsBefore] pages past the window.
+  /// carry the whole run.
   @override
   Stream<List<PipelineRun>> watchForWorkspace(String workspaceId) {
     return _dao(workspaceId)
         .watchForWorkspace(workspaceId)
         .map((rows) => [for (final row in rows) pipelineRunFromRow(row)]);
   }
-
-  /// The [limit] runs of [workspaceId] listed after [before] (older, in the
-  /// list's own order), as list rows. Server-side: the keyset page behind
-  /// the bounded list watch.
-  Future<List<PipelineRun>> runsBefore(
-    String workspaceId,
-    PipelineRun before, {
-    int limit = PipelineDao.listLimit,
-  }) async => [
-    for (final row in await _dao(workspaceId).runsPage(
-      workspaceId,
-      beforeStartedAt: before.startedAt,
-      beforeId: before.id,
-      limit: limit,
-    ))
-      pipelineRunFromRow(row),
-  ];
 
   @override
   Future<void> deleteRun(String workspaceId, String runId) async {

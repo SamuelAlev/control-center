@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart
 import 'package:cc_domain/core/domain/repositories/agent_run_output_port.dart';
 import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 
 /// How many schema-violating `submit_output` calls are tolerated before the
 /// run is failed (prevents an agent burning unbounded tokens re-trying).
@@ -83,6 +84,14 @@ class SubmitOutputTool extends McpTool {
 
   @override
   Future<CallResult> run(Map<String, dynamic> arguments) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'workspace_id': ArgShape.string,
+      'agent_id': ArgShape.string,
+      'output': ArgShape.object,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'] as String?;
     final agentId = arguments['agent_id'] as String?;
     if (workspaceId == null || workspaceId.isEmpty) {

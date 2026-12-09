@@ -149,7 +149,7 @@ void main() {
     });
 
     test('returns null when no results', () async {
-      nextBody = {'results': const []};
+      nextBody = {'results': const <Object?>[]};
       expect(await client.geocodeCity('nowhere'), isNull);
 
       nextBody = <String, dynamic>{};
@@ -200,7 +200,7 @@ void main() {
     });
 
     test('returns null when there is no city', () async {
-      nextBody = {'features': const []};
+      nextBody = {'features': const <Object?>[]};
       expect(await client.nearestCity(latitude: 0, longitude: 0), isNull);
     });
 

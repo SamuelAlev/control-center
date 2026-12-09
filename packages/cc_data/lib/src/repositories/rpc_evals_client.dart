@@ -1,11 +1,11 @@
 import 'package:cc_data/src/repositories/skill_campaign_views.dart';
+import 'package:cc_data/src/wire_dates.dart';
+import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
-DateTime? _date(Object? iso) => iso is String ? DateTime.tryParse(iso) : null;
-
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
-    .whereType<Map>()
+    .whereType<Map<Object?, Object?>>()
     .map((m) => m.cast<String, dynamic>())
     .toList();
 
@@ -71,7 +71,7 @@ class EvalRunView {
     status: w['status'] as String? ?? 'queued',
     costMicros: (w['costMicros'] as num?)?.toInt() ?? 0,
     triggeredBy: w['triggeredBy'] as String? ?? 'manual',
-    createdAt: _date(w['createdAt']),
+    createdAt: tryWireDate(w['createdAt']),
     scorecardJson: w['scorecardJson'] as String?,
   );
 
@@ -298,7 +298,11 @@ class RpcEvalsClient {
       })
       .map(
         (d) => List<SkillCampaignView>.unmodifiable(
-          _maps(d['campaigns']).map(SkillCampaignView.fromWire),
+          decodeRows(
+            _maps(d['campaigns']),
+            SkillCampaignView.fromWire,
+            what: 'skill campaign',
+          ),
         ),
       );
 

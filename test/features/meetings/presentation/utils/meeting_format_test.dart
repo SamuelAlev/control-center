@@ -146,6 +146,30 @@ void main() {
       );
     });
 
+    test('boundaries sit at midnight across a daylight-saving change', () {
+      // The EU clocks go back on Sunday 2026-10-25. Stepping back 24 elapsed
+      // hours from a midnight after it lands on 01:00, not on midnight. Only a
+      // zone with that change can catch it; the assertions hold in every zone.
+      if (DateTime(2026, 10, 19).timeZoneOffset ==
+          DateTime(2026, 10, 27).timeZoneOffset) {
+        markTestSkipped('needs a DST zone, e.g. TZ=Europe/Berlin');
+      }
+      expect(
+        MeetingFormat.bucketFor(
+          DateTime(2026, 10, 25, 0, 30),
+          DateTime(2026, 10, 26, 12),
+        ),
+        MeetingDayBucket.yesterday,
+      );
+      expect(
+        MeetingFormat.bucketFor(
+          DateTime(2026, 10, 19, 0, 30),
+          DateTime(2026, 10, 27, 12),
+        ),
+        MeetingDayBucket.lastWeek,
+      );
+    });
+
     test('returns older for dates before last week', () {
       final now = DateTime(2026, 6, 10, 15, 0, 0);
       expect(

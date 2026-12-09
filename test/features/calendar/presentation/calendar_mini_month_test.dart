@@ -88,4 +88,38 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('every cell is its own day across a daylight-saving change', (
+    tester,
+  ) async {
+    // October 2031 holds the EU fall-back day (Oct 26), so stepping the grid
+    // by 24-hour durations would land every later cell on 23:00 the day
+    // before: two cells read 26 and none reads 27. Only a zone with a change
+    // in the grid can catch that; the assertions below hold in every zone.
+    if (DateTime(2031, 9, 29).timeZoneOffset ==
+        DateTime(2031, 11, 10).timeZoneOffset) {
+      markTestSkipped('needs a DST zone, e.g. TZ=Europe/Berlin');
+    }
+    final picked = <DateTime>[];
+    await tester.pumpWidget(
+      testWrap(
+        Scaffold(
+          body: SizedBox(
+            width: 280,
+            child: CalendarMonthGrid(
+              selected: DateTime(2031, 10, 15),
+              onSelect: picked.add,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('26'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
+    await tester.tap(find.text('27'));
+    await tester.pump();
+    expect(picked, [DateTime(2031, 10, 27)]);
+  });
 }

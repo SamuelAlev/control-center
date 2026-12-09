@@ -2,7 +2,7 @@
 title: AI-review
 description: Hoe een pull request een gereviewde pull request wordt — reviewruimtes, reviewnodes en consensus tussen peers, cohorten en assen, het oordeel Ship/Hold/Block, en waarom publiceren een stap blijft die je zelf zet.
 slug: nl-NL/handleiding/concepten/ai-review
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## De vorm van een review
@@ -51,7 +51,7 @@ Hoe diep een review gaat, is werkruimtebeleid met drie niveaus, ingesteld via
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Alleen engineer                                 | Alleen wat materieel van belang is             |
 | `balanced`  | Engineer, QA, architect (de standaard)          | De vaste ronde                                 |
-| `thorough`  | Alle vijf, inclusief beveiliging en performance | Niets gedegradeerd                             |
+| `thorough`  | Alle vijf, inclusief beveiliging en performance | Alleen wat de reviewer zelf betwijfelt, wordt gedegradeerd |
 
 Het niveau draait aan twee knoppen tegelijk: welke reviewers uitwaaieren,
 afgedwongen door de `runWhen`-statuspoorten van het pipelinesjabloon in plaats
@@ -86,13 +86,13 @@ Elke node bevat:
 | Anker             | Bestandspad, begin- en eindregel                                            |
 | Meegestuurde fix  | Voorgestelde vervangende regels, een optionele diff, een optionele fixprompt |
 | Betrouwbaarheid   | Een score in [0, 1]                                                         |
-| Redenering        | De analyse, geschreven vóór de bevinding                                    |
+| Onderbouwing      | De analyse, geschreven vóór de bevinding                                    |
 
 Twee details zijn bewust. Een GitHub-suggestie met één klik wordt alleen
 aangeboden als de reviewer exacte vervangende regels heeft aangeleverd — die uit
 een unified diff afleiden gaat stilletjes mis, en een verkeerde afleiding met één
 klik committen is erger dan helemaal geen knop. En het schema van
-`add_review_node` zet `reasoning` vóór de bevinding, zodat een model dat het
+`add_review_node` zet `rationale` vóór de bevinding, zodat een model dat het
 object in schemavolgorde invult, eerst de analyse schrijft. Het veld is
 optioneel: het weglaten ervan verwerpt de node niet. Een node met een misvormde
 payload verdwijnt in plaats van de review te vervuilen.
@@ -102,10 +102,13 @@ payload verdwijnt in plaats van de review te vervuilen.
 Een node doorloopt `open` → `consensus-ready` → `resolved` of `dismissed`. De
 middelste stap is het hart van het model: **een bevinding gaat pas verder als
 een peer-reviewer hem bevestigt, en een agent kan zijn eigen bevinding nooit
-bevestigen.** De MCP-tool `publish_review_to_github` en de RPC-standaard
-publiceren nog steeds alleen door peers bevestigde bevindingen. De knop
-**Publiceren naar GitHub** op het tabblad Review verstuurt juist elke resterende
-open bevinding.
+bevestigen.** Zodra de reviewers klaar zijn, controleert de lead-agent, die zelf
+geen bevindingen indient, elke open bevinding tegen de code: hij bevestigt de
+bevindingen die kloppen, verwerpt die niet kloppen en markeert als opgelost wat
+een latere commit al heeft verholpen. De MCP-tool `publish_review_to_github`
+publiceert, tenzij anders aangegeven, alleen door peers bevestigde bevindingen.
+De knop **Publiceren naar GitHub** op het tabblad Review en de automatische
+publicatie sturen daarentegen elke resterende open bevinding.
 
 De regel wordt op drie onafhankelijke plekken afgedwongen — de bevestigingstool,
 de finalisatiestap en de publicatiestap — zodat hij een foutieve aanroeper in
@@ -119,9 +122,13 @@ het een `suggestion` noemt — wordt het meningsverschil boven de bevindingenlij
 getoond. Daar lopen de meningen van de reviewers uiteen en is het oordeel van
 een mens het meest waard.
 
-Het verwerpen van een bevinding schrijft ook een zacht onderdrukkingsfeit weg in
-het geheugendomein, met lage betrouwbaarheid — één verwerping is een voorkeur,
-geen regel.
+Wanneer een persoon een bevinding verwerpt, wordt daarnaast met lage
+betrouwbaarheid een zacht onderdrukkingsfeit in het geheugendomein geschreven.
+Eén verwerping is een voorkeur, geen regel. De verwerping door een agent
+corrigeert alleen het lopende review, zodat de reviewers nooit van hun eigen
+valse alarmen leren. Een 👎 op een gepubliceerde reactie telt alleen als
+verwerping wanneer het komt van een workspace-lid met schrijfrechten, en een
+onderdrukking laat nooit een kritieke of ernstige bevinding verstommen.
 
 ## Cohorten: waar de review omheen is gegroepeerd
 
@@ -154,7 +161,10 @@ en alleen `pass` of `warn` passeert een poort. Het onderscheid tussen `fail`,
 `partial` en `unavailable` is essentieel: een as met een poort die niet kon
 afronden of helemaal niet kon draaien, houdt het totale oordeel tegen in plaats
 van het te laten passeren. **Afwezigheid van bewijs wordt nooit een groene
-poort.**
+poort.** Hetzelfde geldt voor een specialistische run die begon maar niet af
+kwam: voor dat review wordt de as vastgelegd als `partial` en met poort, zodat
+een beveiligingsrun die crashte het oordeel tegenhoudt in plaats van als een
+schoon resultaat te lijken.
 
 Sommige assen zijn bewust adviserend. De test-gap-as die uit cohorten is
 afgeleid, kan dependency-injection- of factory-dekking niet zien — een
@@ -186,6 +196,8 @@ de finalisatiestap aankomt, betekent dat het systeem werkt; het drie keer
 publiceren betekent dat het systeem zijn eigen architectuur in de inbox van de
 lezer laat lekken. Bij een nieuwe review krijgen bevindingen een vingerafdruk en
 worden ze met de vorige ronde vergeleken, zodat het verschil naar boven komt.
+De reviewers krijgen de bevindingen die nog open staan, zodat ze alleen melden
+wat de nieuwe commits introduceren.
 
 Ten slotte wegen de assen mee, en die kunnen het oordeel alleen **strenger**
 maken: een gefaalde as met een poort dwingt Block af — bevindingen kunnen daar
@@ -202,16 +214,30 @@ GitHub** drukt:
   verworpen, worden overgeslagen. De knop publiceert elke resterende open
   bevinding (`selection: all_open`). De MCP-tool `publish_review_to_github`
   gebruikt standaard nog steeds alleen door peers bevestigde bevindingen
-  (`consensus`).
-- Bevindingen met een anker naar een bestand en regel worden inline reacties; al
-  het overige komt in de samenvattingstekst terecht, elk met een voettekst
-  "— Control Center AI review", zodat de bron ondubbelzinnig is.
+  (`consensus`). Een bevinding die al is geplaatst, wordt niet opnieuw
+  geplaatst, ook niet nadat iemand de thread heeft opgelost.
+- Elke bevinding die een regel heeft in de diff van de PR, wordt een inline
+  reactie op die regel, inclusief nitpicks. De reviewtekst bevat alleen wat die
+  reacties niet kunnen tonen: het oordeel, de aantallen per ernst en volledig de
+  bevindingen zonder regel in de diff. Een bevinding die een eerdere, door jou
+  afgewezen bevinding herhaalt, blijft achter een klik verborgen in de tekst in
+  plaats van opnieuw aan de code vastgemaakt te worden.
 - Ankers worden op het moment van publiceren opnieuw geverifieerd tegen de
   _huidige_ diff van de PR. Een reactie op code die al is herschreven, is het
-  meest vertrouwenvernietigende dat een reviewer kan achterlaten; als GitHub een
-  inline anker toch weigert, wordt de hele review opnieuw verstuurd met elke
-  bevinding in de tekst opgenomen, zodat niets stilzwijgend verdwijnt.
-- Een **Block**-oordeel wordt ingediend als `REQUEST_CHANGES`; **Hold** en **Ship** als `COMMENT`. Een gepubliceerde review keurt nooit goed: goedkeuren doe jij zelf, als jezelf, op de PR-pagina.
+  meest vertrouwenvernietigende dat een reviewer kan achterlaten. Een bevinding
+  waarvan de regels voorbij het gewijzigde blok lopen, wordt verankerd aan het
+  deel dat erbinnen valt. Als GitHub toch een anker weigert, wordt elke reactie
+  over meerdere regels opnieuw geprobeerd op de laatste regel, en pas als dat
+  ook mislukt, wordt de hele review opnieuw verstuurd met elke bevinding in de
+  tekst, zodat niets stilzwijgend verdwijnt. Een bevinding in een bestand dat is
+  veranderd na de commit die het review las, staat in de tekst zonder regel: het
+  regelnummer hoort bij oudere code.
+- Elk oordeel wordt ingediend als `COMMENT`. Een gepubliceerde review keurt
+  nooit goed en vraagt nooit om wijzigingen: een review met de status
+  „Wijzigingen aanvragen“ blokkeert de merge totdat iemand met schrijfrechten
+  die afwijst, wat de bot niet kan, zodat een latere schone review zijn eigen
+  blokkade niet kan intrekken. Goedkeuren doe jij zelf, als jezelf, op de
+  PR-pagina.
 - De review is van de AI, dus plaatst de bot haar, of je nu op **Publiceren naar GitHub** drukte of een agent haar publiceerde: de releasepoort is van jou, de mening niet. De bot handelt binnen wat de persoon die op de knop drukte op de repository mag, en noemt die persoon met het voorvoegsel `**Control Center** (for @login):`; een publicatie die niemand heeft ingedrukt, wordt begrensd door de verantwoordelijke persoon. @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app dient Connect de review zelf als de bot in: de verantwoordelijke persoon heeft push-toegang tot de repository nodig en wordt altijd in het voorvoegsel genoemd. Een agent die de MCP-tool aanroept, kan alleen de review van zijn eigen ruimte publiceren.
 
 Publiceren declareert de actieklasse `prPublish`, dus het controlepunt van de

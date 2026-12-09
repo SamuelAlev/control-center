@@ -2,7 +2,7 @@
 title: Einen Google Calendar verbinden
 description: Verbinde Google Calendar mit einem Arbeitsbereich, verwalte mehrere Konten und verbinde ein Konto erneut, wenn eine Anmeldung abläuft.
 slug: de-DE/handbuch/anleitungen/kalender-verbinden
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Diese Anleitung zeigt, wie du Google Calendar mit einem Arbeitsbereich
@@ -79,11 +79,13 @@ Datenbank des Arbeitsbereichs. Clients sprechen nie mit Google — sie lesen,
 was der Server geschrieben hat.
 
 Der Durchlauf ist inkrementell. Der erste Durchgang je Kalender holt ein
-gleitendes Fenster (60 Tage zurück, 90 Tage voraus) und merkt sich Googles
+gleitendes Fenster (90 Tage zurück, 90 Tage voraus) und merkt sich Googles
 Sync-Token; spätere Durchgänge legen dieses Token vor und erhalten nur, was
 sich geändert hat. Genau das macht einen Takt von zwei Minuten tragbar. Das
 Fenster wird alle 24 Stunden und immer dann, wenn Google das Token ungültig
 macht, mit einer vollständigen Synchronisierung neu verankert.
+
+Gespeichert wird nur dieses Fenster. Einmal am Tag entfernt der Server Termine außerhalb davon, außer einen Termin, mit dem eine aufgezeichnete Besprechung verknüpft ist. Wenn du einen Monat außerhalb des Fensters öffnest, lädt der Server ihn für deine eigenen Konten von Google nach, sodass ältere und spätere Monate weiterhin angezeigt werden; sie brauchen nur einen Moment, bis sie erscheinen.
 
 Zugangsdaten liegen serverseitig in `secrets.json` im Datenverzeichnis des
 Servers, nur für den Eigentümer geschrieben (`0600`) — nicht im Schlüsselbund

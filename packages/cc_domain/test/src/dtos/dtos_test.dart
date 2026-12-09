@@ -221,7 +221,6 @@ void main() {
         'visibility': 'private',
         'lifecycle_status': 'dormant',
         'budget_policy_id': 'bp',
-        'runtime_profile_id': 'rp',
         'code_mode': 'hybrid',
         'created_at': 'ca',
       });
@@ -1262,7 +1261,12 @@ void main() {
         ],
         'reviewed_by_me': true,
         'reactions': [
-          {'content': '+1', 'count': 1, 'user_reacted': false, 'usernames': []},
+          {
+            'content': '+1',
+            'count': 1,
+            'user_reacted': false,
+            'usernames': <Object?>[],
+          },
         ],
         'body_html': '<p>',
         'changed_files': 5,
@@ -1395,7 +1399,12 @@ void main() {
         'line': 5,
         'original_line': 6,
         'reactions': [
-          {'content': '+1', 'count': 1, 'user_reacted': false, 'usernames': []},
+          {
+            'content': '+1',
+            'count': 1,
+            'user_reacted': false,
+            'usernames': <Object?>[],
+          },
         ],
       });
       expect(dto.side, 'LEFT');

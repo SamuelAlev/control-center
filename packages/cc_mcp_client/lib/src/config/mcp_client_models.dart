@@ -60,12 +60,14 @@ class McpRemoteTool {
 
   /// Parses one entry from a `tools/list` result. An `outputSchema` that is
   /// not a JSON object is ignored: the tool then declares no result type.
+  /// A field of the wrong type (the server is untrusted) reads as absent.
   factory McpRemoteTool.fromJson(Map<String, dynamic> json) => McpRemoteTool(
-    name: json['name'] as String? ?? '',
-    description: json['description'] as String? ?? '',
-    inputSchema:
-        (json['inputSchema'] as Map?)?.cast<String, dynamic>() ??
-        const {'type': 'object', 'properties': <String, dynamic>{}},
+    name: _string(json['name']) ?? '',
+    description: _string(json['description']) ?? '',
+    inputSchema: switch (json['inputSchema']) {
+      final Map<dynamic, dynamic> schema => schema.cast<String, dynamic>(),
+      _ => const {'type': 'object', 'properties': <String, dynamic>{}},
+    },
     outputSchema: switch (json['outputSchema']) {
       final Map<dynamic, dynamic> schema => schema.cast<String, dynamic>(),
       _ => null,
@@ -106,14 +108,15 @@ class McpRemoteResource {
     this.mimeType,
   });
 
-  /// Parses one entry from a `resources/list` result.
+  /// Parses one entry from a `resources/list` result; a field of the wrong
+  /// type reads as absent.
   factory McpRemoteResource.fromJson(Map<String, dynamic> json) =>
       McpRemoteResource(
-        uri: json['uri'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        title: json['title'] as String?,
-        description: json['description'] as String?,
-        mimeType: json['mimeType'] as String?,
+        uri: _string(json['uri']) ?? '',
+        name: _string(json['name']) ?? '',
+        title: _string(json['title']),
+        description: _string(json['description']),
+        mimeType: _string(json['mimeType']),
       );
 
   /// The resource URI (e.g. `file:///path`, `git://...`).
@@ -142,20 +145,20 @@ class McpRemotePrompt {
     this.arguments = const [],
   });
 
-  /// Parses one entry from a `prompts/list` result.
+  /// Parses one entry from a `prompts/list` result; a field of the wrong
+  /// type reads as absent.
   factory McpRemotePrompt.fromJson(Map<String, dynamic> json) =>
       McpRemotePrompt(
-        name: json['name'] as String? ?? '',
-        title: json['title'] as String?,
-        description: json['description'] as String?,
-        arguments:
-            (json['arguments'] as List?)
-                ?.whereType<Map>()
-                .map(
-                  (a) => McpPromptArgument.fromJson(a.cast<String, dynamic>()),
-                )
-                .toList() ??
-            const [],
+        name: _string(json['name']) ?? '',
+        title: _string(json['title']),
+        description: _string(json['description']),
+        arguments: switch (json['arguments']) {
+          final List<dynamic> list => [
+            for (final a in list.whereType<Map<Object?, Object?>>())
+              McpPromptArgument.fromJson(a.cast<String, dynamic>()),
+          ],
+          _ => const [],
+        },
       );
 
   /// The prompt name (surfaced to agents as a slash command).
@@ -180,12 +183,13 @@ class McpPromptArgument {
     this.required = false,
   });
 
-  /// Parses one entry from a prompt's `arguments` array.
+  /// Parses one entry from a prompt's `arguments` array; a field of the
+  /// wrong type reads as absent.
   factory McpPromptArgument.fromJson(Map<String, dynamic> json) =>
       McpPromptArgument(
-        name: json['name'] as String? ?? '',
-        description: json['description'] as String?,
-        required: json['required'] as bool? ?? false,
+        name: _string(json['name']) ?? '',
+        description: _string(json['description']),
+        required: json['required'] == true,
       );
 
   /// Argument name.
@@ -315,3 +319,7 @@ class McpServerStatusSnapshot {
     if (lastError != null) 'last_error': lastError,
   };
 }
+
+/// [value] when it is a string, else null: fields read from an untrusted
+/// server never throw on a wrong type.
+String? _string(Object? value) => value is String ? value : null;

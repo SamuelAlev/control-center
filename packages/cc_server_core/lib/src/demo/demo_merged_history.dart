@@ -32,7 +32,7 @@ class DemoMergedHistory {
       return const [];
     }
     final raw = await _dbs
-        .of(workspaceId)
+        .cacheOf(workspaceId)
         .cacheDao
         .read(
           workspaceId,

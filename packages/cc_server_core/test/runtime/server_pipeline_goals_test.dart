@@ -730,6 +730,28 @@ void main() {
       expect(kit.engine.resumed, ['$_ws/run-1']);
     });
 
+    test('a held run that ends another way stops watching its '
+        'orchestration', () async {
+      final kit = _Kit(store);
+      kit.orchestrations.current = _orchestration(cap: 1000);
+      kit.runs.byId['run-1'] = _run(spent: 1200);
+      final hold = await kit.gate.check(kit.runs.byId['run-1']!);
+      await kit.gate.onHeld(kit.runs.byId['run-1']!, hold!);
+      await _flush();
+      expect(kit.orchestrations.controller.hasListener, isTrue);
+
+      kit.bus.publish(
+        PipelineRunCancelled(
+          workspaceId: _ws,
+          pipelineRunId: 'run-1',
+          templateId: 'tpl',
+          occurredAt: _t0,
+        ),
+      );
+      await _flush();
+      expect(kit.orchestrations.controller.hasListener, isFalse);
+    });
+
     test('an orchestration created without a cap (null or zero) never '
         'holds; a cap once set is never cleared (raiseCap refuses it and '
         'a whole-row update does not write it)', () async {

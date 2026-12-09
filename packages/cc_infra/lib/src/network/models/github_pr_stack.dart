@@ -72,7 +72,7 @@ class GitHubPrStack {
       open: json['open'] as bool? ?? true,
       createdAt: parseDate(json['created_at']),
       pullRequests: ((json['pull_requests'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => GitHubPrStackEntry.fromJson(e.cast<String, dynamic>()))
           .toList(),
     );

@@ -125,7 +125,6 @@
   "agent": "에이전트",
   "attachFile": "파일 첨부",
   "messageHint": "메시지",
-  "removeAttachment": "{name} 삭제",
   "articlesLoadFailed": "글을 불러오지 못함",
   "noArticles": "글 없음",
   "articlesEmptyDescription": "피드가 업데이트되면 새 글이 여기에 표시됩니다.",

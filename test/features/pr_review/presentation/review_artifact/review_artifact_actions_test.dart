@@ -138,11 +138,11 @@ void main() {
     // The bar's tally counts actionable open/consensus findings (excluding
     // resolved and dismissed); the fix verb covers open P0–P2.
     expect(find.text('4 open findings'), findsOneWidget);
-    expect(find.text('Fix 3 findings'), findsOneWidget);
+    expect(find.text('Send 3 findings to agent'), findsOneWidget);
     expect(find.text('Publish to GitHub'), findsOneWidget);
     expect(find.text('Clear selection'), findsNothing);
 
-    await tester.tap(find.text('Fix 3 findings'));
+    await tester.tap(find.text('Send 3 findings to agent'));
     await tester.pump();
     expect(controller.fixedIds, ['msg-p0', 'msg-p1', 'msg-p2']);
   });
@@ -161,12 +161,12 @@ void main() {
     // replaced by plain inline comments, since a subset is not the review's
     // verdict.
     expect(find.text('1 selected'), findsOneWidget);
-    expect(find.text('Fix 1 selected'), findsOneWidget);
+    expect(find.text('Send 1 selected to agent'), findsOneWidget);
     expect(find.text('Comment 1 selected'), findsOneWidget);
     expect(find.text('Clear selection'), findsOneWidget);
     expect(find.text('Publish to GitHub'), findsNothing);
 
-    await tester.tap(find.text('Fix 1 selected'));
+    await tester.tap(find.text('Send 1 selected to agent'));
     await tester.pump();
     expect(controller.fixedIds, ['msg-p3']);
 
@@ -184,12 +184,12 @@ void main() {
 
     controller.toggleSelected('msg-p3', true);
     await tester.pump();
-    expect(find.text('Fix 1 selected'), findsOneWidget);
+    expect(find.text('Send 1 selected to agent'), findsOneWidget);
 
     await tester.tap(find.text('Clear selection'));
     await tester.pump();
     expect(controller.selectedIds, isEmpty);
-    expect(find.text('Fix 3 findings'), findsOneWidget);
+    expect(find.text('Send 3 findings to agent'), findsOneWidget);
     expect(find.text('Publish to GitHub'), findsOneWidget);
   });
 }

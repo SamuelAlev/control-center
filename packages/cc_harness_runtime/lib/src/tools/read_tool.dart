@@ -128,6 +128,12 @@ class ReadTool extends HarnessTool {
     final String content;
     String? fileHash;
     try {
+      final length = await file.length();
+      if (length > maxWholeFileBytes) {
+        return HarnessToolResult.error(
+          fileTooLargeMessage('read', path, length),
+        );
+      }
       // Async, not `readAsStringSync`: this tool runs inside cc_server, where
       // a synchronous read of a large file blocks every concurrent RPC.
       content = await file.readAsString();
@@ -142,6 +148,13 @@ class ReadTool extends HarnessTool {
       return HarnessToolResult.error('Cannot read binary file: $path');
     }
 
+    final wrongType = wrongArgumentType(args, const {
+      'offset': ArgShape.number,
+      'limit': ArgShape.number,
+    });
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     var start = ((args['offset'] as num?)?.toInt() ?? 1) - 1;
     var count = (args['limit'] as num?)?.toInt() ?? 2000;
     final sel = args['sel'];

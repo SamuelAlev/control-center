@@ -11,12 +11,14 @@ import 'package:cc_connect/src/firestore_binding_store.dart';
 import 'package:cc_connect/src/gcp_auth.dart';
 import 'package:cc_connect/src/grant_routes.dart';
 import 'package:cc_connect/src/http_io.dart';
+import 'package:cc_connect/src/log_push.dart';
 import 'package:cc_connect/src/oauth_routes.dart';
 import 'package:cc_connect/src/quota.dart';
 import 'package:cc_connect/src/rate_limiter.dart';
 import 'package:cc_connect/src/redis_state_store.dart';
 import 'package:cc_connect/src/relay_routes.dart';
 import 'package:cc_connect/src/seal_cipher.dart';
+import 'package:cc_connect/src/security_watch.dart';
 import 'package:cc_connect/src/sentry_reporter.dart';
 import 'package:cc_connect/src/service_config.dart';
 import 'package:cc_connect/src/state_store.dart';
@@ -38,6 +40,7 @@ final class ConnectService {
     required this._ownsHttp,
     required this._ownsState,
     required this._ownsBindings,
+    required this.logPush,
   }) : _grants = GrantRoutes(context),
        _relay = RelayRoutes(context),
        _verifyPool = BoundedPool(concurrency: 16, maxQueued: 512),
@@ -133,14 +136,18 @@ final class ConnectService {
       hmacKey: hmacKey.isEmpty ? null : utf8.encode(hmacKey),
       clock: now,
     );
+    // Repeated refusals become `security.refusals` lines.
+    log.observer = SecurityWatch(log, clock: now).observe;
     final rawDsn = config.sentryDsn?.value;
     final dsn = rawDsn == null ? null : SentryDsn.tryParse(rawDsn);
+    final pushTarget = config.logPushTarget;
     final rawHttp =
         upstream ??
         IoUpstreamHttp(
           allowedHosts: {
             ...connectUpstreamHosts,
             if (dsn != null) dsn.host: 'https',
+            if (pushTarget != null) pushTarget.host: pushTarget.scheme,
           },
         );
     if (dsn != null) {
@@ -157,6 +164,23 @@ final class ConnectService {
     }
     if (upstream == null) {
       opened.add(rawHttp.close);
+    }
+    // After the client, so a refused boot closes the sink (and its timer)
+    // first.
+    final LogPushSink? logPush;
+    if (pushTarget != null) {
+      logPush = LogPushSink(
+        target: pushTarget,
+        authorization: config.logPushAuthorization,
+        format: config.logPushFormat,
+        http: rawHttp,
+        log: log,
+        clock: now,
+      );
+      log.pusher = logPush.add;
+      opened.add(logPush.close);
+    } else {
+      logPush = null;
     }
     final http = ObservedUpstream(rawHttp, log, clock: now);
     final tokens = GcpMetadataTokenSource(http, clock: now);
@@ -313,6 +337,7 @@ final class ConnectService {
       ownsHttp: upstream == null,
       ownsState: state == null,
       ownsBindings: bindings == null,
+      logPush: logPush,
     );
     final lanes = (await served.current()).config;
     log.event('connect.started', {
@@ -362,6 +387,9 @@ final class ConnectService {
   final bool _ownsHttp;
   final bool _ownsState;
   final bool _ownsBindings;
+
+  /// The log push, when `CONNECT_LOG_PUSH_URL` is set.
+  final LogPushSink? logPush;
   final GrantRoutes _grants;
   final RelayRoutes _relay;
   late final OAuthRoutes _oauth;
@@ -980,8 +1008,10 @@ final class ConnectService {
     return current.config.toJson();
   }
 
-  /// Releases backends this service created.
+  /// Releases backends this service created, after the log push sent what
+  /// it still held.
   Future<void> close() async {
+    await logPush?.close();
     if (_ownsState) {
       await context.state.close();
     }

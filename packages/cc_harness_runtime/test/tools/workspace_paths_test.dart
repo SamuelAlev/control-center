@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cc_harness/tools.dart';
 import 'package:cc_harness_runtime/src/tools/workspace_paths.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -103,6 +104,53 @@ void main() {
         resolveInsideWorkspace(root.path, 'nested/not-created-yet.txt'),
         isNotNull,
       );
+    });
+
+    test('refuses a DANGLING symlink whose target is outside', () {
+      // A dangling link does not "exist" when followed, so it used to be
+      // taken for a not-yet-created file inside the root — and a write
+      // through it created its outside target.
+      final outside = Directory.systemTemp.createTempSync('ws_paths_dang_');
+      addTearDown(() => outside.deleteSync(recursive: true));
+      Link(
+        p.join(root.path, 'dangling'),
+      ).createSync(p.join(outside.path, 'planted.txt'));
+
+      expect(resolveInsideWorkspace(root.path, 'dangling'), isNull);
+      expect(
+        readOnlyRefusal(p.join(root.path, 'dangling'), [
+          ReadOnlyRoot(
+            path: outside.path,
+            reason: 'read-only',
+            refusal: const {'kind': 'ro'},
+          ),
+        ]),
+        isNotNull,
+      );
+    });
+
+    test('refuses a dangling symlink chain that ends outside', () {
+      final outside = Directory.systemTemp.createTempSync('ws_paths_dang2_');
+      addTearDown(() => outside.deleteSync(recursive: true));
+      Link(
+        p.join(root.path, 'second'),
+      ).createSync(p.join(outside.path, 'x', 'planted.txt'));
+      Link(p.join(root.path, 'first')).createSync('second');
+
+      expect(resolveInsideWorkspace(root.path, 'first'), isNull);
+    });
+
+    test('accepts a dangling symlink whose target is inside', () {
+      Link(p.join(root.path, 'later')).createSync('not-yet/file.txt');
+
+      expect(resolveInsideWorkspace(root.path, 'later'), isNotNull);
+    });
+
+    test('refuses a symlink loop instead of hanging', () {
+      Link(p.join(root.path, 'a')).createSync('b');
+      Link(p.join(root.path, 'b')).createSync('a');
+
+      expect(resolveInsideWorkspace(root.path, 'a'), isNull);
     });
 
     test('accepts a symlink whose target is inside the workspace', () {
@@ -227,6 +275,7 @@ void main() {
           overlay.path,
           workspaceRoot: overlay.path,
           sharedRoots: [shared.path],
+          skipDirNames: const {},
         );
         final paths = entities.map((e) => e.path).toList();
         expect(paths, contains(p.join(overlay.path, 'notes.md')));
@@ -245,10 +294,55 @@ void main() {
       final cwd = Directory(p.join(root.path, 'cwd'))..createSync();
       Link(p.join(cwd.path, 'leak')).createSync(outside.path);
 
-      final entities = listWorkspaceTree(cwd.path, workspaceRoot: cwd.path);
+      final entities = listWorkspaceTree(
+        cwd.path,
+        workspaceRoot: cwd.path,
+        skipDirNames: const {},
+      );
       expect(
         entities.map((e) => e.path),
         isNot(contains(p.join(cwd.path, 'leak', 'secret.txt'))),
+      );
+    });
+
+    test('never descends into a skipped directory', () {
+      final cwd = Directory(p.join(root.path, 'cwd'))..createSync();
+      final modules = Directory(p.join(cwd.path, 'node_modules', 'pkg'))
+        ..createSync(recursive: true);
+      File(p.join(modules.path, 'index.js')).writeAsStringSync('x');
+      final lib = Directory(p.join(cwd.path, 'lib'))..createSync();
+      File(p.join(lib.path, 'a.dart')).writeAsStringSync('a');
+
+      final paths = listWorkspaceTree(
+        cwd.path,
+        workspaceRoot: cwd.path,
+        skipDirNames: const {'node_modules'},
+      ).map((e) => e.path).toList();
+
+      expect(paths, contains(p.join(lib.path, 'a.dart')));
+      expect(paths, contains(p.join(cwd.path, 'node_modules')));
+      expect(paths, isNot(contains(modules.path)));
+      expect(paths, isNot(contains(p.join(modules.path, 'index.js'))));
+    });
+
+    test('lists depth-first in the same order as a recursive listing', () {
+      final cwd = Directory(p.join(root.path, 'cwd'))..createSync();
+      for (final dir in ['a/b/c', 'a/d', 'e']) {
+        Directory(p.join(cwd.path, dir)).createSync(recursive: true);
+      }
+      for (final file in ['a/b/c/1', 'a/b/2', 'a/d/3', 'e/4', '5']) {
+        File(p.join(cwd.path, file)).writeAsStringSync('');
+      }
+
+      expect(
+        listWorkspaceTree(
+          cwd.path,
+          workspaceRoot: cwd.path,
+          skipDirNames: const {},
+        ).map((e) => e.path).toList(),
+        Directory(
+          cwd.path,
+        ).listSync(recursive: true, followLinks: false).map((e) => e.path),
       );
     });
   });

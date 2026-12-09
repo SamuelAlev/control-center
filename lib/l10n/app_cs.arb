@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Propojte účet Google a synchronizujte události do tohoto workspace. Tyto kalendáře jsou tady vaše.",
   "calendarSyncNow": "Synchronizovat teď",
   "calendarNoWorkspace": "Vyberte pracovní prostor pro zobrazení jeho kalendáře",
-  "calendarConnectError": "Google Calendar se nepodařilo připojit",
   "notificationMeetingStartsSoon": "Schůzka brzy začíná",
   "notifyMeetingStartsSoon": "Když má schůzka v kalendáři brzy začít",
   "notificationCalendarAuthExpiredTitle": "Kalendář odpojen",
@@ -747,7 +746,6 @@
   },
   "summary": "Shrnutí",
   "kbMove": "pohyb",
-  "kbTabs": "karty",
   "kbSearch": "hledat",
   "kbViewed": "zhlédnuto",
   "kbCollapse": "sbalit",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Předchozí stránka",
   "activityNextPage": "Další stránka",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Vymazat filtr",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Přidat pracovní prostor…",
   "added": "Přidáno",
   "addingEllipsis": "Přidávání…",
-  "advancedLabel": "Pokročilé",
   "agent": "Agent",
   "conversationCount": "{count, plural, one{{count} konverzace} few{{count} konverzace} many{{count} konverzací} other{{count} konverzací}}",
   "agentCount": "{count, plural, one{{count} agent} few{{count} agenti} many{{count} agentů} other{{count} agentů}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Zvukový vstup",
   "audioOutput": "Zvukový výstup",
   "authenticationToken": "Autentizační token",
-  "authoredByLabel": "Od: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Auto (doporučeno)",
   "available": "Dostupné",
-  "awaitingYourReview": "Čeká na vaši kontrolu",
   "back": "Zpět",
   "backLabel": "Zpět",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Než přidáte repozitáře, vytvořte nebo vyberte pracovní prostor.",
   "createPullRequest": "Vytvořit pull request",
   "createdByMe": "Vytvořeno mnou",
-  "createdLabel": "Vytvořeno: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Aktuální účastníci",
   "customSystemPrompt": "Vlastní systémový prompt pro tohoto agenta…",
   "daysAgo": "{count, plural, one{před 1 dnem} few{před {count} dny} many{před {count} dny} other{před {count} dny}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Selhalo",
-  "failedToDispatch": "Odeslání selhalo: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Načtení selhalo",
   "failedToLoadAgents": "Agenty se nepodařilo načíst: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Neutrální",
   "newCommitsPushed": "Byly odeslány nové commity — klikněte pro znovunačtení diffu",
-  "newFact": "Nový fakt",
-  "newPolicy": "Nová politika",
   "newsfeed": "Kanál novinek",
   "newsfeedLabel": "Kanál novinek",
   "newsfeedSettingsDescription": "Spravujte odebírané kanály a předvolby čtečky.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Vyžádat změny",
   "requested": "Vyžádáno",
   "requestedChanges": "Vyžádané změny",
-  "requiredRoleLabel": "Požadovaná role: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Požadovaná role (volitelné)",
   "requirements": "Požadavky",
   "reset": "Resetovat",
@@ -2782,15 +2739,6 @@
   "send": "Odeslat",
   "sendFirstMessage": "Odeslat první zprávu",
   "sendMessage": "Odeslat zprávu",
-  "sentFindingsToAgent": "Odesláno {count} zjištění agentovi.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Nastavte vlastníka GitHub a název repozitáře pro {name}. Používá se k rozlišení odkazů na PR a issue jako #123 v Markdownu.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Jazyk",
   "settingsLanguageDescription": "Vyberte jazyk aplikace.",
   "showNativeNotifications": "Zobrazovat systémová oznámení u událostí.",
-  "showSuperseded": "Zobrazit nahrazené",
   "signedIn": "Přihlášeno.",
   "signedInAs": "Přihlášeno jako {username}.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Zdrojová fakta:",
   "splitDiff": "Rozdělený (vedle sebe) diff",
   "startLabel": "Start",
   "startOnAppLaunch": "Spustit při startu aplikace",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Ticket",
   "titleLabel": "Název",
   "todayLabel": "Dnes",
-  "toggleTheme": "Přepnout motiv",
   "topic": "Téma",
   "topicHint": "např. Tech Stack, Design System",
   "totalRuns": "Celkem běhů",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Spuštěno",
   "pipelineStepFinished": "Dokončeno",
   "pipelineStepDurationLabel": "Trvání",
-  "pipelineStepViewConversation": "Zobrazit konverzaci",
   "pipelineStepError": "Chyba",
   "pipelineStepInput": "Vstup",
   "pipelineStepOutput": "Výstup",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Začněte přetažením uzlu z knihovny.",
   "pipelineWhenThisHappens": "Když se to stane",
   "pipelineDoThis": "Proveďte toto",
-  "pipelineAddStep": "Přidat krok",
   "pipelineTidyUp": "Uklidit rozložení",
   "pipelineEditorHint": "Přetáhněte kroky pro uspořádání · přetáhněte úchyt pro propojení",
   "pipelineRemoveConnection": "Odebrat spojení",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "vyp",
   "pipelineInputTypeRepo": "Repozitář",
   "pipelineRunNoRepos": "V tomto pracovním prostoru zatím nejsou žádné repozitáře.",
-  "ticketingApiKey": "API klíč ticketingu",
   "ticketingProvider": "Poskytovatel ticketingu",
   "connectGitHubAndTicketing": "Připojte hostitele kódu, aby Control Center mohl číst vaše pull requesty, issues a kontroly. Volitelně připojte poskytovatele ticketingu. Přihlašovací údaje drží server, nikoli tento stroj.",
   "triggerEventTicketAssigned": "Ticket přiřazen",
@@ -3830,7 +3772,6 @@
   "assignTo": "Přiřadit…",
   "sectionMembers": "Členové",
   "sectionAgents": "Agenti",
-  "sidebarGroupWorkspace": "Pracovní prostor",
   "notificationsTitle": "Oznámení",
   "notificationsTooltip": "Oznámení",
   "notificationsEmpty": "Máte všechno přečtené",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Selhalo",
   "goalRunStatusCancelled": "Zrušeno",
   "goalRunStatusBudgetExhausted": "Rozpočet vyčerpán",
-  "goalRunProgress": "Běh {run} z {max} · {cost} z {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Běh {run} · {cost} z {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Termín {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Pozastavit cíl",
   "goalRunResume": "Obnovit cíl",
   "goalRunResumeRaise": "Obnovit · zvýšit strop na {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Přepnout postranní panel",
   "ideNewTab": "Otevřít editor",
   "ideNewTabMenu": "Nová karta",
-  "ideReviewCode": "Zkontrolovat kód",
   "ideReviewCodeInRepo": "Zkontrolovat kód ({repo})",
   "ideRevertConfirmTitle": "Vrátit změny",
   "ideRevertUntracked": "Nesledované soubory nelze vrátit",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Smazat složku a prostory",
   "keepSpacesInFolder": "Jinak prostory zůstanou nezařazené.",
   "noSpaceFoldersYet": "Zatím žádné složky",
+  "spaceFolderPin": "Připnout složku",
+  "spaceFolderUnpin": "Odepnout složku",
+  "spaceFolderCustomize": "Upravit…",
+  "spaceFolderCustomizeTitle": "Upravit složku",
+  "spaceFolderIconKindIcon": "Ikona",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Zadejte nebo vložte emoji",
+  "spaceFolderMonogramHint": "Jedno až tři písmena",
+  "spaceFolderRemoveIcon": "Odebrat ikonu",
+  "spaceFolderNoIconsMatch": "Žádné ikony nenalezeny",
+  "spaceFolderColor": "Barva",
+  "spaceFolderColorNeutral": "Výchozí",
+  "spaceFolderColorRed": "Červená",
+  "spaceFolderColorOrange": "Oranžová",
+  "spaceFolderColorAmber": "Jantarová",
+  "spaceFolderColorGreen": "Zelená",
+  "spaceFolderColorTeal": "Modrozelená",
+  "spaceFolderColorBlue": "Modrá",
+  "spaceFolderColorPurple": "Fialová",
+  "spaceFolderColorPink": "Růžová",
+  "spaceFolderPinnedTooltip": "Připnuto",
+  "spaceFolderSharedTooltip": "Sdíleno",
+  "spaceFolderShareTitle": "Sdílet „{name}“",
+  "spaceFolderShareSubtitle": "Soukromé, dokud ji nesdílíte. Lidé, se kterými ji sdílíte, mohou otevřít prostory uvnitř, pokud jim to dovoluje přístup k repozitářům.",
+  "spaceFolderShareWorkspaceDesc": "Všichni v tomto pracovním prostoru vidí tuto složku",
+  "spaceFolderShareAddPerson": "Přidat osobu",
+  "spaceFolderShareRole": "Role",
+  "sidebarMoveUp": "Posunout nahoru",
+  "sidebarMoveDown": "Posunout dolů",
+  "spaceSortTooltip": "Řadit prostory",
+  "spaceSortSection": "Řadit podle",
+  "spaceSortLastUserMessage": "Poslední zpráva uživatele",
+  "spaceSortCreatedAt": "Vytvořeno",
+  "spaceSortManual": "Ručně",
+  "spaceFolderDenied": "Tuto složku nemůžete změnit.",
+  "spaceFolderLocked": "Vyjmout ji může jen ten, kdo může tuto složku upravovat nebo prostor sdílet.",
+  "spaceFolderNeedsShare": "Přesunutím tohoto prostoru by se změnilo, kdo ho může číst. To může udělat jen ten, kdo prostor může sdílet.",
+  "spaceFolderActionFailed": "Složku se nepodařilo aktualizovat.",
   "ideSourceControl": "Správa zdrojového kódu",
   "stagedChanges": "Zařazené změny",
   "changes": "Změny",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Nikdy nepřipojeno",
   "deviceAwaitingApproval": "Čeká na schválení",
   "profileSectionLabel": "Profil",
-  "profileSectionDescription": "Jak vás vidí tým a autorství git commitů v tomto workspace. Prázdná pole zdědí jméno a e-mail účtu.",
   "displayNameLabel": "Zobrazované jméno",
   "emailLabel": "E-mail",
   "gitAuthorNameLabel": "Jméno autora Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Commit selhal",
   "moreCommitActions": "Další akce commitu",
   "sourceControl": "Správa zdrojového kódu",
-  "fixFindingTitle": "Opravit: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Otevřít v editoru",
   "regexTesterTitle": "Otestovat regulární výraz",
   "regexTesterHint": "Napište vzorek",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Push selhal",
   "reviewFindings": "Zjištění",
   "treeLabel": "Strom",
-  "toggleFileTree": "Zobrazit nebo skrýt strom souborů",
   "diffViewSettings": "Nastavení zobrazení diffu",
   "splitViewLabel": "Rozdělený",
   "unifiedViewLabel": "Jednotný",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, s rozsahem connections:write.",
   "chatStepInstallHint": "Install app → zkopírujte OAuth token uživatelského bota.",
-  "aboutTitle": "O aplikaci",
   "aboutAppVersion": "Verze aplikace",
   "aboutServerVersion": "Připojený server",
   "aboutRpcCatalog": "Katalog RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Tento server se pro jednotné přihlášení nepodařilo dosáhnout",
   "ssoOpensBrowser": "Otevře prohlížeč k dokončení přihlášení",
   "ssoWaitingForBrowser": "Čeká se, až prohlížeč dokončí přihlášení…",
   "ssoBrowserOpenFailed": "Prohlížeč se pro jednotné přihlášení nepodařilo otevřít",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Opravit {count} zjištění",
+  "reviewArtifactFixAll": "Poslat {count} zjištění agentovi",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Opravit {count} vybraných",
+  "reviewArtifactFixSelected": "Poslat {count} vybraných agentovi",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Vybrat agenty",
-  "agentCountPlural": "{count, plural, one{1 agent} few{{count} agenti} many{{count} agentů} other{{count} agentů}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Nová konverzace",
   "untitledConversation": "Nepojmenovaná konverzace",
   "conversationTitleOptionalHint": "Volitelné — nechte prázdné a model názvu ho pojmenuje automaticky",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Přihlásit se přes {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Název skupiny od poskytovatele",
   "ssoRoleMapAdd": "Přidat mapování",
   "ssoRoleMapEmpty": "Žádná mapování — všichni dostanou výchozí roli.",
-  "ssoAdvancedSummary": "Odchylka hodin, IdP-iniciované přihlášení, politika podpisů",
   "ssoClockSkewShortLabel": "Odchylka hodin",
   "ssoClockSkewDescription": "Sekundy tolerance u časových razítek assertion. 90 vyhoví většině poskytovatelů.",
   "ssoScimGenerate": "Vygenerovat token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Přejmenovat prostor",
   "renameConversation": "Přejmenovat konverzaci",
   "spaceActions": "Akce prostoru",
-  "conversationActions": "Akce konverzace",
   "editSpaceRepos": "Upravit repozitáře",
   "editSpaceReposTitle": "Repozitáře prostoru",
   "editSpaceReposWarning": "Přidání repozitáře ho checkne do tohoto prostoru; odebrání smaže jeho složku.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Odesílat schránku tohoto zařízení do libovolného kontejneru bez dotazu.",
   "rigClipboardAlwaysCopyTitle": "Vždy povolit kopírování z kontejnerů",
   "rigClipboardAlwaysCopyDescription": "Vložit obsah schránky z libovolného kontejneru do tohoto zařízení bez dotazu.",
-  "imageDiffBefore": "Předtím",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Potom",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Vedle sebe",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Název části",
   "stackPartNameHint": "např. migrace",
   "stackPublish": "Publikovat sadu",
-  "stackCurrentPart": "Aktuální",
   "stackSwitchDirty": "Před přepnutím částí změny zapište nebo zahoďte",
   "stackCutFailed": "Další část se nepodařilo začít",
   "stackPublishFailed": "Sadu se nepodařilo publikovat",
   "stackPublished": "Sada byla publikována jako koncepty",
-  "stackOpenPullRequest": "Otevřít pull request",
   "stackSection": "Sada",
   "mergeConflictsButton": "Konflikty",
   "mergeConflictsFileCount": "{count, plural, =1{1 soubor je v konfliktu s {base}} few{{count} soubory jsou v konfliktu s {base}} other{{count} souborů je v konfliktu s {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} opakování",
   "skillEvalCoverageComplete": "Všechny plánované pokusy byly zaznamenány",
   "skillEvalCurrentHash": "Hash aktuálního balíčku: {hash}",
-  "skillEvalDisableUpdates": "Vypnout vyhodnocování aktualizací",
-  "skillEvalEnableUpdates": "Zapnout vyhodnocování aktualizací",
   "skillEvalExport": "Kopírovat JSON se skrytými údaji",
   "skillEvalFailed": "Neúspěšné",
   "skillEvalForced": "Vynucené načtení oproti nepřítomnosti",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Zbývá {minutes} min",
   "demoUnavailableEnvironments": "Prostředí spouštějí skutečné procesy na hostiteli, takže demo žádná nemá.",
   "environmentChecksFailing": "Některé kontroly na serveru selhávají",
-  "environmentCliEndpoints": "Koncové body: {names}",
-  "environmentCliServices": "Služby: {names}",
   "environmentCopied": "Zkopírováno",
   "environmentCopyCommand": "Kopírovat příkaz",
   "environmentCopyUrl": "Kopírovat URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Otevřít Control Center",
   "trayMenuSettings": "Nastavení…",
   "trayMenuQuit": "Ukončit Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Otevřete Control Center a vyberte pracovní prostor.",
   "trayPanelOpenApp": "Otevřít Control Center",
   "trayPanelSettings": "Nastavení desktopové aplikace",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Nový limit v dolarech",
   "raiseCapMustExceed": "Zadejte více než {cap}.",
   "raiseCapConfirm": "Zvýšit limit",
-  "goalsBackToList": "Všechny cíle",
   "goalPursuedBy": "Sleduje {agent}",
   "goalOpenConversation": "Otevřít konverzaci",
   "goalStarted": "Spuštěno {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Čekající probuzení",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Tento cíl neexistuje, nebo je v prostoru, který nemůžete otevřít.",
-  "goalsTitle": "Cíle",
-  "goalsSubtitle": "Práce, na které agent vytrvale pracuje, dokud není splněno, co znamená hotovo.",
-  "goalsEmpty": "Zatím žádné cíle",
-  "goalsEmptyHint": "Spusťte jeden pomocí /goal v konverzaci.",
-  "goalsGroupReview": "Čeká na kontrolu",
-  "goalsGroupOpen": "Otevřené",
-  "goalsGroupEnded": "Ukončené",
   "scheduleStatusActive": "Aktivní",
   "scheduleStatusPaused": "Pozastaveno",
   "scheduleStatusEnded": "Ukončeno",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{Zbývá 1 běh} few{Zbývají {runs} běhy} other{Zbývá {runs} běhů}} v řetězu, který končí {time}",
   "scheduleFactCreated": "Vytvořeno",
   "scheduleSectionHistory": "Nedávná probuzení a běhy",
-  "scheduleNoRuns": "Zatím žádné běhy.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Čeká na spuštění",
   "scheduleRunRunning": "Běží",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "V {zone}, výše zvoleném časovém pásmu.",
   "dispatchDigestHourRange": "0 až 23",
   "goalRecordCrumb": "Cíl",
-  "improvementRecordCrumb": "Návrh",
   "goalNodeNeedsAgent": "Vyberte agenta, který cíl sleduje.",
   "goalNodeNeedsObjective": "Napište cíl.",
   "goalNodeContractInvalid": "Zadání má pole nad limitem; neuloží se, dokud ho neopravíte.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Připnuté",
-  "documentsKindText": "Text",
-  "documentsKindCanvas": "Plátno",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Sdílet",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Sdílet…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Čtenář",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Navržená změna",
   "reviewFilters": "Filtry",
   "reviewClearFilters": "Vymazat",
-  "reviewFindingReply": "Odpovědět"
+  "reviewFindingReply": "Odpovědět",
+  "settingsUserGeneral": "Obecné",
+  "settingsUserGeneralDescription": "Vaše zprávy a to, kde se otevírají odkazy z venku aplikace Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Funkce, které si můžete vyzkoušet dřív, než budou hotové. U každé je uvedeno, co se stane s vaší prací, když je vypnutá.",
+  "settingsLabsEmptyTitle": "Teď není co zkoušet",
+  "settingsLabsEmptyDescription": "Funkce, která se ještě testuje, se tady objeví se svým vlastním přepínačem. Vše v této verzi je už pro všechny zapnuté.",
+  "settingsLabsStageAlpha": "Alfa",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Údržba",
+  "settingsMaintenanceDescription": "Diagnostika a soukromí, zálohy a sestavení, na kterém tento server běží.",
+  "settingsChangedCount": "{count} změněno",
+  "settingsRestoreDeviceDefaults": "Obnovit výchozí nastavení zařízení",
+  "settingsRestoreDeviceDefaultsTitle": "Obnovit výchozí nastavení zařízení?",
+  "settingsRestoreDeviceDefaultsConfirm": "Obnovit výchozí",
+  "settingsRestoreDeviceDefaultsNothing": "Všechna nastavení tady už mají výchozí hodnotu.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing se znovu zapne s automaticky zvoleným backendem, počítač zůstane vzhůru, dokud běží agenti, a logování se vypne. Hlášení pádů a sdílení rozdílů zůstanou tak, jak jste je nastavili. Mění se jen toto zařízení.",
+  "desktopRestoreDefaultsMessage": "Ikona v systémové liště se znovu zobrazí, zavření okna nechá aplikaci běžet a spuštění při přihlášení otevře okno. Nemění se, zda se aplikace při přihlášení spouští. Mění se jen toto zařízení.",
+  "settingsDesktopAppOnly": "Dostupné v desktopové aplikaci.",
+  "settingsAudioOutputNeedsLibmpv": "Nainstalujte na tento počítač libmpv a restartujte aplikaci, abyste mohli vybrat, kam se bude přehrávat zvuk.",
+  "settingsUpdatesComeWithSite": "Prohlížeč běží ve verzi, kterou nabízí tento web, takže se aktualizace doručí, až se aktualizuje web.",
+  "newsfeedContentBlockingDesktopOnly": "Blokování obsahu funguje ve vestavěné čtečce desktopové aplikace.",
+  "newsfeedFilterListsNeedBlocking": "Zapněte blokování reklam a sledovačů, abyste mohli používat seznamy filtrů.",
+  "newsfeedTrustedSitesNeedBlocking": "Zapněte blokování reklam a sledovačů, abyste mohli vybrat důvěryhodné weby.",
+  "notificationsOffSoundReason": "Zapněte oznámení, abyste mohli vybrat zvuk.",
+  "notificationsOffScheduleReason": "Zapněte oznámení, abyste mohli nastavit, kdy se budou doručovat.",
+  "notificationsOffEventsReason": "Zapněte oznámení, abyste mohli vybrat, které události vás upozorní.",
+  "notificationsMutedReposOfTotal": "{muted} z {total} ztlumeno",
+  "notificationsQuietHoursWindow": "Hodiny",
+  "notificationsQuietHoursWindowHint": "Začátek a konec ve 24hodinovém formátu.",
+  "settingsMembersInviteAdminOnly": "Členy může pozvat jen správce pracovního prostoru.",
+  "accountPoolNeedsSecondAccount": "Pro nastavení střídání přidejte druhý účet.",
+  "settingsCountOfTotalOn": "{count} z {total} zapnuto",
+  "settingsSandboxBackendNeedsSandboxing": "Zapněte sandboxing, abyste mohli vybrat backend.",
+  "settingsPreviewSampleHeading": "Pull request připraven k revizi",
+  "settingsPreviewSampleBody": "Dva agenti dokončili své změny a všechny kontroly prošly.",
+  "settingsPreviewSampleCaption": "Čeká se na jednoho recenzenta",
+  "settingsSearchHint": "Hledat v nastavení",
+  "settingsSearchNoResults": "Žádné nastavení neodpovídá „{query}“.",
+  "settingsSearchClear": "Vymazat hledání"
 }

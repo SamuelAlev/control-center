@@ -218,6 +218,7 @@ void main() {
         BuiltInBodyKeys.prReviewComment,
         BuiltInBodyKeys.prReviewFinalize,
         BuiltInBodyKeys.prReviewPrepareContext,
+        BuiltInBodyKeys.prReviewCollectFindings,
         BuiltInBodyKeys.messagingPostSpace,
         BuiltInBodyKeys.notify,
         BuiltInBodyKeys.condition,

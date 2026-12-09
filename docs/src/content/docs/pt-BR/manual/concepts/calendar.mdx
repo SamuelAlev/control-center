@@ -2,7 +2,7 @@
 title: Calendário e agendamento
 description: Como o Control Center sincroniza o Google Calendar no servidor, como o login no navegador chega a um servidor headless e o que ele pode alterar no Google.
 slug: pt-BR/manual/conceitos/calendario
-sourceHash: d1dbb2bce46b34ac5bdf24cf5b27807f41e61617
+sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
 ---
 
 O Control Center se conecta ao Google Calendar para que o seu dia fique ao lado
@@ -98,7 +98,7 @@ calendários da conta, não apenas o principal — **a cada dois minutos**, alé
 sob demanda (inicialização, conexão e atualização manual). O intervalo curto é
 viável porque a varredura é incremental: cada calendário tem o próprio token de
 sincronização, então um calendário inalterado custa uma resposta quase vazia em
-vez de buscar de novo uma janela de cinco meses.
+vez de buscar de novo uma janela de seis meses.
 
 Eventos recorrentes são expandidos no servidor, então nenhum cliente precisa
 interpretar uma regra de recorrência. Navegar até um mês fora da janela atual

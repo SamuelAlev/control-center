@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cc_natives/cc_natives.dart';
@@ -28,6 +29,18 @@ void main() {
     devNativeCandidates(ptyLibraryBaseName, envVar: ptyLibraryEnvVar),
   );
   tearDownAll(() => Pty.libraryResolver = defaultPtyLibraryResolver);
+
+  test('a start that throws leaves no port open', () async {
+    // An open ReceivePort keeps an isolate alive, so the isolate only exits
+    // if the failed start closed both of its ports.
+    final exited = ReceivePort();
+    await Isolate.spawn(_startWithoutLibrary, null, onExit: exited.sendPort);
+    await exited.first.timeout(
+      const Duration(seconds: 10),
+      onTimeout: () => fail('the failed start left a port open'),
+    );
+    exited.close();
+  });
 
   if (!Pty.isAvailable) {
     test('libccpty is built', () {
@@ -257,4 +270,14 @@ int _terminalDescriptors() {
       .convert(listing)
       .where((line) => line.contains('/dev/ptmx') || line.contains('/dev/ttys'))
       .length;
+}
+
+/// Runs in its own isolate: a start whose library cannot load.
+void _startWithoutLibrary(Object? _) {
+  Pty.libraryResolver = () => null;
+  try {
+    Pty.start('/bin/true');
+  } on PtyUnavailable {
+    // Expected: what matters is that the isolate can still exit.
+  }
 }

@@ -230,7 +230,12 @@ void main() {
         'runner': 'harness',
         'window_tokens': 1,
         'segments': [
-          {'kind': 'fromTheFuture', 'tokens': 3, 'chars': 9, 'parts': []},
+          {
+            'kind': 'fromTheFuture',
+            'tokens': 3,
+            'chars': 9,
+            'parts': <Object?>[],
+          },
         ],
       });
       expect(restored.segments, isEmpty);

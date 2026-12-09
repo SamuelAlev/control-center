@@ -14,8 +14,9 @@
  * an agent always knows where the twin came from.
  */
 import { getCollection } from 'astro:content';
-import { releases } from '../data/changelog';
-import { columns, tools, vsTools, compareSummary, compareReviewed, reviewScopeNote } from '../data/compare';
+import { blogEntries, blogPath } from '../data/blog';
+import { getBlogPosts, postSource } from '../data/blog-posts';
+import { columns, tools, vsTools, compareSummary, compareReviewed, reviewedOn, reviewScopeNote } from '../data/compare';
 import { sitePages } from '../data/pages';
 import { OVERVIEW, REPO_URL } from '../data/site';
 import { landingCopy } from '../data/landing';
@@ -30,14 +31,14 @@ export interface MarkdownPage {
   title: string;
   description?: string;
   markdown: string;
-  /** The page's language. English-only pages (compare, changelog, …) are `en-US`. */
+  /** The page's language. English-only pages (compare, blog, …) are `en-US`. */
   locale: SiteLocale;
   /** The English page this one translates (itself for English pages); only translated pages (landing, manual) have one. */
   englishPath?: string;
 }
 
-const stripHtml = (html: string) => html.replace(/<[^>]+>/g, '');
-const stripImports = (body: string) => body.replace(/^import\s[^\n]*$/gm, '').trim();
+/** MDX source as Markdown: without its imports and component lines (`<PipelineViz … />`). */
+const stripImports = (body: string) => body.replace(/^(import\s|<[A-Z])[^\n]*$/gm, '').trim();
 
 const LANDING_TITLE = landingCopy['en-US'].meta.title;
 const LANDING_DESCRIPTION = landingCopy['en-US'].meta.description;
@@ -113,7 +114,7 @@ function compareToolMarkdown(origin: string, id: string): string | null {
     '',
     `> ${tool.verdict ?? tool.blurb}`,
     '',
-    `Last updated: ${compareReviewed}. Checked against ${tool.name}'s public site.`,
+    `Last updated: ${reviewedOn(tool)}. Checked against ${tool.name}'s public site.`,
     '',
     `## ${tool.name}`,
     '',
@@ -140,26 +141,6 @@ function compareToolMarkdown(origin: string, id: string): string | null {
   return out.join('\n');
 }
 
-function changelogMarkdown(): string {
-  const out: string[] = [
-    '# Changelog',
-    '',
-    '> Control Center release notes and changelog: every new feature, improvement and fix, newest first.',
-    '',
-  ];
-  for (const r of releases) {
-    out.push(`## ${r.version} — ${r.date} — ${r.title}`, '', r.lead, '');
-    if (r.note) out.push(`Notes: ${r.note}`, '');
-    for (const group of r.changes) {
-      for (const item of group.items) {
-        out.push(`- [${group.type}] ${stripHtml(item)}`);
-      }
-    }
-    out.push('');
-  }
-  return out.join('\n');
-}
-
 /** Every page that answers `Accept: text/markdown`, keyed by site path. */
 export async function getMarkdownPages(origin: string): Promise<MarkdownPage[]> {
   const routes = await getManualRoutes();
@@ -180,8 +161,36 @@ export async function getMarkdownPages(origin: string): Promise<MarkdownPage[]> 
       markdown: compareIndexMarkdown(origin),
       locale: 'en-US',
     },
-    { path: '/changelog/', title: 'Changelog', description: 'Release notes, newest first.', markdown: changelogMarkdown(), locale: 'en-US' },
   ];
+
+  // The blog: its index, then one page per release and post.
+  const posts = await getBlogPosts();
+  const blogList = blogEntries(posts.map(postSource));
+  pages.push({
+    path: '/blog/',
+    title: 'Blog',
+    description: 'Release notes and posts, newest first.',
+    markdown: [
+      '# Blog',
+      '',
+      '> Release notes for every version of Control Center, and posts on how it is built. Newest first.',
+      '',
+      ...blogList.map(entry => `- [${entry.kind === 'release' ? `${entry.label} — ` : ''}${entry.title}](${origin}${blogPath(entry.slug)}) (${entry.date}): ${entry.description}`),
+      '',
+    ].join('\n'),
+    locale: 'en-US',
+  });
+  for (const entry of blogList) {
+    const title = entry.kind === 'release' ? `Control Center ${entry.label}: ${entry.title}` : entry.title;
+    const body = [stripImports(posts.find(post => post.id === entry.slug)?.body ?? '')];
+    pages.push({
+      path: blogPath(entry.slug),
+      title,
+      description: entry.description,
+      markdown: [`# ${title}`, '', `> ${entry.description}`, '', `${entry.label} · ${entry.date}`, '', ...body, ''].join('\n'),
+      locale: 'en-US',
+    });
+  }
 
   for (const t of vsTools) {
     const markdown = compareToolMarkdown(origin, t.id);
@@ -236,7 +245,7 @@ export async function getMarkdownPages(origin: string): Promise<MarkdownPage[]> 
 
 /**
  * The pages a reader of [locale] can use: that language's landing page and
- * manual, plus the English-only pages (compare, changelog, …) every language
+ * manual, plus the English-only pages (compare, blog, …) every language
  * links to.
  */
 export function pagesForLocale(pages: MarkdownPage[], locale: SiteLocale): MarkdownPage[] {

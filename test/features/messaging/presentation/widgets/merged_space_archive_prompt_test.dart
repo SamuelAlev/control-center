@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -29,6 +28,7 @@ Space _space(String workspaceId, String id) => Space(
 class _Fixture {
   _Fixture() {
     host.onCall = (op, args) {
+      ops.add(op);
       if (op == 'prefs.set') {
         if (failWrite) {
           throw StateError('Write failed');
@@ -46,6 +46,7 @@ class _Fixture {
     };
   }
   final prefs = <String, String>{};
+  final ops = <String>[];
   final archived = <(String, String)>[];
   final host = FakeRpcHost();
   bool failWrite = false;
@@ -169,16 +170,10 @@ void main() {
   });
 
   testWidgets(
-    'archive uses soft archive, unfiles the space, and remembers the answer',
+    'archive uses soft archive, keeps the space in its folder, and remembers '
+    'the answer',
     (tester) async {
       final fixture = _Fixture();
-      fixture.prefs['space_folders.ws-1'] = jsonEncode([
-        {
-          'id': 'folder',
-          'name': 'Work',
-          'spaceIds': ['space-1', 'space-2'],
-        },
-      ]);
       addTearDown(fixture.host.close);
       final router = fixture.router();
       addTearDown(router.dispose);
@@ -192,10 +187,19 @@ void main() {
         router.routeInformationProvider.value.uri.path,
         spacesRoute('ws-1'),
       );
-      final folder = (jsonDecode(fixture.prefs['space_folders.ws-1']!) as List)
-          .cast<Map<String, dynamic>>()
-          .single;
-      expect(folder['spaceIds'], ['space-2']);
+      // A folder is shared: archiving files nothing and arranges nothing, so a
+      // restored space returns to where the team filed it.
+      expect(fixture.ops.toSet(), {'messaging.archiveSpace', 'prefs.set'});
+      expect(
+        fixture.prefs.keys.where(
+          (key) =>
+              key.startsWith('space_folders.') ||
+              key.startsWith('space_sidebar.') ||
+              key.startsWith('space_last_folder.'),
+        ),
+        isEmpty,
+      );
+      expect(find.textContaining('Unexpected operation'), findsNothing);
       router.go(spaceRoute('ws-1', 'space-1'));
       await tester.pumpAndSettle();
       expect(find.text(l10n.spaceAllPrsMerged), findsNothing);

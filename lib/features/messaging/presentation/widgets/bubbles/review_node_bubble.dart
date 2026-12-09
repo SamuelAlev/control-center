@@ -6,6 +6,7 @@ import 'package:control_center/features/messaging/presentation/widgets/bubbles/f
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/anchored_code_block.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_attachment.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/review_finding_confirmers.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_controls.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_header.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_finding_status_action.dart';
@@ -253,14 +254,7 @@ class _ExpandedBody extends StatelessWidget {
               style: CcTypography.label.copyWith(color: tokens.textTertiary),
             ),
             const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [
-                for (final id in payload.confirmedBy)
-                  CcBadge(label: '@$id', variant: CcBadgeVariant.brand),
-              ],
-            ),
+            ReviewFindingConfirmers(agentIds: payload.confirmedBy),
           ],
           if (payload.statusUpdatedBy != null ||
               payload.statusReason != null ||

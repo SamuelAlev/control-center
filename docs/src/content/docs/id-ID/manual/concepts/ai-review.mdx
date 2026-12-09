@@ -2,7 +2,7 @@
 title: Tinjauan AI
 description: Bagaimana sebuah pull request menjadi pull request yang sudah ditinjau — space tinjauan, node tinjauan dan konsensus sesama peninjau, kohort dan sumbu, putusan Ship/Hold/Block, dan mengapa publikasi tetap menjadi langkah yang Anda ambil.
 slug: id-ID/panduan-pengguna/konsep/tinjauan-ai
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Bentuk sebuah tinjauan
@@ -50,7 +50,7 @@ tingkat, yang diatur di **Pengaturan → Ruang kerja → Umum**, pada kartu
 | ----------- | ---------------------------------------------- | --------------------------------------------- |
 | `light`     | Hanya engineer                                 | Hanya yang benar-benar penting                |
 | `balanced`  | Engineer, QA, arsitek (bawaan)                 | Pemeriksaan standar                           |
-| `thorough`  | Kelima-limanya, termasuk keamanan dan performa | Tidak ada yang diturunkan                     |
+| `thorough`  | Kelima-limanya, termasuk keamanan dan performa | Hanya yang diragukan peninjau itu sendiri yang diturunkan |
 
 Tingkat ini menggerakkan dua tuas sekaligus: peninjau mana yang disebar, yang
 ditegakkan oleh gerbang status `runWhen` pada templat pipeline alih-alih oleh
@@ -85,13 +85,13 @@ Setiap node membawa:
 | Anchor              | Jalur file, baris awal dan akhir                                            |
 | Pembawaan perbaikan | Baris penggantian yang disarankan, diff opsional, prompt perbaikan opsional |
 | Keyakinan           | Skor [0, 1]                                                                 |
-| Penalaran           | Analisis, yang ditulis sebelum temuan                                       |
+| Justifikasi         | Analisis, yang ditulis sebelum temuan                                       |
 
 Dua detail bersifat disengaja. Saran GitHub sekali klik hanya ditawarkan jika
 peninjau menyediakan baris penggantian yang persis — menyimpulkannya dari diff
 terpadu akan salah secara diam-diam, dan commit sekali klik dari simpulan yang
 salah lebih buruk daripada tidak ada tombol sama sekali. Lalu skema
-`add_review_node` menampilkan `reasoning` sebelum temuan, sehingga model yang
+`add_review_node` menampilkan `rationale` sebelum temuan, sehingga model yang
 mengisi objek menurut urutan skema akan menulis analisisnya terlebih dahulu.
 Bidang ini opsional: menghilangkannya tidak menolak node tersebut. Node yang
 payload-nya cacat akan hilang alih-alih mencemari tinjauan.
@@ -101,10 +101,14 @@ payload-nya cacat akan hilang alih-alih mencemari tinjauan.
 Sebuah node bergerak melalui `open` → `consensus-ready` → `resolved` atau
 `dismissed`. Langkah di tengah adalah inti dari model ini: **sebuah temuan baru
 naik kelas ketika peninjau rekan mengonfirmasinya, dan agen tidak akan pernah
-bisa mengonfirmasi temuannya sendiri.** Alat MCP `publish_review_to_github` dan
-nilai bawaan RPC tetap hanya memublikasikan temuan yang dikonfirmasi rekan.
-Sebaliknya, tombol **Publikasikan ke GitHub** di tab Tinjau mengirimkan setiap
-temuan terbuka yang tersisa.
+bisa mengonfirmasi temuannya sendiri.** Setelah peninjau selesai, agen
+pemimpin, yang tidak menulis temuan sendiri, memeriksa setiap temuan terbuka
+terhadap kode: ia mengonfirmasi yang benar, menutup yang tidak benar, dan
+menandainya sebagai diselesaikan jika sudah diperbaiki oleh commit berikutnya.
+Alat MCP `publish_review_to_github` hanya memublikasikan temuan yang
+dikonfirmasi rekan kecuali ada instruksi lain. Sebaliknya, tombol **Publikasikan
+ke GitHub** di tab Tinjau dan publikasi otomatis mengirimkan setiap temuan
+terbuka yang tersisa.
 
 Aturan ini ditegakkan di tiga tempat yang independen — alat konfirmasi, komponen
 finalisasi, dan pemublikasi — sehingga tetap bertahan meskipun ada pemanggil
@@ -118,8 +122,14 @@ menyebutnya `suggestion` — ketidaksepakatan itu ditampilkan di atas daftar
 temuan. Di situlah pendapat para peninjau menyimpang dan penilaian manusia
 paling bernilai.
 
-Menutup sebuah temuan juga menuliskan fakta penekanan lunak ke domain memori,
-dengan keyakinan rendah — satu penutupan adalah preferensi, bukan aturan.
+Ketika seseorang menutup temuan, fakta penekanan lunak juga dituliskan ke
+domain memori, dengan keyakinan rendah — satu penutupan adalah preferensi,
+bukan aturan. Penutupan oleh agen hanya mengoreksi tinjauan yang sedang
+diproses, sehingga peninjau tidak pernah belajar dari alarm palsu mereka
+sendiri. Sebuah 👎 pada komentar yang sudah dipublikasikan dihitung sebagai
+penutupan hanya jika berasal dari anggota workspace yang perannya memungkinkan
+membuat perubahan, dan penekanan tidak pernah membungkam temuan kritis atau
+besar.
 
 ## Kohort: apa yang mengelompokkan tinjauan
 
@@ -152,7 +162,10 @@ hanya `pass` atau `warn` yang melewati gerbang. Perbedaan antara `fail`,
 `partial`, dan `unavailable` sangat menentukan: sumbu bergerbang yang tidak dapat
 diselesaikan atau tidak dapat dijalankan sama sekali akan menahan putusan
 keseluruhan alih-alih meloloskannya. **Tidak adanya bukti tidak pernah berubah
-menjadi gerbang hijau.**
+menjadi gerbang hijau.** Hal yang sama berlaku untuk putaran tinjauan spesialis
+yang dimulai tetapi tidak selesai: untuk tinjauan itu sumbunya dicatat sebagai
+`partial` dan bergerbang, sehingga putaran keamanan yang gagal menahan putusan
+alih-alih terbaca sebagai tinjauan bersih.
 
 Beberapa sumbu sengaja bersifat penasihat. Sumbu celah pengujian yang diturunkan
 dari kohort tidak dapat melihat cakupan injeksi dependensi atau factory — repo
@@ -182,7 +195,9 @@ tumpang tindih, jadi cacat yang sama mencapai komponen finalisasi tiga kali
 adalah tanda sistem bekerja; memublikasikannya tiga kali adalah tanda sistem
 membocorkan arsitekturnya sendiri ke kotak masuk pembaca. Pada tinjauan ulang,
 temuan dibuatkan sidik jari dan di-diff terhadap putaran sebelumnya, sehingga
-yang muncul ke permukaan adalah selisihnya.
+yang muncul ke permukaan adalah selisihnya. Peninjau diberi temuan yang masih
+terbuka, sehingga mereka hanya melaporkan apa yang diperkenalkan oleh commit
+baru.
 
 Akhirnya sumbu-sumbu itu dilipat masuk, dan hanya bisa membuat putusan menjadi
 **lebih** berat: sumbu bergerbang yang gagal memaksa Block — sumbu itu tidak
@@ -198,16 +213,30 @@ menekan **Publikasikan ke GitHub**:
 - Satu tinjauan GitHub dikirimkan. Temuan yang sudah diselesaikan atau ditutup
   dilewati. Tombol ini memublikasikan setiap temuan terbuka yang tersisa
   (`selection: all_open`). Alat MCP `publish_review_to_github` nilai bawaannya
-  tetap hanya temuan yang dikonfirmasi rekan (`consensus`).
-- Temuan yang di-anchor ke file dan baris menjadi komentar inline; sisanya
-  dilipat ke badan ringkasan, masing-masing membawa footer "— Control Center AI
-  review" agar sumbernya tidak ambigu.
+  tetap hanya temuan yang dikonfirmasi rekan (`consensus`). Temuan yang sudah
+  dipublikasikan tidak akan dipublikasikan lagi, bahkan setelah seseorang
+  menyelesaikan utasnya.
+- Setiap temuan yang memiliki baris dalam diff pull request menjadi komentar
+  inline pada baris itu, termasuk nitpick. Badan tinjauan hanya memuat apa yang
+  tidak dapat dimuat komentar-komentar tersebut: putusan, jumlah temuan per
+  tingkat keparahan, dan secara lengkap temuan yang tidak memiliki baris dalam
+  diff. Temuan yang menggemakan temuan yang sebelumnya Anda abaikan tetap
+  dilipat di badan, bukan disematkan lagi ke kode.
 - Anchor diverifikasi ulang terhadap diff _saat ini_ milik PR pada waktu
   publikasi. Komentar pada kode yang sudah ditulis ulang adalah hal paling
-  merusak kepercayaan yang bisa ditinggalkan seorang peninjau; jika GitHub tetap
-  menolak anchor inline, seluruh tinjauan dikirim ulang dengan setiap temuan
-  dilipat ke badan agar tidak ada yang hilang diam-diam.
-- Putusan **Block** dikirim sebagai `REQUEST_CHANGES`; **Hold** dan **Ship** sebagai `COMMENT`. Tinjauan yang diterbitkan tidak pernah menyetujui: menyetujui adalah hal yang harus Anda lakukan sendiri, atas nama Anda, di halaman PR.
+  merusak kepercayaan yang bisa ditinggalkan seorang peninjau. Temuan yang
+  barisnya melampaui blok yang diubah di-anchor ke bagian yang berada di
+  dalamnya. Jika GitHub tetap menolak anchor, setiap komentar multi-baris
+  dicoba ulang pada baris terakhirnya, dan hanya jika itu juga gagal tinjauan
+  dikirim ulang dengan setiap temuan dilipat ke badan, agar tidak ada yang
+  hilang diam-diam. Temuan di file yang berubah setelah commit yang dibaca
+  tinjauan dicantumkan di badan tanpa baris: nomor barisnya milik kode lama.
+- Setiap putusan dikirim sebagai `COMMENT`. Tinjauan yang dipublikasikan tidak
+  pernah menyetujui atau meminta perubahan: tinjauan yang meminta perubahan
+  memblokir merge sampai seseorang dengan akses tulis menutupnya, dan bot tidak
+  dapat melakukannya, sehingga tinjauan bersih berikutnya tidak dapat menarik
+  kembali blokirnya sendiri. Menyetujui adalah hal yang harus Anda lakukan
+  sendiri, atas nama Anda, di halaman PR.
 - Tinjauan ini milik AI, sehingga bot yang memposting, baik Anda menekan **Publikasikan ke GitHub** maupun agen yang menerbitkannya: gerbang rilis adalah milik Anda, opininya bukan. Bot bertindak dalam batas yang dapat dilakukan orang yang menekan tombol itu di repositori, dan menyebut mereka dengan awalan `**Control Center** (for @login):`; publikasi yang tidak ditekan siapa pun dibatasi oleh orang yang bertanggung jawab. @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, Connect sendiri yang mengirimkan tinjauan sebagai bot: orang yang bertanggung jawab harus memiliki akses push ke repositori dan selalu disebut dalam awalan. Agen yang memanggil alat MCP hanya dapat mempublikasikan tinjauan milik space-nya sendiri.
 
 Publikasi mendeklarasikan kelas tindakan `prPublish`, sehingga titik pengunci

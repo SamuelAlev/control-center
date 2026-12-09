@@ -471,11 +471,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get messageHint => 'Message';
 
   @override
-  String removeAttachment(String name) {
-    return 'Supprimer $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Impossible de charger les articles';
 
   @override

@@ -370,20 +370,11 @@ class ClaudeCliBackend implements AgentBackend {
       return result;
     }
 
-    String? helpText;
-    String? versionText;
-    try {
-      final probe = await ChildProcess.run(binaryPath, const ['--help']);
-      helpText = '${probe.stdout}${probe.stderr}';
-    } on Object {
-      helpText = null;
-    }
-    try {
-      final probe = await ChildProcess.run(binaryPath, const ['--version']);
-      versionText = '${probe.stdout}${probe.stderr}';
-    } on Object {
-      versionText = null;
-    }
+    // Two independent cold starts of the CLI: run them side by side.
+    final (helpText, versionText) = await (
+      _probeOutput(binaryPath, '--help'),
+      _probeOutput(binaryPath, '--version'),
+    ).wait;
 
     // A help text that could not be read or is not recognizably Claude Code's
     // means the flags are UNKNOWN — not "assume the pinned set".
@@ -414,6 +405,16 @@ class ClaudeCliBackend implements AgentBackend {
     );
     _probeCache[binaryPath] = (identity: identity, caps: result);
     return result;
+  }
+
+  /// What `[binaryPath] [flag]` prints, or null when it cannot be run.
+  static Future<String?> _probeOutput(String binaryPath, String flag) async {
+    try {
+      final probe = await ChildProcess.run(binaryPath, [flag]);
+      return '${probe.stdout}${probe.stderr}';
+    } on Object {
+      return null;
+    }
   }
 }
 

@@ -12,19 +12,14 @@ import 'package:web/web.dart' as web;
 /// State of the PWA's "a new version is live on this origin" notice.
 class RemoteUpdateState {
   /// Creates a [RemoteUpdateState].
-  const RemoteUpdateState({this.available = false, this.checking = false});
+  const RemoteUpdateState({this.available = false});
 
   /// A deploy with a different git sha than this build is live at the
   /// origin. Shows the consent banner — the PWA never reloads on its own.
   final bool available;
 
-  final bool checking;
-
-  RemoteUpdateState copyWith({bool? available, bool? checking}) =>
-      RemoteUpdateState(
-        available: available ?? this.available,
-        checking: checking ?? this.checking,
-      );
+  RemoteUpdateState copyWith({bool? available}) =>
+      RemoteUpdateState(available: available ?? this.available);
 }
 
 /// Polls the PWA origin's `/deploy.json` (written by deploy-remote.yml on
@@ -67,7 +62,6 @@ class RemoteUpdateController extends Notifier<RemoteUpdateState> {
   /// Checks now. Any failure is silent — a missing manifest is not a phone
   /// user's problem.
   Future<void> checkForUpdate() async {
-    state = state.copyWith(checking: true);
     try {
       final base = Uri.base;
       final uri = base.replace(
@@ -77,21 +71,19 @@ class RemoteUpdateController extends Notifier<RemoteUpdateState> {
       );
       final response = await web.window.fetch(uri.toString().toJS).toDart;
       if (response.status != 200) {
-        state = state.copyWith(checking: false);
         return;
       }
       final body = (await response.text().toDart).toDart;
       final json = jsonDecode(body);
       final sha = json is Map ? json['gitSha'] as String? : null;
       if (sha == null || sha.isEmpty) {
-        state = state.copyWith(checking: false);
         return;
       }
       final newer = sha != BuildInfo.buildGitSha && sha != _dismissedSha;
       _latestSha = sha;
       state = RemoteUpdateState(available: newer);
     } on Object {
-      state = state.copyWith(checking: false);
+      // Silent by design: see above.
     }
   }
 

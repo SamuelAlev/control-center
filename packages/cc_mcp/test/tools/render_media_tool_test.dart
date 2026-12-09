@@ -133,7 +133,7 @@ void main() {
           'pages': [1],
           'timestamps_seconds': [0],
         },
-        {'path': 'movie.mp4', 'timestamps_seconds': []},
+        {'path': 'movie.mp4', 'timestamps_seconds': <num>[]},
         {
           'path': 'movie.mp4',
           'timestamps_seconds': [0, 1, 2, 3, 4],

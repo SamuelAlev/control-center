@@ -1256,9 +1256,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Takvimini görmek için bir çalışma alanı seçin';
 
   @override
-  String get calendarConnectError => 'Google Calendar bağlanamadı';
-
-  @override
   String get notificationMeetingStartsSoon => 'Toplantı yakında başlıyor';
 
   @override
@@ -1657,9 +1654,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get kbMove => 'taşı';
 
   @override
-  String get kbTabs => 'sekmeler';
-
-  @override
   String get kbSearch => 'ara';
 
   @override
@@ -1943,9 +1937,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Filtreyi temizle';
 
   @override
   String activityFilterIp(String ip) {
@@ -2652,9 +2643,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addingEllipsis => 'Ekleniyor…';
 
   @override
-  String get advancedLabel => 'Gelişmiş';
-
-  @override
   String get agent => 'Ajan';
 
   @override
@@ -2840,18 +2828,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get authenticationToken => 'Kimlik doğrulama token\'ı';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Yazan: $role';
-  }
-
-  @override
   String get autoRecommended => 'Otomatik (önerilen)';
 
   @override
   String get available => 'Kullanılabilir';
-
-  @override
-  String get awaitingYourReview => 'İncelemenizi bekliyor';
 
   @override
   String get back => 'Geri';
@@ -3117,11 +3097,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get createdByMe => 'Benim oluşturduklarım';
-
-  @override
-  String createdLabel(String date) {
-    return 'Oluşturulma: $date';
-  }
 
   @override
   String get currentParticipants => 'Mevcut katılımcılar';
@@ -3432,11 +3407,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get failed => 'Başarısız';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Gönderilemedi: $error';
-  }
 
   @override
   String get failedToLoad => 'Yüklenemedi';
@@ -3958,12 +3928,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'Yeni commit\'ler gönderildi — farkı yeniden yüklemek için tıkla';
-
-  @override
-  String get newFact => 'Yeni olgu';
-
-  @override
-  String get newPolicy => 'Yeni politika';
 
   @override
   String get newsfeed => 'Haber akışı';
@@ -4601,11 +4565,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get requestedChanges => 'İstenen değişiklikler';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Gerekli rol: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Gerekli rol (isteğe bağlı)';
 
   @override
@@ -4810,11 +4769,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sendMessage => 'Mesaj gönder';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return '$count bulgu ajana gönderildi.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return '$name için GitHub sahibi ve depo adını ayarlayın. Markdown içeriğindeki #123 gibi PR ve issue referanslarını çözümlemek için kullanılır.';
   }
@@ -4834,9 +4788,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'Olaylar için sistem bildirimlerini göster.';
-
-  @override
-  String get showSuperseded => 'Geçersiz kılınanları göster';
 
   @override
   String get signedIn => 'Oturum açıldı.';
@@ -5089,9 +5040,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Kaynak bilgileri:';
-
-  @override
   String get splitDiff => 'Bölünmüş (yan yana) diff';
 
   @override
@@ -5186,9 +5134,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get todayLabel => 'Bugün';
-
-  @override
-  String get toggleTheme => 'Temayı değiştir';
 
   @override
   String get topic => 'Konu';
@@ -5854,9 +5799,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Süre';
 
   @override
-  String get pipelineStepViewConversation => 'Konuşmayı görüntüle';
-
-  @override
   String get pipelineStepError => 'Hata';
 
   @override
@@ -6151,9 +6093,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Bunu yap';
-
-  @override
-  String get pipelineAddStep => 'Adım ekle';
 
   @override
   String get pipelineTidyUp => 'Yerleşimi düzenle';
@@ -6502,9 +6441,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pipelineRunNoRepos => 'Bu çalışma alanında henüz repository yok.';
 
   @override
-  String get ticketingApiKey => 'Bilet API anahtarı';
-
-  @override
   String get ticketingProvider => 'Bilet sağlayıcısı';
 
   @override
@@ -6791,9 +6727,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Ajanlar';
-
-  @override
-  String get sidebarGroupWorkspace => 'Çalışma alanı';
 
   @override
   String get notificationsTitle => 'Bildirimler';
@@ -7438,12 +7371,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get preview => 'Önizleme';
-
-  @override
-  String get imageDiffBefore => 'Önce';
-
-  @override
-  String get imageDiffAfter => 'Sonra';
 
   @override
   String get imageDiffModeTwoUp => 'Yan yana';
@@ -8456,21 +8383,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Bütçe tükendi';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Çalıştırma $run/$max · $cost/$cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Çalıştırma $run · $cost/$cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Son tarih $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Hedefi duraklat';
 
   @override
@@ -8658,9 +8570,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Yeni sekme';
-
-  @override
-  String get ideReviewCode => 'Kodu incele';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9063,6 +8972,129 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Henüz klasör yok';
+
+  @override
+  String get spaceFolderPin => 'Klasörü sabitle';
+
+  @override
+  String get spaceFolderUnpin => 'Klasörün sabitlemesini kaldır';
+
+  @override
+  String get spaceFolderCustomize => 'Özelleştir…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Klasörü özelleştir';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Simge';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Monogram';
+
+  @override
+  String get spaceFolderEmojiHint => 'Bir emoji yazın veya yapıştırın';
+
+  @override
+  String get spaceFolderMonogramHint => 'Bir ila üç harf';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Simgeyi kaldır';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Eşleşen simge yok';
+
+  @override
+  String get spaceFolderColor => 'Renk';
+
+  @override
+  String get spaceFolderColorNeutral => 'Varsayılan';
+
+  @override
+  String get spaceFolderColorRed => 'Kırmızı';
+
+  @override
+  String get spaceFolderColorOrange => 'Turuncu';
+
+  @override
+  String get spaceFolderColorAmber => 'Kehribar';
+
+  @override
+  String get spaceFolderColorGreen => 'Yeşil';
+
+  @override
+  String get spaceFolderColorTeal => 'Turkuaz';
+
+  @override
+  String get spaceFolderColorBlue => 'Mavi';
+
+  @override
+  String get spaceFolderColorPurple => 'Mor';
+
+  @override
+  String get spaceFolderColorPink => 'Pembe';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Sabitlendi';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Paylaşıldı';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return '\"$name\" paylaş';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Siz paylaşana kadar özeldir. Paylaştığınız kişiler, depo erişimleri izin verdiği ölçüde içindeki alanları açabilir.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Bu çalışma alanındaki herkes bu klasörü görür';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Kişi ekle';
+
+  @override
+  String get spaceFolderShareRole => 'Rol';
+
+  @override
+  String get sidebarMoveUp => 'Yukarı taşı';
+
+  @override
+  String get sidebarMoveDown => 'Aşağı taşı';
+
+  @override
+  String get spaceSortTooltip => 'Alanları sırala';
+
+  @override
+  String get spaceSortSection => 'Sıralama ölçütü';
+
+  @override
+  String get spaceSortLastUserMessage => 'Son kullanıcı mesajı';
+
+  @override
+  String get spaceSortCreatedAt => 'Oluşturulma tarihi';
+
+  @override
+  String get spaceSortManual => 'Elle';
+
+  @override
+  String get spaceFolderDenied => 'Bu klasörü değiştiremezsiniz.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Yalnızca bu klasörü düzenleyebilen veya alanı paylaşabilen biri, alanı klasörden çıkarabilir.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Bu alanı taşımak, alanı kimin okuyabileceğini değiştirir. Bunu yalnızca alanı paylaşabilen biri yapabilir.';
+
+  @override
+  String get spaceFolderActionFailed => 'Klasör güncellenemedi.';
 
   @override
   String get ideSourceControl => 'Kaynak denetimi';
@@ -9613,10 +9645,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Profil';
-
-  @override
-  String get profileSectionDescription =>
-      'Bu çalışma alanında ekibe ve git commit yazarlığına nasıl göründüğünüz. Boş alanlar hesap adı ve e-postasını miras alır.';
 
   @override
   String get displayNameLabel => 'Görünen ad';
@@ -10677,11 +10705,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get sourceControl => 'Kaynak denetimi';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Düzelt: $location';
-  }
-
-  @override
   String get openInEditor => 'Düzenleyicide aç';
 
   @override
@@ -10731,9 +10754,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get treeLabel => 'Ağaç';
-
-  @override
-  String get toggleFileTree => 'Dosya ağacını göster veya gizle';
 
   @override
   String get diffViewSettings => 'Diff görünümü ayarları';
@@ -12216,9 +12236,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Install app → bot user OAuth token\'ı kopyala.';
 
   @override
-  String get aboutTitle => 'Hakkında';
-
-  @override
   String get aboutAppVersion => 'Uygulama sürümü';
 
   @override
@@ -12620,9 +12637,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'Tek oturum açma için o sunucuya ulaşılamadı';
-
-  @override
   String get ssoOpensBrowser =>
       'Oturum açmayı tamamlamak için tarayıcınızı açar';
 
@@ -12741,12 +12755,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return '$count bulguyu düzelt';
+    return '$count bulguyu aracıya gönder';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return '$count seçiliyi düzelt';
+    return '$count seçiliyi aracıya gönder';
   }
 
   @override
@@ -12773,17 +12787,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get selectAgents => 'Ajanları seç';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ajan',
-      one: '1 ajan',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Yeni sohbet';
@@ -12840,11 +12843,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Son yanıt $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return '$provider ile oturum aç';
   }
 
   @override
@@ -13156,10 +13154,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'Eşleme yok — herkes varsayılan rolü alır.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Saat sapması, IdP başlatmalı oturum açma, imza politikası';
 
   @override
   String get ssoClockSkewShortLabel => 'Saat sapması';
@@ -13947,9 +13941,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get spaceActions => 'Alan işlemleri';
-
-  @override
-  String get conversationActions => 'Konuşma işlemleri';
 
   @override
   String get editSpaceRepos => 'Depoları düzenle';
@@ -14903,9 +14894,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get stackPublish => 'Yığını yayınla';
 
   @override
-  String get stackCurrentPart => 'Geçerli';
-
-  @override
   String get stackSwitchDirty =>
       'Parça değiştirmeden önce değişiklikleri işle veya at';
 
@@ -14917,9 +14905,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get stackPublished => 'Yığın taslak olarak yayınlandı';
-
-  @override
-  String get stackOpenPullRequest => 'Çekme isteğini aç';
 
   @override
   String get stackSection => 'Yığın';
@@ -15355,14 +15340,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates =>
-      'Güncelleme değerlendirmelerini devre dışı bırak';
-
-  @override
-  String get skillEvalEnableUpdates =>
-      'Güncelleme değerlendirmelerini etkinleştir';
-
-  @override
   String get skillEvalExport => 'Gizlenmiş JSON\'u kopyala';
 
   @override
@@ -15791,16 +15768,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'Bazı kontroller sunucuda başarısız oluyor';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Uç noktalar: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Hizmetler: $names';
-  }
 
   @override
   String get environmentCopied => 'Kopyalandı';
@@ -16714,9 +16681,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Control Center\'dan çık';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20674,9 +20638,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get raiseCapConfirm => 'Sınırı artır';
 
   @override
-  String get goalsBackToList => 'Tüm hedefler';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Üzerinde çalışan: $agent';
   }
@@ -20825,28 +20786,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalNotFound => 'Bu hedef yok veya açamayacağınız bir space’te.';
-
-  @override
-  String get goalsTitle => 'Hedefler';
-
-  @override
-  String get goalsSubtitle =>
-      'Bir ajanın, tamamlanma ölçütleri karşılanana kadar üzerinde çalıştığı işler.';
-
-  @override
-  String get goalsEmpty => 'Henüz hedef yok';
-
-  @override
-  String get goalsEmptyHint => 'Bir konuşmada /goal ile bir tane başlatın.';
-
-  @override
-  String get goalsGroupReview => 'İnceleme bekliyor';
-
-  @override
-  String get goalsGroupOpen => 'Açık';
-
-  @override
-  String get goalsGroupEnded => 'Sona erdi';
 
   @override
   String get scheduleStatusActive => 'Etkin';
@@ -21227,9 +21166,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get scheduleSectionHistory => 'Son uyandırmalar ve çalıştırmalar';
 
   @override
-  String get scheduleNoRuns => 'Henüz çalıştırma yok.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21519,9 +21455,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Hedef';
-
-  @override
-  String get improvementRecordCrumb => 'Öneri';
 
   @override
   String get goalNodeNeedsAgent => 'Hedefi yürütecek ajanı seçin.';
@@ -22059,15 +21992,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentsPinned => 'Sabitlenenler';
 
   @override
-  String get documentsKindText => 'Metin';
-
-  @override
-  String get documentsKindCanvas => 'Tuval';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22097,9 +22021,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22115,7 +22036,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get documentShare => 'Paylaş';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Paylaş…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22596,9 +22517,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22799,4 +22717,153 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Yanıtla';
+
+  @override
+  String get settingsUserGeneral => 'Genel';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Haber akışınız ve Control Center dışındaki bağlantıların açıldığı yer.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Bitmeden önce denenebilen özellikler. Her birinde, kapalıyken işlerinize ne olduğu yazar.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Şimdilik denenecek bir şey yok';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Hâlâ test edilen bir özellik kendi anahtarıyla burada görünür. Bu sürümdeki her şey zaten herkes için açık.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Bakım';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Tanılama ve gizlilik, yedeklemeler ve bu sunucunun çalıştırdığı derleme.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count değişti';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults =>
+      'Cihaz varsayılanlarını geri yükle';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Cihaz varsayılanları geri yüklensin mi?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm =>
+      'Varsayılanları geri yükle';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Buradaki her ayar zaten varsayılan değerinde.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandbox\'lama, mekanizma otomatik seçilerek yeniden açılır; ajanlar çalışırken bilgisayar uyanık kalır ve günlük kaydı kapanır. Çökme raporlama ve diff paylaşımı ayarladığınız şekilde kalır. Yalnızca bu cihaz değişir.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Sistem tepsisi simgesi yeniden gösterilir, pencereyi kapatmak uygulamayı çalışır durumda tutar ve oturum açılışında başlatma pencereyi açar. Uygulamanın oturum açıldığında açılması değişmez. Yalnızca bu cihaz değişir.';
+
+  @override
+  String get settingsDesktopAppOnly =>
+      'Yalnızca masaüstü uygulamasında kullanılabilir.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Sesin nereden çalacağını seçmek için bu bilgisayara libmpv kurun ve uygulamayı yeniden başlatın.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Tarayıcı, bu sitenin sunduğu sürümü çalıştırır; bu yüzden güncellemeler site güncellendiğinde gelir.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'İçerik engelleme, masaüstü uygulamasının yerleşik okuyucusunda çalışır.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Filtre listelerini kullanmak için reklam ve izleyici engellemeyi açın.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Güvenilir siteleri seçmek için reklam ve izleyici engellemeyi açın.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Ses seçmek için bildirimleri açın.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Bildirimlerin ne zaman geleceğini ayarlamak için bildirimleri açın.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Hangi olayların sizi bilgilendireceğini seçmek için bildirimleri açın.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$total depodan $muted tanesi sessize alındı';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Saatler';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Başlangıç ve bitiş, 24 saat biçiminde.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Üyeleri yalnızca çalışma alanı yöneticileri davet edebilir.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Sıralamayı ayarlamak için ikinci bir hesap ekleyin.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$total seçenekten $count tanesi açık';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Bir mekanizma seçmek için sandbox\'lamayı açın.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'İnceleme için hazır pull request';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'İki ajan değişikliklerini bitirdi ve her kontrol geçti.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Bir incelemeciyi bekliyor';
+
+  @override
+  String get settingsSearchHint => 'Ayarlarda ara';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return '“$query” ile eşleşen ayar yok.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Aramayı temizle';
 }

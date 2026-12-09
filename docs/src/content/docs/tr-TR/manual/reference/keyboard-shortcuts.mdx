@@ -2,10 +2,10 @@
 title: Klavye kısayolları
 description: Kapsama göre eksiksiz kısayol kayıt defteri ve her kısayolun hangi koşullarda devreye girdiği.
 slug: tr-TR/kilavuz/referans/klavye-kisayollari
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Kısayollar tek bir `const` kayıt defterinden gelir: `lib/core/constants/keybindings.dart` içindeki `KeybindingRegistry`. Bu kayıt defteri **49 bağlama** barındırır. **Klavye kısayolları** iletişim kutusu (`?` tuşuna basın veya Yardım menüsünden açın) genel kısayolları ve geçerli ekranın kısayollarını gösterir. **Salt okunur bir referanstır**: yeniden atama arayüzü yoktur ve kullanıcı kısayol dosyası bulunmaz.
+Kısayollar tek bir `const` kayıt defterinden gelir: `lib/core/constants/keybindings.dart` içindeki `KeybindingRegistry`. Bu kayıt defteri **50 bağlama** barındırır. **Klavye kısayolları** iletişim kutusu (`?` tuşuna basın veya Yardım menüsünden açın) genel kısayolları ve geçerli ekranın kısayollarını gösterir. **Salt okunur bir referanstır**: yeniden atama arayüzü yoktur ve kullanıcı kısayol dosyası bulunmaz.
 
 Aşağıdaki `Cmd`, birincil komut değiştiricisidir — macOS’ta ⌘, Windows ve Linux’ta Ctrl. Bir bağlama ancak komutunun geçerli ekranda kayıtlı bir işleyicisi varsa ve `when` koşulu sağlanıyorsa devreye girer; `!textInputFocus`, tuşun bunun yerine odaklanmış bir metin alanına aktarıldığı anlamına gelir.
 
@@ -103,12 +103,13 @@ Kapsam `/workspaces`; yalnızca seçicinin kendisinde geçerlidir.
 
 `Enter`, odaklanmış bir metin alanı gerektirmez.
 
-## Ayarlar (5)
+## Ayarlar (6)
 
 | Kısayol        | Eylem                  | Ekran                                |
 | -------------- | ---------------------- | ------------------------------------ |
 | `J`            | Sonraki ayar sayfası   | Herhangi bir `/settings` rotası, yazı yazmıyor olmak |
 | `K`            | Önceki ayar sayfası    | Herhangi bir `/settings` rotası, yazı yazmıyor olmak |
+| `/`            | Ayarlarda ara         | Herhangi bir `/settings` rotası, yazı yazmıyor olmak |
 | `Cmd/Ctrl + N` | Yeni ajan              | Ayarlar → Çalışma alanı → Ajanlar    |
 | `Cmd/Ctrl + N` | Depo ekle              | Ayarlar → Çalışma alanı → Depolar    |
 | `R`            | Adaptörleri yeniden tara | Ayarlar → Sunucu → Model sağlayıcıları |

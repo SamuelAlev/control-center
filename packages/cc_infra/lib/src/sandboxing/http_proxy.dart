@@ -153,6 +153,10 @@ class SandboxHttpProxy {
     }
     try {
       final upstream = await _upstreamClient.openUrl(request.method, uri);
+      // The allowlist judged the host this request names. A redirect followed
+      // here would reach one nobody judged; the client gets the 3xx and its
+      // next request comes back through the allowlist.
+      upstream.followRedirects = false;
       request.headers.forEach((name, values) {
         if (_isHopByHop(name)) {
           return;

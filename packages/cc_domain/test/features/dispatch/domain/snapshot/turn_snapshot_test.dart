@@ -15,7 +15,10 @@ void main() {
     test('returns null when no snapshot present', () {
       expect(TurnSnapshot.fromMetadata(null), isNull);
       expect(TurnSnapshot.fromMetadata({'other': 1}), isNull);
-      expect(TurnSnapshot.fromMetadata({'snapshot': {}}), isNull);
+      expect(
+        TurnSnapshot.fromMetadata({'snapshot': <String, Object?>{}}),
+        isNull,
+      );
     });
 
     test('round-trips toJson', () {

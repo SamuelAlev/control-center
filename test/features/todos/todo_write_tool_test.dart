@@ -168,7 +168,10 @@ void main() {
   });
 
   test('rejects a missing workspace_id', () async {
-    final result = await tool.run({'conversation_id': 'c-1', 'todos': const []});
+    final result = await tool.run({
+      'conversation_id': 'c-1',
+      'todos': const <Map<String, dynamic>>[],
+    });
     expect(result.isError, isTrue);
   });
 

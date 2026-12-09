@@ -449,10 +449,10 @@ class _RailRow extends StatelessWidget {
       semanticSelected: selected,
       borderRadius: BorderRadius.circular(4),
       builder: (context, _) => Container(
-        padding: EdgeInsets.only(
+        padding: EdgeInsetsDirectional.only(
           // Aligned under the header labels: sm + twistie (16) + gap (xs).
-          left: indent ? 28 : AppSpacing.sm,
-          right: AppSpacing.sm,
+          start: indent ? 28 : AppSpacing.sm,
+          end: AppSpacing.sm,
           top: AppSpacing.xs,
           bottom: AppSpacing.xs,
         ),

@@ -162,6 +162,7 @@ class DemoHarnessProviderFactory extends HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) => DemoInertProvider(
     providerId: providerId,
     model: model ?? demoDefaultModel(providerId),

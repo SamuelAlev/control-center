@@ -101,7 +101,7 @@ class PlanNode {
           )
         : null,
     provenance: (json['provenance'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => PlanProvenanceRef.fromJson(m.cast<String, dynamic>()))
         .toList(),
   );
@@ -358,7 +358,7 @@ class PlanGraph {
   /// Builds a work-only graph (plan-mode documents).
   factory PlanGraph.fromJson(Map<String, dynamic> json) => PlanGraph(
     nodes: (json['nodes'] as List? ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => PlanNode.fromJson(m.cast<String, dynamic>()))
         .toList(),
   );

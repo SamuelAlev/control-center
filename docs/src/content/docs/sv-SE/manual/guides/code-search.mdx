@@ -2,7 +2,7 @@
 title: Sök kod med kodgrafen
 description: Indexera ett repo och använd kodgrafens verktyg för att hitta symboler och se vad en ändring skulle bryta.
 slug: sv-SE/handbok/how-to-guider/sok-kod
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Den här guiden visar hur du får in ett repo i kodgrafen och sedan använder den för att svara på frågan du faktiskt har före en refaktorering: vad beror på det här?
@@ -98,7 +98,7 @@ Be en agent köra `code_impact` (eller `review_studio.blastRadius`) när du vill
 
 Symboler och fakta bäddas in vid skrivtillfället, och bara när inbäddningsmodellen på enheten är installerad. Fram till dess har `mode: "semantic"` och den semantiska halvan av hybrid inget att matcha mot, och sökningen är i praktiken enbart nyckelordsbaserad.
 
-Installera modellen under **Inställningar → Server → Diagnostik och integritet → Semantisk sökning** innan du indexerar. Symboler får en vektor när deras fil läses in.
+Installera modellen under **Inställningar → Server → Underhåll → Semantisk sökning** innan du indexerar. Symboler får en vektor när deras fil läses in.
 
 Notera också att varje ombyggnad av serverbinären lägger ut grammatik-dylib-filerna på nytt och ändrar deras mtime, vilket ogiltigförklarar varje indexkontrollpunkt och tvingar fram en fullständig ny genomgång av varje utcheckning vid nästa körning. Den hashar om, men den extraherar inte om oförändrade filer.
 

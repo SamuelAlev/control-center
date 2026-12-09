@@ -477,15 +477,23 @@ class CodeGraphDao extends DatabaseAccessor<CodeIndexDatabase>
   /// behind after wiping the rows makes the next run short-circuit on a match
   /// and serve an empty graph forever. Index state and its checkpoint are
   /// deleted together, always.
-  Future<void> deleteByRepo(String repoId) => transaction(() async {
-    await (delete(
+  Future<void> deleteByRepo(String repoId) => _deleteByRepoCount(repoId);
+
+  Future<int> _deleteByRepoCount(String repoId) => transaction(() async {
+    var deleted = 0;
+    deleted += await (delete(
       codeSymbolsTable,
     )..where((t) => t.repoId.equals(repoId))).go();
-    await (delete(codeEdgesTable)..where((t) => t.repoId.equals(repoId))).go();
-    await (delete(codeFilesTable)..where((t) => t.repoId.equals(repoId))).go();
-    await (delete(
+    deleted += await (delete(
+      codeEdgesTable,
+    )..where((t) => t.repoId.equals(repoId))).go();
+    deleted += await (delete(
+      codeFilesTable,
+    )..where((t) => t.repoId.equals(repoId))).go();
+    deleted += await (delete(
       codeIndexCheckpointsTable,
     )..where((t) => t.repoId.equals(repoId))).go();
+    return deleted;
   });
 
   /// Removes one worktree partition ([checkoutId], an `isolated_repos` id of
@@ -493,24 +501,91 @@ class CodeGraphDao extends DatabaseAccessor<CodeIndexDatabase>
   /// row from `workspace.db`. The linked checkout's partition is never
   /// touched: only [deleteByRepo] removes that.
   Future<void> deleteByCheckout(String repoId, String checkoutId) =>
+      _deleteByCheckoutCount(repoId, checkoutId);
+
+  Future<int> _deleteByCheckoutCount(String repoId, String checkoutId) =>
       transaction(() async {
-        await (delete(codeSymbolsTable)..where(
-              (t) => t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
-            ))
-            .go();
-        await (delete(codeEdgesTable)..where(
-              (t) => t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
-            ))
-            .go();
-        await (delete(codeFilesTable)..where(
-              (t) => t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
-            ))
-            .go();
-        await (delete(codeIndexCheckpointsTable)..where(
-              (t) => t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
-            ))
-            .go();
+        var deleted = 0;
+        deleted +=
+            await (delete(codeSymbolsTable)..where(
+                  (t) =>
+                      t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
+                ))
+                .go();
+        deleted +=
+            await (delete(codeEdgesTable)..where(
+                  (t) =>
+                      t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
+                ))
+                .go();
+        deleted +=
+            await (delete(codeFilesTable)..where(
+                  (t) =>
+                      t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
+                ))
+                .go();
+        deleted +=
+            await (delete(codeIndexCheckpointsTable)..where(
+                  (t) =>
+                      t.repoId.equals(repoId) & t.checkoutId.equals(checkoutId),
+                ))
+                .go();
+        return deleted;
       });
+
+  /// Removes code-index partitions whose repository is not in [liveRepoIds] or
+  /// whose non-null worktree `checkout_id` is not in [liveCheckoutIds]. Base
+  /// partitions (`checkout_id IS NULL`) of live repos are never deleted.
+  Future<int> deleteOrphanedPartitions({
+    required Set<String> liveRepoIds,
+    required Set<String> liveCheckoutIds,
+  }) async {
+    var deleted = 0;
+    final repoRows = await customSelect(
+      'SELECT DISTINCT repo_id FROM code_symbols '
+      'UNION SELECT DISTINCT repo_id FROM code_edges '
+      'UNION SELECT DISTINCT repo_id FROM code_files '
+      'UNION SELECT DISTINCT repo_id FROM code_index_checkpoints',
+      readsFrom: {
+        codeSymbolsTable,
+        codeEdgesTable,
+        codeFilesTable,
+        codeIndexCheckpointsTable,
+      },
+    ).get();
+    for (final row in repoRows) {
+      final repoId = row.read<String>('repo_id');
+      if (!liveRepoIds.contains(repoId)) {
+        deleted += await _deleteByRepoCount(repoId);
+      }
+    }
+
+    final checkoutRows = await customSelect(
+      'SELECT DISTINCT repo_id, checkout_id FROM code_symbols '
+      'WHERE checkout_id IS NOT NULL '
+      'UNION SELECT DISTINCT repo_id, checkout_id FROM code_edges '
+      'WHERE checkout_id IS NOT NULL '
+      'UNION SELECT DISTINCT repo_id, checkout_id FROM code_files '
+      'WHERE checkout_id IS NOT NULL '
+      'UNION SELECT DISTINCT repo_id, checkout_id FROM code_index_checkpoints '
+      'WHERE checkout_id IS NOT NULL',
+      readsFrom: {
+        codeSymbolsTable,
+        codeEdgesTable,
+        codeFilesTable,
+        codeIndexCheckpointsTable,
+      },
+    ).get();
+    for (final row in checkoutRows) {
+      final repoId = row.read<String>('repo_id');
+      final checkoutId = row.read<String>('checkout_id');
+      if (liveRepoIds.contains(repoId) &&
+          !liveCheckoutIds.contains(checkoutId)) {
+        deleted += await _deleteByCheckoutCount(repoId, checkoutId);
+      }
+    }
+    return deleted;
+  }
 
   // Reads
 

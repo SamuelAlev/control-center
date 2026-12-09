@@ -181,7 +181,10 @@ void main() {
       expect(t.approvalTier, ToolApprovalTier.exec);
       expect(t.description, isNotEmpty);
       expect(t.inputSchema['required'], ['url']);
-      expect((t.inputSchema['properties'] as Map)['url'], isA<Map>());
+      expect(
+        (t.inputSchema['properties'] as Map)['url'],
+        isA<Map<Object?, Object?>>(),
+      );
     });
   });
 

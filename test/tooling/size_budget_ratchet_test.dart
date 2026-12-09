@@ -30,7 +30,12 @@ void main() {
     final shrunk = <String>[];
 
     for (final rel in _dartFilesRelative(projectRoot, 'lib/features')) {
-      final budget = _budgetFor(rel, screenBudget, widgetBudget);
+      final budget = _budgetFor(
+        rel,
+        File('$projectRoot/$rel'),
+        screenBudget,
+        widgetBudget,
+      );
       if (budget == null) {
         continue;
       }
@@ -86,7 +91,7 @@ void main() {
 }
 
 /// The budget for [rel], or null when the file is not size-budgeted.
-int? _budgetFor(String rel, int screenBudget, int widgetBudget) {
+int? _budgetFor(String rel, File file, int screenBudget, int widgetBudget) {
   if (!rel.contains('/presentation/')) {
     return null;
   }
@@ -105,8 +110,22 @@ int? _budgetFor(String rel, int screenBudget, int widgetBudget) {
   if (rel.contains('/presentation/settings/')) {
     return rel.endsWith('_view.dart') ? screenBudget : widgetBudget;
   }
-  return null;
+  // Anywhere else under `presentation/` (a feature's root `inbox_screen.dart`,
+  // the IDE's `presentation/ide/panels/`) a file is budgeted by what it is: a
+  // screen by its name, a widget file when it declares a widget. Notifiers,
+  // utils and workers declare none and stay unmeasured.
+  if (rel.endsWith('_screen.dart')) {
+    return screenBudget;
+  }
+  return _declaresWidget.hasMatch(file.readAsStringSync())
+      ? widgetBudget
+      : null;
 }
+
+final _declaresWidget = RegExp(
+  r'extends\s+(?:StatelessWidget|StatefulWidget|ConsumerWidget|'
+  r'ConsumerStatefulWidget)\b',
+);
 
 /// `path → line count when baselined`, from a `path  count` per line file.
 Map<String, int> _readBaseline(String projectRoot, String relPath) {

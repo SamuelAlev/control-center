@@ -319,21 +319,4 @@ void main() {
       },
     );
   });
-
-  group('ReviewDao', () {
-    test('upsert and get draft', () async {
-      await db.reviewDao.upsertDraft('acme', 'repo', 42, 'LGTM');
-
-      final draft = await db.reviewDao.getDraft('acme', 'repo', 42);
-      expect(draft, 'LGTM');
-    });
-
-    test('clearDraft removes draft', () async {
-      await db.reviewDao.upsertDraft('acme', 'repo', 42, 'to clear');
-      await db.reviewDao.clearDraft('acme', 'repo', 42);
-
-      final draft = await db.reviewDao.getDraft('acme', 'repo', 42);
-      expect(draft, isNull);
-    });
-  });
 }

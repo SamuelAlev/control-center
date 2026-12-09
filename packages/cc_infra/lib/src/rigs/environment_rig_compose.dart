@@ -80,7 +80,7 @@ Set<String> composeModelImages(
       continue;
     }
     final service = entry.value as Map;
-    final build = service['build'];
+    final Object? build = service['build'];
     if (build == null) {
       final image = service['image'];
       // An unset `${VAR}` leaves no image at all, and skipping the service

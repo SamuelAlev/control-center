@@ -147,6 +147,14 @@ class ConsultAgentTool extends McpScopedTool {
     McpCallContext context, {
     Future<void>? abandoned,
   }) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'rationale': ArgShape.string,
+      'to_agent_id': ArgShape.string,
+      'to_agent_name': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final rawSpaceId = arguments['space_id'];
     if (rawSpaceId is! String) {
       return CallResult.error(

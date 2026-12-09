@@ -14,6 +14,8 @@
 // FLUTTER-FREE ON PURPOSE: pure data + string helpers, importable by the
 // PR-diff worker core (compiled by `dart compile js`).
 
+final RegExp _whitespace = RegExp(r'\s+');
+
 /// Resolves a markdown fenced-code-block info string (the text after the
 /// opening ``` , e.g. `dart`, `ts`, `bash`) to a shiki language id.
 ///
@@ -24,7 +26,7 @@ String? shikiLangForFence(String? info) {
   if (info == null) {
     return null;
   }
-  final first = info.trim().split(RegExp(r'\s+')).first.toLowerCase();
+  final first = info.trim().split(_whitespace).first.toLowerCase();
   if (first.isEmpty) {
     return null;
   }

@@ -399,6 +399,9 @@ final class RelayRoutes {
       form = Uri.splitQueryString(utf8.decode(body));
     } on FormatException {
       return sendError(response, ConnectErrorCode.invalidRequest);
+    } on ArgumentError {
+      // A broken percent escape (`%zz`, a trailing `%`).
+      return sendError(response, ConnectErrorCode.invalidRequest);
     }
     final appId = form['api_app_id'];
     final team = form['team_id'] ?? '';

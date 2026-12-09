@@ -139,6 +139,13 @@ class SendToAgentTool extends McpScopedTool {
     McpCallContext context, {
     Future<void>? abandoned,
   }) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'to_agent_id': ArgShape.string,
+      'to_agent_name': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final workspaceId = arguments['workspace_id'];
     if (workspaceId is! String || workspaceId.isEmpty) {
       return CallResult.error('Missing or invalid argument: workspace_id');

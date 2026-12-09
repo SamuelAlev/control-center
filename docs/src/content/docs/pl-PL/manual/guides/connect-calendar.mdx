@@ -2,7 +2,7 @@
 title: Połącz Google Calendar
 description: Połącz Kalendarz Google z obszarem roboczym, zarządzaj wieloma kontami i połącz ponownie, gdy logowanie wygaśnie.
 slug: pl-PL/podrecznik/poradniki/podlaczanie-kalendarza
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Ten poradnik pokazuje, jak połączyć Kalendarz Google z obszarem roboczym. Połączenie
@@ -77,10 +77,16 @@ wszystkich obszarów roboczych i zapisuje wydarzenia w bazie danych obszaru robo
 Klienci nigdy nie komunikują się z Google — odczytują to, co zapisał serwer.
 
 Przegląd jest przyrostowy. Pierwsze przejście dla każdego kalendarza pobiera ruchome
-okno (60 dni wstecz, 90 dni w przód) i zapisuje token synchronizacji Google; kolejne
+okno (90 dni wstecz, 90 dni w przód) i zapisuje token synchronizacji Google; kolejne
 przejścia przekazują ten token i otrzymują wyłącznie zmiany — właśnie dzięki temu rytm
 co dwie minuty jest opłacalny. Okno jest zakotwiczane od nowa przez pełną
 synchronizację co 24 godziny oraz za każdym razem, gdy Google unieważni token.
+
+Przechowywane jest tylko to okno. Raz dziennie serwer usuwa wydarzenia spoza
+okna, z wyjątkiem wydarzenia, z którym powiązane jest nagrane spotkanie. Gdy
+otwierasz miesiąc spoza okna, serwer pobiera go z Google dla Twoich własnych
+kont, więc starsze i późniejsze miesiące nadal są widoczne; tylko pojawiają
+się z lekkim opóźnieniem.
 
 Poświadczenia są przechowywane po stronie serwera w pliku `secrets.json` w
 katalogu danych serwera, z uprawnieniami tylko dla właściciela (`0600`) — nie w

@@ -3,15 +3,15 @@ import 'package:control_center/features/settings/settings_nav.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/command_palette.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Settings destinations in the same order and with the same visibility as the
-/// settings sidebar, plus the one part of a page people look for by its own
-/// name: the connected accounts on the profile.
+/// settings sidebar, plus the subjects of a page people look for by their own
+/// name (`SettingsNavItem.sections`): the connected accounts on the profile,
+/// backups on Maintenance.
 class _SettingsCommandSource implements CommandSource {
   @override
   String get id => 'settings';
@@ -49,14 +49,16 @@ class _SettingsCommandSource implements CommandSource {
               icon: item.icon,
               onExecute: () => router.go(item.route(workspaceId)),
             ),
-            if (item.id == 'you.profile')
+            for (final section in item.sections)
               CommandItem(
-                id: 'settings:you.profile.accounts',
-                label: l10n.linkedAccountsTitle,
-                description: group.label(l10n),
+                id: 'settings:${item.id}.${section.id}',
+                label: section.label(l10n),
+                description: '${group.label(l10n)} · ${item.label(l10n)}',
                 category: l10n.settingsLabel,
-                icon: AppIcons.keyRound,
-                onExecute: () => router.go(settingsAccountsRoute(workspaceId)),
+                icon: section.icon,
+                onExecute: () => router.go(
+                  settingsSectionRoute(item.route(workspaceId), section.id),
+                ),
               ),
           ],
     ];

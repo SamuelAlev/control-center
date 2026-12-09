@@ -20,6 +20,32 @@ class ParsedModel {
   final String? model;
 }
 
+/// The wire a provider speaks, as [HarnessProviderFactory.dialectOf] names it.
+enum HarnessWireDialect {
+  /// Anthropic Messages: Anthropic and custom Anthropic-compatible endpoints.
+  anthropicMessages,
+
+  /// Chat Completions: OpenAI, the OpenAI-compatible family and custom
+  /// OpenAI-compatible endpoints.
+  openAiChat,
+
+  /// The Codex Responses API.
+  codexResponses,
+
+  /// Cursor's AgentService.
+  cursorAgent;
+
+  /// Whether a model the catalog does not know takes a user turn's images:
+  /// what this wire did with them before the per-model gate. Chat Completions
+  /// sent the turn's text only; the other wires sent its images.
+  bool get unknownModelImageInput => switch (this) {
+    HarnessWireDialect.openAiChat => false,
+    HarnessWireDialect.anthropicMessages ||
+    HarnessWireDialect.codexResponses ||
+    HarnessWireDialect.cursorAgent => true,
+  };
+}
+
 /// Builds an [LlmProviderPort] for a provider id + model + credential.
 ///
 /// New providers plug in here; the agent loop stays provider-agnostic:
@@ -53,6 +79,44 @@ class HarnessProviderFactory {
     return ParsedModel(provider, model.isEmpty ? null : model);
   }
 
+  /// The wire [create] builds for [providerId] and [credential]. Throws
+  /// [UnsupportedError] for an unknown provider id, as [create] does.
+  HarnessWireDialect dialectOf({
+    required String providerId,
+    required ProviderCredential? credential,
+  }) {
+    switch (providerId) {
+      case 'anthropic':
+        return HarnessWireDialect.anthropicMessages;
+      case 'codex':
+        return HarnessWireDialect.codexResponses;
+      case 'cursor':
+        return HarnessWireDialect.cursorAgent;
+      case 'openai' ||
+          'openrouter' ||
+          'google' ||
+          'deepseek' ||
+          'mistral' ||
+          'xai' ||
+          'zai' ||
+          'zai-coding' ||
+          'moonshotai' ||
+          'kimi-code':
+        return HarnessWireDialect.openAiChat;
+      default:
+        final dialect = credential?.dialect;
+        final baseUrl = credential?.baseUrl;
+        if (dialect != null && baseUrl != null && baseUrl.isNotEmpty) {
+          return switch (dialect) {
+            CustomProviderDialect.anthropic =>
+              HarnessWireDialect.anthropicMessages,
+            CustomProviderDialect.openai => HarnessWireDialect.openAiChat,
+          };
+        }
+        throw UnsupportedError('Unknown harness provider: $providerId');
+    }
+  }
+
   /// Builds a provider for [providerId] using [credential] (its auth method,
   /// secret and optional base-URL override). A null credential builds an
   /// unauthenticated provider (valid only for local providers). Throws
@@ -62,11 +126,15 @@ class HarnessProviderFactory {
   /// while the run that captured it is still going (a Kimi Code token lives ~15
   /// minutes), so the provider asks for the token per request instead of
   /// holding the one that was current at build time. Omit it for API keys.
+  ///
+  /// [supportsImageInput] says whether [model] takes image input; a Chat
+  /// Completions provider sends a user turn's images only when it does.
   LlmProviderPort create({
     required String providerId,
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) {
     final isOAuth = credential?.method == HarnessAuthMethod.oauth;
     final apiKey = credential?.method == HarnessAuthMethod.apiKey
@@ -88,6 +156,7 @@ class HarnessProviderFactory {
         );
       case 'openai':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey ?? oauthToken,
           tokenResolver: isOAuth ? tokenResolver : null,
           baseUrl: baseUrl ?? 'https://api.openai.com/v1',
@@ -116,9 +185,11 @@ class HarnessProviderFactory {
           tokenResolver: isOAuth ? tokenResolver : null,
           baseUrl: baseUrl ?? CursorOAuth.defaultApiBase,
           defaultModel: model ?? 'auto',
+          idleTimeout: CursorProvider.streamIdleTimeout,
         );
       case 'openrouter':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://openrouter.ai/api/v1',
           defaultModel: model ?? 'openai/gpt-4o',
@@ -128,6 +199,7 @@ class HarnessProviderFactory {
         );
       case 'google':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl:
               baseUrl ??
@@ -137,6 +209,7 @@ class HarnessProviderFactory {
         );
       case 'deepseek':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://api.deepseek.com/v1',
           defaultModel: model ?? 'deepseek-chat',
@@ -145,6 +218,7 @@ class HarnessProviderFactory {
         );
       case 'mistral':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://api.mistral.ai/v1',
           defaultModel: model ?? 'mistral-large-latest',
@@ -152,6 +226,7 @@ class HarnessProviderFactory {
         );
       case 'xai':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://api.x.ai/v1',
           defaultModel: model ?? 'grok-2-latest',
@@ -161,6 +236,7 @@ class HarnessProviderFactory {
       // The z.ai open platform, billed per token against the account balance.
       case 'zai':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://api.z.ai/api/paas/v4',
           defaultModel: model ?? 'glm-5.2',
@@ -174,6 +250,7 @@ class HarnessProviderFactory {
       // answers as `glm-5.3` — so the default names what actually replies.
       case 'zai-coding':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://api.z.ai/api/coding/paas/v4',
           defaultModel: model ?? 'glm-5.3',
@@ -188,6 +265,7 @@ class HarnessProviderFactory {
       // The Moonshot open platform, billed per token against an API key.
       case 'moonshotai':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: apiKey,
           baseUrl: baseUrl ?? 'https://api.moonshot.ai/v1',
           defaultModel: model ?? 'kimi-k3',
@@ -201,6 +279,7 @@ class HarnessProviderFactory {
       // host and the credential's base URL is written by the OAuth flow.
       case 'kimi-code':
         return OpenAiProvider(
+          supportsImageInput: supportsImageInput,
           apiKey: oauthToken ?? apiKey,
           tokenResolver: isOAuth ? tokenResolver : null,
           baseUrl: baseUrl ?? KimiOAuth.apiBaseUrl,
@@ -229,6 +308,7 @@ class HarnessProviderFactory {
               );
             case CustomProviderDialect.openai:
               return OpenAiProvider(
+                supportsImageInput: supportsImageInput,
                 apiKey: apiKey,
                 baseUrl: baseUrl,
                 defaultModel: model ?? '',

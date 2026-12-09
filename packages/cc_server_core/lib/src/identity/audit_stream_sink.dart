@@ -107,7 +107,11 @@ class AuditStreamSink {
           _onWarn?.call('audit stream delivery failed ($e); will retry');
           return; // Keep the batch buffered for the next flush.
         }
-        _buffer.removeRange(0, batch.length);
+        // By identity, not position: rows that overflowed while the batch
+        // was in flight were dropped from the front, so the head of the
+        // buffer may no longer be this batch.
+        final sent = Set<GuardDecision>.identity()..addAll(batch);
+        _buffer.removeWhere(sent.contains);
       }
     } finally {
       _flushing = false;

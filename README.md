@@ -413,7 +413,7 @@ Its records and runs are examples, not your own work.
 | -------------------------------------------------------- | ---------------------------------------------------------- |
 | [usectrl.dev/manual](https://usectrl.dev/manual/)        | The full manual: tutorials, guides, concepts and reference |
 | [Quick start](https://usectrl.dev/manual/quick-start/)   | Zero to your first dispatched agent in five minutes        |
-| [Changelog](https://usectrl.dev/changelog)               | What shipped, release by release                           |
+| [Blog](https://usectrl.dev/blog/)                        | Release notes for every version and posts                 |
 | [ARCH.md](ARCH.md)                                       | Architecture, layering and the technology stack            |
 | [SECURITY.md](SECURITY.md)                               | Authorization, credentials and network boundaries          |
 | [RELEASING.md](RELEASING.md)                             | Packaging, signing and the release pipeline                |

@@ -193,6 +193,20 @@ void main() {
       expect(bridge.lanPort, isNot(lanPort));
     });
 
+    test('a LAN bind that finishes after close is not left open', () async {
+      // The LAN listener is the one that answers other machines: one that
+      // outlives its bridge exposes the rig's port until the server stops.
+      final bridge = await HostPortBridge.start(
+        guestPort: 4100,
+        muxHostPort: 1,
+      );
+      final exposing = bridge.setLanExposed(true);
+      await bridge.close();
+      await exposing;
+
+      expect(bridge.lanPort, isNull);
+    });
+
     test('startDirect splices to a host port with no mux preamble', () async {
       final origin = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final saw = Completer<String>();

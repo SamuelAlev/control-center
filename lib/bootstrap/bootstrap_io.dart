@@ -16,6 +16,7 @@ import 'package:control_center/bootstrap/desktop_app_host.dart';
 import 'package:control_center/bootstrap/desktop_boot_app.dart';
 import 'package:control_center/bootstrap/desktop_server_switcher.dart';
 import 'package:control_center/bootstrap/desktop_session.dart';
+import 'package:control_center/bootstrap/launch_deep_link.dart';
 import 'package:control_center/bootstrap/server_backend.dart';
 import 'package:control_center/core/analytics/client_analytics_context.dart';
 import 'package:control_center/core/keybindings/stuck_keys.dart';
@@ -226,6 +227,9 @@ Future<void> _prepareDesktop(List<String> arguments) async {
   // something stays on screen to bring it back: the Dock on macOS, the tray
   // icon elsewhere.
   await resolveLaunchContext(arguments);
+  // A cold-start `control-center://` link (Windows/Linux pass it here); the
+  // first session's host takes it once.
+  captureLaunchDeepLink(arguments);
   if (wasLaunchedAtLogin &&
       (prefs.getBool(startHiddenAtLoginKey) ?? false) &&
       (Platform.isMacOS ||

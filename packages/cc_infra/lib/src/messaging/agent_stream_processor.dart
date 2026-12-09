@@ -13,6 +13,7 @@ import 'package:cc_domain/core/domain/value_objects/run_cost.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_segment.dart';
 import 'package:cc_domain/core/domain/value_objects/transcript_update.dart';
 import 'package:cc_domain/core/domain/value_objects/usage_scope.dart';
+import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -20,6 +21,7 @@ import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dar
 import 'package:cc_domain/features/observability/domain/run_stage.dart';
 import 'package:cc_infra/src/dispatch/agent_dispatch_service.dart';
 import 'package:cc_infra/src/dispatch/goal_activity.dart';
+import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/messaging/conversation_compaction_service.dart';
 import 'package:cc_infra/src/messaging/json_content_extractor.dart';
 import 'package:cc_infra/src/messaging/transcript_folder.dart';
@@ -498,6 +500,7 @@ class AgentStreamProcessor {
         if (failure != null) ...{
           'error': true,
           'runId': runLog.id,
+          ..._retryFacts(ctx),
           if (runLog.errorFamily != null)
             'errorFamily': runLog.errorFamily!.name,
         },
@@ -643,6 +646,7 @@ class AgentStreamProcessor {
         // scoped retry and surface the failure family.
         'error': true,
         'runId': runLog.id,
+        ..._retryFacts(ctx),
         if (runLog.errorFamily != null) 'errorFamily': runLog.errorFamily!.name,
       },
     );
@@ -666,6 +670,15 @@ class AgentStreamProcessor {
     // crashed turn still sends one — carrying what went wrong.
     await _notifyMessageReceived(ctx, content: content);
   }
+
+  /// What a retry of a failed turn needs to know about it
+  /// (`AgentTurnRetrier`): how the run ended, so a turn a person stopped is
+  /// not retried as a failure, and why it started, so only a run a person's
+  /// message started is handed that message again.
+  Map<String, dynamic> _retryFacts(_StreamContext ctx) => {
+    'endReason': (ctx.doneEndReason ?? RunEndReason.error).wire,
+    'wakeReason': ?ctx.dispatchResult.runLog.wakeReason?.wire,
+  };
 
   Map<String, dynamic> _finalMetadata(
     _StreamContext ctx, {
@@ -827,7 +840,9 @@ class AgentStreamProcessor {
         messageId,
         Uint8List.view(vec.buffer),
       );
-    } catch (_) {}
+    } on Object catch (e) {
+      CcInfraLog.warning('stream: embedding $messageId failed: $e');
+    }
   }
 
   /// Runs the anchored-compaction + tool-pruning maintenance pass after a turn

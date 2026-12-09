@@ -209,6 +209,11 @@ class _PrCommentFieldState extends ConsumerState<PrCommentField> {
 
   Future<void> _switchToRepo(String workspaceId, String repoId) async {
     await ref.read(activeWorkspaceIdProvider.notifier).setActive(workspaceId);
+    // Switching the workspace can unmount this field, and the repo notifier
+    // rebuilds with the workspace, so it is read fresh after the switch.
+    if (!mounted) {
+      return;
+    }
     await ref.read(activeRepoIdProvider.notifier).setActive(repoId);
   }
 

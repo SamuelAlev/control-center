@@ -110,13 +110,13 @@ class RemoteNewsfeedRepository {
 
   List<ArticleDto> _articles(Map<String, dynamic> data) =>
       ((data['articles'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((a) => ArticleDto.fromJson(a.cast<String, dynamic>()))
           .toList();
 
   List<FeedDto> _feeds(Map<String, dynamic> data) =>
       ((data['feeds'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((f) => FeedDto.fromJson(f.cast<String, dynamic>()))
           .toList();
 }

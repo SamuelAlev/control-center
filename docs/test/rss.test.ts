@@ -1,41 +1,50 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { buildChangelogFeed, type ChangelogFeedRelease } from '../src/agentic/changelog-feed.ts';
+import { buildBlogFeed, type BlogFeedEntry } from '../src/agentic/blog-feed.ts';
 import { cdn } from '../src/data/cdn.ts';
 
-const RELEASES: ChangelogFeedRelease[] = [
+const RELEASES: BlogFeedEntry[] = [
   {
-    id: 'v0-0-1-rc-1',
+    slug: 'v0-0-1-rc-1',
     version: 'v0.0.1-rc.1',
     isoDate: '2026-09-10',
     title: 'Control Center takes off',
-    lead: 'The first release candidate.',
+    description: 'The first release candidate.',
   },
   {
-    id: 'v0-0-1',
+    slug: 'v0-0-1',
     version: 'v0.0.1',
     isoDate: '2026-10-01',
     title: 'Control Center 1.0',
-    lead: 'Generally available.',
+    description: 'Generally available.',
+  },
+  {
+    slug: 'why-worktrees',
+    isoDate: '2026-10-05',
+    title: 'Why worktrees',
+    description: 'A post, not a release.',
   },
 ];
 
-const XML = await buildChangelogFeed({ origin: 'https://usectrl.dev', releases: RELEASES }).then((r) => r.text());
+const XML = await buildBlogFeed({ origin: 'https://usectrl.dev', entries: RELEASES }).then((r) => r.text());
 
-describe('changelog rss feed', () => {
-  it('is RSS 2.0 with one item per release', () => {
+describe('blog rss feed', () => {
+  it('is RSS 2.0 with one item per entry', () => {
     assert.ok(XML.includes('<rss'), 'missing rss root element');
     assert.ok(XML.includes('<channel>'), 'missing channel');
     assert.equal(XML.match(/<item>/g)?.length, RELEASES.length);
     assert.ok(XML.includes('<pubDate>Thu, 10 Sep 2026'), 'pubDate missing');
   });
 
-  it('links each item to its changelog anchor, fragment intact', () => {
-    // trailingSlash must stay off: a trailing slash after the fragment
-    // (`#v0-0-1-rc-1/`) matches no anchor on the changelog page.
-    assert.ok(XML.includes('<link>https://usectrl.dev/changelog#v0-0-1-rc-1</link>'), 'item link broken');
-    assert.ok(!XML.includes('#v0-0-1-rc-1/'), 'fragment gained a trailing slash');
+  it('links each item to its own blog page', () => {
+    assert.ok(XML.includes('<link>https://usectrl.dev/blog/v0-0-1-rc-1/</link>'), 'release link broken');
+    assert.ok(XML.includes('<link>https://usectrl.dev/blog/why-worktrees/</link>'), 'post link broken');
+  });
+
+  it('prefixes a release title with its version and leaves a post title alone', () => {
+    assert.ok(XML.includes('<title>v0.0.1 — Control Center 1.0</title>'));
+    assert.ok(XML.includes('<title>Why worktrees</title>'));
   });
 
   it('advertises a logo as the channel image', () => {

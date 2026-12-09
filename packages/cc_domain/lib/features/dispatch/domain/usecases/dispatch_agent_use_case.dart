@@ -175,7 +175,13 @@ class DispatchAgentUseCase {
       if (freshHistory)
         Future<ConversationContextParts?>.value()
       else
-        _loadConversationContext(agent, workspaceId, spaceId, prompt),
+        _loadConversationContext(
+          agent,
+          workspaceId,
+          spaceId,
+          conversationId,
+          prompt,
+        ),
       _loadTeammates(agent),
       _loadGoalText(
         workspaceId: workspaceId,
@@ -278,17 +284,21 @@ class DispatchAgentUseCase {
     }
   }
 
-  /// Loads the conversation-history block, scoped to [workspaceId] and
-  /// [spaceId]. Best-effort: a failure logs and yields null.
+  /// Loads the conversation-history block of [conversationId] alone, scoped
+  /// to [workspaceId] and [spaceId]. A run that belongs to no conversation
+  /// gets no history: there is no conversation to read, and another one's
+  /// history is never a stand-in. Best-effort: a failure logs and yields null.
   Future<ConversationContextParts?> _loadConversationContext(
     Agent? agent,
     String workspaceId,
     String? spaceId,
+    String? conversationId,
     String prompt,
   ) async {
     final agentId = agent?.id;
     if (_conversationContextUseCase == null ||
         spaceId == null ||
+        conversationId == null ||
         agentId == null) {
       _log('Conversation context: skipped');
       return null;
@@ -301,6 +311,7 @@ class DispatchAgentUseCase {
       final context = await _conversationContextUseCase.executeStructured(
         workspaceId: workspaceId,
         spaceId: spaceId,
+        conversationId: conversationId,
         selfAgentId: agentId,
         selfAgentName: agent?.name ?? agentId,
         taskDescription: prompt,

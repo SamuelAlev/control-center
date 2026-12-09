@@ -64,10 +64,9 @@ class _ReviewArtifactActionsState extends ConsumerState<ReviewArtifactActions> {
         // rarely do — so it submitted a verdict with nothing under it and read
         // as a button that had done nothing.
         'selection': 'all_open',
-        // The server lets the gravity of the findings pick the GitHub event
-        // (block → REQUEST_CHANGES, otherwise COMMENT) and posts it under the
-        // app's name, the identity that actually formed the opinion. So it
-        // never approves: that stays the person's own act on the pull request.
+        // Always a comment review, posted under the app's name, the identity
+        // that actually formed the opinion. It neither approves nor requests
+        // changes: both stay the person's own act on the pull request.
       });
       if (!mounted) {
         return;
@@ -104,17 +103,26 @@ class _ReviewArtifactActionsState extends ConsumerState<ReviewArtifactActions> {
               f.payload.status == ReviewNodeStatus.consensusReady,
         )
         .length;
+    // A review with nothing open still publishes: it is how a pull request
+    // whose findings were all fixed gets its summary and threads updated.
     final canPublish =
-        assoc != null &&
-        assoc.status == ReviewSpaceStatus.awaitingApproval &&
-        openFindings > 0;
+        assoc != null && assoc.status == ReviewSpaceStatus.awaitingApproval;
 
     // The verbs' labels and scope track the checkboxes, so the bar rebuilds
     // with the controller rather than a frame behind it.
     return AnimatedBuilder(
       animation: widget.accordion,
       builder: (context, _) {
-        final selection = widget.accordion.selectedIds;
+        // A ticked finding that was settled since is no longer something to
+        // send or comment: it left the count saying more than would be acted
+        // on.
+        final openIds = {
+          for (final f in findings)
+            if (f.payload.status == ReviewNodeStatus.open ||
+                f.payload.status == ReviewNodeStatus.consensusReady)
+              f.message.id,
+        };
+        final selection = widget.accordion.selectedIds.intersection(openIds);
         final hasSelection = selection.isNotEmpty;
         // Default scope: every open P0–P2 finding. P3 nits are opt-in — they
         // join the scope only when someone ticks their checkbox.

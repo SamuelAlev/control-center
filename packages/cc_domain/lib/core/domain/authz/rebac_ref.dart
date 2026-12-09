@@ -18,6 +18,10 @@ class RebacObject {
   /// Builds a `space:<id>` object reference.
   factory RebacObject.space(String id) => RebacObject(type: 'space', id: id);
 
+  /// Builds a `space_folder:<id>` object reference.
+  factory RebacObject.spaceFolder(String id) =>
+      RebacObject(type: 'space_folder', id: id);
+
   /// Builds a `conversation:<id>` object reference.
   factory RebacObject.conversation(String id) =>
       RebacObject(type: 'conversation', id: id);
@@ -171,6 +175,10 @@ class RebacSubject {
   /// A parent project (`project:<projectId>`).
   factory RebacSubject.project(String projectId) =>
       RebacSubject(type: 'project', id: projectId);
+
+  /// The folder a space is filed in (`space_folder:<folderId>`).
+  factory RebacSubject.spaceFolder(String folderId) =>
+      RebacSubject(type: 'space_folder', id: folderId);
 
   /// Subject namespace (`user`, `agent`, `team`, `workspace`, `agent_role`,
   /// `document`, `space`, `project`).

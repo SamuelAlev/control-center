@@ -1,4 +1,5 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/environments/presentation/settings/environment_advanced.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_component_list.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_form_fields.dart';
 import 'package:control_center/features/environments/presentation/settings/environment_lists_form.dart';
@@ -67,19 +68,29 @@ class EnvironmentDefinitionForm extends StatelessWidget {
                 label: l10n.name,
               ),
               environmentFieldGap,
-              EnvironmentTextField(
+              // Instance naming keeps `{branch}` and no project prefix for
+              // nearly every definition.
+              EnvironmentAdvanced(
                 form: form,
-                path: const ['naming', 'template'],
-                label: l10n.environmentsNamingTemplate,
-                hint: '{branch}',
-                mono: true,
-              ),
-              environmentFieldGap,
-              EnvironmentTextField(
-                form: form,
-                path: const ['naming', 'project'],
-                label: l10n.environmentsNamingProject,
-                mono: true,
+                values: const [
+                  (['naming', 'template'], '{branch}'),
+                  (['naming', 'project'], null),
+                ],
+                children: [
+                  EnvironmentTextField(
+                    form: form,
+                    path: const ['naming', 'template'],
+                    label: l10n.environmentsNamingTemplate,
+                    hint: '{branch}',
+                    mono: true,
+                  ),
+                  EnvironmentTextField(
+                    form: form,
+                    path: const ['naming', 'project'],
+                    label: l10n.environmentsNamingProject,
+                    mono: true,
+                  ),
+                ],
               ),
             ],
           ),

@@ -117,7 +117,8 @@ class _ComposerState extends ConsumerState<CalendarEventComposer> {
       (c) => c.key == _calendarKey,
       orElse: () => calendars.first,
     );
-    final lastDay = slot.end.subtract(const Duration(days: 1));
+    // The calendar day before the end, not 24 elapsed hours before it.
+    final lastDay = DateTime(slot.end.year, slot.end.month, slot.end.day - 1);
 
     return CallbackShortcuts(
       bindings: {

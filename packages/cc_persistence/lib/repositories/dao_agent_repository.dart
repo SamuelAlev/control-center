@@ -173,7 +173,6 @@ class DaoAgentRepository implements AgentRepository {
           maxConcurrentTasks: drift.Value(agent.maxConcurrentTasks),
           lifecycleStatus: drift.Value(agent.lifecycleStatus.name),
           budgetPolicyId: drift.Value.absentIfNull(agent.budgetPolicyId),
-          runtimeProfileId: drift.Value.absentIfNull(agent.runtimeProfileId),
           createdAt: drift.Value(agent.createdAt),
         ),
       );

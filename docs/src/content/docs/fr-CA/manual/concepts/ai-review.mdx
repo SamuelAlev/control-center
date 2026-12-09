@@ -2,7 +2,7 @@
 title: Révision par IA
 description: Comment une demande de tirage en vient à être révisée — espaces de révision, nœuds de révision et consensus des pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous franchissez vous-même.
 slug: fr-CA/manuel/concepts/revision-par-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## La forme d'une révision
@@ -53,7 +53,7 @@ niveaux, définie dans **Paramètres → Espace de travail → Général**, sur 
 | ----------- | ---------------------------------------------- | ------------------------------------ |
 | `light`     | Implémentation seulement                       | Seulement ce qui compte vraiment     |
 | `balanced`  | Implémentation, qualité et architecture (par défaut) | La passe habituelle            |
-| `thorough`  | Les cinq, y compris sécurité et performance    | Rien n'est rétrogradé                |
+| `thorough`  | Les cinq, y compris sécurité et performance    | Seuls les constats dont le relecteur doute lui-même sont rétrogradés |
 
 Le niveau actionne deux réglages à la fois : quels relecteurs sont déployés, ce
 qu'imposent les verrous d'état `runWhen` du modèle de pipeline plutôt que le
@@ -88,13 +88,13 @@ Chaque nœud porte :
 | Ancrage           | Chemin de fichier, début et fin de ligne                                    |
 | Transport du correctif | Lignes de remplacement suggérées, un diff facultatif, une consigne de correction facultative |
 | Confiance         | Une note dans [0, 1]                                                        |
-| Raisonnement      | L'analyse, rédigée avant le constat                                         |
+| Justification     | L'analyse, rédigée avant le constat                                         |
 
 Deux détails sont délibérés. Une suggestion GitHub en un clic n'est proposée que
 lorsque le relecteur a fourni des lignes de remplacement exactes — les déduire
 d'un diff unifié échoue silencieusement, et valider en un clic une déduction
 erronée est pire que l'absence de bouton. Et le schéma `add_review_node` présente
-`reasoning` avant le constat, de sorte qu'un modèle qui remplit l'objet dans
+`rationale` avant le constat, de sorte qu'un modèle qui remplit l'objet dans
 l'ordre du schéma rédige d'abord l'analyse. Le champ est facultatif : l'omettre
 ne fait pas rejeter le nœud. Un nœud dont la charge utile est mal formée
 disparaît plutôt que de polluer la révision.
@@ -104,10 +104,14 @@ disparaît plutôt que de polluer la révision.
 Un nœud passe par `open` → `consensus-ready` → `resolved` ou `dismissed`.
 L'étape intermédiaire est le cœur du modèle : **un constat n'est promu que
 lorsqu'un pair relecteur le confirme, et un agent ne peut jamais confirmer son
-propre constat.** L'outil MCP `publish_review_to_github` et l'appel RPC par
-défaut ne publient toujours que les constats confirmés par un pair. Le bouton
-**Publier sur GitHub** de l'onglet Revue envoie plutôt chaque constat ouvert
-restant.
+propre constat.** Une fois les relecteurs terminés, l'agent principal, qui ne
+signale aucun constat de son propre chef, vérifie chaque constat ouvert par
+rapport au code : il confirme ceux qui sont fondés, écarte ceux qui ne le sont
+pas et marque comme résolus ceux qu'un commit ultérieur a déjà corrigés. L'outil
+MCP `publish_review_to_github` ne publie que les constats confirmés par un pair,
+sauf si l'appelant choisit une autre option. Le bouton **Publier sur GitHub** de
+l'onglet Revue, ainsi que la publication automatique, envoient plutôt chaque
+constat ouvert restant.
 
 La règle est appliquée à trois endroits indépendants — l'outil de confirmation,
 le finaliseur et le composant de publication —, de sorte qu'elle survit à un
@@ -122,9 +126,13 @@ que l'autre le qualifie de `suggestion` —, la divergence est mise en évidence
 au-dessus de la liste des constats. C'est là que les avis des relecteurs
 divergent et que le jugement d'une personne vaut le plus cher.
 
-Écarter un constat écrit aussi un fait de suppression non contraignant dans le
-domaine de mémoire, à faible confiance — un rejet est une préférence, pas une
-règle.
+Lorsqu'une personne écarte un constat, un fait de suppression non contraignant est
+aussi écrit dans le domaine de mémoire, à faible confiance : un rejet est une
+préférence, pas une règle. Un rejet par un agent ne corrige que la révision en
+cours, de sorte que les relecteurs n'apprennent jamais de leur propre bruit. Un
+👎 sur un commentaire publié ne compte comme rejet que s'il provient d'un membre
+de l’espace de travail pouvant écrire, et une suppression ne fait jamais taire un
+constat critique ou majeur.
 
 ## Cohortes : ce autour de quoi la révision est regroupée
 
@@ -158,7 +166,10 @@ seuls `pass` ou `warn` franchissent un verrou. La distinction entre `fail`,
 `partial` et `unavailable` est déterminante : un axe verrouillé qui n'a pas pu se
 terminer ou qui n'a pas pu s'exécuter du tout retient le verdict global au lieu
 de le laisser passer. **L'absence de preuve ne se transforme jamais en verrou au
-vert.**
+vert.** Il en va de même pour une passe spécialisée qui a démarré sans se
+terminer : pour cette révision, son axe est consigné comme `partial` et verrouillé,
+de sorte qu'une passe sécurité ayant planté retient le verdict au lieu de passer
+pour une révision sans problème.
 
 Certains axes sont consultatifs à dessein. L'axe des lacunes de tests dérivé des
 cohortes ne peut pas voir la couverture de l'injection de dépendances ni celle
@@ -189,7 +200,8 @@ atteignant trois fois le finaliseur signifie que le système fonctionne ; le
 publier trois fois, c'est le système qui laisse fuiter sa propre architecture
 dans la boîte de réception du lecteur. Lors d'une nouvelle révision, les constats
 reçoivent une empreinte et sont comparés à la ronde précédente, de sorte que
-c'est l'écart qui ressort.
+c'est l'écart qui ressort. Les relecteurs reçoivent les constats encore ouverts,
+de sorte qu'ils ne signalent que ce que les nouveaux commits introduisent.
 
 Enfin, les axes s'intègrent, et ils ne peuvent que rendre le verdict **plus**
 sévère : un axe verrouillé en échec force Block — les constats ne peuvent pas le
@@ -206,17 +218,30 @@ Quand vous appuyez sur **Publier sur GitHub** :
 - Une seule revue GitHub est soumise. Les constats déjà résolus ou écartés sont
   ignorés. Le bouton publie chaque constat ouvert restant
   (`selection: all_open`). L'outil MCP `publish_review_to_github` conserve par
-  défaut les seuls constats confirmés par un pair (`consensus`).
-- Les constats ancrés à un fichier et à une ligne deviennent des commentaires en
-  ligne ; tout le reste est replié dans le corps du résumé, chacun portant un
-  pied de page « — Control Center AI review » afin que la source soit sans
-  ambiguïté.
+  défaut les seuls constats confirmés par un pair (`consensus`). Un constat déjà
+  publié n'est pas publié de nouveau, même après que quelqu'un a résolu son fil.
+- Chaque constat qui a une ligne dans le diff de la PR devient un commentaire en
+  ligne sur cette ligne, les remarques mineures incluses. Le corps de la
+  révision ne contient que ce que ces commentaires ne peuvent pas porter : le
+  verdict, les décomptes par gravité et, en entier, les constats qui n'ont pas de
+  ligne dans le diff. Un constat qui reprend un constat que vous aviez rejeté
+  auparavant reste replié dans le corps au lieu d'être de nouveau épinglé au code.
 - Les ancres sont revérifiées contre le diff _actuel_ de la PR au moment de la
   publication. Un commentaire sur du code déjà réécrit est ce qui détruit le plus
-  la confiance qu'un relecteur puisse laisser ; si GitHub rejette malgré tout une
-  ancre en ligne, la révision entière est renvoyée avec chaque constat replié
-  dans le corps, de sorte que rien n'est abandonné en silence.
-- Un verdict **Block** est soumis comme `REQUEST_CHANGES` ; **Hold** et **Ship** comme `COMMENT`. Une révision publiée n’approuve jamais : l’approbation vous revient, en votre nom, sur la page de la PR.
+  la confiance qu'un relecteur puisse laisser. Un constat dont les lignes dépassent
+  le bloc modifié est ancré à la partie qui se trouve à l'intérieur. Si GitHub
+  rejette malgré tout une ancre, chaque commentaire sur plusieurs lignes est
+  réessayé sur sa dernière ligne, et seulement si cela échoue aussi, la révision
+  entière est renvoyée avec chaque constat replié dans le corps, de sorte que rien
+  n'est abandonné en silence. Un constat dans un fichier modifié après le commit
+  sur lequel la révision a porté est listé dans le corps sans ligne : son numéro
+  de ligne appartient à un code plus ancien.
+- Chaque verdict est soumis comme `COMMENT`. Une révision publiée n’approuve jamais
+  et ne demande jamais de modifications : une révision qui demande des
+  modifications bloque la fusion jusqu'à ce qu'un membre de l’espace de travail
+  pouvant écrire l'écarte, ce que le bot ne peut pas faire, de sorte qu'une
+  révision propre ultérieure ne pourrait pas lever son propre blocage.
+  L’approbation vous revient, en votre nom, sur la page de la PR.
 - La révision est celle de l’IA, donc c’est le bot qui la publie, que vous ayez appuyé sur **Publier sur GitHub** ou qu’un agent l’ait publiée : le verrou de mise en production vous appartient, l’opinion non. Le bot agit dans la limite de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt, et il la nomme avec le préfixe `**Control Center** (for @login):` ; une publication que personne n’a déclenchée est bornée par la personne responsable. Les @-mentions des constats sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, c’est Connect lui-même qui soumet la révision en tant que bot : la personne responsable doit avoir un accès push au dépôt et est toujours nommée dans le préfixe. Un agent qui appelle l'outil MCP ne peut publier que la révision de son propre espace.
 
 La publication déclare la classe d'action `prPublish`, de sorte que le point de

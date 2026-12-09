@@ -148,17 +148,14 @@ class _SentAttachmentState extends State<_SentAttachment> {
     final l10n = AppLocalizations.of(context);
     if (!attachment.isImage) {
       final available = widget.downloadUrl != null;
-      return GestureDetector(
-        onTap: available ? () => openExternal(widget.downloadUrl) : null,
-        child: Semantics(
-          button: available,
-          label: available
-              ? l10n.progressOpenAttachment(attachment.name)
-              : attachment.name,
-          child: _chip(
-            unavailable: !available,
-            status: available ? null : l10n.sentAttachmentUnavailable,
-          ),
+      return CcTappable(
+        onPressed: available ? () => openExternal(widget.downloadUrl) : null,
+        semanticLabel: available
+            ? l10n.progressOpenAttachment(attachment.name)
+            : attachment.name,
+        builder: (context, _) => _chip(
+          unavailable: !available,
+          status: available ? null : l10n.sentAttachmentUnavailable,
         ),
       );
     }
@@ -170,17 +167,14 @@ class _SentAttachmentState extends State<_SentAttachment> {
       future: image,
       builder: (context, snapshot) {
         if (snapshot.hasError || _decodeFailed) {
-          return GestureDetector(
-            onTap: _retry,
-            child: Semantics(
-              button: true,
-              label:
-                  '${attachment.name}, ${l10n.sentAttachmentLoadFailed}, ${l10n.retry}',
-              child: _chip(
-                unavailable: true,
-                status: l10n.sentAttachmentLoadFailed,
-                retry: l10n.retry,
-              ),
+          return CcTappable(
+            onPressed: _retry,
+            semanticLabel:
+                '${attachment.name}, ${l10n.sentAttachmentLoadFailed}, ${l10n.retry}',
+            builder: (context, _) => _chip(
+              unavailable: true,
+              status: l10n.sentAttachmentLoadFailed,
+              retry: l10n.retry,
             ),
           );
         }
@@ -192,10 +186,15 @@ class _SentAttachmentState extends State<_SentAttachment> {
             child: Center(child: CcSpinner(size: 14)),
           );
         }
+        // `width`/`height` bind the PAINT size; `cacheWidth` bounds the
+        // raster kept in memory. Without it a phone photo is held at full
+        // resolution for a 220-pixel thumbnail.
+        final dpr = MediaQuery.devicePixelRatioOf(context);
         Widget imageView({required bool thumbnail}) => Image.memory(
           bytes,
           width: thumbnail ? 220 : null,
           height: thumbnail ? 140 : null,
+          cacheWidth: thumbnail ? (220 * dpr).round() : 2048,
           fit: BoxFit.contain,
           errorBuilder: (context, _, _) {
             if (!_decodeFailed) {
@@ -226,63 +225,6 @@ class _SentAttachmentState extends State<_SentAttachment> {
           child: imageView(thumbnail: true),
         );
       },
-    );
-  }
-}
-
-/// A picked-but-not-yet-sent attachment, removable before it goes.
-class PendingChip extends StatelessWidget {
-  const PendingChip({
-    super.key,
-    required this.attachment,
-    required this.onRemove,
-  });
-
-  final PickedAttachment attachment;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: t.bgSecondary,
-        borderRadius: const BorderRadius.all(Radius.circular(6)),
-        border: Border.all(color: t.borderSoft),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(10, 0, 0, 0),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              attachment.isImage ? AppIcons.image : AppIcons.file,
-              size: 14,
-              color: t.fgTertiary,
-            ),
-            const SizedBox(width: 6),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 140),
-              child: Text(
-                attachment.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: t.textPrimary),
-              ),
-            ),
-            const SizedBox(width: 4),
-            PhoneIconButton(
-              icon: AppIcons.x,
-              iconSize: 14,
-              semanticLabel: AppLocalizations.of(
-                context,
-              ).removeAttachment(attachment.name),
-              color: t.fgTertiary,
-              onPressed: onRemove,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

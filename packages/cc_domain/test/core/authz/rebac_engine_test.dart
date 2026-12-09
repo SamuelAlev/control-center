@@ -8,6 +8,7 @@ import 'package:cc_domain/core/domain/events/document_events.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_domain/features/documents/domain/entities/document.dart';
+import 'package:cc_domain/features/documents/domain/entities/document_access.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_revision.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_user_prefs.dart';
 import 'package:cc_domain/features/documents/domain/repositories/document_repository.dart';
@@ -329,7 +330,7 @@ class _InMemoryDocumentRepository implements DocumentRepository {
   }
 
   @override
-  Future<List<Document>> listByWorkspace(
+  Future<List<DocumentHead>> listByWorkspace(
     String workspaceId, {
     bool includeDeleted = false,
     bool onlyDeleted = false,
@@ -343,7 +344,7 @@ class _InMemoryDocumentRepository implements DocumentRepository {
       }
       return includeDeleted || !d.isDeleted;
     }).toList()..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    return list;
+    return [for (final d in list) DocumentHead.of(d)];
   }
 
   @override
@@ -760,6 +761,38 @@ void main() {
         await rebac.check('ws1', RebacSubject.user('u-admin'), RebacObject.space('s-priv'), 'delete'),
         isTrue,
       );
+    });
+
+    test('a folder role carries down to its spaces and their conversations', () async {
+      final folder = RebacObject.spaceFolder('f1');
+      final space = RebacObject.space('s-filed');
+      final conversation = RebacObject.conversation('c-filed');
+      await write(space, 'owner', RebacSubject.user('u1'));
+      await write(conversation, 'space', RebacSubject.space('s-filed'));
+      await write(folder, 'owner', RebacSubject.user('u1'));
+      await write(folder, 'viewer', RebacSubject.user('u2'));
+      Future<bool> can(String user, RebacObject object, String permission) =>
+          rebac.check('ws1', RebacSubject.user(user), object, permission);
+
+      // Not filed yet: the folder's people see the folder, not the space.
+      expect(await can('u2', folder, 'view'), isTrue);
+      expect(await can('u2', space, 'view'), isFalse);
+
+      await write(space, 'folder', RebacSubject.spaceFolder('f1'));
+      expect(await can('u2', space, 'view'), isTrue);
+      expect(await can('u2', conversation, 'view'), isTrue);
+      expect(await can('u2', space, 'post'), isFalse);
+      // The folder never hands out its own sharing to a viewer.
+      expect(await can('u2', folder, 'edit'), isFalse);
+
+      // As an editor of the folder the same person also posts.
+      await write(folder, 'editor', RebacSubject.user('u2'));
+      expect(await can('u2', conversation, 'post'), isTrue);
+      expect(await can('u2', folder, 'edit'), isTrue);
+      expect(await can('u2', folder, 'share'), isFalse);
+      // The folder never hands out the space itself.
+      expect(await can('u2', space, 'share'), isFalse);
+      expect(await can('u2', space, 'delete'), isFalse);
     });
 
     test('repo grants + workspace#admin implicit write', () async {

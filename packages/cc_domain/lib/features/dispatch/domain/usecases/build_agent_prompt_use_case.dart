@@ -178,38 +178,6 @@ class BuildAgentPromptUseCase {
     return builder.sections();
   }
 
-  /// Builds the per-turn prompt (mentions, memory context, conversation context).
-  /// This content changes every turn. [transport], [mode] and [hasRepl]
-  /// decide how its texts name a tool ([laneToolForms]).
-  String buildPerTurnPrompt({
-    required String prompt,
-    required Agent agent,
-    required AdapterTransport? transport,
-    required Mode mode,
-    required bool hasRepl,
-    String? memoryContext,
-    String? conversationContext,
-    List<PromptConversationEntry>? conversationEntries,
-    MentionContext? mentionContext,
-    WakeContext? wakeContext,
-  }) {
-    final builder = _turnTail(
-      PromptBuilder(),
-      agent: agent,
-      memoryContext: memoryContext,
-      conversationContext: conversationContext,
-      conversationEntries: conversationEntries,
-      mentionContext: mentionContext,
-      wakeContext: wakeContext,
-      forms: laneToolForms(
-        transport: transport,
-        mode: mode,
-        hasRepl: hasRepl,
-      ),
-    );
-    return builder.build(prompt);
-  }
-
   /// The standing half of the assembly: everything stable across the turns of
   /// a conversation. Shared by every public builder method.
   static PromptBuilder _standingBrief({

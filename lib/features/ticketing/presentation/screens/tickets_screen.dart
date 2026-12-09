@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/value_objects/principal.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
@@ -690,14 +692,19 @@ class _BulkActionBar extends ConsumerWidget {
                       leading: TicketStatusDot(status: s),
                       title: ticketStatusLabel(l10n, s),
                       onTap: () {
-                        for (final id in ids) {
-                          workflow.transitionStatus(
-                            id,
-                            s,
-                            workspaceId: workspaceId,
-                            force: true,
-                          );
-                        }
+                        unawaited(
+                          runTicketWrite(
+                            () => Future.wait([
+                              for (final id in ids)
+                                workflow.transitionStatus(
+                                  id,
+                                  s,
+                                  workspaceId: workspaceId,
+                                  force: true,
+                                ),
+                            ]),
+                          ),
+                        );
                         toggle();
                       },
                     ),
@@ -761,9 +768,14 @@ class _BulkActionBar extends ConsumerWidget {
                     leading: const TicketAssigneeAvatar(name: null, size: 18),
                     title: l10n.unassigned,
                     onTap: () {
-                      for (final id in ids) {
-                        workflow.assign(id, workspaceId: workspaceId);
-                      }
+                      unawaited(
+                        runTicketWrite(
+                          () => Future.wait([
+                            for (final id in ids)
+                              workflow.assign(id, workspaceId: workspaceId),
+                          ]),
+                        ),
+                      );
                       toggle();
                     },
                   ),
@@ -778,14 +790,19 @@ class _BulkActionBar extends ConsumerWidget {
                       if (me == null) {
                         return;
                       }
-                      for (final id in ids) {
-                        workflow.assign(
-                          id,
-                          workspaceId: workspaceId,
-                          assigneeId: me,
-                          assigneeType: PrincipalType.user,
-                        );
-                      }
+                      unawaited(
+                        runTicketWrite(
+                          () => Future.wait([
+                            for (final id in ids)
+                              workflow.assign(
+                                id,
+                                workspaceId: workspaceId,
+                                assigneeId: me,
+                                assigneeType: PrincipalType.user,
+                              ),
+                          ]),
+                        ),
+                      );
                       toggle();
                     },
                   ),
@@ -794,13 +811,18 @@ class _BulkActionBar extends ConsumerWidget {
                       leading: TicketAssigneeAvatar(name: a.name, size: 18),
                       title: a.name,
                       onTap: () {
-                        for (final id in ids) {
-                          workflow.assign(
-                            id,
-                            workspaceId: workspaceId,
-                            assigneeId: a.id,
-                          );
-                        }
+                        unawaited(
+                          runTicketWrite(
+                            () => Future.wait([
+                              for (final id in ids)
+                                workflow.assign(
+                                  id,
+                                  workspaceId: workspaceId,
+                                  assigneeId: a.id,
+                                ),
+                            ]),
+                          ),
+                        );
                         toggle();
                       },
                     ),
@@ -939,10 +961,22 @@ class _BulkActionBar extends ConsumerWidget {
       return;
     }
     final workflow = ref.read(ticketWorkflowServiceProvider);
-    for (final id in ids) {
-      await workflow.deleteTicket(id, workspaceId: workspaceId);
-    }
-    ref.read(ticketSelectionProvider.notifier).clear();
+    final selection = ref.read(ticketSelectionProvider.notifier);
+    // Every ticket is tried; a refusal surfaces once for the whole action.
+    await runTicketWrite(() async {
+      (Object, StackTrace)? failure;
+      for (final id in ids) {
+        try {
+          await workflow.deleteTicket(id, workspaceId: workspaceId);
+        } on Object catch (e, st) {
+          failure ??= (e, st);
+        }
+      }
+      if (failure case (final error, final stackTrace)) {
+        Error.throwWithStackTrace(error, stackTrace);
+      }
+    });
+    selection.clear();
   }
 }
 

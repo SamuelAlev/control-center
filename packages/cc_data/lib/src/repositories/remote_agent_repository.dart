@@ -118,7 +118,7 @@ class RemoteAgentRepository {
 
   List<AgentDto> _agents(Map<String, dynamic> data) =>
       ((data['agents'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((a) => AgentDto.fromJson(a.cast<String, dynamic>()))
           .toList();
 }

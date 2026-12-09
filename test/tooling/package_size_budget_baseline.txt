@@ -229,30 +229,58 @@
 # github_clients.dart and cc_menu.dart, which it pushed past the budget.
 # Lowered github_graphql_client.dart, github_pr_client.dart and
 # local_rpc_server.dart, which it shrank.
-packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2863
+# 2026-12-08: workspace sidebar folders. cc_server_runtime.dart (+33: the
+# folder service and its two agent tools are wired there; the rest is in
+# catalog/space_folder_wiring.dart). demo_seeder.dart set to its count (it was
+# 2904 at HEAD; folder seeding moved to demo/demo_space_folder_seed.dart).
+# Dropped dao_messaging_repository.dart: the activity fold moved to
+# space_activity_fold.dart and the file is under the budget again.
+# Raised 2026-12-08 (AI review audit): builtin_template_seeds.dart (to 2929:
+# the pr_review seed gains the collect-findings step and the verifier's brief,
+# which names the three outcomes and what makes a finding not hold) and
+# cc_server_runtime.dart (+27: wires the open-findings ledger, the incomplete
+# specialist passes and the member check behind a GitHub reaction).
+# Raised 2026-12-08 (code-quality pass), each by its measured growth:
+# chat_bridge_service.dart +51 (a deleted space's relays and open cards are
+# released), dispatch_session.dart +58 (teardown waits out the in-flight
+# lastOutputAt write; one image-input rule for the prompt images and every
+# provider of the fallback chain, with an override-only model read as
+# unknown), github_pr_client.dart +5 (the changed-files cap is a named
+# constant the REVIEW.md rule reads), dispatch_session_harness.dart +45
+# (bounded-concurrency blob loads; prompt images skipped for a model without
+# image input),
+# dispatch_session_claude_cli.dart +6 (a truncated tool input carries no
+# structured inputs), catalog_wire.dart +36 (typed arg readers that refuse a
+# malformed arg as final; the calendar.ensureRangeLoaded port), local_rpc_server.dart +48 (stop closes the listener
+# and the live sessions; an unknown workspace's sync config is answered before
+# anything opens; teardown is attached before the awaits). Re-added
+# dao_messaging_repository.dart at 1502 (+2: its whitespace RegExp hoisted to a
+# static final). cc_menu.dart +6: its dismiss barrier gives a screen reader the
+# same close as a tap.
+packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2929
 packages/cc_domain/lib/src/dtos/dtos.dart  3340
-packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1550
-packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2222
-packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1632
-packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1558
+packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
+packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2280
+packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1638
+packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1728
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1742
 packages/cc_infra/lib/src/network/github_graphql_client.dart  2510
-packages/cc_infra/lib/src/network/github_pr_client.dart  2288
+packages/cc_infra/lib/src/network/github_pr_client.dart  2293
 packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1885
 packages/cc_infra/lib/src/rigs/cdp_client.dart  2495
 packages/cc_infra/lib/src/rigs/qemu_enclosure_backend.dart  1795
 packages/cc_infra/lib/src/rigs/rig_service.dart  2298
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
-packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1508
+packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2835
-packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2891
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8597
-packages/cc_server_core/lib/src/demo/demo_seeder.dart  2870
+packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2927
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8657
+packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1569
-packages/cc_server_core/lib/src/local_rpc_server.dart  2506
+packages/cc_server_core/lib/src/local_rpc_server.dart  2554
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
 packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14832
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2411
-packages/cc_ui/lib/src/components/cc_menu.dart  1532
+packages/cc_ui/lib/src/components/cc_menu.dart  1538

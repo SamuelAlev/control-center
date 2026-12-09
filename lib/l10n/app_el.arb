@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Συνδέστε λογαριασμό Google για συγχρονισμό εκδηλώσεων σε αυτόν τον χώρο. Αυτά τα ημερολόγια είναι δικά σας εδώ.",
   "calendarSyncNow": "Συγχρονισμός τώρα",
   "calendarNoWorkspace": "Επιλέξτε χώρο εργασίας για να δείτε το ημερολόγιό του",
-  "calendarConnectError": "Δεν ήταν δυνατή η σύνδεση του Google Calendar",
   "notificationMeetingStartsSoon": "Η σύσκεψη ξεκινά σύντομα",
   "notifyMeetingStartsSoon": "Όταν μια σύσκεψη ημερολογίου πρόκειται να ξεκινήσει",
   "notificationCalendarAuthExpiredTitle": "Το ημερολόγιο αποσυνδέθηκε",
@@ -747,7 +746,6 @@
   },
   "summary": "Σύνοψη",
   "kbMove": "μετακίνηση",
-  "kbTabs": "καρτέλες",
   "kbSearch": "αναζήτηση",
   "kbViewed": "προβλήθηκαν",
   "kbCollapse": "σύμπτυξη",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "Προηγούμενη σελίδα",
   "activityNextPage": "Επόμενη σελίδα",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Καθαρισμός φίλτρου",
   "activityFilterIp": "IP ⁨{ip}⁩",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "Προσθήκη χώρου εργασίας…",
   "added": "Προστέθηκε",
   "addingEllipsis": "Προσθήκη…",
-  "advancedLabel": "Για προχωρημένους",
   "agent": "Πράκτορας",
   "conversationCount": "{count, plural, one{{count} συνομιλία} other{{count} συνομιλίες}}",
   "agentCount": "{count, plural, one{{count} πράκτορας} other{{count} πράκτορες}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "Είσοδος ήχου",
   "audioOutput": "Έξοδος ήχου",
   "authenticationToken": "Token ελέγχου ταυτότητας",
-  "authoredByLabel": "Από: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Αυτόματο (συνιστάται)",
   "available": "Διαθέσιμο",
-  "awaitingYourReview": "Αναμονή της ανασκόπησής σας",
   "back": "Πίσω",
   "backLabel": "Πίσω",
   "backend": "Backend",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "Δημιουργήστε ή επιλέξτε χώρο εργασίας πριν προσθέσετε αποθετήρια.",
   "createPullRequest": "Δημιουργία pull request",
   "createdByMe": "Δημιουργήθηκαν από εμένα",
-  "createdLabel": "Δημιουργήθηκε: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Τρέχοντες συμμετέχοντες",
   "customSystemPrompt": "Προσαρμοσμένη προτροπή συστήματος για αυτόν τον πράκτορα...",
   "daysAgo": "{count, plural, one{πριν από 1 ημέρα} other{πριν από {count} ημέρες}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "Αποτυχία",
-  "failedToDispatch": "Αποτυχία αποστολής: ⁨{error}⁩",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "Αποτυχία φόρτωσης",
   "failedToLoadAgents": "Αποτυχία φόρτωσης πρακτόρων: ⁨{error}⁩",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "Ουδέτερο",
   "newCommitsPushed": "Έγιναν push νέα commits — κάντε κλικ για επαναφόρτωση του diff",
-  "newFact": "Νέο γεγονός",
-  "newPolicy": "Νέα πολιτική",
   "newsfeed": "Ροή ειδήσεων",
   "newsfeedLabel": "Ροή ειδήσεων",
   "newsfeedSettingsDescription": "Διαχειριστείτε τις ροές στις οποίες είστε εγγεγραμμένοι και τις προτιμήσεις ανάγνωσης.",
@@ -2695,15 +2661,6 @@
   "requestChanges": "Αίτημα αλλαγών",
   "requested": "Ζητήθηκε",
   "requestedChanges": "Ζητήθηκαν αλλαγές",
-  "requiredRoleLabel": "Απαιτούμενος ρόλος: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Απαιτούμενος ρόλος (προαιρετικά)",
   "requirements": "Απαιτήσεις",
   "reset": "Επαναφορά",
@@ -2782,15 +2739,6 @@
   "send": "Αποστολή",
   "sendFirstMessage": "Αποστολή του πρώτου μηνύματος",
   "sendMessage": "Αποστολή μηνύματος",
-  "sentFindingsToAgent": "Στάλθηκαν {count} εύρημα(-τα) στον πράκτορα.",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "Ορίστε τον ιδιοκτήτη GitHub και το όνομα αποθετηρίου για το {name}. Χρησιμοποιείται για την επίλυση αναφορών PR και issue όπως #123 στο περιεχόμενο markdown.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "Γλώσσα",
   "settingsLanguageDescription": "Επιλέξτε τη γλώσσα της εφαρμογής.",
   "showNativeNotifications": "Εμφάνιση ειδοποιήσεων συστήματος για γεγονότα.",
-  "showSuperseded": "Εμφάνιση αντικατασταθέντων",
   "signedIn": "Συνδεθήκατε.",
   "signedInAs": "Συνδεθήκατε ως ⁨{username}⁩.",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "Γεγονότα προέλευσης:",
   "splitDiff": "Διαχωρισμένο (δίπλα-δίπλα) diff",
   "startLabel": "Έναρξη",
   "startOnAppLaunch": "Έναρξη με την εκκίνηση της εφαρμογής",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "Εισιτήριο",
   "titleLabel": "Τίτλος",
   "todayLabel": "Σήμερα",
-  "toggleTheme": "Εναλλαγή θέματος",
   "topic": "Θέμα",
   "topicHint": "π.χ. Tech Stack, Design System",
   "totalRuns": "Συνολικές εκτελέσεις",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "Ξεκίνησε",
   "pipelineStepFinished": "Ολοκληρώθηκε",
   "pipelineStepDurationLabel": "Διάρκεια",
-  "pipelineStepViewConversation": "Προβολή συνομιλίας",
   "pipelineStepError": "Σφάλμα",
   "pipelineStepInput": "Είσοδος",
   "pipelineStepOutput": "Έξοδος",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "Σύρετε έναν κόμβο από τη βιβλιοθήκη για να ξεκινήσετε.",
   "pipelineWhenThisHappens": "Όταν συμβεί αυτό",
   "pipelineDoThis": "Κάντε αυτό",
-  "pipelineAddStep": "Προσθήκη βήματος",
   "pipelineTidyUp": "Τακτοποίηση διάταξης",
   "pipelineEditorHint": "Σύρετε τα βήματα για διάταξη · σύρετε μια λαβή για σύνδεση",
   "pipelineRemoveConnection": "Αφαίρεση σύνδεσης",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "ανεν.",
   "pipelineInputTypeRepo": "Αποθετήριο",
   "pipelineRunNoRepos": "Δεν υπάρχουν ακόμη αποθετήρια σε αυτόν τον χώρο εργασίας.",
-  "ticketingApiKey": "Κλειδί API εισιτηρίων",
   "ticketingProvider": "Πάροχος εισιτηρίων",
   "connectGitHubAndTicketing": "Συνδέστε έναν κεντρικό κώδικα ώστε το Control Center να διαβάζει τα pull requests, τα issues και τις ανασκοπήσεις σας. Προαιρετικά συνδέστε πάροχο εισιτηρίων. Τα διαπιστευτήρια τα κρατά ο διακομιστής σας, ποτέ αυτό το μηχάνημα.",
   "triggerEventTicketAssigned": "Ανατέθηκε εισιτήριο",
@@ -3830,7 +3772,6 @@
   "assignTo": "Ανάθεση σε…",
   "sectionMembers": "Μέλη",
   "sectionAgents": "Πράκτορες",
-  "sidebarGroupWorkspace": "Χώρος εργασίας",
   "notificationsTitle": "Ειδοποιήσεις",
   "notificationsTooltip": "Ειδοποιήσεις",
   "notificationsEmpty": "Είστε ενήμεροι",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "Απέτυχε",
   "goalRunStatusCancelled": "Ακυρώθηκε",
   "goalRunStatusBudgetExhausted": "Ο προϋπολογισμός εξαντλήθηκε",
-  "goalRunProgress": "Εκτέλεση {run} από {max} · {cost} από {cap}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "Εκτέλεση {run} · {cost} από {cap}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "Προθεσμία {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "Παύση στόχου",
   "goalRunResume": "Συνέχεια στόχου",
   "goalRunResumeRaise": "Συνέχεια · αύξηση ορίου σε {cap}",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "Εναλλαγή πλαϊνής γραμμής",
   "ideNewTab": "Άνοιγμα επεξεργαστή",
   "ideNewTabMenu": "Νέα καρτέλα",
-  "ideReviewCode": "Ανασκόπηση κώδικα",
   "ideReviewCodeInRepo": "Ανασκόπηση κώδικα ({repo})",
   "ideRevertConfirmTitle": "Επαναφορά αλλαγών",
   "ideRevertUntracked": "Τα μη παρακολουθούμενα αρχεία δεν μπορούν να επαναφερθούν",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "Διαγραφή φακέλου και χώρων",
   "keepSpacesInFolder": "Διαφορετικά, οι χώροι θα παραμείνουν εκτός φακέλου.",
   "noSpaceFoldersYet": "Δεν υπάρχουν φάκελοι ακόμα",
+  "spaceFolderPin": "Καρφίτσωμα φακέλου",
+  "spaceFolderUnpin": "Ξεκαρφίτσωμα φακέλου",
+  "spaceFolderCustomize": "Προσαρμογή…",
+  "spaceFolderCustomizeTitle": "Προσαρμογή φακέλου",
+  "spaceFolderIconKindIcon": "Εικονίδιο",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Μονόγραμμα",
+  "spaceFolderEmojiHint": "Πληκτρολογήστε ή επικολλήστε ένα emoji",
+  "spaceFolderMonogramHint": "Ένα έως τρία γράμματα",
+  "spaceFolderRemoveIcon": "Αφαίρεση εικονιδίου",
+  "spaceFolderNoIconsMatch": "Δεν βρέθηκαν εικονίδια",
+  "spaceFolderColor": "Χρώμα",
+  "spaceFolderColorNeutral": "Προεπιλογή",
+  "spaceFolderColorRed": "Κόκκινο",
+  "spaceFolderColorOrange": "Πορτοκαλί",
+  "spaceFolderColorAmber": "Κεχριμπαρί",
+  "spaceFolderColorGreen": "Πράσινο",
+  "spaceFolderColorTeal": "Γαλαζοπράσινο",
+  "spaceFolderColorBlue": "Μπλε",
+  "spaceFolderColorPurple": "Μωβ",
+  "spaceFolderColorPink": "Ροζ",
+  "spaceFolderPinnedTooltip": "Καρφιτσωμένο",
+  "spaceFolderSharedTooltip": "Κοινόχρηστο",
+  "spaceFolderShareTitle": "Κοινοποίηση «{name}»",
+  "spaceFolderShareSubtitle": "Ιδιωτικός έως ότου τον κοινοποιήσετε. Όσοι τον κοινοποιείτε μπορούν να ανοίξουν τους χώρους που περιέχει, στον βαθμό που το επιτρέπει η πρόσβασή τους στα αποθετήρια.",
+  "spaceFolderShareWorkspaceDesc": "Όλοι στον χώρο εργασίας βλέπουν αυτόν τον φάκελο",
+  "spaceFolderShareAddPerson": "Προσθήκη ατόμου",
+  "spaceFolderShareRole": "Ρόλος",
+  "sidebarMoveUp": "Μετακίνηση πάνω",
+  "sidebarMoveDown": "Μετακίνηση κάτω",
+  "spaceSortTooltip": "Ταξινόμηση χώρων",
+  "spaceSortSection": "Ταξινόμηση κατά",
+  "spaceSortLastUserMessage": "Τελευταίο μήνυμα χρήστη",
+  "spaceSortCreatedAt": "Ημερομηνία δημιουργίας",
+  "spaceSortManual": "Χειροκίνητα",
+  "spaceFolderDenied": "Δεν μπορείτε να αλλάξετε αυτόν τον φάκελο.",
+  "spaceFolderLocked": "Μόνο όποιος μπορεί να επεξεργαστεί αυτόν τον φάκελο ή να κοινοποιήσει τον χώρο μπορεί να τον μετακινήσει εκτός αυτού.",
+  "spaceFolderNeedsShare": "Η μετακίνηση αυτού του χώρου θα άλλαζε ποιος μπορεί να τον διαβάσει. Μόνο όποιος μπορεί να κοινοποιήσει τον χώρο μπορεί να το κάνει αυτό.",
+  "spaceFolderActionFailed": "Δεν ήταν δυνατή η ενημέρωση του φακέλου.",
   "ideSourceControl": "Έλεγχος εκδόσεων",
   "stagedChanges": "Προετοιμασμένες αλλαγές",
   "changes": "Αλλαγές",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "Δεν συνδέθηκε ποτέ",
   "deviceAwaitingApproval": "Αναμονή έγκρισης",
   "profileSectionLabel": "Προφίλ",
-  "profileSectionDescription": "Πώς εμφανίζεστε στην ομάδα και στη συγγραφή git commit σε αυτόν τον χώρο. Τα κενά κληρονομούν όνομα και email του λογαριασμού.",
   "displayNameLabel": "Εμφανιζόμενο όνομα",
   "emailLabel": "Email",
   "gitAuthorNameLabel": "Όνομα συγγραφέα Git",
@@ -6087,14 +6023,6 @@
   "commitFailed": "Το commit απέτυχε",
   "moreCommitActions": "Περισσότερες ενέργειες commit",
   "sourceControl": "Έλεγχος εκδόσεων",
-  "fixFindingTitle": "Διόρθωση: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "Άνοιγμα στον επεξεργαστή",
   "regexTesterTitle": "Δοκιμή κανονικής έκφρασης",
   "regexTesterHint": "Πληκτρολογήστε ένα δείγμα",
@@ -6111,7 +6039,6 @@
   "pushFailed": "Το push απέτυχε",
   "reviewFindings": "Ευρήματα",
   "treeLabel": "Δέντρο",
-  "toggleFileTree": "Εμφάνιση ή απόκρυψη του δέντρου αρχείων",
   "diffViewSettings": "Ρυθμίσεις προβολής diff",
   "splitViewLabel": "Διαχωρισμένη",
   "unifiedViewLabel": "Ενοποιημένη",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "Basic information → app-level tokens, με το εύρος connections:write.",
   "chatStepInstallHint": "Install app → αντιγράψτε το bot user OAuth token.",
-  "aboutTitle": "Πληροφορίες",
   "aboutAppVersion": "Έκδοση εφαρμογής",
   "aboutServerVersion": "Συνδεδεμένος διακομιστής",
   "aboutRpcCatalog": "Κατάλογος RPC",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον διακομιστή για ενιαία σύνδεση",
   "ssoOpensBrowser": "Ανοίγει το πρόγραμμα περιήγησής σας για ολοκλήρωση της σύνδεσης",
   "ssoWaitingForBrowser": "Αναμονή ολοκλήρωσης της σύνδεσης στο πρόγραμμα περιήγησης…",
   "ssoBrowserOpenFailed": "Δεν ήταν δυνατό το άνοιγμα του προγράμματος περιήγησης για ενιαία σύνδεση",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "Διόρθωση {count} ευρημάτων",
+  "reviewArtifactFixAll": "Αποστολή {count} ευρημάτων σε πράκτορα",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "Διόρθωση {count} επιλεγμένων",
+  "reviewArtifactFixSelected": "Αποστολή {count} επιλεγμένων σε πράκτορα",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "Επιλογή πρακτόρων",
-  "agentCountPlural": "{count, plural, one{1 πράκτορας} other{{count} πράκτορες}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "Νέα συνομιλία",
   "untitledConversation": "Συνομιλία χωρίς τίτλο",
   "conversationTitleOptionalHint": "Προαιρετικό — αφήστε κενό και το μοντέλο τίτλων το ονομάζει αυτόματα",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "Σύνδεση με {provider}",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "Όνομα ομάδας από τον πάροχό σας",
   "ssoRoleMapAdd": "Προσθήκη αντιστοίχισης",
   "ssoRoleMapEmpty": "Χωρίς αντιστοιχίσεις — όλοι παίρνουν τον προεπιλεγμένο ρόλο.",
-  "ssoAdvancedSummary": "Απόκλιση ρολογιού, σύνδεση IdP-initiated, πολιτική υπογραφής",
   "ssoClockSkewShortLabel": "Απόκλιση ρολογιού",
   "ssoClockSkewDescription": "Δευτερόλεπτα ανοχής στα χρονοσήματα assertion. Το 90 ταιριάζει στους περισσότερους παρόχους.",
   "ssoScimGenerate": "Δημιουργία token",
@@ -8052,7 +7958,6 @@
   "renameSpace": "Μετονομασία χώρου",
   "renameConversation": "Μετονομασία συνομιλίας",
   "spaceActions": "Ενέργειες χώρου",
-  "conversationActions": "Ενέργειες συνομιλίας",
   "editSpaceRepos": "Επεξεργασία αποθετηρίων",
   "editSpaceReposTitle": "Αποθετήρια χώρου",
   "editSpaceReposWarning": "Η προσθήκη αποθετηρίου το κάνει checkout σε αυτόν τον χώρο· η αφαίρεση ενός διαγράφει τον φάκελό του.",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "Αποστολή του προχείρου αυτής της συσκευής σε οποιοδήποτε περιβάλλον χωρίς ερώτηση.",
   "rigClipboardAlwaysCopyTitle": "Να επιτρέπεται πάντα η αντιγραφή από περιβάλλοντα",
   "rigClipboardAlwaysCopyDescription": "Τοποθέτηση περιεχομένου προχείρου από οποιοδήποτε περιβάλλον σε αυτήν τη συσκευή χωρίς ερώτηση.",
-  "imageDiffBefore": "Πριν",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Μετά",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Δίπλα",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "Όνομα μέρους",
   "stackPartNameHint": "π.χ. migration",
   "stackPublish": "Δημοσίευση στοίβας",
-  "stackCurrentPart": "Τρέχον",
   "stackSwitchDirty": "Κάντε commit ή απορρίψτε τις αλλαγές πριν αλλάξετε μέρη",
   "stackCutFailed": "Δεν ήταν δυνατή η έναρξη του επόμενου μέρους",
   "stackPublishFailed": "Δεν ήταν δυνατή η δημοσίευση της στοίβας",
   "stackPublished": "Η στοίβα δημοσιεύτηκε ως πρόχειρα",
-  "stackOpenPullRequest": "Άνοιγμα pull request",
   "stackSection": "Στοίβα",
   "mergeConflictsButton": "Συγκρούσεις",
   "mergeConflictsFileCount": "{count, plural, =1{1 αρχείο συγκρούεται με το {base}} other{{count} αρχεία συγκρούονται με το {base}}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} επαναλήψεις",
   "skillEvalCoverageComplete": "Παρατηρήθηκαν όλες οι προγραμματισμένες δοκιμές",
   "skillEvalCurrentHash": "Hash τρέχοντος πακέτου: {hash}",
-  "skillEvalDisableUpdates": "Απενεργοποίηση αξιολογήσεων ενημερώσεων",
-  "skillEvalEnableUpdates": "Ενεργοποίηση αξιολογήσεων ενημερώσεων",
   "skillEvalExport": "Αντιγραφή JSON με απόκρυψη στοιχείων",
   "skillEvalFailed": "Απέτυχε",
   "skillEvalForced": "Εξαναγκασμένη φόρτωση έναντι απουσίας",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "Απομένουν {minutes} λ.",
   "demoUnavailableEnvironments": "Τα περιβάλλοντα εκτελούν πραγματικές διεργασίες στον κεντρικό υπολογιστή, οπότε η επίδειξη δεν έχει κανένα.",
   "environmentChecksFailing": "Ορισμένοι έλεγχοι αποτυγχάνουν στον διακομιστή",
-  "environmentCliEndpoints": "Τελικά σημεία: {names}",
-  "environmentCliServices": "Υπηρεσίες: {names}",
   "environmentCopied": "Αντιγράφηκε",
   "environmentCopyCommand": "Αντιγραφή εντολής",
   "environmentCopyUrl": "Αντιγραφή URL",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Άνοιγμα του Control Center",
   "trayMenuSettings": "Ρυθμίσεις…",
   "trayMenuQuit": "Έξοδος από το Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Ανοίξτε το Control Center για να επιλέξετε χώρο εργασίας.",
   "trayPanelOpenApp": "Άνοιγμα του Control Center",
   "trayPanelSettings": "Ρυθμίσεις εφαρμογής υπολογιστή",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "Νέο όριο σε δολάρια",
   "raiseCapMustExceed": "Εισαγάγετε ποσό μεγαλύτερο από {cap}.",
   "raiseCapConfirm": "Αύξηση ορίου",
-  "goalsBackToList": "Όλοι οι στόχοι",
   "goalPursuedBy": "Τον επιδιώκει ο {agent}",
   "goalOpenConversation": "Άνοιγμα της συνομιλίας",
   "goalStarted": "Ξεκίνησε {time}",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "Αναμενόμενες αφυπνίσεις",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Αυτός ο στόχος δεν υπάρχει, ή βρίσκεται σε χώρο στον οποίο δεν έχετε πρόσβαση.",
-  "goalsTitle": "Στόχοι",
-  "goalsSubtitle": "Δουλειά στην οποία ένας πράκτορας επιμένει μέχρι να πληρωθεί το κριτήριο ολοκλήρωσης.",
-  "goalsEmpty": "Δεν υπάρχουν στόχοι ακόμα",
-  "goalsEmptyHint": "Ξεκινήστε έναν με /goal σε μια συνομιλία.",
-  "goalsGroupReview": "Αναμονή ανασκόπησης",
-  "goalsGroupOpen": "Ανοιχτοί",
-  "goalsGroupEnded": "Έληξαν",
   "scheduleStatusActive": "Ενεργό",
   "scheduleStatusPaused": "Σε παύση",
   "scheduleStatusEnded": "Έληξε",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "{runs, plural, =1{Απομένει 1 εκτέλεση} other{Απομένουν {runs} εκτελέσεις}} στην αλυσίδα, που λήγει {time}",
   "scheduleFactCreated": "Δημιουργήθηκε",
   "scheduleSectionHistory": "Πρόσφατες αφυπνίσεις και εκτελέσεις",
-  "scheduleNoRuns": "Δεν υπάρχουν εκτελέσεις ακόμα.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Αναμονή για έναρξη",
   "scheduleRunRunning": "Σε εκτέλεση",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "Σε {zone}, η ζώνη ώρας παραπάνω.",
   "dispatchDigestHourRange": "0 έως 23",
   "goalRecordCrumb": "Στόχος",
-  "improvementRecordCrumb": "Πρόταση",
   "goalNodeNeedsAgent": "Επιλέξτε τον πράκτορα που επιδιώκει τον στόχο.",
   "goalNodeNeedsObjective": "Γράψτε τον αντικειμενικό σκοπό.",
   "goalNodeContractInvalid": "Το συμβόλαιο έχει ένα πεδίο πάνω από το όριό του· δεν αποθηκεύεται μέχρι να διορθωθεί.",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Καρφιτσωμένα",
-  "documentsKindText": "Κείμενο",
-  "documentsKindCanvas": "Καμβάς",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Κοινοποίηση",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Κοινοποίηση…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "Αναγνώστης",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "Προτεινόμενη αλλαγή",
   "reviewFilters": "Φίλτρα",
   "reviewClearFilters": "Εκκαθάριση",
-  "reviewFindingReply": "Απάντηση"
+  "reviewFindingReply": "Απάντηση",
+  "settingsUserGeneral": "Γενικά",
+  "settingsUserGeneralDescription": "Το newsfeed σας και το πού ανοίγουν οι σύνδεσμοι που προέρχονται εκτός του Control Center.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Λειτουργίες που μπορείτε να δοκιμάσετε πριν ολοκληρωθούν. Κάθε μία δείχνει τι συμβαίνει με τη δουλειά σας όσο είναι απενεργοποιημένη.",
+  "settingsLabsEmptyTitle": "Τίποτα για δοκιμή αυτή τη στιγμή",
+  "settingsLabsEmptyDescription": "Μια λειτουργία που ακόμα δοκιμάζεται εμφανίζεται εδώ με τον δικό της διακόπτη. Όλα όσα περιέχει αυτή η έκδοση είναι ήδη ενεργά για όλους.",
+  "settingsLabsStageAlpha": "Άλφα",
+  "settingsLabsStageBeta": "Βήτα",
+  "settingsMaintenance": "Συντήρηση",
+  "settingsMaintenanceDescription": "Διαγνωστικά και απόρρητο, αντίγραφα ασφαλείας και η έκδοση που εκτελεί αυτός ο διακομιστής.",
+  "settingsChangedCount": "{count} αλλαγές",
+  "settingsRestoreDeviceDefaults": "Επαναφορά προεπιλογών συσκευής",
+  "settingsRestoreDeviceDefaultsTitle": "Επαναφορά προεπιλογών συσκευής;",
+  "settingsRestoreDeviceDefaultsConfirm": "Επαναφορά προεπιλογών",
+  "settingsRestoreDeviceDefaultsNothing": "Κάθε ρύθμιση εδώ έχει ήδη την προεπιλεγμένη τιμή της.",
+  "settingsDiagnosticsRestoreMessage": "Το sandboxing ενεργοποιείται ξανά με το backend που επιλέγεται αυτόματα, ο υπολογιστής μένει ξύπνιος όσο τρέχουν οι πράκτορες και η καταγραφή απενεργοποιείται. Η αναφορά σφαλμάτων και η κοινοποίηση diff παραμένουν όπως τις ορίσατε. Αλλάζει μόνο αυτή η συσκευή.",
+  "desktopRestoreDefaultsMessage": "Το εικονίδιο στην περιοχή ειδοποιήσεων εμφανίζεται ξανά, το κλείσιμο του παραθύρου κρατά την εφαρμογή ενεργή και η εκκίνηση κατά τη σύνδεση ανοίγει το παράθυρο. Η εκκίνηση της εφαρμογής κατά τη σύνδεση δεν αλλάζει. Αλλάζει μόνο αυτή η συσκευή.",
+  "settingsDesktopAppOnly": "Διατίθεται στην εφαρμογή για υπολογιστή.",
+  "settingsAudioOutputNeedsLibmpv": "Εγκαταστήστε τη libmpv σε αυτόν τον υπολογιστή και κάντε επανεκκίνηση της εφαρμογής για να επιλέξετε πού αναπαράγεται ο ήχος.",
+  "settingsUpdatesComeWithSite": "Το πρόγραμμα περιήγησης εκτελεί την έκδοση που προσφέρει αυτός ο ιστότοπος, οπότε οι ενημερώσεις φτάνουν όταν ενημερώνεται ο ιστότοπος.",
+  "newsfeedContentBlockingDesktopOnly": "Το μπλοκάρισμα περιεχομένου λειτουργεί στον ενσωματωμένο αναγνώστη της εφαρμογής για υπολογιστή.",
+  "newsfeedFilterListsNeedBlocking": "Ενεργοποιήστε το μπλοκάρισμα διαφημίσεων και trackers για να χρησιμοποιήσετε λίστες φίλτρων.",
+  "newsfeedTrustedSitesNeedBlocking": "Ενεργοποιήστε το μπλοκάρισμα διαφημίσεων και trackers για να επιλέξετε αξιόπιστους ιστότοπους.",
+  "notificationsOffSoundReason": "Ενεργοποιήστε τις ειδοποιήσεις για να επιλέξετε ήχο.",
+  "notificationsOffScheduleReason": "Ενεργοποιήστε τις ειδοποιήσεις για να ορίσετε πότε φτάνουν.",
+  "notificationsOffEventsReason": "Ενεργοποιήστε τις ειδοποιήσεις για να επιλέξετε ποια συμβάντα σας ειδοποιούν.",
+  "notificationsMutedReposOfTotal": "{muted} από {total} σε σίγαση",
+  "notificationsQuietHoursWindow": "Ώρες",
+  "notificationsQuietHoursWindowHint": "Αρχή και τέλος, σε 24ωρη μορφή.",
+  "settingsMembersInviteAdminOnly": "Μόνο ένας διαχειριστής του χώρου εργασίας μπορεί να προσκαλεί μέλη.",
+  "accountPoolNeedsSecondAccount": "Προσθέστε δεύτερο λογαριασμό για να ρυθμίσετε την εναλλαγή.",
+  "settingsCountOfTotalOn": "{count} από {total} ενεργά",
+  "settingsSandboxBackendNeedsSandboxing": "Ενεργοποιήστε το sandboxing για να επιλέξετε backend.",
+  "settingsPreviewSampleHeading": "Pull request έτοιμο για έλεγχο",
+  "settingsPreviewSampleBody": "Δύο πράκτορες ολοκλήρωσαν τις αλλαγές τους και πέρασαν όλοι οι έλεγχοι.",
+  "settingsPreviewSampleCaption": "Αναμονή για έναν αναθεωρητή",
+  "settingsSearchHint": "Αναζήτηση ρυθμίσεων",
+  "settingsSearchNoResults": "Δεν βρέθηκε ρύθμιση που να ταιριάζει με το «{query}».",
+  "settingsSearchClear": "Εκκαθάριση αναζήτησης"
 }

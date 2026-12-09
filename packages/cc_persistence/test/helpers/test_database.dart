@@ -31,6 +31,18 @@ CodeIndexDatabase createTestCodeIndexDatabase({
   );
 }
 
+/// Builds an in-memory [CacheDatabase] for tests — one workspace's
+/// reconstructible HTTP/forge caches and transient PR snapshots.
+CacheDatabase createTestCacheDatabase({
+  String workspaceId = 'test-workspace',
+}) {
+  sqlite3.sqlite3.tempDirectory = Directory.systemTemp.path;
+  return CacheDatabase.forTesting(
+    NativeDatabase.memory(),
+    workspaceId: workspaceId,
+  );
+}
+
 /// Builds an in-memory [GlobalDatabase] for tests — the server-wide half.
 ///
 /// Use this for the workspace registry, users/preferences/paired devices, the

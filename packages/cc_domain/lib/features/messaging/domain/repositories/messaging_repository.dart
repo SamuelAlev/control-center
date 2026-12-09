@@ -10,18 +10,6 @@ import 'package:cc_domain/features/messaging/domain/value_objects/conversation_o
 import 'package:cc_domain/features/messaging/domain/value_objects/message_page.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
 
-/// A space message paired with its embedding vector bytes.
-class EmbeddedMessage {
-  /// Creates an [EmbeddedMessage].
-  EmbeddedMessage({required this.message, required this.embedding});
-
-  /// The domain message entity.
-  final Message message;
-
-  /// Raw embedding bytes (Float32List stored as Uint8List view).
-  final Uint8List embedding;
-}
-
 /// Repository interface for messaging spaces.
 ///
 /// **Conversations invariant:** a space holds flat, co-equal conversations and
@@ -368,9 +356,14 @@ abstract class MessagingRepository {
     Uint8List embedding,
   );
 
-  /// Gets messages with non-null embeddings for a space.
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
-    String workspaceId,
-    String spaceId,
-  );
+  /// The vector of every embedded message of [conversationId] that is
+  /// neither reverted nor compacted, oldest first, by message id. No message
+  /// row is read: a caller ranks the vectors and reads the few messages it
+  /// keeps with [getMessagesByIds].
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId);
+
+  /// The messages [ids] name in [workspaceId], in no particular order and
+  /// without their transcripts: what a recall quotes is a message's text.
+  Future<List<Message>> getMessagesByIds(String workspaceId, List<String> ids);
 }

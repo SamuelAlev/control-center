@@ -183,27 +183,10 @@ void main() {
       expect(row, isNotNull);
       expect(row!.autonomyLevel, 'actWithApproval');
       // Still one row per (ws, space, agent) unique key.
-      final all = await db.spaceExtrasDao.autonomyForSpace('w-1', 'c-1');
+      final all = await db.spaceExtrasDao
+          .watchAutonomyForSpace('w-1', 'c-1')
+          .first;
       expect(all, hasLength(1));
-    });
-
-    test('autonomyForSpace lists every dial in the space', () async {
-      await db.spaceExtrasDao.setAutonomy(
-        id: 'a-1',
-        workspaceId: 'w-1',
-        spaceId: 'c-1',
-        agentId: 'agent:1',
-        autonomyLevel: 'proposeOnly',
-      );
-      await db.spaceExtrasDao.setAutonomy(
-        id: 'a-2',
-        workspaceId: 'w-1',
-        spaceId: 'c-1',
-        agentId: 'agent:2',
-        autonomyLevel: 'actFreely',
-      );
-      final all = await db.spaceExtrasDao.autonomyForSpace('w-1', 'c-1');
-      expect(all, hasLength(2));
     });
 
     test('autonomy is workspace-isolated', () async {
@@ -219,7 +202,10 @@ void main() {
         await db.spaceExtrasDao.autonomyFor('w-2', 'c-1', 'agent:1'),
         isNull,
       );
-      expect(await db.spaceExtrasDao.autonomyForSpace('w-2', 'c-1'), isEmpty);
+      expect(
+        await db.spaceExtrasDao.watchAutonomyForSpace('w-2', 'c-1').first,
+        isEmpty,
+      );
     });
 
     test('autonomyFor is space-scoped within a workspace', () async {
@@ -256,7 +242,10 @@ void main() {
         await db.spaceExtrasDao.autonomyFor('w-1', 'c-1', 'agent:1'),
         isNull,
       );
-      expect(await db.spaceExtrasDao.autonomyForSpace('w-1', 'c-1'), isEmpty);
+      expect(
+        await db.spaceExtrasDao.watchAutonomyForSpace('w-1', 'c-1').first,
+        isEmpty,
+      );
     });
 
     test('watchAutonomyForSpace emits the current dials', () async {

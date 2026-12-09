@@ -419,7 +419,7 @@ void main() {
         );
         writer.logEvent(ThinkingEvent(content: 'pending'));
         // Wait for the timer to fire.
-        await Future.delayed(const Duration(milliseconds: 1200));
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
         // Buffer should be empty now — flushBuffer was called by timer.
         final lines = await closeAndRead(writer);
 
@@ -434,14 +434,14 @@ void main() {
           logCoalesceWindow: const Duration(seconds: 2),
         );
         writer.logEvent(ThinkingEvent(content: 'a'));
-        await Future.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
         // Timer resets because same type arrives before expiry.
         writer.logEvent(ThinkingEvent(content: 'b'));
-        await Future.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
         // Still within window from first event.
         writer.logEvent(ThinkingEvent(content: 'c'));
         // Wait for timer to fire (2s from last event).
-        await Future.delayed(const Duration(seconds: 3));
+        await Future<void>.delayed(const Duration(seconds: 3));
 
         final lines = await closeAndRead(writer);
         // start + one coalesced thinking + end

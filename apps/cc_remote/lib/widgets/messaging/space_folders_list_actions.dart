@@ -1,7 +1,7 @@
 part of 'space_folders_list.dart';
 
 extension _FolderActions on _RemoteSpaceFoldersListState {
-  Future<void> _folderAction(SpaceFolder folder) async {
+  Future<void> _folderAction(SpaceFolderView folder) async {
     final l10n = AppLocalizations.of(context);
     final choice = await showCcDialog<_FolderAction>(
       context: context,
@@ -43,14 +43,14 @@ extension _FolderActions on _RemoteSpaceFoldersListState {
       final name = await showSpaceFolderNameDialog(
         context,
         title: l10n.renameSpaceFolder,
-        initialName: folder.name,
+        initialName: folder.folder.name,
         confirmLabel: l10n.save,
       );
       if (name != null && _isCurrent) {
         await _run(
           () => ref
               .read(spaceFolderActionsProvider(widget.workspaceId))
-              .rename(folder.id, name),
+              .rename(folder.folder, name),
         );
       }
     } else {

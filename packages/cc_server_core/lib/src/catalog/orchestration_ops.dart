@@ -15,7 +15,8 @@ import 'package:cc_server_core/src/catalog/catalog_wire.dart'
         OrchestrationActionFn,
         OrchestrationApproveFn,
         orchestrationRevisionToWire,
-        orchestrationToWire;
+        orchestrationToWire,
+        requireStringArg;
 import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart'
     show canRaiseOrchestrationCap, pipelineRunRequester;
 
@@ -419,7 +420,7 @@ import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart'
       WatchQuery(
         name: 'orchestration.watchById',
         handler: (ctx) => orchestrations
-            .watchById(ctx.workspaceId!, ctx.args['id'] as String)
+            .watchById(ctx.workspaceId!, requireStringArg(ctx.args, 'id'))
             .asyncMap(
               (o) async => {
                 'orchestration': o != null && await readable(ctx.userId, o)
@@ -432,7 +433,7 @@ import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart'
         WatchQuery(
           name: 'orchestration.watchRevisions',
           handler: (ctx) async* {
-            final id = ctx.args['orchestration_id'] as String;
+            final id = requireStringArg(ctx.args, 'orchestration_id');
             final o = await orchestrations.getById(ctx.workspaceId!, id);
             final spaceId = o?.spaceId;
             if (spaceId != null && spaceId.isNotEmpty) {

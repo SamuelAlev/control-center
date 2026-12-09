@@ -125,7 +125,6 @@
   "agent": "Agente",
   "attachFile": "Adjuntar un archivo",
   "messageHint": "Mensaje",
-  "removeAttachment": "Quitar {name}",
   "articlesLoadFailed": "No se han podido cargar los artículos",
   "noArticles": "No hay artículos",
   "articlesEmptyDescription": "Los artículos nuevos aparecen aquí al actualizarse las fuentes.",

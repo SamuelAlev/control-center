@@ -493,15 +493,22 @@ class ServerCalendarSync {
     }
   }
 
-  /// On-demand range load for [workspaceId] (the client navigated outside the
-  /// rolling sync window). Delegates to the underlying service, which is keyed
-  /// by the explicit workspace id and dedups in-flight/covered ranges itself, so
-  /// it is safe to run concurrently with a sweep.
+  /// On-demand range load of [accountIds] for [workspaceId] (the client
+  /// navigated outside the rolling sync window). Delegates to the underlying
+  /// service, which is keyed by the explicit workspace and account and keeps
+  /// track of the ranges it holds itself, so it is safe to run concurrently
+  /// with a sweep.
   Future<void> ensureRangeLoaded(
-    String workspaceId,
-    DateTime from,
-    DateTime to,
-  ) => _sync.ensureRangeLoaded(workspaceId, from, to);
+    String workspaceId, {
+    required Set<String> accountIds,
+    required DateTime from,
+    required DateTime to,
+  }) => _sync.ensureRangeLoaded(
+    workspaceId,
+    accountIds: accountIds,
+    from: from,
+    to: to,
+  );
 
   /// Stops the sweep and disposes the underlying sync service.
   void dispose() {

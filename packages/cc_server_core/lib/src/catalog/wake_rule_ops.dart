@@ -23,6 +23,8 @@ import 'package:cc_infra/cc_infra.dart'
         WakeRuleRequest,
         WakeRuleRunFacts,
         WakeRuleService;
+import 'package:cc_server_core/src/catalog/catalog_wire.dart'
+    show requireStringArg;
 
 /// The `wakeRules` pack: the Schedules screen's reads and a person's
 /// controls over schedules, loops and watches (plan section 9). Members who
@@ -415,7 +417,7 @@ import 'package:cc_infra/cc_infra.dart'
             rules
                 .watchForConversation(
                   workspaceId,
-                  ctx.args['conversation_id'] as String,
+                  requireStringArg(ctx.args, 'conversation_id'),
                 )
                 .asyncMap(
                   (list) async => {

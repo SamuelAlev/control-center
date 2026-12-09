@@ -19,6 +19,7 @@ import 'package:cc_domain/features/mcp/domain/mcp_server_status.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_client_control.dart';
 import 'package:cc_domain/features/messaging/domain/ports/conversation_title_port.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
+import 'package:cc_domain/features/messaging/domain/ports/space_folder_directory.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_read_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
@@ -67,6 +68,7 @@ import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_merge_conflict_ops.dart';
 import 'package:cc_server_core/src/catalog/server_notice_ops.dart';
 import 'package:cc_server_core/src/catalog/sign_in_ops.dart';
+import 'package:cc_server_core/src/catalog/space_folder_ops.dart';
 import 'package:cc_server_core/src/catalog/user_profile_ops.dart';
 import 'package:cc_server_core/src/catalog/wake_ops.dart';
 import 'package:cc_server_core/src/catalog/wake_rule_ops.dart';
@@ -170,6 +172,7 @@ ExtraOpsResult buildServerExtraOps({
   required UserActivityRepository userActivity,
   required Future<bool> Function(String userId) isServerOwner,
   required PrDataGate prData,
+  required SpaceFolderDirectory spaceFolders,
   // Code mode: the resolver and runner facts behind `codeMode.status`, and
   // the execution records the observability pages read.
   required CodeModeSettings codeModeSettings,
@@ -237,6 +240,7 @@ ExtraOpsResult buildServerExtraOps({
     notificationFeed: notificationFeedRepository,
     prData: prData,
   );
+  final spaceFolderOps = buildSpaceFolderOps(folders: spaceFolders);
   final ops = <RepoOp>[
     ...buildOrchestrationCapOps(
       orchestrations: learning.orchestrations,
@@ -248,6 +252,7 @@ ExtraOpsResult buildServerExtraOps({
     ),
     ...conversationOutline.ops,
     ...conversationReadOps.ops,
+    ...spaceFolderOps.ops,
     ...fleetOps,
     ...buildAgentCreateOps(
       agentRepository: agentRepository,
@@ -262,6 +267,7 @@ ExtraOpsResult buildServerExtraOps({
     ...buildContextOps(
       inspection: contextInspection,
       workspaces: workspaceRepository,
+      requireSpace: prData.requireSpace,
     ),
     ...buildWeatherOps(weatherService),
     ...buildChangelogOps(fetchChangelog),
@@ -377,6 +383,7 @@ ExtraOpsResult buildServerExtraOps({
     ...buildTelemetryWatchQueries(telemetryConfig),
     ...conversationOutline.watches,
     ...conversationReadOps.watches,
+    ...spaceFolderOps.watches,
     ...wakeOps.watches,
     ...wakeRuleOps.watches,
     ...peerAskOps.watches,

@@ -515,6 +515,9 @@ class _SourceBrowsePaneState extends ConsumerState<_SourceBrowsePane> {
     }
     await ref.read(skillSourceControlProvider).removeSource(widget.source.id);
     widget.onRemoved();
+    if (!context.mounted) {
+      return;
+    }
     ref.invalidate(skillSourcesProvider(widget.workspaceId));
     if (context.mounted) {
       CcToastScope.of(context).show(

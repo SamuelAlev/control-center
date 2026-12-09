@@ -193,7 +193,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
       decoration: BoxDecoration(
         color: tokens.bgSecondary,
         border: Border(bottom: BorderSide(color: tokens.borderSecondary)),

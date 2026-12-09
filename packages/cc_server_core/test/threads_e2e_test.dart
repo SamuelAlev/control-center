@@ -241,5 +241,91 @@ void main() {
         ),
       ),
     );
+
+    // 7. A conversation is reached only through its own space. The space
+    // gate clears the space a caller names and the stores go by conversation
+    // id, so naming `Other` with a conversation of `Build` must read and
+    // write nothing of `Build`.
+    final notHere = throwsA(
+      isA<RemoteRpcException>().having(
+        (e) => e.message,
+        'message',
+        contains('Conversation not found in this space'),
+      ),
+    );
+    final across = {'space_id': otherSpaceId, 'conversation_id': standing};
+    await expectLater(client.call('messaging.getMessages', across), notHere);
+    await expectLater(
+      client.call('messaging.sendMessage', {...across, 'content': 'injected'}),
+      notHere,
+    );
+    await expectLater(
+      client.call('messaging.forkConversation', across),
+      notHere,
+    );
+    await expectLater(
+      client.call('dispatch.sendUserMessage', {
+        ...across,
+        'content': 'injected',
+      }),
+      notHere,
+    );
+    await expectLater(
+      client.call('steering.enqueue', {...across, 'message': 'injected'}),
+      notHere,
+    );
+    await expectLater(
+      client.call('steering.delete', {
+        ...across,
+        'message_id': anchorMessageId,
+      }),
+      notHere,
+    );
+    await expectLater(
+      client.call('steering.reorder', {
+        ...across,
+        'message_ids': const <String>[],
+      }),
+      notHere,
+    );
+    await expectLater(
+      client.call('steering.deliver', {
+        ...across,
+        'message_id': anchorMessageId,
+      }),
+      notHere,
+    );
+    await expectLater(
+      client.call('steering.forceSend', {
+        ...across,
+        'message_id': anchorMessageId,
+      }),
+      notHere,
+    );
+    // The space directory ops take a space id and join it into a host path:
+    // only a space of this workspace, never free text.
+    for (final op in ['fs.spaceDir', 'fs.ensureSpaceDir']) {
+      await expectLater(
+        client.call(op, {'conversation_id': '../../escaped'}),
+        throwsA(isA<RemoteRpcException>()),
+        reason: op,
+      );
+      final own = await client.call(op, {'conversation_id': spaceId});
+      expect(own['path'], endsWith(spaceId), reason: op);
+    }
+    expect(Directory('${tmp.path}/escaped').existsSync(), isFalse);
+
+    // Nothing landed in `Build`, and its own space still reads it.
+    final untouched = await client.call('messaging.getMessages', {
+      'space_id': spaceId,
+      'conversation_id': standing,
+    });
+    expect(
+      [
+        for (final m in untouched['messages'] as List)
+          (m as Map<String, dynamic>)['content'],
+      ],
+      isNot(contains('injected')),
+    );
   });
 }

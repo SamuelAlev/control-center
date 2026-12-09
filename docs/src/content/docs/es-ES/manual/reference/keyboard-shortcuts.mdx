@@ -2,10 +2,10 @@
 title: Atajos de teclado
 description: El registro completo de asignaciones de teclas, por ámbito, con las condiciones en las que se activa cada atajo.
 slug: es-ES/manual/referencia/atajos-de-teclado
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Los atajos proceden de un único registro `const`, `KeybindingRegistry` en `lib/core/constants/keybindings.dart`. Contiene **49 asignaciones**. El cuadro de diálogo **Atajos de teclado** (pulsa `?` o ábrelo desde el menú Ayuda) muestra los atajos globales y los de la pantalla actual. Es una **referencia de solo lectura**: no hay ninguna interfaz para reasignar atajos ni ningún archivo de atajos de teclado del usuario.
+Los atajos proceden de un único registro `const`, `KeybindingRegistry` en `lib/core/constants/keybindings.dart`. Contiene **50 asignaciones**. El cuadro de diálogo **Atajos de teclado** (pulsa `?` o ábrelo desde el menú Ayuda) muestra los atajos globales y los de la pantalla actual. Es una **referencia de solo lectura**: no hay ninguna interfaz para reasignar atajos ni ningún archivo de atajos de teclado del usuario.
 
 `Cmd`, a continuación, es el modificador de comando principal: ⌘ en macOS y Ctrl en Windows y Linux. Una asignación solo se activa cuando su comando tiene un manejador registrado en la pantalla actual y su cláusula `when` se cumple; `!textInputFocus` significa que la tecla se deja pasar al campo de texto que tenga el foco.
 
@@ -103,12 +103,13 @@ El envío con Enter lo gestiona el campo de texto del compositor; «pulsar para 
 
 `Enter` exige que no haya ningún campo de texto con el foco.
 
-## Ajustes (5)
+## Ajustes (6)
 
 | Atajo          | Acción                      | Pantalla                                |
 | -------------- | --------------------------- | --------------------------------------- |
 | `J`            | Next settings page          | Cualquier ruta `/settings`, sin escribir |
 | `K`            | Previous settings page      | Cualquier ruta `/settings`, sin escribir |
+| `/`            | Buscar en ajustes      | Cualquier ruta `/settings`, sin escribir |
 | `Cmd/Ctrl + N` | Nuevo agente                | Ajustes → Espacio de trabajo → Agentes  |
 | `Cmd/Ctrl + N` | Añadir repositorio          | Ajustes → Espacio de trabajo → Repositorios |
 | `R`            | Reescanear adaptadores      | Ajustes → Servidor → Proveedores de modelos |

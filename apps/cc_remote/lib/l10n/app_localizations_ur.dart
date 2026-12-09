@@ -468,11 +468,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get messageHint => 'پیغام';
 
   @override
-  String removeAttachment(String name) {
-    return '⁨$name⁩ ہٹائیں';
-  }
-
-  @override
   String get articlesLoadFailed => 'مضامین لوڈ نہیں ہو سکے';
 
   @override

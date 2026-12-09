@@ -5,19 +5,24 @@
  * manuals are served under translated slugs (see src/data/manual-paths.ts). So
  * for every manual page this:
  *
- * - emits the same `hreflang` set as the landing page (every BCP 47 tag, the
- *   bare language for each language's main region, `x-default`), pointing at
- *   each locale's translated URL, and the matching `og:locale` alternates;
+ * - emits the same `hreflang` set as the landing page (the BCP 47 tag of each
+ *   indexable locale, the bare language for each language's main region,
+ *   `x-default`), pointing at each locale's translated URL, and the matching
+ *   `og:locale` alternates;
  * - points the sidebar and prev/next links at this locale's translated URLs
  *   (Starlight resolves them to its prefixed English fallback routes) and marks
  *   the current page;
  * - shows an untranslated locale page (no `sourceHash` yet) as English text
  *   with Starlight's "not translated yet" notice;
  * - keeps Starlight's prefixed English fallback of a page that has a locale
- *   copy out of search and indexes — the Worker redirects that URL anyway.
+ *   copy out of search and indexes — the Worker redirects that URL anyway;
+ * - gives an English page its search title (`data/manual-seo.ts`) in the title
+ *   tags, leaving the heading as authored;
+ * - keeps a locale that is not in `indexedSiteLocales` out of search engines
+ *   (`noindex, follow`) while readers still reach it.
  */
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
-import { siteLanguageDefaults, siteLocales, type SiteLocale } from './data/locales.ts';
+import { hreflangLocales, isIndexedLocale, siteLanguageDefaults, siteLocales, type SiteLocale } from './data/locales.ts';
 import {
   isManualId,
   localeManualPage,
@@ -26,6 +31,7 @@ import {
   type ManualRoutes,
 } from './data/manual-paths.ts';
 import { getManualRoutes } from './data/manual-routes.ts';
+import { manualSearchTitles } from './data/manual-seo.ts';
 
 type SidebarEntry = StarlightRouteData['sidebar'][number];
 type SidebarLink = Extract<SidebarEntry, { type: 'link' }>;
@@ -84,18 +90,36 @@ export const onRequest = defineRouteMiddleware(async context => {
     tag => !(tag.tag === 'link' && tag.attrs?.rel === 'alternate' && typeof tag.attrs.hreflang === 'string') &&
       !(tag.tag === 'meta' && (tag.attrs?.property === 'og:locale' || tag.attrs?.property === 'og:locale:alternate')),
   );
-  for (const { id: target } of siteLocales) {
+  // Only indexable languages are alternates of each other (data/locales.ts).
+  const alternates = hreflangLocales();
+  for (const { id: target } of alternates) {
     route.head.push({ tag: 'link', attrs: { rel: 'alternate', hreflang: target, href: href(target) }, content: '' });
     if (siteLanguageDefaults.has(target)) {
       route.head.push({ tag: 'link', attrs: { rel: 'alternate', hreflang: target.split('-')[0], href: href(target) }, content: '' });
     }
   }
-  route.head.push({ tag: 'link', attrs: { rel: 'alternate', hreflang: 'x-default', href: href('en-US') }, content: '' });
+  if (alternates.length > 0) {
+    route.head.push({ tag: 'link', attrs: { rel: 'alternate', hreflang: 'x-default', href: href('en-US') }, content: '' });
+  }
   route.head.push({ tag: 'meta', attrs: { property: 'og:locale', content: ogLocale(locale) }, content: '' });
   for (const { id: other } of siteLocales) {
     if (other !== locale) route.head.push({ tag: 'meta', attrs: { property: 'og:locale:alternate', content: ogLocale(other) }, content: '' });
   }
-  if (locale === 'en-US') return;
+  if (locale === 'en-US') {
+    // The words a searcher would use, in the title tags only (data/manual-seo.ts).
+    const searchTitle = manualSearchTitles[id];
+    const authored = route.entry.data.title;
+    if (searchTitle) {
+      for (const tag of route.head) {
+        if (tag.tag === 'title' && typeof tag.content === 'string' && tag.content.startsWith(authored)) {
+          tag.content = searchTitle + tag.content.slice(authored.length);
+        } else if (tag.tag === 'meta' && (tag.attrs?.property === 'og:title' || tag.attrs?.name === 'twitter:title')) {
+          tag.attrs.content = searchTitle;
+        }
+      }
+    }
+    return;
+  }
 
   const translated = translateManualId(id, locale, routes);
   if (route.isFallback && translated && `${locale}/${translated}` !== route.id) {
@@ -113,6 +137,10 @@ export const onRequest = defineRouteMiddleware(async context => {
     for (const tag of route.head) {
       if (tag.tag === 'link' && tag.attrs?.rel === 'canonical') tag.attrs.href = href('en-US');
     }
+  } else if (!isIndexedLocale(locale)) {
+    // A translation kept for readers, not for search: its own canonical, its
+    // links still followed.
+    route.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, follow' }, content: '' });
   }
   localizeNavigation(route, locale, routes, context.url.pathname);
 });

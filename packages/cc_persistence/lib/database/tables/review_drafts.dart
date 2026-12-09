@@ -1,19 +1,23 @@
 import 'package:drift/drift.dart';
 
-/// Drift table for storing review comment drafts.
+/// Review comment drafts: one person's unsent text on one pull request.
 ///
-/// Keyed by `{owner}/{repo}/{prNumber}` so that each PR gets one draft.
+/// A draft belongs to the member who typed it, so two members reviewing the
+/// same pull request each keep their own.
 class ReviewDrafts extends Table {
-  /// Composite key: `{owner}/{repo}/{prNumber}`.
-  TextColumn get id => text()();
+  /// The member whose draft this is.
+  TextColumn get userId => text()();
 
-  /// GitHub owner (user or org).
+  /// The forge hosting the repository (`ForgeHost.wire`).
+  TextColumn get forge => text()();
+
+  /// Repository owner (user, organization or group).
   TextColumn get owner => text()();
 
-  /// GitHub repository name.
+  /// Repository name.
   TextColumn get repo => text()();
 
-  /// GitHub pull request number.
+  /// Pull request number.
   IntColumn get prNumber => integer()();
 
   /// The draft comment text (markdown).
@@ -23,5 +27,5 @@ class ReviewDrafts extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
-  Set<Column> get primaryKey => {id};
+  Set<Column> get primaryKey => {userId, forge, owner, repo, prNumber};
 }

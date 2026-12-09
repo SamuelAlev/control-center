@@ -2,7 +2,7 @@
 title: Espaços de trabalho e isolamento
 description: Porque é que um espaço de trabalho é uma fronteira rígida entre inquilinos, como a divisão da base de dados torna essa fronteira estrutural e o que a atravessa deliberadamente.
 slug: pt-PT/manual/conceitos/espacos-de-trabalho
-sourceHash: 211cf836840f9db7a16ec2a48c2115caa2535471
+sourceHash: 63afb5def641eee7fde68bd58c4af67242480e06
 ---
 
 ## O que é um espaço de trabalho?
@@ -106,7 +106,7 @@ Como um espaço de trabalho é um único ficheiro, passar um espaço de trabalho
 - `server.backupNow` cria um instantâneo de toda a instalação numa pasta com data e hora que espelha o diretório de dados em funcionamento — `manifest.json`, `global.db` e um `<workspaceId>/workspace.db` por espaço de trabalho — pelo que restaurar é copiá-la de volta.
 - `server.listBackups` volta a ler esse diretório, do mais recente para o mais antigo, com o tamanho e a lista de espaços de trabalho de cada instantâneo. Um instantâneo cujo manifesto esteja em falta ou que refira ficheiros que não existem continua a ser comunicado, sinalizado como incompleto — escondê-lo é a forma de um operador passar a acreditar que tem uma cópia de segurança que não tem.
 
-As operações de cópia de segurança encontram-se em **Definições → Servidor → Backup e restauração**:
+As operações de cópia de segurança encontram-se em **Definições → Servidor → Manutenção**, em **Backup e restauração**:
 **Fazer backup agora** cria um instantâneo da instalação, a lista mostra que
 instantâneos estão completos e permite ao proprietário da instalação eliminar um após
 confirmação, e cada espaço de trabalho oferece exportação e importação. O pipeline

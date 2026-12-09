@@ -31,14 +31,24 @@ void main() {
         if (i == 0) {
           return httpTextResponse(request, {
             'items': [
-              {'id': 'a', 'status': 'confirmed', 'start': {}, 'end': {}},
+              {
+                'id': 'a',
+                'status': 'confirmed',
+                'start': <String, Object?>{},
+                'end': <String, Object?>{},
+              },
             ],
             'nextPageToken': 'page-2',
           });
         }
         return httpTextResponse(request, {
           'items': [
-            {'id': 'b', 'status': 'confirmed', 'start': {}, 'end': {}},
+            {
+              'id': 'b',
+              'status': 'confirmed',
+              'start': <String, Object?>{},
+              'end': <String, Object?>{},
+            },
           ],
         });
       });
@@ -58,7 +68,8 @@ void main() {
 
     test('sends singleEvents, orderBy and RFC3339 time bounds', () async {
       final recording = _RecordingClient(
-        (request, callIndex) => httpTextResponse(request, {'items': []}),
+        (request, callIndex) =>
+            httpTextResponse(request, {'items': <Object?>[]}),
       );
       final client = _client(recording);
 

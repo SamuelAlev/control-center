@@ -199,7 +199,10 @@ class RecordMemoryFactUseCase {
     if (edges == null) {
       return;
     }
-    final pool = await _facts.getActiveByWorkspace(workspaceId);
+    // The facts that share the most words with this one, by the full-text
+    // index: the only ones a word-overlap score can link, found without
+    // reading every active fact of the workspace on each write.
+    final pool = await _facts.search(workspaceId, fact.content);
     final scored = <({MemoryFact other, double score})>[];
     for (final other in pool) {
       if (other.id == fact.id || other.isSuperseded) {

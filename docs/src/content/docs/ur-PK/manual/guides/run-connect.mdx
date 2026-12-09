@@ -2,7 +2,7 @@
 title: Connect سرور چلائیں
 description: cc-connect Docker image سے اپنا Control Center Connect چلائیں، یا اسے cc_server کے اندر mount کریں، تاکہ آپ کے سرورز لوگوں کو ان provider apps کے ذریعے sign in کرائیں جو آپ نے رجسٹر کی ہیں۔
 slug: ur-PK/ہدایت-نامہ/طریقہ-کار-گائیڈز/connect-سرور-چلائیں
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect ان سرورز کے لیے provider sign-ins (GitHub، Google Calendar، Linear اور Slack) چلاتا ہے جنہوں نے اپنی apps رجسٹر نہیں کیں۔ یہ گائیڈ دکھاتی ہے کہ اپنا Connect کیسے چلائیں، تاکہ provider apps، ان کے secrets، اور ان سرورز کی فہرست جنہیں ان کے استعمال کی اجازت ہے، سب آپ کے پاس رہیں۔
@@ -173,7 +173,7 @@ provider redirects کو `https://<server>/connect` کے خلاف رجسٹر کر
 | `CONNECT_REDIS_URL`                                       |                            | secret۔ `redis://` یا `rediss://`۔ Redis 6.2 یا بعد کا، `maxmemory-policy noeviction` کے ساتھ، دونوں startup پر جانچے جاتے ہیں |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | `rediss://` کے لیے CA bundle                                                                               |
 | `CONNECT_BINDINGS`                                        | `file`                     | Slack team bindings کہاں رہتے ہیں: `file` یا `firestore`                                          |
-| `CONNECT_DATA_DIR`                                        | `data` (image میں `/data`) | `bindings.json` رکھتا ہے۔ ایک Connect اسے لاک کرتا ہے: اسی directory پر دوسرا Connect شروع نہیں ہوتا |
+| `CONNECT_DATA_DIR`                                        | `data` (image میں `/data`) | `bindings.json` اور `sightings.txt` رکھتا ہے۔ ایک Connect اسے لاک کرتا ہے: اسی directory پر دوسرا Connect شروع نہیں ہوتا |
 | `CONNECT_FIRESTORE_PROJECT`، `CONNECT_FIRESTORE_DATABASE` | `(default)` database       | `CONNECT_BINDINGS=firestore` کے لیے۔ جب Firestore جواب نہ دے تو Connect شروع نہیں ہوتا |
 
 ### configuration، logs اور حدیں
@@ -184,8 +184,11 @@ provider redirects کو `https://<server>/connect` کے خلاف رجسٹر کر
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | وہ keys جن کے خلاف signed configuration verify ہو                                                    |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | وہ epoch جو ایک self-hosted Connect کی configuration تیار کرتا ہے                                    |
 | `CONNECT_LOG_HMAC_KEY`                  | ہر process کے لیے random | secret۔ اسے سیٹ کریں تاکہ install ids کی جگہ استعمال ہونے والے tags restarts اور instances کے درمیان مستحکم رہیں |
-| `CONNECT_SENTRY_DSN`                    |                    | secret۔ ایک https Sentry DSN جس پر error lines رپورٹ ہوتی ہیں: error type، stack frames، route اور request id، کبھی message، body یا header نہیں |
+| `CONNECT_SENTRY_DSN`                    |                    | secret۔ ایک https Sentry DSN جس پر error lines اور security signals رپورٹ ہوتی ہیں: error type، stack frames، route اور request id، کبھی message، body یا header نہیں |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Sentry environment |
+| `CONNECT_LOG_PUSH_URL` | | ایک `https` پتہ جس پر ہر log line بیچوں (batches) میں بھی پوسٹ ہوتی ہے۔ سادہ `http` صرف loopback یا `.internal` host پر |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | secret۔ ہر batch کے ساتھ بھیجا جانے والا `Authorization` header، جیسے `Basic …` یا `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` ہر batch کے لیے ایک array پوسٹ کرتا ہے، `ndjson` ہر log line کے لیے ایک line |
 | `CONNECT_VERSION`، `CONNECT_IMAGE_DIGEST` |                  | `/v1/version` کے ذریعے رپورٹ ہوتے ہیں                                                                |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | فی install درخواستیں                                                                                 |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | فی پتہ درخواستیں (IPv6 پتہ فی /64 شمار ہوتا ہے)                                                      |
@@ -211,7 +214,7 @@ provider redirects کو `https://<server>/connect` کے خلاف رجسٹر کر
 
 ## ایک سے زیادہ instances چلانا
 
-زیادہ تر تنظیموں کے لیے `CONNECT_STATE=memory` کے ساتھ ایک instance کافی ہے۔ ایک پتے کے پیچھے کئی instances کو `CONNECT_STATE=redis` اور `CONNECT_BINDINGS=firestore` چاہیے، تاکہ ایک instance پر شروع ہونے والا sign-in دوسری پر مکمل ہو سکے اور ہر instance ایک ہی Slack bindings اور retire شدہ install ids دیکھے۔ مشترکہ `CONNECT_DATA_DIR` کام نہیں کرتا: پہلا Connect اسے لاک کر دیتا ہے۔ فی install، فی پتہ اور پورے instance کی درخواست کی حدیں ہر instance کے لیے الگ ہیں؛ sign-ins، GitHub tokens، bot tokens، فی پتہ GIF searches، retirements اور Slack teams کی حدیں state store کے ذریعے مشترک ہیں۔
+زیادہ تر تنظیموں کے لیے `CONNECT_STATE=memory` کے ساتھ ایک instance کافی ہے۔ ایک پتے کے پیچھے کئی instances کو `CONNECT_STATE=redis` اور `CONNECT_BINDINGS=firestore` چاہیے، تاکہ ایک instance پر شروع ہونے والا sign-in دوسری پر مکمل ہو سکے اور ہر instance ایک ہی Slack bindings، retire شدہ install ids اور پہلے sign-ins دیکھے۔ مشترکہ `CONNECT_DATA_DIR` کام نہیں کرتا: پہلا Connect اسے لاک کر دیتا ہے۔ فی install، فی پتہ اور پورے instance کی درخواست کی حدیں ہر instance کے لیے الگ ہیں؛ sign-ins، GitHub tokens، bot tokens، فی پتہ GIF searches، retirements اور Slack teams کی حدیں state store کے ذریعے مشترک ہیں۔
 
 ## provider secret rotate کرنا
 
@@ -232,6 +235,20 @@ seal key rotate کرنے کے لیے، پہلے `CONNECT_SEAL_KEYS` کے آغا�
 اس کا install id `CONNECT_DENY_INSTALLS` میں شامل کریں اور restart کریں۔ اس کا owner دیکھتا ہے "Connect نے اس سرور کی انسٹال آئی ڈی بلاک کر دی ہے۔ اپنے Connect سرور کے آپریٹر سے رابطہ کریں۔" اور اس پر ہر Connect sign-in رک جاتا ہے۔
 
 سرور اپنا پرانا install id بھی خود retire کرتا ہے جب اس کا owner key rotate کرے۔ وہ ثابت کرتا ہے کہ id اس کا اپنا ہے، اُس ایک credential seal کے ذریعے جو اِس Connect نے اس کے لیے بنایا تھا، اس لیے صرف وہ سرور id retire کر سکتا ہے جس نے کسی کو sign in کرایا ہو۔ Connect retired ids کو ہمیشہ کے لیے رکھتا ہے، اس لیے پرانی key اور اس کے لیے بنائی گئی ہر seal کام کرنا بند کر دیتی ہے، اور پرانے id سے بندھی Slack workspaces آزاد ہو جاتی ہیں۔ جو tokens پہلے ہی جاری ہو چکے ہیں وہ خود بخود ختم ہو جاتے ہیں: کسی شخص کے tokens 8 گھنٹے کے اندر، bot کے tokens 1 گھنٹے کے اندر۔ Connect زیادہ سے زیادہ 100,000 retired ids رکھتا ہے؛ اس سے آگے rotation مسترد ہوتی ہے اور log error کی سطح پر یہ بتاتا ہے۔
+
+## حملوں کی اطلاع حاصل کرنا
+
+ایک رد شدہ درخواست سے زیادہ کچھ پتہ نہیں چلتا، اس لیے Connect رد ہونے والی درخواستوں کو قسم کے حساب سے گنتا ہے۔ جب کوئی ایک قسم بار بار آئے تو وہ error کی سطح پر `security.refusals` لائن لکھتا ہے۔ کوئی block یا retire شدہ سرور جو اب بھی کال کرتا ہے فوراً گنا جاتا ہے، اور غلط confirm codes سے جلایا گیا sign-in بھی فوراً گنا جاتا ہے۔ غلط signatures، replay ہونے والی درخواستیں اور ختم شدہ حدیں ایک burst کے بعد گنی جاتی ہیں۔
+
+Connect ہر مکمل ہونے والے sign-in کو بھی دیکھتا ہے:
+
+- `security.install_first_seen`، warning: ایک سرور نے پہلی بار کسی کا sign-in مکمل کیا
+- `security.account_new_install`، error: ایک account جو پہلے ایک سرور پر sign in ہو چکا تھا، دوسرے سرور پر sign in ہو گیا۔ کسی اجنبی کے سرور کی منظوری پر دھوکے میں آنے والا شخص اسی طرح نظر آتا ہے، اور دو سرور رکھنے والا شخص بھی
+
+نئے اور معلوم کو الگ کرنے کے لیے، Connect `sightings.txt` میں install ids اور account ids کے digests رکھتا ہے، خود ids کبھی نہیں۔
+
+1. `CONNECT_SENTRY_DSN` سیٹ کریں اور Sentry میں نئے issues کے لیے alert rule شامل کریں۔ Sentry کو صرف یہ پتا چلتا ہے کہ کیا ہوا اور کتنی بار ہوا، سرور، پتہ یا account کبھی نہیں
+2. `CONNECT_LOG_PUSH_URL` سیٹ کریں تاکہ ہر log line آپ کے اپنے log store میں رہے، اور بعد میں دیکھ سکیں کہ وہ کس کی تھی۔ وہ store اس account سے باہر رکھیں جو Connect کو host کرتا ہے
 
 ## خرابیوں کا ازالہ
 

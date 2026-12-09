@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 import { cdn } from "./src/data/cdn.ts";
 import { siteLocales, siteRtl } from "./src/data/locales.ts";
-import { manualRedirect, sitemapAlternates } from "./src/data/manual-paths.ts";
+import { inSitemap, manualRedirect, sitemapAlternates } from "./src/data/manual-paths.ts";
 import { manualTranslations, readManualRoutes } from "./scripts/manual-i18n.ts";
 import { tableScroll } from "./src/table-scroll.ts";
 
@@ -749,9 +749,10 @@ export default defineConfig({
     }),
     // Replaces Starlight's sitemap, which pairs locales by URL prefix: manual
     // pages pair by translated slug, and Starlight's prefixed English fallback
-    // of a translated page (a Worker redirect) is left out.
+    // of a translated page (a Worker redirect) is left out, as is every page of
+    // a locale search engines may not index (indexedSiteLocales).
     sitemap({
-      filter: (page) => manualRedirect(new URL(page).pathname, manualRoutes) === null,
+      filter: (page) => inSitemap(page) && manualRedirect(new URL(page).pathname, manualRoutes) === null,
       serialize: (item) => ({ ...item, links: sitemapAlternates(item.url, manualRoutes) }),
     }),
     mdx(),

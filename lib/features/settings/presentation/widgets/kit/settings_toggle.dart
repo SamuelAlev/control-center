@@ -1,4 +1,5 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:flutter/widgets.dart';
 
 /// A switch with a title and a description, laid out the same way everywhere.
@@ -28,6 +29,7 @@ class SettingsToggle extends StatelessWidget {
     this.icon,
     this.badge,
     this.trailing,
+    this.disabledReason,
   });
 
   /// What the switch controls. Sentence case, stated as the thing that is on.
@@ -52,9 +54,14 @@ class SettingsToggle extends StatelessWidget {
   /// Optional extra control between the text and the switch.
   final Widget? trailing;
 
+  /// Why the switch cannot be changed here. Disables the row whatever
+  /// [onChanged] is, and stays readable under the dimmed text.
+  final String? disabledReason;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
+    final onChanged = disabledReason == null ? this.onChanged : null;
     final enabled = onChanged != null;
     final titleColor = enabled ? tokens.textPrimary : tokens.textDisabled;
 
@@ -64,7 +71,7 @@ class SettingsToggle extends StatelessWidget {
     // stops and two readings for one control, and give the keyboard user a tab
     // stop that does nothing the next one does not.
     return CcTappable(
-      onPressed: enabled ? () => onChanged!(!value) : null,
+      onPressed: enabled ? () => onChanged(!value) : null,
       semanticButton: false,
       canRequestFocus: false,
       showFocusRing: false,
@@ -114,6 +121,10 @@ class SettingsToggle extends StatelessWidget {
                           height: 1.45,
                         ),
                       ),
+                    ],
+                    if (disabledReason case final reason?) ...[
+                      const SizedBox(height: AppSpacing.xs),
+                      SettingsReason(reason),
                     ],
                   ],
                 ),

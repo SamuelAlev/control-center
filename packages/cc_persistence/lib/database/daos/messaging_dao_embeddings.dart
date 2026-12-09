@@ -16,30 +16,42 @@ mixin _MessageEmbeddings
         ),
       );
 
-  /// Messages in a space that have embeddings, ordered by creation, each
-  /// with its vector.
-  Future<List<({ConversationMessagesTableData data, Uint8List embedding})>>
-  getMessagesWithEmbedding(String spaceId) =>
-      customSelect(
-        'SELECT m.*, e.embedding AS embedding_vector '
-        'FROM conversation_messages m '
-        'JOIN conversation_message_embeddings e ON e.message_id = m.id '
-        'WHERE m.space_id = ? AND m.reverted = 0 '
-        'ORDER BY m.created_at ASC, m.rowid ASC',
-        variables: [Variable.withString(spaceId)],
-        readsFrom: {
-          conversationMessagesTable,
-          conversationMessageEmbeddingsTable,
-        },
-      ).get().then(
-        (rows) => [
-          for (final row in rows)
-            (
-              data: conversationMessagesTable.map(row.data),
-              embedding: row.read<Uint8List>('embedding_vector'),
-            ),
-        ],
-      );
+  /// The vector of every embedded message of [conversationId] that is
+  /// neither reverted nor compacted, oldest first, by message id. The message
+  /// rows themselves are not read.
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String conversationId) => customSelect(
+    'SELECT m.id AS message_id, e.embedding AS embedding_vector '
+    'FROM conversation_messages m '
+    'JOIN conversation_message_embeddings e ON e.message_id = m.id '
+    'WHERE m.conversation_id = ? AND m.reverted = 0 AND m.compacted = 0 '
+    'ORDER BY m.created_at ASC, m.rowid ASC',
+    variables: [Variable.withString(conversationId)],
+    readsFrom: {
+      conversationMessagesTable,
+      conversationMessageEmbeddingsTable,
+    },
+  ).get().then(
+    (rows) => [
+      for (final row in rows)
+        (
+          messageId: row.read<String>('message_id'),
+          embedding: row.read<Uint8List>('embedding_vector'),
+        ),
+    ],
+  );
+
+  /// Fetches message rows by [ids].
+  Future<List<ConversationMessagesTableData>> getMessagesByIds(
+    List<String> ids,
+  ) {
+    if (ids.isEmpty) {
+      return Future.value(const []);
+    }
+    return (select(
+      conversationMessagesTable,
+    )..where((t) => t.id.isIn(ids))).get();
+  }
 
   /// This workspace's next [limit] messages that have no embedding yet, in
   /// rowid order after the position [after] (0 to start), each with the

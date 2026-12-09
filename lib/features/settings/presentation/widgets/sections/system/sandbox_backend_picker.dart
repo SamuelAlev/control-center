@@ -26,7 +26,8 @@ class SandboxBackendPicker extends ConsumerWidget {
   /// The pinned backend, or null for Auto.
   final SandboxBackend? pinned;
 
-  /// Whether sandboxing is on at all.
+  /// Whether sandboxing is on at all. Off, the options show dimmed and
+  /// inert under the reason.
   final bool enabled;
 
   @override
@@ -36,57 +37,68 @@ class SandboxBackendPicker extends ConsumerWidget {
       label: l10n.backend,
       description: l10n.sandboxBackendFieldDescription,
       layout: SettingsFieldLayout.stacked,
-      child: detection.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-          child: CcProgressBar(),
-        ),
-        error: (e, _) => CcAlert(
-          title: l10n.detectionFailed('$e'),
-          variant: CcAlertVariant.danger,
-        ),
-        data: (result) {
-          final caps = result.capabilities;
-          const orderedBackends = <SandboxBackend>[
-            SandboxBackend.native,
-            SandboxBackend.none,
-          ];
+      // Off, the options stay readable but inert, with the way to use them
+      // spelled out above them; the label keeps full contrast.
+      child: SettingsUnavailable(
+        reason: enabled ? null : l10n.settingsSandboxBackendNeedsSandboxing,
+        child: detection.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
+            child: CcProgressBar(),
+          ),
+          error: (e, _) => CcAlert(
+            title: l10n.detectionFailed('$e'),
+            variant: CcAlertVariant.danger,
+          ),
+          data: (result) {
+            final caps = result.capabilities;
+            const orderedBackends = <SandboxBackend>[
+              SandboxBackend.native,
+              SandboxBackend.none,
+            ];
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _BackendOption(
-                title: l10n.autoRecommended,
-                subtitle: l10n.detectedBackend(
-                  result.recommendation.resolvedLabel(l10n),
-                ),
-                icon: AppIcons.sparkles,
-                selected: pinned == null,
-                available: true,
-                enabled: enabled,
-                onSelect: () async {
-                  await ref.read(sandboxPreferencesProvider).setBackend(null);
-                  ref.invalidate(sandboxPreferencesProvider);
-                },
-              ),
-              for (final b in orderedBackends)
-                if (caps[b] != null)
-                  _BackendOption(
-                    title: b.resolvedLabel(l10n),
-                    subtitle: _subtitleFor(context, b, caps[b]?.note),
-                    icon: _iconFor(b),
-                    selected: pinned == b,
-                    available: caps[b]!.available,
-                    enabled: enabled,
-                    onSelect: () async {
-                      await ref.read(sandboxPreferencesProvider).setBackend(b);
-                      ref.invalidate(sandboxPreferencesProvider);
-                    },
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _BackendOption(
+                  title: l10n.autoRecommended,
+                  subtitle: l10n.detectedBackend(
+                    result.recommendation.resolvedLabel(l10n),
                   ),
-            ],
-          );
-        },
+                  icon: AppIcons.sparkles,
+                  selected: pinned == null,
+                  available: true,
+                  onSelect: () async {
+                    await ref.read(sandboxPreferencesProvider).setBackend(null);
+                    if (!context.mounted) {
+                      return;
+                    }
+                    ref.invalidate(sandboxPreferencesProvider);
+                  },
+                ),
+                for (final b in orderedBackends)
+                  if (caps[b] != null)
+                    _BackendOption(
+                      title: b.resolvedLabel(l10n),
+                      subtitle: _subtitleFor(context, b, caps[b]?.note),
+                      icon: _iconFor(b),
+                      selected: pinned == b,
+                      available: caps[b]!.available,
+                      onSelect: () async {
+                        await ref
+                            .read(sandboxPreferencesProvider)
+                            .setBackend(b);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        ref.invalidate(sandboxPreferencesProvider);
+                      },
+                    ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -180,7 +192,6 @@ class _BackendOption extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.available,
-    required this.enabled,
     required this.onSelect,
   });
 
@@ -189,14 +200,15 @@ class _BackendOption extends StatelessWidget {
   final IconData icon;
   final bool selected;
   final bool available;
-  final bool enabled;
   final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final interactive = enabled && available;
+    // Sandboxing off is handled once, around the whole list, by
+    // SettingsUnavailable; dimming here too would fade the options twice.
+    final interactive = available;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),

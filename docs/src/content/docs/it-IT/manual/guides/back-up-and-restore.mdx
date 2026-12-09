@@ -2,7 +2,7 @@
 title: Backup e ripristino
 description: Scatta un'istantanea dell'installazione, sposta uno spazio di lavoro tra macchine, ripristina un solo spazio di lavoro o tutti quanti, e conserva copie altrove.
 slug: it-IT/manuale/guide/backup-e-ripristino
-sourceHash: 8e3e9088952fefe2f0fedd86d99fb3af2eb3b7f3
+sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
 ---
 
 Questa guida copre le cinque cose che si fanno davvero con i backup: crearne uno,
@@ -10,7 +10,7 @@ raccoglierlo, spostare uno spazio di lavoro, rimetterne uno a posto e tenere cop
 dalla macchina. Per la forma esatta di ogni artefatto e di ogni operazione, vedi il
 [riferimento sul backup](/it-IT/manuale/riferimento/backup/).
 
-Tutto quello che c'è qui vive in **Impostazioni → Server → Backup e ripristino**.
+Tutto quello che c'è qui vive in **Impostazioni → Server → Manutenzione**, sotto **Backup e ripristino**.
 
 ## Prerequisiti
 
@@ -54,7 +54,7 @@ e coprirla è esattamente lo scopo della [sezione fuori dalla macchina](#copia-i
 
 ## Scatta un'istantanea dell'intera installazione
 
-1. Apri **Impostazioni → Server → Backup e ripristino**.
+1. Apri **Impostazioni → Server → Manutenzione**, sotto **Backup e ripristino**.
 2. Sotto **Istantanee dell'installazione**, premi **Esegui backup ora**.
 3. L'avviso indica la directory che è stata scritta, sull'host del server. La nuova istantanea compare in cima all'elenco.
 
@@ -145,7 +145,7 @@ ciò che rende il suo ripristino una semplice copia di ritorno.
 Uno spazio di lavoro è un solo file di database, quindi passarlo a qualcun altro è
 un'operazione su file.
 
-1. Sul server **di origine**, **Impostazioni → Server → Backup e ripristino → Dati dello spazio di lavoro**, espandi lo spazio di lavoro e premi **Scarica**.
+1. Sul server **di origine**, **Impostazioni → Server → Manutenzione → Dati dello spazio di lavoro**, espandi lo spazio di lavoro e premi **Scarica**.
 2. Sul server **di destinazione**, crea (o scegli) lo spazio di lavoro che lo riceverà.
 3. Espandi quello spazio di lavoro e, sotto **Ripristina da questo dispositivo**, premi **Scegli un file e caricalo**. Scegli il `.db` che hai scaricato.
 

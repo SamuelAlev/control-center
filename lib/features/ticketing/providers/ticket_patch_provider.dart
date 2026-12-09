@@ -1,6 +1,7 @@
 import 'package:cc_domain/cc_domain.dart' show UndoClass, newIdempotencyKey;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/undo/action_journal.dart';
+import 'package:control_center/core/utils/app_log.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -57,6 +58,21 @@ Future<void> patchTicketFields(
             ),
           ),
         );
+  }
+}
+
+/// Runs a ticket write (status, assignee, project, relation, PR link, delete)
+/// and surfaces a rejection through the same danger toast a failed
+/// [patchTicketFields] shows, so no failed write is dropped silently.
+/// Returns whether the write landed.
+Future<bool> runTicketWrite(Future<void> Function() write) async {
+  try {
+    await write();
+    return true;
+  } on Object catch (e, st) {
+    AppLog.e('Ticketing', 'Ticket write failed', e, st);
+    _surfacePatchFailure();
+    return false;
   }
 }
 

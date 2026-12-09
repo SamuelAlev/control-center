@@ -19,9 +19,4 @@ abstract final class CacheKindRegistry {
     ...PrReviewCacheKinds.declared,
     ...RepoAccessCacheKinds.declared,
   ];
-
-  static final Set<String> _names = {for (final kind in declared) kind.name};
-
-  /// Whether [name] is a declared cache kind.
-  static bool isDeclared(String name) => _names.contains(name);
 }

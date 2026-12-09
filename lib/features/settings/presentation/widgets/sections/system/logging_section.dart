@@ -29,6 +29,9 @@ class LoggingSection extends ConsumerWidget {
               selected: option == level,
               onSelect: () async {
                 await ref.read(appLogPreferencesProvider).setLogLevel(option);
+                if (!context.mounted) {
+                  return;
+                }
                 ref.invalidate(appLogPreferencesProvider);
               },
             ),

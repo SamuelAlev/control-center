@@ -63,6 +63,14 @@ class BuiltInBodyKeys {
   /// path-aware specialist routing levels. See `registerPrReviewBodies`.
   static const String prReviewPrepareContext = 'prReview.prepareContext';
 
+  /// Lists every open finding in the review space, with its id, once the
+  /// reviewers are done: what the verifier checks. A step, because the
+  /// findings are filed in each reviewer's own stream and no tool a
+  /// review-mode agent holds reads across them; a verifier told to "read the
+  /// findings" saw one stream at best and passed the rest unread. See
+  /// `registerPrReviewBodies`.
+  static const String prReviewCollectFindings = 'prReview.collectFindings';
+
   /// The named conversation the `pr_review` pipeline's consolidate step runs
   /// in — one stream beside each reviewer's, holding the walkthrough artifact
   /// and the finalizer's `review_summary`. Shared with `finalizeReviewFn`
@@ -534,6 +542,22 @@ PipelineDefinition _triggerFirst(PipelineDefinition def) {
   return def.copyWith(steps: List.unmodifiable([triggerNode, ...rewired]));
 }
 
+/// What an optional specialist's output key holds when its run failed. The
+/// specialists are extras on top of the core review: one of them dying (a
+/// provider refusal, a crashed harness) must not take the reviewers beside it
+/// down, so they continue on failure and leave this behind instead. The
+/// finalize step reads it too: an area whose specialist did not finish is
+/// held, not reported clean.
+const String kReviewerFailedOutput =
+    '(this reviewer failed before it finished)';
+
+/// The state key each optional specialist of the `pr_review` pipeline leaves
+/// its output (or [kReviewerFailedOutput]) under, by the name of the pass.
+const Map<String, String> kReviewSpecialistOutputKeys = {
+  'security': 'security_review_findings',
+  'performance': 'perf_review_findings',
+};
+
 /// Where a conversation's checkouts live, as told to an agent.
 ///
 /// Every agent in a space runs from its own overlay directory, whose `repos`
@@ -650,11 +674,8 @@ PipelineDefinition _prReviewSeed({
   // than an empty section the lead reviewer might narrate as "no issues".
   const notRunAtThisLevel = '(not run at this review level)';
 
-  // What an optional specialist's output key holds when its run failed. The
-  // specialists are extras on top of the core review: one of them dying (a
-  // provider refusal, a crashed harness) must not take the reviewers beside it
-  // down, so they continue on failure and leave this behind instead.
-  const reviewerFailed = '(this reviewer failed before it finished)';
+  const reviewerFailed = kReviewerFailedOutput;
+  const collectId = 'collect_findings';
 
   PipelineStepDefinition reviewer({
     required String stepId,
@@ -865,21 +886,34 @@ PipelineDefinition _prReviewSeed({
       y: 480,
     ),
     PipelineStepDefinition(
-      id: verifyId,
+      id: collectId,
       kind: StepKind.join,
-      bodyKey: BuiltInBodyKeys.promptAgent,
+      bodyKey: BuiltInBodyKeys.prReviewCollectFindings,
       triggers: const [
         StepTrigger(sourceStepIds: [qaId, archId, engId, securityId, perfId]),
       ],
       waitForStepIds: const [qaId, archId, engId, securityId, perfId],
+      config: const PipelineNodeConfig(
+        label: 'Collect findings',
+        inputKeys: ['review_space_id'],
+        outputKey: 'open_findings_ledger',
+      ),
+      x: 1040,
+      y: 120,
+    ),
+    // The verifier is the lead: the one agent in this pipeline that filed no
+    // finding, so it never grades its own work.
+    PipelineStepDefinition(
+      id: verifyId,
+      kind: StepKind.listen,
+      bodyKey: BuiltInBodyKeys.promptAgent,
+      triggers: const [
+        StepTrigger(sourceStepIds: [collectId]),
+      ],
       config: PipelineNodeConfig(
-        agentId: agentIds.architect,
+        agentId: agentIds.ceo,
         inputKeys: const [
-          'qa_review_findings',
-          'architect_review_findings',
-          'engineer_review_findings',
-          'security_review_findings',
-          'perf_review_findings',
+          'open_findings_ledger',
           'review_space_id',
           'pr_title',
           'pr_number',
@@ -891,19 +925,36 @@ PipelineDefinition _prReviewSeed({
         outputKey: 'verification_summary',
         label: 'Verify findings',
         prompt:
-            'You are the adversarial review verifier for PR #{{pr_number}} — '
-            '{{pr_title}} in `$_worktreeHint`.\n\n'
-            'Read every open `review_node` filed in space `{{review_space_id}}` '
-            '(via `get_messages`) and check each claim against the actual code '
-            'and callers (`read`, `search_code`, `code_callers`).\n\n'
-            'For any false positive, hallucinated file/line, already-handled '
-            'guard/test, or broken `fix_diff` / `fix_suggestion`, dismiss ONLY '
-            'that node via `dismiss_review_node` with `reason` prefixed by '
-            '`[verifier] ` explaining what the code actually does.\n\n'
-            'Do NOT file new findings here. Return a brief bulleted summary of '
-            'confirmed vs `[verifier]`-dismissed findings.',
+            'You are the review verifier for PR #{{pr_number}} — '
+            '{{pr_title}}, checked out at the PR head in `$_worktreeHint`. '
+            'Your job is to take out what is wrong before a person reads '
+            'it. A review is only as trusted as its worst finding.\n\n'
+            '## Open findings\n{{open_findings_ledger}}\n\n'
+            'For EACH finding listed, open the cited file at the cited lines '
+            'and check the claim against the code and its callers (`read`, '
+            '`bash` for `git diff`, `search_code`, `code_callers`). Do not '
+            'judge a finding from its wording. Then do exactly one of:\n'
+            '- `dismiss_review_node` when it does not hold: the file or line '
+            'does not exist, the code does not do what the finding says, a '
+            'guard or test already covers it, the defect was already there '
+            'on a line this PR does not touch and the change neither causes '
+            'nor worsens it, a compiler or linter already reports it, or its '
+            '`fix_suggestion` / `fix_diff` would not work. Give a `reason` '
+            'that says what the code actually does.\n'
+            '- `resolve_review_node` when it is marked as carried over from '
+            'an earlier pass and the code at the PR head no longer has the '
+            'defect. Give a `note` naming what changed.\n'
+            '- `confirm_review_node` when you checked and it holds.\n\n'
+            'Pass the finding\'s `id` from the list as `node_message_id`, and '
+            '`space_id` `{{review_space_id}}`. Leave no listed finding '
+            'without one of the three. When you cannot tell, confirm nothing '
+            'and dismiss nothing for that finding, and say so in your '
+            'summary.\n\n'
+            'Do NOT file new findings and do NOT call `finalize_review`. '
+            'Return a brief bulleted summary: how many you confirmed, how '
+            'many you dismissed and why, how many you found fixed.',
       ),
-      x: 1040,
+      x: 1300,
       y: 120,
     ),
     PipelineStepDefinition(
@@ -983,7 +1034,7 @@ PipelineDefinition _prReviewSeed({
             'Finally, return the same walkthrough as GitHub-flavoured '
             'Markdown — it becomes the editorial note on the verdict.',
       ),
-      x: 1300,
+      x: 1560,
       y: 120,
     ),
     // Deterministic close-out: the reviewers' `review_node` findings become a
@@ -1001,7 +1052,7 @@ PipelineDefinition _prReviewSeed({
         inputKeys: ['review_space_id', 'consolidated_findings'],
         outputKey: 'review_verdict',
       ),
-      x: 1560,
+      x: 1820,
       y: 120,
     ),
     PipelineStepDefinition(
@@ -1026,7 +1077,7 @@ PipelineDefinition _prReviewSeed({
           'prTab': 'pr.reviewArtifact',
         },
       ),
-      x: 1820,
+      x: 2080,
       y: 120,
     ),
     PipelineStepDefinition(

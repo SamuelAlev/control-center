@@ -1,4 +1,7 @@
 import 'package:cc_persistence/database/tables/checks/stored_values_documents.dart';
+import 'package:cc_persistence/database/tables/conversations.dart';
+import 'package:cc_persistence/database/tables/spaces.dart';
+import 'package:cc_persistence/database/tables/tickets_table.dart';
 import 'package:drift/drift.dart';
 
 /// Workspace-scoped collaborative documents (`text` Markdown, `canvas`
@@ -8,10 +11,12 @@ import 'package:drift/drift.dart';
   columns: {#deletedAt, #updatedAt},
 )
 @TableIndex(name: 'idx_documents_parent', columns: {#parentId})
+@TableIndex(name: 'idx_documents_origin_space', columns: {#originSpaceId})
 @TableIndex(
   name: 'idx_documents_origin_conv',
   columns: {#originConversationId},
 )
+@TableIndex(name: 'idx_documents_origin_ticket', columns: {#originTicketId})
 class DocumentsTable extends Table {
   /// Unique document identifier.
   TextColumn get id => text()();
@@ -76,13 +81,25 @@ class DocumentsTable extends Table {
   TextColumn get updatedById => text()();
 
   /// Phase-0 Artifacts unification hook: originating space id.
-  TextColumn get originSpaceId => text().nullable()();
+  TextColumn get originSpaceId => text().nullable().references(
+    SpacesTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// Phase-0 Artifacts unification hook: originating conversation id.
-  TextColumn get originConversationId => text().nullable()();
+  TextColumn get originConversationId => text().nullable().references(
+    ConversationsTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// Phase-0 Artifacts unification hook: originating ticket id.
-  TextColumn get originTicketId => text().nullable()();
+  TextColumn get originTicketId => text().nullable().references(
+    TicketsTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// Phase-0 Artifacts unification hook: artifact subtype (`plan`, `report`, …).
   TextColumn get artifactSubtype => text().nullable()();

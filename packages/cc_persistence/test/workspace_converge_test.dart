@@ -634,6 +634,11 @@ void main() {
           "VALUES ('c1', 'ws', 's1')",
         )
         ..execute(
+          'INSERT INTO skill_eval_campaigns (id, workspace_id, skill_key, '
+          "status, created_at, payload_json) VALUES ('camp-1', 'ws', 'lint', "
+          "'running', 900, '{}')",
+        )
+        ..execute(
           'INSERT INTO improvement_proposals (id, workspace_id, agent_id, '
           'space_id, conversation_id, kind, scope, scope_ref_id, operation, '
           'target_ref, change, evidence, expected, status, before_text, '
@@ -762,9 +767,17 @@ void main() {
       expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
       await db.close();
       final after = rows(file.path);
-      expect([
-        for (final row in after) {...row}..remove('started_by_run_id'),
-      ], before);
+      // 48 dropped three counters nothing ever wrote.
+      const dropped = ['memory_reads', 'memory_writes', 'code_graph_calls'];
+      expect(
+        [
+          for (final row in after) {...row}..remove('started_by_run_id'),
+        ],
+        [
+          for (final row in before)
+            {...row}..removeWhere((k, _) => dropped.contains(k)),
+        ],
+      );
       expect(after.map((row) => row['started_by_run_id']), [null, null]);
       // The copy taken before the upgrade is the 39 file.
       final copy = snapshots.listSync().whereType<File>().single;
@@ -782,6 +795,145 @@ void main() {
         ),
         ['run-2'],
       );
+    });
+  });
+
+  group('from schema 47', () {
+    // `workspace_v47` is the schema of a running install's file. 48 moves the
+    // response caches to their own file, removes four tables nothing wrote,
+    // and keys a review draft by the member who typed it and by forge.
+    void seed47(sqlite3.Database db, {required List<String> members}) {
+      db
+        ..execute(
+          'PRAGMA application_id = ${WorkspaceDatabase.fileApplicationId}',
+        )
+        ..execute(
+          'INSERT INTO workspace_meta (id, workspace_id, install_id, '
+          "created_with_schema_version) VALUES (0, 'ws', 'install-1', 47)",
+        )
+        ..execute(
+          'INSERT INTO repos (id, name, path, forge, remote_owner, '
+          "remote_name) VALUES ('r1', 'shop-ui', '/r1', 'gitlab', 'Acme', "
+          "'shop-ui'), ('r2', 'notes', '/r2', 'local', 'acme', 'notes')",
+        )
+        ..execute(
+          'INSERT INTO review_drafts (id, owner, repo, pr_number, '
+          "comment_text, updated_at) VALUES ('acme/shop-ui/7', 'acme', "
+          "'shop-ui', 7, 'needs a test', 1700000000), ('acme/api-server/3', "
+          "'acme', 'api-server', 3, 'looks right', 1700000100), "
+          "('acme/notes/1', 'acme', 'notes', 1, 'local copy', 1700000200)",
+        )
+        ..execute(
+          'INSERT INTO caches (workspace_id, kind, key, payload) VALUES '
+          "('ws', 'prDetail', 'acme/shop-ui/7', '{}')",
+        )
+        ..execute(
+          'INSERT INTO calendar_accounts (id, workspace_id, account_email) '
+          "VALUES ('acc', 'ws', 'someone@example.com')",
+        )
+        ..execute(
+          'INSERT INTO calendar_events (id, workspace_id, account_id, '
+          'external_event_id, calendar_id, title, start_time, end_time) '
+          "VALUES ('ev-old', 'ws', 'acc', 'x1', 'primary', 'Kickoff', "
+          '1500000000, 1500003600)',
+        );
+      for (final (index, user) in members.indexed) {
+        db.execute(
+          'INSERT INTO workspace_members (id, workspace_id, user_id, role) '
+          "VALUES ('m$index', 'ws', '$user', 'member')",
+        );
+      }
+    }
+
+    test('converges to the fresh schema; the only member keeps their drafts '
+        'under the forge of the linked repository', () async {
+      SchemaFixture.load(
+        'workspace_v47',
+      ).writeTo(file.path, seed: (db) => seed47(db, members: ['u1']));
+
+      final db = open();
+      expect(await db.schemaDifferences(), isEmpty);
+      expect(
+        await pragma(db, 'user_version'),
+        WorkspaceDatabase.currentSchemaVersion,
+      );
+      expect(await column(db, 'PRAGMA foreign_key_check'), isEmpty);
+      final drafts = await db
+          .customSelect(
+            'SELECT user_id, forge, owner, repo, pr_number, comment_text, '
+            'updated_at FROM review_drafts ORDER BY pr_number',
+          )
+          .get();
+      expect(
+        [for (final row in drafts) row.data.values.toList()],
+        [
+          // A repository that is only local names no forge to post to.
+          ['u1', 'github', 'acme', 'notes', 1, 'local copy', 1700000200],
+          // No longer linked: the forge every draft had before forges.
+          ['u1', 'github', 'acme', 'api-server', 3, 'looks right', 1700000100],
+          // Linked, matched whatever the case of its owner.
+          ['u1', 'gitlab', 'acme', 'shop-ui', 7, 'needs a test', 1700000000],
+        ],
+      );
+      expect(
+        await db.reviewDao.getDraft(
+          userId: 'u1',
+          forge: 'gitlab',
+          owner: 'acme',
+          repo: 'shop-ui',
+          prNumber: 7,
+        ),
+        'needs a test',
+      );
+      expect(warnings.where((w) => w.contains('review drafts')), isEmpty);
+      // The response cache has its own file now, and starts empty.
+      expect(
+        await column(
+          db,
+          "SELECT name FROM sqlite_master WHERE name IN ('caches', "
+          "'memory_beliefs', 'memory_consolidation_log', 'runtime_profiles', "
+          "'ticket_write_ledger')",
+        ),
+        isEmpty,
+      );
+      // A calendar entry is kept however long ago it ended.
+      expect(await column(db, 'SELECT id FROM calendar_events'), ['ev-old']);
+    });
+
+    test('with several members a draft is nobody\'s to hand out: it is '
+        'dropped, and the upgrade says so', () async {
+      SchemaFixture.load(
+        'workspace_v47',
+      ).writeTo(file.path, seed: (db) => seed47(db, members: ['u1', 'u2']));
+      final snapshots = Directory('${tmp.path}/pre_upgrade');
+
+      final db = open(snapshots: snapshots.path);
+      expect(await db.schemaDifferences(), isEmpty);
+      expect(await column(db, 'SELECT COUNT(*) FROM review_drafts'), [0]);
+      expect(
+        warnings.where((w) => w.contains('dropped 3 review drafts')),
+        hasLength(1),
+      );
+      await db.close();
+      // The copy taken before the upgrade still holds them.
+      final copy = sqlite3.sqlite3.open(
+        snapshots.listSync().whereType<File>().single.path,
+      );
+      addTearDown(copy.close);
+      expect(
+        copy.select('SELECT COUNT(*) AS n FROM review_drafts').single['n'],
+        3,
+      );
+    });
+
+    test('a workspace nobody has joined keeps no draft either', () async {
+      SchemaFixture.load(
+        'workspace_v47',
+      ).writeTo(file.path, seed: (db) => seed47(db, members: const []));
+
+      final db = open();
+      expect(await db.schemaDifferences(), isEmpty);
+      expect(await column(db, 'SELECT COUNT(*) FROM review_drafts'), [0]);
     });
   });
 
@@ -1322,16 +1474,33 @@ void main() {
         hasTuple('space', 's-1', 'editor', 'workspace', 'ws', 'member'),
         isTrue,
       );
-      expect(hasTuple('conversation', 'conv-1', 'space', 'space', 's-1'), isTrue);
+      expect(
+        hasTuple('conversation', 'conv-1', 'space', 'space', 's-1'),
+        isTrue,
+      );
       expect(hasTuple('team', 't-1', 'member', 'agent', 'a-ws'), isTrue);
       expect(hasTuple('team', 't-1', 'leader', 'agent', 'a-priv'), isTrue);
       expect(hasTuple('ticket', 'tk-1', 'reviewer', 'agent', 'a-ws'), isTrue);
       expect(
-        hasTuple('memory_domain', 'infra', 'writer', 'agent_role', 'coder', 'member'),
+        hasTuple(
+          'memory_domain',
+          'infra',
+          'writer',
+          'agent_role',
+          'coder',
+          'member',
+        ),
         isTrue,
       );
       expect(
-        hasTuple('memory_domain', 'secrets', 'denied', 'agent_role', 'qa', 'member'),
+        hasTuple(
+          'memory_domain',
+          'secrets',
+          'denied',
+          'agent_role',
+          'qa',
+          'member',
+        ),
         isTrue,
       );
       expect(hasTuple('agent', 'a-priv', 'owner', 'user', 'u-owner'), isTrue);

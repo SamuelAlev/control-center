@@ -10,7 +10,7 @@ void main() {
       expect(request.jsonrpc, '2.0');
       expect(request.method, 'tools/call');
       expect(request.id, 1);
-      expect(request.params, {});
+      expect(request.params, <String, Object?>{});
     });
 
     test('rejects an empty method', () {
@@ -29,7 +29,9 @@ void main() {
         }
       }
       ''';
-      final request = JsonRpcRequest.fromJson(jsonDecode(json));
+      final request = JsonRpcRequest.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(request.jsonrpc, '2.0');
       expect(request.method, 'tools/call');
       expect(request.id, 1);
@@ -46,10 +48,12 @@ void main() {
         }
       }
       ''';
-      final request = JsonRpcRequest.fromJson(jsonDecode(json));
+      final request = JsonRpcRequest.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(request.method, 'initialize');
       expect(request.id, isNull);
-      expect(request.params['clientInfo'], isA<Map>());
+      expect(request.params['clientInfo'], isA<Map<Object?, Object?>>());
     });
 
     test('has default jsonrpc version', () {
@@ -60,7 +64,9 @@ void main() {
         "id": 2
       }
       ''';
-      final request = JsonRpcRequest.fromJson(jsonDecode(json));
+      final request = JsonRpcRequest.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(request.jsonrpc, '2.0');
     });
 
@@ -72,8 +78,10 @@ void main() {
         "id": 99
       }
       ''';
-      final request = JsonRpcRequest.fromJson(jsonDecode(json));
-      expect(request.params, {});
+      final request = JsonRpcRequest.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
+      expect(request.params, <String, Object?>{});
     });
 
     test('serializes to JSON with toJson', () {
@@ -162,8 +170,10 @@ void main() {
         "id": 7
       }
       ''';
-      final request = JsonRpcRequest.fromJson(jsonDecode(json));
-      expect(request.params, {});
+      final request = JsonRpcRequest.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
+      expect(request.params, <String, Object?>{});
     });
   });
 
@@ -180,10 +190,10 @@ void main() {
     });
 
     test('serializes a successful result', () {
-      final response = JsonRpcResponse(result: {'tools': []}, id: 1);
+      final response = JsonRpcResponse(result: {'tools': <Object?>[]}, id: 1);
       final json = response.toJson();
       expect(json['jsonrpc'], '2.0');
-      expect(json['result'], {'tools': []});
+      expect(json['result'], {'tools': <Object?>[]});
       expect(json['id'], 1);
     });
 
@@ -199,10 +209,12 @@ void main() {
         "id": 5
       }
       ''';
-      final response = JsonRpcResponse.fromJson(jsonDecode(json));
+      final response = JsonRpcResponse.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(response.jsonrpc, '2.0');
       expect(response.id, 5);
-      expect(response.result['tools'], isA<List>());
+      expect(response.result['tools'], isA<List<Object?>>());
     });
 
     test('parses from JSON without id', () {
@@ -212,7 +224,9 @@ void main() {
         "result": {"status": "ok"}
       }
       ''';
-      final response = JsonRpcResponse.fromJson(jsonDecode(json));
+      final response = JsonRpcResponse.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(response.id, isNull);
       expect(response.result, {'status': 'ok'});
     });
@@ -295,7 +309,9 @@ void main() {
         "id": 100
       }
       ''';
-      final error = JsonRpcError.fromJson(jsonDecode(json));
+      final error = JsonRpcError.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(error.code, -32602);
       expect(error.message, 'Invalid params');
       expect(error.id, 100);
@@ -411,7 +427,7 @@ void main() {
       final notification = JsonRpcNotification(method: 'notifications/ready');
       expect(notification.jsonrpc, '2.0');
       expect(notification.method, 'notifications/ready');
-      expect(notification.params, {});
+      expect(notification.params, <String, Object?>{});
     });
 
     test('rejects an empty method', () {
@@ -428,9 +444,11 @@ void main() {
         "method": "notifications/initialized"
       }
       ''';
-      final notification = JsonRpcNotification.fromJson(jsonDecode(json));
+      final notification = JsonRpcNotification.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(notification.method, 'notifications/initialized');
-      expect(notification.params, {});
+      expect(notification.params, <String, Object?>{});
     });
 
     test('parses notification with params', () {
@@ -444,7 +462,9 @@ void main() {
         }
       }
       ''';
-      final notification = JsonRpcNotification.fromJson(jsonDecode(json));
+      final notification = JsonRpcNotification.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      );
       expect(notification.method, 'notifications/progress');
       expect(notification.params['progress'], 50);
       expect(notification.params['progressToken'], 'abc');

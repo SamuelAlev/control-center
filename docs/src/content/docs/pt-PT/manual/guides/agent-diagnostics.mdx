@@ -2,7 +2,7 @@
 title: Diagnosticar um agente
 description: Percorra o registo de execução, a sondagem de adaptadores, o estado do servidor e os diagnósticos do anfitrião quando um agente deixa de produzir execuções.
 slug: pt-PT/manual/guias/diagnosticar-agente
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Este guia explica como descobrir porque é que um agente não está a produzir execuções.
@@ -58,13 +58,15 @@ Duas coisas que vale a pena saber quando uma alteração “funciona nos testes 
 
 ## 4. Verifique o anfitrião
 
-**Definições → Servidor → Diagnóstico e privacidade** (`/settings/server/diagnostics`) é a página ao nível do anfitrião. Contém:
+**Definições → Servidor → Manutenção** abre em **Diagnóstico e privacidade** (`/settings/server/maintenance?section=diagnostics`), a parte ao nível do anfitrião da página. Contém:
 
-- **Sandbox** — o interruptor principal, o backend detetado e uma sugestão de instalação. Só o backend detetado vem do servidor; veja a advertência abaixo. Não existe controlo de reposição.
+- **Sandbox** — o interruptor principal, o backend detetado e uma sugestão de instalação. Só o backend detetado vem do servidor; veja a advertência abaixo.
 - **Pesquisa semântica** — o ciclo de vida do modelo de embedding no dispositivo: instalado, a transferir com uma percentagem, não instalado ou um erro de instalação. Enquanto não estiver instalado, a pesquisa na memória e no código fica limitada a palavras-chave.
 - **Comportamento do sistema** — manter o computador acordado enquanto os agentes são executados.
 - **Nível de log** — aumente-o antes de reproduzir uma falha.
 - **Privacidade** — se o conteúdo do diff em bruto pode ser encaminhado para o modelo do agente e se são enviados relatórios de falhas.
+
+**Restaurar padrões do dispositivo**, ao lado do título, repõe o que este dispositivo guarda para esta parte da página: sandbox ativado com o backend escolhido automaticamente, manter o computador ativo ligado, log desligado. Os dois interruptores de privacidade mantêm o valor que definiu, e o botão fica desativado enquanto nada for diferente das predefinições.
 
 :::caution[Esta secção reporta o anfitrião e os seus controlos são do lado do cliente]
 A deteção e a aplicação coincidem: quando o detetor reporta um backend nativo, as execuções de agentes nesse anfitrião são realmente envolvidas por ele. Mas o detetor é a única coisa ativa nesta secção. O interruptor principal e o seletor de backend são preferências guardadas no seu dispositivo e o servidor não lê nenhuma delas — o interruptor do próprio servidor é `--sandbox` (`on` por predefinição, `off` para desativar).
@@ -86,7 +88,7 @@ Leia o que o git ou o agente mostrou. `Control Center policy: …` significa que
 
 ### A pesquisa semântica não devolve nada de útil
 
-Verifique **Definições → Servidor → Diagnóstico e privacidade → Pesquisa semântica**. Enquanto o modelo de embedding não estiver instalado, a pesquisa é apenas por palavras-chave. As linhas escritas antes de o modelo ser instalado nunca são preenchidas retroativamente, pelo que continuam apenas por palavras-chave mesmo depois.
+Verifique **Definições → Servidor → Manutenção → Pesquisa semântica**. Enquanto o modelo de embedding não estiver instalado, a pesquisa é apenas por palavras-chave. As linhas escritas antes de o modelo ser instalado nunca são preenchidas retroativamente, pelo que continuam apenas por palavras-chave mesmo depois.
 
 ### O servidor não arranca de todo
 

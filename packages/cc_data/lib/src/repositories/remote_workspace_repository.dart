@@ -100,13 +100,13 @@ class RemoteWorkspaceRepository {
 
   List<WorkspaceDto> _workspaces(Map<String, dynamic> data) =>
       ((data['workspaces'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((w) => WorkspaceDto.fromJson(w.cast<String, dynamic>()))
           .toList();
 
   List<RepoDto> _repos(Map<String, dynamic> data) =>
       ((data['repos'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((r) => RepoDto.fromJson(r.cast<String, dynamic>()))
           .toList();
 }

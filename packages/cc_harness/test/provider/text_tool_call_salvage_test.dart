@@ -72,7 +72,10 @@ void main() {
       expect(plan.arguments['goal'], 'Improve it');
       // `nodes` must arrive as a List, not a String, or the tool rejects it.
       expect(plan.arguments['nodes'], isA<List<dynamic>>());
-      expect((plan.arguments['nodes'] as List).single, isA<Map>());
+      expect(
+        (plan.arguments['nodes'] as List).single,
+        isA<Map<Object?, Object?>>(),
+      );
     });
 
     test('keeps a call that was cut off mid-stream', () {

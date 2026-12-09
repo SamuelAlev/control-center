@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/value_objects/workspace_role.dart';
 import 'package:cc_host/src/errors/rpc_error_mapping.dart';
+import 'package:cc_host/src/log/cc_host_log.dart';
 import 'package:cc_host/src/repo_rpc/repo_op.dart';
 import 'package:cc_host/src/repo_rpc/repo_op_dispatcher.dart'
     show WorkspaceRoleResolver;
@@ -381,6 +382,27 @@ void main() {
       final over = mgr.subscribe(id: 99, params: const {'query': 'newsfeed'});
       expect(_code(over), RpcErrorCodes.tooManySubscriptions);
       expect(_msg(over), contains('Subscription limit (2)'));
+    });
+
+    test('a cap refusal logs what the session holds, once', () {
+      final logged = <String>[];
+      final previous = CcHostLog.sink;
+      CcHostLog.sink = (level, message, [error, stackTrace]) {
+        logged.add(message);
+      };
+      addTearDown(() => CcHostLog.sink = previous);
+      final mgr = _harness(maxPerSession: 2);
+      addTearDown(mgr.dispose);
+      for (var i = 0; i < 2; i++) {
+        mgr.subscribe(id: i, params: const {'query': 'newsfeed'});
+      }
+      // A capped client retries; the tally is not repeated per refusal.
+      mgr
+        ..subscribe(id: 98, params: const {'query': 'newsfeed'})
+        ..subscribe(id: 99, params: const {'query': 'newsfeed'});
+      final capLines = logged.where((m) => m.contains('subscription limit'));
+      expect(capLines, hasLength(1));
+      expect(capLines.single, contains('newsfeed x2'));
     });
   });
 

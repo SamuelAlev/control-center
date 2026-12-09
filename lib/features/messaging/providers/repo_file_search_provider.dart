@@ -56,7 +56,9 @@ Future<({List<RepoFileHit> hits, bool hasMore})> fetchRepoFileSearchPage(
       'space_id': ?spaceId,
     });
     final hits = <RepoFileHit>[
-      for (final h in ((data['hits'] as List?) ?? const []).whereType<Map>())
+      for (final h
+          in ((data['hits'] as List?) ?? const [])
+              .whereType<Map<Object?, Object?>>())
         () {
           final w = h.cast<String, dynamic>();
           return (
@@ -136,6 +138,10 @@ class RepoFileSearchNotifier extends AsyncNotifier<RepoFileSearchState> {
     if (current == null || !current.hasMore || current.loadingMore) {
       return;
     }
+    // The Ref of the build this page continues. A rebuild (an invalidate) runs
+    // the same notifier under a new Ref and disposal unmounts this one, so a
+    // page that lands for an older build must leave the state alone.
+    final buildRef = ref;
     // Set synchronously (before any await) so a rebuild triggered by this
     // write cannot schedule a second concurrent loadMore.
     state = AsyncData((
@@ -151,12 +157,18 @@ class RepoFileSearchNotifier extends AsyncNotifier<RepoFileSearchState> {
         offset: current.hits.length,
         spaceId: args.spaceId,
       );
+      if (!buildRef.mounted) {
+        return;
+      }
       state = AsyncData((
         hits: _ranked([...current.hits, ...page.hits]),
         hasMore: page.hasMore,
         loadingMore: false,
       ));
     } on Object {
+      if (!buildRef.mounted) {
+        return;
+      }
       state = AsyncData((
         hits: current.hits,
         hasMore: true,

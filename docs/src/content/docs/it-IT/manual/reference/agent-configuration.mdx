@@ -2,7 +2,7 @@
 title: Configurazione degli agenti
 description: Tutti i campi dell'entità agente e le enumerazioni che usa.
 slug: it-IT/manuale/riferimento/configurazione-agenti
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Questa pagina di riferimento elenca tutti i campi dell'entità agente, oltre alle enumerazioni e ai flag che usa. Per una procedura dettagliata di creazione o modifica di un agente nell'app, vedi [Crea e configura un agente](/it-IT/manuale/guide/crea-agente/).
@@ -32,7 +32,6 @@ Questa pagina di riferimento elenca tutti i campi dell'entità agente, oltre all
 | `visibility`            | `AgentVisibility`      | No           | Predefinito `workspace`                                                                                                                                                                                                  |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | No           | Stato di governance (predefinito `active`). Scritto dall'arresto forzato del budget e mostrato nell'organigramma e nell'elenco delle presenze. L'invio accetta comunque lavoro da un agente `paused`                      |
 | `budgetPolicyId`        | `String?`              | No           | Id della policy di budget condivisa; quando è null si applica direttamente `monthlyBudgetMicros`                                                                                                                          |
-| `runtimeProfileId`      | `String?`              | No           | Id del profilo di runtime personalizzato                                                                                                                                                                                 |
 | `createdAt`             | `DateTime`             | Sì           | Data e ora di creazione                                                                                                                                                                                                  |
 
 `name` e `title` devono essere entrambi non vuoti (verificato dal costruttore). Un

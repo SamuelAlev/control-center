@@ -1,6 +1,5 @@
 import 'package:control_center/shared/editor/editor_layout_controller.dart';
 import 'package:control_center/shared/editor/editor_tab.dart';
-import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
 /// Two-way sync helpers between an [EditorLayoutController]'s focused tab and
@@ -79,18 +78,6 @@ Uri uriWithoutQueryParam(Uri current, String param) {
   return current.replace(queryParameters: params);
 }
 
-/// Publishes a focused-tab URL directly to the platform route-information
-/// channel.
-///
-/// On web this pushes a browser-history entry, so refresh and back/forward keep
-/// working. Flutter ignores the call on native platforms, where the persisted
-/// editor layout already restores focus. Crucially, this does not ask GoRouter
-/// to rebuild the active page just because its local tab selection changed.
-Future<void> updateEditorTabRoute(Uri current, String? key) =>
-    SystemNavigator.routeInformationUpdated(
-      uri: Uri.parse(locationWithEditorTab(current, key)),
-    );
-
 /// The two-way sync state machine between an [EditorLayoutController]'s focused tab and a
 /// `?tab=` query param, shared by the tabbed detail surfaces (space conversation, PR
 /// detail).
@@ -109,7 +96,7 @@ class EditorTabUrlTracker {
   }) : _lastKey = initialKey;
 
   final void Function(String key) _focusKey;
-  final VoidCallback? _focusDefault;
+  final void Function()? _focusDefault;
   final void Function(String? key) _writeKey;
 
   /// The last key written to or applied from the URL.

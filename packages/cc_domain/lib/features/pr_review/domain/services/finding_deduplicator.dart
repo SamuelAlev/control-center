@@ -409,12 +409,23 @@ class FindingDeduplicator {
     _PreparedFinding b, {
     required double? cosine,
   }) {
-    if (_sameRuleId(a.finding.payload, b.finding.payload)) {
-      return true;
-    }
-
     final aStart = a.finding.payload.anchor.lineNumber;
     final bStart = b.finding.payload.anchor.lineNumber;
+    if (_sameRuleId(a.finding.payload, b.finding.payload)) {
+      // One rule firing twice in a file is two findings (two hardcoded
+      // secrets), unless both hits sit on the same lines.
+      if (aStart == null || bStart == null) {
+        return true;
+      }
+      return _lineGap(
+            aStart,
+            _effectiveLineEnd(a.finding.payload.anchor),
+            bStart,
+            _effectiveLineEnd(b.finding.payload.anchor),
+          ) <=
+          nearbyLineWindow;
+    }
+
     if (aStart != null && bStart != null) {
       final aEnd = _effectiveLineEnd(a.finding.payload.anchor);
       final bEnd = _effectiveLineEnd(b.finding.payload.anchor);
@@ -422,7 +433,16 @@ class FindingDeduplicator {
       final aSpan = aEnd - aStart + 1;
       final bSpan = bEnd - bStart + 1;
 
+      // Overlapping lines are the same finding without reading a word of
+      // either, unless the reviewers themselves filed them as different
+      // kinds of problem: an injection and a null dereference on one line
+      // are two defects, and merging them hides one for good.
+      final aCategory = a.finding.payload.category;
+      final bCategory = b.finding.payload.category;
+      final differentConcern =
+          aCategory != null && bCategory != null && aCategory != bCategory;
       if (gap == 0 &&
+          !differentConcern &&
           aSpan <= maxBlindOverlapSpan &&
           bSpan <= maxBlindOverlapSpan) {
         return true;

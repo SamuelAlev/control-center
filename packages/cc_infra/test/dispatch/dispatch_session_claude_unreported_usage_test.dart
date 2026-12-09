@@ -119,7 +119,7 @@ String _init() => jsonEncode({
   'session_id': 'sess-1',
   'model': _model,
   'tools': ['Bash'],
-  'mcp_servers': const [],
+  'mcp_servers': const <Object?>[],
 });
 
 String _start(String id, {int input = 0, int read = 0, int write = 0}) =>
@@ -156,7 +156,12 @@ String _subagentToolCall(String id, {int read = 0, int output = 0}) =>
         'id': id,
         'model': _model,
         'content': [
-          {'type': 'tool_use', 'id': 'toolu_$id', 'name': 'Glob', 'input': {}},
+          {
+            'type': 'tool_use',
+            'id': 'toolu_$id',
+            'name': 'Glob',
+            'input': <String, Object?>{},
+          },
         ],
         'usage': {'cache_read_input_tokens': read, 'output_tokens': output},
       },
@@ -198,7 +203,7 @@ String _zeroedCrash() => jsonEncode({
     'cache_read_input_tokens': 0,
     'cache_creation_input_tokens': 0,
   },
-  'modelUsage': const {},
+  'modelUsage': const <String, Object?>{},
 });
 
 String _usageLimit() => jsonEncode({

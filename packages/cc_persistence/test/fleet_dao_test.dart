@@ -147,30 +147,6 @@ void main() {
       expect(rows.map((w) => w.id), ['wk-1']);
     });
 
-    test(
-      'setWorkerStatus drains and records drainedAt/revokedAt/lastError',
-      () async {
-        await db.fleetDao.upsertWorker(
-          WorkersTableCompanion.insert(id: 'wk-1', name: 'a'),
-        );
-        await db.fleetDao.setWorkerStatus('wk-1', 'draining', drainedAt: now);
-        var row = await db.fleetDao.workerById('wk-1');
-        expect(row?.status, 'draining');
-        expect(row?.drainedAt, sameInstant(now));
-
-        await db.fleetDao.setWorkerStatus(
-          'wk-1',
-          'revoked',
-          revokedAt: later,
-          lastError: 'policy violation',
-        );
-        row = await db.fleetDao.workerById('wk-1');
-        expect(row?.status, 'revoked');
-        expect(row?.revokedAt, sameInstant(later));
-        expect(row?.lastError, 'policy violation');
-      },
-    );
-
     test('deleteWorker removes the row', () async {
       await db.fleetDao.upsertWorker(
         WorkersTableCompanion.insert(id: 'wk-1', name: 'a'),

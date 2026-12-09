@@ -2,7 +2,7 @@
 title: Fazer backup e restaurar
 description: Tire um instantâneo da instalação, mova um espaço de trabalho entre máquinas, restaure um espaço de trabalho ou todos eles e mantenha cópias em outro lugar.
 slug: pt-BR/manual/guias/backup-e-restauracao
-sourceHash: 8e3e9088952fefe2f0fedd86d99fb3af2eb3b7f3
+sourceHash: 160f1a42f37ed2d333a54383ae79c30253943206
 ---
 
 Este guia cobre as cinco coisas que as pessoas realmente fazem com backups: criar um,
@@ -10,7 +10,7 @@ coletá-lo, mover um espaço de trabalho, restaurar um e manter cópias fora da 
 Para o formato exato de cada artefato e operação, consulte a
 [referência de backup](/pt-BR/manual/referencia/backup/).
 
-Tudo aqui fica em **Configurações → Servidor → Backup e restauração**.
+Tudo aqui fica em **Configurações → Servidor → Manutenção**, em **Backup e restauração**.
 
 ## Pré-requisitos
 
@@ -54,7 +54,7 @@ e cobrir isso é justamente para o que serve a [seção de fora da máquina](#co
 
 ## Criar um instantâneo da instalação inteira
 
-1. Abra **Configurações → Servidor → Backup e restauração**.
+1. Abra **Configurações → Servidor → Manutenção**, em **Backup e restauração**.
 2. Em **Instantâneos da instalação**, clique em **Fazer backup agora**.
 3. O toast informa o diretório que foi gravado, no host do servidor. O novo instantâneo aparece no topo da lista.
 
@@ -143,7 +143,7 @@ isso que faz da restauração uma cópia de volta.
 
 Um espaço de trabalho é um arquivo de banco de dados, então entregá-lo é uma operação de arquivo.
 
-1. No servidor de **origem**, **Configurações → Servidor → Backup e restauração → Dados do espaço de trabalho**, expanda o espaço de trabalho e clique em **Baixar**.
+1. No servidor de **origem**, **Configurações → Servidor → Manutenção → Dados do espaço de trabalho**, expanda o espaço de trabalho e clique em **Baixar**.
 2. No servidor de **destino**, crie (ou escolha) o espaço de trabalho que vai recebê-lo.
 3. Expanda esse espaço de trabalho e, em **Restaurar a partir deste dispositivo**, clique em **Escolher um arquivo e enviar**. Escolha o `.db` que você baixou.
 

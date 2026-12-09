@@ -1298,8 +1298,10 @@ void main() {
                 'evidence': 'read the files',
               },
             ]
-          : const [],
-      'concerns': outcome == 'fail' ? ['the parser is missing'] : const [],
+          : const <Object?>[],
+      'concerns': outcome == 'fail'
+          ? ['the parser is missing']
+          : const <String>[],
     };
 
     test('checks pass, the review is a fresh, read-only, capped run of the '
@@ -1698,8 +1700,8 @@ void main() {
                 'evidence': 'read the files',
               },
             ]
-          : const [],
-      'concerns': const [],
+          : const <Object?>[],
+      'concerns': const <String>[],
     };
 
     test('finding 1: paused during a review that then passes, the resume '
@@ -2096,7 +2098,7 @@ void main() {
           'evidence': 'read the files',
         },
       ],
-      'concerns': const [],
+      'concerns': const <String>[],
     };
 
     test(

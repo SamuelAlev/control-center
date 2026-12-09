@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:cc_domain/cc_domain.dart' show NeedsSignInException;
 import 'package:cc_domain/core/domain/entities/isolated_repo.dart';
@@ -270,7 +271,8 @@ void main() {
     );
 
     List<(String, bool)> entriesOf(Map<String, dynamic> page) => [
-      for (final e in (page['entries'] as List).whereType<Map>())
+      for (final e
+          in (page['entries'] as List).whereType<Map<Object?, Object?>>())
         (e['relativePath'] as String, e['isDirectory'] as bool),
     ];
 
@@ -340,6 +342,31 @@ void main() {
         containsAll(<(String, bool)>[('.gitignore', false), ('lib', true)]),
       );
     });
+
+    test(
+      'a directory whose ignored output overflows the pipes still lists',
+      () async {
+        // Enough ignored paths that git's stdout and stdin pipes both fill:
+        // reading stdout only after stdin closed deadlocked here.
+        final files = <String, String>{
+          '.gitignore': '*.ignored\n',
+          'big/keep.txt': 'k',
+        };
+        final pad = 'x' * 60;
+        for (var i = 0; i < 6000; i++) {
+          files['big/$pad-${i.toString().padLeft(5, '0')}.ignored'] = '';
+        }
+        final root = makeRepoDir('a', files);
+        await _gitInit(root);
+        final svc = svcWith(root);
+
+        final page = await svc
+            .listDirectory('ws', 'a', path: 'big')
+            .timeout(const Duration(seconds: 30));
+
+        expect(entriesOf(page), [('big/keep.txt', false)]);
+      },
+    );
 
     test('cursor pages are ordered, disjoint and exhaustive', () async {
       final root = makeRepoDir('a', {
@@ -450,6 +477,55 @@ void main() {
       expect(res.binary, isTrue);
       expect(res.content, isEmpty);
     });
+
+    test('a file over the size cap answers as binary, unread', () async {
+      final root = Directory(p.join(tmp.path, 'a'))..createSync();
+      // Plain text, one byte over the cap: only its size keeps it unread.
+      const size = 16 * 1024 * 1024 + 1;
+      File(
+        p.join(root.path, 'dump.log'),
+      ).writeAsBytesSync(Uint8List(size)..fillRange(0, size, 0x61));
+      File(p.join(root.path, 'small.txt')).writeAsStringSync('ok');
+      final svc = RepoIdeDataService(
+        repoRepository: _FakeRepoRepo({'a': repo('a', root.path)}),
+        workspaceRepository: _FakeWorkspaceRepo()..linked['ws'] = {'a'},
+        isolatedRepoRepository: _FakeIsolatedRepoRepo(),
+        fileSearch: DartFileSearch(),
+      );
+
+      final res = await svc.readFile('ws', 'a', 'dump.log');
+
+      expect(res.binary, isTrue);
+      expect(res.content, isEmpty);
+      expect((await svc.readFile('ws', 'a', 'small.txt')).content, 'ok');
+    });
+
+    test('answers a named pipe as empty without blocking on it', () async {
+      final root = Directory(p.join(tmp.path, 'a'))..createSync();
+      final fifo = p.join(root.path, 'pipe');
+      final made = await Process.run('mkfifo', [fifo]);
+      expect(made.exitCode, 0, reason: '${made.stderr}');
+      final svc = RepoIdeDataService(
+        repoRepository: _FakeRepoRepo({'a': repo('a', root.path)}),
+        workspaceRepository: _FakeWorkspaceRepo()..linked['ws'] = {'a'},
+        isolatedRepoRepository: _FakeIsolatedRepoRepo(),
+        fileSearch: DartFileSearch(),
+      );
+
+      final ({String content, bool binary}) res;
+      try {
+        res = await svc
+            .readFile('ws', 'a', 'pipe')
+            .timeout(const Duration(seconds: 10));
+      } on TimeoutException {
+        // Release the blocked reader so the test process can exit.
+        await Process.run('sh', ['-c', ': > "\$1"', 'sh', fifo]);
+        rethrow;
+      }
+
+      expect(res.content, isEmpty);
+      expect(res.binary, isFalse);
+    }, skip: Platform.isWindows ? 'no named pipes in the tree' : false);
 
     test('rejects path traversal outside the repo root', () async {
       final root = makeRepoDir('a', {'ok.txt': 'ok'});
@@ -720,7 +796,7 @@ void main() {
       expect(byPath.keys, containsAll(['lib/service.dart', 'lib/util.dart']));
       expect(byPath.keys, isNot(contains('docs/guide.md')));
       final serviceMatches = (byPath['lib/service.dart']!['matches'] as List)
-          .cast<Map>();
+          .cast<Map<Object?, Object?>>();
       expect(serviceMatches.single['line'], 2);
       expect(serviceMatches.single['text'], contains('needle'));
       expect(hits.every((h) => h['repoId'] == 'a'), isTrue);
@@ -799,7 +875,7 @@ void main() {
       // Default (legacy) finds both regardless of case.
       expect(insensitive.length, 1);
       final lines = (insensitive.single['matches'] as List)
-          .cast<Map>()
+          .cast<Map<Object?, Object?>>()
           .map((m) => m['line'] as int)
           .toSet();
       expect(lines, containsAll([1, 2]));
@@ -1100,7 +1176,8 @@ void main() {
   // conversation never wrote (and hide the ones it did).
   group('space-scoped Explorer reads', () {
     List<String> pathsOf(Map<String, dynamic> page) => [
-      for (final e in (page['entries'] as List).whereType<Map>())
+      for (final e
+          in (page['entries'] as List).whereType<Map<Object?, Object?>>())
         e['relativePath'] as String,
     ];
 

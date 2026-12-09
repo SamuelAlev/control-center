@@ -4,6 +4,7 @@ import 'package:cc_harness_runtime/src/harness_provider_factory.dart';
 import 'package:cc_harness_runtime/src/oauth/harness_oauth_broker.dart';
 import 'package:cc_harness_runtime/src/oauth/kimi_oauth.dart';
 import 'package:cc_harness_runtime/src/providers/anthropic_provider.dart';
+import 'package:cc_harness_runtime/src/providers/codex_provider.dart';
 import 'package:cc_harness_runtime/src/providers/cursor/cursor_provider.dart';
 import 'package:cc_harness_runtime/src/providers/openai_provider.dart';
 import 'package:test/test.dart';
@@ -29,6 +30,7 @@ void main() {
     for (final id in harnessSupportedProviderIds) {
       final meta = harnessProviderMetas[id]!;
       final provider = factory.create(
+        supportsImageInput: false,
         providerId: id,
         credential: ProviderCredential(
           providerId: id,
@@ -45,6 +47,7 @@ void main() {
 
   test('anthropic OAuth credential builds an Anthropic provider', () {
     final provider = factory.create(
+      supportsImageInput: false,
       providerId: 'anthropic',
       credential: const ProviderCredential(
         providerId: 'anthropic',
@@ -57,12 +60,21 @@ void main() {
   });
 
   test('openai-compatible providers reuse OpenAiProvider with their name', () {
-    expect(factory.create(providerId: 'openrouter').displayName, 'OpenRouter');
-    expect(factory.create(providerId: 'deepseek'), isA<OpenAiProvider>());
+    expect(
+      factory
+          .create(providerId: 'openrouter', supportsImageInput: false)
+          .displayName,
+      'OpenRouter',
+    );
+    expect(
+      factory.create(providerId: 'deepseek', supportsImageInput: false),
+      isA<OpenAiProvider>(),
+    );
   });
 
   test('moonshotai is the metered open platform, keyed by an API key', () {
     final provider = factory.create(
+      supportsImageInput: false,
       providerId: 'moonshotai',
       credential: const ProviderCredential(
         providerId: 'moonshotai',
@@ -80,6 +92,7 @@ void main() {
   group('z.ai', () {
     test('the plain lane is the pay-as-you-go open platform', () {
       final provider = factory.create(
+        supportsImageInput: false,
         providerId: 'zai',
         credential: const ProviderCredential(
           providerId: 'zai',
@@ -96,6 +109,7 @@ void main() {
       // from `/api/coding/paas/v4`; the pay-as-you-go host answers a plan-only
       // account `429 {"code":"1113"}`, so the lanes cannot share one entry.
       final provider = factory.create(
+        supportsImageInput: false,
         providerId: 'zai-coding',
         credential: const ProviderCredential(
           providerId: 'zai-coding',
@@ -125,6 +139,7 @@ void main() {
 
     test('runs the plan host on the OAuth access token', () {
       final provider = factory.create(
+        supportsImageInput: false,
         providerId: 'kimi-code',
         credential: oauth,
       );
@@ -157,7 +172,12 @@ void main() {
     test('an explicit model wins over the plan default', () {
       expect(
         factory
-            .create(providerId: 'kimi-code', model: 'k3', credential: oauth)
+            .create(
+              providerId: 'kimi-code',
+              model: 'k3',
+              credential: oauth,
+              supportsImageInput: false,
+            )
             .defaultModel,
         'k3',
       );
@@ -166,6 +186,7 @@ void main() {
 
   test('custom openai-dialect credential builds an OpenAiProvider', () {
     final provider = factory.create(
+      supportsImageInput: false,
       providerId: 'custom-ollama',
       credential: const ProviderCredential(
         providerId: 'custom-ollama',
@@ -181,6 +202,7 @@ void main() {
 
   test('custom anthropic-dialect credential builds an AnthropicProvider', () {
     final provider = factory.create(
+      supportsImageInput: false,
       providerId: 'custom-proxy',
       credential: const ProviderCredential(
         providerId: 'custom-proxy',
@@ -197,6 +219,7 @@ void main() {
   test('custom credential without a base URL still throws', () {
     expect(
       () => factory.create(
+        supportsImageInput: false,
         providerId: 'custom-broken',
         credential: const ProviderCredential(
           providerId: 'custom-broken',
@@ -210,13 +233,14 @@ void main() {
 
   test('unknown provider throws', () {
     expect(
-      () => factory.create(providerId: 'nope'),
+      () => factory.create(providerId: 'nope', supportsImageInput: false),
       throwsA(isA<UnsupportedError>()),
     );
   });
 
   test('cursor builds CursorProvider on an OAuth token', () {
     final provider = factory.create(
+      supportsImageInput: false,
       providerId: 'cursor',
       credential: const ProviderCredential(
         providerId: 'cursor',
@@ -257,9 +281,52 @@ void main() {
 
     test('an unknown id without a custom definition is refused', () {
       expect(
-        () => factory.create(providerId: 'not-a-provider'),
+        () => factory.create(
+          providerId: 'not-a-provider',
+          supportsImageInput: false,
+        ),
         throwsUnsupportedError,
       );
     });
+  });
+
+  test('dialectOf names the wire create builds', () {
+    HarnessWireDialect wireOf(LlmProviderPort provider) => switch (provider) {
+      AnthropicProvider() => HarnessWireDialect.anthropicMessages,
+      OpenAiProvider() => HarnessWireDialect.openAiChat,
+      CodexProvider() => HarnessWireDialect.codexResponses,
+      CursorProvider() => HarnessWireDialect.cursorAgent,
+      _ => throw StateError('no wire for ${provider.displayName}'),
+    };
+    for (final id in harnessSupportedProviderIds) {
+      expect(
+        factory.dialectOf(providerId: id, credential: null),
+        wireOf(factory.create(providerId: id, supportsImageInput: false)),
+        reason: id,
+      );
+    }
+    for (final dialect in CustomProviderDialect.values) {
+      final credential = ProviderCredential(
+        providerId: 'custom-box',
+        method: HarnessAuthMethod.none,
+        baseUrl: 'http://127.0.0.1:1',
+        dialect: dialect,
+      );
+      expect(
+        factory.dialectOf(providerId: 'custom-box', credential: credential),
+        wireOf(
+          factory.create(
+            providerId: 'custom-box',
+            credential: credential,
+            supportsImageInput: false,
+          ),
+        ),
+        reason: dialect.name,
+      );
+    }
+    expect(
+      () => factory.dialectOf(providerId: 'nope', credential: null),
+      throwsUnsupportedError,
+    );
   });
 }

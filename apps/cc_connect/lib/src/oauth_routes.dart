@@ -494,6 +494,9 @@ final class OAuthRoutes {
         form = Uri.splitQueryString(utf8.decode(body));
       } on FormatException {
         form = const {};
+      } on ArgumentError {
+        // A broken percent escape (`%zz`, a trailing `%`).
+        form = const {};
       }
     }
     final action = form['action'];
@@ -698,6 +701,18 @@ final class OAuthRoutes {
       ),
     };
     ctx.log.event('oauth.claimed', {'lane': lane.wire});
+    // After the grant is sealed: the provider's code is spent, so nothing
+    // recorded here may refuse it.
+    final accountId = switch (lane) {
+      ConnectOAuthLane.github ||
+      ConnectOAuthLane.google => result['account_id'],
+      _ => null,
+    };
+    await ctx.sightings.signedIn(
+      installId: caller.installId,
+      provider: lane.provider,
+      accountId: accountId is String ? accountId : null,
+    );
     return result;
   }
 

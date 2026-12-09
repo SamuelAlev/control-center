@@ -2,7 +2,7 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review em uma PR, leia os achados e o veredito e publique a revisão no GitHub.
 slug: pt-BR/manual/guias/revisao-com-ia
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Este guia mostra como fazer agentes revisores revisarem uma pull request e como
@@ -25,7 +25,9 @@ O Control Center inicia o pipeline `pr_review` predefinido e abre a aba
 2. Distribui os revisores do nível de revisão do espaço de trabalho — três por
    padrão (os agentes predefinidos **qa**, **architect** e **engineer**, em
    paralelo). Não há detecção de linguagem nem de domínio
-3. Faz o agente líder (CEO) consolidar os achados em um passo a passo
+3. Faz o agente líder (CEO) verificar cada achado contra o código (confirmando,
+   descartando ou marcando como corrigido) e depois consolidar o que sobrar em um
+   passo a passo
 4. Finaliza: agrupa os achados em grupos de consenso e calcula o veredito.
    Quando a associação chega a `awaiting approval`, **Publicar no GitHub**
    aparece na aba Revisão
@@ -117,7 +119,14 @@ GitHub.
 1. Na aba **Revisão**, espere até **Publicar no GitHub** aparecer
 2. Pressione **Publicar no GitHub**
 
-O Control Center envia **uma** revisão do GitHub. Achados já resolvidos ou descartados são ignorados. O botão inclui todos os achados abertos restantes. (A ferramenta MCP `publish_review_to_github` usa por padrão apenas achados confirmados por pares.) Os que carregam uma âncora de arquivo e linha viram comentários em linha; todo o resto é incorporado ao corpo do resumo, cada um com um rodapé "— Control Center AI review" para que a origem seja inequívoca. Um veredito **Block** é enviado como `REQUEST_CHANGES`; **Hold** e **Ship** como `COMMENT`. Um toast então exibe **Publicada**.
+O Control Center envia **uma** revisão do GitHub. Achados já resolvidos ou
+descartados são ignorados. O botão inclui todos os achados abertos restantes.
+(A ferramenta MCP `publish_review_to_github` usa por padrão apenas achados
+confirmados por pares.) Os que carregam uma âncora de arquivo e linha viram
+comentários em linha; todo o resto é incorporado ao corpo do resumo, cada um com
+um rodapé "— Control Center AI review" para que a origem seja inequívoca. Todos os
+vereditos são enviados como `COMMENT`: a revisão nunca aprova nem pede mudanças.
+Um toast então exibe **Publicada**.
 
 A revisão é da IA, então ela é postada pelo bot do Control Center, não por você, e nunca aprova: para aprovar o pull request, faça isso você mesmo na página do PR. O bot age dentro do que você pode fazer no repositório e identifica você com o prefixo `**Control Center** (for @login):`, e as @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, a revisão é enviada pelo próprio Connect, o que exige que você tenha acesso de push ao repositório.
 

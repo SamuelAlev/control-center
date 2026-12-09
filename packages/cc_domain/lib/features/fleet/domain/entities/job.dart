@@ -110,15 +110,6 @@ class Job {
   /// Whether the job is explicitly pinned to a worker.
   bool get isPinned => pinnedWorkerId != null && pinnedWorkerId!.isNotEmpty;
 
-  /// Whether the lease has expired as of [now] (server clock).
-  bool leaseExpired(DateTime now) {
-    final expiry = leaseExpiresAt;
-    if (expiry == null) {
-      return false;
-    }
-    return now.isAfter(expiry);
-  }
-
   /// Whether another attempt is permitted after a reap.
   bool get canRetry => attempts < maxAttempts;
 

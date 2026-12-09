@@ -161,7 +161,7 @@ List<Map<String, dynamic>> _children(Map<String, dynamic> node) {
   }
   if (of is List) {
     return of
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((m) => m.cast<String, dynamic>())
         .toList(growable: false);
   }

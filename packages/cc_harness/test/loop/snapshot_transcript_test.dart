@@ -622,7 +622,7 @@ void main() {
       expect(
         HarnessMessage.fromJson({
           'role': 'assistant',
-          'content': const [],
+          'content': const <Object?>[],
         }).isSnapshotCarrier,
         isFalse,
       );

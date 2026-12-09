@@ -506,7 +506,7 @@ class RemoteMessagingRepository {
       .subscribe('messaging.watchSpaceActivity', {'workspace_id': ?workspaceId})
       .map(
         (data) => ((data['spaces'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((a) => a.cast<String, dynamic>())
             .toList(),
       );
@@ -524,13 +524,13 @@ class RemoteMessagingRepository {
 
   List<SpaceDto> _spaces(Map<String, dynamic> data) =>
       ((data['spaces'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((c) => SpaceDto.fromJson(c.cast<String, dynamic>()))
           .toList();
 
   List<MessageDto> _messages(Map<String, dynamic> data) =>
       ((data['messages'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => MessageDto.fromJson(m.cast<String, dynamic>()))
           .toList();
 
@@ -541,7 +541,7 @@ class RemoteMessagingRepository {
 
   List<SpaceParticipantDto> _participants(Map<String, dynamic> data) =>
       ((data['participants'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((p) => SpaceParticipantDto.fromJson(p.cast<String, dynamic>()))
           .toList();
 

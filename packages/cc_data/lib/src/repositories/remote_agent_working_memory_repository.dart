@@ -54,7 +54,7 @@ class RemoteAgentWorkingMemoryRepository {
 
   List<AgentWorkingMemoryDto> _memories(Map<String, dynamic> data) =>
       ((data['memories'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => AgentWorkingMemoryDto.fromJson(m.cast<String, dynamic>()))
           .toList();
 }

@@ -886,7 +886,7 @@ class _FakeProcess implements OneShotProcess {
     final id = req['id'];
     switch (req['method']) {
       case 'initialize':
-        emit(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': {}}));
+        emit(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': <String, Object?>{}}));
       case 'session/new':
         emit(
           jsonEncode({
@@ -910,7 +910,7 @@ class _FakeProcess implements OneShotProcess {
             },
           }),
         );
-        emit(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': {}}));
+        emit(jsonEncode({'jsonrpc': '2.0', 'id': id, 'result': <String, Object?>{}}));
     }
   }
 
@@ -969,6 +969,7 @@ class _FakeFactory implements HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) {
     calls.add((providerId: providerId, model: model));
     final key = credential?.secret ?? '';

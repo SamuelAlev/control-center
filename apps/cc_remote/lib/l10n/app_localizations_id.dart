@@ -468,11 +468,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get messageHint => 'Pesan';
 
   @override
-  String removeAttachment(String name) {
-    return 'Hapus $name';
-  }
-
-  @override
   String get articlesLoadFailed => 'Artikel tidak dapat dimuat';
 
   @override

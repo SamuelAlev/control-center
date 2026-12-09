@@ -1,15 +1,16 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/server_build_provider.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
+import 'package:control_center/features/settings/providers/settings_platform.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/desktop_update_action.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Settings → Advanced → About: the build identity of this client and the
+/// Settings → Server → Maintenance, under About: the build identity of this client and the
 /// connected server, plus the desktop "Check for updates" action.
 ///
 /// This is the truth surface of the version-identity work: one CI-stamped
@@ -17,7 +18,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// so a mismatch here is a REAL stale binary (a bundled `cc_server` that
 /// predates the app), not a drifted hand-typed string. The updater itself is
 /// separate: macOS/Windows prompt through Sparkle/WinSparkle (release notes
-/// + explicit confirm), Linux opens the release page.
+/// + explicit confirm), Linux opens the release page. In the browser the
+/// button stays, disabled: the site decides the version, not this page.
 class AboutSection extends ConsumerWidget {
   /// Creates an [AboutSection].
   const AboutSection({super.key});
@@ -28,8 +30,8 @@ class AboutSection extends ConsumerWidget {
     final server = ref.watch(serverBuildProvider);
     final older = serverOlderThanClient(server);
 
+    // No label: the card sits alone under the page's About heading.
     return SectionCard(
-      label: l10n.aboutTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -62,10 +64,24 @@ class AboutSection extends ConsumerWidget {
               icon: AppIcons.alertTriangle,
             ),
           ],
-          if (!kIsWeb) ...[
-            const SizedBox(height: 12),
+          const SizedBox(height: 12),
+          if (ref.watch(runsInBrowserProvider))
+            // Not [DesktopUpdateAction]: its controller drives the desktop
+            // updater, which a browser does not have.
+            SettingsUnavailable(
+              reason: l10n.settingsUpdatesComeWithSite,
+              placement: SettingsReasonPlacement.below,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: CcButton(
+                  onPressed: null,
+                  variant: CcButtonVariant.secondary,
+                  child: Text(l10n.updateCheckButton),
+                ),
+              ),
+            )
+          else
             const DesktopUpdateAction(),
-          ],
         ],
       ),
     );

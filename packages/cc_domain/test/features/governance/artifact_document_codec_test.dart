@@ -155,7 +155,7 @@ void main() {
         ArtifactDocumentCodec.decodeStrict(
           _envelope([
             _minimalBlocks['markdown']!,
-            {'type': 'chart', 'chartKind': 'bar', 'series': const []},
+            {'type': 'chart', 'chartKind': 'bar', 'series': const <Object?>[]},
           ]),
         );
       } on ArtifactFormatException catch (e) {
@@ -206,7 +206,7 @@ void main() {
     test('drops ONE bad block, keeps the rest and reports the path', () {
       final result = ArtifactDocumentCodec.decodeLoose([
         _minimalBlocks['markdown'],
-        {'type': 'chart', 'chartKind': 'line', 'series': const []},
+        {'type': 'chart', 'chartKind': 'line', 'series': const <Object?>[]},
         _minimalBlocks['table'],
       ]);
 
@@ -277,7 +277,7 @@ void main() {
   group('chart validation', () {
     test('empty series is rejected', () {
       final result = ArtifactDocumentCodec.decodeLoose([
-        {'type': 'chart', 'chartKind': 'bar', 'series': const []},
+        {'type': 'chart', 'chartKind': 'bar', 'series': const <Object?>[]},
       ]);
       expect(result.document.isEmpty, isTrue);
       expect(result.errors.single, endsWith('series is empty'));
@@ -289,7 +289,7 @@ void main() {
           'type': 'chart',
           'chartKind': 'line',
           'series': [
-            {'label': 'a', 'points': const []},
+            {'label': 'a', 'points': const <Object?>[]},
           ],
         },
       ]);
@@ -444,7 +444,11 @@ void main() {
     test('empty markdown, table and code are rejected', () {
       final result = ArtifactDocumentCodec.decodeLoose([
         {'type': 'markdown', 'text': '  '},
-        {'type': 'table', 'columns': const [], 'rows': const []},
+        {
+          'type': 'table',
+          'columns': const <Object?>[],
+          'rows': const <Object?>[],
+        },
         {'type': 'code', 'code': ''},
         {'type': 'data'},
       ]);

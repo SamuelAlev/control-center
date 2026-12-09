@@ -1,0 +1,97 @@
+---
+/**
+ * /blog/<slug>/ — one page per MDX file in src/content/blog/. Release notes
+ * (`/blog/v0-0-16/`, which the update feed links to) are posts with a
+ * `version`: they show the version and release kind in the header and style
+ * their New / Improved / Fixed sections; everything else is shared.
+ */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import MarketingLayout from '../../layouts/MarketingLayout.astro';
+import HeroShader from '../../components/shared/HeroShader.astro';
+import StructuredData from '../../components/shared/StructuredData.astro';
+import PipelineViz from '../../components/changelog/PipelineViz.astro';
+import ChangelogScripts from '../../components/changelog/ChangelogScripts.astro';
+import { blogEntries, blogPath, type BlogEntry } from '../../data/blog';
+import { getBlogPosts, postSource, type BlogPost } from '../../data/blog-posts';
+import { SITE_NAME } from '../../data/site';
+import { cdn } from '../../data/cdn';
+
+interface Props { entry: BlogEntry; post: BlogPost; newer?: BlogEntry; older?: BlogEntry }
+
+export const getStaticPaths = (async () => {
+  const posts = await getBlogPosts();
+  const entries = blogEntries(posts.map(postSource));
+  return entries.map((entry, index) => ({
+    params: { slug: entry.slug },
+    props: {
+      entry,
+      post: posts.find(post => post.id === entry.slug)!,
+      newer: entries[index - 1],
+      older: entries[index + 1],
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const heading = entry.kind === 'release' ? `Control Center ${entry.release.version}: ${entry.title}` : entry.title;
+const canonical = new URL(blogPath(entry.slug), Astro.site).href;
+const siteHref = new URL('/', Astro.site).href;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  '@id': canonical,
+  headline: heading,
+  description: entry.description,
+  datePublished: entry.isoDate,
+  url: canonical,
+  inLanguage: 'en',
+  isPartOf: { '@type': 'Blog', name: `${SITE_NAME} blog`, url: new URL('/blog/', Astro.site).href },
+  author: { '@type': 'Organization', name: SITE_NAME, url: siteHref },
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: siteHref, logo: cdn.favicon },
+};
+const neighbours = [
+  { label: 'Newer', entry: newer },
+  { label: 'Older', entry: older },
+].filter((item): item is { label: string; entry: BlogEntry } => item.entry !== undefined);
+---
+
+<MarketingLayout title={`${heading} \\\\ Control Center`} description={entry.description} breadcrumbName={entry.kind === 'release' ? entry.release.version : entry.title}>
+  <main id="top" tabindex="-1">
+    <StructuredData schema={schema} />
+    <article>
+      <header class="relative overflow-hidden border-b border-border pt-[clamp(44px,6.5vw,88px)] pb-[clamp(28px,4vw,44px)]">
+        <HeroShader />
+        <div class="wrap relative z-[2]">
+          <a class="eyebrow reveal no-underline hover:text-fg" href="/blog/">Blog</a>
+          <div class="reveal flex items-center gap-3 flex-wrap mt-5">
+            <span class="num font-mono text-[13px] tracking-[0.01em] py-[5px] px-[10px] border border-border rounded-sm bg-panel text-fg">{entry.label}</span>
+            <time class="font-mono text-[12.5px] text-muted" datetime={entry.isoDate}>{entry.date}</time>
+            {entry.kind === 'release' && entry.release.tag && <span class="font-mono text-[10px] tracking-[0.07em] uppercase text-idle py-1 px-[9px] border border-border rounded-full whitespace-nowrap">{entry.release.tag}</span>}
+          </div>
+          <h1 class="reveal text-[clamp(30px,4.6vw,56px)] leading-[1.02] tracking-[-0.03em] mt-[18px] max-w-[24ch]">{entry.title}</h1>
+          <p class="reveal text-muted text-[clamp(16px,1.4vw,18px)] leading-[1.55] mt-5 max-w-[68ch]">{entry.description}</p>
+        </div>
+      </header>
+
+      <div class="wrap pt-[clamp(32px,5vw,56px)] pb-[clamp(40px,6vw,64px)]">
+        <div class:list={['legal-prose blog-prose', entry.kind === 'release' && 'release-notes']}><Content components={{ PipelineViz }} /></div>
+      </div>
+    </article>
+
+    <nav class="wrap border-t border-border pt-7 pb-[clamp(56px,8vw,96px)]" aria-label="More from the blog">
+      <ul class="list-none m-0 p-0 grid grid-cols-1 gap-6 min-[720px]:grid-cols-2">
+        {neighbours.map(({ label, entry: other }) => (
+          <li class="min-w-0">
+            <span class="font-mono text-[10.5px] uppercase tracking-[0.12em] text-idle">{label}</span>
+            <a class="block mt-2 text-[17px] leading-[1.35] tracking-[-0.01em] text-fg no-underline underline-offset-4 hover:underline max-w-[40ch]" href={blogPath(other.slug)}>{other.kind === 'release' ? `${other.release.version}: ${other.title}` : other.title}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-8"><a class="inline-flex items-center gap-[7px] text-[14.5px] font-medium text-fg no-underline underline-offset-4 hover:underline" href="/blog/">All posts and releases</a></p>
+    </nav>
+  </main>
+  <ChangelogScripts />
+</MarketingLayout>

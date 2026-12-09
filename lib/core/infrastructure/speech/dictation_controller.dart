@@ -132,6 +132,12 @@ class DictationController extends Notifier<DictationState> {
   /// [stopAndDrain] can wait for the trailing window before returning.
   Completer<void>? _drained;
 
+  /// A [start] is between its entry check and a live session. The state only
+  /// turns listening after several awaits, so without this a second start
+  /// (a double tap, the shortcut plus a click) would open a second microphone
+  /// and host session over the first.
+  bool _starting = false;
+
   @override
   DictationState build() {
     ref.onDispose(() => unawaited(_teardown()));
@@ -152,17 +158,22 @@ class DictationController extends Notifier<DictationState> {
   /// Starts a session. Returns `true` when a NEW session began; `false` when
   /// one is already live or start failed (state carries the error).
   Future<bool> start() async {
-    if (state.isListening) {
+    if (state.isListening || _starting) {
       return false;
     }
+    _starting = true;
     // The workspace is auto-injected by the RPC transport (the composer only
     // renders inside a workspace-scoped route), so no workspace read here.
     final control = ref.read(dictationControlProvider);
     final wantedDeviceId = ref.read(audioInputDeviceProvider);
+    AudioRecorder? mic;
     try {
-      final mic = AudioRecorder();
+      mic = AudioRecorder();
       if (!await mic.hasPermission()) {
         await mic.dispose();
+        if (!ref.mounted) {
+          return false;
+        }
         state = const DictationState(
           phase: DictationPhase.error,
           errorKind: DictationErrorKind.micDenied,
@@ -178,6 +189,19 @@ class DictationController extends Notifier<DictationState> {
       }
 
       final id = await control.start();
+      if (!ref.mounted) {
+        // Disposed while the host opened the session: its teardown already
+        // ran, so release what this call opened.
+        await mic.dispose();
+        unawaited(
+          control
+              .stop(dictationId: id)
+              .catchError(
+                (Object e) => AppLog.w('Dictation', 'stop failed: $e'),
+              ),
+        );
+        return false;
+      }
       _control = control;
       _dictationId = id;
       _mic = mic;
@@ -219,7 +243,19 @@ class DictationController extends Notifier<DictationState> {
       return true;
     } catch (e, s) {
       AppLog.e('Dictation', 'start failed: $e', e, s);
+      // Before `_mic` is assigned the recorder is only held here, so the
+      // teardown below cannot release it.
+      if (mic != null && !identical(mic, _mic)) {
+        try {
+          await mic.dispose();
+        } catch (disposeError) {
+          AppLog.w('Dictation', 'mic dispose failed: $disposeError');
+        }
+      }
       await _teardown();
+      if (!ref.mounted) {
+        return false;
+      }
       state = const DictationState(
         phase: DictationPhase.error,
         errorKind: DictationErrorKind.startFailed,
@@ -232,6 +268,8 @@ class DictationController extends Notifier<DictationState> {
         ),
       );
       return false;
+    } finally {
+      _starting = false;
     }
   }
 

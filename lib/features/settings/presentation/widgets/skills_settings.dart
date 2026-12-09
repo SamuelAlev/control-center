@@ -236,14 +236,12 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
       _descCtl.text = skill.description;
       _bodyCtl.text = extractMarkdownBody(skill.content);
       _dirty = false;
-      // _SkillsBody is only built with a resolved workspace id.
-      final agents =
-          ref.read(workspaceAgentsProvider(widget.workspaceId)).value ??
-          const [];
-      _attachedAgentIds = agents
-          .where((a) => a.hasSkill(name))
-          .map((a) => a.id)
-          .toSet();
+      // Watched by the list, so loaded before the first skill opens.
+      final agents = ref.read(workspaceAgentsProvider(widget.workspaceId));
+      _attachedAgentIds = {
+        for (final a in [...?agents.value])
+          if (a.hasSkill(name)) a.id,
+      };
     });
   }
 
@@ -555,6 +553,8 @@ class _SkillsBodyState extends ConsumerState<_SkillsBody> {
     final l10n = AppLocalizations.of(context);
     final skillsAsync = ref.watch(skillListProvider(widget.workspaceId));
     final readOnly = ref.watch(isDemoServerProvider);
+    // Keeps the agents loaded, so _loadSkill sees who carries a skill.
+    ref.watch(workspaceAgentsProvider(widget.workspaceId));
 
     return skillsAsync.when(
       loading: () => const Center(child: CcSpinner()),

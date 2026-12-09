@@ -1,13 +1,12 @@
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_status.dart';
 import 'package:cc_rpc/cc_rpc.dart';
-
-DateTime? _date(Object? iso) => iso is String ? DateTime.tryParse(iso) : null;
 
 List<String> _strs(Object? raw) =>
     ((raw as List?) ?? const []).map((e) => e.toString()).toList();
 
 List<Map<String, dynamic>> _maps(Object? raw) => ((raw as List?) ?? const [])
-    .whereType<Map>()
+    .whereType<Map<Object?, Object?>>()
     .map((m) => m.cast<String, dynamic>())
     .toList();
 
@@ -36,7 +35,7 @@ class FleetWorkerView {
       capabilityKeys: _strs(w['capabilityKeys']),
       platform: caps['os'] as String? ?? 'unknown',
       cores: (caps['cores'] as num?)?.toInt() ?? 0,
-      lastHeartbeatAt: _date(w['lastHeartbeatAt']),
+      lastHeartbeatAt: tryWireDate(w['lastHeartbeatAt']),
       lastError: w['lastError'] as String?,
     );
   }
@@ -98,7 +97,7 @@ class FleetJobView {
     maxAttempts: (w['maxAttempts'] as num?)?.toInt() ?? 1,
     costMicros: (w['costMicros'] as num?)?.toInt() ?? 0,
     error: w['error'] as String?,
-    createdAt: _date(w['createdAt']),
+    createdAt: tryWireDate(w['createdAt']),
   );
 
   /// Job id.
@@ -154,7 +153,7 @@ class FleetPlacementView {
         decision: w['decision'] as String? ?? 'queued',
         reason: w['reason'] as String? ?? '',
         workerId: w['workerId'] as String?,
-        createdAt: _date(w['createdAt']),
+        createdAt: tryWireDate(w['createdAt']),
       );
 
   /// The decision code wire string.

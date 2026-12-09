@@ -1,6 +1,5 @@
 import 'package:cc_domain/core/domain/entities/episodic_edge.dart'
     show EpisodicEdgeTypes;
-import 'package:cc_domain/core/domain/entities/memory_belief.dart';
 import 'package:cc_domain/core/domain/entities/memory_conflict.dart';
 import 'package:cc_domain/core/domain/entities/message.dart'
     show MessageType, SenderType;
@@ -19,6 +18,7 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_segment.dart
     show MeetingSpeaker;
 import 'package:cc_domain/features/memory/domain/value_objects/memory_type.dart';
 import 'package:cc_domain/features/memory/domain/value_objects/memory_veracity.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/autonomy_level.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/message_lifecycle_states.dart';
@@ -46,6 +46,21 @@ abstract final class SpacesStoredValues {
   /// `spaces.kind`: `SpaceKind.wire`.
   static final List<String> spaceKind = [
     for (final v in SpaceKind.values) v.wire,
+  ];
+
+  /// `space_folders.icon_kind`: `SpaceFolderIconKind.name`.
+  static final List<String> spaceFolderIconKind = [
+    for (final v in SpaceFolderIconKind.values) v.name,
+  ];
+
+  /// What a picked `space_folders.color` matches: `#` and six lower-case
+  /// hex digits.
+  static final String spaceFolderCustomColorGlob = '#${'[0-9a-f]' * 6}';
+
+  /// `space_folders.color`: the named `SpaceFolderColor` presets. A picked
+  /// colour is stored as `#rrggbb` instead ([spaceFolderCustomColorGlob]).
+  static final List<String> spaceFolderColor = [
+    for (final v in SpaceFolderColor.presets) v.name,
   ];
 
   /// `spaces.provisioning_status`: `SpaceProvisioningStatus.toDbValue()`.
@@ -147,9 +162,6 @@ abstract final class SpacesStoredValues {
   static final List<String> memoryVeracity = [
     for (final v in MemoryVeracity.values) v.wireName,
   ];
-
-  /// `memory_beliefs.action`: `MemoryBelief.actions`.
-  static final List<String> beliefAction = [...MemoryBelief.actions];
 
   /// `memory_conflicts.conflict_type`: `MemoryConflict.types`.
   static final List<String> conflictType = [...MemoryConflict.types];

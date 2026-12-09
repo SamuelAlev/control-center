@@ -2,12 +2,12 @@
 title: Sandbox-Richtlinien konfigurieren
 description: Was einen Agentenlauf begrenzt, wie du erkennst, ob die Betriebssystem-Sandbox ihn umhüllt, und wie die Aktionsregeln entscheiden, was ein Agent pushen oder erreichen darf.
 slug: de-DE/handbuch/anleitungen/sandbox-richtlinien
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Ob ein Agentenlauf in der Sandbox läuft, entscheidet der Server beim Start
 (`--sandbox`). Der Schalter **Sandboxing aktivieren** und die Auswahl
-**Backend** unter **Einstellungen → Server → Diagnose und Datenschutz** sind
+**Backend** unter **Einstellungen → Server → Wartung** sind
 Einstellungen auf deinem Gerät. Die Hosterkennung der Karte **Sandboxing**
 meldet, was der Server-Host umhüllen kann.
 
@@ -109,7 +109,7 @@ Notizen nennen den Grund.
 Zwei Dinge entscheiden das, beide auf dem Server: ob der Host ein Backend
 anbietet und ob `--sandbox` an ist. Prüfe sie in dieser Reihenfolge.
 
-1. Öffne **Einstellungen → Server → Diagnose und Datenschutz**
+1. Öffne **Einstellungen → Server → Wartung**
 2. Lies die Karte **Sandboxing**. Der Fakt **Host** ist der Rechner, auf dem
    `cc_server` läuft, nicht der Rechner, den du gerade ansiehst. Das Feld
    **Backend** nennt **Native sandbox** (Seatbelt unter macOS, bubblewrap unter

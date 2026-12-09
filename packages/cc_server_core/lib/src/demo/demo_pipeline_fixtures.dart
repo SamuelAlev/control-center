@@ -381,6 +381,16 @@ DemoPipelineRunFixture _prReview88() {
       ),
       _skippedLevel('security_review', startSec: 20),
       _skippedLevel('perf_review', startSec: 20),
+      _collectFindings(
+        startSec: 60,
+        ledger:
+            '- id `demo-f1` · `lib/search/fusion.dart:41` · major · 80%\n'
+            '  Fusion weights are hardcoded.\n'
+            '- id `demo-f2` · `lib/search/bm25.dart:88` · minor · 70%\n'
+            '  The BM25 tie-break has no test.\n'
+            '- id `demo-f3` · `lib/search/query.dart:12` · minor · 75%\n'
+            '  The embedding client is built in the query path.',
+      ),
       _review(
         stepId: 'verify_findings',
         startSec: 61,
@@ -481,6 +491,7 @@ DemoPipelineRunFixture _prReview380() {
       _skippedLevel('architect_review', startSec: 17, level: 'light'),
       _skippedLevel('security_review', startSec: 17, level: 'light'),
       _skippedLevel('perf_review', startSec: 17, level: 'light'),
+      _collectFindings(startSec: 45, ledger: '(no open findings)'),
       _review(
         stepId: 'verify_findings',
         startSec: 46,
@@ -1049,6 +1060,23 @@ DemoPipelineStepFixture _prepareContext({
 }
 
 /// The PR review's closing `notify` step.
+DemoPipelineStepFixture _collectFindings({
+  required int startSec,
+  required String ledger,
+}) {
+  return DemoPipelineStepFixture(
+    stepId: 'collect_findings',
+    status: PipelineStepStatus.completed,
+    startSec: startSec,
+    durationSec: 1,
+    input: {
+      'bodyKey': BuiltInBodyKeys.prReviewCollectFindings,
+      'outputKey': 'open_findings_ledger',
+    },
+    output: {'open_findings_ledger': ledger},
+  );
+}
+
 DemoPipelineStepFixture _notifyReview({
   required int startSec,
   required int prNumber,

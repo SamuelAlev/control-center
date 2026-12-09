@@ -37,12 +37,14 @@ class ReposSettingsView extends ConsumerWidget {
     // with the sibling settings panes (agents/skills).
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
     // Adding a repository browses the server's folders, which only the
-    // server owner may do (`can_use_host`): nobody else is offered it.
+    // server owner may do (`can_use_host`): everyone else sees the button
+    // disabled, with who can add.
     final canAdd = ref.watch(canUseHostProvider);
+    final isDemo = ref.watch(isDemoServerProvider);
 
     return SettingsShortcuts(
       extraBindings: {
-        if (workspaceId != null && canAdd && !ref.read(isDemoServerProvider))
+        if (workspaceId != null && canAdd && !isDemo)
           'settings.repos-add': () =>
               addReposAndReport(context, ref, workspaceId),
       },
@@ -50,23 +52,20 @@ class ReposSettingsView extends ConsumerWidget {
         title: l10n.repositories,
         subtitle: l10n.reposDescription,
         actions: [
-          if (workspaceId != null && canAdd)
-            Builder(
-              builder: (context) {
-                final isDemo = ref.watch(isDemoServerProvider);
-                return CcTooltip(
-                  message: isDemo ? l10n.demoUnavailableRepos : '',
-                  child: CcButton(
-                    // demo: the repository list is a fixture — read-only.
-                    onPressed: isDemo
-                        ? null
-                        : () => addReposAndReport(context, ref, workspaceId),
-                    size: CcButtonSize.sm,
-                    icon: AppIcons.plus,
-                    child: Text(l10n.addRepository),
-                  ),
-                );
-              },
+          if (workspaceId != null)
+            CcTooltip(
+              // demo: the repository list is a fixture, read-only.
+              message: isDemo
+                  ? l10n.demoUnavailableRepos
+                  : (canAdd ? '' : l10n.serverOwnerOnly),
+              child: CcButton(
+                onPressed: canAdd && !isDemo
+                    ? () => addReposAndReport(context, ref, workspaceId)
+                    : null,
+                size: CcButtonSize.sm,
+                icon: AppIcons.plus,
+                child: Text(l10n.addRepository),
+              ),
             ),
         ],
         child: workspaceId == null

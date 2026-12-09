@@ -75,7 +75,9 @@ WorkspaceConnectStatus workspaceConnectStatusFromJson(
     stale: json['stale'] as bool? ?? false,
     epoch: epoch == null || epoch < 0 ? null : epoch,
     lanes: [
-      for (final entry in (json['lanes'] as List? ?? const []).whereType<Map>())
+      for (final entry
+          in (json['lanes'] as List? ?? const [])
+              .whereType<Map<Object?, Object?>>())
         if (entry['provider'] case final String provider
             when provider.isNotEmpty)
           WorkspaceConnectLane(

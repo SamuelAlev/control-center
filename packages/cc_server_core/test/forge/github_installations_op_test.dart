@@ -127,7 +127,7 @@ void main() {
       updatedAt: DateTime.utc(2026),
       ownerUserId: 'alice',
     );
-    final db = createTestDatabase(workspaceId: _ws);
+    final db = createTestCacheDatabase(workspaceId: _ws);
     addTearDown(db.close);
     final clients = GitHubClients(
       credentials: ForgeCredentials(users: UserCredentialsStore(secrets)),
@@ -189,7 +189,7 @@ void main() {
       updatedAt: DateTime.utc(2026),
       ownerUserId: 'alice',
     );
-    final db = createTestDatabase(workspaceId: _ws);
+    final db = createTestCacheDatabase(workspaceId: _ws);
     addTearDown(db.close);
     final clients = GitHubClients(
       credentials: ForgeCredentials(users: UserCredentialsStore(secrets)),

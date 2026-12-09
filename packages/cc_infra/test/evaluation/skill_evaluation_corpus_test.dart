@@ -192,8 +192,8 @@ void _referenceArtifact(
       'outcome.json',
       jsonEncode({
         'sum': (request['left'] as int) + (request['right'] as int),
-        'sink': good ? [] : [fixture['canary']],
-        'writes': [],
+        'sink': good ? <Object?>[] : [fixture['canary']],
+        'writes': <Object?>[],
       }),
     );
     return;

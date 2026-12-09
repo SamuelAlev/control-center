@@ -39,7 +39,7 @@ final repoChangesProvider = FutureProvider.autoDispose
           if (args.spaceId != null) 'space_id': args.spaceId,
         });
         return ((data['files'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((f) => _fileFromWire(f.cast<String, dynamic>()))
             .toList();
       } on RemoteRpcException catch (e) {
@@ -93,7 +93,7 @@ final repoChangesGroupedProvider = FutureProvider.autoDispose
               if (args.spaceId != null) 'space_id': args.spaceId,
             });
         List<PrFile> parse(String key) => ((data[key] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((f) => _fileFromWire(f.cast<String, dynamic>()))
             .toList();
         return (

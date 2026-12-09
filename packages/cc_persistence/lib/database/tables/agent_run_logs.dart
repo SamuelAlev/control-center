@@ -242,15 +242,6 @@ class AgentRunLogsTable extends Table {
   /// No foreign key: a template step id is not a row.
   TextColumn get pipelineStepId => text().nullable()();
 
-  /// Number of memory-read MCP calls made during this run (telemetry).
-  IntColumn get memoryReads => integer().withDefault(const Constant(0))();
-
-  /// Number of memory-write MCP calls made during this run (telemetry).
-  IntColumn get memoryWrites => integer().withDefault(const Constant(0))();
-
-  /// Number of code-graph MCP calls made during this run (telemetry).
-  IntColumn get codeGraphCalls => integer().withDefault(const Constant(0))();
-
   /// When the agent last produced output.
   DateTimeColumn get lastOutputAt => dateTime().nullable()();
 

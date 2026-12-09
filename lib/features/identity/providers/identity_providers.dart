@@ -202,7 +202,7 @@ final ownDevicesProvider = StreamProvider<List<Map<String, dynamic>>>(
       .subscribe('pairing.watchOwn', const {})
       .map(
         (data) => ((data['devices'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((d) => d.cast<String, dynamic>())
             .toList(),
       ),

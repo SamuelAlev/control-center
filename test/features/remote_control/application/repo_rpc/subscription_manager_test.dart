@@ -24,7 +24,7 @@ void main() {
           WatchQuery(
             name: 'feeds.watch',
             workspaceScoped: false,
-            handler: (ctx) => Stream.value({'feeds': []}),
+            handler: (ctx) => Stream.value({'feeds': <Map<String, dynamic>>[]}),
           ),
         ]),
         send: pushed.add,
@@ -68,7 +68,10 @@ void main() {
       () {
         final r = manager.subscribe(
           id: 1,
-          params: const {'query': 'tickets.watchForWorkspace', 'args': {}},
+          params: const {
+            'query': 'tickets.watchForWorkspace',
+            'args': <String, dynamic>{},
+          },
         );
         expect((r['error'] as Map)['code'], RpcErrorCodes.validation);
         expect(
@@ -121,7 +124,7 @@ void main() {
         });
 
         pushed.clear();
-        ticketStream.add({'tickets': []});
+        ticketStream.add({'tickets': <Map<String, dynamic>>[]});
         await pumpEventQueue(times: 10);
         expect(pushed, isEmpty); // subscription was torn down
       },

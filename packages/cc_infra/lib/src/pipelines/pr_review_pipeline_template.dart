@@ -1,5 +1,6 @@
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/core/logging/cc_domain_log.dart';
+import 'package:cc_domain/features/governance/domain/services/artifact_announcement.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_result.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart'
     show kPipelineRequestedByKey;
@@ -9,6 +10,7 @@ import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_s
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show neutralizeMentions;
 import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_walkthrough_parser.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_infra/cc_infra.dart';
 import 'package:cc_infra/src/pipelines/pr_comment_message.dart';
@@ -55,10 +57,43 @@ void registerPrReviewBodies(
     String? editorialNote,
     ReviewLevel level,
     String? headSha,
+    List<String> incompletePasses,
   })?
   finalizeReview,
   PrepareReviewContextFn? prepareReviewContext,
+  Future<String> Function({
+    required String workspaceId,
+    required String spaceId,
+  })?
+  openFindingsLedger,
 }) {
+  registry.registerBody(BuiltInBodyKeys.prReviewCollectFindings, (ctx) async {
+    const none = '(no open findings)';
+    final spaceId = ctx.optional<String>('review_space_id')?.trim() ?? '';
+    final ledger = openFindingsLedger;
+    if (ctx.dryRun || ledger == null || spaceId.isEmpty) {
+      return StepResult.ok(mutatedState: {'open_findings_ledger': none});
+    }
+    try {
+      final text = await ledger(workspaceId: ctx.workspaceId, spaceId: spaceId);
+      return StepResult.ok(
+        mutatedState: {
+          'open_findings_ledger': text.trim().isEmpty ? none : text,
+        },
+      );
+    } on Object catch (e) {
+      // Failing here would lose the whole review to a listing. Without the
+      // list the verifier has nothing to check, and says so.
+      CcDomainLog.warning('prReviewCollectFindings failed for $spaceId: $e');
+      return StepResult.ok(
+        mutatedState: {
+          'open_findings_ledger':
+              '(the findings could not be listed; verify nothing)',
+        },
+      );
+    }
+  });
+
   registry.registerBody(BuiltInBodyKeys.prReviewPrepareContext, (ctx) async {
     final level = _resolveLevel(ctx);
     final defaults = <String, dynamic>{
@@ -125,11 +160,17 @@ void registerPrReviewBodies(
       final result = await finalize(
         workspaceId: ctx.workspaceId,
         spaceId: spaceId,
-        editorialNote: _prose(ctx, 'consolidated_findings'),
+        editorialNote: _walkthroughProse(ctx),
         level: _resolveLevel(ctx),
         // Which commit this review actually read. Carried from the trigger so
         // a later push can be recognised as making the review stale.
         headSha: _prose(ctx, 'head_sha'),
+        // A specialist that started and did not finish leaves its marker in
+        // state. Its area was not reviewed, which is not the same as clean.
+        incompletePasses: [
+          for (final pass in kReviewSpecialistOutputKeys.entries)
+            if (ctx.state[pass.value] == kReviewerFailedOutput) pass.key,
+        ],
       );
       return StepResult.ok(mutatedState: {'review_verdict': result});
     } on Object catch (e) {
@@ -256,6 +297,21 @@ ReviewLevel _resolveLevel(PipelineContext ctx) {
       ctx.triggerPayload?[kReviewLevelStateKey];
   return ReviewLevel.fromWire(raw is String ? raw : null) ??
       ReviewLevel.defaultLevel;
+}
+
+/// The consolidated walkthrough, or null when the lead reviewer left none in
+/// its reply. A reviewer that publishes its report as an artifact answers
+/// with the announcement line alone, and that line is not a walkthrough: as
+/// the editorial note it becomes the review's headline, in the app and on the
+/// pull request.
+String? _walkthroughProse(PipelineContext ctx) {
+  final prose = _prose(ctx, 'consolidated_findings');
+  if (prose == null || isArtifactAnnouncement(prose)) {
+    return null;
+  }
+  // The reply is the whole turn; the note is the walkthrough inside it.
+  final body = reviewWalkthroughBody(prose);
+  return body.isEmpty ? null : body;
 }
 
 /// Reads [key] from pipeline state as human-readable prose: the trimmed string

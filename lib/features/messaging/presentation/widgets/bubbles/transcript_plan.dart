@@ -185,6 +185,6 @@ bool _showLiveTail(List<TranscriptSegment> segments) {
   return switch (segments.last) {
     TextSegment(:final durationMs) => durationMs != null,
     ReasoningSegment(:final durationMs) => durationMs != null,
-    _ => true,
+    ToolSegment() || ErrorSegment() || ViolationSegment() => true,
   };
 }

@@ -45,7 +45,7 @@ class _CommitHost extends FakeRpcHost {
         calls.add(args);
         return {'ok': true, 'committed': committed, 'pushed': pushed};
       }
-      return {'ok': true, 'content': '', 'files': const []};
+      return {'ok': true, 'content': '', 'files': const <Object?>[]};
     };
   }
 

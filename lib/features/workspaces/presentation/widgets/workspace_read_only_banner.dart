@@ -34,7 +34,8 @@ final dismissedReadOnlyNoticeProvider =
 /// into something that will be refused. Nothing is disabled client-side:
 /// writes still go to the server and come back as `storage.read_only`, worded
 /// where they fail. The server owner gets the way to Backups; anyone else is
-/// told who can fix it. Hidden on the Backups page, which already says so.
+/// told who can fix it. Hidden on the page that holds Backups, which already
+/// says so.
 class WorkspaceReadOnlyBanner extends ConsumerWidget {
   /// Creates a [WorkspaceReadOnlyBanner].
   const WorkspaceReadOnlyBanner({super.key});
@@ -48,7 +49,10 @@ class WorkspaceReadOnlyBanner extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     final backupsRoute = settingsBackupRoute(workspace.id);
-    if (GoRouterState.of(context).matchedLocation == backupsRoute) {
+    // Backups are a subject of the Maintenance page; the link carries the
+    // subject, the page's own location does not.
+    if (GoRouterState.of(context).matchedLocation ==
+        settingsMaintenanceRoute(workspace.id)) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context);

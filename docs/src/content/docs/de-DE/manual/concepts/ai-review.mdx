@@ -2,7 +2,7 @@
 title: KI-Review
 description: Wie ein Pull Request zu einem geprüften wird. Review-Bereiche, Review-Knoten und Peer-Konsens, Kohorten und Achsen, das Verdikt Ship/Hold/Block, und warum das Veröffentlichen ein Schritt bleibt, den du selbst machst.
 slug: de-DE/handbuch/konzepte/ki-review
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Aufbau eines Reviews
@@ -51,7 +51,7 @@ Allgemein**, auf der Karte **Arbeitsbereichs-Richtlinien**:
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | nur Engineer                                  | nur das, was wirklich zählt                   |
 | `balanced`  | Engineer, QA, architect (der Standard)        | der übliche Durchgang                         |
-| `thorough`  | alle fünf, einschließlich Sicherheit und Performance | nichts wird zurückgestuft              |
+| `thorough`  | alle fünf, einschließlich Sicherheit und Performance | nur was der Reviewer selbst anzweifelt, wird zurückgestuft |
 
 Die Stufe bewegt zwei Regler zugleich. Welche Reviewer losgeschickt werden,
 erzwingen die Zustands-Gates `runWhen` in der Pipeline-Vorlage, nicht der
@@ -92,7 +92,7 @@ Zwei Details sind Absicht. Ein GitHub-Vorschlag per Klick erscheint nur, wenn
 der Reviewer exakte Ersatzzeilen geliefert hat. Sie aus einem Unified Diff
 abzuleiten geht leise schief, und ein Commit per Klick auf eine falsche
 Ableitung ist schlimmer als gar keine Schaltfläche. Das Schema von
-`add_review_node` stellt `reasoning` vor den Befund, damit ein Modell, das das
+`add_review_node` stellt `rationale` vor den Befund, damit ein Modell, das das
 Objekt in der Reihenfolge des Schemas füllt, die Analyse zuerst schreibt. Das
 Feld ist optional. Es wegzulassen lehnt den Knoten nicht ab.
 Ein Knoten mit fehlerhafter Nutzlast verschwindet, statt das Review zu
@@ -103,10 +103,15 @@ verunreinigen.
 Ein Knoten durchläuft `open` → `consensus-ready` → `resolved` oder `dismissed`.
 Der mittlere Schritt ist der Kern des Modells: **Ein Befund wird erst
 konsensreif, wenn ein Peer-Reviewer ihn bestätigt, und ein Agent kann den
-eigenen Befund nie bestätigen.** Das MCP-Tool `publish_review_to_github` und
-der RPC-Standard veröffentlichen weiterhin nur von einem Peer bestätigte
+eigenen Befund nie bestätigen.**
+Sobald die Reviewer fertig sind, prüft der Lead-Agent, der selbst keine
+Befunde meldet, jeden offenen Befund am Code: Er bestätigt die, die zutreffen,
+lehnt die ab, die nicht zutreffen, und markiert als erledigt, was ein späterer
+Commit bereits behoben hat. Das MCP-Tool `publish_review_to_github`
+veröffentlicht, sofern nicht anders angegeben, nur von einem Peer bestätigte
 Befunde. Die Schaltfläche **Auf GitHub veröffentlichen** auf dem Tab **Review**
-sendet dagegen jeden verbleibenden offenen Befund.
+sowie die automatische Veröffentlichung schicken dagegen jeden verbleibenden
+offenen Befund.
 
 Die Regel wird an drei unabhängigen Stellen erzwungen, im Bestätigungs-Tool,
 im Finalizer und beim Veröffentlichen. Sie bleibt also stehen, auch wenn der
@@ -119,9 +124,14 @@ mindestens zwei Stufen auseinander, oder einer sagt `bug` und der andere
 `suggestion`, erscheint der Widerspruch über der Befundliste. Dort laufen die
 Einschätzungen auseinander, und das Urteil eines Menschen ist am meisten wert.
 
-Einen Befund abzulehnen schreibt außerdem, mit niedriger Konfidenz, ein weiches
-Unterdrückungsfaktum in die Gedächtnis-Domäne. Eine Ablehnung ist eine
-Präferenz, keine Regel.
+Wenn eine Person einen Befund ablehnt, schreibt das außerdem, mit niedriger
+Konfidenz, ein weiches Unterdrückungsfaktum in die Gedächtnis-Domäne. Eine
+Ablehnung ist eine Präferenz, keine Regel. Die Ablehnung durch einen Agenten
+korrigiert nur das vorliegende Review, sodass die Reviewer nie von ihren eigenen
+Fehlalarmen lernen. Ein 👎 auf einen veröffentlichten Kommentar zählt nur dann
+als Ablehnung, wenn es von einem Workspace-Mitglied mit Schreibrecht stammt, und
+eine Unterdrückung bringt nie einen kritischen oder schwerwiegenden Befund zum
+Schweigen.
 
 ## Kohorten: wonach sich das Review gruppiert
 
@@ -154,7 +164,11 @@ und nur `pass` oder `warn` besteht ein Gate. Der Unterschied zwischen `fail`,
 `partial` und `unavailable` ist tragend. Eine Achse mit Gate, die nicht zu
 Ende kam oder gar nicht laufen konnte, hält das Gesamtverdikt an, statt es
 durchzulassen.
-**Fehlende Evidenz wird nie zu einem grünen Gate.**
+**Fehlende Evidenz wird nie zu einem grünen Gate.** Dasselbe gilt für einen
+Spezialisten-Durchlauf, der begonnen, aber nicht beendet wurde: Für dieses
+Review wird seine Achse als `partial` mit Gate vermerkt, sodass ein abgestürzter
+Sicherheits-Durchlauf das Verdikt anhält, statt wie ein sauberes Ergebnis
+auszusehen.
 
 Manche Achsen sind absichtlich nur beratend. Die Testlücken-Achse aus den
 Kohorten sieht keine Abdeckung durch Dependency Injection oder Factories. Ein
@@ -184,7 +198,8 @@ angesetzt, mit absichtlich überlappenden Aufträgen. Erreicht derselbe Defekt
 den Finalizer dreimal, arbeitet das System. Ihn dreimal zu veröffentlichen
 schüttet die eigene Architektur in den Posteingang. Bei einem erneuten Review
 erhalten die Befunde einen Fingerabdruck und werden mit der vorigen Runde
-abgeglichen, sodass das Delta sichtbar wird.
+abgeglichen, sodass das Delta sichtbar wird. Die Reviewer erhalten die noch
+offenen Befunde, sodass sie nur melden, was die neuen Commits einführen.
 
 Zum Schluss kommen die Achsen dazu. Sie können das Verdikt nur **strenger**
 machen. Eine Achse mit Gate, die fehlschlägt, erzwingt Block. Befunde können
@@ -201,16 +216,32 @@ veröffentlichen** drückst:
   Befunde werden übersprungen. Die Schaltfläche veröffentlicht jeden
   verbleibenden offenen Befund (`selection: all_open`). Das MCP-Tool
   `publish_review_to_github` bleibt standardmäßig bei nur von einem Peer
-  bestätigten Befunden (`consensus`).
-- Befunde mit Anker auf Datei und Zeile werden Inline-Kommentare. Alles andere
-  wandert in den Text der Zusammenfassung, jeder mit der Fußzeile
-  "— Control Center AI review", damit die Quelle eindeutig ist.
-- Anker werden zum Veröffentlichungszeitpunkt erneut gegen den _aktuellen_
-  Diff des Pull Requests geprüft. Ein Kommentar an Code, der schon
-  umgeschrieben wurde, untergräbt Vertrauen am stärksten. Lehnt GitHub einen
-  Inline-Anker trotzdem ab, wird das gesamte Review erneut gesendet und jeder
-  Befund in den Text genommen, damit nichts stillschweigend verloren geht.
-- Ein Verdikt **Block** wird als `REQUEST_CHANGES` eingereicht, **Hold** und **Ship** als `COMMENT`. Ein veröffentlichtes Review genehmigt nie: Genehmigen bleibt deine Sache, als du selbst, auf der PR-Seite.
+  bestätigten Befunden (`consensus`). Ein bereits veröffentlichter Befund wird
+  nicht erneut veröffentlicht, selbst wenn jemand seinen Thread als erledigt
+  markiert hat.
+- Jeder Befund mit einer Zeile im Diff des Pull Requests wird ein
+  Inline-Kommentar auf dieser Zeile, Kleinigkeiten eingeschlossen. Der
+  Review-Text enthält nur, was diese Kommentare nicht leisten können: das
+  Urteil, die Anzahlen und vollständig die Befunde ohne Zeile im Diff. Ein
+  Befund, der einen früher verworfenen wiederholt, bleibt im Text eingeklappt,
+  statt erneut am Code angeheftet zu werden.
+- Anker werden zum Veröffentlichungszeitpunkt erneut gegen den _aktuellen_ Diff
+  des Pull Requests geprüft. Ein Kommentar an Code, der schon umgeschrieben
+  wurde, untergräbt Vertrauen am stärksten, was ein Reviewer hinterlassen kann.
+  Ein Befund, dessen Zeilen über den geänderten Block hinausreichen, wird am
+  Teil innerhalb dieses Blocks verankert. Lehnt GitHub einen Anker trotzdem ab,
+  wird jeder mehrzeilige Kommentar erneut an seiner letzten Zeile versucht; erst
+  wenn auch das scheitert, wird das gesamte Review erneut gesendet, wobei jeder
+  Befund in den Text genommen wird, damit nichts stillschweigend verloren geht.
+  Ein Befund in einer Datei, die sich nach dem Commit geändert hat, den das
+  Review gelesen hat, steht im Text ohne Zeile: Seine Zeilennummer gehört zu
+  älterem Code.
+- Jedes Verdikt wird als `COMMENT` eingereicht. Ein veröffentlichtes Review
+  genehmigt nie und fordert nie Änderungen an: Ein Review im Status
+  „Änderungen anfordern“ blockiert den Merge, bis jemand mit Schreibrecht es
+  verwirft, was der Bot nicht kann, sodass ein späteres sauberes Review seine
+  eigene Blockade nicht zurücknehmen könnte. Genehmigen bleibt deine Sache, als
+  du selbst, auf der PR-Seite.
 - Das Review stammt von der KI, daher postet es der Bot, ob du **Auf GitHub veröffentlichen** gedrückt hast oder ein Agent es veröffentlicht hat: Das Release-Gate gehört dir, die Meinung nicht. Der Bot handelt im Rahmen dessen, was die Person, die die Schaltfläche gedrückt hat, im Repository darf, und nennt sie mit dem Präfix `**Control Center** (for @login):`. Eine Veröffentlichung, die niemand gedrückt hat, wird durch die verantwortliche Person begrenzt. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst als Bot ein: Die verantwortliche Person braucht Push-Zugriff auf das Repository und wird im Präfix immer genannt. Ein Agent, der das MCP-Tool aufruft, kann nur das Review seines eigenen Bereichs veröffentlichen.
 
 Das Veröffentlichen deklariert die Aktionsklasse `prPublish`. Der Engpass der

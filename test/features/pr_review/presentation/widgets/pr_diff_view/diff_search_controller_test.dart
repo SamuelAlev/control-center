@@ -105,7 +105,7 @@ void main() {
     test('onSearchChanged updates query and finds matches', () async {
       final ctrl = create();
       ctrl.onSearchChanged('main');
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(ctrl.searchQuery, 'main');
       expect(ctrl.totalMatches, 1);
       expect(ctrl.currentMatchIdx, 1);
@@ -114,7 +114,7 @@ void main() {
     test('onSearchChanged empty clears matches', () async {
       final ctrl = create();
       ctrl.onSearchChanged('main');
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       ctrl.onSearchChanged('');
       expect(ctrl.searchQuery, '');
       expect(ctrl.totalMatches, 0);
@@ -205,7 +205,7 @@ void main() {
     test('search is case-insensitive', () async {
       final ctrl = create();
       ctrl.onSearchChanged('MAIN');
-      await Future.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 100));
       expect(ctrl.totalMatches, 1);
     });
 

@@ -69,7 +69,7 @@ class RemoteMemoryFactRepository {
 
   List<MemoryFactDto> _facts(Map<String, dynamic> data) =>
       ((data['facts'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((f) => MemoryFactDto.fromJson(f.cast<String, dynamic>()))
           .toList();
 }

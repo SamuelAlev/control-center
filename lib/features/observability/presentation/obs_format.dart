@@ -3,6 +3,11 @@
 /// through `fmtMicros`.
 library;
 
+import 'package:cc_domain/features/evals/domain/value_objects/eval_stored_values.dart'
+    show EvalRunStatus;
+import 'package:cc_ui/cc_ui.dart' show CcStatusTone;
+import 'package:control_center/l10n/app_localizations.dart';
+
 /// Formats a token count compactly: `950`, `12.3k`, `1.2M`, `1.2B`.
 String fmtTokens(int n) {
   if (n < 1000) {
@@ -111,3 +116,30 @@ String fmtDayBucket(DateTime when) => '${when.month}/${when.day}';
 /// Formats a week bucket (Monday-floored) as its week-start day label
 /// (same shape as [fmtDayBucket]).
 String fmtWeekBucket(DateTime weekStart) => fmtDayBucket(weekStart);
+
+/// [status] as an [EvalRunStatus]; null for a value this build does not know,
+/// which is then shown as sent.
+EvalRunStatus? _evalRunStatusOf(String status) =>
+    EvalRunStatus.values.where((s) => s.wire == status).firstOrNull;
+
+/// The tone of an eval run's status tag.
+CcStatusTone evalRunStatusTone(String status) =>
+    switch (_evalRunStatusOf(status)) {
+      EvalRunStatus.running => CcStatusTone.info,
+      EvalRunStatus.done => CcStatusTone.positive,
+      EvalRunStatus.failed => CcStatusTone.negative,
+      EvalRunStatus.queued ||
+      EvalRunStatus.cancelled ||
+      null => CcStatusTone.neutral,
+    };
+
+/// The words of an eval run's status tag. A cancelled run has no label of its
+/// own and, like an unknown value, is shown as sent.
+String evalRunStatusLabel(AppLocalizations l10n, String status) =>
+    switch (_evalRunStatusOf(status)) {
+      EvalRunStatus.queued => l10n.evalsStatusQueued,
+      EvalRunStatus.running => l10n.evalsStatusRunning,
+      EvalRunStatus.done => l10n.evalsStatusPassed,
+      EvalRunStatus.failed => l10n.evalsStatusFailed,
+      EvalRunStatus.cancelled || null => status,
+    };

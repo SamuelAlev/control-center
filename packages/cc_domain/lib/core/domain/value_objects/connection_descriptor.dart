@@ -52,7 +52,7 @@ class ConnectionDescriptor {
       fingerprint: json['fp'] as String? ?? '',
       paths: rawPaths is List
           ? rawPaths
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map((m) => ConnectionPath.fromJson(m.cast<String, dynamic>()))
                 .whereType<ConnectionPath>()
                 .toList()

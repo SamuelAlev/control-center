@@ -2,12 +2,12 @@
 title: Configurează politicile de sandbox
 description: Ce constrânge o rulare de agent, cum îți dai seama dacă sandbox-ul sistemului de operare o învelește și cum decid regulile de acțiune ce poate trimite sau accesa un agent.
 slug: ro-RO/manual/ghiduri-practice/politici-sandbox
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Dacă o rulare de agent este sandboxată se decide pe server, la pornire
 (`--sandbox`). Comutatorul **Activează sandboxing-ul** și selectorul **Backend**
-din **Setări → Server → Diagnosticări și confidențialitate** sunt preferințe
+din **Setări → Server → Întreținere** sunt preferințe
 stocate pe dispozitivul tău. Detectarea gazdei din cardul **Sandboxing**
 raportează ce poate înveli gazda serverului.
 
@@ -113,7 +113,7 @@ poate emite niciunul, rularea pornește fără token, iar notele ei spun de ce.
 Două lucruri decid asta, ambele pe server: dacă gazda oferă un backend și dacă
 `--sandbox` este pornit. Verifică-le în această ordine.
 
-1. Mergi la **Setări → Server → Diagnosticări și confidențialitate**
+1. Mergi la **Setări → Server → Întreținere**
 2. Citește cardul **Sandboxing**. Faptul **Gazdă** este mașina pe care rulează
    `cc_server`, nu mașina la care te uiți. Câmpul **Backend** listează **Sandbox
    nativ** (Seatbelt pe macOS, bubblewrap pe Linux și WSL2) sau **Fără

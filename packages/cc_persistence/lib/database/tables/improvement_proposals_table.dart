@@ -3,23 +3,30 @@ import 'package:cc_persistence/database/tables/agents.dart';
 import 'package:cc_persistence/database/tables/checks/column_checks.dart';
 import 'package:cc_persistence/database/tables/checks/stored_values_agents.dart';
 import 'package:cc_persistence/database/tables/conversations.dart';
+import 'package:cc_persistence/database/tables/evals_tables.dart';
+import 'package:cc_persistence/database/tables/spaces.dart';
 import 'package:drift/drift.dart';
 
 /// Changes the learning review proposes after a goal passed verification
 /// (`ImprovementProposal`). Nothing changes until a person accepts one.
 ///
 /// A proposal goes with its agent (`CASCADE`): it would change that agent's
-/// knowledge. It outlives the conversation and the goal it came from (`SET
-/// NULL`): a pending decision is still the person's to make, and an accepted
-/// one is the record of what was written.
+/// knowledge. It outlives the conversation, the space, the campaign and the
+/// goal it came from (`SET NULL`): a pending decision is still the person's
+/// to make, and an accepted one is the record of what was written.
 @TableIndex(
   name: 'idx_improvement_proposals_status_created',
   columns: {#status, #createdAt},
 )
 @TableIndex(name: 'idx_improvement_proposals_goal', columns: {#goalId})
+@TableIndex(name: 'idx_improvement_proposals_space', columns: {#spaceId})
 @TableIndex(
   name: 'idx_improvement_proposals_conversation',
   columns: {#conversationId},
+)
+@TableIndex(
+  name: 'idx_improvement_proposals_campaign',
+  columns: {#campaignId},
 )
 @TableIndex(
   name: 'idx_improvement_proposals_agent_status',
@@ -36,8 +43,12 @@ class ImprovementProposalsTable extends Table {
   TextColumn get agentId =>
       text().references(AgentsTable, #id, onDelete: KeyAction.cascade)();
 
-  /// The space the work happened in. A value.
-  TextColumn get spaceId => text().nullable()();
+  /// The space the work happened in. `SET NULL`.
+  TextColumn get spaceId => text().nullable().references(
+    SpacesTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// The conversation the work happened in. `SET NULL`.
   TextColumn get conversationId => text().nullable().references(
@@ -113,8 +124,12 @@ class ImprovementProposalsTable extends Table {
   /// The candidate skill revision of a skill change. A value.
   TextColumn get candidateRevisionId => text().nullable()();
 
-  /// The evaluation campaign that gates a skill change. A value.
-  TextColumn get campaignId => text().nullable()();
+  /// The evaluation campaign that gates a skill change. `SET NULL`.
+  TextColumn get campaignId => text().nullable().references(
+    SkillEvalCampaignsTable,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
 
   /// Where that campaign is: an `ImprovementCampaignState` wire name.
   TextColumn get campaignState => text()

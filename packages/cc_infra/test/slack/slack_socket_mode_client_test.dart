@@ -88,13 +88,29 @@ void main() {
     await client.start();
     socket
       ..push({'type': 'hello', 'num_connections': 1})
-      ..push({'type': 'events_api', 'payload': const {}});
+      ..push({'type': 'events_api', 'payload': const <String, Object?>{}});
     await pumpEventQueue();
 
     expect(handled, 0);
     expect(socket.sent, isEmpty);
     expect(client.state, ChatConnectionState.connected);
     await client.stop();
+  });
+
+  test('a socket that connects after stop is closed, not kept', () async {
+    final connecting = Completer<SlackSocket>();
+    final client = _client(null, connector: (url) => connecting.future);
+
+    final started = client.start();
+    await pumpEventQueue();
+    await client.stop();
+    final late = _FakeSocket();
+    connecting.complete(late);
+    await started;
+
+    expect(late.closed, isTrue);
+    expect(client.isConnected, isFalse);
+    expect(client.state, ChatConnectionState.disconnected);
   });
 
   test('a disconnect refresh reconnects on a fresh url', () async {
@@ -226,7 +242,7 @@ void main() {
     socket.push({
       'type': 'events_api',
       'envelope_id': 'e1',
-      'payload': const {},
+      'payload': const <String, Object?>{},
     });
     await pumpEventQueue();
 
@@ -278,7 +294,7 @@ void main() {
         SlackEnvelope.fromJson({
           'type': 'interactive',
           'envelope_id': 'env',
-          'payload': const {},
+          'payload': const <String, Object?>{},
         }).dedupeKey,
         'env',
       );

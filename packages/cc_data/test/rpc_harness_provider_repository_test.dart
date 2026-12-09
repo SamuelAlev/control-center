@@ -75,7 +75,7 @@ void main() {
     });
 
     test('omits provider_id when null', () async {
-      host.callResults['providers.listModels'] = const {'models': []};
+      host.callResults['providers.listModels'] = const {'models': <Object?>[]};
       final repo = RpcHarnessProviderRepository(client);
       await repo.listModels();
       expect(
@@ -172,7 +172,8 @@ void main() {
         },
       );
       final call = host.lastCall('providers.addCustom')!;
-      final models = (call.args['models'] as List).cast<Map>();
+      final models = (call.args['models'] as List)
+          .cast<Map<Object?, Object?>>();
       expect(models, hasLength(1));
       expect(models.first['id'], 'llama-3');
       expect(models.first['context_window'], 131072);

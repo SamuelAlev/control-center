@@ -350,7 +350,7 @@ export const fa: LandingCopy = {
     resources: "منابع",
     source: "منبع در GitHub",
     compare: "مقایسه",
-    changelog: "گزارش تغییر",
+    blog: "وبلاگ",
     about: "درباره",
     contact: "تماس",
     privacy: "حریم خصوصی",

@@ -5,7 +5,7 @@ description: What constrains an agent run, how to tell whether the OS sandbox is
 
 Whether an agent run is sandboxed is decided on the server, at boot
 (`--sandbox`). The **Enable sandboxing** toggle and the **Backend** picker under
-**Settings → Server → Diagnostics & privacy** are preferences stored on your
+**Settings → Server → Maintenance** are preferences stored on your
 device. The **Sandboxing** card's host detection reports what the server host
 can wrap.
 
@@ -107,7 +107,7 @@ why.
 Two things decide it, both on the server: whether the host offers a backend and
 whether `--sandbox` is on. Check them in that order.
 
-1. Go to **Settings → Server → Diagnostics & privacy**
+1. Go to **Settings → Server → Maintenance**
 2. Read the **Sandboxing** card. The **Host** fact is the machine `cc_server`
    runs on, not the machine you are looking at. The **Backend** field lists
    **Native sandbox** (Seatbelt on macOS, bubblewrap on Linux and WSL2) or

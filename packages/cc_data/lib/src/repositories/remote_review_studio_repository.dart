@@ -247,25 +247,25 @@ class RemoteReviewStudioRepository {
 
   List<ReviewCohort> _cohorts(Map<String, dynamic> data) =>
       ((data['cohorts'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => ReviewCohort.fromJson(m.cast<String, dynamic>()))
           .toList();
 
   List<ApiContractDiff> _contractDiffs(Map<String, dynamic> data) =>
       ((data['diffs'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => ApiContractDiff.fromJson(m.cast<String, dynamic>()))
           .toList();
 
   List<VisualDiffSnapshot> _visualDiffs(Map<String, dynamic> data) =>
       ((data['snapshots'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => VisualDiffSnapshot.fromJson(m.cast<String, dynamic>()))
           .toList();
 
   List<ReviewAxisResult> _axes(Map<String, dynamic> data) =>
       ((data['axes'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => ReviewAxisResult.fromJson(m.cast<String, dynamic>()))
           .toList();
 

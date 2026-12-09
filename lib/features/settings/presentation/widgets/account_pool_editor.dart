@@ -1,7 +1,8 @@
 import 'package:cc_domain/core/domain/value_objects/account_pool.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/settings/presentation/widgets/account_pool_controls.dart';
 import 'package:control_center/features/settings/presentation/widgets/account_pool_removed_notice.dart';
-import 'package:control_center/features/settings/presentation/widgets/account_pool_row.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/providers/account_pool_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
@@ -48,7 +49,6 @@ class AccountPoolEditor extends ConsumerWidget {
   const AccountPoolEditor({
     required this.scope,
     required this.candidates,
-    this.emptyHint,
     this.title,
     super.key,
   });
@@ -59,9 +59,6 @@ class AccountPoolEditor extends ConsumerWidget {
   /// Everything that could be attached, in their natural order.
   final List<AccountPoolCandidate> candidates;
 
-  /// Shown instead of the controls when there is nothing to attach.
-  final String? emptyHint;
-
   /// A heading drawn above the editor, and only when the editor itself draws
   /// something — so a surface listing several lanes never shows a heading
   /// over an empty slot.
@@ -70,9 +67,8 @@ class AccountPoolEditor extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final ids = [for (final c in candidates) c.id];
     final heading = title;
-    if (heading == null || !watchAccountPoolEditorVisible(ref, scope, ids)) {
+    if (heading == null || candidates.isEmpty) {
       return _body(context, ref);
     }
     return Column(
@@ -112,17 +108,28 @@ class AccountPoolEditor extends ConsumerWidget {
           )
         : null;
 
-    // Fewer than two credentials means there is nothing to choose between, so
-    // the whole control is absent rather than disabled — the rule
-    // [watchAccountPoolEditorVisible] states for every surface.
+    if (candidates.isEmpty) {
+      return removedNotice ?? const SizedBox.shrink();
+    }
+    // One credential leaves nothing to choose between. A pool naming only
+    // removed accounts still needs its fix first; otherwise the editor shows,
+    // inert, as it would run, and says what would make it useful.
     if (candidates.length < 2) {
       if (removedNotice != null) {
         return removedNotice;
       }
-      final hint = emptyHint;
-      return hint == null
-          ? const SizedBox.shrink()
-          : Text(hint, style: TextStyle(fontSize: 12, color: t.fgSecondary));
+      final only = [candidates.single.id];
+      return SettingsUnavailable(
+        reason: l10n.accountPoolNeedsSecondAccount,
+        placement: SettingsReasonPlacement.below,
+        child: AccountPoolControls(
+          candidates: candidates,
+          effective: AccountPool(accountIds: only),
+          attached: only,
+          detached: const [],
+          save: (_) async {},
+        ),
+      );
     }
 
     if (resolved == null) {
@@ -176,85 +183,13 @@ class AccountPoolEditor extends ConsumerWidget {
           removedNotice,
           const SizedBox(height: AppSpacing.md),
         ],
-        Row(
-          children: [
-            Text(
-              l10n.accountPoolStrategy,
-              style: TextStyle(fontSize: 12, color: t.fgSecondary),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Flexible(
-              child: CcSegmentedToggle<AccountRotationStrategy>(
-                semanticLabel: l10n.accountPoolStrategy,
-                value: effective.strategy,
-                segments: [
-                  CcSegment(
-                    value: AccountRotationStrategy.pinned,
-                    label: l10n.accountPoolPinned,
-                  ),
-                  CcSegment(
-                    value: AccountRotationStrategy.roundRobin,
-                    label: l10n.accountPoolRoundRobin,
-                  ),
-                  CcSegment(
-                    value: AccountRotationStrategy.serial,
-                    label: l10n.accountPoolSerial,
-                  ),
-                ],
-                onChanged: (s) =>
-                    save(AccountPool(accountIds: attached, strategy: s)),
-              ),
-            ),
-          ],
+        AccountPoolControls(
+          candidates: candidates,
+          effective: effective,
+          attached: attached,
+          detached: detached,
+          save: save,
         ),
-        const SizedBox(height: 4),
-        Text(switch (effective.strategy) {
-          AccountRotationStrategy.pinned => l10n.accountPoolPinnedHint,
-          AccountRotationStrategy.roundRobin => l10n.accountPoolRoundRobinHint,
-          AccountRotationStrategy.serial => l10n.accountPoolSerialHint,
-        }, style: TextStyle(fontSize: 11, color: t.fgSecondary)),
-        const SizedBox(height: AppSpacing.md),
-        for (var i = 0; i < attached.length; i++)
-          AccountPoolRow(
-            candidate: candidates.firstWhere((c) => c.id == attached[i]),
-            attached: true,
-            // Order only means something once more than one is attached.
-            canMoveUp: i > 0 && attached.length > 1,
-            canMoveDown: i < attached.length - 1,
-            position: i + 1,
-            onToggle: () => save(
-              AccountPool(
-                accountIds: [
-                  for (final id in attached)
-                    if (id != attached[i]) id,
-                ],
-                strategy: effective.strategy,
-              ),
-            ),
-            onMove: (delta) {
-              final next = [...attached];
-              final item = next.removeAt(i);
-              next.insert(i + delta, item);
-              return save(
-                AccountPool(accountIds: next, strategy: effective.strategy),
-              );
-            },
-          ),
-        for (final id in detached)
-          AccountPoolRow(
-            candidate: candidates.firstWhere((c) => c.id == id),
-            attached: false,
-            canMoveUp: false,
-            canMoveDown: false,
-            position: null,
-            onToggle: () => save(
-              AccountPool(
-                accountIds: [...attached, id],
-                strategy: effective.strategy,
-              ),
-            ),
-            onMove: (_) async {},
-          ),
         if (inheriting) ...[
           const SizedBox(height: 6),
           Text(

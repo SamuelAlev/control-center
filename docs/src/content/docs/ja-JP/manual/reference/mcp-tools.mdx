@@ -2,7 +2,7 @@
 title: MCP ツール
 description: cc_server が登録する MCP ツールの、ファミリー別の完全なカタログ。
 slug: ja-JP/マニュアル/リファレンス/mcp-ツール
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` はひとつの MCP（JSON-RPC 2.0）ツールレジストリをホストし、メインサーバーポート（既定 `9030`）の `POST /mcp` と `GET /sse` で、プロトコルバージョン `2024-11-05` として提供します。デスクトップ、Web ビルド、外部 MCP クライアント、内蔵エージェントランタイムというすべてのクライアントが、同じレジストリに到達します。外部 MCP サーバーは、それぞれ独自のレイヤーとして同じレジストリにブリッジされます。ワークスペースごとに 1 つは管理者が設定したサーバー用、もう 1 つは各メンバーがそのワークスペースで持つ自分用サーバー用です。このエンドポイントがそれらを一覧、呼び出し、検索するのは、エージェントの実行に対してだけです。対象は、そのワークスペースのサーバー、および実行を開始したメンバーの自分用サーバーです。MCP トークンとペアリングされたデバイスからは、これらは見えません（[エージェントが使う MCP サーバー](/ja-JP/マニュアル/ハウツーガイド/mcp-サーバー/#エージェントが使う-mcp-サーバー)を参照）。
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | 項目                                                                      | 数  |
 | ------------------------------------------------------------------------- | --- |
-| `cc_server` が登録するツール                                              | 116 |
-| `packages/cc_mcp` 由来                                                    | 114 |
+| `cc_server` が登録するツール                                              | 118 |
+| `packages/cc_mcp` 由来                                                    | 116 |
 | `packages/cc_mcp_client` 由来（ツールディスカバリ）                       | 2   |
 | ベースレジストリに登録（`server_mcp_registry.dart`）                      | 64  |
-| 起動後、各サービスが立ち上がるにつれて登録（`cc_server_runtime.dart`）   | 52  |
+| 起動後、各サービスが立ち上がるにつれて登録（`cc_server_runtime.dart`）   | 54  |
 | ベースレジストリの 64 のうち、コードグラフリポジトリを条件とするもの      | 5   |
 | 基本レジストリの 64 のうち、コードモードランナー（`repl`）に条件付きのもの | 1 |
 
-5 つのコードグラフツールは、ホストが `buildServerMcpRegistry` にコードグラフリポジトリを渡したときだけ登録されます。`repl` は、ホストがコードモードランナーを渡したときだけ登録されます。`cc_server` は常に両方を渡します（ランナーがなければ起動しません）。そのため、出荷されるバイナリでは 111 すべてが登録されます。公開デモサーバーには `repl` は登録されません。
+5 つのコードグラフツールは、ホストが `buildServerMcpRegistry` にコードグラフリポジトリを渡したときだけ登録されます。`repl` は、ホストがコードモードランナーを渡したときだけ登録されます。`cc_server` は常に両方を渡します（ランナーがなければ起動しません）。そのため、出荷されるバイナリでは 118 すべてが登録されます。公開デモサーバーには `repl` は登録されません。
 
 完全なレジストリは、スクリプトを実行できるエージェント実行（下記）を除き、ディスカバリのゲートなしで `tools/list` に公開されます。チケットの編集は型付きツールです。
 
@@ -140,6 +140,17 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `update_space_notes` | スペースの共有ハンドオフドキュメントを置き換えます                          |
 | `todo_write`         | この会話のタスクチェックリストを 1 回の呼び出しで置き換えます（リスト全体を渡します） |
 
+### サイドバーのフォルダー
+
+フォルダーはサイドバーでスペースをまとめます。どちらのツールも、実行を開始した人のために動作し、特定の 1 人のために動かない実行は拒否します。変更は行われるたびに、その人のアプリに表示されます。
+
+| ツール | 説明 |
+|---|---|
+| `list_space_folders` | その人のフォルダーを、中にあるスペース、フォルダーなしのスペース、およびその人自身の並べ替え、固定、順序とともに一覧表示する |
+| `organize_space_folders` | フォルダーの変更を順番に適用する（作成、名前変更と見た目の変更、削除、スペースの追加）。その人自身の並べ替え、固定したフォルダー、順序も設定する |
+
+`organize_space_folders` は、最初に拒否された操作で止まり、どの操作が適用されたかを報告します。作成したフォルダーはその人だけのものです。フォルダーを共有することも、スペースを削除することもありません。スペースを読める人を変える移動は拒否します。非公開のスペースをフォルダーに入れること、または共有フォルダーからスペースを取り出すことは、アプリ上でその人が決める事項です。
+
 ## レビューツール
 
 | ツール                     | 説明                                                                                                          |
@@ -196,8 +207,6 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `save_work_product_revision` | 新しいリビジョンを保存します。並行編集で拒否させるには `base_revision_id` を渡します                  |
 | `list_work_products`         | ワークプロダクトを一覧表示します。任意で 1 つのチケットに絞り込めます                                 |
 | `get_work_product`           | ワークプロダクトを、そのリビジョン履歴とともに読み取ります                                            |
-| `create_runtime_profile`     | 再利用可能なランタイムプロファイル（プロトコルファミリー、CLI コマンド、固定の起動引数）を定義します  |
-| `list_runtime_profiles`      | ワークスペースのランタイムプロファイルを一覧表示します                                                |
 
 ## コードグラフツール
 
@@ -301,7 +310,7 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 ツールは `requiresApproval` を宣言できます。その場合ディスパッチャーは `ApprovalPayload` を構築し、ツールが実行される前に `ConfirmationPort` を通じてそれを提示します。`cc_server` がそのポートを配線するため、ゲートは有効です。
 
-これを宣言している登録済みツール: `create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`create_runtime_profile`、`install_skill`、`update_skill`。
+これを宣言している登録済みツール: `create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
 
 これとは別に、統合アクションガードレールは、空でない `ActionClass` セットを宣言するあらゆるツールをゲートします。承認者が接続されていない状態での `prompt` の決定は拒否されます。[ガードレール](/ja-JP/マニュアル/コンセプト/ガードレール/)を参照してください。
 

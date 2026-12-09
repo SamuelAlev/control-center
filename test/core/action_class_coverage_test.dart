@@ -204,7 +204,6 @@ void main() {
     'create_document': <String>{},
     'create_goal': <String>{},
     'create_playbook': <String>{},
-    'create_runtime_profile': <String>{},
     'create_work_product': <String>{},
     'decide_approval': <String>{},
     'delete_document': <String>{},
@@ -233,6 +232,7 @@ void main() {
     'list_artifacts': <String>{},
     'list_documents': <String>{},
     'list_spaces': <String>{},
+    'list_space_folders': <String>{},
     'list_feeds': <String>{},
     'list_goals': <String>{},
     'list_memory_conflicts': <String>{},
@@ -240,7 +240,6 @@ void main() {
     'list_policies': <String>{},
     'list_repos': <String>{},
     'list_runtime_health': <String>{},
-    'list_runtime_profiles': <String>{},
     'list_skill_updates':
         <String>{}, // read: checks upstream refs, writes nothing
     'list_skills': <String>{},
@@ -286,6 +285,8 @@ void main() {
     'todo_write': <String>{},
     'update_goal_progress': <String>{},
     'update_space_notes': <String>{}, // edits a space's free-text notes field
+    // Folder rows, filing tuples and the person's own arrangement preference.
+    'organize_space_folders': <String>{},
     'update_my_notes': <String>{},
     'verify_skills':
         <String>{}, // reads + hashes on-disk skills, writes nothing

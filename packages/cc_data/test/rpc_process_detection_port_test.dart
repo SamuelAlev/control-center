@@ -45,7 +45,7 @@ void main() {
 
     test('defaults text fields to empty and pid to 0', () async {
       host.callResults['process.detect'] = {
-        'processes': [{}],
+        'processes': [<String, Object?>{}],
       };
       final port = RpcProcessDetectionPort(client);
       final p = (await port.detect()).first;

@@ -146,7 +146,7 @@ class WorkSystemRow extends ConsumerWidget {
   ) {
     final ids = meta['wakeIds'];
     final count = ids is List && ids.isNotEmpty ? ids.length : 1;
-    final reason = WakeReasonWire.tryParse(meta['wakeReason']);
+    final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
     return WorkRowFrame(
       icon: reason == null ? AppIcons.zap : wakeOriginIcon(reason),
       sentence: l10n.workFeedWoke(count, agent(meta['wakeAgentId'])),
@@ -197,7 +197,7 @@ class WorkSystemRow extends ConsumerWidget {
     String Function(Object?) agent,
   ) {
     final kind = meta['wakeSkipKind'] as String? ?? '';
-    final reason = WakeReasonWire.tryParse(meta['wakeReason']);
+    final reason = WakeReasonWire.tryParse(meta['wakeReason'] as String?);
     final who = agent(meta['wakeAgentId'] ?? meta['agentId']);
     if (kind == 'wake_missed') {
       return WorkRowFrame(

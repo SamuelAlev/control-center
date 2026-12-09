@@ -2,7 +2,7 @@
 title: Agentkonfiguration
 description: Alla fält på agententiteten och de uppräkningar den använder.
 slug: sv-SE/handbok/referens/agentkonfiguration
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Den här referensen listar alla fält på agententiteten, plus de uppräkningar och flaggor den använder. En steg-för-steg-genomgång av att skapa eller redigera en agent i appen finns i [Skapa och konfigurera en agent](/sv-SE/handbok/how-to-guider/skapa-agent/).
@@ -32,7 +32,6 @@ Den här referensen listar alla fält på agententiteten, plus de uppräkningar 
 | `visibility` | `AgentVisibility` | Nej | Standard `workspace` |
 | `lifecycleStatus` | `AgentLifecycleStatus` | Nej | Styrningsstatus (standard `active`). Skrivs av budgetens hårda stopp och visas i organisationsschemat och närvarolistan. Dispatch tar fortfarande emot arbete från en agent med statusen `paused` |
 | `budgetPolicyId` | `String?` | Nej | Id för delad budgetpolicy; när den är null gäller `monthlyBudgetMicros` direkt |
-| `runtimeProfileId` | `String?` | Nej | Id för anpassad runtime-profil |
 | `createdAt` | `DateTime` | Ja | Tidsstämpel för skapandet |
 
 Både `name` och `title` måste vara icke-tomma (kontrolleras i konstruktorn). Standardvärdet `0` för

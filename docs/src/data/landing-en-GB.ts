@@ -2,9 +2,9 @@ import type { LandingCopy } from "./landing-en";
 
 export const enGb: LandingCopy = {
   meta: {
-    title: "Control Center \\\\ A home for your developer day",
+    title: "Control Center \\\\ Open-source workspace for AI coding agents",
     description:
-      "Bring tickets, code reviews, AI agents, meetings and pipelines together. A free, open-source developer workspace for desktop, web and phone.",
+      "Run AI coding agents in parallel, review pull requests and keep tickets, meetings and pipelines in one place. Free, open source and self-hosted, on desktop, web and phone.",
     imageAlt: "Control Center, your developer operation in one workspace.",
   },
   nav: {
@@ -353,7 +353,7 @@ export const enGb: LandingCopy = {
     resources: "Resources",
     source: "Source on GitHub",
     compare: "Compare",
-    changelog: "Changelog",
+    blog: "Blog",
     about: "About",
     contact: "Contact",
     privacy: "Privacy",

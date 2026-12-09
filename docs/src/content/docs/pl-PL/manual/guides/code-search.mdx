@@ -2,7 +2,7 @@
 title: Szukaj kodu w grafie kodu
 description: Zindeksuj repozytorium i używaj narzędzi grafu kodu, aby znajdować symbole i sprawdzać, co zepsuje zmiana.
 slug: pl-PL/podrecznik/poradniki/wyszukiwanie-kodu
-sourceHash: d79858d5a5fc926da8be6eefa1a40b483ff7a7d4
+sourceHash: ca360a01bfc6a05c5e34c3b0c4b2590e702bdddf
 ---
 
 Ten poradnik pokazuje, jak wprowadzić repozytorium do grafu kodu, a następnie użyć go, aby odpowiedzieć na pytanie, które naprawdę masz przed refaktoryzacją: co od tego zależy?
@@ -98,7 +98,7 @@ Poproś agenta o uruchomienie `code_impact` (albo `review_studio.blastRadius`), 
 
 Symbole i fakty są osadzane w momencie zapisu i tylko wtedy, gdy zainstalowany jest model osadzeń na urządzeniu. Do tego czasu `mode: "semantic"` i semantyczna połowa trybu hybrid nie mają do czego dopasowywać i wyszukiwanie działa praktycznie tylko po słowach kluczowych.
 
-Zainstaluj model w **Ustawienia → Serwer → Diagnostyka i prywatność → Wyszukiwanie semantyczne** przed indeksowaniem. Symbole otrzymują wektor, gdy ich plik zostanie wczytany.
+Zainstaluj model w **Ustawienia → Serwer → Konserwacja → Wyszukiwanie semantyczne** przed indeksowaniem. Symbole otrzymują wektor, gdy ich plik zostanie wczytany.
 
 Pamiętaj też, że każda przebudowa pliku binarnego serwera ponownie przygotowuje biblioteki dylib gramatyk i zmienia ich znaczniki czasu modyfikacji, co unieważnia każdy punkt kontrolny indeksu i wymusza jedno pełne ponowne przejście po każdej kopii roboczej przy następnym uruchomieniu. Skróty są liczone ponownie, ale niezmienione pliki nie są ponownie ekstrahowane.
 

@@ -220,6 +220,7 @@ void main() {
       'messaging.watchParticipants',
       'messaging.watchSpaceActivity', 'messaging.watchSpaceMessages',
       'messaging.watchSpaceTurns', 'messaging.watchSpaces',
+      'messaging.watchSpaceFolders',
       'notes.watchForSpace', 'notifications.watch',
       'notifications.watchItemStates', 'notifications.watchReadMark',
       'reactions.watchForSpace', 'conversation_read.watchUserReads',

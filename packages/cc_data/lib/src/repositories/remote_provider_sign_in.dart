@@ -250,7 +250,9 @@ class RemoteProviderSignIn {
       'workspace_id': workspaceId,
     });
     return [
-      for (final entry in (data['lanes'] as List? ?? const []).whereType<Map>())
+      for (final entry
+          in (data['lanes'] as List? ?? const [])
+              .whereType<Map<Object?, Object?>>())
         ?SignInLaneInfo.tryParse(entry.cast<String, dynamic>()),
     ];
   }
@@ -306,7 +308,8 @@ class RemoteProviderSignIn {
     });
     return [
       for (final entry
-          in (data['connections'] as List? ?? const []).whereType<Map>())
+          in (data['connections'] as List? ?? const [])
+              .whereType<Map<Object?, Object?>>())
         ?ProviderConnection.tryParse(entry.cast<String, dynamic>()),
     ];
   }

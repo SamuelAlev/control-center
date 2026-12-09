@@ -1,6 +1,7 @@
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/utils/failure_message.dart';
@@ -10,6 +11,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The signed-in user's profile: display name, email and the git author
 /// identity stamped on commits made on their behalf.
+///
+/// The git author pair sits under Advanced: empty means "use the name and
+/// email above", which is what nearly everyone wants, so the default is known
+/// here and the header badges a set value.
 class ProfileSection extends ConsumerWidget {
   /// Creates a [ProfileSection].
   const ProfileSection({super.key});
@@ -68,6 +73,22 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
     text: widget.user.gitAuthorEmail ?? '',
   );
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The Advanced badge counts the git author fields as they are typed.
+    _gitAuthorName.addListener(_onAdvancedChanged);
+    _gitAuthorEmail.addListener(_onAdvancedChanged);
+  }
+
+  void _onAdvancedChanged() => setState(() {});
+
+  /// How many git author overrides are set; empty inherits.
+  int get _gitAuthorOverrides => [
+    _gitAuthorName,
+    _gitAuthorEmail,
+  ].where((c) => c.text.trim().isNotEmpty).length;
 
   @override
   void dispose() {
@@ -146,23 +167,28 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        SettingsAdvanced(
+          changed: _gitAuthorOverrides,
           children: [
-            Expanded(
-              child: CcTextField(
-                controller: _gitAuthorName,
-                label: l10n.gitAuthorNameLabel,
-                enabled: !_busy,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: CcTextField(
-                controller: _gitAuthorEmail,
-                label: l10n.gitAuthorEmailLabel,
-                enabled: !_busy,
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: CcTextField(
+                    controller: _gitAuthorName,
+                    label: l10n.gitAuthorNameLabel,
+                    enabled: !_busy,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: CcTextField(
+                    controller: _gitAuthorEmail,
+                    label: l10n.gitAuthorEmailLabel,
+                    enabled: !_busy,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

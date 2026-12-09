@@ -5,7 +5,6 @@ import 'package:cc_domain/features/ticketing/domain/sync/ticket_field_conflict_p
 import 'package:cc_domain/features/ticketing/domain/sync/ticket_sync_config.dart';
 import 'package:cc_domain/features/ticketing/domain/sync/ticket_sync_link.dart';
 import 'package:cc_domain/features/ticketing/domain/sync/ticket_sync_log_entry.dart';
-import 'package:cc_domain/features/ticketing/domain/writes/ticket_write_ledger.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:test/test.dart';
 
@@ -180,58 +179,6 @@ void main() {
     expect(await repo.hasProcessed('ws-1', 'github', 'other'), isFalse);
     expect(await repo.hasProcessed('ws-2', 'github', 'delivery-1'), isFalse);
     expect(await repo.recentForWorkspace('ws-1'), hasLength(1));
-  });
-
-  test('write ledger records, finds and isolates by workspace', () async {
-    final repo = DaoTicketWriteLedgerRepository(dbs);
-    await repo.record(
-      TicketWriteLedgerEntry(
-        workspaceId: 'ws-1',
-        writeId: 'w-1',
-        operation: 'comment_add',
-        resultJson: '{"ok":true}',
-        createdAt: now,
-      ),
-    );
-    expect(await repo.find('ws-1', 'w-1'), isNotNull);
-    expect(
-      await repo.find('ws-2', 'w-1'),
-      isNull,
-      reason: 'same writeId in another workspace is distinct',
-    );
-  });
-
-  test('worktree ticket link persists the vendor link', () async {
-    final ws1 = dbs.of('ws-1');
-    await ws1
-        .into(ws1.isolatedReposTable)
-        .insert(
-          IsolatedReposTableCompanion.insert(
-            id: 'wt1',
-            workspaceId: 'ws-1',
-            spaceId: 'c1',
-            repoId: 'r1',
-            path: '/work/ws-1/agent-a',
-            branch: 'feature/x',
-            sourcePath: '/repos/app',
-          ),
-        );
-    // repos FK: insert a repo row.
-    final repo = DaoWorktreeTicketLinkRepository(dbs);
-    await repo.linkTicket(
-      workspaceId: 'ws-1',
-      worktreeId: 'wt1',
-      ticketId: 't1',
-      vendor: 'linear',
-      externalId: 'ENG-1',
-    );
-    final refs = await repo.forWorkspace('ws-1');
-    expect(refs, hasLength(1));
-    expect(refs.single.ticketId, 't1');
-    expect(refs.single.vendor, 'linear');
-    expect(refs.single.externalId, 'ENG-1');
-    expect(refs.single.path, '/work/ws-1/agent-a');
-    expect(await repo.forWorkspace('ws-2'), isEmpty);
   });
 
   group('TicketSyncConfigRepository — workspace list / watch / delete', () {

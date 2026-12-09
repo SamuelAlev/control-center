@@ -5,6 +5,7 @@ import 'package:cc_connect_core/cc_connect_core.dart'
 import 'package:cc_domain/core/domain/value_objects/forge_connection.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/features/auth/presentation/widgets/provider_sign_in_dialog.dart';
 import 'package:control_center/features/auth/presentation/widgets/sign_in_copy.dart';
 import 'package:control_center/features/auth/providers/oauth_providers.dart';
@@ -160,7 +161,15 @@ class ForgeConnectionRow extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final toasts = CcToastScope.maybeOf(context);
-    final inWorkspace = ref.read(activeWorkspaceIdProvider) != null;
+    // Read before the dialog: the message names this workspace, so the
+    // disconnect must too, even if another one is active by the time the
+    // person confirms.
+    final workspaceId = ref.read(activeWorkspaceIdProvider);
+    final signIn = lane == null
+        ? null
+        : ref.read(providerSignInRepositoryProvider);
+    final rpc = lane == null ? ref.read(rpcClientProvider) : null;
+    final inWorkspace = workspaceId != null;
     final thisWorkspace =
         inWorkspace && connection.scope == ForgeCredentialScope.workspace;
     final confirmed = await showCcConfirmDialog(
@@ -175,17 +184,19 @@ class ForgeConnectionRow extends ConsumerWidget {
       cancelLabel: l10n.cancel,
       danger: true,
     );
+    // A confirmed disconnect goes out even if the row has gone meanwhile:
+    // everything it needs was taken above. Only the refresh needs the row.
     if (!confirmed) {
       return;
     }
     try {
-      if (lane != null) {
-        await ref
-            .read(providerSignInRepositoryProvider)
-            .disconnect(lane, workspaceId: ref.read(activeWorkspaceIdProvider));
+      if (lane != null && signIn != null) {
+        await signIn.disconnect(lane, workspaceId: workspaceId);
+      } else if (rpc != null) {
+        await clearForgeToken(rpc, forge);
+      }
+      if (context.mounted) {
         invalidateForgeState(ref.invalidate);
-      } else {
-        await clearForgeToken(ref, forge);
       }
       if (inWorkspace) {
         toasts?.show(

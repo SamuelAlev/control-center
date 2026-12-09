@@ -1315,7 +1315,7 @@ void main() {
     });
 
     test('falls back to state:open when the query is blank', () async {
-      final b = build((r) => httpTextResponse(r, {'items': []}));
+      final b = build((r) => httpTextResponse(r, {'items': <Object?>[]}));
       await b.client.searchIssues(owner, repo, '   ');
       expect(
         b.fake.requests.single.query!['q'],

@@ -774,6 +774,7 @@ class _FakeFactory extends HarnessProviderFactory {
     String? model,
     ProviderCredential? credential,
     ProviderTokenResolver? tokenResolver,
+    required bool supportsImageInput,
   }) {
     final events = <LlmEvent>[
       if (error != null) error! else LlmTextDelta(reply),

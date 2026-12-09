@@ -290,7 +290,8 @@ void main() {
           const [],
         )).id;
         await revert('b');
-        for (final (anchor, conversationArg, spaceArg) in [
+        for (final (anchor, conversationArg, spaceArg)
+            in <(String, String?, String?)>[
           ('nope', null, null),
           ('b', null, null),
           // A message of another conversation of the same space.

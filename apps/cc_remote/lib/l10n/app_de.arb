@@ -125,7 +125,6 @@
   "agent": "Agent",
   "attachFile": "Datei anhängen",
   "messageHint": "Nachricht",
-  "removeAttachment": "{name} entfernen",
   "articlesLoadFailed": "Artikel konnten nicht geladen werden",
   "noArticles": "Keine Artikel",
   "articlesEmptyDescription": "Neue Artikel erscheinen hier, sobald Feeds aktualisiert werden.",

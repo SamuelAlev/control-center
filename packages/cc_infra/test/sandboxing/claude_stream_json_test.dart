@@ -308,7 +308,7 @@ void main() {
             'tool_use_id': 'tu_1',
             'content': [
               {'type': 'text', 'text': 'line one\n'},
-              {'type': 'image', 'source': {}},
+              {'type': 'image', 'source': <String, Object?>{}},
               {'type': 'text', 'text': 'line two'},
             ],
           },
@@ -998,7 +998,7 @@ void main() {
               'type': 'tool_use',
               'id': 'child-media',
               'name': 'mcp__control-center__render_media',
-              'input': {},
+              'input': <String, Object?>{},
             },
           ]),
         )

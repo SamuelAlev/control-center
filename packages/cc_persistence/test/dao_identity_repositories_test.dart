@@ -417,6 +417,22 @@ void main() {
       await inviteRepo.upsert(invite('i-1', 'w-1', codeHash: 'h-1'));
       await inviteRepo.delete('w-1', 'i-1');
       expect(await inviteRepo.getForWorkspace('w-1'), isEmpty);
+      // Its code route goes with it: a dead hash must stop resolving.
+      expect(await inviteRepo.getByCodeHash('h-1'), isNull);
+      expect(
+        await global.workspaceRouteDao.resolve(
+          WorkspaceRouteKind.inviteCode,
+          'h-1',
+        ),
+        isNull,
+      );
+    });
+
+    test('delete is workspace-scoped', () async {
+      await inviteRepo.upsert(invite('i-1', 'w-1', codeHash: 'h-1'));
+      await inviteRepo.delete('w-2', 'i-1');
+      expect((await inviteRepo.getForWorkspace('w-1')).single.id, 'i-1');
+      expect((await inviteRepo.getByCodeHash('h-1'))?.id, 'i-1');
     });
   });
 

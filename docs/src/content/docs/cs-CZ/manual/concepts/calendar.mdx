@@ -2,7 +2,7 @@
 title: Kalendář a plánování
 description: Jak Control Center na serveru synchronizuje Google Calendar, jak přihlášení v prohlížeči dosáhne na headless server a co smí změnit u Google.
 slug: cs-CZ/prirucka/koncepty/kalendar
-sourceHash: d1dbb2bce46b34ac5bdf24cf5b27807f41e61617
+sourceHash: 3c42cdaa11fe6a3b9404ef1705f5be46f4a149d9
 ---
 
 Control Center se připojuje ke Google Calendar, takže máš den vedle flotily.
@@ -79,7 +79,7 @@ kalendář na účtu, nejen primární — **každé dvě minuty** a navíc na p
 (start, připojení, ruční synchronizace). Krátký interval je levný, protože
 průchod je přírůstkový: každý kalendář nese vlastní sync token, takže
 nezměněný kalendář vyjde na jednu téměř prázdnou odpověď místo opětovného
-stažení okna pěti měsíců.
+stažení okna šesti měsíců.
 
 Opakované události rozvine server, takže žádný klient nikdy nerozebírá
 pravidlo opakování. Měsíc mimo aktuální okno se načte až při přechodu na něj.

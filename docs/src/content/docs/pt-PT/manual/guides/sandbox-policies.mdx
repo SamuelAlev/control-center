@@ -2,12 +2,12 @@
 title: Configurar políticas de sandbox
 description: O que limita uma execução de agente, como saber se a sandbox do sistema operativo a está a envolver e como as regras de ação decidem o que um agente pode enviar ou alcançar.
 slug: pt-PT/manual/guias/politicas-de-sandbox
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Se uma execução de agente corre em sandbox decide-se no servidor, no arranque
 (`--sandbox`). O interruptor **Ativar sandboxing** e o seletor **Backend** em
-**Definições → Servidor → Diagnóstico e privacidade** são preferências guardadas
+**Definições → Servidor → Manutenção** são preferências guardadas
 no seu dispositivo. A deteção de anfitrião do cartão **Sandbox** reporta o que o
 anfitrião do servidor consegue envolver.
 
@@ -108,7 +108,7 @@ emitir nenhum, a execução começa sem um e as notas dela explicam porquê.
 Duas coisas decidem-no, ambas no servidor: se o anfitrião oferece um backend e se
 o `--sandbox` está ligado. Verifique-as por essa ordem.
 
-1. Aceda a **Definições → Servidor → Diagnóstico e privacidade**
+1. Aceda a **Definições → Servidor → Manutenção**
 2. Leia o cartão **Sandbox**. O dado **Host** é a máquina em que o `cc_server`
    corre, não a máquina que está a ver. O campo **Backend** lista **Native
    sandbox** (Seatbelt no macOS, bubblewrap no Linux e no WSL2) ou **No

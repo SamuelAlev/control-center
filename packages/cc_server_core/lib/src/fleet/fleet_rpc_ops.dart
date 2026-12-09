@@ -249,9 +249,14 @@ List<RepoOp> buildFleetWorkerOps({
         // Authz (PRD 20 §5): only the owning device may pull this worker's
         // leases — they span workspaces and carry job-scoped credentials.
         await _assertDeviceOwnsWorker(fleetRepository, ctx.deviceId, workerId);
-        final activeJobIds = ((ctx.args['active_job_ids'] as List?) ?? const [])
-            .cast<String>()
-            .toSet();
+        final activeJobIds = switch (ctx.args['active_job_ids']) {
+          null => const <String>{},
+          final List<Object?> ids when ids.every((id) => id is String) =>
+            ids.cast<String>().toSet(),
+          _ => throw const ValidationException(
+            'active_job_ids must be a list of job ids.',
+          ),
+        };
         final active = await fleetRepository.activeJobsForWorker(workerId);
         final leases = <Map<String, dynamic>>[];
         for (final job in active) {
@@ -265,16 +270,18 @@ List<RepoOp> buildFleetWorkerOps({
         }
         // Jobs the worker still thinks it runs but that the server terminated
         // (cancelled/reaped) — tell it to stop.
-        final cancelled = <String>[];
-        for (final id in activeJobIds) {
-          final job = await fleetRepository.jobByIdGlobal(id);
-          if (job == null ||
-              job.status.isTerminal ||
-              job.status == JobStatus.reaped ||
-              job.workerId != workerId) {
-            cancelled.add(id);
-          }
-        }
+        final known = await Future.wait(
+          activeJobIds.map(fleetRepository.jobByIdGlobal),
+        );
+        final cancelled = <String>[
+          for (final (i, id) in activeJobIds.indexed)
+            if (known[i] case final job
+                when job == null ||
+                    job.status.isTerminal ||
+                    job.status == JobStatus.reaped ||
+                    job.workerId != workerId)
+              id,
+        ];
         return {'leases': leases, 'cancelledJobIds': cancelled};
       },
     ),

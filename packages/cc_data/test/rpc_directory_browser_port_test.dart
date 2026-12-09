@@ -43,7 +43,10 @@ void main() {
     });
 
     test('maps a null parent and defaults booleans to false', () async {
-      host.callResults['fs.browseDirectory'] = {'path': '/srv', 'entries': []};
+      host.callResults['fs.browseDirectory'] = {
+        'path': '/srv',
+        'entries': <Object?>[],
+      };
       final port = RpcDirectoryBrowserPort(client);
       final listing = await port.browse();
       expect(listing.parent, isNull);
@@ -59,7 +62,7 @@ void main() {
       host.callResults['fs.browseDirectory'] = {
         'path': '/srv',
         'roots': ['/srv', 42, '/home'],
-        'entries': [],
+        'entries': <Object?>[],
       };
       final port = RpcDirectoryBrowserPort(client);
       final listing = await port.browse();

@@ -165,7 +165,13 @@ class AnthropicProvider extends LlmProviderPort {
         }
         final Map<String, dynamic> json;
         try {
-          json = jsonDecode(data) as Map<String, dynamic>;
+          // Valid JSON that is not an event object is skipped like invalid
+          // JSON, not a cast error that ends the whole stream.
+          final decoded = jsonDecode(data);
+          if (decoded is! Map<String, dynamic>) {
+            continue;
+          }
+          json = decoded;
         } on FormatException {
           continue;
         }
@@ -563,7 +569,8 @@ class AnthropicProvider extends LlmProviderPort {
                   ],
             if (isError) 'is_error': true,
           });
-        case _:
+        // Named, not `case _`, so a new block type fails to compile here.
+        case HarnessToolUseBlock() || HarnessThinkingBlock():
           break;
       }
     }
@@ -602,7 +609,11 @@ class AnthropicProvider extends LlmProviderPort {
             'name': name,
             'input': input,
           });
-        case _:
+        // Unsigned thinking cannot be replayed; the rest is not assistant
+        // content. Named so a new block type fails to compile here.
+        case HarnessThinkingBlock() ||
+            HarnessToolResultBlock() ||
+            HarnessImageBlock():
           break;
       }
     }

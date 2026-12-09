@@ -18,6 +18,7 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/wake_values.dar
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
 import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_harness/context.dart' show ToolCallForm, toolCallText;
+import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
 import 'package:cc_infra/cc_infra.dart'
     show WakeLineageStatus, WakeRuleRequest, WakeRuleService, wakeRuleNoteGist;
 import 'package:cc_mcp/src/mcp_scoped_tool.dart';
@@ -245,6 +246,12 @@ class WakeMeTool extends McpScopedTool {
     McpCallContext context, {
     Future<void>? abandoned,
   }) async {
+    final wrongType = wrongArgumentType(arguments, const {
+      'note': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return CallResult.error(McpTool.missingArgument(wrongType));
+    }
     final ws = _string(arguments, 'workspace_id');
     final agentId = _string(arguments, 'agent_id');
     final conversationId = _string(arguments, 'conversation_id');

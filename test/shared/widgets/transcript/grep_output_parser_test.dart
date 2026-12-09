@@ -67,5 +67,13 @@ void main() {
       expect(groups[0].matches.map((m) => m.line), [1, 3]);
       expect(groups[1].matches.single.line, 2);
     });
+
+    test('a line number past the int range reads as a bare path', () {
+      const line = 'a.dart:99999999999999999999999: x';
+      final result = parseGrepOutput(line);
+      expect(result.matches, hasLength(1));
+      expect(result.matches.single.path, line);
+      expect(result.matches.single.line, isNull);
+    });
   });
 }

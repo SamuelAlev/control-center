@@ -6,8 +6,6 @@ part of 'improvement_proposal_dao.dart';
 mixin _$ImprovementProposalDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
   $BudgetPolicyTableTable get budgetPolicyTable =>
       attachedDatabase.budgetPolicyTable;
-  $RuntimeProfilesTableTable get runtimeProfilesTable =>
-      attachedDatabase.runtimeProfilesTable;
   $AgentsTableTable get agentsTable => attachedDatabase.agentsTable;
   $PipelineRunsTableTable get pipelineRunsTable =>
       attachedDatabase.pipelineRunsTable;
@@ -21,6 +19,8 @@ mixin _$ImprovementProposalDaoMixin on DatabaseAccessor<WorkspaceDatabase> {
       attachedDatabase.agentRunLogsTable;
   $AgentGoalRunsTableTable get agentGoalRunsTable =>
       attachedDatabase.agentGoalRunsTable;
+  $SkillEvalCampaignsTableTable get skillEvalCampaignsTable =>
+      attachedDatabase.skillEvalCampaignsTable;
   $ImprovementProposalsTableTable get improvementProposalsTable =>
       attachedDatabase.improvementProposalsTable;
   ImprovementProposalDaoManager get managers =>
@@ -34,11 +34,6 @@ class ImprovementProposalDaoManager {
       $$BudgetPolicyTableTableTableManager(
         _db.attachedDatabase,
         _db.budgetPolicyTable,
-      );
-  $$RuntimeProfilesTableTableTableManager get runtimeProfilesTable =>
-      $$RuntimeProfilesTableTableTableManager(
-        _db.attachedDatabase,
-        _db.runtimeProfilesTable,
       );
   $$AgentsTableTableTableManager get agentsTable =>
       $$AgentsTableTableTableManager(_db.attachedDatabase, _db.agentsTable);
@@ -69,6 +64,11 @@ class ImprovementProposalDaoManager {
       $$AgentGoalRunsTableTableTableManager(
         _db.attachedDatabase,
         _db.agentGoalRunsTable,
+      );
+  $$SkillEvalCampaignsTableTableTableManager get skillEvalCampaignsTable =>
+      $$SkillEvalCampaignsTableTableTableManager(
+        _db.attachedDatabase,
+        _db.skillEvalCampaignsTable,
       );
   $$ImprovementProposalsTableTableTableManager get improvementProposalsTable =>
       $$ImprovementProposalsTableTableTableManager(

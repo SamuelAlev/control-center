@@ -36,7 +36,6 @@ import 'package:control_center/features/pr_review/providers/pr_filter_providers.
 import 'package:control_center/features/pr_review/providers/pr_list_providers.dart';
 import 'package:control_center/features/repos/providers/repo_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
-import 'package:control_center/features/workspaces/providers/workspace_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -442,69 +441,6 @@ final prDetailPendingProvider = Provider.autoDispose.family<bool, PrRef>((
   }
   return ref.watch(prDetailSeedProvider(pr)) != null;
 });
-
-/// Identifies a PR by its own repo so it can be fetched independently of the
-/// active repo.
-typedef PeekContentKey = ({String owner, String repo, int number});
-
-/// What the peek panel fetches on demand: the raw markdown `body` plus GitHub's
-/// rendered `bodyHtml` (used to splice pre-signed attachment URLs) and the
-/// peek-only metrics (`changedFiles`/`commitsCount`). These metrics are
-/// deliberately NOT in the PR-list batch query — they're shown only here, so
-/// they ride along on this same `full+json` call instead of being pulled
-/// list-wide for every open PR.
-typedef PeekContent = ({
-  String body,
-  String? bodyHtml,
-  int changedFiles,
-  int commitsCount,
-});
-
-/// Fetches a PR's description for an explicit `(owner, repo, number)` rather
-/// than the active repo. The PR-list peek panel spans repos, so it keys its
-/// fetch by the PR's own coords — and the list itself comes from a GraphQL
-/// batch that omits `body`/`body_html` to stay cheap, so the peek has
-/// no description to show until this runs.
-///
-/// One `full+json` REST call returns both: the `body` markdown and the
-/// `body_html` that carries the pre-signed `private-user-images.*` URLs
-/// `GitHubMarkdownBody` splices over the raw `github.com/user-attachments/*`
-/// references — the only way inline screenshots in a private repo load with a
-/// PAT. Returns an empty body on failure (the peek then shows "no description").
-final peekPrContentProvider = FutureProvider.autoDispose
-    .family<PeekContent, PeekContentKey>((ref, key) async {
-      const empty = (
-        body: '',
-        bodyHtml: null,
-        changedFiles: 0,
-        commitsCount: 0,
-      );
-      if (key.owner.isEmpty || key.repo.isEmpty) {
-        return empty;
-      }
-      try {
-        // Fetched SERVER-SIDE over RPC (the thin client holds no GitHub token);
-        // the host validates (owner, repo) is linked to the call's workspace
-        // (the client stamps the active one).
-        final data = await ref.watch(rpcClientProvider).call(
-          'github.prContent',
-          {'owner': key.owner, 'repo': key.repo, 'number': key.number},
-        );
-        final c = data['content'];
-        if (c is! Map) {
-          return empty;
-        }
-        final m = c.cast<String, dynamic>();
-        return (
-          body: m['body'] as String? ?? '',
-          bodyHtml: m['body_html'] as String?,
-          changedFiles: (m['changed_files'] as num?)?.toInt() ?? 0,
-          commitsCount: (m['commits_count'] as num?)?.toInt() ?? 0,
-        );
-      } catch (_) {
-        return empty;
-      }
-    });
 
 /// Stream of the unified diff for a PR.
 final prDiffProvider = StreamProvider.autoDispose.family<String, PrRef>((
@@ -968,17 +904,6 @@ final reviewSpaceForPrProvider = StreamProvider.autoDispose
           .watchByPr(workspaceId, prExternalId);
     });
 
-/// Stream of the review space association for a *space* — the reverse of
-/// [reviewSpaceForPrProvider]. Used by the sidebar to resolve what (if any)
-/// PR a conversation is about, without parsing the space title. Local DB
-/// stream, emits immediately.
-final reviewSpaceForSpaceProvider = StreamProvider.autoDispose
-    .family<ReviewSpaceAssociation?, String>((ref, spaceId) {
-      return ref
-          .watch(reviewSpaceRepositoryProvider)
-          .watchBySpace(ref.requireWorkspaceId(), spaceId);
-    });
-
 /// Key for a repo-scoped PR review repository: the workspace plus the GitHub
 /// `owner/repo` full name.
 typedef RepoScopedPrReviewKey = ({String workspaceId, String repoFullName});
@@ -1030,26 +955,6 @@ final repoScopedPrReviewRepositoryProvider = Provider.autoDispose
         owner: owner,
         repo: repo,
       );
-    });
-
-/// The GitHub [PullRequest] a space's review is about, or null for non-review
-/// spaces. Served SWR: emits the cached PR detail first so the sidebar paints
-/// immediately (cached → non-blocking), then revalidates from GitHub and emits
-/// the fresh state if it changed. Never throws — a fetch failure leaves the
-/// cached value in place, so the sidebar never breaks on a network hiccup.
-final spacePrDetailProvider = StreamProvider.autoDispose
-    .family<PullRequest?, String>((ref, spaceId) {
-      final assoc = ref.watch(reviewSpaceForSpaceProvider(spaceId)).value;
-      if (assoc == null) {
-        return Stream.value(null);
-      }
-      final repo = ref.watch(
-        repoScopedPrReviewRepositoryProvider((
-          workspaceId: assoc.workspaceId,
-          repoFullName: assoc.repoFullName,
-        )),
-      );
-      return repo.watchPullRequest(assoc.prNumber);
     });
 
 /// Stream of *every* review-space association for a space — a space can
@@ -1157,12 +1062,41 @@ final class _SpacePrList extends UnmodifiableListView<PullRequest> {
 /// Repo permission key.
 typedef RepoKey = ({String owner, String repo});
 
+/// The viewer's permission level on a repository, as the host reports it.
+enum RepoPermission {
+  /// Full control.
+  admin,
+
+  /// Can push (GitHub's maintain and write).
+  write,
+
+  /// Can read (GitHub's triage and read).
+  read,
+
+  /// No access, or the level could not be read.
+  none;
+
+  /// Parses the `github.repoPermission` wire value; anything unknown is
+  /// [none].
+  static RepoPermission fromWire(Object? value) => switch (value) {
+    'admin' => admin,
+    'write' => write,
+    'read' => read,
+    _ => none,
+  };
+
+  /// Whether this level may change the repository's pull requests.
+  bool get canWrite => switch (this) {
+    admin || write => true,
+    read || none => false,
+  };
+}
+
 /// Fetches the current user's permission level on a repo.
 ///
-/// Returns one of: "admin", "write", "read", "none".
 /// Cached per repo, auto-disposes when no longer watched.
 final repoPermissionProvider = FutureProvider.autoDispose
-    .family<String, RepoKey>((ref, key) async {
+    .family<RepoPermission, RepoKey>((ref, key) async {
       // Resolved SERVER-SIDE over RPC: the host uses ITS authenticated gh user
       // (the thin client holds no token) and validates (owner, repo) is linked
       // to the call's workspace (the client stamps the active one).
@@ -1171,9 +1105,9 @@ final repoPermissionProvider = FutureProvider.autoDispose
           'github.repoPermission',
           {'owner': key.owner, 'repo': key.repo},
         );
-        return data['permission'] as String? ?? 'none';
+        return RepoPermission.fromWire(data['permission']);
       } catch (_) {
-        return 'none';
+        return RepoPermission.none;
       }
     });
 
@@ -1200,7 +1134,7 @@ final prRepoWriteAccessProvider = Provider.autoDispose.family<bool, PrRef>((
         )),
       )
       .value;
-  return perm == 'admin' || perm == 'write';
+  return perm?.canWrite ?? false;
 });
 
 /// Whether the current user may edit the given PR's title/body: the PR author,

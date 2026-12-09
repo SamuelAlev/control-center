@@ -157,7 +157,10 @@ class GlobalTool extends ProbeTool {
   GlobalTool() : super('global_thing');
 
   @override
-  Map<String, dynamic> get inputSchema => {'type': 'object', 'properties': {}};
+  Map<String, dynamic> get inputSchema => {
+    'type': 'object',
+    'properties': <String, Object?>{},
+  };
 }
 
 /// Answers every card with [answer], after [delay], and keeps them.

@@ -80,6 +80,30 @@ void main() {
       },
     );
 
+    test('skips an entry that is not a GIF, keeping the rest', () async {
+      nextBody = {
+        'data': {
+          'data': [
+            'not an entry',
+            {'id': 3, 'title': 'no file'},
+            {'id': 4, 'file': 'not a map'},
+            {
+              'id': 5,
+              'file': {
+                'hd': {
+                  'gif': {'url': 'hd.gif', 'width': 2, 'height': 2},
+                },
+              },
+            },
+          ],
+        },
+      };
+
+      final results = await client.search('x');
+
+      expect(results.map((r) => r.id), [5]);
+    });
+
     test('returns empty when the nested data array is absent', () async {
       nextBody = {'data': <String, dynamic>{}};
       expect(await client.search('x'), isEmpty);

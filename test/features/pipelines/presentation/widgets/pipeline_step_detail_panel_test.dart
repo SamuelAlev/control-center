@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
@@ -10,6 +11,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_statu
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/agents/providers/run_activity_providers.dart';
+import 'package:control_center/features/messaging/presentation/widgets/bubbles/transcript_flow.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_detail_panel.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
@@ -855,7 +857,9 @@ void main() {
       ProviderScope(
         overrides: [
           activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
-          pipelineRunAgentLogsProvider.overrideWith((ref, key) async => [log]),
+          pipelineRunAgentLogsProvider.overrideWith(
+            (ref, key) => Stream.value([log]),
+          ),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -874,7 +878,7 @@ void main() {
         ),
       ),
     );
-    // Let the FutureProvider resolve.
+    // Let the log stream deliver.
     await tester.pump();
     await tester.pump();
 
@@ -893,7 +897,7 @@ void main() {
           activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
           // No logs for this step run.
           pipelineRunAgentLogsProvider.overrideWith(
-            (ref, key) async => const <AgentRunLog>[],
+            (ref, key) => Stream.value(const <AgentRunLog>[]),
           ),
         ],
         child: MaterialApp(
@@ -939,7 +943,7 @@ void main() {
         overrides: [
           activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
           pipelineRunAgentLogsProvider.overrideWith(
-            (ref, key) async => [foreign],
+            (ref, key) => Stream.value([foreign]),
           ),
         ],
         child: MaterialApp(
@@ -1086,7 +1090,9 @@ void main() {
         ProviderScope(
           overrides: [
             activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
-            pipelineRunAgentLogsProvider.overrideWith((ref, key) async => [log]),
+            pipelineRunAgentLogsProvider.overrideWith(
+            (ref, key) => Stream.value([log]),
+          ),
             runTranscriptProvider((
               workspaceId: 'ws1',
               runId: 'run-agent-1',
@@ -1124,7 +1130,177 @@ void main() {
         find.text('Verified callers in review_finalizer.dart'),
         findsOneWidget,
       );
-      expect(find.text('Tool calls (1)'), findsOneWidget);
+      // A finished run opens collapsed on its last words; the whole timeline
+      // (the tool call included) is one tap away.
+      expect(find.byType(TranscriptFlow), findsNothing);
+      await tester.tap(find.text('Show more'));
+      await tester.pump();
+      expect(find.byType(TranscriptFlow), findsOneWidget);
+      expect(find.text('Show less'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('a failed run that recorded nothing still shows its summary', (
+    tester,
+  ) async {
+    final log = AgentRunLog(
+      id: 'run-agent-1',
+      workspaceId: 'ws1',
+      agentId: 'agent-1',
+      startedAt: DateTime(2026, 6, 1, 10, 0),
+      completedAt: DateTime(2026, 6, 1, 10, 0, 3),
+      status: RunStatus.error,
+      summary: 'The model refused the request',
+      pipelineStepId: 'build',
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
+          pipelineRunAgentLogsProvider.overrideWith(
+            (ref, key) => Stream.value([log]),
+          ),
+          runTranscriptProvider((
+            workspaceId: 'ws1',
+            runId: 'run-agent-1',
+          )).overrideWith((ref) => Stream.value(const [])),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: CcTheme(
+            data: CcThemeData.light(),
+            child: Scaffold(
+              body: PipelineStepDetailPanel(
+                step: _stepDef(),
+                stepRun: _stepRun(status: PipelineStepStatus.failed),
+                now: DateTime(2026, 6, 1, 10, 2),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('The model refused the request'), findsOneWidget);
+    expect(find.text('Show more'), findsNothing);
+  });
+
+  testWidgets('says so when the agent runs could not be read', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
+          pipelineRunAgentLogsProvider.overrideWith(
+            (ref, key) => Stream.error(StateError('refused')),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('en'),
+          home: CcTheme(
+            data: CcThemeData.light(),
+            child: Scaffold(
+              body: PipelineStepDetailPanel(
+                step: _stepDef(),
+                stepRun: _stepRun(status: PipelineStepStatus.running),
+                now: DateTime(2026, 6, 1, 10, 2),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text("Couldn't load this run's activity"), findsOneWidget);
+  });
+
+  testWidgets(
+    'a run dispatched after the panel opened appears, with its live timeline',
+    (tester) async {
+      // The step row is written before its agent run: the panel is usually
+      // open (or the run page already read the logs) when the run appears.
+      final logs = StreamController<List<AgentRunLog>>();
+      addTearDown(logs.close);
+      final transcript = StreamController<List<TranscriptSegment>>();
+      addTearDown(transcript.close);
+      final running = AgentRunLog(
+        id: 'run-agent-1',
+        workspaceId: 'ws1',
+        agentId: 'agent-1',
+        startedAt: DateTime(2026, 6, 1, 10, 0),
+        status: RunStatus.running,
+        pipelineStepId: 'build',
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            activeWorkspaceIdProvider.overrideWith(_FixedWs.new),
+            pipelineRunAgentLogsProvider.overrideWith(
+              (ref, key) => logs.stream,
+            ),
+            runTranscriptProvider((
+              workspaceId: 'ws1',
+              runId: 'run-agent-1',
+            )).overrideWith((ref) => transcript.stream),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: CcTheme(
+              data: CcThemeData.light(),
+              child: Scaffold(
+                body: PipelineStepDetailPanel(
+                  step: _stepDef(label: 'Architect review'),
+                  stepRun: _stepRun(status: PipelineStepStatus.running),
+                  now: DateTime(2026, 6, 1, 10, 2),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      logs.add(const []);
+      await tester.pump();
+      expect(find.text('Agent activity'), findsNothing);
+
+      logs.add([running]);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Agent activity'), findsOneWidget);
+
+      // Working, nothing recorded yet: says so rather than staying blank.
+      transcript.add(const []);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Waiting for activity…'), findsOneWidget);
+
+      // A working run shows its whole timeline without being asked.
+      transcript.add([
+        ReasoningSegment(
+          text: 'Checking the layering of the new provider',
+          startedAt: DateTime(2026, 6, 1, 10, 0, 5),
+        ),
+        ToolSegment(
+          toolName: 'search_code',
+          toolCallId: 'call-1',
+          status: ToolSegmentStatus.running,
+          startedAt: DateTime(2026, 6, 1, 10, 0, 6),
+        ),
+      ]);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(TranscriptFlow), findsOneWidget);
+      expect(find.text('Waiting for activity…'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

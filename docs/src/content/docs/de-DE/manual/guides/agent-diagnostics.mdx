@@ -2,7 +2,7 @@
 title: Einen Agenten diagnostizieren
 description: Geh Laufprotokoll, Adapter-Prüfung, Serverstatus und Host-Diagnose durch, wenn ein Agent keine Läufe mehr erzeugt.
 slug: de-DE/handbuch/anleitungen/agent-diagnostizieren
-sourceHash: 8cd7078bacfbfcd18d90512974eff3539366883c
+sourceHash: 100119fbc87f5ac50ec6ee304686c11fab2b2f34
 ---
 
 Diese Anleitung zeigt, wie du herausfindest, warum ein Agent keine Läufe erzeugt.
@@ -58,13 +58,15 @@ Zwei Dinge, die zählen, wenn eine Änderung „in den Tests klappt, in der App 
 
 ## 4. Den Host prüfen
 
-**Einstellungen → Server → Diagnose und Datenschutz** (`/settings/server/diagnostics`) ist die Seite auf Host-Ebene. Sie enthält:
+**Einstellungen → Server → Wartung** öffnet auf **Diagnose und Datenschutz** (`/settings/server/maintenance?section=diagnostics`), dem Teil der Seite auf Host-Ebene. Er enthält:
 
-- **Sandboxing** — den Hauptschalter, das erkannte Backend und einen Installationshinweis. Vom Server kommt nur das erkannte Backend; siehe die Achtung unten. Einen Zurücksetzen-Schalter gibt es nicht.
+- **Sandboxing** — den Hauptschalter, das erkannte Backend und einen Installationshinweis. Vom Server kommt nur das erkannte Backend; siehe die Achtung unten.
 - **Semantische Suche** — den Lebenszyklus des Embedding-Modells auf dem Gerät: installiert, wird mit Prozentangabe heruntergeladen, nicht installiert oder ein Installationsfehler. Bis es installiert ist, bleiben Gedächtnis und Codesuche bei Schlüsselwörtern.
 - **Systemverhalten** — den Computer wach halten, während Agenten laufen.
 - **Log-Level** — stell ihn höher, bevor du den Fehler nachstellst.
 - **Datenschutz** — ob roher Diff-Inhalt an das Modell des Agenten gehen darf und ob Absturzberichte gesendet werden.
+
+**Geräte-Standardwerte wiederherstellen** setzt neben der Überschrift zurück, was dieses Gerät für diesen Teil der Seite speichert: Sandboxing an mit automatisch gewähltem Backend, Wachhalten an, Protokollierung aus. Die beiden Datenschutz-Schalter bleiben so, wie du sie gesetzt hast, und die Schaltfläche ist deaktiviert, solange sich nichts von den Standardwerten unterscheidet.
 
 :::caution[Dieser Abschnitt meldet den Host, und seine Schalter liegen auf dem Client]
 Erkennung und Durchsetzung stimmen überein: Meldet der Detektor ein natives Backend, sind Agentenläufe auf diesem Host wirklich darin eingeschlossen. Lebendig ist in diesem Abschnitt nur der Detektor. Hauptschalter und Backend-Auswahl sind Einstellungen auf deinem Gerät, und der Server liest keine davon. Der eigene Schalter des Servers ist `--sandbox` (Standard `on`, `off` zum Abwählen).
@@ -86,7 +88,7 @@ Lies, was git oder der Agent ausgegeben hat. `Control Center policy: …` heißt
 
 ### Die semantische Suche liefert nichts Brauchbares
 
-Prüfe **Einstellungen → Server → Diagnose und Datenschutz → Semantische Suche**. Bis das Embedding-Modell installiert ist, sucht die Suche nur über Schlüsselwörter. Zeilen, die vor der Installation geschrieben wurden, werden nie nachträglich aufgefüllt und bleiben auch danach bei den Schlüsselwörtern.
+Prüfe **Einstellungen → Server → Wartung → Semantische Suche**. Bis das Embedding-Modell installiert ist, sucht die Suche nur über Schlüsselwörter. Zeilen, die vor der Installation geschrieben wurden, werden nie nachträglich aufgefüllt und bleiben auch danach bei den Schlüsselwörtern.
 
 ### Der Server startet überhaupt nicht
 

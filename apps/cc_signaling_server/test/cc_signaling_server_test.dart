@@ -343,6 +343,30 @@ void main() {
       await server.close();
     });
 
+    test('admissions keep only hash-shaped entries, up to a cap', () async {
+      handle = await serveSignaling(host: 'localhost', port: 0);
+      final server = await _joinOwner(
+        handle.port,
+        admit: [_hash(_tokenA), 'not-a-hash', _hash(_tokenB).toUpperCase()],
+      );
+      server.send({'type': 'admit', 'room': 'alpha', 'add': <String>[]});
+      expect((await server.next((m) => m['type'] == 'admit-ok'))['count'], 2);
+
+      // One frame holds under 1000 hashes; five of them pass the cap.
+      var sent = 0;
+      Object? count;
+      for (var batch = 0; batch < 5; batch++) {
+        server.send({
+          'type': 'admit',
+          'room': 'alpha',
+          'add': [for (var i = 0; i < 900; i++) _hash('t${sent++}')],
+        });
+        count = (await server.next((m) => m['type'] == 'admit-ok'))['count'];
+      }
+      expect(count, 4096);
+      await server.close();
+    });
+
     test('a non-owner cannot update admissions', () async {
       handle = await serveSignaling(host: 'localhost', port: 0);
       final server = await _joinOwner(handle.port);
@@ -729,7 +753,7 @@ void main() {
           'type': 'signal',
           'to': 'A',
           'kind': 'close',
-          'payload': {},
+          'payload': <String, dynamic>{},
         });
         server.send({'type': 'admit'});
         await server.next((frame) => frame['type'] == 'admit-ok');
@@ -980,6 +1004,28 @@ void main() {
         await first.close();
       },
     );
+  });
+
+  group('command line', () {
+    test('a bad argument exits with the usage code', () async {
+      handle = await serveSignaling(host: 'localhost', port: 0);
+      final result = await Process.run(Platform.resolvedExecutable, [
+        'bin/server.dart',
+        '--port',
+        'nope',
+      ]);
+      expect(result.exitCode, 64);
+      expect(result.stderr, contains('--port must be an integer'));
+    });
+
+    test('--help exits cleanly', () async {
+      handle = await serveSignaling(host: 'localhost', port: 0);
+      final result = await Process.run(Platform.resolvedExecutable, [
+        'bin/server.dart',
+        '--help',
+      ]);
+      expect(result.exitCode, 0);
+    });
   });
 
   group('garbage collection', () {

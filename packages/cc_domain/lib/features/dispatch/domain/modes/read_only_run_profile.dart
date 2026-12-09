@@ -44,6 +44,7 @@ abstract final class ReadOnlyRunProfile {
     // The conversation, its checklist and its goal.
     'get_messages', 'get_space_notes', 'todo_read', 'goal_status',
     'agent_activity', 'list_agent_presence', 'list_agents', 'list_spaces',
+    'list_space_folders',
     'get_org_chart', 'list_wakes', 'list_goals', 'list_approvals',
     // Tickets and work products.
     'list_tickets', 'get_ticket', 'list_ticket_relations',
@@ -55,7 +56,7 @@ abstract final class ReadOnlyRunProfile {
     'list_skills', 'list_skill_updates', 'verify_skills',
     // Environments, machines, runtimes and the server.
     'environment_status', 'environment_logs', 'rig_list',
-    'list_runtime_health', 'list_runtime_profiles', 'list_workspaces',
+    'list_runtime_health', 'list_workspaces',
     'preview_trigger',
     // Feeds, read only.
     'list_feeds', 'list_articles', 'get_article',
@@ -78,6 +79,7 @@ abstract final class ReadOnlyRunProfile {
     'ask_user', 'create_approval', 'decide_approval', 'comment_approval',
     // The checklist, notes, memory, artifacts and documents.
     'todo_write', 'update_my_notes', 'update_space_notes', 'remember',
+    'organize_space_folders',
     'propose_fact', 'propose_policy', 'supersede_fact', 'supersede_policy',
     'record_observation', 'consolidate_memory', 'harmonize_memory',
     'publish_artifact', 'revise_artifact',
@@ -92,7 +94,7 @@ abstract final class ReadOnlyRunProfile {
     // Tickets, work products, playbooks, runtimes and feeds.
     'add_ticket_collaborator', 'ticket_pr_link', 'create_work_product',
     'save_work_product_revision', 'create_playbook',
-    'create_runtime_profile', 'set_article_read', 'set_article_saved',
+    'set_article_read', 'set_article_saved',
     'refresh_feeds',
     // Branches of the stack.
     'stack_checkout', 'stack_cut',

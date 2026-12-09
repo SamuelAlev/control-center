@@ -66,7 +66,7 @@ class RemoteProjectRepository {
 
   List<ProjectDto> _projects(Map<String, dynamic> data) =>
       ((data['projects'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((p) => ProjectDto.fromJson(p.cast<String, dynamic>()))
           .toList();
 }

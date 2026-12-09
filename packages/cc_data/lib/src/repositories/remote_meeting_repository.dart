@@ -234,7 +234,7 @@ class RemoteMeetingRepository {
 
   List<Map<String, dynamic>> _list(Map<String, dynamic> data, String key) =>
       ((data[key] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => e.cast<String, dynamic>())
           .toList();
 

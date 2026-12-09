@@ -38,9 +38,6 @@ class DiffFenwickTree {
   /// Total height of all elements (the full scroll extent contribution).
   double get total => _total;
 
-  /// Current height of element [index].
-  double heightAt(int index) => _heights[index];
-
   /// Sum of heights for elements `[0, index)` — i.e. the top offset of
   /// element [index]. `offsetOf(0) == 0`, `offsetOf(length) == total`.
   double offsetOf(int index) {

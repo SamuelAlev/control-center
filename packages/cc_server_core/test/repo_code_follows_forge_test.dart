@@ -500,6 +500,30 @@ void main() {
       expect(await readsSpace('nora', 's-open'), isFalse);
     });
 
+    test('a private space without repositories is refused to a member it '
+        'was not shared with', () async {
+      // No repository to demand a grant for: only the space gate refuses.
+      final db = dbs.of('ws1');
+      await db
+          .into(db.spacesTable)
+          .insert(
+            SpacesTableCompanion.insert(
+              id: 's-private',
+              name: 's-private',
+              workspaceId: 'ws1',
+              noRepos: const Value(true),
+            ),
+          );
+      expect(
+        await reads('gina', 'context.inspect', {
+          'space_id': 's-private',
+          'conversation_id': 'c-1',
+          'agent_id': 'a-1',
+        }),
+        isFalse,
+      );
+    });
+
     test('the server owner is admitted', () async {
       expect(await readsSpace(_owner, 's-all'), isTrue);
       expect(await listed(_owner), {'s-all', 's-default', 's-open', 's-none'});
@@ -1340,6 +1364,14 @@ RemoteRpcCatalog _catalog({
   extraOps: buildContextOps(
     inspection: _Inspection(DaoMessagingRepository(dbs)),
     workspaces: workspaces,
+    // The catalog's own space gate, as the runtime passes it.
+    requireSpace: PrDataGate(
+      reviewSpaces: DaoReviewSpaceRepository(dbs),
+      resolve: visibility.resolve,
+      watch: visibility.watch,
+      spaceRead: spaceRead,
+      rebacChanges: rebac.tuples.watchChanges,
+    ).requireSpace,
   ),
 );
 

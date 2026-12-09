@@ -2,7 +2,7 @@
 title: 代理設定
 description: 代理實體上的每個欄位，以及它所用的列舉。
 slug: zh-HK/手冊/參考/代理設定
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 本參考列出代理實體上的每個欄位，以及它所用的列舉與旗標。若要在應用程式中逐步了解如何建立或編輯代理，請參見[建立並設定代理](/zh-HK/手冊/操作指南/建立代理/)。
@@ -32,7 +32,6 @@ sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
 | `visibility`            | `AgentVisibility`      | 否   | 預設 `workspace`                                                                                                                                                                                    |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | 否   | 治理狀態（預設 `active`）。由預算硬性停止寫入，並渲染在組織圖與線上狀態名冊上。派發仍會接受來自 `paused` 代理的工作                                                                                 |
 | `budgetPolicyId`        | `String?`              | 否   | 共享預算政策 id；為 null 時直接套用 `monthlyBudgetMicros`                                                                                                                                            |
-| `runtimeProfileId`      | `String?`              | 否   | 自訂執行階段設定檔 id                                                                                                                                                                               |
 | `createdAt`             | `DateTime`             | 是   | 建立時間戳                                                                                                                                                                                          |
 
 `name` 與 `title` 都必須非空（由建構函式斷言）。`monthlyBudgetMicros` 的預設值

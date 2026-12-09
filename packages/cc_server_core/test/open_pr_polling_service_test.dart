@@ -355,7 +355,7 @@ Map<String, dynamic> _prToWire(PullRequest pr) => {
 // Tests
 
 void main() {
-  late WorkspaceDatabase db;
+  late CacheDatabase db;
   late FakeOpenPrFetchPort port;
   late FakeWorkspaceRepository workspaces;
   late GlobalDatabase global;
@@ -372,7 +372,7 @@ void main() {
     global = createTestGlobalDatabase();
     dbs = createTestWorkspaceDatabases(global: global);
     await seedTestWorkspace(global, dbs, 'ws1');
-    db = dbs.of('ws1');
+    db = dbs.cacheOf('ws1');
     port = FakeOpenPrFetchPort();
     workspaces = FakeWorkspaceRepository(
       workspaces: [_workspace('ws1')],
@@ -384,7 +384,7 @@ void main() {
     bus = DomainEventBus();
     now = DateTime(2026, 1, 1, 12);
     access = RepoAccessRegistry(
-      cacheFor: (workspaceId) => dbs.of(workspaceId).cacheDao,
+      cacheFor: (workspaceId) => dbs.cacheOf(workspaceId).cacheDao,
       now: () => now,
     );
     poller = OpenPrPollingService(
@@ -1472,7 +1472,7 @@ void main() {
       // A fresh service AND registry over the same databases: in-memory
       // counters are gone, but the workspace's registry row is not.
       final reloaded = RepoAccessRegistry(
-        cacheFor: (workspaceId) => dbs.of(workspaceId).cacheDao,
+        cacheFor: (workspaceId) => dbs.cacheOf(workspaceId).cacheDao,
         now: () => now,
       );
       final restarted = OpenPrPollingService(
@@ -2968,7 +2968,7 @@ void main() {
 }
 
 /// Reads the persisted snapshot for [db]'s workspace.
-Future<Map<String, dynamic>> _readSnapshot(WorkspaceDatabase db) async {
+Future<Map<String, dynamic>> _readSnapshot(CacheDatabase db) async {
   final raw = await db.cacheDao.read(
     'ws1',
     OpenPrPollingService.cacheKind,

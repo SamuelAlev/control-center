@@ -3,7 +3,7 @@ title: Cure suas notícias
 description: Adicione e gerencie feeds RSS/Atom, leia artigos com bloqueio de conteúdo e saiba que seus feeds acompanham você em todos os espaços de trabalho.
 dateModified: 2026-09-19
 slug: pt-BR/manual/guias/noticias
-sourceHash: 4b5a28e185c6f36bb101f1ae9fed9882d0b09c8e
+sourceHash: c1da09f77eb9fd8d38fdc707694d567a7c6a8cd0
 ---
 
 Este guia mostra como moldar as notícias: quais fontes ela busca, como os
@@ -33,9 +33,9 @@ A escolha de layout é mantida entre execuções.
 
 ## Adicionar um feed
 
-1. Abra **Configurações → Você → Notícias** (o ícone de configurações no
-   cabeçalho das notícias leva direto para lá)
-2. Clique em **Adicionar feed**
+1. Abra **Configurações → Você → Geral** (o ícone de configurações no cabeçalho das notícias
+   abre a página em **Notícias**)
+2. No cartão **Feeds**, clique em **Adicionar feed**
 3. Preencha um **nome** e a **URL do feed** (RSS ou Atom)
 4. Opcionalmente, expanda **Avançado** e defina um **User-Agent** personalizado —
    alguns editores servem uma resposta diferente para um cliente padrão
@@ -74,7 +74,7 @@ no primeiro uso, para contas criadas depois) e, em seguida, a cada 30 minutos.
 
 ## Bloquear anúncios e rastreadores no leitor
 
-1. Em Configurações → Você → Notícias, encontre **Preferências do leitor**
+1. Em Configurações → Você → Geral, em Notícias, encontre **Preferências do leitor**
 2. Mantenha **Abrir artigos no app** ativado para usar o leitor integrado, ou
    desative para entregar os artigos ao navegador do sistema
 3. Mantenha **Bloquear anúncios, rastreadores e banners de cookies** ativado
@@ -82,7 +82,7 @@ no primeiro uso, para contas criadas depois) e, em seguida, a cada 30 minutos.
 O bloqueio vem ativado por padrão. O leitor incorporado existe apenas no macOS e
 no Windows: na build web e no Linux o navegador do sistema _é_ o leitor e o
 artigo abre nele (em uma nova aba, na web). Na web, o botão de bloqueio e os
-cards **Listas de filtros** e **Sites confiáveis** ficam ocultos.
+cards **Listas de filtros** e **Sites confiáveis** ficam visíveis, mas desativados, e cada um diz que o bloqueio de conteúdo funciona no aplicativo de desktop. Com o bloqueio desligado, os dois cards continuam visíveis da mesma forma e dizem para ativá-lo.
 
 O leitor do app não reformata o artigo. Ele renderiza a página do editor em um
 webview incorporado e suprime anúncios, rastreadores e banners de cookies usando
@@ -107,7 +107,7 @@ padrão interno.
 
 Alguns sites quebram com o bloqueio.
 
-1. Em Configurações → Você → Notícias, vá para **Sites confiáveis**
+1. Em Configurações → Você → Geral, em Notícias, vá para **Sites confiáveis**
 2. Clique em **Adicionar site confiável** e informe o domínio
 
 O bloqueio é ignorado nesse site.

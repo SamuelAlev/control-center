@@ -239,7 +239,7 @@ accept `NAME_PREVIOUS` (or `NAME_PREVIOUS_FILE`) during a rotation.
 | `CONNECT_REDIS_URL`                                       |                            | Secret. `redis://` or `rediss://`. Redis 6.2 or later with `maxmemory-policy noeviction`, both checked at startup |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | CA bundle for `rediss://`                                                                                  |
 | `CONNECT_BINDINGS`                                        | `file`                     | Where Slack team bindings live: `file` or `firestore`                                                      |
-| `CONNECT_DATA_DIR`                                        | `data` (`/data` in the image) | Holds `bindings.json`. Locked by one Connect: a second one on the same directory does not start         |
+| `CONNECT_DATA_DIR`                                        | `data` (`/data` in the image) | Holds `bindings.json` and `sightings.txt`. Locked by one Connect: a second one on the same directory does not start |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` database       | For `CONNECT_BINDINGS=firestore`. Connect does not start when Firestore does not answer                    |
 
 ### Configuration, logs and limits
@@ -250,8 +250,11 @@ accept `NAME_PREVIOUS` (or `NAME_PREVIOUS_FILE`) during a rotation.
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | Keys the signed configuration must verify against                                                   |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | The epoch of the configuration a self-hosted Connect generates                                      |
 | `CONNECT_LOG_HMAC_KEY`                  | random per process | Secret. Set it to keep the tags that stand in for install ids stable across restarts and instances  |
-| `CONNECT_SENTRY_DSN`                    |                    | Secret. An https Sentry DSN that error lines are reported to: the error type, stack frames, route and request id, never a message, body or header |
+| `CONNECT_SENTRY_DSN`                    |                    | Secret. An https Sentry DSN that error lines and security signals are reported to: the error type, stack frames, route and request id, never a message, body or header |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | The Sentry environment                                                                              |
+| `CONNECT_LOG_PUSH_URL`                  |                    | An `https` address every log line is also posted to, in batches. Plain `http` only on loopback or a `.internal` host |
+| `CONNECT_LOG_PUSH_AUTHORIZATION`        |                    | Secret. The `Authorization` header sent with each batch, such as `Basic …` or `Bearer …`            |
+| `CONNECT_LOG_PUSH_FORMAT`               | `json`             | `json` posts one array per batch, `ndjson` one line per log line                                    |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | Reported by `/v1/version`                                                                           |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | Requests per install                                                                                |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | Requests per address (an IPv6 address counts per /64)                                               |
@@ -281,8 +284,8 @@ sign anyone out for it.
 One instance with `CONNECT_STATE=memory` is enough for most organizations.
 Several instances behind one address need `CONNECT_STATE=redis` and
 `CONNECT_BINDINGS=firestore`, so a sign-in started on one instance can finish on
-another and every instance sees the same Slack bindings and retired install
-ids. A shared `CONNECT_DATA_DIR` does not work: the first Connect locks it. The
+another and every instance sees the same Slack bindings, retired install ids
+and first sign-ins. A shared `CONNECT_DATA_DIR` does not work: the first Connect locks it. The
 per-install, per-address and instance request limits are per instance; the
 limits on sign-ins, GitHub tokens, bot tokens, GIF searches per address,
 retirements and Slack teams are shared through the state store.
@@ -322,6 +325,25 @@ releases the Slack workspaces bound to the old id. Tokens already handed out
 expire on their own: within 8 hours for a person's, 1 hour for a bot's. Connect
 holds at most 100,000 retired ids; past that, a rotation is refused and the log
 says so at error level.
+
+## Get told about attacks
+
+One refused request means little, so Connect counts refusals by kind. When
+one kind repeats, it writes a `security.refusals` line at error level. A
+blocked or retired server that still calls counts at once, and so does a
+sign-in burned by wrong confirm codes. Bad signatures, replayed requests and
+spent limits count after a burst.
+
+Connect also looks at each completed sign-in:
+
+- `security.install_first_seen`, a warning: a server signed somebody in for the first time
+- `security.account_new_install`, an error: an account that already signed in on one server signed in on another. A person tricked into approving a stranger's server looks like this, and so does a person with two servers
+
+To tell new from known, Connect keeps digests of install ids and account ids
+in `sightings.txt`, never the ids themselves.
+
+1. Set `CONNECT_SENTRY_DSN` and add an alert rule in Sentry for new issues. Sentry receives what happened and how often, never the server, address or account
+2. Set `CONNECT_LOG_PUSH_URL` to keep every log line in a log store of your own, so you can look up afterwards who it was. Keep that store outside the account that hosts Connect
 
 ## Troubleshooting
 

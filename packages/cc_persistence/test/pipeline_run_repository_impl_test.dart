@@ -413,28 +413,6 @@ void main() {
       expect(full.templateSnapshot, graph);
     });
 
-    test('runsBefore pages past the list window, ties by insertion', () async {
-      final stamp = DateTime(2025, 6, 1, 12);
-      for (final id in ['r-a', 'r-c', 'r-b']) {
-        await repo.insertRun(
-          _makeRun(id: id, workspaceId: 'ws-1', startedAt: stamp),
-        );
-      }
-      await repo.insertRun(
-        _makeRun(id: 'r-old', workspaceId: 'ws-1', startedAt: DateTime(2025)),
-      );
-      await repo.insertRun(
-        _makeRun(id: 'r-other', workspaceId: 'ws-2', startedAt: stamp),
-      );
-
-      final listed = await repo.watchForWorkspace('ws-1').first;
-      expect(listed.map((r) => r.id), ['r-b', 'r-c', 'r-a', 'r-old']);
-
-      final page = await repo.runsBefore('ws-1', listed[1], limit: 2);
-      expect(page.map((r) => r.id), ['r-a', 'r-old']);
-      expect(await repo.runsBefore('ws-1', listed.last), isEmpty);
-    });
-
     test(
       'deleteRun scoped to workspaceId does not delete from other workspace',
       () async {

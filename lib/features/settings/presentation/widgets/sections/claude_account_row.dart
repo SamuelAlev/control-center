@@ -128,6 +128,9 @@ class ClaudeAccountRow extends ConsumerWidget {
                   await ref
                       .read(claudeAccountsRepositoryProvider)
                       .setDefault(account.id);
+                  if (!context.mounted) {
+                    return;
+                  }
                   ref.invalidate(claudeAccountsProvider);
                 },
               ),
@@ -197,10 +200,13 @@ class ClaudeAccountRow extends ConsumerWidget {
         ],
       ),
     );
-    if (confirmed != true) {
+    if (confirmed != true || !context.mounted) {
       return;
     }
     await ref.read(claudeAccountsRepositoryProvider).remove(account.id);
+    if (!context.mounted) {
+      return;
+    }
     ref.invalidate(claudeAccountsProvider);
   }
 }

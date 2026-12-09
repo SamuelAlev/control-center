@@ -2,7 +2,7 @@
 title: Recenzja AI
 description: Jak pull request staje się zrecenzowanym pull requestem — przestrzenie recenzji, węzły recenzji i konsensus recenzentów, kohorty i osie, werdykt Ship/Hold/Block oraz dlaczego publikowanie pozostaje krokiem, który wykonujesz sam.
 slug: pl-PL/podrecznik/koncepcje/recenzja-ai
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## Kształt recenzji
@@ -29,7 +29,7 @@ To, jak głęboko sięga recenzja, określają zasady obszaru roboczego z trzema
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Tylko inżynier                                | Tylko to, co naprawdę istotne                 |
 | `balanced`  | Inżynier, QA, architekt (domyślnie)           | Standardowy przebieg                          |
-| `thorough`  | Wszyscy pięciu, w tym bezpieczeństwo i wydajność | Nic nie jest degradowane                   |
+| `thorough`  | Wszyscy pięciu, w tym bezpieczeństwo i wydajność | Degradowane są tylko ustalenia, których sam recenzent nie jest pewien |
 
 Poziom przestawia dwa pokrętła naraz: to, którzy recenzenci się rozgałęziają (wymuszane przez bramki stanu `runWhen` w szablonie potoku, a nie przez brzmienie promptu — brzmienie promptu można zignorować, bramki nie), oraz to, gdzie renderowane są ustalenia poniżej progu. Żadne z tych pokręteł nigdy nie usuwa ustalenia: poziom, który raportuje mniej, wciąż zgłasza dokładnie tyle samo i grupuje resztę.
 
@@ -51,17 +51,32 @@ Każdy węzeł zawiera:
 | Pewność           | Ocena w przedziale [0, 1]                                                  |
 | Uzasadnienie      | Analiza, zapisana przed ustaleniem                                         |
 
-Dwa szczegóły są celowe. Sugestia GitHub jednym kliknięciem jest oferowana tylko wtedy, gdy recenzent podał dokładne wiersze zamienne — wywnioskowanie ich z ujednoliconego diffu po cichu się myli, a zatwierdzenie błędnego wniosku jednym kliknięciem jest gorsze niż brak przycisku. A schemat `add_review_node` przedstawia `reasoning` przed ustaleniem, więc model, który wypełnia obiekt w kolejności schematu, najpierw zapisuje analizę. To pole jest opcjonalne: jego pominięcie nie odrzuca węzła. Węzeł o niepoprawnie zbudowanym ładunku znika, zamiast zanieczyszczać recenzję.
+Dwa szczegóły są celowe. Sugestia GitHub jednym kliknięciem jest oferowana tylko wtedy, gdy recenzent podał dokładne wiersze zamienne — wywnioskowanie ich z ujednoliconego diffu po cichu się myli, a zatwierdzenie błędnego wniosku jednym kliknięciem jest gorsze niż brak przycisku. A schemat `add_review_node` przedstawia `rationale` przed ustaleniem, więc model, który wypełnia obiekt w kolejności schematu, najpierw zapisuje analizę. To pole jest opcjonalne: jego pominięcie nie odrzuca węzła. Węzeł o niepoprawnie zbudowanym ładunku znika, zamiast zanieczyszczać recenzję.
 
 ## Konsensus recenzentów
 
-Węzeł przechodzi przez `open` → `consensus-ready` → `resolved` lub `dismissed`. Środkowy krok to serce modelu: **ustalenie awansuje dopiero wtedy, gdy potwierdzi je inny recenzent, a agent nigdy nie może potwierdzić własnego ustalenia.** Narzędzie MCP `publish_review_to_github` i domyślne zachowanie RPC nadal publikują wyłącznie ustalenia potwierdzone przez innych recenzentów. Przycisk **Opublikuj na GitHubie** na karcie Recenzja wysyła natomiast każde pozostałe otwarte ustalenie.
+Węzeł przechodzi przez `open` → `consensus-ready` → `resolved` lub `dismissed`.
+Środkowy krok to serce modelu: **ustalenie awansuje dopiero wtedy, gdy potwierdzi
+je inny recenzent, a agent nigdy nie może potwierdzić własnego ustalenia.**
+Gdy recenzenci skończą, agent prowadzący, który sam nie zgłasza żadnych ustaleń,
+sprawdza każde otwarte ustalenie względem kodu: potwierdza te, które się
+utrzymują, odrzuca te, które nie, i oznacza jako rozwiązane te, które już
+naprawił późniejszy commit. Narzędzie MCP `publish_review_to_github` publikuje
+wyłącznie ustalenia potwierdzone przez innych recenzentów, chyba że zostanie
+wskazane inaczej. Przycisk **Opublikuj na GitHubie** na karcie Recenzja oraz
+automatyczna publikacja natomiast wysyłają każde pozostałe otwarte ustalenie.
 
 Reguła jest wymuszana w trzech niezależnych miejscach — w narzędziu potwierdzania, w finalizatorze i w module publikującym — więc przetrwa błąd w wywołującym w dowolnym z nich. Zmiany statusu przechodzą przez jedną usługę, i to sprawia, że status coś znaczy: wcześniej dwie niepełne ścieżki mogły się nie zgadzać co do tego, czy to samo ustalenie zostało rozwiązane.
 
 Gdy recenzenci się nie zgadzają — ten sam plik i wiersz, priorytety różniące się o dwa poziomy lub więcej, albo jeden nazywa coś `bug`, a drugi `suggestion` — niezgodność jest pokazywana nad listą ustaleń. To tam opinie recenzentów się rozchodzą i tam osąd człowieka jest najcenniejszy.
 
-Odrzucenie ustalenia zapisuje też miękki fakt wyciszający w domenie pamięci, przy niskiej pewności — jedno odrzucenie to preferencja, a nie reguła.
+Gdy osoba odrzuca ustalenie, zapisuje się też miękki fakt o wyciszeniu
+w domenie pamięci, przy niskiej pewności — jedno odrzucenie to preferencja,
+a nie reguła. Odrzucenie przez agenta koryguje tylko bieżący przegląd, dzięki
+czemu recenzenci nigdy nie uczą się na własnym szumie. Reakcja 👎 pod
+opublikowanym komentarzem liczy się jako odrzucenie wyłącznie wtedy, gdy
+pochodzi od członka workspace'u, który może wprowadzać zmiany, a wyciszenie
+nigdy nie uciszy ustalenia krytycznego ani poważnego.
 
 ## Kohorty: wokół czego grupuje się recenzja
 
@@ -80,7 +95,14 @@ Obok ustaleń recenzentów recenzja gromadzi **wyniki osi**: sześć osi dwojaki
 | `visual`, `apiContract`   | Deterministyczna | Obliczane bez zużywania tokenów |
 | `performance`             | Deterministyczna | Tylko enumeracja — nic w produkcie nie oblicza wyniku |
 
-Werdykt osi to `pass`, `warn`, `fail`, `partial` lub `unavailable` — a bramkę przechodzi tylko `pass` lub `warn`. Rozróżnienie między `fail`, `partial` i `unavailable` jest nośne: oś objęta bramką, która nie mogła się dokończyć albo nie mogła w ogóle wystartować, wstrzymuje ogólny werdykt, zamiast go przepuścić. **Brak dowodów nigdy nie zamienia się w zieloną bramkę.**
+Werdykt osi to `pass`, `warn`, `fail`, `partial` lub `unavailable` — a bramkę
+przechodzi tylko `pass` lub `warn`. Rozróżnienie między `fail`, `partial`
+i `unavailable` jest nośne: oś objęta bramką, która nie mogła się dokończyć albo
+nie mogła w ogóle wystartować, wstrzymuje ogólny werdykt, zamiast go przepuścić.
+**Brak dowodów nigdy nie zamienia się w zieloną bramkę.** Tak samo jest z
+przebiegiem specjalistycznym, który wystartował, ale się nie zakończył: dla tej
+recenzji jego oś zapisuje się jako `partial` i objęta bramką, więc przebieg
+bezpieczeństwa, który się przerwał, wstrzymuje werdykt zamiast wyglądać na czysty.
 
 Niektóre osie są celowo doradcze. Oś luki testowej wyprowadzana z kohort nie widzi pokrycia wstrzykiwania zależności ani fabryk — niezaindeksowane repozytorium z dokładnym zestawem testów i takie bez żadnych testów wyglądają z tego miejsca identycznie, więc twierdzenie czegokolwiek byłoby kłamstwem; pojawia się na pulpicie, ale nie stanowi bramki. Osie tokenowe są doradcze, bo priorytety ustaleń już kierują werdyktem, a ponowne opieranie bramki na nich liczyłoby to samo dwa razy.
 
@@ -94,7 +116,16 @@ Finalizator oblicza werdykt na podstawie ustaleń o statusie `open` lub `consens
 
 Werdykt niesie zagregowaną pewność wyprowadzoną z rozrzutu pewności składowych — zgodność ją podnosi, rozbieżność obniża.
 
-Scalenie przez agenta prowadzącego (CEO) to przebieg redakcyjny, a nie ponowne wypisanie: ręcznie napisana druga kopia ustaleń to dokładnie to, co się rozjeżdża z oryginałem. Zduplikowane ustalenia są degradowane, a nie powtarzane — kilku recenzentów kieruje się na jeden diff z celowo nakładającymi się zakresami, więc ten sam defekt docierający do finalizatora trzy razy to system działający poprawnie; opublikowanie go trzy razy to system wyciekający własną architekturą do skrzynki odbiorcy. Przy ponownej recenzji ustalenia dostają odcisk i są zestawiane z poprzednią rundą, więc na wierzch wychodzi właśnie różnica.
+Scalenie przez agenta prowadzącego (CEO) to przebieg redakcyjny, a nie ponowne
+wypisanie: ręcznie napisana druga kopia ustaleń to dokładnie to, co się rozjeżdża
+z oryginałem. Zduplikowane ustalenia są degradowane, a nie powtarzane — kilku
+recenzentów kieruje się na jeden diff z celowo nakładającymi się zakresami, więc
+ten sam defekt docierający do finalizatora trzy razy to system działający
+poprawnie; opublikowanie go trzy razy to system wyciekający własną architekturą
+do skrzynki odbiorcy. Przy ponownej recenzji ustalenia dostają odcisk i są
+zestawiane z poprzednią rundą, więc na wierzch wychodzi właśnie różnica.
+Recenzentom przekazuje się ustalenia, które są nadal otwarte, więc zgłaszają
+tylko to, co wprowadzają nowe commity.
 
 Na koniec dołączają osie i mogą wyłącznie zaostrzyć werdykt: oś objęta bramką, która zawodzi, wymusza Block — nie da się jej przegłosować ustaleniami — a oś objęta bramką, która nie mogła się dokończyć, wymusza co najmniej Hold.
 
@@ -102,10 +133,32 @@ Na koniec dołączają osie i mogą wyłącznie zaostrzyć werdykt: oś objęta 
 
 Potok celowo nie zamieszcza niczego na GitHubie; publikowanie jest uzależnione od użytkownika, więc recenzja nigdy nie opublikuje się dwa razy. Gdy naciśniesz **Opublikuj na GitHubie**:
 
-- Przesyłana jest jedna recenzja GitHub. Ustalenia już rozwiązane lub odrzucone są pomijane. Przycisk publikuje każde pozostałe otwarte ustalenie (`selection: all_open`). Narzędzie MCP `publish_review_to_github` nadal domyślnie ogranicza się do ustaleń potwierdzonych przez innych recenzentów (`consensus`).
-- Ustalenia zakotwiczone w pliku i wierszu stają się komentarzami w linii; wszystko inne trafia do treści podsumowania, a każde niesie stopkę „— Control Center AI review”, żeby źródło było jednoznaczne.
-- Kotwice są ponownie weryfikowane wobec _bieżącego_ diffu PR-a w momencie publikowania. Komentarz do kodu, który został już przepisany, to najbardziej niszcząca zaufanie rzecz, jaką recenzent może zostawić; jeśli GitHub i tak odrzuci kotwicę w linii, cała recenzja jest wysyłana ponownie, a każde ustalenie trafia do treści, żeby nic nie zniknęło po cichu.
-- Werdykt **Block** jest przesyłany jako `REQUEST_CHANGES`; **Hold** i **Ship** jako `COMMENT`. Opublikowana recenzja nigdy nie zatwierdza PR-a: zatwierdzić możesz tylko samodzielnie, na stronie PR.
+- Przesyłana jest jedna recenzja GitHub. Ustalenia już rozwiązane lub odrzucone
+  są pomijane. Przycisk publikuje każde pozostałe otwarte ustalenie
+  (`selection: all_open`). Narzędzie MCP `publish_review_to_github` nadal
+  domyślnie ogranicza się do ustaleń potwierdzonych przez innych recenzentów
+  (`consensus`). Ustalenie, które zostało już opublikowane, nie jest publikowane
+  ponownie, nawet gdy ktoś oznaczył jego wątek jako rozwiązany.
+- Każde ustalenie mające wiersz w diffie pull requesta staje się komentarzem
+  w linii przy tym wierszu, łącznie z nitpickami. Treść recenzji zawiera tylko
+  to, czego te komentarze nie mogą pokazać: werdykt, liczby i w pełni ustalenia
+  bez wiersza w diffie. Ustalenie powtarzające takie, które wcześniej odrzuciłeś,
+  pozostaje ukryte w treści, za kliknięciem, zamiast znów być przypięte do kodu.
+- Kotwice są ponownie weryfikowane wobec _bieżącego_ diffu PR-a w momencie
+  publikowania. Komentarz do kodu, który został już przepisany, to najbardziej
+  niszcząca zaufanie rzecz, jaką recenzent może zostawić. Ustalenie, którego
+  wiersze sięgają poza zmieniony blok, zakotwiczane jest do części leżącej
+  wewnątrz niego. Jeśli GitHub mimo to odrzuci kotwicę, każdy komentarz
+  wieloliniowy jest ponawiany na swoim ostatnim wierszu, a dopiero gdy i to się
+  nie uda, recenzja jest wysyłana ponownie z każdym ustaleniem wpisanym do
+  treści, żeby nic nie zniknęło po cichu. Ustalenie w pliku, który zmienił się
+  po commicie odczytanym przez recenzję, trafia do treści bez numeru wiersza,
+  ponieważ jego numer należy do starszego kodu.
+- Każdy werdykt jest przesyłany jako `COMMENT`. Opublikowana recenzja nigdy nie
+  zatwierdza ani nie żąda zmian: recenzja z żądaniem zmian blokuje scalenie,
+  dopóki ktoś z prawem zapisu jej nie odrzuci, czego bot zrobić nie może, więc
+  późniejsza czysta recenzja nie mogłaby sama zdjąć swojej blokady.
+  Zatwierdzenie jest twoje: robisz je samodzielnie, na stronie PR.
 - Recenzja należy do AI, więc publikuje ją bot, niezależnie od tego, czy nacisnąłeś **Opublikuj na GitHubie**, czy opublikował ją agent: bramka wydania należy do Ciebie, opinia już nie. Bot działa w granicach tego, co osoba, która nacisnęła przycisk, może zrobić w repozytorium, i oznacza ją prefiksem `**Control Center** (for @login):`; publikacja, której nikt nie nacisnął, jest ograniczona przez odpowiedzialną osobę. Wzmianki @ w ustaleniach są unieszkodliwiane, więc wpis nikogo nie powiadamia. We współdzielonej aplikacji Control Center Connect sam Connect przesyła recenzję jako bot: odpowiedzialna osoba musi mieć uprawnienia push do repozytorium i zawsze jest wymieniona w prefiksie. Agent wywołujący narzędzie MCP może opublikować wyłącznie recenzję we własnej przestrzeni.
 
 Publikowanie deklaruje klasę akcji `prPublish`, więc punkt kontrolny guardraili traktuje je jak każdą akcję zmieniającą stan — domyślnie pyta o zgodę, a gdy nie jest podłączony żaden zatwierdzający, odmawia działania. Zobacz [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/).

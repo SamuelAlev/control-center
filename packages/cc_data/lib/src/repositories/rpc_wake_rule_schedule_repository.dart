@@ -1,3 +1,4 @@
+import 'package:cc_data/src/wire_dates.dart';
 import 'package:cc_data/src/wire_decode.dart';
 import 'package:cc_domain/features/dispatch/domain/repositories/wake_rule_schedule_repository.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/wake_rule_limits.dart';
@@ -6,8 +7,6 @@ import 'package:cc_rpc/cc_rpc.dart';
 
 T _enum<T>(T? parsed, Object? raw, String what) =>
     parsed ?? (throw FormatException('unknown wake rule $what $raw'));
-
-DateTime? _at(Object? raw) => raw is String ? DateTime.parse(raw) : null;
 
 /// A list of ISO 8601 instants; absent reads as none.
 List<DateTime> _instants(Object? raw) => [
@@ -46,9 +45,9 @@ WakeRuleView wakeRuleViewFromWire(Map<String, dynamic> w) => WakeRuleView(
     w['when_busy'],
     'when_busy',
   ),
-  nextFireAt: _at(w['next_fire_at']),
+  nextFireAt: wireDateOrNull(w['next_fire_at']),
   nextFires: _instants(w['next_fires']),
-  lastFiredAt: _at(w['last_fired_at']),
+  lastFiredAt: wireDateOrNull(w['last_fired_at']),
   runCount: (w['run_count'] as num?)?.toInt() ?? 0,
   maxRuns: (w['max_runs'] as num?)?.toInt(),
   skipCount: (w['skip_count'] as num?)?.toInt() ?? 0,
@@ -83,7 +82,7 @@ WakeRuleView wakeRuleViewFromWire(Map<String, dynamic> w) => WakeRuleView(
   noteEditedByUserId: w['note_edited_by_user_id'] as String?,
   rootRuleId: w['root_rule_id'] as String?,
   lineageRunsLeft: (w['lineage_runs_left'] as num?)?.toInt(),
-  lineageEndsAt: _at(w['lineage_ends_at']),
+  lineageEndsAt: wireDateOrNull(w['lineage_ends_at']),
 );
 
 /// Decodes one `wakeRules.listRuns` row. Throws [FormatException] (or
@@ -100,7 +99,7 @@ WakeRuleRunView wakeRuleRunViewFromWire(Map<String, dynamic> w) {
     reason: need(w, 'reason'),
     state: need(w, 'state'),
     stateReason: w['state_reason'] as String?,
-    slot: _at(w['slot']),
+    slot: wireDateOrNull(w['slot']),
     eventKind: w['event_kind'] as String?,
     status: w['status'] as String?,
     subject: w['subject'] as String?,
@@ -109,7 +108,7 @@ WakeRuleRunView wakeRuleRunViewFromWire(Map<String, dynamic> w) {
     events: (w['events'] as num?)?.toInt(),
     dueAt: DateTime.parse(need(w, 'due_at')),
     createdAt: DateTime.parse(need(w, 'created_at')),
-    settledAt: _at(w['settled_at']),
+    settledAt: wireDateOrNull(w['settled_at']),
     run: run is Map
         ? WakeRuleRunFactsView(
             id: need(run, 'id'),
@@ -117,7 +116,7 @@ WakeRuleRunView wakeRuleRunViewFromWire(Map<String, dynamic> w) {
             endReason: run['end_reason'] as String?,
             costMicros: (run['cost_micros'] as num?)?.toInt() ?? 0,
             startedAt: DateTime.parse(need(run, 'started_at')),
-            endedAt: _at(run['ended_at']),
+            endedAt: wireDateOrNull(run['ended_at']),
           )
         : null,
   );

@@ -977,7 +977,7 @@ void main() {
               ],
               config: const PipelineNodeConfig(
                 extras: {
-                  'predicate': {'type': 'and', 'of': []},
+                  'predicate': {'type': 'and', 'of': <Object?>[]},
                 },
               ),
             ),

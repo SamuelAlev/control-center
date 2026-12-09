@@ -9,15 +9,15 @@ description: Complete catalog of the MCP tools cc_server registers, by family.
 
 | Measure                                                                   | Count |
 | ------------------------------------------------------------------------- | ----- |
-| Tools registered by `cc_server`                                           | 116   |
-| From `packages/cc_mcp`                                                    | 114   |
+| Tools registered by `cc_server`                                           | 118   |
+| From `packages/cc_mcp`                                                    | 116   |
 | From `packages/cc_mcp_client` (tool discovery)                            | 2     |
 | Registered in the base registry (`server_mcp_registry.dart`)              | 64    |
-| Registered post-boot as their services come up (`cc_server_runtime.dart`) | 52    |
+| Registered post-boot as their services come up (`cc_server_runtime.dart`) | 54    |
 | Of the base registry's 64, conditional on a code-graph repository         | 5     |
 | Of the base registry's 64, conditional on the code mode runner (`repl`)   | 1     |
 
-The five code-graph tools are registered only when the host passes a code-graph repository to `buildServerMcpRegistry`, and `repl` only when it passes the code mode runner. `cc_server` always passes both (it does not start without the runner), so all 111 are registered in the shipped binary; the public demo server registers no `repl`.
+The five code-graph tools are registered only when the host passes a code-graph repository to `buildServerMcpRegistry`, and `repl` only when it passes the code mode runner. `cc_server` always passes both (it does not start without the runner), so all 118 are registered in the shipped binary; the public demo server registers no `repl`.
 
 The full registry is advertised in `tools/list` with no discovery gating, apart from an agent run that can run scripts (below). Ticket edits are typed tools.
 
@@ -140,6 +140,17 @@ Every install and update passes through a fail-closed scan gate before any skill
 | `update_space_notes` | Replace a space's shared handoff document                                 |
 | `todo_write`           | Replace this conversation's task checklist in one call (pass the full list) |
 
+### Sidebar folders
+
+Folders group spaces in the sidebar. Both tools act for the person who started the run and refuse a run that acts for no single person. A change shows in that person's app as it is made.
+
+| Tool                     | Description                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_space_folders`     | List the person's folders with the spaces inside, the unfiled spaces, and their own sort, pins and order                                                 |
+| `organize_space_folders` | Apply folder changes in order (create, rename and restyle, delete, file a space) and set the person's own sort, pinned folders and order                 |
+
+`organize_space_folders` stops at the first refused operation and reports which ones were applied. A folder it creates is private to the person. It never shares a folder and never deletes a space, and it refuses a move that would change who can read a space: filing a private space into a folder, or taking one out of a shared folder, is a person's decision in the app.
+
 ## Review tools
 
 | Tool                       | Description                                                                                            |
@@ -196,8 +207,6 @@ Every install and update passes through a fail-closed scan gate before any skill
 | `save_work_product_revision` | Save a new revision; pass `base_revision_id` to be rejected on a concurrent edit                      |
 | `list_work_products`         | List work products, optionally filtered to one ticket                                                 |
 | `get_work_product`           | Read a work product with its revision history                                                         |
-| `create_runtime_profile`     | Define a reusable runtime profile (protocol family, CLI command, fixed launch arguments)              |
-| `list_runtime_profiles`      | List the workspace's runtime profiles                                                                 |
 
 ## Code graph tools
 
@@ -311,7 +320,7 @@ Being on an allow-list does not make a tool callable, and the reverse also holds
 
 A tool may declare `requiresApproval`. The dispatcher then builds an `ApprovalPayload` and surfaces it through the `ConfirmationPort` before the tool runs; `cc_server` wires that port, so the gate is live.
 
-Registered tools that declare it: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `create_runtime_profile`, `install_skill`, `update_skill`.
+Registered tools that declare it: `create_ticket`, `update_ticket`, `assign_ticket`, `reassign_ticket`, `close_ticket`, `ticket_relation`, `create_goal`, `update_goal_progress`, `create_approval`, `decide_approval`, `comment_approval`, `create_work_product`, `save_work_product_revision`, `install_skill`, `update_skill`.
 
 Independently, the unified action guardrails gate any tool that declares a non-empty `ActionClass` set. A `prompt` decision with no approver connected is denied. See [Guardrails](/manual/concepts/guardrails/).
 

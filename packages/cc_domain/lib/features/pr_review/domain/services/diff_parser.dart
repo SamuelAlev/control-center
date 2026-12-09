@@ -331,80 +331,6 @@ String originalCodeFromDiffHunk(
   return out.join('\n');
 }
 
-/// Extracts a single file's unified-diff section from a full PR diff text.
-///
-/// The full diff uses `diff --git a/{path} b/{path}` headers to delimit each
-/// file's section. This function locates the section for [filename] and returns
-/// the raw unified-diff text (hunk headers, +/- lines, context lines).
-///
-/// Returns an empty string if the file is not found in the diff, or if the
-/// section is a pure rename with no content changes.
-String extractFilePatch(String fullDiff, String filename) {
-  if (fullDiff.isEmpty || filename.isEmpty) {
-    return '';
-  }
-
-  // Match `diff --git a/path b/path` — the filename appears after ` b/` or as
-  // the sole path for deletions/additions.  We look for both `a/X b/X` and
-  // edge cases like `a/X b/Y` (renames).
-  const needle = 'diff --git';
-  var searchFrom = 0;
-  final encoded = filename.replaceAll(r'\', r'\\');
-
-  while (searchFrom < fullDiff.length) {
-    final headerStart = fullDiff.indexOf(needle, searchFrom);
-    if (headerStart == -1) {
-      break;
-    }
-
-    // Find end of the header line
-    var lineEnd = fullDiff.indexOf('\n', headerStart);
-    if (lineEnd == -1) {
-      lineEnd = fullDiff.length;
-    }
-
-    final headerLine = fullDiff.substring(headerStart, lineEnd);
-    // headerLine is like: diff --git a/foo/bar.json b/foo/bar.json
-    // For renames:         diff --git a/old_name.json b/new_name.json
-    // We check if `b/filename` or `a/filename` matches
-    if (headerLine.endsWith(' b/$encoded') ||
-        headerLine.contains(' b/$encoded ') ||
-        headerLine.contains(' b/$encoded\n') ||
-        headerLine.endsWith(' a/$encoded') ||
-        headerLine.contains(' a/$encoded ') ||
-        headerLine.contains(' a/$encoded\n')) {
-      // Found the right section. Find the start of the next file section.
-      final nextSection = fullDiff.indexOf(needle, lineEnd + 1);
-
-      // The section spans from after the `diff --git` line to the next
-      // `diff --git` (or EOF). Skip git metadata headers (index, ---, +++).
-      final sectionEnd = nextSection == -1 ? fullDiff.length : nextSection;
-      final section = fullDiff.substring(lineEnd + 1, sectionEnd);
-
-      // Find the first hunk header — everything before it is git metadata
-      // (index, --- a/, +++ b/) that parseUnifiedDiff doesn't handle.
-      final hunkStart = section.indexOf('@@');
-      if (hunkStart == -1) {
-        return ''; // Pure rename with no content changes
-      }
-
-      // Walk back to the start of the hunk header line
-      final patchStart = section.lastIndexOf('\n', hunkStart) + 1;
-      final patch = section.substring(patchStart);
-
-      // Strip trailing newline if present
-      if (patch.endsWith('\n')) {
-        return patch.substring(0, patch.length - 1);
-      }
-      return patch;
-    }
-
-    searchFrom = lineEnd + 1;
-  }
-
-  return '';
-}
-
 /// Extracts patches for **all** files from a full PR diff in a single pass.
 ///
 /// Returns a `Map<filename, patchText>` where each value is the unified-diff
@@ -412,9 +338,8 @@ String extractFilePatch(String fullDiff, String filename) {
 /// metadata stripped. Files with pure renames (no content changes) are
 /// omitted.
 ///
-/// Using this instead of calling [extractFilePatch] for each file avoids
-/// scanning the full diff string N times, which is O(N × diffLength). This
-/// single-pass approach is O(diffLength) regardless of file count.
+/// One pass over the diff: O(diffLength) regardless of file count, where a
+/// per-file scan would be O(N × diffLength).
 Map<String, String> extractAllFilePatches(String fullDiff) {
   if (fullDiff.isEmpty) {
     return const {};

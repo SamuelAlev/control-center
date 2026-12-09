@@ -46,9 +46,6 @@ class PathLockManager {
   /// Whether [path] is currently locked.
   bool isHeld(String path) => _holder.containsKey(path);
 
-  /// The task currently holding [path], or null.
-  String? holderOf(String path) => _holder[path];
-
   /// Acquires [path] for [taskId]. If the path is free the returned future
   /// completes immediately; otherwise the task is parked until the path frees,
   /// and [onWait] is invoked once with the current holder's id so the caller

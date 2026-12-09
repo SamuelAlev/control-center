@@ -21,6 +21,7 @@ import 'package:cc_domain/features/dispatch/domain/ports/agent_dispatch_port.dar
 import 'package:cc_domain/features/dispatch/domain/services/wake_frame.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/dispatch_agent_use_case.dart';
+import 'package:cc_domain/features/dispatch/domain/value_objects/run_end_reason.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
@@ -363,10 +364,15 @@ class _FakeMessagingRepo implements MessagingRepository {
   }
 
   @override
-  Future<List<EmbeddedMessage>> getMessagesWithEmbedding(
+  Future<List<({String messageId, Uint8List embedding})>>
+  getConversationEmbeddings(String workspaceId, String conversationId) async =>
+      const [];
+
+  @override
+  Future<List<Message>> getMessagesByIds(
     String workspaceId,
-    String spaceId,
-  ) async => [];
+    List<String> ids,
+  ) async => const [];
 
   @override
   Future<Message?> getMessageById(String workspaceId, String messageId) async {
@@ -474,6 +480,11 @@ class _FakeAgentDispatchPort implements AgentDispatchPort {
   bool pauseReturn = false;
   bool resumeReturn = false;
 
+  /// Gives every [start] a stream of its own (in [runs], in call order), so
+  /// one run can end before the next begins. Off: all runs share one stream.
+  bool streamPerRun = false;
+  final List<StreamController<AgentProcessEvent>> runs = [];
+
   @override
   Future<bool> pauseDispatch(String dispatchId) async {
     pausedDispatchIds.add(dispatchId);
@@ -547,6 +558,14 @@ class _FakeAgentDispatchPort implements AgentDispatchPort {
     lastImagePaths = imagePaths;
     requesters.add(requestedByUserId);
     runOptions.add((freshHistory: freshHistory, readOnly: readOnly));
+    if (streamPerRun) {
+      final run = StreamController<AgentProcessEvent>();
+      runs.add(run);
+      return DispatchHandle(
+        dispatchId: 'ds-${runs.length}',
+        events: run.stream,
+      );
+    }
     return DispatchHandle(dispatchId: 'ds-1', events: _controller.stream);
   }
 
@@ -2327,6 +2346,80 @@ void main() {
       // Never the owner standing in ('user-1' here): a run with no requester
       // is the bot's, and says so.
       expect(dispatchPort.requesters, ['member-7', null]);
+    });
+
+    test('a stopped run is retried as the message that started it, with its '
+        'pictures', () async {
+      // The whole path, nothing hand-written: a person sends a message with
+      // a screenshot, stops the run, and presses Retry.
+      final agentRepo = _ReplayAgentRepo();
+      await agentRepo.upsert(_testAgent(id: 'agent-1', name: 'Builder'));
+      addTearDown(agentRepo.dispose);
+      final svc = MessagingService(
+        repo,
+        agentRepo: agentRepo,
+        agentDispatchService: dispatchService,
+        streamRegistry: streamRegistry,
+        streamProcessor: makeStreamProcessor(),
+        resolveDefaultUserId: () async => 'user-1',
+      );
+      dispatchPort.streamPerRun = true;
+      final space = await svc.createSpace(_ws, 'Chat', ['agent-1']);
+
+      await svc.sendAndDispatch(
+        _ws,
+        space.id,
+        'what is wrong in @[file:shot.png]',
+        senderUserId: 'member-7',
+        metadata: const {
+          'attachments': [
+            {
+              'id': 'picker:1',
+              'path': 'blob:sha256:abababababababababababababababababababababababababababababababab',
+              'name': 'shot.png',
+              'kind': 'image',
+              'size': 12,
+              'order': 0,
+              'mediaType': 'image/png',
+            },
+          ],
+        },
+      );
+      await pumpEventQueue();
+      final firstPrompt = dispatchPort.lastPrompt;
+      expect(firstPrompt, contains('what is wrong in'));
+      expect(dispatchPort.lastImagePaths, ['blob:sha256:abababababababababababababababababababababababababababababababab']);
+
+      // What a session emits when a person stops it.
+      final firstRun = dispatchPort.runs.single
+        ..add(ErrorEvent(content: 'Stopped by user'))
+        ..add(DoneEvent(endReason: RunEndReason.stoppedByUser));
+      await firstRun.close();
+      await pumpEventQueue();
+
+      final stopped = (await repo.getMessages(
+        _ws,
+        space.id,
+      )).singleWhere((m) => m.isAgentTurn);
+      expect(stopped.metadata?['error'], isTrue);
+      expect(stopped.metadata?['endReason'], 'stopped_by_user');
+      expect(stopped.metadata?['wakeReason'], 'user_message');
+
+      dispatchPort
+        ..lastPrompt = null
+        ..lastImagePaths = null;
+      await svc.retryAgentTurn(
+        workspaceId: _ws,
+        spaceId: space.id,
+        failedMessageId: stopped.id,
+        requestedByUserId: 'member-7',
+      );
+
+      // The same message, the same picture, and no claim that it failed.
+      expect(dispatchPort.runs, hasLength(2));
+      expect(dispatchPort.lastPrompt, firstPrompt);
+      expect(dispatchPort.lastImagePaths, ['blob:sha256:abababababababababababababababababababababababababababababababab']);
+      await dispatchPort.runs.last.close();
     });
 
     test('is a no-op when the failed message does not exist', () async {

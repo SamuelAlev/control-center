@@ -2,7 +2,7 @@
 title: Referensi Control Center Connect
 description: Apa yang dilihat dan tidak pernah dilihat Connect, tiga mode, pilihan milik ruang kerja, identitas instalasi, segel kredensial, kepercayaan konfigurasi, dan setiap pengaturan, operasi, serta kode status.
 slug: id-ID/panduan-pengguna/referensi/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect menjalankan proses masuk penyedia untuk server yang belum mendaftarkan app
@@ -46,7 +46,7 @@ pun dari ruang kerja yang membuat pilihannya sendiri.
 | Istilah pencarian GIF, saat Connect memproksikan Klipy                                        | Kata sandi, kunci pairing, atau kunci penyedia model                  |
 | Referensi peristiwa Slack (team, kanal, id pesan) dan teks perintah slash                     | Teks pesan Slack: Connect membuangnya saat diterima, dan server membaca pesan dari Slack sendiri |
 
-Connect menyimpan proses masuk yang tertunda, nonce, dan cache paling lama 10 menit, dan penghitung pemakaian per jam paling lama dua jam. Token GitHub satu-repositori yang dicetak sebagai seseorang tetap tercatat, tersegel untuk proses masuk yang memintanya, sampai kedaluwarsa (paling lama 8 jam), sehingga Connect dapat mengeluarkannya lagi dan mencabutnya saat diputuskan. Satu-satunya catatan jangka panjangnya adalah pengikatan Slack (server mana yang terikat ke setiap tim Slack) dan id instalasi yang sudah dipensiunkan. Galat membawa kode, tidak pernah respons penyedia. Log hanya mencatat id instalasi sebagai hash berkunci, dan token GitHub hanya sebagai `hashed_token` yang ditampilkan log audit organisasi GitHub untuknya, sehingga pemilik organisasi dapat mencocokkan keduanya.
+Connect menyimpan proses masuk yang tertunda, nonce, dan cache paling lama 10 menit, dan penghitung pemakaian per jam paling lama dua jam. Token GitHub satu-repositori yang dicetak sebagai seseorang tetap tercatat, tersegel untuk proses masuk yang memintanya, sampai kedaluwarsa (paling lama 8 jam), sehingga Connect dapat mengeluarkannya lagi dan mencabutnya saat diputuskan. Satu-satunya catatan jangka panjangnya adalah pengikatan Slack (server mana yang terikat ke setiap tim Slack) dan id instalasi yang sudah dipensiunkan, serta, dalam bentuk hash alih-alih id, server dan akun mana yang sudah masuk. Galat membawa kode, tidak pernah respons penyedia. Log hanya mencatat id instalasi sebagai hash berkunci, dan token GitHub hanya sebagai `hashed_token` yang ditampilkan log audit organisasi GitHub untuknya, sehingga pemilik organisasi dapat mencocokkan keduanya.
 
 ## Mode
 

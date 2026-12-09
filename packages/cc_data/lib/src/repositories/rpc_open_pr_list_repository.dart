@@ -211,9 +211,9 @@ class RpcOpenPrListRepository implements OpenPrListRepository {
   }
 
   /// Maps a per-repo group's `prs` wire list to domain [PullRequest]s.
-  static List<PullRequest> _prsOf(Map raw) =>
+  static List<PullRequest> _prsOf(Map<Object?, Object?> raw) =>
       ((raw['prs'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((p) => PullRequestDto.fromJson(p.cast<String, dynamic>()))
           .map(pullRequestFromWireDto)
           .toList();

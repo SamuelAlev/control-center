@@ -2,7 +2,7 @@
 title: Revisão com IA
 description: Como uma pull request se torna uma pull request revisada — espaços de revisão, nós de revisão e consenso entre pares, coortes e eixos, o veredito Ship/Hold/Block e por que a publicação continua sendo um passo que você dá.
 slug: pt-BR/manual/conceitos/revisao-com-ia
-sourceHash: d9bee94cb2ef948235961532319110f18fed284c
+sourceHash: d81d7e26965477adf286ef395b90de91454759e7
 ---
 
 ## A forma de uma revisão
@@ -49,7 +49,7 @@ definida em **Configurações → Espaço de trabalho → Geral**, no cartão
 | ----------- | --------------------------------------------- | --------------------------------------------- |
 | `light`     | Apenas engenheiro                             | Só o que realmente importa                    |
 | `balanced`  | Engenheiro, QA, arquiteto (o padrão)          | A passagem padrão                             |
-| `thorough`  | Todos os cinco, incluindo segurança e desempenho | Nada rebaixado                             |
+| `thorough`  | Todos os cinco, incluindo segurança e desempenho | Apenas o que o próprio revisor duvida é rebaixado |
 
 O nível move dois controles ao mesmo tempo: quais revisores são distribuídos,
 imposto pelos portões de estado `runWhen` do modelo de pipeline, e não pelo
@@ -83,13 +83,13 @@ Cada nó carrega:
 | Âncora                | Caminho do arquivo, início e fim da linha                                   |
 | Transporte da correção | Linhas de substituição sugeridas, um diff opcional, um prompt de correção opcional |
 | Confiança             | Uma pontuação [0, 1]                                                        |
-| Raciocínio            | A análise, escrita antes do achado                                          |
+| Justificativa         | A análise, escrita antes do achado                                          |
 
 Dois detalhes são intencionais. Uma sugestão do GitHub com um clique só é
 oferecida quando o revisor forneceu linhas de substituição exatas — inferi-las
 de um diff unificado dá errado em silêncio, e um commit com um clique de uma
 inferência errada é pior do que nenhum botão. E o esquema de `add_review_node`
-apresenta `reasoning` antes do achado, então um modelo que preenche o objeto na
+apresenta `rationale` antes do achado, então um modelo que preenche o objeto na
 ordem do esquema escreve a análise primeiro. O campo é opcional: omiti-lo não
 rejeita o nó. Um nó cujo payload está malformado desaparece, em vez de poluir a
 revisão.
@@ -98,10 +98,13 @@ revisão.
 
 Um nó passa por `open` → `consensus-ready` → `resolved` ou `dismissed`. A etapa
 intermediária é o coração do modelo: **um achado só progride quando um revisor
-par o confirma, e um agente nunca pode confirmar seu próprio achado.** A
-ferramenta MCP `publish_review_to_github` e o padrão do RPC ainda publicam
-apenas achados confirmados por pares. Já o botão **Publicar no GitHub** da aba
-Revisão envia todos os achados abertos restantes.
+par o confirma, e um agente nunca pode confirmar seu próprio achado.** Quando os
+revisores terminam, o agente líder, que não emite achados próprios, verifica cada
+achado aberto contra o código: confirma os que se sustentam, descarta os que não
+se sustentam e marca como resolvidos os que um commit posterior já corrigiu. A
+ferramenta MCP `publish_review_to_github` publica apenas achados confirmados por
+pares, a menos que se diga o contrário. Já o botão **Publicar no GitHub** e a
+publicação automática da aba Revisão enviam todos os achados abertos restantes.
 
 A regra é aplicada em três lugares independentes — a ferramenta de confirmação,
 o finalizador e o publicador —, então ela sobrevive a um chamador com bug em
@@ -114,8 +117,12 @@ mais níveis de diferença, ou um chamando de `bug` enquanto o outro chama de
 `suggestion` —, a discordância é exibida acima da lista de achados. É aí que as
 opiniões dos revisores divergem e o julgamento humano vale mais.
 
-Descartar um achado também grava um fato de supressão suave no domínio de
-memória, com baixa confiança — um descarte é uma preferência, não uma regra.
+Quando uma pessoa descarta um achado, também é gravado um fato de supressão suave
+no domínio de memória, com baixa confiança — um descarte é uma preferência, não
+uma regra. O descarte de um agente corrige apenas a revisão em curso, então os
+revisores nunca aprendem com o próprio ruído. Um 👎 em um comentário publicado só
+conta como descarte quando vem de um membro do espaço de trabalho que pode
+escrever, e uma supressão nunca silencia um achado crítico ou grave.
 
 ## Coortes: em torno do que a revisão é agrupada
 
@@ -147,7 +154,10 @@ O veredito de um eixo é `pass`, `warn`, `fail`, `partial` ou `unavailable` — 
 apenas `pass` ou `warn` libera um portão. A distinção entre `fail`, `partial` e
 `unavailable` sustenta tudo: um eixo com portão que não pôde ser concluído ou não
 pôde rodar de forma alguma mantém o veredito geral, em vez de liberá-lo.
-**A ausência de evidência nunca se converte em um portão verde.**
+**A ausência de evidência nunca se converte em um portão verde.** O mesmo vale
+para uma passagem especializada que começou e não terminou: nessa revisão, o eixo
+dela é registrado como `partial` e com portão, então uma passagem de segurança que
+quebrou mantém o veredito em vez de parecer uma revisão limpa.
 
 Alguns eixos são apenas consultivos de propósito. O eixo de lacuna de testes
 derivado das coortes não enxerga cobertura de injeção de dependência ou de
@@ -177,7 +187,8 @@ então o mesmo defeito chegando três vezes ao finalizador é o sistema
 funcionando; publicá-lo três vezes é o sistema vazando sua própria arquitetura
 para a caixa de entrada do leitor. Em uma nova revisão, os achados recebem
 impressão digital e são comparados com a rodada anterior, então o delta é o que
-aparece.
+aparece. Os revisores recebem os achados que ainda estão abertos, então
+registram apenas o que os commits novos introduzem.
 
 Por fim, os eixos entram em cena, e eles só podem tornar o veredito **mais**
 severo: um eixo com portão em falha força Block — ele não pode ser vencido por
@@ -193,16 +204,30 @@ você clica em **Publicar no GitHub**:
 - Uma revisão do GitHub é enviada. Achados já resolvidos ou descartados são
   ignorados. O botão publica todos os achados abertos restantes
   (`selection: all_open`). A ferramenta MCP `publish_review_to_github` ainda
-  usa por padrão apenas achados confirmados por pares (`consensus`).
-- Achados ancorados a um arquivo e linha viram comentários em linha; todo o
-  resto é incorporado ao corpo do resumo, cada um trazendo um rodapé
-  "— Control Center AI review" para que a origem seja inequívoca.
+  usa por padrão apenas achados confirmados por pares (`consensus`). Um achado
+  que já foi publicado não é publicado de novo, mesmo depois que alguém resolveu
+  o seu thread.
+- Cada achado que tem uma linha no diff da PR vira um comentário em linha nessa
+  linha, inclusive os nitpicks. O corpo da revisão traz apenas o que esses
+  comentários não conseguem mostrar: o veredito, a contagem por severidade e,
+  por completo, os achados que não têm linha no diff. Um achado que repete outro
+  que você já descartou fica recolhido no corpo da revisão, atrás de um clique,
+  em vez de ser fixado ao código de novo.
 - As âncoras são reverificadas em relação ao diff _atual_ da PR no momento da
   publicação. Um comentário sobre código que já foi reescrito é a coisa mais
-  destruidora de confiança que um revisor pode deixar; se o GitHub rejeitar uma
-  âncora em linha mesmo assim, a revisão inteira é reenviada com todos os
-  achados incorporados ao corpo, para que nada seja descartado em silêncio.
-- Um veredito **Block** é enviado como `REQUEST_CHANGES`; **Hold** e **Ship** como `COMMENT`. Uma revisão publicada nunca aprova: aprovar é tarefa sua, como você mesmo, na página do PR.
+  destruidora de confiança que um revisor pode deixar. Um achado cujas linhas
+  ultrapassam o bloco alterado é ancorado à parte que está dentro dele. Se o
+  GitHub rejeitar uma âncora mesmo assim, cada comentário de várias linhas é
+  reenviado na última linha, e só se isso também falhar a revisão inteira é
+  reenviada, com todos os achados incorporados ao corpo, para que nada seja
+  descartado em silêncio. Um achado em um arquivo que mudou depois do commit que a
+  revisão leu é listado no corpo sem linha: o número da linha pertence a código
+  mais antigo.
+- Todos os vereditos são enviados como `COMMENT`. Uma revisão publicada nunca
+  aprova nem pede mudanças: uma revisão com pedido de mudanças bloqueia a fusão
+  até que alguém com acesso de escrita a descarte, o que o bot não pode fazer,
+  então uma revisão limpa posterior não conseguiria retirar o próprio bloqueio.
+  Aprovar é tarefa sua, como você mesmo, na página do PR.
 - A revisão é da IA, então o bot a publica, tanto se você clicou em **Publicar no GitHub** quanto se um agente a publicou: o portão de liberação é seu, a opinião não é. O bot age dentro do que a pessoa que clicou no botão pode fazer no repositório e a identifica com o prefixo `**Control Center** (for @login):`; uma publicação que ninguém clicou é limitada pela pessoa responsável. As @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, o próprio Connect envia a revisão como o bot: a pessoa responsável precisa ter acesso de push ao repositório e é sempre identificada no prefixo. Um agente que chama a ferramenta MCP só pode publicar a revisão do próprio espaço.
 
 A publicação declara a classe de ação `prPublish`, então o ponto de

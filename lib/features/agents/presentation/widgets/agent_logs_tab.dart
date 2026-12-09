@@ -6,6 +6,7 @@ import 'package:control_center/features/agents/presentation/widgets/agent_run_ro
 import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/utils/failure_message.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,14 +30,27 @@ class AgentLogsTab extends ConsumerWidget {
   /// RPC op, not a local `Process.killPid` loop: killing pids client-side only
   /// ever worked when the server happened to be co-located, and against a
   /// remote server it silently killed nothing (or an unrelated recycled pid on
-  /// the operator's own machine).
-  Future<void> _killAgentProcesses(WidgetRef ref) async {
-    await ref
-        .read(remoteAgentOpsProvider)
-        .killProcesses(agent.workspaceId, agent.id);
-    ref.invalidate(
-      agentRunLogsProvider((workspaceId: agent.workspaceId, agentId: agent.id)),
-    );
+  /// the operator's own machine). A refusal is shown, like every other
+  /// failed action.
+  Future<void> _killAgentProcesses(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final toasts = CcToastScope.maybeOf(context);
+    try {
+      await ref
+          .read(remoteAgentOpsProvider)
+          .killProcesses(agent.workspaceId, agent.id);
+    } on Object catch (e) {
+      toasts?.show(failureMessage(l10n, e), variant: CcToastVariant.danger);
+      return;
+    }
+    if (context.mounted) {
+      ref.invalidate(
+        agentRunLogsProvider((
+          workspaceId: agent.workspaceId,
+          agentId: agent.id,
+        )),
+      );
+    }
   }
 
   @override
@@ -90,7 +104,8 @@ class AgentLogsTab extends ConsumerWidget {
                     CcButton(
                       variant: CcButtonVariant.destructive,
                       size: CcButtonSize.sm,
-                      onPressed: () => unawaited(_killAgentProcesses(ref)),
+                      onPressed: () =>
+                          unawaited(_killAgentProcesses(context, ref)),
                       icon: AppIcons.skull,
                       child: Text(l10n.killRunning),
                     ),

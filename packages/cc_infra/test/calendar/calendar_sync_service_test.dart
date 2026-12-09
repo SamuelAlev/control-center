@@ -44,6 +44,18 @@ class FakeGoogleCalendarApiClient extends GoogleCalendarApiClient {
           ),
         ];
 
+  /// The on-demand range path: a plain windowed fetch of the scripted events.
+  @override
+  Future<List<GoogleCalendarEvent>> listEvents({
+    required String accountId,
+    String calendarId = 'primary',
+    required DateTime timeMin,
+    required DateTime timeMax,
+    bool singleEvents = true,
+    String orderBy = 'startTime',
+    CancelToken? cancelToken,
+  }) async => fullResult.events;
+
   @override
   Future<GoogleCalendarEventsSyncResult> listEventsSync({
     required String accountId,
@@ -121,6 +133,27 @@ class FakeCalendarRepository implements CalendarRepository {
   }) async {
     deletedByExternalIds.add(externalIds);
     events.removeWhere((id, _) => externalIds.contains(id));
+  }
+
+  /// `deleteEventsOutside` calls, in order.
+  final List<
+    ({
+      DateTime from,
+      DateTime to,
+      List<({String accountId, DateTime from, DateTime to})> keep,
+    })
+  >
+  evictions = [];
+
+  @override
+  Future<int> deleteEventsOutside({
+    required String workspaceId,
+    required DateTime from,
+    required DateTime to,
+    required List<({String accountId, DateTime from, DateTime to})> keep,
+  }) async {
+    evictions.add((from: from, to: to, keep: keep));
+    return 0;
   }
 
   @override
@@ -304,4 +337,168 @@ void main() {
       expect(repository.syncStates['acc-1|cal-1']?.token, 'tok-fresh');
     },
   );
+
+  group('on-demand ranges', () {
+    // Outside the rolling window, so they take the on-demand path.
+    final january = (from: DateTime.utc(2020), to: DateTime.utc(2020, 2));
+    final march = (from: DateTime.utc(2020, 3), to: DateTime.utc(2020, 4));
+    const mine = {'acc-1'};
+
+    Future<void> load(
+      String workspaceId,
+      ({DateTime from, DateTime to}) range, {
+      Set<String> accountIds = mine,
+    }) => service.ensureRangeLoaded(
+      workspaceId,
+      accountIds: accountIds,
+      from: range.from,
+      to: range.to,
+    );
+
+    test(
+      'a range in flight for one workspace still loads for another',
+      () async {
+        await Future.wait([load('ws1', january), load('ws2', january)]);
+
+        expect(repository.upsertSourcesCalls, 2);
+      },
+    );
+
+    test('a range one workspace loaded is not covered for another', () async {
+      await Future.wait([load('ws1', january), load('ws2', march)]);
+      final loaded = repository.upsertSourcesCalls;
+
+      await load('ws2', january);
+
+      expect(repository.upsertSourcesCalls, loaded + 1);
+    });
+
+    test('a range a workspace loaded is not fetched again', () async {
+      await load('ws1', january);
+      await load('ws2', march);
+      final loaded = repository.upsertSourcesCalls;
+
+      await load('ws1', january);
+
+      expect(repository.upsertSourcesCalls, loaded);
+    });
+
+    test('only the accounts asked for are loaded', () async {
+      repository.accounts.add(
+        const CalendarAccount(
+          id: 'acc-2',
+          workspaceId: 'ws1',
+          providerId: 'google',
+          accountEmail: 'other@b.c',
+        ),
+      );
+
+      await load('ws1', january);
+      expect(repository.upsertSourcesCalls, 1);
+
+      // The other member's account was not covered by the first load.
+      await load('ws1', january, accountIds: const {'acc-2'});
+      expect(repository.upsertSourcesCalls, 2);
+
+      await load('ws1', january, accountIds: const {});
+      await load('ws1', january, accountIds: const {'acc-unknown'});
+      expect(repository.upsertSourcesCalls, 2);
+    });
+
+    test('a range that failed to load is fetched on the next visit', () async {
+      api.failCalendarList = true;
+      await load('ws1', january);
+      expect(repository.upsertSourcesCalls, 0);
+
+      api.failCalendarList = false;
+      await load('ws1', january);
+      expect(repository.upsertSourcesCalls, 1);
+    });
+  });
+
+  group('eviction outside the window', () {
+    final january = (from: DateTime.utc(2020), to: DateTime.utc(2020, 2));
+    late DateTime now;
+
+    setUp(() {
+      now = DateTime.utc(2026, 6);
+      service = CalendarSyncService(
+        apiClient: api,
+        repository: repository,
+        activeWorkspaceId: () => 'ws1',
+        clock: () => now,
+      );
+    });
+
+    Future<void> loadJanuary() => service.ensureRangeLoaded(
+      'ws1',
+      accountIds: const {'acc-1'},
+      from: january.from,
+      to: january.to,
+    );
+
+    test('a sync drops what lies more than 90 days either side of now, once '
+        'a day', () async {
+      await service.refreshNow();
+      expect(repository.evictions, hasLength(1));
+      expect(
+        repository.evictions.single.from,
+        now.subtract(const Duration(days: 90)),
+      );
+      expect(
+        repository.evictions.single.to,
+        now.add(const Duration(days: 90)),
+      );
+      expect(repository.evictions.single.keep, isEmpty);
+
+      now = now.add(const Duration(hours: 23));
+      await service.refreshNow();
+      expect(repository.evictions, hasLength(1));
+
+      now = now.add(const Duration(hours: 1));
+      await service.refreshNow();
+      expect(repository.evictions, hasLength(2));
+    });
+
+    test('a month opened a moment ago survives the pass', () async {
+      await loadJanuary();
+      await service.refreshNow();
+
+      expect(repository.evictions.single.keep, [
+        (accountId: 'acc-1', from: january.from, to: january.to),
+      ]);
+    });
+
+    test('a month opened long ago is evicted and fetched again on the next '
+        'visit', () async {
+      await loadJanuary();
+      now = now.add(const Duration(hours: 2));
+      await service.refreshNow();
+      expect(repository.evictions.single.keep, isEmpty);
+
+      final loaded = repository.upsertSourcesCalls;
+      await loadJanuary();
+      expect(repository.upsertSourcesCalls, loaded + 1);
+    });
+
+    test('a month is fetched again once it is no longer fresh, eviction or '
+        'not', () async {
+      await loadJanuary();
+      final loaded = repository.upsertSourcesCalls;
+
+      now = now.add(const Duration(minutes: 59));
+      await loadJanuary();
+      expect(repository.upsertSourcesCalls, loaded);
+
+      now = now.add(const Duration(minutes: 1));
+      await loadJanuary();
+      expect(repository.upsertSourcesCalls, loaded + 1);
+    });
+
+    test('a workspace with no connected account is left alone', () async {
+      repository.accounts.clear();
+      await service.refreshNow();
+      expect(repository.evictions, isEmpty);
+    });
+  });
 }

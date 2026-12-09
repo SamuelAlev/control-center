@@ -2,7 +2,7 @@
 title: Používejte AI kontrolu
 description: Spusť na PR pipeline pr_review, přečti zjištění a verdikt a kontrolu zveřejni na GitHub.
 slug: cs-CZ/prirucka/navody/ai-kontrola
-sourceHash: eae1e23500bf253cc6c83eea96142a4cb35466d4
+sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
 ---
 
 Tenhle návod ukazuje, jak nechat recenzenty zkontrolovat pull request a jak
@@ -25,8 +25,9 @@ Control Center spustí předpřipravenou pipeline `pr_review` a otevře záložk
 2. Rozešle recenzenty podle úrovně kontroly pracovního prostoru. Ve výchozím
    stavu tři, předpřipravené agenty **qa**, **architect** a **engineer**,
    paralelně. Jazyk ani doména se nedetekují
-3. Nechá vedoucího agenta (CEO), aby jejich zjištění složil do souvislého
-   průvodce
+3. Nechá vedoucího agenta (CEO), aby každé zjištění zkontroloval proti kódu
+   (potvrdil ho, zamítl nebo označil jako opravené) a pak zbývající složil do
+   souvislého průvodce
 4. Finalizuje: roztřídí zjištění podle shody a spočítá verdikt. Když asociace
    dospěje do `awaiting approval`, na záložce Kontrola se objeví **Zveřejnit na
    GitHub**
@@ -110,7 +111,14 @@ Zveřejnění je samostatný krok a schválně ho pouští uživatel. Pipeline
 1. Na záložce **Kontrola** počkej, až se objeví **Zveřejnit na GitHub**
 2. Stiskni **Zveřejnit na GitHub**
 
-Control Center odešle **jednu** revizi na GitHub. Zjištění už vyřešená nebo zamítnutá se přeskočí. Tlačítko zahrne každé zbývající otevřené zjištění. (Nástroj MCP `publish_review_to_github` má ve výchozím stavu jen zjištění potvrzená kolegou.) Zjištění s kotvou na soubor a řádek se stanou vloženými komentáři. Všechno ostatní splyne do těla shrnutí a každé nese patičku "— Control Center AI review", aby byl zdroj jednoznačný. Verdikt **Block** se odešle jako `REQUEST_CHANGES`, **Hold** a **Ship** jako `COMMENT`. Toast pak hlásí **Zveřejněno**.
+Control Center odešle **jednu** revizi na GitHub. Zjištění už vyřešená
+nebo zamítnutá se přeskočí. Tlačítko zahrne každé zbývající otevřené zjištění.
+(Nástroj MCP `publish_review_to_github` má ve výchozím stavu jen zjištění
+potvrzená kolegou.) Zjištění s kotvou na soubor a řádek se stanou vloženými
+komentáři. Všechno ostatní splyne do těla shrnutí a každé nese patičku
+"— Control Center AI review", aby byl zdroj jednoznačný. Všechny verdikty se
+odešlou jako `COMMENT`: revize nikdy neschvaluje ani nežádá změny. Toast pak
+hlásí **Zveřejněno**.
 
 Revize je dílem AI, proto ji zveřejňuje bot Control Center, ne ty, a nikdy neschvaluje: schválit pull request je věc tvoje, osobně, na stránce PR. Bot jedná jen v tom, co smíš na repozitáři dělat ty, a označuje tě předponou `**Control Center** (for @login):`; zmínky @ v nálezech jsou neúčinné, takže příspěvek nikoho neupozorní. Na sdílené aplikaci Control Center Connect revizi odešle samotný Connect, a to vyžaduje, abys měl na repozitáři právo push.
 

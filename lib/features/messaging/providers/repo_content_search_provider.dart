@@ -102,7 +102,8 @@ final repoContentSearchProvider = FutureProvider.autoDispose
               if (args.options != const ContentSearchOptions())
                 'options': args.options.toWire(),
             });
-        final hits = ((data['hits'] as List?) ?? const []).whereType<Map>();
+        final hits = ((data['hits'] as List?) ?? const [])
+            .whereType<Map<Object?, Object?>>();
         ref.track(
           AnalyticsEvents.searchPerformed(
             scope: 'repo_content',
@@ -115,7 +116,7 @@ final repoContentSearchProvider = FutureProvider.autoDispose
         return hits.map((h) {
           final m = h.cast<String, dynamic>();
           final lines = ((m['matches'] as List?) ?? const [])
-              .whereType<Map>()
+              .whereType<Map<Object?, Object?>>()
               .map((e) {
                 final le = e.cast<String, dynamic>();
                 return (

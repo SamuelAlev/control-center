@@ -125,7 +125,6 @@
   "agent": "Ajan",
   "attachFile": "Dosya ekle",
   "messageHint": "Mesaj",
-  "removeAttachment": "{name} öğesini kaldır",
   "articlesLoadFailed": "Makaleler yüklenemedi",
   "noArticles": "Makale yok",
   "articlesEmptyDescription": "Akışlar güncellendikçe yeni makaleler burada görünür.",

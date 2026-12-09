@@ -6,10 +6,10 @@ import 'package:test/test.dart';
 import 'helpers/test_database.dart';
 
 void main() {
-  late WorkspaceDatabase db;
+  late CacheDatabase db;
 
   setUp(() {
-    db = createTestDatabase();
+    db = createTestCacheDatabase();
   });
 
   tearDown(() async {
@@ -239,10 +239,10 @@ void main() {
       },
     );
 
-    test('updatedAt is set on put', () async {
+    test('updatedAt and a new revision are set on every put', () async {
       final before = DateTime.now();
       await db.cacheDao.put('ws-1', 'prDiff', 'key', 'data');
-      final row =
+      final first =
           await (db.select(db.cachesTable)..where(
                 (t) =>
                     t.workspaceId.equals('ws-1') &
@@ -250,11 +250,76 @@ void main() {
                     t.key.equals('key'),
               ))
               .getSingleOrNull();
-      expect(row, isNotNull);
+      expect(first, isNotNull);
+      expect(first!.revision, greaterThan(0));
       expect(
-        row!.updatedAt.isAfter(before.subtract(const Duration(seconds: 1))),
+        first.updatedAt.isAfter(before.subtract(const Duration(seconds: 1))),
         isTrue,
       );
+
+      await db.cacheDao.put('ws-1', 'prDiff', 'key', 'data-2');
+      final second =
+          await (db.select(db.cachesTable)..where(
+                (t) =>
+                    t.workspaceId.equals('ws-1') &
+                    t.kind.equals('prDiff') &
+                    t.key.equals('key'),
+              ))
+              .getSingle();
+      expect(second.revision, greaterThan(first.revision));
+    });
+
+    test('a row deleted and written again never repeats a revision', () async {
+      Future<int> revision() async =>
+          (await (db.select(
+            db.cachesTable,
+          )..where((t) => t.key.equals('key'))).getSingle()).revision;
+
+      await db.cacheDao.put('ws-1', 'prDiff', 'key', 'one');
+      final first = await revision();
+      await db.cacheDao.deleteEntry('ws-1', 'prDiff', 'key');
+      await db.cacheDao.put('ws-1', 'prDiff', 'key', 'two');
+      expect(await revision(), greaterThan(first));
+    });
+
+    test('watch emits the payload written after a delete in the same turn', () async {
+      await db.cacheDao.put('ws-1', 'prDiff', 'watched', 'stale');
+      final emissions = <String?>[];
+      final sub = db.cacheDao
+          .watch('ws-1', 'prDiff', 'watched')
+          .listen(emissions.add);
+      await pumpEventQueue();
+      expect(emissions, ['stale']);
+
+      // Invalidate, then refetch: both writes are queued before the watched
+      // query runs again, so it never sees the row absent.
+      final cleared = db.cacheDao.deleteEntry('ws-1', 'prDiff', 'watched');
+      final refilled = db.cacheDao.put('ws-1', 'prDiff', 'watched', 'fresh');
+      await Future.wait([cleared, refilled]);
+      await pumpEventQueue();
+      expect(emissions.last, 'fresh');
+      await sub.cancel();
+    });
+
+    test('watch ignores unrelated key writes when revision is unchanged', () async {
+      await db.cacheDao.put('ws-1', 'prDiff', 'watched', 'initial');
+      final emissions = <String?>[];
+      final sub = db.cacheDao
+          .watch('ws-1', 'prDiff', 'watched')
+          .listen(emissions.add);
+      await pumpEventQueue();
+      expect(emissions, ['initial']);
+
+      // Writing an unrelated key invalidates the table in Drift, but the
+      // revision column for `watched` did not change, so watch must not re-emit.
+      await db.cacheDao.put('ws-1', 'prDiff', 'other', 'noise');
+      await pumpEventQueue();
+      expect(emissions, ['initial']);
+
+      await db.cacheDao.put('ws-1', 'prDiff', 'watched', 'updated');
+      await pumpEventQueue();
+      expect(emissions, ['initial', 'updated']);
+      await sub.cancel();
     });
   });
 }

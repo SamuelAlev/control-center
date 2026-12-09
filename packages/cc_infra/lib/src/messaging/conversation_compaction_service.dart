@@ -11,6 +11,7 @@ import 'package:cc_domain/features/dispatch/domain/context/tool_output_pruning.d
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/still_in_flight_row.dart';
 import 'package:cc_harness/context.dart';
+import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/messaging/still_in_flight_notes.dart';
 
 /// What a `/shake` pass may drop.
@@ -456,7 +457,9 @@ class ConversationCompactionService {
           messageId,
           Uint8List.view(vec.buffer),
         );
-      } catch (_) {}
+      } on Object catch (e) {
+        CcInfraLog.warning('compaction: embedding $messageId failed: $e');
+      }
     }());
   }
 }

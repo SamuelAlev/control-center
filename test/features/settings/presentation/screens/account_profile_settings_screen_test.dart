@@ -97,7 +97,7 @@ void main() {
           builder: (_, state) => Directionality(
             textDirection: textDirection,
             child: AccountProfileSettingsScreen(
-              openAtAccounts: opensAtConnectedAccounts(state.uri),
+              openAt: settingsSectionOf(state.uri),
             ),
           ),
         ),
@@ -135,7 +135,7 @@ void main() {
 
   /// Where the page's scrolling area starts.
   double scrollTop(WidgetTester tester) =>
-      tester.getTopLeft(find.byType(CustomScrollView)).dy;
+      tester.getTopLeft(find.byType(Scrollable).first).dy;
 
   testWidgets('the profile, then the connected accounts under their heading, '
       'grouped by provider', (tester) async {

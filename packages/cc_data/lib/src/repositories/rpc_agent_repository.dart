@@ -47,7 +47,6 @@ class RpcAgentRepository implements AgentRepository {
     visibility: AgentVisibility.fromStorage(d.visibility),
     lifecycleStatus: AgentLifecycleStatus.fromStorage(d.lifecycleStatus),
     budgetPolicyId: d.budgetPolicyId,
-    runtimeProfileId: d.runtimeProfileId,
     createdAt: d.createdAt == null
         ? DateTime.fromMillisecondsSinceEpoch(0)
         : DateTime.parse(d.createdAt!),
@@ -75,7 +74,6 @@ class RpcAgentRepository implements AgentRepository {
     visibility: a.visibility.name,
     lifecycleStatus: a.lifecycleStatus.name,
     budgetPolicyId: a.budgetPolicyId,
-    runtimeProfileId: a.runtimeProfileId,
     createdAt: a.createdAt.toIso8601String(),
   );
 

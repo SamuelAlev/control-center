@@ -6,6 +6,7 @@ import 'package:cc_domain/features/dispatch/domain/entities/agent_process_event.
 import 'package:cc_domain/features/fleet/domain/value_objects/lease_protocol.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 import 'package:cc_worker/cc_worker.dart';
+import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 /// The worker half of the fleet lease protocol.
@@ -225,6 +226,194 @@ void main() {
     testOn: '!windows',
   );
 
+  test(
+    'a flush still in flight at the end does not strand the last events',
+    () async {
+      // The 32-event threshold starts a flush the slow link holds open while
+      // the job ends; the final flush must wait for it, not skip.
+      space.delayOp('fleet.workerEvents', const Duration(milliseconds: 200));
+      await runJob(
+        leaseFor(
+          env: {'CC_JOB_COMMAND': r'for i in $(seq 1 40); do echo line$i; done'},
+        ),
+      );
+
+      final frames = space.eventFrames;
+      final seqs = frames.map((f) => (f['seq'] as num).toInt()).toList();
+      expect(seqs, List<int>.generate(seqs.length, (i) => i + 1));
+      expect(WorkerEventFrame.fromJson(frames.last).event, isA<DoneEvent>());
+      expect(space.completionReport!.lastSeq, seqs.last);
+    },
+    testOn: '!windows',
+  );
+
+  group('repository cache', () {
+    late Directory source;
+
+    Future<void> git(List<String> args, String cwd) async {
+      final result = await Process.run('git', [
+        '-c',
+        'user.name=test',
+        '-c',
+        'user.email=test@example.com',
+        '-c',
+        'commit.gpgsign=false',
+        ...args,
+      ], workingDirectory: cwd);
+      expect(result.exitCode, 0, reason: '${result.stderr}');
+    }
+
+    setUp(() async {
+      source = Directory.systemTemp.createTempSync('cc_worker_source');
+      await git(['init', '-q'], source.path);
+      File(p.join(source.path, 'a.txt')).writeAsStringSync('a');
+      await git(['add', 'a.txt'], source.path);
+      await git(['commit', '-q', '-m', 'init'], source.path);
+    });
+    tearDown(() => source.deleteSync(recursive: true));
+
+    LeaseOffer probe(String remote) => LeaseOffer(
+      jobId: 'job-probe',
+      workspaceId: 'ws-1',
+      kind: 'pipelineStep',
+      specJson: '{}',
+      repoRemote: remote,
+      leaseExpiresAtIso: DateTime.utc(2026).toIso8601String(),
+    );
+
+    test('a clone that fails leaves no cache directory behind', () async {
+      await runJob(probe(p.join(cacheDir.path, 'no-such-remote')));
+      expect(cacheDir.listSync(), isEmpty);
+    });
+
+    test('a cache directory that lost its repository is cloned again',
+        () async {
+      await runJob(probe(source.path));
+      expect(space.completionReport!.success, isTrue);
+      final cached = cacheDir.listSync().whereType<Directory>().single;
+      Directory(p.join(cached.path, '.git')).deleteSync(recursive: true);
+
+      await runJob(probe(source.path));
+      expect(space.completionReport!.success, isTrue);
+    });
+
+    test(
+      'two jobs cloning the same repository at once both keep their checkout',
+      () async {
+        // Ordered by files, never by sleeps. A post-checkout hook holds the
+        // first job's clone open until the test writes `release`. The
+        // second job's command keeps running until the test writes
+        // `finished`, then checks the checkout it started in is intact.
+        // Every wait in the hook and the command is bounded, so an aborted
+        // test leaves no git or shell process behind for long.
+        final hold = Directory.systemTemp.createTempSync('cc_worker_hold');
+        final hooks = Directory(p.join(hold.path, 'hooks'))..createSync();
+        String at(String name) => p.join(hold.path, name);
+        void signal(String name) => File(at(name)).createSync();
+        Future<void> until(String name) async {
+          final deadline = DateTime.now().add(const Duration(seconds: 20));
+          while (!File(at(name)).existsSync()) {
+            if (DateTime.now().isAfter(deadline)) {
+              fail('timed out waiting for $name');
+            }
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
+        }
+
+        String waitFor(String name) =>
+            'i=0; while [ ! -f "${at(name)}" ] && [ \$i -lt 200 ]; '
+            'do sleep 0.1; i=\$((i + 1)); done';
+        final hook = File(p.join(hooks.path, 'post-checkout'))
+          ..writeAsStringSync(
+            '#!/bin/sh\ntouch "${at('inside')}"\n${waitFor('release')}\n',
+          );
+        expect((await Process.run('chmod', ['+x', hook.path])).exitCode, 0);
+
+        LeaseOffer lease(String jobId, Map<String, String> env) => LeaseOffer(
+          jobId: jobId,
+          workspaceId: 'ws-1',
+          kind: 'agentRun',
+          specJson: jsonEncode({'agentId': 'agent-1', 'prompt': 'p'}),
+          repoRemote: source.path,
+          leaseExpiresAtIso: DateTime.utc(2026).toIso8601String(),
+          env: env,
+        );
+
+        final executors = <JobExecutor>[];
+        addTearDown(() async {
+          // Unblock anything still waiting before the directories go.
+          for (final name in ['release', 'finished']) {
+            if (!File(at(name)).existsSync()) {
+              signal(name);
+            }
+          }
+          await Future.wait([
+            for (final e in executors) e.done,
+          ]).timeout(const Duration(seconds: 20));
+          hold.deleteSync(recursive: true);
+        });
+
+        final first = JobExecutor(
+          lease: lease('job-first', {
+            'GIT_CONFIG_COUNT': '1',
+            'GIT_CONFIG_KEY_0': 'core.hooksPath',
+            'GIT_CONFIG_VALUE_0': hooks.path,
+            'CC_JOB_COMMAND': 'true',
+          }),
+          client: client,
+          cacheDir: cacheDir.path,
+        )..start();
+        executors.add(first);
+        await until('inside');
+
+        final second = JobExecutor(
+          lease: lease('job-second', {
+            'CC_JOB_COMMAND':
+                'touch marker && touch "${at('running')}" && '
+                '${waitFor('finished')}; test -f marker',
+          }),
+          client: client,
+          cacheDir: cacheDir.path,
+        )..start();
+        executors.add(second);
+
+        // A job that starts a clone of its own creates its staging directory
+        // before start() returns; one that waits for the clone under way
+        // creates none. When the second job races (the bug), hold the first
+        // clone until the second job is running in its checkout, so the
+        // first one finishes while the second still needs it.
+        final staging = cacheDir
+            .listSync()
+            .where((e) => p.basename(e.path).startsWith('.'))
+            .length;
+        if (staging > 1) {
+          await until('running');
+        }
+        signal('release');
+        await first.done;
+        signal('finished');
+        await second.done;
+
+        final reports = <String, JobCompletionReport>{
+          for (final call in space.callsTo('fleet.workerComplete'))
+            if (JobCompletionReport.fromJson(
+                  (call['report'] as Map).cast<String, dynamic>(),
+                )
+                case final report)
+              report.jobId: report,
+        };
+        expect(reports['job-first']!.success, isTrue);
+        expect(
+          reports['job-second']!.success,
+          isTrue,
+          reason: 'its checkout must not be replaced while it runs',
+        );
+      },
+      // The hold is a POSIX shell hook; cmd cannot run it.
+      testOn: '!windows',
+    );
+  });
+
   test('never puts the lease env on the wire', () async {
     await runJob(
       leaseFor(env: {'CC_SECRET_TOKEN': 'super-secret-value-do-not-log'}),
@@ -249,10 +438,14 @@ class _FakeChannel implements RemoteRpcChannelPort {
   final _state = StreamController<RemoteChannelState>.broadcast();
   final List<Map<String, dynamic>> frames = <Map<String, dynamic>>[];
   final Set<String> _failing = <String>{};
+  final Map<String, Duration> _delays = <String, Duration>{};
   bool _closed = false;
 
   /// Makes [op] answer with a JSON-RPC error, so callers see a send failure.
   void failOp(String op) => _failing.add(op);
+
+  /// Makes [op] answer only after [delay], like a slow link.
+  void delayOp(String op, Duration delay) => _delays[op] = delay;
 
   /// Op names seen, in order.
   List<String> get opsCalled => [
@@ -312,7 +505,7 @@ class _FakeChannel implements RemoteRpcChannelPort {
       });
       return;
     }
-    _incoming.add({
+    final answer = <String, dynamic>{
       'jsonrpc': '2.0',
       'id': id,
       'result': {
@@ -322,7 +515,19 @@ class _FakeChannel implements RemoteRpcChannelPort {
           _ => <String, dynamic>{'ok': true},
         },
       },
-    });
+    };
+    final delay = _delays[op];
+    if (delay == null) {
+      _incoming.add(answer);
+    } else {
+      unawaited(
+        Future<void>.delayed(delay, () {
+          if (!_incoming.isClosed) {
+            _incoming.add(answer);
+          }
+        }),
+      );
+    }
   }
 
   int _highWater(Map<String, dynamic> params) {

@@ -294,6 +294,8 @@ class AdapterOneShotRunner {
           model: parsed.model,
           credential: resolved,
           tokenResolver: _tokenResolverFor(resolved),
+          // No model info: false keeps the pre-pass plain-string turn.
+          supportsImageInput: false,
         );
       } on Object catch (e) {
         await runLog?.fail(e);
@@ -357,6 +359,8 @@ class AdapterOneShotRunner {
                 model: parsed.model,
                 credential: cred,
                 tokenResolver: resolver,
+                // No model info: false keeps the pre-pass plain-string turn.
+                supportsImageInput: false,
               ),
             ),
           );
@@ -379,6 +383,8 @@ class AdapterOneShotRunner {
                 model: extra.model,
                 credential: cred,
                 tokenResolver: resolver,
+                // No model info: false keeps the pre-pass plain-string turn.
+                supportsImageInput: false,
               ),
             ),
           );

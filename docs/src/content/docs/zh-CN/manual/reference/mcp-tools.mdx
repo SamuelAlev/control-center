@@ -2,7 +2,7 @@
 title: MCP 工具
 description: 按功能族完整列出 cc_server 注册的 MCP 工具。
 slug: zh-CN/手册/参考/mcp-工具
-sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
+sourceHash: 90b0e7ec38a56d46eff3970aa7b7d6381620eeb5
 ---
 
 `cc_server` 承载一个 MCP（JSON-RPC 2.0）工具注册表，在主服务器端口（默认 `9030`）上以 `POST /mcp` 和 `GET /sse` 对外提供服务，协议版本为 `2024-11-05`。每个客户端触达的都是同一个注册表：桌面端、Web 构建产物、外部 MCP 客户端，以及内置的智能体运行时。外部 MCP 服务器按各自的层桥接进同一个注册表：每个工作区一层，对应其管理员配置的服务器；另有一层对应该工作区中每位成员各自的服务器。此端点只为智能体运行列出、调用和搜索这些服务器：即本工作区的服务器，以及启动该运行的成员自己的服务器。MCP 令牌和已配对的设备永远看不到它们（参见[智能体使用的 MCP 服务器](/zh-CN/手册/操作指南/mcp-服务器/#智能体使用的-mcp-服务器)）。
@@ -11,15 +11,15 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 | 指标                                                                         | 数量 |
 | ---------------------------------------------------------------------------- | ----- |
-| 由 `cc_server` 注册的工具                                                     | 116   |
-| 来自 `packages/cc_mcp`                                                       | 114   |
+| 由 `cc_server` 注册的工具                                                     | 118   |
+| 来自 `packages/cc_mcp`                                                       | 116   |
 | 来自 `packages/cc_mcp_client`（工具发现）                                     | 2     |
 | 在基础注册表中注册（`server_mcp_registry.dart`）                              | 64    |
-| 启动后随各自服务就绪而注册（`cc_server_runtime.dart`）                        | 52    |
+| 启动后随各自服务就绪而注册（`cc_server_runtime.dart`）                        | 54    |
 | 基础注册表那 64 个中，以存在代码图仓库为条件的                                  | 5     |
 | 基础注册表的 64 项，取决于代码模式运行器（`repl`） | 1 |
 
-这五个代码图工具只有在宿主向 `buildServerMcpRegistry` 传入代码图仓库时才会注册，而 `repl` 只有在宿主传入代码模式运行器时才会注册。`cc_server` 总会两者都传（没有运行器它就无法启动），因此在随附的二进制文件中，全部 111 个都会注册；公共演示服务器不注册 `repl`。
+这五个代码图工具只有在宿主向 `buildServerMcpRegistry` 传入代码图仓库时才会注册，而 `repl` 只有在宿主传入代码模式运行器时才会注册。`cc_server` 总会两者都传（没有运行器它就无法启动），因此在随附的二进制文件中，全部 118 个都会注册；公共演示服务器不注册 `repl`。
 
 完整的注册表会在 `tools/list` 中公布，不带任何发现门控，但能运行脚本的智能体运行（见下文）除外。工单编辑是类型化工具。
 
@@ -142,6 +142,17 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `update_space_notes`   | 替换某个空间的共享交接文档                                              |
 | `todo_write`           | 一次调用替换此对话的任务清单（传入完整列表）                             |
 
+### 侧边栏文件夹
+
+文件夹可以为侧边栏中的空间分组。两个工具都代表启动该运行的人执行操作，并拒绝不代表单一个人的运行。每项更改在进行时，都会即时显示在此人的应用中。
+
+| 工具 | 说明 |
+|---|---|
+| `list_space_folders` | 列出此人的文件夹及其中的空间、未归入文件夹的空间，以及此人自己的排序、置顶和顺序 |
+| `organize_space_folders` | 按顺序应用文件夹更改（创建、重命名和调整样式、删除、归入空间），并设置此人自己的排序、置顶文件夹和顺序 |
+
+`organize_space_folders` 会在第一个被拒绝的操作处停止，并报告哪些操作已被应用。它创建的文件夹对此人是私有的。它从不共享文件夹，也从不删除空间；对于会改变谁能阅读某个空间的移动，它会予以拒绝：把私有空间归入某个文件夹，或将其移出已共享的文件夹，都是此人在应用中自行决定的事。
+
 ## 审查工具
 
 | 工具                       | 说明                                                                                                       |
@@ -198,8 +209,6 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 | `save_work_product_revision` | 保存一个新版本；传入 `base_revision_id` 以在并发编辑时被拒绝                                            |
 | `list_work_products`         | 列出工作产物，可筛选到单张工单                                                                         |
 | `get_work_product`           | 读取一个工作产物及其版本历史                                                                           |
-| `create_runtime_profile`     | 定义一个可复用的运行时配置文件（协议族、CLI 命令、固定的启动参数）                                       |
-| `list_runtime_profiles`      | 列出工作区的运行时配置文件                                                                             |
 
 ## 代码图工具
 
@@ -311,7 +320,7 @@ sourceHash: 6fc8551b1a20ec2343a90a911aa9026a989677f6
 
 工具可以声明 `requiresApproval`。调度器随后会构建一个 `ApprovalPayload`，并在工具运行前通过 `ConfirmationPort` 把它呈现出来；`cc_server` 接好了这个端口，因此闸门是生效的。
 
-声明了它的已注册工具：`create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`create_runtime_profile`、`install_skill`、`update_skill`。
+声明了它的已注册工具：`create_ticket`、`update_ticket`、`assign_ticket`、`reassign_ticket`、`close_ticket`、`ticket_relation`、`create_goal`、`update_goal_progress`、`create_approval`、`decide_approval`、`comment_approval`、`create_work_product`、`save_work_product_revision`、`install_skill`、`update_skill`。
 
 另外，统一的操作护栏会对任何声明了非空 `ActionClass` 集合的工具进行门控。在没有连接任何审批者时，`prompt` 决定会被拒绝。参见[护栏](/zh-CN/手册/概念/护栏/)。
 

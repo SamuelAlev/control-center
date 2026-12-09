@@ -136,7 +136,9 @@ Future<_Outcome> _search({
     }
     final String source;
     try {
-      source = File(path).readAsStringSync();
+      // Async, so a search over a large tree yields to the server between
+      // files instead of blocking every other request until it ends.
+      source = await File(path).readAsString();
     } on FileSystemException {
       continue;
     }

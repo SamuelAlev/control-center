@@ -2,10 +2,10 @@
 title: Atalhos de teclado
 description: O registo completo de atalhos de teclado, por âmbito, com as condições em que cada atalho é acionado.
 slug: pt-PT/manual/referencia/atalhos-de-teclado
-sourceHash: 74e697c365b9bd6130e24340e0dc506f4e822daf
+sourceHash: 92046042adbf3be538dedf0ab3f8ae468ff551aa
 ---
 
-Os atalhos vêm de um único registo `const`, `KeybindingRegistry` em `lib/core/constants/keybindings.dart`. Contém **49 associações**. A caixa de diálogo **Atalhos de teclado** (prima `?` ou abra-a a partir do menu Ajuda) mostra os atalhos globais e os do ecrã atual. É uma **referência só de leitura**: não existe interface de reatribuição nem ficheiro de atalhos do utilizador.
+Os atalhos vêm de um único registo `const`, `KeybindingRegistry` em `lib/core/constants/keybindings.dart`. Contém **50 associações**. A caixa de diálogo **Atalhos de teclado** (prima `?` ou abra-a a partir do menu Ajuda) mostra os atalhos globais e os do ecrã atual. É uma **referência só de leitura**: não existe interface de reatribuição nem ficheiro de atalhos do utilizador.
 
 `Cmd` abaixo é o modificador de comando principal — ⌘ no macOS, Ctrl no Windows e no Linux. Uma associação só é acionada quando o respetivo comando tem um handler registado no ecrã atual e a sua cláusula `when` se verifica; `!textInputFocus` significa que a tecla é encaminhada para um campo de texto em foco.
 
@@ -103,12 +103,13 @@ O envio com Enter é gerido pelo campo de texto do compositor; o premir para fal
 
 `Enter` exige que nenhum campo de texto esteja em foco.
 
-## Definições (5)
+## Definições (6)
 
 | Atalho         | Ação                          | Ecrã                                        |
 | -------------- | ----------------------------- | ------------------------------------------- |
 | `J`            | Página de definições seguinte | Qualquer rota `/settings`, sem escrever     |
 | `K`            | Página de definições anterior | Qualquer rota `/settings`, sem escrever     |
+| `/`            | Pesquisar configurações | Qualquer rota `/settings`, sem escrever |
 | `Cmd/Ctrl + N` | Novo agente                   | Definições → Espaço de trabalho → Agentes   |
 | `Cmd/Ctrl + N` | Adicionar repositório         | Definições → Espaço de trabalho → Repositórios |
 | `R`            | Reprocurar adaptadores        | Definições → Servidor → Fornecedores de modelos |

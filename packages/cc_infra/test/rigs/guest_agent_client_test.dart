@@ -97,6 +97,53 @@ void main() {
   /// The clipboard lane. Its whole job is to be honest about three different
   /// "nothing came back" states: an empty clipboard, an image too big to
   /// carry, and an image that predates the endpoint entirely.
+  group('GuestAgentClient reply size', () {
+    // Everything a guest sends is untrusted, including how much of it there
+    // is: an endless reply must stop at a cap, not grow the server's heap
+    // until the request deadline.
+    late HttpServer server;
+    late GuestAgentClient client;
+    var serving = true;
+
+    setUp(() async {
+      serving = true;
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        request.response.headers.contentType = ContentType.json;
+        final chunk = Uint8List(64 * 1024)..fillRange(0, 64 * 1024, 0x20);
+        try {
+          while (serving) {
+            request.response.add(chunk);
+            await request.response.flush();
+          }
+        } on Object {
+          // The client hung up, which is the point.
+        }
+      });
+      client = GuestAgentClient(port: server.port, token: 'tok-1');
+    });
+
+    tearDown(() async {
+      serving = false;
+      client.close();
+      await server.close(force: true);
+    });
+
+    test('an endless /version reply is refused', () async {
+      await expectLater(
+        client.version().timeout(const Duration(seconds: 10)),
+        throwsA(isA<GuestAgentException>()),
+      );
+    });
+
+    test('an endless JSON reply is refused', () async {
+      await expectLater(
+        client.health().timeout(const Duration(seconds: 10)),
+        throwsA(isA<GuestAgentException>()),
+      );
+    });
+  });
+
   group('GuestAgentClient clipboard', () {
     late HttpServer server;
     late GuestAgentClient client;

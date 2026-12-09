@@ -352,6 +352,9 @@ class _WebRootState extends State<_WebRoot> {
 
   /// Resumes a stored entry (descriptor + pin) with its keychain PSK.
   Future<void> _resume(ServerEntry entry, String psk) async {
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _phase = _Phase.connecting;
       _error = null;
@@ -637,8 +640,7 @@ class _ConnectedApp extends StatelessWidget {
   }
 }
 
-/// A connection record (server URL + device id + PSK) plus whether to remember
-/// it across reloads.
+/// A connection record (server URL + device id + PSK).
 class _Creds {
   const _Creds({
     required this.server,
@@ -646,7 +648,6 @@ class _Creds {
     this.psk,
     this.invite,
     this.trustedHandoff = false,
-    this.remember = true,
   });
 
   final String server;
@@ -656,36 +657,21 @@ class _Creds {
   /// One-time high-entropy invite code redeemed over authenticated Noise.
   /// The public demo's short admission code uses a client-held sealed result.
   final String? invite;
-  final bool remember;
 
   /// True only after client-held decryption of an expected SSO completion.
   final bool trustedHandoff;
 
-  bool get isComplete => server.isNotEmpty && (psk != null && psk!.isNotEmpty);
-
   /// Whether this is an invite deep link (a server plus a code, no PSK yet).
   bool get isInvite =>
       server.isNotEmpty && (invite != null && invite!.isNotEmpty);
-
-  /// Overlays [other]'s non-null fields onto this record (used to let a fresh
-  /// URL pairing hint win over saved values).
-  _Creds merge(_Creds other) => _Creds(
-    server: other.server.isNotEmpty ? other.server : server,
-    device: other.device ?? device,
-    psk: other.psk ?? psk,
-    invite: other.invite ?? invite,
-    trustedHandoff: other.trustedHandoff,
-    remember: other.remember && remember,
-  );
 }
 
 // --- Web connection persistence -------------------------------------------
 //
 // The connection (server URL + device id + pairing key) is persisted through
-// the shared [ServerConnectionStore] (see `_WebRootState._store` /
-// `_loadSavedCreds` / `_saveCreds`), the SAME store the Settings → server
-// connection section writes — so a change in Settings is what the next reload
-// resumes.
+// the shared [ServerConnectionStore] (see `_WebRootState._store`), the SAME
+// store the Settings → server connection section writes — so a change in
+// Settings is what the next reload resumes.
 
 /// Reads connection hints from the current URL — a base64url-JSON URL
 /// FRAGMENT only. Query parameters deliberately carry
@@ -778,11 +764,9 @@ class _ConnectGate extends StatefulWidget {
 }
 
 class _ConnectGateState extends State<_ConnectGate> {
-  /// Defaults to remembering for a fresh device (reload-resume is the point),
-  /// but honours a returning user's explicit opt-out.
-  late final ValueNotifier<bool> _remember = ValueNotifier(
-    widget.initial.remember || !widget.initial.isComplete,
-  );
+  /// Defaults to remembering (reload-resume is the point); the user can opt
+  /// out in the dialog.
+  late final ValueNotifier<bool> _remember = ValueNotifier(true);
   bool _dialogOpen = false;
 
   @override

@@ -60,7 +60,6 @@ lib/features/orchestration/providers/orchestration_providers.dart
 lib/features/pipelines/providers/pipeline_providers.dart
 lib/features/plan_studio/providers/plan_studio_providers.dart
 lib/features/pr_review/presentation/widgets/open_in_ide_button_web.dart
-lib/features/pr_review/presentation/widgets/review_dispatch_bindings.dart
 lib/features/pr_review/providers/commit_reference_preview_provider.dart
 lib/features/pr_review/providers/compose_pr_providers.dart
 lib/features/pr_review/providers/ide_providers.dart

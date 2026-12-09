@@ -16,6 +16,18 @@ void main() {
         'real',
       );
     });
+
+    test('decodes an escaped entity once, not twice', () {
+      // Page text that reads `&lt;b&gt;` is served as `&amp;lt;b&amp;gt;`.
+      expect(stripTags('&amp;lt;b&amp;gt;'), '&lt;b&gt;');
+      expect(stripTags('&amp;#65;'), '&#65;');
+    });
+
+    test('keeps a numeric entity it cannot decode instead of throwing', () {
+      expect(stripTags('&#1114112;'), '&#1114112;');
+      expect(stripTags('&#99999999999999999999;'), '&#99999999999999999999;');
+      expect(stripTags('&#65;'), 'A');
+    });
   });
 
   group('preserveCodeBlocks', () {

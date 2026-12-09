@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:cc_domain/core/domain/repositories/workspace_repository.dart'
     show DeletedWorkspaceException;
+import 'package:cc_persistence/database/cache/cache_database.dart';
 import 'package:cc_persistence/database/code_index/code_index_database.dart';
 import 'package:cc_persistence/database/global/global_database.dart';
 import 'package:cc_persistence/database/schema/converged_database.dart';
@@ -59,6 +60,7 @@ class WorkspaceDatabaseManager {
     required this._global,
     QueryExecutor Function(String workspaceId)? executorFactory,
     QueryExecutor Function(String workspaceId)? codeIndexExecutorFactory,
+    QueryExecutor Function(String workspaceId)? cacheExecutorFactory,
     this.onWarn,
     this.onError,
     this.onIntegrityFailure,
@@ -69,6 +71,8 @@ class WorkspaceDatabaseManager {
        _fileBacked = executorFactory == null,
        _codeIndexFileBacked =
            executorFactory == null && codeIndexExecutorFactory == null,
+       _cacheFileBacked =
+           executorFactory == null && cacheExecutorFactory == null,
        executorFactory =
            executorFactory ??
            ((workspaceId) => openWorkspaceDatabase(
@@ -80,6 +84,14 @@ class WorkspaceDatabaseManager {
            (executorFactory != null
                ? ((_) => NativeDatabase.memory())
                : ((workspaceId) => openCodeIndexDatabase(
+                   dataDir: dataDir,
+                   workspaceId: workspaceId,
+                 ))),
+       cacheExecutorFactory =
+           cacheExecutorFactory ??
+           (executorFactory != null
+               ? ((_) => NativeDatabase.memory())
+               : ((workspaceId) => openCacheDatabase(
                    dataDir: dataDir,
                    workspaceId: workspaceId,
                  ))) {
@@ -105,8 +117,13 @@ class WorkspaceDatabaseManager {
   /// Whether code indexes open real files (the default executor), so a
   /// damaged one is replaced by deleting it.
   final bool _codeIndexFileBacked;
+
+  /// Whether caches open real files (the default executor), so a damaged one is
+  /// replaced by deleting it.
+  final bool _cacheFileBacked;
   final Map<String, WorkspaceDatabase> _open = {};
   final Map<String, CodeIndexDatabase> _openCodeIndexes = {};
+  final Map<String, CacheDatabase> _openCaches = {};
 
   /// One per workspace with either file open, shared by both.
   final Map<String, _WorkspaceLease> _leases = {};
@@ -139,10 +156,14 @@ class WorkspaceDatabaseManager {
   /// arriving mid-fan-out: the workspace has been claimed, so it is no longer
   /// this call's to close.
   final Set<String> _transientOnly = {};
+  final Set<String> _transientCodeIndexOnly = {};
+  final Set<String> _transientCacheOnly = {};
 
   /// In-flight [useTransiently] calls per workspace, so nested or concurrent
   /// fan-outs close the file once, after the last one finishes.
   final Map<String, int> _transientDepth = {};
+  final Map<String, int> _transientCodeIndexDepth = {};
+  final Map<String, int> _transientCacheDepth = {};
 
   /// Files whose `PRAGMA quick_check` has already passed in this process.
   ///
@@ -162,6 +183,10 @@ class WorkspaceDatabaseManager {
   /// [_integrityChecked], cleared only by [dropAndClose].
   final Set<String> _codeIndexChecked = {};
 
+  /// Caches whose `quick_check` passed in this process. Like
+  /// [_integrityChecked], cleared only by [dropAndClose].
+  final Set<String> _cacheChecked = {};
+
   /// Ids the registry marks deleted. [of] refuses them.
   final Set<String> _deletedIds = {};
 
@@ -171,6 +196,9 @@ class WorkspaceDatabaseManager {
   /// Builds the [QueryExecutor] for one workspace's code index. Injectable
   /// for tests.
   final QueryExecutor Function(String workspaceId) codeIndexExecutorFactory;
+
+  /// Builds the [QueryExecutor] for one workspace's cache. Injectable for tests.
+  final QueryExecutor Function(String workspaceId) cacheExecutorFactory;
 
   /// Warning sink, forwarded to each [WorkspaceDatabase].
   final void Function(String tag, String message)? onWarn;
@@ -375,10 +403,19 @@ class WorkspaceDatabaseManager {
   /// by a newer build, it is deleted and created again empty, with a warning,
   /// and the statement that opened it runs against the new file. The indexer
   /// then fills every partition again, since none has a checkpoint.
-  CodeIndexDatabase codeIndexOf(String workspaceId) {
+  CodeIndexDatabase codeIndexOf(String workspaceId) =>
+      _resolveCodeIndex(workspaceId, transient: false);
+
+  CodeIndexDatabase _resolveCodeIndex(
+    String workspaceId, {
+    required bool transient,
+  }) {
     _reclaimParked(workspaceId);
     final cached = _openCodeIndexes[workspaceId];
     if (cached != null) {
+      if (!transient) {
+        _transientCodeIndexOnly.remove(workspaceId);
+      }
       _leases[workspaceId]?.touch();
       return cached;
     }
@@ -412,17 +449,154 @@ class WorkspaceDatabaseManager {
       onIntegrityChecked: () => _codeIndexChecked.add(workspaceId),
     );
     _openCodeIndexes[workspaceId] = db;
+    if (transient) {
+      _transientCodeIndexOnly.add(workspaceId);
+    }
     return db;
   }
+
+  /// Runs [body] against [workspaceId]'s `code_index.db`, closing it afterwards
+  /// if this call opened it and nothing claimed it via [codeIndexOf].
+  Future<T> useCodeIndexTransiently<T>(
+    String workspaceId,
+    Future<T> Function(CodeIndexDatabase db) body,
+  ) async {
+    final db = _resolveCodeIndex(workspaceId, transient: true);
+    _transientCodeIndexDepth[workspaceId] =
+        (_transientCodeIndexDepth[workspaceId] ?? 0) + 1;
+    try {
+      return await body(db);
+    } finally {
+      final remaining = (_transientCodeIndexDepth[workspaceId] ?? 1) - 1;
+      if (remaining > 0) {
+        _transientCodeIndexDepth[workspaceId] = remaining;
+      } else {
+        _transientCodeIndexDepth.remove(workspaceId);
+        if (_transientCodeIndexOnly.remove(workspaceId)) {
+          final closed = _openCodeIndexes.remove(workspaceId);
+          if (_open.containsKey(workspaceId) ||
+              _openCaches.containsKey(workspaceId)) {
+            _leases[workspaceId]?.codeIndexWatches = null;
+          } else {
+            _leases.remove(workspaceId);
+          }
+          await closed?.close();
+        }
+      }
+    }
+  }
+
+  /// The disposable cache of [workspaceId] (`cache.db` beside its database),
+  /// opening (lazily) or reusing as needed.
+  ///
+  /// Synchronous and validated like [of], and refuses a deleted workspace the
+  /// same way. A cache that is damaged, foreign, or newer than this build is
+  /// deleted and recreated empty rather than refused or put in read-only mode.
+  CacheDatabase cacheOf(String workspaceId) =>
+      _resolveCache(workspaceId, transient: false);
+
+  CacheDatabase _resolveCache(String workspaceId, {required bool transient}) {
+    _reclaimParked(workspaceId);
+    final cached = _openCaches[workspaceId];
+    if (cached != null) {
+      if (!transient) {
+        _transientCacheOnly.remove(workspaceId);
+      }
+      _leases[workspaceId]?.touch();
+      return cached;
+    }
+    _requireOpenable(workspaceId);
+    final lease = _leases.putIfAbsent(
+      workspaceId,
+      () => _WorkspaceLease(_clock),
+    )..touch();
+    final watches = _LeaseStreamQueryStore();
+    lease.cacheWatches = watches;
+    final db = CacheDatabase(
+      DatabaseConnection(
+        _ActivityExecutor(
+          _ReplaceableExecutor(
+            open: () => cacheExecutorFactory(workspaceId),
+            discard: () => _deleteCacheFiles(workspaceId),
+            onReplaced: (reason) => onWarn?.call(
+              'WorkspaceDatabaseManager',
+              'cache of workspace $workspaceId could not be used '
+                  '(${describeStorageError(reason) ?? reason}); replaced it '
+                  'with an empty one',
+            ),
+          ),
+          lease,
+        ),
+        streamQueries: watches,
+      ),
+      workspaceId: workspaceId,
+      onWarn: onWarn,
+      skipIntegrityCheck: _cacheChecked.contains(workspaceId),
+      onIntegrityChecked: () => _cacheChecked.add(workspaceId),
+    );
+    _openCaches[workspaceId] = db;
+    if (transient) {
+      _transientCacheOnly.add(workspaceId);
+    }
+    return db;
+  }
+
+  /// Runs [body] against [workspaceId]'s `cache.db`, closing it afterwards if
+  /// this call opened it and nothing claimed it via [cacheOf].
+  Future<T> useCacheTransiently<T>(
+    String workspaceId,
+    Future<T> Function(CacheDatabase db) body,
+  ) async {
+    final db = _resolveCache(workspaceId, transient: true);
+    _transientCacheDepth[workspaceId] =
+        (_transientCacheDepth[workspaceId] ?? 0) + 1;
+    try {
+      return await body(db);
+    } finally {
+      final remaining = (_transientCacheDepth[workspaceId] ?? 1) - 1;
+      if (remaining > 0) {
+        _transientCacheDepth[workspaceId] = remaining;
+      } else {
+        _transientCacheDepth.remove(workspaceId);
+        if (_transientCacheOnly.remove(workspaceId)) {
+          final closed = _openCaches.remove(workspaceId);
+          if (_open.containsKey(workspaceId) ||
+              _openCodeIndexes.containsKey(workspaceId)) {
+            _leases[workspaceId]?.cacheWatches = null;
+          } else {
+            _leases.remove(workspaceId);
+          }
+          await closed?.close();
+        }
+      }
+    }
+  }
+
+  /// Whether [workspaceId] already has a `code_index.db` on disk (or open in
+  /// memory for tests) so maintenance skips workspaces that never indexed code.
+  bool codeIndexExistsOnDisk(String workspaceId) => _codeIndexFileBacked
+      ? File(codeIndexPathFor(workspaceId)).existsSync()
+      : _openCodeIndexes.containsKey(workspaceId);
+
+  /// Whether [workspaceId] already has a `cache.db` on disk (or open in memory
+  /// for tests) so maintenance skips workspaces that never cached anything.
+  bool cacheExistsOnDisk(String workspaceId) => _cacheFileBacked
+      ? File(cachePathFor(workspaceId)).existsSync()
+      : _openCaches.containsKey(workspaceId);
 
   /// Deletes [workspaceId]'s code index file and its sidecars, for a file
   /// that cannot be used. Nothing to delete for in-memory code indexes: the
   /// next executor is a fresh database already.
-  Future<void> _deleteCodeIndexFiles(String workspaceId) async {
-    if (!_codeIndexFileBacked) {
+  Future<void> _deleteCodeIndexFiles(String workspaceId) =>
+      _deleteSidecarGroup(codeIndexPathFor(workspaceId), _codeIndexFileBacked);
+
+  Future<void> _deleteCacheFiles(String workspaceId) =>
+      _deleteSidecarGroup(cachePathFor(workspaceId), _cacheFileBacked);
+
+  Future<void> _deleteSidecarGroup(String path, bool fileBacked) async {
+    if (!fileBacked) {
       return;
     }
-    final path = codeIndexPathFor(workspaceId);
     for (final suffix in const ['', '-wal', '-shm', '-journal']) {
       final file = File('$path$suffix');
       // The connection's isolate releases its handle a moment after the
@@ -579,10 +753,12 @@ class WorkspaceDatabaseManager {
   }
 
   /// Closes the workspace database a fan-out opened, leaving the code index
-  /// alone: the fan-out did not open it, and somebody else may be using it.
+  /// and cache alone: the fan-out did not open them, and somebody else may be
+  /// using them.
   Future<void> _closeWorkspaceDatabase(String workspaceId) async {
     final db = _open.remove(workspaceId);
-    if (_openCodeIndexes.containsKey(workspaceId)) {
+    if (_openCodeIndexes.containsKey(workspaceId) ||
+        _openCaches.containsKey(workspaceId)) {
       _leases[workspaceId]?.workspaceWatches = null;
     } else {
       _leases.remove(workspaceId);
@@ -624,12 +800,21 @@ class WorkspaceDatabaseManager {
         }
         final db = _open.remove(id);
         final codeIndex = _openCodeIndexes.remove(id);
+        final cache = _openCaches.remove(id);
         final lease = _leases.remove(id);
         _transientOnly.remove(id);
-        if (lease == null || (db == null && codeIndex == null)) {
+        _transientCodeIndexOnly.remove(id);
+        _transientCacheOnly.remove(id);
+        if (lease == null ||
+            (db == null && codeIndex == null && cache == null)) {
           continue;
         }
-        _closing[id] = (db: db, codeIndex: codeIndex, lease: lease);
+        _closing[id] = (
+          db: db,
+          codeIndex: codeIndex,
+          cache: cache,
+          lease: lease,
+        );
         parked.add(id);
       }
       // Lets an of() or a statement already queued on this event loop take
@@ -647,6 +832,7 @@ class WorkspaceDatabaseManager {
         }
         await closing.db?.close();
         await closing.codeIndex?.close();
+        await closing.cache?.close();
       }
     } finally {
       _evicting = false;
@@ -673,19 +859,30 @@ class WorkspaceDatabaseManager {
     if (codeIndex != null) {
       _openCodeIndexes[id] = codeIndex;
     }
+    final cache = parked.cache;
+    if (cache != null) {
+      _openCaches[id] = cache;
+    }
     _leases[id] = parked.lease;
     parked.lease.touch();
   }
 
   bool _stillInUse(String workspaceId, _WorkspaceLease lease, Duration idle) {
-    if (_transientDepth.containsKey(workspaceId) || lease.isHeld) {
+    if (_inTransientUse(workspaceId) || lease.isHeld) {
       return true;
     }
     return _clock().difference(lease.lastTouch) < idle;
   }
 
+  /// Whether a transient use of any of [workspaceId]'s three files is under
+  /// way: the files close together, so one in use keeps all of them open.
+  bool _inTransientUse(String workspaceId) =>
+      _transientDepth.containsKey(workspaceId) ||
+      _transientCodeIndexDepth.containsKey(workspaceId) ||
+      _transientCacheDepth.containsKey(workspaceId);
+
   bool _isIdle(String workspaceId, DateTime now, Duration idle) {
-    if (_transientDepth.containsKey(workspaceId)) {
+    if (_inTransientUse(workspaceId)) {
       return false;
     }
     final lease = _leases[workspaceId];
@@ -729,7 +926,11 @@ class WorkspaceDatabaseManager {
     final out = <String, String>{};
     for (final MapEntry(key: id, value: lease) in _leases.entries) {
       final watched = <String, int>{};
-      for (final store in [lease.workspaceWatches, lease.codeIndexWatches]) {
+      for (final store in [
+        lease.workspaceWatches,
+        lease.codeIndexWatches,
+        lease.cacheWatches,
+      ]) {
         store?.watchedTables.forEach((table, count) {
           watched[table] = (watched[table] ?? 0) + count;
         });
@@ -793,16 +994,20 @@ class WorkspaceDatabaseManager {
     await of(workspaceId).backupTo(destination);
   }
 
-  /// Closes [workspaceId]'s database and code index if open, releasing their
-  /// isolates.
+  /// Closes [workspaceId]'s database, code index, and cache if open,
+  /// releasing their isolates.
   Future<void> close(String workspaceId) async {
     final open = _open.remove(workspaceId);
     final codeIndex = _openCodeIndexes.remove(workspaceId);
+    final cache = _openCaches.remove(workspaceId);
     final closing = _closing.remove(workspaceId);
     _leases.remove(workspaceId);
     _transientOnly.remove(workspaceId);
+    _transientCodeIndexOnly.remove(workspaceId);
+    _transientCacheOnly.remove(workspaceId);
     await open?.close();
     await codeIndex?.close();
+    await cache?.close();
     if (closing != null) {
       if (!identical(closing.db, open)) {
         await closing.db?.close();
@@ -810,27 +1015,35 @@ class WorkspaceDatabaseManager {
       if (!identical(closing.codeIndex, codeIndex)) {
         await closing.codeIndex?.close();
       }
+      if (!identical(closing.cache, cache)) {
+        await closing.cache?.close();
+      }
     }
   }
 
-  /// Closes every open workspace database and code index. Called on server
-  /// shutdown.
+  /// Closes every open workspace database, code index, and cache. Called on
+  /// server shutdown.
   Future<void> closeAll() async {
     _idleTimer?.cancel();
     _idleTimer = null;
     final dbs = <GeneratedDatabase>{
       ..._open.values,
       ..._openCodeIndexes.values,
+      ..._openCaches.values,
       for (final closing in _closing.values) ...[
         ?closing.db,
         ?closing.codeIndex,
+        ?closing.cache,
       ],
     };
     _open.clear();
     _openCodeIndexes.clear();
+    _openCaches.clear();
     _leases.clear();
     _closing.clear();
     _transientOnly.clear();
+    _transientCodeIndexOnly.clear();
+    _transientCacheOnly.clear();
     for (final db in dbs) {
       await db.close();
     }
@@ -855,6 +1068,7 @@ class WorkspaceDatabaseManager {
     _integrityChecked.remove(workspaceId);
     _integrityFailures.remove(workspaceId);
     _codeIndexChecked.remove(workspaceId);
+    _cacheChecked.remove(workspaceId);
     final dir = Directory(workspaceDirPath(_dataDir, workspaceId));
     // Retry before giving up. [close] above returns once drift has been asked
     // to close, but the underlying file handle is released by the background
@@ -900,6 +1114,10 @@ class WorkspaceDatabaseManager {
   String codeIndexPathFor(String workspaceId) =>
       codeIndexDatabasePath(_dataDir, workspaceId);
 
+  /// Absolute path of [workspaceId]'s cache file (it may not exist yet).
+  String cachePathFor(String workspaceId) =>
+      cacheDatabasePath(_dataDir, workspaceId);
+
   /// Whether [workspaceId] has a database on disk.
   bool existsOnDisk(String workspaceId) =>
       File(workspaceDatabasePath(_dataDir, workspaceId)).existsSync();
@@ -943,11 +1161,12 @@ class WorkspaceDatabaseManager {
 typedef _ParkedFiles = ({
   WorkspaceDatabase? db,
   CodeIndexDatabase? codeIndex,
+  CacheDatabase? cache,
   _WorkspaceLease lease,
 });
 
-/// Recency and in-flight state for one workspace's open files: its database
-/// and its code index share one, so activity on either holds both.
+/// Recency and in-flight state for one workspace's open files: its database,
+/// its code index, and its cache share one, so activity on any holds all.
 final class _WorkspaceLease {
   _WorkspaceLease(this._clock) : lastTouch = _clock();
 
@@ -956,13 +1175,15 @@ final class _WorkspaceLease {
   int _depth = 0;
   _LeaseStreamQueryStore? workspaceWatches;
   _LeaseStreamQueryStore? codeIndexWatches;
+  _LeaseStreamQueryStore? cacheWatches;
 
   /// True while a statement, transaction, or table watch is outstanding on
-  /// either file.
+  /// any of the workspace's files.
   bool get isHeld =>
       _depth > 0 ||
       (workspaceWatches?.hasListeners ?? false) ||
-      (codeIndexWatches?.hasListeners ?? false);
+      (codeIndexWatches?.hasListeners ?? false) ||
+      (cacheWatches?.hasListeners ?? false);
 
   /// Statements and transactions in flight on either file.
   int get statements => _depth;

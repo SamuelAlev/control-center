@@ -64,7 +64,10 @@ Future<void> saveWorkspaceGitHubApp(
     ...fields,
     ...overlayWorkspaceArgs(workspaceId),
   });
-  ref.invalidate(workspaceGitHubStatusProvider);
+  // The field that asked may be gone by now; using its ref then throws.
+  if (ref.context.mounted) {
+    ref.invalidate(workspaceGitHubStatusProvider);
+  }
 }
 
 /// Asks GitHub whether this workspace's App credentials actually work.
@@ -73,7 +76,9 @@ Future<WorkspaceGitHubStatusView> testWorkspaceGitHubApp(WidgetRef ref) async {
   final data = await ref
       .read(rpcClientProvider)
       .call('workspaceGitHub.test', overlayWorkspaceArgs(workspaceId));
-  ref.invalidate(workspaceGitHubStatusProvider);
+  if (ref.context.mounted) {
+    ref.invalidate(workspaceGitHubStatusProvider);
+  }
   return WorkspaceGitHubStatusView.fromJson(data);
 }
 

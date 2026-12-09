@@ -3,16 +3,19 @@ import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/features/settings/presentation/widgets/font_preview_card.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _wrap(Widget child) {
-  return CcTheme(
-    data: CcThemeData.light(),
-    child: MaterialApp(
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: child),
+  return ProviderScope(
+    child: CcTheme(
+      data: CcThemeData.light(),
+      child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: child),
+      ),
     ),
   );
 }
@@ -36,7 +39,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.textContaining('The quick brown fox'), findsOneWidget);
+      expect(find.text('Pull request ready for review'), findsOneWidget);
     });
 
     testWidgets('renders code font preview', (tester) async {
@@ -54,11 +57,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.textContaining('computeLegacy'), findsOneWidget);
-      expect(find.textContaining('computeModern'), findsOneWidget);
+      expect(
+        find.textContaining('pr.checks', findRichText: true),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('renders uppercase and lowercase samples in app preview', (
+    testWidgets('renders the body, caption and digits in app preview', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(400, 250);
@@ -75,12 +80,15 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), findsOneWidget);
-      expect(find.text('abcdefghijklmnopqrstuvwxyz'), findsOneWidget);
+      expect(
+        find.text('Two agents finished their changes and every check passed.'),
+        findsOneWidget,
+      );
+      expect(find.text('Waiting on one reviewer'), findsOneWidget);
       expect(find.text('0123456789'), findsOneWidget);
     });
 
-    testWidgets('renders diff lines in code preview', (tester) async {
+    testWidgets('renders the ligature pairs in code preview', (tester) async {
       tester.view.physicalSize = const Size(400, 250);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() {
@@ -95,34 +103,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('-'), findsOneWidget);
-      expect(find.text('+'), findsOneWidget);
-      expect(find.textContaining('unchanged'), findsWidgets);
-    });
-
-    testWidgets('applies custom background and border colors', (tester) async {
-      tester.view.physicalSize = const Size(400, 200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      const font = FontSelection(family: 'Inter');
-      await tester.pumpWidget(
-        _wrap(
-          const FontPreviewCard(
-            font: font,
-            context: FontContext.app,
-            backgroundColor: Colors.blue,
-            borderColor: Colors.red,
-          ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.textContaining('The quick brown fox'), findsOneWidget);
+      for (final pair in ['=>', '>=', '!=', '->']) {
+        expect(find.textContaining(pair, findRichText: true), findsWidgets);
+      }
     });
 
     testWidgets('renders with system font source', (tester) async {
@@ -144,25 +127,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.textContaining('The quick brown fox'), findsOneWidget);
-    });
-
-    testWidgets('handles null background and border colors', (tester) async {
-      tester.view.physicalSize = const Size(400, 200);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      const font = FontSelection(family: 'Inter');
-      await tester.pumpWidget(
-        _wrap(const FontPreviewCard(font: font, context: FontContext.app)),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.textContaining('The quick brown fox'), findsOneWidget);
+      expect(find.text('Pull request ready for review'), findsOneWidget);
     });
 
     testWidgets('renders with Google Font source', (tester) async {
@@ -180,7 +145,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.textContaining('The quick brown fox'), findsOneWidget);
+      expect(find.text('Pull request ready for review'), findsOneWidget);
     });
   });
 

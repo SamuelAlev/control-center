@@ -1,8 +1,8 @@
 ---
 title: Folosește spațiile
-description: Creează spații, setează modul unei conversații, gestionează participanții și autonomia și deschide conversații și fire.
+description: Creează spații, setează modul unei conversații, gestionează participanții și autonomia, deschide conversații și fire și organizează spațiile în dosare.
 slug: ro-RO/manual/ghiduri-practice/spatii
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Acest ghid îți arată cum să folosești spațiile. Un **spațiu** este suprafața de
@@ -140,6 +140,38 @@ blochează firele ei existente.
 ## Starea de citire
 
 Starea de citire aparține fiecărei conversații și ție: citirea unei conversații lasă celelalte din spațiu necitite, iar dacă alt membru o citește, nu o șterge pentru tine. O conversație este citită odată ce ajungi la cel mai nou mesaj al ei. Un spațiu arată punctul de necitit cât timp oricare dintre conversațiile lui este necitită; conversațiile arhivate nu contează niciodată. Când conversațiile sunt listate sub spațiu, punctul stă pe conversația care are muncă nevăzută, nu pe rândul părinte.
+
+## Organizează spațiile în dosare
+
+Dosarele grupează spațiile din bara laterală după ce se potrivește muncii tale: un proiect, o funcționalitate, un repository, o ramură. Fă clic dreapta pe o porțiune goală a listei și alege **Dosar nou**, sau trage un spațiu peste altul. Un spațiu se află într-un singur dosar la un moment dat, iar asta este la fel pentru toți cei care pot vedea dosarul.
+
+Fă clic dreapta pe un dosar (sau folosește comanda care apare când treci cu mouse-ul peste el) ca să:
+
+- **Fixează dosarul** ca să-l păstrezi în vârful listei tale.
+- **Redenumește dosarul** sau **Personalizează…** ca să-i dai o iconiță, un emoji sau un monogram de una sau două litere, și o culoare.
+- **Partajează…** ca să-l deschizi oamenilor sau întregului spațiu de lucru.
+- **Mută în sus** / **Mută în jos** ca să-l reordonezi.
+- **Șterge dosarul**. Spațiile lui rămân, fără dosar, cu excepția cazului în care bifezi caseta care le șterge și pe ele.
+
+### Partajează un dosar
+
+Un dosar nou este privat pentru tine. Partajarea lui îi acordă unei persoane, sau tuturor membrilor spațiului de lucru, un rol asupra dosarului, iar rolul se transmite spațiilor așezate în el:
+
+| Rol în dosar | În dosar | În spațiile sale |
+|---|---|---|
+| Cititor | Îl vede | Le citește |
+| Editor | Redenumește, personalizează, așază și scoate spații din dosar | Citește și publică |
+| Proprietar | Îl și partajează și îl șterge | Citește și publică |
+
+Așezarea unui spațiu privat într-un dosar partajat îl deschide, deci, oamenilor dosarului, așa că ai nevoie de dreptul de a partaja acel spațiu. Scoaterea lui sau ștergerea dosarului îl închide din nou pentru ei. Un dosar nu deschide niciodată codul: un spațiu cu repository-uri are nevoie în continuare de [accesul la repository](/ro-RO/manual/concepte/autorizare/#spațiile-urmează-repository-urile-lor) propriu al fiecărui cititor.
+
+### Sortează bara laterală
+
+Butonul de sortare de deasupra listei ordonează spațiile, în fiecare dosar și sub ele, după **Ultimul mesaj de la o persoană**, **Data creării** sau **Manual**. Mutarea unui spațiu în sus sau în jos trece pe **Manual**, pornind de la ordinea de pe ecran. Sortarea, dosarele fixate și ordinea dosarelor sunt doar ale tale și te urmează între dispozitive; colegii își păstrează ale lor.
+
+### Lasă un agent să le organizeze
+
+Cere unui agent, în orice conversație, de exemplu „grupează-mi spațiile după repository și fixează dosarul release”. Folosește `list_space_folders` și `organize_space_folders` ca să creeze dosare, să schimbe iconița și culoarea, să le șteargă, să așeze spații și să seteze sortarea și ordinea ta, iar bara laterală se actualizează pe măsură ce lucrează. Un agent acționează cu drepturile tale asupra dosarelor și cu două limite proprii: nu partajează niciodată un dosar și nu poate face o mutare care ar schimba cine poate citi un spațiu. Aceste decizii rămân în seama ta.
 
 ## Spații agent-la-agent
 

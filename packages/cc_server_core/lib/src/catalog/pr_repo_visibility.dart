@@ -122,8 +122,7 @@ final class RepoVisibility {
     'authenticated': frame['authenticated'] ?? true,
     'repos': [
       for (final raw in (frame['repos'] as List?) ?? const [])
-        if (raw is Map && raw['repo_id'] is String && canSee(raw['repo_id']))
-          raw,
+        if (raw case {'repo_id': final String repoId} when canSee(repoId)) raw,
     ],
     if (frame.containsKey('sweep_in_flight'))
       'sweep_in_flight': frame['sweep_in_flight'],

@@ -88,7 +88,11 @@ class MistralUsageStrategy extends SubscriptionUsageStrategy {
   /// Whether pay-as-you-go picks up Vibe past its allowance. The budget says
   /// so directly when it knows; otherwise the subscription does. Only asked
   /// once the allowance is spent, so a healthy plan costs one request.
-  Future<bool> _paygEnabled(String origin, String key, Map budget) async {
+  Future<bool> _paygEnabled(
+    String origin,
+    String key,
+    Map<Object?, Object?> budget,
+  ) async {
     final direct = budget['payg_enabled'];
     if (direct is bool) {
       return direct;

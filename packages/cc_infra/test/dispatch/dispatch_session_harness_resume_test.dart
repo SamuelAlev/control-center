@@ -133,7 +133,7 @@ void main() {
       request.response.write(
         'data: ${jsonEncode({
           'choices': [
-            {'delta': {}, 'finish_reason': 'stop'},
+            {'delta': <String, Object?>{}, 'finish_reason': 'stop'},
           ],
           'usage': {'prompt_tokens': 20, 'completion_tokens': 5},
         })}\n\ndata: [DONE]\n\n',
@@ -204,7 +204,7 @@ void main() {
     await subscription.cancel();
     expect(events.whereType<ErrorEvent>(), isEmpty);
     final messages = requests.last['messages'] as List;
-    final user = messages.cast<Map>().lastWhere(
+    final user = messages.cast<Map<Object?, Object?>>().lastWhere(
       (message) => message['role'] == 'user',
     );
     return jsonEncode(user['content']);

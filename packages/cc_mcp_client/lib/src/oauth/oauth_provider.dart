@@ -18,24 +18,24 @@ class OAuthServerMetadata {
     this.tokenAuthMethods = const [],
   });
 
-  /// Parses an RFC 8414 / OpenID metadata document.
+  /// Parses an RFC 8414 / OpenID metadata document. The server is
+  /// untrusted: a field of the wrong type reads as absent.
   factory OAuthServerMetadata.fromJson(Map<String, dynamic> json) =>
       OAuthServerMetadata(
-        issuer: json['issuer'] as String? ?? '',
-        authorizationEndpoint: json['authorization_endpoint'] as String? ?? '',
-        tokenEndpoint: json['token_endpoint'] as String? ?? '',
-        registrationEndpoint: json['registration_endpoint'] as String?,
-        scopesSupported:
-            (json['scopes_supported'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
-        tokenAuthMethods:
-            (json['token_endpoint_auth_methods_supported'] as List?)
-                ?.map((e) => e.toString())
-                .toList() ??
-            const [],
+        issuer: _string(json['issuer']) ?? '',
+        authorizationEndpoint: _string(json['authorization_endpoint']) ?? '',
+        tokenEndpoint: _string(json['token_endpoint']) ?? '',
+        registrationEndpoint: _string(json['registration_endpoint']),
+        scopesSupported: _strings(json['scopes_supported']),
+        tokenAuthMethods: _strings(
+          json['token_endpoint_auth_methods_supported'],
+        ),
       );
+
+  static String? _string(Object? value) => value is String ? value : null;
+
+  static List<String> _strings(Object? value) =>
+      value is List ? [for (final e in value) e.toString()] : const [];
 
   /// The issuer identifier.
   final String issuer;
@@ -190,7 +190,10 @@ class McpOAuthProvider {
     final effectiveScopes = scopes.isNotEmpty
         ? scopes
         : metadata.scopesSupported;
-    final endpoint = Uri.parse(metadata.authorizationEndpoint);
+    final endpoint = Uri.tryParse(metadata.authorizationEndpoint);
+    if (endpoint == null) {
+      throw const OAuthException('invalid authorization endpoint');
+    }
     return McpOAuthPending._(
       authorizationUrl: endpoint.replace(
         queryParameters: {
@@ -249,8 +252,13 @@ class McpOAuthProvider {
     ]) {
       final prm = await _getJson(url);
       final servers = prm?['authorization_servers'];
-      if (servers is List && servers.isNotEmpty) {
-        authServer = servers.first.toString();
+      // An entry that is not an absolute URL is ignored: parsing it below
+      // would throw instead of failing the sign-in as an [OAuthException].
+      final first = servers is List && servers.isNotEmpty
+          ? servers.first
+          : null;
+      if (first is String && (Uri.tryParse(first)?.hasAuthority ?? false)) {
+        authServer = first;
         break;
       }
     }
@@ -337,13 +345,16 @@ class McpOAuthProvider {
             : 'the server refused to register this client: $refusal',
       );
     }
-    final clientId = response['client_id'] as String?;
-    if (clientId == null || clientId.isEmpty) {
+    final clientId = response['client_id'];
+    final clientSecret = response['client_secret'];
+    if (clientId is! String ||
+        clientId.isEmpty ||
+        (clientSecret != null && clientSecret is! String)) {
       throw const OAuthException('registration response missing client_id');
     }
     return _ClientCredentials(
       clientId: clientId,
-      clientSecret: response['client_secret'] as String?,
+      clientSecret: clientSecret as String?,
       basicAuth:
           response['token_endpoint_auth_method'] == 'client_secret_basic',
     );
@@ -408,18 +419,20 @@ class McpOAuthProvider {
     if (response == null) {
       throw const OAuthException('token refresh failed');
     }
-    final accessToken = response['access_token'] as String?;
-    if (accessToken == null) {
+    final accessToken = response['access_token'];
+    if (accessToken is! String) {
       throw const OAuthException('refresh response missing access_token');
     }
-    final expiresIn = (response['expires_in'] as num?)?.toInt();
+    final expiresIn = _expiresIn(response['expires_in']);
     return token.copyWith(
       accessToken: accessToken,
-      refreshToken: response['refresh_token'] as String? ?? token.refreshToken,
+      refreshToken:
+          OAuthServerMetadata._string(response['refresh_token']) ??
+          token.refreshToken,
       expiresAt: expiresIn != null
           ? DateTime.now().add(Duration(seconds: expiresIn))
           : null,
-      scope: response['scope'] as String?,
+      scope: OAuthServerMetadata._string(response['scope']),
     );
   }
 
@@ -430,19 +443,20 @@ class McpOAuthProvider {
     required String authServer,
     required String redirectUri,
   }) {
-    final accessToken = response['access_token'] as String?;
-    if (accessToken == null || accessToken.isEmpty) {
+    final accessToken = response['access_token'];
+    if (accessToken is! String || accessToken.isEmpty) {
       throw const OAuthException('token response missing access_token');
     }
-    final expiresIn = (response['expires_in'] as num?)?.toInt();
+    final expiresIn = _expiresIn(response['expires_in']);
     return McpOAuthToken(
       accessToken: accessToken,
-      refreshToken: response['refresh_token'] as String?,
+      refreshToken: OAuthServerMetadata._string(response['refresh_token']),
       expiresAt: expiresIn != null
           ? DateTime.now().add(Duration(seconds: expiresIn))
           : null,
-      tokenType: response['token_type'] as String? ?? 'Bearer',
-      scope: response['scope'] as String?,
+      tokenType:
+          OAuthServerMetadata._string(response['token_type']) ?? 'Bearer',
+      scope: OAuthServerMetadata._string(response['scope']),
       tokenUrl: tokenUrl,
       clientId: clientId.clientId,
       clientSecret: clientId.clientSecret,
@@ -450,6 +464,17 @@ class McpOAuthProvider {
       authorizationServer: authServer,
       redirectUri: redirectUri,
     );
+  }
+
+  /// A token lifetime in seconds, or null when [value] is not a finite
+  /// number of seconds in a plausible range (at most ten years): a server
+  /// answering `1e400` must not crash the exchange.
+  static int? _expiresIn(Object? value) {
+    if (value is! num || !value.isFinite) {
+      return null;
+    }
+    final seconds = value.toInt();
+    return seconds < 0 || seconds > 315360000 ? null : seconds;
   }
 
   /// RFC 8707 resource indicator — the canonical server URL.

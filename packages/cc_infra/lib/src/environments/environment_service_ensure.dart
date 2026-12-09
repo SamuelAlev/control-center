@@ -307,7 +307,7 @@ mixin _EnsureOps
       final fallback = by.isAgent
           ? option.agentDefault ?? option.defaultValue
           : option.defaultValue;
-      final value = given.containsKey(option.key)
+      final Object? value = given.containsKey(option.key)
           ? given[option.key]
           : stored?[option.key] ?? fallback;
       if (value == null) {

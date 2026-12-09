@@ -22,7 +22,7 @@ class _NullRhttpClient implements RhttpClient {
 }
 
 class FakeRssFetcherService extends RssFetcherService {
-  FakeRssFetcherService() : super(_NullRhttpClient());
+  FakeRssFetcherService() : super(_NullRhttpClient(), addressPolicy: NewsfeedAddressPolicy.system());
 
   final Map<String, ParsedFeed> _feeds = {};
 
@@ -73,7 +73,7 @@ class FakeRssFetcherService extends RssFetcherService {
 
 /// Records calls and returns stubbed icons per site URL.
 class FakeSiteIconResolver extends SiteIconResolver {
-  FakeSiteIconResolver() : super(_NullRhttpClient());
+  FakeSiteIconResolver() : super(_NullRhttpClient(), addressPolicy: NewsfeedAddressPolicy.system());
 
   final Map<String, String> _icons = {};
   final List<String> calls = [];

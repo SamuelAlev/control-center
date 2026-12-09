@@ -42,7 +42,7 @@ class RpcTicketSyncConfigRepository implements TicketSyncConfigRepository {
           })
           .map(
             (data) => ((data['configs'] as List?) ?? const [])
-                .whereType<Map>()
+                .whereType<Map<Object?, Object?>>()
                 .map((m) => _fromWire(m.cast<String, dynamic>()))
                 .toList(),
           );
@@ -106,7 +106,7 @@ class RpcTicketSyncLogRepository implements TicketSyncLogRepository {
       })
       .map(
         (data) => ((data['logs'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => _fromWire(m.cast<String, dynamic>()))
             .toList(),
       );

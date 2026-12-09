@@ -147,6 +147,13 @@ class SearchTool extends HarnessTool {
       return HarnessToolResult.error('Invalid regex: ${e.message}');
     }
 
+    final wrongType = wrongArgumentType(args, const {
+      'path': ArgShape.string,
+      'glob': ArgShape.string,
+    });
+    if (wrongType != null) {
+      return HarnessToolResult.error('Missing or invalid argument: $wrongType');
+    }
     final rawPath = args['path'] as String? ?? '.';
     final base = resolveInsideWorkspace(
       context.workingDirectory,
@@ -237,6 +244,7 @@ class SearchTool extends HarnessTool {
       entities = listWorkspaceTree(
         req.base,
         workspaceRoot: req.workspaceRoot,
+        skipDirNames: ignoredWorkspaceDirNames,
         sharedRoots: req.sharedRoots,
       );
     } on FileSystemException catch (e) {
@@ -280,9 +288,8 @@ class SearchTool extends HarnessTool {
   }
 
   static bool _isIgnored(String relativePath) {
-    const ignored = {'.git', 'node_modules', '.dart_tool', 'build', '.fvm'};
     final segments = p.split(relativePath);
-    return segments.any(ignored.contains);
+    return segments.any(ignoredWorkspaceDirNames.contains);
   }
 
   static RegExp _globToRegExp(String glob) {

@@ -15,38 +15,11 @@ class ModeToolGuard {
   final ModeResolver _resolver;
   final AgentRunLogRepository? _runLogs;
 
-  /// Returns null when the call is allowed for the caller's conversation
-  /// mode, or an error message describing the refusal. Refusals are surfaced
-  /// to the calling agent so the model adapts rather than silently swallowing
-  /// the failure.
-  ///
-  /// Mode is resolved server-side: from [conversationId] when supplied,
-  /// otherwise from the calling agent's active run (via [agentId]). An agent
-  /// cannot escape its mode by omitting the conversation. [workspaceId]
-  /// scopes both lookups, so a conversation or agent id from another
-  /// workspace resolves to no mode rather than that workspace's mode.
-  Future<String?> rejectIfDisallowed(
-    String toolName, {
-    required String workspaceId,
-    String? conversationId,
-    String? agentId,
-  }) async {
-    final mode = await resolveMode(
-      workspaceId: workspaceId,
-      conversationId: conversationId,
-      agentId: agentId,
-    );
-    if (mode == null || isAllowed(toolName, mode)) {
-      return null;
-    }
-    return refusalMessage(toolName, mode);
-  }
-
   /// Resolves the caller's conversation mode server-side, or `null` when there
   /// is no conversation to scope to (an unscoped call — treated as
-  /// unrestricted, same as chat). Prefer this + [isAllowed] when checking many
-  /// tools at once (e.g. `list_my_tools`) so the mode is resolved from the DB
-  /// exactly once instead of per tool. [workspaceId] scopes every lookup.
+  /// unrestricted, same as chat). Pair it with [isAllowed]; when checking many
+  /// tools at once (e.g. `list_my_tools`) resolve the mode from the DB exactly
+  /// once instead of per tool. [workspaceId] scopes every lookup.
   Future<Mode?> resolveMode({
     required String workspaceId,
     String? conversationId,

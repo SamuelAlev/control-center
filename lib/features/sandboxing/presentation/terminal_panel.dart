@@ -15,6 +15,7 @@ import 'package:control_center/core/keybindings/text_input_surface.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/theme/app_fonts.dart';
 import 'package:control_center/core/theme/font_settings.dart';
+import 'package:control_center/core/theme/terminal_theme.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/features/forge/presentation/widgets/repo_code_failure_view.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
@@ -594,7 +595,7 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
     final isDark = context.ccTheme?.isDark ?? false;
 
     final bg = widget.backgroundColor ?? tokens?.bgPrimaryAlt ?? t.surface;
-    final termTheme = isDark ? _darkTerminalTheme : _lightTerminalTheme;
+    final termTheme = ccTerminalTheme(dark: isDark);
 
     return ListenableBuilder(
       listenable: controller,
@@ -829,62 +830,6 @@ class CcTerminalStyle extends TerminalStyle {
     );
   }
 }
-
-// ANSI terminal colors are a sanctioned domain palette (like the diff viewer):
-// blue must render blue, cyan cyan — so they use the chromatically-correct
-// indigo/sky scales, NOT the orange brand. The selection highlight carries the
-// system accent.
-const _lightTerminalTheme = TerminalTheme(
-  cursor: DesignSystemPalette.gray600,
-  selection: Color(0x33FA500F),
-  foreground: DesignSystemPalette.gray900,
-  background: DesignSystemPalette.white,
-  black: DesignSystemPalette.gray900,
-  red: DesignSystemPalette.red600,
-  green: DesignSystemPalette.green600,
-  yellow: DesignSystemPalette.yellow600,
-  blue: DesignSystemPalette.indigo600,
-  magenta: DesignSystemPalette.purple600,
-  cyan: DesignSystemPalette.sky500,
-  white: DesignSystemPalette.gray50,
-  brightBlack: DesignSystemPalette.gray500,
-  brightRed: DesignSystemPalette.red500,
-  brightGreen: DesignSystemPalette.green500,
-  brightYellow: DesignSystemPalette.yellow500,
-  brightBlue: DesignSystemPalette.indigo500,
-  brightMagenta: DesignSystemPalette.purple500,
-  brightCyan: DesignSystemPalette.sky400,
-  brightWhite: DesignSystemPalette.white,
-  searchHitBackground: Color(0xFFFFFF2B),
-  searchHitBackgroundCurrent: Color(0xFF31FF26),
-  searchHitForeground: DesignSystemPalette.gray900,
-);
-
-const _darkTerminalTheme = TerminalTheme(
-  cursor: DesignSystemPalette.gray300,
-  selection: Color(0x40FB6224),
-  foreground: DesignSystemPalette.gray50,
-  background: DesignSystemPalette.gray950,
-  black: DesignSystemPalette.gray950,
-  red: DesignSystemPalette.red400,
-  green: DesignSystemPalette.green400,
-  yellow: DesignSystemPalette.yellow400,
-  blue: DesignSystemPalette.indigo400,
-  magenta: DesignSystemPalette.purple400,
-  cyan: DesignSystemPalette.sky400,
-  white: DesignSystemPalette.gray100,
-  brightBlack: DesignSystemPalette.gray400,
-  brightRed: DesignSystemPalette.red300,
-  brightGreen: DesignSystemPalette.green300,
-  brightYellow: DesignSystemPalette.yellow300,
-  brightBlue: DesignSystemPalette.indigo300,
-  brightMagenta: DesignSystemPalette.purple300,
-  brightCyan: DesignSystemPalette.sky300,
-  brightWhite: DesignSystemPalette.gray50,
-  searchHitBackground: Color(0xFFFFFF2B),
-  searchHitBackgroundCurrent: Color(0xFF31FF26),
-  searchHitForeground: DesignSystemPalette.gray950,
-);
 
 class _BootingBody extends StatelessWidget {
   const _BootingBody({required this.error});

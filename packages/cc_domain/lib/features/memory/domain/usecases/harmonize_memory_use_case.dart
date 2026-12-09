@@ -1,6 +1,4 @@
-import 'package:cc_domain/core/domain/entities/memory_belief.dart';
 import 'package:cc_domain/core/domain/entities/memory_conflict.dart';
-import 'package:cc_domain/features/memory/domain/repositories/memory_belief_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_conflict_repository.dart';
 import 'package:cc_domain/features/memory/domain/repositories/memory_fact_repository.dart';
 import 'package:cc_domain/features/memory/domain/services/shmr_harmonizer.dart'
@@ -10,33 +8,23 @@ import 'package:uuid/uuid.dart';
 /// Summary of a harmonization pass.
 class HarmonizeSummary {
   /// Creates a [HarmonizeSummary].
-  const HarmonizeSummary({
-    required this.beliefsEmitted,
-    required this.contradictionsFlagged,
-  });
-
-  /// Number of harmonized beliefs written.
-  final int beliefsEmitted;
+  const HarmonizeSummary({required this.contradictionsFlagged});
 
   /// Number of cross-agent contradictions recorded as conflicts.
   final int contradictionsFlagged;
 }
 
-/// Cross-agent SHMR belief harmonization: clusters semantically-similar active
-/// facts across agents, emits corroborated beliefs and flags cross-agent
-/// contradictions as conflicts.
+/// Cross-agent SHMR memory harmonization: clusters semantically-similar active
+/// facts across agents and flags cross-agent contradictions as conflicts.
 class HarmonizeMemoryUseCase {
   /// Creates a [HarmonizeMemoryUseCase].
   const HarmonizeMemoryUseCase({
     required MemoryFactRepository factRepository,
-    required MemoryBeliefRepository beliefRepository,
     MemoryConflictRepository? conflictRepository,
   }) : _facts = factRepository,
-       _beliefs = beliefRepository,
        _conflicts = conflictRepository;
 
   final MemoryFactRepository _facts;
-  final MemoryBeliefRepository _beliefs;
   final MemoryConflictRepository? _conflicts;
 
   static const _uuid = Uuid();
@@ -56,25 +44,6 @@ class HarmonizeMemoryUseCase {
     ];
 
     final result = shmr.harmonize(items);
-    final now = DateTime.now();
-
-    final beliefs = [
-      for (final b in result.beliefs)
-        MemoryBelief(
-          id: _uuid.v4(),
-          workspaceId: workspaceId,
-          topic: b.topic,
-          content: b.content,
-          confidence: b.confidence,
-          harmonyScore: b.harmonyScore,
-          provenanceFactIds: b.provenanceFactIds,
-          provenanceAgentIds: b.provenanceAgentIds,
-          clusterId: b.clusterId,
-          createdAt: now,
-          updatedAt: now,
-        ),
-    ];
-    await _beliefs.replaceWorkspace(workspaceId, beliefs);
 
     for (final c in result.contradictions) {
       await _conflicts?.record(
@@ -90,7 +59,6 @@ class HarmonizeMemoryUseCase {
     }
 
     return HarmonizeSummary(
-      beliefsEmitted: beliefs.length,
       contradictionsFlagged: result.contradictions.length,
     );
   }

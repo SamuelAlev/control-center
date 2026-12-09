@@ -10,6 +10,7 @@ import 'package:control_center/features/ticketing/presentation/widgets/project_v
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_context_menu_keys.dart';
 import 'package:control_center/features/ticketing/presentation/widgets/ticket_visuals.dart';
+import 'package:control_center/features/ticketing/providers/ticket_patch_provider.dart';
 import 'package:control_center/features/ticketing/providers/ticketing_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -149,9 +150,14 @@ class _Header extends ConsumerWidget {
                     workspaceId: context.currentWorkspaceId!,
                   );
                   if (id != null) {
-                    await ref
-                        .read(ticketWorkflowServiceProvider)
-                        .setProject(id, project.id, workspaceId: workspaceId);
+                    final workflow = ref.read(ticketWorkflowServiceProvider);
+                    await runTicketWrite(
+                      () => workflow.setProject(
+                        id,
+                        project.id,
+                        workspaceId: workspaceId,
+                      ),
+                    );
                   }
                 },
                 icon: AppIcons.plus,

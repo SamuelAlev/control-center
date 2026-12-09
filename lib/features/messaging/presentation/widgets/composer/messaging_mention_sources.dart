@@ -14,6 +14,7 @@ import 'package:cc_domain/core/domain/value_objects/entity_ref.dart';
 import 'package:cc_domain/features/documents/domain/entities/document_access.dart'
     show DocumentSummary;
 import 'package:cc_domain/features/meetings/domain/entities/meeting.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/enriched_pull_request.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_harness/slash_command.dart';
@@ -42,7 +43,12 @@ import 'package:control_center/shared/widgets/composer/mention/sources/slash_com
 import 'package:control_center/shared/widgets/composer/mention/sources/space_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/ticket_mention_source.dart';
 import 'package:control_center/shared/widgets/composer/mention/sources/user_mention_source.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final _whitespaceRun = RegExp(r'\s+');
+final _nonSlugRun = RegExp('[^a-z0-9]+');
+final _edgeDashes = RegExp(r'(^-+)|(-+$)');
 
 /// Builds a short, space-free `#` reference token for an entity. Prefers a
 /// natural key (e.g. a Linear ticket key), else a slug of [fallbackText], else
@@ -51,12 +57,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 String entityMentionToken(String? preferred, String fallbackText, String id) {
   final key = preferred?.trim() ?? '';
   if (key.isNotEmpty) {
-    return key.replaceAll(RegExp(r'\s+'), '-');
+    return key.replaceAll(_whitespaceRun, '-');
   }
   final slug = fallbackText
       .toLowerCase()
-      .replaceAll(RegExp('[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'(^-+)|(-+$)'), '');
+      .replaceAll(_nonSlugRun, '-')
+      .replaceAll(_edgeDashes, '');
   if (slug.isNotEmpty) {
     return slug.length > 24 ? slug.substring(0, 24) : slug;
   }
@@ -98,9 +104,12 @@ List<MentionSource> buildMessagingMentionSources(
                 displayName: user.displayName,
               ),
         ];
-  final spaces = workspaceId != null
-      ? ref.watch(workspaceSpacesProvider(workspaceId)).value ?? const []
-      : ref.watch(spacesProvider).value ?? const [];
+  // Only what the `@` source shows: a message bumps its space's `updatedAt`,
+  // which re-emits the whole list, and must not rebuild the composer.
+  final roster = workspaceId != null
+      ? workspaceSpacesProvider(workspaceId).select(_spaceRoster)
+      : spacesProvider.select(_spaceRoster);
+  final spaces = ref.watch(roster).spaces;
   // File mentions search on the SERVER (`repos.searchFiles` — fff over the
   // checkouts cc_server owns), so desktop, web and phone behave identically and
   // no client ever loads a native searcher. Inside a space the search runs on
@@ -219,6 +228,25 @@ List<MentionSource> buildMessagingMentionSources(
     ]),
   ];
 }
+
+/// The spaces a composer offers as `@` mentions, compared by what the source
+/// shows (id and name) rather than by the [Space] rows behind them.
+final class _SpaceRoster {
+  const _SpaceRoster(this.spaces);
+
+  final List<({String id, String name})> spaces;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SpaceRoster && listEquals(other.spaces, spaces);
+
+  @override
+  int get hashCode => Object.hashAll(spaces);
+}
+
+_SpaceRoster _spaceRoster(AsyncValue<List<Space>> spaces) => _SpaceRoster([
+  for (final c in spaces.value ?? const <Space>[]) (id: c.id, name: c.name),
+]);
 
 /// Maps composer `#` entity mentions (ticket/pr/meeting) into [EntityRef]s,
 /// de-duplicated by (type, id). Other mention kinds are ignored.

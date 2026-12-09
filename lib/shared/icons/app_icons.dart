@@ -627,6 +627,11 @@ abstract final class AppIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const IconData flask = IconData(
+    0xe79e,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const IconData focus = IconData(
     0xe492,
     fontFamily: _family,

@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:io' show InternetAddress;
 
+import 'package:cc_domain/cc_domain.dart' show NetworkException;
+import 'package:cc_infra/src/newsfeed/newsfeed_address_policy.dart';
 import 'package:cc_infra/src/newsfeed/rss_fetcher_service.dart';
 import 'package:cc_infra/testing/http_client.dart';
 import 'package:rhttp/rhttp.dart';
@@ -41,8 +44,22 @@ typedef Handler = FutureOr<HttpResponse> Function(HttpRequest request);
 /// where one adapter served every request.
 ({RssFetcherService svc, TestHttpClient fake}) build(Handler handler) {
   final fake = TestHttpClient(handler: handler);
-  return (svc: RssFetcherService(fake, pageHttpClient: fake), fake: fake);
+  return (
+    svc: RssFetcherService(
+      fake,
+      addressPolicy: _publicDns,
+      feedHttpClient: fake,
+      pageHttpClient: fake,
+    ),
+    fake: fake,
+  );
 }
+
+/// A policy whose resolver answers every name with a public address. The
+/// fake transport never resolves anything; only literal hosts are judged.
+final _publicDns = NewsfeedAddressPolicy(
+  lookup: (_) async => [InternetAddress('93.184.216.34')],
+);
 
 const _rssSingle = '''<?xml version="1.0"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -694,6 +711,87 @@ void main() {
         knownImages: const {},
       );
       expect(parsed.iconUrl, 'https://lea.verou.me/favicon.ico');
+    });
+  });
+
+  group('RssFetcherService — address policy', () {
+    // A feed URL is typed by a member and every link after it is the
+    // publisher's: none of them may reach the server's own network.
+    const rss = '''<?xml version="1.0"?>
+<rss version="2.0"><channel><title>Feed</title>
+<item><title>Post</title><link>https://example.com/post</link><guid>g-1</guid>
+<enclosure url="https://example.com/a.png" type="image/png"/></item>
+</channel></rss>''';
+
+    for (final url in [
+      'http://127.0.0.1:8080/feed',
+      'http://localhost/feed',
+      'http://[::1]/feed',
+      'http://169.254.169.254/latest/meta-data',
+      'http://2130706433/feed',
+    ]) {
+      test('a feed at $url is refused before any request', () async {
+        final b = build((r) => _xmlBody(r, rss));
+        await expectLater(
+          b.svc.fetchAndParse(feedId: 'f', url: url),
+          throwsA(isA<NetworkException>()),
+        );
+        expect(b.fake.requests, isEmpty);
+      });
+    }
+
+    test('a redirect to a private address is not followed', () async {
+      final b = build((r) {
+        if (httpRequestUri(r).host == 'example.com') {
+          return httpTextResponse(
+            r,
+            '',
+            statusCode: 302,
+            headers: {'location': 'http://10.0.0.7/feed'},
+          );
+        }
+        return _xmlBody(r, rss);
+      });
+      await expectLater(
+        b.svc.fetchAndParse(feedId: 'f', url: 'https://example.com/feed'),
+        throwsA(isA<NetworkException>()),
+      );
+      expect(b.fake.requests, hasLength(1));
+    });
+
+    test('a redirect to a public host is followed', () async {
+      final b = build((r) {
+        if (httpRequestUri(r).host == 'example.com') {
+          return httpTextResponse(
+            r,
+            '',
+            statusCode: 301,
+            headers: {'location': 'https://feeds.example.org/rss'},
+          );
+        }
+        return _xmlBody(r, rss);
+      });
+      final articles = await b.svc.fetchAndParse(
+        feedId: 'f',
+        url: 'https://example.com/feed',
+      );
+      expect(articles, hasLength(1));
+      expect(b.fake.requests.map((r) => httpRequestUri(r).toString()), [
+        'https://example.com/feed',
+        'https://feeds.example.org/rss',
+      ]);
+    });
+
+    test('an article page on a private address is not fetched', () async {
+      const imageless = '''<?xml version="1.0"?>
+<rss version="2.0"><channel><title>Feed</title>
+<item><title>Post</title><link>http://192.168.1.20/post</link><guid>g-1</guid></item>
+</channel></rss>''';
+      final b = build((r) => _xmlBody(r, imageless));
+      await b.svc.fetchAndParse(feedId: 'f', url: 'https://example.com/feed');
+      expect(b.fake.requests.map((r) => httpRequestUri(r).host), [
+        'example.com',
+      ]);
     });
   });
 }

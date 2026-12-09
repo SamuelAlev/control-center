@@ -152,7 +152,7 @@ class Playbook {
         return const [];
       }
       return decoded
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((m) => PlaybookParam.fromJson(m.cast<String, dynamic>()))
           .toList();
     } catch (_) {

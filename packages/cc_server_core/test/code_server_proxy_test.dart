@@ -709,7 +709,7 @@ void main() {
       addTearDown(client.close);
 
       final firstEcho = Completer<String>();
-      late StreamSubscription sub;
+      late StreamSubscription<Object?> sub;
       sub = client.incoming.listen(
         (frame) {
           if (frame is String && !firstEcho.isCompleted) {

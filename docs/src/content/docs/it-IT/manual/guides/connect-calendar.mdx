@@ -2,7 +2,7 @@
 title: Collega un Google Calendar
 description: Collega Google Calendar a uno spazio di lavoro, gestisci più account e riconnetti un account quando un accesso scade.
 slug: it-IT/manuale/guide/collega-calendario
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Questa guida mostra come collegare Google Calendar a uno spazio di lavoro. Il
@@ -71,11 +71,17 @@ dello spazio di lavoro. I client non parlano mai con Google — leggono ciò che
 ha scritto il server.
 
 La scansione è incrementale. La prima passata per ogni calendario recupera una
-finestra mobile (60 giorni indietro, 90 giorni avanti) e memorizza il token di
+finestra mobile (90 giorni indietro, 90 giorni avanti) e memorizza il token di
 sincronizzazione di Google; le passate successive presentano quel token e
 ricevono solo ciò che è cambiato, ed è questo che rende sostenibile una cadenza
 di due minuti. La finestra viene riancorata con una sincronizzazione completa
 ogni 24 ore e ogni volta che Google invalida il token.
+
+Viene memorizzata solo questa finestra. Una volta al giorno il server rimuove
+gli eventi al di fuori di essa, tranne un evento a cui è collegata una
+riunione registrata. Quando apri un mese al di fuori della finestra, il server
+lo recupera da Google per i tuoi account, così i mesi precedenti e successivi
+continuano a essere visualizzati; impiegano solo un istante a comparire.
 
 Le credenziali risiedono sul server, in `secrets.json` nella directory dati del
 server, scritte con i soli permessi del proprietario (`0600`) — non nel

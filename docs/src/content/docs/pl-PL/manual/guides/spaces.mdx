@@ -1,8 +1,8 @@
 ---
 title: Używaj przestrzeni
-description: Twórz przestrzenie, ustawiaj tryb rozmowy, zarządzaj uczestnikami i autonomią oraz otwieraj rozmowy i wątki.
+description: Twórz przestrzenie, ustawiaj tryb rozmowy, zarządzaj uczestnikami i autonomią, otwieraj rozmowy i wątki oraz porządkuj przestrzenie w folderach.
 slug: pl-PL/podrecznik/poradniki/przestrzenie
-sourceHash: af5630cffc725dfa8563df079ea4c9c1b3e86a9a
+sourceHash: d54e027f8a6935527acb66b72957ee20045fd1bb
 ---
 
 Ten poradnik pokazuje, jak używać przestrzeni. **Przestrzeń** to powierzchnia
@@ -147,6 +147,38 @@ rozmowy nadrzędnej nie blokuje jej istniejących wątków.
 ## Stan przeczytania
 
 Stan przeczytania należy do każdej rozmowy i do Ciebie: przeczytanie jednej rozmowy zostawia pozostałe w przestrzeni nieprzeczytane, a to, że przeczyta ją inny członek, nie czyści jej dla Ciebie. Rozmowa jest przeczytana, gdy dojdziesz do jej najnowszej wiadomości. Przestrzeń pokazuje kropkę nieprzeczytanych, dopóki któraś z jej rozmów jest nieprzeczytana; zarchiwizowane rozmowy nigdy się nie liczą. Gdy rozmowy są wyświetlane pod przestrzenią, kropka nieprzeczytanych znajduje się przy rozmowie z nieobejrzaną pracą, a nie przy wierszu nadrzędnym.
+
+## Porządkuj przestrzenie w folderach
+
+Foldery grupują przestrzenie w pasku bocznym według tego, co pasuje do Twojej pracy: projektu, funkcji, repozytorium, gałęzi. Kliknij prawym przyciskiem pusty fragment listy i wybierz **Nowy folder**, albo przeciągnij jedną przestrzeń na drugą. Przestrzeń znajduje się w jednym folderze naraz i dotyczy to tak samo każdego, kto może widzieć folder.
+
+Kliknij prawym przyciskiem folder (lub użyj przycisku, który pojawia się po najechaniu kursorem), aby:
+
+- **Przypnij folder**, aby przypiąć go na górze listy.
+- **Zmień nazwę folderu** lub **Dostosuj…**, aby nadać mu ikonę, emoji albo monogram z jednej lub dwóch liter oraz kolor.
+- **Udostępnij…**, aby udostępnić go osobom lub całemu obszarowi roboczemu.
+- **Przesuń w górę** / **Przesuń w dół**, aby zmienić jego położenie na liście.
+- **Usuń folder**. Jego przestrzenie pozostaną, bez folderu, chyba że zaznaczysz pole, które usuwa je także.
+
+### Udostępnij folder
+
+Nowy folder jest prywatny dla Ciebie. Udostępnienie go daje osobie albo wszystkim członkom obszaru roboczego rolę w folderze, a rola obowiązuje także w przestrzeniach w nim umieszczonych:
+
+| Rola w folderze | W folderze | W jego przestrzeniach |
+|---|---|---|
+| Przeglądający | Widzi go | Czyta je |
+| Edytor | Zmienia nazwę, dostosowuje, umieszcza przestrzenie w folderze i wyjmuje je | Czyta i publikuje |
+| Właściciel | Udostępnia go także i usuwa | Czyta i publikuje |
+
+Umieszczenie prywatnej przestrzeni we wspólnym folderze otwiera ją więc dla osób z folderu, dlatego potrzebujesz prawa do udostępnienia tej przestrzeni. Wyjęcie jej albo usunięcie folderu zamyka ją dla nich ponownie. Folder nigdy nie otwiera kodu: przestrzeń z repozytoriami nadal wymaga, aby każdy czytelnik miał własny [dostęp do repozytorium](/pl-PL/podrecznik/koncepcje/autoryzacja/#przestrzenie-podążają-za-swoimi-repozytoriami).
+
+### Sortuj pasek boczny
+
+Przycisk sortowania nad listą porządkuje przestrzenie wewnątrz każdego folderu i pod nimi według **Ostatnia wiadomość użytkownika**, **Utworzono** lub **Ręcznie**. Przesunięcie przestrzeni w górę lub w dół przełącza na **Ręcznie**, zaczynając od kolejności widocznej na ekranie. Sortowanie, przypięte foldery i kolejność folderów są wyłącznie Twoje i podążają za Tobą między urządzeniami. Członkowie zespołu zachowują własne.
+
+### Pozwól agentowi to uporządkować
+
+Poproś agenta w dowolnej rozmowie, na przykład: „pogrupuj moje przestrzenie według repozytorium i przypnij folder release”. Agent używa `list_space_folders` i `organize_space_folders`, aby tworzyć, zmieniać ikonę i kolor oraz usuwać foldery, umieszczać w nich przestrzenie i ustawiać Twoje sortowanie oraz kolejność. Pasek boczny aktualizuje się w trakcie jego pracy. Agent działa z Twoimi uprawnieniami do folderów, z dwoma własnymi ograniczeniami: nigdy nie udostępnia folderu i nie może wykonać przeniesienia, które zmieniłoby, kto może czytać przestrzeń. Te decyzje pozostają po Twojej stronie.
 
 ## Przestrzenie agent–agent
 

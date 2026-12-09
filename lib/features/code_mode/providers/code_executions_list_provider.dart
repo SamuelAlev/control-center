@@ -143,8 +143,13 @@ class CodeExecutionsListNotifier
   /// The runs whose running script this list already follows.
   final Set<String> _watchedRuns = {};
 
+  /// Bumped by every [build], so a page read for an earlier list is dropped
+  /// rather than appended to the one that replaced it.
+  int _generation = 0;
+
   @override
   Future<CodeExecutionsListState> build() async {
+    _generation++;
     // Subscribed here so a reconnect (a new client) re-reads the list; the
     // page reads below use `read`, which is what a later `loadMore` can do.
     ref.watch(codeModeRepositoryProvider);
@@ -158,8 +163,13 @@ class CodeExecutionsListNotifier
   }
 
   /// Reads the next older page, once; a second call while one is in flight
-  /// does nothing.
+  /// does nothing. Nor does one while the list is reloading: the page it would
+  /// add belongs to the list being replaced.
   Future<void> loadMore() async {
+    if (!ref.mounted || state.isLoading) {
+      return;
+    }
+    final generation = _generation;
     final current = state.value;
     if (current == null || !current.hasMore || current.loadingMore) {
       return;
@@ -169,6 +179,9 @@ class CodeExecutionsListNotifier
     );
     try {
       final page = await _read(current.nextCursor);
+      if (!ref.mounted || generation != _generation) {
+        return;
+      }
       _watchRunning(page.items);
       state = AsyncData(
         current.copyWith(
@@ -180,6 +193,9 @@ class CodeExecutionsListNotifier
         ),
       );
     } on Object catch (e) {
+      if (!ref.mounted || generation != _generation) {
+        return;
+      }
       state = AsyncData(current.copyWith(loadingMore: false, moreError: e));
     }
   }

@@ -3,8 +3,6 @@ import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/dispatch/domain/usecases/build_agent_prompt_use_case.dart';
-import 'package:cc_domain/features/settings/domain/entities/adapter.dart'
-    show AdapterTransport;
 import 'package:test/test.dart';
 
 Agent _testAgent({
@@ -204,60 +202,6 @@ void main() {
     );
   });
 
-  // ---- buildPerTurnPrompt -------------------------------------------------
-
-  group('buildPerTurnPrompt', () {
-    test('returns prompt-based result', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent();
-      final result = useCase.buildPerTurnPrompt(
-        hasRepl: true,
-        prompt: 'Fix the bug',
-        agent: agent,
-        transport: AdapterTransport.harness,
-        mode: Mode.chat,
-      );
-      expect(result, isNotEmpty);
-    });
-
-    test('includes memory context', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent();
-      final result = useCase.buildPerTurnPrompt(
-        hasRepl: true,
-        prompt: 'Continue',
-        agent: agent,
-        memoryContext: 'We were discussing authentication',
-        transport: AdapterTransport.harness,
-        mode: Mode.chat,
-      );
-      expect(result.contains('We were discussing authentication'), isTrue);
-    });
-
-    test('includes conversation context', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent();
-      final result = useCase.buildPerTurnPrompt(
-        hasRepl: true,
-        prompt: 'Go ahead',
-        agent: agent,
-        conversationContext: 'Last message was about testing',
-        transport: AdapterTransport.harness,
-        mode: Mode.chat,
-      );
-      expect(result.contains('Last message was about testing'), isTrue);
-    });
-
-    test('works with minimal arguments', timeout: const Timeout.factor(2), () {
-      final agent = _testAgent();
-      final result = useCase.buildPerTurnPrompt(
-        hasRepl: true,
-        prompt: 'Hello',
-        agent: agent,
-        transport: AdapterTransport.harness,
-        mode: Mode.chat,
-      );
-      expect(result, isNotEmpty);
-    });
-  });
-
   // ---- Consistency checks -------------------------------------------------
 
   group('consistency', () {
@@ -269,26 +213,6 @@ void main() {
         const prompt = 'Analyze this codebase for security vulnerabilities';
         final result = useCase.execute(hasRepl: false, prompt: prompt, agent: agent);
         expect(result.contains(prompt), isTrue);
-      },
-    );
-
-    test(
-      'persistent brief + per-turn produce content for same agent',
-      timeout: const Timeout.factor(2),
-      () {
-        final agent = _testAgent();
-        final brief = useCase.buildPersistentBrief(agent: agent);
-        final perTurn = useCase.buildPerTurnPrompt(
-          hasRepl: true,
-          prompt: 'Test prompt',
-          agent: agent,
-          transport: AdapterTransport.harness,
-          mode: Mode.chat,
-        );
-        expect(brief, isNotEmpty);
-        expect(perTurn, isNotEmpty);
-        // They should be different — brief has identity/protocols, perTurn has prompt
-        expect(brief, isNot(equals(perTurn)));
       },
     );
   });

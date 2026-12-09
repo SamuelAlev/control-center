@@ -546,7 +546,7 @@ class SlackApiClient {
     if (messages is! List) {
       return null;
     }
-    for (final message in messages.whereType<Map>()) {
+    for (final message in messages.whereType<Map<Object?, Object?>>()) {
       if (message['ts'] == ts) {
         return Map<String, dynamic>.from(message);
       }
@@ -719,7 +719,7 @@ class SlackApiClient {
     final complaints = <String>[];
     final errors = body['errors'];
     if (errors is List) {
-      for (final error in errors.whereType<Map>()) {
+      for (final error in errors.whereType<Map<Object?, Object?>>()) {
         final message = error['message'] as String? ?? 'invalid';
         final pointer = error['pointer'] as String?;
         complaints.add(

@@ -16,6 +16,8 @@ import 'package:control_center/features/rigs/presentation/settings_contributions
 import 'package:control_center/features/sandboxing/presentation/settings_contributions.dart';
 import 'package:control_center/features/settings/presentation/settings_contributions.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
+import 'package:control_center/features/settings/settings_search_index.dart';
+import 'package:control_center/features/settings/settings_search_sources.dart';
 import 'package:control_center/features/teams/presentation/settings_contributions.dart';
 import 'package:control_center/features/ticketing/presentation/settings_contributions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,29 +30,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// the agent registry with `SettingsRegistry()` gives the bare screen with no contributed
 /// tabs reaching for providers the test never stubbed.
 final settingsRegistryProvider = Provider<SettingsRegistry>(
-  (ref) => const SettingsRegistry(
-    sections: [
+  (ref) => SettingsRegistry(
+    sections: const [
       ...forgeSettingsSections,
       ...ticketingSettingsSections,
       ...calendarSettingsSections,
       ...chatBridgesSettingsSections,
       ...connectSettingsSections,
+      ...newsfeedSettingsSections,
+      ...reposSettingsSections,
       ...settingsSettingsSections,
     ],
-    bodies: [
+    bodies: const [
       ...agentsSettingsBodies,
       ...codeModeSettingsBodies,
       ...desktopAppSettingsBodies,
       ...dispatchSettingsBodies,
       ...environmentsSettingsBodies,
       ...meetingsSettingsBodies,
-      ...newsfeedSettingsBodies,
       ...remoteControlSettingsBodies,
       ...reposSettingsBodies,
       ...rigsSettingsBodies,
       ...sandboxingSettingsBodies,
     ],
-    agentTabs: [...memoryAgentSettingsTabs, ...settingsAgentSettingsTabs],
-    agentRegistryViews: [...agentsRegistryViews, ...teamsRegistryViews],
+    agentTabs: const [...memoryAgentSettingsTabs, ...settingsAgentSettingsTabs],
+    agentRegistryViews: const [...agentsRegistryViews, ...teamsRegistryViews],
+    searchSources: const [
+      ...settingsOwnSearchSources,
+      ...agentsSettingsSearchSources,
+      ...calendarSettingsSearchSources,
+      ...chatBridgesSettingsSearchSources,
+      ...dispatchSettingsSearchSources,
+      ...environmentsSettingsSearchSources,
+      ...forgeSettingsSearchSources,
+      ...meetingsSettingsSearchSources,
+      ...newsfeedSettingsSearchSources,
+      ...remoteControlSettingsSearchSources,
+      ...reposSettingsSearchSources,
+      ...rigsSettingsSearchSources,
+      ...sandboxingSettingsSearchSources,
+      ...teamsSettingsSearchSources,
+      ...ticketingSettingsSearchSources,
+    ],
+    searchEntries: [
+      ...settingsOwnSearchEntries,
+      ...agentsSettingsSearchEntries,
+      ...calendarSettingsSearchEntries,
+      ...chatBridgesSettingsSearchEntries,
+      ...codeModeSettingsSearchEntries,
+      ...connectSettingsSearchEntries,
+      ...desktopAppSettingsSearchEntries,
+      ...dispatchSettingsSearchEntries,
+      ...environmentsSettingsSearchEntries,
+      ...forgeSettingsSearchEntries,
+      ...meetingsSettingsSearchEntries,
+      ...memorySettingsSearchEntries,
+      ...newsfeedSettingsSearchEntries,
+      ...remoteControlSettingsSearchEntries,
+      ...reposSettingsSearchEntries,
+      ...rigsSettingsSearchEntries,
+      ...sandboxingSettingsSearchEntries,
+      ...teamsSettingsSearchEntries,
+      ...ticketingSettingsSearchEntries,
+    ],
   ),
 );

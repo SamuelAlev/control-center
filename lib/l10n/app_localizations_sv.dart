@@ -1264,9 +1264,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Välj en arbetsyta för att se dess kalender';
 
   @override
-  String get calendarConnectError => 'Kunde inte ansluta Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => 'Mötet börjar snart';
 
   @override
@@ -1665,9 +1662,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get kbMove => 'flytta';
 
   @override
-  String get kbTabs => 'flikar';
-
-  @override
   String get kbSearch => 'sök';
 
   @override
@@ -1952,9 +1946,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Rensa filter';
 
   @override
   String activityFilterIp(String ip) {
@@ -2662,9 +2653,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get addingEllipsis => 'Lägger till…';
 
   @override
-  String get advancedLabel => 'Avancerat';
-
-  @override
   String get agent => 'Agent';
 
   @override
@@ -2849,18 +2837,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get authenticationToken => 'Autentiseringstoken';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Av: $role';
-  }
-
-  @override
   String get autoRecommended => 'Auto (rekommenderas)';
 
   @override
   String get available => 'Tillgänglig';
-
-  @override
-  String get awaitingYourReview => 'Väntar på din granskning';
 
   @override
   String get back => 'Tillbaka';
@@ -3124,11 +3104,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get createdByMe => 'Skapade av mig';
-
-  @override
-  String createdLabel(String date) {
-    return 'Skapad: $date';
-  }
 
   @override
   String get currentParticipants => 'Aktuella deltagare';
@@ -3439,11 +3414,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get failed => 'Misslyckades';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Kunde inte skicka ut: $error';
-  }
 
   @override
   String get failedToLoad => 'Kunde inte läsa in';
@@ -3966,12 +3936,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'Nya commits pushades – klicka för att läsa in diffen igen';
-
-  @override
-  String get newFact => 'Ny fakta';
-
-  @override
-  String get newPolicy => 'Ny policy';
 
   @override
   String get newsfeed => 'Nyhetsflöde';
@@ -4607,11 +4571,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get requestedChanges => 'Ändringar begärda';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Obligatorisk roll: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Obligatorisk roll (valfritt)';
 
   @override
@@ -4815,11 +4774,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sendMessage => 'Skicka meddelande';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'Skickade $count fynd till agenten.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Ange GitHub-ägare och arkivnamn för $name. Används för att lösa PR- och issue-referenser som #123 i markdown.';
   }
@@ -4838,9 +4792,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get showNativeNotifications => 'Visa systemaviseringar för händelser.';
-
-  @override
-  String get showSuperseded => 'Visa ersatta';
 
   @override
   String get signedIn => 'Inloggad.';
@@ -5094,9 +5045,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Källfakta:';
-
-  @override
   String get splitDiff => 'Delad (sida vid sida) diff';
 
   @override
@@ -5191,9 +5139,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get todayLabel => 'Idag';
-
-  @override
-  String get toggleTheme => 'Växla tema';
 
   @override
   String get topic => 'Ämne';
@@ -5863,9 +5808,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Varaktighet';
 
   @override
-  String get pipelineStepViewConversation => 'Visa samtal';
-
-  @override
   String get pipelineStepError => 'Fel';
 
   @override
@@ -6159,9 +6101,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Gör detta';
-
-  @override
-  String get pipelineAddStep => 'Lägg till steg';
 
   @override
   String get pipelineTidyUp => 'Städa upp layouten';
@@ -6510,9 +6449,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pipelineRunNoRepos => 'Inga arkiv i den här arbetsytan ännu.';
 
   @override
-  String get ticketingApiKey => 'API-nyckel för ärenden';
-
-  @override
   String get ticketingProvider => 'Ärendeleverantör';
 
   @override
@@ -6803,9 +6739,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Agenter';
-
-  @override
-  String get sidebarGroupWorkspace => 'Arbetsyta';
 
   @override
   String get notificationsTitle => 'Aviseringar';
@@ -7449,12 +7382,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get preview => 'Förhandsgranska';
-
-  @override
-  String get imageDiffBefore => 'Före';
-
-  @override
-  String get imageDiffAfter => 'Efter';
 
   @override
   String get imageDiffModeTwoUp => 'Sida vid sida';
@@ -8468,21 +8395,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Budgeten är slut';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Körning $run av $max · $cost av $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Körning $run · $cost av $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Förfaller $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Pausa mål';
 
   @override
@@ -8670,9 +8582,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Ny flik';
-
-  @override
-  String get ideReviewCode => 'Granska kod';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9074,6 +8983,129 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Inga mappar än';
+
+  @override
+  String get spaceFolderPin => 'Fäst mapp';
+
+  @override
+  String get spaceFolderUnpin => 'Lösgör mapp';
+
+  @override
+  String get spaceFolderCustomize => 'Anpassa…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Anpassa mapp';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Ikon';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Monogram';
+
+  @override
+  String get spaceFolderEmojiHint => 'Skriv eller klistra in en emoji';
+
+  @override
+  String get spaceFolderMonogramHint => 'En till tre bokstäver';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Ta bort ikon';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Inga ikoner matchar';
+
+  @override
+  String get spaceFolderColor => 'Färg';
+
+  @override
+  String get spaceFolderColorNeutral => 'Standard';
+
+  @override
+  String get spaceFolderColorRed => 'Röd';
+
+  @override
+  String get spaceFolderColorOrange => 'Orange';
+
+  @override
+  String get spaceFolderColorAmber => 'Bärnsten';
+
+  @override
+  String get spaceFolderColorGreen => 'Grön';
+
+  @override
+  String get spaceFolderColorTeal => 'Blågrön';
+
+  @override
+  String get spaceFolderColorBlue => 'Blå';
+
+  @override
+  String get spaceFolderColorPurple => 'Lila';
+
+  @override
+  String get spaceFolderColorPink => 'Rosa';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Fäst';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Delad';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'Dela ”$name”';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Privat tills du delar den. Personer du delar med kan öppna ytorna i mappen, så långt deras åtkomst till förråden tillåter.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Alla i denna arbetsyta ser denna mapp';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Lägg till person';
+
+  @override
+  String get spaceFolderShareRole => 'Roll';
+
+  @override
+  String get sidebarMoveUp => 'Flytta upp';
+
+  @override
+  String get sidebarMoveDown => 'Flytta ned';
+
+  @override
+  String get spaceSortTooltip => 'Sortera ytor';
+
+  @override
+  String get spaceSortSection => 'Sortera efter';
+
+  @override
+  String get spaceSortLastUserMessage => 'Senaste användarmeddelande';
+
+  @override
+  String get spaceSortCreatedAt => 'Skapad vid';
+
+  @override
+  String get spaceSortManual => 'Manuell';
+
+  @override
+  String get spaceFolderDenied => 'Du kan inte ändra denna mapp.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Bara den som kan redigera denna mapp eller dela ytan kan flytta ut den.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Om du flyttar denna yta ändras vem som kan läsa den. Bara den som kan dela ytan kan göra det.';
+
+  @override
+  String get spaceFolderActionFailed => 'Mappen kunde inte uppdateras.';
 
   @override
   String get ideSourceControl => 'Källkontroll';
@@ -9625,10 +9657,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Profil';
-
-  @override
-  String get profileSectionDescription =>
-      'Hur du syns för teamet och i git-commit-författarskap i det här arbetsområdet. Tomma fält ärver kontots namn och e-post.';
 
   @override
   String get displayNameLabel => 'Visningsnamn';
@@ -10693,11 +10721,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sourceControl => 'Källkontroll';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Åtgärda: $location';
-  }
-
-  @override
   String get openInEditor => 'Öppna i redigeraren';
 
   @override
@@ -10748,9 +10771,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get treeLabel => 'Träd';
-
-  @override
-  String get toggleFileTree => 'Visa eller dölj filträdet';
 
   @override
   String get diffViewSettings => 'Inställningar för diffvy';
@@ -12232,9 +12252,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Install app → kopiera bot user OAuth-token.';
 
   @override
-  String get aboutTitle => 'Om';
-
-  @override
   String get aboutAppVersion => 'Appversion';
 
   @override
@@ -12638,9 +12655,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed => 'Kunde inte nå den servern för enkel inloggning';
-
-  @override
   String get ssoOpensBrowser =>
       'Öppnar webbläsaren för att slutföra inloggningen';
 
@@ -12759,12 +12773,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'Åtgärda $count fynd';
+    return 'Skicka $count fynd till agent';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'Åtgärda $count valda';
+    return 'Skicka $count valda till agent';
   }
 
   @override
@@ -12791,17 +12805,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get selectAgents => 'Välj agenter';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count agenter',
-      one: '1 agent',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Nytt samtal';
@@ -12858,11 +12861,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Senaste svaret $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Logga in med $provider';
   }
 
   @override
@@ -13174,10 +13172,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get ssoRoleMapEmpty => 'Inga mappningar – alla får standardrollen.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Klockskevning, IdP-initierad inloggning, signaturpolicy';
 
   @override
   String get ssoClockSkewShortLabel => 'Klockskevning';
@@ -13962,9 +13956,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get spaceActions => 'Åtgärder för ytan';
-
-  @override
-  String get conversationActions => 'Åtgärder för konversationen';
 
   @override
   String get editSpaceRepos => 'Redigera arkiv';
@@ -14920,9 +14911,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get stackPublish => 'Publicera stacken';
 
   @override
-  String get stackCurrentPart => 'Aktuell';
-
-  @override
   String get stackSwitchDirty =>
       'Checka in eller släng ändringar innan du byter del';
 
@@ -14934,9 +14922,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get stackPublished => 'Stacken publicerades som utkast';
-
-  @override
-  String get stackOpenPullRequest => 'Öppna pull request';
 
   @override
   String get stackSection => 'Stack';
@@ -15375,12 +15360,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates => 'Inaktivera uppdateringsutvärderingar';
-
-  @override
-  String get skillEvalEnableUpdates => 'Aktivera uppdateringsutvärderingar';
-
-  @override
   String get skillEvalExport => 'Kopiera maskerad JSON';
 
   @override
@@ -15811,16 +15790,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'Vissa kontroller misslyckas på servern';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Slutpunkter: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Tjänster: $names';
-  }
 
   @override
   String get environmentCopied => 'Kopierat';
@@ -16739,9 +16708,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Avsluta Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20703,9 +20669,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get raiseCapConfirm => 'Höj gränsen';
 
   @override
-  String get goalsBackToList => 'Alla mål';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Drivs av $agent';
   }
@@ -20855,28 +20818,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Målet finns inte, eller så ligger det i en yta du inte kan öppna.';
-
-  @override
-  String get goalsTitle => 'Mål';
-
-  @override
-  String get goalsSubtitle =>
-      'Arbete som en agent fortsätter med tills det som klart innebär är uppfyllt.';
-
-  @override
-  String get goalsEmpty => 'Inga mål ännu';
-
-  @override
-  String get goalsEmptyHint => 'Starta ett med /goal i ett samtal.';
-
-  @override
-  String get goalsGroupReview => 'Väntar på granskning';
-
-  @override
-  String get goalsGroupOpen => 'Öppna';
-
-  @override
-  String get goalsGroupEnded => 'Avslutade';
 
   @override
   String get scheduleStatusActive => 'Aktiv';
@@ -21259,9 +21200,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get scheduleSectionHistory => 'Senaste väckningar och körningar';
 
   @override
-  String get scheduleNoRuns => 'Inga körningar ännu.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21551,9 +21489,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Mål';
-
-  @override
-  String get improvementRecordCrumb => 'Förslag';
 
   @override
   String get goalNodeNeedsAgent => 'Välj agenten som driver målet.';
@@ -22089,15 +22024,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentsPinned => 'Fästa';
 
   @override
-  String get documentsKindText => 'Text';
-
-  @override
-  String get documentsKindCanvas => 'Arbetsyta';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22127,9 +22053,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22145,7 +22068,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentShare => 'Dela';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Dela…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22627,9 +22550,6 @@ class AppLocalizationsSv extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -22830,4 +22750,151 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Svara';
+
+  @override
+  String get settingsUserGeneral => 'Allmänt';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Ditt flöde och var länkar från utanför Control Center öppnas.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Funktioner du kan testa innan de är färdiga. Varje funktion visar vad som händer med ditt arbete när den är avstängd.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Inget att testa just nu';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'En funktion som fortfarande testas visas här med egen omkopplare. Allt i den här versionen är redan på för alla.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Alpha';
+
+  @override
+  String get settingsLabsStageBeta => 'Beta';
+
+  @override
+  String get settingsMaintenance => 'Underhåll';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Diagnostik och integritet, säkerhetskopior och bygget som servern kör.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count ändrade';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults =>
+      'Återställ enhetens standardvärden';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Återställ enhetens standardvärden?';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'Återställ standardvärden';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Alla inställningar här har redan standardvärden.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Sandboxing slås på igen med backend som väljs automatiskt, datorn hålls vaken medan agenter körs och loggningen stängs av. Kraschrapporter och delning av diffar behålls som du angett. Endast den här enheten ändras.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Ikonen i systemfältet visas igen, att stänga fönstret håller appen igång och en start vid inloggning öppnar fönstret. Om appen startar vid inloggning ändras inte. Endast den här enheten ändras.';
+
+  @override
+  String get settingsDesktopAppOnly => 'Finns i skrivbordsappen.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Installera libmpv på datorn och starta om appen för att välja var ljudet spelas upp.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Webbläsaren kör den version som sajten erbjuder, så uppdateringar kommer när sajten uppdateras.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Innehållsblockering fungerar i skrivbordsappens inbyggda läsare.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Slå på blockering av annonser och spårare för att använda filterlistor.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Slå på blockering av annonser och spårare för att välja betrodda sajter.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Slå på aviseringar för att välja ett ljud.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Slå på aviseringar för att välja när de kommer.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Slå på aviseringar för att välja vilka händelser som ska meddela dig.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted av $total tystade';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Tider';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Start och slut, i 24-timmarsformat.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Endast en administratör för arbetsytan kan bjuda in medlemmar.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Lägg till ett andra konto för att ställa in rotation.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count av $total på';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Slå på sandboxing för att välja en backend.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request redo för granskning';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Två agenter är klara med sina ändringar och alla kontroller är godkända.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Väntar på en granskare';
+
+  @override
+  String get settingsSearchHint => 'Sök i inställningar';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Ingen inställning matchar ”$query”.';
+  }
+
+  @override
+  String get settingsSearchClear => 'Rensa sökningen';
 }

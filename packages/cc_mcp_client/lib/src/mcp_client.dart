@@ -81,40 +81,46 @@ class McpClient {
       },
     }, timeout: timeout);
 
+    // The server is untrusted: a field of the wrong type reads as absent.
+    final capabilities = result['capabilities'];
     _capabilities = McpServerCapabilities.fromJson(
-      (result['capabilities'] as Map?)?.cast<String, dynamic>() ?? const {},
+      capabilities is Map ? capabilities.cast<String, dynamic>() : const {},
     );
-    _serverName =
-        (result['serverInfo'] as Map?)?['name'] as String? ?? _serverName;
-    _instructions = result['instructions'] as String?;
+    final serverInfo = result['serverInfo'];
+    final serverName = serverInfo is Map ? serverInfo['name'] : null;
+    if (serverName is String) {
+      _serverName = serverName;
+    }
+    final instructions = result['instructions'];
+    _instructions = instructions is String ? instructions : null;
 
     // Fire-and-forget the initialized notification.
     await _notify(McpProtocol.initialized, const {});
     return _capabilities;
   }
 
+  /// The most pages one list call follows. A server that keeps answering
+  /// with a fresh `nextCursor` must not keep the client listing forever; past
+  /// this the list is cut short and the method lands in [truncatedLists].
+  static const int maxListPages = 100;
+
+  final Set<String> _truncatedLists = <String>{};
+
+  /// The list methods (`tools/list`, ...) whose last call stopped at
+  /// [maxListPages] with pages left, so the caller can say the list is
+  /// incomplete.
+  Set<String> get truncatedLists => Set.unmodifiable(_truncatedLists);
+
   /// Lists the server's tools, following `nextCursor` pagination to exhaustion.
+  /// An entry with no name is skipped.
   Future<List<McpRemoteTool>> listTools({Duration? timeout}) async {
     if (!_capabilities.tools) {
       return const [];
     }
-    final tools = <McpRemoteTool>[];
-    String? cursor;
-    do {
-      final result = await _request(
-        McpProtocol.toolsList,
-        cursor == null ? const {} : {'cursor': cursor},
-        timeout: timeout,
-      );
-      final page = (result['tools'] as List?) ?? const [];
-      for (final entry in page) {
-        if (entry is Map) {
-          tools.add(McpRemoteTool.fromJson(entry.cast<String, dynamic>()));
-        }
-      }
-      cursor = result['nextCursor'] as String?;
-    } while (cursor != null && cursor.isNotEmpty);
-    return tools;
+    return _listAll(McpProtocol.toolsList, 'tools', (json) {
+      final tool = McpRemoteTool.fromJson(json);
+      return tool.name.isEmpty ? null : tool;
+    }, timeout);
   }
 
   /// Calls a tool by its server-local [name] with [arguments]. Returns the raw
@@ -130,54 +136,72 @@ class McpClient {
     }, timeout: timeout);
   }
 
-  /// Lists the server's resources (paginated).
+  /// Lists the server's resources (paginated). An entry with no URI is
+  /// skipped.
   Future<List<McpRemoteResource>> listResources({Duration? timeout}) async {
     if (!_capabilities.resources) {
       return const [];
     }
-    final resources = <McpRemoteResource>[];
-    String? cursor;
-    do {
-      final result = await _request(
-        McpProtocol.resourcesList,
-        cursor == null ? const {} : {'cursor': cursor},
-        timeout: timeout,
-      );
-      final page = (result['resources'] as List?) ?? const [];
-      for (final entry in page) {
-        if (entry is Map) {
-          resources.add(
-            McpRemoteResource.fromJson(entry.cast<String, dynamic>()),
-          );
-        }
-      }
-      cursor = result['nextCursor'] as String?;
-    } while (cursor != null && cursor.isNotEmpty);
-    return resources;
+    return _listAll(McpProtocol.resourcesList, 'resources', (json) {
+      final resource = McpRemoteResource.fromJson(json);
+      return resource.uri.isEmpty ? null : resource;
+    }, timeout);
   }
 
-  /// Lists the server's prompts (paginated).
+  /// Lists the server's prompts (paginated). An entry with no name is skipped.
   Future<List<McpRemotePrompt>> listPrompts({Duration? timeout}) async {
     if (!_capabilities.prompts) {
       return const [];
     }
-    final prompts = <McpRemotePrompt>[];
+    return _listAll(McpProtocol.promptsList, 'prompts', (json) {
+      final prompt = McpRemotePrompt.fromJson(json);
+      return prompt.name.isEmpty ? null : prompt;
+    }, timeout);
+  }
+
+  /// Follows [method]'s `nextCursor` pagination, collecting the entries under
+  /// [key] that [parse] accepts. A cursor that repeats is a loop and fails
+  /// with an [McpRpcException]. A list longer than [maxListPages] pages is a
+  /// large server, not a broken one: it is cut short there and recorded in
+  /// [truncatedLists].
+  Future<List<T>> _listAll<T>(
+    String method,
+    String key,
+    T? Function(Map<String, dynamic> json) parse,
+    Duration? timeout,
+  ) async {
+    _truncatedLists.remove(method);
+    final items = <T>[];
+    final seen = <String>{};
     String? cursor;
-    do {
+    for (var page = 0; page < maxListPages; page++) {
       final result = await _request(
-        McpProtocol.promptsList,
+        method,
         cursor == null ? const {} : {'cursor': cursor},
         timeout: timeout,
       );
-      final page = (result['prompts'] as List?) ?? const [];
-      for (final entry in page) {
-        if (entry is Map) {
-          prompts.add(McpRemotePrompt.fromJson(entry.cast<String, dynamic>()));
+      final entries = result[key];
+      if (entries is List) {
+        for (final entry in entries) {
+          if (entry is Map) {
+            final item = parse(entry.cast<String, dynamic>());
+            if (item != null) {
+              items.add(item);
+            }
+          }
         }
       }
-      cursor = result['nextCursor'] as String?;
-    } while (cursor != null && cursor.isNotEmpty);
-    return prompts;
+      final next = result['nextCursor'];
+      if (next is! String || next.isEmpty) {
+        return items;
+      }
+      if (!seen.add(next)) {
+        throw McpRpcException(-32603, '"$method" repeated a page cursor');
+      }
+      cursor = next;
+    }
+    _truncatedLists.add(method);
+    return items;
   }
 
   Future<Map<String, dynamic>> _request(
@@ -230,15 +254,20 @@ class McpClient {
   void _onFrame(Map<String, dynamic> frame) {
     final id = frame['id'];
     if (frame.containsKey('method')) {
-      // Server → client request or notification.
-      final method = frame['method'] as String? ?? '';
+      // Server → client request or notification. The server is untrusted: a
+      // field of the wrong type is never cast, it is read as absent.
+      final rawMethod = frame['method'];
+      final method = rawMethod is String ? rawMethod : '';
       if (id == null) {
-        _notifications.add(
-          McpNotification(
-            method,
-            (frame['params'] as Map?)?.cast<String, dynamic>() ?? const {},
-          ),
-        );
+        final params = frame['params'];
+        if (rawMethod is String) {
+          _notifications.add(
+            McpNotification(
+              method,
+              params is Map ? params.cast<String, dynamic>() : const {},
+            ),
+          );
+        }
       }
       // Server→client *requests* (sampling/elicitation) are not supported.
       // Silence is the wrong answer: JSON-RPC requires a response, and a server
@@ -273,17 +302,27 @@ class McpClient {
     }
     final error = frame['error'];
     if (error is Map) {
+      final code = error['code'];
+      final message = error['message'];
       completer.completeError(
         McpRpcException(
-          (error['code'] as num?)?.toInt() ?? -32000,
-          error['message'] as String? ?? 'unknown error',
+          code is num && code.isFinite ? code.toInt() : -32000,
+          message is String ? message : 'unknown error',
           data: error['data'],
         ),
       );
       return;
     }
+    final result = frame['result'];
+    if (error != null || (result != null && result is! Map)) {
+      // Fail the call now: waiting would only end in its timeout.
+      completer.completeError(
+        const McpRpcException(-32603, 'malformed response from the server'),
+      );
+      return;
+    }
     completer.complete(
-      (frame['result'] as Map?)?.cast<String, dynamic>() ?? const {},
+      result is Map ? result.cast<String, dynamic>() : const {},
     );
   }
 

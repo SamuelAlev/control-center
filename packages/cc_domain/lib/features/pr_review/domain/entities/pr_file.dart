@@ -18,22 +18,6 @@ enum PrFileStatus {
 
 /// PrFileStatusExtension helpers.
 extension PrFileStatusExtension on PrFileStatus {
-  /// Name.
-  String get name {
-    switch (this) {
-      case PrFileStatus.added:
-        return 'added';
-      case PrFileStatus.modified:
-        return 'modified';
-      case PrFileStatus.removed:
-        return 'removed';
-      case PrFileStatus.renamed:
-        return 'renamed';
-      case PrFileStatus.unchanged:
-        return 'unchanged';
-    }
-  }
-
   /// From string.
   static PrFileStatus fromString(String value) {
     switch (value) {

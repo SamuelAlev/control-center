@@ -5,10 +5,8 @@ import 'package:cc_domain/core/domain/value_objects/agent_role.dart';
 import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/app_locale.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
-import 'package:cc_domain/core/domain/value_objects/output_contract_mode.dart';
 import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/mode_prompts.dart';
-import 'package:cc_domain/features/dispatch/domain/prompts/output_contract_prompt.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/protocol_documentation.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/role_personas.dart';
 import 'package:cc_domain/features/dispatch/domain/prompts/uncertainty_protocol.dart';
@@ -752,19 +750,6 @@ class PromptBuilder {
     steps.add('**Never ask a human to do what an agent could do.**');
     for (var i = 0; i < steps.length; i++) {
       _buf.writeln('${i + 1}. ${steps[i]}');
-    }
-    return this;
-  }
-
-  /// Injects the output-contract block when the ticket declares a schema.
-  PromptBuilder outputContract(
-    Map<String, dynamic>? schema, {
-    OutputContractMode mode = OutputContractMode.strict,
-  }) {
-    if (schema != null && schema.isNotEmpty) {
-      _mark(outputContractLabel);
-      _buf.writeln(renderOutputContract(schema, mode: mode));
-      _hasContent = true;
     }
     return this;
   }

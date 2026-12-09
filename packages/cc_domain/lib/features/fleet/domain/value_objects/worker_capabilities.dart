@@ -72,23 +72,26 @@ class WorkerCapabilities {
   });
 
   /// Parses from a JSON map (tolerant of missing fields).
+  ///
+  /// A worker sends this, so a field of the wrong type reads as missing and a
+  /// non-string entry in a set is skipped.
   factory WorkerCapabilities.fromJson(Map<String, dynamic> json) =>
       WorkerCapabilities(
-        os: (json['os'] as String?) ?? 'unknown',
-        arch: (json['arch'] as String?) ?? 'unknown',
-        cores: (json['cores'] as num?)?.toInt() ?? 1,
-        ramMb: (json['ramMb'] as num?)?.toInt() ?? 0,
-        hasFlutter: json['hasFlutter'] as bool? ?? false,
-        hasMl: json['hasMl'] as bool? ?? false,
-        alwaysOn: json['alwaysOn'] as bool? ?? false,
-        acceptsParallel: json['acceptsParallel'] as bool? ?? false,
-        sandboxBackends: ((json['sandboxBackends'] as List?) ?? const [])
-            .cast<String>()
-            .toSet(),
-        extra: ((json['extra'] as List?) ?? const []).cast<String>().toSet(),
+        os: _string(json['os']) ?? 'unknown',
+        arch: _string(json['arch']) ?? 'unknown',
+        cores: _int(json['cores']) ?? 1,
+        ramMb: _int(json['ramMb']) ?? 0,
+        hasFlutter: json['hasFlutter'] == true,
+        hasMl: json['hasMl'] == true,
+        alwaysOn: json['alwaysOn'] == true,
+        acceptsParallel: json['acceptsParallel'] == true,
+        sandboxBackends: _strings(json['sandboxBackends']),
+        extra: _strings(json['extra']),
       );
 
   /// Parses from a JSON string, returning an unknown default on empty input.
+  ///
+  /// Throws [FormatException] when [source] is not a JSON object.
   factory WorkerCapabilities.fromJsonString(String source) {
     if (source.trim().isEmpty) {
       return const WorkerCapabilities(
@@ -98,10 +101,19 @@ class WorkerCapabilities {
         ramMb: 0,
       );
     }
-    return WorkerCapabilities.fromJson(
-      jsonDecode(source) as Map<String, dynamic>,
-    );
+    final decoded = jsonDecode(source);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Worker capabilities are not an object.');
+    }
+    return WorkerCapabilities.fromJson(decoded);
   }
+
+  static String? _string(Object? raw) => raw is String ? raw : null;
+
+  static int? _int(Object? raw) => raw is num ? raw.toInt() : null;
+
+  static Set<String> _strings(Object? raw) =>
+      raw is List ? raw.whereType<String>().toSet() : <String>{};
 
   /// Host OS (`macos`/`linux`/`windows`).
   final String os;

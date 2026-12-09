@@ -990,12 +990,6 @@ abstract class AppLocalizations {
   /// **'Message'**
   String get messageHint;
 
-  /// Semantic label of the remove button on a pending attachment chip.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name}'**
-  String removeAttachment(String name);
-
   /// Error state of the newsfeed tab.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,7 @@
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket.dart';
 import 'package:cc_domain/features/ticketing/domain/entities/ticket_status.dart';
+import 'package:cc_domain/features/ticketing/domain/services/ticket_workflow_service.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
@@ -10,6 +11,7 @@ import 'package:control_center/features/ticketing/providers/ticketing_providers.
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/router/routes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +27,30 @@ class _FixedWorkspaceId extends ActiveWorkspaceIdNotifier {
 class _PresetSelection extends TicketSelectionNotifier {
   @override
   Set<String> build() => {'1'};
+}
+
+/// Starts with three tickets selected, for the bulk delete.
+class _ThreeSelected extends TicketSelectionNotifier {
+  @override
+  Set<String> build() => {'1', '2', '3'};
+}
+
+/// A workflow whose every delete is refused, counting the attempts.
+class _RefusingWorkflow implements TicketWorkflowService {
+  int deletes = 0;
+
+  @override
+  Future<void> deleteTicket(
+    String ticketId, {
+    required String workspaceId,
+  }) async {
+    deletes++;
+    throw StateError('refused');
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('_RefusingWorkflow.${invocation.memberName}');
 }
 
 Ticket _ticket(String id, String title, TicketStatus status) => Ticket(
@@ -291,5 +317,74 @@ void main() {
     );
     expect(find.bySemanticsLabel('Clear selection'), findsOneWidget);
     handle.dispose();
+  });
+
+  testWidgets('a refused bulk delete shows one toast for the whole action', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final workflow = _RefusingWorkflow();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appPreferencesProvider.overrideWithValue(prefs),
+          activeWorkspaceIdProvider.overrideWith(_FixedWorkspaceId.new),
+          ticketSelectionProvider.overrideWith(_ThreeSelected.new),
+          ticketWorkflowServiceProvider.overrideWithValue(workflow),
+          workspaceAgentsProvider.overrideWith(
+            (ref, workspaceId) => Stream.value(const <Agent>[]),
+          ),
+          workspaceTicketsProvider.overrideWith(
+            (ref, workspaceId) => Stream.value([
+              _ticket('1', 'Wire up the dashboard', TicketStatus.open),
+              _ticket('2', 'Fix the crash on launch', TicketStatus.inProgress),
+              _ticket('3', 'Tidy the settings', TicketStatus.open),
+            ]),
+          ),
+        ],
+        // The failure toast goes to the root navigator, under the app's
+        // toast scope, as in production.
+        child: MaterialApp(
+          navigatorKey: rootNavigatorKey,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, navigator) => CcTheme(
+            data: CcThemeData.light(),
+            child: Overlay(
+              initialEntries: [
+                OverlayEntry(
+                  builder: (context) => CcToastScope(child: navigator!),
+                ),
+              ],
+            ),
+          ),
+          home: const Scaffold(body: TicketsScreen()),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.text('Delete'));
+    // Pumped, not settled: the in-progress row's status dot animates forever.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // The confirm dialog's own Delete button is the last one.
+    await tester.tap(find.text('Delete').last);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(workflow.deletes, 3);
+    expect(
+      find.text("That change didn't save and was reverted"),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
   });
 }

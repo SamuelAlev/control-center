@@ -696,7 +696,7 @@ void main() {
         throwsUnsupportedError,
       );
       expect(
-        () => repo.getMessagesWithEmbedding(_ws, 'c1'),
+        () => repo.getConversationEmbeddings(_ws, 'c1'),
         throwsUnsupportedError,
       );
     });

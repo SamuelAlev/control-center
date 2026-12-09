@@ -2,7 +2,7 @@
 title: Connect サーバーを実行
 description: cc-connect の Docker イメージから独自の Control Center Connect を実行するか、cc_server 内にマウントして、自分で登録したプロバイダーアプリを通じてサーバーが人々をサインインさせるようにします。
 slug: ja-JP/マニュアル/ハウツーガイド/connect-サーバー実行
-sourceHash: ddd0eb741963737a0442a50894c3f889376765e2
+sourceHash: 78b553f333bdafdbdf7ff57c9368008e3cc3f989
 ---
 
 Control Center Connect は、独自のアプリを登録していないサーバーのために、プロバイダーのサインイン（GitHub、Google Calendar、Linear、Slack）を実行します。このガイドでは独自の Connect を実行する方法を説明します。そうすれば、プロバイダーアプリ、そのシークレット、それらを使ってよいサーバーの一覧がすべて手元にとどまります。
@@ -173,7 +173,7 @@ Connect は `<server>/connect` で提供されます:
 | `CONNECT_REDIS_URL`                                       |                            | シークレット。`redis://` または `rediss://`。Redis 6.2 以降で `maxmemory-policy noeviction` が必要で、どちらも起動時に確認されます                                                                |
 | `CONNECT_REDIS_CA_FILE`                                   |                            | `rediss://` 用の CA バンドル                                                                               |
 | `CONNECT_BINDINGS`                                        | `file`                     | Slack チームのバインディングの保存先: `file` または `firestore`                                         |
-| `CONNECT_DATA_DIR`                                        | `data`（イメージでは `/data`） | `bindings.json` を保持します。1 つの Connect がロックするため、同じディレクトリを使う 2 つ目の Connect は起動しません                                                                           |
+| `CONNECT_DATA_DIR`                                        | `data`（イメージでは `/data`） | `bindings.json` と `sightings.txt` を保持します。1 つの Connect がロックするため、同じディレクトリを使う 2 つ目の Connect は起動しません |
 | `CONNECT_FIRESTORE_PROJECT`, `CONNECT_FIRESTORE_DATABASE` | `(default)` データベース   | `CONNECT_BINDINGS=firestore` 用。Firestore が応答しない場合、Connect は起動しません                                                                            |
 
 ### 構成、ログ、制限
@@ -184,8 +184,11 @@ Connect は `<server>/connect` で提供されます:
 | `CONNECT_CONFIG_PUBLIC_KEYS`            |                    | 署名された構成の検証に使う鍵                                                                        |
 | `CONNECT_CONFIG_EPOCH`                  | `1`                | セルフホストの Connect が生成する構成のエポック                                                     |
 | `CONNECT_LOG_HMAC_KEY`                  | プロセスごとにランダム | シークレット。設定すると、インストールID の代わりとなるタグが再起動やインスタンスをまたいで安定します |
-| `CONNECT_SENTRY_DSN`                    |                    | シークレット。エラー行が報告される https の Sentry DSN。報告されるのはエラーの型、スタックフレーム、ルート、リクエスト ID で、メッセージ、本文、ヘッダーは決して含みません |
+| `CONNECT_SENTRY_DSN`                    |                    | シークレット。エラー行とセキュリティシグナルが報告される https の Sentry DSN。報告されるのはエラーの型、スタックフレーム、ルート、リクエスト ID で、メッセージ、本文、ヘッダーは決して含みません |
 | `CONNECT_SENTRY_ENVIRONMENT`            | `self-hosted`      | Sentry の環境                                                                                       |
+| `CONNECT_LOG_PUSH_URL` | | すべてのログ行をバッチ単位で併せて送信する `https` のアドレス。平文の `http` はループバックまたは `.internal` ホストに限られます |
+| `CONNECT_LOG_PUSH_AUTHORIZATION` | | シークレット。各バッチとともに送られる `Authorization` ヘッダー。例: `Basic …` や `Bearer …` |
+| `CONNECT_LOG_PUSH_FORMAT` | `json` | `json` はバッチごとに 1 つの配列を送信し、`ndjson` はログ行ごとに 1 行を送信します |
 | `CONNECT_VERSION`, `CONNECT_IMAGE_DIGEST` |                  | `/v1/version` が報告します                                                                          |
 | `CONNECT_RATE_INSTALL_PER_MINUTE`       | `600`              | インストールごとのリクエスト数                                                                      |
 | `CONNECT_RATE_IP_PER_MINUTE`            | `300`              | アドレスごとのリクエスト数（IPv6 アドレスは /64 ごとに数えます）                                                                          |
@@ -211,7 +214,7 @@ Connect は `<server>/connect` で提供されます:
 
 ## 複数のインスタンスを実行する
 
-ほとんどの組織では、`CONNECT_STATE=memory` の 1 インスタンスで十分です。1 つのアドレスの背後に複数のインスタンスを置く場合は、`CONNECT_STATE=redis` と `CONNECT_BINDINGS=firestore` が必要です。そうすれば、あるインスタンスで始まったサインインを別のインスタンスで完了でき、すべてのインスタンスが同じ Slack のバインディングと退役したインストール ID を参照します。共有の `CONNECT_DATA_DIR` は機能しません。最初の Connect がそれをロックしてしまうためです。インストールごと、アドレスごと、インスタンスごとのリクエスト制限はインスタンスごとです。サインイン、GitHub トークン、ボットトークン、アドレスごとの GIF 検索、退役、Slack チームの制限は、状態ストアを通じて共有されます。
+ほとんどの組織では、`CONNECT_STATE=memory` の 1 インスタンスで十分です。1 つのアドレスの背後に複数のインスタンスを置く場合は、`CONNECT_STATE=redis` と `CONNECT_BINDINGS=firestore` が必要です。そうすれば、あるインスタンスで始まったサインインを別のインスタンスで完了でき、すべてのインスタンスが同じ Slack のバインディング、退役したインストール ID、最初のサインインを参照します。共有の `CONNECT_DATA_DIR` は機能しません。最初の Connect がそれをロックしてしまうためです。インストールごと、アドレスごと、インスタンスごとのリクエスト制限はインスタンスごとです。サインイン、GitHub トークン、ボットトークン、アドレスごとの GIF 検索、退役、Slack チームの制限は、状態ストアを通じて共有されます。
 
 ## プロバイダーのシークレットをローテーションする
 
@@ -232,6 +235,20 @@ Connect は `<server>/connect` で提供されます:
 そのインストールID を `CONNECT_DENY_INSTALLS` に追加して再起動します。所有者には「ConnectがこのサーバーのインストールIDをブロックしました。Connectサーバーの運営者に連絡してください。」と表示され、そのサーバーでの Connect によるサインインはすべて停止します。
 
 サーバーは、所有者が鍵を更新したとき、自身の古いインストール ID も退役させます。その ID が自分のものであることは、この Connect が同サーバーのために作成した資格情報シール 1 つで証明します。そのため、誰かをサインインさせたことのあるサーバーだけが ID を退役させられます。Connect は退役した ID を永久に保持するため、古い鍵とそれで作成されたすべてのシールは機能しなくなり、古い ID にバインドされていた Slack ワークスペースは解放されます。既に発行されたトークンは自然に期限切れになります。人のトークンは 8 時間以内、ボットのトークンは 1 時間以内です。Connect が保持できる退役した ID は最大 100,000 件です。それを超えると、ローテーションは拒否され、ログにエラーレベルでその旨が記録されます。
+
+## 攻撃の通知を受ける
+
+拒否されたリクエストが 1 件だけでは意味が小さいため、Connect は拒否を種類別に数えます。同じ種類が繰り返されると、error レベルで `security.refusals` の行を書き出します。ブロックまたは退役済みのサーバーがなお呼び出しを続けた場合はすぐに数えられ、誤った確認コードで打ち切られたサインインも同様です。不正な署名、再送されたリクエスト、使い切られた制限は、バーストのあとに数えられます。
+
+Connect は、完了した各サインインも確認します:
+
+- `security.install_first_seen`、警告: サーバーが誰かを初めてサインインさせた
+- `security.account_new_install`、エラー: 1 つのサーバーでサインイン済みのアカウントが、別のサーバーでもサインインした。見知らぬ人のサーバーを承認するよう騙された人も、サーバーを 2 つ持つ人も、この状態になる
+
+新規と既知を区別するため、Connect はインストール ID とアカウント ID のダイジェストを `sightings.txt` に保持します。ID そのものは保持しません。
+
+1. `CONNECT_SENTRY_DSN` を設定し、Sentry で新しい issue に対するアラートルールを追加します。Sentry が受け取るのは何が起き、どのくらいの頻度で起きたかだけで、サーバー、アドレス、アカウントは決して含まれません
+2. `CONNECT_LOG_PUSH_URL` を設定して、すべてのログ行を自分で管理するログストアに保存すると、後からそのイベントの裏にあったサーバー、アドレス、アカウントを調べられます。そのストアは Connect をホストしているアカウントの外に置いてください
 
 ## トラブルシューティング
 

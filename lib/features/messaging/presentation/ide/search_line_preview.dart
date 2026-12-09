@@ -11,6 +11,9 @@ const _kMaxPreviewChars = 250;
 /// Prefix VS Code inserts when a preview drops the start of the line.
 const _kEllipsis = '…';
 
+// Compiled once: a result row cuts its line several times per layout.
+final _wordBoundary = RegExp(r'\b');
+
 /// A content-search line trimmed so the match stays in view, plus the
 /// ranges to highlight inside [text].
 class SearchLinePreview {
@@ -36,7 +39,7 @@ String leftCutAtWordBoundary(String text, int n, {String prefix = ''}) {
     return trimmed;
   }
   var i = 0;
-  for (final match in RegExp(r'\b').allMatches(trimmed)) {
+  for (final match in _wordBoundary.allMatches(trimmed)) {
     if (trimmed.length - match.start < n) {
       break;
     }
@@ -59,9 +62,10 @@ SearchLinePreview previewSearchLine(
   String query, {
   ContentSearchOptions options = const ContentSearchOptions(),
   int leadingChars = _kLeadingChars,
-}) {
+}) => _preview(line, _queryPattern(query, options), leadingChars);
+
+SearchLinePreview _preview(String line, RegExp? pattern, int leadingChars) {
   final trimmed = line.trimLeft();
-  final pattern = _queryPattern(query, options);
   if (trimmed.isEmpty || pattern == null) {
     return SearchLinePreview(text: trimmed, highlights: const []);
   }
@@ -170,21 +174,16 @@ class SearchMatchPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final pattern = _queryPattern(query, options);
         final leading = _leadingThatFits(
           line: line,
-          query: query,
-          options: options,
+          pattern: pattern,
           style: style,
           highlight: highlight,
           maxWidth: constraints.maxWidth,
           textScaler: MediaQuery.textScalerOf(context),
         );
-        final preview = previewSearchLine(
-          line,
-          query,
-          options: options,
-          leadingChars: leading,
-        );
+        final preview = _preview(line, pattern, leading);
         return RichText(
           // RTL carve-out: a grep preview is source text, always LTR.
           textDirection: TextDirection.ltr,
@@ -247,8 +246,7 @@ RegExp? _queryPattern(String query, ContentSearchOptions options) {
 
 int _leadingThatFits({
   required String line,
-  required String query,
-  required ContentSearchOptions options,
+  required RegExp? pattern,
   required TextStyle style,
   required TextStyle highlight,
   required double maxWidth,
@@ -262,12 +260,7 @@ int _leadingThatFits({
   var best = 0;
   while (lo <= hi) {
     final mid = (lo + hi) >> 1;
-    final preview = previewSearchLine(
-      line,
-      query,
-      options: options,
-      leadingChars: mid,
-    );
+    final preview = _preview(line, pattern, mid);
     if (_fitsThroughFirstMatch(
       preview,
       style,

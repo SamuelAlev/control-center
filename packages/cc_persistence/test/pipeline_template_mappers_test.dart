@@ -113,7 +113,12 @@ void main() {
       };
       for (final entry in cases.entries) {
         final nodesJson = jsonEncode([
-          {'stepId': 'n', 'kind': entry.key, 'bodyKey': 'body', 'config': {}},
+          {
+            'stepId': 'n',
+            'kind': entry.key,
+            'bodyKey': 'body',
+            'config': <String, Object?>{},
+          },
         ]);
         final row = PipelineTemplatesTableData(
           id: 'test',
@@ -140,7 +145,12 @@ void main() {
 
     test('unknown kind string throws ArgumentError', () {
       final nodesJson = jsonEncode([
-        {'stepId': 'n', 'kind': 'bogus', 'bodyKey': 'body', 'config': {}},
+        {
+          'stepId': 'n',
+          'kind': 'bogus',
+          'bodyKey': 'body',
+          'config': <String, Object?>{},
+        },
       ]);
       final row = PipelineTemplatesTableData(
         id: 'test',
@@ -227,7 +237,12 @@ void main() {
 
           // kindFromString: decode from a row using that kind string
           final nodesJson = jsonEncode([
-            {'stepId': 'n', 'kind': kindStr, 'bodyKey': 'body', 'config': {}},
+            {
+              'stepId': 'n',
+              'kind': kindStr,
+              'bodyKey': 'body',
+              'config': <String, Object?>{},
+            },
           ]);
           final row = PipelineTemplatesTableData(
             id: 'test',
@@ -261,7 +276,7 @@ void main() {
           'stepId': 'trigger',
           'kind': 'trigger',
           'bodyKey': 'pipeline.trigger',
-          'config': {},
+          'config': <String, Object?>{},
           'x': 100,
           'y': 200,
         },
@@ -269,7 +284,7 @@ void main() {
           'stepId': 'fetch',
           'kind': 'listen',
           'bodyKey': 'conversation.promptAgent',
-          'config': {},
+          'config': <String, Object?>{},
         },
       ]);
       final edgesJson = jsonEncode([
@@ -310,7 +325,7 @@ void main() {
           'stepId': 's1',
           'kind': 'trigger',
           'bodyKey': 'pipeline.trigger',
-          'config': {},
+          'config': <String, Object?>{},
           'x': 10.5,
           'y': 20.0,
         },
@@ -342,13 +357,13 @@ void main() {
           'stepId': 'rtr',
           'kind': 'router',
           'bodyKey': 'pipeline.router',
-          'config': {},
+          'config': <String, Object?>{},
         },
         {
           'stepId': 'branch',
           'kind': 'listen',
           'bodyKey': 'conversation.promptAgent',
-          'config': {},
+          'config': <String, Object?>{},
         },
       ]);
       final edgesJson = jsonEncode([
@@ -382,7 +397,7 @@ void main() {
           'stepId': 'j',
           'kind': 'join',
           'bodyKey': 'pipeline.join',
-          'config': {},
+          'config': <String, Object?>{},
           'waitForStepIds': ['a', 'b'],
         },
       ]);
@@ -475,7 +490,7 @@ void main() {
           'stepId': 't',
           'kind': 'trigger',
           'bodyKey': 'pipeline.trigger',
-          'config': {},
+          'config': <String, Object?>{},
         },
       ]);
       final row = PipelineTemplatesTableData(
@@ -503,7 +518,7 @@ void main() {
           'stepId': 't',
           'kind': 'trigger',
           'bodyKey': 'pipeline.trigger',
-          'config': {},
+          'config': <String, Object?>{},
         },
       ]);
       final inputsJson = jsonEncode([
@@ -587,7 +602,7 @@ void main() {
           'stepId': 'entry',
           'kind': 'start',
           'bodyKey': 'pipeline.trigger',
-          'config': {},
+          'config': <String, Object?>{},
         },
       ]);
       final row = PipelineTemplatesTableData(
@@ -621,7 +636,7 @@ void main() {
       expect(companion.description, const Value('A test pipeline'));
       expect(companion.isBuiltIn, const Value(false));
       expect(companion.isEnabled, const Value(true));
-      expect(companion.version, const Value.absent());
+      expect(companion.version, const Value<int>.absent());
       expect(companion.updatedAt, Value(now));
     });
 
@@ -631,7 +646,7 @@ void main() {
         def,
         updatedAt: DateTime.now(),
       );
-      expect(companion.version, const Value.absent());
+      expect(companion.version, const Value<int>.absent());
     });
 
     test('createdAt defaults to absent when not provided', () {
@@ -640,7 +655,7 @@ void main() {
         def,
         updatedAt: DateTime.now(),
       );
-      expect(companion.createdAt, const Value.absent());
+      expect(companion.createdAt, const Value<DateTime>.absent());
     });
 
     test('encodes single-node definition', () {

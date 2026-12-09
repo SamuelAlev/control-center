@@ -122,7 +122,7 @@ void main() {
         map.keys,
         containsAll(<String>['blocks', 'linkRefs', 'footnotes']),
       );
-      expect(map['blocks'], isA<List>());
+      expect(map['blocks'], isA<List<Object?>>());
       // No CcNode instances leak into the primitive form.
       void assertPrimitive(Object? v) {
         switch (v) {

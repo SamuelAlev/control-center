@@ -82,7 +82,8 @@ class RemoteGitHubAppSetup {
     });
     return [
       for (final entry
-          in (data['installations'] as List? ?? const []).whereType<Map>())
+          in (data['installations'] as List? ?? const [])
+              .whereType<Map<Object?, Object?>>())
         GitHubInstallationView.fromJson(entry.cast<String, dynamic>()),
     ];
   }

@@ -29,7 +29,7 @@ void main() {
         path: 'src/main.dart',
         additions: 5,
         deletions: 2,
-        status: 'modified',
+        status: PrFileStatus.modified,
         fileIndex: 0,
       );
       expect(node.isDirectory, isFalse);
@@ -38,7 +38,7 @@ void main() {
       expect(node.path, 'src/main.dart');
       expect(node.additions, 5);
       expect(node.deletions, 2);
-      expect(node.status, 'modified');
+      expect(node.status, PrFileStatus.modified);
       expect(node.children, isEmpty);
       expect(node.fileCount, 1);
     });
@@ -241,8 +241,86 @@ void main() {
       ];
       final tree = buildDiffFileTree(files);
       final leafs = _collectLeafs(tree);
-      expect(leafs[0].status, 'added');
-      expect(leafs[1].status, 'removed');
+      expect(leafs[0].status, PrFileStatus.added);
+      expect(leafs[1].status, PrFileStatus.removed);
+    });
+
+    test('deep file-less directory chains order and build quickly', () {
+      // Forty directories with no files of their own: the order key used to
+      // be recomputed twice per level, which never finished on a path this
+      // deep.
+      final deep = [for (var i = 0; i < 40; i++) 'd$i'].join('/');
+      final files = [
+        makeFile(filename: 'z/first.dart'),
+        makeFile(filename: '$deep/a.dart'),
+        makeFile(filename: '$deep/b.dart'),
+        makeFile(filename: 'a/last.dart'),
+      ];
+
+      expect(flattenDiffFileTreePaths(buildDiffFileTree(files)), [
+        'z/first.dart',
+        '$deep/a.dart',
+        '$deep/b.dart',
+        'a/last.dart',
+      ]);
+      expect(sortFilesByTreeOrder(files).map((f) => f.filename), [
+        'z/first.dart',
+        '$deep/a.dart',
+        '$deep/b.dart',
+        'a/last.dart',
+      ]);
+    });
+  });
+
+  group('memoisation', () {
+    PrFile file(String name) => PrFile(
+      filename: name,
+      status: PrFileStatus.modified,
+      additions: 0,
+      deletions: 0,
+      patch: '',
+    );
+
+    test('the same list builds and sorts once across repeated calls', () {
+      final files = [file('b/x.dart'), file('a/y.dart'), file('b/z.dart')];
+      final before = debugDiffFileTreeBuilds;
+
+      final sorted = sortFilesByTreeOrder(files);
+      final tree = buildDiffFileTree(sorted);
+      final builds = debugDiffFileTreeBuilds - before;
+
+      // A parent rebuild with unchanged inputs hands in the same lists.
+      expect(identical(sortFilesByTreeOrder(files), sorted), isTrue);
+      expect(identical(buildDiffFileTree(sorted), tree), isTrue);
+      expect(debugDiffFileTreeBuilds - before, builds);
+      expect(builds, 2, reason: 'one tree to sort by, one for the sorted list');
+      expect(sorted.map((f) => f.filename), [
+        'b/x.dart',
+        'b/z.dart',
+        'a/y.dart',
+      ]);
+    });
+
+    test('a new list (changed inputs) builds a fresh tree', () {
+      final first = [file('a.dart'), file('b.dart')];
+      final second = [file('a.dart'), file('b.dart'), file('c.dart')];
+      final a = buildDiffFileTree(first);
+      final b = buildDiffFileTree(second);
+
+      expect(identical(a, b), isFalse);
+      expect(b.length, 3);
+    });
+
+    test('the uncollapsed tree is never served from the memo', () {
+      final files = [file('a/b/c.dart')];
+      final collapsed = buildDiffFileTree(files);
+      final uncollapsed = buildDiffFileTree(
+        files,
+        collapseSingleChildDirs: false,
+      );
+
+      expect(collapsed.single.name, 'a/b');
+      expect(uncollapsed.single.name, 'a');
     });
   });
 }

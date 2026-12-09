@@ -167,6 +167,17 @@ class _CcAutocompleteState<T> extends State<CcAutocomplete<T>> {
   @override
   void didUpdateWidget(CcAutocomplete<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // A parent may swap the controller or focus node (or drop one for the
+    // internal fallback): the listeners follow whichever is in use now.
+    if (oldWidget.controller != widget.controller) {
+      (oldWidget.controller ?? _internalText)?.removeListener(_onQueryChanged);
+      _text.addListener(_onQueryChanged);
+      _lastText = _text.text;
+    }
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _internalFocus)?.removeListener(_onFocusChanged);
+      _focus.addListener(_onFocusChanged);
+    }
     if (oldWidget.options != widget.options) {
       // Options often arrive async (model lists, branch lists): refresh the
       // matches so a click can open the panel without a keystroke first.

@@ -494,7 +494,7 @@ void main() {
         ['logcat', '-d', '-t', '50'],
       );
       expect(
-        MobileAction.parse({'action': 'shell', 'argv': []}),
+        MobileAction.parse({'action': 'shell', 'argv': <Object?>[]}),
         isA<RigActionInvalid>(),
       );
       expect(

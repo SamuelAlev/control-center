@@ -1,13 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:cc_domain/core/domain/entities/repo.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
+import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/conversation_status.dart';
+import 'package:cc_domain/features/messaging/domain/value_objects/space_sidebar_arrangement.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
@@ -17,13 +18,16 @@ import 'package:control_center/features/identity/providers/identity_providers.da
 import 'package:control_center/features/messaging/presentation/ide/ide_editor_chrome.dart';
 import 'package:control_center/features/messaging/presentation/ide/ide_rig_host.dart';
 import 'package:control_center/features/messaging/presentation/widgets/conversations_sidebar_section.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folders_list.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_height_reveal.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_pr_subtitle.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_adornments.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_row_layout.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_group.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_item.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_sidebar_menus.dart';
 import 'package:control_center/features/messaging/presentation/widgets/spaces_sub_sidebar.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/messaging/providers/space_conversation_tab_order_provider.dart';
@@ -197,12 +201,23 @@ GoRouter _router(String location) => GoRouter(
   ],
 );
 
-Widget _wrap(GoRouter router, {bool reducedMotion = false}) => CcTheme(
+Widget _wrap(
+  GoRouter router, {
+  bool reducedMotion = false,
+  TextDirection? textDirection,
+}) => CcTheme(
   data: CcThemeData.light(reducedMotion: reducedMotion),
   child: MaterialApp.router(
     routerConfig: router,
     localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    // Above the navigator, so its overlay (menus, dialogs) follows it too.
+    builder: textDirection == null
+        ? null
+        : (context, child) => Directionality(
+            textDirection: textDirection,
+            child: child ?? const SizedBox.shrink(),
+          ),
   ),
 );
 
@@ -271,50 +286,207 @@ Future<void> _openOverflow(WidgetTester tester, Finder row) async {
   }
 }
 
-/// A live personal-preferences stream: writes are echoed back to the sidebar
-/// so assertions exercise both persisted membership and the rendered rows.
-class _FolderPreferencesFixture {
-  _FolderPreferencesFixture(List<Map<String, Object>> folders)
-    : initial = jsonEncode(folders) {
+/// A folder as the server lists it to this person.
+SpaceFolderView _folder(
+  String id,
+  String name,
+  List<String> spaceIds, {
+  bool canEdit = true,
+  bool canDelete = true,
+  bool shared = false,
+  SpaceFolderIcon? icon,
+  SpaceFolderColor color = SpaceFolderColor.neutral,
+}) => SpaceFolderView(
+  folder: SpaceFolder(
+    id: id,
+    workspaceId: _workspaceId,
+    name: name,
+    icon: icon,
+    color: color,
+    createdByUserId: 'user-1',
+    createdAt: DateTime.utc(2026),
+    updatedAt: DateTime.utc(2026),
+  ),
+  spaceIds: spaceIds,
+  canEdit: canEdit,
+  canShare: canEdit,
+  canDelete: canDelete,
+  shared: shared,
+);
+
+/// A fake server holding the workspace's folders. Folder ops go through the
+/// real repository, change the folders the way the server does (a space sits
+/// in at most one folder) and are pushed back to the sidebar; preference
+/// writes are echoed like the server's own-preferences stream.
+class _FolderServerFixture {
+  _FolderServerFixture(List<SpaceFolderView> folders)
+    : _folders = [...folders] {
     host.onCall = (op, args) {
-      if (op == 'prefs.set') {
-        expect(args['key'], 'space_folders.$_workspaceId');
-        final raw = args['value'] as String;
-        writes.add(raw);
-        onWrite?.call();
-        updates.add({'space_folders.$_workspaceId': raw});
+      if (op != 'prefs.set' && !op.contains('Folder')) {
+        // The sidebar's own reads (hover prefetch) answer empty.
+        return const <String, dynamic>{};
+      }
+      ops.add([op, args]);
+      onOp?.call(op);
+      switch (op) {
+        case 'messaging.createSpaceFolder':
+          final id = 'folder-${++_created}';
+          final spaceIds = [...?(args['space_ids'] as List?)?.cast<String>()];
+          _unfile(spaceIds);
+          _folders.add(_folder(id, args['name'] as String, spaceIds));
+          _publish();
+          return {'folder_id': id};
+        case 'messaging.moveSpaceToFolder':
+          final spaceId = args['space_id'] as String;
+          final folderId = args['folder_id'] as String?;
+          _unfile([spaceId]);
+          if (folderId != null) {
+            _replace(folderId, (view) => [...view.spaceIds, spaceId]);
+          }
+          _publish();
+        case 'messaging.deleteSpaceFolder':
+          _folders.removeWhere((view) => view.folder.id == args['folder_id']);
+          _publish();
+        case 'prefs.set':
+          prefs[args['key'] as String] = args['value'] as String;
+          _prefUpdates.add(Map.of(prefs));
       }
       return const <String, dynamic>{'ok': true};
     };
     addTearDown(() async {
-      await updates.close();
+      await _updates.close();
+      await _prefUpdates.close();
       await host.close();
     });
   }
 
-  final String initial;
+  final List<SpaceFolderView> _folders;
   final FakeRpcHost host = FakeRpcHost();
-  final StreamController<Map<String, String>> updates =
+  final StreamController<List<SpaceFolderView>> _updates =
+      StreamController<List<SpaceFolderView>>.broadcast();
+  final StreamController<Map<String, String>> _prefUpdates =
       StreamController<Map<String, String>>.broadcast();
-  final List<String> writes = [];
-  void Function()? onWrite;
+  final Map<String, String> prefs = {};
+  int _created = 0;
+
+  /// Folder ops and preference writes sent, as `[op, args]`.
+  final List<List<Object>> ops = [];
+  void Function(String op)? onOp;
+
+  /// The folder ops sent, preference writes left out.
+  List<List<Object>> get folderOps => [
+    for (final op in ops)
+      if (op.first != 'prefs.set') op,
+  ];
+
+  /// Each `messaging.moveSpaceToFolder` as `[space, folder or null]`.
+  List<List<String?>> get moves => [
+    for (final op in ops)
+      if (op.first == 'messaging.moveSpaceToFolder')
+        [
+          (op.last as Map)['space_id'] as String,
+          (op.last as Map)['folder_id'] as String?,
+        ],
+  ];
+
+  /// Each folder's spaces on the server, in folder order.
+  List<List<String>> get memberships => [
+    for (final view in _folders) view.spaceIds,
+  ];
+
+  void _unfile(List<String> spaceIds) {
+    for (final view in [..._folders]) {
+      if (view.spaceIds.any(spaceIds.contains)) {
+        _replace(
+          view.folder.id,
+          (view) => [
+            for (final id in view.spaceIds)
+              if (!spaceIds.contains(id)) id,
+          ],
+        );
+      }
+    }
+  }
+
+  void _replace(
+    String folderId,
+    List<String> Function(SpaceFolderView view) spaceIds,
+  ) {
+    final index = _folders.indexWhere((view) => view.folder.id == folderId);
+    final view = _folders[index];
+    _folders[index] = SpaceFolderView(
+      folder: view.folder,
+      spaceIds: spaceIds(view),
+      canEdit: view.canEdit,
+      canShare: view.canShare,
+      canDelete: view.canDelete,
+      shared: view.shared,
+    );
+  }
+
+  void _publish() => _updates.add(List.of(_folders));
 
   List<Override> overrides(List<Space> spaces) => [
     ..._commonOverrides(spaces: spaces, rpcHost: host),
+    spaceFolderViewsProvider(_workspaceId).overrideWith((ref) async* {
+      // The current folders, not the first ones: the watch re-subscribes.
+      yield List.of(_folders);
+      yield* _updates.stream;
+    }),
     ownServerPrefsProvider.overrideWith((ref) async* {
-      yield {'space_folders.$_workspaceId': initial};
-      yield* updates.stream;
+      yield Map.of(prefs);
+      yield* _prefUpdates.stream;
     }),
   ];
-
-  List<dynamic> get savedFolders => jsonDecode(writes.last) as List<dynamic>;
 }
 
-Map<String, Object> _folder(String id, String name, List<String> spaceIds) => {
-  'id': id,
-  'name': name,
-  'spaceIds': spaceIds,
-};
+/// The new-folder dialog's name field (its icon tab has a search field too).
+Finder _folderNameField(AppLocalizations l10n) => find.byWidgetPredicate(
+  (widget) => widget is CcTextField && widget.hintText == l10n.folderName,
+);
+
+/// Whether the folder row named [folderName] carries the mark labelled
+/// [label] (pinned, shared).
+Finder _folderMark(String folderName, String label) => find.descendant(
+  of: find.widgetWithText(CcSidebarItem, folderName),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
+  ),
+);
+
+/// A point inside the space list's context area that no row covers, as low
+/// as possible: where a right-click reaches the empty-area menu.
+Offset _emptyListPoint(WidgetTester tester) {
+  final area = tester.getRect(find.byType(SpaceSidebarContextArea));
+  Rect rectOf(Element element) {
+    final box = element.renderObject! as RenderBox;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  final rows = [
+    for (final element in find.byType(SpaceSidebarGroup).evaluate())
+      rectOf(element),
+    for (final element in find.byType(CcSidebarItem).evaluate())
+      rectOf(element),
+  ];
+  final x = area.center.dx;
+  for (var y = area.bottom - 1; y > area.top; y--) {
+    final point = Offset(x, y);
+    if (!rows.any((row) => row.contains(point))) {
+      return point;
+    }
+  }
+  fail('the space list has no empty area outside its rows: $area, $rows');
+}
+
+Future<void> _openFolderMenu(WidgetTester tester, String folderName) async {
+  await tester.tapAt(
+    tester.getCenter(find.text(folderName)) + const Offset(8, 2),
+    buttons: kSecondaryMouseButton,
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+}
 
 Future<void> _openFolderDelete(
   WidgetTester tester, {
@@ -426,11 +598,7 @@ void main() {
           overrides: [
             ..._commonOverrides(spaces: [_space, _spaceB]),
             spaceFoldersProvider(_workspaceId).overrideWithValue([
-              SpaceFolder(
-                id: 'folder-1',
-                name: 'Active work',
-                spaceIds: ['g-1'],
-              ),
+              _folder('folder-1', 'Active work', ['g-1']),
             ]),
           ],
           child: _wrap(_router(spacesRoute(_workspaceId))),
@@ -463,8 +631,8 @@ void main() {
           overrides: [
             ..._commonOverrides(spaces: [_space]),
             spaceFoldersProvider(_workspaceId).overrideWithValue([
-              SpaceFolder(id: 'one', name: 'Planning', spaceIds: ['g-1']),
-              SpaceFolder(id: 'two', name: 'Delivery', spaceIds: const []),
+              _folder('one', 'Planning', ['g-1']),
+              _folder('two', 'Delivery', const []),
             ]),
           ],
           child: _wrap(_router(spacesRoute(_workspaceId))),
@@ -515,7 +683,7 @@ void main() {
     testWidgets('a mouse drag survives the card remounting under the pointer', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture(const []);
+      final fixture = _FolderServerFixture(const []);
       await tester.pumpWidget(
         ProviderScope(
           overrides: fixture.overrides([_space, _spaceB]),
@@ -545,7 +713,7 @@ void main() {
     testWidgets('dragging spaces shows an unfile drop zone and moves them', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture([
+      final fixture = _FolderServerFixture([
         _folder('one', 'Planning', ['g-1']),
         _folder('two', 'Delivery', const []),
       ]);
@@ -559,16 +727,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       await _dragSpaceTo(tester, 'Ops', find.text('Delivery'));
-      expect(
-        [
-          for (final folder in fixture.savedFolders)
-            (folder as Map<String, dynamic>)['spaceIds'],
-        ],
-        [
-          ['g-1'],
-          ['g-2'],
-        ],
-      );
+      expect(fixture.moves, [
+        ['g-2', 'two'],
+      ]);
+      expect(fixture.memberships, [
+        ['g-1'],
+        ['g-2'],
+      ]);
       expect(
         find.descendant(
           of: find.widgetWithText(CcSidebarItem, 'Delivery'),
@@ -578,16 +743,11 @@ void main() {
       );
 
       await _dragSpaceTo(tester, 'Ops', find.text('Planning'));
-      expect(
-        [
-          for (final folder in fixture.savedFolders)
-            (folder as Map<String, dynamic>)['spaceIds'],
-        ],
-        [
-          ['g-1', 'g-2'],
-          isEmpty,
-        ],
-      );
+      expect(fixture.moves.last, ['g-2', 'one']);
+      expect(fixture.memberships, [
+        ['g-1', 'g-2'],
+        isEmpty,
+      ]);
       expect(
         find.descendant(
           of: find.widgetWithText(CcSidebarItem, 'Delivery'),
@@ -619,17 +779,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(zone, findsNothing);
-      expect(
-        [
-          for (final folder in fixture.savedFolders)
-            (folder as Map<String, dynamic>)['spaceIds'],
-        ],
-        [
-          ['g-1'],
-          isEmpty,
-        ],
-      );
-      expect(fixture.writes, hasLength(3));
+      expect(fixture.moves.last, ['g-2', null]);
+      expect(fixture.memberships, [
+        ['g-1'],
+        isEmpty,
+      ]);
+      expect(fixture.ops, hasLength(3));
       expect(
         find.ancestor(
           of: find.text('Ops'),
@@ -646,14 +801,14 @@ void main() {
       expect(zone, findsNothing);
       await unfiledGesture.up();
       await tester.pump();
-      expect(fixture.writes, hasLength(3));
+      expect(fixture.ops, hasLength(3));
       await tester.pumpWidget(Container());
     });
 
     testWidgets(
       'compact sidebar drags into folders, free space and onto spaces',
       (tester) async {
-        final fixture = _FolderPreferencesFixture([
+        final fixture = _FolderServerFixture([
           _folder('one', 'Planning', const []),
         ]);
         final router = GoRouter(
@@ -677,12 +832,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         await _dragSpaceTo(tester, 'Dev Team', find.text('Planning'));
-        expect(
-          (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
+        expect(fixture.moves, [
+          ['g-1', 'one'],
+        ]);
+        expect(fixture.memberships, [
           ['g-1'],
-        );
-        await _dragSpaceTo(tester, 'Dev Team', find.text('Planning'));
-        expect(fixture.writes, hasLength(1));
+        ]);
         final drag = await tester.startGesture(
           tester.getCenter(find.text('Dev Team')),
           kind: PointerDeviceKind.mouse,
@@ -698,38 +853,71 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(zone, findsNothing);
-        expect(fixture.writes, hasLength(1));
+        // Dropped in the main pane: the space stays filed.
+        expect(fixture.ops, hasLength(1));
         await _dragSpaceToPosition(
           tester,
           'Dev Team',
           () => _freeSidebarPosition(tester),
         );
-        expect(
-          (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
-          isEmpty,
-        );
-        expect(fixture.writes, hasLength(2));
+        expect(fixture.moves.last, ['g-1', null]);
+        expect(fixture.memberships, [isEmpty]);
+        expect(fixture.ops, hasLength(2));
 
         await _dragSpaceTo(tester, 'Dev Team', find.text('Ops'));
         final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-        expect(find.text(l10n.newSpaceFolder), findsOneWidget);
-        await tester.enterText(find.byType(CcTextField).last, 'Paired');
+        expect(find.text(l10n.newSpaceFolder), findsWidgets);
+        expect(find.byType(CcDialog), findsOneWidget);
+        await tester.enterText(_folderNameField(l10n), 'Paired');
+        await tester.pump();
         await tester.tap(find.text(l10n.create));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(
-          (fixture.savedFolders.last as Map<String, dynamic>)['spaceIds'],
-          ['g-2', 'g-1'],
-        );
-        expect(fixture.writes, hasLength(3));
+        expect(fixture.ops.last, [
+          'messaging.createSpaceFolder',
+          {
+            'workspace_id': _workspaceId,
+            'name': 'Paired',
+            'icon': null,
+            'color': 'neutral',
+            'space_ids': ['g-2', 'g-1'],
+          },
+        ]);
+        expect(fixture.memberships.last, ['g-2', 'g-1']);
+        expect(fixture.ops, hasLength(3));
         await tester.pumpWidget(Container());
       },
     );
 
+    testWidgets('dropping a space on its own folder sends nothing', (
+      tester,
+    ) async {
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', ['g-1']),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space, _spaceB]),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      // Unmount while the fake server is still open, even on a failure.
+      addTearDown(() => tester.pumpWidget(Container()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await _dragSpaceTo(tester, 'Dev Team', find.text('Planning'));
+      expect(fixture.memberships, [
+        ['g-1'],
+      ]);
+      expect(fixture.ops, isEmpty);
+      await tester.pumpWidget(Container());
+    });
+
     testWidgets(
       'dragging between spaces asks for a name before creating a folder',
       (tester) async {
-        final fixture = _FolderPreferencesFixture(const []);
+        final fixture = _FolderServerFixture(const []);
         await tester.pumpWidget(
           ProviderScope(
             overrides: fixture.overrides([_space, _spaceB]),
@@ -741,24 +929,28 @@ void main() {
         final l10n = await appLocalizationsDelegate.load(const Locale('en'));
 
         await _dragSpaceTo(tester, 'Ops', find.text('Dev Team'));
-        expect(find.text(l10n.newSpaceFolder), findsOneWidget);
-        expect(fixture.writes, isEmpty);
+        expect(find.byType(CcDialog), findsOneWidget);
+        expect(find.text(l10n.newSpaceFolder), findsWidgets);
+        expect(fixture.ops, isEmpty);
         await tester.tap(find.text(l10n.cancel));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(fixture.writes, isEmpty);
+        expect(fixture.ops, isEmpty);
         expect(find.text('Ops'), findsOneWidget);
 
         await _dragSpaceTo(tester, 'Ops', find.text('Dev Team'));
-        await tester.enterText(find.byType(CcTextField), 'Shared work');
+        await tester.enterText(_folderNameField(l10n), 'Shared work');
+        await tester.pump();
         await tester.tap(find.text(l10n.create));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(fixture.writes, hasLength(1));
-        expect(
-          (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
-          ['g-1', 'g-2'],
-        );
+        expect(fixture.folderOps, hasLength(1));
+        expect(fixture.folderOps.single.first, 'messaging.createSpaceFolder');
+        expect((fixture.folderOps.single.last as Map)['space_ids'], [
+          'g-1',
+          'g-2',
+        ]);
+        expect((fixture.folderOps.single.last as Map)['name'], 'Shared work');
         for (final name in ['Dev Team', 'Ops']) {
           expect(
             find.ancestor(
@@ -772,10 +964,9 @@ void main() {
       },
     );
 
-    testWidgets('dragging filed spaces together removes old memberships', (
-      tester,
-    ) async {
-      final fixture = _FolderPreferencesFixture([
+    testWidgets('dragging filed spaces together refiles them in the new '
+        'folder', (tester) async {
+      final fixture = _FolderServerFixture([
         _folder('one', 'Planning', ['g-1']),
         _folder('two', 'Delivery', ['g-2']),
       ]);
@@ -790,30 +981,37 @@ void main() {
       final l10n = await appLocalizationsDelegate.load(const Locale('en'));
 
       await _dragSpaceTo(tester, 'Ops', find.text('Dev Team'));
-      expect(fixture.writes, isEmpty);
-      await tester.enterText(find.byType(CcTextField), 'New work');
+      expect(fixture.ops, isEmpty);
+      await tester.enterText(_folderNameField(l10n), 'New work');
+      await tester.pump();
       await tester.tap(find.text(l10n.create));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(fixture.writes, hasLength(1));
-      expect(
-        [
-          for (final folder in fixture.savedFolders)
-            (folder as Map<String, dynamic>)['spaceIds'],
-        ],
-        [
-          isEmpty,
-          isEmpty,
-          ['g-1', 'g-2'],
-        ],
-      );
+      // One create files both: the server takes them out of their old folders.
+      expect(fixture.ops, hasLength(1));
+      expect(fixture.moves, isEmpty);
+      expect((fixture.ops.single.last as Map)['space_ids'], ['g-1', 'g-2']);
+      expect(fixture.memberships, [
+        isEmpty,
+        isEmpty,
+        ['g-1', 'g-2'],
+      ]);
+      for (final name in ['Planning', 'Delivery']) {
+        expect(
+          find.descendant(
+            of: find.widgetWithText(CcSidebarItem, name),
+            matching: find.byIcon(AppIcons.chevronDown),
+          ),
+          findsNothing,
+        );
+      }
       await tester.pumpWidget(Container());
     });
 
     testWidgets('space overflow opens a picker and files into a new folder', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture(const []);
+      final fixture = _FolderServerFixture(const []);
       final port = _FakeMessagingPort();
       await tester.pumpWidget(
         ProviderScope(
@@ -839,17 +1037,25 @@ void main() {
       await tester.tap(find.text(l10n.create));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(fixture.writes, hasLength(2));
+      // The folder is created with the space already in it: no second move.
+      expect(fixture.ops, [
+        [
+          'messaging.createSpaceFolder',
+          {
+            'workspace_id': _workspaceId,
+            'name': 'Active work',
+            'icon': null,
+            'color': 'neutral',
+            'space_ids': ['g-2'],
+          },
+        ],
+      ]);
       expect(
         find.ancestor(
           of: find.text('Ops'),
           matching: find.byType(CcSidebarBranch),
         ),
         findsOneWidget,
-      );
-      expect(
-        (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
-        ['g-2'],
       );
 
       await _openFolderDelete(tester, folderName: 'Active work');
@@ -858,7 +1064,11 @@ void main() {
       await tester.tap(find.text(l10n.deleteSpaceFolder).last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(fixture.savedFolders, isEmpty);
+      expect(fixture.ops.last, [
+        'messaging.deleteSpaceFolder',
+        {'workspace_id': _workspaceId, 'folder_id': 'folder-1'},
+      ]);
+      expect(fixture.memberships, isEmpty);
       expect(port.deleted, isEmpty);
       expect(find.text('Ops'), findsOneWidget);
       expect(
@@ -874,7 +1084,7 @@ void main() {
     testWidgets('picker moves a filed space between folders and unfiles it', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture([
+      final fixture = _FolderServerFixture([
         _folder('one', 'Planning', ['g-1']),
         _folder('two', 'Delivery', const []),
       ]);
@@ -895,16 +1105,13 @@ void main() {
       await tester.tap(find.text('Delivery').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(
-        [
-          for (final folder in fixture.savedFolders)
-            (folder as Map<String, dynamic>)['spaceIds'],
-        ],
-        [
-          isEmpty,
-          ['g-1'],
-        ],
-      );
+      expect(fixture.moves, [
+        ['g-1', 'two'],
+      ]);
+      expect(fixture.memberships, [
+        isEmpty,
+        ['g-1'],
+      ]);
       expect(
         find.ancestor(
           of: find.text('Dev Team'),
@@ -920,13 +1127,8 @@ void main() {
       await tester.tap(find.text(l10n.removeSpaceFromFolder));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(
-        [
-          for (final folder in fixture.savedFolders)
-            (folder as Map<String, dynamic>)['spaceIds'],
-        ],
-        [isEmpty, isEmpty],
-      );
+      expect(fixture.moves.last, ['g-1', null]);
+      expect(fixture.memberships, [isEmpty, isEmpty]);
       expect(
         find.ancestor(
           of: find.text('Dev Team'),
@@ -937,10 +1139,47 @@ void main() {
       await tester.pumpWidget(Container());
     });
 
+    testWidgets('the picker offers only folders the person can file in', (
+      tester,
+    ) async {
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', const []),
+        _folder('two', 'Read only', const [], canEdit: false),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space]),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+      await _openOverflow(tester, find.text('Dev Team'));
+      await tester.tap(find.text(l10n.moveSpaceToFolder));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final dialog = find.byType(CcDialog);
+      expect(
+        find.descendant(of: dialog, matching: find.text('Planning')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: dialog, matching: find.text('Read only')),
+        findsNothing,
+      );
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(fixture.ops, isEmpty);
+      await tester.pumpWidget(Container());
+    });
+
     testWidgets('compact space overflow files via the folder picker', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture([
+      final fixture = _FolderServerFixture([
         _folder('one', 'Planning', const []),
       ]);
       final router = GoRouter(
@@ -970,10 +1209,12 @@ void main() {
       await tester.tap(find.text('Planning').last);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(
-        (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
+      expect(fixture.moves, [
+        ['g-1', 'one'],
+      ]);
+      expect(fixture.memberships, [
         ['g-1'],
-      );
+      ]);
       expect(
         find.ancestor(
           of: find.text('Dev Team'),
@@ -987,7 +1228,7 @@ void main() {
     testWidgets('folder deletion cancel preserves membership and spaces', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture([
+      final fixture = _FolderServerFixture([
         _folder('one', 'Planning', ['g-1']),
       ]);
       final port = _FakeMessagingPort();
@@ -1011,7 +1252,7 @@ void main() {
       await tester.tap(find.text(l10n.cancel));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      expect(fixture.writes, isEmpty);
+      expect(fixture.ops, isEmpty);
       expect(port.deleted, isEmpty);
       expect(find.text('Planning'), findsOneWidget);
       expect(
@@ -1027,13 +1268,13 @@ void main() {
     testWidgets(
       'checked folder deletion deletes only current workspace spaces before folder',
       (tester) async {
-        final fixture = _FolderPreferencesFixture([
+        final fixture = _FolderServerFixture([
           _folder('one', 'Planning', ['g-1', 'stale', 'g-2']),
         ]);
         final port = _FakeMessagingPort();
         final events = <String>[];
         port.onDelete = (id) => events.add('delete:$id');
-        fixture.onWrite = () => events.add('prefs');
+        fixture.onOp = events.add;
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
@@ -1060,7 +1301,7 @@ void main() {
           tester.widget<CcCheckbox>(find.byType(CcCheckbox)).value,
           isFalse,
         );
-        expect(fixture.writes, isEmpty);
+        expect(fixture.ops, isEmpty);
         expect(port.deleted, isEmpty);
         await tester.tap(find.byType(CcCheckbox));
         await tester.pump();
@@ -1072,8 +1313,12 @@ void main() {
         await tester.tap(find.text(l10n.deleteFolderAndSpaces));
         await tester.pumpAndSettle();
         expect(port.deleted, [(_workspaceId, 'g-1'), (_workspaceId, 'g-2')]);
-        expect(events, ['delete:g-1', 'delete:g-2', 'prefs']);
-        expect(fixture.savedFolders, isEmpty);
+        expect(events, [
+          'delete:g-1',
+          'delete:g-2',
+          'messaging.deleteSpaceFolder',
+        ]);
+        expect(fixture.memberships, isEmpty);
         expect(find.text('Planning'), findsNothing);
         await tester.pumpWidget(Container());
       },
@@ -1098,11 +1343,7 @@ void main() {
           overrides: [
             ..._commonOverrides(spaces: [_space, _spaceB]),
             spaceFoldersProvider(_workspaceId).overrideWithValue([
-              SpaceFolder(
-                id: 'folder-1',
-                name: 'Active work',
-                spaceIds: ['g-1'],
-              ),
+              _folder('folder-1', 'Active work', ['g-1']),
             ]),
           ],
           child: _wrap(router),
@@ -1303,7 +1544,7 @@ void main() {
     testWidgets('overflow menu archives the space instead of deleting it', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture(const []);
+      final fixture = _FolderServerFixture(const []);
       final port = _FakeMessagingPort();
       final router = _router(spaceRoute(_workspaceId, 'g-1'));
 
@@ -1342,16 +1583,16 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('archiving a filed space removes membership before restore', (
+    testWidgets('archiving a filed space keeps its folder for restore', (
       tester,
     ) async {
-      final fixture = _FolderPreferencesFixture([
+      final fixture = _FolderServerFixture([
         _folder('one', 'Planning', ['g-1']),
       ]);
       final port = _FakeMessagingPort();
       final events = <String>[];
       port.onArchive = (id) => events.add('archive:$id');
-      fixture.onWrite = () => events.add('prefs');
+      fixture.onOp = events.add;
       final archivedSpace = Space(
         id: 'g-1',
         name: 'Dev Team',
@@ -1386,18 +1627,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(port.archived, [(_workspaceId, 'g-1')]);
-      expect(events, ['archive:g-1', 'prefs']);
-      expect(
-        (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
-        isEmpty,
-      );
-      expect(
-        find.ancestor(
-          of: find.text('Dev Team'),
-          matching: find.byType(CcSidebarBranch),
-        ),
-        findsNothing,
-      );
+      // A folder is shared: archiving neither unfiles the space nor writes
+      // the person's arrangement.
+      expect(events, ['archive:g-1']);
+      expect(fixture.ops, isEmpty);
+      expect(fixture.memberships, [
+        ['g-1'],
+      ]);
 
       await tester.tap(find.byIcon(AppIcons.archive));
       await tester.pump();
@@ -1406,16 +1642,24 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(port.unarchived, [(_workspaceId, 'g-1')]);
-      expect(
-        (fixture.savedFolders.single as Map<String, dynamic>)['spaceIds'],
-        isEmpty,
+      expect(fixture.ops, isEmpty);
+      // Restored, it is back where the team filed it: every copy of its name
+      // (restoring opens the space, so its card is mid-transition) sits in the
+      // folder, none among the unfiled spaces.
+      final inFolder = find.descendant(
+        of: find.byKey(const ValueKey('children-one')),
+        matching: find.text('Dev Team'),
       );
+      expect(inFolder, findsWidgets);
       expect(
-        find.ancestor(
-          of: find.text('Dev Team'),
-          matching: find.byType(CcSidebarBranch),
-        ),
-        findsNothing,
+        inFolder.evaluate().length,
+        find
+            .descendant(
+              of: find.byType(SpaceFoldersList),
+              matching: find.text('Dev Team'),
+            )
+            .evaluate()
+            .length,
       );
       expect(port.deleted, isEmpty);
       await tester.pumpWidget(Container());
@@ -1502,7 +1746,7 @@ void main() {
       'right-click on a space row opens its context menu under the cursor '
       'without navigating',
       (tester) async {
-        final fixture = _FolderPreferencesFixture(const []);
+        final fixture = _FolderServerFixture(const []);
         final port = _FakeMessagingPort();
         final router = _router(spaceRoute(_workspaceId, 'g-2'));
         await tester.pumpWidget(
@@ -1560,7 +1804,7 @@ void main() {
       'right-click on a folder row opens its context menu under the cursor '
       'without toggling',
       (tester) async {
-        final fixture = _FolderPreferencesFixture([
+        final fixture = _FolderServerFixture([
           _folder('one', 'Planning', ['g-1']),
         ]);
         await tester.pumpWidget(
@@ -1579,8 +1823,19 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
 
         final l10n = await appLocalizationsDelegate.load(const Locale('en'));
-        expect(find.text(l10n.renameSpaceFolder), findsOneWidget);
-        expect(find.text(l10n.deleteSpaceFolder), findsOneWidget);
+        for (final label in [
+          l10n.spaceFolderPin,
+          l10n.newSpace,
+          l10n.renameSpaceFolder,
+          l10n.spaceFolderCustomize,
+          l10n.documentShareMenu,
+          l10n.sidebarMoveUp,
+          l10n.sidebarMoveDown,
+          l10n.deleteSpaceFolder,
+        ]) {
+          expect(find.text(label), findsOneWidget, reason: label);
+        }
+        expect(find.text(l10n.spaceFolderUnpin), findsNothing);
         expect(find.text('Dev Team'), findsOneWidget);
 
         final menuTopLeft = tester.getTopLeft(
@@ -1593,11 +1848,432 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.text(l10n.renameSpaceFolder), findsNothing);
+        expect(fixture.ops, isEmpty);
 
         await tester.pumpWidget(Container());
         await tester.pumpAndSettle();
       },
     );
+
+    testWidgets('a folder the person cannot edit offers no rename, customize '
+        'or delete, and takes no dropped space', (tester) async {
+      final fixture = _FolderServerFixture([
+        _folder(
+          'one',
+          'Planning',
+          const [],
+          canEdit: false,
+          canDelete: false,
+          shared: true,
+        ),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space]),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+      await _openFolderMenu(tester, 'Planning');
+      for (final label in [
+        l10n.spaceFolderPin,
+        l10n.documentShareMenu,
+        l10n.sidebarMoveUp,
+        l10n.sidebarMoveDown,
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      for (final label in [
+        l10n.renameSpaceFolder,
+        l10n.spaceFolderCustomize,
+        l10n.deleteSpaceFolder,
+      ]) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+      await tester.tapAt(const Offset(700, 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await _dragSpaceTo(tester, 'Dev Team', find.text('Planning'));
+      expect(fixture.ops, isEmpty);
+      expect(fixture.memberships, [isEmpty]);
+      await tester.pumpWidget(Container());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('only a shared folder shows the shared mark', (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ..._commonOverrides(spaces: [_space]),
+            spaceFoldersProvider(_workspaceId).overrideWithValue([
+              _folder('one', 'Planning', const [], shared: true),
+              _folder('two', 'Delivery', const []),
+            ]),
+          ],
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+      expect(
+        _folderMark('Planning', l10n.spaceFolderSharedTooltip),
+        findsOneWidget,
+      );
+      expect(
+        _folderMark('Delivery', l10n.spaceFolderSharedTooltip),
+        findsNothing,
+      );
+      await tester.pumpWidget(Container());
+    });
+
+    testWidgets('pinning a folder from its menu marks it and draws it first', (
+      tester,
+    ) async {
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', const []),
+        _folder('two', 'Delivery', const []),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space]),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(top('Planning'), lessThan(top('Delivery')));
+      expect(
+        _folderMark('Delivery', l10n.spaceFolderPinnedTooltip),
+        findsNothing,
+      );
+
+      await _openFolderMenu(tester, 'Delivery');
+      await tester.tap(find.text(l10n.spaceFolderPin));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      // The person's own arrangement, not the shared folder, records it.
+      expect(fixture.folderOps, isEmpty);
+      expect(fixture.ops.single.first, 'prefs.set');
+      expect(
+        (fixture.ops.single.last as Map)['key'],
+        'space_sidebar.$_workspaceId',
+      );
+      expect(top('Delivery'), lessThan(top('Planning')));
+      expect(
+        _folderMark('Delivery', l10n.spaceFolderPinnedTooltip),
+        findsOneWidget,
+      );
+
+      // Pinned, it can no longer move down among the unpinned folders.
+      await _openFolderMenu(tester, 'Delivery');
+      expect(find.text(l10n.spaceFolderUnpin), findsOneWidget);
+      await tester.tap(find.text(l10n.sidebarMoveDown));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(fixture.ops, hasLength(1));
+      expect(top('Delivery'), lessThan(top('Planning')));
+      await tester.pumpWidget(Container());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('right-click on the empty part of the list offers a new '
+        'folder and a new space; New folder opens the customize dialog', (
+      tester,
+    ) async {
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', ['g-1']),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space, _spaceB]),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(Container()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+      await tester.tapAt(
+        _emptyListPoint(tester),
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(l10n.newSpaceFolder), findsOneWidget);
+      expect(find.text(l10n.newSpace), findsOneWidget);
+      // The sort is the header button's alone.
+      for (final label in [
+        l10n.spaceSortLastUserMessage,
+        l10n.spaceSortCreatedAt,
+        l10n.spaceSortManual,
+      ]) {
+        expect(find.text(label), findsNothing, reason: label);
+      }
+      // Not a row's menu.
+      expect(find.text(l10n.renameSpace), findsNothing);
+      expect(find.text(l10n.renameSpaceFolder), findsNothing);
+
+      await tester.tap(find.text(l10n.newSpaceFolder));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(CcDialog), findsOneWidget);
+      expect(_folderNameField(l10n), findsOneWidget);
+      expect(find.text(l10n.spaceFolderIconKindEmoji), findsOneWidget);
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(CcDialog), findsNothing);
+      expect(fixture.ops, isEmpty);
+    });
+
+    testWidgets('the open space in a folder with a hue takes that hue, any '
+        'hue', (tester) async {
+      final picked = SpaceFolderColor.custom(0x3366CC);
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', ['g-1'], color: picked),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space, _spaceB]),
+          child: _wrap(_router(spaceRoute(_workspaceId, 'g-1'))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      Color? fillOf(String spaceName) => tester
+          .widget<SpaceHeightReveal>(
+            find.ancestor(
+              of: find.text(spaceName),
+              matching: find.byType(SpaceHeightReveal),
+            ),
+          )
+          .fillColor;
+      expect(
+        fillOf('Dev Team'),
+        spaceFolderActiveFill(const Color(0xFF3366CC), dark: false),
+      );
+      // A space in no folder keeps the ordinary fill.
+      expect(fillOf('Ops'), DesignSystemTokens.light().bgTertiary);
+    });
+
+    testWidgets('a folder and the spaces in it sit on one wash of its hue', (
+      tester,
+    ) async {
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', ['g-1'], color: SpaceFolderColor.green),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: fixture.overrides([_space, _spaceB]),
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final tint = spaceFolderTint(
+        DesignSystemTokens.light(),
+        SpaceFolderColor.green,
+        dark: false,
+      );
+      final wash = find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint &&
+            widget.painter is SpaceFolderWash &&
+            (widget.painter! as SpaceFolderWash).color == tint,
+      );
+      expect(wash, findsOneWidget);
+      final block = tester.getRect(wash);
+      // The folder row and its space are inside; the unfiled space is not.
+      expect(block.contains(tester.getCenter(find.text('Planning'))), isTrue);
+      expect(block.contains(tester.getCenter(find.text('Dev Team'))), isTrue);
+      expect(block.contains(tester.getCenter(find.text('Ops'))), isFalse);
+      expect(
+        spaceFolderTint(
+          DesignSystemTokens.light(),
+          SpaceFolderColor.neutral,
+          dark: false,
+        ),
+        isNull,
+        reason: 'a folder nobody coloured gets no wash',
+      );
+    });
+
+    testWidgets('right-click on a row opens that row\'s own menu, never the '
+        'empty-area one', (tester) async {
+      final fixture = _FolderServerFixture([
+        _folder('one', 'Planning', ['g-1']),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...fixture.overrides([_space, _spaceB]),
+            messagingServiceProvider.overrideWithValue(_FakeMessagingPort()),
+          ],
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(Container()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+      await tester.tapAt(
+        tester.getCenter(find.text('Ops')) + const Offset(12, 4),
+        buttons: kSecondaryMouseButton,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(l10n.renameSpace), findsOneWidget);
+      expect(find.text(l10n.newSpace), findsNothing);
+      expect(find.text(l10n.newSpaceFolder), findsNothing);
+      await tester.tapAt(const Offset(700, 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await _openFolderMenu(tester, 'Planning');
+      expect(find.text(l10n.renameSpaceFolder), findsOneWidget);
+      expect(find.text(l10n.newSpaceFolder), findsNothing);
+      await tester.tapAt(const Offset(700, 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(fixture.ops, isEmpty);
+    });
+
+    testWidgets('the sort button offers the three sorts and Created at '
+        'reorders the rows', (tester) async {
+      final alpha = Space(
+        id: 'a',
+        name: 'Alpha',
+        createdAt: DateTime(2025),
+        updatedAt: DateTime(2025),
+      );
+      final beta = Space(
+        id: 'b',
+        name: 'Beta',
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+      );
+      final fixture = _FolderServerFixture(const []);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...fixture.overrides([alpha, beta]),
+            // Someone wrote in the older space last.
+            spaceLastUserMessagesProvider(
+              _workspaceId,
+            ).overrideWithValue(SpaceLastUserMessages({'b': DateTime(2026)})),
+          ],
+          child: _wrap(_router(spacesRoute(_workspaceId))),
+        ),
+      );
+      addTearDown(() => tester.pumpWidget(Container()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(top('Beta'), lessThan(top('Alpha')));
+
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CcIconButton &&
+              widget.icon == AppIcons.slidersHorizontal,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      for (final label in [
+        l10n.spaceSortLastUserMessage,
+        l10n.spaceSortCreatedAt,
+        l10n.spaceSortManual,
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      await tester.tap(find.text(l10n.spaceSortCreatedAt));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(fixture.ops, hasLength(1));
+      expect(fixture.ops.single.first, 'prefs.set');
+      final args = fixture.ops.single.last as Map;
+      expect(args['key'], 'space_sidebar.$_workspaceId');
+      expect(
+        SpaceSidebarArrangement.decode(args['value'] as String).sort,
+        SpaceSidebarSort.createdAt,
+      );
+      expect(top('Alpha'), lessThan(top('Beta')));
+    });
+
+    for (final direction in TextDirection.values) {
+      testWidgets('a folder row mirrors in ${direction.name}: glyph at the '
+          'start, pin and shared marks at the end', (tester) async {
+        final fixture = _FolderServerFixture([
+          _folder(
+            'one',
+            'Planning',
+            ['g-1'],
+            shared: true,
+            icon: SpaceFolderIcon(
+              kind: SpaceFolderIconKind.glyph,
+              value: 'rocket',
+            ),
+            color: SpaceFolderColor.blue,
+          ),
+        ]);
+        fixture.prefs[SpaceSidebarArrangement.preferenceKey(_workspaceId)] =
+            SpaceSidebarArrangement(pinnedFolderIds: const {'one'}).encode();
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: fixture.overrides([_space, _spaceB]),
+            child: _wrap(
+              _router(spacesRoute(_workspaceId)),
+              textDirection: direction,
+            ),
+          ),
+        );
+        addTearDown(() => tester.pumpWidget(Container()));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(tester.takeException(), isNull);
+        final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+
+        final row = find.widgetWithText(CcSidebarItem, 'Planning');
+        final name = tester.getCenter(find.text('Planning')).dx;
+        final glyph = tester
+            .getCenter(
+              find.descendant(of: row, matching: find.byType(SpaceFolderGlyph)),
+            )
+            .dx;
+        final pinned = _folderMark('Planning', l10n.spaceFolderPinnedTooltip);
+        final shared = _folderMark('Planning', l10n.spaceFolderSharedTooltip);
+        expect(pinned, findsOneWidget);
+        expect(shared, findsOneWidget);
+        // Start is the right edge in RTL.
+        final sign = direction == TextDirection.rtl ? -1 : 1;
+        expect(sign * (name - glyph), greaterThan(0), reason: 'glyph at start');
+        for (final mark in [pinned, shared]) {
+          expect(
+            sign * (tester.getCenter(mark).dx - name),
+            greaterThan(0),
+            reason: 'mark at end',
+          );
+        }
+        expect(find.text('Dev Team'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('long-press on the space row does not archive or open a menu', (
       tester,

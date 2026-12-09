@@ -322,10 +322,9 @@ void main() {
           autonomyLevel: level,
         );
       }
-      final dials = await db.spaceExtrasDao.autonomyForSpace(
-        db.workspaceId,
-        's',
-      );
+      final dials = await db.spaceExtrasDao
+          .watchAutonomyForSpace(db.workspaceId, 's')
+          .first;
       expect(dials.map((d) => (d.id, d.autonomyLevel)), [('d1', 'actFreely')]);
     });
 

@@ -28,6 +28,13 @@ class JobExecutor {
   });
 
   static const Duration _flushInterval = Duration(milliseconds: 250);
+
+  /// Clones in progress in this worker, by cache directory. Jobs for the same
+  /// remote and SHA share one directory: a second job waits for the clone
+  /// already under way instead of starting its own, which would replace the
+  /// directory the first job is running in.
+  static final Map<String, Future<void>> _clonesInFlight =
+      <String, Future<void>>{};
   static const int _flushThreshold = 32;
 
   /// The lease this executor is running.
@@ -43,7 +50,10 @@ class JobExecutor {
   int _seq = 0;
   int _eventsLost = 0;
   bool _cancelled = false;
-  bool _flushing = false;
+
+  /// The send in progress, if any. Flushes never overlap: a second one would
+  /// race the first for the buffer and could deliver frames out of order.
+  Future<void>? _inFlight;
 
   /// Completes once the job has finished and its completion report was sent.
   Future<void> get done => _done.future;
@@ -120,7 +130,13 @@ class JobExecutor {
     } finally {
       _emit(DoneEvent());
       _flushTimer?.cancel();
-      await _flush();
+      // A flush the timer or the threshold started may still be awaiting the
+      // server; wait for it, then send whatever it left, so the final frames
+      // (always including the DoneEvent) are sent or counted as lost before
+      // the report names `lastSeq`.
+      while (_inFlight != null || _buffer.isNotEmpty) {
+        await (_inFlight ?? _flush());
+      }
       await _report(success: success, error: error, resultJson: resultJson);
       if (!_done.isCompleted) {
         _done.complete();
@@ -140,20 +156,21 @@ class JobExecutor {
 
   /// Ships the buffered frames to the server. A failed send is counted as lost
   /// so the completion report stays honest (PRD 20 §8 — never a silent drop).
-  Future<void> _flush() async {
-    if (_flushing || _buffer.isEmpty) {
-      return;
+  Future<void> _flush() {
+    if (_inFlight != null || _buffer.isEmpty) {
+      return Future<void>.value();
     }
-    _flushing = true;
     final batch = List<WorkerEventFrame>.of(_buffer);
     _buffer.clear();
-    try {
-      await _client.sendEvents(batch);
-    } catch (_) {
-      _eventsLost += batch.length;
-    } finally {
-      _flushing = false;
-    }
+    return _inFlight = () async {
+      try {
+        await _client.sendEvents(batch);
+      } catch (_) {
+        _eventsLost += batch.length;
+      } finally {
+        _inFlight = null;
+      }
+    }();
   }
 
   /// Materializes the lease's repo into a remote+SHA-keyed cache dir. Returns
@@ -167,10 +184,9 @@ class JobExecutor {
     final sha = lease.headSha ?? '';
     final dir = Directory(p.join(_cacheDir, _cacheKey(remote, sha)));
     try {
-      if (!dir.existsSync()) {
-        dir.createSync(recursive: true);
-        await _git(<String>['clone', '--depth', '1', remote, dir.path], _cacheDir);
-      }
+      // A directory without a repository is a clone that never finished (or
+      // was emptied): clone again rather than run git in a non-repository.
+      await _ensureClone(remote, dir);
       if (sha.isNotEmpty) {
         await _git(<String>['fetch', '--depth', '1', 'origin', sha], dir.path);
         await _git(<String>['checkout', sha], dir.path);
@@ -182,6 +198,62 @@ class JobExecutor {
     } catch (e) {
       _emit(DebugEvent(content: 'materialize failed for $remote: $e'));
       return null;
+    }
+  }
+
+  /// Makes [dir] a clone of [remote], waiting for one another job of this
+  /// worker already has under way for the same directory.
+  Future<void> _ensureClone(String remote, Directory dir) async {
+    for (
+      var pending = _clonesInFlight[dir.path];
+      pending != null;
+      pending = _clonesInFlight[dir.path]
+    ) {
+      try {
+        await pending;
+      } catch (_) {
+        // That job reports its own failure; this one checks the result.
+      }
+    }
+    if (Directory(p.join(dir.path, '.git')).existsSync()) {
+      return;
+    }
+    final clone = _clone(remote, dir);
+    _clonesInFlight[dir.path] = clone;
+    try {
+      await clone;
+    } finally {
+      _clonesInFlight.removeWhere((_, pending) => identical(pending, clone));
+    }
+  }
+
+  /// Clones [remote] into a fresh sibling of [dir] and renames it into place
+  /// only once the clone succeeded, so a failed clone leaves no cache entry
+  /// behind for the next job to mistake for a repository.
+  Future<void> _clone(String remote, Directory dir) async {
+    Directory(_cacheDir).createSync(recursive: true);
+    final staging = Directory(_cacheDir).createTempSync(
+      '.${p.basename(dir.path)}.',
+    );
+    try {
+      await _git(
+        <String>['clone', '--depth', '1', remote, staging.path],
+        _cacheDir,
+      );
+      // A complete clone already in place (another worker sharing the cache)
+      // is used as it is: a job may be running in it. Only a directory with
+      // no repository, a clone that never finished, is replaced.
+      if (Directory(p.join(dir.path, '.git')).existsSync()) {
+        return;
+      }
+      if (dir.existsSync()) {
+        dir.deleteSync(recursive: true);
+      }
+      staging.renameSync(dir.path);
+    } finally {
+      if (staging.existsSync()) {
+        staging.deleteSync(recursive: true);
+      }
     }
   }
 

@@ -79,9 +79,13 @@ class _NewsfeedScreenState extends ConsumerState<NewsfeedScreen> {
     if (article == null) {
       return;
     }
-    await ref
+    final message = AppLocalizations.of(context).saveFailed;
+    final saved = await ref
         .read(articleActionsProvider.notifier)
         .toggleSaved(article.id, saved: !article.saved);
+    if (!saved && mounted) {
+      CcToastScope.maybeOf(context)?.show(message);
+    }
   }
 
   @override

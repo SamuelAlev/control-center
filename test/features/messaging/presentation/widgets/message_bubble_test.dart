@@ -12,12 +12,13 @@ import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 Widget _wrap(Widget child) => SingleChildScrollView(
   child: CcTheme(data: CcThemeData.light(), child: child),
 );
 
-List _testOverrides() => [
+List<Override> _testOverrides() => [
   codeFontFamilyProvider.overrideWith((ref) => 'monospace'),
   githubUserProvider.overrideWith((ref) async => null),
   activeStreamRegistryProvider.overrideWithValue(ActiveStreamRegistry()),

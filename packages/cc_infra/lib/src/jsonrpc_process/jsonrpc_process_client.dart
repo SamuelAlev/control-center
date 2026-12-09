@@ -136,9 +136,10 @@ class JsonRpcProcessClient {
     final method = decoded['method'];
     if (method is String) {
       // Server-initiated: a request (has id) or a notification (does not).
+      final params = decoded['params'];
       _inbound.add((
         method: method,
-        params: (decoded['params'] as Map?)?.cast<String, dynamic>() ?? const {},
+        params: params is Map ? params.cast<String, dynamic>() : const {},
         id: id is int ? id : null,
       ));
       return;
@@ -152,10 +153,18 @@ class JsonRpcProcessClient {
     }
     final error = decoded['error'];
     if (error is Map) {
+      // A code that is no finite number (`1e400` decodes to infinity, which
+      // `toInt` refuses) is malformed, like one that is no number at all.
+      final code = switch (error['code']) {
+        final int code => code,
+        final double code when code.isFinite => code.toInt(),
+        _ => -1,
+      };
+      final message = error['message'];
       completer.completeError(
         JsonRpcException(
-          (error['code'] as num?)?.toInt() ?? -1,
-          error['message'] as String? ?? 'unknown error',
+          code,
+          message is String ? message : 'unknown error',
           error['data'],
         ),
       );

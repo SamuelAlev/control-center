@@ -2,7 +2,7 @@
 title: Referencia de Control Center Connect
 description: Qué ve Connect y qué no ve nunca, los tres modos, la elección propia de un espacio de trabajo, la identidad de instalación, las credenciales selladas, la confianza en la configuración y cada ajuste, operación y código de estado.
 slug: es-ES/manual/referencia/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect ejecuta los inicios de sesión de proveedores para los
@@ -39,7 +39,7 @@ Una app propia configurada solo en parte convierte su carril en un error, nunca 
 | Los términos de búsqueda de GIF, cuando hace de proxy de Klipy                                | Contraseñas, claves de emparejamiento ni claves de proveedores de modelos |
 | Referencias de eventos de Slack (equipo, canal, id de mensaje) y el texto de los comandos slash | El texto de los mensajes de Slack: Connect lo descarta al llegar y el servidor lee el mensaje directamente de Slack |
 
-Connect guarda inicios de sesión en curso, nonces y cachés durante 10 minutos como máximo, y contadores de uso por hora durante dos horas como máximo. Un token de GitHub de un solo repositorio emitido para una persona queda registrado, sellado con el inicio de sesión que lo pidió, hasta que caduca (8 horas como máximo), para que Connect pueda volver a entregarlo y revocarlo al desconectar. Sus únicos registros duraderos son las vinculaciones de Slack (a qué servidor está vinculado cada equipo de Slack) y los ids de instalación retirados. Los errores llevan un código, nunca la respuesta del proveedor. Los registros solo guardan los ids de instalación como hashes con clave, y un token de GitHub únicamente como el `hashed_token` que muestra el registro de auditoría de la organización de GitHub, para que un propietario de la organización pueda relacionar ambos.
+Connect guarda inicios de sesión en curso, nonces y cachés durante 10 minutos como máximo, y contadores de uso por hora durante dos horas como máximo. Un token de GitHub de un solo repositorio emitido para una persona queda registrado, sellado con el inicio de sesión que lo pidió, hasta que caduca (8 horas como máximo), para que Connect pueda volver a entregarlo y revocarlo al desconectar. Sus únicos registros duraderos son las vinculaciones de Slack (a qué servidor está vinculado cada equipo de Slack), los ids de instalación retirados y, como hashes en lugar de ids, qué servidores y cuentas han completado inicios de sesión. Los errores llevan un código, nunca la respuesta del proveedor. Los registros solo guardan los ids de instalación como hashes con clave, y un token de GitHub únicamente como el `hashed_token` que muestra el registro de auditoría de la organización de GitHub, para que un propietario de la organización pueda relacionar ambos.
 
 ## Modos
 

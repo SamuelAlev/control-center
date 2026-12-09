@@ -333,7 +333,7 @@ export const zhHk: LandingCopy = {
     resources: "資源",
     source: "GitHub 上的原始碼",
     compare: "比較",
-    changelog: "變更記錄",
+    blog: "網誌",
     about: "關於",
     contact: "聯絡",
     privacy: "私隱",

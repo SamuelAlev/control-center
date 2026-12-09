@@ -113,19 +113,19 @@ class RemoteCalendarRepository {
 
   List<CalendarAccountDto> _accounts(Map<String, dynamic> data) =>
       ((data['accounts'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((a) => CalendarAccountDto.fromJson(a.cast<String, dynamic>()))
           .toList();
 
   List<CalendarSourceDto> _sources(Map<String, dynamic> data) =>
       ((data['sources'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((s) => CalendarSourceDto.fromJson(s.cast<String, dynamic>()))
           .toList();
 
   List<CalendarEventDto> _events(Map<String, dynamic> data) =>
       ((data['events'] as List?) ?? const [])
-          .whereType<Map>()
+          .whereType<Map<Object?, Object?>>()
           .map((e) => CalendarEventDto.fromJson(e.cast<String, dynamic>()))
           .toList();
 

@@ -81,14 +81,17 @@ class EvalsDao extends DatabaseAccessor<WorkspaceDatabase>
             ..limit(limit))
           .watch();
 
-  /// Deletes recordings older than [cutoff] within [workspaceId] (retention).
+  /// Deletes recordings older than [cutoff] within [workspaceId] that are not
+  /// pinned by any `golden_sessions` row.
   Future<int> pruneRecordings(String workspaceId, DateTime cutoff) =>
-      (delete(sessionRecordingsTable)..where(
-            (t) =>
-                t.workspaceId.equals(workspaceId) &
-                t.createdAt.isSmallerThanValue(cutoff),
-          ))
-          .go();
+      customUpdate(
+        'DELETE FROM session_recordings '
+        'WHERE workspace_id = ?1 AND created_at < ?2 '
+        'AND id NOT IN (SELECT recording_id FROM golden_sessions)',
+        variables: [Variable<String>(workspaceId), Variable<DateTime>(cutoff)],
+        updates: {sessionRecordingsTable},
+        updateKind: UpdateKind.delete,
+      );
 
   // ── Golden sessions ──
 

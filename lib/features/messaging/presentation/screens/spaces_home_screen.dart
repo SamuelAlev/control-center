@@ -20,7 +20,9 @@ class SpacesHomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return ScopedShortcuts(
       scope: '/spaces',
-      bindings: {'msg.new-space': () => showNewSpaceDialog(context, ref)},
+      bindings: {
+        'msg.new-space': () => showNewSpaceDialog(context, ref, folderId: null),
+      },
       child: Center(
         child: CcEmptyState(
           icon: AppIcons.messagesSquare,
@@ -28,7 +30,7 @@ class SpacesHomeScreen extends ConsumerWidget {
           description: l10n.spacesHomeDescription,
           action: CcButton(
             variant: CcButtonVariant.secondary,
-            onPressed: () => showNewSpaceDialog(context, ref),
+            onPressed: () => showNewSpaceDialog(context, ref, folderId: null),
             child: Text(l10n.newSpace),
           ),
         ),

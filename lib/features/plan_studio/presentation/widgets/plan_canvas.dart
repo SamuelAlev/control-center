@@ -374,8 +374,8 @@ class _PlanCanvasState extends State<PlanCanvas> {
             ),
             // Zoom is otherwise gesture-only, which is invisible on a trackpad
             // and impossible on a mouse without a modifier.
-            Positioned(
-              right: kCanvasControlInset,
+            PositionedDirectional(
+              end: kCanvasControlInset,
               bottom: kCanvasControlInset,
               child: CanvasZoomControls(
                 controller: _transform,
@@ -432,112 +432,117 @@ class _PlanNodeTile extends StatelessWidget {
         ? ds.accentSoft
         : ds.surface;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: 10,
-        ),
-        decoration: BoxDecoration(
-          color: fill,
-          // Square, like every other surface in the system (all radius tokens
-          // are 0); DESIGN.md specifies square DAG nodes.
-          borderRadius: AppRadii.brMd,
-          border: Border.all(
-            color: borderColor,
-            width: selected || connectSource ? 2 : 1,
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: 10,
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    node.title.isEmpty ? node.key : node.title,
-                    // Two lines: a plan title is a task sentence and clipping
-                    // it to one loses the only thing the tile is for.
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
-                      color: ds.textPrimary,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ),
-                // Markers pair every colour cue with a shape, so the accent
-                // ring and the warning border are never the sole signal.
-                if (connectSource) ...[
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(AppIcons.link, size: 12, color: ds.accent),
-                ],
-                if (diverged) ...[
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(
-                    AppIcons.triangleAlert,
-                    size: 12,
-                    color: ds.textWarningPrimary,
-                  ),
-                ],
-                if (readOnly) ...[
-                  const SizedBox(width: AppSpacing.xs),
-                  Icon(AppIcons.lock, size: 12, color: ds.textTertiary),
-                ],
-              ],
+          decoration: BoxDecoration(
+            color: fill,
+            // Square, like every other surface in the system (all radius tokens
+            // are 0); DESIGN.md specifies square DAG nodes.
+            borderRadius: AppRadii.brMd,
+            border: Border.all(
+              color: borderColor,
+              width: selected || connectSource ? 2 : 1,
             ),
-            const Spacer(),
-            // Kind is always shown, so the meta row never renders empty on a
-            // structural node with no run and no role.
-            Row(
-              children: [
-                Icon(type.icon, size: 12, color: ds.textTertiary),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  type.label,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: ds.textTertiary,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-                if (state.label.isNotEmpty) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  Icon(state.icon, size: 12, color: state.color),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    state.label,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: state.color,
-                      decoration: TextDecoration.none,
-                    ),
-                  ),
-                ],
-                if (node.roleKey != null && node.roleKey!.isNotEmpty) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  Flexible(
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
                     child: Text(
-                      node.roleKey!,
-                      maxLines: 1,
+                      node.title.isEmpty ? node.key : node.title,
+                      // Two lines: a plan title is a task sentence and clipping
+                      // it to one loses the only thing the tile is for.
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 11,
-                        color: ds.textSecondary,
+                        fontSize: 13,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: ds.textPrimary,
                         decoration: TextDecoration.none,
                       ),
                     ),
                   ),
+                  // Markers pair every colour cue with a shape, so the accent
+                  // ring and the warning border are never the sole signal.
+                  if (connectSource) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(AppIcons.link, size: 12, color: ds.accent),
+                  ],
+                  if (diverged) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      AppIcons.triangleAlert,
+                      size: 12,
+                      color: ds.textWarningPrimary,
+                    ),
+                  ],
+                  if (readOnly) ...[
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(AppIcons.lock, size: 12, color: ds.textTertiary),
+                  ],
                 ],
-              ],
-            ),
-            _EstimateBadge(estimate: estimate),
-          ],
+              ),
+              const Spacer(),
+              // Kind is always shown, so the meta row never renders empty on a
+              // structural node with no run and no role.
+              Row(
+                children: [
+                  Icon(type.icon, size: 12, color: ds.textTertiary),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    type.label,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: ds.textTertiary,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                  if (state.label.isNotEmpty) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Icon(state.icon, size: 12, color: state.color),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      state.label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: state.color,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ],
+                  if (node.roleKey != null && node.roleKey!.isNotEmpty) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    Flexible(
+                      child: Text(
+                        node.roleKey!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: ds.textSecondary,
+                          decoration: TextDecoration.none,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              _EstimateBadge(estimate: estimate),
+            ],
+          ),
         ),
       ),
     );

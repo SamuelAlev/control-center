@@ -297,6 +297,51 @@ void main() {
       );
     });
 
+    test(
+      'a cancel before the workspace list is read leaves no watch behind',
+      () async {
+        // Each per-workspace watch holds its file open and re-queries on
+        // every write, so one left listening after the consumer has gone
+        // never goes away.
+        var listened = 0;
+        var cancelled = 0;
+        final sub = cross
+            .mergeStreams<String>(
+              (db) => Stream<List<String>>.multi((out) {
+                listened++;
+                out
+                  ..add(<String>[db.workspaceId])
+                  ..onCancel = () => cancelled++;
+              }),
+            )
+            .listen((_) {});
+        await sub.cancel();
+        await pumpEventQueue();
+
+        expect(cancelled, listened);
+      },
+    );
+
+    test('a cancel after the first emission cancels every watch', () async {
+      var listened = 0;
+      var cancelled = 0;
+      final first = await cross
+          .mergeStreams<String>(
+            (db) => Stream<List<String>>.multi((out) {
+              listened++;
+              out
+                ..add(<String>[db.workspaceId])
+                ..onCancel = () => cancelled++;
+            }),
+          )
+          .first;
+      await pumpEventQueue();
+
+      expect(first, unorderedEquals(<String>['w-1', 'w-2', 'w-3']));
+      expect(listened, 3);
+      expect(cancelled, 3);
+    });
+
     test('merges live drift streams across workspace files', () async {
       final merged = cross.mergeStreams(
         (db) => db.agentDao.watchAll(),

@@ -311,7 +311,13 @@ class _AuditLogStream {
   }
 
   /// Follows the change streams of [scopes] and drops those it left.
+  ///
+  /// Nothing once closed: the scopes can resolve after the subscriber left,
+  /// and a stream followed then would never be cancelled.
   void _follow(AuditLogScopes scopes) {
+    if (_closed) {
+      return;
+    }
     final keep = <String>{
       '_members',
       if (scopes.server) auditServerSourceKey,
@@ -383,11 +389,17 @@ class _AuditLogStream {
   Future<void> _close() async {
     _closed = true;
     _debounce?.cancel();
-    for (final subs in _watched.values) {
+    // Taken whole before the first await, so nothing is added to or removed
+    // from what is being cancelled.
+    final watched = _watched.values.toList();
+    _watched.clear();
+    _views.clear();
+    for (final subs in watched) {
       for (final sub in subs) {
         await sub.cancel();
       }
     }
-    _watched.clear();
+    // Not awaited: its done future waits on this very cancel.
+    unawaited(_out.close());
   }
 }

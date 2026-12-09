@@ -135,8 +135,8 @@ class _RunRow extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               CcStatusTag(
-                label: _runStatusLabel(l10n, run.status),
-                tone: _runStatusTone(run.status),
+                label: evalRunStatusLabel(l10n, run.status),
+                tone: evalRunStatusTone(run.status),
               ),
               Text(
                 l10n.evalsBatchTimes(run.batchSize),
@@ -282,19 +282,3 @@ ObsTone _passRateTone(double rate) {
   }
   return ObsTone.danger;
 }
-
-CcStatusTone _runStatusTone(String status) => switch (status) {
-  'running' => CcStatusTone.info,
-  'done' => CcStatusTone.positive,
-  'failed' => CcStatusTone.negative,
-  _ => CcStatusTone.neutral,
-};
-
-String _runStatusLabel(AppLocalizations l10n, String status) =>
-    switch (status) {
-      'queued' => l10n.evalsStatusQueued,
-      'running' => l10n.evalsStatusRunning,
-      'done' => l10n.evalsStatusPassed,
-      'failed' => l10n.evalsStatusFailed,
-      _ => status,
-    };

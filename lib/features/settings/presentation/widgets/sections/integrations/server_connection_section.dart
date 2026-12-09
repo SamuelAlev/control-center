@@ -4,17 +4,18 @@ import 'package:control_center/core/providers/server_build_provider.dart';
 import 'package:control_center/core/server/server_connection_config.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/providers/server_connection_provider.dart';
+import 'package:control_center/features/settings/providers/settings_platform.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/connection_error_alert.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:control_center/shared/widgets/server_connect/server_connect_dialog.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Settings → Integrations section for the client's paired servers (PRD 15
-/// §10): the local in-app server (desktop), every paired remote server with
+/// §10): the local in-app server (desktop; shown disabled in the browser,
+/// which cannot host one), every paired remote server with
 /// its identity fingerprint, in-app switching and adding a server by invite
 /// code / URL — the URL field carries a discovery button listing `cc_server`
 /// instances found on the LAN (mDNS) and the tailnet (desktop).
@@ -54,41 +55,48 @@ class _ServerConnectionSectionState
     final staleLocal =
         state.currentServerId == 'local' &&
         serverOlderThanClient(serverBuild) == true;
+    final inBrowser = ref.watch(runsInBrowserProvider);
 
     return SectionCard(
       label: l10n.serverConnection,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!kIsWeb) ...[
-            _ServerRow(
+          // A browser cannot start a server of its own. The row stays, inert,
+          // so the choice the desktop app offers is still visible here.
+          SettingsUnavailable(
+            reason: inBrowser ? l10n.settingsDesktopAppOnly : null,
+            placement: SettingsReasonPlacement.below,
+            child: _ServerRow(
               icon: AppIcons.monitor,
               title: l10n.serverModeLocal,
               subtitle: l10n.serverModeLocalDescription,
               facts: [
-                if (serverBuild?.version != null)
+                // In the browser the build is the remote server's, not a
+                // local one's.
+                if (!inBrowser && serverBuild?.version != null)
                   SettingsMetaFact(value: serverBuild!.version!),
               ],
-              isActive: state.currentServerId == 'local',
-              busy: state.busy,
+              isActive: !inBrowser && state.currentServerId == 'local',
+              busy: inBrowser || state.busy,
               onSwitch: () => _run(() => notifier.switchTo('local')),
             ),
-            if (staleLocal) ...[
-              const SizedBox(height: 8),
-              CcAlert(
-                title: l10n.serverStaleTitle,
-                description: Text(
-                  l10n.serverStaleBody(
-                    serverBuild!.version ?? '?',
-                    BuildInfo.buildVersion,
-                  ),
-                ),
-                variant: CcAlertVariant.warning,
-                icon: AppIcons.alertTriangle,
-              ),
-            ],
+          ),
+          if (!inBrowser && staleLocal) ...[
             const SizedBox(height: 8),
+            CcAlert(
+              title: l10n.serverStaleTitle,
+              description: Text(
+                l10n.serverStaleBody(
+                  serverBuild!.version ?? '?',
+                  BuildInfo.buildVersion,
+                ),
+              ),
+              variant: CcAlertVariant.warning,
+              icon: AppIcons.alertTriangle,
+            ),
           ],
+          const SizedBox(height: 8),
           for (final entry in state.entries) ...[
             _ServerRow(
               icon: AppIcons.cloud,

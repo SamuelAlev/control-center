@@ -39,12 +39,6 @@ class PullRequestsTable extends Table {
   /// Creation timestamp.
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 
-  /// Timestamp when the PR was merged, if at all.
-  DateTimeColumn get mergedAt => dateTime().nullable()();
-
-  /// Timestamp when the PR was closed, if at all.
-  DateTimeColumn get closedAt => dateTime().nullable()();
-
   @override
   String get tableName => 'pull_requests';
 

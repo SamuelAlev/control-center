@@ -54,7 +54,7 @@ void main() {
     });
 
     test('defaults the tier to full', () async {
-      host.snapshotFor('presence.watch', const {'participants': []});
+      host.snapshotFor('presence.watch', const {'participants': <Object?>[]});
       final repo = RpcPresenceRepository(client);
       await repo.watchRoster(workspaceId: 'ws-1').first;
       expect(host.lastSubscribe!.args['tier'], 'full');

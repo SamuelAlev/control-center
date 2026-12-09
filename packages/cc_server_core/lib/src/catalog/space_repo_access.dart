@@ -106,7 +106,7 @@ final class SpaceRepoAccess implements SpaceReadGate {
     final grants = member.role.isAdmin
         ? null
         : await members.getRepoGrants(workspaceId, userId);
-    return (repoId) async {
+    return (String repoId) async {
       if (grants != null &&
           !(grants[repoId] ?? RepoGrantLevel.none).atLeast(level)) {
         throw RepoGrantRequiredException(

@@ -574,6 +574,11 @@ class GitHubPrClient {
   static const int _filesPerPage = 100;
   static const int _filesMaxPages = 30;
 
+  /// The most files [listPullRequestFiles] returns: GitHub's cap on the files
+  /// endpoint. The listing stops early only on a short page, so a list this
+  /// long may have been cut off here and says nothing about the files past it.
+  static const int maxListedFiles = _filesPerPage * _filesMaxPages;
+
   /// Lists commits in a pull request (first page, up to 100).
   Future<List<GitHubCommit>> listPullRequestCommits(
     String owner,

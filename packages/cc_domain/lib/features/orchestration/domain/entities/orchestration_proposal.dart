@@ -173,7 +173,7 @@ class ProposedSubTicket {
               )
             : null,
         provenance: (json['provenance'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => PlanProvenanceRef.fromJson(m.cast<String, dynamic>()))
             .toList(),
       );
@@ -393,11 +393,11 @@ class OrchestrationProposal {
       OrchestrationProposal(
         goal: json['goal'] as String? ?? '',
         roles: (json['roles'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ProposedRole.fromJson(m.cast<String, dynamic>()))
             .toList(),
         subTickets: (json['subTickets'] as List? ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((m) => ProposedSubTicket.fromJson(m.cast<String, dynamic>()))
             .toList(),
         research: json['research'] is Map

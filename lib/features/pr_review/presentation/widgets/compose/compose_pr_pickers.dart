@@ -91,7 +91,7 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
     return Container(
-      padding: const EdgeInsets.fromLTRB(4, 3, 6, 3),
+      padding: const EdgeInsetsDirectional.fromSTEB(4, 3, 6, 3),
       decoration: BoxDecoration(
         color: t.bgSecondary,
         borderRadius: AppRadii.brSm,

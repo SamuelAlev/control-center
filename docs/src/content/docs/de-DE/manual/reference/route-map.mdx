@@ -2,7 +2,7 @@
 title: Routenkarte
 description: Jede Route, die Control Center registriert, mit Bildschirm und Query-Parametern.
 slug: de-DE/handbuch/referenz/routenkarte
-sourceHash: 34a70ebded7d59308c54ae125e1032f320898fd9
+sourceHash: 40700d7efa1f8bb496a062684c0cb5f8079fc390
 ---
 
 ## App-Shell
@@ -81,8 +81,8 @@ Einstellungspfade sind nach **Geltungsbereich** benannt — `you/`, `workspace/`
 | `/settings/you/commits`       | Wer bei Commits aus Arbeit, die du startest, als Autor geführt wird, und dein Commit-Signaturschlüssel |
 | `/settings/you/desktop`       | Nur Desktop-App: das Tray-Symbol, Schließen des Fensters und Öffnen beim Anmelden   |
 | `/settings/you/devices`       | Gekoppelte Telefone und Fernsteuerung                                           |
-| `/settings/you/newsfeed`      | Feed-Verwaltung: Quellen, Aktualisierung, Lesestatus                              |
-| `/settings/you/links`         | Wohin Links von außerhalb von Control Center geöffnet werden                               |
+| `/settings/you/general`       | Zwei Teile, jeweils unter eigener Überschrift. `?section=newsfeed`: Feeds, wie Artikel geöffnet werden, Inhaltsblockierung. `?section=links`: Wohin Links von außerhalb von Control Center geöffnet werden |
+| `/settings/you/labs`          | Funktionen, die du ausprobieren kannst, bevor sie fertig sind. Leer, wenn die Version keine hat |
 
 ### Arbeitsbereich
 
@@ -116,13 +116,15 @@ Einstellungspfade sind nach **Geltungsbereich** benannt — `you/`, `workspace/`
 | `/settings/server/voice`       | Sprach- und Meeting-Modelle (ASR, Diarisierung)                                           |
 | `/settings/server/rigs`        | Rigs: was dieser Host starten kann, Basis-Images, eigene Images, laufende Maschinen           |
 | `/settings/server/sandbox`     | Ausführungsberechtigungen der Sandbox: Programme, die Agenten aus ihrer Arbeitskopie deiner Repositorys ausführen dürfen |
-| `/settings/server/diagnostics` | Diagnose und Datenschutz: Sandboxing, Embedding, Logging, Absturzberichte |
 | `/settings/server/people`      | Personen auf diesem Server und ob jede Adresse bestätigt ist (nur Serverinhaber)       |
 | `/settings/server/audit`       | Prüfprotokoll: das des Servers und der Arbeitsbereiche, die du verwaltest                            |
-| `/settings/server/backup`      | Sicherung und Wiederherstellung: Momentaufnahmen der Installation, Export, Import und Löschen je Arbeitsbereich        |
-| `/settings/server/about`       | Über und Updates                                                                     |
+| `/settings/server/maintenance` | Drei Teile, jeweils unter eigener Überschrift. `?section=diagnostics`: Sandboxing, Embedding, Protokollierung, Absturzberichte. `?section=backup`: Momentaufnahmen der Installation, Export, Import und Löschen je Arbeitsbereich. `?section=about`: der Build und seine Updates |
 
-`kSettingsNav` in `lib/features/settings/settings_nav.dart` ist die einzige Quelle der Wahrheit für diese Liste. `settings_nav_test.dart` hält eindeutige Ids, eindeutige Routen, die flache J/K-Reihenfolge und die drei Geltungsbereiche fest. Er geht nicht jede registrierte `GoRoute` ab.
+Eine Seite mit mehreren Teilen öffnet sich bei einem davon mit `?section=<id>`; ohne diesen Zusatz öffnet sie sich ganz oben. Die Befehlspalette listet jeden Teil unter seinem eigenen Namen, daher findet **Sicherung und Wiederherstellung** oder **Newsfeed** trotzdem den richtigen Platz.
+
+Das Suchfeld oben in der Seitenleiste der Einstellungen (drücke `/`) findet eine Seite anhand ihres Namens, anhand eines ihrer Teile oder anhand einer Karte oder Zeile darauf: Wenn du den Namen eines Sprachmodells eingibst, listet es **Sprach- und Meeting-Modelle** auf.
+
+`kSettingsNav` in `lib/features/settings/settings_nav.dart` ist die einzige Quelle der Wahrheit für diese Liste, einschließlich der Teile jeder Seite. `settings_nav_test.dart` hält eindeutige Ids, eindeutige Routen, die flache J/K-Reihenfolge, die drei Geltungsbereiche und die Links zu den Teilen fest. Er geht nicht jede registrierte `GoRoute` ab.
 
 ## Routenkonfiguration
 

@@ -2,7 +2,7 @@
 title: Control Center Connect reference
 description: What Connect sees and never sees, the three modes, a workspace's own choice, install identity, sealed credentials, configuration trust and every setting, operation and status code.
 slug: en-GB/manual/reference/connect
-sourceHash: a0e00d57bc7fe0fc791186abf048d9df7897f1b6
+sourceHash: f7f1a69c8d287b8c85038fde3574b370c969c028
 ---
 
 Control Center Connect runs provider sign-ins for servers that have not
@@ -42,8 +42,7 @@ Connect keeps staged sign-ins, nonces and caches for at most 10 minutes, and
 hourly usage counters for at most two hours. A one-repository GitHub token
 minted as a person stays recorded, sealed to the sign-in that asked for it,
 until it expires (at most 8 hours), so Connect can hand it out again and revoke
-it on disconnect. Its only lasting records are Slack bindings (which server
-each Slack team is bound to) and retired install ids. Errors carry a code,
+it on disconnect. Its only lasting records are Slack bindings (which server each Slack team is bound to), retired install ids and, as digests rather than ids, which servers and accounts have signed in. Errors carry a code,
 never the provider's response. Logs record install ids only as keyed hashes,
 and a GitHub token only as the `hashed_token` GitHub's organisation audit log
 shows for it, so an organisation owner can match the two.

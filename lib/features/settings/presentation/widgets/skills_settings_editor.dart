@@ -152,7 +152,7 @@ class _SkillEditorContent extends ConsumerWidget {
           const SizedBox(height: 6),
           if (agentItems.isEmpty)
             Text(
-              'No agents registered yet.',
+              l10n.guardrailNoAgents,
               style: TextStyle(fontSize: 12, color: tokens?.textTertiary),
             )
           else
@@ -166,7 +166,7 @@ class _SkillEditorContent extends ConsumerWidget {
                 values: attachedAgentIds,
                 onChanged: onAttachedChange,
                 hintText: l10n.selectAgents,
-                countLabel: l10n.agentCountPlural,
+                countLabel: l10n.settingsCountOfTotalOn,
               ),
             ),
           const SizedBox(height: 16),
@@ -185,7 +185,7 @@ class _SkillEditorContent extends ConsumerWidget {
                 Icon(AppIcons.circleDot, size: 12, color: tokens?.textTertiary),
                 const SizedBox(width: 6),
                 Text(
-                  'Unsaved changes',
+                  l10n.unsavedChanges,
                   style: TextStyle(
                     fontSize: 12,
                     fontStyle: FontStyle.italic,

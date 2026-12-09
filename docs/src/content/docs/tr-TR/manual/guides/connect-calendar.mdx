@@ -2,7 +2,7 @@
 title: Bir Google Calendar bağlama
 description: Google Calendar’ı bir çalışma alanına bağlayın, birden çok hesabı yönetin ve bir oturum açmanın süresi dolduğunda yeniden bağlanın.
 slug: tr-TR/kilavuz/nasil-yapilir/takvim-baglama
-sourceHash: 478861ade8b68e2475a6a03b53e9bf8dfe548618
+sourceHash: 4137da6d9bff7ac3451e6eeda3dc9aed3aa029de
 ---
 
 Bu kılavuz, Google Calendar’ı bir çalışma alanına nasıl bağlayacağınızı gösterir.
@@ -57,11 +57,17 @@ Zamanlamanın sahibi **sunucudur**: her iki dakikada bir tüm çalışma alanlar
 bağlı hesaplarını tarar ve etkinlikleri çalışma alanının veritabanına yazar.
 İstemciler Google’la hiç konuşmaz — sunucunun yazdıklarını okurlar.
 
-Tarama artımlıdır. Takvim başına ilk geçiş kayan bir pencere çeker (60 gün
+Tarama artımlıdır. Takvim başına ilk geçiş kayan bir pencere çeker (90 gün
 geriye, 90 gün ileriye) ve Google’ın eşitleme token’ını yakalar; sonraki geçişler
 bu token’ı sunar ve yalnızca değişenleri alır — iki dakikalık bir tempoyu
 karşılanabilir kılan da budur. Pencere, her 24 saatte bir ve Google token’ı
 geçersiz kıldığında tam bir eşitlemeyle yeniden sabitlenir.
+
+Yalnızca bu pencere saklanır. Sunucu, pencerenin dışındaki etkinlikleri günde
+bir kez siler; ancak kayıtlı bir toplantıya bağlı olan etkinlik silinmez.
+Pencerenin dışındaki bir ayı açtığınızda sunucu o ayı yalnızca kendi
+hesaplarınız için Google'dan getirir; böylece daha eski ve daha sonraki aylar
+yine görünür, yalnızca birkaç an sonra belirirler.
 
 Kimlik bilgileri sunucu tarafında, sunucunun veri dizinindeki `secrets.json`
 dosyasında yaşar ve yalnızca sahibinin erişebildiği biçimde (`0600`) yazılır —

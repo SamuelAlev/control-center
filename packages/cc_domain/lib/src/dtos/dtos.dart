@@ -2096,23 +2096,23 @@ class PullRequestDto {
     baseSha: json['base_sha'] as String? ?? '',
     headRef: json['head_ref'] as String? ?? '',
     requestedReviewers: ((json['requested_reviewers'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((u) => PrUserDto.fromJson(u.cast<String, dynamic>()))
         .toList(),
     requestedTeamSlugs: ((json['requested_team_slugs'] as List?) ?? const [])
         .whereType<String>()
         .toList(),
     assignees: ((json['assignees'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((u) => PrUserDto.fromJson(u.cast<String, dynamic>()))
         .toList(),
     labels: ((json['labels'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((l) => PrLabelDto.fromJson(l.cast<String, dynamic>()))
         .toList(),
     reviewedByMe: json['reviewed_by_me'] as bool? ?? false,
     reactions: ((json['reactions'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
         .toList(),
     bodyHtml: json['body_html'] as String?,
@@ -2258,7 +2258,7 @@ class PrStackDto {
     open: json['open'] as bool? ?? true,
     createdAt: json['created_at'] as String?,
     pullRequests: ((json['pull_requests'] as List?) ?? const [])
-        .whereType<Map>()
+        .whereType<Map<Object?, Object?>>()
         .map((e) => PrStackEntryDto.fromJson(e.cast<String, dynamic>()))
         .toList(),
   );
@@ -2381,7 +2381,7 @@ class PrReviewSubmissionDto {
         id: (json['id'] as num?)?.toInt() ?? 0,
         submittedAt: json['submitted_at'] as String?,
         reactions: ((json['reactions'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
             .toList(),
       );
@@ -2499,7 +2499,7 @@ class PrCodeReviewCommentDto {
         isFileLevel: json['file_level'] as bool? ?? false,
         isOutdated: json['is_outdated'] as bool? ?? false,
         reactions: ((json['reactions'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
             .toList(),
       );
@@ -2573,7 +2573,7 @@ class IssueCommentDto {
             : null,
         createdAt: json['created_at'] as String?,
         reactions: ((json['reactions'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((r) => ReactionGroupDto.fromJson(r.cast<String, dynamic>()))
             .toList(),
       );
@@ -2723,7 +2723,7 @@ class JobRunDetailDto {
         conclusion: json['conclusion'] as String?,
         htmlUrl: json['html_url'] as String? ?? '',
         steps: ((json['steps'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((s) => JobRunStepDto.fromJson(s.cast<String, dynamic>()))
             .toList(growable: false),
         logs: json['logs'] as String?,
@@ -2805,7 +2805,7 @@ class WorkflowGraphDto {
       WorkflowGraphDto(
         name: json['name'] as String? ?? '',
         jobs: ((json['jobs'] as List?) ?? const [])
-            .whereType<Map>()
+            .whereType<Map<Object?, Object?>>()
             .map((j) => WorkflowJobNodeDto.fromJson(j.cast<String, dynamic>()))
             .toList(growable: false),
       );

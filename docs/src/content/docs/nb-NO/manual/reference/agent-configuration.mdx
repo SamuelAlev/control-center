@@ -2,7 +2,7 @@
 title: Agentkonfigurasjon
 description: Alle feltene på agententiteten og enumene den bruker.
 slug: nb-NO/handbok/referanse/agentkonfigurasjon
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Denne referansen lister opp alle feltene på agententiteten, i tillegg til enumene og flaggene den bruker. En stegvis gjennomgang av å opprette eller redigere en agent i appen finner du i [Opprett og konfigurer en agent](/nb-NO/handbok/slik-gjor-du/opprett-agent/).
@@ -32,7 +32,6 @@ Denne referansen lister opp alle feltene på agententiteten, i tillegg til enume
 | `visibility`            | `AgentVisibility`      | Nei     | Standard `workspace`                                                                                                                                                                                |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Nei     | Styringsstatus (standard `active`). Skrives av budsjettets harde stopp og vises på organisasjonskartet og tilstedeværelsesoversikten. Utsending godtar fortsatt arbeid fra en agent som er `paused` |
 | `budgetPolicyId`        | `String?`              | Nei     | Id for en delt budsjettpolicy; når den er null, gjelder `monthlyBudgetMicros` direkte                                                                                                                |
-| `runtimeProfileId`      | `String?`              | Nei     | Id for en egendefinert kjøretidsprofil                                                                                                                                                              |
 | `createdAt`             | `DateTime`             | Ja      | Tidsstempel for oppretting                                                                                                                                                                          |
 
 `name` og `title` må begge være ikke-tomme (sjekket av konstruktøren). Standardverdien

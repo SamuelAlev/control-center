@@ -181,7 +181,7 @@ class FleetSchedulerService {
     if (queued.isEmpty) {
       return;
     }
-    final snapshot = await _buildSnapshot();
+    final (:snapshot, :load) = await _buildSnapshot();
     final placedNow = <String>{};
     for (final job in queued) {
       // A job placed earlier in this pass may have consumed a worker's slot.
@@ -211,9 +211,11 @@ class FleetSchedulerService {
       if (!leased) {
         continue;
       }
-      // A single-slot worker is now busy for the rest of this pass.
+      // A worker whose slots this pass filled is busy for the rest of it.
       final worker = snapshot.workers.firstWhere((w) => w.id == workerId);
-      if (_capacityOf(worker) == 1) {
+      final active = (load[workerId] ?? 0) + 1;
+      load[workerId] = active;
+      if (active >= _capacityOf(worker)) {
         placedNow.add(workerId);
       }
       final leasedJob = await _repo.jobByIdGlobal(job.id);
@@ -223,18 +225,27 @@ class FleetSchedulerService {
     }
   }
 
-  Future<FleetSnapshot> _buildSnapshot() async {
+  /// The fleet as a pass sees it, with each capped worker's active job count.
+  Future<({FleetSnapshot snapshot, Map<String, int> load})>
+  _buildSnapshot() async {
     final workers = await _repo.allWorkers();
     final busy = <String>{};
-    final countByWorker = <String, int>{};
+    final load = <String, int>{};
     for (final w in workers) {
-      final active = await _repo.activeJobsForWorker(w.id);
-      countByWorker[w.id] = active.length;
-      if (active.length >= _capacityOf(w)) {
+      // The local worker has no cap, so its load is never read.
+      if (w.id == kLocalWorkerId) {
+        continue;
+      }
+      final active = (await _repo.activeJobsForWorker(w.id)).length;
+      load[w.id] = active;
+      if (active >= _capacityOf(w)) {
         busy.add(w.id);
       }
     }
-    return FleetSnapshot(workers: workers, busyWorkerIds: busy);
+    return (
+      snapshot: FleetSnapshot(workers: workers, busyWorkerIds: busy),
+      load: load,
+    );
   }
 
   int _capacityOf(Worker worker) {
@@ -266,12 +277,13 @@ class FleetSchedulerService {
       unawaited(tick());
       return;
     }
+    StreamSubscription<AgentProcessEvent>? sub;
     try {
       final execution = await executor.execute(job);
       _executions[job.id] = execution;
       _armRenewTimer(job.id, worker.id);
       var startedMarked = false;
-      final sub = execution.events.listen((event) {
+      sub = execution.events.listen((event) {
         if (!startedMarked) {
           startedMarked = true;
           unawaited(_repo.markJobRunning(job.id, worker.id, _now()));
@@ -308,6 +320,8 @@ class FleetSchedulerService {
         );
       }
     } on Object catch (e, st) {
+      // A failed result leaves the feed open: nothing after it is this job's.
+      await sub?.cancel();
       _cancelRenewTimer(job.id);
       _executions.remove(job.id);
       CcInfraLog.error('FleetScheduler: execution error for ${job.id}', e, st);

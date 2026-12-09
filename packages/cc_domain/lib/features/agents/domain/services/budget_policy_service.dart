@@ -253,18 +253,6 @@ class BudgetEnforcementService {
     return null;
   }
 
-  /// Returns the percentage of the monthly budget spent by [agentId] (0–100)
-  /// within [workspaceId], which scopes the agent lookup.
-  Future<int> getSpentPercent(String workspaceId, String agentId) async {
-    final agent = await _agentRepository.getById(workspaceId, agentId);
-    if (agent == null || agent.monthlyBudgetMicros <= 0) {
-      return 0;
-    }
-
-    final spent = await _currentMonthSpentMicros(agent.workspaceId, agentId);
-    return ((spent * 100) ~/ agent.monthlyBudgetMicros).clamp(0, 100);
-  }
-
   /// Returns the micro-dollars [agentId] has spent in the current UTC calendar month.
   /// Shared with the governance layer (incident logging + auto-pause).
   Future<int> currentMonthSpentMicros(String workspaceId, String agentId) =>

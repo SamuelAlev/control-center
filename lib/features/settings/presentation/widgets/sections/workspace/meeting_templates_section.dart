@@ -2,6 +2,7 @@ import 'package:cc_domain/features/meetings/domain/entities/meeting_template.dar
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/meetings/providers/meeting_template_providers.dart';
+import 'package:control_center/features/settings/presentation/widgets/kit/settings_unavailable.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/general/settings_shared.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -17,7 +18,8 @@ import 'package:uuid/uuid.dart';
 ///
 /// Workspace-scoped: templates shape summaries for meetings that live in
 /// this workspace's database, so every member reads the same set. Writes are
-/// admin-gated server-side; non-admins get a read-only view.
+/// admin-gated server-side; non-admins get a read-only view with every
+/// control in place, disabled, under a line saying who can change them.
 class MeetingTemplatesSection extends ConsumerStatefulWidget {
   /// Creates a [MeetingTemplatesSection].
   const MeetingTemplatesSection({super.key});
@@ -37,14 +39,21 @@ class _MeetingTemplatesSectionState
     final custom = templates.where((t) => !t.builtIn).toList();
 
     final workspaceId = ref.watch(activeWorkspaceIdProvider);
-    final isAdmin =
-        workspaceId != null &&
-        (ref.watch(myWorkspaceRoleProvider(workspaceId))?.isAdmin ?? false);
+    // Null while the identity loads: disabled then, with no reason until the
+    // role is known.
+    final role = workspaceId == null
+        ? null
+        : ref.watch(myWorkspaceRoleProvider(workspaceId));
+    final isAdmin = role?.isAdmin ?? false;
 
     return SectionCard(
       label: l10n.meetingTemplates,
       child: Column(
         children: [
+          if (role != null && !isAdmin) ...[
+            SettingsReason(l10n.settingsWorkspaceAdminOnly),
+            const SizedBox(height: 8),
+          ],
           SettingsRow(
             icon: AppIcons.layoutTemplate,
             title: l10n.meetingTemplateActive,
@@ -93,19 +102,17 @@ class _MeetingTemplatesSectionState
               ),
             ),
           ],
-          if (isAdmin) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CcButton(
-                variant: CcButtonVariant.secondary,
-                size: CcButtonSize.sm,
-                icon: AppIcons.plus,
-                onPressed: () => _editDialog(context, null),
-                child: Text(l10n.meetingTemplateAdd),
-              ),
+          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CcButton(
+              variant: CcButtonVariant.secondary,
+              size: CcButtonSize.sm,
+              icon: AppIcons.plus,
+              onPressed: isAdmin ? () => _editDialog(context, null) : null,
+              child: Text(l10n.meetingTemplateAdd),
             ),
-          ],
+          ),
         ],
       ),
     );

@@ -2,12 +2,12 @@
 title: Homokozószabályzatok konfigurálása
 description: Mi korlátozza az ügynökfutást, hogyan állapíthatja meg, hogy az operációs rendszer homokozója becsomagolja-e, és hogyan döntik el a műveleti szabályok, mit pusholhat vagy érhet el egy ügynök.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/homokozoszabalyzatok
-sourceHash: e4a4c32d8e84a1aa0ef0dc8887f527866309e25c
+sourceHash: 17cf7fa9e0dd3e18bb059b13dc275b8c7860454d
 ---
 
 Hogy egy ügynökfutás homokozóba kerül-e, a szerver dönti el, indításkor
 (`--sandbox`). A **Homokozó engedélyezése** kapcsoló és a **Háttér** választó a
-**Beállítások → Szerver → Diagnosztika és adatvédelem** alatt az eszközén tárolt
+**Beállítások → Szerver → Karbantartás** alatt az eszközén tárolt
 beállítások. A **Homokozó** kártya hosztészlelése azt jelenti, mit tud
 becsomagolni a szerver hosztja.
 
@@ -115,7 +115,7 @@ jegyzetei megmondják, miért.
 Két dolog dönti el, mindkettő a szerveren: hogy a hoszt kínál-e háttérrendszert,
 és hogy a `--sandbox` be van-e kapcsolva. Ebben a sorrendben ellenőrizze őket.
 
-1. Lépjen a **Beállítások → Szerver → Diagnosztika és adatvédelem** oldalra
+1. Lépjen a **Beállítások → Szerver → Karbantartás** oldalra
 2. Olvassa el a **Homokozó** kártyát. A **Hoszt** adat az a gép, amelyen a
    `cc_server` fut, nem az, amelyet éppen néz. A **Háttér** mező a **Natív
    homokozó** (macOS-en Seatbelt, Linuxon és WSL2-n bubblewrap) vagy a **Nincs

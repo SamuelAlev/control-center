@@ -2,7 +2,7 @@
 title: Cykl życia wysyłania agentów
 description: Co dzieje się między nadejściem wiadomości a zamknięciem dziennika uruchomienia — składanie promptu, drzewa robocze, tożsamość, co ogranicza uruchomienie i jak jego wynik jest zapisywany rzetelnie.
 slug: pl-PL/podrecznik/koncepcje/cykl-zycia-wysylania
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Czym jest wysłanie
@@ -44,7 +44,7 @@ Prompt jest budowany warstwami, z których każda jest oznaczoną sekcją:
 - **Kontekst wybudzenia** i **kontekst wzmianki**: kto wezwał agenta i skład wokół niego.
 - **Blok trybu** — generowany z profilu możliwości trybu _oraz jego zmaterializowanej listy narzędzi_, dzięki czemu prompt nigdy nie wymieni narzędzia, którego uruchomienie w rzeczywistości nie ma.
 - **Kontekst pamięci** — fakty pobrane na potrzeby zadania.
-- **Kontekst rozmowy** — niedawna historia przestrzeni, ograniczona do 50 000 znaków dosłownego okna niezależnie od skonfigurowanego rozmiaru kontekstu agenta. Starsza historia nie jest odcinana: agent pobiera ją na żądanie za pomocą `get_messages`, a starsze wiadomości istotne semantycznie wciąż się pojawiają.
+- **Kontekst rozmowy** — niedawna historia rozmowy samego uruchomienia, nigdy inna rozmowa w tej samej przestrzeni, ograniczona do 50 000 znaków dosłownego okna niezależnie od skonfigurowanego rozmiaru kontekstu agenta. Starsza historia nie jest odcinana: agent pobiera ją na żądanie za pomocą `get_messages`, a starsze wiadomości istotne semantycznie wciąż się pojawiają.
 
 :::note[Polecenia slash są parsowane z surowego tekstu użytkownika]
 Warstwowy prompt zaczyna się od bloku kontekstu, więc nie zaczyna się od ukośnika. Polecenia są parsowane dosłownie z wiadomości użytkownika, a następnie wycinane z końca warstwowego promptu, aby każda warstwa kontekstu przetrwała.

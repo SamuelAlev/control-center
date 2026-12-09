@@ -514,7 +514,6 @@
   "calendarSettingsDescription": "Google アカウントを接続して、このワークスペースに予定を同期します。これらのカレンダーはここであなたのものです。",
   "calendarSyncNow": "今すぐ同期",
   "calendarNoWorkspace": "カレンダーを表示するワークスペースを選択してください",
-  "calendarConnectError": "Google Calendarに接続できませんでした",
   "notificationMeetingStartsSoon": "まもなく会議開始",
   "notifyMeetingStartsSoon": "カレンダーの会議がまもなく始まるとき",
   "notificationCalendarAuthExpiredTitle": "カレンダー切断",
@@ -747,7 +746,6 @@
   },
   "summary": "概要",
   "kbMove": "移動",
-  "kbTabs": "タブ",
   "kbSearch": "検索",
   "kbViewed": "既読",
   "kbCollapse": "折りたたむ",
@@ -918,7 +916,6 @@
   "activityPreviousPage": "前のページ",
   "activityNextPage": "次のページ",
   "activityNetworkLocal": "ローカルホスト",
-  "activityClearFilter": "フィルターをクリア",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -1550,7 +1547,6 @@
   "addWorkspaceEllipsis": "ワークスペースを追加…",
   "added": "追加済み",
   "addingEllipsis": "追加中…",
-  "advancedLabel": "詳細",
   "agent": "エージェント",
   "conversationCount": "{count, plural, =1{1 件の会話} other{{count} 件の会話}}",
   "agentCount": "{count, plural, =1{1 agent} other{{count} agents}}",
@@ -1619,18 +1615,8 @@
   "audioInput": "音声入力",
   "audioOutput": "音声出力",
   "authenticationToken": "認証トークン",
-  "authoredByLabel": "作成者: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "自動（推奨）",
   "available": "利用可能",
-  "awaitingYourReview": "レビュー待ち",
   "back": "戻る",
   "backLabel": "戻る",
   "backend": "バックエンド",
@@ -1769,15 +1755,6 @@
   "createOrSelectWorkspace": "リポジトリを追加する前に、ワークスペースを作成または選択してください。",
   "createPullRequest": "プルリクエストを作成",
   "createdByMe": "自分が作成",
-  "createdLabel": "作成日: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "現在の参加者",
   "customSystemPrompt": "このエージェントのカスタムシステムプロンプト...",
   "daysAgo": "{count, plural, =1{1日前} other{{count}日前}}",
@@ -2003,15 +1980,6 @@
     }
   },
   "failed": "失敗",
-  "failedToDispatch": "ディスパッチに失敗しました: {error}",
-  "@failedToDispatch": {
-    "description": "Error dispatching findings",
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "failedToLoad": "読み込みに失敗しました",
   "failedToLoadAgents": "エージェントの読み込みに失敗しました: {error}",
   "@failedToLoadAgents": {
@@ -2316,8 +2284,6 @@
   },
   "neutral": "中立",
   "newCommitsPushed": "新しいコミットがプッシュされました — クリックして差分を再読み込み",
-  "newFact": "新しいファクト",
-  "newPolicy": "新しいポリシー",
   "newsfeed": "ニュースフィード",
   "newsfeedLabel": "ニュースフィード",
   "newsfeedSettingsDescription": "購読中のフィードとリーダーの設定を管理します。",
@@ -2695,15 +2661,6 @@
   "requestChanges": "変更をリクエスト",
   "requested": "リクエスト済み",
   "requestedChanges": "変更リクエスト",
-  "requiredRoleLabel": "必須ロール: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "必須ロール（任意）",
   "requirements": "要件",
   "reset": "リセット",
@@ -2782,15 +2739,6 @@
   "send": "送信",
   "sendFirstMessage": "最初のメッセージを送信",
   "sendMessage": "メッセージを送信",
-  "sentFindingsToAgent": "エージェントに{count}件の検出結果を送信しました。",
-  "@sentFindingsToAgent": {
-    "description": "Confirmation after sending findings to agent",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "setGithubLinkDescription": "{name}のGitHubオーナーとリポジトリ名を設定します。Markdown内の #123 のようなPRやIssueの参照を解決するために使います。",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2805,7 +2753,6 @@
   "settingsLanguage": "言語",
   "settingsLanguageDescription": "アプリの言語を選択します。",
   "showNativeNotifications": "イベントのシステム通知を表示します。",
-  "showSuperseded": "置き換え済みを表示",
   "signedIn": "サインインしました。",
   "signedInAs": "{username}としてサインインしています。",
   "@signedInAs": {
@@ -2993,7 +2940,6 @@
       }
     }
   },
-  "sourceFacts": "ソース情報:",
   "splitDiff": "左右分割diff",
   "startLabel": "開始",
   "startOnAppLaunch": "アプリ起動時に開始",
@@ -3026,7 +2972,6 @@
   "ticketLabel": "チケット",
   "titleLabel": "タイトル",
   "todayLabel": "今日",
-  "toggleTheme": "テーマを切り替え",
   "topic": "トピック",
   "topicHint": "例: Tech Stack、Design System",
   "totalRuns": "合計実行回数",
@@ -3392,7 +3337,6 @@
   "pipelineStepStarted": "開始",
   "pipelineStepFinished": "終了",
   "pipelineStepDurationLabel": "所要時間",
-  "pipelineStepViewConversation": "会話を表示",
   "pipelineStepError": "エラー",
   "pipelineStepInput": "入力",
   "pipelineStepOutput": "出力",
@@ -3573,7 +3517,6 @@
   "editorEmptyCanvas": "ライブラリからノードをドラッグして開始してください。",
   "pipelineWhenThisHappens": "これが起きたとき",
   "pipelineDoThis": "これを実行",
-  "pipelineAddStep": "ステップを追加",
   "pipelineTidyUp": "レイアウトを整える",
   "pipelineEditorHint": "ステップをドラッグして配置 · ハンドルをドラッグして接続",
   "pipelineRemoveConnection": "接続を削除",
@@ -3726,7 +3669,6 @@
   "triggerDisabledTag": "オフ",
   "pipelineInputTypeRepo": "リポジトリ",
   "pipelineRunNoRepos": "このワークスペースにはまだリポジトリがありません。",
-  "ticketingApiKey": "チケット API キー",
   "ticketingProvider": "チケットプロバイダー",
   "connectGitHubAndTicketing": "コードホストを接続すると、Control Center がプルリクエスト、Issue、レビューを読み取れます。チケットプロバイダーの接続は任意です。認証情報はこのマシンではなく、サーバー側で保持されます。",
   "triggerEventTicketAssigned": "チケット割り当て",
@@ -3830,7 +3772,6 @@
   "assignTo": "割り当て先…",
   "sectionMembers": "メンバー",
   "sectionAgents": "エージェント",
-  "sidebarGroupWorkspace": "ワークスペース",
   "notificationsTitle": "通知",
   "notificationsTooltip": "通知",
   "notificationsEmpty": "すべて確認済みです",
@@ -4744,48 +4685,6 @@
   "goalRunStatusFailed": "失敗",
   "goalRunStatusCancelled": "キャンセル済み",
   "goalRunStatusBudgetExhausted": "予算切れ",
-  "goalRunProgress": "{max} 回中 {run} 回目 · {cap} 中 {cost}",
-  "@goalRunProgress": {
-    "description": "Secondary line under a live goal: runs dispatched vs. the run budget and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunProgressNoCap": "実行 {run} · {cap} 中 {cost}",
-  "@goalRunProgressNoCap": {
-    "description": "Secondary line under a live goal with no run cap: runs dispatched so far and dollars spent vs. the cost cap",
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "cost": {
-        "type": "String"
-      },
-      "cap": {
-        "type": "String"
-      }
-    }
-  },
-  "goalRunDeadline": "期限 {deadline}",
-  "@goalRunDeadline": {
-    "description": "Goal tooltip line naming the wall-clock deadline",
-    "placeholders": {
-      "deadline": {
-        "type": "String"
-      }
-    }
-  },
   "goalRunPause": "ゴールを一時停止",
   "goalRunResume": "ゴールを再開",
   "goalRunResumeRaise": "再開 · 上限を {cap} に引き上げ",
@@ -4900,7 +4799,6 @@
   "ideToggleSidebar": "サイドバーの表示切替",
   "ideNewTab": "エディターを開く",
   "ideNewTabMenu": "新しいタブ",
-  "ideReviewCode": "コードをレビュー",
   "ideReviewCodeInRepo": "コードをレビュー ({repo})",
   "ideRevertConfirmTitle": "変更を元に戻す",
   "ideRevertUntracked": "未追跡ファイルは元に戻せません",
@@ -5093,6 +4991,45 @@
   "deleteFolderAndSpaces": "フォルダーとスペースを削除",
   "keepSpacesInFolder": "それ以外の場合、スペースはどのフォルダーにも属さない状態になります。",
   "noSpaceFoldersYet": "フォルダーはまだありません",
+  "spaceFolderPin": "フォルダーを固定",
+  "spaceFolderUnpin": "フォルダーの固定を解除",
+  "spaceFolderCustomize": "カスタマイズ…",
+  "spaceFolderCustomizeTitle": "フォルダーをカスタマイズ",
+  "spaceFolderIconKindIcon": "アイコン",
+  "spaceFolderIconKindEmoji": "絵文字",
+  "spaceFolderIconKindMonogram": "モノグラム",
+  "spaceFolderEmojiHint": "絵文字を入力または貼り付け",
+  "spaceFolderMonogramHint": "1〜3文字",
+  "spaceFolderRemoveIcon": "アイコンを削除",
+  "spaceFolderNoIconsMatch": "一致するアイコンがありません",
+  "spaceFolderColor": "色",
+  "spaceFolderColorNeutral": "デフォルト",
+  "spaceFolderColorRed": "赤",
+  "spaceFolderColorOrange": "オレンジ",
+  "spaceFolderColorAmber": "アンバー",
+  "spaceFolderColorGreen": "緑",
+  "spaceFolderColorTeal": "ティール",
+  "spaceFolderColorBlue": "青",
+  "spaceFolderColorPurple": "紫",
+  "spaceFolderColorPink": "ピンク",
+  "spaceFolderPinnedTooltip": "固定済み",
+  "spaceFolderSharedTooltip": "共有済み",
+  "spaceFolderShareTitle": "\"{name}\" を共有",
+  "spaceFolderShareSubtitle": "共有するまで非公開です。共有した相手は、リポジトリへのアクセス権の範囲内で、フォルダー内のスペースを開けます。",
+  "spaceFolderShareWorkspaceDesc": "このワークスペースの全員がこのフォルダーを見られます",
+  "spaceFolderShareAddPerson": "メンバーを追加",
+  "spaceFolderShareRole": "ロール",
+  "sidebarMoveUp": "上に移動",
+  "sidebarMoveDown": "下に移動",
+  "spaceSortTooltip": "スペースを並べ替え",
+  "spaceSortSection": "並べ替え",
+  "spaceSortLastUserMessage": "ユーザーの最新メッセージ順",
+  "spaceSortCreatedAt": "作成日時",
+  "spaceSortManual": "手動",
+  "spaceFolderDenied": "このフォルダーは変更できません。",
+  "spaceFolderLocked": "このフォルダーを編集できる人か、スペースを共有できる人だけが、スペースをフォルダーから取り出せます。",
+  "spaceFolderNeedsShare": "このスペースを移動すると、閲覧できる相手が変わります。スペースを共有できる人だけが行えます。",
+  "spaceFolderActionFailed": "フォルダーを更新できませんでした。",
   "ideSourceControl": "ソース管理",
   "stagedChanges": "ステージ済みの変更",
   "changes": "変更",
@@ -5431,7 +5368,6 @@
   "deviceNeverSeen": "未接続",
   "deviceAwaitingApproval": "承認待ち",
   "profileSectionLabel": "プロフィール",
-  "profileSectionDescription": "このワークスペースでチームと git コミット作者にどう見えるかです。空欄はアカウントの名前とメールを継承します。",
   "displayNameLabel": "表示名",
   "emailLabel": "メールアドレス",
   "gitAuthorNameLabel": "Git作成者名",
@@ -6087,14 +6023,6 @@
   "commitFailed": "コミットに失敗しました",
   "moreCommitActions": "その他のコミット操作",
   "sourceControl": "ソース管理",
-  "fixFindingTitle": "修正: {location}",
-  "@fixFindingTitle": {
-    "placeholders": {
-      "location": {
-        "type": "String"
-      }
-    }
-  },
   "openInEditor": "エディタで開く",
   "regexTesterTitle": "正規表現をテスト",
   "regexTesterHint": "サンプルを入力",
@@ -6111,7 +6039,6 @@
   "pushFailed": "プッシュに失敗しました",
   "reviewFindings": "指摘事項",
   "treeLabel": "ツリー",
-  "toggleFileTree": "ファイルツリーの表示を切り替え",
   "diffViewSettings": "差分ビューの設定",
   "splitViewLabel": "分割",
   "unifiedViewLabel": "統合",
@@ -7178,7 +7105,6 @@
   },
   "chatStepAppTokenHint": "基本情報 → アプリレベルトークンで、connections:writeスコープを付与。",
   "chatStepInstallHint": "アプリのインストール → ボットユーザーOAuthトークンをコピー。",
-  "aboutTitle": "このアプリについて",
   "aboutAppVersion": "アプリのバージョン",
   "aboutServerVersion": "接続中のサーバー",
   "aboutRpcCatalog": "RPCカタログ",
@@ -7363,7 +7289,6 @@
       }
     }
   },
-  "ssoProbeFailed": "シングルサインオンでそのサーバーに到達できませんでした",
   "ssoOpensBrowser": "サインインを完了するためにブラウザを開きます",
   "ssoWaitingForBrowser": "ブラウザでのサインイン完了を待機中…",
   "ssoBrowserOpenFailed": "シングルサインオン用のブラウザを開けませんでした",
@@ -7434,7 +7359,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "{count}件の指摘を修正",
+  "reviewArtifactFixAll": "{count}件の指摘をエージェントに送る",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -7443,7 +7368,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "選択した{count}件を修正",
+  "reviewArtifactFixSelected": "選択した{count}件をエージェントに送る",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -7482,15 +7407,6 @@
     }
   },
   "selectAgents": "エージェントを選択",
-  "agentCountPlural": "{count, plural, =1{1エージェント} other{{count}エージェント}}",
-  "@agentCountPlural": {
-    "description": "Count of selected agents",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "newConversation": "新しい会話",
   "untitledConversation": "無題の会話",
   "conversationTitleOptionalHint": "任意 — 空欄のままにするとタイトルモデルが自動的に名前を付けます",
@@ -7524,15 +7440,6 @@
     "description": "Relative time of a thread's newest reply, shown beside the reply count",
     "placeholders": {
       "time": {
-        "type": "String"
-      }
-    }
-  },
-  "signInWithProvider": "{provider}でサインイン",
-  "@signInWithProvider": {
-    "description": "Primary action on a provider row when the server can run a browser sign-in",
-    "placeholders": {
-      "provider": {
         "type": "String"
       }
     }
@@ -7645,7 +7552,6 @@
   "ssoRoleMapGroupHint": "プロバイダーのグループ名",
   "ssoRoleMapAdd": "マッピングを追加",
   "ssoRoleMapEmpty": "マッピングなし — 全員にデフォルトロールが付与されます。",
-  "ssoAdvancedSummary": "時計ずれ、IdP開始サインイン、署名ポリシー",
   "ssoClockSkewShortLabel": "時計ずれ",
   "ssoClockSkewDescription": "アサーションタイムスタンプの許容秒数です。90でほとんどのプロバイダーに対応します。",
   "ssoScimGenerate": "トークンを生成",
@@ -8052,7 +7958,6 @@
   "renameSpace": "スペースの名前を変更",
   "renameConversation": "会話の名前を変更",
   "spaceActions": "スペースの操作",
-  "conversationActions": "会話の操作",
   "editSpaceRepos": "リポジトリを編集",
   "editSpaceReposTitle": "スペースのリポジトリ",
   "editSpaceReposWarning": "リポジトリを追加するとこのスペースへチェックアウトされ、削除するとそのフォルダーは削除されます。",
@@ -8554,14 +8459,6 @@
   "rigClipboardAlwaysPasteDescription": "このデバイスのクリップボードを確認なしで任意の環境に送信します。",
   "rigClipboardAlwaysCopyTitle": "環境からのコピーを常に許可",
   "rigClipboardAlwaysCopyDescription": "任意の環境からのクリップボード内容を確認なしでこのデバイスに配置します。",
-  "imageDiffBefore": "変更前",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "変更後",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "2 画面",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -8616,12 +8513,10 @@
   "stackPartNameTitle": "パート名",
   "stackPartNameHint": "例: migration",
   "stackPublish": "スタックを公開",
-  "stackCurrentPart": "現在",
   "stackSwitchDirty": "パートを切り替える前に変更をコミットするか破棄してください",
   "stackCutFailed": "次のパートを始められませんでした",
   "stackPublishFailed": "スタックを公開できませんでした",
   "stackPublished": "スタックを下書きとして公開しました",
-  "stackOpenPullRequest": "プルリクエストを開く",
   "stackSection": "スタック",
   "mergeConflictsButton": "コンフリクト",
   "mergeConflictsFileCount": "{count, plural, other{{count} 個のファイルが {base} とコンフリクトしています}}",
@@ -8725,8 +8620,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} 回繰り返し",
   "skillEvalCoverageComplete": "予定した試行をすべて確認済み",
   "skillEvalCurrentHash": "現在のパッケージハッシュ: {hash}",
-  "skillEvalDisableUpdates": "更新時の評価を無効化",
-  "skillEvalEnableUpdates": "更新時の評価を有効化",
   "skillEvalExport": "編集済みJSONをコピー",
   "skillEvalFailed": "失敗",
   "skillEvalForced": "強制読み込み vs 不在",
@@ -8842,8 +8735,6 @@
   "focusModeRemaining": "残り {minutes} 分",
   "demoUnavailableEnvironments": "環境はホストで実際のプロセスを実行するため、デモには含まれません。",
   "environmentChecksFailing": "サーバーで失敗しているチェックがあります",
-  "environmentCliEndpoints": "エンドポイント: {names}",
-  "environmentCliServices": "サービス: {names}",
   "environmentCopied": "コピーしました",
   "environmentCopyCommand": "コマンドをコピー",
   "environmentCopyUrl": "URL をコピー",
@@ -9104,7 +8995,6 @@
   "trayMenuOpen": "Control Center を開く",
   "trayMenuSettings": "設定…",
   "trayMenuQuit": "Control Center を終了",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Control Center を開いてワークスペースを選択してください。",
   "trayPanelOpenApp": "Control Center を開く",
   "trayPanelSettings": "デスクトップアプリの設定",
@@ -10172,7 +10062,6 @@
   "raiseCapNewCap": "新しい上限（ドル）",
   "raiseCapMustExceed": "{cap} より大きい値を入力してください。",
   "raiseCapConfirm": "上限を引き上げ",
-  "goalsBackToList": "すべてのゴール",
   "goalPursuedBy": "担当: {agent}",
   "goalOpenConversation": "会話を開く",
   "goalStarted": "{time}に開始",
@@ -10212,13 +10101,6 @@
   "goalPendingWakes": "待機中の起動予約",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "このゴールは存在しないか、開けないスペースにあります。",
-  "goalsTitle": "ゴール",
-  "goalsSubtitle": "エージェントが完了の条件を満たすまで取り組み続ける作業です。",
-  "goalsEmpty": "まだゴールはありません",
-  "goalsEmptyHint": "会話で /goal を使って始めてください。",
-  "goalsGroupReview": "レビュー待ち",
-  "goalsGroupOpen": "進行中",
-  "goalsGroupEnded": "終了",
   "scheduleStatusActive": "アクティブ",
   "scheduleStatusPaused": "一時停止中",
   "scheduleStatusEnded": "終了",
@@ -10313,7 +10195,6 @@
   "scheduleChainLeft": "チェーン内の残り {runs, plural, =1{実行 1回} other{実行 {runs}回}}、終了 {time}",
   "scheduleFactCreated": "作成日時",
   "scheduleSectionHistory": "最近の起動予約と実行",
-  "scheduleNoRuns": "まだ実行はありません。",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "開始待ち",
   "scheduleRunRunning": "実行中",
@@ -10393,7 +10274,6 @@
   "dispatchDigestHourHelp": "上のタイムゾーン {zone} での時刻。",
   "dispatchDigestHourRange": "0〜23",
   "goalRecordCrumb": "ゴール",
-  "improvementRecordCrumb": "提案",
   "goalNodeNeedsAgent": "ゴールを進めるエージェントを選んでください。",
   "goalNodeNeedsObjective": "目的を入力してください。",
   "goalNodeContractInvalid": "契約のフィールドが上限を超えています。修正するまで保存されません。",
@@ -10561,9 +10441,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "ピン留め",
-  "documentsKindText": "テキスト",
-  "documentsKindCanvas": "キャンバス",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -10571,13 +10448,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "共有",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "共有…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -10734,7 +10610,6 @@
   "documentRoleViewer": "閲覧者",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -10800,5 +10675,44 @@
   "reviewSuggestedChange": "提案された変更",
   "reviewFilters": "フィルター",
   "reviewClearFilters": "クリア",
-  "reviewFindingReply": "返信"
+  "reviewFindingReply": "返信",
+  "settingsUserGeneral": "一般",
+  "settingsUserGeneralDescription": "ニュースフィードと、Control Center の外からのリンクを開く場所です。",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "完成前に試せる機能です。各機能はオフのときに作業内容がどうなるかを示します。",
+  "settingsLabsEmptyTitle": "今試せる機能はありません",
+  "settingsLabsEmptyDescription": "テスト中の機能は、専用のスイッチと一緒にここに表示されます。このバージョンの機能はすべて、すでに全員に対して有効です。",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "メンテナンス",
+  "settingsMaintenanceDescription": "診断とプライバシー、バックアップ、このサーバーで動作しているビルドです。",
+  "settingsChangedCount": "{count} 件変更",
+  "settingsRestoreDeviceDefaults": "デバイスの既定値に戻す",
+  "settingsRestoreDeviceDefaultsTitle": "デバイスの既定値に戻しますか？",
+  "settingsRestoreDeviceDefaultsConfirm": "既定値に戻す",
+  "settingsRestoreDeviceDefaultsNothing": "ここのすべての設定はすでに既定値です。",
+  "settingsDiagnosticsRestoreMessage": "サンドボックスは自動で選ばれた方式で再び有効になり、エージェントの実行中はコンピューターがスリープしなくなり、ログ記録は無効になります。クラッシュレポートと diff の共有は現在の設定のままです。変わるのはこのデバイスだけです。",
+  "desktopRestoreDefaultsMessage": "トレイアイコンが再び表示され、ウィンドウを閉じてもアプリは動き続け、ログイン時の起動ではウィンドウが開きます。ログイン時にアプリを開くかどうかは変わりません。変わるのはこのデバイスだけです。",
+  "settingsDesktopAppOnly": "デスクトップアプリで利用できます。",
+  "settingsAudioOutputNeedsLibmpv": "このコンピューターに libmpv をインストールしてからアプリを再起動すると、再生先を選べます。",
+  "settingsUpdatesComeWithSite": "ブラウザーではこのサイトが配信するバージョンが実行されるため、更新はサイトが更新されたときに反映されます。",
+  "newsfeedContentBlockingDesktopOnly": "コンテンツのブロックは、デスクトップアプリ内蔵のリーダーで動作します。",
+  "newsfeedFilterListsNeedBlocking": "フィルターリストを使うには、広告とトラッカーのブロックをオンにしてください。",
+  "newsfeedTrustedSitesNeedBlocking": "信頼するサイトを選ぶには、広告とトラッカーのブロックをオンにしてください。",
+  "notificationsOffSoundReason": "サウンドを選ぶには、通知をオンにしてください。",
+  "notificationsOffScheduleReason": "通知が届く時間を設定するには、通知をオンにしてください。",
+  "notificationsOffEventsReason": "どのイベントで通知するかを選ぶには、通知をオンにしてください。",
+  "notificationsMutedReposOfTotal": "{total} 件中 {muted} 件をミュート中",
+  "notificationsQuietHoursWindow": "時間帯",
+  "notificationsQuietHoursWindowHint": "開始と終了を24時間表記で入力します。",
+  "settingsMembersInviteAdminOnly": "メンバーを招待できるのはワークスペースの管理者だけです。",
+  "accountPoolNeedsSecondAccount": "ローテーションを設定するには、2つ目のアカウントを追加してください。",
+  "settingsCountOfTotalOn": "{total} 件中 {count} 件がオン",
+  "settingsSandboxBackendNeedsSandboxing": "方式を選ぶには、サンドボックスをオンにしてください。",
+  "settingsPreviewSampleHeading": "レビュー可能なプルリクエスト",
+  "settingsPreviewSampleBody": "2つのエージェントが変更を終え、すべてのチェックが通過しました。",
+  "settingsPreviewSampleCaption": "レビュアー1名の確認待ち",
+  "settingsSearchHint": "設定を検索",
+  "settingsSearchNoResults": "「{query}」に一致する設定はありません。",
+  "settingsSearchClear": "検索をクリア"
 }

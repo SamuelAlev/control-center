@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:cc_infra/src/newsfeed/newsfeed_address_policy.dart';
 import 'package:cc_infra/src/newsfeed/rss_fetcher_service.dart';
 import 'package:cc_infra/testing/http_client.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -361,7 +364,15 @@ void main() {
     pageFake = TestHttpClient(
       handler: (request) => httpTextResponse(request, ''),
     );
-    service = RssFetcherService(fake, pageHttpClient: pageFake);
+    service = RssFetcherService(
+      fake,
+      pageHttpClient: pageFake,
+      feedHttpClient: fake,
+      // A fixed public address: no real DNS in tests.
+      addressPolicy: NewsfeedAddressPolicy(
+        lookup: (_) async => [InternetAddress('93.184.216.34')],
+      ),
+    );
   });
 
   // ── fetchAndParse: transport & edge cases ────────────────────────────────

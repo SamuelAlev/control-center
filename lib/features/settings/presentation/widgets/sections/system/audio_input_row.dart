@@ -48,6 +48,7 @@ class _AudioInputRowState extends ConsumerState<AudioInputRow> {
   final Stopwatch _levelClock = Stopwatch();
   int _lastLevelPushMs = 0;
   bool _testing = false;
+  bool _starting = false;
   double _level = 0;
   String? _testError;
 
@@ -58,10 +59,21 @@ class _AudioInputRowState extends ConsumerState<AudioInputRow> {
   }
 
   Future<void> _toggleTest() async {
+    // A second tap while the first start is still waiting (on the permission
+    // prompt, say) would open a second recorder over the first, leaving that
+    // microphone running with nothing left to stop it.
+    if (_starting) {
+      return;
+    }
     if (_testing) {
       await _stopTest();
     } else {
-      await _startTest();
+      _starting = true;
+      try {
+        await _startTest();
+      } finally {
+        _starting = false;
+      }
     }
   }
 
@@ -70,10 +82,15 @@ class _AudioInputRowState extends ConsumerState<AudioInputRow> {
       _testError = null;
       _level = 0;
     });
+    final selectedId = ref.read(audioInputDeviceProvider);
+    final recorder = AudioRecorder();
+    _recorder = recorder;
     try {
-      final recorder = AudioRecorder();
-      _recorder = recorder;
       if (!await recorder.hasPermission()) {
+        if (!mounted) {
+          await _release(recorder);
+          return;
+        }
         setState(
           () => _testError = AppLocalizations.of(
             context,
@@ -82,11 +99,18 @@ class _AudioInputRowState extends ConsumerState<AudioInputRow> {
         await _stopTest();
         return;
       }
+      // The page closed while this waited: dispose already stopped what it
+      // knew of, so this recorder is let go here.
+      if (!mounted) {
+        await _release(recorder);
+        return;
+      }
 
-      final device = await resolveSelectedInputDevice(
-        recorder,
-        ref.read(audioInputDeviceProvider),
-      );
+      final device = await resolveSelectedInputDevice(recorder, selectedId);
+      if (!mounted) {
+        await _release(recorder);
+        return;
+      }
       final config = device == null
           ? _testConfig
           : _testConfig.copyWith(device: (value: device));
@@ -99,11 +123,19 @@ class _AudioInputRowState extends ConsumerState<AudioInputRow> {
         ..start();
       _lastLevelPushMs = 0;
       final audioStream = await recorder.startStream(config);
+      if (!mounted) {
+        await _release(recorder);
+        return;
+      }
       _audioSub = audioStream.listen(_onPcm, onError: (_) {});
 
       _autoStop = Timer(_testCeiling, _stopTest);
       setState(() => _testing = true);
     } catch (e) {
+      if (!mounted) {
+        await _release(recorder);
+        return;
+      }
       setState(
         () => _testError = AppLocalizations.of(context).failedToStartMicTest,
       );
@@ -148,22 +180,29 @@ class _AudioInputRowState extends ConsumerState<AudioInputRow> {
     _levelClock.stop();
     await _audioSub?.cancel();
     _audioSub = null;
-    try {
-      await _recorder?.stop();
-    } catch (_) {
-      // Recorder may already be stopped; teardown is best-effort.
-    }
-    try {
-      await _recorder?.dispose();
-    } catch (_) {
-      // Recorder may already be disposed; teardown is best-effort.
-    }
+    final recorder = _recorder;
     _recorder = null;
+    await _release(recorder);
     if (mounted) {
       setState(() {
         _testing = false;
         _level = 0;
       });
+    }
+  }
+
+  /// Stops and frees [recorder]. Best-effort: it may already be stopped or
+  /// disposed.
+  static Future<void> _release(AudioRecorder? recorder) async {
+    try {
+      await recorder?.stop();
+    } catch (_) {
+      // Recorder may already be stopped; teardown is best-effort.
+    }
+    try {
+      await recorder?.dispose();
+    } catch (_) {
+      // Recorder may already be disposed; teardown is best-effort.
     }
   }
 

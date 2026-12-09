@@ -210,7 +210,6 @@ void main() {
           repoId: 'repo-1',
           prExternalId: 'pr-1',
           specPath: 'openapi/a.yaml',
-          beforeJson: const Value('{}'),
         ),
       );
       await db.reviewStudioDao.upsertContractSnapshot(
@@ -220,7 +219,6 @@ void main() {
           repoId: 'repo-1',
           prExternalId: 'pr-1',
           specPath: 'openapi/b.yaml',
-          beforeJson: const Value('{"v":2}'),
         ),
       );
       final rows = await db.reviewStudioDao.contractSnapshotsForPr(
@@ -229,7 +227,6 @@ void main() {
       );
       expect(rows, hasLength(1));
       expect(rows.single.specPath, 'openapi/b.yaml');
-      expect(rows.single.beforeJson, '{"v":2}');
     });
 
     test('contract snapshots are workspace-isolated', () async {

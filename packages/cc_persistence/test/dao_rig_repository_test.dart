@@ -296,10 +296,10 @@ void main() {
       );
       await repository.save('ws1', rig(id: 'live'));
 
-      final removed = await repository.purgeClosedBefore(
-        'ws1',
-        DateTime.utc(2026, 8, 19),
-      );
+      final removed = await manager
+          .of('ws1')
+          .rigDao
+          .purgeClosedBefore(DateTime.now().add(const Duration(days: 1)));
       expect(removed, 1);
       expect(await repository.getById('ws1', 'old'), isNull);
       expect(await repository.actions('ws1', 'old'), isEmpty);

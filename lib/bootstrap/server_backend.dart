@@ -76,6 +76,13 @@ class ServerBackend {
     if (local != null) {
       await local!.dispose();
     } else {
+      // The container's teardown queued its last calls (each kept terminal's
+      // `terminal.kill`); closing first would drop them and leak the remote
+      // PTYs. Bounded, so a dead connection cannot hang sign-out.
+      await client.flushSends().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {},
+      );
       await client.close();
     }
   }
@@ -318,13 +325,30 @@ Future<ServerBackend> showServerSetup(
           store: store,
           initialError: error,
           previousSessionClosed: previousSessionClosed,
-          onResolved: completer.complete,
+          onResolved: completeWithFirstBackend(completer),
         ),
       ),
     ),
   );
   return completer.future;
 }
+
+/// Completes [completer] with the first backend the setup screen resolves and
+/// disposes any later one.
+///
+/// The screen can produce two: an SSO pair link that lands while "Run
+/// locally" is still starting finishes too. Only one can become the session;
+/// the other (a connection, or a spawned child server) must not leak, and the
+/// setup future must not be completed twice.
+ValueChanged<ServerBackend> completeWithFirstBackend(
+  Completer<ServerBackend> completer,
+) => (backend) {
+  if (completer.isCompleted) {
+    unawaited(backend.dispose());
+    return;
+  }
+  completer.complete(backend);
+};
 
 /// Minimal Material-free app that hosts the server-setup screen before the full
 /// app boots. Themed by [CcTheme] off the OS appearance or the operator's saved
@@ -605,6 +629,7 @@ class _ServerSetupScreenState extends State<_ServerSetupScreen> {
           return backend;
         },
       );
+      _resolved = true;
       widget.onResolved(backend);
     } on Object catch (e) {
       if (!mounted) {

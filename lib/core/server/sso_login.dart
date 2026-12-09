@@ -56,8 +56,3 @@ Future<SsoPairPayload?> startSsoLogin({
 /// arriving after the screen closed must still be recognized as expected
 /// rather than refused as an unbidden link.
 void cancelSsoLogin() => cancelSsoLoginImpl();
-
-/// A round-trip THIS client started is still inside its adoption window.
-/// The client-held recipient key, not the window alone, authenticates the
-/// handoff and prevents forged plaintext pair links.
-bool ssoLoginInFlight() => ssoLoginInFlightImpl();

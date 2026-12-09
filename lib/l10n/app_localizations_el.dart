@@ -1276,10 +1276,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Επιλέξτε χώρο εργασίας για να δείτε το ημερολόγιό του';
 
   @override
-  String get calendarConnectError =>
-      'Δεν ήταν δυνατή η σύνδεση του Google Calendar';
-
-  @override
   String get notificationMeetingStartsSoon => 'Η σύσκεψη ξεκινά σύντομα';
 
   @override
@@ -1681,9 +1677,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get kbMove => 'μετακίνηση';
 
   @override
-  String get kbTabs => 'καρτέλες';
-
-  @override
   String get kbSearch => 'αναζήτηση';
 
   @override
@@ -1969,9 +1962,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get activityNetworkLocal => 'Localhost';
-
-  @override
-  String get activityClearFilter => 'Καθαρισμός φίλτρου';
 
   @override
   String activityFilterIp(String ip) {
@@ -2680,9 +2670,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get addingEllipsis => 'Προσθήκη…';
 
   @override
-  String get advancedLabel => 'Για προχωρημένους';
-
-  @override
   String get agent => 'Πράκτορας';
 
   @override
@@ -2871,18 +2858,10 @@ class AppLocalizationsEl extends AppLocalizations {
   String get authenticationToken => 'Token ελέγχου ταυτότητας';
 
   @override
-  String authoredByLabel(String role) {
-    return 'Από: $role';
-  }
-
-  @override
   String get autoRecommended => 'Αυτόματο (συνιστάται)';
 
   @override
   String get available => 'Διαθέσιμο';
-
-  @override
-  String get awaitingYourReview => 'Αναμονή της ανασκόπησής σας';
 
   @override
   String get back => 'Πίσω';
@@ -3149,11 +3128,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get createdByMe => 'Δημιουργήθηκαν από εμένα';
-
-  @override
-  String createdLabel(String date) {
-    return 'Δημιουργήθηκε: $date';
-  }
 
   @override
   String get currentParticipants => 'Τρέχοντες συμμετέχοντες';
@@ -3466,11 +3440,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get failed => 'Αποτυχία';
-
-  @override
-  String failedToDispatch(String error) {
-    return 'Αποτυχία αποστολής: ⁨$error⁩';
-  }
 
   @override
   String get failedToLoad => 'Αποτυχία φόρτωσης';
@@ -3997,12 +3966,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get newCommitsPushed =>
       'Έγιναν push νέα commits — κάντε κλικ για επαναφόρτωση του diff';
-
-  @override
-  String get newFact => 'Νέο γεγονός';
-
-  @override
-  String get newPolicy => 'Νέα πολιτική';
 
   @override
   String get newsfeed => 'Ροή ειδήσεων';
@@ -4650,11 +4613,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get requestedChanges => 'Ζητήθηκαν αλλαγές';
 
   @override
-  String requiredRoleLabel(String role) {
-    return 'Απαιτούμενος ρόλος: $role';
-  }
-
-  @override
   String get requiredRoleOptional => 'Απαιτούμενος ρόλος (προαιρετικά)';
 
   @override
@@ -4860,11 +4818,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get sendMessage => 'Αποστολή μηνύματος';
 
   @override
-  String sentFindingsToAgent(int count) {
-    return 'Στάλθηκαν $count εύρημα(-τα) στον πράκτορα.';
-  }
-
-  @override
   String setGithubLinkDescription(String name) {
     return 'Ορίστε τον ιδιοκτήτη GitHub και το όνομα αποθετηρίου για το $name. Χρησιμοποιείται για την επίλυση αναφορών PR και issue όπως #123 στο περιεχόμενο markdown.';
   }
@@ -4884,9 +4837,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get showNativeNotifications =>
       'Εμφάνιση ειδοποιήσεων συστήματος για γεγονότα.';
-
-  @override
-  String get showSuperseded => 'Εμφάνιση αντικατασταθέντων';
 
   @override
   String get signedIn => 'Συνδεθήκατε.';
@@ -5142,9 +5092,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get sourceFacts => 'Γεγονότα προέλευσης:';
-
-  @override
   String get splitDiff => 'Διαχωρισμένο (δίπλα-δίπλα) diff';
 
   @override
@@ -5239,9 +5186,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get todayLabel => 'Σήμερα';
-
-  @override
-  String get toggleTheme => 'Εναλλαγή θέματος';
 
   @override
   String get topic => 'Θέμα';
@@ -5915,9 +5859,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get pipelineStepDurationLabel => 'Διάρκεια';
 
   @override
-  String get pipelineStepViewConversation => 'Προβολή συνομιλίας';
-
-  @override
   String get pipelineStepError => 'Σφάλμα';
 
   @override
@@ -6213,9 +6154,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get pipelineDoThis => 'Κάντε αυτό';
-
-  @override
-  String get pipelineAddStep => 'Προσθήκη βήματος';
 
   @override
   String get pipelineTidyUp => 'Τακτοποίηση διάταξης';
@@ -6566,9 +6504,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Δεν υπάρχουν ακόμη αποθετήρια σε αυτόν τον χώρο εργασίας.';
 
   @override
-  String get ticketingApiKey => 'Κλειδί API εισιτηρίων';
-
-  @override
   String get ticketingProvider => 'Πάροχος εισιτηρίων';
 
   @override
@@ -6868,9 +6803,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get sectionAgents => 'Πράκτορες';
-
-  @override
-  String get sidebarGroupWorkspace => 'Χώρος εργασίας';
 
   @override
   String get notificationsTitle => 'Ειδοποιήσεις';
@@ -7519,12 +7451,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get preview => 'Προεπισκόπηση';
-
-  @override
-  String get imageDiffBefore => 'Πριν';
-
-  @override
-  String get imageDiffAfter => 'Μετά';
 
   @override
   String get imageDiffModeTwoUp => 'Δίπλα';
@@ -8547,21 +8473,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get goalRunStatusBudgetExhausted => 'Ο προϋπολογισμός εξαντλήθηκε';
 
   @override
-  String goalRunProgress(int run, int max, String cost, String cap) {
-    return 'Εκτέλεση $run από $max · $cost από $cap';
-  }
-
-  @override
-  String goalRunProgressNoCap(int run, String cost, String cap) {
-    return 'Εκτέλεση $run · $cost από $cap';
-  }
-
-  @override
-  String goalRunDeadline(String deadline) {
-    return 'Προθεσμία $deadline';
-  }
-
-  @override
   String get goalRunPause => 'Παύση στόχου';
 
   @override
@@ -8749,9 +8660,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get ideNewTabMenu => 'Νέα καρτέλα';
-
-  @override
-  String get ideReviewCode => 'Ανασκόπηση κώδικα';
 
   @override
   String ideReviewCodeInRepo(String repo) {
@@ -9160,6 +9068,130 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get noSpaceFoldersYet => 'Δεν υπάρχουν φάκελοι ακόμα';
+
+  @override
+  String get spaceFolderPin => 'Καρφίτσωμα φακέλου';
+
+  @override
+  String get spaceFolderUnpin => 'Ξεκαρφίτσωμα φακέλου';
+
+  @override
+  String get spaceFolderCustomize => 'Προσαρμογή…';
+
+  @override
+  String get spaceFolderCustomizeTitle => 'Προσαρμογή φακέλου';
+
+  @override
+  String get spaceFolderIconKindIcon => 'Εικονίδιο';
+
+  @override
+  String get spaceFolderIconKindEmoji => 'Emoji';
+
+  @override
+  String get spaceFolderIconKindMonogram => 'Μονόγραμμα';
+
+  @override
+  String get spaceFolderEmojiHint => 'Πληκτρολογήστε ή επικολλήστε ένα emoji';
+
+  @override
+  String get spaceFolderMonogramHint => 'Ένα έως τρία γράμματα';
+
+  @override
+  String get spaceFolderRemoveIcon => 'Αφαίρεση εικονιδίου';
+
+  @override
+  String get spaceFolderNoIconsMatch => 'Δεν βρέθηκαν εικονίδια';
+
+  @override
+  String get spaceFolderColor => 'Χρώμα';
+
+  @override
+  String get spaceFolderColorNeutral => 'Προεπιλογή';
+
+  @override
+  String get spaceFolderColorRed => 'Κόκκινο';
+
+  @override
+  String get spaceFolderColorOrange => 'Πορτοκαλί';
+
+  @override
+  String get spaceFolderColorAmber => 'Κεχριμπαρί';
+
+  @override
+  String get spaceFolderColorGreen => 'Πράσινο';
+
+  @override
+  String get spaceFolderColorTeal => 'Γαλαζοπράσινο';
+
+  @override
+  String get spaceFolderColorBlue => 'Μπλε';
+
+  @override
+  String get spaceFolderColorPurple => 'Μωβ';
+
+  @override
+  String get spaceFolderColorPink => 'Ροζ';
+
+  @override
+  String get spaceFolderPinnedTooltip => 'Καρφιτσωμένο';
+
+  @override
+  String get spaceFolderSharedTooltip => 'Κοινόχρηστο';
+
+  @override
+  String spaceFolderShareTitle(String name) {
+    return 'Κοινοποίηση «$name»';
+  }
+
+  @override
+  String get spaceFolderShareSubtitle =>
+      'Ιδιωτικός έως ότου τον κοινοποιήσετε. Όσοι τον κοινοποιείτε μπορούν να ανοίξουν τους χώρους που περιέχει, στον βαθμό που το επιτρέπει η πρόσβασή τους στα αποθετήρια.';
+
+  @override
+  String get spaceFolderShareWorkspaceDesc =>
+      'Όλοι στον χώρο εργασίας βλέπουν αυτόν τον φάκελο';
+
+  @override
+  String get spaceFolderShareAddPerson => 'Προσθήκη ατόμου';
+
+  @override
+  String get spaceFolderShareRole => 'Ρόλος';
+
+  @override
+  String get sidebarMoveUp => 'Μετακίνηση πάνω';
+
+  @override
+  String get sidebarMoveDown => 'Μετακίνηση κάτω';
+
+  @override
+  String get spaceSortTooltip => 'Ταξινόμηση χώρων';
+
+  @override
+  String get spaceSortSection => 'Ταξινόμηση κατά';
+
+  @override
+  String get spaceSortLastUserMessage => 'Τελευταίο μήνυμα χρήστη';
+
+  @override
+  String get spaceSortCreatedAt => 'Ημερομηνία δημιουργίας';
+
+  @override
+  String get spaceSortManual => 'Χειροκίνητα';
+
+  @override
+  String get spaceFolderDenied => 'Δεν μπορείτε να αλλάξετε αυτόν τον φάκελο.';
+
+  @override
+  String get spaceFolderLocked =>
+      'Μόνο όποιος μπορεί να επεξεργαστεί αυτόν τον φάκελο ή να κοινοποιήσει τον χώρο μπορεί να τον μετακινήσει εκτός αυτού.';
+
+  @override
+  String get spaceFolderNeedsShare =>
+      'Η μετακίνηση αυτού του χώρου θα άλλαζε ποιος μπορεί να τον διαβάσει. Μόνο όποιος μπορεί να κοινοποιήσει τον χώρο μπορεί να το κάνει αυτό.';
+
+  @override
+  String get spaceFolderActionFailed =>
+      'Δεν ήταν δυνατή η ενημέρωση του φακέλου.';
 
   @override
   String get ideSourceControl => 'Έλεγχος εκδόσεων';
@@ -9714,10 +9746,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get profileSectionLabel => 'Προφίλ';
-
-  @override
-  String get profileSectionDescription =>
-      'Πώς εμφανίζεστε στην ομάδα και στη συγγραφή git commit σε αυτόν τον χώρο. Τα κενά κληρονομούν όνομα και email του λογαριασμού.';
 
   @override
   String get displayNameLabel => 'Εμφανιζόμενο όνομα';
@@ -10785,11 +10813,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get sourceControl => 'Έλεγχος εκδόσεων';
 
   @override
-  String fixFindingTitle(String location) {
-    return 'Διόρθωση: $location';
-  }
-
-  @override
   String get openInEditor => 'Άνοιγμα στον επεξεργαστή';
 
   @override
@@ -10840,9 +10863,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get treeLabel => 'Δέντρο';
-
-  @override
-  String get toggleFileTree => 'Εμφάνιση ή απόκρυψη του δέντρου αρχείων';
 
   @override
   String get diffViewSettings => 'Ρυθμίσεις προβολής diff';
@@ -12332,9 +12352,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Install app → αντιγράψτε το bot user OAuth token.';
 
   @override
-  String get aboutTitle => 'Πληροφορίες';
-
-  @override
   String get aboutAppVersion => 'Έκδοση εφαρμογής';
 
   @override
@@ -12741,10 +12758,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get ssoProbeFailed =>
-      'Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον διακομιστή για ενιαία σύνδεση';
-
-  @override
   String get ssoOpensBrowser =>
       'Ανοίγει το πρόγραμμα περιήγησής σας για ολοκλήρωση της σύνδεσης';
 
@@ -12864,12 +12877,12 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String reviewArtifactFixAll(int count) {
-    return 'Διόρθωση $count ευρημάτων';
+    return 'Αποστολή $count ευρημάτων σε πράκτορα';
   }
 
   @override
   String reviewArtifactFixSelected(int count) {
-    return 'Διόρθωση $count επιλεγμένων';
+    return 'Αποστολή $count επιλεγμένων σε πράκτορα';
   }
 
   @override
@@ -12897,17 +12910,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get selectAgents => 'Επιλογή πρακτόρων';
-
-  @override
-  String agentCountPlural(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count πράκτορες',
-      one: '1 πράκτορας',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get newConversation => 'Νέα συνομιλία';
@@ -12964,11 +12966,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String threadLastReply(String time) {
     return 'Τελευταία απάντηση $time';
-  }
-
-  @override
-  String signInWithProvider(String provider) {
-    return 'Σύνδεση με $provider';
   }
 
   @override
@@ -13283,10 +13280,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get ssoRoleMapEmpty =>
       'Χωρίς αντιστοιχίσεις — όλοι παίρνουν τον προεπιλεγμένο ρόλο.';
-
-  @override
-  String get ssoAdvancedSummary =>
-      'Απόκλιση ρολογιού, σύνδεση IdP-initiated, πολιτική υπογραφής';
 
   @override
   String get ssoClockSkewShortLabel => 'Απόκλιση ρολογιού';
@@ -14080,9 +14073,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get spaceActions => 'Ενέργειες χώρου';
-
-  @override
-  String get conversationActions => 'Ενέργειες συνομιλίας';
 
   @override
   String get editSpaceRepos => 'Επεξεργασία αποθετηρίων';
@@ -15050,9 +15040,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get stackPublish => 'Δημοσίευση στοίβας';
 
   @override
-  String get stackCurrentPart => 'Τρέχον';
-
-  @override
   String get stackSwitchDirty =>
       'Κάντε commit ή απορρίψτε τις αλλαγές πριν αλλάξετε μέρη';
 
@@ -15064,9 +15051,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get stackPublished => 'Η στοίβα δημοσιεύτηκε ως πρόχειρα';
-
-  @override
-  String get stackOpenPullRequest => 'Άνοιγμα pull request';
 
   @override
   String get stackSection => 'Στοίβα';
@@ -15511,13 +15495,6 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
-  String get skillEvalDisableUpdates =>
-      'Απενεργοποίηση αξιολογήσεων ενημερώσεων';
-
-  @override
-  String get skillEvalEnableUpdates => 'Ενεργοποίηση αξιολογήσεων ενημερώσεων';
-
-  @override
   String get skillEvalExport => 'Αντιγραφή JSON με απόκρυψη στοιχείων';
 
   @override
@@ -15950,16 +15927,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get environmentChecksFailing =>
       'Ορισμένοι έλεγχοι αποτυγχάνουν στον διακομιστή';
-
-  @override
-  String environmentCliEndpoints(String names) {
-    return 'Τελικά σημεία: $names';
-  }
-
-  @override
-  String environmentCliServices(String names) {
-    return 'Υπηρεσίες: $names';
-  }
 
   @override
   String get environmentCopied => 'Αντιγράφηκε';
@@ -16892,9 +16859,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get trayMenuQuit => 'Έξοδος από το Control Center';
-
-  @override
-  String get trayPanelTitle => 'Control Center';
 
   @override
   String get trayPanelNoWorkspace =>
@@ -20894,9 +20858,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get raiseCapConfirm => 'Αύξηση ορίου';
 
   @override
-  String get goalsBackToList => 'Όλοι οι στόχοι';
-
-  @override
   String goalPursuedBy(String agent) {
     return 'Τον επιδιώκει ο $agent';
   }
@@ -21046,28 +21007,6 @@ class AppLocalizationsEl extends AppLocalizations {
   @override
   String get goalNotFound =>
       'Αυτός ο στόχος δεν υπάρχει, ή βρίσκεται σε χώρο στον οποίο δεν έχετε πρόσβαση.';
-
-  @override
-  String get goalsTitle => 'Στόχοι';
-
-  @override
-  String get goalsSubtitle =>
-      'Δουλειά στην οποία ένας πράκτορας επιμένει μέχρι να πληρωθεί το κριτήριο ολοκλήρωσης.';
-
-  @override
-  String get goalsEmpty => 'Δεν υπάρχουν στόχοι ακόμα';
-
-  @override
-  String get goalsEmptyHint => 'Ξεκινήστε έναν με /goal σε μια συνομιλία.';
-
-  @override
-  String get goalsGroupReview => 'Αναμονή ανασκόπησης';
-
-  @override
-  String get goalsGroupOpen => 'Ανοιχτοί';
-
-  @override
-  String get goalsGroupEnded => 'Έληξαν';
 
   @override
   String get scheduleStatusActive => 'Ενεργό';
@@ -21453,9 +21392,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get scheduleSectionHistory => 'Πρόσφατες αφυπνίσεις και εκτελέσεις';
 
   @override
-  String get scheduleNoRuns => 'Δεν υπάρχουν εκτελέσεις ακόμα.';
-
-  @override
   String scheduleRunLine(String status, String cost) {
     return '$status · $cost';
   }
@@ -21745,9 +21681,6 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get goalRecordCrumb => 'Στόχος';
-
-  @override
-  String get improvementRecordCrumb => 'Πρόταση';
 
   @override
   String get goalNodeNeedsAgent =>
@@ -22288,15 +22221,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentsPinned => 'Καρφιτσωμένα';
 
   @override
-  String get documentsKindText => 'Κείμενο';
-
-  @override
-  String get documentsKindCanvas => 'Καμβάς';
-
-  @override
-  String get documentsSubpages => 'Pages';
-
-  @override
   String get documentsAddPage => 'Add page';
 
   @override
@@ -22326,9 +22250,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentMoveTo => 'Move to';
 
   @override
-  String get documentSetParent => 'Set parent document';
-
-  @override
   String get documentRemoveParent => 'Remove from parent document';
 
   @override
@@ -22344,7 +22265,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String get documentShare => 'Κοινοποίηση';
 
   @override
-  String get documentShareMenu => 'Share…';
+  String get documentShareMenu => 'Κοινοποίηση…';
 
   @override
   String get documentCopyLink => 'Copy link';
@@ -22826,9 +22747,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'Allow everyone in this workspace to access';
 
   @override
-  String get documentShareAddAccess => 'Add access';
-
-  @override
   String get documentShareSelectSubject => 'Select person, agent, or team';
 
   @override
@@ -23029,4 +22947,151 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get reviewFindingReply => 'Απάντηση';
+
+  @override
+  String get settingsUserGeneral => 'Γενικά';
+
+  @override
+  String get settingsUserGeneralDescription =>
+      'Το newsfeed σας και το πού ανοίγουν οι σύνδεσμοι που προέρχονται εκτός του Control Center.';
+
+  @override
+  String get settingsLabs => 'Labs';
+
+  @override
+  String get settingsLabsDescription =>
+      'Λειτουργίες που μπορείτε να δοκιμάσετε πριν ολοκληρωθούν. Κάθε μία δείχνει τι συμβαίνει με τη δουλειά σας όσο είναι απενεργοποιημένη.';
+
+  @override
+  String get settingsLabsEmptyTitle => 'Τίποτα για δοκιμή αυτή τη στιγμή';
+
+  @override
+  String get settingsLabsEmptyDescription =>
+      'Μια λειτουργία που ακόμα δοκιμάζεται εμφανίζεται εδώ με τον δικό της διακόπτη. Όλα όσα περιέχει αυτή η έκδοση είναι ήδη ενεργά για όλους.';
+
+  @override
+  String get settingsLabsStageAlpha => 'Άλφα';
+
+  @override
+  String get settingsLabsStageBeta => 'Βήτα';
+
+  @override
+  String get settingsMaintenance => 'Συντήρηση';
+
+  @override
+  String get settingsMaintenanceDescription =>
+      'Διαγνωστικά και απόρρητο, αντίγραφα ασφαλείας και η έκδοση που εκτελεί αυτός ο διακομιστής.';
+
+  @override
+  String settingsChangedCount(int count) {
+    return '$count αλλαγές';
+  }
+
+  @override
+  String get settingsRestoreDeviceDefaults => 'Επαναφορά προεπιλογών συσκευής';
+
+  @override
+  String get settingsRestoreDeviceDefaultsTitle =>
+      'Επαναφορά προεπιλογών συσκευής;';
+
+  @override
+  String get settingsRestoreDeviceDefaultsConfirm => 'Επαναφορά προεπιλογών';
+
+  @override
+  String get settingsRestoreDeviceDefaultsNothing =>
+      'Κάθε ρύθμιση εδώ έχει ήδη την προεπιλεγμένη τιμή της.';
+
+  @override
+  String get settingsDiagnosticsRestoreMessage =>
+      'Το sandboxing ενεργοποιείται ξανά με το backend που επιλέγεται αυτόματα, ο υπολογιστής μένει ξύπνιος όσο τρέχουν οι πράκτορες και η καταγραφή απενεργοποιείται. Η αναφορά σφαλμάτων και η κοινοποίηση diff παραμένουν όπως τις ορίσατε. Αλλάζει μόνο αυτή η συσκευή.';
+
+  @override
+  String get desktopRestoreDefaultsMessage =>
+      'Το εικονίδιο στην περιοχή ειδοποιήσεων εμφανίζεται ξανά, το κλείσιμο του παραθύρου κρατά την εφαρμογή ενεργή και η εκκίνηση κατά τη σύνδεση ανοίγει το παράθυρο. Η εκκίνηση της εφαρμογής κατά τη σύνδεση δεν αλλάζει. Αλλάζει μόνο αυτή η συσκευή.';
+
+  @override
+  String get settingsDesktopAppOnly =>
+      'Διατίθεται στην εφαρμογή για υπολογιστή.';
+
+  @override
+  String get settingsAudioOutputNeedsLibmpv =>
+      'Εγκαταστήστε τη libmpv σε αυτόν τον υπολογιστή και κάντε επανεκκίνηση της εφαρμογής για να επιλέξετε πού αναπαράγεται ο ήχος.';
+
+  @override
+  String get settingsUpdatesComeWithSite =>
+      'Το πρόγραμμα περιήγησης εκτελεί την έκδοση που προσφέρει αυτός ο ιστότοπος, οπότε οι ενημερώσεις φτάνουν όταν ενημερώνεται ο ιστότοπος.';
+
+  @override
+  String get newsfeedContentBlockingDesktopOnly =>
+      'Το μπλοκάρισμα περιεχομένου λειτουργεί στον ενσωματωμένο αναγνώστη της εφαρμογής για υπολογιστή.';
+
+  @override
+  String get newsfeedFilterListsNeedBlocking =>
+      'Ενεργοποιήστε το μπλοκάρισμα διαφημίσεων και trackers για να χρησιμοποιήσετε λίστες φίλτρων.';
+
+  @override
+  String get newsfeedTrustedSitesNeedBlocking =>
+      'Ενεργοποιήστε το μπλοκάρισμα διαφημίσεων και trackers για να επιλέξετε αξιόπιστους ιστότοπους.';
+
+  @override
+  String get notificationsOffSoundReason =>
+      'Ενεργοποιήστε τις ειδοποιήσεις για να επιλέξετε ήχο.';
+
+  @override
+  String get notificationsOffScheduleReason =>
+      'Ενεργοποιήστε τις ειδοποιήσεις για να ορίσετε πότε φτάνουν.';
+
+  @override
+  String get notificationsOffEventsReason =>
+      'Ενεργοποιήστε τις ειδοποιήσεις για να επιλέξετε ποια συμβάντα σας ειδοποιούν.';
+
+  @override
+  String notificationsMutedReposOfTotal(int muted, int total) {
+    return '$muted από $total σε σίγαση';
+  }
+
+  @override
+  String get notificationsQuietHoursWindow => 'Ώρες';
+
+  @override
+  String get notificationsQuietHoursWindowHint =>
+      'Αρχή και τέλος, σε 24ωρη μορφή.';
+
+  @override
+  String get settingsMembersInviteAdminOnly =>
+      'Μόνο ένας διαχειριστής του χώρου εργασίας μπορεί να προσκαλεί μέλη.';
+
+  @override
+  String get accountPoolNeedsSecondAccount =>
+      'Προσθέστε δεύτερο λογαριασμό για να ρυθμίσετε την εναλλαγή.';
+
+  @override
+  String settingsCountOfTotalOn(int count, int total) {
+    return '$count από $total ενεργά';
+  }
+
+  @override
+  String get settingsSandboxBackendNeedsSandboxing =>
+      'Ενεργοποιήστε το sandboxing για να επιλέξετε backend.';
+
+  @override
+  String get settingsPreviewSampleHeading => 'Pull request έτοιμο για έλεγχο';
+
+  @override
+  String get settingsPreviewSampleBody =>
+      'Δύο πράκτορες ολοκλήρωσαν τις αλλαγές τους και πέρασαν όλοι οι έλεγχοι.';
+
+  @override
+  String get settingsPreviewSampleCaption => 'Αναμονή για έναν αναθεωρητή';
+
+  @override
+  String get settingsSearchHint => 'Αναζήτηση ρυθμίσεων';
+
+  @override
+  String settingsSearchNoResults(String query) {
+    return 'Δεν βρέθηκε ρύθμιση που να ταιριάζει με το «$query».';
+  }
+
+  @override
+  String get settingsSearchClear => 'Εκκαθάριση αναζήτησης';
 }

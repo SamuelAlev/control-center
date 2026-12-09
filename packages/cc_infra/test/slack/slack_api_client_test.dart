@@ -42,7 +42,7 @@ void main() {
 
     test('validate and update send it the same way', () async {
       wire
-        ..nextJson({'ok': true, 'errors': const []})
+        ..nextJson({'ok': true, 'errors': const <Object?>[]})
         ..nextJson({'ok': true, 'permissions_updated': true});
 
       await client.validateManifest(
@@ -389,7 +389,7 @@ void main() {
     });
 
     test('a message that is gone reads as null', () async {
-      wire.nextJson({'ok': true, 'messages': const []});
+      wire.nextJson({'ok': true, 'messages': const <Object?>[]});
 
       expect(await bot.readMessage(channel: 'C1', ts: '5.5'), isNull);
     });

@@ -3,7 +3,7 @@ import 'package:cc_domain/features/fleet/domain/value_objects/worker_capabilitie
 import 'package:cc_domain/features/fleet/domain/value_objects/worker_status.dart';
 import 'package:test/test.dart';
 
-/// Covers construction, the schedulable/heartbeat predicates, copyWith field
+/// Covers construction, the schedulable predicate, copyWith field
 /// preservation and the equality contract for [Worker].
 void main() {
   group('Worker construction', () {
@@ -158,48 +158,6 @@ void main() {
       expect(
         worker.capabilityKeys,
         containsAll(<String>{'arm64', 'macos', 'flutter', 'custom'}),
-      );
-    });
-  });
-
-  group('Worker heartbeat', () {
-    const caps = WorkerCapabilities(
-      os: 'linux',
-      arch: 'x64',
-      cores: 1,
-      ramMb: 1,
-    );
-    const ttl = Duration(seconds: 30);
-
-    test('heartbeatExpired is true when there was never a heartbeat', () {
-      final worker = Worker(
-        id: 'w',
-        name: 'n',
-        capabilities: caps,
-        status: WorkerStatus.online,
-        createdAt: DateTime(2025, 6, 1),
-      );
-      expect(worker.heartbeatExpired(DateTime(2025, 6, 1), ttl), isTrue);
-    });
-
-    test('heartbeatExpired is false within the ttl', () {
-      final last = DateTime(2025, 6, 1, 12);
-      final worker = Worker(
-        id: 'w',
-        name: 'n',
-        capabilities: caps,
-        status: WorkerStatus.online,
-        lastHeartbeatAt: last,
-        createdAt: DateTime(2025, 6, 1),
-      );
-      // exactly ttl later is NOT expired (uses strict >).
-      expect(worker.heartbeatExpired(last.add(ttl), ttl), isFalse);
-      expect(
-        worker.heartbeatExpired(
-          last.add(ttl + const Duration(seconds: 1)),
-          ttl,
-        ),
-        isTrue,
       );
     });
   });

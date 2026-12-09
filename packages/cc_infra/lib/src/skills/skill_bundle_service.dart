@@ -18,6 +18,7 @@ import 'package:cc_domain/features/skills/domain/scanner/skill_static_rules.dart
 import 'package:cc_harness/tools.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
+import 'package:pool/pool.dart';
 
 /// Resolves a GitHub skill to its full, pinned file set: given the repo-relative
 /// path of a skill's `SKILL.md` and a [ref], returns every file of the skill's
@@ -348,21 +349,27 @@ class SkillBundleService implements SkillBundlePort {
       return const [];
     }
     final lock = await readLock(workspaceId);
-    final candidates = <SkillUpdateCandidate>[];
-    for (final entry in lock.skills.values) {
+    // One default-branch lookup per repository, however many of its skills
+    // are installed.
+    final branches = <String, Future<String?>>{};
+    final pool = Pool(_updateCheckConcurrency);
+    Future<SkillUpdateCandidate?> check(SkillLockEntry entry) async {
       if (entry.sourceType != SkillOrigin.github) {
-        continue;
+        return null;
       }
       final parts = entry.source.split('/');
       if (parts.length != 2 || parts.any((p) => p.isEmpty)) {
-        continue;
+        return null;
       }
       try {
-        final branch = await _defaultBranch?.call(
-          workspaceId: workspaceId,
-          owner: parts[0],
-          repo: parts[1],
-          actingUserId: actingUserId,
+        final branch = await branches.putIfAbsent(
+          entry.source,
+          () async => _defaultBranch?.call(
+            workspaceId: workspaceId,
+            owner: parts[0],
+            repo: parts[1],
+            actingUserId: actingUserId,
+          ),
         );
         final latest = await resolveLatest(
           workspaceId: workspaceId,
@@ -373,23 +380,33 @@ class SkillBundleService implements SkillBundlePort {
           actingUserId: actingUserId,
         );
         if (latest == null || latest.isEmpty) {
-          continue;
+          return null;
         }
         final candidate = SkillUpdateCandidate(
           slug: entry.slug,
           currentRef: entry.ref ?? '',
           latestRef: latest,
         );
-        if (candidate.hasUpdate) {
-          candidates.add(candidate);
-        }
+        return candidate.hasUpdate ? candidate : null;
       } on Object {
         // Best-effort: a network error for one skill must not fail the sweep.
-        continue;
+        return null;
       }
     }
-    return candidates;
+
+    try {
+      final checked = await Future.wait([
+        for (final entry in lock.skills.values)
+          pool.withResource(() => check(entry)),
+      ]);
+      return [...checked.nonNulls];
+    } finally {
+      await pool.close();
+    }
   }
+
+  /// How many skills [checkUpdates] asks GitHub about at once.
+  static const int _updateCheckConcurrency = 6;
 
   @override
   Future<SkillLockEntry> applyUpdate({

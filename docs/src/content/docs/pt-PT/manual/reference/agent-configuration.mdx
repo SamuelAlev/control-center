@@ -2,7 +2,7 @@
 title: Configuração de agentes
 description: Todos os campos da entidade agente e as enumerações que utiliza.
 slug: pt-PT/manual/referencia/configuracao-de-agentes
-sourceHash: 708808ecdf4d2fc769600241c46f85db411550a8
+sourceHash: c43fd4c3f925c9806ee05fa2dca04950de90b8bc
 ---
 
 Esta referência enumera todos os campos da entidade agente, além das enumerações e dos indicadores que utiliza. Para um guia passo a passo sobre como criar ou editar um agente na aplicação, consulta [Criar e configurar um agente](/pt-PT/manual/guias/criar-agente/).
@@ -32,7 +32,6 @@ Esta referência enumera todos os campos da entidade agente, além das enumeraç
 | `visibility`            | `AgentVisibility`      | Não         | Predefinido `workspace`                                                                                                                                                                            |
 | `lifecycleStatus`       | `AgentLifecycleStatus` | Não         | Estado de governação (predefinido `active`). Escrito pela paragem rígida do orçamento e apresentado no organigrama e na lista de presenças. O despacho continua a aceitar trabalho de um agente `paused` |
 | `budgetPolicyId`        | `String?`              | Não         | Id da política de orçamento partilhada; quando é nulo, aplica-se diretamente `monthlyBudgetMicros`                                                                                                  |
-| `runtimeProfileId`      | `String?`              | Não         | Id do perfil de runtime personalizado                                                                                                                                                              |
 | `createdAt`             | `DateTime`             | Sim         | Data e hora de criação                                                                                                                                                                             |
 
 `name` e `title` têm de ser ambos não vazios (verificado no construtor). Um

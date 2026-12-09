@@ -11,7 +11,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-const String _changelogPageUrl = 'https://usectrl.dev/changelog';
+/// Where the website publishes releases: one post each, under the blog.
+const String _changelogPageUrl = 'https://usectrl.dev/blog/';
 
 /// Opens the What's new dialog over the root navigator.
 Future<void> showChangelogDialog(BuildContext context) => showCcDialog<void>(

@@ -346,7 +346,7 @@ export const tr: LandingCopy = {
     resources: "Kaynaklar",
     source: "GitHub’da kaynak",
     compare: "Karşılaştır",
-    changelog: "Değişiklik günlüğü",
+    blog: "Blog",
     about: "Hakkında",
     contact: "İletişim",
     privacy: "Gizlilik",

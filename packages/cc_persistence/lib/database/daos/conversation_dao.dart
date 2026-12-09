@@ -193,10 +193,9 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
   /// its `conversation:<id> --space--> space:<spaceId>` ReBAC tuple.
   Future<void> insertConversation(ConversationsTableCompanion entry) =>
       transaction(() async {
-        await into(conversationsTable).insert(
-          entry,
-          mode: InsertMode.insertOrIgnore,
-        );
+        await into(
+          conversationsTable,
+        ).insert(entry, mode: InsertMode.insertOrIgnore);
         await into(rebacTuplesTable).insert(
           RebacTuplesTableCompanion.insert(
             workspaceId: entry.workspaceId.value,
@@ -245,7 +244,8 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
             ),
           );
 
-  /// Updates the status of a conversation, scoped to [workspaceId].
+  /// Updates the status of a conversation, scoped to [workspaceId], and
+  /// stamps its archive time: now when it becomes archived, none otherwise.
   Future<void> updateStatus(
     String workspaceId,
     String conversationId,
@@ -258,6 +258,7 @@ class ConversationDao extends DatabaseAccessor<WorkspaceDatabase>
           .write(
             ConversationsTableCompanion(
               status: Value(status),
+              archivedAt: Value(status == 'archived' ? DateTime.now() : null),
               updatedAt: Value(DateTime.now()),
             ),
           );

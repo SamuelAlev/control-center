@@ -939,8 +939,11 @@ class _InlineEntryTile extends StatelessWidget {
         // The padding sits inside the hover area so the toolbar has the whole
         // row to fit in. Over the text alone, a one-line opening comment is
         // shorter than the toolbar, which then hung across the divider below.
-        toolbarTop: showAuthor ? 14 : 6,
-        toolbarEnd: 18,
+        // Tucked into the top end corner, on the header row's own end edge:
+        // under an opening comment's resolve button and reply count, the
+        // toolbar lines up with them instead of sitting inset over the text.
+        toolbarTop: showAuthor ? 6 : 4,
+        toolbarEnd: 10,
         child: Padding(
           // Every comment's text starts on the card's own left edge, the
           // one the caret and the reply row sit on.

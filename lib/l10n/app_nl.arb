@@ -448,7 +448,6 @@
   "calendarSettingsDescription": "Koppel een Google-account om gebeurtenissen naar deze werkruimte te synchroniseren. Deze agenda's zijn hier van jou.",
   "calendarSyncNow": "Nu synchroniseren",
   "calendarNoWorkspace": "Selecteer een werkruimte om de agenda te bekijken",
-  "calendarConnectError": "Kan Google Agenda niet verbinden",
   "notificationMeetingStartsSoon": "Vergadering begint zo",
   "notifyMeetingStartsSoon": "Wanneer een afspraak in de agenda bijna begint",
   "notificationCalendarAuthExpiredTitle": "Agenda losgekoppeld",
@@ -559,7 +558,6 @@
   "countSelected": "{count, plural, =1{1 geselecteerd} other{{count} geselecteerd}}",
   "summary": "Samenvatting",
   "kbMove": "verplaatsen",
-  "kbTabs": "tabbladen",
   "kbSearch": "zoeken",
   "kbViewed": "bekeken",
   "kbCollapse": "inklappen",
@@ -665,7 +663,6 @@
   "activityPreviousPage": "Vorige pagina",
   "activityNextPage": "Volgende pagina",
   "activityNetworkLocal": "Localhost",
-  "activityClearFilter": "Filter wissen",
   "activityFilterIp": "IP {ip}",
   "@activityFilterIp": {
     "placeholders": {
@@ -968,7 +965,6 @@
   "@addingEllipsis": {
     "description": "Locale string for addingEllipsis"
   },
-  "advancedLabel": "Geavanceerd",
   "agent": "Agent",
   "@agent": {
     "description": "Agent"
@@ -1082,18 +1078,8 @@
   "audioInput": "Audio-invoer",
   "audioOutput": "Audio-uitvoer",
   "authenticationToken": "Authenticatietoken",
-  "authoredByLabel": "Door: {role}",
-  "@authoredByLabel": {
-    "description": "Authored by role label",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "autoRecommended": "Automatisch (aanbevolen)",
   "available": "Beschikbaar",
-  "awaitingYourReview": "Wachtend op jouw review",
   "back": "Terug",
   "backLabel": "Terug",
   "backend": "Backend",
@@ -1238,15 +1224,6 @@
   "createOrSelectWorkspace": "Maak of selecteer een werkruimte voordat je repository's toevoegt.",
   "createPullRequest": "Pull request aanmaken",
   "createdByMe": "Door mij aangemaakt",
-  "createdLabel": "Aangemaakt: {date}",
-  "@createdLabel": {
-    "description": "Created date label with value",
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "currentParticipants": "Huidige deelnemers",
   "@currentParticipants": {
     "description": "Current participants"
@@ -1431,7 +1408,6 @@
     }
   },
   "failed": "Mislukt",
-  "failedToDispatch": "Verzenden mislukt: {error}",
   "failedToLoad": "Laden mislukt",
   "failedToLoadAgents": "Agenten laden mislukt: {error}",
   "failedToLoadFeeds": "Feeds laden mislukt: {error}",
@@ -1785,14 +1761,6 @@
   },
   "neutral": "Neutraal",
   "newCommitsPushed": "Nieuwe commits zijn gepusht — klik om de diff opnieuw te laden",
-  "newFact": "Nieuw feit",
-  "@newFact": {
-    "description": "Dialog title for creating a new fact"
-  },
-  "newPolicy": "Nieuwe beleidsregel",
-  "@newPolicy": {
-    "description": "Dialog title for creating a new policy"
-  },
   "newsfeed": "Nieuwsfeed",
   "newsfeedLabel": "Nieuwsfeed",
   "newsfeedSettingsDescription": "Beheer je geabonneerde feeds en lezersvoorkeuren.",
@@ -2289,15 +2257,6 @@
   "requestChanges": "Wijzigingen aanvragen",
   "requested": "Aangevraagd",
   "requestedChanges": "Wijzigingen aangevraagd",
-  "requiredRoleLabel": "Vereiste rol: {role}",
-  "@requiredRoleLabel": {
-    "description": "Required role label with value",
-    "placeholders": {
-      "role": {
-        "type": "String"
-      }
-    }
-  },
   "requiredRoleOptional": "Vereiste rol (optioneel)",
   "@requiredRoleOptional": {
     "description": "Label for required role dropdown in policy edit"
@@ -2464,7 +2423,6 @@
   "send": "Verzenden",
   "sendFirstMessage": "Verstuur het eerste bericht",
   "sendMessage": "Bericht verzenden",
-  "sentFindingsToAgent": "{count} bevinding(en) naar agent gestuurd.",
   "setGithubLinkDescription": "Stel de GitHub-eigenaar en repository-naam in voor {name}. Dit wordt gebruikt om PR- en issue-referenties zoals #123 in markdown-inhoud op te lossen.",
   "@setGithubLinkDescription": {
     "description": "Set the GitHub owner and repository name for {name}. This is used to resolve PR and issue references like #123 in markdown content.",
@@ -2482,10 +2440,6 @@
   "settingsLanguage": "Taal",
   "settingsLanguageDescription": "Kies de taal van de app.",
   "showNativeNotifications": "Systeemmeldingen tonen voor gebeurtenissen.",
-  "showSuperseded": "Vervangen tonen",
-  "@showSuperseded": {
-    "description": "Checkbox label to show superseded facts"
-  },
   "signedIn": "Ingelogd.",
   "signedInAs": "Ingelogd als {username}.",
   "skillNameRequired": "Vaardigheidsnaam is vereist.",
@@ -2724,10 +2678,6 @@
       }
     }
   },
-  "sourceFacts": "Bronfeiten:",
-  "@sourceFacts": {
-    "description": "Label for source fact IDs in policy detail"
-  },
   "splitDiff": "Diff naast elkaar",
   "startLabel": "Starten",
   "startOnAppLaunch": "Starten bij app-lancering",
@@ -2787,7 +2737,6 @@
   "ticketLabel": "Ticket",
   "titleLabel": "Titel",
   "todayLabel": "Vandaag",
-  "toggleTheme": "Thema wisselen",
   "topic": "Onderwerp",
   "topicHint": "bijv. Tech Stack, Design System",
   "@topicHint": {
@@ -3294,10 +3243,6 @@
   "@pipelineStepDurationLabel": {
     "description": "Step detail label: run duration"
   },
-  "pipelineStepViewConversation": "Gesprek tonen",
-  "@pipelineStepViewConversation": {
-    "description": "Button opening the hidden pipeline-spawned conversation from the step detail"
-  },
   "pipelineStepError": "Fout",
   "@pipelineStepError": {
     "description": "Step detail section header: error"
@@ -3442,7 +3387,6 @@
   "editorEmptyCanvas": "Sleep een node vanuit de bibliotheek om te beginnen.",
   "pipelineWhenThisHappens": "Wanneer dit gebeurt",
   "pipelineDoThis": "Doe dit",
-  "pipelineAddStep": "Stap toevoegen",
   "pipelineTidyUp": "Lay-out opruimen",
   "pipelineEditorHint": "Sleep stappen om te schikken · sleep een handvat om te verbinden",
   "pipelineRemoveConnection": "Verbinding verwijderen",
@@ -3549,7 +3493,6 @@
   "triggerDisabledTag": "uit",
   "pipelineInputTypeRepo": "Repository",
   "pipelineRunNoRepos": "Nog geen repository's in deze werkruimte.",
-  "ticketingApiKey": "Ticketing-API-sleutel",
   "ticketingProvider": "Ticketingprovider",
   "connectGitHubAndTicketing": "Verbind een codehost zodat Control Center je pull requests, issues en reviews kan lezen. Verbind optioneel een ticketingprovider. Gegevens staan op je server, nooit op deze machine.",
   "triggerEventTicketAssigned": "Ticket toegewezen",
@@ -3639,7 +3582,6 @@
   "assignTo": "Toewijzen aan…",
   "sectionMembers": "Leden",
   "sectionAgents": "Agenten",
-  "sidebarGroupWorkspace": "Werkruimte",
   "notificationsTitle": "Meldingen",
   "notificationsTooltip": "Meldingen",
   "notificationsEmpty": "Je bent helemaal bij",
@@ -4084,9 +4026,6 @@
   "goalRunStatusFailed": "Mislukt",
   "goalRunStatusCancelled": "Geannuleerd",
   "goalRunStatusBudgetExhausted": "Budget uitgeput",
-  "goalRunProgress": "Run {run} van {max} · {cost} van {cap}",
-  "goalRunProgressNoCap": "Run {run} · {cost} van {cap}",
-  "goalRunDeadline": "Vervalt: {deadline}",
   "goalRunPause": "Doel pauzeren",
   "goalRunResume": "Doel hervatten",
   "goalRunResumeRaise": "Hervatten · limiet naar {cap}",
@@ -4147,7 +4086,6 @@
   "ideToggleSidebar": "Zijbalk in/uitschakelen",
   "ideNewTab": "Editor openen",
   "ideNewTabMenu": "Nieuw tabblad",
-  "ideReviewCode": "Code beoordelen",
   "ideReviewCodeInRepo": "Code beoordelen ({repo})",
   "ideRevertConfirmTitle": "Wijzigingen terugdraaien",
   "ideRevertUntracked": "Niet-gevolgde bestanden kunnen niet worden teruggezet",
@@ -4273,6 +4211,45 @@
   "deleteFolderAndSpaces": "Map en ruimtes verwijderen",
   "keepSpacesInFolder": "Anders blijven de ruimtes buiten een map.",
   "noSpaceFoldersYet": "Nog geen mappen",
+  "spaceFolderPin": "Map vastzetten",
+  "spaceFolderUnpin": "Map losmaken",
+  "spaceFolderCustomize": "Aanpassen…",
+  "spaceFolderCustomizeTitle": "Map aanpassen",
+  "spaceFolderIconKindIcon": "Pictogram",
+  "spaceFolderIconKindEmoji": "Emoji",
+  "spaceFolderIconKindMonogram": "Monogram",
+  "spaceFolderEmojiHint": "Typ of plak een emoji",
+  "spaceFolderMonogramHint": "Een tot drie letters",
+  "spaceFolderRemoveIcon": "Pictogram verwijderen",
+  "spaceFolderNoIconsMatch": "Geen pictogrammen gevonden",
+  "spaceFolderColor": "Kleur",
+  "spaceFolderColorNeutral": "Standaard",
+  "spaceFolderColorRed": "Rood",
+  "spaceFolderColorOrange": "Oranje",
+  "spaceFolderColorAmber": "Amber",
+  "spaceFolderColorGreen": "Groen",
+  "spaceFolderColorTeal": "Blauwgroen",
+  "spaceFolderColorBlue": "Blauw",
+  "spaceFolderColorPurple": "Paars",
+  "spaceFolderColorPink": "Roze",
+  "spaceFolderPinnedTooltip": "Vastgezet",
+  "spaceFolderSharedTooltip": "Gedeeld",
+  "spaceFolderShareTitle": "Map “{name}” delen",
+  "spaceFolderShareSubtitle": "Privé totdat je hem deelt. Mensen met wie je hem deelt, kunnen de ruimtes erin openen, voor zover hun toegang tot de repository dat toestaat.",
+  "spaceFolderShareWorkspaceDesc": "Iedereen in deze werkruimte ziet deze map",
+  "spaceFolderShareAddPerson": "Persoon toevoegen",
+  "spaceFolderShareRole": "Rol",
+  "sidebarMoveUp": "Omhoog verplaatsen",
+  "sidebarMoveDown": "Omlaag verplaatsen",
+  "spaceSortTooltip": "Ruimtes sorteren",
+  "spaceSortSection": "Sorteren op",
+  "spaceSortLastUserMessage": "Laatste bericht van gebruiker",
+  "spaceSortCreatedAt": "Aangemaakt op",
+  "spaceSortManual": "Handmatig",
+  "spaceFolderDenied": "Je kunt deze map niet wijzigen.",
+  "spaceFolderLocked": "Alleen wie deze map kan bewerken of de ruimte kan delen, kan hem eruit halen.",
+  "spaceFolderNeedsShare": "Deze ruimte verplaatsen zou wijzigen wie hem kan lezen. Dat kan alleen wie de ruimte kan delen.",
+  "spaceFolderActionFailed": "De map kon niet worden bijgewerkt.",
   "ideSourceControl": "Broncodebeheer",
   "stagedChanges": "Klaargezette wijzigingen",
   "changes": "Wijzigingen",
@@ -4569,7 +4546,6 @@
   "deviceNeverSeen": "Nooit verbonden",
   "deviceAwaitingApproval": "Wacht op goedkeuring",
   "profileSectionLabel": "Profiel",
-  "profileSectionDescription": "Hoe je voor het team en in git-commit-auteurschap in deze werkruimte verschijnt. Lege velden erven naam en e-mail van het account.",
   "displayNameLabel": "Weergavenaam",
   "emailLabel": "E-mail",
   "gitAuthorNameLabel": "Git-auteursnaam",
@@ -5298,7 +5274,6 @@
   "commitFailed": "Committen mislukt",
   "moreCommitActions": "Meer commit-acties",
   "sourceControl": "Broncodebeheer",
-  "fixFindingTitle": "Herstellen: {location}",
   "openInEditor": "Openen in editor",
   "regexTesterTitle": "Reguliere expressie testen",
   "regexTesterHint": "Typ een voorbeeld",
@@ -5315,7 +5290,6 @@
   "pushFailed": "Pushen mislukt",
   "reviewFindings": "Bevindingen",
   "treeLabel": "Structuur",
-  "toggleFileTree": "Bestandsboom tonen of verbergen",
   "diffViewSettings": "Diff-weergave-instellingen",
   "splitViewLabel": "Gesplitst",
   "unifiedViewLabel": "Samengevoegd",
@@ -6518,7 +6492,6 @@
   "@chatStepInstallHint": {
     "description": "Hint for the install-the-app step"
   },
-  "aboutTitle": "Over",
   "aboutAppVersion": "App-versie",
   "aboutServerVersion": "Verbonden server",
   "aboutRpcCatalog": "RPC-catalogus",
@@ -6636,7 +6609,6 @@
   "ssoScimTokenAbsent": "Nog geen token — genereer er een om SCIM te activeren",
   "ssoScimTokenOnce": "SCIM-token (eenmalig getoond)",
   "ssoSignInWith": "Inloggen met {provider}",
-  "ssoProbeFailed": "Kon die server niet bereiken voor single sign-on",
   "ssoOpensBrowser": "Opent je browser om het inloggen af te ronden",
   "ssoWaitingForBrowser": "Wachten tot je browser het inloggen afrondt…",
   "ssoBrowserOpenFailed": "Kon de browser niet openen voor single sign-on",
@@ -6739,7 +6711,7 @@
       }
     }
   },
-  "reviewArtifactFixAll": "{count} bevindingen oplossen",
+  "reviewArtifactFixAll": "{count} bevindingen naar agent sturen",
   "@reviewArtifactFixAll": {
     "description": "Action that hands every open finding to an agent to fix and push",
     "placeholders": {
@@ -6748,7 +6720,7 @@
       }
     }
   },
-  "reviewArtifactFixSelected": "{count} geselecteerde repareren",
+  "reviewArtifactFixSelected": "{count} geselecteerde naar agent sturen",
   "@reviewArtifactFixSelected": {
     "description": "Action that hands the ticked findings to an agent to fix and push",
     "placeholders": {
@@ -6782,7 +6754,6 @@
   "failedToCreateWorkspace": "Werkruimte maken is mislukt: {error}",
   "committedRelative": "vastgelegd {relative}",
   "selectAgents": "Agents selecteren",
-  "agentCountPlural": "{count, plural, =1{1 agent} other{{count} agents}}",
   "newConversation": "Nieuw gesprek",
   "untitledConversation": "Gesprek zonder titel",
   "conversationTitleOptionalHint": "Optioneel — laat leeg en het titelmodel geeft automatisch een naam",
@@ -6796,7 +6767,6 @@
   "threadTabTitle": "Thread: {title}",
   "threadReplyCount": "{count, plural, =1{1 reactie} other{{count} reacties}}",
   "threadLastReply": "Laatste reactie {time}",
-  "signInWithProvider": "Inloggen met {provider}",
   "signInAgain": "Opnieuw inloggen",
   "forgeSignInBannerTitle": "Codehosting is niet verbonden in deze werkruimte",
   "forgeSignInBannerBody": "Een aanmelding is verlopen of ingetrokken, of deze werkruimte gebruikt een eigen GitHub App. Pull requests, reviews en repositorysynchronisatie zijn gepauzeerd tot je je aanmeldt.",
@@ -6895,7 +6865,6 @@
   "ssoRoleMapGroupHint": "Groepsnaam bij je provider",
   "ssoRoleMapAdd": "Toewijzing toevoegen",
   "ssoRoleMapEmpty": "Geen toewijzingen: iedereen krijgt de standaardrol.",
-  "ssoAdvancedSummary": "Klokafwijking, door de IdP gestarte aanmelding, handtekeningbeleid",
   "ssoClockSkewShortLabel": "Klokafwijking",
   "ssoClockSkewDescription": "Seconden speling op assertion-tijdstempels. 90 volstaat voor de meeste providers.",
   "ssoScimGenerate": "Token genereren",
@@ -7281,10 +7250,6 @@
   "@spaceActions": {
     "description": "Accessible name for the space row overflow menu trigger"
   },
-  "conversationActions": "Conversatieacties",
-  "@conversationActions": {
-    "description": "Accessible name for the conversation row overflow menu trigger"
-  },
   "editSpaceRepos": "Repositories bewerken",
   "@editSpaceRepos": {
     "description": "Edit a space's repository selection — sidebar row menu item"
@@ -7633,14 +7598,6 @@
   "rigClipboardAlwaysPasteDescription": "Stuur het klembord van dit apparaat zonder vragen naar elke omgeving.",
   "rigClipboardAlwaysCopyTitle": "Kopiëren uit omgevingen altijd toestaan",
   "rigClipboardAlwaysCopyDescription": "Plaats klembordinhoud uit elke omgeving zonder vragen op dit apparaat.",
-  "imageDiffBefore": "Voor",
-  "@imageDiffBefore": {
-    "description": "Label for the base (before) side of a PR image diff"
-  },
-  "imageDiffAfter": "Na",
-  "@imageDiffAfter": {
-    "description": "Label for the head (after) side of a PR image diff"
-  },
   "imageDiffModeTwoUp": "Naast elkaar",
   "@imageDiffModeTwoUp": {
     "description": "Side-by-side comparison mode for a PR image diff"
@@ -7695,12 +7652,10 @@
   "stackPartNameTitle": "Deelnaam",
   "stackPartNameHint": "bijv. migratie",
   "stackPublish": "Stapel publiceren",
-  "stackCurrentPart": "Huidig",
   "stackSwitchDirty": "Commit of verwerp wijzigingen voordat je van deel wisselt",
   "stackCutFailed": "Het volgende deel kon niet worden gestart",
   "stackPublishFailed": "De stapel kon niet worden gepubliceerd",
   "stackPublished": "De stapel is als concepten gepubliceerd",
-  "stackOpenPullRequest": "Pull request openen",
   "stackSection": "Stapel",
   "mergeConflictsButton": "Conflicten",
   "mergeConflictsFileCount": "{count, plural, =1{1 bestand conflicteert met {base}} other{{count} bestanden conflicteren met {base}}}",
@@ -7804,8 +7759,6 @@
   "skillEvalCoverage": "{corpus} · {repeats} herhalingen",
   "skillEvalCoverageComplete": "Alle geplande tests waargenomen",
   "skillEvalCurrentHash": "Huidige pakkethash: {hash}",
-  "skillEvalDisableUpdates": "Update-evaluaties uitschakelen",
-  "skillEvalEnableUpdates": "Update-evaluaties inschakelen",
   "skillEvalExport": "Bewerkte JSON kopiëren",
   "skillEvalFailed": "Mislukt",
   "skillEvalForced": "Geforceerd laden vs afwezig",
@@ -7921,8 +7874,6 @@
   "focusModeRemaining": "Nog {minutes} min",
   "demoUnavailableEnvironments": "Omgevingen draaien echte processen op de host, dus de demo heeft er geen.",
   "environmentChecksFailing": "Sommige controles mislukken op de server",
-  "environmentCliEndpoints": "Eindpunten: {names}",
-  "environmentCliServices": "Services: {names}",
   "environmentCopied": "Gekopieerd",
   "environmentCopyCommand": "Opdracht kopiëren",
   "environmentCopyUrl": "URL kopiëren",
@@ -8183,7 +8134,6 @@
   "trayMenuOpen": "Open Control Center",
   "trayMenuSettings": "Instellingen…",
   "trayMenuQuit": "Stop Control Center",
-  "trayPanelTitle": "Control Center",
   "trayPanelNoWorkspace": "Open Control Center om een werkruimte te kiezen.",
   "trayPanelOpenApp": "Open Control Center",
   "trayPanelSettings": "Instellingen van de desktop-app",
@@ -9251,7 +9201,6 @@
   "raiseCapNewCap": "Nieuwe limiet in dollars",
   "raiseCapMustExceed": "Voer meer in dan {cap}.",
   "raiseCapConfirm": "Limiet verhogen",
-  "goalsBackToList": "Alle doelen",
   "goalPursuedBy": "Wordt nagestreefd door {agent}",
   "goalOpenConversation": "Het gesprek openen",
   "goalStarted": "Gestart {time}",
@@ -9291,13 +9240,6 @@
   "goalPendingWakes": "Wachtende wekbeurten",
   "workListGroup": "{label} · {count}",
   "goalNotFound": "Dit doel bestaat niet, of het staat in een ruimte die je niet kunt openen.",
-  "goalsTitle": "Doelen",
-  "goalsSubtitle": "Werk waar een agent aan blijft werken tot aan wat klaar betekent.",
-  "goalsEmpty": "Nog geen doelen",
-  "goalsEmptyHint": "Start er een met /goal in een gesprek.",
-  "goalsGroupReview": "Wacht op review",
-  "goalsGroupOpen": "Open",
-  "goalsGroupEnded": "Beëindigd",
   "scheduleStatusActive": "Actief",
   "scheduleStatusPaused": "Gepauzeerd",
   "scheduleStatusEnded": "Beëindigd",
@@ -9392,7 +9334,6 @@
   "scheduleChainLeft": "{runs, plural, =1{1 run over} other{{runs} runs over}} in de keten, die eindigt {time}",
   "scheduleFactCreated": "Aangemaakt",
   "scheduleSectionHistory": "Recente wekbeurten en runs",
-  "scheduleNoRuns": "Nog geen runs.",
   "scheduleRunLine": "{status} · {cost}",
   "scheduleRunPending": "Wacht om te starten",
   "scheduleRunRunning": "Bezig",
@@ -9472,7 +9413,6 @@
   "dispatchDigestHourHelp": "In {zone}, de tijdzone hierboven.",
   "dispatchDigestHourRange": "0 tot 23",
   "goalRecordCrumb": "Doel",
-  "improvementRecordCrumb": "Voorstel",
   "goalNodeNeedsAgent": "Kies de agent die het doel nastreeft.",
   "goalNodeNeedsObjective": "Schrijf de doelstelling.",
   "goalNodeContractInvalid": "Het contract heeft een veld boven de limiet; het wordt pas opgeslagen als dat is opgelost.",
@@ -9640,9 +9580,6 @@
   "documentsEmptySubtitle": "Create a text document or canvas board, or ask an agent to draft one for you.",
   "documentsEmptyTrash": "No recently deleted documents",
   "documentsPinned": "Vastgezet",
-  "documentsKindText": "Tekst",
-  "documentsKindCanvas": "Canvas",
-  "documentsSubpages": "Pages",
   "documentsAddPage": "Add page",
   "documentsUntitled": "New document",
   "documentsUntitledCanvas": "New canvas",
@@ -9650,13 +9587,12 @@
   "documentsWorkspaceSharedBadge": "Workspace",
   "documentsChildCount": "{count, plural, =1{1 page} other{{count} pages}}",
   "documentMoveTo": "Move to",
-  "documentSetParent": "Set parent document",
   "documentRemoveParent": "Remove from parent document",
   "documentAddSubpage": "Add document page",
   "documentRename": "Rename…",
   "documentDuplicate": "Duplicate",
   "documentShare": "Delen",
-  "documentShareMenu": "Share…",
+  "documentShareMenu": "Delen…",
   "documentCopyLink": "Copy link",
   "documentCopyMarkdown": "Copy source",
   "documentPinToDocuments": "Pin to Documents",
@@ -9813,7 +9749,6 @@
   "documentRoleViewer": "Kijker",
   "documentShareWithWorkspace": "Workspace members",
   "documentShareWorkspaceDesc": "Allow everyone in this workspace to access",
-  "documentShareAddAccess": "Add access",
   "documentShareSelectSubject": "Select person, agent, or team",
   "documentSharePeopleGroup": "People",
   "documentShareAgentsGroup": "Agents",
@@ -9879,5 +9814,44 @@
   "reviewSuggestedChange": "Voorgestelde wijziging",
   "reviewFilters": "Filters",
   "reviewClearFilters": "Wissen",
-  "reviewFindingReply": "Beantwoorden"
+  "reviewFindingReply": "Beantwoorden",
+  "settingsUserGeneral": "Algemeen",
+  "settingsUserGeneralDescription": "Je nieuwsfeed en de plek waar links van buiten Control Center worden geopend.",
+  "settingsLabs": "Labs",
+  "settingsLabsDescription": "Functies die je kunt proberen voordat ze af zijn. Bij elke functie staat wat er met je werk gebeurt als die uit staat.",
+  "settingsLabsEmptyTitle": "Er is nu niets om uit te proberen",
+  "settingsLabsEmptyDescription": "Een functie die nog wordt getest, verschijnt hier met een eigen schakelaar. Alles in deze versie staat al voor iedereen aan.",
+  "settingsLabsStageAlpha": "Alpha",
+  "settingsLabsStageBeta": "Beta",
+  "settingsMaintenance": "Onderhoud",
+  "settingsMaintenanceDescription": "Diagnose en privacy, back-ups en de build die deze server gebruikt.",
+  "settingsChangedCount": "{count} gewijzigd",
+  "settingsRestoreDeviceDefaults": "Apparaatstandaarden herstellen",
+  "settingsRestoreDeviceDefaultsTitle": "Apparaatstandaarden herstellen?",
+  "settingsRestoreDeviceDefaultsConfirm": "Standaarden herstellen",
+  "settingsRestoreDeviceDefaultsNothing": "Alle instellingen hier staan al op hun standaard.",
+  "settingsDiagnosticsRestoreMessage": "Sandboxing wordt weer ingeschakeld met de backend die automatisch wordt gekozen, de computer blijft wakker terwijl agents werken en logging wordt uitgeschakeld. Crashrapportage en het delen van diffs blijven zoals je ze hebt ingesteld. Alleen dit apparaat verandert.",
+  "desktopRestoreDefaultsMessage": "Het pictogram in het systeemvak wordt weer getoond, het venster sluiten houdt de app actief en een start bij het inloggen opent het venster. Of de app bij het inloggen opent, verandert niet. Alleen dit apparaat verandert.",
+  "settingsDesktopAppOnly": "Beschikbaar in de desktopapp.",
+  "settingsAudioOutputNeedsLibmpv": "Installeer libmpv op deze computer en start de app opnieuw om te kiezen waar geluid wordt afgespeeld.",
+  "settingsUpdatesComeWithSite": "De browser draait de versie die deze site aanbiedt, dus updates komen binnen wanneer de site wordt bijgewerkt.",
+  "newsfeedContentBlockingDesktopOnly": "Contentblokkering werkt in de ingebouwde lezer van de desktopapp.",
+  "newsfeedFilterListsNeedBlocking": "Schakel advertentie- en trackerblokkering in om filterlijsten te gebruiken.",
+  "newsfeedTrustedSitesNeedBlocking": "Schakel advertentie- en trackerblokkering in om vertrouwde sites te kiezen.",
+  "notificationsOffSoundReason": "Schakel meldingen in om een geluid te kiezen.",
+  "notificationsOffScheduleReason": "Schakel meldingen in om in te stellen wanneer ze binnenkomen.",
+  "notificationsOffEventsReason": "Schakel meldingen in om te kiezen welke gebeurtenissen je melden.",
+  "notificationsMutedReposOfTotal": "{muted} van {total} gedempt",
+  "notificationsQuietHoursWindow": "Uren",
+  "notificationsQuietHoursWindowHint": "Begin- en eindtijd, in 24-uursnotatie.",
+  "settingsMembersInviteAdminOnly": "Alleen een workspacebeheerder kan leden uitnodigen.",
+  "accountPoolNeedsSecondAccount": "Voeg een tweede account toe om rotatie in te stellen.",
+  "settingsCountOfTotalOn": "{count} van {total} aan",
+  "settingsSandboxBackendNeedsSandboxing": "Schakel sandboxing in om een backend te kiezen.",
+  "settingsPreviewSampleHeading": "Pull request klaar voor review",
+  "settingsPreviewSampleBody": "Twee agents hebben hun wijzigingen afgerond en elke controle is geslaagd.",
+  "settingsPreviewSampleCaption": "Wachten op één reviewer",
+  "settingsSearchHint": "Instellingen doorzoeken",
+  "settingsSearchNoResults": "Geen instelling komt overeen met “{query}”.",
+  "settingsSearchClear": "Zoekopdracht wissen"
 }

@@ -331,9 +331,11 @@ MAPPING = {
     'distributeHorizontal': ('arrowsOutLineHorizontal', 0xe534),
     'distributeVertical': ('arrowsOutLineVertical', 0xe536),
     'polygon': ('polygon', 0xe6d0),
+    'flask': ('flask', 0xe79e),
 }
 
 ROOT_MEMBERS = {
+    'flask',
     'activity', 'alertCircle', 'alertTriangle', 'alignJustify', 'androidLogo', 'appleLogo', 'appWindow', 'archive',
     'archiveRestore', 'arrowDown', 'arrowLeft', 'arrowRight', 'arrowUp', 'arrowUpRight',
     'atSign', 'audioLines', 'audioWaveform', 'award', 'ban', 'barChart2',

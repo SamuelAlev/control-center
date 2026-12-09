@@ -449,11 +449,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageHint => '消息';
 
   @override
-  String removeAttachment(String name) {
-    return '移除 $name';
-  }
-
-  @override
   String get articlesLoadFailed => '无法加载文章';
 
   @override
@@ -5809,11 +5804,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get messageHint => '訊息';
-
-  @override
-  String removeAttachment(String name) {
-    return '移除 $name';
-  }
 
   @override
   String get articlesLoadFailed => '無法載入文章';

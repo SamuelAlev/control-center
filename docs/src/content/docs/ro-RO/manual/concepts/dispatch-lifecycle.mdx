@@ -2,7 +2,7 @@
 title: Ciclul de viață al trimiterii agenților
 description: Ce se întâmplă între sosirea unui mesaj și închiderea unui jurnal de rulare — asamblarea promptului, worktree-urile, identitatea, ce limitează o rulare și cum este înregistrat cu onestitate rezultatul ei.
 slug: ro-RO/manual/concepte/ciclul-de-viata-al-trimiterii
-sourceHash: 0ddb9b58ec768bc834002f33fbd08dea8cefbca8
+sourceHash: d02421f5d594ef8d926d20a38bfe8833680c1077
 ---
 
 ## Ce este o trimitere
@@ -44,7 +44,7 @@ Promptul este construit pe straturi, fiecare fiind o secțiune etichetată:
 - **Contextul de trezire** și **contextul de mențiune**: cine a convocat agentul și lista celor din jurul lui.
 - **Blocul de mod** — generat din profilul de capabilități al modului _și din lista lui de instrumente materializate_, așa că un prompt nu poate numi niciodată un instrument pe care rularea nu îl are de fapt.
 - **Contextul de memorie** — fapte recuperate pentru sarcină.
-- **Contextul conversației** — istoricul recent al spațiului, plafonat la o fereastră verbatim de 50.000 de caractere, indiferent de dimensiunea contextului configurată pentru agent. Istoricul mai vechi nu este eliminat: agentul îl recuperează la cerere cu `get_messages`, iar mesajele mai vechi relevante semantic ies în continuare la suprafață.
+- **Contextul conversației** — istoricul recent al conversației căreia îi aparține rularea, niciodată al altei conversații din același spațiu, plafonat la o fereastră verbatim de 50.000 de caractere, indiferent de dimensiunea contextului configurată pentru agent. Istoricul mai vechi nu este eliminat: agentul îl recuperează la cerere cu `get_messages`, iar mesajele mai vechi relevante semantic ies în continuare la suprafață.
 
 :::note[Comenzile slash sunt analizate din textul brut al utilizatorului]
 Promptul pe straturi începe cu un bloc de context, deci nu începe cu un slash. Comenzile sunt analizate verbatim din mesajul utilizatorului și apoi eliminate din coada promptului pe straturi, ca fiecare strat de context să supraviețuiască.

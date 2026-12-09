@@ -68,7 +68,4 @@ abstract class WorkingMemoryItemRepository {
 
   /// Evicts hot items whose TTL has passed [now]; returns rows removed.
   Future<int> deleteExpired(String workspaceId, DateTime now);
-
-  /// Persists a consolidation-pass audit row.
-  Future<void> recordConsolidationPass(ConsolidationPassReport report);
 }

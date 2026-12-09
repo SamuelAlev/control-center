@@ -9,6 +9,7 @@ import 'package:cc_persistence/database/schema/converged_database.dart';
 import 'package:cc_persistence/database/tables/workspace_routes_table.dart';
 import 'package:cc_persistence/database/workspace/workspace_database.dart';
 import 'package:cc_persistence/database/workspace_database_manager.dart';
+import 'package:cc_persistence/repositories/dao_guard_decision_repository.dart';
 import 'package:cc_persistence/src/server_database.dart';
 import 'package:drift/drift.dart';
 
@@ -17,9 +18,18 @@ import 'package:drift/drift.dart';
 /// Workspace pass, per live workspace file, sequentially through
 /// [CrossWorkspaceQueries.forEachWorkspace] (a read-only workspace is
 /// skipped there): `activity_log`, `webhook_deliveries`, `cron_executions`,
-/// `user_activity`, `write_ledger`, subagent `transcripts`, the declared
-/// [CacheKindRegistry] kinds in `caches`, finished `index_code` pipeline runs
-/// (with their `workspace_routes` rows) and finished `agent_run_logs`.
+/// `user_activity`, `write_ledger`, `guard_decisions` (the chain is cut
+/// behind a checkpoint), settled `agent_wakes` and `peer_asks`, ended
+/// `wake_rules`, finished `environment_runs`, closed `rig_sessions`,
+/// `ticket_sync_log`, `run_call_usages` no run owns, subagent `transcripts`,
+/// `session_recordings` no golden session pins, finished `index_code`
+/// pipeline runs (with their `workspace_routes` rows) and finished
+/// `agent_run_logs`; then the declared [CacheKindRegistry] kinds in the
+/// workspace's `cache.db`, and in its `code_index.db` the partitions of
+/// repositories and worktrees that no longer exist. A script's record
+/// (`code_executions`) goes with its run's log, never before it, and
+/// `calendar_events` are not swept here: the calendar sync evicts what lies
+/// outside its window, because it alone knows which months it just loaded.
 ///
 /// Global pass: `rss_articles`, terminal fleet `jobs` and their
 /// `placement_log`. `server_audit` is the owner's accountability trail and is
@@ -46,6 +56,15 @@ class DatabaseRetentionService {
     this.cronRetention = const Duration(days: 30),
     this.userActivityRetention = const Duration(days: 180),
     this.writeLedgerRetention = const Duration(days: 7),
+    this.guardDecisionRetention = const Duration(days: 180),
+    this.sessionRecordingRetention = const Duration(days: 90),
+    this.agentWakeRetention = const Duration(days: 180),
+    this.wakeRuleRetention = const Duration(days: 180),
+    this.peerAskRetention = const Duration(days: 180),
+    this.orphanCallUsageRetention = const Duration(days: 180),
+    this.environmentRunRetention = const Duration(days: 30),
+    this.ticketSyncLogRetention = const Duration(days: 30),
+    this.rigSessionRetention = const Duration(days: 30),
     this.runTranscriptRetention = const Duration(days: 30),
     this.codeIndexRunRetention = const Duration(days: 7),
     this.codeIndexRunsKept = 50,
@@ -84,6 +103,39 @@ class DatabaseRetentionService {
   /// ledger only needs to outlive plausible retries (reconnect, offline flush),
   /// not serve as a permanent audit — that is `user_activity`.
   final Duration writeLedgerRetention;
+
+  /// How long `guard_decisions` rows are kept before the chain is cut behind
+  /// a checkpoint row. The audit outlives nothing it explains: the window is
+  /// the one finished runs and `user_activity` keep ([agentRunLogRetention],
+  /// [userActivityRetention]).
+  final Duration guardDecisionRetention;
+
+  /// How long non-golden `session_recordings` rows are kept.
+  final Duration sessionRecordingRetention;
+
+  /// How long settled `agent_wakes` rows are kept. A wake is why a run
+  /// started, so it lives as long as the run's log ([agentRunLogRetention]);
+  /// its `dedup_key` is free again once the row is gone.
+  final Duration agentWakeRetention;
+
+  /// How long ended `wake_rules` rows are kept.
+  final Duration wakeRuleRetention;
+
+  /// How long settled `peer_asks` rows are kept: as long as the logs of the
+  /// runs that asked and answered ([agentRunLogRetention]).
+  final Duration peerAskRetention;
+
+  /// How long orphaned `run_call_usages` rows (`run_id IS NULL`) are kept.
+  final Duration orphanCallUsageRetention;
+
+  /// How long finished `environment_runs` rows are kept.
+  final Duration environmentRunRetention;
+
+  /// How long `ticket_sync_log` rows are kept.
+  final Duration ticketSyncLogRetention;
+
+  /// How long closed or failed `rig_sessions` rows are kept.
+  final Duration rigSessionRetention;
 
   /// How long a finished run's activity transcript is kept. A transcript
   /// holds the run's whole tool/reasoning timeline and runs orders of
@@ -266,18 +318,110 @@ class DatabaseRetentionService {
       () =>
           db.writeLedgerDao.deleteOlderThan(now.subtract(writeLedgerRetention)),
     );
-    // Only declared kinds, each by its own window: a kind nobody declared
-    // may be state someone wrote into the cache table, and a sweep that
-    // guessed would delete it.
-    for (final kind in CacheKindRegistry.declared) {
-      total += await _prune(
-        'caches (${kind.name})',
-        () => db.cacheDao.deleteKindOlderThan(
-          kind.name,
-          now.subtract(kind.retention),
-        ),
-      );
-    }
+    total += await _prune(
+      'guard_decisions',
+      () async {
+        final uptoSeq = await db.guardDecisionDao.latestPrunableSeq(
+          db.workspaceId,
+          now.subtract(guardDecisionRetention),
+        );
+        if (uptoSeq == null) {
+          return 0;
+        }
+        final countRow = await db
+            .customSelect(
+              'SELECT COUNT(*) AS n FROM guard_decisions '
+              "WHERE workspace_id = ?1 AND seq <= ?2 AND kind <> 'checkpoint'",
+              variables: [
+                Variable<String>(db.workspaceId),
+                Variable<int>(uptoSeq),
+              ],
+              readsFrom: {db.guardDecisionsTable},
+            )
+            .getSingle();
+        final pruned = countRow.read<int>('n');
+        await DaoGuardDecisionRepository.truncateThrough(
+          db.guardDecisionDao,
+          db.workspaceId,
+          uptoSeq: uptoSeq,
+          at: now,
+        );
+        return pruned;
+      },
+    );
+    total += await _prune(
+      'agent_wakes',
+      () => db.customUpdate(
+        'DELETE FROM agent_wakes '
+        "WHERE state IN ('delivered', 'skipped', 'expired', 'cancelled') "
+        'AND COALESCE(settled_at, created_at) < ?1',
+        variables: [Variable<DateTime>(now.subtract(agentWakeRetention))],
+        updates: {db.agentWakesTable},
+        updateKind: UpdateKind.delete,
+      ),
+    );
+    total += await _prune(
+      'wake_rules',
+      () => db.customUpdate(
+        "DELETE FROM wake_rules WHERE status = 'ended' AND updated_at < ?1",
+        variables: [Variable<DateTime>(now.subtract(wakeRuleRetention))],
+        updates: {db.wakeRulesTable},
+        updateKind: UpdateKind.delete,
+      ),
+    );
+    total += await _prune(
+      'peer_asks',
+      () => db.customUpdate(
+        'DELETE FROM peer_asks '
+        "WHERE status IN ('answered', 'failed', 'expired', 'cancelled') "
+        'AND COALESCE(settled_at, created_at) < ?1',
+        variables: [Variable<DateTime>(now.subtract(peerAskRetention))],
+        updates: {db.peerAsksTable},
+        updateKind: UpdateKind.delete,
+      ),
+    );
+    total += await _prune(
+      'run_call_usages',
+      () => db.customUpdate(
+        'DELETE FROM run_call_usages '
+        'WHERE run_id IS NULL AND started_at < ?1',
+        variables: [Variable<DateTime>(now.subtract(orphanCallUsageRetention))],
+        updates: {db.runCallUsagesTable},
+        updateKind: UpdateKind.delete,
+      ),
+    );
+    total += await _prune(
+      'environment_runs',
+      () => db.customUpdate(
+        "DELETE FROM environment_runs WHERE status <> 'running' "
+        'AND started_at < ?1',
+        variables: [Variable<DateTime>(now.subtract(environmentRunRetention))],
+        updates: {db.environmentRunsTable},
+        updateKind: UpdateKind.delete,
+      ),
+    );
+    total += await _prune(
+      'ticket_sync_log',
+      () => db.customUpdate(
+        'DELETE FROM ticket_sync_log WHERE created_at < ?1',
+        variables: [Variable<DateTime>(now.subtract(ticketSyncLogRetention))],
+        updates: {db.ticketSyncLogTable},
+        updateKind: UpdateKind.delete,
+      ),
+    );
+    total += await _prune(
+      'rig_sessions',
+      () => db.rigDao.purgeClosedBefore(now.subtract(rigSessionRetention)),
+    );
+    // Prune non-golden recordings BEFORE agent_run_logs so old runs that only a
+    // discarded recording pinned can be reaped in the same sweep.
+    total += await _prune(
+      'session_recordings',
+      () => db.evalsDao.pruneRecordings(
+        db.workspaceId,
+        now.subtract(sessionRecordingRetention),
+      ),
+    );
     total += await _prune(
       'transcripts (runs)',
       () => db.runTranscriptDao.pruneCompletedBefore(
@@ -291,13 +435,16 @@ class DatabaseRetentionService {
         keepAtLeast: codeIndexRunsKept,
       );
       // A run's deep-link route outliving the run resolves to a not-found
-      // the pre-auth path cannot tell from a forged id.
-      for (final id in deleted) {
-        await _global.workspaceRouteDao.remove(
-          WorkspaceRouteKind.pipelineRun,
-          id,
-        );
-      }
+      // the pre-auth path cannot tell from a forged id. One transaction: a
+      // commit per route on the file every pre-auth lookup reads otherwise.
+      await _global.transaction(() async {
+        for (final id in deleted) {
+          await _global.workspaceRouteDao.remove(
+            WorkspaceRouteKind.pipelineRun,
+            id,
+          );
+        }
+      });
       return deleted.length;
     });
     total += await _prune(
@@ -305,6 +452,54 @@ class DatabaseRetentionService {
       () => _pruneRunLogs(db, now.subtract(agentRunLogRetention)),
     );
     await _compact(db, 'workspace ${db.workspaceId}');
+    if (_workspaces.cacheExistsOnDisk(db.workspaceId)) {
+      total += await _prune('cache (${db.workspaceId})', () async {
+        var cacheDeleted = 0;
+        await _workspaces.useCacheTransiently(db.workspaceId, (
+          cacheDb,
+        ) async {
+          // Only declared kinds, each by its own window.
+          for (final kind in CacheKindRegistry.declared) {
+            cacheDeleted += await _prune(
+              'caches (${kind.name})',
+              () => cacheDb.cacheDao.deleteKindOlderThan(
+                kind.name,
+                now.subtract(kind.retention),
+              ),
+            );
+          }
+          await _compact(cacheDb, 'cache ${db.workspaceId}');
+        });
+        return cacheDeleted;
+      });
+    }
+    if (_workspaces.codeIndexExistsOnDisk(db.workspaceId)) {
+      final repoRows = await db
+          .customSelect('SELECT id FROM repos', readsFrom: {db.reposTable})
+          .get();
+      final liveRepoIds = {for (final r in repoRows) r.read<String>('id')};
+      final wtRows = await db
+          .customSelect(
+            'SELECT id FROM isolated_repos',
+            readsFrom: {db.isolatedReposTable},
+          )
+          .get();
+      final liveCheckoutIds = {for (final r in wtRows) r.read<String>('id')};
+      total += await _prune('code_index (${db.workspaceId})', () async {
+        var codeDeleted = 0;
+        await _workspaces.useCodeIndexTransiently(db.workspaceId, (
+          codeIndexDb,
+        ) async {
+          codeDeleted += await codeIndexDb.codeGraphDao
+              .deleteOrphanedPartitions(
+                liveRepoIds: liveRepoIds,
+                liveCheckoutIds: liveCheckoutIds,
+              );
+          await _compact(codeIndexDb, 'code_index ${db.workspaceId}');
+        });
+        return codeDeleted;
+      });
+    }
     return total;
   }
 
