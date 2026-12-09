@@ -89,7 +89,7 @@ class SpaceFolderBlock extends StatelessWidget {
       return child;
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: CustomPaint(
         painter: SpaceFolderWash(tint),
         child: SpaceFolderHue(

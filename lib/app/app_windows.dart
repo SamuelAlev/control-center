@@ -7,6 +7,7 @@
 
 import 'dart:ui' show AppExitType;
 
+import 'package:control_center/app/main_window_occlusion.dart';
 import 'package:control_center/app/native_window_handle.dart';
 import 'package:control_center/app/tray/main_window_visibility.dart';
 import 'package:control_center/app/window_chrome.dart';
@@ -220,12 +221,13 @@ class _PrimaryWindowState extends State<PrimaryWindow> {
 
   @override
   Widget build(BuildContext context) {
-    // Mute every ticker in the main window while the app is backgrounded:
-    // frames scheduled into an unpresentable macOS surface accumulate native
-    // GPU memory (the idle 60GB leak). The always-on-top HUD windows stay
-    // ungated — they are meant to be watched while the operator is in
-    // another app.
+    // Mute every ticker in the main window while it cannot be seen: frames
+    // scheduled into an unpresentable macOS surface accumulate native GPU
+    // memory (the idle 60GB leak). A window that is still on screen beside
+    // the app the operator moved to keeps animating. The always-on-top HUD
+    // windows stay ungated — they are meant to be watched from another app.
     final Widget app = ForegroundTickerGate(
+      onScreenWhileInactive: MainWindowOcclusion.instance.visible,
       child: sentryReportingActive
           ? SentryWidget(child: widget.child)
           : widget.child,

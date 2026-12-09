@@ -14,6 +14,8 @@ library;
 export 'package:cc_markdown/src/ast/document.dart';
 export 'package:cc_markdown/src/ast/nodes.dart';
 export 'package:cc_markdown/src/codec/markdown_ast_codec.dart';
+export 'package:cc_markdown/src/parser/block_parser.dart'
+    show ccContinuesParagraph;
 export 'package:cc_markdown/src/parser/emoji_shortcodes.dart';
 export 'package:cc_markdown/src/parser/parse_options.dart';
 export 'package:cc_markdown/src/parser/parser.dart';

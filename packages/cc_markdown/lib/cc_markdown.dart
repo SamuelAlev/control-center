@@ -55,6 +55,8 @@ export 'package:cc_markdown/src/mermaid/render/mermaid_viewport.dart'
     show CcMermaidViewportController;
 
 // Parser.
+export 'package:cc_markdown/src/parser/block_parser.dart'
+    show ccContinuesParagraph;
 export 'package:cc_markdown/src/parser/emoji_shortcodes.dart';
 export 'package:cc_markdown/src/parser/parse_options.dart';
 export 'package:cc_markdown/src/parser/parser.dart';

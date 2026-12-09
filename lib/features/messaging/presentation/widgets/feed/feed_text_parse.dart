@@ -95,15 +95,23 @@ _ParseResult _parseBlocks(String source, int charBudget) {
       flushParagraph();
       closeList();
       final inner = StringBuffer(quote[1] ?? '');
+      // An unmarked line right under the quote's paragraph is a lazy
+      // continuation: the renderer keeps it inside the quote.
+      var open = ccContinuesParagraph(quote[1] ?? '');
       lines.skip();
       while (lines.hasNext) {
-        final next = _quote.firstMatch(lines.peek());
-        if (next == null) {
+        final raw = lines.peek();
+        final next = _quote.firstMatch(raw);
+        if (next == null && !(open && ccContinuesParagraph(raw))) {
           break;
+        }
+        final text = next == null ? raw : next[1] ?? '';
+        if (next != null) {
+          open = ccContinuesParagraph(text);
         }
         inner
           ..write('\n')
-          ..write(next[1] ?? '');
+          ..write(text);
         lines.skip();
       }
       final nested = _parseBlocks(

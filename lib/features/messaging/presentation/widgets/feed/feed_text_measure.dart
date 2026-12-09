@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cc_markdown/parser.dart' show ccContinuesParagraph;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/shared/widgets/markdown/markdown_style.dart';
 import 'package:flutter/widgets.dart';

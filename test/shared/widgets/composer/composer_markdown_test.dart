@@ -1,3 +1,4 @@
+import 'package:cc_markdown/parser.dart';
 import 'package:control_center/shared/widgets/composer/composer_markdown.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -119,6 +120,63 @@ void main() {
       const source = '> quoted';
       expect(withFlag(source, F.marker), '> ');
       expect(withFlag(source, F.quote), 'quoted');
+    });
+
+    test('an unmarked line under a quote is still quote text', () {
+      const source = '> quoted\nstill the quote\n\nthe reply';
+      expect(withFlag(source, F.marker), '> ');
+      expect(withFlag(source, F.quote), 'quotedstill the quote');
+    });
+
+    test('a quote ends at a blank line or at another block', () {
+      expect(withFlag('> quoted\n\nreply', F.quote), 'quoted');
+      expect(withFlag('> quoted\n- item', F.quote), 'quoted');
+      expect(withFlag('> quoted\n# title', F.quote), 'quoted');
+      expect(withFlag('> # title\nreply', F.quote), '# title');
+      expect(withFlag('>\nreply', F.quote), isEmpty);
+      expect(withFlag('> a\n```\ncode\n```\nreply', F.quote), 'a');
+    });
+
+    test('quote lines agree with the renderer', () {
+      // The second line is quote text exactly when the real parser keeps it
+      // inside the block quote.
+      const seconds = [
+        'reply',
+        '  indented reply',
+        '',
+        '   ',
+        '- item',
+        '-',
+        '1. first',
+        '2. second',
+        '# title',
+        '#hashtag',
+        '---',
+        '***',
+        '```',
+        '> more',
+        '<details>',
+        '| a | b |',
+        '**bold** reply',
+      ];
+      const firsts = ['> quoted', '>', '> # title', '> - item', '> ```'];
+      const parser = CcParser();
+      for (final first in firsts) {
+        for (final second in seconds) {
+          final source = '$first\n$second';
+          final flags = scanComposerMarkdown(source);
+          // The line's last character: its first may be a dimmed marker.
+          final styled =
+              second.trim().isNotEmpty &&
+              flags[first.length + second.trimRight().length] & F.quote != 0;
+          final blocks = parser.parse(source);
+          final rendered =
+              second.trim().isNotEmpty &&
+              blocks.length == 1 &&
+              blocks.single is CcBlockquote;
+          expect(styled, rendered, reason: source.replaceAll('\n', r'\n'));
+        }
+      }
     });
 
     test('a thematic break is all marker', () {

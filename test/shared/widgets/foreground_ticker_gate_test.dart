@@ -1,4 +1,5 @@
 import 'package:control_center/shared/widgets/foreground_ticker_gate.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,6 +42,10 @@ class _SpinnerState extends State<_Spinner>
 }
 
 void main() {
+  // A main window that is NOT on screen: the gate's behavior under `inactive`
+  // when the platform cannot vouch for the window (and off macOS, always).
+  final ValueListenable<bool> covered = ValueNotifier<bool>(false);
+
   group('ForegroundTickerGate', () {
     bool tickerModeOf(WidgetTester tester) {
       // Read BELOW the gate's TickerMode — the gate's own context is an
@@ -50,7 +55,12 @@ void main() {
     }
 
     testWidgets('starts with tickers enabled when foreground', (tester) async {
-      await tester.pumpWidget(const ForegroundTickerGate(child: SizedBox()));
+      await tester.pumpWidget(
+        ForegroundTickerGate(
+          onScreenWhileInactive: covered,
+          child: const SizedBox(),
+        ),
+      );
       expect(tickerModeOf(tester), isTrue);
     });
 
@@ -58,8 +68,53 @@ void main() {
     // ENABLED (another app merely took focus, the window may still be covered),
     // so without the gate every repeating animation keeps burning frames nobody
     // can see. See the group below for why the deeper states differ.
-    testWidgets('mutes tickers on inactive', (tester) async {
-      await tester.pumpWidget(const ForegroundTickerGate(child: SizedBox()));
+    testWidgets('keeps tickers running on inactive while the window is on '
+        'screen', (tester) async {
+      final onScreen = ValueNotifier<bool>(true);
+      addTearDown(onScreen.dispose);
+      await tester.pumpWidget(
+        ForegroundTickerGate(
+          onScreenWhileInactive: onScreen,
+          child: const SizedBox(),
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+      expect(tickerModeOf(tester), isTrue);
+    });
+
+    testWidgets('follows the window on and off screen while inactive', (
+      tester,
+    ) async {
+      final onScreen = ValueNotifier<bool>(true);
+      addTearDown(onScreen.dispose);
+      await tester.pumpWidget(
+        ForegroundTickerGate(
+          onScreenWhileInactive: onScreen,
+          child: const SizedBox(),
+        ),
+      );
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump();
+
+      onScreen.value = false;
+      await tester.pump();
+      expect(tickerModeOf(tester), isFalse, reason: 'covered: mute');
+
+      onScreen.value = true;
+      await tester.pump();
+      expect(tickerModeOf(tester), isTrue, reason: 'uncovered: run again');
+    });
+
+    testWidgets('mutes tickers on inactive when the window is covered', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ForegroundTickerGate(
+          onScreenWhileInactive: covered,
+          child: const SizedBox(),
+        ),
+      );
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
       expect(tickerModeOf(tester), isFalse);
@@ -73,7 +128,12 @@ void main() {
     });
 
     testWidgets('unmutes tickers when the app resumes', (tester) async {
-      await tester.pumpWidget(const ForegroundTickerGate(child: SizedBox()));
+      await tester.pumpWidget(
+        ForegroundTickerGate(
+          onScreenWhileInactive: covered,
+          child: const SizedBox(),
+        ),
+      );
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       await tester.pump();
       expect(tickerModeOf(tester), isFalse);
@@ -98,7 +158,10 @@ void main() {
           tester,
         ) async {
           await tester.pumpWidget(
-            const ForegroundTickerGate(child: SizedBox()),
+            ForegroundTickerGate(
+              onScreenWhileInactive: covered,
+              child: const SizedBox(),
+            ),
           );
           expect(tester.binding.framesEnabled, isTrue);
 
@@ -112,7 +175,12 @@ void main() {
       testWidgets('returning to resumed re-enables frames and tickers', (
         tester,
       ) async {
-        await tester.pumpWidget(const ForegroundTickerGate(child: SizedBox()));
+        await tester.pumpWidget(
+          ForegroundTickerGate(
+            onScreenWhileInactive: covered,
+            child: const SizedBox(),
+          ),
+        );
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
         await tester.pump();
         expect(tester.binding.framesEnabled, isFalse);
@@ -129,7 +197,12 @@ void main() {
     testWidgets('a repeating animation freezes while backgrounded', (
       tester,
     ) async {
-      await tester.pumpWidget(const ForegroundTickerGate(child: _Spinner()));
+      await tester.pumpWidget(
+        ForegroundTickerGate(
+          onScreenWhileInactive: covered,
+          child: const _Spinner(),
+        ),
+      );
       // No tearDown on the controller: `_SpinnerState.dispose` owns it and the
       // widget is torn down before test tearDowns run.
       final state = tester.state<_SpinnerState>(find.byType(_Spinner));

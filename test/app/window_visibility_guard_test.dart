@@ -1,4 +1,5 @@
 import 'package:control_center/app/window_visibility_guard.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,39 +72,105 @@ void main() {
     guard.dispose();
   });
 
-  testWidgets('nudges, but does not rewrite the state, when the window is only visible', (
+  testWidgets(
+    'nudges, but does not rewrite the state, when the window is only visible',
+    (tester) async {
+      // The invite-code / SSO shape: the handoff completes while this app is not
+      // frontmost, so no window of ours holds focus — the focus proof is
+      // unavailable exactly where the repair is needed. A visible main window
+      // still authorizes the REAL nudge (the engine recomputes occlusion and
+      // pushes its own correction), but the guard must not push `resumed` on
+      // the platform's behalf: whether the app is truly hidden is the engine's
+      // call, and the nudge is how the engine gets to make it.
+      var nudges = 0;
+      final guard = WindowVisibilityGuard(
+        mainWindowFocused: () => false,
+        nudgeMainWindow: () {
+          nudges++;
+          return true;
+        },
+      );
+      guard.install();
+      guard.onMainWindowShown();
+
+      await pushLifecycle(tester, AppLifecycleState.hidden);
+      expect(tester.binding.framesEnabled, isFalse);
+
+      // The staged passes keep nudging while the state stays stale — including
+      // past the original 3-second horizon, because the content that needs the
+      // frame (the screen behind the splash) settles when identity and the
+      // workspace list come back over RPC, not when the window appears.
+      await tester.pump(const Duration(seconds: 4));
+      expect(nudges, greaterThanOrEqualTo(4));
+      // And the synthetic push never happened: the framework state is still
+      // whatever the engine last said.
+      expect(tester.binding.lifecycleState, AppLifecycleState.hidden);
+      guard.dispose();
+    },
+  );
+
+  testWidgets('keeps an unfocused window painting while it is on screen', (
     tester,
   ) async {
-    // The invite-code / SSO shape: the handoff completes while this app is not
-    // frontmost, so no window of ours holds focus — the focus proof is
-    // unavailable exactly where the repair is needed. A visible main window
-    // still authorizes the REAL nudge (the engine recomputes occlusion and
-    // pushes its own correction), but the guard must not push `resumed` on
-    // the platform's behalf: whether the app is truly hidden is the engine's
-    // call, and the nudge is how the engine gets to make it.
-    var nudges = 0;
+    // The first unfocus after launch: the engine still believes nothing of
+    // ours is visible, so it answers the resign-active with `hidden` and the
+    // window freezes beside the app the operator moved to. The platform's
+    // per-window answer says otherwise, which is enough for `inactive` (frames
+    // on) and never for `resumed` (this app is not frontmost).
+    final onScreen = ValueNotifier<bool>(true);
+    addTearDown(onScreen.dispose);
     final guard = WindowVisibilityGuard(
       mainWindowFocused: () => false,
-      nudgeMainWindow: () {
-        nudges++;
-        return true;
-      },
+      nudgeMainWindow: () => true,
+      mainWindowOnScreen: onScreen,
     );
     guard.install();
     guard.onMainWindowShown();
 
+    await pushLifecycle(tester, AppLifecycleState.resumed);
     await pushLifecycle(tester, AppLifecycleState.hidden);
+
+    expect(tester.binding.lifecycleState, AppLifecycleState.inactive);
+    expect(tester.binding.framesEnabled, isTrue);
+
+    // Covered for real: the engine will not say so (it already thinks the app
+    // is hidden), so the guard hands the `hidden` back itself.
+    onScreen.value = false;
+    await tester.pump();
+    expect(tester.binding.lifecycleState, AppLifecycleState.hidden);
     expect(tester.binding.framesEnabled, isFalse);
 
-    // The staged passes keep nudging while the state stays stale — including
-    // past the original 3-second horizon, because the content that needs the
-    // frame (the screen behind the splash) settles when identity and the
-    // workspace list come back over RPC, not when the window appears.
-    await tester.pump(const Duration(seconds: 4));
-    expect(nudges, greaterThanOrEqualTo(4));
-    // And the synthetic push never happened: the framework state is still
-    // whatever the engine last said.
-    expect(tester.binding.lifecycleState, AppLifecycleState.hidden);
+    // And uncovered again while still unfocused.
+    onScreen.value = true;
+    await tester.pump();
+    expect(tester.binding.lifecycleState, AppLifecycleState.inactive);
+    expect(tester.binding.framesEnabled, isTrue);
+    guard.dispose();
+  });
+
+  testWidgets('does not undo an inactive the platform sent itself', (
+    tester,
+  ) async {
+    // With a HUD up the engine keeps the app at `inactive` while the main
+    // window is covered. That state is the platform's, not a correction of
+    // ours, so the window going off screen must not turn it into `hidden`
+    // (which would freeze the HUDs too).
+    final onScreen = ValueNotifier<bool>(true);
+    addTearDown(onScreen.dispose);
+    final guard = WindowVisibilityGuard(
+      mainWindowFocused: () => false,
+      nudgeMainWindow: () => true,
+      mainWindowOnScreen: onScreen,
+    );
+    guard.install();
+    guard.onMainWindowShown();
+
+    await pushLifecycle(tester, AppLifecycleState.resumed);
+    await pushLifecycle(tester, AppLifecycleState.inactive);
+    onScreen.value = false;
+    await tester.pump();
+
+    expect(tester.binding.lifecycleState, AppLifecycleState.inactive);
     guard.dispose();
   });
 

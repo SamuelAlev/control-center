@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:cc_markdown/parser.dart' show ccContinuesParagraph;
+
 /// Per-character style flags the composer paints over its raw Markdown.
 ///
 /// The composer is a plain-text field: the prompt is sent as Markdown, so the
@@ -79,6 +81,13 @@ final RegExp _wordChar = RegExp(r'\w');
 /// CommonMark, deliberately: while someone is typing, an unclosed backtick on
 /// one line must not turn every later line into code.
 ///
+/// Block quotes do follow the renderer across lines: an unmarked line right
+/// under a quote's paragraph is a lazy continuation and is sent as part of the
+/// quote, so it is styled as quote text here too. Only a blank line (or the
+/// start of another block) ends the quote. Showing that line as plain text
+/// would promise a reply outside the quote that the sent message does not
+/// contain.
+///
 /// When [fences] is given, every fenced code block is appended to it in
 /// source order, so a caller can color the bodies by their language.
 Uint16List scanComposerMarkdown(
@@ -102,6 +111,9 @@ Uint16List scanComposerMarkdown(
   var fenceLength = 0;
   var fenceInfo = '';
   var bodyStart = 0;
+  // Whether the previous line left a quote's paragraph open, so an unmarked
+  // line here continues it.
+  var quoteOpen = false;
   var lineStart = 0;
   while (true) {
     var lineEnd = source.indexOf('\n', lineStart);
@@ -129,6 +141,7 @@ Uint16List scanComposerMarkdown(
         final run = fence.group(1)!;
         fenceChar = run[0];
         fenceLength = run.length;
+        quoteOpen = false;
         fenceInfo = line.substring(fence.end).trim();
         bodyStart = lineEnd < source.length ? lineEnd + 1 : lineEnd;
         _fill(
@@ -138,7 +151,14 @@ Uint16List scanComposerMarkdown(
           ComposerMarkdownFlag.block | ComposerMarkdownFlag.marker,
         );
       } else {
-        _scanLine(source, flags, blocked, lineStart, lineEnd);
+        quoteOpen = _scanLine(
+          source,
+          flags,
+          blocked,
+          lineStart,
+          lineEnd,
+          quoteOpen: quoteOpen,
+        );
       }
     }
 
@@ -178,21 +198,31 @@ bool _closesFence(String line, String char, int length) {
   return true;
 }
 
-void _scanLine(
+/// Flags one line outside a fence. [quoteOpen] says the line above left a
+/// quote's paragraph open; the result says whether this line does.
+bool _scanLine(
   String source,
   Uint16List flags,
   Uint8List blocked,
   int lineStart,
-  int lineEnd,
-) {
+  int lineEnd, {
+  required bool quoteOpen,
+}) {
   final line = source.substring(lineStart, lineEnd);
+  if (quoteOpen && ccContinuesParagraph(line)) {
+    // Lazy continuation: quote text with no marker of its own.
+    _fill(flags, lineStart, lineEnd, ComposerMarkdownFlag.quote);
+    _scanInline(source, flags, blocked, lineStart, lineEnd);
+    return true;
+  }
   if (_thematicBreak.hasMatch(line)) {
     _fill(flags, lineStart, lineEnd, ComposerMarkdownFlag.marker);
-    return;
+    return false;
   }
 
   var contentStart = lineStart;
   var lineFlag = 0;
+  var opensQuote = false;
   final heading = _heading.firstMatch(line);
   if (heading != null) {
     _fill(
@@ -214,6 +244,9 @@ void _scanLine(
       );
       contentStart = lineStart + quote.end;
       lineFlag = ComposerMarkdownFlag.quote;
+      opensQuote = ccContinuesParagraph(
+        source.substring(contentStart, lineEnd),
+      );
     }
     final rest = source.substring(contentStart, lineEnd);
     final bullet = _bullet.firstMatch(rest);
@@ -233,6 +266,7 @@ void _scanLine(
     _fill(flags, contentStart, lineEnd, lineFlag);
   }
   _scanInline(source, flags, blocked, contentStart, lineEnd);
+  return opensQuote;
 }
 
 /// Code spans and backslash escapes first (nothing inside a code span is

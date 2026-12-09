@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:control_center/app/main_window_nudger.dart';
+import 'package:control_center/app/main_window_occlusion.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -23,6 +24,14 @@ import 'package:nativeapi_flutter/nativeapi_flutter.dart' show WindowManager;
 /// When focus cannot be proven (invite/SSO), [MainWindowNudger] issues a
 /// real 1px resize so AppKit recomputes occlusion and
 /// `handleMetricsChanged` forces a frame past `framesEnabled`.
+///
+/// The same stale flag bites again at the first unfocus: the engine answers a
+/// resign-active with `hidden` while it still believes nothing is visible, and
+/// the whole window stops painting beside the app the operator moved to. A
+/// main window the platform itself reports on screen ([MainWindowOcclusion])
+/// is proof enough to correct that to `inactive` — frames back on, the app
+/// still not frontmost — and the correction is withdrawn the moment the
+/// window really is covered.
 class WindowVisibilityGuard with WidgetsBindingObserver {
   /// Creates a guard.
   ///
@@ -30,21 +39,36 @@ class WindowVisibilityGuard with WidgetsBindingObserver {
   /// keyboard focus right now"; it defaults to asking the platform and is
   /// injectable for tests. [nudgeMainWindow] performs the real-window resize
   /// nudge described on [MainWindowNudger] and reports whether it found
-  /// a window to nudge; also injectable for tests.
+  /// a window to nudge; also injectable for tests. [mainWindowOnScreen] is
+  /// the platform's per-window answer to "is a main window on screen, focused
+  /// or not"; it defaults to [MainWindowOcclusion.instance].
   WindowVisibilityGuard({
     bool Function()? mainWindowFocused,
     bool Function()? nudgeMainWindow,
+    ValueListenable<bool>? mainWindowOnScreen,
   }) : _mainWindowFocused = mainWindowFocused ?? _nativeMainWindowFocused,
-       _nudgeMainWindow = nudgeMainWindow ?? mainWindowNudger.nudge;
+       _nudgeMainWindow = nudgeMainWindow ?? mainWindowNudger.nudge,
+       _mainWindowOnScreen =
+           mainWindowOnScreen ?? MainWindowOcclusion.instance.visible;
 
   /// The process-wide guard the desktop bootstrap installs.
   static final WindowVisibilityGuard instance = WindowVisibilityGuard();
 
   final bool Function() _mainWindowFocused;
   final bool Function() _nudgeMainWindow;
+  final ValueListenable<bool> _mainWindowOnScreen;
 
   bool _installed = false;
   bool _armed = false;
+
+  /// True while a lifecycle message of ours is being delivered, so the
+  /// observer below can tell it from one the platform sent.
+  bool _pushing = false;
+
+  /// True while the framework sits at an `inactive` this guard put in place of
+  /// the platform's `hidden`. The engine will not report the window being
+  /// covered later (it already believes it is), so that is ours to undo.
+  bool _holdingInactive = false;
   final List<Timer> _rechecks = [];
 
   /// Delays at which a repair is re-attempted after a main window appears.
@@ -77,6 +101,22 @@ class WindowVisibilityGuard with WidgetsBindingObserver {
     }
     _installed = true;
     WidgetsBinding.instance.addObserver(this);
+    _mainWindowOnScreen.addListener(_onMainWindowOnScreenChanged);
+  }
+
+  void _onMainWindowOnScreenChanged() {
+    if (_mainWindowOnScreen.value) {
+      // The proof a pending repair was missing may just have arrived.
+      _repair();
+      return;
+    }
+    if (_holdingInactive &&
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.inactive) {
+      // The window we vouched for is covered now: hand back the `hidden` the
+      // platform asked for, so nothing keeps painting into it.
+      _holdingInactive = false;
+      _push(AppLifecycleState.hidden);
+    }
   }
 
   /// Records that one of this app's main windows is being shown, and schedules
@@ -145,13 +185,19 @@ class WindowVisibilityGuard with WidgetsBindingObserver {
     _cancelRechecks();
     if (_installed) {
       WidgetsBinding.instance.removeObserver(this);
+      _mainWindowOnScreen.removeListener(_onMainWindowOnScreenChanged);
       _installed = false;
     }
     _armed = false;
+    _holdingInactive = false;
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_pushing) {
+      // The platform spoke: whatever we were holding is superseded.
+      _holdingInactive = false;
+    }
     switch (state) {
       case AppLifecycleState.hidden:
       case AppLifecycleState.paused:
@@ -201,23 +247,37 @@ class WindowVisibilityGuard with WidgetsBindingObserver {
     _nudgeMainWindow();
 
     if (!focused) {
-      // No focused main window: push nothing through the lifecycle channel.
-      // Visibility alone authorizes the nudge above (it repairs via the
-      // platform's own event), but rewriting the state from Dart requires the
-      // stronger proof below.
+      // No focused main window, so never `resumed`: this app is not frontmost.
+      // nativeapi's `isVisible` is no proof either (a covered window is still
+      // "visible"); it only authorizes the nudge above, which repairs through
+      // the platform's own event. A main window the platform reports ON
+      // SCREEN is proof: the operator can see it, so it must keep painting.
+      if (_mainWindowOnScreen.value) {
+        _holdingInactive = true;
+        _push(AppLifecycleState.inactive);
+      }
       return;
     }
 
-    // Go through the platform's own channel rather than the binding's
-    // protected hook, so the correction takes exactly the path a real
-    // notification would: state transitions are generated, `framesEnabled`
-    // flips back on and every observer (ticker gate, shader background) sees
-    // one consistent story.
-    ServicesBinding.instance.channelBuffers.push(
-      SystemChannels.lifecycle.name,
-      const StringCodec().encodeMessage(AppLifecycleState.resumed.toString()),
-      (ByteData? _) {},
-    );
+    _push(AppLifecycleState.resumed);
+  }
+
+  /// Sends [state] through the platform's own channel rather than the
+  /// binding's protected hook, so the correction takes exactly the path a real
+  /// notification would: state transitions are generated, `framesEnabled`
+  /// follows and every observer (ticker gate, shader background) sees one
+  /// consistent story.
+  void _push(AppLifecycleState state) {
+    _pushing = true;
+    try {
+      ServicesBinding.instance.channelBuffers.push(
+        SystemChannels.lifecycle.name,
+        const StringCodec().encodeMessage(state.toString()),
+        (ByteData? _) {},
+      );
+    } finally {
+      _pushing = false;
+    }
   }
 }
 

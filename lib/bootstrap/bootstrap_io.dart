@@ -6,6 +6,7 @@ import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcClientClosedException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/app/app_windows.dart'
     show runBootFailureWindow, runDesktopBootWindow;
+import 'package:control_center/app/main_window_occlusion.dart';
 import 'package:control_center/app/tray/launch_context.dart';
 import 'package:control_center/app/tray/main_window_visibility.dart';
 import 'package:control_center/app/tray/native_desktop_shell.dart';
@@ -250,6 +251,7 @@ Future<void> _prepareDesktop(List<String> arguments) async {
   // shows each new macOS main window before its first frame: the engine's
   // delayed show cannot break a pre-presentation `hidden` state on its own.
   WindowVisibilityGuard.instance.install();
+  MainWindowOcclusion.instance.install();
   const windowManager = WindowManager.instance;
   windowManager.setWillShowHook((windowId) {
     final window = windowManager.get(windowId);

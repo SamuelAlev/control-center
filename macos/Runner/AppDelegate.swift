@@ -285,6 +285,10 @@ class AppDelegate: FlutterAppDelegate {
     // channel existed would be dropped on the floor with no way to tell.
     FileDropBridge.shared.attach(messenger: messenger)
 
+    // Per-window occlusion for the ticker gate: the engine only knows whether
+    // the APP has a visible window, and a floating HUD is one.
+    WindowOcclusionBridge.shared.attach(messenger: messenger)
+
     // The OS's own right-click menu for text fields. Flutter offers no macOS
     // path to it (`SystemContextMenu` is iOS-only), so cc_ui asks for it here
     // and falls back to drawing its own if this channel ever goes unanswered.

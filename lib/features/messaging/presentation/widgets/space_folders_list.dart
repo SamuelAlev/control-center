@@ -257,11 +257,19 @@ class _SpaceFoldersListState extends ConsumerState<SpaceFoldersList> {
               CcCollapsible(
                 key: ValueKey('children-$id'),
                 expanded: expanded || filtering,
-                child: CcSidebarBranch(
-                  children: [
-                    for (final space in spaces)
-                      _draggableSpace(space, available),
-                  ],
+                // Air under the last space, inside the collapse so a closed
+                // folder stays as tall as its row. Outside the branch, so
+                // the rail ends with the last card.
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: spaces.isEmpty ? 0 : AppSpacing.sm,
+                  ),
+                  child: CcSidebarBranch(
+                    children: [
+                      for (final space in spaces)
+                        _draggableSpace(space, available),
+                    ],
+                  ),
                 ),
               ),
             ],

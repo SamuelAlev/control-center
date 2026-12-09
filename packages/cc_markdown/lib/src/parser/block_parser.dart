@@ -176,6 +176,20 @@ bool _interruptsParagraph(String line, CcParseOptions options) {
   return false;
 }
 
+/// Whether [line] is plain paragraph text: not blank, and not the start of a
+/// construct that interrupts an open paragraph.
+///
+/// This is the block quote's lazy-continuation rule, shared with the surfaces
+/// that must agree with the parser without running it (the composer's
+/// highlighter, the feed's height estimate). A quote's paragraph is open when
+/// the text after its last `>` satisfies this, and an unmarked line right
+/// under it that also satisfies this is still part of the quote. Only a blank
+/// line, or a line that starts another block, ends it.
+bool ccContinuesParagraph(
+  String line, {
+  CcParseOptions options = const CcParseOptions(),
+}) => !_isBlank(line) && !_interruptsParagraph(line, options);
+
 // --- Block parser -----------------------------------------------------------
 
 /// Line-based block parser. One instance per document parse; reused
@@ -475,17 +489,13 @@ final class _BlockParser {
       if (match != null) {
         final content = line.substring(match.end);
         inner.add(content);
-        lastWasParagraphish =
-            content.trim().isNotEmpty &&
-            !_interruptsParagraph(content, options);
+        lastWasParagraphish = ccContinuesParagraph(content, options: options);
         i++;
         continue;
       }
       // Lazy continuation: a non-blank line continues the quote's open
       // paragraph when it doesn't start a new construct itself.
-      if (!_isBlank(line) &&
-          lastWasParagraphish &&
-          !_interruptsParagraph(line, options)) {
+      if (lastWasParagraphish && ccContinuesParagraph(line, options: options)) {
         inner.add(line);
         i++;
         continue;

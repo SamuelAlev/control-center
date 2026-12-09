@@ -179,6 +179,13 @@ void main() {
 
     // A quote is inset and padded.
     expect(m.proseHeight('> Title', width), closeTo(line + 4, 0.01));
+    // An unmarked line right under it is still the quote; a blank line
+    // ends it.
+    expect(m.proseHeight('> Title\nmore', width), closeTo(2 * line + 4, 0.01));
+    expect(
+      m.proseHeight('> Title\n\nmore', width),
+      greaterThan(m.proseHeight('> Title\nmore', width)),
+    );
 
     // A table: one row per line, the separator row draws nothing.
     final table = m.proseHeight('| a | b |\n|---|---|\n| c | d |', width);
