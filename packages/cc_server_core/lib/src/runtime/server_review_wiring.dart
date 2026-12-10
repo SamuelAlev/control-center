@@ -81,7 +81,8 @@ _reviewHubStats(DaoReviewRunSnapshotRepository snapshots) =>
 /// The `publishReview` closure behind the client's "Publish to GitHub" button.
 ///
 /// The review is the AI's, so it goes out as the bot, bounded by the person
-/// who pressed the button and attributed to them; it never approves.
+/// who pressed the button. The publisher decides whether it approves,
+/// requests changes or only comments.
 Future<Map<String, dynamic>> Function({
   required String workspaceId,
   required String spaceId,
@@ -172,10 +173,7 @@ ReviewLaneSubmitter _connectReviewSubmitter(GitHubClients github) =>
       final event = switch (verdict) {
         ForgeReviewVerdict.comment => GitHubReviewEvent.comment,
         ForgeReviewVerdict.requestChanges => GitHubReviewEvent.requestChanges,
-        ForgeReviewVerdict.approve => throw const ValidationException(
-          'Only a person can approve a pull request; Control Center '
-          'automation never does.',
-        ),
+        ForgeReviewVerdict.approve => GitHubReviewEvent.approve,
       };
       final inputs = [
         for (final c in comments)

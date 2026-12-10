@@ -2,7 +2,7 @@
 title: Conversas de PR
 description: Como um comentário de PR no GitHub se torna um turno de agente sem webhook, o que autoriza o autor e a quem cada lado da conversa é atribuído.
 slug: pt-BR/manual/conceitos/conversas-de-pr
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Uma pull request já é o lugar onde a conversa sobre o código acontece. As
@@ -136,9 +136,9 @@ Só `@usectrl` inicia trabalho. O login próprio do App (`<slug>[bot]`) e o slug
   revisão; publicar no GitHub é uma ação humana separada
 - **Nenhuma identidade difusa.** O autor se resolve em exatamente um membro ou
   é ignorado — não há atribuição por suposição
-- **Nenhuma aprovação automatizada.** A automação pode comentar e pedir
-  alterações, mas uma revisão `APPROVE` é recusada antes de ser enviada.
-  Aprovar é um ato de uma pessoa
+- **Nenhuma aprovação a partir de uma conversa.** Uma resposta pode comentar,
+  mas uma revisão `APPROVE` é recusada antes de ser enviada. Só uma revisão de
+  IA publicada que diga Ship aprova
 - **Nenhum webhook do GitHub App.** Esta superfície nunca registra um, então
   não há URL de entrada a expor para comentários de PR. Os outros webhooks do
   produto (pipelines, sincronização de tickets) são uma configuração separada e

@@ -106,8 +106,9 @@ bool _anyApprove(Object? value) => switch (value) {
 /// A write is mapped only where a scope carries the permission it needs:
 /// conversation through the issues API (comments, reactions, labels,
 /// assignees, opening an issue) `comment`; reviews, review comments,
-/// reactions on them and review requests `bot`; code, opening a pull request or
-/// changing its title, state, base or branch, dismissing a review, and
+/// reactions on them, review requests and dismissing a review (the bot
+/// withdraws its own earlier verdict) `bot`; code, opening a pull request or
+/// changing its title, state, base or branch, and
 /// editing or deleting a comment that may be someone else's `write` (on a
 /// Connect lane only a person's own token holds it, so the shared App's bot
 /// does none of these). Any other `/repos/{o}/{r}` write (statuses, checks,
@@ -171,12 +172,12 @@ GitHubTokenScope? _writeScope(List<String> rest) {
       // permission. The server sends it for no pull request.
       return GitHubTokenScope.comment;
     case 'pulls':
-      if (tail.contains('merge') ||
-          tail.contains('update-branch') ||
-          tail.contains('dismissals')) {
+      if (tail.contains('merge') || tail.contains('update-branch')) {
         return GitHubTokenScope.write;
       }
-      // Review comments, reviews (approval is refused separately) and
+      // Review comments, reviews (approval is refused separately, except on
+      // the review bot's own client), dismissing one (`reviews/{id}/
+      // dismissals`: the bot withdrawing its earlier verdict) and
       // asking for reviewers are review work; `POST /pulls` opens a pull
       // request and `PATCH /pulls/{n}` changes its title, body, state or
       // base.
@@ -260,7 +261,9 @@ String? refuseGitHubRequestOutsideRepo(
 
 /// Why a [owner]/[repo] client (`GitHubClients.forRepo`, and the person's
 /// one-repository lane beside it) must not send this request, or null: an
-/// approval ([refuseAutomatedGitHubApproval]), anything outside this
+/// approval ([refuseAutomatedGitHubApproval]; let through only for the
+/// review bot's own client, [botApproves], whose forge client still asks its
+/// approval guard first), anything outside this
 /// repository ([refuseGitHubRequestOutsideRepo]), or a GraphQL document
 /// [githubGraphQlScope] refuses (a mutation not on its allowlist, a
 /// subscription, a document it cannot read).
@@ -269,9 +272,10 @@ String? refuseGitHubRepoClientRequest(
   String repo,
   String method,
   String url,
-  Object? body,
-) =>
-    refuseAutomatedGitHubApproval(method, url, body) ??
+  Object? body, {
+  bool botApproves = false,
+}) =>
+    (botApproves ? null : refuseAutomatedGitHubApproval(method, url, body)) ??
     refuseGitHubRequestOutsideRepo(owner, repo, method, url) ??
     (isGitHubGraphQlRequest(method, url)
         ? githubGraphQlScope(body).refusal

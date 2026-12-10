@@ -2,7 +2,7 @@
 title: Dùng đánh giá hỗ trợ AI
 description: Chạy quy trình pr_review trên một PR, đọc các phát hiện và kết luận, rồi xuất bản đánh giá lên GitHub.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Hướng dẫn này chỉ cho bạn cách để các agent đánh giá xem xét một pull request và
@@ -122,12 +122,12 @@ Control Center gửi **một** đánh giá GitHub duy nhất. Những phát hi�
 hoặc đã bỏ qua sẽ bị bỏ qua. Nút này bao gồm mọi phát hiện đang mở còn lại. (Công
 cụ MCP `publish_review_to_github` mặc định chỉ dùng các phát hiện đã được xác nhận
 ngang hàng.) Những phát hiện có neo tệp và dòng sẽ trở thành bình luận nội tuyến;
-mọi thứ còn lại được gộp vào phần thân tóm tắt, mỗi mục kèm một chân trang
-"— Control Center AI review" để nguồn gốc rõ ràng. Mọi kết luận được gửi dưới dạng
-`COMMENT`: đánh giá không bao giờ phê duyệt và không bao giờ yêu cầu thay đổi. Sau
-đó một thông báo nổi hiện **Đã xuất bản**.
+mọi thứ còn lại được gộp vào phần thân tóm tắt. Trên GitHub, đánh giá mang kết luận:
+**Ship** phê duyệt pull request, **Block** khi có phát hiện nghiêm trọng thì yêu cầu
+thay đổi, còn mọi kết luận khác là một bình luận. Sau đó một thông báo nổi hiện
+**Đã xuất bản**.
 
-Đánh giá là của AI, nên bot đăng nó, không phải bạn, và nó không bao giờ phê duyệt: để phê duyệt pull request, hãy tự làm trên trang PR. Bot hành động trong phạm vi những gì bạn có thể làm trên kho lưu trữ và ghi tên bạn bằng tiền tố `**Control Center** (for @login):`; các lượt nhắc @ trong phát hiện được vô hiệu hóa để bài đăng không thông báo cho ai. Trên ứng dụng Control Center Connect dùng chung, chính Connect gửi đánh giá, và điều đó cần bạn có quyền push vào kho lưu trữ.
+Đánh giá là của AI, nên bot đăng nó, không phải bạn. Bot hành động trong phạm vi những gì bạn có thể làm trên kho lưu trữ; các lượt nhắc @ trong phát hiện được vô hiệu hóa để bài đăng không thông báo cho ai. Trên ứng dụng Control Center Connect dùng chung, chính Connect gửi đánh giá, và điều đó cần bạn có quyền push vào kho lưu trữ.
 
 Nếu GitHub từ chối một neo nội tuyến vì dòng đó không thuộc diff, toàn bộ đánh
 giá sẽ được gửi lại với mọi phát hiện được gộp vào phần thân, để không có gì bị

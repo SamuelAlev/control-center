@@ -2,7 +2,7 @@
 title: PR 對話
 description: GitHub PR 的一則評論如何在沒有 webhook 的情況下成為一次代理回合、是甚麼授權評論者，以及對話每一方各自歸屬於誰。
 slug: zh-HK/手冊/概念/pr-對話
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Pull request 本來就是討論程式碼的地方。PR 對話把它變成 Control Center
@@ -104,8 +104,8 @@ _啟動_一次審查；發佈則只能由人來做。
   執行的動作
 - **不做模糊身分。** 作者只會解析到恰好一個成員，否則被忽略——沒有猜測式
   的歸屬
-- **不自動核准。** 自動化可以評論和要求修改，但 `APPROVE` 審查在送出前就會
-  被拒絕。核准是人的行為
+- **對話中不產生核准。** 回覆可以留言，但 `APPROVE` 審查在送出前就會
+  被拒絕。只有已發佈且判定為 Ship 的 AI 審查才會核准
 - **不用 GitHub App webhook。** 這個介面從不註冊 webhook，所以沒有為 PR
   評論而暴露的入站 URL。其他產品 webhook（管線、工單同步）屬於另一項
   選用設定。

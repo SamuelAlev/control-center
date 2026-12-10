@@ -2,7 +2,7 @@
 title: Revisão com IA
 description: Como uma pull request se torna uma pull request revisada — espaços de revisão, nós de revisão e consenso entre pares, coortes e eixos, o veredito Ship/Hold/Block e por que a publicação continua sendo um passo que você dá.
 slug: pt-BR/manual/conceitos/revisao-com-ia
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## A forma de uma revisão
@@ -223,12 +223,15 @@ você clica em **Publicar no GitHub**:
   descartado em silêncio. Um achado em um arquivo que mudou depois do commit que a
   revisão leu é listado no corpo sem linha: o número da linha pertence a código
   mais antigo.
-- Todos os vereditos são enviados como `COMMENT`. Uma revisão publicada nunca
-  aprova nem pede mudanças: uma revisão com pedido de mudanças bloqueia a fusão
-  até que alguém com acesso de escrita a descarte, o que o bot não pode fazer,
-  então uma revisão limpa posterior não conseguiria retirar o próprio bloqueio.
-  Aprovar é tarefa sua, como você mesmo, na página do PR.
-- A revisão é da IA, então o bot a publica, tanto se você clicou em **Publicar no GitHub** quanto se um agente a publicou: o portão de liberação é seu, a opinião não é. O bot age dentro do que a pessoa que clicou no botão pode fazer no repositório e a identifica com o prefixo `**Control Center** (for @login):`; uma publicação que ninguém clicou é limitada pela pessoa responsável. As @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, o próprio Connect envia a revisão como o bot: a pessoa responsável precisa ter acesso de push ao repositório e é sempre identificada no prefixo. Um agente que chama a ferramenta MCP só pode publicar a revisão do próprio espaço.
+- No GitHub, a revisão leva o veredito. **Ship** aprova o pull request, e
+  **Block** em um achado crítico pede mudanças. Qualquer coisa menos certa é um
+  `COMMENT`: um **Hold**, um bloqueio que só uma verificação obrigatória
+  disparou, ou um pull request cujo commit mais recente mudou desde que a revisão
+  o leu. Uma revisão em comentário também retira a aprovação ou o pedido de
+  mudanças que o bot ainda mantinha, para que o pull request sempre reflita o que
+  a revisão mais recente diz. O bot nunca aprova um pull request que um agente
+  abriu. No GitLab e no Bitbucket, toda revisão é um comentário.
+- A revisão é da IA, então o bot a publica, tanto se você clicou em **Publicar no GitHub** quanto se um agente a publicou: o portão de liberação é seu, a opinião não é. O bot age dentro do que a pessoa que clicou no botão pode fazer no repositório; uma publicação que ninguém clicou é limitada pela pessoa responsável. As @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, o próprio Connect envia a revisão como o bot: a pessoa responsável precisa ter acesso de push ao repositório. Um agente que chama a ferramenta MCP só pode publicar a revisão do próprio espaço.
 
 A publicação declara a classe de ação `prPublish`, então o ponto de
 estrangulamento das barreiras a condiciona como qualquer ação mutante — ela

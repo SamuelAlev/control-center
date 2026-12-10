@@ -2,7 +2,7 @@
 title: Utiliser la révision assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les constats et le verdict, puis publiez la révision sur GitHub.
 slug: fr-CA/manuel/guides/revision-par-ia
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Ce guide vous montre comment faire relire une demande de tirage par des agents
@@ -124,13 +124,12 @@ Control Center envoie **une seule** révision GitHub. Les constats déjà résol
 rejetés sont ignorés. Le bouton inclut tous les constats ouverts restants. (L’outil
 MCP `publish_review_to_github` se limite par défaut aux constats confirmés par un
 pair.) Les constats qui portent un ancrage de fichier et de ligne deviennent des
-commentaires en ligne ; tout le reste est regroupé dans le corps du résumé,
-chacun accompagné d’une mention « — Control Center AI review » pour que la source
-soit sans ambiguïté. Chaque verdict est soumis comme `COMMENT` : la révision
-n’approuve jamais et ne demande jamais de modifications. Une notification affiche
-alors **Publié**.
+commentaires en ligne ; tout le reste est regroupé dans le corps du résumé. Sur GitHub, la révision porte le verdict : **Ship** approuve la demande de tirage,
+**Block** sur un constat critique demande des modifications, et tout ce qui se
+situe entre les deux est un commentaire. Une notification affiche alors
+**Publié**.
 
-La révision est celle de l’IA : elle est donc publiée par le bot Control Center, et non par vous, et elle n’approuve jamais la demande de tirage. Pour l’approuver, faites-le vous-même depuis la page de la PR. Le bot agit dans la limite de ce que vous pouvez faire sur le dépôt et vous nomme avec le préfixe `**Control Center** (for @login):`. Les @-mentions des constats sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la révision est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
+La révision est celle de l’IA : elle est donc publiée par le bot Control Center, et non par vous. Le bot agit dans la limite de ce que vous pouvez faire sur le dépôt. Les @-mentions des constats sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la révision est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
 
 Si GitHub rejette un ancrage en ligne parce que la ligne ne fait pas partie du diff,
 la révision entière est renvoyée avec chaque constat regroupé dans le corps, de

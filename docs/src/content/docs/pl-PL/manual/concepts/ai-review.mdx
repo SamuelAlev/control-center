@@ -2,7 +2,7 @@
 title: Recenzja AI
 description: Jak pull request staje się zrecenzowanym pull requestem — przestrzenie recenzji, węzły recenzji i konsensus recenzentów, kohorty i osie, werdykt Ship/Hold/Block oraz dlaczego publikowanie pozostaje krokiem, który wykonujesz sam.
 slug: pl-PL/podrecznik/koncepcje/recenzja-ai
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Kształt recenzji
@@ -154,12 +154,8 @@ Potok celowo nie zamieszcza niczego na GitHubie; publikowanie jest uzależnione 
   treści, żeby nic nie zniknęło po cichu. Ustalenie w pliku, który zmienił się
   po commicie odczytanym przez recenzję, trafia do treści bez numeru wiersza,
   ponieważ jego numer należy do starszego kodu.
-- Każdy werdykt jest przesyłany jako `COMMENT`. Opublikowana recenzja nigdy nie
-  zatwierdza ani nie żąda zmian: recenzja z żądaniem zmian blokuje scalenie,
-  dopóki ktoś z prawem zapisu jej nie odrzuci, czego bot zrobić nie może, więc
-  późniejsza czysta recenzja nie mogłaby sama zdjąć swojej blokady.
-  Zatwierdzenie jest twoje: robisz je samodzielnie, na stronie PR.
-- Recenzja należy do AI, więc publikuje ją bot, niezależnie od tego, czy nacisnąłeś **Opublikuj na GitHubie**, czy opublikował ją agent: bramka wydania należy do Ciebie, opinia już nie. Bot działa w granicach tego, co osoba, która nacisnęła przycisk, może zrobić w repozytorium, i oznacza ją prefiksem `**Control Center** (for @login):`; publikacja, której nikt nie nacisnął, jest ograniczona przez odpowiedzialną osobę. Wzmianki @ w ustaleniach są unieszkodliwiane, więc wpis nikogo nie powiadamia. We współdzielonej aplikacji Control Center Connect sam Connect przesyła recenzję jako bot: odpowiedzialna osoba musi mieć uprawnienia push do repozytorium i zawsze jest wymieniona w prefiksie. Agent wywołujący narzędzie MCP może opublikować wyłącznie recenzję we własnej przestrzeni.
+- W GitHubie recenzja niesie werdykt. **Ship** zatwierdza pull request, a **Block** przy krytycznym ustaleniu żąda zmian. Wszystko mniej pewne jest `COMMENT`: **Hold**, blokada podniesiona wyłącznie przez bramkującą kontrolę albo pull request, którego głowa przesunęła się od czasu, gdy recenzja go odczytała. Recenzja-komentarz wycofuje też zatwierdzenie lub żądanie zmian, które bot jeszcze trzymał, więc pull request zawsze pokazuje to, co mówi ostatnia recenzja. Bot nigdy nie zatwierdza pull requesta otwartego przez agenta. W GitLabie i Bitbucket każda recenzja jest komentarzem.
+- Recenzja należy do AI, więc publikuje ją bot, niezależnie od tego, czy nacisnąłeś **Opublikuj na GitHubie**, czy opublikował ją agent: bramka wydania należy do Ciebie, opinia już nie. Bot działa w granicach tego, co osoba, która nacisnęła przycisk, może zrobić w repozytorium; publikacja, której nikt nie nacisnął, jest ograniczona przez odpowiedzialną osobę. Wzmianki @ w ustaleniach są unieszkodliwiane, więc wpis nikogo nie powiadamia. We współdzielonej aplikacji Control Center Connect sam Connect przesyła recenzję jako bot: odpowiedzialna osoba musi mieć uprawnienia push do repozytorium. Agent wywołujący narzędzie MCP może opublikować wyłącznie recenzję we własnej przestrzeni.
 
 Publikowanie deklaruje klasę akcji `prPublish`, więc punkt kontrolny guardraili traktuje je jak każdą akcję zmieniającą stan — domyślnie pyta o zgodę, a gdy nie jest podłączony żaden zatwierdzający, odmawia działania. Zobacz [Guardraile](/pl-PL/podrecznik/koncepcje/guardraile/).
 

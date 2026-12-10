@@ -18,7 +18,6 @@ import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart'
     show kNeedsSignInCode, kRepoReplacedCode;
 import 'package:cc_server_core/src/catalog/pr_review_ops.dart';
-import 'package:cc_server_core/src/pr_review/github_pr_conversation_bridge.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -39,8 +38,6 @@ void main() {
         final reviewRepo = _FakePrReviewRepository();
         final botCalls =
             <({String workspaceId, String owner, String repo, String userId})>[];
-        final attributionCalls =
-            <({String workspaceId, String owner, String? actingUserId})>[];
 
         final op = _commentFindingsOp(
           messaging: messaging,
@@ -60,16 +57,6 @@ void main() {
             ));
             return (repo: _repo(), client: botClient);
           },
-          automatedReviewAttribution:
-              ({required workspaceId, required owner, actingUserId}) async {
-                attributionCalls.add((
-                  workspaceId: workspaceId,
-                  owner: owner,
-                  actingUserId: actingUserId,
-                ));
-                return (String body) =>
-                    GitHubPrConversationBridge.attributed('alice', body);
-              },
         );
 
         final result = await op.handler(
@@ -98,9 +85,6 @@ void main() {
         expect(botCalls, [
           (workspaceId: 'ws-1', owner: 'acme', repo: 'app', userId: 'user-1'),
         ]);
-        expect(attributionCalls, [
-          (workspaceId: 'ws-1', owner: 'acme', actingUserId: 'user-1'),
-        ]);
         expect(reviewRepo.postedComments, isEmpty);
         expect(reviewRepo.invalidatedPrs, [42]);
 
@@ -112,7 +96,7 @@ void main() {
         expect(posted.line, 15);
         expect(posted.startLine, 12);
         expect(posted.side, 'RIGHT');
-        expect(posted.body, startsWith('**Control Center** (for @alice): '));
+        expect(posted.body, isNot(contains('**Control Center**')));
         expect(
           posted.body,
           contains(
@@ -129,7 +113,7 @@ void main() {
     );
 
     test(
-      'neutralizes mentions even when attribution is null or on non-GitHub forges',
+      'neutralizes mentions on non-GitHub forges too',
       () async {
         final messaging = _FakeMessagingRepository([
           _finding(
@@ -141,7 +125,6 @@ void main() {
         ]);
         final botClient = _FakeForgePrClient();
         final reviewRepo = _FakePrReviewRepository();
-        var attributionCalled = false;
 
         final op = _commentFindingsOp(
           messaging: messaging,
@@ -149,11 +132,6 @@ void main() {
               reviewRepo,
           resolveReviewBotClient: (_, _, _, {required userId}) async =>
               (repo: _repo(forge: ForgeHost.gitlab), client: botClient),
-          automatedReviewAttribution:
-              ({required workspaceId, required owner, actingUserId}) async {
-                attributionCalled = true;
-                return (String body) => 'should-not-run: $body';
-              },
         );
 
         final result = await op.handler(
@@ -174,7 +152,6 @@ void main() {
         );
 
         expect(result['posted'], 1);
-        expect(attributionCalled, isFalse);
         expect(
           botClient.posted.single.body,
           contains('Ping @$mentionBreak' 'bob here.'),
@@ -569,17 +546,10 @@ RepoOp _commentFindingsOp({
   })?
   resolveReviewBotClient,
   ConnectReviewCommentPoster? postConnectReviewComments,
-  Future<String Function(String body)?> Function({
-    required String workspaceId,
-    required String owner,
-    String? actingUserId,
-  })?
-  automatedReviewAttribution,
 }) => buildPrReviewOps(
   resolvePrReviewRepository: resolvePrReviewRepository,
   resolveReviewBotClient: resolveReviewBotClient,
   postConnectReviewComments: postConnectReviewComments,
-  automatedReviewAttribution: automatedReviewAttribution,
   requireRepoCoords: (args) =>
       (owner: args['owner'] as String, repo: args['repo'] as String),
   previewSwr:

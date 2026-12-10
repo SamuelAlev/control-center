@@ -204,7 +204,7 @@ final class _GitHubAutomation {
   final DaoWorkspaceRepository _workspaces;
 
   /// Automation posts as the App's bot on every lane. When a person asked
-  /// for the post (an AI review they requested, a reply to them), naming
+  /// for the post (a comment an agent leaves for them, a reply to them), naming
   /// them keeps the bot's words tied to who it acted for, and is what the PR
   /// conversation bridge recognises as its own thread. A post nobody asked
   /// for (a schedule, a webhook) is the bot's own and carries no prefix.

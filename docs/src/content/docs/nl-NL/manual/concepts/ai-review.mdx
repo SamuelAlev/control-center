@@ -2,7 +2,7 @@
 title: AI-review
 description: Hoe een pull request een gereviewde pull request wordt — reviewruimtes, reviewnodes en consensus tussen peers, cohorten en assen, het oordeel Ship/Hold/Block, en waarom publiceren een stap blijft die je zelf zet.
 slug: nl-NL/handleiding/concepten/ai-review
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## De vorm van een review
@@ -232,13 +232,8 @@ GitHub** drukt:
   tekst, zodat niets stilzwijgend verdwijnt. Een bevinding in een bestand dat is
   veranderd na de commit die het review las, staat in de tekst zonder regel: het
   regelnummer hoort bij oudere code.
-- Elk oordeel wordt ingediend als `COMMENT`. Een gepubliceerde review keurt
-  nooit goed en vraagt nooit om wijzigingen: een review met de status
-  „Wijzigingen aanvragen“ blokkeert de merge totdat iemand met schrijfrechten
-  die afwijst, wat de bot niet kan, zodat een latere schone review zijn eigen
-  blokkade niet kan intrekken. Goedkeuren doe jij zelf, als jezelf, op de
-  PR-pagina.
-- De review is van de AI, dus plaatst de bot haar, of je nu op **Publiceren naar GitHub** drukte of een agent haar publiceerde: de releasepoort is van jou, de mening niet. De bot handelt binnen wat de persoon die op de knop drukte op de repository mag, en noemt die persoon met het voorvoegsel `**Control Center** (for @login):`; een publicatie die niemand heeft ingedrukt, wordt begrensd door de verantwoordelijke persoon. @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app dient Connect de review zelf als de bot in: de verantwoordelijke persoon heeft push-toegang tot de repository nodig en wordt altijd in het voorvoegsel genoemd. Een agent die de MCP-tool aanroept, kan alleen de review van zijn eigen ruimte publiceren.
+- Op GitHub draagt de review het oordeel. **Ship** keurt de pull request goed en **Block** bij een kritieke bevinding vraagt om wijzigingen. Alles wat minder zeker is, is een `COMMENT`: een **Hold**, een blokkade die alleen een poortcheck heeft opgeworpen, of een pull request waarvan de head is verschoven sinds de review hem las. Een commentreview trekt ook de goedkeuring of het wijzigingsverzoek in die de bot nog vasthield, zodat de pull request altijd zegt wat de laatste review zegt. De bot keurt nooit een pull request goed die een agent heeft geopend. Op GitLab en Bitbucket is elke review een reactie.
+- De review is van de AI, dus plaatst de bot haar, of je nu op **Publiceren naar GitHub** drukte of een agent haar publiceerde: de releasepoort is van jou, de mening niet. De bot handelt binnen wat de persoon die op de knop drukte op de repository mag; een publicatie die niemand heeft ingedrukt, wordt begrensd door de verantwoordelijke persoon. @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app dient Connect de review zelf als de bot in: de verantwoordelijke persoon heeft push-toegang tot de repository nodig. Een agent die de MCP-tool aanroept, kan alleen de review van zijn eigen ruimte publiceren.
 
 Publiceren declareert de actieklasse `prPublish`, dus het controlepunt van de
 beveiligingen houdt het net als elke muterende actie tegen — het vraagt standaard

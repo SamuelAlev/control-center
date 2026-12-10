@@ -2,7 +2,7 @@
 title: AI-granskning
 description: Hur en pull request blir granskad – granskningsytor, granskningsnoder och kollegakonsensus, kohorter och axlar, utfallet Ship/Hold/Block, och varför publiceringen är ett steg du själv tar.
 slug: sv-SE/handbok/koncept/ai-granskning
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Hur en granskning ser ut
@@ -218,12 +218,15 @@ användaren så att en granskning aldrig kan publiceras dubbelt. När du trycker
   granskningen om med varje fynd invävt i texten, så att inget tyst tappas
   bort. Ett fynd i en fil som ändrats efter den commit granskningen läste visas
   i texten utan rad: dess radnummer hör till äldre kod.
-- Varje utfall skickas in som `COMMENT`. En publicerad granskning godkänner
-  aldrig och begär aldrig ändringar: en granskning med status Begär ändringar
-  blockerar sammanfogningen tills någon med skrivbehörighet avvisar den, vilket
-  boten inte kan göra, så en senare ren granskning skulle inte kunna ta tillbaka
-  sitt eget block. Att godkänna är ditt att göra, som dig själv, på PR-sidan.
-- Granskningen är AI:ns, så det är boten som publicerar den, oavsett om du tryckte på **Publicera till GitHub** eller om en agent publicerade den: releasegrinden är din, åsikten är det inte. Boten agerar inom vad personen som tryckte på knappen kan göra på repositoryt och nämner hen med prefixet `**Control Center** (for @login):`; en publicering som ingen tryckte på begränsas av den ansvariga personen. @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickar Connect själv granskningen som boten: den ansvariga personen behöver push-åtkomst till repositoryt och nämns alltid i prefixet. En agent som anropar MCP-verktyget kan bara publicera ytans egen granskning.
+- På GitHub bär granskningen utslaget. **Ship** godkänner pull requesten och
+  **Block** vid ett kritiskt fynd begär ändringar. Allt som är mindre säkert är en
+  `COMMENT`: en **Hold**, ett block som bara en spärrad kontroll utlöst, eller en
+  pull request vars senaste commit ändrats sedan granskningen läste den. En
+  kommentarsgranskning tar också tillbaka det godkännande eller den begäran om
+  ändringar som boten fortfarande höll, så pull requesten alltid säger vad den
+  senaste granskningen säger. Boten godkänner aldrig en pull request som en agent
+  öppnade. På GitLab och Bitbucket är varje granskning en kommentar.
+- Granskningen är AI:ns, så det är boten som publicerar den, oavsett om du tryckte på **Publicera till GitHub** eller om en agent publicerade den: releasegrinden är din, åsikten är det inte. Boten agerar inom vad personen som tryckte på knappen kan göra på repositoryt; en publicering som ingen tryckte på begränsas av den ansvariga personen. @-omnämnanden i fynden görs verkningslösa så att inlägget inte meddelar någon. På den delade Control Center Connect-appen skickar Connect själv granskningen som boten: den ansvariga personen behöver push-åtkomst till repositoryt. En agent som anropar MCP-verktyget kan bara publicera ytans egen granskning.
 
 Publicering deklarerar åtgärdsklassen `prPublish`, så räckesflaskhalsen grindar
 den precis som vilken muterande åtgärd som helst – den frågar som standard och

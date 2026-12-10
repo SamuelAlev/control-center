@@ -2,7 +2,7 @@
 title: MI-alapú átnézés használata
 description: Futtassa a pr_review pipeline-t egy PR-en, olvassa el a megállapításokat és az ítéletet, majd tegye közzé az átnézést a GitHubon.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Ez az útmutató bemutatja, hogyan végeztethet átnézést átnéző ügynökökkel egy
@@ -127,12 +127,12 @@ elvetett megállapítások kimaradnak. A gomb minden még nyitott megállapítá
 tartalmaz. (A `publish_review_to_github` MCP eszköz alapértelmezés szerint csak
 a társak által megerősített megállapításokat veszi alapul.) Azok, amelyek fájl-
 és sorhorgonyt hordoznak, soron belüli megjegyzésekké válnak; minden más az
-összefoglaló törzsébe hajlik, mindegyik egy „— Control Center AI review”
-láblécet kap, hogy a forrás egyértelmű legyen. Minden ítélet `COMMENT`-ként
-kerül beküldésre: az átnézés soha nem hagy jóvá, és nem kér változtatást. Ekkor
+összefoglaló törzsébe hajlik. A GitHubon az átnézés hordozza az ítéletet: a **Ship** jóváhagyja a
+pull requestet, a kritikus megállapításon kapott **Block** változtatást kér,
+a többi ítélet pedig megjegyzés. Ekkor
 egy felugró értesítés ezt írja: **Közzétéve**.
 
-Az átnézés az AI saját munkája és véleménye, ezért a Control Center bot teszi közzé, nem Ön, és soha nem hagy jóvá: a pull requestet Ön maga hagyja jóvá a PR oldalán. A bot csak azon belül jár el, amit Ön megtehet a tárolón, és az elején a `**Control Center** (for @login):` előtag nevezi meg Önt; a megállapításokban szereplő @-említések inaktívak, így a bejegyzés senkit sem értesít. A megosztott Control Center Connect alkalmazásban az átnézést maga a Connect küldi be, ehhez Önnek push-hozzáféréssel kell rendelkeznie a tárolóhoz.
+Az átnézés az AI saját munkája és véleménye, ezért a Control Center bot teszi közzé, nem Ön. A bot csak azon belül jár el, amit Ön megtehet a tárolón; a megállapításokban szereplő @-említések inaktívak, így a bejegyzés senkit sem értesít. A megosztott Control Center Connect alkalmazásban az átnézést maga a Connect küldi be, ehhez Önnek push-hozzáféréssel kell rendelkeznie a tárolóhoz.
 
 Ha a GitHub elutasít egy soron belüli horgonyt, mert a sor nem része a diffnek,
 a teljes átnézés újraküldésre kerül, minden megállapítást az összefoglaló

@@ -45,11 +45,6 @@ String neutralizeConnectMentions(String body) {
   return out.toString();
 }
 
-/// Formats [body] as an automated Control Center bot review comment on behalf
-/// of [login], neutralizing every `@`-mention inside [body].
-String attributeConnectBotComment(String login, String body) =>
-    '**Control Center** (for @$login): ${neutralizeConnectMentions(body)}';
-
 String _neutralizeOutsideCodeSpans(String line) {
   String plain(String text) => text.splitMapJoin(
     _url,

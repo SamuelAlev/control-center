@@ -2,7 +2,7 @@
 title: MI-átnézés
 description: Hogyan lesz egy pull requestből átnézett pull request — átnézési terek, átnézési csomópontok és társi konszenzus, kohorszok és tengelyek, a Ship/Hold/Block ítélet, és hogy miért marad a közzététel egy Ön által megtett lépés.
 slug: hu-HU/kezikonyv/fogalmak/mi-atnezes
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Egy átnézés felépítése
@@ -233,12 +233,16 @@ kapuzott, így egy átnézés soha nem tehető közzé kétszer. Amikor megnyomj
   csendben. Az a megállapítás, amely olyan fájlban van, amely az átnézés által
   olvasott commit után változott, sor nélkül kerül a törzsbe: a sorszáma
   régebbi kódhoz tartozik.
-- Minden ítélet `COMMENT`-ként kerül beküldésre. A közzétett átnézés soha nem
-  hagy jóvá és nem kér változtatást: a változtatást kérő átnézés blokkolja az
-  egyesítést, amíg valaki írási joggal el nem veti, amit a bot nem tehet meg, így
-  egy későbbi tiszta átnézés nem vehetné vissza a saját blokkolását. A
-  jóváhagyás az Önre tartozik, saját nevében, a PR oldalon.
-- Az átnézést a bot teszi közzé, akár a **Közzététel a GitHubon** gombot nyomta meg valaki, akár egy ügynök tette közzé: a kiadási kapu az Öné, a vélemény nem. A bot azon belül jár el, amit a gombot megnyomó személy megtehet a tárolón, és az elején a `**Control Center** (for @login):` előtag nevezi meg őt; a senki által meg nem nyomott közzététel a felelős személy jogosultságaira korlátozódik. A megállapításokban szereplő @-említések inaktívak, így a bejegyzés senkit sem értesít. A megosztott Control Center Connect alkalmazásban maga a Connect küldi be az átnézést botként: a felelős személynek push-hozzáféréssel kell rendelkeznie a tárolóhoz, és az előtag mindig megnevezi őt. Az MCP-eszközt hívó ügynök csak a saját terének áttekintését teheti közzé.
+- A GitHubon az átnézés hordozza az ítéletet. A **Ship** jóváhagyja a
+  pull requestet, a kritikus megállapításon kapott **Block** változtatást kér.
+  Minden bizonytalanabb ítélet `COMMENT`: a **Hold**, az olyan blokk, amelyet
+  csak egy kapuzó ellenőrzés emelt, vagy az a pull request, amelynek legutóbbi
+  commitja az átnézés beolvasása óta változott. A csak megjegyzést tartalmazó
+  átnézés visszavonja a bot által még tartott jóváhagyást vagy változtatáskérést
+  is, így a pull request mindig azt mutatja, amit a legutóbbi átnézés mond. A
+  bot soha nem hagy jóvá olyan pull requestet, amelyet ügynök nyitott. A GitLabon
+  és a Bitbucketen minden átnézés megjegyzés.
+- Az átnézést a bot teszi közzé, akár a **Közzététel a GitHubon** gombot nyomta meg valaki, akár egy ügynök tette közzé: a kiadási kapu az Öné, a vélemény nem. A bot azon belül jár el, amit a gombot megnyomó személy megtehet a tárolón; a senki által meg nem nyomott közzététel a felelős személy jogosultságaira korlátozódik. A megállapításokban szereplő @-említések inaktívak, így a bejegyzés senkit sem értesít. A megosztott Control Center Connect alkalmazásban maga a Connect küldi be az átnézést botként: a felelős személynek push-hozzáféréssel kell rendelkeznie a tárolóhoz. Az MCP-eszközt hívó ügynök csak a saját terének áttekintését teheti közzé.
 
 A közzététel a `prPublish` műveletosztályt deklarálja, így a korlátok központi
 ellenőrzési pontja ugyanúgy kapuzza, mint bármely módosító műveletet —

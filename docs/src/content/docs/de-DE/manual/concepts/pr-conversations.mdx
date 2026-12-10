@@ -2,7 +2,7 @@
 title: PR-Unterhaltungen
 description: Wie aus einem GitHub-PR-Kommentar ohne Webhook ein Agentenzug wird, was den Autor autorisiert und wem jede Seite der Unterhaltung zugeschrieben wird.
 slug: de-DE/handbuch/konzepte/pr-unterhaltungen
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Ein Pull Request ist schon der Ort, an dem das Gespräch über Code stattfindet.
@@ -137,9 +137,9 @@ Nur `@usectrl` startet Arbeit. Der eigene Login der App (`<slug>[bot]`) und ihr 
   Veröffentlichen auf GitHub ist eine eigene Handlung eines Menschen
 - **Keine unscharfe Identität.** Der Autor löst auf genau ein Mitglied auf oder
   wird ignoriert — eine Zuschreibung nach bestem Ermessen gibt es nicht
-- **Keine automatische Genehmigung.** Automatisierung kann kommentieren und
-  Änderungen anfordern, aber ein Review `APPROVE` wird abgelehnt, bevor es
-  gesendet wird. Genehmigen ist die Handlung einer Person
+- **Keine Genehmigung aus einer Konversation.** Eine Antwort kann kommentieren,
+  aber ein Review `APPROVE` wird abgelehnt, bevor es gesendet wird. Nur ein
+  veröffentlichtes KI-Review, das Ship sagt, genehmigt
 - **Kein Webhook der GitHub App.** Diese Oberfläche registriert nie einen, es
   gibt also keine eingehende URL, die für PR-Kommentare offenzulegen wäre.
   Andere Webhooks des Produkts (Pipelines, Ticket-Sync) sind eine eigene,

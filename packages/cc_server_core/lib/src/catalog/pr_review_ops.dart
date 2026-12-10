@@ -23,7 +23,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_pa
 import 'package:cc_harness/cc_harness.dart';
 import 'package:cc_host/cc_host.dart';
 import 'package:cc_infra/cc_infra.dart'
-    show AutomatedReviewAttribution, kNeedsSignInCode, kRepoReplacedCode;
+    show kNeedsSignInCode, kRepoReplacedCode;
 
 import 'package:cc_server_core/src/catalog/catalog_wire.dart';
 
@@ -60,7 +60,6 @@ List<RepoOp> buildPrReviewOps({
   })?
   resolveReviewBotClient,
   ConnectReviewCommentPoster? postConnectReviewComments,
-  AutomatedReviewAttribution? automatedReviewAttribution,
   required ({String owner, String repo}) Function(Map<String, dynamic> args)
   requireRepoCoords,
   required Future<Map<String, dynamic>?> Function({
@@ -314,7 +313,7 @@ List<RepoOp> buildPrReviewOps({
   // workspace's bot/App identity bounded by `ctx.userId` (installation token
   // on own Apps and listed Connect installs, `connectBotOrPerson` fallback on
   // unlisted Connect installs, automation token on GitLab/Bitbucket), with
-  // mentions neutralized and attribution applied when posting on GitHub.
+  // mentions neutralized.
   // Bodies read from stored `review_node` messages (not the client).
   //
   // Unanchored findings counted, never dropped. Anchors outside the diff
@@ -478,17 +477,8 @@ List<RepoOp> buildPrReviewOps({
         }
       }
 
-      final attribute = bot != null && bot.repo.forge == ForgeHost.github
-          ? await automatedReviewAttribution?.call(
-              workspaceId: workspaceId,
-              owner: bot.repo.remoteOwner,
-              actingUserId: ctx.userId,
-            )
-          : null;
-
       for (final item in anchored) {
-        final safeBody = neutralizeMentions(item.rawBody);
-        final body = attribute == null ? safeBody : attribute(safeBody);
+        final body = neutralizeMentions(item.rawBody);
         try {
           if (bot != null) {
             await bot.client.postReviewComment(

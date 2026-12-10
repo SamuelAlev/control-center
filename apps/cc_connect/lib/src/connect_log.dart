@@ -80,6 +80,7 @@ const Set<String> connectLogFields = {
   'upstream',
   'upstream_status',
   'version',
+  'withdrawn',
 };
 
 final RegExp _safeValue = RegExp(r'^[A-Za-z0-9_.:/\-]{0,80}$');

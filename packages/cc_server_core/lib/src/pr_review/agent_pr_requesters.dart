@@ -288,6 +288,48 @@ class AgentPrRequesters {
     }
   }
 
+  /// Whether the bot may approve [repo]'s pull request [prNumber] with a
+  /// published AI review: never one an agent opened (anyone is recorded as
+  /// having asked for it), which would be Control Center approving its own
+  /// work. Fails closed: a pull request that cannot be read or names no
+  /// repository id is not approved, and unreadable records throw.
+  Future<bool> botMayApprove(
+    Repo repo,
+    int prNumber, {
+    required ForgePrClient client,
+  }) async {
+    final pr = await client.getPullRequest(prNumber);
+    if (pr == null || pr.baseRepoId.isEmpty) {
+      return false;
+    }
+    final requesters = await requestersOf(
+      repo,
+      prNumber,
+      repoId: pr.baseRepoId,
+      headBranch: pr.headRef,
+    );
+    try {
+      await _promoteFor(repo, pr);
+    } on Object catch (e) {
+      CcHostLog.warning(
+        'agent pr: could not record ${repo.fullName}#${pr.number} by '
+        'number: $e',
+      );
+    }
+    return requesters.isEmpty;
+  }
+
+  /// The approval check of the bot's own review client on [repo]: the one
+  /// place a published AI review's approval passes ([botMayApprove]).
+  ForgeApprovalGuard botGuardFor(Repo repo) => (client, prNumber) async {
+    if (!await botMayApprove(repo, prNumber, client: client)) {
+      throw const ValidationException(
+        'An agent opened this pull request, or it could not be confirmed, '
+        'so the review bot does not approve it.',
+      );
+    }
+  };
+
   /// The approval check for clients acting as [actingUserId] on [repo] in
   /// [workspaceId]: the one place every approval passes, whichever surface
   /// asked for it (a submitted review, a published review, any forge).

@@ -1379,6 +1379,33 @@ class GitHubPrClient {
     }
   }
 
+  /// Dismisses review [reviewId] on a pull request, with the [message]
+  /// GitHub shows on the timeline
+  /// (`PUT /repos/{owner}/{repo}/pulls/{n}/reviews/{id}/dismissals`).
+  Future<void> dismissPullRequestReview(
+    String owner,
+    String repo, {
+    required int prNumber,
+    required int reviewId,
+    required String message,
+    CancelToken? cancelToken,
+  }) async {
+    _requireOwnerRepo(owner, repo);
+    try {
+      await _httpClient.put(
+        '/repos/$owner/$repo/pulls/$prNumber/reviews/$reviewId/dismissals',
+        body: HttpBody.json({'message': message, 'event': 'DISMISS'}),
+        cancelToken: cancelToken,
+      );
+    } on RhttpException catch (e) {
+      if (e is RhttpCancelException) {
+        rethrow;
+      }
+
+      throw mapHttpException(e);
+    }
+  }
+
   /// Creates a new pull request. When [draft] is true the PR is opened as a
   /// GitHub draft (`draft: true`); some repos/plans reject this with a 422.
   Future<Map<String, dynamic>> createPullRequest(

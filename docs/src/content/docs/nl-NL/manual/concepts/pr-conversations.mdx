@@ -2,7 +2,7 @@
 title: PR-gesprekken
 description: Hoe een GitHub-PR-opmerking een agentbeurt wordt zonder webhook, wat de auteur autoriseert en aan wie elke kant van het gesprek wordt toegeschreven.
 slug: nl-NL/handleiding/concepten/pr-gesprekken
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Een pull request is al de plek waar het gesprek over code plaatsvindt.
@@ -137,9 +137,7 @@ Alleen `@usectrl` start werk. De eigen login van de app (`<slug>[bot]`) en de ka
   publiceren naar GitHub is een aparte, menselijke actie
 - **Geen fuzzy identiteit.** De auteur wordt aan precies één lid gekoppeld of
   wordt genegeerd — er is geen attributie op basis van een gok
-- **Geen geautomatiseerde goedkeuring.** Automatisering kan opmerkingen plaatsen
-  en wijzigingen vragen, maar een `APPROVE`-review wordt geweigerd voordat die
-  wordt verstuurd. Goedkeuren is een handeling van een persoon
+- **Geen goedkeuring vanuit een gesprek.** Een antwoord kan opmerkingen plaatsen, maar een `APPROVE`-review wordt geweigerd voordat die wordt verstuurd. Alleen een gepubliceerde AI-review die Ship zegt, keurt goed
 - **Geen webhook voor de GitHub App.** Dit oppervlak registreert er nooit een,
   dus er is geen inkomende URL om voor PR-opmerkingen bloot te stellen. Andere
   productwebhooks (pipelines, ticketsynchronisatie) zijn een aparte, optionele

@@ -37,23 +37,10 @@ typedef ReviewForgeClientResolver =
       required String repoFullName,
     });
 
-/// How automation attributes what it posts on a forge client: it names the
-/// person it acted for ([actingUserId], the one who pressed publish), so a
-/// reader can tell whose request the bot's findings answer and the PR
-/// conversation bridge recognises replies in those threads as addressed to
-/// it. Answers null when nobody asked for the post: the bot's own name is
-/// attribution enough.
-typedef AutomatedReviewAttribution =
-    Future<String Function(String body)?> Function({
-      required String workspaceId,
-      required String owner,
-      String? actingUserId,
-    });
-
 /// Submits a GitHub review through the workspace's GitHub lane itself, for
 /// the lane that keeps the bot's token to itself (Control Center Connect
 /// posts the review as the shared App's bot and hands no token out). The
-/// lane makes mentions inert and adds the attribution, so [body] and the
+/// lane makes mentions inert, so [body] and the
 /// [comments] arrive as written.
 ///
 /// Answers null when the lane hands the server a bot token: the review is
@@ -72,6 +59,31 @@ typedef ReviewLaneSubmitter =
       String? actingUserId,
     });
 
+/// What the publisher asks the server before a published review acts on the
+/// pull request (an approval or a request for changes) rather than only
+/// commenting. Without one, every review is a comment.
+abstract interface class ReviewVerdictPolicy {
+  /// Whether the bot may approve pull request [prNumber]: never one an agent
+  /// opened (the bot would be approving Control Center's own work), and never
+  /// one whose facts cannot be confirmed.
+  Future<bool> mayApprove({
+    required String workspaceId,
+    required ForgePrClient client,
+    required int prNumber,
+  });
+
+  /// Withdraws the approval or request for changes the bot still holds on
+  /// [prNumber], because the review now only comments. Answers false when a
+  /// verdict stands that only the lane can withdraw, which it does as it
+  /// posts the comment review: that review must then be sent.
+  Future<bool> withdrawStanding({
+    required String workspaceId,
+    required ForgePrClient client,
+    required int prNumber,
+    String? actingUserId,
+  });
+}
+
 /// Publishes a workspace's structured review findings to the repo's forge as
 /// one pull-request review: inline line-anchored comments plus a verdict
 /// summary, through [ForgePrClient.submitReview].
@@ -80,9 +92,12 @@ typedef ReviewLaneSubmitter =
 /// defers. It reuses the same consensus rule and verdict computation, then
 /// maps the findings into a [GitHubReviewPlan] via [BuildGitHubReviewUseCase]
 /// (GitHub's vocabulary, which the port's verdicts mirror) and submits it.
-/// Every review is a comment review, whatever the verdict: the bot neither
-/// approves nor requests changes, since it could never dismiss its own
-/// block once a later pass came back clean. Each finding
+/// On GitHub the review carries the verdict: a ship approves, a block on a
+/// finding requests changes, anything else comments and withdraws the
+/// verdict the bot still held ([ReviewVerdictPolicy]). A verdict is sent
+/// only for the commit the review read, an approval never on an agent's own
+/// pull request, and whatever cannot be sent goes out as a comment. Other
+/// forges always get a comment. Each finding
 /// is anchored to the part of its span the diff carries; one with no line in
 /// the diff goes in the body. If the forge still rejects an anchor (422), the
 /// spans are retried on one line each, and only then folded into the body.
@@ -98,8 +113,8 @@ class ReviewPublisherService implements ReviewPublisherPort {
     required ReviewForgeClientResolver forgeClientFor,
     required this._messaging,
     required this._reviewSpaces,
-    this._automatedAttribution,
     this._laneSubmit,
+    this._verdicts,
     this._runSnapshots,
     this._axisResults,
     BuildGitHubReviewUseCase? buildReview,
@@ -109,8 +124,8 @@ class ReviewPublisherService implements ReviewPublisherPort {
        _computeVerdict = computeVerdict ?? const ComputeReviewVerdictUseCase();
 
   final ReviewForgeClientResolver _clientFor;
-  final AutomatedReviewAttribution? _automatedAttribution;
   final ReviewLaneSubmitter? _laneSubmit;
+  final ReviewVerdictPolicy? _verdicts;
   final MessagingRepository _messaging;
   final ReviewSpaceRepository _reviewSpaces;
   final ReviewRunSnapshotRepository? _runSnapshots;
@@ -123,9 +138,8 @@ class ReviewPublisherService implements ReviewPublisherPort {
   /// [WorkspaceMismatchException] rather than leaking across the boundary.
   ///
   /// The review is the AI's, so it goes out as the bot whoever asked:
-  /// [actingUserId] bounds the bot and is named in the attribution, and the
-  /// review never approves (a person approves on the pull request, as
-  /// themselves).
+  /// [actingUserId] bounds the bot. The class doc says when it approves or
+  /// requests changes.
   ///
   /// Marks the association `completed` on a successful submit.
   @override
@@ -188,26 +202,79 @@ class ReviewPublisherService implements ReviewPublisherPort {
       reviewedSha: reviewedSha,
     );
 
+    var plan = await _settleEvent(built, review, workspaceId: workspaceId);
+    // A review that only comments leaves the bot's earlier approval or
+    // request for changes standing, so that is withdrawn first.
+    Future<bool> withdrawStanding() async {
+      final policy = _verdicts;
+      if (policy == null || client.forge != ForgeHost.github) {
+        return true;
+      }
+      return _safe(
+        () => policy.withdrawStanding(
+          workspaceId: workspaceId,
+          client: client,
+          prNumber: association.prNumber,
+          actingUserId: actingUserId,
+        ),
+        true,
+      );
+    }
+
+    final laneWithdraws = !plan.carriesVerdict && !await withdrawStanding();
+
     // Nothing to add to what the pull request already carries: every finding
     // is on it from an earlier publish, so a second review would be the same
-    // one again. The summary comment below still takes the new verdict.
+    // one again. The summary comment below still takes the new verdict. A
+    // review that carries a verdict, or that the lane needs in order to
+    // withdraw one, is sent all the same.
     final hasEarlierPublish =
         alreadyPublishedFingerprints.isNotEmpty ||
         association.summaryCommentId != null;
-    final skipRedundantSubmit = !built.carriesNewFindings && hasEarlierPublish;
+    final skipRedundantSubmit =
+        !plan.carriesNewFindings &&
+        hasEarlierPublish &&
+        !plan.carriesVerdict &&
+        !laneWithdraws;
 
-    final submitted = skipRedundantSubmit
-        ? (reviewId: null, usedFallback: false)
-        : await _submit(
-            built,
-            (plan) => _send(
-              plan,
-              client: client,
-              prNumber: association.prNumber,
-              workspaceId: workspaceId,
-              actingUserId: actingUserId,
-            ),
-          );
+    Future<({int? reviewId, bool usedFallback})> submit(
+      GitHubReviewPlan sending,
+    ) => _submit(
+      sending,
+      (p) => _send(
+        p,
+        client: client,
+        prNumber: association.prNumber,
+        workspaceId: workspaceId,
+        actingUserId: actingUserId,
+      ),
+    );
+
+    ({int? reviewId, bool usedFallback}) submitted;
+    if (skipRedundantSubmit) {
+      submitted = (reviewId: null, usedFallback: false);
+    } else {
+      try {
+        submitted = await submit(plan);
+      } on Exception catch (e) {
+        // A verdict the forge or the lane will not take (the bot's own pull
+        // request, a guard, a lane that cannot approve) is not a failed
+        // publish: the findings go out as a comment.
+        final refusedVerdict =
+            plan.carriesVerdict &&
+            (e is ValidationException ||
+                (e is NetworkException && e.statusCode == 422));
+        if (!refusedVerdict) {
+          rethrow;
+        }
+        CcInfraLog.warning(
+          'review publish: ${plan.event} was refused, sending a comment: $e',
+        );
+        plan = plan.asComment();
+        await withdrawStanding();
+        submitted = await submit(plan);
+      }
+    }
 
     // Only now, with the review on the pull request: resolving threads and
     // rewriting the summary before a submit that then fails would leave the
@@ -259,9 +326,9 @@ class ReviewPublisherService implements ReviewPublisherPort {
 
     return PublishReviewResult(
       reviewId: submitted.reviewId,
-      event: built.event,
+      event: plan.event,
       findingCount: drafts.length,
-      inlineCount: submitted.usedFallback ? 0 : built.inlineComments.length,
+      inlineCount: submitted.usedFallback ? 0 : plan.inlineComments.length,
       usedFallback: submitted.usedFallback,
     );
   }
@@ -345,6 +412,9 @@ class ReviewPublisherService implements ReviewPublisherPort {
       drafts.map((d) => d.payload).toList(),
     );
     final headSha = summary?.metadata?['summaryHeadSha'];
+    final fromOpenFindings = selection == ReviewPublishSelection.allOpen
+        ? fromFindings
+        : _computeVerdict.execute(openDrafts.map((d) => d.payload).toList());
     return _ReviewToPublish(
       association: association,
       client: client,
@@ -354,6 +424,9 @@ class ReviewPublisherService implements ReviewPublisherPort {
       verdict: checks.isEmpty
           ? fromFindings
           : fromFindings.withAxisResults(checks),
+      openVerdict: checks.isEmpty
+          ? fromOpenFindings
+          : fromOpenFindings.withAxisResults(checks),
       walkthrough: summary == null
           ? null
           : ReviewWalkthroughSummary.fromMetadata(summary.metadata),
@@ -510,14 +583,60 @@ class ReviewPublisherService implements ReviewPublisherPort {
     return raw is List ? raw.whereType<String>().toSet() : const {};
   }
 
-  static String _unattributed(String body) => body;
+  static String _asWritten(String body) => body;
+
+  /// [built] with the event this publish may send. A ship is read from
+  /// every open finding, not only the ones this publish selected: a ship
+  /// over a subset is not a ship. A verdict is sent only on GitHub, only when the
+  /// pull request's head is still the commit the review read, and an
+  /// approval only when the policy allows it; anything unsure is a comment.
+  Future<GitHubReviewPlan> _settleEvent(
+    GitHubReviewPlan built,
+    _ReviewToPublish review, {
+    required String workspaceId,
+  }) async {
+    final policy = _verdicts;
+    final client = review.client;
+    final prNumber = review.association.prNumber;
+    // An approval needs every open finding to agree; a request for changes
+    // needs the blocking finding to be among the ones this publish posts.
+    final wanted = switch ((
+      BuildGitHubReviewUseCase.eventFor(review.openVerdict),
+      BuildGitHubReviewUseCase.eventFor(review.verdict),
+    )) {
+      ('APPROVE', _) => 'APPROVE',
+      (_, 'REQUEST_CHANGES') => 'REQUEST_CHANGES',
+      _ => 'COMMENT',
+    };
+    if (policy == null ||
+        client.forge != ForgeHost.github ||
+        wanted == 'COMMENT') {
+      return built.asComment();
+    }
+    final reviewedSha = review.reviewedSha;
+    final pr = await _safe(() => client.getPullRequest(prNumber), null);
+    if (pr == null || reviewedSha == null || pr.headSha != reviewedSha) {
+      return built.asComment();
+    }
+    if (wanted == 'APPROVE' &&
+        !await _safe(
+          () => policy.mayApprove(
+            workspaceId: workspaceId,
+            client: client,
+            prNumber: prNumber,
+          ),
+          false,
+        )) {
+      return built.asComment();
+    }
+    return built.withEvent(wanted);
+  }
 
 
   /// Sends [plan] as the bot and answers the forge's review id. On GitHub
   /// the workspace's lane is asked first ([ReviewLaneSubmitter]); when it
   /// does not submit reviews itself, the review goes out on [client], with
-  /// its mentions made inert (the bot's words never page anyone) and naming
-  /// the person who pressed publish when the attribution hook finds one.
+  /// its mentions made inert (the bot's words never page anyone).
   /// A review GitHub refuses as unprocessable throws a 422
   /// [NetworkException] either way.
   Future<int?> _send(
@@ -527,8 +646,13 @@ class ReviewPublisherService implements ReviewPublisherPort {
     required String workspaceId,
     required String? actingUserId,
   }) async {
-    // Never an approval and never a request for changes; see the class doc.
-    const verdict = ForgeReviewVerdict.comment;
+    final github = client.forge == ForgeHost.github;
+    // Only GitHub is sent a verdict; see the class doc.
+    final verdict = switch (plan.event) {
+      'APPROVE' when github => ForgeReviewVerdict.approve,
+      'REQUEST_CHANGES' when github => ForgeReviewVerdict.requestChanges,
+      _ => ForgeReviewVerdict.comment,
+    };
     List<PendingReviewComment> comments(String Function(String) body) => [
       for (final c in plan.inlineComments)
         PendingReviewComment(
@@ -540,7 +664,6 @@ class ReviewPublisherService implements ReviewPublisherPort {
           startSide: c.startSide,
         ),
     ];
-    final github = client.forge == ForgeHost.github;
     final viaLane = github
         ? await _laneSubmit?.call(
             workspaceId: workspaceId,
@@ -549,7 +672,7 @@ class ReviewPublisherService implements ReviewPublisherPort {
             prNumber: prNumber,
             verdict: verdict,
             body: plan.body,
-            comments: comments(_unattributed),
+            comments: comments(_asWritten),
             actingUserId: actingUserId,
           )
         : null;
@@ -562,20 +685,11 @@ class ReviewPublisherService implements ReviewPublisherPort {
       }
       return viaLane.reviewId;
     }
-    final attribution = github
-        ? await _automatedAttribution?.call(
-            workspaceId: workspaceId,
-            owner: client.owner,
-            actingUserId: actingUserId,
-          )
-        : null;
-    String attribute(String body) =>
-        (attribution ?? _unattributed)(neutralizeMentions(body));
     return client.submitReview(
       prNumber: prNumber,
       verdict: verdict,
-      body: attribute(plan.body),
-      comments: comments(attribute),
+      body: neutralizeMentions(plan.body),
+      comments: comments(neutralizeMentions),
     );
   }
 
@@ -839,6 +953,7 @@ class _ReviewToPublish {
     required this.openDrafts,
     required this.summary,
     required this.verdict,
+    required this.openVerdict,
     required this.walkthrough,
     required this.reviewedSha,
   });
@@ -855,6 +970,9 @@ class _ReviewToPublish {
   /// The latest finalized summary, when the review has one.
   final Message? summary;
   final ReviewVerdict verdict;
+
+  /// The verdict over every open finding: what decides the review event.
+  final ReviewVerdict openVerdict;
   final ReviewWalkthroughSummary? walkthrough;
 
   /// The commit the review read, when it recorded one.

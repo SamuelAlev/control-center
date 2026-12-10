@@ -2,7 +2,7 @@
 title: Revizuire IA
 description: Cum devine un pull request unul revizuit — spații de revizuire, noduri de revizuire și consensul între colegi, cohorte și axe, verdictul Ship/Hold/Block și de ce publicarea rămâne un pas pe care îl faci tu.
 slug: ro-RO/manual/concepte/revizuire-ia
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Forma unei revizuiri
@@ -232,12 +232,16 @@ ori. Când apeși **Publică pe GitHub**:
   corp, astfel încât nimic nu este eliminat în tăcere. O constatare dintr-un fișier
   modificat după commit-ul citit de revizuire este trecută în corp fără linie:
   numărul ei de linie aparține codului mai vechi.
-- Fiecare verdict este trimis ca `COMMENT`. O revizuire publicată nu aprobă și nu
-  cere modificări niciodată: o revizuire care cere modificări blochează îmbinarea
-  până când cineva cu drept de scriere o respinge, lucru pe care botul nu îl poate
-  face, așa că o revizuire curată ulterioară nu și-ar putea retrage propriul
-  blocaj. Aprobarea o faci tu, personal, pe pagina PR-ului.
-- Revizuirea aparține AI-ului, așa că o postează botul, indiferent dacă ai apăsat **Publică pe GitHub** sau a publicat-o un agent: poarta de lansare este a ta, opinia nu. Botul acționează în limitele a ceea ce poate face pe depozit persoana care a apăsat butonul și o numește cu prefixul `**Control Center** (for @login):`; o publicare pe care nu a apăsat-o nimeni este limitată de persoana responsabilă. @-mențiunile din constatări sunt neutralizate, astfel încât postarea să nu notifice pe nimeni. Pe aplicația comună Control Center Connect, Connect însuși trimite revizuirea ca bot: persoana responsabilă are nevoie de acces de push la depozit și este întotdeauna numită în prefix. Un agent care apelează unealta MCP poate publica doar revizuirea din propriul spațiu.
+- Pe GitHub, revizuirea poartă verdictul. **Ship** aprobă pull request-ul, iar
+  **Block** la o constatare critică cere modificări. Orice este mai puțin sigur
+  este un `COMMENT`: un **Hold**, un blocaj ridicat doar de o verificare cu
+  poartă, sau un pull request al cărui commit cel mai recent s-a schimbat după ce
+  revizuirea l-a citit. O revizuire de tip comentariu retrage și aprobarea sau
+  cererea de modificări pe care botul o mai ținea, astfel încât pull request-ul să
+  spună întotdeauna ce spune cea mai recentă revizuire. Botul nu aprobă niciodată
+  un pull request deschis de un agent. Pe GitLab și Bitbucket, fiecare revizuire
+  este un comentariu.
+- Revizuirea aparține AI-ului, așa că o postează botul, indiferent dacă ai apăsat **Publică pe GitHub** sau a publicat-o un agent: poarta de lansare este a ta, opinia nu. Botul acționează în limitele a ceea ce poate face pe depozit persoana care a apăsat butonul; o publicare pe care nu a apăsat-o nimeni este limitată de persoana responsabilă. @-mențiunile din constatări sunt neutralizate, astfel încât postarea să nu notifice pe nimeni. Pe aplicația comună Control Center Connect, Connect însuși trimite revizuirea ca bot: persoana responsabilă are nevoie de acces de push la depozit. Un agent care apelează unealta MCP poate publica doar revizuirea din propriul spațiu.
 
 Publicarea declară clasa de acțiune `prPublish`, astfel încât punctul de control
 al guardrail-urilor o condiționează ca orice acțiune care mută date — solicită

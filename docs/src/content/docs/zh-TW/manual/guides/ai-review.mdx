@@ -2,7 +2,7 @@
 title: 使用 AI 審查
 description: 對 PR 執行 pr_review 管線，閱讀發現與判定，然後把審查發佈到 GitHub。
 slug: zh-TW/手冊/操作指南/ai-審查
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 本指南說明如何讓審查代理審查一個 pull request，以及如何把結果發佈到
@@ -100,11 +100,9 @@ Control Center 會啟動植入的 `pr_review` 管線，並開啟該 PR 的**檢�
 
 Control Center 只送出**一筆** GitHub 審查。已解決或已略過的發現會被跳過。
 按鈕會納入每一項仍未解決的發現。（MCP 工具 `publish_review_to_github` 預設只處理經同儕
-確認的發現。）帶有檔案與行號錨點的發現會變成行內留言；其餘一切則收進摘要內文，每一項
-都帶有「— Control Center AI review」頁尾，讓來源一目了然。所有判定都以 `COMMENT` 提交：
-審查絕不核准，也絕不要求變更。接著提示會顯示**已發佈**。
+確認的發現。）帶有檔案與行號錨點的發現會變成行內留言；其餘一切則收進摘要內文。在 GitHub 上，審查會帶上判定：**Ship** 核准該拉取請求，遇到嚴重發現的 **Block** 請求變更，其餘判定則以留言提交。接著提示會顯示**已發佈**。
 
-審查是 AI 的意見，因此由 Control Center 機器人張貼，而不是由你張貼，且它絕不核准：若要核准該拉取請求，請自己在 PR 頁面上操作。機器人只在你於該儲存庫可執行的範圍內行動，並以 `**Control Center** (for @login):` 前綴標明你；發現中的 @ 提及會被停用，因此該貼文不會通知任何人。在共用的 Control Center Connect 應用程式上，審查由 Connect 本身提交，這需要你對該儲存庫具有推送權限。
+審查是 AI 的意見，因此由 Control Center 機器人張貼，而不是由你張貼。機器人只在你於該儲存庫可執行的範圍內行動；發現中的 @ 提及會被停用，因此該貼文不會通知任何人。在共用的 Control Center Connect 應用程式上，審查由 Connect 本身提交，這需要你對該儲存庫具有推送權限。
 
 如果 GitHub 因為某一行不屬於差異的一部分而拒絕某個行內錨點，整筆審查會重新送出，並把
 每一項發現都收進內文，確保沒有任何東西被悄悄丟掉。

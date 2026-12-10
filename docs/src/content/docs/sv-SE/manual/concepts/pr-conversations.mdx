@@ -2,7 +2,7 @@
 title: PR-samtal
 description: Hur en GitHub-PR-kommentar blir en agenttur utan webhook, vad som auktoriserar avsändaren och vem varje sida av samtalet tillskrivs.
 slug: sv-SE/handbok/koncept/pr-samtal
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 En pull request är redan platsen där samtalet om kod äger rum. PR-samtal gör den
@@ -131,9 +131,9 @@ Bara `@usectrl` startar arbete. Appens egna inloggning (`<slug>[bot]`) och den b
   publicering till GitHub är en separat, mänsklig åtgärd
 - **Ingen suddig identitet.** Avsändaren matchas till exakt en medlem eller
   ignoreras — det finns ingen gissad tillskrivning
-- **Inget automatiskt godkännande.** Automatisering kan kommentera och begära
-  ändringar, men en `APPROVE`-granskning avvisas innan den skickas. Att godkänna
-  är en persons handling
+- **Inget godkännande från en konversation.** Ett svar kan kommentera, men en
+  `APPROVE`-granskning avvisas innan den skickas. Endast en publicerad AI-granskning
+  som säger Ship godkänner
 - **Ingen GitHub App-webhook.** Den här ytan registrerar aldrig någon, så det
   finns ingen inkommande URL att exponera för PR-kommentarer. Andra
   produktwebhooks (pipelines, ärendesynk) är en separat, valfri konfiguration.

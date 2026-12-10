@@ -2,7 +2,7 @@
 title: Usa la revisione basata sull'IA
 description: Esegui la pipeline pr_review su una PR, leggi i rilievi e il verdetto, poi pubblica la revisione su GitHub.
 slug: it-IT/manuale/guide/revisione-ia
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Questa guida mostra come far revisionare una pull request agli agenti revisori e
@@ -121,11 +121,11 @@ la pubblica su GitHub.
 Control Center invia **una sola** revisione GitHub. I rilievi già risolti o scartati vengono saltati.
 Il pulsante include ogni rilievo ancora aperto. (Lo strumento MCP `publish_review_to_github` usa come
 impostazione predefinita solo i rilievi confermati dai pari.) I rilievi ancorati a un file e a una riga
-diventano commenti inline; tutto il resto si ripiega nel corpo del riepilogo, ciascuno con un piè di
-pagina “— Control Center AI review” perché la fonte sia inequivocabile. Ogni verdetto viene inviato come
-`COMMENT`: la revisione non approva mai e non chiede mai modifiche. Poi un avviso recita **Pubblicato**.
+diventano commenti inline; tutto il resto si ripiega nel corpo del riepilogo. Su GitHub la revisione porta il verdetto: **Ship** approva la pull
+request, **Block** per un rilievo critico richiede modifiche, e tutto ciò che
+sta in mezzo è un commento. Poi un avviso recita **Pubblicato**.
 
-La revisione è dell'IA, quindi a pubblicarla è il bot di Control Center, non tu, e non approva mai: per approvare la pull request, fallo tu direttamente dalla pagina della PR. Il bot agisce entro ciò che puoi fare tu sul repository e ti nomina con il prefisso `**Control Center** (for @login):`, mentre le @-menzioni nei rilievi vengono rese inerti, così il post non notifica nessuno. Sull'app condivisa Control Center Connect la revisione è inviata da Connect stesso, e ti serve l'accesso in push al repository.
+La revisione è dell'IA, quindi a pubblicarla è il bot di Control Center, non tu. Il bot agisce entro ciò che puoi fare tu sul repository, mentre le @-menzioni nei rilievi vengono rese inerti, così il post non notifica nessuno. Sull'app condivisa Control Center Connect la revisione è inviata da Connect stesso, e ti serve l'accesso in push al repository.
 
 Se GitHub rifiuta un ancoraggio inline perché la riga non fa parte del diff,
 l'intera revisione viene inviata di nuovo con ogni rilievo ripiegato nel corpo,

@@ -64,9 +64,9 @@ class _ReviewArtifactActionsState extends ConsumerState<ReviewArtifactActions> {
         // rarely do — so it submitted a verdict with nothing under it and read
         // as a button that had done nothing.
         'selection': 'all_open',
-        // Always a comment review, posted under the app's name, the identity
-        // that actually formed the opinion. It neither approves nor requests
-        // changes: both stay the person's own act on the pull request.
+        // Posted under the app's name, the identity that actually formed the
+        // opinion. The server decides the event: a ship approves, a block on
+        // a critical finding requests changes, anything else comments.
       });
       if (!mounted) {
         return;

@@ -53,17 +53,17 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral/.symlinks/plugins/system_audio_capture/macos
 
 SPEC CHECKSUMS:
-  auto_updater_macos: 3e3462c418fe4e731917eacd8d28eef7af84086d
-  flutter_inappwebview_macos: bdf207b8f4ebd58e86ae06cd96b147de99a67c9b
+  auto_updater_macos: 3a42f1a06be6981f1a18be37e6e7bf86aa732118
+  flutter_inappwebview_macos: c2d68649f9f8f1831bfcd98d73fd6256366d9d1d
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
-  irondash_engine_context: da62996ee25616d2f01bbeb85dc115d813359478
-  local_notifier: e9506bc66fc70311e8bc7291fb70f743c081e4ff
-  media_kit_libs_macos_audio: 3871782a4f3f84c77f04d7666c87800a781c24da
+  irondash_engine_context: 893c7d96d20ce361d7e996f39d360c4c2f9869ba
+  local_notifier: ebf072651e35ae5e47280ad52e2707375cb2ae4e
+  media_kit_libs_macos_audio: 06f3cf88d6d89c7c3c87eae57689d1c6adb335b2
   OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
   Sparkle: 3ed3ee66c8526fcba244d06edef5f009d3bbc6ba
-  super_native_extensions: 85efee3a7495b46b04befcfc86ed12069264ebf3
-  system_audio_capture: 9f3ed91aff276f8f4ca92391d1de61bd1d931b41
+  super_native_extensions: c2795d6d9aedf4a79fae25cb6160b71b50549189
+  system_audio_capture: 22455129ca157258453c27e5272e773facae5b77
 
 PODFILE CHECKSUM: 89c84cf5c2351c1e554c6dea18d31a879fc3a19e
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

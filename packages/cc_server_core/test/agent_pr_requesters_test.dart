@@ -390,6 +390,31 @@ void main() {
     );
   });
 
+  test('the review bot may approve a pull request no agent opened, and '
+      'never one an agent did', () async {
+    await opened(inWs1, 7, {'alice'});
+    expect(await store().botMayApprove(inWs1, 7, client: forge), isFalse);
+    await expectLater(
+      store().botGuardFor(inWs1)(forge, 7),
+      _refusal('the review bot does not approve it'),
+    );
+
+    forge.head = 'someone/else';
+    expect(await store().botMayApprove(inWs1, 8, client: forge), isTrue);
+    await store().botGuardFor(inWs1)(forge, 8);
+  });
+
+  test('the review bot fails closed on records it cannot read', () async {
+    await expectLater(
+      store(records: _UnreadableRecords()).botMayApprove(
+        inWs1,
+        7,
+        client: forge,
+      ),
+      _refusal('could not check who asked for this pull request'),
+    );
+  });
+
   test('records that cannot be read refuse rather than passing', () async {
     await expectLater(
       approve(

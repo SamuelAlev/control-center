@@ -306,6 +306,7 @@ import 'package:cc_server_core/src/pr_review/agent_pr_requesters.dart';
 import 'package:cc_server_core/src/pr_review/agent_pull_request_comment_service.dart';
 import 'package:cc_server_core/src/pr_review/agent_pull_request_service.dart';
 import 'package:cc_server_core/src/pr_review/agent_run_pull_request_scope.dart';
+import 'package:cc_server_core/src/pr_review/bot_review_verdicts.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_bridge.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_conversation_gateway.dart';
 import 'package:cc_server_core/src/pr_review/github_pr_feedback_actions.dart';
@@ -1342,8 +1343,11 @@ Future<CcServer> runCcServer({
   // (`httpForRepo`, `viaPerson: false`: App bot on own Apps and listed Connect
   // installs, falling back via `connectBotOrPerson` to the person's narrowed
   // token only on unlisted Connect installs); on GitLab/Bitbucket, the
-  // repository's automation token. Never a person's whole sign-in, and never
-  // approves.
+  // repository's automation token. Never a person's whole sign-in. On GitHub
+  // it may approve, for a published AI review only: its guard refuses a pull
+  // request an agent opened, and on Connect the review never reaches this
+  // client (Connect submits it), so an approval never rides a person's
+  // token.
   ForgePrClient forgeBotPrClientForRepo(
     Repo repo, {
     required String workspaceId,
@@ -1356,8 +1360,10 @@ Future<CcServer> runCcServer({
             repo.remoteOwner,
             repo.remoteName,
             actingUserId: actingUserId,
+            botApproves: true,
           ),
-          approvalGuard: agentPrRequesters.guardFor,
+          approvalGuard: (repo, {required workspaceId, actingUserId}) =>
+              agentPrRequesters.botGuardFor(repo),
         )(repo, workspaceId: workspaceId, actingUserId: null)
       : forgePrClientForRepo(repo, workspaceId: workspaceId);
 
@@ -4231,7 +4237,6 @@ Future<CcServer> runCcServer({
     githubPrClientFor: (workspaceId, owner, {actingUserId}) => githubClients
         .forOwner(workspaceId, owner, actingUserId: actingUserId)
         .pr,
-    automatedReviewAttribution: githubAutomation.reviewAttribution,
     orchestrationRepository: orchestrationRepository,
     ticketWorkflow: ticketWorkflow,
     codeIndexer: codeIndexer,
@@ -4655,7 +4660,8 @@ Future<CcServer> runCcServer({
     // one-repository tokens): the review is the AI's, so the "publish" button
     // posts it as the bot bounded by the person who pressed it, and the
     // opt-in auto-publish at the end of an agent orchestration passes no user
-    // and is bounded by the accountable human. Neither approves.
+    // and is bounded by the accountable human. A ship approves and a block on
+    // a finding requests changes (`verdicts`).
     forgeClientFor:
         (actingUserId, {required workspaceId, required repoFullName}) async {
           final parts = splitRepoFullName(repoFullName);
@@ -4669,11 +4675,32 @@ Future<CcServer> runCcServer({
                   asBot: true,
                 );
         },
-    automatedAttribution: githubAutomation.reviewAttribution,
     // On Control Center Connect the review is submitted by Connect itself,
     // as the shared App's bot on every installation: the server is handed
     // no token that writes pull requests.
     laneSubmit: demo != null ? null : _connectReviewSubmitter(githubClients),
+    verdicts: demo != null
+        ? null
+        : BotReviewVerdicts(
+            requesters: agentPrRequesters,
+            botLogin: (workspaceId) async =>
+                (await githubClients.botPresence(workspaceId))?.botLogin ?? '',
+            laneWithdraws: (workspaceId) async =>
+                await githubClients.laneFor(workspaceId) == GitHubLane.connect,
+            apiFor: githubClients.forRepo,
+            repoFor: (workspaceId, owner, name) async {
+              final repos = await repoRepository.getAll(workspaceId);
+              final matches = [
+                for (final r in repos)
+                  if (r.forge == ForgeHost.github &&
+                      r.remoteOwner.toLowerCase() == owner.toLowerCase() &&
+                      r.remoteName.toLowerCase() == name.toLowerCase() &&
+                      r.hasForgeRemote)
+                    r,
+              ];
+              return matches.length == 1 ? matches.single : null;
+            },
+          ),
     messaging: messagingRepository,
     reviewSpaces: reviewSpaceRepository,
     runSnapshots: reviewRunSnapshotRepository,
@@ -6324,9 +6351,6 @@ Future<CcServer> runCcServer({
               throw _githubRefusalFailure(e);
             }
           },
-    automatedReviewAttribution: demo != null
-        ? null
-        : githubAutomation.reviewAttribution,
     // Sandbox detection: report THIS host's OS-native sandbox capabilities so a
     // connected web/thin client's Settings → Sandboxing reflects the server.
     // demo: no sandbox probing; nothing is sandboxed because nothing runs.

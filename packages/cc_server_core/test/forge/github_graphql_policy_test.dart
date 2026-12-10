@@ -273,6 +273,35 @@ void main() {
     String? guard(String method, String url, [Object? body]) =>
         refuseGitHubRepoClientRequest('acme', 'api', method, url, body);
 
+    test('an approval is refused, except on the review bot\'s own client', () {
+      const approval = {'event': 'APPROVE', 'body': 'ok'};
+      const url = '/repos/acme/api/pulls/1/reviews';
+      expect(guard('POST', url, approval), contains('never approves'));
+      expect(
+        refuseGitHubRepoClientRequest(
+          'acme',
+          'api',
+          'POST',
+          url,
+          approval,
+          botApproves: true,
+        ),
+        isNull,
+      );
+      // Still confined to its repository.
+      expect(
+        refuseGitHubRepoClientRequest(
+          'acme',
+          'api',
+          'POST',
+          '/repos/acme/other/pulls/1/reviews',
+          approval,
+          botApproves: true,
+        ),
+        isNotNull,
+      );
+    });
+
     test('a listed mutation and a query pass', () {
       expect(
         guard('POST', '/graphql', const {

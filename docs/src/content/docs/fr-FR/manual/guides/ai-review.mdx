@@ -2,7 +2,7 @@
 title: Utiliser la revue assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les remarques et le verdict, puis publiez la revue sur GitHub.
 slug: fr-FR/manuel/guides/revue-par-ia
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Ce guide vous montre comment faire relire une pull request par des agents
@@ -126,11 +126,11 @@ rejetées sont ignorées. Le bouton inclut toutes les remarques encore ouvertes.
 (L’outil MCP `publish_review_to_github` se limite par défaut aux remarques
 confirmées par un pair.) Celles qui portent une ancre de fichier et de ligne
 deviennent des commentaires en ligne ; tout le reste est replié dans le corps du
-résumé, chacune avec une signature « — Control Center AI review » pour que la
-source soit sans ambiguïté. Chaque verdict est soumis comme `COMMENT` : la revue
-n’approuve jamais et ne demande jamais de modifications. Une notification affiche alors **Publié**.
+résumé. Sur GitHub, la revue porte le verdict : **Ship** approuve la pull request,
+**Block** sur un constat critique demande des modifications, et tout ce qui se
+situe entre les deux est un commentaire. Une notification affiche alors **Publié**.
 
-La revue est celle de l’IA : elle est publiée par le bot Control Center, et non par vous, et elle n’approuve jamais la pull request. Pour approuver la pull request, faites-le vous-même depuis la page de la PR. Le bot n’agit que dans les limites de ce que vous pouvez faire sur le dépôt et vous nomme avec le préfixe `**Control Center** (for @login):` ; les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la revue est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
+La revue est celle de l’IA : elle est publiée par le bot Control Center, et non par vous. Le bot n’agit que dans les limites de ce que vous pouvez faire sur le dépôt ; les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, la revue est soumise par Connect lui-même, ce qui exige que vous ayez un accès push au dépôt.
 
 Si GitHub rejette une ancre en ligne parce que la ligne ne fait pas partie du
 diff, toute la revue est renvoyée avec chaque remarque repliée dans le corps,

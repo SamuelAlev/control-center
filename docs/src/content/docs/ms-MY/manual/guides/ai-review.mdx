@@ -2,7 +2,7 @@
 title: Gunakan semakan berkuasa AI
 description: Jalankan pipeline pr_review pada sesuatu PR, baca penemuan dan keputusannya, kemudian terbitkan semakan itu ke GitHub.
 slug: ms-MY/manual-pengguna/panduan-cara/semakan-ai
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Panduan ini menunjukkan cara membuat ejen penyemak menyemak sesuatu pull request
@@ -121,12 +121,9 @@ Control Center menghantar **satu** semakan GitHub. Penemuan yang sudah diselesai
 atau ditutup dilangkau. Butang itu merangkumi setiap penemuan terbuka yang tinggal.
 (Alat MCP `publish_review_to_github` secara lalai hanya menggunakan penemuan yang
 disahkan rakan sebaya.) Yang membawa sauh fail dan baris menjadi komen sebaris;
-semua yang lain dilipat ke dalam badan ringkasan, masing-masing dengan pengaki
-"— Control Center AI review" supaya sumbernya tidak kabur. Setiap keputusan
-diserahkan sebagai `COMMENT`: semakan tidak pernah meluluskan dan tidak pernah
-meminta perubahan. Toast kemudian memaparkan **Diterbitkan**.
+semua yang lain dilipat ke dalam badan ringkasan. Di GitHub, semakan membawa keputusan: **Ship** meluluskan pull request, **Block** pada penemuan kritikal meminta perubahan, dan apa-apa di antara keduanya ialah komen. Toast kemudian memaparkan **Diterbitkan**.
 
-Semakan ini ialah hasil AI, maka ia disiarkan oleh bot Control Center, bukan oleh anda, dan ia tidak pernah meluluskan: untuk meluluskan pull request, lakukan sendiri dari halaman PR. Bot bertindak dalam had apa yang boleh anda lakukan pada repositori dan menamakan anda dengan awalan `**Control Center** (for @login):`, dan @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, semakan dihantar oleh Connect sendiri, yang memerlukan anda mempunyai akses tolak ke repositori.
+Semakan ini ialah hasil AI, maka ia disiarkan oleh bot Control Center, bukan oleh anda. Bot bertindak dalam had apa yang boleh anda lakukan pada repositori dan @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, semakan dihantar oleh Connect sendiri, yang memerlukan anda mempunyai akses tolak ke repositori.
 
 Jika GitHub menolak sauh sebaris kerana baris itu bukan sebahagian daripada diff,
 seluruh semakan dihantar semula dengan setiap penemuan dilipat ke dalam badan,

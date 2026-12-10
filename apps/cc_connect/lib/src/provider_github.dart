@@ -795,7 +795,7 @@ final class GitHubApi {
 
   /// Submits one pull-request review with an installation token
   /// (`POST /repos/{owner}/{name}/pulls/{prNumber}/reviews`): [body], its
-  /// inline [comments] and [event], which is never an approval.
+  /// inline [comments] and [event].
   ///
   /// A 422 answers [GitHubReviewStatus.unprocessable] (GitHub refuses the
   /// whole review when one inline anchor is outside the diff). Throws
@@ -865,6 +865,87 @@ final class GitHubApi {
       ConnectErrorCode.accessDenied,
       reason: 'github_review_refused',
     );
+  }
+
+  /// The App bot's login: who its reviews are by.
+  String get botLogin => '${_creds.appSlug}[bot]';
+
+  /// Dismisses every approval or request for changes the App's own bot
+  /// still holds on a pull request, so a review that only comments does not
+  /// leave an older verdict standing. Only the bot's own reviews
+  /// ([botLogin]) are touched, never a person's. Best effort: a pull request
+  /// whose reviews cannot be listed or dismissed keeps them, and the count
+  /// of dismissed reviews is answered.
+  Future<int> dismissBotVerdicts({
+    required String installationToken,
+    required String owner,
+    required String name,
+    required int prNumber,
+    required String message,
+  }) async {
+    final standing = <int>[];
+    try {
+      for (var page = 1; page <= 10; page++) {
+        final response = await _http.send(
+          UpstreamRequest(
+            'GET',
+            Uri.https(
+              'api.github.com',
+              '/repos/$owner/$name/pulls/$prNumber/reviews',
+              {'per_page': '100', 'page': '$page'},
+            ),
+            headers: _apiHeaders(installationToken),
+          ),
+        );
+        final Object? items;
+        try {
+          items = jsonDecode(response.text);
+        } on FormatException {
+          return 0;
+        }
+        if (response.status != 200 || items is! List) {
+          return 0;
+        }
+        for (final item in items) {
+          if (item is! Map) {
+            continue;
+          }
+          final user = item['user'];
+          final login = user is Map ? user['login'] : null;
+          final id = item['id'];
+          final state = item['state'];
+          if (id is int &&
+              login is String &&
+              login.toLowerCase() == botLogin.toLowerCase() &&
+              (state == 'APPROVED' || state == 'CHANGES_REQUESTED')) {
+            standing.add(id);
+          }
+        }
+        if (items.length < 100) {
+          break;
+        }
+      }
+      var dismissed = 0;
+      for (final id in standing) {
+        final response = await _http.send(
+          UpstreamRequest.json(
+            'PUT',
+            Uri.https(
+              'api.github.com',
+              '/repos/$owner/$name/pulls/$prNumber/reviews/$id/dismissals',
+            ),
+            {'message': message, 'event': 'DISMISS'},
+            headers: _apiHeaders(installationToken),
+          ),
+        );
+        if (response.status == 200) {
+          dismissed++;
+        }
+      }
+      return dismissed;
+    } on UpstreamUnavailable {
+      return 0;
+    }
   }
 
   /// Revokes one token (`DELETE /applications/{client_id}/token`). Never the

@@ -2,7 +2,7 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review em uma PR, leia os achados e o veredito e publique a revisão no GitHub.
 slug: pt-BR/manual/guias/revisao-com-ia
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Este guia mostra como fazer agentes revisores revisarem uma pull request e como
@@ -123,12 +123,11 @@ O Control Center envia **uma** revisão do GitHub. Achados já resolvidos ou
 descartados são ignorados. O botão inclui todos os achados abertos restantes.
 (A ferramenta MCP `publish_review_to_github` usa por padrão apenas achados
 confirmados por pares.) Os que carregam uma âncora de arquivo e linha viram
-comentários em linha; todo o resto é incorporado ao corpo do resumo, cada um com
-um rodapé "— Control Center AI review" para que a origem seja inequívoca. Todos os
-vereditos são enviados como `COMMENT`: a revisão nunca aprova nem pede mudanças.
-Um toast então exibe **Publicada**.
+comentários em linha; todo o resto é incorporado ao corpo do resumo. No GitHub, a revisão leva o veredito: **Ship** aprova o pull request,
+**Block** em um achado crítico pede mudanças, e o que fica no meio é um
+comentário. Um toast então exibe **Publicada**.
 
-A revisão é da IA, então ela é postada pelo bot do Control Center, não por você, e nunca aprova: para aprovar o pull request, faça isso você mesmo na página do PR. O bot age dentro do que você pode fazer no repositório e identifica você com o prefixo `**Control Center** (for @login):`, e as @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, a revisão é enviada pelo próprio Connect, o que exige que você tenha acesso de push ao repositório.
+A revisão é da IA, então ela é postada pelo bot do Control Center, não por você. O bot age dentro do que você pode fazer no repositório, e as @-menções nos achados são neutralizadas para que a publicação não notifique ninguém. No app compartilhado Control Center Connect, a revisão é enviada pelo próprio Connect, o que exige que você tenha acesso de push ao repositório.
 
 Se o GitHub rejeitar uma âncora em linha porque a linha não faz parte do diff, a
 revisão inteira é reenviada com todos os achados incorporados ao corpo, para que

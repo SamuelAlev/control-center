@@ -2,7 +2,7 @@
 title: PR konuşmaları
 description: Bir GitHub PR yorumunun webhook olmadan nasıl bir ajan turuna dönüştüğü, yazarı neyin yetkilendirdiği ve konuşmanın her iki tarafının kime atfedildiği.
 slug: tr-TR/kilavuz/kavramlar/pr-konusmalari
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Kod hakkındaki konuşma zaten bir pull request'te gerçekleşir. PR konuşmaları
@@ -130,9 +130,7 @@ Yalnızca `@usectrl` iş başlatır. Uygulamanın kendi girişi (`<slug>[bot]`) 
   yayımlamak ayrı, insan eliyle yapılan bir eylemdir
 - **Bulanık kimlik yok.** Yazar tam olarak tek bir üyeye çözülür ya da yok
   sayılır — tahmine dayalı atıf yoktur
-- **Otomatik onay yok.** Otomasyon yorum yapabilir ve değişiklik isteyebilir,
-  ama bir `APPROVE` incelemesi gönderilmeden önce reddedilir. Onaylamak bir
-  kişinin eylemidir
+- **Konuşmadan onay yok.** Bir yanıt yorum yapabilir, ama bir `APPROVE` incelemesi gönderilmeden önce reddedilir. Yalnızca Ship diyen yayınlanmış bir yapay zekâ incelemesi onaylar
 - **GitHub App webhook'u yok.** Bu yüzey hiçbir zaman bir webhook kaydetmez;
   dolayısıyla PR yorumları için açığa çıkarılacak bir gelen URL yoktur. Diğer
   ürün webhook'ları (pipeline'lar, bilet eşitleme) ayrı ve isteğe bağlı bir

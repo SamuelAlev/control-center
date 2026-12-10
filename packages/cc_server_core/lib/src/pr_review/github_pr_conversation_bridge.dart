@@ -410,9 +410,13 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
   static String attributed(String login, String body) =>
       '$attributionLead$login): ${mention.neutralizeMentions(body)}';
 
-  /// Whether [body] is one of our automated replies.
+  /// Whether [body] is one of ours: an automated reply, by its attribution
+  /// prefix, or a published review finding, by the hidden marker it carries
+  /// (a finding has no prefix, and on an unlisted Connect install a person's
+  /// token may have posted it).
   static bool isAutomatedReply(String body) =>
-      body.trimLeft().startsWith(attributionLead);
+      body.trimLeft().startsWith(attributionLead) ||
+      body.contains('<!-- cc-review:');
 
   /// Classifies an invocation by its mention-stripped text: structured bot
   /// commands (`review`, `full review`, `remember ...`, `ignore ...`, `resolve`,

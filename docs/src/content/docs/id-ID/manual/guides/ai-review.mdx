@@ -2,7 +2,7 @@
 title: Gunakan tinjauan bertenaga AI
 description: Jalankan pipeline pr_review pada sebuah PR, baca temuan dan putusannya, lalu publikasikan tinjauan ke GitHub.
 slug: id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Panduan ini menunjukkan cara membuat agen peninjau meninjau sebuah pull request
@@ -122,12 +122,11 @@ Control Center mengirim **satu** tinjauan GitHub. Temuan yang sudah diselesaikan
 atau ditutup dilewati. Tombol ini menyertakan setiap temuan terbuka yang
 tersisa. (Alat MCP `publish_review_to_github` secara bawaan hanya menggunakan
 temuan yang dikonfirmasi rekan.) Temuan yang membawa anchor file dan baris
-menjadi komentar inline; sisanya dilipat ke badan ringkasan, masing-masing
-dengan footer "— Control Center AI review" agar sumbernya tidak ambigu. Setiap
-putusan dikirim sebagai `COMMENT`: tinjauan tidak pernah menyetujui dan tidak
-pernah meminta perubahan. Sebuah notifikasi kemudian menampilkan **Dipublikasikan**.
+menjadi komentar inline; sisanya dilipat ke badan ringkasan. Di GitHub, tinjauan membawa putusannya: **Ship** menyetujui pull
+request, **Block** pada temuan kritis meminta perubahan, dan yang di antaranya
+menjadi komentar. Sebuah notifikasi kemudian menampilkan **Dipublikasikan**.
 
-Tinjauan ini milik AI, sehingga diposting oleh bot Control Center, bukan oleh Anda, dan tidak pernah menyetujui pull request: untuk menyetujuinya, lakukan sendiri dari halaman PR. Bot bertindak dalam batas yang dapat Anda lakukan di repositori dan menyebut Anda dengan awalan `**Control Center** (for @login):`, serta @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, tinjauan dikirim oleh Connect sendiri, yang mengharuskan Anda memiliki akses push ke repositori.
+Tinjauan ini milik AI, sehingga diposting oleh bot Control Center, bukan oleh Anda. Bot bertindak dalam batas yang dapat Anda lakukan di repositori, serta @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, tinjauan dikirim oleh Connect sendiri, yang mengharuskan Anda memiliki akses push ke repositori.
 
 Jika GitHub menolak anchor inline karena barisnya bukan bagian dari diff,
 seluruh tinjauan dikirim ulang dengan setiap temuan dilipat ke badan, sehingga

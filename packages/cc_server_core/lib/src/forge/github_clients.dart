@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:cc_connect_core/cc_connect_core.dart';
+import 'package:cc_domain/cc_domain.dart' show ValidationException;
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/repositories/workspace_membership_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
@@ -65,6 +66,7 @@ typedef _RepoClientKey = ({
   String repo,
   String actingUserId,
   bool viaPerson,
+  bool botApproves,
 });
 
 /// The key of one per-person client.
@@ -364,7 +366,7 @@ class GitHubClients {
   }
 
   /// Submits one pull-request review (a summary [body], its inline
-  /// [comments] and [event], never an approval) through Connect's
+  /// [comments] and [event]) through Connect's
   /// `/v1/github/review` proxy when [workspaceId] uses [GitHubLane.connect],
   /// or returns `null` on own-App lanes, whose bot the server holds itself.
   ///
@@ -412,6 +414,14 @@ class GitHubClients {
         ),
       );
     } on ConnectException catch (e) {
+      // A Connect service from before approvals does not read the event.
+      if (event == GitHubReviewEvent.approve &&
+          e.code == ConnectErrorCode.invalidRequest) {
+        throw const ValidationException(
+          'This Control Center Connect service cannot approve a pull '
+          'request yet.',
+        );
+      }
       throw await _connectReviewRefusal(e, bot.human, bot.seal.scope, owner);
     }
     if (response.updatedSeal.isNotEmpty) {
@@ -1179,7 +1189,9 @@ class GitHubClients {
   /// [viaPerson] (with [actingUserId]) carries that person's own sign-in
   /// narrowed to this one repository instead of the bot: the lane for a pull
   /// request an agent opens for them, so GitHub's own author rules see the
-  /// person. Approving stays refused here either way. GitHub evicts a
+  /// person. Approving is refused here, except with [botApproves]: the
+  /// published AI review's bot client, never a person's lane, whose forge
+  /// client asks its approval guard before it sends one. GitHub evicts a
   /// person's oldest tokens past its per-person cap, so a narrowed token it
   /// answers 401 for is dropped, revoked and minted again, once.
   RhttpClient httpForRepo(
@@ -1188,6 +1200,7 @@ class GitHubClients {
     String repo, {
     String? actingUserId,
     bool viaPerson = false,
+    bool botApproves = false,
   }) => _repoHttp.get(
     (
       workspaceId: workspaceId,
@@ -1195,6 +1208,7 @@ class GitHubClients {
       repo: repo.toLowerCase(),
       actingUserId: actingUserId ?? '',
       viaPerson: viaPerson,
+      botApproves: botApproves && !viaPerson,
     ),
     () => ForgeHttpClientFactory(
       tokenLookup: (_) async => null,
@@ -1212,7 +1226,14 @@ class GitHubClients {
         workspaceId,
         method,
         url,
-        refuseGitHubRepoClientRequest(owner, repo, method, url, body),
+        refuseGitHubRepoClientRequest(
+          owner,
+          repo,
+          method,
+          url,
+          body,
+          botApproves: botApproves && !viaPerson,
+        ),
       ),
       onResponse: (_, _, headers) =>
           rateBudget.observe(workspaceId, headers, userId: actingUserId),

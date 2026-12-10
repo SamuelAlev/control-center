@@ -2,7 +2,7 @@
 title: PR conversations
 description: How a GitHub PR comment becomes an agent turn with no webhook, what authorises the author, and who each side of the conversation is attributed to.
 slug: en-GB/manual/concepts/pr-conversations
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 A pull request is already where the conversation about code happens. PR
@@ -125,8 +125,9 @@ bare slug can belong to a human user.
   is a separate, human action
 - **No fuzzy identity.** The author resolves to exactly one member or is
   ignored — there is no best-guess attribution
-- **No automated approval.** Automation can comment and request changes, but an
-  `APPROVE` review is refused before it is sent. Approving is a person's act
+- **No approval from a conversation.** A reply can comment, but an `APPROVE`
+  review is refused before it is sent. Only a published AI review that says
+  Ship approves
 - **No GitHub App webhook.** This surface never registers one, so there is no
   inbound URL to expose for PR comments. Other product webhooks (pipelines,
   ticket sync) are a separate, optional setup.

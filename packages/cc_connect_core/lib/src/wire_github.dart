@@ -19,7 +19,7 @@ const int connectMaxReviewRequestBytes = 1024 * 1024;
 const int connectMaxReviewCommentsPerReview = 100;
 
 /// Maximum length of the summary body of a `POST /v1/github/review`. Below
-/// GitHub's own limit, so the attribution Connect adds always fits.
+/// GitHub's own limit, with room to spare.
 const int connectMaxReviewBodyLength = 60000;
 
 /// Whose token a `/v1/github/scope` mint is.
@@ -425,7 +425,7 @@ final class GitHubReviewCommentInput {
   /// Optional starting diff side (matches [side] when set).
   final String? startSide;
 
-  /// Raw comment body (Connect neutralizes mentions and adds attribution).
+  /// Raw comment body (Connect neutralizes mentions).
   final String body;
 
   /// The wire body.
@@ -645,11 +645,14 @@ final class GitHubReviewCommentsResponse {
   };
 }
 
-/// What a review submitted through `POST /v1/github/review` says. There is no
-/// approval: the shared App's bot never approves a pull request.
+/// What a review submitted through `POST /v1/github/review` says.
 enum GitHubReviewEvent {
-  /// A review that only comments.
+  /// A review that only comments. Posting one withdraws the approval or
+  /// request for changes the bot still held on the pull request.
   comment('COMMENT'),
+
+  /// A review that approves.
+  approve('APPROVE'),
 
   /// A review that requests changes.
   requestChanges('REQUEST_CHANGES');
@@ -659,7 +662,7 @@ enum GitHubReviewEvent {
   /// The wire spelling, which is GitHub's own.
   final String wire;
 
-  /// Parses a wire value; null when unknown (`APPROVE` included).
+  /// Parses a wire value; null when unknown.
   static GitHubReviewEvent? fromWire(Object? wire) {
     for (final event in values) {
       if (event.wire == wire) {
@@ -671,7 +674,7 @@ enum GitHubReviewEvent {
 }
 
 /// `POST /v1/github/review`: submits one pull-request review (a summary body,
-/// its inline comments and a verdict that is never an approval) through the
+/// its inline comments and a verdict) through the
 /// shared App's bot, bounded by the caller's seal.
 final class GitHubReviewRequest {
   /// Creates the request.
@@ -754,7 +757,7 @@ final class GitHubReviewRequest {
   /// What the review says.
   final GitHubReviewEvent event;
 
-  /// Raw summary body (Connect neutralizes mentions and adds attribution).
+  /// Raw summary body (Connect neutralizes mentions).
   final String body;
 
   /// The review's inline comments; may be empty.

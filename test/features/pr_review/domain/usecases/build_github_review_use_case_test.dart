@@ -53,13 +53,18 @@ void main() {
   const useCase = BuildGitHubReviewUseCase();
 
   group('event mapping', () {
-    test('block verdict → COMMENT: the app never requests changes', () {
-      // A changes-requested review blocks the merge under branch protection
-      // and only someone with write access can dismiss it, which the app
-      // never has. A later clean pass could not take its own block back.
+    test('block on a critical finding → REQUEST_CHANGES', () {
       final plan = useCase.execute(
         findings: const [],
         verdict: _verdict(ReviewVerdictOverall.block, p0: 1),
+      );
+      expect(plan.event, 'REQUEST_CHANGES');
+    });
+
+    test('block no finding raised (a gated check) → COMMENT', () {
+      final plan = useCase.execute(
+        findings: const [],
+        verdict: _verdict(ReviewVerdictOverall.block),
       );
       expect(plan.event, 'COMMENT');
     });
@@ -72,11 +77,11 @@ void main() {
       expect(plan.event, 'COMMENT');
     });
 
-    test('ship verdict → COMMENT, never an approval', () {
+    test('ship verdict → APPROVE', () {
       final ship = _verdict(ReviewVerdictOverall.ship);
       expect(
         useCase.execute(findings: const [], verdict: ship).event,
-        'COMMENT',
+        'APPROVE',
       );
     });
   });
@@ -103,7 +108,7 @@ void main() {
       // The published review names severities, not the app's internal P0-P3
       // scale — p1 renders as Major.
       expect(c.body, contains('Major'));
-      expect(c.body, contains(BuildGitHubReviewUseCase.inlineFooter));
+      expect(c.body, isNot(contains('Control Center AI review')));
     });
 
     test('finding with a line range maps line=end, start_line=start', () {

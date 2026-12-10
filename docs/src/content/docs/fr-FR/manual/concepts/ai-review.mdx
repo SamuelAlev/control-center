@@ -2,7 +2,7 @@
 title: Revue par IA
 description: Comment une pull request devient une pull request relue — espaces de revue, nœuds de revue et consensus entre pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous déclenchez.
 slug: fr-FR/manuel/concepts/revue-par-ia
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## La forme d'une revue
@@ -236,13 +236,16 @@ fois. Quand vous appuyez sur **Publier sur GitHub** :
   un fichier modifié après le commit sur lequel la revue a été effectuée est
   listée dans le corps sans ligne : son numéro de ligne appartient à un code plus
   ancien.
-- Tout verdict est envoyé comme `COMMENT`. Une revue publiée n’approuve jamais
-  et ne demande jamais de modifications : une revue demandant des modifications
-  bloque la fusion jusqu'à ce qu'une personne disposant d'un accès en écriture la
-  rejette, ce que le bot ne peut pas faire, si bien qu'une revue propre
-  ultérieure ne pourrait pas lever son propre blocage. Approuver vous revient, en
-  tant que vous-même, sur la page de la PR.
-- La revue est celle de l’IA, donc c’est le bot qui la publie, que vous ayez appuyé sur **Publier sur GitHub** ou qu’un agent l’ait publiée : la porte de mise en production est la vôtre, l’avis ne l’est pas. Le bot n’agit que dans les limites de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt, et la nomme avec le préfixe `**Control Center** (for @login):`. Une publication que personne n’a déclenchée est bornée par la personne responsable. Les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, Connect soumet lui-même la revue en tant que bot : la personne responsable doit avoir un accès push au dépôt et elle est toujours nommée dans le préfixe. Un agent qui appelle l'outil MCP ne peut publier que la revue de son propre espace.
+- Sur GitHub, la revue porte le verdict. **Ship** approuve la pull request et
+  **Block** sur un constat critique demande des modifications. Tout ce qui est
+  moins certain est un `COMMENT` : un **Hold**, un blocage que seule une
+  vérification bloquante a levé, ou une pull request dont le dernier commit a
+  changé depuis la lecture de la revue. Une revue de type commentaire retire aussi
+  l’approbation ou la demande de modifications que le bot détenait encore, si bien
+  que la pull request indique toujours ce que dit la dernière revue. Le bot
+  n’approuve jamais une pull request ouverte par un agent. Sur GitLab et Bitbucket,
+  chaque revue est un commentaire.
+- La revue est celle de l’IA, donc c’est le bot qui la publie, que vous ayez appuyé sur **Publier sur GitHub** ou qu’un agent l’ait publiée : la porte de mise en production est la vôtre, l’avis ne l’est pas. Le bot n’agit que dans les limites de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt. Une publication que personne n’a déclenchée est bornée par la personne responsable. Les @-mentions des remarques sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, Connect soumet lui-même la revue en tant que bot : la personne responsable doit avoir un accès push au dépôt. Un agent qui appelle l'outil MCP ne peut publier que la revue de son propre espace.
 
 La publication déclare la classe d'action `prPublish`, de sorte que le point de
 passage des garde-fous la soumet au même verrou que toute action mutante : elle

@@ -2,7 +2,7 @@
 title: Révision par IA
 description: Comment une demande de tirage en vient à être révisée — espaces de révision, nœuds de révision et consensus des pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous franchissez vous-même.
 slug: fr-CA/manuel/concepts/revision-par-ia
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## La forme d'une révision
@@ -236,13 +236,16 @@ Quand vous appuyez sur **Publier sur GitHub** :
   n'est abandonné en silence. Un constat dans un fichier modifié après le commit
   sur lequel la révision a porté est listé dans le corps sans ligne : son numéro
   de ligne appartient à un code plus ancien.
-- Chaque verdict est soumis comme `COMMENT`. Une révision publiée n’approuve jamais
-  et ne demande jamais de modifications : une révision qui demande des
-  modifications bloque la fusion jusqu'à ce qu'un membre de l’espace de travail
-  pouvant écrire l'écarte, ce que le bot ne peut pas faire, de sorte qu'une
-  révision propre ultérieure ne pourrait pas lever son propre blocage.
-  L’approbation vous revient, en votre nom, sur la page de la PR.
-- La révision est celle de l’IA, donc c’est le bot qui la publie, que vous ayez appuyé sur **Publier sur GitHub** ou qu’un agent l’ait publiée : le verrou de mise en production vous appartient, l’opinion non. Le bot agit dans la limite de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt, et il la nomme avec le préfixe `**Control Center** (for @login):` ; une publication que personne n’a déclenchée est bornée par la personne responsable. Les @-mentions des constats sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, c’est Connect lui-même qui soumet la révision en tant que bot : la personne responsable doit avoir un accès push au dépôt et est toujours nommée dans le préfixe. Un agent qui appelle l'outil MCP ne peut publier que la révision de son propre espace.
+- Sur GitHub, la révision porte le verdict. **Ship** approuve la demande de tirage
+  et **Block** sur un constat critique demande des modifications. Tout ce qui est
+  moins certain est un `COMMENT` : un **Hold**, un blocage que seule une
+  vérification bloquante a levé, ou une demande de tirage dont le dernier commit a
+  changé depuis la lecture de la révision. Une révision de type commentaire retire
+  aussi l’approbation ou la demande de modifications que le bot détenait encore, de
+  sorte que la demande de tirage indique toujours ce que dit la dernière révision.
+  Le bot n’approuve jamais une demande de tirage ouverte par un agent. Sur GitLab
+  et Bitbucket, chaque révision est un commentaire.
+- La révision est celle de l’IA, donc c’est le bot qui la publie, que vous ayez appuyé sur **Publier sur GitHub** ou qu’un agent l’ait publiée : le verrou de mise en production vous appartient, l’opinion non. Le bot agit dans la limite de ce que la personne qui a appuyé sur le bouton peut faire sur le dépôt ; une publication que personne n’a déclenchée est bornée par la personne responsable. Les @-mentions des constats sont rendues inertes, de sorte que la publication n’avertit personne. Sur l’application partagée Control Center Connect, c’est Connect lui-même qui soumet la révision en tant que bot : la personne responsable doit avoir un accès push au dépôt. Un agent qui appelle l'outil MCP ne peut publier que la révision de son propre espace.
 
 La publication déclare la classe d'action `prPublish`, de sorte que le point de
 contrôle des garde-fous la soumet à un verrou comme toute action mutante — elle

@@ -2,7 +2,7 @@
 title: PR-beszélgetések
 description: Hogyan lesz egy GitHub PR-hozzászólásból ügynökkör webhook nélkül, mi jogosítja fel a szerzőt, és kihez van rendelve a beszélgetés mindkét oldala.
 slug: hu-HU/kezikonyv/fogalmak/pr-beszelgetesek
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Egy pull request már önmagában is az a hely, ahol a kód körüli beszélgetés
@@ -136,9 +136,9 @@ Csak a `@usectrl` indít munkát. Az App saját bejelentkezése (`<slug>[bot]`) 
   a GitHubra való közzététel külön, emberi művelet
 - **Nincs homályos identitás.** A szerző pontosan egy tagra oldódik fel, vagy
   figyelmen kívül marad — nincs találgatáson alapuló attribúció
-- **Nincs automatizált jóváhagyás.** Az automatizálás hozzászólhat és
-  változtatásokat kérhet, de az `APPROVE` átnézést elküldés előtt elutasítjuk. A
-  jóváhagyás egy személy cselekedete
+- **Nincs jóváhagyás beszélgetésből.** Egy válasz hozzászólhat, de az
+  `APPROVE` átnézést elküldés előtt elutasítjuk.
+  Csak a közzétett AI-átnézés, amely Ship ítéletet mond, hagy jóvá
 - **Nincs GitHub App webhook.** Ez a felület soha nem regisztrál egyet sem, így
   nincs PR-hozzászólásokhoz kitett bejövő URL. A termék egyéb webhookjai
   (pipeline-ok, jegyszinkronizáció) külön, opcionális beállítást jelentenek.

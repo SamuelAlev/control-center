@@ -280,6 +280,22 @@ void main() {
       expect(ids, {1, 2});
     });
 
+    test('a published finding a person\'s token posted counts as ours, by '
+        'its hidden marker', () {
+      // A finding carries no attribution prefix; on an unlisted Connect
+      // install the asking person's token may have posted it.
+      final ids = PrConversationPollingService.botThreadCommentIds([
+        _review(
+          1,
+          'Null deref\n\n80% confidence\n'
+          '<!-- cc-review: confidence=0.80 severity=p1 fingerprint=abc -->',
+        ),
+        _review(2, 'and the migration?', inReplyTo: 1),
+      ], _botLogin);
+
+      expect(ids, {1, 2});
+    });
+
     test('a broken parent chain is not assumed to be ours', () {
       final ids = PrConversationPollingService.botThreadCommentIds([
         // Replies to a parent the list does not carry.

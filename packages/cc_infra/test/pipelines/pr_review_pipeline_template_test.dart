@@ -24,15 +24,11 @@ void main() {
   late PipelineBodyRegistry registry;
   late _RecordingFinalize finalize;
   late List<String?> actingUsers;
-  late List<String?> attributedFor;
-  late bool postsAsPerson;
 
   setUp(() {
     prClient = _FakeGitHubPrClient();
     finalize = _RecordingFinalize();
     actingUsers = [];
-    attributedFor = [];
-    postsAsPerson = false;
     registry = PipelineBodyRegistry();
     registerPrReviewBodies(
       registry,
@@ -40,13 +36,6 @@ void main() {
         actingUsers.add(actingUserId);
         return prClient;
       },
-      automatedAttribution:
-          ({required workspaceId, required owner, actingUserId}) async {
-            attributedFor.add(actingUserId);
-            return postsAsPerson
-                ? (String body) => '**Control Center** (for @octocat): $body'
-                : null;
-          },
       finalizeReview: finalize.call,
     );
   });
@@ -103,9 +92,6 @@ void main() {
       registerPrReviewBodies(
         r,
         githubPrClientFor: (_, _, {actingUserId}) => prClient,
-        automatedAttribution:
-            ({required workspaceId, required owner, actingUserId}) async =>
-                null,
         openFindingsLedger: ledger,
       );
       return r;
@@ -453,13 +439,11 @@ void main() {
         trigger: {...pr, kPipelineRequestedByKey: 'alice'},
       );
       expect(actingUsers, ['alice']);
-      expect(attributedFor, ['alice']);
     });
 
-    test('names Control Center when the token posts as a person', () async {
-      postsAsPerson = true;
+    test('posts the findings as written, with no attribution prefix', () async {
       await run(state: {'consolidated_findings': 'two nits'}, trigger: pr);
-      expect(prClient.lastBody, '**Control Center** (for @octocat): two nits');
+      expect(prClient.lastBody, 'two nits');
       expect(actingUsers, [null], reason: 'no requester: accountable human');
     });
 

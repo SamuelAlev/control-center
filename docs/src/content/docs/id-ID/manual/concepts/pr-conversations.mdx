@@ -2,7 +2,7 @@
 title: Percakapan PR
 description: Bagaimana komentar PR GitHub menjadi giliran agen tanpa webhook, apa yang mengotorisasi penulisnya, dan siapa yang diatribusikan pada tiap sisi percakapan.
 slug: id-ID/panduan-pengguna/konsep/percakapan-pr
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Pull request sudah menjadi tempat percakapan tentang kode berlangsung.
@@ -131,8 +131,9 @@ Hanya `@usectrl` yang memulai pekerjaan. Login milik App sendiri (`<slug>[bot]`)
   GitHub adalah tindakan manusia yang terpisah
 - **Tanpa identitas kabur.** Penulis diselesaikan ke tepat satu anggota atau diabaikan
   — tidak ada atribusi berdasarkan dugaan terbaik
-- **Tanpa persetujuan otomatis.** Otomatisasi dapat berkomentar dan meminta perubahan,
-  tetapi tinjauan `APPROVE` ditolak sebelum dikirim. Menyetujui adalah tindakan seseorang
+- **Tanpa persetujuan dari percakapan.** Balasan dapat berkomentar, tetapi
+  tinjauan `APPROVE` ditolak sebelum dikirim. Hanya tinjauan AI yang dipublikasikan
+  dan menyatakan Ship yang menyetujui
 - **Tanpa webhook GitHub App.** Permukaan ini tidak pernah mendaftarkannya, jadi tidak
   ada URL masuk yang perlu diekspos untuk komentar PR. Webhook produk lain (pipeline,
   sinkronisasi tiket) merupakan penyiapan terpisah yang opsional.

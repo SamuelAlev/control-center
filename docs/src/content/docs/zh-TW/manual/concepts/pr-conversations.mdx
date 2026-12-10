@@ -2,7 +2,7 @@
 title: PR 對話
 description: GitHub PR 留言如何在沒有 webhook 的情況下變成一次代理回合、作者的權限由什麼授予，以及對話雙方各自歸屬到誰名下。
 slug: zh-TW/手冊/概念/pr-對話
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 關於程式碼的討論本來就發生在 pull request 裡。PR 對話讓它成為 Control Center
@@ -61,7 +61,7 @@ GitHub 為應用程式提供的唯一推送通道是 webhook，而 webhook 需�
 
 - **不自動發佈。** 發現會落在審查空間裡；發佈到 GitHub 是另一個獨立的人工操作
 - **不做模糊身分比對。** 作者要嘛精確解析到某一位成員，要嘛被忽略 — 沒有憑猜測的歸屬
-- **不自動核准。** 自動化可以留言與要求變更，但 `APPROVE` 審查在送出前就會被拒絕。核准是人的行為
+- **對話中不產生核准。** 回覆可以留言，但 `APPROVE` 審查在送出前就會被拒絕。只有已發佈且判定為 Ship 的 AI 審查才會核准
 - **不使用 GitHub App webhook。** 這個介面從不註冊 webhook，因此沒有需要為 PR 留言暴露的傳入 URL。其他產品層級的 webhook（管線、工單同步）是另一套選用的設定。
 
 ## 另請參閱

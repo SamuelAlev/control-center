@@ -2,7 +2,7 @@
 title: Bruk AI-drevet gjennomgang
 description: Kjør pr_review-pipelinen på en PR, les funnene og vedtaket, og publiser deretter gjennomgangen til GitHub.
 slug: nb-NO/handbok/slik-gjor-du/ai-gjennomgang
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Denne guiden viser deg hvordan du lar reviewer-agenter gjennomgå en pull request,
@@ -122,12 +122,10 @@ Control Center sender **én** GitHub-gjennomgang. Funn som allerede er løst
 eller avvist, hoppes over. Knappen tar med hvert gjenstående åpne funn.
 (MCP-verktøyet `publish_review_to_github` bruker bare funn bekreftet av andre
 reviewere som standard.) De som har et fil- og linjefeste, blir innebygde
-kommentarer; alt annet legges inn i sammendragsteksten, hver med en
-«— Control Center AI review»-footer, slik at kilden er entydig. Hvert vedtak
-sendes som `COMMENT`: gjennomgangen godkjenner aldri og ber aldri om endringer.
+kommentarer; alt annet legges inn i sammendragsteksten. På GitHub bærer gjennomgangen vedtaket: **Ship** godkjenner pull requesten, **Block** på et kritisk funn ber om endringer, og alt mellom er en kommentar.
 Et varsel viser deretter **Publisert**.
 
-Gjennomgangen er KI-ens, så den legges ut av Control Center-boten, ikke av deg, og den godkjenner aldri: for å godkjenne pull requesten gjør du det selv fra PR-siden. Boten handler innenfor det du kan gjøre i repositoryet, og nevner deg med prefikset `**Control Center** (for @login):`, og @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. I den delte Control Center Connect-appen sendes gjennomgangen inn av Connect selv, og da må du ha push-tilgang til repositoryet.
+Gjennomgangen er KI-ens, så den legges ut av Control Center-boten, ikke av deg. Boten handler innenfor det du kan gjøre i repositoryet, og @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. I den delte Control Center Connect-appen sendes gjennomgangen inn av Connect selv, og da må du ha push-tilgang til repositoryet.
 
 Hvis GitHub avviser et innebygd feste fordi linjen ikke er en del av diffen,
 sendes hele gjennomgangen på nytt med hvert funn lagt inn i teksten, slik at

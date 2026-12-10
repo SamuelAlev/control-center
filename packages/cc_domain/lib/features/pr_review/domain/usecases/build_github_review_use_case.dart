@@ -87,9 +87,6 @@ class BuildGitHubReviewUseCase {
 
   final FindingFingerprinter _fingerprinter;
 
-  /// Footer appended to every inline comment so the source is unambiguous.
-  static const String inlineFooter = '— Control Center AI review';
-
   /// Computes the stable fingerprint for [finding].
   String fingerprintOf(ReviewFindingDraft finding) {
     final p = finding.payload;
@@ -102,8 +99,20 @@ class BuildGitHubReviewUseCase {
     );
   }
 
-  /// Builds the plan. A clean verdict is a `COMMENT`, never an approval: the
-  /// review is the AI's. [walkthrough] renders narrative at body top.
+  /// The review event [verdict] asks for: `APPROVE` when it says ship,
+  /// `REQUEST_CHANGES` when it blocks on a finding (a critical one above the
+  /// confidence threshold), and `COMMENT` for everything in between: a hold,
+  /// or a block only a gated axis raised. Whether an approval may actually be
+  /// sent is the publisher's call (a stale head, an agent's own pull request
+  /// and a forge that refuses it all fall back to `COMMENT`).
+  static String eventFor(ReviewVerdict verdict) => switch (verdict.overall) {
+    ReviewVerdictOverall.ship => 'APPROVE',
+    ReviewVerdictOverall.block when verdict.p0Count > 0 => 'REQUEST_CHANGES',
+    ReviewVerdictOverall.block || ReviewVerdictOverall.hold => 'COMMENT',
+  };
+
+  /// Builds the plan, its event chosen by [eventFor]. [walkthrough] renders
+  /// narrative at body top.
   /// [nitpickMessageIds]: findings the review level demoted. One with a line
   /// in the diff is still an inline comment (its label says how little it
   /// weighs); one without goes in the collapsed body group.
@@ -169,11 +178,7 @@ class BuildGitHubReviewUseCase {
     }
 
     return GitHubReviewPlan(
-      // Always a comment. The verdict is in the first line of the body; a
-      // "changes requested" review is a merge block only a person can lift,
-      // and the bot holds no way to withdraw its own once the findings are
-      // fixed.
-      event: 'COMMENT',
+      event: eventFor(verdict),
       body: _renderBody(
         verdict: verdict,
         findings: findings,
@@ -321,7 +326,7 @@ class BuildGitHubReviewUseCase {
     }
     buf
       ..writeln()
-      ..writeln('$conf% confidence · $inlineFooter')
+      ..writeln('$conf% confidence')
       // Machine-readable, invisible to a reader. Recorded so the review's own
       // history can be mined later for how well-calibrated these scores are —
       // which is the only way to tune the gate on evidence rather than taste.
@@ -407,9 +412,6 @@ class BuildGitHubReviewUseCase {
         ..writeln('**No open issues found.**');
     }
 
-    buf
-      ..writeln()
-      ..writeln('_${inlineFooter}_');
     return buf.toString().trimRight();
   }
 
@@ -433,7 +435,7 @@ class BuildGitHubReviewUseCase {
       _severityLabel(p.effectiveSeverity),
       if (p.effort != null) _effortLabel(p.effort!),
     ];
-    return parts.map((s) => '_${s}_').join(' | ');
+    return parts.join(' | ');
   }
 
   /// Where the agent should look. Named separately from the reviewer's prompt
@@ -652,7 +654,7 @@ class BuildGitHubReviewUseCase {
   }
 
   /// The most a review body may hold. GitHub refuses a body past 65,536
-  /// characters; the margin is for the attribution line the sender adds.
+  /// characters; the margin keeps a full body clear of it.
   static const int maxBodyChars = 60000;
 
   static String _shortSha(String sha) =>

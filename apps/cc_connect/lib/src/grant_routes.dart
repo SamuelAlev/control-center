@@ -138,7 +138,6 @@ final class _ReviewBot {
   const _ReviewBot({
     required this.api,
     required this.token,
-    required this.login,
     required this.updatedSeal,
     required this.logFields,
   });
@@ -148,9 +147,6 @@ final class _ReviewBot {
 
   /// The single-repository installation token. Never leaves Connect.
   final String token;
-
-  /// The verified GitHub login of the person the bot acts for.
-  final String login;
 
   /// A rotated parent seal the server must persist, when refreshed.
   final String updatedSeal;
@@ -1109,7 +1105,7 @@ final class GrantRoutes {
           path: item.path,
           line: item.line,
           side: item.side,
-          body: attributeConnectBotComment(bot.login, item.body),
+          body: neutralizeConnectMentions(item.body),
           startLine: item.startLine,
           startSide: item.startSide,
         );
@@ -1137,7 +1133,8 @@ final class GrantRoutes {
   );
 
   /// `POST /v1/github/review`: submits one pull-request review (summary
-  /// body, inline comments and a verdict that is never an approval) through
+  /// body, inline comments and a verdict: a comment, an approval or a
+  /// request for changes) through
   /// a short-lived single-repo `pull_requests: write` installation token that
   /// never leaves Connect and is revoked as soon as the review is answered.
   Future<Object?> githubReview(
@@ -1160,7 +1157,7 @@ final class GrantRoutes {
             name: request.repoName,
             prNumber: request.prNumber,
             event: request.event,
-            body: attributeConnectBotComment(bot.login, request.body),
+            body: neutralizeConnectMentions(request.body),
             comments: [
               for (final item in request.comments)
                 GitHubReviewCommentInput(
@@ -1169,13 +1166,28 @@ final class GrantRoutes {
                   side: item.side,
                   startLine: item.startLine,
                   startSide: item.startSide,
-                  body: attributeConnectBotComment(bot.login, item.body),
+                  body: neutralizeConnectMentions(item.body),
                 ),
             ],
           );
+          // A review that only comments leaves the bot's earlier approval or
+          // request for changes standing: withdraw it, so the pull request
+          // says what the latest review says.
+          final withdrawn =
+              request.event == GitHubReviewEvent.comment &&
+                  result.status == GitHubReviewStatus.posted
+              ? await bot.api.dismissBotVerdicts(
+                  installationToken: bot.token,
+                  owner: request.repoOwner,
+                  name: request.repoName,
+                  prNumber: request.prNumber,
+                  message: 'Superseded by a newer Control Center review.',
+                )
+              : 0;
           ctx.log.event('github.review', {
             'outcome': result.status.wire,
             ...bot.logFields,
+            if (withdrawn > 0) 'withdrawn': withdrawn,
             // Never `event`: that key is the log line's own name.
             'review_event': request.event.wire,
             'count': request.comments.length,
@@ -1265,7 +1277,6 @@ final class GrantRoutes {
         _ReviewBot(
           api: api,
           token: mint.token,
-          login: viewer.login,
           updatedSeal: grant.updatedSeal,
           logFields: {
             'installation_id': installation.id,

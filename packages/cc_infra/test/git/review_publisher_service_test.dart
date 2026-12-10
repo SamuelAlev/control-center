@@ -11,6 +11,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart'
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_review_thread_state.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_publisher_port.dart';
 import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
@@ -527,18 +528,13 @@ void main() {
     });
   });
 
-  group('ReviewPublisherService.publish — attribution', () {
-    ReviewPublisherService attributing({required bool asPerson}) =>
-        ReviewPublisherService(
-          forgeClientFor:
-              (_, {required workspaceId, required repoFullName}) async =>
-                  github,
-          messaging: messaging,
-          reviewSpaces: reviewSpaces,
-          automatedAttribution:
-              ({required workspaceId, required owner, actingUserId}) async =>
-                  asPerson ? (String body) => '[cc for @octo] $body' : null,
-        );
+  group('ReviewPublisherService.publish — the bot\'s words', () {
+    ReviewPublisherService publisher() => ReviewPublisherService(
+      forgeClientFor:
+          (_, {required workspaceId, required repoFullName}) async => github,
+      messaging: messaging,
+      reviewSpaces: reviewSpaces,
+    );
 
     setUp(() {
       reviewSpaces.association = association();
@@ -547,68 +543,14 @@ void main() {
           'm1',
           payload: payload(confirmedBy: ['peer']),
           senderId: 'a1',
-          content: 'null check missing',
-        ),
-      ];
-    });
-
-    test('automation posting under a person names itself everywhere, inline '
-        'comments included', () async {
-      await attributing(
-        asPerson: true,
-      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
-      final submit = github.submits.single;
-      expect(submit.body, startsWith('[cc for @octo] '));
-      expect(submit.comments, isNotEmpty);
-      for (final comment in submit.comments) {
-        expect(comment.body, startsWith('[cc for @octo] '));
-      }
-    });
-
-    test('a bot account needs no prefix', () async {
-      await attributing(
-        asPerson: false,
-      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
-      final submit = github.submits.single;
-      expect(submit.body, isNot(startsWith('[cc for @octo]')));
-      for (final comment in submit.comments) {
-        expect(comment.body, isNot(startsWith('[cc for @octo]')));
-      }
-    });
-
-    test('a person pressing publish is named as who the bot acted for, and '
-        'is who the attribution is asked about', () async {
-      final asked = <String?>[];
-      await ReviewPublisherService(
-        forgeClientFor:
-            (_, {required workspaceId, required repoFullName}) async => github,
-        messaging: messaging,
-        reviewSpaces: reviewSpaces,
-        automatedAttribution:
-            ({required workspaceId, required owner, actingUserId}) async {
-              asked.add(actingUserId);
-              return (String body) => '[cc for @octo] $body';
-            },
-      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
-      expect(asked, ['alice']);
-      final submit = github.submits.single;
-      expect(submit.body, startsWith('[cc for @octo] '));
-      for (final comment in submit.comments) {
-        expect(comment.body, startsWith('[cc for @octo] '));
-      }
-    });
-
-    test('agent text automation posts pings no one; the prefix still names '
-        'the person', () async {
-      messaging.messages = [
-        nodeMessage(
-          'm1',
-          payload: payload(confirmedBy: ['peer']),
-          senderId: 'a1',
           content: 'null check missing, cc @acme/security and @mallory',
         ),
       ];
-      for (final asPerson in [true, false]) {
+    });
+
+    test('a review carries no attribution prefix or signature, whoever '
+        'pressed publish', () async {
+      for (final actingUserId in ['alice', null]) {
         // A fresh pull request each time: on the same one the second publish
         // would have nothing new to post.
         github
@@ -616,49 +558,46 @@ void main() {
           ..storedReviewComments.clear()
           ..storedThreads.clear()
           ..storedIssueComments.clear();
-        await attributing(
-          asPerson: asPerson,
-        ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
+        await publisher().publish(
+          selection: ReviewPublishSelection.consensus,
+          workspaceId: 'ws1',
+          spaceId: 'ch1',
+          actingUserId: actingUserId,
+        );
         final submit = github.submits.single;
-        final bodies = [submit.body, for (final c in submit.comments) c.body];
-        expect(bodies.join(), contains('null check missing'));
-        for (final body in bodies) {
-          expect(body, isNot(contains('@acme/security')));
-          expect(body, isNot(contains('@mallory')));
-        }
-        if (asPerson) {
-          expect(submit.body, startsWith('[cc for @octo] '));
+        expect(submit.comments, isNotEmpty);
+        for (final body in [submit.body, for (final c in submit.comments) c.body]) {
+          expect(body, isNot(contains('**Control Center** (for @')));
+          expect(body, isNot(contains('Control Center AI review')));
         }
       }
     });
 
-    test('a review a person publishes is still the agent\'s text: it pings no '
-        'one', () async {
-      messaging.messages = [
-        nodeMessage(
-          'm1',
-          payload: payload(confirmedBy: ['peer']),
-          senderId: 'a1',
-          content: 'null check missing, cc @mallory',
-        ),
-      ];
-      await attributing(
-        asPerson: true,
-      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1', actingUserId: 'alice');
-      final submit = github.submits.single;
-      final bodies = [submit.body, for (final c in submit.comments) c.body];
-      expect(bodies.join(), contains('null check missing'));
-      for (final body in bodies) {
-        expect(body, isNot(contains('@mallory')));
+    test('agent text pings no one, on GitHub or another forge, whoever '
+        'pressed publish', () async {
+      for (final forge in [ForgeHost.github, ForgeHost.gitlab]) {
+        for (final actingUserId in ['alice', null]) {
+          github
+            ..forge = forge
+            ..submits.clear()
+            ..storedReviewComments.clear()
+            ..storedThreads.clear()
+            ..storedIssueComments.clear();
+          await publisher().publish(
+            selection: ReviewPublishSelection.consensus,
+            workspaceId: 'ws1',
+            spaceId: 'ch1',
+            actingUserId: actingUserId,
+          );
+          final submit = github.submits.single;
+          final bodies = [submit.body, for (final c in submit.comments) c.body];
+          expect(bodies.join(), contains('null check missing'));
+          for (final body in bodies) {
+            expect(body, isNot(contains('@acme/security')));
+            expect(body, isNot(contains('@mallory')));
+          }
+        }
       }
-    });
-
-    test('automation on another forge carries no GitHub attribution', () async {
-      github.forge = ForgeHost.gitlab;
-      await attributing(
-        asPerson: true,
-      ).publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
-      expect(github.submits.single.body, isNot(startsWith('[cc for @octo]')));
     });
   });
 
@@ -681,9 +620,6 @@ void main() {
           (_, {required workspaceId, required repoFullName}) async => github,
       messaging: messaging,
       reviewSpaces: reviewSpaces,
-      automatedAttribution:
-          ({required workspaceId, required owner, actingUserId}) async =>
-              (String body) => '[cc for @octo] $body',
       laneSubmit:
           ({
             required workspaceId,
@@ -720,7 +656,7 @@ void main() {
       ];
     });
 
-    test('the lane posts the review as written (it attributes and makes '
+    test('the lane posts the review as written (it makes '
         'mentions inert itself), and the forge client is never asked', () async {
       answers = [(reviewId: 55, unprocessable: false)];
       final result = await viaLane().publish(
@@ -738,7 +674,6 @@ void main() {
       expect(call.actingUserId, 'alice');
       // A critical finding, and still a comment: the app never blocks.
       expect(call.verdict, ForgeReviewVerdict.comment);
-      expect(call.body, isNot(startsWith('[cc for @octo]')));
       expect(call.comments.single.path, 'lib/a.dart');
       expect(call.comments.single.body, contains('@mallory'));
       expect(reviewSpaces.updatedStatus, ReviewSpaceStatus.completed);
@@ -761,7 +696,7 @@ void main() {
     });
 
     test('a lane that hands the server a bot token leaves the review to the '
-        'forge client, attributed there', () async {
+        'forge client, its mentions made inert there', () async {
       answers = [null];
       await viaLane().publish(
         selection: ReviewPublishSelection.consensus,
@@ -771,7 +706,6 @@ void main() {
       );
       expect(sent, hasLength(1));
       final submit = github.submits.single;
-      expect(submit.body, startsWith('[cc for @octo] '));
       expect(submit.comments.single.body, isNot(contains('@mallory')));
     });
 
@@ -781,6 +715,177 @@ void main() {
       await viaLane().publish(selection: ReviewPublishSelection.consensus, workspaceId: 'ws1', spaceId: 'ch1');
       expect(sent, isEmpty);
       expect(github.submits, hasLength(1));
+    });
+  });
+
+  group('ReviewPublisherService.publish — the verdict it sends', () {
+    late _FakeVerdicts verdicts;
+
+    ReviewPublisherService withVerdicts() => ReviewPublisherService(
+      forgeClientFor:
+          (_, {required workspaceId, required repoFullName}) async => github,
+      messaging: messaging,
+      reviewSpaces: reviewSpaces,
+      verdicts: verdicts,
+    );
+
+    Message summaryAt(String sha) => Message(
+      id: 'summary',
+      spaceId: 'ch1',
+      conversationId: 'ch1',
+      senderId: 'system',
+      senderType: SenderType.agent,
+      content: '# Review summary',
+      messageType: MessageType.reviewSummary,
+      metadata: {'summaryHeadSha': sha},
+      createdAt: DateTime.utc(2026, 1, 2),
+    );
+
+    Message finding(
+      ReviewNodePriority priority, {
+      List<String> confirmedBy = const ['peer'],
+    }) => nodeMessage(
+      'm1',
+      payload: payload(priority: priority, confirmedBy: confirmedBy),
+      senderId: 'a1',
+    );
+
+    Future<PublishReviewResult> publish(
+      ReviewPublisherService service, {
+      ReviewPublishSelection selection = ReviewPublishSelection.allOpen,
+    }) => service.publish(
+      selection: selection,
+      workspaceId: 'ws1',
+      spaceId: 'ch1',
+      actingUserId: 'alice',
+    );
+
+    setUp(() {
+      verdicts = _FakeVerdicts();
+      reviewSpaces.association = association();
+      github.prHeadSha = 'sha1';
+      messaging.messages = [summaryAt('sha1')];
+    });
+
+    test('a ship approves', () async {
+      final result = await publish(withVerdicts());
+      expect(result.event, 'APPROVE');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.approve);
+      expect(verdicts.withdrawals, 0);
+    });
+
+    test('a block on a critical finding requests changes', () async {
+      messaging.messages = [summaryAt('sha1'), finding(ReviewNodePriority.p0)];
+      final result = await publish(withVerdicts());
+      expect(result.event, 'REQUEST_CHANGES');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.requestChanges);
+    });
+
+    test('a hold only comments, and withdraws the verdict the bot held',
+        () async {
+      messaging.messages = [summaryAt('sha1'), finding(ReviewNodePriority.p1)];
+      final result = await publish(withVerdicts());
+      expect(result.event, 'COMMENT');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
+      expect(verdicts.withdrawals, 1);
+    });
+
+    test('without a policy every review is a comment', () async {
+      final result = await publish(service);
+      expect(result.event, 'COMMENT');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
+    });
+
+    test('a verdict is only for the commit the review read: a moved head, an '
+        'unread pull request or an unrecorded commit all comment', () async {
+      github.prHeadSha = 'sha2';
+      expect((await publish(withVerdicts())).event, 'COMMENT');
+
+      github
+        ..submits.clear()
+        ..prHeadSha = null;
+      expect((await publish(withVerdicts())).event, 'COMMENT');
+
+      github
+        ..submits.clear()
+        ..prHeadSha = 'sha1';
+      messaging.messages = [];
+      expect((await publish(withVerdicts())).event, 'COMMENT');
+      expect(
+        github.submits.map((s) => s.verdict),
+        everyElement(ForgeReviewVerdict.comment),
+      );
+    });
+
+    test('a pull request the bot may not approve gets a comment; a policy '
+        'that cannot answer counts as no', () async {
+      verdicts.approves = false;
+      expect((await publish(withVerdicts())).event, 'COMMENT');
+
+      github.submits.clear();
+      verdicts
+        ..approves = true
+        ..approveThrows = true;
+      expect((await publish(withVerdicts())).event, 'COMMENT');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
+    });
+
+    test('an approval the forge refuses is sent again as a comment', () async {
+      github.approvalRefused = true;
+      final result = await publish(withVerdicts());
+      expect(result.event, 'COMMENT');
+      expect(github.submits.map((s) => s.verdict), [
+        ForgeReviewVerdict.approve,
+        ForgeReviewVerdict.comment,
+      ]);
+    });
+
+    test('a ship over a subset is not a ship: an open finding this publish '
+        'leaves out keeps it a comment, and is not a request for changes '
+        'either', () async {
+      messaging.messages = [
+        summaryAt('sha1'),
+        finding(ReviewNodePriority.p0, confirmedBy: const []),
+      ];
+      final result = await publish(
+        withVerdicts(),
+        selection: ReviewPublishSelection.consensus,
+      );
+      expect(result.event, 'COMMENT');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
+    });
+
+    test('a comment with nothing new is still sent when only the lane can '
+        'withdraw the standing verdict', () async {
+      messaging.messages = [summaryAt('sha1'), finding(ReviewNodePriority.p1)];
+      await publish(withVerdicts());
+      expect(github.submits, hasLength(1));
+
+      // Nothing new and nothing standing: no second review.
+      await publish(withVerdicts());
+      expect(github.submits, hasLength(1));
+
+      verdicts.laneWithdraws = true;
+      await publish(withVerdicts());
+      expect(github.submits, hasLength(2));
+      expect(github.submits.last.verdict, ForgeReviewVerdict.comment);
+    });
+
+    test('a ship approves again even with nothing new to say', () async {
+      await publish(withVerdicts());
+      await publish(withVerdicts());
+      expect(github.submits.map((s) => s.verdict), [
+        ForgeReviewVerdict.approve,
+        ForgeReviewVerdict.approve,
+      ]);
+    });
+
+    test('another forge always gets a comment', () async {
+      github.forge = ForgeHost.gitlab;
+      final result = await publish(withVerdicts());
+      expect(result.event, 'COMMENT');
+      expect(github.submits.single.verdict, ForgeReviewVerdict.comment);
+      expect(verdicts.withdrawals, 0);
     });
   });
 
@@ -1052,6 +1157,38 @@ PrFile _file(String filename, String patch) => PrFile(
   patch: patch,
 );
 
+class _FakeVerdicts implements ReviewVerdictPolicy {
+  bool approves = true;
+  bool approveThrows = false;
+
+  /// A verdict stands that only the lane can withdraw.
+  bool laneWithdraws = false;
+  int withdrawals = 0;
+
+  @override
+  Future<bool> mayApprove({
+    required String workspaceId,
+    required ForgePrClient client,
+    required int prNumber,
+  }) async {
+    if (approveThrows) {
+      throw const ValidationException('could not check');
+    }
+    return approves;
+  }
+
+  @override
+  Future<bool> withdrawStanding({
+    required String workspaceId,
+    required ForgePrClient client,
+    required int prNumber,
+    String? actingUserId,
+  }) async {
+    withdrawals++;
+    return !laneWithdraws;
+  }
+}
+
 class _SubmitCall {
   _SubmitCall(this.prNumber, this.verdict, this.comments, this.body);
   final int prNumber;
@@ -1078,6 +1215,38 @@ class _FakeForge implements ForgePrClient {
   String get repo => 'repo';
 
   final submits = <_SubmitCall>[];
+
+  /// The pull request's head commit; null answers no pull request.
+  String? prHeadSha;
+
+  /// The forge refuses an approval (the bot's own pull request, a guard).
+  bool approvalRefused = false;
+
+  @override
+  Future<PullRequest?> getPullRequest(
+    int prNumber, {
+    ForgeCancelToken? cancelToken,
+  }) async {
+    final sha = prHeadSha;
+    return sha == null
+        ? null
+        : PullRequest(
+            id: prNumber,
+            number: prNumber,
+            title: 't',
+            body: '',
+            state: PrState.open,
+            isDraft: false,
+            author: null,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            repoFullName: '$owner/$repo',
+            htmlUrl: 'https://github.com/$owner/$repo/pull/$prNumber',
+            headRef: 'feature',
+            headSha: sha,
+          );
+  }
+
   final postedIssueComments = <String>[];
   final updatedIssueComments = <String, String>{};
   final storedIssueComments = <IssueComment>[];
@@ -1196,6 +1365,9 @@ class _FakeForge implements ForgePrClient {
       throw ForgeUnsupportedError(forge, 'requestChanges');
     }
     submits.add(_SubmitCall(prNumber, verdict, comments, body));
+    if (approvalRefused && verdict == ForgeReviewVerdict.approve) {
+      throw const ValidationException('the review bot does not approve it');
+    }
     if (submits.length <= submitsThrowing422) {
       throw const NetworkException('unprocessable', statusCode: 422);
     }

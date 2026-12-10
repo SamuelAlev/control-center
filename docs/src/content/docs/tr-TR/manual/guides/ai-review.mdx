@@ -2,7 +2,7 @@
 title: YZ destekli inceleme kullanma
 description: Bir PR üzerinde pr_review pipeline'ını çalıştırın, bulguları ve kararı okuyun, ardından incelemeyi GitHub'a yayınlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/yz-incelemesi
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Bu kılavuz, inceleyici ajanların bir pull request'i nasıl inceleyeceğini ve sonucu
@@ -119,12 +119,9 @@ Control Center **tek** bir GitHub incelemesi gönderir. Zaten çözülmüş veya
 yoksayılmış bulgular atlanır. Düğme, kalan tüm açık bulguları içerir. (MCP aracı
 `publish_review_to_github` varsayılan olarak yalnızca akran onaylı bulguları
 alır.) Dosya ve satır çapası taşıyanlar satır içi yoruma dönüşür; geri kalan her
-şey, kaynağın belirsiz olmaması için her biri bir "— Control Center AI review"
-altbilgisiyle özet gövdesine katılır. Her karar `COMMENT` olarak gönderilir:
-inceleme hiçbir zaman onaylamaz ve değişiklik istemez. Ardından bir bildirim
-**Yayınlandı** yazar.
+şey özet gövdesine katılır. GitHub'da inceleme kararı taşır: **Ship** pull request'i onaylar, **Block** kritik bir bulguda değişiklik ister; aradaki her şey bir yorumdur. Ardından bir bildirim **Yayınlandı** yazar.
 
-İnceleme yapay zekânın olduğu için Control Center botu tarafından gönderilir, sizin tarafınızdan değil; ve asla onaylamaz: pull request'i onaylamak için bunu PR sayfasından kendiniz yapın. Bot, depo üzerinde sizin yapabileceklerinizle sınırlı hareket eder ve sizi `**Control Center** (for @login):` önekiyle anar; bulgulardaki @ anmaları ise gönderinin kimseye bildirim göndermemesi için etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında inceleme doğrudan Connect tarafından gönderilir; bunun için depoya push erişiminizin olması gerekir.
+İnceleme yapay zekânın olduğu için Control Center botu tarafından gönderilir, sizin tarafınızdan değil. Bot, depo üzerinde sizin yapabileceklerinizle sınırlı hareket eder; bulgulardaki @ anmaları ise gönderinin kimseye bildirim göndermemesi için etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında inceleme doğrudan Connect tarafından gönderilir; bunun için depoya push erişiminizin olması gerekir.
 
 GitHub bir satır içi çapayı, satır diff'in parçası olmadığı için reddederse, tüm
 inceleme her bulgu gövdeye katılarak yeniden gönderilir; böylece hiçbir şey sessizce

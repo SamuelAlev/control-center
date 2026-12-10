@@ -916,11 +916,6 @@ void main() {
       expect(neutralizeConnectMentions(code), code);
       final once = neutralizeConnectMentions('hi @alice');
       expect(neutralizeConnectMentions(once), once);
-      expect(
-        attributeConnectBotComment('octo', 'Fix @alice'),
-        '**Control Center** (for @octo): Fix @$connectMentionBreak'
-        'alice',
-      );
     });
 
     test('GitHubReviewCommentsRequest round-trips and validates strictly', () {
@@ -998,8 +993,8 @@ void main() {
       );
     });
 
-    test('GitHubReviewRequest round-trips, validates strictly and never '
-        'reads an approval', () {
+    test('GitHubReviewRequest round-trips, validates strictly and reads '
+        'every review event', () {
       const req = GitHubReviewRequest(
         seal: 'seal-1',
         workspaceId: 'ws1',
@@ -1028,9 +1023,13 @@ void main() {
         GitHubReviewRequest.fromJson({...base, 'comments': []}).comments,
         isEmpty,
       );
-      expect(GitHubReviewEvent.fromWire('APPROVE'), isNull);
+      expect(
+        GitHubReviewRequest.fromJson({...base, 'event': 'APPROVE'}).event,
+        GitHubReviewEvent.approve,
+      );
+      expect(GitHubReviewEvent.fromWire('DISMISS'), isNull);
       for (final bad in <Map<String, Object?>>[
-        {...base, 'event': 'APPROVE'},
+        {...base, 'event': 'DISMISS'},
         {...base, 'event': 'comment'},
         {...base, 'body': '  '},
         {...base, 'body': 'x' * (connectMaxReviewBodyLength + 1)},

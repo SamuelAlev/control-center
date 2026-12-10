@@ -2,7 +2,7 @@
 title: AI-gjennomgang
 description: Hvordan en pull request blir gjennomgått – gjennomgangsområder, gjennomgangsknoder og peer-konsensus, kohorter og akser, dommen Ship/Hold/Block, og hvorfor publisering fortsatt er et steg du tar selv.
 slug: nb-NO/handbok/konsepter/ai-gjennomgang
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Strukturen i en gjennomgang
@@ -219,12 +219,8 @@ brukeren, slik at en gjennomgang aldri kan publiseres dobbelt. Når du trykker
   gjennomgangen på nytt med hvert funn lagt inn i teksten, slik at ingenting
   forsvinner i stillhet. Et funn i en fil som er endret etter at commit gjennomgangen
   leste, listes i teksten uten linje: linjenummeret hører til eldre kode.
-- Hvert vedtak sendes inn som `COMMENT`. En publisert gjennomgang godkjenner
-  aldri og ber aldri om endringer: en gjennomgang med «Be om endringer» blokkerer
-  sammenslåingen til noen med skrivetilgang avviser den, noe boten ikke kan gjøre,
-  så en senere ren gjennomgang kunne ikke ta tilbake sin egen blokkering.
-  Godkjenning gjør du selv, som deg selv, på PR-siden.
-- Gjennomgangen er KI-ens, så det er boten som legger den ut, enten du trykket på **Publiser til GitHub** eller en agent publiserte den: utgivelsesporten er din, men meningen er det ikke. Boten handler innenfor det personen som trykket på knappen kan gjøre i repositoryet, og nevner dem med prefikset `**Control Center** (for @login):`; en publisering som ingen trykket på, er begrenset til det den ansvarlige personen kan gjøre. @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. I den delte Control Center Connect-appen sender Connect selv gjennomgangen inn som boten: den ansvarlige personen må ha push-tilgang til repositoryet og nevnes alltid i prefikset. En agent som kaller MCP-verktøyet, kan bare publisere gjennomgangen i sitt eget område.
+- På GitHub bærer gjennomgangen vedtaket. **Ship** godkjenner pull requesten, og **Block** på et kritisk funn ber om endringer. Alt som er mindre sikkert, er en `COMMENT`: et **Hold**, en blokkering som bare en gatet sjekk har reist, eller en pull request der hodet flyttet seg etter at gjennomgangen leste den. En kommentargjennomgang trekker også tilbake godkjenningen eller endringsforespørselen boten fortsatt hadde, slik at pull requesten alltid viser det siste gjennomgangen sier. Boten godkjenner aldri en pull request som en agent åpnet. På GitLab og Bitbucket er hver gjennomgang en kommentar.
+- Gjennomgangen er KI-ens, så det er boten som legger den ut, enten du trykket på **Publiser til GitHub** eller en agent publiserte den: utgivelsesporten er din, men meningen er det ikke. Boten handler innenfor det personen som trykket på knappen kan gjøre i repositoryet; en publisering som ingen trykket på, er begrenset til det den ansvarlige personen kan gjøre. @-nevnelser i funnene gjøres virkningsløse, så innlegget ikke varsler noen. I den delte Control Center Connect-appen sender Connect selv gjennomgangen inn som boten: den ansvarlige personen må ha push-tilgang til repositoryet. En agent som kaller MCP-verktøyet, kan bare publisere gjennomgangen i sitt eget område.
 
 Publiseringen deklarerer handlingsklassen `prPublish`, så kontrollpunktet i
 tillatelsesreglene behandler den som enhver muterende handling – den ber om

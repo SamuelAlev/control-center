@@ -2,7 +2,7 @@
 title: Usar revisión con IA
 description: Ejecuta el pipeline pr_review sobre una PR, lee los hallazgos y el veredicto y, después, publica la revisión en GitHub.
 slug: es-ES/manual/guias/revision-con-ia
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Esta guía explica cómo hacer que los agentes revisores revisen una pull request y
@@ -125,12 +125,12 @@ descartados se omiten. El botón incluye todos los hallazgos abiertos restantes.
 (La herramienta MCP `publish_review_to_github` se limita de forma predeterminada
 a los hallazgos confirmados por pares.) Los que llevan un anclaje de archivo y
 línea se convierten en comentarios en línea; todo lo demás se integra en el
-cuerpo del resumen, cada elemento con un pie de «— Control Center AI review»
-para que la fuente no deje lugar a dudas. Todos los veredictos se envían como
-`COMMENT`: la revisión nunca aprueba ni solicita cambios. Después aparece un
-aviso que dice **Publicado**.
+cuerpo del resumen. En GitHub, la revisión lleva el veredicto: **Ship**
+aprueba la pull request, **Block** ante un hallazgo crítico solicita cambios, y
+todo lo que queda entre ambos es un comentario. Después aparece un aviso que
+dice **Publicado**.
 
-La revisión es de la IA, así que la publica el bot de Control Center, no tú, y nunca aprueba: para aprobar la pull request, hazlo tú mismo desde la página de la pull request. El bot actúa dentro de lo que puedes hacer en el repositorio y te nombra con el prefijo `**Control Center** (for @login):`, y las menciones @ de los hallazgos quedan inertes para que la publicación no notifique a nadie. En la app compartida de Control Center Connect, la revisión la envía el propio Connect, y para ello necesitas tener acceso de escritura (push) al repositorio.
+La revisión es de la IA, así que la publica el bot de Control Center, no tú. El bot actúa dentro de lo que puedes hacer en el repositorio, y las menciones @ de los hallazgos quedan inertes para que la publicación no notifique a nadie. En la app compartida de Control Center Connect, la revisión la envía el propio Connect, y para ello necesitas tener acceso de escritura (push) al repositorio.
 
 Si GitHub rechaza un anclaje en línea porque la línea no forma parte del diff, se
 reenvía toda la revisión con todos los hallazgos integrados en el cuerpo, para que

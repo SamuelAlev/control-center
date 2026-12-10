@@ -2,7 +2,7 @@
 title: KI-gestützte Review nutzen
 description: Führe die Pipeline pr_review auf einem PR aus, lies die Befunde und das Verdikt und veröffentliche das Review auf GitHub.
 slug: de-DE/handbuch/anleitungen/ki-review
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Diese Anleitung zeigt, wie Reviewer-Agenten einen Pull Request prüfen und wie du
@@ -120,12 +120,11 @@ Control Center sendet **ein** GitHub-Review. Schon erledigte oder abgelehnte
 Befunde werden übersprungen. Die Schaltfläche nimmt jeden verbleibenden offenen
 Befund mit. (Das MCP-Tool `publish_review_to_github` bleibt standardmäßig bei nur
 von einem Peer bestätigten Befunden.) Befunde mit Anker auf Datei und Zeile
-werden Inline-Kommentare. Alles andere wandert in den Text der Zusammenfassung,
-jeder mit der Fußzeile "— Control Center AI review", damit die Quelle eindeutig
-ist. Jedes Verdikt wird als `COMMENT` eingereicht: Das Review genehmigt nie und
-fordert nie Änderungen an. Ein Toast zeigt danach **Veröffentlicht**.
+werden Inline-Kommentare. Alles andere wandert in den Text der Zusammenfassung. Auf GitHub trägt das Review das Verdikt: **Ship** genehmigt den Pull Request,
+**Block** fordert bei einem kritischen Befund Änderungen an, und alles dazwischen
+ist ein Kommentar. Ein Toast zeigt danach **Veröffentlicht**.
 
-Das Review stammt von der KI, daher postet es der Bot von Control Center und nicht du, und es genehmigt nie: Um den Pull Request zu genehmigen, tu das selbst auf der PR-Seite. Der Bot handelt im Rahmen dessen, was du im Repository darfst, und nennt dich mit dem Präfix `**Control Center** (for @login):`. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst ein, dafür brauchst du Push-Zugriff auf das Repository.
+Das Review stammt von der KI, daher postet es der Bot von Control Center und nicht du. Der Bot handelt im Rahmen dessen, was du im Repository darfst. @-Erwähnungen in den Befunden werden entschärft, damit der Beitrag niemanden benachrichtigt. Auf der gemeinsamen App Control Center Connect reicht Connect das Review selbst ein, dafür brauchst du Push-Zugriff auf das Repository.
 
 Lehnt GitHub einen Inline-Anker ab, weil die Zeile nicht zum Diff gehört, wird
 das gesamte Review erneut gesendet und jeder Befund in den Text genommen, damit

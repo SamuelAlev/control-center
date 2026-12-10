@@ -2,7 +2,7 @@
 title: PR-samtaler
 description: Hvordan en GitHub-PR-kommentar blir til en agenttur uten webhook, hva som autoriserer forfatteren, og hvem hver side av samtalen tilskrives.
 slug: nb-NO/handbok/konsepter/pr-samtaler
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 En pull request er allerede stedet der samtalen om kode foregår. PR-samtaler gjør
@@ -129,9 +129,7 @@ Bare `@usectrl` starter arbeid. Appens egen pålogging (`<slug>[bot]`) og det ko
   publisering til GitHub er en egen handling utført av et menneske
 - **Ingen uklar identitet.** Forfatteren løses opp til nøyaktig ett medlem eller
   ignoreres — det finnes ingen tilskrivning basert på gjetting
-- **Ingen automatisk godkjenning.** Automatisering kan kommentere og be om
-  endringer, men en `APPROVE`-gjennomgang avvises før den sendes. Å godkjenne er
-  en persons handling
+- **Ingen godkjenning fra en samtale.** Et svar kan kommentere, men en `APPROVE`-gjennomgang avvises før den sendes. Bare en publisert AI-gjennomgang som sier Ship godkjenner
 - **Ingen GitHub App-webhook.** Denne flaten registrerer aldri noen, så det
   finnes ingen innkommende URL å eksponere for PR-kommentarer. Andre
   produktwebhooker (pipelines, sakssynkronisering) er et separat, valgfritt

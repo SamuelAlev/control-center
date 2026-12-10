@@ -2,7 +2,7 @@
 title: AI-gestuurde review gebruiken
 description: Voer de pr_review-pipeline uit op een PR, lees de bevindingen en het oordeel en publiceer de review vervolgens naar GitHub.
 slug: nl-NL/handleiding/gidsen/ai-review
-sourceHash: 2f0522173404feb343b9c6a6ce2f87417bd0cdb1
+sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
 ---
 
 Deze gids laat zien hoe je reviewer-agenten een pull request laat reviewen en hoe
@@ -124,11 +124,9 @@ of verworpen, worden overgeslagen. De knop neemt elke resterende open bevinding
 mee. (De MCP-tool `publish_review_to_github` gebruikt standaard alleen door
 peers bevestigde bevindingen.) Bevindingen met een anker naar een bestand en
 regel worden inline reacties; al het overige komt in de samenvattingstekst
-terecht, elk met een voettekst "— Control Center AI review", zodat de bron
-ondubbelzinnig is. Elk oordeel wordt ingediend als `COMMENT`: de review keurt
-nooit goed en vraagt nooit om wijzigingen. Een melding luidt dan **Gepubliceerd**.
+terecht. Op GitHub draagt de review het oordeel: **Ship** keurt de pull request goed, **Block** bij een kritieke bevinding vraagt om wijzigingen, en alles daartussen is een reactie. Een melding luidt dan **Gepubliceerd**.
 
-De review is van de AI, dus wordt ze geplaatst door het Control Center-botaccount, niet door jou, en keurt ze nooit goed: om de pull request goed te keuren, doe dat zelf vanaf de PR-pagina. De bot handelt binnen wat jij op de repository mag en zet het voorvoegsel `**Control Center** (for @login):` voor je naam; @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app wordt de review door Connect zelf ingediend; daarvoor heb je push-toegang tot de repository nodig.
+De review is van de AI, dus wordt ze geplaatst door het Control Center-botaccount, niet door jou. De bot handelt binnen wat jij op de repository mag; @-vermeldingen in de bevindingen worden onschadelijk gemaakt, zodat het bericht niemand meldt. Op de gedeelde Control Center Connect-app wordt de review door Connect zelf ingediend; daarvoor heb je push-toegang tot de repository nodig.
 
 Als GitHub een inline anker weigert omdat de regel geen deel uitmaakt van de
 diff, wordt de hele review opnieuw verstuurd met elke bevinding in de tekst

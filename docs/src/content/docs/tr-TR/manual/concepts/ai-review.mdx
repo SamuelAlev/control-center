@@ -2,7 +2,7 @@
 title: YZ incelemesi
 description: Bir pull request nasıl incelenmiş bir hâle gelir — inceleme alanları, inceleme düğümleri ve akran uzlaşması, kohortlar ve eksenler, Ship/Hold/Block kararı ve yayınlamanın neden sizin attığınız bir adım olarak kaldığı.
 slug: tr-TR/kilavuz/kavramlar/yz-incelemesi
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Bir incelemenin biçimi
@@ -213,12 +213,10 @@ düğmesine bastığınızda:
   diye inceleme her bulgu gövdeye katlanarak yeniden gönderilir. Bir bulgu, incelemenin
   okuduğu commit'ten sonra değişmiş bir dosyadaysa gövdede satır numarası olmadan
   listelenir: satır numarası daha eski koda aittir.
-- Her karar `COMMENT` olarak gönderilir. Yayınlanmış bir inceleme hiçbir zaman onaylamaz ve
-  değişiklik de istemez: değişiklik isteyen bir inceleme, yazma yetkisi olan biri onu
-  reddedene kadar birleştirmeyi engeller; bot bunu yapamaz, bu yüzden sonraki temiz bir
-  inceleme kendi engellemesini geri alamazdı. Onaylamak sizin işinizdir, kendi adınıza PR
-  sayfasında yapılır.
-- İncelemeyi bot yayımlar; ister **GitHub'a yayınla** düğmesine siz basın ister bir ajan yayımlasın, çünkü inceleme yapay zekânındır. Yayın kapısı sizindir, görüş değildir. Bot, düğmeye basan kişinin depo üzerinde yapabileceklerinin içinde hareket eder ve onları `**Control Center** (for @login):` önekiyle anar; kimsenin basmadığı bir yayın hesap verebilir kişiyle sınırlıdır. Bulgulardaki @ anmaları, gönderi kimseye bildirim göndermesin diye etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında Connect incelemeyi botun adına kendisi gönderir: hesap verebilir kişinin depoya push erişimi olmalıdır ve önekte her zaman anılır. MCP aracını çağıran bir ajan yalnızca kendi alanının incelemesini yayımlayabilir.
+- GitHub'da inceleme kararı kendisi taşır. **Ship** pull request'i onaylar, **Block** kritik bir bulguda değişiklik ister. Daha az kesin olan her şey bir `COMMENT`'tir: **Hold**, yalnızca kapılı bir kontrolün yükselttiği bir engel veya incelemenin okuduğu andan sonra head'i değişmiş bir pull request.
+  Yalnızca yorum olan bir inceleme, botun hâlâ tuttuğu onayı veya değişiklik isteğini de geri çeker; böylece pull request her zaman en son incelemenin dediğini gösterir. Bot, bir agent'ın açtığı pull request'i asla onaylamaz.
+  GitLab ve Bitbucket'ta her inceleme bir yorumdur.
+- İncelemeyi bot yayımlar; ister **GitHub'a yayınla** düğmesine siz basın ister bir ajan yayımlasın, çünkü inceleme yapay zekânındır. Yayın kapısı sizindir, görüş değildir. Bot, düğmeye basan kişinin depo üzerinde yapabileceklerinin içinde hareket eder; kimsenin basmadığı bir yayın hesap verebilir kişiyle sınırlıdır. Bulgulardaki @ anmaları, gönderi kimseye bildirim göndermesin diye etkisiz kılınır. Paylaşılan Control Center Connect uygulamasında Connect incelemeyi botun adına kendisi gönderir: hesap verebilir kişinin depoya push erişimi olmalıdır. MCP aracını çağıran bir ajan yalnızca kendi alanının incelemesini yayımlayabilir.
 
 Yayınlama, `prPublish` eylem sınıfını bildirir; bu yüzden koruma darboğazı onu
 diğer tüm değiştirici eylemler gibi kapıya bağlar — varsayılan olarak sorar ve

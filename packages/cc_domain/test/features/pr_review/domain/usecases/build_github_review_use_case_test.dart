@@ -263,7 +263,8 @@ void main() {
       );
       final body = plan.inlineComments.single.body;
       expect(body, isNot(contains('<details>')));
-      expect(body, contains(BuildGitHubReviewUseCase.inlineFooter));
+      expect(body, isNot(contains('Control Center AI review')));
+      expect(body, endsWith('-->'));
     });
   });
 
@@ -582,19 +583,64 @@ void main() {
   });
 
   group('event', () {
-    test('is a comment whatever the verdict', () {
-      for (final overall in ReviewVerdictOverall.values) {
-        final plan = useCase.execute(
+    String eventOf(
+      ReviewVerdictOverall overall, {
+      Map<ReviewNodePriority, int> counts = const {},
+    }) => useCase
+        .execute(
           findings: const [],
           verdict: ReviewVerdict(
             overall: overall,
             confidence: 0.9,
             explanation: '',
-            counts: const {},
+            counts: counts,
           ),
-        );
-        expect(plan.event, 'COMMENT');
-      }
+        )
+        .event;
+
+    test('a ship approves', () {
+      expect(eventOf(ReviewVerdictOverall.ship), 'APPROVE');
+    });
+
+    test('a block on a critical finding requests changes', () {
+      expect(
+        eventOf(
+          ReviewVerdictOverall.block,
+          counts: const {ReviewNodePriority.p0: 1},
+        ),
+        'REQUEST_CHANGES',
+      );
+    });
+
+    test('anything unsure only comments: a hold, and a block no finding '
+        'raised (a gated check)', () {
+      expect(eventOf(ReviewVerdictOverall.hold), 'COMMENT');
+      expect(
+        eventOf(
+          ReviewVerdictOverall.hold,
+          counts: const {ReviewNodePriority.p0: 1},
+        ),
+        'COMMENT',
+      );
+      expect(eventOf(ReviewVerdictOverall.block), 'COMMENT');
+    });
+
+    test('a plan can be sent as a comment instead, keeping what it says', () {
+      final plan = useCase.execute(
+        findings: [_draft(filePath: 'lib/a.dart', line: 10)],
+        verdict: const ReviewVerdict(
+          overall: ReviewVerdictOverall.ship,
+          confidence: 0.9,
+          explanation: '',
+          counts: {},
+        ),
+      );
+      expect(plan.carriesVerdict, isTrue);
+      final comment = plan.asComment();
+      expect(comment.event, 'COMMENT');
+      expect(comment.carriesVerdict, isFalse);
+      expect(comment.body, plan.body);
+      expect(comment.inlineComments, plan.inlineComments);
     });
   });
 

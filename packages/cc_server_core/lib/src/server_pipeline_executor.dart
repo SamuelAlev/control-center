@@ -84,7 +84,6 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     String? actingUserId,
   })
   githubPrClientFor,
-  AutomatedReviewAttribution? automatedReviewAttribution,
   required OrchestrationRepository orchestrationRepository,
   required TicketWorkflowService ticketWorkflow,
   required CodeIndexer codeIndexer,
@@ -190,7 +189,6 @@ ServerPipelineExecutor buildServerPipelineExecutor({
   registerPrReviewBodies(
     registry,
     githubPrClientFor: githubPrClientFor,
-    automatedAttribution: automatedReviewAttribution,
     finalizeReview: finalizeReview,
     prepareReviewContext: prepareReviewContext,
     openFindingsLedger: openFindingsLedger,

@@ -221,14 +221,16 @@ void main() {
         ('POST', '/repos/o/r/pulls/comments/4/reactions'): GitHubTokenScope.bot,
         ('DELETE', '/repos/o/r/pulls/comments/4/reactions/9'):
             GitHubTokenScope.bot,
-        // Comments that may be someone else's, dismissals, and a pull
+        // Dismissing a review is review work: the bot withdraws its own
+        // earlier verdict.
+        ('PUT', '/repos/o/r/pulls/1/reviews/3/dismissals'):
+            GitHubTokenScope.bot,
+        // Comments that may be someone else's, and a pull
         // request's own title, state, base or branch.
         ('PATCH', '/repos/o/r/issues/comments/5'): GitHubTokenScope.write,
         ('DELETE', '/repos/o/r/issues/comments/5'): GitHubTokenScope.write,
         ('PATCH', '/repos/o/r/pulls/comments/4'): GitHubTokenScope.write,
         ('DELETE', '/repos/o/r/pulls/comments/4'): GitHubTokenScope.write,
-        ('PUT', '/repos/o/r/pulls/1/reviews/3/dismissals'):
-            GitHubTokenScope.write,
         ('POST', '/repos/o/r/pulls'): GitHubTokenScope.write,
         ('PATCH', '/repos/o/r/pulls/1'): GitHubTokenScope.write,
         ('PUT', '/repos/o/r/pulls/1/merge'): GitHubTokenScope.write,

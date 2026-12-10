@@ -51,9 +51,10 @@ enum GitHubTokenScope {
   /// GitHub lets `pull_requests: write` do more than that (approve, dismiss
   /// reviews, open a pull request from an existing branch, edit, close or
   /// retitle one, edit others' comments), and an installation token is not
-  /// clamped to the person who asked for it. The server never approves with
-  /// it, and its request policy (REST and allowlisted GraphQL mutations)
-  /// sends opening or changing a pull request, dismissals and comment edits
+  /// clamped to the person who asked for it. The server approves with it
+  /// only for a published AI review and dismisses only the bot's own earlier
+  /// reviews with it, and its request policy (REST and allowlisted GraphQL
+  /// mutations) sends opening or changing a pull request and comment edits
   /// only at [write]. On a shared Connect App the bot holds it only for the
   /// installs the Connect operator lists (`CONNECT_GITHUB_REVIEW_BOT_INSTALLS`);
   /// every other server publishes reviews on the person's own token

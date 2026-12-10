@@ -2,7 +2,7 @@
 title: Tinjauan AI
 description: Bagaimana sebuah pull request menjadi pull request yang sudah ditinjau — space tinjauan, node tinjauan dan konsensus sesama peninjau, kohort dan sumbu, putusan Ship/Hold/Block, dan mengapa publikasi tetap menjadi langkah yang Anda ambil.
 slug: id-ID/panduan-pengguna/konsep/tinjauan-ai
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Bentuk sebuah tinjauan
@@ -231,13 +231,15 @@ menekan **Publikasikan ke GitHub**:
   dikirim ulang dengan setiap temuan dilipat ke badan, agar tidak ada yang
   hilang diam-diam. Temuan di file yang berubah setelah commit yang dibaca
   tinjauan dicantumkan di badan tanpa baris: nomor barisnya milik kode lama.
-- Setiap putusan dikirim sebagai `COMMENT`. Tinjauan yang dipublikasikan tidak
-  pernah menyetujui atau meminta perubahan: tinjauan yang meminta perubahan
-  memblokir merge sampai seseorang dengan akses tulis menutupnya, dan bot tidak
-  dapat melakukannya, sehingga tinjauan bersih berikutnya tidak dapat menarik
-  kembali blokirnya sendiri. Menyetujui adalah hal yang harus Anda lakukan
-  sendiri, atas nama Anda, di halaman PR.
-- Tinjauan ini milik AI, sehingga bot yang memposting, baik Anda menekan **Publikasikan ke GitHub** maupun agen yang menerbitkannya: gerbang rilis adalah milik Anda, opininya bukan. Bot bertindak dalam batas yang dapat dilakukan orang yang menekan tombol itu di repositori, dan menyebut mereka dengan awalan `**Control Center** (for @login):`; publikasi yang tidak ditekan siapa pun dibatasi oleh orang yang bertanggung jawab. @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, Connect sendiri yang mengirimkan tinjauan sebagai bot: orang yang bertanggung jawab harus memiliki akses push ke repositori dan selalu disebut dalam awalan. Agen yang memanggil alat MCP hanya dapat mempublikasikan tinjauan milik space-nya sendiri.
+- Di GitHub, tinjauan membawa putusannya. **Ship** menyetujui pull request dan
+  **Block** pada temuan kritis meminta perubahan. Yang kurang pasti menjadi
+  `COMMENT`: **Hold**, blokir yang hanya dipicu pemeriksaan gerbang, atau pull
+  request yang commit terbarunya berubah sejak tinjauan membacanya. Tinjauan
+  berupa komentar juga mencabut persetujuan atau permintaan perubahan yang masih
+  dipegang bot, sehingga pull request selalu menunjukkan apa yang dikatakan
+  tinjauan terbaru. Bot tidak pernah menyetujui pull request yang dibuka agen.
+  Di GitLab dan Bitbucket, setiap tinjauan adalah komentar.
+- Tinjauan ini milik AI, sehingga bot yang memposting, baik Anda menekan **Publikasikan ke GitHub** maupun agen yang menerbitkannya: gerbang rilis adalah milik Anda, opininya bukan. Bot bertindak dalam batas yang dapat dilakukan orang yang menekan tombol itu di repositori; publikasi yang tidak ditekan siapa pun dibatasi oleh orang yang bertanggung jawab. @-mention di temuan dibuat tidak aktif sehingga posting tidak memberi notifikasi kepada siapa pun. Di aplikasi bersama Control Center Connect, Connect sendiri yang mengirimkan tinjauan sebagai bot: orang yang bertanggung jawab harus memiliki akses push ke repositori. Agen yang memanggil alat MCP hanya dapat mempublikasikan tinjauan milik space-nya sendiri.
 
 Publikasi mendeklarasikan kelas tindakan `prPublish`, sehingga titik pengunci
 pagar pengaman menggerbanginya seperti tindakan yang mengubah data lainnya — ia

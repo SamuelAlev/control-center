@@ -716,7 +716,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   // the caller's personal account.
   ForgePrClientResolver? buildBotForgePrClient,
   ConnectReviewCommentPoster? postConnectReviewComments,
-  AutomatedReviewAttribution? automatedReviewAttribution,
   // Detects the OS-native sandbox capabilities of the SERVER's machine (which
   // backends are available + the recommended one) for the Settings → Sandboxing
   // page. The sandbox runs on the host, so detection is a host-local capability
@@ -12041,7 +12040,6 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
           ? null
           : resolveReviewBotClient,
       postConnectReviewComments: postConnectReviewComments,
-      automatedReviewAttribution: automatedReviewAttribution,
       requireRepoCoords: requireRepoCoords,
       previewSwr: previewSwr,
       assertSpaceOwned: assertSpaceOwned,

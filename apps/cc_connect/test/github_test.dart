@@ -1666,7 +1666,7 @@ void main() {
 
   group('review comments proxy (/v1/github/review_comments)', () {
     test('posts inline comments as the shared App bot for an unlisted install, '
-        'neutralizes mentions, attributes to GET /user, and revokes the ghs_ token',
+        'neutralizes mentions, verifies GET /user, and revokes the ghs_ token',
         () async {
       _scriptInstallations(harness.upstream);
       _scriptAppMint(harness.upstream);
@@ -1753,7 +1753,7 @@ void main() {
       );
       expect(
         postCalls[0].json['body'],
-        '**Control Center** (for @octo): Check @$connectMentionBreak'
+        'Check @$connectMentionBreak'
         'alice and @$connectMentionBreak'
         'acme/security here.',
       );
@@ -2000,7 +2000,7 @@ void main() {
 
     test(
       'submits one review as the shared App bot for an unlisted install, '
-      'attributed, with inert mentions, and revokes the ghs_ token',
+      'unattributed, with inert mentions, and revokes the ghs_ token',
       () async {
         _scriptInstallations(harness.upstream);
         _scriptAppMint(harness.upstream);
@@ -2036,7 +2036,7 @@ void main() {
         expect(post.json['event'], 'REQUEST_CHANGES');
         expect(
           post.json['body'],
-          '**Control Center** (for @octo): Verdict: hold, cc '
+          'Verdict: hold, cc '
           '@$connectMentionBreak'
           'acme/security.',
         );
@@ -2047,7 +2047,7 @@ void main() {
         expect(comment['start_side'], 'RIGHT');
         expect(
           comment['body'],
-          '**Control Center** (for @octo): Check @$connectMentionBreak'
+          'Check @$connectMentionBreak'
           'alice here.',
         );
 
@@ -2067,16 +2067,107 @@ void main() {
       },
     );
 
-    test('never approves: APPROVE is not a review this route reads', () async {
+    test('an approval is submitted as the bot, and leaves earlier reviews '
+        'alone', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      scriptViewer();
+      harness.upstream.json('POST', reviewsUrl, 200, {'id': 8002});
+
       final response = await harness.call(
         a,
         'POST',
         '/v1/github/review',
-        body: {...review('s'), 'event': 'APPROVE'},
+        body: review(grant.seal, event: 'APPROVE'),
+      );
+
+      expect(response.status, 200, reason: response.body);
+      final post = harness.upstream.callsTo('POST', reviewsUrl).single;
+      expect(post.request.headers['authorization'], 'Bearer ghs_bot_[9001]');
+      expect(post.json['event'], 'APPROVE');
+      expect(harness.upstream.callsTo('GET', reviewsUrl), isEmpty);
+    });
+
+    test('an event that is not a review event is refused', () async {
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review',
+        body: {...review('s'), 'event': 'DISMISS'},
       );
       expect(response.status, 400);
       expect(response.json, {'error': 'invalid_request'});
       expect(harness.upstream.callsTo('POST', reviewsUrl), isEmpty);
+    });
+
+    test('a review that only comments withdraws the verdicts the bot still '
+        'holds, and nobody else\'s', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      scriptViewer();
+      harness.upstream
+        ..json('POST', reviewsUrl, 200, {'id': 8003})
+        ..json('GET', reviewsUrl, 200, [
+          {
+            'id': 1,
+            'state': 'APPROVED',
+            'user': {'login': 'cc-test[bot]'},
+          },
+          {
+            'id': 2,
+            'state': 'CHANGES_REQUESTED',
+            'user': {'login': 'CC-Test[bot]'},
+          },
+          {
+            'id': 3,
+            'state': 'APPROVED',
+            'user': {'login': 'octo'},
+          },
+          {
+            'id': 4,
+            'state': 'COMMENTED',
+            'user': {'login': 'cc-test[bot]'},
+          },
+          {
+            'id': 5,
+            'state': 'DISMISSED',
+            'user': {'login': 'cc-test[bot]'},
+          },
+          {
+            'id': 6,
+            'state': 'APPROVED',
+            'user': {'login': 'other-app[bot]'},
+          },
+        ]);
+      for (final id in [1, 2]) {
+        harness.upstream.json('PUT', '$reviewsUrl/$id/dismissals', 200, {
+          'id': id,
+        });
+      }
+
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review',
+        body: review(grant.seal),
+      );
+
+      expect(response.status, 200, reason: response.body);
+      for (final id in [1, 2]) {
+        final put = harness.upstream
+            .callsTo('PUT', '$reviewsUrl/$id/dismissals')
+            .single;
+        expect(put.request.headers['authorization'], 'Bearer ghs_bot_[9001]');
+        expect(put.json['event'], 'DISMISS');
+      }
+      for (final id in [3, 4, 5, 6]) {
+        expect(
+          harness.upstream.callsTo('PUT', '$reviewsUrl/$id/dismissals'),
+          isEmpty,
+        );
+      }
     });
 
     test('a review GitHub cannot process answers unprocessable, posts '

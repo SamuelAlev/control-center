@@ -2,7 +2,7 @@
 title: AI review
 description: How a pull request becomes a reviewed one — review spaces, review nodes and peer consensus, cohorts and axes, the Ship/Hold/Block verdict, and why publishing stays a step you take.
 slug: en-GB/manual/concepts/ai-review
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## The shape of a review
@@ -214,12 +214,14 @@ a review can never double-publish. When you press **Publish to GitHub**:
   the body, so nothing is silently dropped. A finding in a file that changed
   after the commit the review read is listed in the body without a line: its
   line number belongs to older code.
-- Every verdict is submitted as `COMMENT`. A published review never approves
-  and never requests changes: a changes-requested review blocks the merge
-  until someone with write access dismisses it, which the bot cannot do, so a
-  later clean review could not take its own block back. Approving is yours to
-  do, as yourself, on the PR page.
-- The review is the AI's, so the bot posts it, whether you pressed **Publish to GitHub** or an agent published it: the release gate is yours, the opinion is not. The bot acts within what the person who pressed the button can do on the repository and names them with the `**Control Center** (for @login):` prefix; a publish nobody pressed is bounded by the accountable person. @-mentions in the findings are made inert so the post notifies no one. On the shared Control Center Connect app, Connect itself submits the review as the bot: the accountable person needs push access to the repository and is always named in the prefix. An agent calling the MCP tool can publish only its own space's review.
+- On GitHub the review carries the verdict. **Ship** approves the pull request
+  and **Block** on a critical finding requests changes. Anything less certain is
+  a `COMMENT`: a **Hold**, a block only a gated check raised, or a pull request
+  whose head moved since the review read it. A comment review also withdraws the
+  approval or change request the bot still held, so the pull request always says
+  what the latest review says. The bot never approves a pull request an agent
+  opened. On GitLab and Bitbucket every review is a comment.
+- The review is the AI's, so the bot posts it, whether you pressed **Publish to GitHub** or an agent published it: the release gate is yours, the opinion is not. The bot acts within what the person who pressed the button can do on the repository; a publish nobody pressed is bounded by the accountable person. @-mentions in the findings are made inert so the post notifies no one. On the shared Control Center Connect app, Connect itself submits the review as the bot: the accountable person needs push access to the repository. An agent calling the MCP tool can publish only its own space's review.
 
 Publishing declares the `prPublish` action class, so the guardrail chokepoint
 gates it like any mutating action — it prompts by default and fails closed

@@ -2,7 +2,7 @@
 title: Konverzace v PR
 description: Jak se z komentáře u GitHub PR stane tah agenta bez webhooku, co autora autorizuje a komu se připisuje každá strana konverzace.
 slug: cs-CZ/prirucka/koncepty/konverzace-v-pr
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Pull request už je místo, kde se o kódu mluví. Konverzace v PR z něj udělají
@@ -128,9 +128,9 @@ Jen `@usectrl` spustí práci. Vlastní login aplikace (`<slug>[bot]`) ani její
   zveřejnění na GitHub je samostatná lidská akce
 - **Žádná přibližná identita.** Autor se vyřeší na právě jednoho člena, nebo
   se ignoruje — žádné připsání podle nejlepšího odhadu
-- **Žádné automatické schválení.** Automatizace umí komentovat a vyžádat
-  změny, ale revize `APPROVE` se odmítne dřív, než se odešle. Schválení je čin
-  člověka
+- **Žádné schválení z konverzace.** Odpověď může komentovat, ale revize `APPROVE`
+  se odmítne dřív, než se odešle. Schvaluje jen zveřejněná revize AI, která říká
+  Ship
 - **Žádný webhook GitHub App.** Tahle plocha ho nikdy neregistruje, takže
   pro komentáře u PR není příchozí URL, kterou by šlo vystavit. Ostatní
   webhooky produktu (pipelines, synchronizace ticketů) jsou samostatné

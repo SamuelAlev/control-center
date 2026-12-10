@@ -40,8 +40,7 @@ typedef PrepareReviewContextFn =
 /// [githubPrClientFor] resolves the client `prReview.comment` posts on: a
 /// one-repository token for the repo's owner, bounded by the person who
 /// started the run (the run's requester) or else the workspace's accountable
-/// human. [automatedAttribution] names Control Center in the comment when
-/// that token posts under a person's account.
+/// human.
 void registerPrReviewBodies(
   PipelineBodyRegistry registry, {
   required GitHubPrClient Function(
@@ -50,7 +49,6 @@ void registerPrReviewBodies(
     String? actingUserId,
   })
   githubPrClientFor,
-  AutomatedReviewAttribution? automatedAttribution,
   Future<Map<String, dynamic>> Function({
     required String workspaceId,
     required String spaceId,
@@ -233,11 +231,6 @@ void registerPrReviewBodies(
       final String id when id.isNotEmpty => id,
       _ => null,
     };
-    final attribute = await automatedAttribution?.call(
-      workspaceId: ctx.workspaceId,
-      owner: owner,
-      actingUserId: requester,
-    );
     final review =
         await githubPrClientFor(
           ctx.workspaceId,
@@ -248,7 +241,7 @@ void registerPrReviewBodies(
           name,
           prNumber: number,
           event: 'COMMENT',
-          body: attribute == null ? findings : attribute(findings),
+          body: findings,
         );
 
     return StepResult.terminal(

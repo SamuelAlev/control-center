@@ -2,7 +2,7 @@
 title: Semakan AI
 description: Bagaimana satu pull request menjadi pull request yang telah disemak — ruang semakan, nod semakan dan konsensus rakan sebaya, kohort dan paksi, keputusan Ship/Hold/Block, dan sebab penerbitan kekal sebagai langkah yang anda ambil.
 slug: ms-MY/manual-pengguna/konsep/semakan-ai
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Bentuk satu semakan
@@ -229,13 +229,8 @@ supaya sesuatu semakan tidak pernah diterbitkan dua kali. Apabila anda menekan
   dilipat ke dalam badan supaya tiada apa-apa digugurkan secara senyap. Penemuan
   dalam fail yang berubah selepas komit yang dibaca semakan disenaraikan dalam
   badan tanpa baris: nombor barisnya tergolong pada kod lama.
-- Setiap keputusan diserahkan sebagai `COMMENT`. Semakan yang diterbitkan tidak
-  pernah meluluskan atau meminta perubahan: semakan yang meminta perubahan
-  menyekat percantuman sehingga seseorang yang mempunyai akses tulis menutupnya,
-  yang bot tidak dapat lakukan, jadi semakan bersih kemudian tidak dapat menarik
-  balik sekatannya sendiri. Meluluskan ialah tugas anda sendiri, sebagai diri
-  anda, di halaman PR.
-- Semakan ini ialah hasil AI, maka bot menyiarkannya, sama ada anda menekan **Terbitkan ke GitHub** atau ejen menerbitkannya: pintu keluaran ialah milik anda, pendapat tidak. Bot bertindak dalam had apa yang orang yang menekan butang itu boleh lakukan pada repositori dan menamakan mereka dengan awalan `**Control Center** (for @login):`; penerbitan yang tidak ditekan sesiapa terikat kepada orang yang bertanggungjawab. @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, Connect sendiri menghantar semakan sebagai bot: orang yang bertanggungjawab perlu mempunyai akses tolak ke repositori dan sentiasa dinamakan dalam awalan. Ejen yang memanggil alat MCP hanya boleh menerbitkan semakan ruangnya sendiri.
+- Di GitHub, semakan membawa keputusan. **Ship** meluluskan pull request dan **Block** pada penemuan kritikal meminta perubahan. Apa-apa yang kurang pasti ialah `COMMENT`: **Hold**, sekatan yang hanya dibangkitkan oleh pemeriksaan berpagar, atau pull request yang kepalanya berubah sejak semakan membacanya. Semakan komen juga menarik balik kelulusan atau permintaan perubahan yang masih dipegang bot, jadi pull request sentiasa menunjukkan apa yang dikatakan semakan terkini. Bot tidak pernah meluluskan pull request yang dibuka oleh ejen. Di GitLab dan Bitbucket, setiap semakan ialah komen.
+- Semakan ini ialah hasil AI, maka bot menyiarkannya, sama ada anda menekan **Terbitkan ke GitHub** atau ejen menerbitkannya: pintu keluaran ialah milik anda, pendapat tidak. Bot bertindak dalam had apa yang orang yang menekan butang itu boleh lakukan pada repositori ; penerbitan yang tidak ditekan sesiapa terikat kepada orang yang bertanggungjawab. @-sebutan dalam penemuan dinyahaktifkan supaya siaran tidak memberitahu sesiapa. Pada apl bersama Control Center Connect, Connect sendiri menghantar semakan sebagai bot: orang yang bertanggungjawab perlu mempunyai akses tolak ke repositori. Ejen yang memanggil alat MCP hanya boleh menerbitkan semakan ruangnya sendiri.
 
 Penerbitan mengisytiharkan kelas tindakan `prPublish`, jadi titik kawalan
 guardrail mengawalnya seperti sebarang tindakan yang mengubah keadaan — ia

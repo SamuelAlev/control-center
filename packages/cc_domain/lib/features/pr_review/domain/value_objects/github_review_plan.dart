@@ -95,7 +95,8 @@ class GitHubReviewPlan {
     required this.bodyFindingCount,
   });
 
-  /// The review event. Always `COMMENT` for a published AI review.
+  /// The review event: `APPROVE`, `REQUEST_CHANGES` or `COMMENT`
+  /// (`BuildGitHubReviewUseCase.eventFor`).
   final String event;
 
   /// Summary body, including the verdict banner and any findings that could
@@ -109,6 +110,25 @@ class GitHubReviewPlan {
   /// aside as nitpicks, or on code that moved), not counting ones an earlier
   /// review already posted.
   final int bodyFindingCount;
+
+  /// Whether this plan carries a verdict the forge acts on (an approval or a
+  /// request for changes) rather than only commenting.
+  bool get carriesVerdict => event != 'COMMENT';
+
+  /// The same plan as a review that only comments: what is sent when the
+  /// verdict may not be (a stale head, an agent's own pull request, a forge
+  /// that refuses it).
+  GitHubReviewPlan asComment() => withEvent('COMMENT');
+
+  /// The same plan submitted as [event].
+  GitHubReviewPlan withEvent(String event) => event == this.event
+      ? this
+      : GitHubReviewPlan(
+          event: event,
+          body: body,
+          inlineComments: inlineComments,
+          bodyFindingCount: bodyFindingCount,
+        );
 
   /// Whether this plan says anything an earlier review has not.
   bool get carriesNewFindings =>

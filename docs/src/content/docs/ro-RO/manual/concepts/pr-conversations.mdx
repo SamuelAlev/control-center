@@ -2,7 +2,7 @@
 title: Conversații PR
 description: Cum devine un comentariu pe un PR GitHub un tur de agent fără webhook, ce îl autorizează pe autor și cui este atribuită fiecare parte a conversației.
 slug: ro-RO/manual/concepte/conversatii-pr
-sourceHash: 3a70352af667539880afc13c48d95479e0c42a28
+sourceHash: 1d21eaa9871795a6a5f6c1e2cbb07a2d235f18b5
 ---
 
 Un pull request este deja locul unde se petrece conversația despre cod.
@@ -140,9 +140,9 @@ Doar `@usectrl` pornește lucrul. Login-ul aplicației (`<slug>[bot]`) și slug-
   publicarea pe GitHub este o acțiune separată, umană
 - **Fără identitate aproximativă.** Autorul se rezolvă la exact un membru sau
   este ignorat — nu există atribuire bazată pe presupuneri
-- **Fără aprobare automată.** Automatizarea poate comenta și cere modificări, dar
-  o revizuire `APPROVE` este refuzată înainte de a fi trimisă. Aprobarea este
-  actul unei persoane
+- **Fără aprobare dintr-o conversație.** Un răspuns poate comenta, dar o
+  revizuire `APPROVE` este refuzată înainte de a fi trimisă. Doar o revizuire AI
+  publicată care spune Ship aprobă
 - **Fără webhook de GitHub App.** Această suprafață nu înregistrează niciodată
   unul, așa că nu există niciun URL de intrare de expus pentru comentariile de
   PR. Alte webhook-uri de produs (pipeline-uri, sincronizare de tichete) sunt o

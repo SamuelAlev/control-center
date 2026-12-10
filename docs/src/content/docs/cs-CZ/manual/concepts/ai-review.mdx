@@ -2,7 +2,7 @@
 title: AI kontrola
 description: Jak se z pull requestu stane zkontrolovaný — prostory kontroly, uzly kontroly a shoda recenzentů, kohorty a osy, verdikt Ship/Hold/Block a proč zveřejnění zůstává krokem, který uděláš ty.
 slug: cs-CZ/prirucka/koncepty/ai-kontrola
-sourceHash: d81d7e26965477adf286ef395b90de91454759e7
+sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 ---
 
 ## Podoba kontroly
@@ -208,12 +208,14 @@ jedna kontrola neodeslala dvakrát. Když stiskneš **Zveřejnit na GitHub**:
   pošle znovu se všemi zjištěními složenými do těla, takže se nic potichu
   nezahodí. Zjištění v souboru, který se po commitu, jehož revize četla, změnil,
   se uvede v těle bez řádku, protože jeho číslo řádku patří staršímu kódu.
-- Všechny verdikty se odešlou jako `COMMENT`. Publikovaná revize nikdy
-  neschvaluje ani nežádá změny: revize se žádostí o změny blokuje sloučení, dokud
-  ji člověk s právem zápisu nezamítne, což bot udělat nemůže, takže pozdější
-  čistá revize by nemohla vlastní blokování zrušit. Schválit je věc tvoje,
-  osobně, na stránce PR.
-- Revizi píše AI, proto ji zveřejňuje bot, ať jsi stiskl **Zveřejnit na GitHub**, nebo ji zveřejnil agent: brána vydání je tvoje, názor ne. Bot jedná jen v tom, co smí na repozitáři dělat osoba, která tlačítko stiskla, a označuje ji předponou `**Control Center** (for @login):`; zveřejnění, za kterým nestojí žádné stisknutí tlačítka, je omezeno odpovědnou osobou. Zmínky @ v nálezech jsou neúčinné, takže příspěvek nikoho neupozorní. Na sdílené aplikaci Control Center Connect revizi jako bot odešle samotný Connect: odpovědná osoba potřebuje na repozitáři právo push a je vždy uvedena v předponě. Agent, který volá nástroj MCP, smí zveřejnit jen revizi svého vlastního pracovního prostoru.
+- Na GitHubu nese verdikt revize. **Ship** schválí pull request a **Block** u
+  kritického zjištění požádá o změny. Méně jistý výsledek je `COMMENT`: **Hold**,
+  blokace, kterou spustila jen hlídaná kontrola, nebo pull request, jehož poslední
+  commit se změnil od doby, kdy ho revize četla. Revize typu komentář také zruší
+  schválení nebo žádost o změny, které bot ještě držel, takže pull request vždy
+  říká totéž co poslední revize. Bot nikdy neschvaluje pull request, který otevřel
+  agent. Na GitLabu a Bitbucketu je každá revize komentář.
+- Revizi píše AI, proto ji zveřejňuje bot, ať jsi stiskl **Zveřejnit na GitHub**, nebo ji zveřejnil agent: brána vydání je tvoje, názor ne. Bot jedná jen v tom, co smí na repozitáři dělat osoba, která tlačítko stiskla; zveřejnění, za kterým nestojí žádné stisknutí tlačítka, je omezeno odpovědnou osobou. Zmínky @ v nálezech jsou neúčinné, takže příspěvek nikoho neupozorní. Na sdílené aplikaci Control Center Connect revizi jako bot odešle samotný Connect: odpovědná osoba potřebuje na repozitáři právo push. Agent, který volá nástroj MCP, smí zveřejnit jen revizi svého vlastního pracovního prostoru.
 
 Zveřejnění deklaruje třídu akce `prPublish`, takže ho úzké místo guardrailů
 hlídá jako každou měnící akci: ve výchozím stavu se zeptá a když není
