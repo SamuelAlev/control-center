@@ -12,12 +12,11 @@
 //! 2. **Honest surface.** The dylib's exported set becomes precisely the
 //!    contract in `cc_inference.h`, so `nm` in build_inference.sh can assert it.
 //!
-//! Windows needs nothing here: a Rust cdylib already exports only `#[no_mangle]`
-//! symbols (plus anything marked `dllexport`), never its static dependencies'.
+//! Only Mach-O needs an explicit flag. Elsewhere a Rust cdylib already exports
+//! only `#[no_mangle]` symbols, never its static dependencies': rustc passes
+//! its own version script on ELF, and Windows exports nothing by default.
 
 use std::env;
-use std::fs;
-use std::path::PathBuf;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -29,16 +28,12 @@ fn main() {
             // Mach-O symbols carry a leading underscore.
             println!("cargo:rustc-link-arg=-Wl,-exported_symbol,_cc_*");
         }
-        "linux" | "android" => {
-            let out_dir = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
-            let script = out_dir.join("cc_inference.map");
-            fs::write(&script, "{ global: cc_*; local: *; };\n")
-                .expect("failed to write the linker version script");
-            println!(
-                "cargo:rustc-link-arg=-Wl,--version-script={}",
-                script.display()
-            );
-        }
+        // Linux/Android need nothing either: rustc already links a cdylib with
+        // its own anonymous version script (`{ global: <#[no_mangle] symbols>;
+        // local: *; }`), which hides the static archives' symbols. Adding a
+        // second anonymous script is an error on GNU ld >= 2.46 ("anonymous
+        // version tag cannot be combined with other version tags").
+        // build_inference.sh asserts the resulting surface with `nm`.
         _ => {}
     }
 }
