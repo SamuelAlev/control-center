@@ -1119,6 +1119,8 @@
   "codeFont": "Fuente de código",
   "codeFontLigatures": "Ligaduras de la fuente de código",
   "codeFontLigaturesDescription": "Mostrar ligaduras de programación (=>, !=, ->) como glifos combinados en el código y los diffs",
+  "markdownTabSize": "Tamaño de tabulación",
+  "markdownTabSizeDescription": "Espacios que sangra la tecla Tab al escribir Markdown",
   "collapse": "Colapsar",
   "commandPalette": "Paleta de comandos",
   "commandPaletteBrowseTeam": "Browse team",

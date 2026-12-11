@@ -2927,6 +2927,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hiển thị chữ ghép lập trình (=>, !=, ->) thành glyph kết hợp trong mã và diff';
 
   @override
+  String get markdownTabSize => 'Kích thước tab';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Số khoảng trắng mà phím Tab thụt vào khi soạn Markdown';
+
+  @override
   String get collapse => 'Thu gọn';
 
   @override

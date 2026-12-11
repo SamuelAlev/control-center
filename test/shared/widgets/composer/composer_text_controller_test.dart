@@ -132,6 +132,29 @@ void main() {
     expect(children[0].style, isNull);
   });
 
+  // Flutter draws the caret after a line's trailing spaces at the last word
+  // when the break that follows is in a run of another style.
+  testWidgets('a break stays in the run of the spaces before it', (
+    tester,
+  ) async {
+    controller.text = '```\nfoo  \nbar\n```';
+    final span = await spanOf(tester);
+    expect(span.toPlainText(), controller.text);
+    final runs = span.children!.cast<TextSpan>().map((c) => c.text).toList();
+    // The break after the spaces joins the code run; the one after `bar`
+    // keeps the body style, as before.
+    expect(runs, ['```', '\n', 'foo  \nbar', '\n', '```']);
+
+    final painter = TextPainter(text: span, textDirection: TextDirection.ltr)
+      ..layout(maxWidth: 600);
+    addTearDown(painter.dispose);
+    double caretAt(int offset) =>
+        painter.getOffsetForCaret(TextPosition(offset: offset), Rect.zero).dx;
+    final afterWord = controller.text.indexOf('foo') + 3;
+    expect(caretAt(afterWord + 1), greaterThan(caretAt(afterWord)));
+    expect(caretAt(afterWord + 2), greaterThan(caretAt(afterWord + 1)));
+  });
+
   testWidgets('a pill keeps its own style inside emphasis', (tester) async {
     controller
       ..text = '*see @[file:a_b.png] now*'

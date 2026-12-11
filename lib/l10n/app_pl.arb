@@ -1647,6 +1647,8 @@
   "codeFont": "Czcionka kodu",
   "codeFontLigatures": "Ligatury czcionki kodu",
   "codeFontLigaturesDescription": "Renderuj ligatury programistyczne (=>, !=, ->) jako połączone glify w kodzie i diffach",
+  "markdownTabSize": "Rozmiar tabulatora",
+  "markdownTabSizeDescription": "Liczba spacji, o które klawisz Tab wcina tekst podczas pisania w Markdown",
   "collapse": "Zwiń",
   "commandPalette": "Paleta poleceń",
   "commandPaletteOrgMembers": "Członkowie organizacji",

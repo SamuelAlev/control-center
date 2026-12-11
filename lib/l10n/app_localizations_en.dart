@@ -2918,6 +2918,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Render programming ligatures (=>, !=, ->) as combined glyphs in code and diffs';
 
   @override
+  String get markdownTabSize => 'Tab size';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Spaces the Tab key indents by when writing Markdown';
+
+  @override
   String get collapse => 'Collapse';
 
   @override

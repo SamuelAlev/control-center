@@ -1647,6 +1647,8 @@
   "codeFont": "Kódbetűtípus",
   "codeFontLigatures": "Kódbetű ligatúrák",
   "codeFontLigaturesDescription": "Programozási ligatúrák (=>, !=, ->) egyesített glifaként a kódban és a diffeekben",
+  "markdownTabSize": "Tabulátorméret",
+  "markdownTabSizeDescription": "A Tab billentyű által behúzott szóközök száma Markdown írásakor",
   "collapse": "Összecsukás",
   "commandPalette": "Parancspaletta",
   "commandPaletteOrgMembers": "Szervezeti tagok",

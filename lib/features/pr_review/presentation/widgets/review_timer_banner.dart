@@ -82,7 +82,6 @@ class _ReviewTimerBannerState extends ConsumerState<ReviewTimerBanner> {
       decoration: BoxDecoration(
         color: tokens.bgWarningPrimary,
         border: Border(
-          top: BorderSide(color: tokens.borderPrimary),
           bottom: BorderSide(color: tokens.borderPrimary),
         ),
       ),

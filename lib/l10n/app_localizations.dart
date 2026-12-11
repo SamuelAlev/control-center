@@ -5135,6 +5135,18 @@ abstract class AppLocalizations {
   /// **'Render programming ligatures (=>, !=, ->) as combined glyphs in code and diffs'**
   String get codeFontLigaturesDescription;
 
+  /// No description provided for @markdownTabSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab size'**
+  String get markdownTabSize;
+
+  /// No description provided for @markdownTabSizeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Spaces the Tab key indents by when writing Markdown'**
+  String get markdownTabSizeDescription;
+
   /// No description provided for @collapse.
   ///
   /// In en, this message translates to:

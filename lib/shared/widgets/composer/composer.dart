@@ -7,6 +7,7 @@ import 'package:cc_domain/core/domain/value_objects/document_reference.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/infrastructure/clipboard/host_clipboard.dart';
 import 'package:control_center/core/infrastructure/speech/dictation_controller.dart';
+import 'package:control_center/core/providers/tab_size_provider.dart';
 import 'package:control_center/di/demo_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/widgets/attachments/open_attachment_preview.dart';
@@ -1385,7 +1386,12 @@ class _ComposerState extends ConsumerState<Composer> {
     // fence, a list item, a multi-line selection), repeats included. Anywhere
     // else the key stays ignored here: plan toggle and focus traversal below.
     if (!_popupCtrl.isShowing &&
-        _indentKeys.handle(_controller, event) == KeyEventResult.handled) {
+        _indentKeys.handle(
+              _controller,
+              event,
+              tabSize: ref.read(tabSizeProvider),
+            ) ==
+            KeyEventResult.handled) {
       _revealCaret(_controller.selection.extentOffset);
       return KeyEventResult.handled;
     }

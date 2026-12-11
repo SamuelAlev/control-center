@@ -1,18 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/providers/tab_size_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/widgets/markdown/markdown_fences.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// A list item's line: its indent, then a bullet or an ordered marker.
 final RegExp _listMarker = RegExp(r'^([ \t]*)([-*+]|\d+[.)])(?:[ \t]|$)');
 
-/// Indents (Tab) or outdents (Shift+Tab) the lines the selection touches,
-/// keeping the indentation the text already uses: a tab where the block is
-/// tab-indented, otherwise spaces in the block's own step.
+/// Indents (Tab) or outdents (Shift+Tab) the lines the selection touches by
+/// [tabSize] columns: a tab where the block is already tab-indented, spaces
+/// otherwise. The size is the person's own (`tabSizeProvider`), not a guess
+/// from the text: a block that mixes two- and four-space lines would
+/// otherwise move by a single space from an odd column.
 ///
 /// The key is the editor's only where indentation means something, so Tab
 /// keeps moving focus everywhere else:
@@ -27,6 +31,7 @@ final RegExp _listMarker = RegExp(r'^([ \t]*)([-*+]|\d+[.)])(?:[ \t]|$)');
 TextEditingValue? indentMarkdownLines(
   TextEditingValue value, {
   required bool outdent,
+  required int tabSize,
 }) {
   final selection = value.selection;
   final text = value.text;
@@ -53,15 +58,13 @@ TextEditingValue? indentMarkdownLines(
   if (fence == null && lines.length == 1 && firstMarker == null) {
     return null;
   }
-  final style = _detectIndent(
+  final tabs = _usesTabs(
     fence == null ? text : text.substring(fence.start, fence.end),
   );
 
   if (!outdent && collapsed && fence != null) {
     final column = start - firstLineStart;
-    final insert = style.tabs
-        ? '\t'
-        : ' ' * (style.width - column % style.width);
+    final insert = tabs ? '\t' : ' ' * (tabSize - column % tabSize);
     return TextEditingValue(
       text: text.replaceRange(start, start, insert),
       selection: TextSelection.collapsed(offset: start + insert.length),
@@ -69,7 +72,7 @@ TextEditingValue? indentMarkdownLines(
   }
 
   final width = firstMarker == null || firstMarker.group(1)!.contains('\t')
-      ? style.width
+      ? tabSize
       : _listStep(text, firstLineStart, firstMarker, outdent: outdent);
 
   final buffer = StringBuffer(text.substring(0, firstLineStart));
@@ -95,7 +98,7 @@ TextEditingValue? indentMarkdownLines(
     } else if (line.trim().isEmpty && lines.length > 1) {
       buffer.write(line);
     } else {
-      final added = style.tabs || line.startsWith('\t') ? '\t' : ' ' * width;
+      final added = tabs || line.startsWith('\t') ? '\t' : ' ' * width;
       buffer
         ..write(added)
         ..write(line);
@@ -133,29 +136,22 @@ int _leadingSpaces(String line) {
   return count;
 }
 
-/// The indentation [scope] already uses: tabs when more of its lines start
-/// with one than with a space, and the step its space-indented lines share
-/// (two when they share none, or nothing is indented yet).
-({bool tabs, int width}) _detectIndent(String scope) {
+/// Whether [scope] is tab-indented: more of its lines start with a tab than
+/// with a space.
+bool _usesTabs(String scope) {
   var tabLines = 0;
   var spaceLines = 0;
-  var step = 0;
   for (final line in scope.split('\n')) {
     if (line.startsWith('\t')) {
       tabLines++;
       continue;
     }
     final spaces = _leadingSpaces(line);
-    if (spaces == 0 || spaces == line.length) {
-      continue;
+    if (spaces > 0 && spaces < line.length) {
+      spaceLines++;
     }
-    spaceLines++;
-    step = step.gcd(spaces);
   }
-  return (
-    tabs: tabLines > spaceLines,
-    width: step >= 2 && step <= 8 ? step : 2,
-  );
+  return tabLines > spaceLines;
 }
 
 /// How far a list item at [lineStart] moves so it lands where markdown reads
@@ -222,9 +218,13 @@ class MarkdownIndentKeyHandler {
     LogicalKeyboardKey.capsLock,
   };
 
-  /// Applies the key to [controller]; [KeyEventResult.ignored] when it is not
-  /// an indentation key here.
-  KeyEventResult handle(TextEditingController controller, KeyEvent event) {
+  /// Applies the key to [controller], indenting by [tabSize] columns;
+  /// [KeyEventResult.ignored] when it is not an indentation key here.
+  KeyEventResult handle(
+    TextEditingController controller,
+    KeyEvent event, {
+    required int tabSize,
+  }) {
     if (event is KeyUpEvent) {
       return KeyEventResult.ignored;
     }
@@ -252,6 +252,7 @@ class MarkdownIndentKeyHandler {
     final next = indentMarkdownLines(
       controller.value,
       outdent: keyboard.isShiftPressed,
+      tabSize: tabSize,
     );
     if (next == null) {
       return KeyEventResult.ignored;
@@ -295,7 +296,7 @@ void announceMarkdownIndentKeys(BuildContext context) {
 /// Gives the markdown field under it Tab / Shift+Tab indentation. Sits above
 /// the field, so a key the field itself takes (a suggestion pick) never
 /// reaches it.
-class MarkdownIndentKeys extends StatefulWidget {
+class MarkdownIndentKeys extends ConsumerStatefulWidget {
   /// Creates a [MarkdownIndentKeys].
   const MarkdownIndentKeys({
     super.key,
@@ -310,10 +311,11 @@ class MarkdownIndentKeys extends StatefulWidget {
   final Widget child;
 
   @override
-  State<MarkdownIndentKeys> createState() => _MarkdownIndentKeysState();
+  ConsumerState<MarkdownIndentKeys> createState() =>
+      _MarkdownIndentKeysState();
 }
 
-class _MarkdownIndentKeysState extends State<MarkdownIndentKeys> {
+class _MarkdownIndentKeysState extends ConsumerState<MarkdownIndentKeys> {
   late final MarkdownIndentKeyHandler _keys = MarkdownIndentKeyHandler(
     onFirstCapture: () {
       if (mounted) {
@@ -326,7 +328,11 @@ class _MarkdownIndentKeysState extends State<MarkdownIndentKeys> {
   Widget build(BuildContext context) => Focus(
     canRequestFocus: false,
     skipTraversal: true,
-    onKeyEvent: (_, event) => _keys.handle(widget.controller, event),
+    onKeyEvent: (_, event) => _keys.handle(
+      widget.controller,
+      event,
+      tabSize: ref.read(tabSizeProvider),
+    ),
     child: widget.child,
   );
 }

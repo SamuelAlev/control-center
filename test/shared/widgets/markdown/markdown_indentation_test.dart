@@ -24,8 +24,12 @@ String _marked(TextEditingValue value) {
   return s.isCollapsed ? withEnd : withEnd.replaceRange(s.start, s.start, '|');
 }
 
-String? _tab(String marked, {bool outdent = false}) {
-  final next = indentMarkdownLines(_v(marked), outdent: outdent);
+String? _tab(String marked, {bool outdent = false, int tabSize = 2}) {
+  final next = indentMarkdownLines(
+    _v(marked),
+    outdent: outdent,
+    tabSize: tabSize,
+  );
   return next == null ? null : _marked(next);
 }
 
@@ -43,11 +47,28 @@ void main() {
       expect(_tab('```\nopen fence|'), '```\nopen fence  |');
     });
 
-    test('keeps the fence\'s own step and its tabs', () {
+    test('indents by the tab size, whatever step the fence already uses', () {
       expect(
-        _tab('```\nif a:\n    b\n|c\n```'),
-        '```\nif a:\n    b\n    |c\n```',
+        _tab('```\nif a:\n  b\n|c\n```', tabSize: 4),
+        '```\nif a:\n  b\n    |c\n```',
       );
+      // From an odd column to the next stop, never by a single guessed space.
+      expect(
+        _tab('```\n{\n    a\n  b\n}|\n```', tabSize: 4),
+        '```\n{\n    a\n  b\n}   |\n```',
+      );
+      expect(_tab('```\n|\n```', tabSize: 8), '```\n        |\n```');
+      expect(
+        _tab('```\n|a\nb|\n```', tabSize: 4),
+        '```\n|    a\n    b|\n```',
+      );
+      expect(
+        _tab('```\n      a|\n```', outdent: true, tabSize: 4),
+        '```\n  a|\n```',
+      );
+    });
+
+    test('keeps a fence\'s tabs', () {
       expect(_tab('```\na\n\tb\n|c\n```'), '```\na\n\tb\n\t|c\n```');
       expect(_tab('```\na\n\tb\n|c\nd|\n```'), '```\na\n\tb\n|\tc\n\td|\n```');
     });

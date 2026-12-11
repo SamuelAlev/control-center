@@ -1647,6 +1647,8 @@
   "codeFont": "خط التعليمات البرمجية",
   "codeFontLigatures": "حروف الربط في خط التعليمات البرمجية",
   "codeFontLigaturesDescription": "عرض حروف الربط البرمجية (=>, !=, ->) كمحارف مدمجة في التعليمات البرمجية والفروق",
+  "markdownTabSize": "حجم مسافة Tab",
+  "markdownTabSizeDescription": "عدد المسافات التي يُزيحها مفتاح Tab عند كتابة Markdown",
   "collapse": "طي",
   "commandPalette": "لوحة الأوامر",
   "commandPaletteOrgMembers": "أعضاء المؤسسة",

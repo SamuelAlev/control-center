@@ -2956,6 +2956,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Mostra le legature di programmazione (=>, !=, ->) come glifi combinati nel codice e nei diff';
 
   @override
+  String get markdownTabSize => 'Dimensione tabulazione';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Spazi di rientro con il tasto Tab durante la scrittura di Markdown';
+
+  @override
   String get collapse => 'Comprimi';
 
   @override

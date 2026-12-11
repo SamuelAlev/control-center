@@ -1119,6 +1119,8 @@
   "codeFont": "Police de code",
   "codeFontLigatures": "Ligatures de la police de code",
   "codeFontLigaturesDescription": "Afficher les ligatures de programmation (=>, !=, ->) sous forme de glyphes combinés dans le code et les diffs",
+  "markdownTabSize": "Taille de tabulation",
+  "markdownTabSizeDescription": "Nombre d'espaces ajoutés par la touche Tab lors de la rédaction de Markdown",
   "collapse": "Réduire",
   "commandPalette": "Palette de commandes",
   "commandPaletteBrowseTeam": "Browse team",

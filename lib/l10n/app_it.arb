@@ -1119,6 +1119,8 @@
   "codeFont": "Font del codice",
   "codeFontLigatures": "Legature del font del codice",
   "codeFontLigaturesDescription": "Mostra le legature di programmazione (=>, !=, ->) come glifi combinati nel codice e nei diff",
+  "markdownTabSize": "Dimensione tabulazione",
+  "markdownTabSizeDescription": "Spazi di rientro con il tasto Tab durante la scrittura di Markdown",
   "collapse": "Comprimi",
   "commandPalette": "Palette dei comandi",
   "commandPaletteBrowseTeam": "Browse team",

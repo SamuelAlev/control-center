@@ -2950,6 +2950,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Afficher les ligatures de programmation (=>, !=, ->) sous forme de glyphes combinés dans le code et les diffs';
 
   @override
+  String get markdownTabSize => 'Taille de tabulation';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Nombre d\'espaces ajoutés par la touche Tab lors de la rédaction de Markdown';
+
+  @override
   String get collapse => 'Réduire';
 
   @override

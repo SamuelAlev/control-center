@@ -1,9 +1,60 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/keybindings/keybinding_dispatcher.dart';
+import 'package:control_center/core/keybindings/keybinding_providers.dart';
+import 'package:control_center/features/settings/providers/settings_search_providers.dart';
 import 'package:control_center/features/settings/settings_search.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// The settings sidebar's search field, wired to the shared search state
+/// (`settingsSidebarSearchProvider`). Sits above the scrolling page list, so
+/// it stays in place however far the list is scrolled; `/` from anywhere in
+/// settings puts the caret in it.
+class SettingsSidebarSearch extends ConsumerStatefulWidget {
+  /// Creates a [SettingsSidebarSearch].
+  const SettingsSidebarSearch({super.key});
+
+  @override
+  ConsumerState<SettingsSidebarSearch> createState() =>
+      _SettingsSidebarSearchState();
+}
+
+class _SettingsSidebarSearchState extends ConsumerState<SettingsSidebarSearch> {
+  KeybindingScopeHandle? _shortcut;
+
+  @override
+  void initState() {
+    super.initState();
+    _shortcut = ref.read(keybindingDispatcherProvider).registerScope({
+      'settings.search': () =>
+          ref.read(settingsSidebarSearchProvider).focusNode.requestFocus(),
+    });
+  }
+
+  @override
+  void dispose() {
+    _shortcut?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final search = ref.watch(settingsSidebarSearchProvider);
+    // The rail has no room for a field; the pages stay one click away there.
+    if (CcSidebarScope.collapsedOf(context) ?? false) {
+      return const SizedBox.shrink();
+    }
+    return SettingsSidebarSearchField(
+      controller: search.query,
+      focusNode: search.focusNode,
+      onSubmitted: search.submit,
+      onClear: search.clear,
+    );
+  }
+}
 
 /// The search field at the top of the settings sidebar.
 ///

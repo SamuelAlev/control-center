@@ -1108,6 +1108,8 @@
   "codeFont": "Code-Schriftart",
   "codeFontLigatures": "Ligaturen der Code-Schriftart",
   "codeFontLigaturesDescription": "Programmier-Ligaturen (=>, !=, ->) als kombinierte Glyphen in Code und Diffs darstellen",
+  "markdownTabSize": "Tab-Größe",
+  "markdownTabSizeDescription": "Leerzeichen, um die die Tab-Taste beim Schreiben von Markdown einrückt",
   "collapse": "Einklappen",
   "commandPalette": "Befehlspalette",
   "commandPaletteBrowseTeam": "Browse team",

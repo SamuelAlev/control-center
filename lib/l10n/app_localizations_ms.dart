@@ -2931,6 +2931,13 @@ class AppLocalizationsMs extends AppLocalizations {
       'Paparkan ligatur pengaturcaraan (=>, !=, ->) sebagai glif gabungan dalam kod dan diff';
 
   @override
+  String get markdownTabSize => 'Saiz tab';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Ruang yang dimasukkan oleh kekunci Tab semasa menulis Markdown';
+
+  @override
   String get collapse => 'Runtuhkan';
 
   @override

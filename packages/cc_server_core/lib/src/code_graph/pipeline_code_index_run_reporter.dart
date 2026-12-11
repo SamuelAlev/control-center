@@ -7,6 +7,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:uuid/uuid.dart';
 
@@ -20,7 +21,8 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
   /// Creates a reporter over the pipeline-run repository. `onError` receives
   /// reporting failures, which are never surfaced to the indexer.
   PipelineCodeIndexRunReporter(
-    this._runs, {
+    this._runs,
+    this._templates, {
     this._onError,
     String Function()? idFactory,
     DateTime Function()? now,
@@ -49,6 +51,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
   static const Duration defaultPublishAfter = Duration(seconds: 4);
 
   final PipelineRunRepository _runs;
+  final PipelineTemplateRepository _templates;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -64,6 +67,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
     CodeIndexCause cause = const CodeIndexCause.initial(),
   }) => _PipelineCodeIndexRun(
     runs: _runs,
+    templates: _templates,
     onError: _onError,
     idFactory: _idFactory,
     now: _now,
@@ -128,6 +132,7 @@ class PipelineCodeIndexRunReporter implements CodeIndexRunReporter {
 class _PipelineCodeIndexRun implements CodeIndexRun {
   _PipelineCodeIndexRun({
     required this._runs,
+    required this._templates,
     required this._onError,
     required this._idFactory,
     required DateTime Function() now,
@@ -142,6 +147,7 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
        _startedAt = now();
 
   final PipelineRunRepository _runs;
+  final PipelineTemplateRepository _templates;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -265,11 +271,16 @@ class _PipelineCodeIndexRun implements CodeIndexRun {
       return;
     }
     final runId = _idFactory();
+    // Pinned like an engine run's: the run detail draws this graph and maps
+    // the step rows onto it, and shows no steps at all for a run without one.
+    final definition = await _templates.getById(workspaceId, IndexCodeTemplate.id);
     await _runs.insertRun(
       PipelineRun(
         id: runId,
         templateId: IndexCodeTemplate.id,
         workspaceId: workspaceId,
+        templateVersion: definition?.version ?? 1,
+        templateSnapshot: definition,
         status: status,
         // The watcher owns this run, not the engine: it holds no slot of the
         // template's `maxParallelRuns`.

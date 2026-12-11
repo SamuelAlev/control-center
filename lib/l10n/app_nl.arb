@@ -1119,6 +1119,8 @@
   "codeFont": "Codelettertype",
   "codeFontLigatures": "Ligaturen van het codelettertype",
   "codeFontLigaturesDescription": "Programmeerligaturen (=>, !=, ->) als gecombineerde glyphs tonen in code en diffs",
+  "markdownTabSize": "Tabgrootte",
+  "markdownTabSizeDescription": "Aantal spaties dat de Tab-toets inspringt bij het schrijven van Markdown",
   "collapse": "Samenvouwen",
   "commandPalette": "Commandopalet",
   "commandPaletteBrowseTeam": "Browse team",

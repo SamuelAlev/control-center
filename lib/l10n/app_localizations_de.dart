@@ -2952,6 +2952,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Programmier-Ligaturen (=>, !=, ->) als kombinierte Glyphen in Code und Diffs darstellen';
 
   @override
+  String get markdownTabSize => 'Tab-Größe';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Leerzeichen, um die die Tab-Taste beim Schreiben von Markdown einrückt';
+
+  @override
   String get collapse => 'Einklappen';
 
   @override

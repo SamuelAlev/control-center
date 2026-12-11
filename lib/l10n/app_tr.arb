@@ -1647,6 +1647,8 @@
   "codeFont": "Kod yazı tipi",
   "codeFontLigatures": "Kod yazı tipi ligatürleri",
   "codeFontLigaturesDescription": "Programlama ligatürlerini (=>, !=, ->) kodda ve diff'lerde birleşik glifler olarak göster",
+  "markdownTabSize": "Sekme boyutu",
+  "markdownTabSizeDescription": "Markdown yazarken Tab tuşunun girintileyeceği boşluk sayısı",
   "collapse": "Daralt",
   "commandPalette": "Komut paleti",
   "commandPaletteOrgMembers": "Kuruluş üyeleri",

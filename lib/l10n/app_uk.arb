@@ -1647,6 +1647,8 @@
   "codeFont": "Шрифт коду",
   "codeFontLigatures": "Лігатури шрифту коду",
   "codeFontLigaturesDescription": "Показувати програмні лігатури (=>, !=, ->) як об’єднані гліфи в коді та diff",
+  "markdownTabSize": "Розмір табуляції",
+  "markdownTabSizeDescription": "Кількість пробілів, на які клавіша Tab зсуває текст під час написання Markdown",
   "collapse": "Згорнути",
   "commandPalette": "Палітра команд",
   "commandPaletteOrgMembers": "Учасники організації",

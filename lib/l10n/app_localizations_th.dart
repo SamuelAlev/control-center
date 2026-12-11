@@ -2908,6 +2908,13 @@ class AppLocalizationsTh extends AppLocalizations {
       'แสดงลิเกเจอร์การเขียนโปรแกรม (=>, !=, ->) เป็นไกลฟ์รวมในโค้ดและ diff';
 
   @override
+  String get markdownTabSize => 'ขนาดแท็บ';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'จำนวนช่องว่างที่ปุ่ม Tab เยื้องเมื่อเขียน Markdown';
+
+  @override
   String get collapse => 'ยุบ';
 
   @override

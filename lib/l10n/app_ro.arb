@@ -1647,6 +1647,8 @@
   "codeFont": "Font de cod",
   "codeFontLigatures": "Ligaturi font de cod",
   "codeFontLigaturesDescription": "Afișează ligaturile de programare (=>, !=, ->) ca glife combinate în cod și diff-uri",
+  "markdownTabSize": "Dimensiunea tabulatorului",
+  "markdownTabSizeDescription": "Spații cu care tasta Tab indentează la scrierea Markdown",
   "collapse": "Restrânge",
   "commandPalette": "Paletă de comenzi",
   "commandPaletteOrgMembers": "Membri organizație",

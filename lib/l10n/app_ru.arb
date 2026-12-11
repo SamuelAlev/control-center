@@ -1647,6 +1647,8 @@
   "codeFont": "Шрифт кода",
   "codeFontLigatures": "Лигатуры шрифта кода",
   "codeFontLigaturesDescription": "Отображать программные лигатуры (=>, !=, ->) объединёнными глифами в коде и diff",
+  "markdownTabSize": "Размер табуляции",
+  "markdownTabSizeDescription": "Количество пробелов, на которое клавиша Tab сдвигает текст при написании Markdown",
   "collapse": "Свернуть",
   "commandPalette": "Палитра команд",
   "commandPaletteOrgMembers": "Участники организации",

@@ -2874,6 +2874,12 @@ class AppLocalizationsJa extends AppLocalizations {
       'コードと差分でプログラミング合字（=>、!=、->）を結合グリフとして表示します';
 
   @override
+  String get markdownTabSize => 'タブのサイズ';
+
+  @override
+  String get markdownTabSizeDescription => 'Markdown の入力時に Tab キーで挿入されるスペースの数';
+
+  @override
   String get collapse => '折りたたむ';
 
   @override

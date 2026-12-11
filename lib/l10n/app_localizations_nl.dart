@@ -2939,6 +2939,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Programmeerligaturen (=>, !=, ->) als gecombineerde glyphs tonen in code en diffs';
 
   @override
+  String get markdownTabSize => 'Tabgrootte';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Aantal spaties dat de Tab-toets inspringt bij het schrijven van Markdown';
+
+  @override
   String get collapse => 'Samenvouwen';
 
   @override

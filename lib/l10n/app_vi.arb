@@ -1647,6 +1647,8 @@
   "codeFont": "Phông chữ mã",
   "codeFontLigatures": "Chữ ghép phông mã",
   "codeFontLigaturesDescription": "Hiển thị chữ ghép lập trình (=>, !=, ->) thành glyph kết hợp trong mã và diff",
+  "markdownTabSize": "Kích thước tab",
+  "markdownTabSizeDescription": "Số khoảng trắng mà phím Tab thụt vào khi soạn Markdown",
   "collapse": "Thu gọn",
   "commandPalette": "Bảng lệnh",
   "commandPaletteOrgMembers": "Thành viên tổ chức",

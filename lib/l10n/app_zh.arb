@@ -1647,6 +1647,8 @@
   "codeFont": "代码字体",
   "codeFontLigatures": "代码字体连字",
   "codeFontLigaturesDescription": "在代码和 diff 中将编程连字（=>、!=、->）渲染为组合字形",
+  "markdownTabSize": "制表符大小",
+  "markdownTabSizeDescription": "编写 Markdown 时，Tab 键缩进的空格数",
   "collapse": "折叠",
   "commandPalette": "命令面板",
   "commandPaletteOrgMembers": "组织成员",

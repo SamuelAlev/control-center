@@ -2916,6 +2916,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'لیگاتورهای برنامه‌نویسی (⁨=>⁩، ⁨!=⁩، ⁨->⁩) را در کد و دیف به‌صورت گلیف ترکیبی نشان بده';
 
   @override
+  String get markdownTabSize => 'اندازه Tab';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'تعداد فاصله‌هایی که کلید Tab هنگام نوشتن Markdown ایجاد می‌کند';
+
+  @override
   String get collapse => 'جمع کردن';
 
   @override

@@ -2957,6 +2957,13 @@ class AppLocalizationsEl extends AppLocalizations {
       'Απόδοση προγραμματιστικών συμπλεγμάτων (=>, !=, ->) ως ενωμένα γλυφικά στον κώδικα και τα diffs';
 
   @override
+  String get markdownTabSize => 'Μέγεθος Tab';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Κενά που εισάγει το πλήκτρο Tab κατά τη συγγραφή Markdown';
+
+  @override
   String get collapse => 'Σύμπτυξη';
 
   @override

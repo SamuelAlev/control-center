@@ -1647,6 +1647,8 @@
   "codeFont": "کوڈ فونٹ",
   "codeFontLigatures": "کوڈ فونٹ لیگیچرز",
   "codeFontLigaturesDescription": "پروگرامنگ لیگیچرز (⁨=>⁩, ⁨!=⁩, ⁨->⁩) کو کوڈ اور diffs میں مشترکہ گلفس کے طور پر دکھائیں",
+  "markdownTabSize": "Tab سائز",
+  "markdownTabSizeDescription": "Markdown لکھتے وقت Tab کلید جتنی خالی جگہ اندر کی طرف چھوڑتی ہے",
   "collapse": "سکیڑیں",
   "commandPalette": "کمانڈ پیلیٹ",
   "commandPaletteOrgMembers": "آرگنائزیشن اراکین",

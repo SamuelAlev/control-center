@@ -270,6 +270,14 @@
 # was split instead: its executors are the part workspace_database_executors.dart.
 # Lowered remote_rpc_catalog.dart by 75: the calendar ops moved to
 # catalog/calendar_read_ops.dart.
+# Raised 2026-12-11 (65ec3f911, the published AI review may approve or
+# request changes): github_pr_client.dart +27 (dismissing a review),
+# github_clients.dart +21 (approving is refused outside the review's bot
+# client; an older Connect service answers as a validation error),
+# cc_server_runtime.dart +26 (+24 builds the bot review verdicts and its
+# approval guard, +2 hands the code-index and skill-scan run reporters the
+# template repository, so their runs pin the graph the run page draws).
+# Lowered remote_rpc_catalog.dart by 2, which the same commit shrank.
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2929
 packages/cc_domain/lib/src/dtos/dtos.dart  3340
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
@@ -279,7 +287,7 @@ packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1742
 packages/cc_infra/lib/src/network/github_graphql_client.dart  2510
-packages/cc_infra/lib/src/network/github_pr_client.dart  2293
+packages/cc_infra/lib/src/network/github_pr_client.dart  2320
 packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1885
 packages/cc_infra/lib/src/rigs/cdp_client.dart  2495
 packages/cc_infra/lib/src/rigs/qemu_enclosure_backend.dart  1795
@@ -289,11 +297,11 @@ packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2886
 packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2928
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8697
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8723
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
-packages/cc_server_core/lib/src/forge/github_clients.dart  1569
+packages/cc_server_core/lib/src/forge/github_clients.dart  1590
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14757
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14755
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2439
 packages/cc_ui/lib/src/components/cc_menu.dart  1538

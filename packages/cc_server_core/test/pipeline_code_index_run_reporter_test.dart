@@ -2,9 +2,11 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/code_graph/domain/ports/code_index_run_reporter.dart';
 import 'package:cc_domain/features/code_graph/domain/services/code_indexer.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_persistence/cc_persistence.dart';
 import 'package:cc_server_core/cc_server_core.dart';
@@ -19,6 +21,7 @@ void main() {
   late PipelineCodeIndexRunReporter reporter;
 
   const wsId = 'ws-test';
+  final templates = _Templates();
 
   setUp(() async {
     global = createTestGlobalDatabase();
@@ -29,7 +32,7 @@ void main() {
     // (what a row contains, when it closes, what the reaper does), not about
     // which runs earn one. The floor gets its own group at the bottom, against
     // the production default.
-    reporter = PipelineCodeIndexRunReporter(runs, publishFileFloor: 1);
+    reporter = PipelineCodeIndexRunReporter(runs, templates, publishFileFloor: 1);
   });
 
   tearDown(() async {
@@ -92,6 +95,11 @@ void main() {
     expect(run.isProjection, isTrue, reason: 'it must hold no engine slot');
     expect(run.triggerPayload?['repo_id'], 'repo-a');
     expect(run.triggerPayload?['repo_local_path'], '/tmp/repo-a');
+
+    // The run detail draws the pinned graph; without one it shows no steps.
+    final pinned = (await runs.getRun(run.id))!.templateSnapshot;
+    expect(pinned?.templateId, IndexCodeTemplate.id);
+    expect(pinned?.step(IndexCodeTemplate.indexStepId), isNotNull);
 
     final steps = await runs.stepRunsForPipeline(run.id);
     expect(
@@ -255,7 +263,7 @@ void main() {
     late PipelineCodeIndexRunReporter floored;
 
     setUp(() {
-      floored = PipelineCodeIndexRunReporter(runs);
+      floored = PipelineCodeIndexRunReporter(runs, templates);
     });
 
     test('a one-file save writes no row at all', () async {
@@ -299,6 +307,7 @@ void main() {
       // attributable however few files it touched.
       final slow = PipelineCodeIndexRunReporter(
         runs,
+        templates,
         publishAfter: Duration.zero,
       );
       final report = open(from: slow);
@@ -389,3 +398,15 @@ PipelineRun _engineRun({required String workspaceId, required String id}) =>
       startedAt: DateTime.now(),
       lastResumedAt: DateTime.now(),
     );
+
+class _Templates implements PipelineTemplateRepository {
+  @override
+  Future<PipelineDefinition?> getById(
+    String workspaceId,
+    String templateId,
+  ) async =>
+      templateId == IndexCodeTemplate.id ? indexCodeTemplate(workspaceId) : null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

@@ -5,6 +5,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
 import 'package:uuid/uuid.dart';
@@ -16,7 +17,8 @@ class SkillAnalysisRunReporter {
   /// Creates a reporter over the pipeline-run repository. `onError` receives
   /// reporting failures, which are never surfaced to the scan itself.
   SkillAnalysisRunReporter(
-    this._runs, {
+    this._runs,
+    this._templates, {
     this._onError,
     String Function()? idFactory,
     DateTime Function()? now,
@@ -24,6 +26,7 @@ class SkillAnalysisRunReporter {
        _now = now ?? DateTime.now;
 
   final PipelineRunRepository _runs;
+  final PipelineTemplateRepository _templates;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -48,6 +51,7 @@ class SkillAnalysisRunReporter {
     Map<String, dynamic>? triggerPayload,
   }) => SkillAnalysisRun._(
     runs: _runs,
+    templates: _templates,
     onError: _onError,
     idFactory: _idFactory,
     now: _now,
@@ -107,6 +111,7 @@ class SkillAnalysisRun {
   /// Creates the in-flight run (via [SkillAnalysisRunReporter.begin] only).
   SkillAnalysisRun._({
     required this._runs,
+    required this._templates,
     required this._onError,
     required this._idFactory,
     required DateTime Function() now,
@@ -118,6 +123,7 @@ class SkillAnalysisRun {
        _startedAt = now();
 
   final PipelineRunRepository _runs;
+  final PipelineTemplateRepository _templates;
   final void Function(String message)? _onError;
   final String Function() _idFactory;
   final DateTime Function() _now;
@@ -258,11 +264,16 @@ class SkillAnalysisRun {
       return;
     }
     final runId = _idFactory();
+    // Pinned like an engine run's: the run detail draws this graph and maps
+    // the step rows onto it, and shows no steps at all for a run without one.
+    final definition = await _templates.getById(workspaceId, SkillAnalysisTemplate.id);
     await _runs.insertRun(
       PipelineRun(
         id: runId,
         templateId: SkillAnalysisTemplate.id,
         workspaceId: workspaceId,
+        templateVersion: definition?.version ?? 1,
+        templateSnapshot: definition,
         status: PipelineRunStatus.running,
         // The scan op owns this run, not the engine: it holds no slot of the
         // template's `maxParallelRuns`.

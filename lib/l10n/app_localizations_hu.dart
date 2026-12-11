@@ -2936,6 +2936,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Programozási ligatúrák (=>, !=, ->) egyesített glifaként a kódban és a diffeekben';
 
   @override
+  String get markdownTabSize => 'Tabulátorméret';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'A Tab billentyű által behúzott szóközök száma Markdown írásakor';
+
+  @override
   String get collapse => 'Összecsukás';
 
   @override

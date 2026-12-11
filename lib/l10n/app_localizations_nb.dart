@@ -2929,6 +2929,13 @@ class AppLocalizationsNb extends AppLocalizations {
       'Vis programmeringsligaturer (=>, !=, ->) som sammenslåtte glyfer i kode og diffs';
 
   @override
+  String get markdownTabSize => 'Tabulatorstørrelse';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Mellomrom Tab-tasten rykker inn med når du skriver Markdown';
+
+  @override
   String get collapse => 'Skjul';
 
   @override

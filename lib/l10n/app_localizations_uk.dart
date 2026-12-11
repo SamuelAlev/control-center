@@ -2957,6 +2957,13 @@ class AppLocalizationsUk extends AppLocalizations {
       'Показувати програмні лігатури (=>, !=, ->) як об’єднані гліфи в коді та diff';
 
   @override
+  String get markdownTabSize => 'Розмір табуляції';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Кількість пробілів, на які клавіша Tab зсуває текст під час написання Markdown';
+
+  @override
   String get collapse => 'Згорнути';
 
   @override

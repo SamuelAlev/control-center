@@ -2954,6 +2954,13 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отображать программные лигатуры (=>, !=, ->) объединёнными глифами в коде и diff';
 
   @override
+  String get markdownTabSize => 'Размер табуляции';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Количество пробелов, на которое клавиша Tab сдвигает текст при написании Markdown';
+
+  @override
   String get collapse => 'Свернуть';
 
   @override

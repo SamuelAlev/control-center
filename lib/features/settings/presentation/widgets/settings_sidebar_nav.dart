@@ -1,6 +1,4 @@
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/core/keybindings/keybinding_dispatcher.dart';
-import 'package:control_center/core/keybindings/keybinding_providers.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/settings_sidebar_search.dart';
@@ -9,7 +7,6 @@ import 'package:control_center/features/settings/settings_nav.dart';
 import 'package:control_center/features/settings/settings_search.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,8 +20,9 @@ import 'package:go_router/go_router.dart';
 /// grouping could not answer. In the collapsed rail the group labels drop out
 /// and each item is its icon with a tooltip.
 ///
-/// A search field sits above the groups (`/` focuses it). While it holds a
-/// query the groups give way to what matched: pages by name, and the cards
+/// The search field is `SettingsSidebarSearch`, held above this list so it
+/// never scrolls away (`/` focuses it). While it holds a query the groups
+/// give way to what matched: pages by name, and the cards
 /// and rows on them (`SettingsRegistry.searchEntries`), each naming the page
 /// it is on. Arrows move the highlight, Enter opens it, Escape clears.
 class SettingsSidebarNav extends ConsumerStatefulWidget {
@@ -46,84 +44,42 @@ class SettingsSidebarNav extends ConsumerStatefulWidget {
 }
 
 class _SettingsSidebarNavState extends ConsumerState<SettingsSidebarNav> {
-  final _query = TextEditingController();
-  late final FocusNode _searchFocus = FocusNode(
-    debugLabel: 'settings search',
-    onKeyEvent: _onSearchKey,
-  );
-  KeybindingScopeHandle? _shortcut;
-  List<SettingsSearchResult> _results = const [];
-  int _highlighted = 0;
-  String _lastQuery = '';
+  late final SettingsSidebarSearchController _search;
+  // Keeps the shared search alive while the list is the only one watching.
+  late final ProviderSubscription<SettingsSidebarSearchController> _searchSub;
 
   @override
   void initState() {
     super.initState();
-    _query.addListener(_onQueryChanged);
-    // `/` from anywhere in settings puts the caret in the field.
-    _shortcut = ref.read(keybindingDispatcherProvider).registerScope({
-      'settings.search': _searchFocus.requestFocus,
-    });
+    _searchSub = ref.listenManual(settingsSidebarSearchProvider, (_, _) {});
+    _search = _searchSub.read()
+      ..addListener(_onSearchChanged)
+      ..onOpen = _open;
   }
 
   @override
   void dispose() {
-    _shortcut?.dispose();
-    _query.dispose();
-    _searchFocus.dispose();
+    _search.removeListener(_onSearchChanged);
+    if (_search.onOpen == _open) {
+      _search
+        ..onOpen = null
+        ..results = const [];
+    }
+    _searchSub.close();
     super.dispose();
   }
 
-  // The controller also notifies when only the caret moves; that keeps the
-  // results and the highlight the arrows chose.
-  void _onQueryChanged() {
-    if (_query.text == _lastQuery) {
-      return;
+  void _onSearchChanged() {
+    if (mounted) {
+      setState(() {});
     }
-    _lastQuery = _query.text;
-    setState(() => _highlighted = 0);
-  }
-
-  void _clear() {
-    _query.clear();
-    _searchFocus.unfocus();
   }
 
   void _open(SettingsSearchResult result) {
     final page = result.item.route(widget.workspaceId);
     final section = result.sectionId;
     context.go(section == null ? page : settingsSectionRoute(page, section));
-    _clear();
-  }
-
-  KeyEventResult _onSearchKey(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent) {
-      return KeyEventResult.ignored;
-    }
-    final key = event.logicalKey;
-    if (key == LogicalKeyboardKey.escape) {
-      // First Escape empties the query; with nothing typed it leaves the
-      // field.
-      if (_query.text.isEmpty) {
-        _searchFocus.unfocus();
-      } else {
-        _query.clear();
-      }
-      return KeyEventResult.handled;
-    }
-    if (_results.isEmpty) {
-      return KeyEventResult.ignored;
-    }
-    final step = key == LogicalKeyboardKey.arrowDown
-        ? 1
-        : key == LogicalKeyboardKey.arrowUp
-        ? -1
-        : 0;
-    if (step == 0) {
-      return KeyEventResult.ignored;
-    }
-    setState(() => _highlighted = (_highlighted + step) % _results.length);
-    return KeyEventResult.handled;
+    _search.clear();
   }
 
   @override
@@ -174,40 +130,27 @@ class _SettingsSidebarNavState extends ConsumerState<SettingsSidebarNav> {
 
     // The rail has no room for a field; the pages stay one click away there.
     final collapsed = CcSidebarScope.collapsedOf(context) ?? false;
-    final query = collapsed ? '' : _query.text;
+    final query = collapsed ? '' : _search.query.text;
     final searching = query.trim().isNotEmpty;
-    _results = searching
+    final results = searching
         ? searchSettings(
             query: query,
             l10n: l10n,
             entries: ref.watch(settingsSearchEntriesProvider),
             isShown: shown,
           )
-        : const [];
-    if (_highlighted >= _results.length) {
-      _highlighted = 0;
-    }
+        : const <SettingsSearchResult>[];
+    _search.results = results;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!collapsed)
-          SettingsSidebarSearchField(
-            controller: _query,
-            focusNode: _searchFocus,
-            onSubmitted: () {
-              if (_results.isNotEmpty) {
-                _open(_results[_highlighted]);
-              }
-            },
-            onClear: _clear,
-          ),
         if (searching)
           SettingsSidebarSearchResults(
             query: query,
-            results: _results,
-            highlighted: _highlighted,
+            results: results,
+            highlighted: _search.highlighted,
             onOpen: _open,
           )
         else

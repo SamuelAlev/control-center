@@ -32,6 +32,9 @@ const String codeFontPathKey = 'code_font_path';
 /// Storage key for whether programming ligatures are enabled in code text.
 const String codeFontLigaturesKey = 'code_font_ligatures';
 
+/// Storage key for how many columns the Tab key indents by in Markdown fields.
+const String tabSizeKey = 'tab_size';
+
 /// Storage key for the imported VS Code editor theme (raw `*-color-theme.json`).
 /// Non-sensitive; applied to the embedded diff/editor surfaces.
 const String vscodeEditorThemeKey = 'vscode_editor_theme_json';

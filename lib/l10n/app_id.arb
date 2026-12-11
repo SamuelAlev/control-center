@@ -1647,6 +1647,8 @@
   "codeFont": "Font kode",
   "codeFontLigatures": "Ligatur font kode",
   "codeFontLigaturesDescription": "Render ligatur pemrograman (=>, !=, ->) sebagai glif gabungan di kode dan diff",
+  "markdownTabSize": "Ukuran tab",
+  "markdownTabSizeDescription": "Jumlah spasi yang diindentasi tombol Tab saat menulis Markdown",
   "collapse": "Ciutkan",
   "commandPalette": "Palet perintah",
   "commandPaletteOrgMembers": "Anggota organisasi",

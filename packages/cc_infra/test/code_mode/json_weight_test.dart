@@ -209,16 +209,34 @@ void main() {
     // with paging on a loaded machine and read below zero).
     for (final shape in jsonHeapProbeShapes) {
       test(shape, () async {
-        final probe = await Process.run(Platform.resolvedExecutable, [
-          'test/code_mode/json_heap_probe.dart',
-          shape,
-        ]);
-        expect(probe.exitCode, 0, reason: '${probe.stderr}');
-        final [bytes, heap, weight] = (probe.stdout as String)
-            .trim()
-            .split(' ')
-            .map(int.parse)
-            .toList();
+        // A reading can only err upward: garbage the collector had not
+        // swept is counted, never a held object missed. On a loaded macOS
+        // runner a settled reading still counted a second copy of the
+        // decoded two-byte string (1130740 against 611 KiB held), so a
+        // reading over the weight is taken again in a fresh process and the
+        // least one is the reading. A decode that really holds more is over
+        // every time.
+        late int bytes;
+        late int weight;
+        var heap = 0;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          final probe = await Process.run(Platform.resolvedExecutable, [
+            'test/code_mode/json_heap_probe.dart',
+            shape,
+          ]);
+          expect(probe.exitCode, 0, reason: '${probe.stderr}');
+          final [b, h, w] = (probe.stdout as String)
+              .trim()
+              .split(' ')
+              .map(int.parse)
+              .toList();
+          bytes = b;
+          weight = w;
+          heap = attempt == 0 || h < heap ? h : heap;
+          if (heap <= weight) {
+            break;
+          }
+        }
         // ignore: avoid_print
         print(
           'WEIGHT $shape: $bytes bytes, heap $heap, weight $weight '

@@ -1647,6 +1647,8 @@
   "codeFont": "גופן קוד",
   "codeFontLigatures": "ליגטורות בגופן הקוד",
   "codeFontLigaturesDescription": "הצגת ליגטורות תכנות (=>, !=, ->) כסימנים משולבים בקוד ובדיפים",
+  "markdownTabSize": "גודל Tab",
+  "markdownTabSizeDescription": "מספר הרווחים שמקש Tab מכניס בעת כתיבת Markdown",
   "collapse": "כיווץ",
   "commandPalette": "לוח פקודות",
   "commandPaletteOrgMembers": "חברי הארגון",

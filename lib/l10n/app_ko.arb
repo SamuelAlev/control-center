@@ -1647,6 +1647,8 @@
   "codeFont": "코드 글꼴",
   "codeFontLigatures": "코드 글꼴 합자",
   "codeFontLigaturesDescription": "코드와 diff에서 프로그래밍 합자(=>, !=, ->)를 결합 글자로 렌더링",
+  "markdownTabSize": "탭 크기",
+  "markdownTabSizeDescription": "Markdown을 작성할 때 Tab 키로 들여쓰는 공백 수",
   "collapse": "접기",
   "commandPalette": "커맨드 팔레트",
   "commandPaletteOrgMembers": "조직 멤버",

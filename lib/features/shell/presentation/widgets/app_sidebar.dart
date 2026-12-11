@@ -10,6 +10,7 @@ import 'package:control_center/features/messaging/presentation/widgets/spaces_li
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/service_status/presentation/widgets/service_status_indicator.dart';
 import 'package:control_center/features/settings/presentation/widgets/settings_sidebar_nav.dart';
+import 'package:control_center/features/settings/presentation/widgets/settings_sidebar_search.dart';
 import 'package:control_center/features/shell/presentation/widgets/app_sidebar_header.dart';
 import 'package:control_center/features/shell/presentation/widgets/offline_pending_pill.dart';
 import 'package:control_center/features/shell/presentation/widgets/sidebar_chrome.dart';
@@ -270,6 +271,8 @@ class _AppSidebarState extends ConsumerState<AppSidebar> {
         ),
         const SidebarHairline(),
       ],
+      // Above the list, not in it: the field stays put while the pages scroll.
+      childrenHeader: const SettingsSidebarSearch(),
       children: [_SettingsNavSlot(workspaceId: workspaceId)],
     );
   }

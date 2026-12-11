@@ -2090,6 +2090,7 @@ Future<CcServer> runCcServer({
   // rows, never no scanning.
   final skillAnalysisReporter = SkillAnalysisRunReporter(
     pipelineRunRepository,
+    pipelineTemplateRepository,
     onError: (message) => CcHostLog.warning('skill analysis: $message'),
   );
   final skillAnalysis = SkillAnalysisService(
@@ -4075,6 +4076,7 @@ Future<CcServer> runCcServer({
   // is instead of only in this log. Reaped before `resumeAll` at the end of boot.
   final codeIndexRunReporter = PipelineCodeIndexRunReporter(
     pipelineRunRepository,
+    pipelineTemplateRepository,
     onError: (message) => CcHostLog.warning('cc_server: $message'),
   );
   final codeGraphWatch = CodeGraphWatchService(

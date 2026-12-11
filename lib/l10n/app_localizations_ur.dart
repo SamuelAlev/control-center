@@ -2916,6 +2916,13 @@ class AppLocalizationsUr extends AppLocalizations {
       'پروگرامنگ لیگیچرز (⁨=>⁩, ⁨!=⁩, ⁨->⁩) کو کوڈ اور diffs میں مشترکہ گلفس کے طور پر دکھائیں';
 
   @override
+  String get markdownTabSize => 'Tab سائز';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Markdown لکھتے وقت Tab کلید جتنی خالی جگہ اندر کی طرف چھوڑتی ہے';
+
+  @override
   String get collapse => 'سکیڑیں';
 
   @override

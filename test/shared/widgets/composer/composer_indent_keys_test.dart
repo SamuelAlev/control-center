@@ -65,7 +65,7 @@ void main() {
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
-    expect(controller.text, '```\n  foo\n```');
+    expect(controller.text, '```\n    foo\n```');
     expect(fieldHasFocus(tester), isTrue);
 
     await shiftTab(tester);

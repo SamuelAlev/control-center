@@ -2835,6 +2835,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '在代码和 diff 中将编程连字（=>、!=、->）渲染为组合字形';
 
   @override
+  String get markdownTabSize => '制表符大小';
+
+  @override
+  String get markdownTabSizeDescription => '编写 Markdown 时，Tab 键缩进的空格数';
+
+  @override
   String get collapse => '折叠';
 
   @override
@@ -24800,6 +24806,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   @override
   String get codeFontLigaturesDescription =>
       '在程式碼與 diff 中將程式連字（=>、!=、->）顯示為合併字形';
+
+  @override
+  String get markdownTabSize => '製表符大小';
+
+  @override
+  String get markdownTabSizeDescription => '撰寫 Markdown 時，Tab 鍵縮排的空格數';
 
   @override
   String get collapse => '收合';
@@ -46775,6 +46787,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String get codeFontLigaturesDescription =>
       '在程式碼與 diff 中將程式連字（=>、!=、->）顯示為合併字形';
+
+  @override
+  String get markdownTabSize => '定位字元大小';
+
+  @override
+  String get markdownTabSizeDescription => '撰寫 Markdown 時，Tab 鍵縮排的空格數';
 
   @override
   String get collapse => '收合';

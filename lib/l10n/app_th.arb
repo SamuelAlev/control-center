@@ -1711,6 +1711,8 @@
   "codeFont": "แบบอักษรโค้ด",
   "codeFontLigatures": "ลิเกเจอร์แบบอักษรโค้ด",
   "codeFontLigaturesDescription": "แสดงลิเกเจอร์การเขียนโปรแกรม (=>, !=, ->) เป็นไกลฟ์รวมในโค้ดและ diff",
+  "markdownTabSize": "ขนาดแท็บ",
+  "markdownTabSizeDescription": "จำนวนช่องว่างที่ปุ่ม Tab เยื้องเมื่อเขียน Markdown",
   "collapse": "ยุบ",
   "commandPalette": "จานคำสั่ง",
   "commandPaletteOrgMembers": "สมาชิกองค์กร",

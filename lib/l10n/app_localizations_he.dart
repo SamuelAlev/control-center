@@ -2919,6 +2919,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצגת ליגטורות תכנות (=>, !=, ->) כסימנים משולבים בקוד ובדיפים';
 
   @override
+  String get markdownTabSize => 'גודל Tab';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'מספר הרווחים שמקש Tab מכניס בעת כתיבת Markdown';
+
+  @override
   String get collapse => 'כיווץ';
 
   @override

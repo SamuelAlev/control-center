@@ -2958,6 +2958,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض حروف الربط البرمجية (=>, !=, ->) كمحارف مدمجة في التعليمات البرمجية والفروق';
 
   @override
+  String get markdownTabSize => 'حجم مسافة Tab';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'عدد المسافات التي يُزيحها مفتاح Tab عند كتابة Markdown';
+
+  @override
   String get collapse => 'طي';
 
   @override

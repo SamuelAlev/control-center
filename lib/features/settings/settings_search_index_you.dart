@@ -54,6 +54,11 @@ const List<SettingsSearchEntry> _youEntries = [
   ),
   SettingsSearchEntry(
     pageId: 'you.appearance',
+    title: _tabSize,
+    detail: _tabSizeDetail,
+  ),
+  SettingsSearchEntry(
+    pageId: 'you.appearance',
     title: _editorTheme,
     detail: _editorThemeDetail,
   ),
@@ -225,6 +230,7 @@ String _appFont(AppLocalizations l) => l.appFont;
 String _codeFont(AppLocalizations l) => l.codeFont;
 String _codeFontLigatures(AppLocalizations l) => l.codeFontLigatures;
 String _diffLineDisplay(AppLocalizations l) => l.diffLineDisplay;
+String _tabSize(AppLocalizations l) => l.markdownTabSize;
 String _editorTheme(AppLocalizations l) => l.editorTheme;
 String _importTheme(AppLocalizations l) => l.importTheme;
 String _themeDark(AppLocalizations l) => l.themeDark;
@@ -284,6 +290,7 @@ String _codeFontLigaturesDetail(AppLocalizations l) =>
     l.codeFontLigaturesDescription;
 String _diffLineDisplayDetail(AppLocalizations l) =>
     l.diffLineDisplayDescription;
+String _tabSizeDetail(AppLocalizations l) => l.markdownTabSizeDescription;
 String _editorThemeDetail(AppLocalizations l) => l.editorThemeDescription;
 String _autoSaveDetail(AppLocalizations l) => l.editorAutoSaveDescription;
 String _holdToTalkDetail(AppLocalizations l) =>

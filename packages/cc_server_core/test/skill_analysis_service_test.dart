@@ -46,6 +46,7 @@ void main() {
     );
     final reporter = SkillAnalysisRunReporter(
       runs,
+      templates,
       idFactory: () => 'id-${runs.seq++}',
       now: () => DateTime(2026, 1, 1, 12),
     );
@@ -229,6 +230,7 @@ void main() {
 
         final reporter = SkillAnalysisRunReporter(
           runs,
+          templates,
           idFactory: () => 'id',
           now: () => DateTime(2026, 1, 1, 12),
         );

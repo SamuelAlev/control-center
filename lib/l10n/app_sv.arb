@@ -1647,6 +1647,8 @@
   "codeFont": "Kodteckensnitt",
   "codeFontLigatures": "Ligaturer i kodteckensnitt",
   "codeFontLigaturesDescription": "Visa programmeringsligaturer (=>, !=, ->) som sammansatta glyfer i kod och diffar",
+  "markdownTabSize": "Tabbstorlek",
+  "markdownTabSizeDescription": "Antal mellanslag som Tab-tangenten indrar med när du skriver Markdown",
   "collapse": "Fäll ihop",
   "commandPalette": "Kommandopalett",
   "commandPaletteOrgMembers": "Organisationsmedlemmar",

@@ -2927,6 +2927,13 @@ class AppLocalizationsTr extends AppLocalizations {
       'Programlama ligatürlerini (=>, !=, ->) kodda ve diff\'lerde birleşik glifler olarak göster';
 
   @override
+  String get markdownTabSize => 'Sekme boyutu';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Markdown yazarken Tab tuşunun girintileyeceği boşluk sayısı';
+
+  @override
   String get collapse => 'Daralt';
 
   @override

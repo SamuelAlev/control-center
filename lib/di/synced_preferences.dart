@@ -2,6 +2,7 @@ import 'package:control_center/core/constants/app_constants.dart';
 import 'package:control_center/core/infrastructure/speech/dictation_controller.dart';
 import 'package:control_center/core/notifications/notification_preferences.dart';
 import 'package:control_center/core/providers/locale_provider.dart';
+import 'package:control_center/core/providers/tab_size_provider.dart';
 import 'package:control_center/core/settings/synced_preference.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/core/theme/theme_provider.dart';
@@ -43,6 +44,11 @@ List<SyncedPreference> buildSyncedPreferences() => [
       key,
       onPulled: (ref) => ref.invalidate(fontSettingsProvider),
     ),
+
+  SyncedPreference(
+    tabSizeKey,
+    onPulled: (ref) => ref.invalidate(tabSizeProvider),
+  ),
 
   // Editor.
   SyncedPreference(

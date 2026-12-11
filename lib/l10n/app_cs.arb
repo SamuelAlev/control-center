@@ -1647,6 +1647,8 @@
   "codeFont": "Písmo kódu",
   "codeFontLigatures": "Ligatury písma kódu",
   "codeFontLigaturesDescription": "Vykreslit programátorské ligatury (=>, !=, ->) jako sloučené glyfy v kódu a diffech",
+  "markdownTabSize": "Velikost tabulátoru",
+  "markdownTabSizeDescription": "Počet mezer, o které odsadí klávesa Tab při psaní Markdownu",
   "collapse": "Sbalit",
   "commandPalette": "Paleta příkazů",
   "commandPaletteOrgMembers": "Členové organizace",

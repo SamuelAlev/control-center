@@ -1,5 +1,6 @@
 import 'package:cc_domain/features/pr_review/domain/value_objects/diff_overflow_mode.dart';
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/core/providers/tab_size_provider.dart';
 import 'package:control_center/core/theme/app_fonts.dart';
 import 'package:control_center/core/theme/font_settings.dart';
 import 'package:control_center/features/pr_review/providers/diff_view_settings_provider.dart';
@@ -14,6 +15,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 /// Settings section for the app and code fonts, ligatures and how diffs lay
 /// out long lines, each with a live preview beside the rows that drive it.
@@ -139,6 +141,27 @@ class TypographySection extends ConsumerWidget {
             end: TerminalSpecimenPane(
               label: l10n.terminal,
               codeFontFamily: codeFont.family,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          SettingsField(
+            label: l10n.markdownTabSize,
+            description: l10n.markdownTabSizeDescription,
+            trailingControl: true,
+            controlWidth: 200,
+            child: CcSelect<int>(
+              semanticLabel: l10n.markdownTabSize,
+              options: [
+                for (final size in kTabSizes)
+                  CcSelectOption(
+                    value: size,
+                    label: NumberFormat.decimalPattern(
+                      l10n.localeName,
+                    ).format(size),
+                  ),
+              ],
+              value: ref.watch(tabSizeProvider),
+              onChanged: (v) => ref.read(tabSizeProvider.notifier).setSize(v),
             ),
           ),
         ],

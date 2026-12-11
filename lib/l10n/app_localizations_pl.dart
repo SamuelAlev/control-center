@@ -2969,6 +2969,13 @@ class AppLocalizationsPl extends AppLocalizations {
       'Renderuj ligatury programistyczne (=>, !=, ->) jako połączone glify w kodzie i diffach';
 
   @override
+  String get markdownTabSize => 'Rozmiar tabulatora';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Liczba spacji, o które klawisz Tab wcina tekst podczas pisania w Markdown';
+
+  @override
   String get collapse => 'Zwiń';
 
   @override

@@ -2935,6 +2935,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Visa programmeringsligaturer (=>, !=, ->) som sammansatta glyfer i kod och diffar';
 
   @override
+  String get markdownTabSize => 'Tabbstorlek';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Antal mellanslag som Tab-tangenten indrar med när du skriver Markdown';
+
+  @override
   String get collapse => 'Fäll ihop';
 
   @override

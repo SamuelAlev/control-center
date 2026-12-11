@@ -274,8 +274,20 @@ class ComposerTextController extends TextEditingController {
       final atDocRefEdge =
           (docRef != null && i == docRef.start) ||
           (docRefIndex > 0 && docRefs[docRefIndex - 1].end == i);
-      final key = resolved ? _pillKey | (flags[i] & _composingFlag) : flags[i];
-      final color = resolved ? null : colors?[i];
+      var key = resolved ? _pillKey | (flags[i] & _composingFlag) : flags[i];
+      var color = resolved ? null : colors?[i];
+      // A line break stays in the run of the spaces before it. Flutter draws
+      // the caret that follows a line's trailing spaces at the last word
+      // instead when the break is in a run of another style, which is every
+      // line of a fenced block (code font, then a break in the body font):
+      // spaces typed or indented at a line's end seemed not to move the caret.
+      if (runKey != null &&
+          i > 0 &&
+          source.codeUnitAt(i) == 0x0A &&
+          _isBlank(source.codeUnitAt(i - 1))) {
+        key = runKey;
+        color = runColor;
+      }
       if (runKey == null) {
         runKey = key;
         runColor = color;
@@ -293,6 +305,8 @@ class ComposerTextController extends TextEditingController {
     flush(source.length);
     return TextSpan(style: style, children: children);
   }
+
+  static bool _isBlank(int unit) => unit == 0x20 || unit == 0x09;
 
   static const int _commandFlag = 1 << 13;
   static const int _pillKey = 1 << 14;

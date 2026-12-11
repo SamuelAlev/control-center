@@ -71,6 +71,25 @@ runs:
           | xargs -r sudo rm -f
         mkdir -p "$DEB_DIR/partial"
         sudo apt-get -o Acquire::Retries=3 update
+        # A runner image has shipped with no Ubuntu archive in its apt sources
+        # (ubuntu26 20261207.23: `update` fetched nothing and every package
+        # was "Unable to locate"). Say what the image holds, then point apt at
+        # the archive the working images use.
+        if ! apt-cache show libgtk-3-dev >/dev/null 2>&1; then
+          echo "::warning::apt index has no libgtk-3-dev; this image's sources:"
+          ls -la /etc/apt/sources.list.d/ /etc/apt/sources.list 2>&1 || true
+          grep -rsv '^\s*#' /etc/apt/sources.list /etc/apt/sources.list.d/ \
+            /etc/apt/apt-mirrors.txt 2>/dev/null | grep -v ':\s*$' || true
+          codename=$(. /etc/os-release && echo "$VERSION_CODENAME")
+          printf '%s\n' \
+            'Types: deb' \
+            'URIs: http://azure.archive.ubuntu.com/ubuntu/' \
+            "Suites: $codename $codename-updates $codename-backports $codename-security" \
+            'Components: main universe restricted multiverse' \
+            'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+            | sudo tee /etc/apt/sources.list.d/ubuntu-archive-fallback.sources
+          sudo apt-get -o Acquire::Retries=3 update
+        fi
         sudo apt-get -o Acquire::Retries=3 -o Dir::Cache::Archives="$DEB_DIR" \
           install -y --no-install-recommends \
           pkg-config libgtk-3-dev libx11-dev libxi-dev "${extra[@]}"

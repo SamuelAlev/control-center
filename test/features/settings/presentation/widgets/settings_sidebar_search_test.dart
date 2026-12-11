@@ -5,6 +5,7 @@ import 'package:control_center/di/settings_registry.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/identity/providers/identity_providers.dart';
 import 'package:control_center/features/settings/presentation/widgets/settings_sidebar_nav.dart';
+import 'package:control_center/features/settings/presentation/widgets/settings_sidebar_search.dart';
 import 'package:control_center/features/settings/settings_extensions.dart';
 import 'package:control_center/features/settings/settings_search.dart';
 import 'package:control_center/router/routes.dart';
@@ -32,6 +33,7 @@ void main() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const SettingsSidebarSearch(),
           SettingsSidebarNav(location: state.uri.path, workspaceId: 'ws-1'),
           Text('at ${state.uri}'),
         ],

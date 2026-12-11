@@ -2116,6 +2116,8 @@
   "codeFont": "Code font",
   "codeFontLigatures": "Code font ligatures",
   "codeFontLigaturesDescription": "Render programming ligatures (=>, !=, ->) as combined glyphs in code and diffs",
+  "markdownTabSize": "Tab size",
+  "markdownTabSizeDescription": "Spaces the Tab key indents by when writing Markdown",
   "@codeFont": {
     "description": "Code font"
   },

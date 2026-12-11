@@ -1647,6 +1647,8 @@
   "codeFont": "Γραμματοσειρά κώδικα",
   "codeFontLigatures": "Συμπλέγματα γραμματοσειράς κώδικα",
   "codeFontLigaturesDescription": "Απόδοση προγραμματιστικών συμπλεγμάτων (=>, !=, ->) ως ενωμένα γλυφικά στον κώδικα και τα diffs",
+  "markdownTabSize": "Μέγεθος Tab",
+  "markdownTabSizeDescription": "Κενά που εισάγει το πλήκτρο Tab κατά τη συγγραφή Markdown",
   "collapse": "Σύμπτυξη",
   "commandPalette": "Παλέτα εντολών",
   "commandPaletteOrgMembers": "Μέλη οργανισμού",

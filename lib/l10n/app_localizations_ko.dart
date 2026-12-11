@@ -2878,6 +2878,12 @@ class AppLocalizationsKo extends AppLocalizations {
       '코드와 diff에서 프로그래밍 합자(=>, !=, ->)를 결합 글자로 렌더링';
 
   @override
+  String get markdownTabSize => '탭 크기';
+
+  @override
+  String get markdownTabSizeDescription => 'Markdown을 작성할 때 Tab 키로 들여쓰는 공백 수';
+
+  @override
   String get collapse => '접기';
 
   @override

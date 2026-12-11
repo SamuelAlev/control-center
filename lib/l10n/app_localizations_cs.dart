@@ -2955,6 +2955,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vykreslit programátorské ligatury (=>, !=, ->) jako sloučené glyfy v kódu a diffech';
 
   @override
+  String get markdownTabSize => 'Velikost tabulátoru';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Počet mezer, o které odsadí klávesa Tab při psaní Markdownu';
+
+  @override
   String get collapse => 'Sbalit';
 
   @override

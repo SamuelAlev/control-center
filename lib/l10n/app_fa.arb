@@ -1647,6 +1647,8 @@
   "codeFont": "فونت کد",
   "codeFontLigatures": "لیگاتور فونت کد",
   "codeFontLigaturesDescription": "لیگاتورهای برنامه‌نویسی (⁨=>⁩، ⁨!=⁩، ⁨->⁩) را در کد و دیف به‌صورت گلیف ترکیبی نشان بده",
+  "markdownTabSize": "اندازه Tab",
+  "markdownTabSizeDescription": "تعداد فاصله‌هایی که کلید Tab هنگام نوشتن Markdown ایجاد می‌کند",
   "collapse": "جمع کردن",
   "commandPalette": "پالت فرمان",
   "commandPaletteOrgMembers": "اعضای سازمان",

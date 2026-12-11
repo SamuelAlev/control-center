@@ -2960,6 +2960,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Afișează ligaturile de programare (=>, !=, ->) ca glife combinate în cod și diff-uri';
 
   @override
+  String get markdownTabSize => 'Dimensiunea tabulatorului';
+
+  @override
+  String get markdownTabSizeDescription =>
+      'Spații cu care tasta Tab indentează la scrierea Markdown';
+
+  @override
   String get collapse => 'Restrânge';
 
   @override
