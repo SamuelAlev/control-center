@@ -82,6 +82,18 @@ esac
 for remap in "${CODEMODE_REMAPS[@]}"; do
   CODEMODE_CFLAGS+=" -ffile-prefix-map=$remap"
 done
+# Keeps the runner under the glibc ABI floor on a host with a newer glibc
+# (glibc_floor.h says how). CFLAGS is split on spaces, so the path cannot
+# hold one. Cargo does not track the header, so its checksum rides along
+# as a define: an edit changes CFLAGS, which rebuilds QuickJS-NG.
+case "$TRIPLE" in
+  *-linux-gnu)
+    case "$CRATE_DIR" in
+      *" "*) die "checkout path contains a space, which CFLAGS cannot carry: $CRATE_DIR" ;;
+    esac
+    CODEMODE_CFLAGS+=" -include $CRATE_DIR/glibc_floor.h"
+    CODEMODE_CFLAGS+=" -DCC_GLIBC_FLOOR_ID=$(cksum <"$CRATE_DIR/glibc_floor.h" | cut -d' ' -f1)" ;;
+esac
 export "CFLAGS_${TRIPLE//-/_}=$CODEMODE_CFLAGS"
 
 log "Building cc_codemode (cargo, release) for $NATIVE_OS ($TRIPLE)"
