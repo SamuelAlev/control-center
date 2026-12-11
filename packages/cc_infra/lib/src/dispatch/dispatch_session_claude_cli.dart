@@ -825,6 +825,17 @@ extension _ClaudeCliMethods on DispatchSession {
             : ErrorEvent(content: content),
       );
     } else {
+      if (completedTurn && !turnProducedOutput && !compactOnly && !explained) {
+        // Said as itself: left unsaid, the run ended with nothing on screen,
+        // or under whatever unrelated diagnostic happened to be an error.
+        addEvent(
+          ErrorEvent(
+            content:
+                '[claude] the turn ended without a reply or a tool call. '
+                'Send the message again.',
+          ),
+        );
+      }
       addEvent(DebugEvent(content: '[claude] claude exited cleanly (code 0)'));
     }
     // The terminal write must be the row's last cost write.
@@ -1217,7 +1228,22 @@ extension _ClaudeCliMethods on DispatchSession {
             '${_claude.resumeId == null ? '' : ', resumed=${_claude.resumeId!}'}',
       ),
     );
-    if (!init.hasControlCenterTools && init.tools.isNotEmpty) {
+    final connecting = [
+      for (final server in init.mcpServers)
+        if (server.status == 'pending') server.name,
+    ];
+    if (!init.hasControlCenterTools && connecting.isNotEmpty) {
+      // Not a failure: the CLI announces the session before a slow server has
+      // answered, and adds its tools when it does. Reporting it as "did not
+      // connect" put that on a run whose real fault was something else.
+      addEvent(
+        DebugEvent(
+          content:
+              '[claude] ${connecting.join(', ')} still connecting at session '
+              'start; its tools join the session once it answers.',
+        ),
+      );
+    } else if (!init.hasControlCenterTools && init.tools.isNotEmpty) {
       // Losing the `mcp__*` surface is the difference between an agent that can
       // call `complete_ticket` / `submit_output` and one that cannot, so when
       // this run passed an MCP config on purpose it is reported as an ERROR (a

@@ -440,6 +440,73 @@ void main() {
       );
     });
 
+    test('a server still connecting at session start is not an error', () async {
+      final sandbox = _ConversingSandbox((frame, _) {
+        if (frame['type'] == 'control_request') {
+          return [_controlSuccess(frame, {'added': <String>[]})];
+        }
+        return [
+          jsonEncode({
+            'type': 'system',
+            'subtype': 'init',
+            'session_id': 's',
+            'tools': ['Bash'],
+            'mcp_servers': [
+              {'name': 'control-center', 'status': 'pending'},
+            ],
+          }),
+          jsonEncode({
+            'type': 'stream_event',
+            'event': {
+              'type': 'content_block_delta',
+              'index': 0,
+              'delta': {'type': 'text_delta', 'text': 'hello'},
+            },
+          }),
+          _success(),
+        ];
+      });
+      final run = build(sandbox);
+      final events = run.session.controller.stream.toList();
+
+      await run.session.run();
+      final all = await events;
+
+      expect(all.whereType<ErrorEvent>(), isEmpty);
+      expect(
+        all.whereType<DebugEvent>().map((e) => e.content).join(),
+        contains('control-center still connecting'),
+      );
+    });
+
+    test('a turn that ends with no reply and no tool call says so', () async {
+      final sandbox = _ConversingSandbox((frame, _) {
+        if (frame['type'] == 'control_request') {
+          return [_controlSuccess(frame, {'added': <String>[]})];
+        }
+        return [
+          _init(),
+          jsonEncode({
+            'type': 'result',
+            'is_error': false,
+            'result': '',
+            'usage': {'input_tokens': 0, 'output_tokens': 0},
+            'total_cost_usd': 0.25,
+          }),
+        ];
+      });
+      final run = build(sandbox);
+      final events = run.session.controller.stream.toList();
+
+      await run.session.run();
+      final all = await events;
+
+      expect(
+        all.whereType<ErrorEvent>().map((e) => e.content).single,
+        contains('ended without a reply or a tool call'),
+      );
+    });
+
     test('an older CLI still gets the config file', () async {
       final config = File('${temp.path}/.mcp.json')
         ..writeAsStringSync(jsonEncode({'mcpServers': _servers}));

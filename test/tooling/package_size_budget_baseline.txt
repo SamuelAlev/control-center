@@ -278,11 +278,14 @@
 # approval guard, +2 hands the code-index and skill-scan run reporters the
 # template repository, so their runs pin the graph the run page draws).
 # Lowered remote_rpc_catalog.dart by 2, which the same commit shrank.
+# Raised 2026-12-12 by 26: dispatch_session_claude_cli.dart reads an MCP
+# server still connecting at session start as connecting, not failed, and
+# reports a turn that ended with no reply and no tool call as its own error.
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2929
 packages/cc_domain/lib/src/dtos/dtos.dart  3340
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
 packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2280
-packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1638
+packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1664
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1742
