@@ -112,7 +112,17 @@ if [ "$OS" = macos ]; then
   unzip -oq "$PROBE_ARCHIVE" -d "$FF_EXTRACT"
 else
   case "$OS" in
-    windows) unzip -oq "$FF_ARCHIVE" -d "$FF_EXTRACT" ;;
+    windows)
+      # The runner's Git Bash no longer ships unzip. Windows' own tar.exe
+      # (bsdtar) reads zip; Git's GNU tar does not, and takes "C:" for a host.
+      if command -v unzip >/dev/null 2>&1; then
+        unzip -oq "$FF_ARCHIVE" -d "$FF_EXTRACT"
+      else
+        WIN_TAR="$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe"
+        [ -f "$WIN_TAR" ] || die "neither unzip nor Windows tar.exe is available"
+        "$WIN_TAR" -xf "$(cygpath -w "$FF_ARCHIVE")" -C "$(cygpath -w "$FF_EXTRACT")" \
+          || die "could not extract $(basename "$FF_ARCHIVE")"
+      fi ;;
     linux) tar xJf "$FF_ARCHIVE" -C "$FF_EXTRACT" ;;
   esac
   [ -s "$FF_EXTRACT/$FF_BUILD/LICENSE.txt" ] || die "BtbN GPLv3 notice missing"
