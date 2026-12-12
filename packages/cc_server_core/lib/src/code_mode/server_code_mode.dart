@@ -81,7 +81,7 @@ class CodeRunnerHost {
 
   String? _version;
 
-  /// The runner's `--version` line (`cc_codemode 0.1.0 quickjs-ng 0.16.2
+  /// The runner's `--version` line (`cc_codemode 0.1.0 quickjs-ng 0.18.0
   /// protocol 1`) as [versionLabel] makes it safe, or null when it did not
   /// answer or did not pass its self-test: what a binary that cannot prove
   /// itself prints is not reported.

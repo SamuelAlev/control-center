@@ -13,8 +13,8 @@ dependencies:
     path: ../cc_harness
   collection: ^1.19.1
   crypto: ^3.0.7
-  uuid: ^4.6.0
-  html: ^0.15.7
+  uuid: ^4.7.0
+  html: ^0.15.8
   meta: any
 
 dev_dependencies:

@@ -195,10 +195,10 @@ packages:
   chewie:
     dependency: "direct main"
     description:
-      path: ".dart_tool/patchwork/chewie@1.17.2"
+      path: ".dart_tool/patchwork/chewie@1.18.1"
       relative: true
     source: path
-    version: "1.17.2"
+    version: "1.18.1"
   cli_config:
     dependency: transitive
     description:
@@ -226,10 +226,10 @@ packages:
   cnativeapi:
     dependency: "direct main"
     description:
-      path: ".dart_tool/patchwork/cnativeapi@0.6.2"
+      path: ".dart_tool/patchwork/cnativeapi@0.6.3"
       relative: true
     source: path
-    version: "0.6.2"
+    version: "0.6.3"
   code_assets:
     dependency: "direct overridden"
     description:
@@ -314,10 +314,10 @@ packages:
     dependency: "direct main"
     description:
       name: cupertino_ui
-      sha256: ea0b8170b40a86262b2fc21ac0625303f52df209dbf6fccc2b98b27eff44f6ce
+      sha256: "97e193a476a8aae209594f9378dfffe4912ab9a4fe9616a8caacdcb788a8133f"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.2"
+    version: "1.1.8"
   dart_jsonwebtoken:
     dependency: transitive
     description:
@@ -854,10 +854,10 @@ packages:
     dependency: "direct main"
     description:
       name: html
-      sha256: "43b67b8f43321ab066817dfac5619596c98bb1b61624e77203bb4351785f9699"
+      sha256: "14b94413ed6af755e3df5780fb148bb3280e2062fbe68864a9b7ca5f88bc89c8"
       url: "https://pub.dev"
     source: hosted
-    version: "0.15.7"
+    version: "0.15.8"
   http:
     dependency: "direct main"
     description:
@@ -1077,10 +1077,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: "98ab9eda579ecae623e4b376c603035c5def78ce706f735f30bd632af5814695"
+      sha256: a18af9f26adffed477925df0217e9a34e0ec932c5a67cc5588a7fa1e21e1cad7
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.0"
+    version: "1.13.0"
   media_kit:
     dependency: "direct main"
     description:
@@ -1148,10 +1148,10 @@ packages:
     dependency: "direct dev"
     description:
       name: native_toolchain_cmake
-      sha256: b3501c56fa20328d57586317fdbbcfa2051a498175130ecd21c4a922de6a2c8d
+      sha256: "86748a3c54f15a332100deeb1e2f33f6286d2727f39876f5b60d1bd04510705a"
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.3"
+    version: "0.3.4"
   nativeapi:
     dependency: "direct main"
     description:
@@ -1176,14 +1176,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
-  node_preamble:
-    dependency: transitive
-    description:
-      name: node_preamble
-      sha256: "6e7eac89047ab8a8d26cf16127b5ed26de65209847630400f9aefd7cd5c730db"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.0.2"
   oniguruma_dart:
     dependency: transitive
     description:
@@ -1396,10 +1388,10 @@ packages:
     dependency: transitive
     description:
       name: pub_semver
-      sha256: "5bfcf68ca79ef689f8990d1160781b4bad40a3bd5e5218ad4076ddb7f4081585"
+      sha256: "261236774e8b1d69cfc6b9eabbc96c40f25e7a2d6b171f3385d4f65d5734fb24"
       url: "https://pub.dev"
     source: hosted
-    version: "2.2.0"
+    version: "2.2.1"
   pubspec_parse:
     dependency: transitive
     description:
@@ -1853,26 +1845,26 @@ packages:
     dependency: "direct dev"
     description:
       name: test
-      sha256: "44b2fccf4407bcdb5e105c064c5d6b5e2a640c87761f8b03cdce8cf532d98cfa"
+      sha256: "832518d26b7dd905f033a88a98b27d1dcdccbe033cb67503a4f6b944ca4f042c"
       url: "https://pub.dev"
     source: hosted
-    version: "1.33.0"
+    version: "1.34.0"
   test_api:
     dependency: transitive
     description:
       name: test_api
-      sha256: "47481c58bb92d0b1d218f0510ff5647e768f8e1256d07077a151fb520923b51d"
+      sha256: "66fba8bafcac29831bcc317f93836447cdf6dc24da57d773d0be5665f5d8d544"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.15"
+    version: "0.7.16"
   test_core:
     dependency: transitive
     description:
       name: test_core
-      sha256: "9dec4c178bd61493e1cd2060ffe701fcb61c43da2493e99590fb1b0cc82eb4af"
+      sha256: "90e3f37f3a08b6932e6029425fd0216a25ca971d599723d4d00b58708c0486f6"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.21"
+    version: "0.6.22"
   timezone:
     dependency: transitive
     description:
@@ -1973,10 +1965,10 @@ packages:
     dependency: "direct main"
     description:
       name: uuid
-      sha256: "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
       url: "https://pub.dev"
     source: hosted
-    version: "4.6.0"
+    version: "4.7.0"
   vector_graphics:
     dependency: transitive
     description:
@@ -2132,10 +2124,10 @@ packages:
     dependency: transitive
     description:
       name: widgetbook
-      sha256: "2bae209482d265fc4d86653fda51f47d630e6359aa64bf88e6c61f829601d7ab"
+      sha256: "653dcd2f8a99a05fb7f3700f4fe1c13c54dd92e56ca481649911d877a58aad55"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.0-beta.15"
+    version: "4.0.0-beta.16"
   win32:
     dependency: transitive
     description:

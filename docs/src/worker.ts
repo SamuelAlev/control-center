@@ -7,7 +7,7 @@
  * 1. Markdown content negotiation — `Accept: text/markdown` on a content page
  *    serves its build-time markdown twin (`<page>.md` asset), per
  *    acceptmarkdown.com. Only page routes reach this worker (see
- *    `run_worker_first` in wrangler.jsonc); everything else keeps the free
+ *    `runWorkerFirst` in cloudflare.config.ts); everything else keeps the free
  *    direct-asset path.
  * 2. `Vary: Accept` on every HTML response that has a markdown twin, so a CDN
  *    never serves the cached HTML variant to a markdown client (or back).

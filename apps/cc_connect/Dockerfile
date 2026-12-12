@@ -25,7 +25,7 @@
 # ---- Build stage: compile native AOT executables ----------------------------
 # Pinned by digest. Keep the tag in sync with the `environment:` of
 # apps/cc_connect/pubspec.yaml.
-FROM dart:3.14-sdk@sha256:95cfdb6a4b37150917161d2d097e4e74b706ede349423140b2a82c9ac4ee9f93 AS builder
+FROM dart:3.14-sdk@sha256:31b42c0bb0560957418577584c6f4d58f18dd418732a44e44e37b87799e67222 AS builder
 
 WORKDIR /build
 COPY --from=core lib ./packages/cc_connect_core/lib

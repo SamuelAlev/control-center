@@ -182,7 +182,7 @@ void main() {
               CodeRunnerUnavailable() => 'lockdown is partial on <path>',
               CodeRunnerAvailable() => null,
             },
-            runnerVersion: () => 'cc_codemode 0.1.0 quickjs-ng 0.16.2',
+            runnerVersion: () => 'cc_codemode 0.1.0 quickjs-ng 0.18.0',
             maxProcesses: 6,
             maxParkedProcesses: 24,
             maxWorkspaceProcesses: 5,

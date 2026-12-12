@@ -116,7 +116,7 @@ runner: done
 **`ready`**
 
 ```json
-{"type":"ready","protocol":2,"engine":"quickjs-ng 0.16.2","runner":"0.1.0","lockdown":{...}}
+{"type":"ready","protocol":2,"engine":"quickjs-ng 0.18.0","runner":"0.1.0","lockdown":{...}}
 ```
 
 `lockdown` is described under [Lockdown report](#lockdown-report). The host

@@ -10,23 +10,23 @@ come from crates.io. The licences below were read from each crate's
 
 | Crate | Version | Licence | Source | Used for |
 | --- | --- | --- | --- | --- |
-| rquickjs | 0.14.0 | MIT | https://github.com/DelSkayn/rquickjs | engine bindings (features `std`, `allocator`) |
-| rquickjs-core | 0.14.0 | MIT | https://github.com/DelSkayn/rquickjs | engine bindings |
-| rquickjs-sys | 0.14.0 | MIT | https://github.com/DelSkayn/rquickjs | vendored QuickJS-NG C sources, built with `cc` |
-| QuickJS-NG (C, inside rquickjs-sys) | 0.16.2 | MIT (Fabrice Bellard, Charlie Gordon, Ben Noordhuis and contributors; `rquickjs-sys-0.14.0/quickjs/LICENSE`) | https://github.com/quickjs-ng/quickjs | the interpreter: `quickjs.c`, `libregexp.c`, `libunicode.c`, `dtoa.c` |
+| rquickjs | 0.15.0 | MIT | https://github.com/DelSkayn/rquickjs | engine bindings (features `std`, `allocator`) |
+| rquickjs-core | 0.15.0 | MIT | https://github.com/DelSkayn/rquickjs | engine bindings |
+| rquickjs-sys | 0.15.0 | MIT | https://github.com/DelSkayn/rquickjs | vendored QuickJS-NG C sources, built with `cc` |
+| QuickJS-NG (C, inside rquickjs-sys) | 0.18.0 | MIT (Fabrice Bellard, Charlie Gordon, Ben Noordhuis and contributors; `rquickjs-sys-0.15.0/quickjs/LICENSE`) | https://github.com/quickjs-ng/quickjs | the interpreter: `quickjs.c`, `libregexp.c`, `libunicode.c`, `dtoa.c` |
 | hashbrown | 0.17.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown | rquickjs-core dependency |
 | allocator-api2 | 0.2.21 | MIT OR Apache-2.0 | https://github.com/zakarumych/allocator-api2 | hashbrown dependency |
 | equivalent | 1.0.3 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent | hashbrown dependency |
 | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash | hashbrown dependency |
-| serde_json | 1.0.154 | MIT OR Apache-2.0 | https://github.com/serde-rs/json | wire protocol (no default features; `std`, `float_roundtrip`: exact number parsing, no extra crate) |
+| serde_json | 1.0.157 | MIT OR Apache-2.0 | https://github.com/serde-rs/json | wire protocol (no default features; `std`, `float_roundtrip`: exact number parsing, no extra crate) |
 | serde_core | 1.0.229 | MIT OR Apache-2.0 | https://github.com/serde-rs/serde | serde_json dependency |
 | itoa | 1.0.19 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa | serde_json dependency |
 | zmij | 1.0.23 | MIT | https://github.com/dtolnay/zmij | serde_json float formatting |
 | memchr | 2.8.3 | Unlicense OR MIT | https://github.com/BurntSushi/memchr | serde_json dependency |
 | libc | 0.2.191 | MIT OR Apache-2.0 | https://github.com/rust-lang/libc | system calls and `_exit` |
 | seccompiler | 0.5.0 | Apache-2.0 OR BSD-3-Clause | https://github.com/rust-vmm/seccompiler | Linux only: seccomp BPF filter (no default features) |
-| windows-sys | 0.61.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs | Windows only: Win32 bindings |
-| windows-link | 0.2.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs | Windows only: windows-sys linking |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs | Windows only: Win32 bindings |
+| windows-link | 0.101.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs | Windows only: windows-sys linking |
 
 ## Build only (not in the binary)
 
@@ -56,7 +56,7 @@ locked but never compiled either.
 ## Engine behaviour the runner relies on
 
 Call sites (`at` on `call` frames, README.md "Call sites") depend on
-QuickJS-NG 0.16.2 internals; recheck them, with the `call_sites_*` tests,
+QuickJS-NG 0.18.0 internals; recheck them, with the `call_sites_*` tests,
 on any engine update:
 
 - `Error.prepareStackTrace` and `Error.stackTraceLimit` are accessors whose

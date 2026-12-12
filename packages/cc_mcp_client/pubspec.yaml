@@ -20,7 +20,7 @@ dependencies:
     path: ../cc_domain
   crypto: ^3.0.7
   path: ^1.9.1
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 
 dev_dependencies:
   test: any

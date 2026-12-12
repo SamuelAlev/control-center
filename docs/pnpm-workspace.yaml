@@ -5,8 +5,10 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@astrojs/markdown-satteri@0.4.9'
   - '@astrojs/mdx@8.1.5'
-  - astro@7.4.11
+  - astro@7.4.11 || 7.5.1
   - miniflare@5.20261110.1-beta
   - wrangler@4.160.1
   - '@astrojs/runtime@0.1.1'
-  - '@astrojs/vite-plugin-astro@0.1.2'
+  - '@astrojs/vite-plugin-astro@0.1.2 || 0.1.6'
+  - '@astrojs/cloudflare@15.0.0'
+  - '@astrojs/sitemap@3.7.8'

@@ -22,7 +22,7 @@ fn main() {
 
 fn run() -> Result<(), Box<dyn Error>> {
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--version")) {
-        println!("cc_svg_render {} (resvg 0.50.0)", env!("CARGO_PKG_VERSION"));
+        println!("cc_svg_render {} (resvg 0.51.0)", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
     let mut args = std::env::args_os();
@@ -72,9 +72,9 @@ fn run() -> Result<(), Box<dyn Error>> {
     let invalid_image_in_resolver = Arc::clone(&invalid_image);
     let embedded_bytes = AtomicUsize::new(0);
     let embedded_pixels = AtomicUsize::new(0);
-    options.image_href_resolver = usvg::ImageHrefResolver {
-        resolve_string: Box::new(|_, _| None),
-        resolve_data: Box::new(move |mime, data, _| {
+    let image_href = usvg::ImageHrefResolver {
+        resolve_string: Box::new(|_, _, _| None),
+        resolve_data: Box::new(move |mime, data, _, _| {
             if data.len() > MAX_EMBEDDED_BYTES {
                 invalid_image_in_resolver.store(true, Ordering::Relaxed);
                 return None;
@@ -118,16 +118,22 @@ fn run() -> Result<(), Box<dyn Error>> {
             })
         }),
     };
+    // Without text no font is loaded: the default resolver has none.
+    let fonts;
+    let mut resolvers = usvg::Resolvers {
+        image_href,
+        ..Default::default()
+    };
     if has_text {
         let executable = std::env::current_exe()?;
-        let fonts = executable
+        let directory = executable
             .parent()
             .ok_or("SVG renderer directory is missing")?
             .join("fonts");
-        options.fontdb_mut().load_system_fonts();
-        load_bundled_fonts(&mut options, &fonts)?;
+        fonts = load_bundled_fonts(&mut options, &directory, true)?;
+        resolvers.font = &fonts;
     }
-    let tree = usvg::Tree::from_data(&data, &options)?;
+    let tree = usvg::Tree::from_data(&data, &options, &resolvers)?;
     if invalid_image.load(Ordering::Relaxed) {
         return Err("embedded SVG raster is invalid or exceeds image limits".into());
     }
@@ -150,9 +156,42 @@ fn run() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn load_bundled_fonts(options: &mut usvg::Options<'_>, fonts: &Path) -> Result<(), Box<dyn Error>> {
+/// The system fonts (when asked for) plus the two bundled ones, with the
+/// bundled text font as the answer whenever nothing else matches.
+struct BundledFonts {
+    inner: usvg::FontdbResolver,
+    fallback: usvg::FontKey,
+}
+
+impl usvg::FontResolver for BundledFonts {
+    fn select_font(&self, font: &usvg::Font) -> Option<usvg::FontKey> {
+        self.inner.select_font(font).or(Some(self.fallback))
+    }
+
+    fn select_fallback(
+        &self,
+        c: char,
+        font: &usvg::Font,
+        used: &[usvg::FontKey],
+    ) -> Option<usvg::FontKey> {
+        self.inner.select_fallback(c, font, used)
+    }
+
+    fn load(&self, key: usvg::FontKey) -> Option<usvg::FontData> {
+        self.inner.load(key)
+    }
+}
+
+fn load_bundled_fonts(
+    options: &mut usvg::Options,
+    fonts: &Path,
+    system_fonts: bool,
+) -> Result<BundledFonts, Box<dyn Error>> {
     options.font_family = "Manrope Variable".to_owned();
-    let fontdb = options.fontdb_mut();
+    let mut fontdb = usvg::fontdb::Database::new();
+    if system_fonts {
+        fontdb.load_system_fonts();
+    }
     fontdb.load_font_file(fonts.join("Manrope-Variable.ttf"))?;
     fontdb.load_font_file(fonts.join("FiraCode-VF.ttf"))?;
     fontdb.set_sans_serif_family("Manrope Variable");
@@ -164,10 +203,17 @@ fn load_bundled_fonts(options: &mut usvg::Options<'_>, fonts: &Path) -> Result<(
             ..Default::default()
         })
         .ok_or("bundled SVG fallback font could not be loaded")?;
-    let select_font = usvg::FontResolver::default_font_selector();
-    options.font_resolver.select_font =
-        Box::new(move |font, db| select_font(font, db).or(Some(fallback)));
-    Ok(())
+    // FontdbResolver keys a face by its position in the database's face list.
+    // The rendering test fails if that ever stops selecting the bundled font.
+    let fallback = fontdb
+        .faces()
+        .position(|face| face.id == fallback)
+        .map(|index| usvg::FontKey(index as u64))
+        .ok_or("bundled SVG fallback font could not be loaded")?;
+    Ok(BundledFonts {
+        inner: usvg::FontdbResolver::new(move || fontdb),
+        fallback,
+    })
 }
 
 fn validate_resources(xml: &str) -> Result<bool, Box<dyn Error>> {
@@ -276,10 +322,15 @@ mod tests {
     fn renders_default_and_missing_fonts_without_system_fonts() {
         let mut options = usvg::Options::default();
         let fonts = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../cc_ui/fonts");
-        load_bundled_fonts(&mut options, &fonts).unwrap();
+        let fonts = load_bundled_fonts(&mut options, &fonts, false).unwrap();
+        let resolvers = usvg::Resolvers {
+            font: &fonts,
+            ..Default::default()
+        };
         let tree = usvg::Tree::from_str(
             r#"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><text x="16" y="48" text-anchor="middle" font-size="48">I</text><text x="48" y="48" text-anchor="middle" font-size="48" font-family="Unavailable Preview Font">I</text></svg>"#,
             &options,
+            &resolvers,
         ).unwrap();
         let mut pixels = tiny_skia::Pixmap::new(64, 64).unwrap();
         resvg::render(

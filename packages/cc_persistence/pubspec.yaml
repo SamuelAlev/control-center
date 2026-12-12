@@ -29,7 +29,7 @@ dependencies:
     path: ../cc_domain
   cc_harness:
     path: ../cc_harness
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 
 dev_dependencies:
   lints: any

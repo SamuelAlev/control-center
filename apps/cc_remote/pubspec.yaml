@@ -78,7 +78,7 @@ dependencies:
   # gen-l10n's runtime (message lookup) + locale-aware date formatting.
   # Workspace-pinned to the same version as the root app.
   intl: ^0.20.3
-  uuid: ^4.5.3
+  uuid: ^4.7.0
   # Required by gen-l10n. Only `AppLocalizations.delegate` plus a hand-rolled
   # widgets delegate are referenced at runtime — the Material/Cupertino
   # localization data the package also carries is never reachable from this

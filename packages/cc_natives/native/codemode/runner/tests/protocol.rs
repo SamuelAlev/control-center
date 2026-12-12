@@ -198,7 +198,7 @@ fn roomy_cpu() -> Value {
 fn ready_reports_engine_and_protocol() {
     let host = Host::start();
     assert_eq!(host.ready["protocol"], 2);
-    assert_eq!(host.ready["engine"], "quickjs-ng 0.16.2");
+    assert_eq!(host.ready["engine"], "quickjs-ng 0.18.0");
     assert!(host.ready["lockdown"]["controls"].as_array().unwrap().len() >= 2);
     assert!(host.ready["lockdown"]["failed"].as_array().unwrap().is_empty());
 }
@@ -913,33 +913,46 @@ fn long_native_calls_keep_the_cpu_budget() {
 
 /// When the watchdog ends a script stuck in one native call, it reports why
 /// the script was stopping, not just that it overran: CPU for a plain
-/// overrun, memory when the heap had already run out (sticky even when the
-/// script caught it), output when an output limit had been hit. The
-/// watchdog's error has no line or stack, which tells it from the
-/// interpreter's.
+/// overrun, output when an output limit had been hit. The watchdog's error
+/// has no line or stack, which tells it from the interpreter's. A heap that
+/// runs out never gets that far: since QuickJS-NG 0.18 the interpreter ends
+/// the script at the allocation, before a `catch` could run and carry on
+/// into a native call (0.16 let the script catch it, and the watchdog then
+/// reported memory). `stop_reason_follows_the_interrupt_check` in engine.rs
+/// covers the watchdog's memory reason.
 #[test]
 fn the_watchdog_reports_the_right_kind_inside_a_long_native_call() {
     let mut l = limits();
     l["cpu_ms"] = json!(1000);
-    // One `indexOf` of a 10,000-character needle in a megabyte of the same
-    // letter: about 10^10 comparisons in one native call (6 s in a release
-    // build), on about a megabyte of heap and next to no preparation, so it
-    // outlasts the budget on every machine and the setup does not use it up
-    // on an emulated one.
-    let search = "const h = 'a'.repeat(1e6), n = 'a'.repeat(1e4) + 'b';";
-    for (code, kind, message) in [
-        (format!("{search} h.indexOf(n);"), "cpu_exceeded", "The script used more than its 1000 ms CPU budget"),
+    // One `lastIndexOf` of a 10,000-character needle in a megabyte of the
+    // same letter: about 10^10 comparisons in one native call (6 s in a
+    // release build), on a couple of megabytes of heap and next to no
+    // preparation, so it outlasts the budget on every machine and the setup
+    // does not use it up on an emulated one. The letter is outside Latin-1
+    // and the scan runs backward on purpose: QuickJS-NG 0.18 searches forward
+    // with a fast substring search and compares 8-bit strings with `memcmp`,
+    // so only a backward scan over wide strings still compares the needle
+    // character by character at every position.
+    let search = "const h = '\\u0100'.repeat(1e6), n = '\\u0100'.repeat(1e4) + 'b';";
+    for (code, kind, message, watchdog) in [
+        (format!("{search} h.lastIndexOf(n);"), "cpu_exceeded", "The script used more than its 1000 ms CPU budget", true),
         (
-            format!("{search} try {{ 'y'.repeat(2e8) }} catch (e) {{}} h.indexOf(n);"),
+            format!("{search} try {{ 'y'.repeat(2e8) }} catch (e) {{}} h.lastIndexOf(n);"),
             "memory_exceeded",
             "The script exceeded its heap limit of 67108864 bytes",
+            false,
         ),
     ] {
         let start = Instant::now();
         let o = run_with(&code, l.clone(), echo);
         assert_eq!(o.kind(), kind, "{}", o.done);
         assert_eq!(o.done["error"]["message"], message, "{}", o.done);
-        assert!(o.done["error"]["line"].is_null() && o.done["error"]["stack"] == "", "not the watchdog: {}", o.done);
+        if watchdog {
+            assert!(o.done["error"]["line"].is_null() && o.done["error"]["stack"] == "", "not the watchdog: {}", o.done);
+        } else {
+            assert_eq!(o.done["error"]["line"], 1, "not the interpreter: {}", o.done);
+            assert!(o.done["stats"]["cpu_ms"].as_u64().unwrap() < 1000, "ran on after the heap ran out: {}", o.done);
+        }
         assert!(start.elapsed() < Duration::from_secs(10), "took {:?}", start.elapsed());
     }
     // A typed array's sort swallows its comparator's error and finishes

@@ -26,7 +26,7 @@ use crate::site::{Script, SCRIPT_FILE, SCRIPT_HEAD, SCRIPT_TAIL};
 pub const PRELUDE: &str = include_str!("prelude.js");
 
 /// Engine identifier announced in `ready`.
-pub const ENGINE: &str = "quickjs-ng 0.16.2";
+pub const ENGINE: &str = "quickjs-ng 0.18.0";
 
 /// Heap limit while the prelude runs, before `init` sets the real one.
 const PRELUDE_HEAP_BYTES: usize = 64 * 1024 * 1024;

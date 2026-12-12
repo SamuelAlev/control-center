@@ -64,6 +64,8 @@ FF_SOURCE_ARCHIVE="$WORK/ffmpeg-source-${FFMPEG_MEDIA_VERSION:?}.tar.xz"
 fetch_media "https://ffmpeg.org/releases/ffmpeg-${FFMPEG_MEDIA_VERSION}.tar.xz" \
   "${FFMPEG_MEDIA_SOURCE_SHA256:?}" "$FF_SOURCE_ARCHIVE"
 FF_BUILD= FF_SHA=
+# BtbN names its assets after the release branch (major.minor).
+FF_BRANCH="$(printf '%s' "$FFMPEG_MEDIA_VERSION" | cut -d. -f1,2)"
 case "$PLATFORM" in
   mac-arm64)
     FF_BASE="https://ffmpeg.martin-riedl.de/download/macos/arm64/${FFMPEG_MEDIA_MAC_BUILD:?}"
@@ -77,7 +79,7 @@ case "$PLATFORM" in
       win-x64) FF_TARGET=win64; FF_SHA="${FFMPEG_MEDIA_SHA256_WIN_X64:?}"; FF_EXT=zip ;;
       win-arm64) FF_TARGET=winarm64; FF_SHA="${FFMPEG_MEDIA_SHA256_WIN_ARM64:?}"; FF_EXT=zip ;;
     esac
-    FF_BUILD="ffmpeg-${FFMPEG_MEDIA_BTBN_BUILD:?}-$FF_TARGET-gpl-9.0"
+    FF_BUILD="ffmpeg-${FFMPEG_MEDIA_BTBN_BUILD:?}-$FF_TARGET-gpl-$FF_BRANCH"
     FF_BASE="https://github.com/BtbN/FFmpeg-Builds/releases/download/${FFMPEG_MEDIA_BTBN_RELEASE:?}"
     FF_ARCHIVE="$WORK/$FF_BUILD.$FF_EXT"
     fetch_media "$FF_BASE/$FF_BUILD.$FF_EXT" "$FF_SHA" "$FF_ARCHIVE" ;;
@@ -135,13 +137,16 @@ for tool in ffmpeg ffprobe; do
 done
 # zlib is statically linked by each publisher, not a separately staged DLL.
 # Match the actual zlib version string embedded in the checksum-pinned binary;
-# the BtbN build uses a downstream 1.3.2.1-motley revision.
+# the BtbN build pins its own zlib commit, whose version can differ.
 if [ "$OS" = macos ]; then
   Z_BUNDLED_VERSION="$ZLIB_MEDIA_VERSION"
 else
   Z_BUNDLED_VERSION="$ZLIB_MEDIA_BTBN_VERSION"
 fi
-LC_ALL=C grep -aFq "$Z_BUNDLED_VERSION" "$DEST/ffmpeg$SUFFIX" \
+# zlib's own copyright strings carry the version; a bare "1.4" would match
+# anywhere in the binary.
+LC_ALL=C grep -aFq -e "deflate $Z_BUNDLED_VERSION Copyright" \
+  -e "inflate $Z_BUNDLED_VERSION Copyright" "$DEST/ffmpeg$SUFFIX" \
   || die "prebuilt FFmpeg does not contain expected bundled zlib $Z_BUNDLED_VERSION"
 
 case "$OS" in
@@ -246,12 +251,12 @@ if [ -n "$svg_source" ]; then
   svg_count=$((svg_count + 1))
 fi
 [ "$svg_count" -gt 1 ] || die "SVG Cargo.lock has no dependency notices"
-cp -f "$DEST/svg-licenses/resvg-0.50.0/LICENSE-MIT" "$DEST/resvg-LICENSE-MIT.txt"
-cp -f "$DEST/svg-licenses/resvg-0.50.0/LICENSE-APACHE" "$DEST/resvg-LICENSE-APACHE.txt"
+cp -f "$DEST/svg-licenses/resvg-0.51.0/LICENSE-MIT" "$DEST/resvg-LICENSE-MIT.txt"
+cp -f "$DEST/svg-licenses/resvg-0.51.0/LICENSE-APACHE" "$DEST/resvg-LICENSE-APACHE.txt"
 cp -f "$SVG_CRATE/Cargo.lock" "$DEST/resvg-Cargo.lock"
 {
   printf 'cc_svg_render: application-owned wrapper, source packages/cc_natives/native/media/svg/src/main.rs\n'
-  printf 'resvg/usvg 0.50.0: https://github.com/linebender/resvg/tree/v0.50.0\n'
+  printf 'resvg/usvg 0.51.0: https://github.com/linebender/resvg/tree/v0.51.0\n'
   printf 'Exact Rust dependency versions and registry checksums: resvg-Cargo.lock (packages/cc_natives/native/media/svg/Cargo.lock)\n'
   printf 'Dual license: Apache-2.0 OR MIT; upstream texts resvg-LICENSE-APACHE.txt and resvg-LICENSE-MIT.txt.\n'
   printf 'All %s locked registry crates have Cargo.toml metadata and actual upstream LICENSE/COPYING/NOTICE/COPYRIGHT files in svg-licenses/<crate-version>/.\n' "$svg_count"
@@ -294,13 +299,13 @@ fi
       "$FFMPEG_MEDIA_BTBN_RELEASE"
     printf 'Publisher build recipe: https://github.com/BtbN/FFmpeg-Builds/tree/%s\n' \
       "$FFMPEG_MEDIA_BTBN_RECIPE_COMMIT"
-    printf 'Publisher FFmpeg checkout: %s (9.0 release branch)\n' "$FFMPEG_MEDIA_BTBN_BUILD"
+    printf 'Publisher FFmpeg checkout: %s (%s release branch)\n' "$FFMPEG_MEDIA_BTBN_BUILD" "$FF_BRANCH"
     printf 'Publisher FFmpeg source checkout: https://github.com/FFmpeg/FFmpeg/tree/%s\n' \
       "$FFMPEG_MEDIA_BTBN_SOURCE_COMMIT"
     printf 'Publisher zlib recipe: https://github.com/BtbN/FFmpeg-Builds/blob/%s/scripts.d/20-zlib.sh\n' \
       "$FFMPEG_MEDIA_BTBN_RECIPE_COMMIT"
-    printf 'Publisher zlib checkout: https://github.com/madler/zlib/tree/9d314c341b2ce16e01ae44e27ec3dd2f32aa58fd (zlib.h: %s)\n' \
-      "$ZLIB_MEDIA_BTBN_VERSION"
+    printf 'Publisher zlib checkout: https://github.com/madler/zlib/tree/%s (zlib.h: %s)\n' \
+      "$ZLIB_MEDIA_BTBN_COMMIT" "$ZLIB_MEDIA_BTBN_VERSION"
   fi
   printf 'Upstream FFmpeg %s LICENSE/COPYING notices: https://ffmpeg.org/releases/ffmpeg-%s.tar.xz (SHA-256 %s)\n' \
     "$FFMPEG_MEDIA_VERSION" "$FFMPEG_MEDIA_VERSION" "$FFMPEG_MEDIA_SOURCE_SHA256"

@@ -231,7 +231,7 @@ $launch''');
     'refused with the reinstall text, before the lockdown is tested',
     () async {
       for (final (version, says) in [
-        ('cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 1', 'speaks protocol 1'),
+        ('cc_codemode 0.1.0 quickjs-ng 0.18.0 protocol 1', 'speaks protocol 1'),
         ('cc_codemode 9 quickjs-ng 9 protocol 3', 'speaks protocol 3'),
         ('cc_codemode 0.0.1', 'does not report its protocol'),
       ]) {

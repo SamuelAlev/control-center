@@ -1,5 +1,5 @@
 diff --git a/lib/src/player_with_controls.dart b/lib/src/player_with_controls.dart
-index 0c19cfe3afe4c2d9891d2301b7ef713e1fc5f5b9..3ebbe9c892b4a727e45586bf316a59e1fd24fd49 100644
+index 4dac0c91fc1e30c9cedacbe7473f32f80fcedab3..0140e0d4d35cf824c1697931911377f34773221c 100644
 --- a/lib/src/player_with_controls.dart
 +++ b/lib/src/player_with_controls.dart
 @@ -51,25 +51,9 @@ class PlayerWithControls extends StatelessWidget {

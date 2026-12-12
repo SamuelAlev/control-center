@@ -10,13 +10,12 @@ From `docs/`:
 pnpm install
 pnpm dev                 # http://localhost:4321
 pnpm test                # dependency-free node --test units
-pnpm build               # dist/ plus scripts/fix-wrangler.mjs
+pnpm build               # .cloudflare/output/ plus scripts/fix-worker-config.mjs
 pnpm preview             # built site
-pnpm exec wrangler deploy
-pnpm generate-types      # after a Worker binding change
+pnpm exec cf deploy --prebuilt
 ```
 
-`pnpm dev` does not execute `src/worker.ts`, and Pagefind search requires a build. Test language routing, content negotiation and redirects against the built Wrangler preview. `.github/workflows/deploy-docs.yml` deploys on `main` changes under `docs/`; Cloudflare git auto-build is off to avoid competing deploys. `scripts/fix-wrangler.mjs` removes the adapter's unused `SESSION` KV binding from the emitted config (`dist/server/wrangler.json` or `dist/client/wrangler.json`).
+`pnpm dev` does not execute `src/worker.ts`, and Pagefind search requires a build. Test language routing, content negotiation and redirects against the built preview. `.github/workflows/deploy-docs.yml` deploys on `main` changes under `docs/`; Cloudflare git auto-build is off to avoid competing deploys. `scripts/fix-worker-config.mjs` removes the adapter's unused `SESSION` KV binding from the emitted config (`.cloudflare/output/v1/workers/default/worker.config.json`). The Worker's name, compatibility settings and routing live in `cloudflare.config.ts`; the build writes its binding types to `.cloudflare/types/`.
 
 ## Content and theme
 
@@ -73,7 +72,7 @@ On the install section, pointer movement over the five platform/remote cards ste
 
 ## Agent-facing routes
 
-`src/worker.ts` wraps the Astro adapter; `wrangler.jsonc` routes pages through it and leaves binary assets directly served. `Accept: text/markdown` or `<page>.md` returns the same generated Markdown twin, with `Vary: Accept`. `/llms.txt`, `/llms-full.txt`, `/openapi.json` and `/.well-known/mcp` (`/mcp`) expose discovery, an OpenAPI 3.1 inventory and Streamable HTTP `list_pages`/`get_page_markdown`/`search_pages`. Missing routes negotiate HTML, Markdown recovery or JSON error (`Accept: application/json` and `/api/*`). Keep twins derived from the same data and collection as HTML; test negotiation, MCP and OpenAPI with `pnpm test` and the built Worker.
+`src/worker.ts` wraps the Astro adapter; `cloudflare.config.ts` routes pages through it and leaves binary assets directly served. `Accept: text/markdown` or `<page>.md` returns the same generated Markdown twin, with `Vary: Accept`. `/llms.txt`, `/llms-full.txt`, `/openapi.json` and `/.well-known/mcp` (`/mcp`) expose discovery, an OpenAPI 3.1 inventory and Streamable HTTP `list_pages`/`get_page_markdown`/`search_pages`. Missing routes negotiate HTML, Markdown recovery or JSON error (`Accept: application/json` and `/api/*`). Keep twins derived from the same data and collection as HTML; test negotiation, MCP and OpenAPI with `pnpm test` and the built Worker.
 
 Agents get every translated surface in their language. `/<locale>/llms.txt` and `/<locale>/llms-full.txt` (`src/agentic/llms.ts`) carry that language's landing copy, manual and agent copy (`src/data/agent-copy/<locale>.json`, checked by `pnpm i18n`). `Accept-Language` on `/`, a manual page, its `.md` twin or an llms file answers 302 to the translation, like it does for browsers. The MCP tools take a `locale` argument that defaults to the request's `Accept-Language`, and they answer from the prerendered per-language index `/agentic/pages/<locale>.json`. Text responses carry `Content-Language`. Twins end with their language and English original. Machine copies fetched at their own URL (`*.md`, llms-full, the page indexes) are `X-Robots-Tag: noindex`, so they never compete with the HTML they duplicate.
 

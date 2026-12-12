@@ -35,7 +35,7 @@ A value either code mode flag does not accept (a number out of range, or not a n
 At start the server runs the code mode runner's lockdown self-test and prints one line with the result before it accepts a run (at the default log level; `--log-level error` silences it). A runner whose self-test does not report a release build (a debug build, or one that does not say) is `unavailable`, and the version shown is one line of at most 80 printable characters, from a runner that passed:
 
 ```text
-cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.16.2 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
+cc_server: code_mode=available (cc_codemode 0.1.0 quickjs-ng 0.18.0 protocol 2; 16 scripts at once, at most 12 per workspace; up to 64 more runners kept for scripts waiting on a person; heap at most 1024 MiB per script)
 cc_server: code_mode=unavailable (<reason>) — runs on this host get no repl tool; scripts never run without full lockdown
 ```
 
