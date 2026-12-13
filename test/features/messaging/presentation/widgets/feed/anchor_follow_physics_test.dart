@@ -151,9 +151,13 @@ void main() {
     h.state.mode = FeedFollowMode.free;
     await _settle(tester, h);
     await h.pumpAndRecord(tester);
-    final before = h.anchoredRowTop(tester);
+    final anchorKey = ValueKey(h.state.anchor!.rowKey);
+    final before = tester.getTopLeft(find.byKey(anchorKey)).dy;
+    final maxBefore = h.scroll.position.maxScrollExtent;
 
-    // The streaming answer (index 0, newest) grows twice.
+    // The streaming answer (index 0, newest) grows twice. Each growth is more
+    // than the cache area holds, so the list drops the anchored row from
+    // layout before the physics is asked where it went.
     h.heights[0] += 500;
     await tester.pumpWidget(h.build());
     h.record(tester);
@@ -161,7 +165,12 @@ void main() {
     await tester.pumpWidget(h.build());
     h.record(tester);
 
-    expect(h.anchoredRowTop(tester), closeTo(before, 0.5));
+    expect(
+      h.scroll.position.maxScrollExtent,
+      isNot(closeTo(maxBefore, 1)),
+      reason: 'the list must have laid the grown row out',
+    );
+    expect(tester.getTopLeft(find.byKey(anchorKey)).dy, closeTo(before, 0.5));
   });
 
   testWidgets('a row opening below the top edge keeps the top row in place', (
@@ -257,11 +266,39 @@ void main() {
 
   test('heldPixels is residual: same answer however often it is asked', () {
     final state = FollowState()
-      ..anchor = (rowKey: 'a', trailingEdge: 1000, pixels: 400)
+      ..anchor = (
+        rowKey: 'a',
+        trailingEdge: 1000,
+        pixels: 400,
+        newerRows: const [],
+      )
       ..probe = (_) => 1250;
     expect(state.heldPixels(), 650);
     expect(state.heldPixels(), 650);
     state.probe = (_) => null;
     expect(state.heldPixels(), isNull);
+  });
+
+  test('heldPixels falls back to the nearest newer row still laid out', () {
+    final edges = <String, double>{'c': 300};
+    final state = FollowState()
+      ..anchor = (
+        rowKey: 'a',
+        trailingEdge: 1000,
+        pixels: 400,
+        newerRows: const [
+          (rowKey: 'b', trailingEdge: 700),
+          (rowKey: 'c', trailingEdge: 200),
+        ],
+      )
+      ..probe = (key) => edges[key];
+    // Neither the anchored row nor its nearest neighbor is laid out.
+    expect(state.heldPixels(), 500);
+    // The nearest neighbor is: it wins over the farther one.
+    edges['b'] = 1300;
+    expect(state.heldPixels(), 1000);
+    // The anchored row itself always wins.
+    edges['a'] = 1250;
+    expect(state.heldPixels(), 650);
   });
 }

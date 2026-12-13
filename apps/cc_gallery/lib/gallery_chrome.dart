@@ -1,16 +1,13 @@
-// The gallery's one deliberate import of the deprecated framework Material
-// library. Widgetbook 4 builds its own chrome (navigation tree, search, addon
-// and args panels) on `package:flutter/material.dart`, and
-// `Config.lightTheme`/`darkTheme` take that library's `ThemeData`, which is a
-// different class from material_ui's. Drop this once widgetbook moves to
-// material_ui. Everything the gallery renders itself stays Material-free.
+// Widgetbook 4 builds its own chrome (navigation tree, search, addon and args
+// panels) on material_ui, and `Config.lightTheme`/`darkTheme` take that
+// library's `ThemeData`. Everything the gallery renders itself stays
+// Material-free.
 import 'package:cc_ui/cc_ui.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart' as material;
 
-/// Widgetbook chrome styling via legacy Material `ThemeData` mapped from cc_ui
+/// Widgetbook chrome styling via material_ui `ThemeData` mapped from cc_ui
 /// tokens.
 ///
 /// Widgetbook only exposes `lightTheme`/`darkTheme`; its tree tiles are
@@ -19,13 +16,13 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// so a solid brand fill would be illegible. Pill radius, accent border,
 /// group eyebrows, search focus ring, and resize separators are unreachable
 /// through `ThemeData`.
-legacy.ThemeData galleryChromeTheme(Brightness brightness) {
+material.ThemeData galleryChromeTheme(Brightness brightness) {
   final t = brightness == Brightness.dark
       ? DesignSystemTokens.dark()
       : DesignSystemTokens.light();
 
   final scheme =
-      legacy.ColorScheme.fromSeed(
+      material.ColorScheme.fromSeed(
         seedColor: t.accent,
         brightness: brightness,
       ).copyWith(
@@ -49,7 +46,7 @@ legacy.ThemeData galleryChromeTheme(Brightness brightness) {
         onError: t.accentOn,
       );
 
-  final base = legacy.ThemeData(
+  final base = material.ThemeData(
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
@@ -63,7 +60,7 @@ legacy.ThemeData galleryChromeTheme(Brightness brightness) {
     // Drop the Material ripple chrome-wide so nav rows (and chrome buttons) read
     // like `Cc*` widgets: a subtle `hover` wash, a slightly stronger `hoverStrong`
     // pressed wash, both cc_ui's warm fg overlays rather than the Material tint.
-    splashFactory: legacy.NoSplash.splashFactory,
+    splashFactory: material.NoSplash.splashFactory,
     hoverColor: t.hover,
     highlightColor: t.hoverStrong,
     focusColor: t.accentSoft,
@@ -82,7 +79,7 @@ legacy.ThemeData galleryChromeTheme(Brightness brightness) {
     iconTheme: IconThemeData(color: t.textSecondary),
     // The navigation and addons panels are Material `Card`s — make them the
     // warm sidebar surface, flat, with no surface tint or margin.
-    cardTheme: legacy.CardThemeData(
+    cardTheme: material.CardThemeData(
       color: t.sidebar,
       surfaceTintColor: const Color(0x00000000),
       shadowColor: const Color(0x00000000),
@@ -91,17 +88,17 @@ legacy.ThemeData galleryChromeTheme(Brightness brightness) {
       shape: const RoundedRectangleBorder(),
     ),
     // The sidebar search field.
-    inputDecorationTheme: legacy.InputDecorationThemeData(
+    inputDecorationTheme: material.InputDecorationThemeData(
       filled: true,
       fillColor: t.panel,
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       hintStyle: TextStyle(color: t.textPlaceholder),
-      enabledBorder: legacy.OutlineInputBorder(
+      enabledBorder: material.OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: t.borderSoft),
       ),
-      focusedBorder: legacy.OutlineInputBorder(
+      focusedBorder: material.OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
         borderSide: BorderSide(color: t.accent, width: 1.5),
       ),
@@ -110,9 +107,9 @@ legacy.ThemeData galleryChromeTheme(Brightness brightness) {
 }
 
 /// Branded header pinned to the top of Widgetbook's navigation sidebar (passed
-/// to `Config.header`). Renders inside the chrome's legacy `MaterialApp`, which
+/// to `Config.header`). Renders inside the chrome's `MaterialApp`, which
 /// follows the platform brightness (`ThemeMode.system`), so it reads the
-/// matching cc_ui tokens directly instead of the legacy Material `Theme`.
+/// matching cc_ui tokens directly instead of the Material `Theme`.
 class GalleryNavHeader extends StatelessWidget {
   /// Creates the gallery navigation header.
   const GalleryNavHeader({super.key});

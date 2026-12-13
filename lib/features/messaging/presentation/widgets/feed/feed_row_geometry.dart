@@ -123,6 +123,7 @@ class FeedRowGeometry {
   /// The top edge is where a reader's eyes are anchored in a document, and it
   /// is the edge that should stay put when something below it opens or grows.
   /// [keyOf] maps a list index to its row key; a row without one cannot anchor.
+  /// The laid-out rows newer than it ride along as the anchor's stand-ins.
   /// Returns null while nothing is laid out.
   FeedScrollAnchor? anchorAtTop(
     ScrollPosition position,
@@ -151,10 +152,20 @@ class FeedRowGeometry {
     if (key == null) {
       return null;
     }
+    // Rows between the anchored row and the live edge, nearest first: the
+    // stand-ins when growth below pushes the anchored row out of layout.
+    final newerRows = <FeedAnchorRow>[];
+    for (final row in rows.reversed) {
+      final rowKey = row.index < hit.index ? keyOf(row.index) : null;
+      if (rowKey != null) {
+        newerRows.add((rowKey: rowKey, trailingEdge: row.trailingEdge));
+      }
+    }
     return (
       rowKey: key,
       trailingEdge: hit.trailingEdge,
       pixels: position.pixels,
+      newerRows: newerRows,
     );
   }
 

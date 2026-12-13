@@ -45,7 +45,7 @@ void main() {
 
   // A bare `WidgetsApp` with only `home:` throws on build under the current
   // SDK; [ccAppBuilder] supplies a `pageRouteBuilder` (plus the material_ui
-  // localizations and the legacy Material bridge) and renders.
+  // localizations) and renders.
   testWidgets('ccAppBuilder renders a story preview without throwing', (
     tester,
   ) async {

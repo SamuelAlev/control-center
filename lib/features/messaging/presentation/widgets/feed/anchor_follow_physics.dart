@@ -33,11 +33,21 @@ typedef FeedAnchorProbe = double? Function(String rowKey);
 /// scroll offset in the same frame, so `trailingEdge - pixels` is how far the
 /// row's top sits from the viewport's bottom. Holding that difference is
 /// holding the reader's place.
+///
+/// `newerRows` are the other rows laid out in that frame between the anchored
+/// row and the live edge, nearest first. Whatever grows below the anchored row
+/// moves them by the same distance, so one of them stands in when the growth
+/// is large enough to push the anchored row out of the laid-out range (see
+/// [FollowState.heldPixels]).
 typedef FeedScrollAnchor = ({
   String rowKey,
   double trailingEdge,
   double pixels,
+  List<FeedAnchorRow> newerRows,
 });
+
+/// A laid-out row and where it ended, captured alongside a [FeedScrollAnchor].
+typedef FeedAnchorRow = ({String rowKey, double trailingEdge});
 
 /// State shared between the feed and [AnchorFollowPhysics].
 ///
@@ -81,13 +91,20 @@ class FollowState {
   }
 
   /// The scroll offset that puts the anchored row back where it was, or null
-  /// when there is no anchor or its row is not laid out.
+  /// when there is no anchor or none of its rows is laid out.
   ///
   /// The correction is residual, not cumulative: it is computed from where the
   /// row is now, so a correction the list already applied itself (the lazy
   /// list fixes up the offset when it measures rows before the viewport) is
   /// not applied twice, and calling this again after the viewport re-runs
   /// layout yields the same answer.
+  ///
+  /// The list lays out at the old offset before this is asked, so a row below
+  /// the anchored one that grows by more than the cache area holds pushes the
+  /// anchored row out of the laid-out range in that same pass. The rows
+  /// between the two moved exactly as far, so the nearest one still laid out
+  /// answers instead; once the corrected offset is applied the anchored row is
+  /// laid out again and gives the same answer.
   double? heldPixels() {
     final anchor = this.anchor;
     final probe = this.probe;
@@ -95,10 +112,16 @@ class FollowState {
       return null;
     }
     final edge = probe(anchor.rowKey);
-    if (edge == null) {
-      return null;
+    if (edge != null) {
+      return anchor.pixels + (edge - anchor.trailingEdge);
     }
-    return anchor.pixels + (edge - anchor.trailingEdge);
+    for (final row in anchor.newerRows) {
+      final rowEdge = probe(row.rowKey);
+      if (rowEdge != null) {
+        return anchor.pixels + (rowEdge - row.trailingEdge);
+      }
+    }
+    return null;
   }
 }
 

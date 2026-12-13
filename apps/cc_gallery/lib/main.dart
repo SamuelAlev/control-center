@@ -52,7 +52,7 @@ final galleryConfig = Config(
   appBuilder: ccAppBuilder,
   // Restyle Widgetbook's own chrome (navigation sidebar, search, addons
   // panel) from cc_ui tokens so it stops reading as default-Material blue.
-  // These are legacy Material `ThemeData`s — the chrome's tree tiles/cards are
+  // These are material_ui `ThemeData`s — the chrome's tree tiles/cards are
   // `@internal` package widgets, so this maps tokens onto the Material slots
   // they read rather than swapping in `Cc*` widgets. See `gallery_chrome.dart`.
   lightTheme: galleryChromeTheme(Brightness.light),
@@ -112,11 +112,9 @@ final galleryConfig = Config(
 ///
 /// A bare `WidgetsApp(home: …)` trips the SDK assert requiring `builder` /
 /// `onGenerateRoute` / `pageRouteBuilder`, so this supplies a
-/// `pageRouteBuilder`. Two Material libraries still reach into the preview:
-/// AccessibilityTools is built on material_ui, whose localizations are
-/// registered here, and widgetbook's own viewport frame is built on the legacy
-/// framework Material, which the compatibility bridge re-provides a theme and
-/// localizations for.
+/// `pageRouteBuilder`. material_ui still reaches into the preview:
+/// AccessibilityTools and widgetbook's own viewport frame are built on it, so
+/// its localizations are registered here.
 Widget ccAppBuilder(BuildContext context, Widget child) {
   return WidgetsApp(
     debugShowCheckedModeBanner: false,
@@ -128,16 +126,8 @@ Widget ccAppBuilder(BuildContext context, Widget child) {
         pageBuilder: (context, _, _) => builder(context),
       );
     },
-    // widgetbook 4 still builds its viewport frame on the legacy framework
-    // Material; drop the bridge once it moves to material_ui.
-    // ignore: deprecated_member_use
-    home: material.MaterialUiCompatibilityBridge(
-      // Previews scroll with the design-system scrollbar, same as the app.
-      child: ScrollConfiguration(
-        behavior: const CcScrollBehavior(),
-        child: child,
-      ),
-    ),
+    // Previews scroll with the design-system scrollbar, same as the app.
+    home: ScrollConfiguration(behavior: const CcScrollBehavior(), child: child),
   );
 }
 
