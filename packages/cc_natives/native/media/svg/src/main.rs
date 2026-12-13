@@ -7,6 +7,24 @@ use std::sync::Arc;
 
 use resvg::{tiny_skia, usvg};
 
+// Keeps the helper under the glibc ABI floor (CC_NATIVES_GLIBC_MAX in
+// scripts/lib/natives.sh) on a build host with a newer glibc. glibc 2.43 gave
+// acosf and atan2f new default symbol versions; binding to the baseline
+// versions, which every glibc keeps, yields a helper that starts on the
+// supported base image. The directives reach every caller because the release
+// profile links one LTO module. cc_media_verify names the next symbol to add
+// when a later glibc moves another one.
+#[cfg(all(target_os = "linux", target_env = "gnu", target_arch = "x86_64"))]
+core::arch::global_asm!(
+    ".symver acosf,acosf@GLIBC_2.2.5",
+    ".symver atan2f,atan2f@GLIBC_2.2.5",
+);
+#[cfg(all(target_os = "linux", target_env = "gnu", target_arch = "aarch64"))]
+core::arch::global_asm!(
+    ".symver acosf,acosf@GLIBC_2.17",
+    ".symver atan2f,atan2f@GLIBC_2.17",
+);
+
 // Bound input before XML parsing; the Dart caller bounds and stores encoded output.
 const MAX_SOURCE_BYTES: u64 = 8 * 1024 * 1024;
 const MAX_DIMENSION: u32 = 2048;
