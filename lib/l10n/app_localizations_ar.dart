@@ -23122,6 +23122,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يعمل حظر المحتوى في القارئ المدمج في تطبيق سطح المكتب.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'القارئ المدمج غير متاح هنا. تُفتح المقالات في متصفحك.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'فعّل حظر الإعلانات والمتتبعات لاستخدام قوائم التصفية.';
 

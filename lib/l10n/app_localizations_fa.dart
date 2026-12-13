@@ -22740,6 +22740,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'مسدودسازی محتوا در خواننده داخلی برنامه دسکتاپ کار می‌کند.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'خواننده داخلی اینجا در دسترس نیست. مقاله‌ها در مرورگر شما باز می‌شوند.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'برای استفاده از فهرست‌های فیلتر، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.';
 

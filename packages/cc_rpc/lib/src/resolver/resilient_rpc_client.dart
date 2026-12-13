@@ -748,6 +748,7 @@ const _safeSubscriptions = <String>{
   'pipeline_run.watchRun',
   'pipeline_run.watchAll',
   'pipeline_run.watchForWorkspace',
+  'pipeline_run.watchCounts',
   'pipeline_run.watchStepRunsForPipeline',
   'pipeline_template.watchForWorkspace',
   'pipeline_trigger.watchForWorkspace',

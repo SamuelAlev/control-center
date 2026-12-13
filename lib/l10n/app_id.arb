@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Pasang libmpv di komputer ini lalu mulai ulang aplikasi untuk memilih tempat suara diputar.",
   "settingsUpdatesComeWithSite": "Browser menjalankan versi yang disajikan situs ini, jadi pembaruan datang saat situs diperbarui.",
   "newsfeedContentBlockingDesktopOnly": "Pemblokiran konten bekerja di pembaca bawaan aplikasi desktop.",
+  "newsfeedReaderUnavailableHere": "Pembaca bawaan tidak tersedia di sini. Artikel dibuka di browser Anda.",
   "newsfeedFilterListsNeedBlocking": "Aktifkan pemblokiran iklan dan pelacak untuk menggunakan daftar filter.",
   "newsfeedTrustedSitesNeedBlocking": "Aktifkan pemblokiran iklan dan pelacak untuk memilih situs tepercaya.",
   "notificationsOffSoundReason": "Aktifkan notifikasi untuk memilih suara.",

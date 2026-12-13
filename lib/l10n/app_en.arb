@@ -24466,6 +24466,10 @@
   "@newsfeedContentBlockingDesktopOnly": {
     "description": "Reason under the disabled ad blocking switch, filter lists and trusted sites when the app runs in a browser"
   },
+  "newsfeedReaderUnavailableHere": "The built-in reader is not available here. Articles open in your browser.",
+  "@newsfeedReaderUnavailableHere": {
+    "description": "Reason under the disabled Open articles in app switch where the app has no built-in reader (Linux, or running in a browser)"
+  },
   "newsfeedFilterListsNeedBlocking": "Turn on ad and tracker blocking to use filter lists.",
   "@newsfeedFilterListsNeedBlocking": {
     "description": "Reason on the disabled Filter lists card while ad and tracker blocking is off"

@@ -11111,6 +11111,7 @@
   "settingsAudioOutputNeedsLibmpv": "ติดตั้ง libmpv บนคอมพิวเตอร์เครื่องนี้แล้วเปิดแอปใหม่ เพื่อเลือกว่าเสียงจะเล่นที่ไหน",
   "settingsUpdatesComeWithSite": "เบราว์เซอร์ใช้เวอร์ชันที่เว็บไซต์นี้ให้บริการ การอัปเดตจึงมาถึงเมื่อเว็บไซต์ได้รับการอัปเดต",
   "newsfeedContentBlockingDesktopOnly": "การบล็อกเนื้อหาใช้ได้ในตัวอ่านในตัวของแอปเดสก์ท็อป",
+  "newsfeedReaderUnavailableHere": "ตัวอ่านในแอปไม่พร้อมใช้งานที่นี่ บทความจะเปิดในเบราว์เซอร์ของคุณ",
   "newsfeedFilterListsNeedBlocking": "เปิดการบล็อกโฆษณาและตัวติดตามเพื่อใช้รายการตัวกรอง",
   "newsfeedTrustedSitesNeedBlocking": "เปิดการบล็อกโฆษณาและตัวติดตามเพื่อเลือกเว็บไซต์ที่เชื่อถือ",
   "notificationsOffSoundReason": "เปิดการแจ้งเตือนเพื่อเลือกเสียง",

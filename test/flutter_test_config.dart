@@ -4,10 +4,12 @@ import 'dart:io';
 import 'package:cc_ui/cc_ui.dart' show CcFonts;
 import 'package:control_center/core/storage/app_support_path_provider.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
+import 'package:control_center/shared/utils/open_url.dart';
 import 'package:flutter_test/flutter_test.dart' show TestWidgetsFlutterBinding;
 
-/// Runs once before any test file: temp dir for [AppSupportPathProvider], and
-/// no script-companion FontLoads (see [CcFonts.loadScriptFonts]).
+/// Runs once before any test file: temp dir for [AppSupportPathProvider], no
+/// script-companion FontLoads (see [CcFonts.loadScriptFonts]), and no real
+/// system URL handler (see [debugOpenExternalUrlOverride]).
 /// Do NOT call [TestWidgetsFlutterBinding.ensureInitialized] here — hangs the
 /// suite. Prefer `flutter test --timeout 30s`.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
@@ -20,6 +22,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   }
   AppSupportPathProvider.setRealAppSupportDirForTesting(appSupportDir);
   CcFonts.loadScriptFonts = false;
+  // No test hands a URL to the real system: on a desktop host that opens the
+  // developer's browser. A test that checks the hand-off installs its own.
+  debugOpenExternalUrlOverride = (_) => true;
   // Locales are deferred libraries (l10n.yaml): load them all once so every
   // test's localizations delegate and lookup answer synchronously.
   await AppLocalizationsLoader.preloadAll();

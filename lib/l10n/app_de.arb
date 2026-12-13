@@ -9830,6 +9830,7 @@
   "settingsAudioOutputNeedsLibmpv": "libmpv auf diesem Computer installieren und die App neu starten, um auszuwählen, wo Ton wiedergegeben wird.",
   "settingsUpdatesComeWithSite": "Der Browser nutzt die Version, die diese Website bereitstellt, daher kommen Updates, sobald die Website aktualisiert wird.",
   "newsfeedContentBlockingDesktopOnly": "Inhaltsblocker funktioniert im integrierten Reader der Desktop-App.",
+  "newsfeedReaderUnavailableHere": "Der integrierte Reader ist hier nicht verfügbar. Artikel werden in deinem Browser geöffnet.",
   "newsfeedFilterListsNeedBlocking": "Werbe- und Tracker-Blocker aktivieren, um Filterlisten zu verwenden.",
   "newsfeedTrustedSitesNeedBlocking": "Werbe- und Tracker-Blocker aktivieren, um vertrauenswürdige Websites auszuwählen.",
   "notificationsOffSoundReason": "Benachrichtigungen aktivieren, um einen Ton auszuwählen.",

@@ -22805,6 +22805,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'İçerik engelleme, masaüstü uygulamasının yerleşik okuyucusunda çalışır.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Yerleşik okuyucu burada kullanılamıyor. Makaleler tarayıcınızda açılır.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Filtre listelerini kullanmak için reklam ve izleyici engellemeyi açın.';
 

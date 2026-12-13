@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Nainstalujte na tento počítač libmpv a restartujte aplikaci, abyste mohli vybrat, kam se bude přehrávat zvuk.",
   "settingsUpdatesComeWithSite": "Prohlížeč běží ve verzi, kterou nabízí tento web, takže se aktualizace doručí, až se aktualizuje web.",
   "newsfeedContentBlockingDesktopOnly": "Blokování obsahu funguje ve vestavěné čtečce desktopové aplikace.",
+  "newsfeedReaderUnavailableHere": "Vestavěná čtečka zde není dostupná. Články se otevírají ve vašem prohlížeči.",
   "newsfeedFilterListsNeedBlocking": "Zapněte blokování reklam a sledovačů, abyste mohli používat seznamy filtrů.",
   "newsfeedTrustedSitesNeedBlocking": "Zapněte blokování reklam a sledovačů, abyste mohli vybrat důvěryhodné weby.",
   "notificationsOffSoundReason": "Zapněte oznámení, abyste mohli vybrat zvuk.",

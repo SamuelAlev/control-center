@@ -23008,6 +23008,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le blocage de contenu fonctionne dans le lecteur intégré de l\'application de bureau.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Le lecteur intégré n\'est pas disponible ici. Les articles s\'ouvrent dans votre navigateur.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Activez le blocage des publicités et des traqueurs pour utiliser les listes de filtres.';
 

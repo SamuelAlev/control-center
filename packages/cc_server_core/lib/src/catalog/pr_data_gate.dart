@@ -82,7 +82,15 @@ final class PrDataView {
   /// `repo_name`, or a linked forge repo's `repo_id`) or a space they may
   /// not see. A run naming no repository is not PR data.
   bool canSeeRun(PipelineRun run) =>
-      _bagVisible(run.triggerPayload) && _bagVisible(run.state);
+      canSeeRunScope(run.triggerPayload, run.state);
+
+  /// [canSeeRun] for runs known only by their scope: the keys of the trigger
+  /// payload and of the state that name a repository or a space. What a
+  /// count over runs is judged by, since it reads no run.
+  bool canSeeRunScope(
+    Map<String, Object?>? triggerPayload,
+    Map<String, Object?>? state,
+  ) => _bagVisible(triggerPayload) && _bagVisible(state);
 
   /// Whether the person may see [log]: the run did not work in a space they
   /// may not see.

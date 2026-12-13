@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_persistence/database/cross_workspace_queries.dart';
 import 'package:cc_persistence/database/daos/pipeline_dao.dart';
@@ -20,7 +22,8 @@ import 'package:cc_persistence/src/log/cc_persistence_log.dart';
 /// worker callback, a lifecycle event carrying `pipelineRunId`. Those resolve
 /// the owning workspace through the global routing table, which [insertRun]
 /// writes and [deleteRun] drops so a route never outlives its run.
-class PipelineRunRepositoryImpl implements PipelineRunRepository {
+class PipelineRunRepositoryImpl
+    implements PipelineRunRepository, PipelineRunHistoryStore {
   /// Creates a [PipelineRunRepositoryImpl] over the per-workspace databases
   /// [_dbs], using [_routes] to resolve run ids arriving with no workspace.
   PipelineRunRepositoryImpl(this._dbs, this._routes)
@@ -261,6 +264,92 @@ class PipelineRunRepositoryImpl implements PipelineRunRepository {
     return _dao(workspaceId)
         .watchForWorkspace(workspaceId)
         .map((rows) => [for (final row in rows) pipelineRunFromRow(row)]);
+  }
+
+  @override
+  Stream<List<PipelineRunScopeCount>> watchScopeCounts(String workspaceId) {
+    const keys = PipelineDao.listStateKeys;
+    Map<String, Object?> scope(List<String?> values) => {
+      for (final (i, key) in keys.indexed) key: ?values[i],
+    };
+    return _dao(workspaceId).watchScopeCounts(workspaceId).map((rows) {
+      final counts = <PipelineRunScopeCount>[];
+      for (final row in rows) {
+        final PipelineRunStatus status;
+        try {
+          status = PipelineRunStatus.fromString(row.status);
+        } on FormatException {
+          continue; // A status this build does not know is not listed either.
+        }
+        counts.add(
+          PipelineRunScopeCount(
+            status: status,
+            triggerScope: scope(row.trigger),
+            stateScope: scope(row.state),
+            count: row.count,
+          ),
+        );
+      }
+      return counts;
+    });
+  }
+
+  @override
+  Future<PipelineRunPage> olderRuns(
+    String workspaceId, {
+    String? beforeRunId,
+    String? cursor,
+    Set<PipelineRunStatus> statuses = const {},
+    required int limit,
+  }) async {
+    final dao = _dao(workspaceId);
+    final from = cursor != null
+        ? _parseCursor(cursor)
+        : beforeRunId != null
+        ? await dao.listPositionOf(workspaceId, beforeRunId)
+        : null;
+    if (from == null) {
+      return PipelineRunPage.empty;
+    }
+    final rows = await dao.olderRuns(
+      workspaceId,
+      beforeStartedAt: from.startedAt,
+      beforeRowId: from.rowId,
+      statuses: [for (final s in statuses) s.toStorageString()],
+      limit: limit,
+    );
+    final runs = <PipelineRun>[];
+    for (final row in rows) {
+      try {
+        runs.add(pipelineRunFromRow(row.run));
+      } on FormatException catch (e) {
+        CcPersistenceLog.warning(
+          'olderRuns: run ${row.run.id} skipped, it cannot be decoded: '
+          '${e.runtimeType}',
+        );
+      }
+    }
+    return PipelineRunPage(
+      runs: runs,
+      // A full page may have more behind it; a short one is the end.
+      nextCursor: rows.length < limit
+          ? null
+          : '${rows.last.startedAt}:${rows.last.rowId}',
+    );
+  }
+
+  /// A [PipelineRunPage.nextCursor] back to its list position; null when it
+  /// is not one of ours.
+  static ({int startedAt, int rowId})? _parseCursor(String cursor) {
+    final parts = cursor.split(':');
+    if (parts.length != 2) {
+      return null;
+    }
+    final startedAt = int.tryParse(parts[0]);
+    final rowId = int.tryParse(parts[1]);
+    return startedAt == null || rowId == null
+        ? null
+        : (startedAt: startedAt, rowId: rowId);
   }
 
   @override

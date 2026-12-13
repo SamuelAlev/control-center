@@ -13,7 +13,6 @@ import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/open_url.dart';
 import 'package:control_center/shared/widgets/auto_scroll/auto_scroll.dart';
 import 'package:control_center/shared/widgets/ready_auto_scroll.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -81,9 +80,10 @@ class ArticleActionsNotifier extends Notifier<void> {
       article.link,
       knownParams: defaultRemoveParams(),
     );
-    // On web there is no in-app reader (the browser IS the reader), so always
-    // open the article in a new tab instead of routing to the placeholder.
-    if (kIsWeb || mode == ArticleOpenMode.externalBrowser) {
+    // Without an in-app reader (web, Linux) the article always opens in the
+    // browser, straight from here instead of bouncing through the reader route.
+    if (!ref.read(inAppReaderAvailableProvider) ||
+        mode == ArticleOpenMode.externalBrowser) {
       openExternalUrl(cleanLink);
       return;
     }

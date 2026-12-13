@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "libmpv را روی این رایانه نصب کنید و برنامه را دوباره راه‌اندازی کنید تا محل پخش صدا را انتخاب کنید.",
   "settingsUpdatesComeWithSite": "مرورگر نسخه‌ای را اجرا می‌کند که این سایت ارائه می‌دهد، بنابراین به‌روزرسانی‌ها وقتی سایت به‌روز شود می‌رسند.",
   "newsfeedContentBlockingDesktopOnly": "مسدودسازی محتوا در خواننده داخلی برنامه دسکتاپ کار می‌کند.",
+  "newsfeedReaderUnavailableHere": "خواننده داخلی اینجا در دسترس نیست. مقاله‌ها در مرورگر شما باز می‌شوند.",
   "newsfeedFilterListsNeedBlocking": "برای استفاده از فهرست‌های فیلتر، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.",
   "newsfeedTrustedSitesNeedBlocking": "برای انتخاب سایت‌های مطمئن، مسدودسازی تبلیغات و ردیاب‌ها را روشن کنید.",
   "notificationsOffSoundReason": "برای انتخاب صدا، اعلان‌ها را روشن کنید.",

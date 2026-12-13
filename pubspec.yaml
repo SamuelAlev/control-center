@@ -205,6 +205,10 @@ dependencies:
   # native platform views don't steal captured drags).
   pointer_interceptor: ^0.10.1+3
   record: ^7.1.2
+  # Transitive via record; pinned for its patch: upstream only shells out to
+  # PulseAudio's `pactl`/`parecord`, which a PipeWire-only system (NixOS) does
+  # not ship, so the patch falls back to `pw-dump`/`pw-record`.
+  record_linux: 2.1.1
   # Driver-free system-output (loopback) audio capture for meeting notes.
   # Local plugin: Core Audio taps (macOS), WASAPI loopback (Windows), PipeWire/PulseAudio monitor (Linux).
   system_audio_capture:

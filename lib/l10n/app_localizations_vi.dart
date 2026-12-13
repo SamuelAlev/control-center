@@ -22807,6 +22807,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chặn nội dung hoạt động trong trình đọc tích hợp của ứng dụng máy tính.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Trình đọc tích hợp không khả dụng ở đây. Bài viết sẽ mở trong trình duyệt của bạn.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Bật chặn quảng cáo và trình theo dõi để dùng danh sách bộ lọc.';
 

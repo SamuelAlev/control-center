@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Installera libmpv på datorn och starta om appen för att välja var ljudet spelas upp.",
   "settingsUpdatesComeWithSite": "Webbläsaren kör den version som sajten erbjuder, så uppdateringar kommer när sajten uppdateras.",
   "newsfeedContentBlockingDesktopOnly": "Innehållsblockering fungerar i skrivbordsappens inbyggda läsare.",
+  "newsfeedReaderUnavailableHere": "Den inbyggda läsaren är inte tillgänglig här. Artiklar öppnas i din webbläsare.",
   "newsfeedFilterListsNeedBlocking": "Slå på blockering av annonser och spårare för att använda filterlistor.",
   "newsfeedTrustedSitesNeedBlocking": "Slå på blockering av annonser och spårare för att välja betrodda sajter.",
   "notificationsOffSoundReason": "Slå på aviseringar för att välja ett ljud.",

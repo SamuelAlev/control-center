@@ -1295,4 +1295,125 @@ void main() {
       expect(fetched.status, PipelineStepStatus.skipped);
     });
   });
+
+  // ── History below the live list ─────────────────────────────────────
+
+  group('run history', () {
+    // Twelve runs: three per second, so every page boundary below falls
+    // inside a second and only the insert order can break the tie.
+    Future<List<String>> seedHistory() async {
+      final ids = <String>[];
+      for (var i = 0; i < 12; i++) {
+        final id = 'h-${i.toString().padLeft(2, '0')}';
+        ids.add(id);
+        await repo.insertRun(
+          _makeRun(
+            id: id,
+            workspaceId: 'ws',
+            status: i.isEven
+                ? PipelineRunStatus.completed
+                : PipelineRunStatus.failed,
+            startedAt: DateTime(2025, 6, 1, 12, 0, i ~/ 3),
+          ),
+        );
+      }
+      return ids.reversed.toList(); // Newest first, as the list reads.
+    }
+
+    test('pages walk the whole history once, in list order', () async {
+      final newestFirst = await seedHistory();
+      final seen = <String>[];
+      var page = await repo.olderRuns(
+        'ws',
+        beforeRunId: newestFirst.first,
+        limit: 4,
+      );
+      seen.addAll(page.runs.map((r) => r.id));
+      while (page.nextCursor != null) {
+        page = await repo.olderRuns('ws', cursor: page.nextCursor, limit: 4);
+        seen.addAll(page.runs.map((r) => r.id));
+      }
+      expect(seen, newestFirst.skip(1));
+    });
+
+    test('a status filter pages only that status', () async {
+      final newestFirst = await seedHistory();
+      final page = await repo.olderRuns(
+        'ws',
+        beforeRunId: newestFirst.first,
+        statuses: {PipelineRunStatus.failed},
+        limit: 100,
+      );
+      expect(page.runs.map((r) => r.status).toSet(), {
+        PipelineRunStatus.failed,
+      });
+      // h-11 is the cursor itself; the five failed runs below it remain.
+      expect(page.runs, hasLength(5));
+      expect(page.nextCursor, isNull);
+    });
+
+    test('a cursor run of another workspace opens nothing', () async {
+      await seedHistory();
+      await repo.insertRun(_makeRun(id: 'other', workspaceId: 'ws-2'));
+      final page = await repo.olderRuns('ws', beforeRunId: 'other', limit: 10);
+      expect(page.runs, isEmpty);
+      expect(page.nextCursor, isNull);
+      expect(
+        (await repo.olderRuns('ws', cursor: 'junk', limit: 10)).runs,
+        isEmpty,
+      );
+    });
+
+    test('counts every run by status and scope, per workspace', () async {
+      await seedHistory();
+      await repo.insertRun(_makeRun(id: 'elsewhere', workspaceId: 'ws-2'));
+      await repo.insertRun(
+        PipelineRun(
+          id: 'scoped',
+          templateId: 'tpl-1',
+          workspaceId: 'ws',
+          status: PipelineRunStatus.failed,
+          state: const {'space_id': 'space-1', 'repo_id': 7, 'noise': 'x'},
+          triggerPayload: const {'repo_full_name': 'acme/widgets'},
+          startedAt: DateTime(2025, 6, 2),
+        ),
+      );
+
+      final groups = await repo.watchScopeCounts('ws').first;
+      int count(PipelineRunStatus status, {bool scoped = false}) => groups
+          .where(
+            (g) =>
+                g.status == status &&
+                (g.triggerScope.isNotEmpty || g.stateScope.isNotEmpty) ==
+                    scoped,
+          )
+          .fold(0, (sum, g) => sum + g.count);
+
+      expect(count(PipelineRunStatus.completed), 6);
+      expect(count(PipelineRunStatus.failed), 6);
+      expect(count(PipelineRunStatus.failed, scoped: true), 1);
+      final scoped = groups.singleWhere((g) => g.stateScope.isNotEmpty);
+      // Only text scope keys: a number names no repository.
+      expect(scoped.stateScope, {'space_id': 'space-1'});
+      expect(scoped.triggerScope, {'repo_full_name': 'acme/widgets'});
+    });
+
+    test('a write is counted, folded into the next recount', () async {
+      final seen = <int>[];
+      final sub = dbs
+          .of('ws')
+          .pipelineDao
+          .watchScopeCounts('ws', interval: const Duration(milliseconds: 20))
+          .listen((rows) => seen.add(rows.fold(0, (sum, r) => sum + r.count)));
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      for (final id in ['a', 'b', 'c']) {
+        await repo.insertRun(_makeRun(id: id, workspaceId: 'ws'));
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      expect(seen.first, 0);
+      expect(seen.last, 3);
+      expect(seen.length, lessThan(5));
+    });
+  });
 }

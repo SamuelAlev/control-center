@@ -22248,6 +22248,10 @@ class AppLocalizationsKo extends AppLocalizations {
       '콘텐츠 차단은 데스크톱 앱의 내장 리더에서 작동합니다.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      '내장 리더는 여기에서 사용할 수 없습니다. 기사는 브라우저에서 열립니다.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       '필터 목록을 사용하려면 광고 및 추적기 차단을 켜세요.';
 

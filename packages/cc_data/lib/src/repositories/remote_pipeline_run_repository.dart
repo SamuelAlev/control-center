@@ -104,6 +104,39 @@ class RemotePipelineRunRepository {
       })
       .map(_runs);
 
+  /// Live run counts of [workspaceId] by status name, over its whole
+  /// history.
+  Stream<Map<String, int>> watchCounts(String workspaceId) => _client
+      .subscribe('pipeline_run.watchCounts', {'workspace_id': workspaceId})
+      .map((data) {
+        final counts = data['counts'];
+        return {
+          if (counts is Map)
+            for (final entry in counts.entries)
+              if (entry.key case final String status)
+                if (entry.value case final int count) status: count,
+        };
+      });
+
+  /// The runs of [workspaceId] older than run [beforeId], or than [cursor]
+  /// (the `nextCursor` of an earlier page), newest first. [statuses] empty
+  /// means every status.
+  Future<({List<PipelineRunDto> runs, String? nextCursor})> listOlder(
+    String workspaceId, {
+    String? beforeId,
+    String? cursor,
+    List<String> statuses = const [],
+  }) async {
+    final data = await _client.call('pipeline_run.listOlder', {
+      'workspace_id': workspaceId,
+      'before_id': ?beforeId,
+      'cursor': ?cursor,
+      if (statuses.isNotEmpty) 'statuses': statuses,
+    });
+    final next = data['next_cursor'];
+    return (runs: _runs(data), nextCursor: next is String ? next : null);
+  }
+
   /// Live step runs for [pipelineRunId] (ownership-checked server-side).
   Stream<List<PipelineStepRunDto>> watchStepRunsForPipeline(
     String pipelineRunId, {

@@ -22968,6 +22968,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Inhaltsblocker funktioniert im integrierten Reader der Desktop-App.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Der integrierte Reader ist hier nicht verfügbar. Artikel werden in deinem Browser geöffnet.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Werbe- und Tracker-Blocker aktivieren, um Filterlisten zu verwenden.';
 

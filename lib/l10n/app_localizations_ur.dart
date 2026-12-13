@@ -22739,6 +22739,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'مواد کو بلاک کرنا ڈیسک ٹاپ ایپ کے اندرونی ریڈر میں کام کرتا ہے۔';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'بلٹ اِن ریڈر یہاں دستیاب نہیں ہے۔ مضامین آپ کے براؤزر میں کھلتے ہیں۔';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'فلٹر لسٹس استعمال کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔';
 

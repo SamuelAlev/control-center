@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "請在這台電腦安裝 libmpv 並重新啟動應用程式，才能選擇聲音播放的裝置。",
   "settingsUpdatesComeWithSite": "瀏覽器會執行這個網站提供的版本，因此網站更新時才會收到更新。",
   "newsfeedContentBlockingDesktopOnly": "內容封鎖功能可在桌面應用程式的內建閱讀器中使用。",
+  "newsfeedReaderUnavailableHere": "內建閱讀器在此處無法使用。文章會在瀏覽器中開啟。",
   "newsfeedFilterListsNeedBlocking": "請先開啟廣告與追蹤器封鎖，才能使用過濾清單。",
   "newsfeedTrustedSitesNeedBlocking": "請先開啟廣告與追蹤器封鎖，才能選擇信任的網站。",
   "notificationsOffSoundReason": "請先開啟通知，才能選擇音效。",

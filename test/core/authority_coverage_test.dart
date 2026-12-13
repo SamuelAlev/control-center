@@ -235,6 +235,7 @@ void main() {
       'members.watchForWorkspace', 'memory_domain.watchForWorkspace',
       'memory_fact.watchForWorkspace', 'orchestration.watchById',
       'orchestration.watchForWorkspace', 'orchestration.watchRevisions',
+      'pipeline_run.watchCounts',
       'pipeline_run.watchForWorkspace', 'pipeline_run.watchRun',
       'pipeline_run.watchStepRunsForPipeline',
       'pipeline_template.watchForWorkspace',

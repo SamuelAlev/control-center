@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "このコンピューターに libmpv をインストールしてからアプリを再起動すると、再生先を選べます。",
   "settingsUpdatesComeWithSite": "ブラウザーではこのサイトが配信するバージョンが実行されるため、更新はサイトが更新されたときに反映されます。",
   "newsfeedContentBlockingDesktopOnly": "コンテンツのブロックは、デスクトップアプリ内蔵のリーダーで動作します。",
+  "newsfeedReaderUnavailableHere": "内蔵リーダーはここでは利用できません。記事はブラウザで開きます。",
   "newsfeedFilterListsNeedBlocking": "フィルターリストを使うには、広告とトラッカーのブロックをオンにしてください。",
   "newsfeedTrustedSitesNeedBlocking": "信頼するサイトを選ぶには、広告とトラッカーのブロックをオンにしてください。",
   "notificationsOffSoundReason": "サウンドを選ぶには、通知をオンにしてください。",

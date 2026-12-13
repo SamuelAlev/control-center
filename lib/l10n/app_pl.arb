@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Zainstaluj libmpv na tym komputerze i uruchom aplikację ponownie, aby wybrać, gdzie odtwarzany jest dźwięk.",
   "settingsUpdatesComeWithSite": "Przeglądarka uruchamia wersję serwowaną przez tę stronę, więc aktualizacje pojawiają się, gdy strona zostanie zaktualizowana.",
   "newsfeedContentBlockingDesktopOnly": "Blokowanie treści działa we wbudowanej przeglądarce aplikacji desktopowej.",
+  "newsfeedReaderUnavailableHere": "Wbudowany czytnik nie jest tutaj dostępny. Artykuły otwierają się w przeglądarce.",
   "newsfeedFilterListsNeedBlocking": "Włącz blokowanie reklam i trackerów, aby używać list filtrów.",
   "newsfeedTrustedSitesNeedBlocking": "Włącz blokowanie reklam i trackerów, aby wybrać zaufane strony.",
   "notificationsOffSoundReason": "Włącz powiadomienia, aby wybrać dźwięk.",

@@ -22899,6 +22899,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Contentblokkering werkt in de ingebouwde lezer van de desktopapp.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'De ingebouwde lezer is hier niet beschikbaar. Artikelen worden in je browser geopend.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Schakel advertentie- en trackerblokkering in om filterlijsten te gebruiken.';
 

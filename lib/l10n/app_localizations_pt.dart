@@ -22933,6 +22933,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O bloqueio de conteúdo funciona no leitor integrado do app de desktop.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'O leitor integrado não está disponível aqui. Os artigos abrem no seu navegador.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Ative o bloqueio de anúncios e rastreadores para usar listas de filtros.';
 

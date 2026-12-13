@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Pasang libmpv pada komputer ini dan mulakan semula apl untuk memilih tempat bunyi dimainkan.",
   "settingsUpdatesComeWithSite": "Pelayar menjalankan versi yang dihidangkan oleh laman ini, jadi kemas kini tiba apabila laman dikemas kini.",
   "newsfeedContentBlockingDesktopOnly": "Sekatan kandungan berfungsi dalam pembaca terbina dalam apl desktop.",
+  "newsfeedReaderUnavailableHere": "Pembaca terbina dalam tidak tersedia di sini. Artikel dibuka dalam pelayar anda.",
   "newsfeedFilterListsNeedBlocking": "Hidupkan sekatan iklan dan penjejak untuk menggunakan senarai penapis.",
   "newsfeedTrustedSitesNeedBlocking": "Hidupkan sekatan iklan dan penjejak untuk memilih laman yang dipercayai.",
   "notificationsOffSoundReason": "Hidupkan pemberitahuan untuk memilih bunyi.",

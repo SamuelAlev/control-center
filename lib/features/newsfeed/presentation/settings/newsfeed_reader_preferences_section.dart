@@ -20,6 +20,7 @@ class NewsfeedReaderPreferencesSection extends ConsumerWidget {
     final openMode = ref.watch(articleOpenModeProvider);
     final blockContent = ref.watch(contentBlockingProvider);
     final inBrowser = ref.watch(runsInBrowserProvider);
+    final readerAvailable = ref.watch(inAppReaderAvailableProvider);
     final l10n = AppLocalizations.of(context);
 
     return SectionCard(
@@ -32,13 +33,21 @@ class NewsfeedReaderPreferencesSection extends ConsumerWidget {
             icon: AppIcons.appWindow,
             title: l10n.openArticlesInApp,
             subtitle: l10n.openArticlesInAppDescription,
+            // No built-in reader on Linux or in the browser: the switch stays
+            // in view, off and disabled, saying where articles open instead.
+            reason: readerAvailable ? null : l10n.newsfeedReaderUnavailableHere,
             trailing: CcSwitch(
-              value: openMode == ArticleOpenMode.inApp,
-              onChanged: (v) => ref
-                  .read(articleOpenModeProvider.notifier)
-                  .set(
-                    v ? ArticleOpenMode.inApp : ArticleOpenMode.externalBrowser,
-                  ),
+              value: readerAvailable && openMode == ArticleOpenMode.inApp,
+              semanticLabel: l10n.openArticlesInApp,
+              onChanged: readerAvailable
+                  ? (v) => ref
+                        .read(articleOpenModeProvider.notifier)
+                        .set(
+                          v
+                              ? ArticleOpenMode.inApp
+                              : ArticleOpenMode.externalBrowser,
+                        )
+                  : null,
             ),
           ),
           const CcDivider(),

@@ -24,6 +24,13 @@ enum PipelineRunFilter {
     PipelineRunFilter.failed => run.status == PipelineRunStatus.failed,
   };
 
+  /// The one status this filter keeps, or null when it keeps every run.
+  PipelineRunStatus? get status => switch (this) {
+    PipelineRunFilter.all => null,
+    PipelineRunFilter.running => PipelineRunStatus.running,
+    PipelineRunFilter.failed => PipelineRunStatus.failed,
+  };
+
   /// The rail's label for this filter.
   String label(AppLocalizations l10n) => switch (this) {
     PipelineRunFilter.all => l10n.pipelineRunFilterAll,

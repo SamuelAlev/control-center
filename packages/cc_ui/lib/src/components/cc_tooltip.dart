@@ -5,6 +5,7 @@ import 'package:cc_ui/src/foundation/cc_motion.dart';
 import 'package:cc_ui/src/foundation/cc_overlay_anchor.dart';
 import 'package:cc_ui/src/foundation/cc_typography.dart';
 import 'package:cc_ui/src/primitives/focus_modality.dart';
+import 'package:cc_ui/src/theme/cc_fonts.dart';
 import 'package:cc_ui/src/theme/cc_theme.dart';
 import 'package:cc_ui/src/tokens/app_radii.dart';
 import 'package:cc_ui/src/tokens/app_spacing.dart';
@@ -475,6 +476,17 @@ class _CcTooltipPanelState extends State<_CcTooltipPanel> {
   Widget build(BuildContext context) {
     final t = context.ds;
     final duration = CcMotion.resolveFade(context, CcMotion.fast);
+    // A trigger in the root overlay (the window caption buttons) has only
+    // WidgetsApp's error fallback as its ambient DefaultTextStyle (monospace,
+    // double yellow underline), and `copyWith` leaves family and decoration
+    // unset. Supply a complete base style, same as the popover and toaster.
+    final baseStyle = CcFonts.ui(
+      family: context.ccTheme?.fontFamily,
+      textStyle: CcTypography.caption.copyWith(
+        color: t.textWhite,
+        decoration: TextDecoration.none,
+      ),
+    );
 
     final body = ConstrainedBox(
       constraints: BoxConstraints(maxWidth: widget.maxWidth),
@@ -492,16 +504,12 @@ class _CcTooltipPanelState extends State<_CcTooltipPanel> {
             horizontal: AppSpacing.sm,
             vertical: AppSpacing.xs,
           ),
-          child: widget.tip != null
-              ? DefaultTextStyle(
-                  style: CcTypography.caption.copyWith(color: t.textWhite),
-                  child: widget.tip!,
-                )
-              : Text(
-                  widget.message!,
-                  textAlign: TextAlign.start,
-                  style: CcTypography.caption.copyWith(color: t.textWhite),
-                ),
+          child: DefaultTextStyle(
+            style: baseStyle,
+            child:
+                widget.tip ??
+                Text(widget.message!, textAlign: TextAlign.start),
+          ),
         ),
       ),
     );

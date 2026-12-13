@@ -24,6 +24,9 @@ const _needsBlockingSites =
 const _desktopOnly =
     "Content blocking works in the desktop app's built-in reader.";
 
+const _noReader =
+    'The built-in reader is not available here. Articles open in your browser.';
+
 class _FixedFilterListState extends FilterListUpdateController {
   @override
   FilterListUpdateState build() => const FilterListUpdateState(
@@ -41,6 +44,7 @@ Future<void> _pump(
   Widget card, {
   bool blocking = false,
   bool inBrowser = false,
+  bool readerAvailable = true,
   Set<String> trustedSites = const {'example.com'},
 }) async {
   await tester.pumpWidget(
@@ -50,6 +54,7 @@ Future<void> _pump(
           AppPreferences.inMemory({'newsfeed.blockContent': blocking}),
         ),
         runsInBrowserProvider.overrideWithValue(inBrowser),
+        inAppReaderAvailableProvider.overrideWithValue(readerAvailable),
         filterListUpdateProvider.overrideWith(_FixedFilterListState.new),
         siteAllowlistProvider.overrideWith((ref) => Stream.value(trustedSites)),
       ],
@@ -75,6 +80,16 @@ CcSwitch _blockSwitch(WidgetTester tester) => tester.widget<CcSwitch>(
   find.descendant(
     of: find.ancestor(
       of: find.text('Block ads, trackers & cookie banners'),
+      matching: find.byType(Row),
+    ),
+    matching: find.byType(CcSwitch),
+  ),
+);
+
+CcSwitch _openInAppSwitch(WidgetTester tester) => tester.widget<CcSwitch>(
+  find.descendant(
+    of: find.ancestor(
+      of: find.text('Open articles in app'),
       matching: find.byType(Row),
     ),
     matching: find.byType(CcSwitch),
@@ -110,6 +125,34 @@ void main() {
       expect(toggle.onChanged, isNull);
       expect(toggle.value, isFalse);
       expect(find.text(_desktopOnly), findsOneWidget);
+    });
+  });
+
+  group('open articles in app switch', () {
+    testWidgets('works where the reader exists, with no reason', (
+      tester,
+    ) async {
+      await _pump(tester, const NewsfeedReaderPreferencesSection());
+
+      final toggle = _openInAppSwitch(tester);
+      expect(toggle.onChanged, isNotNull);
+      expect(toggle.value, isTrue);
+      expect(find.text(_noReader), findsNothing);
+    });
+
+    testWidgets('without a reader is off, disabled and says why', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const NewsfeedReaderPreferencesSection(),
+        readerAvailable: false,
+      );
+
+      final toggle = _openInAppSwitch(tester);
+      expect(toggle.onChanged, isNull);
+      expect(toggle.value, isFalse);
+      expect(find.text(_noReader), findsOneWidget);
     });
   });
 

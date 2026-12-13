@@ -9838,6 +9838,7 @@
   "settingsAudioOutputNeedsLibmpv": "Installeer libmpv op deze computer en start de app opnieuw om te kiezen waar geluid wordt afgespeeld.",
   "settingsUpdatesComeWithSite": "De browser draait de versie die deze site aanbiedt, dus updates komen binnen wanneer de site wordt bijgewerkt.",
   "newsfeedContentBlockingDesktopOnly": "Contentblokkering werkt in de ingebouwde lezer van de desktopapp.",
+  "newsfeedReaderUnavailableHere": "De ingebouwde lezer is hier niet beschikbaar. Artikelen worden in je browser geopend.",
   "newsfeedFilterListsNeedBlocking": "Schakel advertentie- en trackerblokkering in om filterlijsten te gebruiken.",
   "newsfeedTrustedSitesNeedBlocking": "Schakel advertentie- en trackerblokkering in om vertrouwde sites te kiezen.",
   "notificationsOffSoundReason": "Schakel meldingen in om een geluid te kiezen.",

@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "이 컴퓨터에 libmpv를 설치하고 앱을 다시 시작하면 소리가 재생될 출력 장치를 선택할 수 있습니다.",
   "settingsUpdatesComeWithSite": "브라우저는 이 사이트가 제공하는 버전을 실행하므로, 사이트가 업데이트되면 업데이트도 함께 적용됩니다.",
   "newsfeedContentBlockingDesktopOnly": "콘텐츠 차단은 데스크톱 앱의 내장 리더에서 작동합니다.",
+  "newsfeedReaderUnavailableHere": "내장 리더는 여기에서 사용할 수 없습니다. 기사는 브라우저에서 열립니다.",
   "newsfeedFilterListsNeedBlocking": "필터 목록을 사용하려면 광고 및 추적기 차단을 켜세요.",
   "newsfeedTrustedSitesNeedBlocking": "신뢰할 수 있는 사이트를 고르려면 광고 및 추적기 차단을 켜세요.",
   "notificationsOffSoundReason": "소리를 고르려면 알림을 켜세요.",

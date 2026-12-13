@@ -59,6 +59,13 @@ impl WatchContext {
             self.queue.set_flags(FLAG_RESCAN);
         }
 
+        // A read is not a change. The watcher is built without access events
+        // (see `create_watch`); this keeps that true on any backend that
+        // reports them regardless of the mask.
+        if matches!(event.kind, EventKind::Access(_)) {
+            return;
+        }
+
         // Directory-level structural changes: after a dir create/remove/
         // rename, descendant coverage is uncertain (a moved-in tree's files
         // predate any watch; rename bookkeeping is exactly the bug class this

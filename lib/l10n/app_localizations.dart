@@ -37745,6 +37745,12 @@ abstract class AppLocalizations {
   /// **'Content blocking works in the desktop app\'s built-in reader.'**
   String get newsfeedContentBlockingDesktopOnly;
 
+  /// Reason under the disabled Open articles in app switch where the app has no built-in reader (Linux, or running in a browser)
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in reader is not available here. Articles open in your browser.'**
+  String get newsfeedReaderUnavailableHere;
+
   /// Reason on the disabled Filter lists card while ad and tracker blocking is off
   ///
   /// In en, this message translates to:

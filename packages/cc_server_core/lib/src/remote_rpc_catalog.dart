@@ -108,6 +108,7 @@ import 'package:cc_domain/features/orchestration/domain/repositories/orchestrati
 import 'package:cc_domain/features/orchestration/domain/usecases/save_orchestration_revision_use_case.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
@@ -205,6 +206,7 @@ import 'package:cc_server_core/src/catalog/orchestration_ops.dart';
 import 'package:cc_server_core/src/catalog/owned_terminal_access.dart';
 import 'package:cc_server_core/src/catalog/pending_question_watch.dart';
 import 'package:cc_server_core/src/catalog/person_goal_dispatch.dart';
+import 'package:cc_server_core/src/catalog/pipeline_run_history_ops.dart';
 import 'package:cc_server_core/src/catalog/pipeline_shell_guard.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_repo_visibility.dart';
@@ -469,6 +471,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
   DictationService? dictationService,
   required TicketLinkRepository ticketLinkRepository,
   required PipelineRunRepository pipelineRunRepository,
+  // The whole run history (counts, older pages) behind the runs list. Absent:
+  // the list is its live newest rows only.
+  PipelineRunHistoryStore? pipelineRunHistory,
   required PipelineTemplateRepository pipelineTemplateRepository,
   required PipelineTriggerRepository pipelineTriggerRepository,
   required TeamRepository teamRepository,
@@ -10849,6 +10854,7 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
         return {'run': pipelineRunToWireFor(ctx, run, withSnapshot: true)};
       },
     ),
+    ...buildPipelineRunHistoryOps(history: pipelineRunHistory, prData: prData),
     RepoOp(
       name: 'pipeline_run.activeForDedupKey',
       kind: RepoOpKind.read,
@@ -13806,6 +13812,10 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
               isAdminIn: (ws) => callerIsAdmin(ws, ctx.userId),
             ),
           ),
+    ),
+    ...buildPipelineRunHistoryWatches(
+      history: pipelineRunHistory,
+      prData: prData,
     ),
     WatchQuery(
       name: 'pipeline_run.watchStepRunsForPipeline',

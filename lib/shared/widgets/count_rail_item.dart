@@ -1,5 +1,6 @@
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// Label + count row for the inbox, PR-repo and pipeline filter rails.
 ///
@@ -28,6 +29,16 @@ class CountRailItem extends StatelessWidget implements CcFluidHoverTarget {
 
   /// Tap handler.
   final VoidCallback onPressed;
+
+  /// [count] in the reader's locale, compact past a thousand ("9.4K").
+  static String _compact(BuildContext context, int count) {
+    final locale = Localizations.maybeLocaleOf(context)?.toString();
+    return (NumberFormat.compact(
+      locale: locale != null && NumberFormat.localeExists(locale)
+          ? locale
+          : null,
+    )..maximumFractionDigits = 1).format(count);
+  }
 
   @override
   bool get fluidHoverEnabled => true;
@@ -85,7 +96,11 @@ class CountRailItem extends StatelessWidget implements CcFluidHoverTarget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  '$count',
+                  // Compact past a thousand ("9.4K", in the reader's
+                  // locale): the rail is narrow and a history count is read
+                  // for its size. The exact number stays in the semantic
+                  // label.
+                  _compact(context, count),
                   // Same line height as the label so the baselines align.
                   style: CcTypography.caption.copyWith(
                     color: count > 0 ? tokens.textSecondary : tokens.idle,

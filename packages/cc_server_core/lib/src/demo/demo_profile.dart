@@ -858,6 +858,7 @@ class DemoProfile {
     'orchestration.watchRevisions',
     'pairing.watchOwn',
     'pipeline_run.watchAll',
+    'pipeline_run.watchCounts',
     'pipeline_run.watchForWorkspace',
     'pipeline_run.watchRun',
     'pipeline_run.watchStepRunsForPipeline',

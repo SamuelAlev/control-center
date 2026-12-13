@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Sesin nereden çalacağını seçmek için bu bilgisayara libmpv kurun ve uygulamayı yeniden başlatın.",
   "settingsUpdatesComeWithSite": "Tarayıcı, bu sitenin sunduğu sürümü çalıştırır; bu yüzden güncellemeler site güncellendiğinde gelir.",
   "newsfeedContentBlockingDesktopOnly": "İçerik engelleme, masaüstü uygulamasının yerleşik okuyucusunda çalışır.",
+  "newsfeedReaderUnavailableHere": "Yerleşik okuyucu burada kullanılamıyor. Makaleler tarayıcınızda açılır.",
   "newsfeedFilterListsNeedBlocking": "Filtre listelerini kullanmak için reklam ve izleyici engellemeyi açın.",
   "newsfeedTrustedSitesNeedBlocking": "Güvenilir siteleri seçmek için reklam ve izleyici engellemeyi açın.",
   "notificationsOffSoundReason": "Ses seçmek için bildirimleri açın.",

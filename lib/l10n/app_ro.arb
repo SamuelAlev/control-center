@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Instalează libmpv pe acest computer și repornește aplicația ca să alegi unde se redă sunetul.",
   "settingsUpdatesComeWithSite": "Browserul rulează versiunea pe care o servește site-ul, deci actualizările sosesc când se actualizează site-ul.",
   "newsfeedContentBlockingDesktopOnly": "Blocarea conținutului funcționează în cititorul încorporat al aplicației desktop.",
+  "newsfeedReaderUnavailableHere": "Cititorul încorporat nu este disponibil aici. Articolele se deschid în browserul tău.",
   "newsfeedFilterListsNeedBlocking": "Activează blocarea reclamelor și a urmăritoarelor ca să folosești listele de filtrare.",
   "newsfeedTrustedSitesNeedBlocking": "Activează blocarea reclamelor și a urmăritoarelor ca să alegi site-urile de încredere.",
   "notificationsOffSoundReason": "Activează notificările ca să alegi un sunet.",

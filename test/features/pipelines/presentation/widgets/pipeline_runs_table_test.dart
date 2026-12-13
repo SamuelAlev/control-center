@@ -17,7 +17,7 @@ PipelineRun _run(int i) => PipelineRun(
   startedAt: DateTime(2026, 1, 1),
 );
 
-/// The runs table's sliver contract, mirrored from `PipelinesScreen._RunsPane`
+/// The runs table's sliver contract, mirrored from `PipelineRunsPane`
 /// and the PR queue's `PrRepoSectionCard`: the column header is a pinned
 /// [SliverPersistentHeader] of the PR queue's exact 40px extent with its labels
 /// in the shared [CcTypography.caption] style, and the rows scroll beneath it.

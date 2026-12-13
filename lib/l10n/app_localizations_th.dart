@@ -22612,6 +22612,10 @@ class AppLocalizationsTh extends AppLocalizations {
       'การบล็อกเนื้อหาใช้ได้ในตัวอ่านในตัวของแอปเดสก์ท็อป';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'ตัวอ่านในแอปไม่พร้อมใช้งานที่นี่ บทความจะเปิดในเบราว์เซอร์ของคุณ';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'เปิดการบล็อกโฆษณาและตัวติดตามเพื่อใช้รายการตัวกรอง';
 

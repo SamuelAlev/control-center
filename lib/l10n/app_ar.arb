@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "ثبّت libmpv على هذا الكمبيوتر وأعد تشغيل التطبيق لاختيار مكان تشغيل الصوت.",
   "settingsUpdatesComeWithSite": "يشغّل المتصفح الإصدار الذي يقدّمه هذا الموقع، لذلك تصل التحديثات عند تحديث الموقع.",
   "newsfeedContentBlockingDesktopOnly": "يعمل حظر المحتوى في القارئ المدمج في تطبيق سطح المكتب.",
+  "newsfeedReaderUnavailableHere": "القارئ المدمج غير متاح هنا. تُفتح المقالات في متصفحك.",
   "newsfeedFilterListsNeedBlocking": "فعّل حظر الإعلانات والمتتبعات لاستخدام قوائم التصفية.",
   "newsfeedTrustedSitesNeedBlocking": "فعّل حظر الإعلانات والمتتبعات لاختيار المواقع الموثوقة.",
   "notificationsOffSoundReason": "فعّل الإشعارات لاختيار الصوت.",

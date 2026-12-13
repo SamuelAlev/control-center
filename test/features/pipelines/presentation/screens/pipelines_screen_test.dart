@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:control_center/features/pipelines/presentation/screens/pipelines_screen.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_filter_rail.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_row.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_runs_pane.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
 import 'package:flutter/services.dart';
@@ -30,6 +34,43 @@ class _FixedWorkspaceIdNotifier extends ActiveWorkspaceIdNotifier {
 class _NullWorkspaceIdNotifier extends ActiveWorkspaceIdNotifier {
   @override
   String? build() => null;
+}
+
+/// The run history behind the list: [counts] for the rail (null: the server
+/// has not answered), [older] the runs below the live ones, served a page at
+/// a time.
+class _History implements PipelineRunHistoryReader {
+  _History({this.counts, this.older = const []});
+
+  static const _pageSize = 40;
+
+  final Map<PipelineRunStatus, int>? counts;
+  final List<PipelineRun> older;
+  int requests = 0;
+
+  @override
+  Stream<Map<PipelineRunStatus, int>> watchStatusCounts(String workspaceId) =>
+      counts == null ? const Stream.empty() : Stream.value(counts!);
+
+  @override
+  Future<PipelineRunPage> olderRuns(
+    String workspaceId, {
+    String? beforeRunId,
+    String? cursor,
+    Set<PipelineRunStatus> statuses = const {},
+  }) async {
+    requests++;
+    final from = cursor == null ? 0 : int.parse(cursor);
+    final matching = [
+      for (final run in older)
+        if (statuses.isEmpty || statuses.contains(run.status)) run,
+    ];
+    final end = from + _pageSize;
+    return PipelineRunPage(
+      runs: matching.skip(from).take(_pageSize).toList(),
+      nextCursor: end < matching.length ? '$end' : null,
+    );
+  }
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -79,6 +120,8 @@ Widget _wrap({
   required AsyncValue<List<PipelineRun>> runs,
   AsyncValue<List<PipelineDefinition>> templates = const AsyncValue.data([]),
   String? workspaceId,
+  _History? history,
+  Stream<List<PipelineRun>>? liveRuns,
 }) {
   final workspaceOverride = workspaceId == null
       ? activeWorkspaceIdProvider.overrideWith(_NullWorkspaceIdNotifier.new)
@@ -87,12 +130,15 @@ Widget _wrap({
         );
 
   final overrides = [
+    pipelineRunHistoryReaderProvider.overrideWithValue(history ?? _History()),
     workspacePipelineRunsProvider(_workspaceId).overrideWith(
-      (ref) => runs.when(
-        data: Stream.value,
-        loading: () => const Stream.empty(),
-        error: (e, _) => Stream.error(e),
-      ),
+      (ref) =>
+          liveRuns ??
+          runs.when(
+            data: Stream.value,
+            loading: () => const Stream.empty(),
+            error: (e, _) => Stream.error(e),
+          ),
     ),
     pipelineTemplatesProvider(_workspaceId).overrideWith(
       (ref) => templates.when(
@@ -386,6 +432,115 @@ void main() {
         reason: 'reaching the end appends the next page',
       );
       expect(_runRow(lastId), findsOneWidget);
+    });
+
+    testWidgets('the rail counts the whole history, not the loaded rows', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          runs: AsyncValue.data([
+            _run(id: 'a'),
+            _run(id: 'b', status: PipelineRunStatus.failed),
+          ]),
+          workspaceId: _workspaceId,
+          history: _History(
+            counts: {
+              PipelineRunStatus.completed: 9382,
+              PipelineRunStatus.failed: 2,
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(_railCount('9.4K'), findsOneWidget);
+      expect(_railCount('2'), findsOneWidget);
+      // The exact number is still there for a screen reader.
+      expect(find.bySemanticsLabel(RegExp(r'All.*9384')), findsOneWidget);
+    });
+
+    testWidgets('reaching the end loads the older runs, page after page', (
+      tester,
+    ) async {
+      final live = [for (var i = 0; i < 60; i++) _run(id: 'run-$i')];
+      final history = _History(
+        counts: {PipelineRunStatus.completed: 150},
+        older: [for (var i = 60; i < 150; i++) _run(id: 'run-$i')],
+      );
+      await tester.pumpWidget(
+        _wrap(
+          runs: AsyncValue.data(live),
+          workspaceId: _workspaceId,
+          history: history,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(history.requests, 0, reason: 'nothing is fetched before the end');
+
+      for (var i = 0; i < 12 && _runRow('run-149').evaluate().isEmpty; i++) {
+        await _scrollRunsToEnd(tester);
+        await tester.pumpAndSettle();
+      }
+      expect(_runRow('run-149'), findsOneWidget);
+      expect(history.requests, 3);
+
+      // The history is exhausted: resting at the end asks for nothing more.
+      await _scrollRunsToEnd(tester);
+      await tester.pumpAndSettle();
+      expect(history.requests, 3);
+    });
+
+    testWidgets('a filter with nothing live still finds its older runs', (
+      tester,
+    ) async {
+      final history = _History(
+        counts: {PipelineRunStatus.completed: 3, PipelineRunStatus.failed: 1},
+        older: [_run(id: 'old-fail', status: PipelineRunStatus.failed)],
+      );
+      await tester.pumpWidget(
+        _wrap(
+          runs: AsyncValue.data([for (var i = 0; i < 3; i++) _run(id: 'r$i')]),
+          workspaceId: _workspaceId,
+          history: history,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tapFilter(tester, 'Failed');
+      await tester.pumpAndSettle();
+
+      expect(_runRow('old-fail'), findsOneWidget);
+    });
+
+    testWidgets('a new run appears on top without a reload', (tester) async {
+      final live = StreamController<List<PipelineRun>>();
+      addTearDown(live.close);
+      await tester.pumpWidget(
+        _wrap(
+          runs: const AsyncValue.loading(),
+          liveRuns: live.stream,
+          workspaceId: _workspaceId,
+        ),
+      );
+      final first = [
+        for (var i = 0; i < 3; i++)
+          _run(id: 'run-$i', startedAt: DateTime(2026, 1, 1, 12, 0, 3 - i)),
+      ];
+      live.add(first);
+      await tester.pumpAndSettle();
+      expect(_runRow('fresh'), findsNothing);
+
+      live.add([
+        _run(id: 'fresh', startedAt: DateTime(2026, 1, 1, 12, 1)),
+        ...first,
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getTopLeft(_runRow('fresh')).dy,
+        lessThan(tester.getTopLeft(_runRow('run-0')).dy),
+      );
+      expect(_railCount('4'), findsOneWidget);
     });
 
     testWidgets('a filter change returns the window to the first page', (

@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "请在此电脑上安装 libmpv 并重启应用，以选择声音播放的位置。",
   "settingsUpdatesComeWithSite": "浏览器运行的是本站提供的版本，因此网站更新后才会收到更新。",
   "newsfeedContentBlockingDesktopOnly": "内容屏蔽在桌面应用的内置阅读器中生效。",
+  "newsfeedReaderUnavailableHere": "内置阅读器在此处不可用。文章将在浏览器中打开。",
   "newsfeedFilterListsNeedBlocking": "请先开启广告和追踪器屏蔽，才能使用过滤列表。",
   "newsfeedTrustedSitesNeedBlocking": "请先开启广告和追踪器屏蔽，才能选择受信任的网站。",
   "notificationsOffSoundReason": "开启通知后才能选择声音。",

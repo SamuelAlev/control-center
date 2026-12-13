@@ -22747,6 +22747,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Content blocking works in the desktop app\'s built-in reader.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'The built-in reader is not available here. Articles open in your browser.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Turn on ad and tracker blocking to use filter lists.';
 

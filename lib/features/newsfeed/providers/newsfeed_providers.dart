@@ -7,6 +7,8 @@ import 'package:cc_domain/features/newsfeed/domain/filter_list_update_state.dart
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/core/providers/storage_providers.dart';
 import 'package:control_center/features/newsfeed/providers/filter_list_bindings.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Provider for the newsfeed repository the UI reads through — the cc_data
@@ -284,6 +286,19 @@ final articleOpenModeProvider =
     NotifierProvider<ArticleOpenModeController, ArticleOpenMode>(
       ArticleOpenModeController.new,
     );
+
+/// Whether this client has a built-in article reader.
+///
+/// The reader is a native webview, which exists on neither Linux (the stable
+/// webview plugin has no backend there; its beta one needs WPE WebKit, which
+/// the Linux build and release do not carry) nor the web (the browser is the
+/// reader). Where it is missing, articles open in the browser whatever
+/// [articleOpenModeProvider] says, and settings show that switch off and
+/// disabled with a reason. A provider rather than the constants so a widget
+/// test can override it.
+final inAppReaderAvailableProvider = Provider<bool>(
+  (_) => !kIsWeb && defaultTargetPlatform != TargetPlatform.linux,
+);
 
 const _kBlockContentKey = 'newsfeed.blockContent';
 

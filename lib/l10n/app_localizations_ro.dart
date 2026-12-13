@@ -23068,6 +23068,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Blocarea conținutului funcționează în cititorul încorporat al aplicației desktop.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Cititorul încorporat nu este disponibil aici. Articolele se deschid în browserul tău.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Activează blocarea reclamelor și a urmăritoarelor ca să folosești listele de filtrare.';
 

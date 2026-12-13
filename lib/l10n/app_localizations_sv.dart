@@ -22836,6 +22836,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Innehållsblockering fungerar i skrivbordsappens inbyggda läsare.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Den inbyggda läsaren är inte tillgänglig här. Artiklar öppnas i din webbläsare.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Slå på blockering av annonser och spårare för att använda filterlistor.';
 

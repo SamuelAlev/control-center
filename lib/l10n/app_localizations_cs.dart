@@ -23056,6 +23056,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Blokování obsahu funguje ve vestavěné čtečce desktopové aplikace.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Vestavěná čtečka zde není dostupná. Články se otevírají ve vašem prohlížeči.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Zapněte blokování reklam a sledovačů, abyste mohli používat seznamy filtrů.';
 

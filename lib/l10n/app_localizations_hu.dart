@@ -22906,6 +22906,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A tartalomszűrés az asztali alkalmazás beépített olvasójában működik.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'A beépített olvasó itt nem érhető el. A cikkek a böngésződben nyílnak meg.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Kapcsolja be a hirdetés- és követőblokkolást a szűrőlisták használatához.';
 

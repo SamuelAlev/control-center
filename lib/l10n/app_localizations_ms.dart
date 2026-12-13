@@ -22843,6 +22843,10 @@ class AppLocalizationsMs extends AppLocalizations {
       'Sekatan kandungan berfungsi dalam pembaca terbina dalam apl desktop.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Pembaca terbina dalam tidak tersedia di sini. Artikel dibuka dalam pelayar anda.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Hidupkan sekatan iklan dan penjejak untuk menggunakan senarai penapis.';
 

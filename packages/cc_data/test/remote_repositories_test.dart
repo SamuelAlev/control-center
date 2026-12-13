@@ -495,6 +495,12 @@ class _FakeHost {
         _replyData(id, op, {
           'run': _pipelineRunJson(args['id'] as String, 'tmpl-1'),
         });
+      case 'pipeline_run.listOlder':
+        sentPipelineRuns.add(args);
+        _replyData(id, op, {
+          'runs': [_pipelineRunJson('pr-old', 'tmpl-1')],
+          'next_cursor': args['cursor'] == null ? 'c1' : null,
+        });
       case 'pipeline_run.deleteRun':
         sentPipelineRuns.add(args);
         _replyData(id, op, {'ok': true});
@@ -878,6 +884,9 @@ class _FakeHost {
       'pipeline_run.watchRun' => {'run': _pipelineRunJson('pr1', 'tmpl-1')},
       'pipeline_run.watchAll' || 'pipeline_run.watchForWorkspace' => {
         'runs': [_pipelineRunJson('pr1', 'tmpl-1')],
+      },
+      'pipeline_run.watchCounts' => {
+        'counts': {'completed': 9384, 'failed': 2, 'from_the_future': 1},
       },
       'pipeline_run.watchStepRunsForPipeline' => {
         'step_runs': [_pipelineStepRunJson('sr1', 'pr1')],
@@ -2418,6 +2427,33 @@ void main() {
     expect(deletedByEndpoints, 1);
     expect(host.sentTicketLinks.last['source_ticket_id'], 't1');
     expect(host.sentTicketLinks.last['type'], 'relates_to');
+  });
+
+  test('RpcPipelineRunRepository reads history counts and pages', () async {
+    final repo = RpcPipelineRunRepository(client);
+
+    // A status this build does not know is dropped, not a decode failure.
+    expect(await repo.watchStatusCounts('ws1').first, {
+      PipelineRunStatus.completed: 9384,
+      PipelineRunStatus.failed: 2,
+    });
+
+    final first = await repo.olderRuns(
+      'ws1',
+      beforeRunId: 'pr1',
+      statuses: {PipelineRunStatus.failed},
+    );
+    expect(first.runs.single.id, 'pr-old');
+    expect(first.nextCursor, 'c1');
+    expect(host.sentPipelineRuns.last, {
+      'workspace_id': 'ws1',
+      'before_id': 'pr1',
+      'statuses': ['failed'],
+    });
+
+    final last = await repo.olderRuns('ws1', cursor: first.nextCursor);
+    expect(last.nextCursor, isNull);
+    expect(host.sentPipelineRuns.last, {'workspace_id': 'ws1', 'cursor': 'c1'});
   });
 
   test('RpcPipelineRunRepository round-trips runs/step-runs/watches', () async {

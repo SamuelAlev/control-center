@@ -8,6 +8,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_trigger.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
@@ -34,6 +35,12 @@ export 'package:cc_domain/features/pipelines/domain/services/node_type_library.d
 final pipelineRunRepositoryProvider = Provider<PipelineRunReader>((ref) {
   return RpcPipelineRunRepository(ref.watch(rpcClientProvider));
 });
+
+/// The [PipelineRunHistoryReader] the runs list reads past its live rows
+/// through: the connected server's counts and older pages.
+final pipelineRunHistoryReaderProvider = Provider<PipelineRunHistoryReader>(
+  (ref) => RpcPipelineRunRepository(ref.watch(rpcClientProvider)),
+);
 
 /// The [PipelineTemplateRepository] the UI reads/writes through — RPC-backed
 /// (see [pipelineRunRepositoryProvider]). Save-time schema validation lives on

@@ -110,6 +110,40 @@ void main() {
     }
   });
 
+  test('reading and listing the tree delivers nothing', () async {
+    // The self-trigger regression: a consumer that reads the tree in response
+    // to a batch (the skills watcher hashes the changed skill) must not get a
+    // new batch for its own reads.
+    final root = Directory.systemTemp.createTempSync('cc_watch_ffi_');
+    addTearDown(() {
+      if (root.existsSync()) {
+        root.deleteSync(recursive: true);
+      }
+    });
+    final file = File(p.join(root.path, 'skill', 'SKILL.md'))
+      ..createSync(recursive: true)
+      ..writeAsStringSync('# skill');
+    final watcher = open(root.path);
+    addTearDown(watcher.close);
+    final batches = <DirectoryChangeBatch>[];
+    watcher.changes.listen(batches.add);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    for (var i = 0; i < 5; i++) {
+      file.readAsBytesSync();
+      root.listSync(recursive: true);
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    expect(batches.expand((b) => b.paths), isEmpty);
+    expect(batches.where((b) => b.rescanNeeded), isEmpty);
+
+    // Still live: a real write is delivered.
+    file.writeAsStringSync('# skill, edited');
+    await until(
+      () => batches.any((b) => b.paths.any((x) => x.endsWith('SKILL.md'))),
+    );
+  });
+
   test('never delivers paths under ignored directory names', () async {
     final root = Directory.systemTemp.createTempSync('cc_watch_ffi_');
     addTearDown(() {

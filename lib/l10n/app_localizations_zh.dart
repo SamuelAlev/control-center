@@ -21917,6 +21917,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get newsfeedContentBlockingDesktopOnly => '内容屏蔽在桌面应用的内置阅读器中生效。';
 
   @override
+  String get newsfeedReaderUnavailableHere => '内置阅读器在此处不可用。文章将在浏览器中打开。';
+
+  @override
   String get newsfeedFilterListsNeedBlocking => '请先开启广告和追踪器屏蔽，才能使用过滤列表。';
 
   @override
@@ -43896,6 +43899,9 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get newsfeedContentBlockingDesktopOnly => '內容封鎖功能適用於桌面應用程式的內建閱讀器。';
+
+  @override
+  String get newsfeedReaderUnavailableHere => '內置閱讀器在此處無法使用。文章會在瀏覽器中開啟。';
 
   @override
   String get newsfeedFilterListsNeedBlocking => '請先開啟廣告及追蹤器封鎖，方可使用過濾清單。';
@@ -65879,6 +65885,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get newsfeedContentBlockingDesktopOnly => '內容封鎖功能可在桌面應用程式的內建閱讀器中使用。';
+
+  @override
+  String get newsfeedReaderUnavailableHere => '內建閱讀器在此處無法使用。文章會在瀏覽器中開啟。';
 
   @override
   String get newsfeedFilterListsNeedBlocking => '請先開啟廣告與追蹤器封鎖，才能使用過濾清單。';

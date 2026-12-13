@@ -6259,6 +6259,7 @@ Future<CcServer> runCcServer({
     voiceModelControl: voiceModelControl,
     ticketLinkRepository: ticketLinkRepository,
     pipelineRunRepository: pipelineRunRepository,
+    pipelineRunHistory: pipelineRunRepository,
     pipelineTemplateRepository: pipelineTemplateRepository,
     pipelineTriggerRepository: pipelineTriggerRepository,
     teamRepository: teamRepository,

@@ -23139,6 +23139,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Блокировка контента работает во встроенном читателе настольного приложения.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Встроенная читалка здесь недоступна. Статьи открываются в вашем браузере.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Включите блокировку рекламы и трекеров, чтобы использовать списки фильтров.';
 

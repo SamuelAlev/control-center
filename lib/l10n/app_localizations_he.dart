@@ -22778,6 +22778,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'חסימת תוכן פועלת בקורא המובנה של אפליקציית שולחן העבודה.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'הקורא המובנה אינו זמין כאן. מאמרים נפתחים בדפדפן שלך.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'הפעל חסימת מודעות ומעקבים כדי להשתמש ברשימות סינון.';
 

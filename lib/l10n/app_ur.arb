@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "آواز کہاں چلے یہ منتخب کرنے کے لیے اس کمپیوٹر پر libmpv انسٹال کریں اور ایپ دوبارہ شروع کریں۔",
   "settingsUpdatesComeWithSite": "براؤزر وہی ورژن چلاتا ہے جو یہ سائٹ پیش کرتی ہے، اس لیے اپ ڈیٹس تب آتی ہیں جب سائٹ اپ ڈیٹ ہوتی ہے۔",
   "newsfeedContentBlockingDesktopOnly": "مواد کو بلاک کرنا ڈیسک ٹاپ ایپ کے اندرونی ریڈر میں کام کرتا ہے۔",
+  "newsfeedReaderUnavailableHere": "بلٹ اِن ریڈر یہاں دستیاب نہیں ہے۔ مضامین آپ کے براؤزر میں کھلتے ہیں۔",
   "newsfeedFilterListsNeedBlocking": "فلٹر لسٹس استعمال کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔",
   "newsfeedTrustedSitesNeedBlocking": "معتبر سائٹس منتخب کرنے کے لیے اشتہار اور ٹریکر بلاکنگ آن کریں۔",
   "notificationsOffSoundReason": "آواز منتخب کرنے کے لیے نوٹیفکیشنز آن کریں۔",

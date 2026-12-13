@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:cc_persistence/database/tables/pipeline_run_snapshots_table.dart';
@@ -23,6 +24,15 @@ const _insertOrder = CustomExpression<int>('rowid');
 typedef PipelineRunWithSnapshot = ({
   PipelineRunsTableData run,
   PipelineRunSnapshotsTableData? snapshot,
+});
+
+/// One group of [PipelineDao.watchScopeCounts]: how many runs share a status
+/// and the scope values of their trigger payload and state.
+typedef PipelineRunScopeCountRow = ({
+  String status,
+  List<String?> trigger,
+  List<String?> state,
+  int count,
 });
 
 /// DAO for [PipelineRunsTable], [PipelineRunSnapshotsTable] and
@@ -253,6 +263,164 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
   Stream<List<PipelineRunsTableData>> watchForWorkspace(String workspaceId) =>
       _list(workspaceId: workspaceId).watch();
 
+  /// List rows of [workspaceId] strictly older than the position
+  /// ([beforeStartedAt], [beforeRowId]) in the list order, most recent first,
+  /// each with its `rowid` (the order's tiebreak, which no column carries).
+  /// [statuses] empty means every status.
+  Future<List<({PipelineRunsTableData run, int startedAt, int rowId})>>
+  olderRuns(
+    String workspaceId, {
+    required int beforeStartedAt,
+    required int beforeRowId,
+    List<String> statuses = const [],
+    required int limit,
+  }) =>
+      customSelect(
+        'SELECT $_listColumns, rowid AS list_rowid FROM pipeline_runs'
+        ' WHERE workspace_id = ? AND (started_at, rowid) < (?, ?)'
+        '${statuses.isEmpty ? '' : ' AND status IN (${List.filled(statuses.length, '?').join(', ')})'}'
+        ' ORDER BY started_at DESC, rowid DESC LIMIT ?',
+        variables: [
+          Variable.withString(workspaceId),
+          Variable.withInt(beforeStartedAt),
+          Variable.withInt(beforeRowId),
+          for (final status in statuses) Variable.withString(status),
+          Variable.withInt(limit),
+        ],
+        readsFrom: {pipelineRunsTable},
+      ).map((row) {
+        return (
+          run: pipelineRunsTable.map(row.data),
+          startedAt: row.read<int>('started_at'),
+          rowId: row.read<int>('list_rowid'),
+        );
+      }).get();
+
+  /// Where run [runId] of [workspaceId] sits in the list order, or null when
+  /// the workspace has no such run.
+  Future<({int startedAt, int rowId})?> listPositionOf(
+    String workspaceId,
+    String runId,
+  ) =>
+      customSelect(
+        'SELECT started_at AS list_started_at, rowid AS list_rowid'
+        ' FROM pipeline_runs WHERE id = ? AND workspace_id = ?',
+        variables: [
+          Variable.withString(runId),
+          Variable.withString(workspaceId),
+        ],
+        readsFrom: {pipelineRunsTable},
+      ).map((row) {
+        return (
+          startedAt: row.read<int>('list_started_at'),
+          rowId: row.read<int>('list_rowid'),
+        );
+      }).getSingleOrNull();
+
+  /// One [listStateKeys] member of JSON column [column], as text or NULL: a
+  /// scope key that is not a string names nothing.
+  static String _scopeKey(String column, String key) =>
+      "CASE WHEN json_valid($column) AND json_type($column, '\$.$key') = 'text'"
+      " THEN json_extract($column, '\$.$key') END";
+
+  /// Shortest gap between two recounts of [watchScopeCounts].
+  static const Duration scopeCountInterval = Duration(seconds: 1);
+
+  /// Watches every run of [workspaceId] counted by status and by the
+  /// [listStateKeys] of its trigger payload and state (`trigger` and `state`
+  /// hold one value per member, in its order). SQLite does the counting, so a
+  /// history of any length costs one row per distinct scope rather than one
+  /// per run.
+  ///
+  /// Not a plain `watch()`: that recounts on every write to `pipeline_runs`,
+  /// and a running pipeline writes on every step while the count reads every
+  /// row's JSON. Writes inside [interval] of a recount are folded into the
+  /// next one.
+  Stream<List<PipelineRunScopeCountRow>> watchScopeCounts(
+    String workspaceId, {
+    Duration interval = scopeCountInterval,
+  }) {
+    final keys = [
+      for (final (i, k) in listStateKeys.indexed) ...[
+        '${_scopeKey('trigger_payload_json', k)} AS t$i',
+        '${_scopeKey('state_json', k)} AS s$i',
+      ],
+    ];
+    final counts =
+        customSelect(
+          'SELECT status, ${keys.join(', ')}, COUNT(*) AS run_count'
+          ' FROM pipeline_runs WHERE workspace_id = ?'
+          ' GROUP BY ${[for (var i = 1; i <= keys.length + 1; i++) i].join(', ')}',
+          variables: [Variable.withString(workspaceId)],
+          readsFrom: {pipelineRunsTable},
+        ).map((row) {
+          return (
+            status: row.read<String>('status'),
+            trigger: [
+              for (var i = 0; i < listStateKeys.length; i++)
+                row.readNullable<String>('t$i'),
+            ],
+            state: [
+              for (var i = 0; i < listStateKeys.length; i++)
+                row.readNullable<String>('s$i'),
+            ],
+            count: row.read<int>('run_count'),
+          );
+        });
+
+    late final StreamController<List<PipelineRunScopeCountRow>> out;
+    StreamSubscription<void>? writes;
+    Timer? wait;
+    var counting = false;
+    var stale = false;
+
+    Future<void> recount() async {
+      if (counting || wait != null) {
+        stale = true;
+        return;
+      }
+      counting = true;
+      stale = false;
+      try {
+        final rows = await counts.get();
+        if (!out.isClosed) {
+          out.add(rows);
+        }
+      } on Object catch (e, st) {
+        if (!out.isClosed) {
+          out.addError(e, st);
+        }
+      } finally {
+        counting = false;
+      }
+      if (out.isClosed) {
+        return;
+      }
+      wait = Timer(interval, () {
+        wait = null;
+        if (stale) {
+          unawaited(recount());
+        }
+      });
+    }
+
+    out = StreamController<List<PipelineRunScopeCountRow>>(
+      onListen: () {
+        writes = attachedDatabase
+            .tableUpdates(TableUpdateQuery.onTable(pipelineRunsTable))
+            .listen((_) => unawaited(recount()));
+        unawaited(recount());
+      },
+      onCancel: () async {
+        wait?.cancel();
+        wait = null;
+        await writes?.cancel();
+        await out.close();
+      },
+    );
+    return out.stream;
+  }
+
   /// Updates just the state JSON for a run.
   Future<void> updateRunState(String runId, String stateJson) async {
     await (update(pipelineRunsTable)..where((t) => t.id.equals(runId))).write(
@@ -430,7 +598,9 @@ class PipelineDao extends DatabaseAccessor<WorkspaceDatabase>
       if (decoded is! List) {
         return [];
       }
-      return [for (final e in decoded.whereType<Map<Object?, Object?>>()) e.cast()];
+      return [
+        for (final e in decoded.whereType<Map<Object?, Object?>>()) e.cast(),
+      ];
     } on Object {
       return [];
     }

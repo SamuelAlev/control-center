@@ -6,6 +6,7 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_rpc/cc_rpc.dart';
 
@@ -18,7 +19,8 @@ import 'package:cc_rpc/cc_rpc.dart';
 /// subscriptions, mapping the [PipelineRunDto] / [PipelineStepRunDto] wire
 /// shapes back to [PipelineRun] / [PipelineStepRun]. The host owns persistence;
 /// this client never touches a database.
-class RpcPipelineRunRepository implements PipelineRunReader {
+class RpcPipelineRunRepository
+    implements PipelineRunReader, PipelineRunHistoryReader {
   /// Creates an [RpcPipelineRunRepository] over [client].
   RpcPipelineRunRepository(RemoteRpcClient client)
     : _remote = RemotePipelineRunRepository(client);
@@ -116,6 +118,39 @@ class RpcPipelineRunRepository implements PipelineRunReader {
   Stream<List<PipelineRun>> watchForWorkspace(String workspaceId) => _remote
       .watchForWorkspace(workspaceId)
       .map((dtos) => dtos.map(runFromDto).toList());
+
+  @override
+  Stream<Map<PipelineRunStatus, int>> watchStatusCounts(String workspaceId) =>
+      _remote.watchCounts(workspaceId).map((counts) {
+        final byStatus = <PipelineRunStatus, int>{};
+        for (final entry in counts.entries) {
+          try {
+            byStatus[PipelineRunStatus.fromString(entry.key)] = entry.value;
+          } on FormatException {
+            // A status a newer server knows: not one this build can list.
+          }
+        }
+        return byStatus;
+      });
+
+  @override
+  Future<PipelineRunPage> olderRuns(
+    String workspaceId, {
+    String? beforeRunId,
+    String? cursor,
+    Set<PipelineRunStatus> statuses = const {},
+  }) async {
+    final page = await _remote.listOlder(
+      workspaceId,
+      beforeId: beforeRunId,
+      cursor: cursor,
+      statuses: [for (final s in statuses) s.toStorageString()],
+    );
+    return PipelineRunPage(
+      runs: page.runs.map(runFromDto).toList(),
+      nextCursor: page.nextCursor,
+    );
+  }
 
   @override
   Future<PipelineRun?> activeForDedupKey({

@@ -22239,6 +22239,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'コンテンツのブロックは、デスクトップアプリ内蔵のリーダーで動作します。';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      '内蔵リーダーはここでは利用できません。記事はブラウザで開きます。';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'フィルターリストを使うには、広告とトラッカーのブロックをオンにしてください。';
 

@@ -9835,6 +9835,7 @@
   "settingsAudioOutputNeedsLibmpv": "Installa libmpv su questo computer e riavvia l'app per scegliere dove riprodurre l'audio.",
   "settingsUpdatesComeWithSite": "Il browser esegue la versione offerta da questo sito, quindi gli aggiornamenti arrivano quando il sito viene aggiornato.",
   "newsfeedContentBlockingDesktopOnly": "Il blocco dei contenuti funziona nel lettore integrato dell'app desktop.",
+  "newsfeedReaderUnavailableHere": "Il lettore integrato non è disponibile qui. Gli articoli si aprono nel tuo browser.",
   "newsfeedFilterListsNeedBlocking": "Attiva il blocco di pubblicità e tracker per usare le liste di filtri.",
   "newsfeedTrustedSitesNeedBlocking": "Attiva il blocco di pubblicità e tracker per scegliere i siti attendibili.",
   "notificationsOffSoundReason": "Attiva le notifiche per scegliere un suono.",

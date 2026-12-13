@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Installer libmpv på denne datamaskinen og start appen på nytt for å velge hvor lyden spilles av.",
   "settingsUpdatesComeWithSite": "Nettleseren kjører versjonen nettstedet tilbyr, så oppdateringer kommer når nettstedet oppdateres.",
   "newsfeedContentBlockingDesktopOnly": "Innholdsblokkering fungerer i skrivebordsappens innebygde leser.",
+  "newsfeedReaderUnavailableHere": "Den innebygde leseren er ikke tilgjengelig her. Artikler åpnes i nettleseren din.",
   "newsfeedFilterListsNeedBlocking": "Slå på blokkering av annonser og sporere for å bruke filterlister.",
   "newsfeedTrustedSitesNeedBlocking": "Slå på blokkering av annonser og sporere for å velge klarerte nettsteder.",
   "notificationsOffSoundReason": "Slå på varsler for å velge en lyd.",

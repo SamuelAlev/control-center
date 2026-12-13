@@ -41,6 +41,7 @@ import 'package:cc_domain/features/notifications/domain/repositories/notificatio
 import 'package:cc_domain/features/orchestration/domain/repositories/orchestration_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
+import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_history.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_run_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_template_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/repositories/pipeline_trigger_repository.dart';
@@ -238,6 +239,7 @@ void main() {
       meetingRepository: _Meetings(),
       ticketLinkRepository: _TicketLinks(),
       pipelineRunRepository: _PipelineRuns(),
+      pipelineRunHistory: _PipelineRunHistory(),
       pipelineTemplateRepository: _PipelineTemplates(),
       pipelineTriggerRepository: _PipelineTriggers(),
       teamRepository: _Teams(),
@@ -772,6 +774,41 @@ void main() {
           await call('pipeline_run.getRun', 'gina', {'id': 'run-widgets'}),
         )['run'],
         isNotNull,
+      );
+    });
+
+    test('run history pages and counts leave out hidden PR runs', () async {
+      Future<Map<String, dynamic>> older(String user) async => data(
+        await call('pipeline_run.listOlder', user, {'before_id': 'run-plain'}),
+      );
+      Future<Object?> counts(String user) async =>
+          (await watchWith('pipeline_run.watchCounts', user, {}))['counts'];
+
+      final gina = await older('gina');
+      expect(ids(gina, 'runs'), ['run-widgets', 'run-plain']);
+      // The cursor follows the rows read, so hidden rows do not end the list.
+      expect(gina['next_cursor'], 'next');
+      expectNoTraceOf({'runs': jsonEncode(gina)}, [_vault, _labyrinth]);
+      expect(ids(await older('nora'), 'runs'), ['run-plain']);
+      expect(ids(await older('ada'), 'runs'), hasLength(5));
+
+      expect(await counts('gina'), {'completed': 2});
+      expect(await counts('nora'), {'completed': 1});
+      expect(await counts('ada'), {'completed': 5});
+
+      // No cursor names no position: nothing is listed from the top.
+      expect(
+        data(await call('pipeline_run.listOlder', 'ada', {}))['runs'],
+        isEmpty,
+      );
+      expect(
+        code(
+          await call('pipeline_run.listOlder', 'ada', {
+            'before_id': 'run-plain',
+            'statuses': ['bogus'],
+          }),
+        ),
+        RpcErrorCodes.validation,
       );
     });
 
@@ -1577,6 +1614,39 @@ class _PipelineRuns implements PipelineRunRepository {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The same five runs as history: one page below any run, then the end.
+class _PipelineRunHistory implements PipelineRunHistoryStore {
+  static const _scopeKeys = ['repo_full_name', 'repo_id', 'space_id'];
+
+  @override
+  Stream<List<PipelineRunScopeCount>> watchScopeCounts(String workspaceId) =>
+      Stream.value([
+        if (workspaceId == 'ws1')
+          for (final run in _PipelineRuns.runs)
+            PipelineRunScopeCount(
+              status: run.status,
+              triggerScope: {
+                for (final key in _scopeKeys)
+                  if (run.triggerPayload?[key] case final String value)
+                    key: value,
+              },
+              stateScope: const {},
+              count: 1,
+            ),
+      ]);
+
+  @override
+  Future<PipelineRunPage> olderRuns(
+    String workspaceId, {
+    String? beforeRunId,
+    String? cursor,
+    Set<PipelineRunStatus> statuses = const {},
+    required int limit,
+  }) async => workspaceId == 'ws1' && beforeRunId != null
+      ? PipelineRunPage(runs: _PipelineRuns.runs, nextCursor: 'next')
+      : PipelineRunPage.empty;
 }
 
 class _PipelineTemplates implements PipelineTemplateRepository {

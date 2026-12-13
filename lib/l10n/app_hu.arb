@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Telepítse a libmpv-t erre a számítógépre, majd indítsa újra az alkalmazást, hogy kiválaszthassa, hol szóljon a hang.",
   "settingsUpdatesComeWithSite": "A böngésző azt a verziót futtatja, amelyet ez a webhely kiszolgál, ezért a frissítések akkor érkeznek, amikor a webhely frissül.",
   "newsfeedContentBlockingDesktopOnly": "A tartalomszűrés az asztali alkalmazás beépített olvasójában működik.",
+  "newsfeedReaderUnavailableHere": "A beépített olvasó itt nem érhető el. A cikkek a böngésződben nyílnak meg.",
   "newsfeedFilterListsNeedBlocking": "Kapcsolja be a hirdetés- és követőblokkolást a szűrőlisták használatához.",
   "newsfeedTrustedSitesNeedBlocking": "Kapcsolja be a hirdetés- és követőblokkolást a megbízható webhelyek kiválasztásához.",
   "notificationsOffSoundReason": "Kapcsolja be az értesítéseket a hang kiválasztásához.",

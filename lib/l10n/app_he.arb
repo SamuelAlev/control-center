@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "התקן את libmpv במחשב הזה והפעל מחדש את האפליקציה כדי לבחור איפה יתנגן הצליל.",
   "settingsUpdatesComeWithSite": "הדפדפן מריץ את הגרסה שהאתר הזה מציע, ולכן העדכונים מגיעים כשהאתר מתעדכן.",
   "newsfeedContentBlockingDesktopOnly": "חסימת תוכן פועלת בקורא המובנה של אפליקציית שולחן העבודה.",
+  "newsfeedReaderUnavailableHere": "הקורא המובנה אינו זמין כאן. מאמרים נפתחים בדפדפן שלך.",
   "newsfeedFilterListsNeedBlocking": "הפעל חסימת מודעות ומעקבים כדי להשתמש ברשימות סינון.",
   "newsfeedTrustedSitesNeedBlocking": "הפעל חסימת מודעות ומעקבים כדי לבחור אתרים מהימנים.",
   "notificationsOffSoundReason": "הפעל התראות כדי לבחור צליל.",

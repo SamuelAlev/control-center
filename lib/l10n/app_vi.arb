@@ -10699,6 +10699,7 @@
   "settingsAudioOutputNeedsLibmpv": "Cài libmpv trên máy tính này và khởi động lại ứng dụng để chọn nơi phát âm thanh.",
   "settingsUpdatesComeWithSite": "Trình duyệt chạy phiên bản mà trang web này cung cấp, nên bản cập nhật sẽ đến khi trang web được cập nhật.",
   "newsfeedContentBlockingDesktopOnly": "Chặn nội dung hoạt động trong trình đọc tích hợp của ứng dụng máy tính.",
+  "newsfeedReaderUnavailableHere": "Trình đọc tích hợp không khả dụng ở đây. Bài viết sẽ mở trong trình duyệt của bạn.",
   "newsfeedFilterListsNeedBlocking": "Bật chặn quảng cáo và trình theo dõi để dùng danh sách bộ lọc.",
   "newsfeedTrustedSitesNeedBlocking": "Bật chặn quảng cáo và trình theo dõi để chọn trang web đáng tin cậy.",
   "notificationsOffSoundReason": "Bật thông báo để chọn âm thanh.",

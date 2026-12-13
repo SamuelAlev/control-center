@@ -22831,6 +22831,10 @@ class AppLocalizationsId extends AppLocalizations {
       'Pemblokiran konten bekerja di pembaca bawaan aplikasi desktop.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Pembaca bawaan tidak tersedia di sini. Artikel dibuka di browser Anda.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Aktifkan pemblokiran iklan dan pelacak untuk menggunakan daftar filter.';
 

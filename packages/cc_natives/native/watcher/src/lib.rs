@@ -151,9 +151,16 @@ fn create_watch(
     });
 
     let handler_ctx = Arc::clone(&ctx);
-    let watcher = notify::recommended_watcher(move |result| {
-        handler_ctx.on_event(result);
-    })
+    // CORE only (create / remove / modify): notify's default also subscribes
+    // to open and close events, so a consumer that READS the tree in response
+    // to a batch (hashing a skill, indexing a file) would re-trigger itself
+    // forever on inotify.
+    let watcher = <RecommendedWatcher as notify::Watcher>::new(
+        move |result| {
+            handler_ctx.on_event(result);
+        },
+        notify::Config::default().with_event_kinds(notify::EventKindMask::CORE),
+    )
     .map_err(|e| format!("failed to create watcher: {e}"))?;
     let watcher = Arc::new(Mutex::new(watcher));
     let shutdown = Arc::new(AtomicBool::new(false));

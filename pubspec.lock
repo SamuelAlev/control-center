@@ -1464,12 +1464,11 @@ packages:
     source: hosted
     version: "2.1.1"
   record_linux:
-    dependency: transitive
+    dependency: "direct main"
     description:
-      name: record_linux
-      sha256: b7484fdaf1f6d291543b9cf615e78096662b02df68d7a4728b13f352bde58d27
-      url: "https://pub.dev"
-    source: hosted
+      path: ".dart_tool/patchwork/record_linux@2.1.1"
+      relative: true
+    source: path
     version: "2.1.1"
   record_macos:
     dependency: transitive

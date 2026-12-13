@@ -23033,6 +23033,10 @@ class AppLocalizationsEl extends AppLocalizations {
       'Το μπλοκάρισμα περιεχομένου λειτουργεί στον ενσωματωμένο αναγνώστη της εφαρμογής για υπολογιστή.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Ο ενσωματωμένος αναγνώστης δεν είναι διαθέσιμος εδώ. Τα άρθρα ανοίγουν στο πρόγραμμα περιήγησής σας.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Ενεργοποιήστε το μπλοκάρισμα διαφημίσεων και trackers για να χρησιμοποιήσετε λίστες φίλτρων.';
 

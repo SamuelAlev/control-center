@@ -80,6 +80,51 @@ void main() {
       expect(find.text('Tooltip body'), findsOneWidget);
     });
 
+    testWidgets('the message never inherits the ambient fallback underline', (
+      tester,
+    ) async {
+      // A root-overlay trigger sits under WidgetsApp's error DefaultTextStyle.
+      await tester.pumpWidget(
+        ccTestApp(
+          const DefaultTextStyle(
+            style: TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 48,
+              decoration: TextDecoration.underline,
+            ),
+            child: Center(
+              child: CcTooltip(
+                message: 'Tooltip body',
+                showDelay: Duration(milliseconds: 100),
+                child: SizedBox(width: 40, height: 40),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await gesture.addPointer(location: Offset.zero);
+      addTearDown(gesture.removePointer);
+      await tester.pump();
+      await gesture.moveTo(tester.getCenter(find.byType(SizedBox).first));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+
+      final style = tester
+          .widget<RichText>(
+            find.descendant(
+              of: find.text('Tooltip body'),
+              matching: find.byType(RichText),
+            ),
+          )
+          .text
+          .style!;
+      expect(style.decoration, TextDecoration.none);
+      expect(style.fontSize, lessThan(20));
+      expect(style.fontFamily, isNot('monospace'));
+    });
+
     testWidgets('shows on keyboard focus of a focusable child', (tester) async {
       final node = FocusNode();
       addTearDown(node.dispose);

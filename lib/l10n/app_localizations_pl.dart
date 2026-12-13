@@ -23180,6 +23180,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Blokowanie treści działa we wbudowanej przeglądarce aplikacji desktopowej.';
 
   @override
+  String get newsfeedReaderUnavailableHere =>
+      'Wbudowany czytnik nie jest tutaj dostępny. Artykuły otwierają się w przeglądarce.';
+
+  @override
   String get newsfeedFilterListsNeedBlocking =>
       'Włącz blokowanie reklam i trackerów, aby używać list filtrów.';
 
