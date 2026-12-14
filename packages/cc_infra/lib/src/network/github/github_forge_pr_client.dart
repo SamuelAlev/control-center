@@ -687,16 +687,17 @@ class GitHubForgePrClient
     };
   }
 
-  /// Who is reviewing this PR, plus the code-owner identities GitHub currently
-  /// flags.
+  /// Who is reviewing this PR, and which of them own the code it changes.
   ///
-  /// [PrReviewerState.codeOwnerIdentities] carries `user:<login>` / `team:<slug>`
-  /// identities — the same spelling as [PrReviewer.identity] — because GitHub
-  /// lets a *team* own a path, which a bare login cannot express. It reflects
-  /// only what this response flagged: GitHub drops `asCodeOwner` once a request
-  /// is satisfied, so a caller that wants the shield to survive the
-  /// pending→reviewed transition unions these identities into its own
-  /// persisted set.
+  /// GitHub says who is a code owner only while that review request is
+  /// outstanding (`asCodeOwner`) and forgets it once the owner reviews. So
+  /// ownership is worked out here on every read, from the CODEOWNERS file
+  /// GitHub itself would use and the paths the PR changes, and nothing is
+  /// remembered between reads: an owner who already reviewed keeps the
+  /// shield, and one the rules or the files stop naming loses it.
+  ///
+  /// Throws when those inputs cannot be read, so a caller keeps what it last
+  /// showed in place of a rail with every shield missing.
   @override
   Future<PrReviewerState> getReviewerState(
     int prNumber, {
@@ -708,47 +709,44 @@ class GitHubForgePrClient
       number: prNumber,
       cancelToken: _token(cancelToken),
     );
-    final awaiting = await _codeOwnersAwaitingReady(
-      state,
-      prNumber,
-      cancelToken,
-    );
+    final owners = await _codeOwners(state, prNumber, cancelToken);
+    final awaiting = await _codeOwnersAwaitingReady(state, owners, cancelToken);
     return PrReviewerState(
       reviewers: prReviewersFromReviewState(
         state,
+        codeOwnerIds: {
+          for (final login in owners.logins) 'user:$login',
+          for (final slug in owners.teamSlugs) 'team:$slug',
+        },
         awaitingUsers: awaiting.users,
         awaitingTeams: awaiting.teams,
       ),
-      // Only what GitHub itself flagged: a forecast is recomputed from the
-      // files each time, so it must not be remembered as a code owner once
-      // the files or the rules stop naming it.
-      codeOwnerIdentities: codeOwnerIdentitiesFromReviewState(state),
     );
   }
 
-  /// How many owners of each kind one lookup names. A draft that touches
-  /// more owned areas than this still lists the first ones.
+  /// How many owners of each kind a draft's forecast lists. A draft that
+  /// touches more owned areas than this still lists the first ones. It never
+  /// limits who carries the shield.
   static const int _maxAwaitingOwners = 20;
 
-  /// The code owners an open draft will request once it is marked ready.
-  /// GitHub requests none while a PR is a draft and reports no forecast, so
-  /// this reads the base commit's CODEOWNERS against the changed paths, as
-  /// github.com's own sidebar does. Empty for any other PR.
-  Future<({List<PrUser> users, List<GitHubReviewTeamRef> teams})>
-  _codeOwnersAwaitingReady(
+  /// The owners CODEOWNERS gives the files this PR changes, as lower-case
+  /// logins and team slugs: all of them, whatever the PR's state. Empty when
+  /// the repository has no CODEOWNERS or the PR has no known base.
+  Future<({Set<String> logins, Set<String> teamSlugs})> _codeOwners(
     GitHubPrReviewState state,
     int prNumber,
     ForgeCancelToken? cancelToken,
   ) async {
-    const none = (users: <PrUser>[], teams: <GitHubReviewTeamRef>[]);
-    if (!state.isOpenDraft || state.baseSha.isEmpty) {
+    const none = (logins: <String>{}, teamSlugs: <String>{});
+    final rulesSha = state.codeOwnersSha;
+    if (rulesSha.isEmpty) {
       return none;
     }
     final inputs = await _client.graphql.getCodeOwnerInputs(
       owner: owner,
       repo: repo,
       number: prNumber,
-      baseSha: state.baseSha,
+      rulesSha: rulesSha,
       codeOwnersPaths: kGitHubCodeOwnersPaths,
       cancelToken: _token(cancelToken),
     );
@@ -756,13 +754,29 @@ class GitHubForgePrClient
     if (content == null) {
       return none;
     }
-    final requested = CodeOwners.parse(content).requestedFor(
+    return CodeOwners.parse(content).requestedFor(
       inputs.paths,
       organization: owner,
       authorLogin: state.authorLogin,
     );
-    final logins = requested.logins.take(_maxAwaitingOwners).toList();
-    final slugs = requested.teamSlugs.take(_maxAwaitingOwners).toList();
+  }
+
+  /// The code owners an open draft will request once it is marked ready.
+  /// GitHub requests none while a PR is a draft and reports no forecast, so
+  /// this lists [owners] with their names and avatars, as github.com's own
+  /// sidebar does. Empty for any other PR.
+  Future<({List<PrUser> users, List<GitHubReviewTeamRef> teams})>
+  _codeOwnersAwaitingReady(
+    GitHubPrReviewState state,
+    ({Set<String> logins, Set<String> teamSlugs}) owners,
+    ForgeCancelToken? cancelToken,
+  ) async {
+    const none = (users: <PrUser>[], teams: <GitHubReviewTeamRef>[]);
+    if (!state.isOpenDraft) {
+      return none;
+    }
+    final logins = owners.logins.take(_maxAwaitingOwners).toList();
+    final slugs = owners.teamSlugs.take(_maxAwaitingOwners).toList();
     if (logins.isEmpty && slugs.isEmpty) {
       return none;
     }

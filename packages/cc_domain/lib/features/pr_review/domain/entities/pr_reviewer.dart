@@ -32,14 +32,6 @@ sealed class PrReviewer {
   /// Stable identity used for add/remove diffing and dedupe:
   /// `user:<login>` or `team:<slug>` (lowercased).
   String get identity;
-
-  /// Returns this reviewer with [isCodeOwner] forced on.
-  ///
-  /// Forges report code ownership only while the review request is still
-  /// outstanding and drop the flag once the owner actually reviews, so the
-  /// caller remembers every identity it has seen owning a PR and re-applies it.
-  /// Without that, the shield disappears at exactly the moment it was earned.
-  PrReviewer asCodeOwner();
 }
 
 /// An individual reviewer account: a person, or a bot/app (GitHub App,
@@ -65,15 +57,6 @@ class PrUserReviewer extends PrReviewer {
 
   @override
   String get identity => 'user:${user.login.toLowerCase()}';
-
-  @override
-  PrUserReviewer asCodeOwner() => PrUserReviewer(
-    user: user,
-    isBot: isBot,
-    isCodeOwner: true,
-    awaitsReady: awaitsReady,
-    state: state,
-  );
 
   /// Returns this reviewer with its verdict replaced by [state]. A verdict
   /// is a review, so the row no longer awaits anything.
@@ -174,17 +157,6 @@ class PrTeamReviewer extends PrReviewer {
 
   @override
   String get identity => 'team:${slug.toLowerCase()}';
-
-  @override
-  PrTeamReviewer asCodeOwner() => PrTeamReviewer(
-    name: name,
-    slug: slug,
-    isCodeOwner: true,
-    awaitsReady: awaitsReady,
-    state: state,
-    avatarUrl: avatarUrl,
-    reviews: reviews,
-  );
 
   @override
   bool operator ==(Object other) =>

@@ -96,7 +96,7 @@ void main() {
               ),
             ],
           ),
-          knownCodeOwnerIds: const {'team:platform'},
+          codeOwnerIds: const {'team:platform'},
         );
         final r = result.single as PrTeamReviewer;
         expect(r.slug, 'platform');
@@ -154,7 +154,7 @@ void main() {
       );
     });
 
-    test('knownCodeOwnerIds marks a reviewer as code owner', () {
+    test('codeOwnerIds marks a reviewer as code owner', () {
       final result = prReviewersFromReviewState(
         const GitHubPrReviewState(
           completedReviews: [
@@ -166,9 +166,37 @@ void main() {
             ),
           ],
         ),
-        knownCodeOwnerIds: {'user:octocat'},
+        codeOwnerIds: {'user:octocat'},
       );
       expect((result.single as PrUserReviewer).isCodeOwner, isTrue);
+    });
+
+    test('a reviewer is an owner only by the rules or a live request', () {
+      // Reviewed, no longer pending, and not named by the rules: nothing
+      // makes this a code owner, whatever an earlier read said.
+      final result = prReviewersFromReviewState(
+        const GitHubPrReviewState(
+          completedReviews: [
+            GitHubCompletedReview(
+              authorIsBot: false,
+              authorLogin: 'octocat',
+              authorAvatarUrl: 'a',
+              state: 'APPROVED',
+              onBehalfOf: [
+                GitHubReviewTeamRef(name: 'Platform', slug: 'platform'),
+              ],
+            ),
+            GitHubCompletedReview(
+              authorIsBot: false,
+              authorLogin: 'mona',
+              authorAvatarUrl: 'm',
+              state: 'APPROVED',
+            ),
+          ],
+        ),
+        codeOwnerIds: const {'team:storefront'},
+      );
+      expect(result.map((r) => r.isCodeOwner), everyElement(isFalse));
     });
 
     test('renders users before teams', () {
@@ -189,37 +217,6 @@ void main() {
       );
       expect(result.first, isA<PrUserReviewer>());
       expect(result.last, isA<PrTeamReviewer>());
-    });
-  });
-
-  group('codeOwnerIdentitiesFromReviewState', () {
-    test('collects only the pending asCodeOwner identities', () {
-      final ids = codeOwnerIdentitiesFromReviewState(
-        const GitHubPrReviewState(
-          pendingUsers: [
-            GitHubPendingUserRequest(
-              isBot: false,
-              login: 'A',
-              avatarUrl: '',
-              asCodeOwner: true,
-            ),
-            GitHubPendingUserRequest(
-              isBot: false,
-              login: 'B',
-              avatarUrl: '',
-              asCodeOwner: false,
-            ),
-          ],
-          pendingTeams: [
-            GitHubPendingTeamRequest(
-              name: 'T',
-              slug: 'Team',
-              asCodeOwner: true,
-            ),
-          ],
-        ),
-      );
-      expect(ids, {'user:a', 'team:team'});
     });
   });
 
@@ -272,15 +269,6 @@ void main() {
       expect(result, hasLength(2));
       expect(result.every((r) => !r.awaitsReady), isTrue);
       expect(result.first.state, PrReviewSubmissionState.approved);
-    });
-
-    test('are not remembered as code owners', () {
-      expect(
-        codeOwnerIdentitiesFromReviewState(
-          const GitHubPrReviewState(prState: 'OPEN', isDraft: true),
-        ),
-        isEmpty,
-      );
     });
   });
 }

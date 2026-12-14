@@ -1,19 +1,3 @@
-/// Reviewer identities a forge once flagged as code owners of a pull request.
-///
-/// A forge drops the flag once the review request is satisfied, so this set is
-/// the only memory that the reviewer was a code owner: state, never a cache
-/// row. It only grows.
-abstract interface class PrCodeOwnerRepository {
-  /// Adds [identities] to the set of pull request [prNumber] of [repoKey] and
-  /// returns the whole set.
-  Future<Set<String>> addAndList(
-    String workspaceId, {
-    required String repoKey,
-    required int prNumber,
-    required Set<String> identities,
-  });
-}
-
 /// The reply an agent run owes a pull-request conversation, written when the
 /// run is dispatched and consumed when it completes.
 ///

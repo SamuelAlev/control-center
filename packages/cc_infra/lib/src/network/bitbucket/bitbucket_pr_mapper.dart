@@ -214,8 +214,7 @@ List<PrReviewSubmission> prReviewSubmissionsFromBitbucket(
 /// so hiding them would misreport the pull request.
 ///
 /// Every row is `isCodeOwner: false`: Bitbucket has no CODEOWNERS equivalent,
-/// and the reviewer state's empty `codeOwnerIdentities` says "this forge
-/// cannot tell you", not "nobody owns this code". Only user rows are produced
+/// which says "this forge cannot tell you", not "nobody owns this code". Only user rows are produced
 /// — Bitbucket cannot request a review from a group.
 List<PrReviewer> prReviewersFromBitbucket(BitbucketPullRequest pr) {
   final rows = <String, PrUserReviewer>{};

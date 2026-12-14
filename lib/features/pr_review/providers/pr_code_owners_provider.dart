@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/code_owners.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_filter_providers.dart'
@@ -6,13 +7,15 @@ import 'package:control_center/features/pr_review/providers/pr_filter_providers.
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// The CODEOWNERS rules that apply to this pull request: the file on its base
-/// commit, from the first of GitHub's three locations that has one. Null when
-/// the repository has none, or the forge is not GitHub (other forges write
-/// the file in their own dialect and keep their own team model).
+/// The CODEOWNERS rules that apply to this pull request, from the first of
+/// GitHub's three locations that has one. Null when the repository has none,
+/// or the forge is not GitHub (other forges write the file in their own
+/// dialect and keep their own team model).
 ///
-/// Read at the base SHA, so the content cannot move under the page and the
-/// server's content cache answers every later open.
+/// GitHub reads the file from the base branch, which moves, so an open pull
+/// request reads it at the branch itself and follows its edits: the commit
+/// recorded when the PR was opened can be days behind. A merged or closed one
+/// reads at that recorded commit, which no longer moves.
 final prCodeOwnersProvider = FutureProvider.autoDispose
     .family<CodeOwners?, PrRef>((ref, pr) async {
       final forge =
@@ -24,8 +27,14 @@ final prCodeOwnersProvider = FutureProvider.autoDispose
       }
       final base = await ref.watch(
         prDetailProvider(pr).selectAsync((detail) {
-          final sha = detail?.baseSha ?? '';
-          return sha.isNotEmpty ? sha : (detail?.baseRef ?? '');
+          if (detail == null) {
+            return '';
+          }
+          final branch = detail.baseRef;
+          if (detail.state == PrState.open && branch.isNotEmpty) {
+            return branch;
+          }
+          return detail.baseSha.isNotEmpty ? detail.baseSha : branch;
         }),
       );
       if (base.isEmpty) {

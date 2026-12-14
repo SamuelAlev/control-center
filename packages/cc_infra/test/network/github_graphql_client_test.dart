@@ -1065,7 +1065,7 @@ void main() {
         owner: 'acme',
         repo: 'app',
         number: 7,
-        baseSha: 'abc',
+        rulesSha: 'abc',
         codeOwnersPaths: const ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CO'],
       );
       expect(inputs.codeOwners, '* @acme/backend\n');
@@ -1102,7 +1102,7 @@ void main() {
         owner: 'acme',
         repo: 'app',
         number: 7,
-        baseSha: 'abc',
+        rulesSha: 'abc',
         codeOwnersPaths: const ['CODEOWNERS'],
       );
       expect(inputs.codeOwners, isNull);

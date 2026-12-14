@@ -2188,6 +2188,8 @@ fragment viewerPr on PullRequest {
             state
             isDraft
             baseRefOid
+            baseRef { target { oid } }
+            mergeCommit { parents(first: 1) { nodes { oid } } }
             author { login }
             reviewRequests(first: 50) {
               nodes {
@@ -2316,6 +2318,10 @@ fragment viewerPr on PullRequest {
       prState: pullRequest['state'] as String? ?? '',
       isDraft: pullRequest['isDraft'] as bool? ?? false,
       baseSha: pullRequest['baseRefOid'] as String? ?? '',
+      baseHeadSha: _oidAt(pullRequest, const ['baseRef', 'target']),
+      mergeParentSha: _firstOid(
+        _mapAt(pullRequest, const ['mergeCommit', 'parents'])?['nodes'],
+      ),
       authorLogin:
           (pullRequest['author'] as Map<String, dynamic>?)?['login']
               as String? ??
@@ -2323,15 +2329,43 @@ fragment viewerPr on PullRequest {
     );
   }
 
+  static Map<String, dynamic>? _mapAt(
+    Map<String, dynamic> node,
+    List<String> keys,
+  ) {
+    Map<String, dynamic>? current = node;
+    for (final key in keys) {
+      current = current?[key] as Map<String, dynamic>?;
+    }
+    return current;
+  }
+
+  static String _oidAt(Map<String, dynamic> node, List<String> keys) =>
+      _mapAt(node, keys)?['oid'] as String? ?? '';
+
+  static String _firstOid(Object? nodes) {
+    for (final node
+        in (nodes as List? ?? const []).whereType<Map<String, dynamic>>()) {
+      final oid = node['oid'] as String? ?? '';
+      if (oid.isNotEmpty) {
+        return oid;
+      }
+    }
+    return '';
+  }
+
   /// What deciding a PR's code owners takes: every path it changes, and the
-  /// text of the first of [codeOwnersPaths] that has any at [baseSha] (null
-  /// when none does). GitHub reads CODEOWNERS from the base, never the head,
-  /// so a PR cannot name its own reviewers.
+  /// text of the first of [codeOwnersPaths] that has any at the commit
+  /// [rulesSha] (null when none does). GitHub reads CODEOWNERS from the base,
+  /// never the head, so a PR cannot name its own reviewers.
+  ///
+  /// Throws when the repository or the file list cannot be read: "could not
+  /// tell" must never be taken for "nobody owns this".
   Future<({List<String> paths, String? codeOwners})> getCodeOwnerInputs({
     required String owner,
     required String repo,
     required int number,
-    required String baseSha,
+    required String rulesSha,
     required List<String> codeOwnersPaths,
     CancelToken? cancelToken,
   }) async {
@@ -2367,15 +2401,21 @@ fragment viewerPr on PullRequest {
         'number': number,
         'after': cursor,
         for (var i = 0; i < codeOwnersPaths.length; i++)
-          'f$i': '$baseSha:${codeOwnersPaths[i]}',
+          'f$i': '$rulesSha:${codeOwnersPaths[i]}',
       }, cancelToken);
       final data = response?['data'] as Map<String, dynamic>?;
       final repository = data?['repository'] as Map<String, dynamic>?;
+      if (repository == null) {
+        throw const NetworkException(
+          'The repository could not be read',
+          code: 'graphql_error',
+        );
+      }
       if (first) {
         first = false;
         for (var i = 0; i < codeOwnersPaths.length; i++) {
           final text =
-              (repository?['f$i'] as Map<String, dynamic>?)?['text'] as String?;
+              (repository['f$i'] as Map<String, dynamic>?)?['text'] as String?;
           if (text != null && text.trim().isNotEmpty) {
             codeOwners = text;
             break;
@@ -2386,10 +2426,13 @@ fragment viewerPr on PullRequest {
           break;
         }
       }
-      final pullRequest = repository?['pullRequest'] as Map<String, dynamic>?;
+      final pullRequest = repository['pullRequest'] as Map<String, dynamic>?;
       final files = pullRequest?['files'] as Map<String, dynamic>?;
       if (files == null) {
-        break;
+        throw const NetworkException(
+          'The changed files could not be read',
+          code: 'graphql_error',
+        );
       }
       for (final node
           in (files['nodes'] as List? ?? const [])

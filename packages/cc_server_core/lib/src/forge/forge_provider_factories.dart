@@ -71,7 +71,6 @@ class ForgeRepositoryFactory implements ForgeProviderFactory {
       cacheDb: () => _dbs.cacheOf(workspaceId),
       cacheMemberId: ctx.linkedToWorkspace ? null : userId,
       draftUserId: userId == null || userId.isEmpty ? null : userId,
-      codeOwners: DaoPrCodeOwnerRepository(_dbs),
       forgeClient: client,
       owner: ctx.repo.remoteOwner,
       repo: ctx.repo.remoteName,

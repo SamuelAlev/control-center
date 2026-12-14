@@ -17,6 +17,19 @@ class PrReviewerAvatar extends StatelessWidget {
   /// The reviewer whose avatar is rendered.
   final PrReviewer reviewer;
 
+  /// Extent of a user avatar or a team logo.
+  static const double glyphSize = 20;
+
+  /// Extent of a team logo with the reviewing member badged on it.
+  static const double badgedSize = 24;
+
+  /// How wide [reviewer]'s avatar is laid out, for whatever lines up under
+  /// the name beside it.
+  static double extentOf(PrReviewer reviewer) =>
+      reviewer is PrTeamReviewer && reviewer.reviews.length == 1
+      ? badgedSize
+      : glyphSize;
+
   @override
   Widget build(BuildContext context) {
     final r = reviewer;
@@ -24,7 +37,7 @@ class PrReviewerAvatar extends StatelessWidget {
       return GitHubUserAvatar(
         login: r.user.login,
         avatarUrl: r.user.avatarUrl,
-        size: 20,
+        size: glyphSize,
         // A bot has no user profile to open.
         showHoverCard: !r.isBot,
       );
@@ -33,7 +46,7 @@ class PrReviewerAvatar extends StatelessWidget {
     final teamGlyph = GitHubTeamAvatar(
       name: team.name,
       avatarUrl: team.avatarUrl,
-      size: 20,
+      size: glyphSize,
     );
     // The badge names the one member who reviewed; several members are listed
     // under the row instead.
@@ -42,8 +55,8 @@ class PrReviewerAvatar extends StatelessWidget {
     }
     final member = team.reviews.single.user;
     return SizedBox(
-      width: 24,
-      height: 24,
+      width: badgedSize,
+      height: badgedSize,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

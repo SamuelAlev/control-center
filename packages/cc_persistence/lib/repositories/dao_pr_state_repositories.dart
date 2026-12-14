@@ -123,48 +123,6 @@ class DaoAgentPullRequestRequesterRepository
       .replaceAll('_', r'\_');
 }
 
-/// Drift-backed [PrCodeOwnerRepository] over each workspace's
-/// `pr_code_owner_reviewers` table.
-class DaoPrCodeOwnerRepository implements PrCodeOwnerRepository {
-  /// Creates the repository over the per-workspace databases.
-  DaoPrCodeOwnerRepository(this._dbs);
-
-  final WorkspaceDatabaseManager _dbs;
-
-  @override
-  Future<Set<String>> addAndList(
-    String workspaceId, {
-    required String repoKey,
-    required int prNumber,
-    required Set<String> identities,
-  }) async {
-    final db = _dbs.of(workspaceId);
-    if (identities.isNotEmpty) {
-      await db.batch((batch) {
-        for (final identity in identities) {
-          batch.insert(
-            db.prCodeOwnerReviewersTable,
-            PrCodeOwnerReviewersTableCompanion.insert(
-              repoKey: repoKey,
-              prNumber: prNumber,
-              identity: identity,
-            ),
-            mode: InsertMode.insertOrIgnore,
-          );
-        }
-      });
-    }
-    return {
-      for (final row
-          in await (db.select(db.prCodeOwnerReviewersTable)..where(
-                (t) => t.repoKey.equals(repoKey) & t.prNumber.equals(prNumber),
-              ))
-              .get())
-        row.identity,
-    };
-  }
-}
-
 /// Drift-backed [PendingPrReplyRepository] over each workspace's
 /// `pending_pr_replies` table.
 class DaoPendingPrReplyRepository implements PendingPrReplyRepository {

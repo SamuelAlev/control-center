@@ -253,33 +253,4 @@ void main() {
     expect(taken.whereType<Map<String, dynamic>>(), hasLength(1));
     expect(taken.whereType<Map<String, dynamic>>().single, {'comment_id': 7});
   });
-
-  test('a code owner set grows and is kept per pull request', () async {
-    final repo = DaoPrCodeOwnerRepository(dbs);
-    await repo.addAndList(
-      'ws-1',
-      repoKey: 'o/r',
-      prNumber: 1,
-      identities: {'@a'},
-    );
-
-    expect(
-      await repo.addAndList(
-        'ws-1',
-        repoKey: 'o/r',
-        prNumber: 1,
-        identities: {'@b'},
-      ),
-      {'@a', '@b'},
-    );
-    expect(
-      await repo.addAndList(
-        'ws-1',
-        repoKey: 'o/r',
-        prNumber: 2,
-        identities: const {},
-      ),
-      isEmpty,
-    );
-  });
 }

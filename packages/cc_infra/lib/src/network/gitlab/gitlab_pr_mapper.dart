@@ -603,8 +603,8 @@ List<PrReviewSubmission> prReviewSubmissionsFromGitLab({
 ///   approvers who were never assigned as reviewers (GitLab allows that).
 /// - An approval rule naming a group becomes a team row; a `code_owner` rule
 ///   is what sets `isCodeOwner`, GitLab's CODEOWNERS equivalent.
-/// - `codeOwnerIdentities` collects both halves of that in `PrReviewer.identity`
-///   spelling: `user:<login>` for a code-owner rule's eligible approvers and
+/// - Both halves of that are matched in `PrReviewer.identity` spelling:
+///   `user:<login>` for a code-owner rule's eligible approvers and
 ///   `team:<full/path>` for a group it names.
 ///
 /// Approval rules are a paid-tier feature; on an instance without them
@@ -689,7 +689,6 @@ PrReviewerState prReviewerStateFromGitLab({
 
   return PrReviewerState(
     reviewers: <PrReviewer>[...users.values, ...teams.values],
-    codeOwnerIdentities: codeOwnerIdentities,
   );
 }
 

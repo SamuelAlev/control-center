@@ -150,9 +150,10 @@ class PrReviewerRow extends ConsumerWidget {
     final Widget? below = switch (memberReviews.length) {
       0 => null,
       1 => Padding(
-        // Under the name, past the shield and the avatar.
+        // Under the name, past the shield and the avatar as it is laid out:
+        // the member badge makes this row's avatar wider than a plain one.
         padding: EdgeInsetsDirectional.only(
-          start: shieldExtent + avatarSize + 8,
+          start: shieldExtent + PrReviewerAvatar.extentOf(r) + 8,
           bottom: 4,
         ),
         child: ExcludeSemantics(

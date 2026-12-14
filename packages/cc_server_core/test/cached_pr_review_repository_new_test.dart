@@ -992,7 +992,6 @@ CachedPrReviewRepository _makeRepo({
   PrChangeSignals? changeSignals,
   String? cacheMemberId,
   String? draftUserId = 'u1',
-  PrCodeOwnerRepository? codeOwners,
   WorkspaceDatabase Function()? openDb,
 }) => CachedPrReviewRepository(
   workspaceId: db.workspaceId,
@@ -1000,7 +999,6 @@ CachedPrReviewRepository _makeRepo({
   draftUserId: draftUserId,
   cacheDb: () => cacheDb ?? _cacheDbs[db]!,
   cacheMemberId: cacheMemberId,
-  codeOwners: codeOwners ?? _MemoryCodeOwners(),
   // The repository is forge-agnostic now, so the fake HTTP surface is driven
   // through the real GitHub adapter — which means these tests also cover the
   // adapter's mapping rather than bypassing it.
@@ -1017,21 +1015,6 @@ CachedPrReviewRepository _makeRepo({
   eventBus: eventBus,
   changeSignals: changeSignals,
 );
-
-/// Code owners learned per pull request, in memory.
-class _MemoryCodeOwners implements PrCodeOwnerRepository {
-  final Map<String, Set<String>> byPr = {};
-
-  @override
-  Future<Set<String>> addAndList(
-    String workspaceId, {
-    required String repoKey,
-    required int prNumber,
-    required Set<String> identities,
-  }) async => {
-    ...(byPr['$workspaceId|$repoKey#$prNumber'] ??= {})..addAll(identities),
-  };
-}
 
 // Tests
 void main() {
@@ -3578,47 +3561,6 @@ void main() {
   // -- Invalidation edge cases ----------------------------------------------
 
   group('CachedPrReviewRepository - invalidation edge cases', () {
-    test('invalidatePullRequest keeps the code owners it learned', () async {
-      // Code owners live in their own table, not in the refetchable cache
-      // the invalidation clears.
-      final global = createTestGlobalDatabase();
-      final dbs = createTestWorkspaceDatabases(global: global);
-      addTearDown(() async {
-        await dbs.closeAll();
-        await global.close();
-      });
-      await seedTestWorkspace(global, dbs, 'ws1');
-      final wsDb = dbs.of('ws1');
-      final wsCacheDb = dbs.cacheOf('ws1');
-      final owners = DaoPrCodeOwnerRepository(dbs);
-      await owners.addAndList(
-        'ws1',
-        repoKey: 'o/r',
-        prNumber: 42,
-        identities: {'alice', 'bob'},
-      );
-      await wsCacheDb.cacheDao.put('ws1', 'prDetail', 'o/r#42', 'data');
-
-      final repo = _makeRepo(
-        db: wsDb,
-        cacheDb: wsCacheDb,
-        apiClient: apiClient,
-        codeOwners: owners,
-      );
-      await repo.invalidatePullRequest(42);
-
-      expect(await wsCacheDb.cacheDao.read('ws1', 'prDetail', 'o/r#42'), isNull);
-      expect(
-        await owners.addAndList(
-          'ws1',
-          repoKey: 'o/r',
-          prNumber: 42,
-          identities: const {},
-        ),
-        {'alice', 'bob'},
-      );
-    });
-
     test(
       'watchPullRequest deletes cached diff and files when headSha changes',
       () async {

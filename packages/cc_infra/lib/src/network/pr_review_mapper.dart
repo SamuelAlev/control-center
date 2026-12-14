@@ -426,25 +426,6 @@ PrReviewSubmissionState prReviewerStateFromGraphQl(String state) {
   }
 }
 
-/// The set of reviewer identities (`user:<login>` / `team:<slug>`) that GitHub
-/// currently flags as code owners (pending requests only — the flag is dropped
-/// once the request is satisfied). Persisted by the repository so the shield
-/// survives the pending→reviewed transition without parsing CODEOWNERS.
-Set<String> codeOwnerIdentitiesFromReviewState(GitHubPrReviewState raw) {
-  final ids = <String>{};
-  for (final u in raw.pendingUsers) {
-    if (u.asCodeOwner && u.login.isNotEmpty) {
-      ids.add('user:${u.login.toLowerCase()}');
-    }
-  }
-  for (final t in raw.pendingTeams) {
-    if (t.asCodeOwner && t.slug.isNotEmpty) {
-      ids.add('team:${t.slug.toLowerCase()}');
-    }
-  }
-  return ids;
-}
-
 /// Resolves the raw GraphQL review state into the enriched reviewer rows.
 ///
 /// - Completed reviews are seeded first: an individual review builds a user
@@ -455,9 +436,11 @@ Set<String> codeOwnerIdentitiesFromReviewState(GitHubPrReviewState raw) {
 /// - Outstanding pending user/team requests are applied second so an active
 ///   review request (including a re-request after a prior review) overrides a
 ///   completed verdict and transitions the row back to `pending` (with
-///   `reviews` cleared on teams). `isCodeOwner` is the GraphQL
-///   `asCodeOwner` flag OR-ed with any prior row's flag and membership in
-///   `knownCodeOwnerIds`.
+///   `reviews` cleared on teams).
+/// - A row is a code owner when [codeOwnerIds] names it (`user:<login>` /
+///   `team:<slug>`, lower-case: the owners CODEOWNERS gives the changed
+///   files) or when GitHub flags its outstanding request `asCodeOwner`.
+///   Nothing else decides it: a row is never an owner because it once was.
 /// - [awaitingUsers] / [awaitingTeams] come last: the code owners of a
 ///   draft's files, whom GitHub requests only once the draft is marked ready.
 ///   Each becomes an `awaitsReady` row unless that reviewer already has one
@@ -465,7 +448,7 @@ Set<String> codeOwnerIdentitiesFromReviewState(GitHubPrReviewState raw) {
 /// Users dedupe by login, teams by slug. Users render before teams.
 List<PrReviewer> prReviewersFromReviewState(
   GitHubPrReviewState raw, {
-  Set<String> knownCodeOwnerIds = const {},
+  Set<String> codeOwnerIds = const {},
   List<PrUser> awaitingUsers = const [],
   List<GitHubReviewTeamRef> awaitingTeams = const [],
 }) {
@@ -481,9 +464,7 @@ List<PrReviewer> prReviewersFromReviewState(
       users[key] = PrUserReviewer(
         user: author,
         isBot: r.authorIsBot,
-        isCodeOwner:
-            (existing?.isCodeOwner ?? false) ||
-            knownCodeOwnerIds.contains('user:$key'),
+        isCodeOwner: codeOwnerIds.contains('user:$key'),
         awaitsReady: false,
         state: state,
       );
@@ -506,9 +487,7 @@ List<PrReviewer> prReviewersFromReviewState(
           avatarUrl: (existing?.avatarUrl.isNotEmpty ?? false)
               ? existing!.avatarUrl
               : team.avatarUrl,
-          isCodeOwner:
-              (existing?.isCodeOwner ?? false) ||
-              knownCodeOwnerIds.contains('team:$key'),
+          isCodeOwner: codeOwnerIds.contains('team:$key'),
           awaitsReady: false,
           state: PrTeamReviewer.combinedState(reviews),
           reviews: reviews,
@@ -531,10 +510,7 @@ List<PrReviewer> prReviewersFromReviewState(
             : (existing?.user.avatarUrl ?? ''),
       ),
       isBot: u.isBot || (existing?.isBot ?? false),
-      isCodeOwner:
-          u.asCodeOwner ||
-          (existing?.isCodeOwner ?? false) ||
-          knownCodeOwnerIds.contains('user:$key'),
+      isCodeOwner: u.asCodeOwner || codeOwnerIds.contains('user:$key'),
       awaitsReady: false,
       state: PrReviewSubmissionState.pending,
     );
@@ -552,10 +528,7 @@ List<PrReviewer> prReviewersFromReviewState(
       avatarUrl: t.avatarUrl.isNotEmpty
           ? t.avatarUrl
           : (existing?.avatarUrl ?? ''),
-      isCodeOwner:
-          t.asCodeOwner ||
-          (existing?.isCodeOwner ?? false) ||
-          knownCodeOwnerIds.contains('team:$key'),
+      isCodeOwner: t.asCodeOwner || codeOwnerIds.contains('team:$key'),
       awaitsReady: false,
       state: PrReviewSubmissionState.pending,
     );

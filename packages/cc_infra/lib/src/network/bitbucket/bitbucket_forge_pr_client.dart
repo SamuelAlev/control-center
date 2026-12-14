@@ -484,8 +484,8 @@ class BitbucketForgePrClient
 
   /// Who is reviewing this pull request.
   ///
-  /// `codeOwnerIdentities` is always empty: Bitbucket has no CODEOWNERS
-  /// equivalent, so this is "cannot tell you" rather than "nobody".
+  /// No row is a code owner: Bitbucket has no CODEOWNERS equivalent, so
+  /// this is "cannot tell you" rather than "nobody".
   @override
   Future<PrReviewerState> getReviewerState(
     int prNumber, {

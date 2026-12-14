@@ -60,7 +60,6 @@ class CachedPrReviewRepository implements PrReviewRepository {
     required CacheDatabase Function() cacheDb,
     required this._cacheMemberId,
     required this._draftUserId,
-    required this._codeOwners,
     required ForgePrClient forgeClient,
     required this._owner,
     required this._repo,
@@ -86,10 +85,6 @@ class CachedPrReviewRepository implements PrReviewRepository {
   final String? _draftUserId;
 
   CacheDao get _cache => _openCacheDb().cacheDao;
-
-  /// Reviewers a forge once flagged as code owners: state the forge forgets,
-  /// so it is kept in a table of its own rather than in the cache.
-  final PrCodeOwnerRepository _codeOwners;
 
   ReviewDao get _draft => _openDb().reviewDao;
 
@@ -2762,43 +2757,20 @@ class CachedPrReviewRepository implements PrReviewRepository {
         raw,
       )).map(PrCacheCodec.reviewerFromCache).toList(growable: false),
       fetch: (token) async {
+        // Code ownership comes whole from the forge client on every read.
+        // Nothing here adds to it or remembers it: a remembered owner goes
+        // stale the moment the rules or the changed files move.
         final state = await _client.getReviewerState(
           prNumber,
           cancelToken: token,
         );
-        // The forge reports code ownership only while the review request is
-        // still outstanding, so remember every identity ever seen owning this
-        // PR and re-apply the union — otherwise the code-owner shield vanishes
-        // the moment the owner actually reviews.
-        final known = await _mergeCodeOwnerIds(
-          prNumber,
-          state.codeOwnerIdentities,
-        );
-        if (known.isEmpty) {
-          return state.reviewers;
-        }
-        return [
-          for (final r in state.reviewers)
-            known.contains(r.identity) && !r.isCodeOwner ? r.asCodeOwner() : r,
-        ];
+        return state.reviewers;
       },
       encode: (fresh) => _encodeJson(
         fresh.map(PrCacheCodec.reviewerToCache).toList(growable: false),
       ),
     );
   }
-
-  /// Unions `newIds` into the persisted per-PR code-owner identity set and
-  /// returns the updated set. Lets a code-owner shield persist after the
-  /// reviewer's request is consumed by a review (a forge drops the flag
-  /// once the request is satisfied).
-  Future<Set<String>> _mergeCodeOwnerIds(int prNumber, Set<String> newIds) =>
-      _codeOwners.addAndList(
-        _workspaceId,
-        repoKey: _cacheRepo,
-        prNumber: prNumber,
-        identities: newIds,
-      );
 
   /// Lists users who can be assigned to PRs in this repository.
   @override

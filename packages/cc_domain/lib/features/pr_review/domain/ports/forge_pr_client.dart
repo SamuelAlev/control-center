@@ -252,12 +252,14 @@ class PrReviewReactions {
 /// CODEOWNERS-derived flag, GitLab has assigned reviewers plus approval rules,
 /// Bitbucket has default reviewers plus per-participant approval — so the
 /// adapter is what reconciles them into this one shape.
+///
+/// Each reviewer's `isCodeOwner` is the adapter's answer for this read, worked
+/// out from what the forge says now. Nothing downstream adds to it or
+/// remembers it. It is false on a forge with no code-owner concept, which
+/// means "cannot tell", never "nobody owns this".
 class PrReviewerState {
   /// Creates a [PrReviewerState].
-  const PrReviewerState({
-    required this.reviewers,
-    this.codeOwnerIdentities = const {},
-  });
+  const PrReviewerState({required this.reviewers});
 
   /// An empty state, for forges or PRs with no reviewer information.
   static const PrReviewerState empty = PrReviewerState(reviewers: []);
@@ -265,14 +267,6 @@ class PrReviewerState {
   /// Every reviewer (users and, where the forge has them, teams/groups) with
   /// their current verdict.
   final List<PrReviewer> reviewers;
-
-  /// Reviewer identities that own some touched path, spelled the same way as
-  /// `PrReviewer.identity` (`user:<login>` / `team:<slug>`).
-  ///
-  /// Identities rather than bare logins because a *team* can own code, which a
-  /// login cannot express. Empty on forges with no code-owner concept — that
-  /// is "we cannot tell", never "nobody owns this".
-  final Set<String> codeOwnerIdentities;
 }
 
 /// A branch on a forge, with just enough context for the compose-PR pickers to

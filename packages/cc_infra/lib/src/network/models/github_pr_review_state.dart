@@ -19,6 +19,8 @@ class GitHubPrReviewState {
     this.prState = '',
     this.isDraft = false,
     this.baseSha = '',
+    this.baseHeadSha = '',
+    this.mergeParentSha = '',
     this.authorLogin = '',
   });
 
@@ -41,8 +43,32 @@ class GitHubPrReviewState {
   /// marked ready, even when CODEOWNERS already listed the viewer.
   final bool isDraft;
 
-  /// The base commit the PR is measured against (empty when unresolved).
+  /// The base commit GitHub recorded for the PR (empty when unresolved). It
+  /// is set when the PR is opened and does not follow the base branch.
   final String baseSha;
+
+  /// The base branch's tip right now (empty when the branch is gone).
+  final String baseHeadSha;
+
+  /// The first parent of the merge commit: the base branch as the PR merged
+  /// into it. Empty unless the PR is merged.
+  final String mergeParentSha;
+
+  /// The commit whose CODEOWNERS decides this PR's code owners.
+  ///
+  /// GitHub reads the file from the base branch, which moves: an open PR
+  /// follows the branch tip, a merged one keeps the commit it merged into,
+  /// and a closed one keeps its recorded base. Each is a commit, never a
+  /// remembered answer, so the owners can always be worked out again. Empty
+  /// when none is known.
+  String get codeOwnersSha {
+    final recent = switch (prState.toUpperCase()) {
+      'OPEN' => baseHeadSha,
+      'MERGED' => mergeParentSha,
+      _ => '',
+    };
+    return recent.isNotEmpty ? recent : baseSha;
+  }
 
   /// The PR author's login (empty for a deleted account).
   final String authorLogin;

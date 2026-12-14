@@ -613,66 +613,6 @@ void main() {
     });
   });
 
-  group('codeOwnerIdentitiesFromReviewState', () {
-    test(
-      'collects code-owner users and teams, lowercased, skipping empties',
-      () {
-        const raw = GitHubPrReviewState(
-          pendingUsers: [
-            GitHubPendingUserRequest(
-              isBot: false,
-              login: 'Alice',
-              avatarUrl: '',
-              asCodeOwner: true,
-            ),
-            GitHubPendingUserRequest(
-              isBot: false,
-              login: 'Bob',
-              avatarUrl: '',
-              asCodeOwner: false,
-            ),
-            GitHubPendingUserRequest(
-              isBot: false,
-              login: '',
-              avatarUrl: '',
-              asCodeOwner: true,
-            ),
-          ],
-          pendingTeams: [
-            GitHubPendingTeamRequest(
-              name: 'Frontend',
-              slug: 'Frontend-Platform',
-              asCodeOwner: true,
-            ),
-            GitHubPendingTeamRequest(
-              name: 'Backend',
-              slug: '',
-              asCodeOwner: true,
-            ),
-          ],
-        );
-        expect(codeOwnerIdentitiesFromReviewState(raw), {
-          'user:alice',
-          'team:frontend-platform',
-        });
-      },
-    );
-
-    test('returns empty when nothing is flagged as code owner', () {
-      const raw = GitHubPrReviewState(
-        pendingUsers: [
-          GitHubPendingUserRequest(
-            isBot: false,
-            login: 'Alice',
-            avatarUrl: '',
-            asCodeOwner: false,
-          ),
-        ],
-      );
-      expect(codeOwnerIdentitiesFromReviewState(raw), isEmpty);
-    });
-  });
-
   group('prReviewersFromReviewState', () {
     test('pending users and teams become pending rows', () {
       const raw = GitHubPrReviewState(
@@ -809,7 +749,7 @@ void main() {
       expect(user.isCodeOwner, isTrue);
     });
 
-    test('knownCodeOwnerIds marks a completed reviewer as code owner', () {
+    test('codeOwnerIds marks a completed reviewer as code owner', () {
       const raw = GitHubPrReviewState(
         completedReviews: [
           GitHubCompletedReview(
@@ -822,7 +762,7 @@ void main() {
       );
       final reviewers = prReviewersFromReviewState(
         raw,
-        knownCodeOwnerIds: const {'user:bob'},
+        codeOwnerIds: const {'user:bob'},
       );
       expect(reviewers.whereType<PrUserReviewer>().single.isCodeOwner, isTrue);
     });
@@ -871,7 +811,7 @@ void main() {
         );
         final team = prReviewersFromReviewState(
           raw,
-          knownCodeOwnerIds: const {'team:new'},
+          codeOwnerIds: const {'team:new'},
         ).whereType<PrTeamReviewer>().single;
         expect(team.slug, 'new');
         expect(team.name, 'New Team');
