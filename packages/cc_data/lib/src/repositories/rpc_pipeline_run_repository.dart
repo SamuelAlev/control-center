@@ -2,6 +2,7 @@ import 'package:cc_data/src/repositories/remote_pipeline_run_repository.dart';
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
@@ -45,6 +46,9 @@ class RpcPipelineRunRepository
         ? null
         : DateTime.parse(d.attemptStartedAt!),
     attemptCount: d.attemptCount,
+    priorAttempts: [
+      for (final a in d.priorAttempts) PipelineRunAttempt.fromJson(a),
+    ],
     finishedAt: d.finishedAt == null ? null : DateTime.parse(d.finishedAt!),
     activeMs: d.activeMs,
     lastResumedAt: d.lastResumedAt == null

@@ -189,7 +189,7 @@ class _EnvironmentStartPanelState extends ConsumerState<EnvironmentStartPanel> {
         ),
         const SizedBox(width: AppSpacing.sm),
         CcButton(
-          size: CcButtonSize.sm,
+          size: CcButtonSize.xs,
           icon: AppIcons.play,
           loading: widget.busy,
           onPressed: busy || !widget.enabled

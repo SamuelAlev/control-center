@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "ٹائم لائن",
-  "pipelineWaterfallActive": "فعال {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "بیکار {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "فعال کل سے خارج وقت: رن رک گیا یا مراحل کے درمیان انتظار کر رہا تھا۔",
   "pipelineStepStarted": "شروع ہوا",
   "pipelineStepFinished": "ختم ہوا",
   "pipelineStepDurationLabel": "مدت",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "شروع ہوا",
-  "pipelineRunHistory": "رن ہسٹری",
-  "pipelineRunHistoryEmpty": "ابھی کوئی اور رن نہیں",
   "pipelineRunRerunAgo": "دوبارہ چلائیں {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "کوششیں",
+  "pipelineRunAttemptOf": "کوشش {number} از {total}",
+  "pipelineRunLatestAttempt": "آخری کوشش",
   "pipelineRunFirstStarted": "پہلی بار شروع {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "کوئی",
-  "prTimelineBotBadge": "بوٹ",
   "updatedAgo": "{age} اپ ڈیٹ",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "کوئی مماثل شخص نہیں",
   "noMatchingReviewers": "کوئی میل نہیں",
   "requiredByCodeOwners": "کوڈ اونرز کی ضرورت",
+  "reviewRequestedWhenReady": "تیار نشان زد کیے جانے پر ریویو کی درخواست",
   "codeOwnerOfFile": "آپ اس فائل کے کوڈ اونر ہیں",
   "prFilterOwnedFilesOnly": "صرف وہ فائلیں جن کا میں کوڈ اونر ہوں",
   "reviewedOnBehalfOf": "⁨{login}⁩ کے ذریعے",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "تین ریویوورز: QA، آرکیٹیکچر اور امپلیمنٹیشن۔",
   "reviewLevelThoroughHint": "سیکیورٹی اور پرفارمنس ماہرین شامل، اور جو ملا سب رپورٹ۔",
   "askAiReviewAtLevel": "دوسری سطح پر ریویو",
-  "reviewNitpicksGroup": "نٹ پکس ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "درست",
   "reviewFindingResolveHint": "اس نتیجے کو درست نشان زد کریں۔ یہ ریویو کے خلاف گننا بند ہو جاتا ہے۔",
   "reviewFindingDismiss": "برطرف کریں",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "رپورٹ",
   "reviewNoFindingsTitle": "ابھی کوئی ریویو نتائج نہیں",
   "reviewNoFindingsHint": "ایجنٹس پوسٹ کرتے ہی نتائج یہاں نظر آتے ہیں۔",
   "reviewShowDismissed": "{count} برطرف دکھائیں",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "ایک ریویور کے جواب کا انتظار ہے",
   "settingsSearchHint": "ترتیبات تلاش کریں",
   "settingsSearchNoResults": "“{query}” سے مطابقت رکھنے والی کوئی ترتیب نہیں ہے۔",
-  "settingsSearchClear": "تلاش صاف کریں"
+  "settingsSearchClear": "تلاش صاف کریں",
+  "quickApprovePullRequest": "یہ pull request منظور کریں",
+  "githubBotAccount": "بوٹ",
+  "notificationPrReminder": "Pull request یاد دہانیاں",
+  "notifyPrReminder": "جب آپ کی pull request پر مقرر کردہ یاد دہانی کا وقت آئے تو مطلع کریں۔",
+  "notificationPrReminderDue": "یاد دہانی: {repo}#{number}",
+  "prMenuOpenIn": "اس میں کھولیں",
+  "prMenuEditors": "ایڈیٹرز",
+  "prMenuCopyPrompt": "بطور پرامپٹ",
+  "prMenuCopyNumber": "Pull request نمبر",
+  "prMenuCopyAppLink": "ایپ لنک",
+  "prMenuCopyTitleLink": "عنوان بطور Markdown لنک",
+  "prMenuCopyBranch": "برانچ کا نام",
+  "prMenuCopyCheckout": "Checkout کمانڈ",
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "prMenuRemindMe": "مجھے یاد دلائیں",
+  "prReminderFieldHint": "مثال کے طور پر: {clock}، {days}، {weeks}…",
+  "prReminderInAnHour": "ایک گھنٹے بعد",
+  "prReminderInThreeHours": "3 گھنٹے بعد",
+  "prReminderTomorrow": "کل",
+  "prReminderNextWeek": "اگلے ہفتے",
+  "prReminderNextMonth": "ایک مہینے بعد",
+  "prReminderAt": "{time} پر یاد دلائیں",
+  "prReminderUnparsed": "{clock} یا {days} جیسا وقت لکھیں",
+  "prReminderSetFor": "یاد دہانی {time} کے لیے مقرر ہے",
+  "prReminderCancel": "یاد دہانی منسوخ کریں",
+  "prReminderCancelled": "یاد دہانی منسوخ ہو گئی",
+  "prReminderFailed": "یاد دہانی محفوظ نہیں ہو سکی: {error}",
+  "bypassAndMerge": "بائی پاس کریں اور مرج کریں",
+  "resolveConflicts": "کنفلکٹس حل کریں",
+  "reviewAgain": "دوبارہ ریویو کریں",
+  "prRailActionsLabel": "Pull request کے اقدامات",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{1 کمیٹ squash ہو گا} other{{count} کمیٹس squash ہوں گے}}",
+  "mergeBranchesSemantics": "{head} کو {base} میں مرج کرتا ہے",
+  "reviewFilesViewedProgress": "{total} میں سے {viewed} فائلیں دیکھی گئیں",
+  "prChecksCountFailed": "{count, plural, one{1 ناکام} other{{count} ناکام}}",
+  "prChecksCountRunning": "{count, plural, one{1 چل رہا ہے} other{{count} چل رہے ہیں}}",
+  "prChecksCountSkipped": "{count, plural, one{1 چھوڑا گیا} other{{count} چھوڑے گئے}}",
+  "prChecksCountCancelled": "{count, plural, one{1 منسوخ} other{{count} منسوخ}}",
+  "prChecksCountNeutral": "{count, plural, one{1 نیوٹرل} other{{count} نیوٹرل}}",
+  "prChecksCountPassed": "{count, plural, one{1 پاس} other{{count} پاس}}",
+  "prChecksFixWithAgent": "ایجنٹ سے سب درست کریں",
+  "prChecksMoreFailed": "{count, plural, one{1 مزید ناکام چیک} other{{count} مزید ناکام چیکس}}",
+  "prCheckConclusionTimedOut": "وقت ختم ہو گیا",
+  "prCheckConclusionActionRequired": "کارروائی درکار ہے",
+  "prCheckRerun": "دوبارہ چلائیں",
+  "prCheckRerunNamed": "{name} دوبارہ چلائیں",
+  "prCheckRerunFailed": "{name} دوبارہ نہیں چلایا جا سکا",
+  "prCheckRerunNotRerunnable": "یہ چیک یہاں سے دوبارہ نہیں چلایا جا سکتا۔ صرف تازہ ترین کمیٹ کا ناکام یا منسوخ شدہ GitHub Actions جاب دوبارہ چلایا جا سکتا ہے۔",
+  "prCheckRerunForbidden": "GitHub نے دوبارہ چلانے کی اجازت نہیں دی۔ آپ کو ریپوزٹری پر رائٹ رسائی درکار ہے، اور GitHub App کو Actions کے لیے read and write رسائی درکار ہے۔",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 دن",
+  "prReminderExampleWeeks": "5 ہفتے بعد",
+  "prReminderInputRelativeMarkers": "بعد|میں",
+  "prReminderInputMinutes": "منٹ|منٹوں",
+  "prReminderInputHours": "گھنٹہ|گھنٹے|گھنٹوں",
+  "prReminderInputDays": "دن|دنوں",
+  "prReminderInputWeeks": "ہفتہ|ہفتے|ہفتوں",
+  "prReminderInputMonths": "مہینہ|مہینے|مہینوں|ماہ",
+  "prReminderInputOne": "ایک",
+  "prReminderInputToday": "آج",
+  "prReminderInputTomorrow": "کل",
+  "prReminderInputNextWeek": "اگلا ہفتہ|اگلے ہفتے",
+  "prReminderInputWeekdayLeadIns": "اگلے|اگلی|اگلا",
+  "prReminderInputAt": "بوقت|پر",
+  "prReminderInputClockMarkers": "بجے",
+  "prReminderInputNoon": "نصف النہار|دوپہر",
+  "prReminderInputMidnight": "آدھی رات|نصف شب",
+  "prReminderInputMorning": "صبح",
+  "prReminderInputAfternoon": "سہ پہر|دوپہر کے بعد",
+  "prReminderInputEvening": "شام|شام کے وقت|آج رات",
+  "prChecksOpenActions": "تمام چیکس کھولیں"
 }

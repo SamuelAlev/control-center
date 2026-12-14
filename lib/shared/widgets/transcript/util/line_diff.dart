@@ -176,7 +176,9 @@ void _rollLineDiffFrame() {
       binding.schedulerPhase == SchedulerPhase.persistentCallbacks ||
       binding.schedulerPhase == SchedulerPhase.midFrameMicrotasks ||
       binding.schedulerPhase == SchedulerPhase.transientCallbacks;
-  final stamp = binding.currentFrameTimeStamp;
+  // Outside a frame the binding may never have drawn one, and the getter
+  // throws until it has.
+  final stamp = inFrame ? binding.currentFrameTimeStamp : null;
   if (!inFrame || stamp != _lineDiffFrameStamp) {
     _lineDiffFrameStamp = stamp;
     _lineDiffFrameSpentUs = 0;

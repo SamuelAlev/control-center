@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Časová osa",
-  "pipelineWaterfallActive": "Aktivní {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "nečinné {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Čas vyloučený z aktivního součtu: běh byl zastaven nebo čekal mezi kroky.",
   "pipelineStepStarted": "Spuštěno",
   "pipelineStepFinished": "Dokončeno",
   "pipelineStepDurationLabel": "Trvání",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Spuštěno",
-  "pipelineRunHistory": "Historie běhů",
-  "pipelineRunHistoryEmpty": "Zatím žádné další běhy",
   "pipelineRunRerunAgo": "Znovuspuštění {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Pokusy",
+  "pipelineRunAttemptOf": "Pokus {number} z {total}",
+  "pipelineRunLatestAttempt": "Poslední pokus",
   "pipelineRunFirstStarted": "první spuštění {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Někdo",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Aktualizováno {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Žádní odpovídající lidé",
   "noMatchingReviewers": "Žádné shody",
   "requiredByCodeOwners": "Vyžadováno code owners",
+  "reviewRequestedWhenReady": "Kontrola bude vyžádána po označení jako připraveno",
   "codeOwnerOfFile": "Jste code owner tohoto souboru",
   "prFilterOwnedFilesOnly": "Jen soubory, jejichž jsem code owner",
   "reviewedOnBehalfOf": "přes {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Tři recenzenti pokrývající QA, architekturu a implementaci.",
   "reviewLevelThoroughHint": "Přidá specialisty na bezpečnost a výkon a nahlásí vše nalezené.",
   "askAiReviewAtLevel": "Kontrola na jiné úrovni",
-  "reviewNitpicksGroup": "Drobnosti ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Opraveno",
   "reviewFindingResolveHint": "Označit toto zjištění jako opravené. Přestane se počítat proti kontrole.",
   "reviewFindingDismiss": "Zamítnout",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Report",
   "reviewNoFindingsTitle": "Zatím žádná zjištění kontroly",
   "reviewNoFindingsHint": "Zjištění se tu objeví, jak je agenti odešlou.",
   "reviewShowDismissed": "Zobrazit {count} zamítnutých",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Čeká se na jednoho recenzenta",
   "settingsSearchHint": "Hledat v nastavení",
   "settingsSearchNoResults": "Žádné nastavení neodpovídá „{query}“.",
-  "settingsSearchClear": "Vymazat hledání"
+  "settingsSearchClear": "Vymazat hledání",
+  "quickApprovePullRequest": "Schválit tento pull request",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Připomínky pull requestů",
+  "notifyPrReminder": "Upozornit, když nastane čas připomínky, kterou jste si u pull requestu nastavili.",
+  "notificationPrReminderDue": "Připomínka: {repo}#{number}",
+  "prMenuOpenIn": "Otevřít v",
+  "prMenuEditors": "Editory",
+  "prMenuCopyPrompt": "Jako prompt",
+  "prMenuCopyNumber": "Číslo pull requestu",
+  "prMenuCopyAppLink": "Odkaz v aplikaci",
+  "prMenuCopyTitleLink": "Název jako odkaz v Markdownu",
+  "prMenuCopyBranch": "Název větve",
+  "prMenuCopyCheckout": "Příkaz pro checkout",
+  "prMenuCopyForgeUrl": "URL ({forge})",
+  "prMenuRemindMe": "Připomenout mi",
+  "prReminderFieldHint": "Zkuste: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Za hodinu",
+  "prReminderInThreeHours": "Za 3 hodiny",
+  "prReminderTomorrow": "Zítra",
+  "prReminderNextWeek": "Příští týden",
+  "prReminderNextMonth": "Za měsíc",
+  "prReminderAt": "Připomenout mi {time}",
+  "prReminderUnparsed": "Zadejte čas, například {clock} nebo {days}",
+  "prReminderSetFor": "Připomínka nastavena na {time}",
+  "prReminderCancel": "Zrušit připomínku",
+  "prReminderCancelled": "Připomínka zrušena",
+  "prReminderFailed": "Připomínku se nepodařilo uložit: {error}",
+  "bypassAndMerge": "Obejít pravidla a sloučit",
+  "resolveConflicts": "Vyřešit konflikty",
+  "reviewAgain": "Znovu zkontrolovat",
+  "prRailActionsLabel": "Akce pull requestu",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{1 commit bude sloučen do jednoho} few{{count} commity budou sloučeny do jednoho} many{{count} commitů bude sloučeno do jednoho} other{{count} commitů bude sloučeno do jednoho}}",
+  "mergeBranchesSemantics": "Sloučí {head} do {base}",
+  "reviewFilesViewedProgress": "{viewed} z {total} souborů zobrazeno",
+  "prChecksCountFailed": "{count, plural, one{1 neúspěšná} few{{count} neúspěšné} many{{count} neúspěšných} other{{count} neúspěšných}}",
+  "prChecksCountRunning": "{count, plural, one{1 čekající nebo probíhající} few{{count} čekající nebo probíhající} many{{count} čekajících nebo probíhajících} other{{count} čekajících nebo probíhajících}}",
+  "prChecksCountSkipped": "{count, plural, one{1 přeskočená} few{{count} přeskočené} many{{count} přeskočených} other{{count} přeskočených}}",
+  "prChecksCountCancelled": "{count, plural, one{1 zrušená} few{{count} zrušené} many{{count} zrušených} other{{count} zrušených}}",
+  "prChecksCountNeutral": "{count, plural, one{1 neutrální} few{{count} neutrální} many{{count} neutrálních} other{{count} neutrálních}}",
+  "prChecksCountPassed": "{count, plural, one{1 úspěšná} few{{count} úspěšné} many{{count} úspěšných} other{{count} úspěšných}}",
+  "prChecksFixWithAgent": "Opravit vše pomocí agenta",
+  "prChecksMoreFailed": "{count, plural, one{1 další neúspěšná kontrola} few{{count} další neúspěšné kontroly} many{{count} dalších neúspěšných kontrol} other{{count} dalších neúspěšných kontrol}}",
+  "prCheckConclusionTimedOut": "Vypršel časový limit",
+  "prCheckConclusionActionRequired": "Vyžaduje akci",
+  "prCheckRerun": "Znovu spustit",
+  "prCheckRerunNamed": "Znovu spustit {name}",
+  "prCheckRerunFailed": "Nepodařilo se znovu spustit {name}",
+  "prCheckRerunNotRerunnable": "Tuto kontrolu odsud nelze znovu spustit. Jde to jen u neúspěšné nebo zrušené úlohy GitHub Actions z nejnovějšího commitu.",
+  "prCheckRerunForbidden": "GitHub opětovné spuštění nepovolil. Potřebujete přístup k zápisu do repozitáře a GitHub App potřebuje přístup ke čtení a zápisu do Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 dny",
+  "prReminderExampleWeeks": "za 5 týdnů",
+  "prReminderInputRelativeMarkers": "za",
+  "prReminderInputMinutes": "m|min|minuta|minuty|minut|minutu|minutou",
+  "prReminderInputHours": "h|hod|hodina|hodiny|hodin|hodinu|hodinou",
+  "prReminderInputDays": "d|den|dny|dní|dnů|dnem|dnech",
+  "prReminderInputWeeks": "týd|týden|týdny|týdnů|týdnech|týdne|týdnem",
+  "prReminderInputMonths": "měs|měsíc|měsíce|měsíců|měsícem",
+  "prReminderInputOne": "jeden|jedna|jedno|jednu|jedné|jednoho|jednom|jednou",
+  "prReminderInputToday": "dnes",
+  "prReminderInputTomorrow": "zítra|zitra",
+  "prReminderInputNextWeek": "příští týden|pristi tyden",
+  "prReminderInputWeekdayLeadIns": "příští|příštího|v|ve",
+  "prReminderInputAt": "v|ve",
+  "prReminderInputClockMarkers": "hodin",
+  "prReminderInputNoon": "poledne|v poledne",
+  "prReminderInputMidnight": "půlnoc|pulnoc|o půlnoci|pulnoci",
+  "prReminderInputMorning": "ráno|rano|dopoledne",
+  "prReminderInputAfternoon": "odpoledne|odpoledni",
+  "prReminderInputEvening": "večer|vecer|večeru|večerem|dnes večer",
+  "prChecksOpenActions": "Otevřít všechny kontroly"
 }

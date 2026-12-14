@@ -21,8 +21,9 @@ import 'package:cc_infra/src/log/cc_infra_log.dart';
 /// - a PR is merged ([PrMerged]) → resolve the review space(s) for the PR,
 ///   tear down their worktrees and auto-archive their conversations (the PR
 ///   workbench closes; history is kept and reopenable);
-/// - a PR is merged or closed ([PullRequestStatusChanged]) → tear down the
-///   ephemeral "open in editor" worktree materialized for that PR.
+/// - a PR is merged, closed or approved by the local user
+///   ([PullRequestStatusChanged]) → tear down the ephemeral "open in editor"
+///   worktree materialized for that PR.
 ///
 /// Follows the long-lived listener shape of `TicketDispatcher`.
 class WorktreeGcListener {
@@ -87,12 +88,16 @@ class WorktreeGcListener {
       _eventBus.on<PrMerged>().listen((e) => _guard(() => _onPrMerged(e))),
     );
     // Ephemeral "open in editor" PR worktrees: drop them when the PR reaches a
-    // terminal state. Carries `repoFullName` + `prNumber` (not the node id).
+    // terminal state or the local user approves it (the review is done). This
+    // is the only path for it: the cleanup pipeline no longer runs on PR
+    // events. Carries `repoFullName` + `prNumber` (not the node id).
     _subs.add(
       _eventBus.on<PullRequestStatusChanged>().listen((e) {
         final repoFullName = e.repoFullName;
         final prNumber = e.prNumber;
-        if ((e.status == 'merged' || e.status == 'closed') &&
+        if ((e.status == 'merged' ||
+                e.status == 'closed' ||
+                e.status == 'approved') &&
             repoFullName != null &&
             repoFullName.isNotEmpty &&
             prNumber != null) {

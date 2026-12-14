@@ -24,21 +24,26 @@ class PrReviewerAvatar extends StatelessWidget {
       return GitHubUserAvatar(
         login: r.user.login,
         avatarUrl: r.user.avatarUrl,
-        size: 24,
+        size: 20,
+        // A bot has no user profile to open.
+        showHoverCard: !r.isBot,
       );
     }
     final team = r as PrTeamReviewer;
     final teamGlyph = GitHubTeamAvatar(
       name: team.name,
       avatarUrl: team.avatarUrl,
-      size: 24,
+      size: 20,
     );
-    if (team.reviewedBy == null) {
+    // The badge names the one member who reviewed; several members are listed
+    // under the row instead.
+    if (team.reviews.length != 1) {
       return teamGlyph;
     }
+    final member = team.reviews.single.user;
     return SizedBox(
-      width: 28,
-      height: 28,
+      width: 24,
+      height: 24,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -57,9 +62,9 @@ class PrReviewerAvatar extends StatelessWidget {
                 ),
               ),
               child: GitHubUserAvatar(
-                login: team.reviewedBy!.login,
-                avatarUrl: team.reviewedBy!.avatarUrl,
-                size: 16,
+                login: member.login,
+                avatarUrl: member.avatarUrl,
+                size: 14,
                 showHoverCard: false,
               ),
             ),
@@ -73,10 +78,18 @@ class PrReviewerAvatar extends StatelessWidget {
 /// Resting review-verdict glyph for a reviewer row.
 class PrReviewerStateDot extends StatelessWidget {
   /// Creates a [PrReviewerStateDot].
-  const PrReviewerStateDot({super.key, required this.state});
+  const PrReviewerStateDot({
+    super.key,
+    required this.state,
+    this.showTooltip = true,
+  });
 
   /// The reviewer's current submission state.
   final PrReviewSubmissionState state;
+
+  /// Whether the glyph carries its own tooltip. Off where the surrounding row
+  /// already says the state in words (a tree group row's tooltip).
+  final bool showTooltip;
 
   /// The words for [state], used by the glyph's tooltip and the row's
   /// screen-reader label alike.
@@ -107,9 +120,13 @@ class PrReviewerStateDot extends StatelessWidget {
       PrReviewSubmissionState.commented => (muted, AppIcons.messageCircle),
       PrReviewSubmissionState.pending => (muted, AppIcons.clock),
     };
+    final glyph = Icon(icon, size: 14, color: color);
+    if (!showTooltip) {
+      return glyph;
+    }
     return CcTooltip(
       message: labelFor(state, AppLocalizations.of(context)),
-      child: Icon(icon, size: 14, color: color),
+      child: glyph,
     );
   }
 }

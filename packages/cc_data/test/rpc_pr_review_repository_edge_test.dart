@@ -198,6 +198,22 @@ void main() {
       final reviewers = await repo().watchReviewers(42).first;
       expect(reviewers.single, isA<PrTeamReviewer>());
     });
+
+    test('watchReviewers keeps a bot reviewer a bot', () async {
+      host.snapshotFor('pr_review.watchReviewers', {
+        'reviewers': [
+          {
+            'kind': 'user',
+            'state': 'commented',
+            'is_code_owner': false,
+            'is_bot': true,
+            'user': {'login': 'review-helper', 'avatar_url': 'a'},
+          },
+        ],
+      });
+      final reviewers = await repo().watchReviewers(42).first;
+      expect((reviewers.single as PrUserReviewer).isBot, isTrue);
+    });
   });
 
   group('RpcPrReviewRepository mutation result maps', () {

@@ -112,6 +112,7 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
                 statusReason: trimmedReason,
                 clearStatusReason: trimmedReason == null,
                 statusUpdatedAt: updatedAt,
+                statusAutomated: automated,
               )
               .toMetadata()
         : <String, dynamic>{
@@ -120,6 +121,7 @@ class ReviewFindingStatusService implements ReviewFindingStatusPort {
             'statusUpdatedBy': resolvedActor,
             'statusReason': trimmedReason,
             'statusUpdatedAt': updatedAt,
+            'statusAutomated': automated,
           };
 
     await _messaging.updateMessage(workspaceId, nodeMessageId, metadata: next);

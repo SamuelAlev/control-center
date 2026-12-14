@@ -2763,6 +2763,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get approve => 'อนุมัติ';
 
   @override
+  String get quickApprovePullRequest => 'อนุมัติ pull request นี้';
+
+  @override
+  String get githubBotAccount => 'บอท';
+
+  @override
   String get agentApprovalRequired => 'ต้องอนุมัติ';
 
   @override
@@ -4097,6 +4103,18 @@ class AppLocalizationsTh extends AppLocalizations {
       'แจ้งเตือนเมื่อมีคนตอบหรือปิดเธรดที่คุณอยู่';
 
   @override
+  String get notificationPrReminder => 'การเตือน pull request';
+
+  @override
+  String get notifyPrReminder =>
+      'แจ้งเตือนเมื่อการเตือนที่คุณตั้งไว้บน pull request ถึงกำหนด';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'การเตือน: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'พร้อมรวม';
 
   @override
@@ -4357,6 +4375,147 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get prMoreActions => 'การกระทำเพิ่มเติม';
+
+  @override
+  String get prMenuOpenIn => 'เปิดใน';
+
+  @override
+  String get prMenuEditors => 'ตัวแก้ไข';
+
+  @override
+  String get prMenuCopyPrompt => 'เป็นพรอมต์';
+
+  @override
+  String get prMenuCopyNumber => 'หมายเลข pull request';
+
+  @override
+  String get prMenuCopyAppLink => 'ลิงก์ในแอป';
+
+  @override
+  String get prMenuCopyTitleLink => 'ชื่อเรื่องเป็นลิงก์ Markdown';
+
+  @override
+  String get prMenuCopyBranch => 'ชื่อสาขา';
+
+  @override
+  String get prMenuCopyCheckout => 'คำสั่งเช็กเอาต์';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'URL ของ $forge';
+  }
+
+  @override
+  String get prMenuRemindMe => 'เตือนฉัน';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'ลองพิมพ์: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'อีก 1 ชั่วโมง';
+
+  @override
+  String get prReminderInThreeHours => 'อีก 3 ชั่วโมง';
+
+  @override
+  String get prReminderTomorrow => 'พรุ่งนี้';
+
+  @override
+  String get prReminderNextWeek => 'สัปดาห์หน้า';
+
+  @override
+  String get prReminderNextMonth => 'อีก 1 เดือน';
+
+  @override
+  String prReminderAt(String time) {
+    return 'เตือนฉัน $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'พิมพ์เวลา เช่น $clock หรือ $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 วัน';
+
+  @override
+  String get prReminderExampleWeeks => 'อีก 5 สัปดาห์';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'อีก|ใน';
+
+  @override
+  String get prReminderInputMinutes => 'นาที';
+
+  @override
+  String get prReminderInputHours => 'ชั่วโมง|ชม';
+
+  @override
+  String get prReminderInputDays => 'วัน';
+
+  @override
+  String get prReminderInputWeeks => 'สัปดาห์|อาทิตย์';
+
+  @override
+  String get prReminderInputMonths => 'เดือน';
+
+  @override
+  String get prReminderInputOne => 'หนึ่ง|นึง';
+
+  @override
+  String get prReminderInputToday => 'วันนี้';
+
+  @override
+  String get prReminderInputTomorrow => 'พรุ่งนี้|พรุ่งนี่';
+
+  @override
+  String get prReminderInputNextWeek => 'สัปดาห์หน้า|อาทิตย์หน้า';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => '-';
+
+  @override
+  String get prReminderInputAt => 'ตอน|เวลา';
+
+  @override
+  String get prReminderInputClockMarkers => 'โมง|นาฬิกา';
+
+  @override
+  String get prReminderInputNoon => 'เที่ยง|เที่ยงวัน';
+
+  @override
+  String get prReminderInputMidnight => 'เที่ยงคืน';
+
+  @override
+  String get prReminderInputMorning => 'เช้า|ตอนเช้า';
+
+  @override
+  String get prReminderInputAfternoon => 'บ่าย|ตอนบ่าย';
+
+  @override
+  String get prReminderInputEvening => 'เย็น|ตอนเย็น|ค่ำ|ตอนค่ำ';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'ตั้งการเตือนเมื่อ $time';
+  }
+
+  @override
+  String get prReminderCancel => 'ยกเลิกการเตือน';
+
+  @override
+  String get prReminderCancelled => 'ยกเลิกการเตือนแล้ว';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'บันทึกการเตือนไม่ได้: $error';
+  }
 
   @override
   String get prTitle => 'ชื่อ PR';
@@ -5392,6 +5551,39 @@ class AppLocalizationsTh extends AppLocalizations {
   String get forceMergePullRequest => 'บังคับรวม pull request';
 
   @override
+  String get bypassAndMerge => 'ข้ามกฎและรวม';
+
+  @override
+  String get resolveConflicts => 'แก้ไขความขัดแย้ง';
+
+  @override
+  String get reviewAgain => 'รีวิวอีกครั้ง';
+
+  @override
+  String get prRailActionsLabel => 'การดำเนินการของ pull request';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'จะรวม $count คอมมิตเป็นคอมมิตเดียว',
+      one: 'จะรวม 1 คอมมิตเป็นคอมมิตเดียว',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'รวม $head เข้ากับ $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return 'ดูแล้ว $viewed จาก $total ไฟล์';
+  }
+
+  @override
   String get closePullRequest => 'ปิด pull request';
 
   @override
@@ -5736,23 +5928,6 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'ไทม์ไลน์';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'ใช้งาน $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'ว่าง $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'เวลาที่ไม่นับในยอดใช้งาน: รันถูกหยุดหรือรอระหว่างขั้นตอน';
-
-  @override
   String get pipelineStepStarted => 'เริ่มแล้ว';
 
   @override
@@ -5816,12 +5991,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get pipelineRunColumnStarted => 'เริ่มแล้ว';
 
   @override
-  String get pipelineRunHistory => 'ประวัติรัน';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'ยังไม่มีรันอื่น';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'รันใหม่ $time';
   }
@@ -5830,6 +5999,17 @@ class AppLocalizationsTh extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'ครั้งที่ $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'ครั้งที่รัน';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'ครั้งที่ $number จาก $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'ครั้งล่าสุด';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -6981,9 +7161,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get prTimelineSomeone => 'ใครบางคน';
 
   @override
-  String get prTimelineBotBadge => 'บอต';
-
-  @override
   String updatedAgo(String age) {
     return 'อัปเดตเมื่อ $age';
   }
@@ -7019,9 +7196,114 @@ class AppLocalizationsTh extends AppLocalizations {
   String get noChangesToReview => 'ไม่มีการเปลี่ยนแปลงให้ตรวจ';
 
   @override
-  String checksFailingCount(int count) {
-    return 'ล้มเหลว $count รายการ';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ล้มเหลว $count รายการ',
+      one: 'ล้มเหลว 1 รายการ',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'กำลังทำงาน $count รายการ',
+      one: 'กำลังทำงาน 1 รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ข้าม $count รายการ',
+      one: 'ข้าม 1 รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ยกเลิก $count รายการ',
+      one: 'ยกเลิก 1 รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'เป็นกลาง $count รายการ',
+      one: 'เป็นกลาง 1 รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ผ่าน $count รายการ',
+      one: 'ผ่าน 1 รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'เปิดการตรวจทั้งหมด';
+
+  @override
+  String get prChecksFixWithAgent => 'แก้ทั้งหมดด้วยเอเจนต์';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'มีการตรวจที่ล้มเหลวอีก $count รายการ',
+      one: 'มีการตรวจที่ล้มเหลวอีก 1 รายการ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'หมดเวลา';
+
+  @override
+  String get prCheckConclusionActionRequired => 'ต้องดำเนินการ';
+
+  @override
+  String get prCheckRerun => 'รันใหม่';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'รันใหม่ $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'รันใหม่ $name ไม่ได้';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'รันใหม่การตรวจนี้จากตรงนี้ไม่ได้ ทำได้เฉพาะงาน GitHub Actions ที่ล้มเหลวหรือถูกยกเลิกของคอมมิตล่าสุด';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub ไม่อนุญาตให้รันใหม่ คุณต้องมีสิทธิ์เขียนในรีโพสิทอรี และ GitHub App ต้องมีสิทธิ์อ่านและเขียนสำหรับ Actions';
 
   @override
   String get showMore => 'แสดงเพิ่ม';
@@ -7425,6 +7707,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'จำเป็นตาม code owners';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'ขอรีวิวเมื่อทำเครื่องหมายว่าพร้อมรีวิว';
 
   @override
   String get codeOwnerOfFile => 'คุณเป็น code owner ของไฟล์นี้';
@@ -12310,11 +12596,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get askAiReviewAtLevel => 'รีวิวที่ระดับอื่น';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'ข้อจิ๊บจ๊อย ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'แก้แล้ว';
 
   @override
@@ -13731,9 +14012,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return 'ข้อค้นพบ $count รายการชี้โค้ดที่ pull request นี้ไม่ได้เปลี่ยน ($files) GitHub รับความคิดเห็นในบรรทัดบน diff เท่านั้น';
   }
-
-  @override
-  String get reviewRailReport => 'รายงาน';
 
   @override
   String get reviewNoFindingsTitle => 'ยังไม่มีข้อค้นพบรีวิว';

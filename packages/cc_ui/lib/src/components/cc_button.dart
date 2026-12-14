@@ -17,14 +17,12 @@ import 'package:flutter/widgets.dart';
 /// Visual treatment for a [CcButton], resolved through [CcButtonTokens].
 enum CcButtonVariant {
   /// The default action. Ink-black warming to orange on hover in light; the
-  /// accent fill deepening on hover in dark.
+  /// solid brand fill (the selected sidebar row's) deepening on hover and
+  /// press in dark.
   primary,
 
   /// Bordered surface, border strengthens on hover.
   secondary,
-
-  /// Solid orange — the loudest call to action.
-  accent,
 
   /// Panel fill, border darkens to ink on hover.
   line,
@@ -50,10 +48,22 @@ enum CcButtonVariant {
   /// siblings, where a solid [destructive] block would outshout the content.
   /// The confirm dialog it opens still uses [destructive].
   ghostDestructive,
+
+  /// A [ghost] at rest that turns green (text/icon and a soft green wash) on
+  /// hover and press — an affirming verdict (approve) offered inline in a
+  /// dense row, where a solid [success] block would outshout the content
+  /// around it.
+  ghostSuccess,
 }
 
-/// Height/padding scale for a [CcButton] — the 32/40/48 control ramp.
+/// Height/padding scale for a [CcButton] — the 32/40/48 control ramp, plus a
+/// 24px step for dense rails.
 enum CcButtonSize {
+  /// Extra small — 24px tall, with the small label and a 14px glyph. For a
+  /// single action inside a dense rail row, where a 32px control would be
+  /// taller than the row it sits in. Not for toolbars, forms or dialogs.
+  xs,
+
   /// Medium — 40px tall (the default; matches field height).
   md,
 
@@ -146,8 +156,6 @@ class CcButton extends StatelessWidget {
         return CcButtonTokens.primary(t);
       case CcButtonVariant.secondary:
         return CcButtonTokens.secondary(t);
-      case CcButtonVariant.accent:
-        return CcButtonTokens.accent(t);
       case CcButtonVariant.line:
         return CcButtonTokens.line(t);
       case CcButtonVariant.ghost:
@@ -158,6 +166,8 @@ class CcButton extends StatelessWidget {
         return CcButtonTokens.destructive(t);
       case CcButtonVariant.ghostDestructive:
         return CcButtonTokens.ghostDestructive(t);
+      case CcButtonVariant.ghostSuccess:
+        return CcButtonTokens.ghostSuccess(t);
     }
   }
 
@@ -166,6 +176,7 @@ class CcButton extends StatelessWidget {
     final t = context.ds;
     final tokens = _tokens(t);
     final baseHeight = switch (size) {
+      CcButtonSize.xs => 24.0,
       CcButtonSize.sm => 32.0,
       CcButtonSize.md => 40.0,
       CcButtonSize.lg => 48.0,
@@ -173,14 +184,18 @@ class CcButton extends StatelessWidget {
     // Exactly the ramp height at the default text size; a larger text size
     // grows the button by as much as the label's line grows, so the label is
     // never cut off.
-    const label = CcTypography.body;
+    final label = _labelStyle;
     final line = label.fontSize! * label.height!;
     final scaledLine =
         MediaQuery.textScalerOf(context).scale(label.fontSize!) * label.height!;
     final height = math.max(baseHeight, baseHeight - line + scaledLine);
     final horizontal = _caret
         ? AppSpacing.sm
-        : (size == CcButtonSize.sm ? 12.0 : 16.0);
+        : switch (size) {
+            CcButtonSize.xs => AppSpacing.sm,
+            CcButtonSize.sm => 12.0,
+            CcButtonSize.md || CcButtonSize.lg => 16.0,
+          };
     final disabled = onPressed == null || loading;
 
     return CcTappable(
@@ -192,8 +207,9 @@ class CcButton extends StatelessWidget {
       focusableWhenDisabled: loading,
       borderRadius: AppRadii.brSm,
       focusRingColor: t.focusRing,
-      // The ring colour is the accent fill (and close to the green and red
-      // ones), so it sits 2px clear of the button, on the page around it.
+      // The ring colour is close to the dark primary fill (and to the green
+      // and red ones), so it sits 2px clear of the button, on the page around
+      // it.
       focusRingOffset: 2,
       semanticLabel: semanticLabel,
       builder: (context, states) {
@@ -209,11 +225,11 @@ class CcButton extends StatelessWidget {
           border = tokens.border.a == 0 ? tokens.border : t.borderDisabled;
         } else if (pressed) {
           bg = tokens.bgPressed;
-          fg = tokens.fg;
+          fg = tokens.fgHover;
           border = tokens.borderHover;
         } else if (hovered) {
           bg = tokens.bgHover;
-          fg = tokens.fg;
+          fg = tokens.fgHover;
           border = tokens.borderHover;
         } else {
           bg = tokens.bg;
@@ -258,24 +274,30 @@ class CcButton extends StatelessWidget {
     );
   }
 
+  bool get _dense => size == CcButtonSize.xs;
+
+  TextStyle get _labelStyle => _dense ? CcTypography.bodySm : CcTypography.body;
+
   Widget _buildContent(BuildContext context, Color fg) {
     final children = <Widget>[];
+    final glyph = _dense ? 14.0 : 16.0;
+    final gap = _dense ? AppSpacing.xs : AppSpacing.sm;
     if (loading) {
       children.add(_CcButtonSpinner(color: fg));
-      children.add(const SizedBox(width: AppSpacing.sm));
+      children.add(SizedBox(width: gap));
     } else if (icon != null) {
-      children.add(CcIcon(icon!, size: 16, color: fg));
-      children.add(const SizedBox(width: AppSpacing.sm));
+      children.add(CcIcon(icon!, size: glyph, color: fg));
+      children.add(SizedBox(width: gap));
     }
 
     children.add(
       Flexible(
         child: DefaultTextStyle.merge(
-          style: CcTypography.body.copyWith(color: fg),
+          style: _labelStyle.copyWith(color: fg),
           overflow: TextOverflow.ellipsis,
           maxLines: 1,
           child: IconTheme.merge(
-            data: IconThemeData(color: fg, size: 16),
+            data: IconThemeData(color: fg, size: glyph),
             child: child,
           ),
         ),
@@ -283,12 +305,12 @@ class CcButton extends StatelessWidget {
     );
 
     if (trailing != null) {
-      children.add(const SizedBox(width: AppSpacing.sm));
+      children.add(SizedBox(width: gap));
       children.add(
         DefaultTextStyle.merge(
-          style: CcTypography.body.copyWith(color: fg),
+          style: _labelStyle.copyWith(color: fg),
           child: IconTheme.merge(
-            data: IconThemeData(color: fg, size: 16),
+            data: IconThemeData(color: fg, size: glyph),
             child: trailing!,
           ),
         ),

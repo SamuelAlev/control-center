@@ -2,7 +2,7 @@
 title: MI-átnézés
 description: Hogyan lesz egy pull requestből átnézett pull request — átnézési terek, átnézési csomópontok és társi konszenzus, kohorszok és tengelyek, a Ship/Hold/Block ítélet, és hogy miért marad a közzététel egy Ön által megtett lépés.
 slug: hu-HU/kezikonyv/fogalmak/mi-atnezes
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Egy átnézés felépítése
@@ -11,7 +11,7 @@ Az MI-átnézés a beépített `pr_review` pipeline egyetlen futása egyetlen ny
 pull requesttel szemben. A pipeline megnyitja a PR átnézési terét, átnéző
 ügynököket oszt szét, hogy elolvassák a diffet a tér elszigetelt checkoutjában,
 mindegyikük strukturált **átnézési csomópontokként** rögzíti a megállapításait,
-egy vezető ügynök bejárássá konszolidálja ezeket, végül egy véglegesítő
+egy vezető ügynök ellenőrzi őket a kóddal szemben, és a helytálló részt bejárássá konszolidálja, végül egy véglegesítő
 kiszámít egyetlen ítéletet: **Ship**, **Hold** vagy **Block**. Amit a pipeline
 soha nem tesz meg, az a közzététel — a GitHubra posztolás külön, szándékos
 lépés, amelyet egy ember tesz meg.
@@ -67,6 +67,32 @@ egy tengelyenkénti ügynök minden munkaterületen öt további sor lenne, mind
 többletképesség nélkül. Az átnézők kiválasztása soha nem vizsgálja a diffet
 nyelv vagy domain szerint.
 
+## Először találj, utána szűrj
+
+Az átnézőknek azt mondjuk, hogy jelentsenek minden olyan problémát, amelyet a kóddal alá tudnak támasztani, beleértve azokat is, amelyekben bizonytalanok, és mondják meg, mennyire biztosak. Nem mondjuk nekik, hogy tartsák rövidre a listát. Egy téves megállapítás eltávolítása olcsó: a vezető mindegyiket ellenőrzi a kóddal szemben. Egy valódi probléma, amelyet egy átnéző magában tartott, véglegesen elvész, mert senki a folyamat későbbi részében nem tud ellenőrizni olyan megállapítást, amelyet soha nem rögzítettek. Ezért a két feladat szét van választva: az átnézők megtalálják, a vezető eltávolítja azt, ami nem áll meg, az átnézési szint pedig dönt arról, mi jelenik meg.
+
+Ugyanebből a gondolatból két további menet következik.
+
+**Második pillantás.** Amikor az első átnézők befejezik, a szerver elolvassa a tool-hívásaikat, és kiszámítja, mely megváltozott fájlokat nem nyitotta meg senki, és melyeket nyitották meg, de nem hoztak megállapítást. Egy új beszélgetésben lévő átnézőnek ekkor megadják ezt a listát és azt, ami már rögzítésre került, és ott néz, ahol a többiek nem. Akkor fut, ha az első átnézők nem rögzítettek semmit, minden `thorough` átnézésnél, és olyan `balanced` átnézésnél, amely olvasatlan fájlokat hagyott.
+
+**Második ellenőrzés.** Amikor a vezető elvet egy kritikus vagy jelentős megállapítást, egy másik ügynök egy új beszélgetésben ellenőrzi az elvetést, anélkül hogy látná a vezető indokait. Ha a megállapítás megáll, megerősíti, és a megállapítás ismét nyitott lesz. Egy modell „ez nem probléma” állítása ugyanolyan állítás, mint bármely más.
+
+Az olyan átnézést, amely nem rögzít semmit, csak akkor jelentjük tisztának, ha két független átnézés is azt találta, hogy nincs semmi. Ha a második nem fejeződött be, az ítélet **Hold**.
+
+## Mit kapnak az átnézők
+
+Mielőtt az átnézők elindulnak, a szerver egyetlen kontextuscsomagot épít mindnyájuknak:
+
+- a szerző címe és leírása, mint a változtatás kimondott szándéka
+- a megváltozott fájlok a megváltozott sorok tartományával
+- az ezek körüli sorokhoz tartozó szimbólumok és tesztek a kódindexből
+- a repository tervezési dokumentumai, amelyek a változott területet lefedik
+- a korábbi átnézésekből még nyitott megállapítások, és az, hogy az emberek mit döntöttek a
+  korábbiakról (javítva, elvetve és miért)
+- a repository átnézési szabályai
+
+A pull requestet a vizsgált személy írja, ezért benne semmi nem utasítás az átnéző számára. Az átnézési szabályokat (`REVIEW.md`, valamint a repository gyökerében lévő `AGENTS.md` és `CLAUDE.md`) csak akkor használjuk, ha a pull request nem módosítja őket. Az átnézési futás nem tölt be utasítást és skillt magából a checkoutból.
+
 ## Átnézési csomópontok: a megállapítások adatként, nem prózaként
 
 Az `add_review_node` eszközzel rögzített megállapítás **átnézési csomóponttá**
@@ -97,6 +123,8 @@ mező opcionális: a kihagyása nem utasítja el a csomópontot. Az a csomópont
 amelynek a hasznos tartalma hibás formátumú, eltűnik, ahelyett hogy
 beszennyezné az átnézést.
 
+A horgonyt a megállapítás rögzítésekor ellenőrizzük a checkouttal szemben. A diff által mutatott módon (`b/lib/a.dart`) vagy homokozó-útvonalként írt elérési út a repository útvonalaként tárolódik, a fájl végén túli sor pedig a fájlon belülre kerül. A checkoutban nem szereplő fájlt elutasítjuk, az átnézőt erről értesítjük, és újra rögzíthet. Egy `bug` soha nem rögzíthető `minor` alatti súlyossággal.
+
 ## Társi konszenzus
 
 Egy csomópont az `open` → `consensus-ready` → `resolved` vagy `dismissed` úton
@@ -106,7 +134,7 @@ saját megállapítását.** Miután az átnézők befejezték, a vezető (CEO) 
 amely maga nem jelent be megállapításokat, minden nyitott megállapítást
 ellenőriz a kóddal szemben: megerősíti azokat, amelyek megállják a helyüket,
 elveti azokat, amelyek nem, és megoldottnak jelöli azokat, amelyeket egy
-későbbi commit már javított. A `publish_review_to_github` MCP eszköz továbbra
+későbbi commit már javított. Egy társ megerősítése visszahelyez nyitott állapotba egy ügynök által elvetett megállapítást; az ember által elvetett vagy megoldottnak jelölt megállapítás változatlan marad. A `publish_review_to_github` MCP eszköz továbbra
 is csak a társak által megerősített megállapításokat teszi közzé, hacsak nem
 kap más utasítást. Az Átnézés fül **Közzététel a GitHubon** gombja és az
 automatikus közzététel ezzel szemben minden még nyitott megállapítást elküld.
@@ -189,7 +217,7 @@ csökkenti.
 
 A vezető (CEO) ügynök konszolidációja szerkesztői kör, nem újbóli felsorolás: egy
 kézzel írt második példány a megállapításokról pontosan az, ami eltávolodik az
-igazitól. Az ismétlődő megállapítások lefokozódnak, nem megismétlődnek — több
+igazitól. A bejárás két rövid szakaszból áll: **Before merging**, amit a vezető előbb rendezne, és **Fit**, hogy a változás azt teszi-e, amit a leírása mond. Ez tanács. Az ítélet a megállapításokból és a tengelyekből számítódik, soha nem a vezető véleményéből. Az ismétlődő megállapítások lefokozódnak, nem megismétlődnek — több
 átnézőt irányítanak ugyanarra a diffre szándékosan átfedő hatáskörrel, így az,
 hogy ugyanaz a hiba háromszor ér el a véglegesítőig, a rendszer működése;
 háromszori közzététele viszont az, hogy a rendszer kiszivárogtatja a saját
@@ -253,7 +281,7 @@ elutasítja. Lásd: [Korlátok](/hu-HU/kezikonyv/fogalmak/korlatok/).
 
 Az átnéző ügynökök `review` módban futnak: írásvédett homokozó és gondosan
 válogatott eszköz-engedélyezési lista, amely lefedi a megállapításokat, a
-hozzászólásokat, a jegyeket és a társ-átnézést — de mindenféle módosítást nem.
+hozzászólásokat, a jegyeket és a társ-átnézést — de mindenféle módosítást nem. Utasításaikat a Control Centertől és az alapágtól kapják, soha nem a pull requesttől.
 Az átnéző nem javíthatja ki azt a kódot, amelyet kritizál; csatolhat viszont egy
 javasolt javítást, amelyet egy ember alkalmaz. A mód elutasító üzenete megmondja
 az ügynöknek, amelyik mégis cselekedni próbál, hogy fejezze be az átnézést, és

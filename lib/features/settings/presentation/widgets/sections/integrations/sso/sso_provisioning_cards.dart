@@ -81,7 +81,7 @@ class _SsoScimCardState extends ConsumerState<SsoScimCard> {
             child: CcButton(
               variant: present
                   ? CcButtonVariant.secondary
-                  : CcButtonVariant.accent,
+                  : CcButtonVariant.primary,
               loading: _busy,
               onPressed: _busy ? null : _regenerate,
               child: Text(

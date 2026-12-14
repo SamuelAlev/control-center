@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "ほかの人の代わりに動いている実行に指示を送るには、このスペースのリポジトリへの書き込み権限が必要です。",
   "workRowSchedulePaused": "{name}が{agent}のスケジュールを一時停止しました。",
   "goalVerdictObjective": "目的全体",
-  "notifDigestRequest": "あなたの回答を待っています"
+  "notifDigestRequest": "あなたの回答を待っています",
+  "githubBotAccount": "ボット"
 }

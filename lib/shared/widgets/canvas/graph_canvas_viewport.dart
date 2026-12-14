@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:control_center/shared/widgets/canvas/canvas_wheel_pan.dart';
 import 'package:control_center/shared/widgets/canvas/canvas_zoom_controls.dart';
 import 'package:control_center/shared/widgets/dot_grid_background.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/widgets.dart';
 
 /// A retained scene for read-only node graphs. Camera gestures transform the
@@ -161,16 +162,18 @@ class _GraphCanvasViewportState extends State<GraphCanvasViewport> {
                   canvas: sceneSize,
                   boundaryMargin: double.infinity,
                 ),
-                child: InteractiveViewer(
-                  transformationController: _transform,
-                  constrained: false,
-                  // RTL carve-out: graph coordinates stay physical; chrome mirrors.
-                  alignment: Alignment.topLeft,
-                  minScale: minScale,
-                  maxScale: 4,
-                  boundaryMargin: const EdgeInsets.all(double.infinity),
-                  onInteractionStart: (_) => _wheel.beginInteraction(),
-                  child: scene,
+                child: SwipeNavigationExclusion(
+                  child: InteractiveViewer(
+                    transformationController: _transform,
+                    constrained: false,
+                    // RTL carve-out: graph coordinates stay physical; chrome mirrors.
+                    alignment: Alignment.topLeft,
+                    minScale: minScale,
+                    maxScale: 4,
+                    boundaryMargin: const EdgeInsets.all(double.infinity),
+                    onInteractionStart: (_) => _wheel.beginInteraction(),
+                    child: scene,
+                  ),
                 ),
               ),
               PositionedDirectional(

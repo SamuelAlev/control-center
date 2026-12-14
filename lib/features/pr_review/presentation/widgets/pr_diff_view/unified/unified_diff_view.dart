@@ -165,6 +165,10 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
   /// The live document. Tests pin first-paint parse cost against it.
   @visibleForTesting
   PrDiffDocument get debugDocument => _document;
+
+  /// The open inline composer, exposed for tests.
+  @visibleForTesting
+  ComposerRequest? get debugActiveComposer => _activeComposer;
   late final PrDiffSearchController _search;
   late final PrDiffKeyboardHandler _keyboard;
   final Set<String> _viewed = {};
@@ -1960,6 +1964,9 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     }
     final l10n = AppLocalizations.of(context);
     final toasts = CcToastScope.of(context);
+    // Not the request itself: expanding a gap above the composer replaces it
+    // with one on the moved rows.
+    final opened = _composerOpenSerial;
     try {
       await sendCommentToAgent(
         ref,
@@ -1978,7 +1985,7 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     toasts.show(l10n.commentSentToAgent, variant: CcToastVariant.success);
     // A composer opened elsewhere while this one was sending is not ours to
     // close.
-    if (mounted && identical(_activeComposer, req)) {
+    if (mounted && _activeComposer != null && _composerOpenSerial == opened) {
       _cancelComposer();
     }
   }
@@ -3370,16 +3377,16 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
     if (_expandingGaps.contains(key)) {
       return;
     }
-    final raw = _document.structureOf(file);
-    if (raw == null || rawIndex < 0 || rawIndex >= raw.length) {
+    final tapped = _document.structureOf(file);
+    if (tapped == null || rawIndex < 0 || rawIndex >= tapped.length) {
       return;
     }
-    if (raw.kindAt(rawIndex) != DiffLineKind.expandGap) {
+    if (tapped.kindAt(rawIndex) != DiffLineKind.expandGap) {
       return;
     }
-    final newStart = raw.newLines[rawIndex];
-    final oldStart = raw.oldLines[rawIndex];
-    final newEnd = raw.gapNewEnds[rawIndex];
+    final newStart = tapped.newLines[rawIndex];
+    final oldStart = tapped.oldLines[rawIndex];
+    final newEnd = tapped.gapNewEnds[rawIndex];
     if (newStart == null || oldStart == null) {
       return;
     }
@@ -3396,6 +3403,16 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
       return;
     }
     _expandingGaps.remove(key);
+    // Another gap of this file may have expanded during the fetch, which
+    // replaced the structure and moved this gap's row.
+    final raw = _document.structureOf(file);
+    if (raw == null) {
+      return;
+    }
+    final gapRow = _gapRowStartingAt(raw, newStart);
+    if (gapRow < 0) {
+      return;
+    }
 
     final fileLines = content.split('\n');
     final toEof = newEnd == kEofGapSentinel;
@@ -3409,20 +3426,79 @@ class UnifiedDiffViewState extends ConsumerState<UnifiedDiffView>
 
     final spliced = _spliceGap(
       raw,
-      rawIndex,
+      gapRow,
       slice,
       oldStart: oldStart,
       newStart: newStart,
     );
+    final composerRows = _composerRawRows(file);
     _document.setStructure(file, spliced, augment: false);
-    _store.spliceTokens(file, rawIndex, slice);
+    _store.spliceTokens(file, gapRow, slice);
+    _reanchorComposer(composerRows, gapRow, slice.length - 1);
     // Line indices shifted — drop the paragraph cache so stale rows can't be
     // reused, then relayout.
     final ro = _sliverKey.currentContext?.findRenderObject();
     if (ro is RenderUnifiedDiffSliver) {
       ro.clearLineCache();
+      // A text selection is held in display rows too.
+      ro.clearSelection();
     }
     setState(() => _revision++);
+  }
+
+  /// The row of the gap whose hidden lines start at post-image line
+  /// [newStart], or -1 when it is gone.
+  int _gapRowStartingAt(DiffRawLines raw, int newStart) {
+    for (var r = 0; r < raw.length; r++) {
+      if (raw.kindAt(r) == DiffLineKind.expandGap &&
+          raw.newLines[r] == newStart) {
+        return r;
+      }
+    }
+    return -1;
+  }
+
+  /// Structure rows (anchor, start, end) of the open line composer when it
+  /// sits in [file], read before the structure is replaced.
+  (int, int, int)? _composerRawRows(int file) {
+    final req = _activeComposer;
+    if (req == null || req.fileIndex != file || req.isFileLevel) {
+      return null;
+    }
+    return (
+      _document.rawIndexOf(file, req.anchorDisplayLine),
+      _document.rawIndexOf(file, req.startDisplayLine),
+      _document.rawIndexOf(file, req.endDisplayLine),
+    );
+  }
+
+  /// Keeps the open composer on the code it was opened on after the structure
+  /// row [changedRow] grew by [delta] rows. The composer is addressed by
+  /// display row, so rows spliced in above it would otherwise leave it, and
+  /// its highlight, on whatever lines took those positions.
+  void _reanchorComposer((int, int, int)? rows, int changedRow, int delta) {
+    final req = _activeComposer;
+    if (rows == null || req == null || delta == 0) {
+      return;
+    }
+    int moved(int row, int fallback) {
+      final d = _document.displayLineOfRaw(
+        req.fileIndex,
+        row > changedRow ? row + delta : row,
+      );
+      return d < 0 ? fallback : d;
+    }
+
+    final next = req.withDisplayLines(
+      anchor: moved(rows.$1, req.anchorDisplayLine),
+      start: moved(rows.$2, req.startDisplayLine),
+      end: moved(rows.$3, req.endDisplayLine),
+    );
+    // Same composer, new address: it keeps the focus it already took.
+    if (identical(_composerFocusedFor, req)) {
+      _composerFocusedFor = next;
+    }
+    _activeComposer = next;
   }
 
   /// Returns a copy of [raw] with the single gap row at [gapIndex] replaced by

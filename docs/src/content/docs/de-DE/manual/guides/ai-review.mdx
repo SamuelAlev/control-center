@@ -2,7 +2,7 @@
 title: KI-gestützte Review nutzen
 description: Führe die Pipeline pr_review auf einem PR aus, lies die Befunde und das Verdikt und veröffentliche das Review auf GitHub.
 slug: de-DE/handbuch/anleitungen/ki-review
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Diese Anleitung zeigt, wie Reviewer-Agenten einen Pull Request prüfen und wie du
@@ -25,12 +25,15 @@ Control Center startet die mitgelieferte Pipeline `pr_review` und öffnet den Ta
 2. Schickt die Reviewer für die Review-Stufe des Arbeitsbereichs los,
    standardmäßig drei (die mitgelieferten Agenten **qa**, **architect** und
    **engineer**, parallel). Es gibt keine Sprach- oder Domänenerkennung
-3. Lässt den Lead-Agenten (CEO) jeden Befund am Code prüfen – ihn bestätigen,
-   ablehnen oder als behoben markieren – und fasst danach den Rest zu einem
-   Walkthrough zusammen
-4. Finalisiert: sortiert die Befunde in Konsens-Gruppen und berechnet das
+3. Lässt in einem Thread namens **Gap review** die geänderten Dateien, die die ersten Reviewer nicht geöffnet haben, ein zweites Mal ansehen. Dies läuft, wenn sie nichts gemeldet haben, bei einem `thorough`-Review und bei einem `balanced`-Review, das Dateien ungelesen ließ
+4. Lässt den Lead-Agenten (CEO) jeden Befund am Code prüfen – ihn bestätigen, ablehnen oder als behoben markieren
+5. Lässt einen anderen Agenten in einem Thread namens **Second check** die kritischen und schwerwiegenden Befunde prüfen, die der Lead-Agent verworfen hat. Ein zutreffender Befund wird wieder geöffnet
+6. Lässt den Lead-Agenten das Übrige zu einem Walkthrough zusammenfassen
+7. Finalisiert: sortiert die Befunde in Konsens-Gruppen und berechnet das
    Verdikt. Erreicht die Zuordnung `awaiting approval`, erscheint **Auf GitHub
    veröffentlichen** auf dem Tab **Review**
+
+Ein Review, das nichts findet, dauert etwas länger als früher: Es gilt erst dann als sauber, wenn auch der zweite Blick nichts gefunden hat.
 
 Wie tief das Review geht, ist die **Review-Stufe** des Arbeitsbereichs: `light`
 (ein Reviewer), `balanced` (drei, der Standard) oder `thorough` (alle fünf,
@@ -101,6 +104,8 @@ Wenn der Lead-Agent finalisiert, berechnet er ein **Verdikt**:
 | **Block** | Kritische Punkte, die behoben werden müssen      |
 
 Das Verdikt trägt eine aggregierte Konfidenz und die Befundzahlen je Priorität.
+
+Die Abschnitte **Before merging** und **Fit** des Walkthroughs sind die Empfehlungen des Lead-Agenten: was er zuerst klären würde und ob die Änderung tut, was ihre Beschreibung sagt. Sie ändern das Verdikt nicht.
 
 Danach fließen die Review-Achsen ein, und sie können das Verdikt nur
 **strenger** machen. Eine Achse mit Gate, die fehlschlägt, erzwingt **Block**.

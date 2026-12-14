@@ -191,6 +191,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(focusedIconTooltip(), isNotNull);
 
+      // Keyboard focus opened the button's tooltip, and Escape closes that
+      // first without moving focus.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(focusedIconTooltip(), isNotNull);
+
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(FocusManager.instance.primaryFocus, entry);

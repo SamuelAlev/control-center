@@ -2955,6 +2955,19 @@ class $PipelineRunsTableTable extends PipelineRunsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _attemptHistoryMeta = const VerificationMeta(
+    'attemptHistory',
+  );
+  @override
+  late final GeneratedColumn<String> attemptHistory = GeneratedColumn<String>(
+    'attempt_history',
+    aliasedName,
+    false,
+    check: () => isJsonArray(attemptHistory),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _totalCostMicrosMeta = const VerificationMeta(
     'totalCostMicros',
   );
@@ -3028,6 +3041,7 @@ class $PipelineRunsTableTable extends PipelineRunsTable
     parentStepId,
     templateVersion,
     attemptCount,
+    attemptHistory,
     totalCostMicros,
     totalTokens,
     dryRun,
@@ -3195,6 +3209,15 @@ class $PipelineRunsTableTable extends PipelineRunsTable
         ),
       );
     }
+    if (data.containsKey('attempt_history')) {
+      context.handle(
+        _attemptHistoryMeta,
+        attemptHistory.isAcceptableOrUnknown(
+          data['attempt_history']!,
+          _attemptHistoryMeta,
+        ),
+      );
+    }
     if (data.containsKey('total_cost_micros')) {
       context.handle(
         _totalCostMicrosMeta,
@@ -3312,6 +3335,10 @@ class $PipelineRunsTableTable extends PipelineRunsTable
       attemptCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}attempt_count'],
+      )!,
+      attemptHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attempt_history'],
       )!,
       totalCostMicros: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -3433,6 +3460,11 @@ class PipelineRunsTableData extends DataClass
   /// which cannot answer "is this the second try or the fifth".
   final int attemptCount;
 
+  /// JSON list of the run's superseded attempts (`PipelineRunAttempt` maps,
+  /// oldest first), appended each time the run is re-opened. The row moves on
+  /// to the next attempt; how each earlier one ended stays here.
+  final String attemptHistory;
+
   /// Aggregated cost of all agent work in this run, in micro-dollars.
   final int totalCostMicros;
 
@@ -3467,6 +3499,7 @@ class PipelineRunsTableData extends DataClass
     this.parentStepId,
     required this.templateVersion,
     required this.attemptCount,
+    required this.attemptHistory,
     required this.totalCostMicros,
     required this.totalTokens,
     required this.dryRun,
@@ -3514,6 +3547,7 @@ class PipelineRunsTableData extends DataClass
     }
     map['template_version'] = Variable<int>(templateVersion);
     map['attempt_count'] = Variable<int>(attemptCount);
+    map['attempt_history'] = Variable<String>(attemptHistory);
     map['total_cost_micros'] = Variable<int>(totalCostMicros);
     map['total_tokens'] = Variable<int>(totalTokens);
     map['dry_run'] = Variable<bool>(dryRun);
@@ -3562,6 +3596,7 @@ class PipelineRunsTableData extends DataClass
           : Value(parentStepId),
       templateVersion: Value(templateVersion),
       attemptCount: Value(attemptCount),
+      attemptHistory: Value(attemptHistory),
       totalCostMicros: Value(totalCostMicros),
       totalTokens: Value(totalTokens),
       dryRun: Value(dryRun),
@@ -3600,6 +3635,7 @@ class PipelineRunsTableData extends DataClass
       parentStepId: serializer.fromJson<String?>(json['parentStepId']),
       templateVersion: serializer.fromJson<int>(json['templateVersion']),
       attemptCount: serializer.fromJson<int>(json['attemptCount']),
+      attemptHistory: serializer.fromJson<String>(json['attemptHistory']),
       totalCostMicros: serializer.fromJson<int>(json['totalCostMicros']),
       totalTokens: serializer.fromJson<int>(json['totalTokens']),
       dryRun: serializer.fromJson<bool>(json['dryRun']),
@@ -3629,6 +3665,7 @@ class PipelineRunsTableData extends DataClass
       'parentStepId': serializer.toJson<String?>(parentStepId),
       'templateVersion': serializer.toJson<int>(templateVersion),
       'attemptCount': serializer.toJson<int>(attemptCount),
+      'attemptHistory': serializer.toJson<String>(attemptHistory),
       'totalCostMicros': serializer.toJson<int>(totalCostMicros),
       'totalTokens': serializer.toJson<int>(totalTokens),
       'dryRun': serializer.toJson<bool>(dryRun),
@@ -3656,6 +3693,7 @@ class PipelineRunsTableData extends DataClass
     Value<String?> parentStepId = const Value.absent(),
     int? templateVersion,
     int? attemptCount,
+    String? attemptHistory,
     int? totalCostMicros,
     int? totalTokens,
     bool? dryRun,
@@ -3692,6 +3730,7 @@ class PipelineRunsTableData extends DataClass
     parentStepId: parentStepId.present ? parentStepId.value : this.parentStepId,
     templateVersion: templateVersion ?? this.templateVersion,
     attemptCount: attemptCount ?? this.attemptCount,
+    attemptHistory: attemptHistory ?? this.attemptHistory,
     totalCostMicros: totalCostMicros ?? this.totalCostMicros,
     totalTokens: totalTokens ?? this.totalTokens,
     dryRun: dryRun ?? this.dryRun,
@@ -3744,6 +3783,9 @@ class PipelineRunsTableData extends DataClass
       attemptCount: data.attemptCount.present
           ? data.attemptCount.value
           : this.attemptCount,
+      attemptHistory: data.attemptHistory.present
+          ? data.attemptHistory.value
+          : this.attemptHistory,
       totalCostMicros: data.totalCostMicros.present
           ? data.totalCostMicros.value
           : this.totalCostMicros,
@@ -3779,6 +3821,7 @@ class PipelineRunsTableData extends DataClass
           ..write('parentStepId: $parentStepId, ')
           ..write('templateVersion: $templateVersion, ')
           ..write('attemptCount: $attemptCount, ')
+          ..write('attemptHistory: $attemptHistory, ')
           ..write('totalCostMicros: $totalCostMicros, ')
           ..write('totalTokens: $totalTokens, ')
           ..write('dryRun: $dryRun, ')
@@ -3808,6 +3851,7 @@ class PipelineRunsTableData extends DataClass
     parentStepId,
     templateVersion,
     attemptCount,
+    attemptHistory,
     totalCostMicros,
     totalTokens,
     dryRun,
@@ -3836,6 +3880,7 @@ class PipelineRunsTableData extends DataClass
           other.parentStepId == this.parentStepId &&
           other.templateVersion == this.templateVersion &&
           other.attemptCount == this.attemptCount &&
+          other.attemptHistory == this.attemptHistory &&
           other.totalCostMicros == this.totalCostMicros &&
           other.totalTokens == this.totalTokens &&
           other.dryRun == this.dryRun &&
@@ -3863,6 +3908,7 @@ class PipelineRunsTableCompanion
   final Value<String?> parentStepId;
   final Value<int> templateVersion;
   final Value<int> attemptCount;
+  final Value<String> attemptHistory;
   final Value<int> totalCostMicros;
   final Value<int> totalTokens;
   final Value<bool> dryRun;
@@ -3888,6 +3934,7 @@ class PipelineRunsTableCompanion
     this.parentStepId = const Value.absent(),
     this.templateVersion = const Value.absent(),
     this.attemptCount = const Value.absent(),
+    this.attemptHistory = const Value.absent(),
     this.totalCostMicros = const Value.absent(),
     this.totalTokens = const Value.absent(),
     this.dryRun = const Value.absent(),
@@ -3914,6 +3961,7 @@ class PipelineRunsTableCompanion
     this.parentStepId = const Value.absent(),
     this.templateVersion = const Value.absent(),
     this.attemptCount = const Value.absent(),
+    this.attemptHistory = const Value.absent(),
     this.totalCostMicros = const Value.absent(),
     this.totalTokens = const Value.absent(),
     this.dryRun = const Value.absent(),
@@ -3942,6 +3990,7 @@ class PipelineRunsTableCompanion
     Expression<String>? parentStepId,
     Expression<int>? templateVersion,
     Expression<int>? attemptCount,
+    Expression<String>? attemptHistory,
     Expression<int>? totalCostMicros,
     Expression<int>? totalTokens,
     Expression<bool>? dryRun,
@@ -3970,6 +4019,7 @@ class PipelineRunsTableCompanion
       if (parentStepId != null) 'parent_step_id': parentStepId,
       if (templateVersion != null) 'template_version': templateVersion,
       if (attemptCount != null) 'attempt_count': attemptCount,
+      if (attemptHistory != null) 'attempt_history': attemptHistory,
       if (totalCostMicros != null) 'total_cost_micros': totalCostMicros,
       if (totalTokens != null) 'total_tokens': totalTokens,
       if (dryRun != null) 'dry_run': dryRun,
@@ -3998,6 +4048,7 @@ class PipelineRunsTableCompanion
     Value<String?>? parentStepId,
     Value<int>? templateVersion,
     Value<int>? attemptCount,
+    Value<String>? attemptHistory,
     Value<int>? totalCostMicros,
     Value<int>? totalTokens,
     Value<bool>? dryRun,
@@ -4024,6 +4075,7 @@ class PipelineRunsTableCompanion
       parentStepId: parentStepId ?? this.parentStepId,
       templateVersion: templateVersion ?? this.templateVersion,
       attemptCount: attemptCount ?? this.attemptCount,
+      attemptHistory: attemptHistory ?? this.attemptHistory,
       totalCostMicros: totalCostMicros ?? this.totalCostMicros,
       totalTokens: totalTokens ?? this.totalTokens,
       dryRun: dryRun ?? this.dryRun,
@@ -4094,6 +4146,9 @@ class PipelineRunsTableCompanion
     if (attemptCount.present) {
       map['attempt_count'] = Variable<int>(attemptCount.value);
     }
+    if (attemptHistory.present) {
+      map['attempt_history'] = Variable<String>(attemptHistory.value);
+    }
     if (totalCostMicros.present) {
       map['total_cost_micros'] = Variable<int>(totalCostMicros.value);
     }
@@ -4134,6 +4189,7 @@ class PipelineRunsTableCompanion
           ..write('parentStepId: $parentStepId, ')
           ..write('templateVersion: $templateVersion, ')
           ..write('attemptCount: $attemptCount, ')
+          ..write('attemptHistory: $attemptHistory, ')
           ..write('totalCostMicros: $totalCostMicros, ')
           ..write('totalTokens: $totalTokens, ')
           ..write('dryRun: $dryRun, ')
@@ -95070,6 +95126,588 @@ class RebacTuplesTableCompanion extends UpdateCompanion<RebacTuplesTableData> {
   }
 }
 
+class $PrRemindersTableTable extends PrRemindersTable
+    with TableInfo<$PrRemindersTableTable, PrRemindersTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PrRemindersTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workspaceIdMeta = const VerificationMeta(
+    'workspaceId',
+  );
+  @override
+  late final GeneratedColumn<String> workspaceId = GeneratedColumn<String>(
+    'workspace_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _forgeMeta = const VerificationMeta('forge');
+  @override
+  late final GeneratedColumn<String> forge = GeneratedColumn<String>(
+    'forge',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _repoFullNameMeta = const VerificationMeta(
+    'repoFullName',
+  );
+  @override
+  late final GeneratedColumn<String> repoFullName = GeneratedColumn<String>(
+    'repo_full_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prNumberMeta = const VerificationMeta(
+    'prNumber',
+  );
+  @override
+  late final GeneratedColumn<int> prNumber = GeneratedColumn<int>(
+    'pr_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _prTitleMeta = const VerificationMeta(
+    'prTitle',
+  );
+  @override
+  late final GeneratedColumn<String> prTitle = GeneratedColumn<String>(
+    'pr_title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _remindAtMeta = const VerificationMeta(
+    'remindAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> remindAt = GeneratedColumn<DateTime>(
+    'remind_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    workspaceId,
+    userId,
+    forge,
+    repoFullName,
+    prNumber,
+    prTitle,
+    remindAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pr_reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PrRemindersTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('workspace_id')) {
+      context.handle(
+        _workspaceIdMeta,
+        workspaceId.isAcceptableOrUnknown(
+          data['workspace_id']!,
+          _workspaceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_workspaceIdMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('forge')) {
+      context.handle(
+        _forgeMeta,
+        forge.isAcceptableOrUnknown(data['forge']!, _forgeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_forgeMeta);
+    }
+    if (data.containsKey('repo_full_name')) {
+      context.handle(
+        _repoFullNameMeta,
+        repoFullName.isAcceptableOrUnknown(
+          data['repo_full_name']!,
+          _repoFullNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_repoFullNameMeta);
+    }
+    if (data.containsKey('pr_number')) {
+      context.handle(
+        _prNumberMeta,
+        prNumber.isAcceptableOrUnknown(data['pr_number']!, _prNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_prNumberMeta);
+    }
+    if (data.containsKey('pr_title')) {
+      context.handle(
+        _prTitleMeta,
+        prTitle.isAcceptableOrUnknown(data['pr_title']!, _prTitleMeta),
+      );
+    }
+    if (data.containsKey('remind_at')) {
+      context.handle(
+        _remindAtMeta,
+        remindAt.isAcceptableOrUnknown(data['remind_at']!, _remindAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_remindAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PrRemindersTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PrRemindersTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      workspaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workspace_id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      forge: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}forge'],
+      )!,
+      repoFullName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repo_full_name'],
+      )!,
+      prNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pr_number'],
+      )!,
+      prTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pr_title'],
+      )!,
+      remindAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}remind_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PrRemindersTableTable createAlias(String alias) {
+    return $PrRemindersTableTable(attachedDatabase, alias);
+  }
+}
+
+class PrRemindersTableData extends DataClass
+    implements Insertable<PrRemindersTableData> {
+  /// Unique identifier.
+  final String id;
+
+  /// Owning workspace.
+  final String workspaceId;
+
+  /// The person who set the reminder: the only one it notifies.
+  final String userId;
+
+  /// The pull request's forge (`ForgeHost.wire`).
+  final String forge;
+
+  /// The repository, `owner/name`.
+  final String repoFullName;
+
+  /// The pull request number.
+  final int prNumber;
+
+  /// The pull request's title when the reminder was set.
+  final String prTitle;
+
+  /// When the reminder fires (UTC).
+  final DateTime remindAt;
+
+  /// When it was set (UTC).
+  final DateTime createdAt;
+  const PrRemindersTableData({
+    required this.id,
+    required this.workspaceId,
+    required this.userId,
+    required this.forge,
+    required this.repoFullName,
+    required this.prNumber,
+    required this.prTitle,
+    required this.remindAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['workspace_id'] = Variable<String>(workspaceId);
+    map['user_id'] = Variable<String>(userId);
+    map['forge'] = Variable<String>(forge);
+    map['repo_full_name'] = Variable<String>(repoFullName);
+    map['pr_number'] = Variable<int>(prNumber);
+    map['pr_title'] = Variable<String>(prTitle);
+    map['remind_at'] = Variable<DateTime>(remindAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  PrRemindersTableCompanion toCompanion(bool nullToAbsent) {
+    return PrRemindersTableCompanion(
+      id: Value(id),
+      workspaceId: Value(workspaceId),
+      userId: Value(userId),
+      forge: Value(forge),
+      repoFullName: Value(repoFullName),
+      prNumber: Value(prNumber),
+      prTitle: Value(prTitle),
+      remindAt: Value(remindAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory PrRemindersTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PrRemindersTableData(
+      id: serializer.fromJson<String>(json['id']),
+      workspaceId: serializer.fromJson<String>(json['workspaceId']),
+      userId: serializer.fromJson<String>(json['userId']),
+      forge: serializer.fromJson<String>(json['forge']),
+      repoFullName: serializer.fromJson<String>(json['repoFullName']),
+      prNumber: serializer.fromJson<int>(json['prNumber']),
+      prTitle: serializer.fromJson<String>(json['prTitle']),
+      remindAt: serializer.fromJson<DateTime>(json['remindAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'workspaceId': serializer.toJson<String>(workspaceId),
+      'userId': serializer.toJson<String>(userId),
+      'forge': serializer.toJson<String>(forge),
+      'repoFullName': serializer.toJson<String>(repoFullName),
+      'prNumber': serializer.toJson<int>(prNumber),
+      'prTitle': serializer.toJson<String>(prTitle),
+      'remindAt': serializer.toJson<DateTime>(remindAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  PrRemindersTableData copyWith({
+    String? id,
+    String? workspaceId,
+    String? userId,
+    String? forge,
+    String? repoFullName,
+    int? prNumber,
+    String? prTitle,
+    DateTime? remindAt,
+    DateTime? createdAt,
+  }) => PrRemindersTableData(
+    id: id ?? this.id,
+    workspaceId: workspaceId ?? this.workspaceId,
+    userId: userId ?? this.userId,
+    forge: forge ?? this.forge,
+    repoFullName: repoFullName ?? this.repoFullName,
+    prNumber: prNumber ?? this.prNumber,
+    prTitle: prTitle ?? this.prTitle,
+    remindAt: remindAt ?? this.remindAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  PrRemindersTableData copyWithCompanion(PrRemindersTableCompanion data) {
+    return PrRemindersTableData(
+      id: data.id.present ? data.id.value : this.id,
+      workspaceId: data.workspaceId.present
+          ? data.workspaceId.value
+          : this.workspaceId,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      forge: data.forge.present ? data.forge.value : this.forge,
+      repoFullName: data.repoFullName.present
+          ? data.repoFullName.value
+          : this.repoFullName,
+      prNumber: data.prNumber.present ? data.prNumber.value : this.prNumber,
+      prTitle: data.prTitle.present ? data.prTitle.value : this.prTitle,
+      remindAt: data.remindAt.present ? data.remindAt.value : this.remindAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrRemindersTableData(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('userId: $userId, ')
+          ..write('forge: $forge, ')
+          ..write('repoFullName: $repoFullName, ')
+          ..write('prNumber: $prNumber, ')
+          ..write('prTitle: $prTitle, ')
+          ..write('remindAt: $remindAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    workspaceId,
+    userId,
+    forge,
+    repoFullName,
+    prNumber,
+    prTitle,
+    remindAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PrRemindersTableData &&
+          other.id == this.id &&
+          other.workspaceId == this.workspaceId &&
+          other.userId == this.userId &&
+          other.forge == this.forge &&
+          other.repoFullName == this.repoFullName &&
+          other.prNumber == this.prNumber &&
+          other.prTitle == this.prTitle &&
+          other.remindAt == this.remindAt &&
+          other.createdAt == this.createdAt);
+}
+
+class PrRemindersTableCompanion extends UpdateCompanion<PrRemindersTableData> {
+  final Value<String> id;
+  final Value<String> workspaceId;
+  final Value<String> userId;
+  final Value<String> forge;
+  final Value<String> repoFullName;
+  final Value<int> prNumber;
+  final Value<String> prTitle;
+  final Value<DateTime> remindAt;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const PrRemindersTableCompanion({
+    this.id = const Value.absent(),
+    this.workspaceId = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.forge = const Value.absent(),
+    this.repoFullName = const Value.absent(),
+    this.prNumber = const Value.absent(),
+    this.prTitle = const Value.absent(),
+    this.remindAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PrRemindersTableCompanion.insert({
+    required String id,
+    required String workspaceId,
+    required String userId,
+    required String forge,
+    required String repoFullName,
+    required int prNumber,
+    this.prTitle = const Value.absent(),
+    required DateTime remindAt,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workspaceId = Value(workspaceId),
+       userId = Value(userId),
+       forge = Value(forge),
+       repoFullName = Value(repoFullName),
+       prNumber = Value(prNumber),
+       remindAt = Value(remindAt),
+       createdAt = Value(createdAt);
+  static Insertable<PrRemindersTableData> custom({
+    Expression<String>? id,
+    Expression<String>? workspaceId,
+    Expression<String>? userId,
+    Expression<String>? forge,
+    Expression<String>? repoFullName,
+    Expression<int>? prNumber,
+    Expression<String>? prTitle,
+    Expression<DateTime>? remindAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (workspaceId != null) 'workspace_id': workspaceId,
+      if (userId != null) 'user_id': userId,
+      if (forge != null) 'forge': forge,
+      if (repoFullName != null) 'repo_full_name': repoFullName,
+      if (prNumber != null) 'pr_number': prNumber,
+      if (prTitle != null) 'pr_title': prTitle,
+      if (remindAt != null) 'remind_at': remindAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PrRemindersTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? workspaceId,
+    Value<String>? userId,
+    Value<String>? forge,
+    Value<String>? repoFullName,
+    Value<int>? prNumber,
+    Value<String>? prTitle,
+    Value<DateTime>? remindAt,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return PrRemindersTableCompanion(
+      id: id ?? this.id,
+      workspaceId: workspaceId ?? this.workspaceId,
+      userId: userId ?? this.userId,
+      forge: forge ?? this.forge,
+      repoFullName: repoFullName ?? this.repoFullName,
+      prNumber: prNumber ?? this.prNumber,
+      prTitle: prTitle ?? this.prTitle,
+      remindAt: remindAt ?? this.remindAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (workspaceId.present) {
+      map['workspace_id'] = Variable<String>(workspaceId.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (forge.present) {
+      map['forge'] = Variable<String>(forge.value);
+    }
+    if (repoFullName.present) {
+      map['repo_full_name'] = Variable<String>(repoFullName.value);
+    }
+    if (prNumber.present) {
+      map['pr_number'] = Variable<int>(prNumber.value);
+    }
+    if (prTitle.present) {
+      map['pr_title'] = Variable<String>(prTitle.value);
+    }
+    if (remindAt.present) {
+      map['remind_at'] = Variable<DateTime>(remindAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PrRemindersTableCompanion(')
+          ..write('id: $id, ')
+          ..write('workspaceId: $workspaceId, ')
+          ..write('userId: $userId, ')
+          ..write('forge: $forge, ')
+          ..write('repoFullName: $repoFullName, ')
+          ..write('prNumber: $prNumber, ')
+          ..write('prTitle: $prTitle, ')
+          ..write('remindAt: $remindAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   _$WorkspaceDatabase(QueryExecutor e) : super(e);
   $WorkspaceDatabaseManager get managers => $WorkspaceDatabaseManager(this);
@@ -95333,6 +95971,9 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final $DocumentUserPrefsTableTable documentUserPrefsTable =
       $DocumentUserPrefsTableTable(this);
   late final $RebacTuplesTableTable rebacTuplesTable = $RebacTuplesTableTable(
+    this,
+  );
+  late final $PrRemindersTableTable prRemindersTable = $PrRemindersTableTable(
     this,
   );
   late final Index uqReposPath = Index(
@@ -96311,6 +96952,14 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'idx_rebac_subject',
     'CREATE INDEX idx_rebac_subject ON rebac_tuples (subject_type, subject_id, subject_relation, object_type)',
   );
+  late final Index idxPrRemindersPersonPr = Index(
+    'idx_pr_reminders_person_pr',
+    'CREATE UNIQUE INDEX idx_pr_reminders_person_pr ON pr_reminders (user_id, forge, repo_full_name, pr_number)',
+  );
+  late final Index idxPrRemindersDue = Index(
+    'idx_pr_reminders_due',
+    'CREATE INDEX idx_pr_reminders_due ON pr_reminders (remind_at)',
+  );
   late final WorkspaceSettingDao workspaceSettingDao = WorkspaceSettingDao(
     this as WorkspaceDatabase,
   );
@@ -96480,6 +97129,9 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
       ImprovementProposalDao(this as WorkspaceDatabase);
   late final DocumentDao documentDao = DocumentDao(this as WorkspaceDatabase);
   late final RebacDao rebacDao = RebacDao(this as WorkspaceDatabase);
+  late final PrReminderDao prReminderDao = PrReminderDao(
+    this as WorkspaceDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -96617,6 +97269,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     documentRevisionsTable,
     documentUserPrefsTable,
     rebacTuplesTable,
+    prRemindersTable,
     uqReposPath,
     uqAgentsName,
     idxAgentsReportsTo,
@@ -96861,6 +97514,8 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     idxDocumentRevisionsBase,
     idxDocUserPrefsUser,
     idxRebacSubject,
+    idxPrRemindersPersonPr,
+    idxPrRemindersDue,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -102489,6 +103144,7 @@ typedef $$PipelineRunsTableTableCreateCompanionBuilder =
       Value<String?> parentStepId,
       Value<int> templateVersion,
       Value<int> attemptCount,
+      Value<String> attemptHistory,
       Value<int> totalCostMicros,
       Value<int> totalTokens,
       Value<bool> dryRun,
@@ -102516,6 +103172,7 @@ typedef $$PipelineRunsTableTableUpdateCompanionBuilder =
       Value<String?> parentStepId,
       Value<int> templateVersion,
       Value<int> attemptCount,
+      Value<String> attemptHistory,
       Value<int> totalCostMicros,
       Value<int> totalTokens,
       Value<bool> dryRun,
@@ -102795,6 +103452,11 @@ class $$PipelineRunsTableTableFilterComposer
 
   ColumnFilters<int> get attemptCount => $composableBuilder(
     column: $table.attemptCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get attemptHistory => $composableBuilder(
+    column: $table.attemptHistory,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -103095,6 +103757,11 @@ class $$PipelineRunsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get attemptHistory => $composableBuilder(
+    column: $table.attemptHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get totalCostMicros => $composableBuilder(
     column: $table.totalCostMicros,
     builder: (column) => ColumnOrderings(column),
@@ -103223,6 +103890,11 @@ class $$PipelineRunsTableTableAnnotationComposer
 
   GeneratedColumn<int> get attemptCount => $composableBuilder(
     column: $table.attemptCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get attemptHistory => $composableBuilder(
+    column: $table.attemptHistory,
     builder: (column) => column,
   );
 
@@ -103485,6 +104157,7 @@ class $$PipelineRunsTableTableTableManager
                 Value<String?> parentStepId = const Value.absent(),
                 Value<int> templateVersion = const Value.absent(),
                 Value<int> attemptCount = const Value.absent(),
+                Value<String> attemptHistory = const Value.absent(),
                 Value<int> totalCostMicros = const Value.absent(),
                 Value<int> totalTokens = const Value.absent(),
                 Value<bool> dryRun = const Value.absent(),
@@ -103510,6 +104183,7 @@ class $$PipelineRunsTableTableTableManager
                 parentStepId: parentStepId,
                 templateVersion: templateVersion,
                 attemptCount: attemptCount,
+                attemptHistory: attemptHistory,
                 totalCostMicros: totalCostMicros,
                 totalTokens: totalTokens,
                 dryRun: dryRun,
@@ -103537,6 +104211,7 @@ class $$PipelineRunsTableTableTableManager
                 Value<String?> parentStepId = const Value.absent(),
                 Value<int> templateVersion = const Value.absent(),
                 Value<int> attemptCount = const Value.absent(),
+                Value<String> attemptHistory = const Value.absent(),
                 Value<int> totalCostMicros = const Value.absent(),
                 Value<int> totalTokens = const Value.absent(),
                 Value<bool> dryRun = const Value.absent(),
@@ -103562,6 +104237,7 @@ class $$PipelineRunsTableTableTableManager
                 parentStepId: parentStepId,
                 templateVersion: templateVersion,
                 attemptCount: attemptCount,
+                attemptHistory: attemptHistory,
                 totalCostMicros: totalCostMicros,
                 totalTokens: totalTokens,
                 dryRun: dryRun,
@@ -173428,6 +174104,307 @@ typedef $$RebacTuplesTableTableProcessedTableManager =
       RebacTuplesTableData,
       PrefetchHooks Function()
     >;
+typedef $$PrRemindersTableTableCreateCompanionBuilder =
+    PrRemindersTableCompanion Function({
+      required String id,
+      required String workspaceId,
+      required String userId,
+      required String forge,
+      required String repoFullName,
+      required int prNumber,
+      Value<String> prTitle,
+      required DateTime remindAt,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$PrRemindersTableTableUpdateCompanionBuilder =
+    PrRemindersTableCompanion Function({
+      Value<String> id,
+      Value<String> workspaceId,
+      Value<String> userId,
+      Value<String> forge,
+      Value<String> repoFullName,
+      Value<int> prNumber,
+      Value<String> prTitle,
+      Value<DateTime> remindAt,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+class $$PrRemindersTableTableFilterComposer
+    extends Composer<_$WorkspaceDatabase, $PrRemindersTableTable> {
+  $$PrRemindersTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get forge => $composableBuilder(
+    column: $table.forge,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repoFullName => $composableBuilder(
+    column: $table.repoFullName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get prNumber => $composableBuilder(
+    column: $table.prNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prTitle => $composableBuilder(
+    column: $table.prTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get remindAt => $composableBuilder(
+    column: $table.remindAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PrRemindersTableTableOrderingComposer
+    extends Composer<_$WorkspaceDatabase, $PrRemindersTableTable> {
+  $$PrRemindersTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get forge => $composableBuilder(
+    column: $table.forge,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repoFullName => $composableBuilder(
+    column: $table.repoFullName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get prNumber => $composableBuilder(
+    column: $table.prNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prTitle => $composableBuilder(
+    column: $table.prTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get remindAt => $composableBuilder(
+    column: $table.remindAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PrRemindersTableTableAnnotationComposer
+    extends Composer<_$WorkspaceDatabase, $PrRemindersTableTable> {
+  $$PrRemindersTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get workspaceId => $composableBuilder(
+    column: $table.workspaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get forge =>
+      $composableBuilder(column: $table.forge, builder: (column) => column);
+
+  GeneratedColumn<String> get repoFullName => $composableBuilder(
+    column: $table.repoFullName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get prNumber =>
+      $composableBuilder(column: $table.prNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get prTitle =>
+      $composableBuilder(column: $table.prTitle, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get remindAt =>
+      $composableBuilder(column: $table.remindAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$PrRemindersTableTableTableManager
+    extends
+        RootTableManager<
+          _$WorkspaceDatabase,
+          $PrRemindersTableTable,
+          PrRemindersTableData,
+          $$PrRemindersTableTableFilterComposer,
+          $$PrRemindersTableTableOrderingComposer,
+          $$PrRemindersTableTableAnnotationComposer,
+          $$PrRemindersTableTableCreateCompanionBuilder,
+          $$PrRemindersTableTableUpdateCompanionBuilder,
+          (
+            PrRemindersTableData,
+            BaseReferences<
+              _$WorkspaceDatabase,
+              $PrRemindersTableTable,
+              PrRemindersTableData
+            >,
+          ),
+          PrRemindersTableData,
+          PrefetchHooks Function()
+        > {
+  $$PrRemindersTableTableTableManager(
+    _$WorkspaceDatabase db,
+    $PrRemindersTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PrRemindersTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PrRemindersTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PrRemindersTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> workspaceId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> forge = const Value.absent(),
+                Value<String> repoFullName = const Value.absent(),
+                Value<int> prNumber = const Value.absent(),
+                Value<String> prTitle = const Value.absent(),
+                Value<DateTime> remindAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PrRemindersTableCompanion(
+                id: id,
+                workspaceId: workspaceId,
+                userId: userId,
+                forge: forge,
+                repoFullName: repoFullName,
+                prNumber: prNumber,
+                prTitle: prTitle,
+                remindAt: remindAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String workspaceId,
+                required String userId,
+                required String forge,
+                required String repoFullName,
+                required int prNumber,
+                Value<String> prTitle = const Value.absent(),
+                required DateTime remindAt,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PrRemindersTableCompanion.insert(
+                id: id,
+                workspaceId: workspaceId,
+                userId: userId,
+                forge: forge,
+                repoFullName: repoFullName,
+                prNumber: prNumber,
+                prTitle: prTitle,
+                remindAt: remindAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PrRemindersTableTable, PrRemindersTableData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$WorkspaceDatabase,
+                    $PrRemindersTableTable,
+                    PrRemindersTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PrRemindersTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$WorkspaceDatabase,
+      $PrRemindersTableTable,
+      PrRemindersTableData,
+      $$PrRemindersTableTableFilterComposer,
+      $$PrRemindersTableTableOrderingComposer,
+      $$PrRemindersTableTableAnnotationComposer,
+      $$PrRemindersTableTableCreateCompanionBuilder,
+      $$PrRemindersTableTableUpdateCompanionBuilder,
+      (
+        PrRemindersTableData,
+        BaseReferences<
+          _$WorkspaceDatabase,
+          $PrRemindersTableTable,
+          PrRemindersTableData
+        >,
+      ),
+      PrRemindersTableData,
+      PrefetchHooks Function()
+    >;
 
 class $WorkspaceDatabaseManager {
   final _$WorkspaceDatabase _db;
@@ -173841,4 +174818,6 @@ class $WorkspaceDatabaseManager {
       );
   $$RebacTuplesTableTableTableManager get rebacTuplesTable =>
       $$RebacTuplesTableTableTableManager(_db, _db.rebacTuplesTable);
+  $$PrRemindersTableTableTableManager get prRemindersTable =>
+      $$PrRemindersTableTableTableManager(_db, _db.prRemindersTable);
 }

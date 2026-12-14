@@ -448,18 +448,26 @@ Set<String> codeOwnerIdentitiesFromReviewState(GitHubPrReviewState raw) {
 /// Resolves the raw GraphQL review state into the enriched reviewer rows.
 ///
 /// - Completed reviews are seeded first: an individual review builds a user
-///   row with its verdict, and an `onBehalfOf` review builds a team row
-///   carrying the member who reviewed.
+///   row with its verdict, and an `onBehalfOf` review joins its team's row,
+///   which keeps every member who reviewed for it (two members of one team
+///   are two entries, never one overwriting the other) and takes their
+///   combined verdict.
 /// - Outstanding pending user/team requests are applied second so an active
 ///   review request (including a re-request after a prior review) overrides a
 ///   completed verdict and transitions the row back to `pending` (with
-///   `reviewedBy` cleared on teams). `isCodeOwner` is the GraphQL
+///   `reviews` cleared on teams). `isCodeOwner` is the GraphQL
 ///   `asCodeOwner` flag OR-ed with any prior row's flag and membership in
 ///   `knownCodeOwnerIds`.
+/// - [awaitingUsers] / [awaitingTeams] come last: the code owners of a
+///   draft's files, whom GitHub requests only once the draft is marked ready.
+///   Each becomes an `awaitsReady` row unless that reviewer already has one
+///   (a real request or a review is a fact; this is a forecast).
 /// Users dedupe by login, teams by slug. Users render before teams.
 List<PrReviewer> prReviewersFromReviewState(
   GitHubPrReviewState raw, {
   Set<String> knownCodeOwnerIds = const {},
+  List<PrUser> awaitingUsers = const [],
+  List<GitHubReviewTeamRef> awaitingTeams = const [],
 }) {
   final users = <String, PrUserReviewer>{};
   final teams = <String, PrTeamReviewer>{};
@@ -472,15 +480,24 @@ List<PrReviewer> prReviewersFromReviewState(
       final existing = users[key];
       users[key] = PrUserReviewer(
         user: author,
+        isBot: r.authorIsBot,
         isCodeOwner:
             (existing?.isCodeOwner ?? false) ||
             knownCodeOwnerIds.contains('user:$key'),
+        awaitsReady: false,
         state: state,
       );
     } else {
       for (final team in r.onBehalfOf) {
         final key = team.slug.toLowerCase();
         final existing = teams[key];
+        final authorKey = r.authorLogin.toLowerCase();
+        final reviews = [
+          for (final review
+              in existing?.reviews ?? const <PrTeamMemberReview>[])
+            if (review.user.login.toLowerCase() != authorKey) review,
+          PrTeamMemberReview(user: author, state: state),
+        ];
         teams[key] = PrTeamReviewer(
           name: (existing?.name.isNotEmpty ?? false)
               ? existing!.name
@@ -492,8 +509,9 @@ List<PrReviewer> prReviewersFromReviewState(
           isCodeOwner:
               (existing?.isCodeOwner ?? false) ||
               knownCodeOwnerIds.contains('team:$key'),
-          state: state,
-          reviewedBy: author,
+          awaitsReady: false,
+          state: PrTeamReviewer.combinedState(reviews),
+          reviews: reviews,
         );
       }
     }
@@ -512,10 +530,12 @@ List<PrReviewer> prReviewersFromReviewState(
             ? u.avatarUrl
             : (existing?.user.avatarUrl ?? ''),
       ),
+      isBot: u.isBot || (existing?.isBot ?? false),
       isCodeOwner:
           u.asCodeOwner ||
           (existing?.isCodeOwner ?? false) ||
           knownCodeOwnerIds.contains('user:$key'),
+      awaitsReady: false,
       state: PrReviewSubmissionState.pending,
     );
   }
@@ -536,7 +556,40 @@ List<PrReviewer> prReviewersFromReviewState(
           t.asCodeOwner ||
           (existing?.isCodeOwner ?? false) ||
           knownCodeOwnerIds.contains('team:$key'),
+      awaitsReady: false,
       state: PrReviewSubmissionState.pending,
+    );
+  }
+
+  for (final u in awaitingUsers) {
+    if (u.login.isEmpty) {
+      continue;
+    }
+    users.putIfAbsent(
+      u.login.toLowerCase(),
+      () => PrUserReviewer(
+        user: u,
+        isBot: false,
+        isCodeOwner: true,
+        awaitsReady: true,
+        state: PrReviewSubmissionState.pending,
+      ),
+    );
+  }
+  for (final t in awaitingTeams) {
+    if (t.slug.isEmpty) {
+      continue;
+    }
+    teams.putIfAbsent(
+      t.slug.toLowerCase(),
+      () => PrTeamReviewer(
+        name: t.name.isNotEmpty ? t.name : t.slug,
+        slug: t.slug,
+        avatarUrl: t.avatarUrl,
+        isCodeOwner: true,
+        awaitsReady: true,
+        state: PrReviewSubmissionState.pending,
+      ),
     );
   }
 

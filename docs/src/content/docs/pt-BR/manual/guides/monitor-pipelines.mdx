@@ -1,8 +1,8 @@
 ---
 title: Monitorar execuções de pipeline
-description: Percorra a fila de execuções, leia a cascata de tempos e o painel de etapa de uma execução e recupere uma etapa com falha ou travada.
+description: Percorra a fila de execuções, leia o grafo e o painel de etapa de uma execução e recupere uma etapa com falha ou travada.
 slug: pt-BR/manual/guias/monitorar-pipelines
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Esta página cobre tudo o que acontece depois que uma execução começa:
@@ -38,19 +38,11 @@ nome dele.
 
 ## Ler o detalhe da execução
 
-A página de uma execução tem três partes empilhadas.
+A página de uma execução tem duas partes empilhadas.
 
-**A faixa de metadados** traz o horário de início, a duração ativa, o progresso
-das etapas (“3 de 7 etapas”), um resumo da falha nomeando a etapa que quebrou e
-por quê, e as ações **Tentar novamente** e **Excluir**.
+**A faixa de metadados** traz o horário de início, a duração ativa, o progresso das etapas (“3 de 7 etapas”), um resumo da falha nomeando a etapa que quebrou e por quê, e as ações **Tentar novamente** e **Excluir**. Depois que uma execução é tentada de novo, o botão de relógio ao lado lista as tentativas dela, da mais recente para a mais antiga, cada uma com como terminou, quando começou e por quanto tempo esteve ativa. Escolha uma tentativa anterior para ver a página como ela a deixou: cada etapa mostra a execução da etapa que pertencia a ela, uma etapa que só foi alcançada por uma tentativa posterior não é desenhada como executada, e os custos ficam ocultos. **Última tentativa** volta para a execução como ela está. Tentativas feitas antes de este registro existir não aparecem na lista.
 
-**A cascata de tempos** dá uma barra por etapa, com a duração dela e — em etapas
-de agente — o custo em centavos. Uma etapa que passou por uma nova tentativa
-mostra um sufixo `×N` depois da duração; esse sufixo é o único lugar onde o
-número de tentativas aparece.
-
-**O canvas do grafo** desenha o modelo com o status ao vivo de cada nó.
-Selecionar um nó abre o painel de etapa dele.
+**O canvas do grafo** desenha o modelo com o status e a duração ao vivo de cada nó. Um nó cuja etapa acionou agentes também mostra o custo deles até agora, e o valor muda enquanto a etapa roda. Selecionar um nó abre o painel dessa etapa, que lista as tentativas anteriores de uma etapa que passou por uma nova tentativa.
 
 ### Status de execução e de etapa
 
@@ -109,10 +101,7 @@ do stderr como mensagem de erro.
    vazias e executa assim mesmo, o que costuma aparecer uma etapa depois.
 3. Para uma etapa de agente, abra **Ver conversa** e leia o que o agente de fato
    fez.
-4. Pressione **Tentar novamente** na faixa de metadados. Etapas concluídas e
-   ignoradas mantêm suas saídas; todo o resto é excluído e executado de novo, e
-   a execução volta ao status Running. O relógio de duração reinicia nesta
-   tentativa.
+4. Pressione **Tentar novamente** na faixa de metadados. Etapas concluídas e ignoradas mantêm suas saídas; todo o resto é excluído e executado de novo, e a execução volta ao status Running. O relógio de duração reinicia nesta tentativa, e a tentativa que você repetiu continua no menu de tentativas.
 
 Causas comuns que vale conferir primeiro:
 
@@ -147,10 +136,7 @@ gestos de parada disponíveis.
 
 ## Acompanhar o custo
 
-O custo é informado por etapa, na coluna da direita da cascata e em cada cartão
-abaixo de **Atividade do agente**. Não há total da execução na página de detalhe
-nem coluna de custo na fila de execuções, então comparar o custo de duas
-execuções significa somar as etapas delas.
+O custo é informado por etapa, no nó da etapa no grafo e em cada cartão abaixo de **Atividade do agente**. O valor de uma etapa abrange todas as tentativas dela. Não há total da execução na página de detalhe nem coluna de custo na fila de execuções, então comparar o custo de duas execuções significa somar as etapas delas.
 
 ## Guias relacionados
 

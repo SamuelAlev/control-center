@@ -1431,6 +1431,12 @@ abstract class AppLocalizations {
   /// **'unknown'**
   String get unknownAuthor;
 
+  /// Badge after the name of a GitHub App/bot account (shown instead of its `name[bot]` login).
+  ///
+  /// In en, this message translates to:
+  /// **'Bot'**
+  String get githubBotAccount;
+
   /// Accessible name of an expanded file tile.
   ///
   /// In en, this message translates to:

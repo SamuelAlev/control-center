@@ -119,6 +119,7 @@ export 'src/repositories/rpc_pipeline_run_repository.dart';
 export 'src/repositories/rpc_pipeline_template_repository.dart';
 export 'src/repositories/rpc_pipeline_trigger_repository.dart';
 export 'src/repositories/rpc_pr_lifecycle_repository.dart';
+export 'src/repositories/rpc_pr_reminder_repository.dart';
 export 'src/repositories/rpc_pr_review_repository.dart';
 export 'src/repositories/rpc_presence_repository.dart';
 export 'src/repositories/rpc_process_detection_port.dart';

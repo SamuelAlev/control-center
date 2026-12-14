@@ -112,7 +112,7 @@ class _AgentRegistryScreenState extends ConsumerState<AgentRegistryScreen> {
                 () => _activeViewId = _activeViewId == view.id ? null : view.id,
               ),
               variant: _activeViewId == view.id
-                  ? CcButtonVariant.accent
+                  ? CcButtonVariant.primary
                   : CcButtonVariant.secondary,
               size: CcButtonSize.sm,
               icon: view.icon,

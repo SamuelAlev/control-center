@@ -8,12 +8,14 @@ import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repos
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/analytics_providers.dart';
 import 'package:control_center/core/providers/text_draft_provider.dart';
+import 'package:control_center/features/pr_review/presentation/utils/flyout_offset.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_comment_field.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sign_in_notice.dart';
 import 'package:control_center/features/pr_review/providers/pr_comment_draft_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_filter_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_inline_comments_provider.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
+import 'package:control_center/features/pr_review/providers/pr_viewed_files_provider.dart';
 import 'package:control_center/features/pr_review/providers/review_submission.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/emoji_parser.dart';
@@ -32,7 +34,24 @@ class ReviewOverlayButton extends ConsumerStatefulWidget {
     required this.prRef,
     required this.owner,
     required this.repo,
+    this.quiet = false,
+    this.size = CcButtonSize.sm,
+    this.fullWidth = false,
   });
+
+  /// Whether the trigger fills its parent's width with a start-aligned label
+  /// (the rail's stacked action block), instead of hugging its label.
+  final bool fullWidth;
+
+  /// The trigger button's size: the rail's dense action block passes
+  /// [CcButtonSize.xs], toolbars keep the default.
+  final CcButtonSize size;
+
+  /// Renders a submitted verdict as a neutral trigger whose label and glyph
+  /// carry it, instead of a filled one. The PR rail sets it: its merge action
+  /// is the one primary there. Queued diff comments still fill the trigger,
+  /// because a review left unsubmitted is the state that must not be missed.
+  final bool quiet;
 
   /// PullRequest.
   final PullRequest pr;
@@ -254,16 +273,12 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
       return;
     }
 
-    final buttonBottomRight = box.localToGlobal(
-      Offset(box.size.width, box.size.height),
-      ancestor: overlay,
+    _overlayOffset = flyoutOffsetBelow(
+      button: box,
+      overlay: overlay,
+      width: _overlayWidth,
+      textDirection: Directionality.of(context),
     );
-    final left = (buttonBottomRight.dx - _overlayWidth).clamp(
-      0.0,
-      (overlay.size.width - _overlayWidth).clamp(0.0, double.infinity),
-    );
-    final top = buttonBottomRight.dy + 8;
-    _overlayOffset = Offset(left, top);
   }
 
   PrInlineCommentsController get _inlineComments =>
@@ -471,6 +486,11 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
   @override
   Widget build(BuildContext context) {
     ref.watch(prOptimisticReviewStateProvider);
+    // The verdict the label names: watched here rather than left to the host
+    // to rebuild this button when a review lands.
+    ref
+      ..watch(prReviewsProvider(widget.prRef))
+      ..watch(currentUserLoginForPrProvider(widget.prRef));
     // Watch (not read) the inline-comment state so the queued count on the
     // button tracks the diff live — a review being drafted a few files away
     // must be visible from here, or the reviewer forgets it and never submits.
@@ -481,12 +501,14 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
     final isChangesRequested =
         myState == PrReviewSubmissionState.changesRequested;
 
+    final l10n = AppLocalizations.of(context);
     final baseLabel = switch (myState) {
-      PrReviewSubmissionState.approved => AppLocalizations.of(context).approved,
-      PrReviewSubmissionState.changesRequested => AppLocalizations.of(
-        context,
-      ).requestedChanges,
-      _ => AppLocalizations.of(context).review,
+      PrReviewSubmissionState.approved => l10n.approved,
+      PrReviewSubmissionState.changesRequested => l10n.requestedChanges,
+      // A comment-only review is a review without a verdict: the next one is
+      // another pass, not a first.
+      PrReviewSubmissionState.commented => l10n.reviewAgain,
+      PrReviewSubmissionState.pending || null => l10n.review,
     };
     final label = pendingCount > 0 ? '$baseLabel ($pendingCount)' : baseLabel;
 
@@ -496,22 +518,29 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
       _ => AppIcons.checkCircle,
     };
 
+    final variant = widget.quiet
+        ? (pendingCount > 0
+              ? CcButtonVariant.primary
+              : CcButtonVariant.secondary)
+        : isChangesRequested
+        ? CcButtonVariant.destructive
+        : pendingCount > 0
+        ? CcButtonVariant.primary
+        : isApproved
+        ? CcButtonVariant.secondary
+        : CcButtonVariant.primary;
+
     return OverlayPortal(
       controller: _popupCtrl,
       overlayChildBuilder: _buildOverlay,
       child: CcButton(
         key: _buttonKey,
         onPressed: _toggle,
-        size: CcButtonSize.sm,
-        variant: isChangesRequested
-            ? CcButtonVariant.destructive
-            : pendingCount > 0
-            ? CcButtonVariant.primary
-            : isApproved
-            ? CcButtonVariant.secondary
-            : CcButtonVariant.primary,
+        size: widget.size,
+        fullWidth: widget.fullWidth,
+        variant: variant,
         icon: icon,
-        child: Text(label),
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
@@ -564,15 +593,22 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            l10n.finishYourReview,
-                            style: CcTypography.body.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: tokens.textPrimary,
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Semantics(
+                                header: true,
+                                child: Text(
+                                  l10n.finishYourReview,
+                                  style: CcTypography.body.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: tokens.textPrimary,
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
+                            _FilesViewedProgress(prRef: widget.prRef),
+                          ],
                         ),
                         // The queued comments are the review. Naming them here —
                         // with the file:line of each — is what turns "submit"
@@ -674,6 +710,45 @@ class _ReviewOverlayButtonState extends ConsumerState<ReviewOverlayButton> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "3 of 10 files viewed": how much of the change the reviewer has marked
+/// viewed, read from the same index and pending toggles as the diff's file
+/// tree. Watched only while the panel is open. Absent until the index answers
+/// or when the pull request changes no files.
+class _FilesViewedProgress extends ConsumerWidget {
+  const _FilesViewedProgress({required this.prRef});
+
+  final PrRef prRef;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final files = ref.watch(prFileIndexProvider(prRef)).value;
+    if (files == null || files.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final viewed = viewedPathsOf(
+      files,
+      ref.watch(prViewedOverridesProvider(prRef)),
+    ).length;
+    // Root-overlay context, resolved as [_PendingCommentsSummary] does.
+    final tokens =
+        context.designSystem ??
+        (Theme.of(context).brightness == Brightness.dark
+            ? DesignSystemTokens.dark()
+            : DesignSystemTokens.light());
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 8),
+      child: Text(
+        AppLocalizations.of(
+          context,
+        ).reviewFilesViewedProgress(viewed, files.length),
+        style: CcFonts.numeric(
+          textStyle: CcTypography.caption,
+        ).copyWith(color: tokens.textSecondary),
+      ),
     );
   }
 }

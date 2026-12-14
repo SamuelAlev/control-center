@@ -24,11 +24,23 @@ class MergeCommitForm extends StatelessWidget {
     required this.onMethodChanged,
     required this.titleController,
     required this.descriptionController,
+    required this.baseRef,
+    required this.headRef,
+    required this.commitsCount,
     required this.warnings,
     required this.merging,
     required this.overrideMerge,
     required this.onMerge,
   });
+
+  /// The branch the pull request merges into; '' when unknown.
+  final String baseRef;
+
+  /// The branch being merged; '' when unknown.
+  final String headRef;
+
+  /// The pull request's commit count; 0 when the forge has not reported it.
+  final int commitsCount;
 
   /// The selected merge method.
   final PrMergeMethod method;
@@ -71,6 +83,10 @@ class MergeCommitForm extends StatelessWidget {
             color: tokens.textPrimary,
           ),
         ),
+        if (baseRef.isNotEmpty && headRef.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          _BranchPair(baseRef: baseRef, headRef: headRef),
+        ],
         const SizedBox(height: 10),
         CcSegmentedToggle<PrMergeMethod>(
           fullWidth: true,
@@ -102,6 +118,30 @@ class MergeCommitForm extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        // The forge reports 0 until the detail fetch lands; saying "0 commits"
+        // would be wrong rather than unknown.
+        if (method == PrMergeMethod.squash && commitsCount > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              children: [
+                Icon(
+                  AppIcons.gitCommitHorizontal,
+                  size: 14,
+                  color: tokens.textTertiary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.mergeCommitsWillBeSquashed(commitsCount),
+                    style: CcTypography.caption.copyWith(
+                      color: tokens.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (warnings.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
@@ -154,6 +194,38 @@ class MergeCommitForm extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// `base ← head`: where the merge lands, read as the forge writes it.
+class _BranchPair extends StatelessWidget {
+  const _BranchPair({required this.baseRef, required this.headRef});
+
+  final String baseRef;
+  final String headRef;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designSystem!;
+    final style = CcFonts.code(
+      textStyle: CcTypography.caption,
+    ).copyWith(color: tokens.textSecondary);
+    return Semantics(
+      label: AppLocalizations.of(
+        context,
+      ).mergeBranchesSemantics(headRef, baseRef),
+      child: ExcludeSemantics(
+        // RTL carve-out: branch names and the arrow between them read left to
+        // right in every locale.
+        child: Text(
+          '$baseRef ← $headRef',
+          style: style,
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
     );
   }
 }

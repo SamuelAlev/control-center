@@ -2,7 +2,7 @@
 title: YZ destekli inceleme kullanma
 description: Bir PR üzerinde pr_review pipeline'ını çalıştırın, bulguları ve kararı okuyun, ardından incelemeyi GitHub'a yayınlayın.
 slug: tr-TR/kilavuz/nasil-yapilir/yz-incelemesi
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Bu kılavuz, inceleyici ajanların bir pull request'i nasıl inceleyeceğini ve sonucu
@@ -25,12 +25,15 @@ PR'ın **İncele** sekmesini açar. Pipeline şunları yapar:
 2. Çalışma alanının inceleme düzeyine göre inceleyicileri dağıtır — varsayılan
    olarak üç (yerleşik **qa**, **architect** ve **engineer** ajanları, paralel
    olarak). Dil veya alan tespiti yoktur
-3. Lider (CEO) ajana her bulguyu kodla karşılaştırarak denetlettirir — onaylamak, yok
-   saymak veya düzeltildi olarak işaretlemek — ve ardından kalanları bir rehberli anlatımda
-   birleştirtir
-4. Sonlandırır: bulguları uzlaşma gruplarına ayırır ve kararı hesaplar.
+3. Değişen dosyalar için, ilk incelemecilerin açmadığı dosyalara **Gap review** akışında ikinci bir bakış atar. Bu, hiçbir şey bildirmediklerinde, bir `thorough` incelemede ve okunmamış dosyalar bırakan bir `balanced` incelemede çalışır
+4. Lider (CEO) ajana her bulguyu kodla karşılaştırarak denetlettirir — onaylamak, yok saymak veya düzeltildi olarak işaretlemek
+5. Lider'in yok saydığı kritik ve önemli bulguları, **Second check** akışında başka bir ajana denetletir. Geçerli olan bulgu yeniden açılır
+6. Lider (CEO) ajana kalanları bir rehberli anlatımda birleştirtir
+7. Sonlandırır: bulguları uzlaşma gruplarına ayırır ve kararı hesaplar.
    İlişkilendirme `awaiting approval` durumuna ulaştığında, İncele sekmesinde
    **GitHub'a yayınla** görünür
+
+Hiçbir şey bulmayan bir inceleme, eskisinden biraz daha uzun sürer: ikinci bakış da hiçbir şey bulmazsa temiz olarak raporlanır.
 
 İncelemenin ne kadar derine gideceği çalışma alanının **inceleme düzeyidir** —
 `light` (tek inceleyici), `balanced` (üç, varsayılan) veya `thorough` (beşin
@@ -101,6 +104,8 @@ Lider ajan sonlandırdığında bir **karar** hesaplar:
 | **Block** | Düzeltilmesi gereken kritik sorunlar          |
 
 Karar, toplu bir güven puanı ve öncelik başına bulgu sayıları taşır.
+
+Rehberli anlatımın **Before merging** ve **Fit** bölümleri liderin tavsiyesidir: önce neyi çözeceği ve değişikliğin açıklamasının dediğini yapıp yapmadığı. Kararı değiştirmezler.
 
 Ardından inceleme eksenleri buna katılır ve kararı yalnızca **daha** ağır hâle
 getirebilirler. Kapıya bağlı bir eksen başarısız olursa **Block**'u zorlar; kapıya

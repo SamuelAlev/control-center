@@ -1,8 +1,8 @@
 ---
 title: Theo dõi lần chạy quy trình
-description: Xử lý hàng đợi lần chạy, đọc thác thời gian và bảng chi tiết bước của một lần chạy, và khôi phục sau một bước thất bại hoặc bị kẹt.
+description: Xử lý hàng đợi lần chạy, đọc đồ thị và bảng chi tiết bước của một lần chạy, và khôi phục sau một bước thất bại hoặc bị kẹt.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/theo-doi-quy-trinh
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Đây là trang dành cho mọi thứ diễn ra sau khi một lần chạy đã bắt đầu: tìm nó,
@@ -36,18 +36,22 @@ hàng đợi để tìm tên của nó.
 
 ## Đọc chi tiết lần chạy
 
-Trang của một lần chạy có ba phần xếp chồng lên nhau.
+Trang của một lần chạy có hai phần xếp chồng lên nhau.
 
 **Dải thông tin** mang thời gian bắt đầu, thời lượng hoạt động, tiến độ các bước
 ("3 / 7 bước"), bản tóm tắt thất bại nêu tên bước bị hỏng cùng lý do, và các hành
-động **Thử lại** và **Xóa**.
+động **Thử lại** và **Xóa**. Khi một lần chạy đã được thử lại, nút đồng hồ bên cạnh
+sẽ liệt kê các lần thử của nó, mới nhất trước, mỗi lần kèm cách nó kết thúc, thời
+điểm bắt đầu và thời lượng hoạt động. Chọn một lần thử trước đó để xem trang như
+lần thử đó đã để lại: mỗi bước hiển thị lần thực thi thuộc về nó, một bước mà lần
+thử sau mới bắt đầu chạy thì không được vẽ là đã chạy, và chi phí bị ẩn.
+**Lần thử gần nhất** đưa bạn trở về lần chạy như hiện tại. Các lần thử được thực
+hiện trước khi bản ghi này tồn tại sẽ không được liệt kê.
 
-**Thác thời gian** cho một thanh cho mỗi bước, kèm thời lượng và — với các bước
-agent — chi phí tính bằng xu. Một bước từng được thử lại hiển thị hậu tố `×N` sau
-thời lượng; hậu tố đó là nơi duy nhất số lần thử hiện ra.
-
-**Khung vẽ đồ thị** vẽ mẫu với trạng thái trực tiếp của từng nút. Chọn một nút sẽ
-mở bảng chi tiết bước của nó.
+**Khung vẽ đồ thị** vẽ mẫu với trạng thái và thời lượng trực tiếp của từng nút. Một
+nút của bước đã điều phối agent cũng hiển thị chi phí của các agent đó cho đến lúc
+này, và con số thay đổi khi bước đang chạy. Chọn một nút sẽ mở bảng chi tiết bước
+của nó, trong đó liệt kê các lần thử trước của một bước đã được thử lại.
 
 ### Trạng thái lần chạy và bước
 
@@ -107,7 +111,8 @@ báo lỗi.
 3. Với một bước agent, mở **Xem hội thoại** và đọc xem agent thực sự đã làm gì.
 4. Nhấn **Thử lại** trên dải thông tin. Những bước đã hoàn tất và đã bỏ qua giữ
    nguyên đầu ra; mọi thứ còn lại bị xóa và thực thi lại, và lần chạy chuyển ngược
-   về trạng thái đang chạy. Đồng hồ thời lượng bắt đầu lại cho lần thử này.
+   về trạng thái đang chạy. Đồng hồ thời lượng bắt đầu lại cho lần thử này, và lần
+   thử vừa được thử lại vẫn nằm trong menu các lần thử.
 
 Những nguyên nhân phổ biến đáng kiểm tra trước tiên:
 
@@ -141,10 +146,11 @@ những thao tác dừng duy nhất hiện có.
 
 ## Theo dõi chi phí
 
-Chi phí được báo theo từng bước, ở cột bên phải của thác thời gian và trên mỗi ô
-trong **Hoạt động của agent**. Không có tổng chi phí của cả lần chạy trên trang
-chi tiết và không có cột chi phí trong hàng đợi lần chạy, nên muốn so sánh chi phí
-của hai lần chạy, bạn phải cộng dồn các bước của chúng.
+Chi phí được báo theo từng bước, trên nút của bước đó trong khung vẽ đồ thị và trên
+mỗi ô trong **Hoạt động của agent**. Con số của một bước bao gồm mọi lần thử của bước
+đó. Không có tổng chi phí của cả lần chạy trên trang chi tiết và không có cột chi phí
+trong hàng đợi lần chạy, nên muốn so sánh chi phí của hai lần chạy, bạn phải cộng dồn
+các bước của chúng.
 
 ## Hướng dẫn liên quan
 

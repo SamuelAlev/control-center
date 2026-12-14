@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Idővonal",
-  "pipelineWaterfallActive": "Aktív {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "tétlen {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Az aktív összesenből kizárt idő: a futtatás leállt, vagy lépések között várt.",
   "pipelineStepStarted": "Elindítva",
   "pipelineStepFinished": "Befejezve",
   "pipelineStepDurationLabel": "Időtartam",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Elindítva",
-  "pipelineRunHistory": "Futtatási előzmény",
-  "pipelineRunHistoryEmpty": "Még nincs másik futtatás",
   "pipelineRunRerunAgo": "Újrafuttatás {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Kísérletek",
+  "pipelineRunAttemptOf": "{number}. kísérlet a(z) {total} közül",
+  "pipelineRunLatestAttempt": "Legutóbbi kísérlet",
   "pipelineRunFirstStarted": "először elindítva {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Valaki",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Frissítve {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Nincs illeszkedő ember",
   "noMatchingReviewers": "Nincs találat",
   "requiredByCodeOwners": "A code ownerek megkövetelik",
+  "reviewRequestedWhenReady": "Átnézést kérnek, amint készre jelölik",
   "codeOwnerOfFile": "Te vagy ennek a fájlnak a code ownere",
   "prFilterOwnedFilesOnly": "Csak azok a fájlok, amelyeknek code ownere vagyok",
   "reviewedOnBehalfOf": "{login} nevében",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Három átnéző: QA, architektúra és implementáció.",
   "reviewLevelThoroughHint": "Biztonsági és teljesítmény-szakértőket ad, és mindent jelent, amit talált.",
   "askAiReviewAtLevel": "Átnézés más szinten",
-  "reviewNitpicksGroup": "Apróságok ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Javítva",
   "reviewFindingResolveHint": "Jelölje ezt a megállapítást javítottnak. Többé nem számít az átnézés ellen.",
   "reviewFindingDismiss": "Elvetés",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Jelentés",
   "reviewNoFindingsTitle": "Még nincsenek átnézési megállapítások",
   "reviewNoFindingsHint": "A megállapítások itt jelennek meg, ahogy az ügynökök közzéteszik őket.",
   "reviewShowDismissed": "{count} elvetett megjelenítése",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Egy bíráló válaszára vár",
   "settingsSearchHint": "Beállítások keresése",
   "settingsSearchNoResults": "Nincs a(z) „{query}” kifejezésnek megfelelő beállítás.",
-  "settingsSearchClear": "Keresés törlése"
+  "settingsSearchClear": "Keresés törlése",
+  "quickApprovePullRequest": "Pull request jóváhagyása",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Pull request emlékeztetők",
+  "notifyPrReminder": "Értesítés, ha esedékessé válik egy pull requesthez beállított emlékeztető.",
+  "notificationPrReminderDue": "Emlékeztető: {repo}#{number}",
+  "prMenuOpenIn": "Megnyitás itt",
+  "prMenuEditors": "Szerkesztők",
+  "prMenuCopyPrompt": "Promptként",
+  "prMenuCopyNumber": "Pull request száma",
+  "prMenuCopyAppLink": "Alkalmazáshivatkozás",
+  "prMenuCopyTitleLink": "Cím Markdown-hivatkozásként",
+  "prMenuCopyBranch": "Ágnév",
+  "prMenuCopyCheckout": "Checkout parancs",
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "prMenuRemindMe": "Emlékeztessen",
+  "prReminderFieldHint": "Próbálja ki: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Egy óra múlva",
+  "prReminderInThreeHours": "3 óra múlva",
+  "prReminderTomorrow": "Holnap",
+  "prReminderNextWeek": "Jövő hét",
+  "prReminderNextMonth": "Egy hónap múlva",
+  "prReminderAt": "Emlékeztessen: {time}",
+  "prReminderUnparsed": "Írjon be egy időt, például {clock} vagy {days}",
+  "prReminderSetFor": "Emlékeztető beállítva: {time}",
+  "prReminderCancel": "Emlékeztető törlése",
+  "prReminderCancelled": "Emlékeztető törölve",
+  "prReminderFailed": "Nem sikerült menteni az emlékeztetőt: {error}",
+  "bypassAndMerge": "Megkerülés és összefésülés",
+  "resolveConflicts": "Ütközések feloldása",
+  "reviewAgain": "Újra átnézés",
+  "prRailActionsLabel": "Pull request műveletei",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{{count} commit lesz összevonva} other{{count} commit lesz összevonva}}",
+  "mergeBranchesSemantics": "A(z) {head} ágat a(z) {base} ágba fésüli össze",
+  "reviewFilesViewedProgress": "{viewed} a(z) {total} fájlból megtekintve",
+  "prChecksCountFailed": "{count, plural, one{{count} sikertelen} other{{count} sikertelen}}",
+  "prChecksCountRunning": "{count, plural, one{{count} folyamatban} other{{count} folyamatban}}",
+  "prChecksCountSkipped": "{count, plural, one{{count} kihagyva} other{{count} kihagyva}}",
+  "prChecksCountCancelled": "{count, plural, one{{count} megszakítva} other{{count} megszakítva}}",
+  "prChecksCountNeutral": "{count, plural, one{{count} semleges} other{{count} semleges}}",
+  "prChecksCountPassed": "{count, plural, one{{count} sikeres} other{{count} sikeres}}",
+  "prChecksFixWithAgent": "Összes javítása ügynökkel",
+  "prChecksMoreFailed": "{count, plural, one{{count} további sikertelen ellenőrzés} other{{count} további sikertelen ellenőrzés}}",
+  "prCheckConclusionTimedOut": "Időtúllépés",
+  "prCheckConclusionActionRequired": "Beavatkozás szükséges",
+  "prCheckRerun": "Újraindítás",
+  "prCheckRerunNamed": "{name} újraindítása",
+  "prCheckRerunFailed": "Nem sikerült újraindítani: {name}",
+  "prCheckRerunNotRerunnable": "Ez az ellenőrzés innen nem indítható újra. Csak a legutóbbi commit sikertelen vagy megszakított GitHub Actions feladata indítható újra.",
+  "prCheckRerunForbidden": "A GitHub nem engedélyezte az újraindítást. A tárolóhoz írási jogosultság szükséges, a GitHub-alkalmazásnak pedig olvasási és írási jogosultság kell az Actions-höz.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 nap",
+  "prReminderExampleWeeks": "5 hét múlva",
+  "prReminderInputRelativeMarkers": "múlva|mulva",
+  "prReminderInputMinutes": "p|perc|percet|perce|percig",
+  "prReminderInputHours": "ó|óra|ora|órát|órán|órára",
+  "prReminderInputDays": "nap|napot|napig|napja|napra|napon",
+  "prReminderInputWeeks": "hét|het|hetet|hete|hetek|hetig",
+  "prReminderInputMonths": "hó|hónap|hónapot|hónapja|hónapig|hónapra|honap|honapot|honapig",
+  "prReminderInputOne": "egy",
+  "prReminderInputToday": "ma",
+  "prReminderInputTomorrow": "holnap|holnapra",
+  "prReminderInputNextWeek": "jövő hét|jövő héten|jovo het|jovo heten",
+  "prReminderInputWeekdayLeadIns": "jövő|a jövő|következő|a következő|jovo|a jovo",
+  "prReminderInputAt": "-",
+  "prReminderInputClockMarkers": "órakor",
+  "prReminderInputNoon": "dél|délben|delben",
+  "prReminderInputMidnight": "éjfél|éjfélkor|ejfel|ejfelkor",
+  "prReminderInputMorning": "reggel|reggeli|reggelre",
+  "prReminderInputAfternoon": "délután|delutan",
+  "prReminderInputEvening": "este|estére|estere|ma este|ma estére|ma estere",
+  "prChecksOpenActions": "Összes ellenőrzés megnyitása"
 }

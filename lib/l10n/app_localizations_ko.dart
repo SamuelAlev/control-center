@@ -2734,6 +2734,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get approve => '승인';
 
   @override
+  String get quickApprovePullRequest => '이 풀 리퀘스트 승인';
+
+  @override
+  String get githubBotAccount => '봇';
+
+  @override
   String get agentApprovalRequired => '승인 필요';
 
   @override
@@ -4045,6 +4051,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get notifyPrThreadActivity => '내가 참여한 스레드에 답글이 달리거나 해결되면 알립니다.';
 
   @override
+  String get notificationPrReminder => '풀 리퀘스트 알림';
+
+  @override
+  String get notifyPrReminder => '풀 리퀘스트에 설정한 알림 시간이 되면 알려줍니다.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return '알림: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => '병합 가능';
 
   @override
@@ -4304,6 +4321,148 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get prMoreActions => '추가 작업';
+
+  @override
+  String get prMenuOpenIn => '다음에서 열기';
+
+  @override
+  String get prMenuEditors => '편집기';
+
+  @override
+  String get prMenuCopyPrompt => '프롬프트로';
+
+  @override
+  String get prMenuCopyNumber => '풀 리퀘스트 번호';
+
+  @override
+  String get prMenuCopyAppLink => '앱 링크';
+
+  @override
+  String get prMenuCopyTitleLink => '제목을 Markdown 링크로';
+
+  @override
+  String get prMenuCopyBranch => '브랜치 이름';
+
+  @override
+  String get prMenuCopyCheckout => '체크아웃 명령';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge URL';
+  }
+
+  @override
+  String get prMenuRemindMe => '알림 설정';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return '예: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => '1시간 뒤';
+
+  @override
+  String get prReminderInThreeHours => '3시간 뒤';
+
+  @override
+  String get prReminderTomorrow => '내일';
+
+  @override
+  String get prReminderNextWeek => '다음 주';
+
+  @override
+  String get prReminderNextMonth => '한 달 뒤';
+
+  @override
+  String prReminderAt(String time) {
+    return '$time에 알림';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return '$clock 또는 $days처럼 시간을 입력하세요';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2일';
+
+  @override
+  String get prReminderExampleWeeks => '5주 후';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'in|후|뒤';
+
+  @override
+  String get prReminderInputMinutes => 'm|min|mins|minute|minutes|분';
+
+  @override
+  String get prReminderInputHours => 'h|hr|hrs|hour|hours|시간';
+
+  @override
+  String get prReminderInputDays => 'd|day|days|일|날';
+
+  @override
+  String get prReminderInputWeeks => 'w|wk|wks|week|weeks|주|주일';
+
+  @override
+  String get prReminderInputMonths => 'mo|mos|month|months|개월|달';
+
+  @override
+  String get prReminderInputOne => 'a|an|one|한';
+
+  @override
+  String get prReminderInputToday => 'today|오늘';
+
+  @override
+  String get prReminderInputTomorrow => 'tomorrow|tmrw|tmr|내일';
+
+  @override
+  String get prReminderInputNextWeek => 'next week|다음 주|다음주';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'next|on|다음';
+
+  @override
+  String get prReminderInputAt => '-';
+
+  @override
+  String get prReminderInputClockMarkers => '시|시에';
+
+  @override
+  String get prReminderInputNoon => 'noon|midday|정오';
+
+  @override
+  String get prReminderInputMidnight => 'midnight|자정';
+
+  @override
+  String get prReminderInputMorning => 'morning|in the morning|아침|아침에';
+
+  @override
+  String get prReminderInputAfternoon => 'afternoon|in the afternoon|낮|낮에';
+
+  @override
+  String get prReminderInputEvening =>
+      'evening|in the evening|tonight|저녁|저녁에|오늘 밤';
+
+  @override
+  String prReminderSetFor(String time) {
+    return '$time에 알림 설정됨';
+  }
+
+  @override
+  String get prReminderCancel => '알림 취소';
+
+  @override
+  String get prReminderCancelled => '알림이 취소되었습니다';
+
+  @override
+  String prReminderFailed(String error) {
+    return '알림을 저장하지 못했습니다: $error';
+  }
 
   @override
   String get prTitle => 'PR 제목';
@@ -5329,6 +5488,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get forceMergePullRequest => '풀 리퀘스트 강제 병합';
 
   @override
+  String get bypassAndMerge => '우회하고 병합';
+
+  @override
+  String get resolveConflicts => '충돌 해결';
+
+  @override
+  String get reviewAgain => '다시 리뷰';
+
+  @override
+  String get prRailActionsLabel => '풀 리퀘스트 작업';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '커밋 $count개가 스쿼시됩니다',
+      one: '커밋 1개가 스쿼시됩니다',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return '$head을(를) $base에 병합합니다';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '파일 $total개 중 $viewed개를 확인했습니다';
+  }
+
+  @override
   String get closePullRequest => '풀 리퀘스트 닫기';
 
   @override
@@ -5666,23 +5858,6 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => '타임라인';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return '활성 $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return '유휴 $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      '활성 합계에서 제외된 시간입니다. 실행이 중지되었거나 단계 사이에서 대기 중이었습니다.';
-
-  @override
   String get pipelineStepStarted => '시작';
 
   @override
@@ -5746,12 +5921,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pipelineRunColumnStarted => '시작';
 
   @override
-  String get pipelineRunHistory => '실행 기록';
-
-  @override
-  String get pipelineRunHistoryEmpty => '다른 실행이 없습니다';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return '재실행 $time';
   }
@@ -5760,6 +5929,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return '시도 $number';
   }
+
+  @override
+  String get pipelineRunAttempts => '시도';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return '시도 $number / $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => '최신 시도';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -6892,9 +7072,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get prTimelineSomeone => '누군가';
 
   @override
-  String get prTimelineBotBadge => '봇';
-
-  @override
   String updatedAgo(String age) {
     return '$age에 업데이트됨';
   }
@@ -6930,9 +7107,114 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noChangesToReview => '검토할 변경 사항이 없습니다';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count개 실패';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 실패',
+      one: '1개 실패',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 실행 중',
+      one: '1개 실행 중',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 건너뜀',
+      one: '1개 건너뜀',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 취소됨',
+      one: '1개 취소됨',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 중립',
+      one: '1개 중립',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count개 통과',
+      one: '1개 통과',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => '모든 검사 열기';
+
+  @override
+  String get prChecksFixWithAgent => '에이전트로 모두 수정';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '실패한 검사 $count개 더',
+      one: '실패한 검사 1개 더',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => '시간 초과';
+
+  @override
+  String get prCheckConclusionActionRequired => '조치 필요';
+
+  @override
+  String get prCheckRerun => '다시 실행';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '$name 다시 실행';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '$name을(를) 다시 실행하지 못했습니다';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      '이 검사는 여기서 다시 실행할 수 없습니다. 최신 커밋의 실패하거나 취소된 GitHub Actions 작업만 다시 실행할 수 있습니다.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub가 다시 실행을 허용하지 않았습니다. 리포지토리에 대한 쓰기 권한이 필요하며, GitHub App에는 Actions에 대한 읽기 및 쓰기 권한이 필요합니다.';
 
   @override
   String get showMore => '더 보기';
@@ -7336,6 +7618,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => '코드 오너 필수';
+
+  @override
+  String get reviewRequestedWhenReady => '리뷰 준비 완료로 표시되면 리뷰 요청';
 
   @override
   String get codeOwnerOfFile => '이 파일의 코드 오너입니다';
@@ -12170,11 +12455,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get askAiReviewAtLevel => '다른 수준으로 리뷰';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return '사소한 지적 ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => '수정됨';
 
   @override
@@ -13554,9 +13834,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '발견 사항 $count개가 이 풀 리퀘스트에서 변경하지 않은 코드를 가리킵니다($files). GitHub는 diff의 인라인 댓글만 허용합니다.';
   }
-
-  @override
-  String get reviewRailReport => '보고서';
 
   @override
   String get reviewNoFindingsTitle => '아직 리뷰 발견 사항이 없습니다';

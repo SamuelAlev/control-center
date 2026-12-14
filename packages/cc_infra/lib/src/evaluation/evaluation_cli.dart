@@ -23,6 +23,7 @@ import 'package:cc_infra/src/evaluation/evaluation_artifacts.dart';
 import 'package:cc_infra/src/evaluation/evaluation_code_runner.dart';
 import 'package:cc_infra/src/evaluation/evaluation_engine.dart';
 import 'package:cc_infra/src/evaluation/evaluation_verifier_runner.dart';
+import 'package:cc_infra/src/evaluation/review_eval_cli.dart';
 import 'package:cc_infra/src/model_routing/file_models_dev_source.dart';
 import 'package:cc_infra/src/model_routing/model_catalog_service.dart';
 import 'package:cc_infra/src/process/child_process.dart';
@@ -41,7 +42,9 @@ import 'package:path/path.dart' as p;
 ///                attempts with NO model calls;
 ///   * `verify` — run a task's behavioral verifiers against an existing
 ///                workspace (corpus self-check, no model involved);
-///   * `report` — re-render a previous run's report from its attempts.
+///   * `report` — re-render a previous run's report from its attempts;
+///   * `review-case`, `review-score` — measure pull request reviews against
+///     labelled cases (see `review_eval_cli.dart`).
 ///
 /// Options are parsed by hand on purpose: this CLI must run from any checkout
 /// without a new pub dependency.
@@ -53,8 +56,18 @@ Future<int> runEvaluationCli(
   final stdoutSink = out ?? stdout;
   final stderrSink = err ?? stderr;
   if (args.isEmpty || args.contains('--help') || args.contains('-h')) {
-    stdoutSink.writeln(_usage);
+    stdoutSink
+      ..writeln(_usage)
+      ..writeln(reviewEvalUsage);
     return 0;
+  }
+  if (reviewEvalCommands.contains(args.first)) {
+    return runReviewEvalCli(
+      args.first,
+      args.sublist(1),
+      out: stdoutSink,
+      err: stderrSink,
+    );
   }
   final options = _Options.parse(args);
   final command = options.command;

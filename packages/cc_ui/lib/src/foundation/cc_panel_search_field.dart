@@ -30,6 +30,7 @@ class CcPanelSearchField extends StatefulWidget {
     this.hintText,
     this.autofocus = false,
     this.onChanged,
+    this.onSubmitted,
   });
 
   /// The query text being edited.
@@ -46,6 +47,9 @@ class CcPanelSearchField extends StatefulWidget {
 
   /// Called on every keystroke with the new query.
   final ValueChanged<String>? onChanged;
+
+  /// Called with the text when Enter is pressed; focus stays in the field.
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<CcPanelSearchField> createState() => _CcPanelSearchFieldState();
@@ -83,6 +87,7 @@ class _CcPanelSearchFieldState extends State<CcPanelSearchField>
       minLines: 1,
       keyboardType: TextInputType.text,
       onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
       // The host acts on Enter; the caret stays in the panel either way.
       onEditingComplete: ccSubmitKeepsFocus(widget.controller, null),
       style: textStyle,

@@ -719,6 +719,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get unknownAuthor => 'bilinmiyor';
 
   @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String hideDiffFor(String file) {
     return '$file için farkı gizle';
   }

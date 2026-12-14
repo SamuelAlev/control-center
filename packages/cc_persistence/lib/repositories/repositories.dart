@@ -40,6 +40,7 @@ export 'dao_notification_feed_repository.dart';
 export 'dao_orchestration_repository.dart';
 export 'dao_peer_ask_repository.dart';
 export 'dao_plan_studio_repositories.dart';
+export 'dao_pr_reminder_store.dart';
 export 'dao_pr_state_repositories.dart';
 export 'dao_project_repository.dart';
 export 'dao_provider_policy_repository.dart';

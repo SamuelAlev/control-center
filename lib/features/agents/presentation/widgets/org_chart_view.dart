@@ -11,6 +11,7 @@ import 'package:control_center/shared/widgets/canvas/canvas_wheel_pan.dart';
 import 'package:control_center/shared/widgets/canvas/canvas_zoom_controls.dart';
 import 'package:control_center/shared/widgets/dot_grid_background.dart';
 import 'package:control_center/shared/widgets/section_card.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -206,28 +207,32 @@ class _OrgChartViewState extends ConsumerState<OrgChartView> {
                   canvas: Size.zero,
                   boundaryMargin: OrgChartView._boundaryMargin,
                 ),
-                child: InteractiveViewer(
-                  transformationController: _transform,
-                  constrained: false,
-                  minScale: OrgChartView._minScale,
-                  maxScale: OrgChartView._maxScale,
-                  boundaryMargin: const EdgeInsets.all(
-                    OrgChartView._boundaryMargin,
-                  ),
-                  onInteractionStart: (_) => _wheelPan.beginInteraction(),
-                  child: Padding(
-                    key: _chartKey,
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        for (var i = 0; i < roots.length; i++) ...[
-                          if (i > 0)
-                            const SizedBox(width: OrgChartView._siblingGap * 2),
-                          _Subtree(node: roots[i], presence: presence),
+                child: SwipeNavigationExclusion(
+                  child: InteractiveViewer(
+                    transformationController: _transform,
+                    constrained: false,
+                    minScale: OrgChartView._minScale,
+                    maxScale: OrgChartView._maxScale,
+                    boundaryMargin: const EdgeInsets.all(
+                      OrgChartView._boundaryMargin,
+                    ),
+                    onInteractionStart: (_) => _wheelPan.beginInteraction(),
+                    child: Padding(
+                      key: _chartKey,
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < roots.length; i++) ...[
+                            if (i > 0)
+                              const SizedBox(
+                                width: OrgChartView._siblingGap * 2,
+                              ),
+                            _Subtree(node: roots[i], presence: presence),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

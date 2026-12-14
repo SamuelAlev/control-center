@@ -120,7 +120,12 @@ class _RecordingTriggerRepo implements PipelineTriggerRepository {
 
   @override
   Future<List<PipelineTrigger>> forWorkspace(String workspaceId) async =>
-      byWorkspace[workspaceId] ?? const [];
+      List.of(byWorkspace[workspaceId] ?? const []);
+
+  @override
+  Future<void> deleteById(String workspaceId, String id) async {
+    byWorkspace[workspaceId]?.removeWhere((t) => t.id == id);
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -382,6 +387,54 @@ void main() {
         contains('index_code'),
       );
       expect(templates.upserted.length, greaterThan(1));
+    });
+
+    test('removes the cleanup pipeline\'s retired event triggers', () async {
+      final triggers = _RecordingTriggerRepo();
+      // What a workspace seeded before the change still holds.
+      for (final eventType in [
+        'PullRequestStatusChanged',
+        'TicketCompleted',
+        'TicketCancelled',
+        'SpaceDeleted',
+      ]) {
+        await triggers.insert(
+          PipelineTrigger(
+            id: 'old-$eventType',
+            eventType: eventType,
+            templateId: 'pr_merged_cleanup',
+            workspaceId: 'ws',
+          ),
+        );
+      }
+      // Another template's trigger on the same event is not the cleanup's.
+      await triggers.insert(
+        PipelineTrigger(
+          id: 'release-notes',
+          eventType: 'PullRequestStatusChanged',
+          templateId: 'release_notes',
+          workspaceId: 'ws',
+        ),
+      );
+      final seeder = WorkspaceSeeder(
+        agentRepository: _fullRoster('ws'),
+        filesystem: _NoopFs(),
+        templateRepository: _RecordingTemplateRepo(),
+        triggerRepository: triggers,
+      );
+
+      await seeder.reseedTemplates('ws');
+      await seeder.reseedTemplates('ws');
+
+      final rows = await triggers.forWorkspace('ws');
+      expect(
+        rows
+            .where((t) => t.templateId == 'pr_merged_cleanup')
+            .map((t) => t.eventType)
+            .toSet(),
+        {'manual', 'SpaceDeleted', 'schedule'},
+      );
+      expect(rows.map((t) => t.id), contains('release-notes'));
     });
 
     test('does not throw when CEO is missing (logs only)', () async {

@@ -70,6 +70,26 @@ The walkthrough is published as the report. Here is the same text.
       expect(summary.areas.single.title, 'What changed');
     });
 
+    test('a progress note above the report title is not the headline', () {
+      const titled = '''
+I'm checking one last unfiled point, then I'll publish the walkthrough.
+
+# Review: PR #7, render the view layer in React
+
+**In one line:** the view mode moves from jQuery to React.
+
+## What changed
+
+- The legacy layer becomes a mount point.
+''';
+      final summary = parseReviewWalkthrough(titled)!;
+      expect(
+        summary.headline,
+        '**In one line:** the view mode moves from jQuery to React.',
+      );
+      expect(reviewWalkthroughBody(titled), startsWith('# Review: PR #7'));
+    });
+
     test('a rule after the first heading is part of the walkthrough', () {
       const markdown = 'Adds refresh.\n\n## Auth\n\n- One.\n\n---\n\n- Two.';
       expect(reviewWalkthroughBody(markdown), markdown);

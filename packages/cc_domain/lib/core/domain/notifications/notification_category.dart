@@ -63,6 +63,10 @@ enum NotificationCategory {
   /// their threads, or resolved one.
   prThreadActivity,
 
+  /// A reminder the user set on a pull request came due. Only the person who
+  /// set it is told.
+  prReminder,
+
   /// A ticket was assigned to an agent or team.
   ticketAssigned,
 
@@ -130,8 +134,8 @@ extension NotificationCategoryGrouping on NotificationCategory {
     NotificationCategory.prMergeReadiness ||
     NotificationCategory.prReviewDecision ||
     NotificationCategory.prChecksStatus ||
-    NotificationCategory.prThreadActivity =>
-      NotificationCategoryGroup.pullRequests,
+    NotificationCategory.prThreadActivity ||
+    NotificationCategory.prReminder => NotificationCategoryGroup.pullRequests,
     NotificationCategory.newMessage => NotificationCategoryGroup.messages,
     NotificationCategory.ticketAssigned ||
     NotificationCategory.ticketStatusChanged =>

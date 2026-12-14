@@ -87,7 +87,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('accent/line/destructive reflect hovered + pressed states', (
+  testWidgets('primary/line/destructive reflect hovered + pressed states', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -98,8 +98,8 @@ void main() {
             CcIconButton(
               icon: _testIcon,
               onPressed: _noop,
-              variant: CcButtonVariant.accent,
-              semanticLabel: 'accent',
+              variant: CcButtonVariant.primary,
+              semanticLabel: 'primary',
             ),
             CcIconButton(
               icon: _testIcon,

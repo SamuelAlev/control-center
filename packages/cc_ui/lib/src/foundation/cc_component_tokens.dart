@@ -3,6 +3,10 @@ import 'package:flutter/widgets.dart';
 
 const Color _transparent = Color(0x00000000);
 
+/// Black at 16%: the wash that takes a solid brand fill one step deeper for
+/// the pressed state.
+const Color _pressedShade = Color(0x29000000);
+
 /// Resolved color set for a [CcButton] variant, derived from
 /// [DesignSystemTokens]. Reifies the DESIGN.md `button-*` specs.
 @immutable
@@ -15,26 +19,26 @@ class CcButtonTokens {
     required this.fg,
     required this.border,
     required this.borderHover,
-  });
+    Color? fgHover,
+  }) : fgHover = fgHover ?? fg;
 
   /// Primary — ink-black at rest, warming to orange on hover (DESIGN.md).
   ///
   /// `fg` is ink-black in light mode, but it doubles as the primary-text token
   /// and flips to near-white in dark mode — so using it as the button fill would
-  /// render the CTA white-on-white. In dark mode the primary instead carries the
-  /// `accent` signal itself, the same fill as a checked [CcCheckbox] or an on
-  /// [CcSwitch], so the default action reads as clearly as the controls beside
-  /// it. Hover and press deepen to the solid brand fills rather than taking
-  /// `accentHover`: that step is lighter, and the white label, already 3.05:1
-  /// on `accent`, would fall to 2.4:1 under the pointer. On `bgBrandSolid` it
-  /// is 5.3:1.
+  /// render the CTA white-on-white. In dark mode the primary instead rests on
+  /// `bgBrandSolid`, the fill of the selected `CcSidebarItem`, where a white
+  /// label is 5.3:1. Hover and press deepen from that fill, so the label only
+  /// gains contrast under the pointer: hover takes `bgBrandSolidHover` and
+  /// press is that fill under a 16% black wash, pre-blended so both ends of
+  /// the animation are opaque.
   factory CcButtonTokens.primary(DesignSystemTokens t) {
     final dark = t.fg.computeLuminance() > 0.5;
     if (dark) {
       return CcButtonTokens(
-        bg: t.accent,
-        bgHover: t.bgBrandSolid,
-        bgPressed: t.bgBrandSolidHover,
+        bg: t.bgBrandSolid,
+        bgHover: t.bgBrandSolidHover,
+        bgPressed: Color.alphaBlend(_pressedShade, t.bgBrandSolidHover),
         fg: t.accentOn,
         border: _transparent,
         borderHover: _transparent,
@@ -51,17 +55,6 @@ class CcButtonTokens {
       borderHover: _transparent,
     );
   }
-
-  /// Accent — solid orange. Fills with the accessible `bgBrandSolid` (white on
-  /// it clears 4.5:1 in both themes) rather than the raw `accent` signal.
-  factory CcButtonTokens.accent(DesignSystemTokens t) => CcButtonTokens(
-    bg: t.bgBrandSolid,
-    bgHover: t.bgBrandSolidHover,
-    bgPressed: t.bgBrandSolidHover,
-    fg: t.accentOn,
-    border: _transparent,
-    borderHover: _transparent,
-  );
 
   /// Secondary — bordered surface, border strengthens on hover.
   factory CcButtonTokens.secondary(DesignSystemTokens t) => CcButtonTokens(
@@ -136,6 +129,20 @@ class CcButtonTokens {
         borderHover: _transparent,
       );
 
+  /// Ghost success — a plain [ghost] at rest (transparent, ink label); hover
+  /// and press turn the label green over the soft success wash. The colour
+  /// arrives with the pointer, so an offered verdict sits quietly in a dense
+  /// row the way the row's remove action does.
+  factory CcButtonTokens.ghostSuccess(DesignSystemTokens t) => CcButtonTokens(
+    bg: t.successSoft.withValues(alpha: 0),
+    bgHover: t.successSoft,
+    bgPressed: t.textSuccessPrimary.withValues(alpha: 0.2),
+    fg: t.textPrimary,
+    fgHover: t.textSuccessPrimary,
+    border: _transparent,
+    borderHover: _transparent,
+  );
+
   /// Resting background.
   final Color bg;
 
@@ -147,6 +154,10 @@ class CcButtonTokens {
 
   /// Foreground (text + icon).
   final Color fg;
+
+  /// Foreground while hovered or pressed. The same as [fg] unless the variant
+  /// only takes its colour under the pointer.
+  final Color fgHover;
 
   /// Resting border.
   final Color border;

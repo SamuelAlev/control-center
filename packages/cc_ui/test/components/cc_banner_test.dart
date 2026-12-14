@@ -121,7 +121,7 @@ void main() {
       final loud = tester.widget<CcButton>(
         find.ancestor(of: find.text('Loud'), matching: find.byType(CcButton)),
       );
-      expect(loud.variant, CcButtonVariant.accent);
+      expect(loud.variant, CcButtonVariant.primary);
 
       final quiet = tester.widget<CcButton>(
         find.ancestor(of: find.text('Quiet'), matching: find.byType(CcButton)),

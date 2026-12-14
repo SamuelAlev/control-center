@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cc_domain/core/domain/entities/repo.dart';
+import 'package:cc_domain/features/environments/domain/entities/environment_definition_record.dart';
 import 'package:cc_domain/features/environments/domain/entities/space_environment.dart';
 import 'package:cc_domain/features/environments/domain/value_objects/environment_status.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
@@ -93,6 +94,46 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
     expect(ensured, 0);
     expect(repository.calls, isNot(contains('eligible')));
+  });
+
+  testWidgets('Start holds its place while the space has yet to answer', (
+    tester,
+  ) async {
+    final eligible = Completer<List<EnvironmentDefinitionRecord>>();
+    final repository = FakeEnvironmentRepository(
+      definitions: [definitionRecord()],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          environmentRepositoryProvider.overrideWithValue(repository),
+          environmentEndpointsAreRemoteProvider.overrideWithValue(false),
+          activeWorkspaceIdOverride(kWorkspace),
+          existingPrSpaceIdProvider.overrideWith(
+            (ref, _) => Stream<String?>.value(kSpace),
+          ),
+          eligibleDefinitionsProvider.overrideWith((ref, _) => eligible.future),
+          reposForWorkspaceProvider.overrideWith(
+            (ref, _) => Stream.value([_repo]),
+          ),
+          spaceProvisioningStatusProvider.overrideWith(
+            (ref, _) => SpaceProvisioningStatus.ready,
+          ),
+        ],
+        child: testWrap(PrEnvironmentSection(workspaceId: kWorkspace, pr: _pr)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // The space is known, what it could start is not: the section used to
+    // vanish here and come back once the answer landed.
+    expect(find.text('Start'), findsOneWidget);
+    final held = tester.getRect(find.text('Start'));
+
+    eligible.complete([definitionRecord()]);
+    await tester.pumpAndSettle();
+    expect(find.text('Start'), findsOneWidget);
+    expect(tester.getRect(find.text('Start')), held);
   });
 
   testWidgets('Start ensures the space, then the environment', (tester) async {

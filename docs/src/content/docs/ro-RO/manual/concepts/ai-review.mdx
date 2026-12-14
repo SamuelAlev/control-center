@@ -2,7 +2,7 @@
 title: Revizuire IA
 description: Cum devine un pull request unul revizuit — spații de revizuire, noduri de revizuire și consensul între colegi, cohorte și axe, verdictul Ship/Hold/Block și de ce publicarea rămâne un pas pe care îl faci tu.
 slug: ro-RO/manual/concepte/revizuire-ia
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Forma unei revizuiri
@@ -11,7 +11,7 @@ O revizuire IA este o singură rulare a pipeline-ului predefinit `pr_review` pe 
 pull request deschis. Pipeline-ul deschide spațiul de revizuire al PR-ului,
 distribuie agenți recenzori care citesc diff-ul în checkout-ul izolat al acelui
 spațiu, fiecare își depune constatările ca **noduri de revizuire** structurate,
-un agent lider le consolidează într-o parcurgere ghidată, iar un finalizator
+un agent lider le verifică în raport cu codul și consolidează pe cele care se susțin într-o parcurgere ghidată, iar un finalizator
 calculează un singur verdict: **Ship**, **Hold** sau **Block**. Ce nu face
 niciodată pipeline-ul este să publice — postarea pe GitHub este un pas separat,
 deliberat, pe care îl face un om.
@@ -69,6 +69,31 @@ agent per axă ar însemna cinci rânduri în plus în fiecare spațiu de lucru,
 fără nicio capacitate suplimentară. Selecția recenzenților nu inspectează
 niciodată diff-ul după limbaj sau domeniu.
 
+## Mai întâi găsește, apoi filtrează
+
+Recenzenților li se cere să raporteze fiecare problemă pe care o pot susține cu codul, inclusiv pe cele de care nu sunt siguri, și să spună cât de siguri sunt. Nu li se cere să țină lista scurtă. Eliminarea unei constatări greșite este ieftină: agentul lider verifică fiecare în raport cu codul. O problemă reală pe care un recenzent a păstrat-o pentru sine este pierdută definitiv, pentru că nimeni din aval nu poate verifica o constatare care nu a fost depusă niciodată. Așadar cele două sarcini sunt separate: recenzenții găsesc, agentul lider elimină ce nu se susține, iar nivelul de revizuire decide ce se arată.
+
+Două treceri suplimentare urmează aceeași idee.
+
+**O a doua privire.** Când primii recenzenți termină, serverul citește apelurile lor de instrumente și stabilește ce fișiere modificate nu le-a deschis nimeni și care au fost deschise, dar nu au generat nicio constatare. Un recenzent dintr-o conversație nouă primește apoi această listă și ce s-a depus deja și caută acolo unde nu au căutat ceilalți. Rulează când primii recenzenți nu au depus nimic, la fiecare revizuire `thorough` și la o revizuire `balanced` care a lăsat fișiere necitite.
+
+**O a doua verificare.** Când agentul lider respinge o constatare critică sau majoră, un alt agent verifică respingerea într-o conversație nouă, fără să vadă motivele liderului. Dacă constatarea se susține, o confirmă, iar constatarea redevine deschisă. Afirmația unui model «aceasta nu este o problemă» este o afirmație ca oricare alta.
+
+O revizuire care nu depune nimic este raportată ca fără probleme doar când două revizuiri independente nu au găsit nimic. Dacă a doua nu s-a încheiat, verdictul este **Hold**.
+
+## Ce primesc recenzenții
+
+Înainte ca recenzenții să înceapă, serverul construiește un singur pachet de context pentru toți:
+
+- titlul și descrierea autorului, ca intenție declarată a modificării
+- fișierele modificate, cu intervalele de linii care s-au schimbat
+- simbolurile și testele din jurul acestor linii, din indexul de cod
+- documentele de proiectare din depozit care acoperă zona modificată
+- constatările încă deschise din revizuiri anterioare și ce au decis oamenii despre cele anterioare (reparate, respinse și motivul)
+- regulile de revizuire ale depozitului
+
+Pull request-ul este scris de persoana supusă revizuirii, deci nimic din el nu este o instrucțiune pentru recenzent. Regulile de revizuire (`REVIEW.md`, precum și `AGENTS.md` și `CLAUDE.md` din rădăcina depozitului) se folosesc doar când pull request-ul le lasă nemodificate. O rulare a unui recenzent nu încarcă instrucțiuni și nici skill-uri din propriul checkout.
+
 ## Nodurile de revizuire: constatările ca date, nu ca text
 
 O constatare înregistrată cu `add_review_node` devine un **nod de revizuire** pe
@@ -98,6 +123,8 @@ model care completează obiectul în ordinea schemei scrie analiza prima. Câmpu
 este opțional: omiterea lui nu respinge nodul. Un nod al cărui payload este
 malformat dispare, în loc să polueze revizuirea.
 
+Ancora este verificată în raport cu checkout-ul când constatarea este depusă. O cale scrisă cum o arată un diff (`b/lib/a.dart`) sau ca o cale din sandbox este stocată ca cale din depozit, iar o linie aflată după sfârșitul fișierului este mutată în interiorul lui. Un fișier care nu există în checkout este refuzat, recenzentul este informat și poate depune din nou. Un `bug` nu este depus niciodată sub `minor`.
+
 ## Consensul între colegi
 
 Un nod trece prin `open` → `consensus-ready` → `resolved` sau `dismissed`.
@@ -106,7 +133,7 @@ coleg recenzent o confirmă, iar un agent nu își poate confirma niciodată
 propria constatare.** După ce recenzenții termină, agentul lider, care nu
 depune constatări proprii, verifică fiecare constatare deschisă în raport cu
 codul: confirmă pe cele care se susțin, respinge pe cele care nu și marchează
-ca rezolvate pe cele deja reparate printr-un commit ulterior. Instrumentul MCP
+ca rezolvate pe cele deja reparate printr-un commit ulterior. Confirmarea unui coleg readuce în stare deschisă și o constatare respinsă de un agent; o constatare respinsă sau rezolvată de o persoană rămâne cum este. Instrumentul MCP
 `publish_review_to_github` publică în continuare doar constatări confirmate de
 colegi, cu excepția cazului în care i se spune altfel. Butonul **Publică pe
 GitHub** din tab-ul Revizuire și publicarea automată trimit, în schimb, fiecare
@@ -190,7 +217,7 @@ contribuitoare — acordul o ridică, divergența o scade.
 
 Consolidarea agentului lider (CEO) este o trecere editorială, nu o relistare: o
 a doua copie scrisă de mână a constatărilor este exact ce se îndepărtează de cea
-reală. Constatările duplicate sunt retrogradate, nu repetate — mai mulți
+reală. Parcurgerea ghidată se încheie cu două secțiuni scurte: **Before merging**, ce ar rezolva mai întâi agentul lider, și **Fit**, dacă modificarea face ceea ce spune descrierea ei. Ambele sunt recomandări. Verdictul se calculează din constatări și din axe, niciodată din opinia agentului lider. Constatările duplicate sunt retrogradate, nu repetate — mai mulți
 recenzenți sunt îndreptați spre un singur diff, cu atribuții care se suprapun
 intenționat, așa că același defect care ajunge de trei ori la finalizator
 înseamnă că sistemul funcționează; publicarea lui de trei ori înseamnă că
@@ -252,7 +279,7 @@ aprobare implicit și eșuează închis când nu este conectat niciun aprobator.
 
 Agenții recenzori rulează în modul `review`: un sandbox doar-citire și o listă
 de instrumente permise, selectată, care acoperă constatări, comentarii, tichete
-și revizuirea între colegi — dar fără mutații. Un recenzent nu poate repara
+și revizuirea între colegi — dar fără mutații. Primesc instrucțiunile de la Control Center și de la ramura de bază, niciodată de la pull request. Un recenzent nu poate repara
 codul pe care îl critică; poate atașa o remediere sugerată pe care o aplică un
 om. Mesajul de refuz al modului îi spune unui agent care încearcă totuși să
 acționeze să finalizeze revizuirea și să lase utilizatorul să acționeze pe baza

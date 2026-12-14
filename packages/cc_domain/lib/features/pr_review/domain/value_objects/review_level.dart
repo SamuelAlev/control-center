@@ -142,21 +142,26 @@ class ReviewLevelProfile {
       nitpickFloor: ReviewFindingSeverity.major,
       confidenceFloor: 0.8,
       reportingBrief:
-          '\n\nReporting level: LIGHT. Report only what materially matters — '
-          'correctness, security, data loss and reliability. Prefer no finding '
-          'to a weak one. Minor and cosmetic observations are still worth '
-          'filing when you are confident, but they will be grouped away from '
-          'the main report, so do not spend the review on them.',
+          '\n\nReporting level: LIGHT. Spend the review on what '
+          'materially matters: correctness, security, data loss and '
+          'reliability. Anything below major is grouped away from the main '
+          'report, so file a small problem when you come across one and can '
+          'support it, but do not go looking for them. For tests, report '
+          'only an untested behaviour change where a bug would cause real '
+          'harm, and tests that cannot fail.',
     ),
     ReviewLevel.balanced => const ReviewLevelProfile(
       level: ReviewLevel.balanced,
       nitpickFloor: ReviewFindingSeverity.minor,
       confidenceFloor: 0.7,
       reportingBrief:
-          '\n\nReporting level: BALANCED. Report the issues that a careful '
-          'reviewer would raise: bugs, risks and design problems, plus minor '
+          '\n\nReporting level: BALANCED. Report what a careful reviewer '
+          'would raise: bugs, risks and design problems, plus the minor '
           'issues worth fixing. Skip pure style preferences the repo does not '
-          'enforce.',
+          'enforce. For tests, report missing coverage only for a new or '
+          'changed behaviour where a bug would matter: the main path of a '
+          'new feature, a changed contract, risky logic with no test at all. '
+          'Do not ask for a test of every branch.',
     ),
     ReviewLevel.thorough => const ReviewLevelProfile(
       level: ReviewLevel.thorough,
@@ -167,7 +172,9 @@ class ReviewLevelProfile {
           'polish, naming and consistency with surrounding code. Only a '
           'finding you hold at under 50% confidence is grouped away at this '
           'level, so keep each finding short and make the severity honest — '
-          'an inflated severity is worse than a low one.',
+          'an inflated severity is worse than a low one. For tests, report '
+          'each untested code path, branch and error case the change '
+          'introduces, each on the untested code.',
     ),
   };
 

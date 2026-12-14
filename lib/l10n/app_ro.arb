@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Cronologie",
-  "pipelineWaterfallActive": "Activ {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "inactiv {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Timp exclus din totalul activ: rularea a fost oprită sau aștepta între pași.",
   "pipelineStepStarted": "Pornit",
   "pipelineStepFinished": "Terminat",
   "pipelineStepDurationLabel": "Durată",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Pornit",
-  "pipelineRunHistory": "Istoric rulări",
-  "pipelineRunHistoryEmpty": "Nicio altă rulare încă",
   "pipelineRunRerunAgo": "Reluare {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Încercări",
+  "pipelineRunAttemptOf": "Încercarea {number} din {total}",
+  "pipelineRunLatestAttempt": "Ultima încercare",
   "pipelineRunFirstStarted": "prima pornire {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Cineva",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Actualizat {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Nicio persoană potrivită",
   "noMatchingReviewers": "Nicio potrivire",
   "requiredByCodeOwners": "Obligatoriu de code owners",
+  "reviewRequestedWhenReady": "Revizuire solicitată la marcarea ca gata",
   "codeOwnerOfFile": "Ești code owner al acestui fișier",
   "prFilterOwnedFilesOnly": "Doar fișierele pentru care sunt code owner",
   "reviewedOnBehalfOf": "prin {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Trei recenzenți care acoperă QA, arhitectură și implementare.",
   "reviewLevelThoroughHint": "Adaugă specialiști de securitate și performanță și raportează tot ce s-a găsit.",
   "askAiReviewAtLevel": "Revizuiește la un alt nivel",
-  "reviewNitpicksGroup": "Nitpicks ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Rezolvat",
   "reviewFindingResolveHint": "Marchează această constatare ca rezolvată. Nu se mai numără în revizuire.",
   "reviewFindingDismiss": "Respinge",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Raport",
   "reviewNoFindingsTitle": "Nicio constatare de revizuire încă",
   "reviewNoFindingsHint": "Constatările apar aici pe măsură ce agenții le postează.",
   "reviewShowDismissed": "Afișează {count} respinse",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Se așteaptă un revizor",
   "settingsSearchHint": "Caută în setări",
   "settingsSearchNoResults": "Nicio setare nu corespunde cu „{query}”.",
-  "settingsSearchClear": "Șterge căutarea"
+  "settingsSearchClear": "Șterge căutarea",
+  "quickApprovePullRequest": "Aprobă acest pull request",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Reamintiri pentru pull request-uri",
+  "notifyPrReminder": "Notifică atunci când o reamintire pe care ai setat-o pentru un pull request devine scadentă.",
+  "notificationPrReminderDue": "Reamintire: {repo}#{number}",
+  "prMenuOpenIn": "Deschide în",
+  "prMenuEditors": "Editoare",
+  "prMenuCopyPrompt": "Ca prompt",
+  "prMenuCopyNumber": "Numărul pull request-ului",
+  "prMenuCopyAppLink": "Link către aplicație",
+  "prMenuCopyTitleLink": "Titlu ca link Markdown",
+  "prMenuCopyBranch": "Numele ramurii",
+  "prMenuCopyCheckout": "Comanda de checkout",
+  "prMenuCopyForgeUrl": "URL {forge}",
+  "prMenuRemindMe": "Amintește-mi",
+  "prReminderFieldHint": "Încearcă: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Peste o oră",
+  "prReminderInThreeHours": "Peste 3 ore",
+  "prReminderTomorrow": "Mâine",
+  "prReminderNextWeek": "Săptămâna viitoare",
+  "prReminderNextMonth": "Peste o lună",
+  "prReminderAt": "Amintește-mi {time}",
+  "prReminderUnparsed": "Scrie o oră, de exemplu {clock} sau {days}",
+  "prReminderSetFor": "Reamintire setată pentru {time}",
+  "prReminderCancel": "Anulează reamintirea",
+  "prReminderCancelled": "Reamintire anulată",
+  "prReminderFailed": "Reamintirea nu a putut fi salvată: {error}",
+  "bypassAndMerge": "Ocolește și fuzionează",
+  "resolveConflicts": "Rezolvă conflictele",
+  "reviewAgain": "Revizuiește din nou",
+  "prRailActionsLabel": "Acțiuni pentru pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{1 commit va fi comprimat} few{{count} commit-uri vor fi comprimate} other{{count} de commit-uri vor fi comprimate}}",
+  "mergeBranchesSemantics": "Îmbină {head} în {base}",
+  "reviewFilesViewedProgress": "{viewed} din {total} fișiere văzute",
+  "prChecksCountFailed": "{count, plural, one{1 eșuată} few{{count} eșuate} other{{count} de eșuate}}",
+  "prChecksCountRunning": "{count, plural, one{1 în rulare} few{{count} în rulare} other{{count} în rulare}}",
+  "prChecksCountSkipped": "{count, plural, one{1 sărită} few{{count} sărite} other{{count} de sărite}}",
+  "prChecksCountCancelled": "{count, plural, one{1 anulată} few{{count} anulate} other{{count} de anulate}}",
+  "prChecksCountNeutral": "{count, plural, one{1 neutră} few{{count} neutre} other{{count} de neutre}}",
+  "prChecksCountPassed": "{count, plural, one{1 reușită} few{{count} reușite} other{{count} de reușite}}",
+  "prChecksFixWithAgent": "Repară toate cu agentul",
+  "prChecksMoreFailed": "{count, plural, one{încă 1 verificare eșuată} few{încă {count} verificări eșuate} other{încă {count} de verificări eșuate}}",
+  "prCheckConclusionTimedOut": "Timp depășit",
+  "prCheckConclusionActionRequired": "Necesită acțiune",
+  "prCheckRerun": "Rulează din nou",
+  "prCheckRerunNamed": "Rulează din nou {name}",
+  "prCheckRerunFailed": "Nu s-a putut rula din nou {name}",
+  "prCheckRerunNotRerunnable": "Această verificare nu poate fi rulată din nou de aici. Pot fi rulate din nou doar joburile GitHub Actions eșuate sau anulate ale ultimului commit.",
+  "prCheckRerunForbidden": "GitHub nu a permis rularea din nou. Ai nevoie de acces de scriere la depozit, iar GitHub App are nevoie de acces de citire și scriere la Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 zile",
+  "prReminderExampleWeeks": "peste 5 săptămâni",
+  "prReminderInputRelativeMarkers": "peste|în",
+  "prReminderInputMinutes": "m|min|minut|minute",
+  "prReminderInputHours": "h|hr|oră|ore|ora",
+  "prReminderInputDays": "d|zi|zile",
+  "prReminderInputWeeks": "săpt|săptămână|săptămâni|sapt|saptamana|saptamani",
+  "prReminderInputMonths": "lună|luna|lunile|lunilor",
+  "prReminderInputOne": "un|unu|o|una",
+  "prReminderInputToday": "azi|astăzi|astazi",
+  "prReminderInputTomorrow": "mâine|maine|mîine",
+  "prReminderInputNextWeek": "săptămâna viitoare|saptamana viitoare|săptămâna următoare|saptamana urmatoare",
+  "prReminderInputWeekdayLeadIns": "următoare|următor|pe",
+  "prReminderInputAt": "la|la ora",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "amiază|amiaza|prânz|pranz",
+  "prReminderInputMidnight": "miezul nopții|miezul noptii|miezul nopţii",
+  "prReminderInputMorning": "dimineață|dimineata|în dimineață|în dimineata",
+  "prReminderInputAfternoon": "după-amiază|după-amiaza|după amiază|dupa-amiaza|dupa amiaza|în după-amiază|în după-amiaza",
+  "prReminderInputEvening": "seară|seara|în seară|în seara|diseară|diseara|astă-seară|astă-seara",
+  "prChecksOpenActions": "Deschide toate verificările"
 }

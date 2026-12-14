@@ -50,20 +50,35 @@ void main() {
         addTearDown(sub.close);
 
         final notifier = container.read(prDetailPollingProvider(_pr).notifier);
-        expect(container.read(prDetailPollingProvider(_pr)).hasDiffUpdate, isFalse);
+        expect(
+          container.read(prDetailPollingProvider(_pr)).hasDiffUpdate,
+          isFalse,
+        );
 
         notifier.notifyDiffStale();
-        expect(container.read(prDetailPollingProvider(_pr)).hasDiffUpdate, isTrue);
+        expect(
+          container.read(prDetailPollingProvider(_pr)).hasDiffUpdate,
+          isTrue,
+        );
 
         notifier.clearDiffStaleIfFresh();
-        expect(container.read(prDetailPollingProvider(_pr)).hasDiffUpdate, isFalse);
+        expect(
+          container.read(prDetailPollingProvider(_pr)).hasDiffUpdate,
+          isFalse,
+        );
 
         // Worktree mutations require an explicit server cache bust and must not
         // be cleared by a passive stream emission.
         notifier.notifyDiffStale(bustServerCache: true);
-        expect(container.read(prDetailPollingProvider(_pr)).hasDiffUpdate, isTrue);
+        expect(
+          container.read(prDetailPollingProvider(_pr)).hasDiffUpdate,
+          isTrue,
+        );
         notifier.clearDiffStaleIfFresh();
-        expect(container.read(prDetailPollingProvider(_pr)).hasDiffUpdate, isTrue);
+        expect(
+          container.read(prDetailPollingProvider(_pr)).hasDiffUpdate,
+          isTrue,
+        );
       },
     );
 
@@ -126,8 +141,14 @@ void main() {
         expect(diffCalls, 2);
         expect(indexCalls, 2);
         expect(loadCalls, 2);
-        expect(container.read(prDetailPollingProvider(_pr)).hasDiffUpdate, isFalse);
-        expect(container.read(prDetailPollingProvider(_pr)).refreshingDiff, isFalse);
+        expect(
+          container.read(prDetailPollingProvider(_pr)).hasDiffUpdate,
+          isFalse,
+        );
+        expect(
+          container.read(prDetailPollingProvider(_pr)).refreshingDiff,
+          isFalse,
+        );
 
         // Busted staleness drops server cache before re-fetching.
         notifier.notifyDiffStale(bustServerCache: true);
@@ -150,9 +171,12 @@ void main() {
           overrides: [
             prRepositoryProvider(_pr).overrideWithValue(repo),
             prDiffProvider(_pr).overrideWith((ref) => Stream.value('diff')),
-            prFileIndexProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <PrFile>[])),
-            prFilesLoadProvider(_pr).overrideWith((ref) => loadController.stream),
+            prFileIndexProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <PrFile>[])),
+            prFilesLoadProvider(
+              _pr,
+            ).overrideWith((ref) => loadController.stream),
           ],
         );
         addTearDown(container.dispose);
@@ -194,30 +218,37 @@ void main() {
         final container = ProviderContainer(
           overrides: [
             prRepositoryProvider(_pr).overrideWithValue(repo),
-            prDetailProvider(_pr)
-                .overrideWith((ref) => Stream<PullRequest?>.value(null)),
+            prDetailProvider(
+              _pr,
+            ).overrideWith((ref) => Stream<PullRequest?>.value(null)),
             prReviewCommentsProvider(_pr).overrideWith(
               (ref) => Stream.value(const <PrCodeReviewComment>[]),
             ),
             prReviewCommentIndexProvider(_pr).overrideWith(
               (ref) => Stream.value(const <PrCodeReviewComment>[]),
             ),
-            prIssueCommentsProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <IssueComment>[])),
-            prReviewsProvider(_pr).overrideWith(
-              (ref) => Stream.value(const <PrReviewSubmission>[]),
-            ),
-            prReviewersProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <PrReviewer>[])),
-            prTimelineEventsProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <PrTimelineEvent>[])),
-            prCheckRunsProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <CheckRun>[])),
-            prCommitsProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <PrCommit>[])),
+            prIssueCommentsProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <IssueComment>[])),
+            prReviewsProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <PrReviewSubmission>[])),
+            prReviewersProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <PrReviewer>[])),
+            prTimelineEventsProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <PrTimelineEvent>[])),
+            prCheckRunsProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <CheckRun>[])),
+            prCommitsProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <PrCommit>[])),
             prDiffProvider(_pr).overrideWith((ref) => Stream.value('')),
-            prFileIndexProvider(_pr)
-                .overrideWith((ref) => Stream.value(const <PrFile>[])),
+            prFileIndexProvider(
+              _pr,
+            ).overrideWith((ref) => Stream.value(const <PrFile>[])),
             prFilesLoadProvider(_pr).overrideWith(
               (ref) => Stream.value(
                 const PrFilesLoad(files: <PrFile>[], isComplete: true),

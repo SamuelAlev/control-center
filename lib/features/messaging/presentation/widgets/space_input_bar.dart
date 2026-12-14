@@ -11,6 +11,7 @@ import 'package:control_center/features/messaging/presentation/widgets/work/work
 import 'package:control_center/features/messaging/providers/composer_command_refusal.dart';
 import 'package:control_center/features/messaging/providers/conversation_agent_gate.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
+import 'package:control_center/features/messaging/providers/pending_space_sends_provider.dart';
 import 'package:control_center/features/messaging/providers/space_composer_draft_provider.dart';
 import 'package:control_center/features/messaging/providers/space_composer_submit.dart';
 import 'package:control_center/features/messaging/providers/steering_queue_providers.dart';
@@ -174,12 +175,21 @@ class _SpaceInputBarState extends ConsumerState<SpaceInputBar> {
     // anything. Read from the same derived provider the strip renders (itself
     // a projection of the feed window this pane already watches), so the two
     // cannot disagree about whether there is something up there.
-    final steeringAttached = ref.watch(
+    final steeringQueued = ref.watch(
       steeringQueueProvider((
         spaceId: spaceId,
         conversationId: conversationId,
       )).select((queue) => queue.isNotEmpty),
     );
+    // The messages parked while the space prepares are drawn the same way,
+    // with no bottom border of their own: without this the box kept its top
+    // margin and the cards floated over a gap with an open bottom edge.
+    final sendsParked = ref.watch(
+      pendingSpaceSendsProvider(spaceId).select(
+        (parked) => parked.any((p) => p.conversationId == conversationId),
+      ),
+    );
+    final steeringAttached = steeringQueued || sendsParked;
 
     // Only an agent answers a message, so a conversation with none in it
     // starts nothing until one is mentioned (which adds it). Unknown while the

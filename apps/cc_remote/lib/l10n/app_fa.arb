@@ -1295,5 +1295,6 @@
   "steeringRefusalNeedsWrite": "برای هدایت اجرایی که از طرف شخص دیگری کار می‌کند، به دسترسی نوشتن در مخزن‌های این فضا نیاز دارید.",
   "workRowSchedulePaused": "{name} زمان‌بندی {agent} را متوقف کرد.",
   "goalVerdictObjective": "کل هدف",
-  "notifDigestRequest": "منتظر پاسخ شماست"
+  "notifDigestRequest": "منتظر پاسخ شماست",
+  "githubBotAccount": "ربات"
 }

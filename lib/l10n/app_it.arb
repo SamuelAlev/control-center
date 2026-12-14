@@ -3204,32 +3204,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Cronologia",
-  "@pipelineWaterfallTimeline": {
-    "description": "Collapsible section header above the pipeline run timing waterfall"
-  },
-  "pipelineWaterfallActive": "Attivo {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "inattivo {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Tempo escluso dal totale attivo: l'esecuzione era interrotta o in attesa tra i passaggi.",
-  "@pipelineWaterfallIdleTooltip": {
-    "description": "Tooltip explaining what the idle chip on the pipeline run waterfall measures"
-  },
   "pipelineStepStarted": "Avviato",
   "@pipelineStepStarted": {
     "description": "Step detail label: when the step started"
@@ -3298,8 +3272,6 @@
   "@pipelineRunColumnStarted": {
     "description": "Runs table column header: how long ago a run started"
   },
-  "pipelineRunHistory": "Cronologia esecuzioni",
-  "pipelineRunHistoryEmpty": "Nessun'altra esecuzione finora",
   "pipelineRunRerunAgo": "Rieseguito {time}",
   "@pipelineRunRerunAgo": {
     "placeholders": {
@@ -3317,6 +3289,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Tentativi",
+  "pipelineRunAttemptOf": "Tentativo {number} di {total}",
+  "pipelineRunLatestAttempt": "Ultimo tentativo",
   "pipelineRunFirstStarted": "primo avvio {time}",
   "@pipelineRunFirstStarted": {
     "placeholders": {
@@ -3645,7 +3620,6 @@
   "prTimelineReviewedWithComments": "{author} ha lasciato una revisione con {count, plural, =1{1 commento} other{{count} commenti}}",
   "prTimelineReviewed": "{author} ha lasciato una revisione",
   "prTimelineSomeone": "Qualcuno",
-  "prTimelineBotBadge": "bot",
   "@openedAgo": {
     "description": "Relative-time suffix for when a PR was opened",
     "placeholders": {
@@ -3771,6 +3745,7 @@
   "noMatchingUsers": "Nessuna persona corrispondente",
   "noMatchingReviewers": "Nessun risultato",
   "requiredByCodeOwners": "Richiesto dai proprietari del codice",
+  "reviewRequestedWhenReady": "Revisione richiesta quando contrassegnata come pronta",
   "codeOwnerOfFile": "Sei un proprietario del codice di questo file",
   "prFilterOwnedFilesOnly": "Solo i file di cui sono proprietario del codice",
   "reviewedOnBehalfOf": "tramite {login}",
@@ -6539,7 +6514,6 @@
   "reviewLevelBalancedHint": "Tre revisori: qualità, architettura e implementazione.",
   "reviewLevelThoroughHint": "Aggiunge gli specialisti di sicurezza e prestazioni e segnala tutto ciò che trova.",
   "askAiReviewAtLevel": "Revisiona con un altro livello",
-  "reviewNitpicksGroup": "Rilievi minori ({count})",
   "reviewFindingResolve": "Risolto",
   "reviewFindingResolveHint": "Segna questo rilievo come risolto. Smette di pesare sulla revisione.",
   "reviewFindingDismiss": "Scarta",
@@ -7125,10 +7099,6 @@
         "type": "String"
       }
     }
-  },
-  "reviewRailReport": "Rapporto",
-  "@reviewRailReport": {
-    "description": "Rail row that shows the review's consolidated report"
   },
   "reviewNoFindingsTitle": "Ancora nessun rilievo",
   "@reviewNoFindingsTitle": {
@@ -9853,5 +9823,76 @@
   "settingsPreviewSampleCaption": "In attesa di un revisore",
   "settingsSearchHint": "Cerca nelle impostazioni",
   "settingsSearchNoResults": "Nessuna impostazione corrisponde a “{query}”.",
-  "settingsSearchClear": "Cancella ricerca"
+  "settingsSearchClear": "Cancella ricerca",
+  "quickApprovePullRequest": "Approva questa pull request",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Promemoria pull request",
+  "notifyPrReminder": "Avvisa quando scade un promemoria impostato su una pull request.",
+  "notificationPrReminderDue": "Promemoria: {repo}#{number}",
+  "prMenuOpenIn": "Apri in",
+  "prMenuEditors": "Editor",
+  "prMenuCopyPrompt": "Come prompt",
+  "prMenuCopyNumber": "Numero pull request",
+  "prMenuCopyAppLink": "Link all'app",
+  "prMenuCopyTitleLink": "Titolo come link Markdown",
+  "prMenuCopyBranch": "Nome del branch",
+  "prMenuCopyCheckout": "Comando checkout",
+  "prMenuCopyForgeUrl": "URL di {forge}",
+  "prMenuRemindMe": "Ricordamelo",
+  "prReminderFieldHint": "Prova: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Tra un'ora",
+  "prReminderInThreeHours": "Tra 3 ore",
+  "prReminderTomorrow": "Domani",
+  "prReminderNextWeek": "Settimana prossima",
+  "prReminderNextMonth": "Tra un mese",
+  "prReminderAt": "Ricordamelo {time}",
+  "prReminderUnparsed": "Scrivi un orario come {clock} o {days}",
+  "prReminderSetFor": "Promemoria impostato per {time}",
+  "prReminderCancel": "Annulla promemoria",
+  "prReminderCancelled": "Promemoria annullato",
+  "prReminderFailed": "Impossibile salvare il promemoria: {error}",
+  "bypassAndMerge": "Ignora le regole e unisci",
+  "resolveConflicts": "Risolvi i conflitti",
+  "reviewAgain": "Rivedi di nuovo",
+  "prRailActionsLabel": "Azioni sulla pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 commit verrà sottoposto a squash} other{{count} commit verranno sottoposti a squash}}",
+  "mergeBranchesSemantics": "Unisce {head} in {base}",
+  "reviewFilesViewedProgress": "{viewed} file su {total} visualizzati",
+  "prChecksCountFailed": "{count, plural, =1{1 non superato} other{{count} non superati}}",
+  "prChecksCountRunning": "{count, plural, =1{1 in esecuzione} other{{count} in esecuzione}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 saltato} other{{count} saltati}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 annullato} other{{count} annullati}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 neutro} other{{count} neutri}}",
+  "prChecksCountPassed": "{count, plural, =1{1 superato} other{{count} superati}}",
+  "prChecksFixWithAgent": "Correggi tutto con un agente",
+  "prChecksMoreFailed": "{count, plural, =1{1 altro controllo non superato} other{{count} altri controlli non superati}}",
+  "prCheckConclusionTimedOut": "Tempo scaduto",
+  "prCheckConclusionActionRequired": "Richiede un intervento",
+  "prCheckRerun": "Riesegui",
+  "prCheckRerunNamed": "Riesegui {name}",
+  "prCheckRerunFailed": "Impossibile rieseguire {name}",
+  "prCheckRerunNotRerunnable": "Questo controllo non può essere rieseguito da qui. È possibile rieseguire solo un job di GitHub Actions non riuscito o annullato dell'ultimo commit.",
+  "prCheckRerunForbidden": "GitHub non ha consentito la nuova esecuzione. Serve l'accesso in scrittura al repository, e la GitHub App deve avere accesso in lettura e scrittura ad Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 giorni",
+  "prReminderExampleWeeks": "tra 5 settimane",
+  "prReminderInputRelativeMarkers": "tra|fra",
+  "prReminderInputMinutes": "min|minuto|minuti|m",
+  "prReminderInputHours": "h|ora|ore",
+  "prReminderInputDays": "g|gg|giorno|giorni",
+  "prReminderInputWeeks": "sett|settimana|settimane",
+  "prReminderInputMonths": "mese|mesi",
+  "prReminderInputOne": "un|un'|uno|una",
+  "prReminderInputToday": "oggi",
+  "prReminderInputTomorrow": "domani",
+  "prReminderInputNextWeek": "settimana prossima|prossima settimana",
+  "prReminderInputWeekdayLeadIns": "prossimo|prossima|il",
+  "prReminderInputAt": "alle|all'|a",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "mezzogiorno|mezzodì|mezzodi",
+  "prReminderInputMidnight": "mezzanotte",
+  "prReminderInputMorning": "mattina|mattino|di mattina|della mattina",
+  "prReminderInputAfternoon": "pomeriggio|di pomeriggio|del pomeriggio",
+  "prReminderInputEvening": "sera|di sera|della sera|stasera",
+  "prChecksOpenActions": "Apri tutti i controlli"
 }

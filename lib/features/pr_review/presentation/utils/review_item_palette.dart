@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -5,6 +6,7 @@ import 'package:control_center/features/pr_review/presentation/utils/review_find
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Visual decoration for a review finding (icon, accent color, label).
 class ReviewItemDecor {
@@ -136,20 +138,21 @@ Color reviewSeverityColor(
     ReviewFindingSeverity.critical => tokens.fgErrorPrimary,
     ReviewFindingSeverity.major => tokens.fgWarningPrimary,
     ReviewFindingSeverity.minor => tokens.fgBrandPrimary,
-    ReviewFindingSeverity.trivial || ReviewFindingSeverity.info =>
-      tokens.textTertiary,
+    ReviewFindingSeverity.trivial ||
+    ReviewFindingSeverity.info => tokens.textTertiary,
   };
 }
 
 /// Shape icon paired with [ReviewFindingSeverity] so urgency never relies on
 /// color alone.
-IconData reviewSeverityIcon(ReviewFindingSeverity severity) => switch (severity) {
-  ReviewFindingSeverity.critical => AppIcons.octagonAlert,
-  ReviewFindingSeverity.major => AppIcons.triangleAlert,
-  ReviewFindingSeverity.minor => AppIcons.info,
-  ReviewFindingSeverity.trivial ||
-  ReviewFindingSeverity.info => AppIcons.circleDot,
-};
+IconData reviewSeverityIcon(ReviewFindingSeverity severity) =>
+    switch (severity) {
+      ReviewFindingSeverity.critical => AppIcons.octagonAlert,
+      ReviewFindingSeverity.major => AppIcons.triangleAlert,
+      ReviewFindingSeverity.minor => AppIcons.info,
+      ReviewFindingSeverity.trivial ||
+      ReviewFindingSeverity.info => AppIcons.circleDot,
+    };
 
 /// Color that visually represents a [ReviewNodePriority] using the design-system tokens.
 Color reviewPriorityColor(ReviewNodePriority priority, BuildContext context) {
@@ -230,3 +233,13 @@ Color _kindAccent(
     ReviewNodePriority.p3 => tokens.textTertiary,
   };
 }
+
+/// The name a reviewer is shown under, from their agent record.
+///
+/// Blank while the lookup is in flight, then the agent's name, or the
+/// "unknown agent" label when the record is gone. The sender id is never a
+/// fallback: it is an internal UUID and means nothing to a reader.
+String reviewerDisplayName(BuildContext context, AsyncValue<Agent?> agent) =>
+    agent.isLoading
+    ? ''
+    : agent.value?.name ?? AppLocalizations.of(context).teamUnknownAgent;

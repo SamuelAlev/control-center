@@ -24,13 +24,25 @@ class OpenFindingsLedger {
   final ReviewSpaceRepository _reviewSpaces;
   final ReviewRunSnapshotRepository _runSnapshots;
 
-  /// The most findings listed in full. Past this the rest are counted, most
-  /// severe first, so a runaway reviewer cannot crowd the verifier's prompt
-  /// out of its own instructions.
+  /// The most findings quoted at full length ([maxClaimChars]). Critical and
+  /// major findings are always quoted in full, whatever their number.
   static const int maxListed = 40;
+
+  /// The most findings listed at all. Everything open is listed up to here,
+  /// because everything open is published: a finding the verifier was never
+  /// shown reaches the pull request unchecked. Past [maxListed] an entry is
+  /// cut to [compactClaimChars], which keeps a runaway reviewer from crowding
+  /// the verifier's instructions out of its own prompt.
+  static const int maxTotal = 150;
 
   /// The most of one finding's text that is quoted.
   static const int maxClaimChars = 420;
+
+  /// The most of a finding's text quoted once [maxListed] have been listed.
+  static const int compactClaimChars = 160;
+
+  /// The most dismissed findings listed for the second check.
+  static const int maxDismissedListed = 20;
 
   /// The ledger for [spaceId], or an empty string when nothing is open.
   Future<String> render({
@@ -100,35 +112,32 @@ String renderOpenFindingsLedger(
   });
 
   final buf = StringBuffer();
-  for (final entry in open.take(OpenFindingsLedger.maxListed)) {
+  var listed = 0;
+  for (final entry in open.take(OpenFindingsLedger.maxTotal)) {
     final p = entry.payload;
-    final path = p.anchor.filePath;
-    final start = p.anchor.lineNumber;
-    final end = p.anchor.lineEnd;
-    final where = path == null
-        ? 'no file'
-        : '$path${start == null ? '' : ':$start'}'
-              '${start != null && end != null && end > start ? '-$end' : ''}';
+    final weighty =
+        p.effectiveSeverity == ReviewFindingSeverity.critical ||
+        p.effectiveSeverity == ReviewFindingSeverity.major;
+    final full = weighty || listed < OpenFindingsLedger.maxListed;
+    listed++;
     final carried = carriedOverIds.contains(entry.message.id)
         ? ' · carried over from an earlier pass'
         : '';
-    final claim = entry.message.content.trim().replaceAll(RegExp(r'\s+'), ' ');
-    final quoted = claim.length <= OpenFindingsLedger.maxClaimChars
-        ? claim
-        : '${claim.substring(0, OpenFindingsLedger.maxClaimChars)}…';
     buf
       ..writeln(
-        '- id `${entry.message.id}` · `$where` · '
+        '- id `${entry.message.id}` · `${_where(p)}` · '
         '${p.effectiveSeverity.wireName} · '
         '${(p.confidence * 100).round()}% · filed by '
         '`${entry.message.senderId}`$carried',
       )
-      ..writeln('  $quoted');
+      ..writeln(
+        '  ${_quote(entry.message.content, full ? OpenFindingsLedger.maxClaimChars : OpenFindingsLedger.compactClaimChars)}',
+      );
     if (p.fixSuggestion != null) {
       buf.writeln('  (carries a `fix_suggestion`; check it too)');
     }
   }
-  final rest = open.length - OpenFindingsLedger.maxListed;
+  final rest = open.length - OpenFindingsLedger.maxTotal;
   if (rest > 0) {
     buf.writeln(
       '\n$rest more are open and not listed here (the least severe). Leave '
@@ -136,4 +145,76 @@ String renderOpenFindingsLedger(
     );
   }
   return buf.toString().trimRight();
+}
+
+/// Renders the critical and major findings an agent dismissed at or after
+/// [since] (every such finding when [since] is null), without the reasons
+/// they were dismissed for: the second check decides from the code.
+({String text, int count}) renderAgentDismissedLedger(
+  List<Message> messages, {
+  required DateTime? since,
+}) {
+  final dismissed = <({Message message, ReviewNodePayload payload})>[];
+  for (final m in messages) {
+    if (m.messageType != MessageType.reviewNode) {
+      continue;
+    }
+    final p = ReviewNodePayload.fromMetadata(m.metadata);
+    if (p == null ||
+        p.isDuplicate ||
+        p.status != ReviewNodeStatus.dismissed ||
+        !p.statusAutomated) {
+      continue;
+    }
+    if (p.effectiveSeverity != ReviewFindingSeverity.critical &&
+        p.effectiveSeverity != ReviewFindingSeverity.major) {
+      continue;
+    }
+    final at = DateTime.tryParse(p.statusUpdatedAt ?? '');
+    if (since != null && (at == null || at.isBefore(since))) {
+      continue;
+    }
+    dismissed.add((message: m, payload: p));
+  }
+  if (dismissed.isEmpty) {
+    return (text: '', count: 0);
+  }
+  dismissed.sort((a, b) {
+    final bySeverity = a.payload.effectiveSeverity.index.compareTo(
+      b.payload.effectiveSeverity.index,
+    );
+    return bySeverity != 0
+        ? bySeverity
+        : a.message.createdAt.compareTo(b.message.createdAt);
+  });
+  final shown = dismissed.take(OpenFindingsLedger.maxDismissedListed).toList();
+  final buf = StringBuffer();
+  for (final entry in shown) {
+    final p = entry.payload;
+    buf
+      ..writeln(
+        '- id `${entry.message.id}` · `${_where(p)}` · '
+        '${p.effectiveSeverity.wireName} · filed by '
+        '`${entry.message.senderId}`',
+      )
+      ..writeln(
+        '  ${_quote(entry.message.content, OpenFindingsLedger.maxClaimChars)}',
+      );
+  }
+  return (text: buf.toString().trimRight(), count: shown.length);
+}
+
+String _where(ReviewNodePayload p) {
+  final path = p.anchor.filePath;
+  final start = p.anchor.lineNumber;
+  final end = p.anchor.lineEnd;
+  return path == null
+      ? 'no file'
+      : '$path${start == null ? '' : ':$start'}'
+            '${start != null && end != null && end > start ? '-$end' : ''}';
+}
+
+String _quote(String content, int max) {
+  final claim = content.trim().replaceAll(RegExp(r'\s+'), ' ');
+  return claim.length <= max ? claim : '${claim.substring(0, max)}…';
 }

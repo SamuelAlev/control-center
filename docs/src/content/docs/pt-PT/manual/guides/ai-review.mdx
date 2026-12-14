@@ -2,7 +2,7 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review numa PR, leia as constatações e o veredicto e publique depois a revisão no GitHub.
 slug: pt-PT/manual/guias/revisao-com-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Este guia mostra como pôr agentes revisores a rever uma pull request e como
@@ -25,12 +25,15 @@ O Control Center inicia o pipeline `pr_review` predefinido e abre o separador
 2. Distribui os revisores de acordo com o nível de revisão do espaço de trabalho
    — três por predefinição (os agentes predefinidos **qa**, **architect** e
    **engineer**, em paralelo). Não há deteção de linguagem nem de domínio
-3. Faz com que o agente líder (CEO) verifique cada constatação contra o código
-   (confirmando-a, descartando-a ou marcando-a como corrigida) e depois consolide
-   o que restar num percurso guiado
-4. Finaliza: agrupa as constatações em categorias de consenso e calcula o
+3. Faz uma segunda leitura, num fio de conversa chamado **Gap review**, dos ficheiros alterados que os primeiros revisores não abriram. Isto acontece quando não registaram nada, numa revisão `thorough` e numa revisão `balanced` que deixou ficheiros por ler
+4. Faz com que o agente líder (CEO) verifique cada constatação contra o código (confirmando-a, descartando-a ou marcando-a como corrigida)
+5. Faz com que outro agente verifique, num fio de conversa chamado **Second check**, as constatações críticas e graves que o agente líder descartou. Uma constatação que se mantém volta a ficar aberta
+6. Faz com que o agente líder consolide o que restar num percurso guiado
+7. Finaliza: agrupa as constatações em categorias de consenso e calcula o
    veredicto. Quando a associação atinge `awaiting approval`, **Publicar no
    GitHub** aparece no separador Revisão
+
+Uma revisão que não encontra nada demora um pouco mais do que antes: só é reportada como limpa depois de a segunda leitura também não encontrar nada.
 
 A profundidade da revisão é o **nível de revisão** do espaço de trabalho —
 `light` (um revisor), `balanced` (três, a predefinição) ou `thorough` (os cinco,
@@ -104,6 +107,8 @@ Quando o agente líder finaliza, calcula um **veredicto**:
 
 O veredicto transporta uma pontuação de confiança agregada e contagens de
 constatações por prioridade.
+
+As secções **Before merging** e **Fit** do percurso guiado são os conselhos do agente líder: o que resolveria primeiro e se a alteração faz o que a sua descrição diz. Não alteram o veredicto.
 
 Os eixos de revisão integram-se então nele e só o podem tornar **mais** severo.
 Um eixo com portão que falha força **Block**; um eixo com portão que não conseguiu

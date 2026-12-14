@@ -1296,5 +1296,6 @@
   "steeringRefusalNeedsWrite": "Anda memerlukan akses tulis kepada repositori ruang ini untuk mengarahkan larian yang bertindak untuk orang lain.",
   "workRowSchedulePaused": "{name} menjeda jadual untuk {agent}.",
   "goalVerdictObjective": "Objektif secara keseluruhan",
-  "notifDigestRequest": "Menunggu jawapan anda"
+  "notifDigestRequest": "Menunggu jawapan anda",
+  "githubBotAccount": "Bot"
 }

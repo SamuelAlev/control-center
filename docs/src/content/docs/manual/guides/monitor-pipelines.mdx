@@ -1,6 +1,6 @@
 ---
 title: Monitor pipeline runs
-description: Work the runs queue, read a run's waterfall and step panel and recover from a failed or stuck step.
+description: Work the runs queue, read a run's graph and step panel and recover from a failed or stuck step.
 ---
 
 This is the page for everything after a run has started: finding it, reading
@@ -31,18 +31,22 @@ one template means scanning the queue for its name.
 
 ## Read the run detail
 
-A run's page has three stacked parts.
+A run's page has two stacked parts.
 
 **The meta strip** carries the start time, active duration, step progress
 ("3 of 7 steps"), a failure summary naming the step that broke and why and the
-**Retry** and **Delete** actions.
+**Retry** and **Delete** actions. Once a run has been retried, the clock button
+beside them lists its attempts, newest first, each with how it ended, when it
+started and how long it was active. Pick an earlier attempt to see the page as
+that attempt left it: each step shows the try that belonged to it, a step first
+reached by a later attempt is not drawn as run and costs are hidden.
+**Latest attempt** returns to the run as it is. Attempts made before this
+record existed are not listed.
 
-**The timing waterfall** gives one bar per step, with its duration and — for
-agent steps — its cost in cents. A step that was retried shows a `×N` suffix
-after its duration; that suffix is the only place attempt counts surface.
-
-**The graph canvas** draws the template with each node's live status.
-Selecting a node opens its step panel.
+**The graph canvas** draws the template with each node's live status and
+duration. A node whose step dispatched agents also shows what they have cost so
+far, and the figure moves while the step runs. Selecting a node opens its step
+panel, which lists a retried step's earlier attempts.
 
 ### Run and step statuses
 
@@ -105,7 +109,8 @@ A non-zero exit fails the step with the stderr tail as the error message.
    did.
 4. Press **Retry** on the meta strip. Completed and skipped steps keep their
    outputs; everything else is deleted and re-executed and the run flips back
-   to running. The duration clock restarts for this attempt.
+   to running. The duration clock restarts for this attempt, and the attempt
+   you retried stays in the attempts menu.
 
 Common causes worth checking first:
 
@@ -138,8 +143,8 @@ stop gestures available.
 
 ## Track cost
 
-Cost is reported per step, in the waterfall's right-hand column and on each
-tile under **Agent activity**. There is no run total on the detail page and no
+Cost is reported per step, on the step's node in the graph and on each tile
+under **Agent activity**. A step's figure covers every attempt of it. There is no run total on the detail page and no
 cost column in the runs queue, so comparing the cost of two runs means adding up
 their steps.
 

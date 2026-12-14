@@ -38,6 +38,7 @@ export 'pipeline_dao.dart';
 export 'pipeline_template_dao.dart';
 export 'pipeline_trigger_dao.dart';
 export 'plan_studio_dao.dart';
+export 'pr_reminder_dao.dart';
 export 'project_dao.dart';
 export 'provider_policy_dao.dart';
 export 'pull_request_dao.dart';

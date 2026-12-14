@@ -6,6 +6,8 @@ import 'package:cc_domain/core/domain/services/cache_stats.dart';
 import 'package:control_center/core/media/media_disk_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/real_http_client.dart';
+
 /// The desktop client's media disk cache.
 ///
 /// The gap it closes: `NetworkImage` over `dart:io` has no HTTP cache and
@@ -17,6 +19,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// and a mock that counts calls it was told about proves less than a socket
 /// nobody connected to.
 void main() {
+  useRealHttpClient();
+
   late Directory root;
   late HttpServer server;
   late int requests;
@@ -150,7 +154,9 @@ void main() {
         .whereType<File>()
         .where((f) => !f.path.endsWith('.tmp'))
         .single;
-    stored.setLastModifiedSync(DateTime.now().subtract(const Duration(days: 90)));
+    stored.setLastModifiedSync(
+      DateTime.now().subtract(const Duration(days: 90)),
+    );
 
     await cache.sweep();
     expect(stored.existsSync(), isFalse);

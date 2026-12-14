@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Zaman çizelgesi",
-  "pipelineWaterfallActive": "Aktif {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "boşta {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Etkin süreden hariç tutulan zaman: çalıştırma durduruldu veya adımlar arasında bekliyordu.",
   "pipelineStepStarted": "Başladı",
   "pipelineStepFinished": "Bitti",
   "pipelineStepDurationLabel": "Süre",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Başlangıç",
-  "pipelineRunHistory": "Çalıştırma geçmişi",
-  "pipelineRunHistoryEmpty": "Henüz başka çalıştırma yok",
   "pipelineRunRerunAgo": "Yeniden çalıştırma {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Denemeler",
+  "pipelineRunAttemptOf": "Deneme {number} / {total}",
+  "pipelineRunLatestAttempt": "En son deneme",
   "pipelineRunFirstStarted": "ilk başlatma {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Birisi",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Güncellendi {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Eşleşen kişi yok",
   "noMatchingReviewers": "Eşleşme yok",
   "requiredByCodeOwners": "Kod sahipleri tarafından zorunlu",
+  "reviewRequestedWhenReady": "İnceleme, hazır olarak işaretlendiğinde istenir",
   "codeOwnerOfFile": "Bu dosyanın kod sahibisiniz",
   "prFilterOwnedFilesOnly": "Yalnızca kod sahibi olduğum dosyalar",
   "reviewedOnBehalfOf": "{login} üzerinden",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "QA, mimari ve uygulamayı kapsayan üç inceleyen.",
   "reviewLevelThoroughHint": "Güvenlik ve performans uzmanlarını ekler ve bulunan her şeyi raporlar.",
   "askAiReviewAtLevel": "Farklı bir düzeyde incele",
-  "reviewNitpicksGroup": "İnce ayrıntılar ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Düzeltildi",
   "reviewFindingResolveHint": "Bu bulguyu düzeltilmiş olarak işaretle. İnceleme sayacına dahil edilmez.",
   "reviewFindingDismiss": "Yoksay",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Rapor",
   "reviewNoFindingsTitle": "Henüz inceleme bulgusu yok",
   "reviewNoFindingsHint": "Ajanlar paylaştıkça bulgular burada görünür.",
   "reviewShowDismissed": "{count} yok sayılanı göster",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Bir incelemeciyi bekliyor",
   "settingsSearchHint": "Ayarlarda ara",
   "settingsSearchNoResults": "“{query}” ile eşleşen ayar yok.",
-  "settingsSearchClear": "Aramayı temizle"
+  "settingsSearchClear": "Aramayı temizle",
+  "quickApprovePullRequest": "Bu pull request'i onayla",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Pull request hatırlatıcıları",
+  "notifyPrReminder": "Bir pull request'te kurduğunuz bir hatırlatıcının zamanı geldiğinde bildir.",
+  "notificationPrReminderDue": "Hatırlatıcı: {repo}#{number}",
+  "prMenuOpenIn": "Şununla aç",
+  "prMenuEditors": "Düzenleyiciler",
+  "prMenuCopyPrompt": "Prompt olarak",
+  "prMenuCopyNumber": "Pull request numarası",
+  "prMenuCopyAppLink": "Uygulama bağlantısı",
+  "prMenuCopyTitleLink": "Başlığı Markdown bağlantısı olarak",
+  "prMenuCopyBranch": "Dal adı",
+  "prMenuCopyCheckout": "Checkout komutu",
+  "prMenuCopyForgeUrl": "{forge} URL'si",
+  "prMenuRemindMe": "Bana hatırlat",
+  "prReminderFieldHint": "Deneyin: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Bir saat sonra",
+  "prReminderInThreeHours": "3 saat sonra",
+  "prReminderTomorrow": "Yarın",
+  "prReminderNextWeek": "Gelecek hafta",
+  "prReminderNextMonth": "Bir ay sonra",
+  "prReminderAt": "{time} hatırlat",
+  "prReminderUnparsed": "{clock} veya {days} gibi bir saat yazın",
+  "prReminderSetFor": "Hatırlatıcı {time} için ayarlandı",
+  "prReminderCancel": "Hatırlatıcıyı iptal et",
+  "prReminderCancelled": "Hatırlatıcı iptal edildi",
+  "prReminderFailed": "Hatırlatıcı kaydedilemedi: {error}",
+  "bypassAndMerge": "Atla ve birleştir",
+  "resolveConflicts": "Çakışmaları çöz",
+  "reviewAgain": "Yeniden incele",
+  "prRailActionsLabel": "Pull request işlemleri",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 commit tek commit'te birleştirilecek} other{{count} commit tek commit'te birleştirilecek}}",
+  "mergeBranchesSemantics": "{head} dalı {base} dalına birleştirilir",
+  "reviewFilesViewedProgress": "{total} dosyadan {viewed} tanesi görüntülendi",
+  "prChecksCountFailed": "{count, plural, =1{1 başarısız} other{{count} başarısız}}",
+  "prChecksCountRunning": "{count, plural, =1{1 çalışıyor} other{{count} çalışıyor}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 atlandı} other{{count} atlandı}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 iptal edildi} other{{count} iptal edildi}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 nötr} other{{count} nötr}}",
+  "prChecksCountPassed": "{count, plural, =1{1 geçti} other{{count} geçti}}",
+  "prChecksFixWithAgent": "Tümünü ajanla düzelt",
+  "prChecksMoreFailed": "{count, plural, =1{1 başarısız kontrol daha} other{{count} başarısız kontrol daha}}",
+  "prCheckConclusionTimedOut": "Zaman aşımına uğradı",
+  "prCheckConclusionActionRequired": "İşlem gerekli",
+  "prCheckRerun": "Yeniden çalıştır",
+  "prCheckRerunNamed": "{name} kontrolünü yeniden çalıştır",
+  "prCheckRerunFailed": "{name} yeniden çalıştırılamadı",
+  "prCheckRerunNotRerunnable": "Bu kontrol buradan yeniden çalıştırılamaz. Yalnızca en son commit'e ait, başarısız veya iptal edilmiş bir GitHub Actions işi yeniden çalıştırılabilir.",
+  "prCheckRerunForbidden": "GitHub yeniden çalıştırmaya izin vermedi. Depoya yazma erişiminiz olmalı ve GitHub App'in Actions için okuma ve yazma erişimi olmalı.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 gün",
+  "prReminderExampleWeeks": "5 hafta sonra",
+  "prReminderInputRelativeMarkers": "sonra|içinde|icinde",
+  "prReminderInputMinutes": "dk|dak|dakika|dakikalar",
+  "prReminderInputHours": "sa|saat|saatler",
+  "prReminderInputDays": "gün|gun|günler|gunler",
+  "prReminderInputWeeks": "hf|hafta|haftalar",
+  "prReminderInputMonths": "ay|aylar",
+  "prReminderInputOne": "bir",
+  "prReminderInputToday": "bugün|bugun",
+  "prReminderInputTomorrow": "yarın|yarin",
+  "prReminderInputNextWeek": "gelecek hafta|önümüzdeki hafta|onumuzdeki hafta|haftaya",
+  "prReminderInputWeekdayLeadIns": "gelecek|sonraki|önümüzdeki|onumuzdeki|bu",
+  "prReminderInputAt": "saat|saatte",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "öğlen|oglen|öğle|ogle|gün ortası|gun ortasi",
+  "prReminderInputMidnight": "gece yarısı|gece yarisi",
+  "prReminderInputMorning": "sabah|sabahleyin|sabahları|sabahlari",
+  "prReminderInputAfternoon": "öğleden sonra|ogleden sonra",
+  "prReminderInputEvening": "akşam|aksam|akşamleyin|aksamleyin|bu akşam|bu aksam|bu gece",
+  "prChecksOpenActions": "Tüm kontrolleri aç"
 }

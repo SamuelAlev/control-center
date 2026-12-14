@@ -724,6 +724,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unknownAuthor => 'غير معروف';
 
   @override
+  String get githubBotAccount => 'روبوت';
+
+  @override
   String hideDiffFor(String file) {
     return 'إخفاء فروقات ⁨$file⁩';
   }

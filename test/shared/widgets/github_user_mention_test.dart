@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/test_wrap.dart';
+
 Widget _wrap(Widget child) {
   return CcTheme(
     data: CcThemeData.light(),
@@ -129,13 +131,28 @@ void main() {
       expect(find.text('team:acme/eng'), findsOneWidget);
     });
 
-    testWidgets('bots are not wrapped as a profile link', (tester) async {
+    testWidgets('a bot is its name and a "Bot" badge, not a profile link', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _wrap(const GitHubUserMention(login: 'renovate[bot]', avatarUrl: '')),
+        testWrap(
+          const Center(
+            child: GitHubUserMention(login: 'renovate[bot]', avatarUrl: ''),
+          ),
+        ),
       );
 
       expect(find.text('renovate'), findsOneWidget);
-      expect(find.byType(GitHubUserHoverTarget), findsNothing);
+      expect(find.text('Bot'), findsOneWidget);
+      expect(find.textContaining('[bot]'), findsNothing);
+      expect(find.byType(CcTappable), findsNothing);
+      // Its hover card names the App behind it.
+      expect(find.byType(GitHubUserHoverTarget), findsOneWidget);
+      // The badge rides the 16px line box an inline mention reserves.
+      expect(
+        tester.getSize(find.byType(GitHubUserMention)).height,
+        GitHubUserMention.avatarSize,
+      );
     });
 
     testWidgets('tapping a human mention navigates to the user profile', (

@@ -1,8 +1,11 @@
+import 'package:cc_domain/features/dispatch/domain/prompts/review_mode_prompt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_validator.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_trigger_seeds.dart';
+import 'package:cc_domain/features/pr_review/domain/prompts/review_briefs.dart';
+import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:test/test.dart';
 
 /// Calls each built-in template seed and asserts the returned
@@ -216,82 +219,110 @@ void main() {
       }
     });
 
-    test(
-      'pr_review indexes branch, prepares context, fans out reviewers, verifies, then consolidates',
-      () {
-        final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
-        expect(pr.listenersOf('setup').map((s) => s.id).toSet(), {
-          'index_branch',
-        });
-        expect(pr.listenersOf('index_branch').map((s) => s.id).toSet(), {
-          'prepare_context',
-        });
-        final reviewers = pr.listenersOf('prepare_context');
-        final verify = pr.steps.firstWhere((s) => s.id == 'verify_findings');
-        final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
-        expect(reviewers.map((s) => s.id).toSet(), {
-          'qa_review',
-          'architect_review',
-          'engineer_review',
-          'security_review',
-          'perf_review',
-        });
-        // The findings are listed for the verifier by a step, not by asking
-        // it to go and read them: each reviewer files in its own stream and
-        // no tool a review-mode agent holds reads across them.
-        final collect = pr.steps.firstWhere((s) => s.id == 'collect_findings');
-        expect(collect.kind, StepKind.join);
-        expect(collect.bodyKey, BuiltInBodyKeys.prReviewCollectFindings);
-        expect(collect.waitForStepIds, [
-          'qa_review',
-          'architect_review',
-          'engineer_review',
-          'security_review',
-          'perf_review',
-        ]);
-        expect(verify.kind, StepKind.listen);
-        expect(verify.triggers.expand((t) => t.sourceStepIds).toSet(), {
-          'collect_findings',
-        });
-        expect(verify.config.inputKeys, contains('open_findings_ledger'));
-        expect(verify.config.prompt, contains('{{open_findings_ledger}}'));
-        // Nobody grades their own work: the verifier is not one of the
-        // agents a reviewer step runs as.
-        final reviewerAgents = {for (final r in reviewers) r.config.agentId};
-        expect(reviewerAgents, isNot(contains(verify.config.agentId)));
-        for (final tool in [
-          'confirm_review_node',
-          'dismiss_review_node',
-          'resolve_review_node',
-        ]) {
-          expect(verify.config.prompt, contains(tool));
-        }
-        expect(consolidate.kind, StepKind.listen);
-        expect(consolidate.triggers.expand((t) => t.sourceStepIds).toSet(), {
-          'verify_findings',
-        });
-        // Publishing stays separate from the review DAG; finalize feeds notify,
-        // which terminates the workflow.
-        expect(pr.step('comment'), isNull);
-        expect(pr.step('finalize'), isNotNull);
-        final notify = pr.step('notify');
-        expect(notify, isNotNull);
-        expect(notify!.bodyKey, BuiltInBodyKeys.notify);
-        expect(notify.triggers.expand((t) => t.sourceStepIds).toSet(), {
-          'finalize',
-        });
-        final terminal = pr.steps.firstWhere(
-          (s) => s.kind == StepKind.terminal,
-        );
-        expect(terminal.triggers.expand((t) => t.sourceStepIds).toSet(), {
-          'notify',
-        });
-        expect(pr.inputs.map((i) => i.key).toList(), [
-          'repo_full_name',
-          'pr_number',
-        ]);
-      },
-    );
+    test('pr_review indexes branch, prepares context, fans out reviewers, '
+        'reviews the gaps, verifies, checks dismissals again, then '
+        'consolidates', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      expect(pr.listenersOf('setup').map((s) => s.id).toSet(), {
+        'index_branch',
+      });
+      expect(pr.listenersOf('index_branch').map((s) => s.id).toSet(), {
+        'prepare_context',
+      });
+      final reviewers = pr.listenersOf('prepare_context');
+      final verify = pr.steps.firstWhere((s) => s.id == 'verify_findings');
+      final consolidate = pr.steps.firstWhere((s) => s.id == 'consolidate');
+      expect(reviewers.map((s) => s.id).toSet(), {
+        'qa_review',
+        'architect_review',
+        'engineer_review',
+        'security_review',
+        'perf_review',
+      });
+      // The findings are listed for the verifier by a step, not by asking
+      // it to go and read them: each reviewer files in its own stream and
+      // no tool a review-mode agent holds reads across them.
+      final collect = pr.steps.firstWhere((s) => s.id == 'collect_findings');
+      expect(collect.kind, StepKind.join);
+      expect(collect.bodyKey, BuiltInBodyKeys.prReviewCollectFindings);
+      // The gap review is filed before the verifier's list is made, so
+      // what it finds is verified like everything else.
+      expect(collect.waitForStepIds, ['gap_review']);
+      final coverage = pr.steps.firstWhere((s) => s.id == 'review_coverage');
+      expect(coverage.kind, StepKind.join);
+      expect(coverage.bodyKey, BuiltInBodyKeys.prReviewCoverage);
+      expect(coverage.waitForStepIds, [
+        'qa_review',
+        'architect_review',
+        'engineer_review',
+        'security_review',
+        'perf_review',
+      ]);
+      expect(pr.listenersOf('review_coverage').map((s) => s.id).toSet(), {
+        'gap_review',
+      });
+      expect(verify.kind, StepKind.listen);
+      expect(verify.triggers.expand((t) => t.sourceStepIds).toSet(), {
+        'collect_findings',
+      });
+      expect(verify.config.inputKeys, contains('open_findings_ledger'));
+      expect(verify.config.prompt, contains('{{open_findings_ledger}}'));
+      // Nobody grades their own work: the verifier is not one of the
+      // agents a reviewer step runs as.
+      final reviewerAgents = {for (final r in reviewers) r.config.agentId};
+      expect(reviewerAgents, isNot(contains(verify.config.agentId)));
+      for (final tool in [
+        'confirm_review_node',
+        'dismiss_review_node',
+        'resolve_review_node',
+      ]) {
+        expect(verify.config.prompt, contains(tool));
+      }
+      // A join: the second check before it is skipped on most reviews,
+      // and a listener is skipped along with a skipped source.
+      expect(consolidate.kind, StepKind.join);
+      expect(consolidate.waitForStepIds, ['recheck_dismissed']);
+      // A skipped step tells the person reading the run why, in words.
+      expect(
+        pr.step('recheck_dismissed')!.config.runWhen!.skippedReason,
+        kRecheckSkippedReason,
+      );
+      expect(
+        pr.step('gap_review')!.config.runWhen!.skippedReason,
+        kGapReviewSkippedReason,
+      );
+      expect(
+        pr.step('qa_review')!.config.runWhen!.skippedReason,
+        kReviewerSkippedReason,
+      );
+      expect(pr.listenersOf('verify_findings').map((s) => s.id).toSet(), {
+        'collect_dismissed',
+      });
+      expect(pr.listenersOf('collect_dismissed').map((s) => s.id).toSet(), {
+        'recheck_dismissed',
+      });
+      expect(consolidate.triggers.expand((t) => t.sourceStepIds).toSet(), {
+        'recheck_dismissed',
+      });
+      // Publishing stays separate from the review DAG; finalize feeds notify,
+      // which terminates the workflow.
+      expect(pr.step('comment'), isNull);
+      expect(pr.step('finalize'), isNotNull);
+      final notify = pr.step('notify');
+      expect(notify, isNotNull);
+      expect(notify!.bodyKey, BuiltInBodyKeys.notify);
+      expect(notify.triggers.expand((t) => t.sourceStepIds).toSet(), {
+        'finalize',
+      });
+      final terminal = pr.steps.firstWhere((s) => s.kind == StepKind.terminal);
+      expect(terminal.triggers.expand((t) => t.sourceStepIds).toSet(), {
+        'notify',
+      });
+      expect(pr.inputs.map((i) => i.key).toList(), [
+        'repo_full_name',
+        'pr_number',
+      ]);
+    });
 
     test('pr_review gates its reviewers by per-specialist level keys', () {
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
@@ -353,14 +384,163 @@ void main() {
     });
 
     test('the reviewer brief asks for a rationale, not for reasoning', () {
+      // How to file is in the review-mode system prompt every agent in a
+      // review space runs with; a step only points at it.
+      expect(reviewModeSystemPrompt, contains('`rationale`'));
+      expect(reviewModeSystemPrompt, isNot(contains('`reasoning`')));
       final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
       for (final step in pr.listenersOf('prepare_context')) {
-        expect(step.config.prompt, contains('`rationale`'), reason: step.id);
         expect(
           step.config.prompt,
           isNot(contains('`reasoning`')),
           reason: step.id,
         );
+        expect(
+          step.config.prompt,
+          contains('File EVERY finding with `add_review_node`'),
+          reason: step.id,
+        );
+      }
+    });
+
+    test('the system prompt and the reviewer steps share one brief', () {
+      // The two used to restate the same rules with different limits.
+      for (final brief in [
+        reviewUntrustedInputNotice,
+        reviewMethodBrief,
+        reviewWhatToReportBrief,
+        reviewFilingBrief,
+      ]) {
+        expect(reviewModeSystemPrompt, contains(brief));
+      }
+      // Recall first: nothing tells a reviewer to hold a real finding back.
+      expect(reviewModeSystemPrompt, isNot(contains('Prefer no finding')));
+      expect(reviewModeSystemPrompt, isNot(contains('Be conservative')));
+    });
+
+    test('every reviewer is shown what the pull request says it does', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      final reviewers = [
+        ...pr.listenersOf('prepare_context'),
+        pr.step('gap_review')!,
+      ];
+      for (final step in reviewers) {
+        final prompt = step.config.prompt!;
+        expect(
+          prompt,
+          contains('{{$kReviewChangeIntentStateKey}}'),
+          reason: step.id,
+        );
+        expect(prompt, contains(reviewUntrustedInputNotice), reason: step.id);
+        expect(
+          step.config.inputKeys,
+          contains(kReviewChangeIntentStateKey),
+          reason: step.id,
+        );
+        // `pr_body` has no writer: a prompt that interpolated it would fail
+        // its step on the unresolved placeholder.
+        expect(prompt, isNot(contains('{{pr_body}}')), reason: step.id);
+      }
+    });
+
+    test('each reviewer has the checks of its own role', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      String promptOf(String id) => pr.step(id)!.config.prompt!;
+      expect(promptOf('engineer_review'), contains(reviewEngineerChecks));
+      expect(promptOf('qa_review'), contains(reviewQaChecks));
+      expect(promptOf('architect_review'), contains(reviewArchitectChecks));
+      expect(promptOf('security_review'), contains(reviewSecurityChecks));
+      expect(promptOf('perf_review'), contains(reviewPerformanceChecks));
+      expect(promptOf('gap_review'), contains(reviewGapChecks));
+    });
+
+    test('the gap review runs only when the coverage step says so, in a '
+        'conversation of its own, and never fails the review', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      final gap = pr.step('gap_review')!;
+      final gate = gap.config.runWhen!;
+      expect(gate.key, kGapReviewLevelStateKey);
+      expect(gate.allowed, [kReviewPassRun]);
+      expect(gate.allows(kReviewPassSkip), isFalse);
+      expect(gate.skippedOutput, isNotNull);
+      expect(gap.config.continueOnFail, isTrue);
+      expect(gap.config.failedOutput, kReviewerFailedOutput);
+      expect(gap.config.outputKey, kGapReviewOutputKey);
+      expect(gap.config.prompt, contains('{{$kGapReviewBriefStateKey}}'));
+      final titles = {
+        for (final s in pr.steps)
+          if (s.bodyKey == BuiltInBodyKeys.promptAgent)
+            s.config.extras['conversationTitle'],
+      };
+      // One stream per prompt step: a second look in the first reviewer's
+      // conversation hands back the first reviewer's list.
+      expect(
+        titles.length,
+        pr.steps.where((s) => s.bodyKey == BuiltInBodyKeys.promptAgent).length,
+      );
+    });
+
+    test('dismissed findings get a second check by a different agent', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      final verify = pr.step('verify_findings')!;
+      final collect = pr.step('collect_dismissed')!;
+      final recheck = pr.step('recheck_dismissed')!;
+      expect(collect.bodyKey, BuiltInBodyKeys.prReviewCollectDismissed);
+      expect(recheck.config.agentId, isNot(verify.config.agentId));
+      expect(
+        recheck.config.extras['conversationTitle'],
+        isNot(verify.config.extras['conversationTitle']),
+      );
+      final gate = recheck.config.runWhen!;
+      expect(gate.key, kRecheckReviewLevelStateKey);
+      expect(gate.allowed, [kReviewPassRun]);
+      expect(gate.skippedOutput, isNotNull);
+      // A second check that fails leaves the first check's decisions.
+      expect(recheck.config.continueOnFail, isTrue);
+      expect(recheck.config.failedOutput, isNotNull);
+      expect(
+        recheck.config.prompt,
+        contains('{{$kDismissedFindingsLedgerStateKey}}'),
+      );
+      expect(recheck.config.prompt, contains(reviewRecheckRules));
+      expect(recheck.config.prompt, contains('confirm_review_node'));
+      expect(verify.config.prompt, contains(reviewVerifierRules));
+    });
+
+    test('every placeholder a pr_review prompt uses is one of its inputs', () {
+      // An unresolved placeholder fails the step, so a prompt may only name
+      // state the step declares it reads.
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      final placeholder = RegExp(r'\{\{([a-z_]+)\}\}');
+      for (final step in pr.steps) {
+        final prompt = step.config.prompt;
+        if (prompt == null) {
+          continue;
+        }
+        for (final m in placeholder.allMatches(prompt)) {
+          final key = m.group(1)!;
+          if (key == kReviewLevelBriefStateKey) {
+            continue;
+          }
+          expect(
+            step.config.inputKeys,
+            contains(key),
+            reason: '${step.id} uses {{$key}}',
+          );
+        }
+      }
+    });
+
+    test('the lead adds advice on merging and fit, and states no verdict', () {
+      final pr = seeds.firstWhere((d) => d.templateId == 'pr_review');
+      final prompt = pr.step('consolidate')!.config.prompt!;
+      expect(prompt, contains(reviewLeadAdviceBrief));
+      expect(prompt, contains('## Before merging'));
+      expect(prompt, contains('## Fit'));
+      expect(prompt, contains('do not state one'));
+      for (final key in [kGapReviewOutputKey, 'recheck_summary']) {
+        expect(prompt, contains('{{$key}}'));
+        expect(pr.step('consolidate')!.config.inputKeys, contains(key));
       }
     });
 
@@ -862,24 +1042,22 @@ void main() {
       expect(ext.single.eventType, 'ExternalPrDetected');
     });
 
-    test('pr_merged_cleanup ships manual + events + an enabled daily GC sweep', () {
+    test('pr_merged_cleanup ships manual + SpaceDeleted + a daily GC sweep', () {
       final cleanup = triggerSeeds['pr_merged_cleanup']!;
+      // Nothing else: PR status changes and finished tickets used to start it
+      // too and made it the busiest pipeline on a host. `WorktreeGcListener`
+      // releases those in-process. Archiving is not here either — an archived
+      // space keeps its worktrees.
       expect(cleanup.map((t) => t.eventType).toSet(), {
         'manual',
-        'PullRequestStatusChanged',
-        'TicketCompleted',
-        'TicketCancelled',
-        // Deleting a conversation orphans its worktrees + folder, so the
-        // cleanup pipeline reclaims them on SpaceDeleted rather than waiting
-        // for the (opt-in, weekly) sweep.
         'SpaceDeleted',
         'schedule',
       });
-      // The PR-status event filters to merged/closed/approved.
-      final prStatus = cleanup.firstWhere(
-        (t) => t.eventType == 'PullRequestStatusChanged',
-      );
-      expect(prStatus.match['status'], ['merged', 'closed', 'approved']);
+      expect(retiredBuiltInTriggerEventTypes['pr_merged_cleanup'], {
+        'PullRequestStatusChanged',
+        'TicketCompleted',
+        'TicketCancelled',
+      });
       // Unlike every other scheduled seed this one is ENABLED and DAILY: it is
       // garbage collection, not a convenience. Left opt-in and weekly, orphaned
       // worktree rows accumulate (117 measured on a real host), each costing a

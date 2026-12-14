@@ -111,4 +111,96 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  group('scrolled past the top of the grid', () {
+    const title = 'Store repair';
+    final controller = ScrollController();
+
+    // A 200 px tall grid whose tile starts 100 px down and is 600 px long.
+    Widget grid({bool paged = false}) {
+      const tile = SizedBox(
+        width: 160,
+        height: 600,
+        child: CalendarTimedTileBody(
+          title: title,
+          timeLabel: '08:00–18:00',
+          titleColor: Color(0xFF000000),
+          timeColor: Color(0xFF666666),
+        ),
+      );
+      return testWrap(
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 160,
+            height: 200,
+            child: SingleChildScrollView(
+              controller: controller,
+              child: SizedBox(
+                height: 1000,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 100),
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: SizedBox(
+                      height: 600,
+                      child: paged ? PageView(children: const [tile]) : tile,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    double viewportTop(WidgetTester tester) =>
+        tester.getTopLeft(find.byType(SingleChildScrollView)).dy;
+    double titleTop(WidgetTester tester) =>
+        tester.getTopLeft(find.text(title)).dy;
+
+    testWidgets('the text stays at the top of the visible part', (
+      tester,
+    ) async {
+      await tester.pumpWidget(grid());
+      // Not scrolled yet: the text sits at the tile's own top.
+      expect(titleTop(tester), viewportTop(tester) + 100 + 3);
+
+      controller.jumpTo(50);
+      await tester.pump();
+      expect(titleTop(tester), viewportTop(tester) + 50 + 3);
+
+      controller.jumpTo(350);
+      await tester.pump();
+      expect(titleTop(tester), viewportTop(tester) + 3);
+
+      controller.jumpTo(100);
+      await tester.pump();
+      expect(titleTop(tester), viewportTop(tester) + 3);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the text stops at the bottom of the tile', (tester) async {
+      await tester.pumpWidget(grid());
+      // The tile ends at 700; scrolled to 690 only its last 10 px show.
+      controller.jumpTo(690);
+      await tester.pump();
+
+      final tileBottom = viewportTop(tester) + 10;
+      final time = tester.getBottomLeft(find.text('08:00–18:00')).dy;
+      expect(time, moreOrLessEquals(tileBottom - 3, epsilon: 0.01));
+      expect(titleTop(tester), lessThan(viewportTop(tester)));
+    });
+
+    testWidgets('a pager between the grid and the tile changes nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(grid(paged: true));
+      controller.jumpTo(350);
+      await tester.pump();
+
+      expect(titleTop(tester), viewportTop(tester) + 3);
+    });
+  });
 }

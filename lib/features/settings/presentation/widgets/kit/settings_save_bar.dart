@@ -138,7 +138,7 @@ class SettingsSaveBar extends StatelessWidget {
                 ),
               if (dirty || persistentSave)
                 CcButton(
-                  variant: CcButtonVariant.accent,
+                  variant: CcButtonVariant.primary,
                   size: CcButtonSize.sm,
                   loading: busy,
                   onPressed: (busy || !dirty || !saveEnabled) ? null : onSave,

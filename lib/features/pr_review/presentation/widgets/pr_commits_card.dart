@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/theme/app_fonts.dart';
@@ -6,6 +7,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/pr_title_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,18 +93,22 @@ class _CommitTile extends ConsumerWidget {
     ].join(' · ');
 
     Widget? byLineWidget;
-    if (byLine.isNotEmpty) {
-      byLineWidget = Text(
-        byLine,
-        style: CcTypography.caption.copyWith(color: ds.textTertiary),
+    final byLineStyle = CcTypography.caption.copyWith(color: ds.textTertiary);
+    if (isGitHubBotLogin(author)) {
+      // A bot author is its name and a "Bot" badge, not `slug[bot]`.
+      byLineWidget = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(child: GitHubLoginLabel(login: author, style: byLineStyle)),
+          if (whenLabel.isNotEmpty) Text(' · $whenLabel', style: byLineStyle),
+        ],
       );
-      // The by-line only names a concrete instant when the commit has a date.
-      if (commit.date != null) {
-        byLineWidget = AppTimestamp(
-          dateTime: commit.date!,
-          child: byLineWidget,
-        );
-      }
+    } else if (byLine.isNotEmpty) {
+      byLineWidget = Text(byLine, style: byLineStyle);
+    }
+    // The by-line only names a concrete instant when the commit has a date.
+    if (byLineWidget != null && commit.date != null) {
+      byLineWidget = AppTimestamp(dateTime: commit.date!, child: byLineWidget);
     }
 
     return Container(

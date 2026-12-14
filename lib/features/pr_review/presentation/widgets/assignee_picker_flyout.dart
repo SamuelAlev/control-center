@@ -322,6 +322,8 @@ class _AssigneeFlyoutRow extends StatelessWidget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     return GitHubUserHoverTarget(
       login: user.login,
+      avatarUrl: user.avatarUrl,
+      avatarSize: 20,
       // Checked state on the row itself, not only on the painted box.
       child: MergeSemantics(
         child: Semantics(

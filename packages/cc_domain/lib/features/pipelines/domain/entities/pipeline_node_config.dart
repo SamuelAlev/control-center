@@ -381,6 +381,7 @@ class StepRunCondition {
     required this.key,
     required this.allowed,
     this.skippedOutput,
+    this.skippedReason,
   });
 
   /// Decodes from JSON. An absent or non-list `in` yields an empty allow-list,
@@ -391,6 +392,7 @@ class StepRunCondition {
       key: json['key'] as String? ?? '',
       allowed: raw is List ? List<Object?>.unmodifiable(raw) : const [],
       skippedOutput: json['skippedOutput'] as String?,
+      skippedReason: json['skippedReason'] as String?,
     );
   }
 
@@ -409,6 +411,23 @@ class StepRunCondition {
   /// optional reviewer would take the consolidation step down with it.
   final String? skippedOutput;
 
+  /// What a person reading the run is told when the step is skipped, in the
+  /// template author's words ("Runs only when the lead dismissed a critical
+  /// finding"). Without it the run shows the condition itself.
+  final String? skippedReason;
+
+  /// The reason recorded on a step this gate skipped, given the [value] the
+  /// key resolved to.
+  String reasonFor(Object? value) {
+    final authored = skippedReason?.trim();
+    if (authored != null && authored.isNotEmpty) {
+      return authored;
+    }
+    final wanted = allowed.map((v) => v == null ? 'not set' : '"$v"').join(', ');
+    final got = value == null ? 'not set' : '"$value"';
+    return 'Runs only when "$key" is $wanted. It was $got.';
+  }
+
   /// Whether the step runs given [value] (the resolved key, null when absent).
   bool allows(Object? value) => allowed.contains(value);
 
@@ -417,6 +436,7 @@ class StepRunCondition {
     'key': key,
     'in': allowed,
     if (skippedOutput != null) 'skippedOutput': skippedOutput,
+    if (skippedReason != null) 'skippedReason': skippedReason,
   };
 
   @override
@@ -426,13 +446,15 @@ class StepRunCondition {
           runtimeType == other.runtimeType &&
           key == other.key &&
           const DeepCollectionEquality().equals(allowed, other.allowed) &&
-          skippedOutput == other.skippedOutput;
+          skippedOutput == other.skippedOutput &&
+          skippedReason == other.skippedReason;
 
   @override
   int get hashCode => Object.hash(
     key,
     const DeepCollectionEquality().hash(allowed),
     skippedOutput,
+    skippedReason,
   );
 }
 

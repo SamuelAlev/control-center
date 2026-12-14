@@ -2,7 +2,7 @@
 title: Usa la revisione basata sull'IA
 description: Esegui la pipeline pr_review su una PR, leggi i rilievi e il verdetto, poi pubblica la revisione su GitHub.
 slug: it-IT/manuale/guide/revisione-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Questa guida mostra come far revisionare una pull request agli agenti revisori e
@@ -26,11 +26,15 @@ Control Center avvia la pipeline `pr_review` preconfigurata e apre la scheda
    lavoro — tre per impostazione predefinita (gli agenti preconfigurati **qa**,
    **architect** e **engineer**, in parallelo). Non c'è alcun rilevamento per
    linguaggio o dominio
-3. Fa verificare dall'agente lead (CEO) ogni rilievo rispetto al codice — confermarlo, scartarlo o
-   segnarlo come corretto — e poi consolidare ciò che resta in un percorso guidato
-4. Finalizza: ordina i rilievi in gruppi di consenso e calcola il verdetto.
+3. Fa un secondo sguardo, in un flusso denominato **Gap review**, sui file modificati che i primi revisori non hanno aperto. Viene eseguito quando questi non hanno depositato nulla, in una revisione `thorough` e in una revisione `balanced` che ha lasciato dei file non letti
+4. Fa verificare dall'agente lead (CEO) ogni rilievo rispetto al codice — confermarlo, scartarlo o segnarlo come corretto
+5. Fa verificare da un altro agente, in un flusso denominato **Second check**, i rilievi critici e maggiori scartati dal lead. Un rilievo che regge torna aperto
+6. Fa consolidare dall'agente lead ciò che resta in un percorso guidato
+7. Finalizza: ordina i rilievi in gruppi di consenso e calcola il verdetto.
    Quando l'associazione raggiunge `awaiting approval`, nella scheda Revisione
    compare **Pubblica su GitHub**
+
+Una revisione che non trova nulla richiede un po' più di tempo di prima: viene riportata come pulita solo dopo che anche il secondo sguardo non ha trovato nulla.
 
 Quanto è profonda la revisione dipende dal **Livello di revisione** dello spazio
 di lavoro — `light` (un revisore), `balanced` (tre, il valore predefinito) o
@@ -103,6 +107,8 @@ Quando l'agente lead finalizza, calcola un **verdetto**:
 
 Il verdetto porta con sé un punteggio di confidenza aggregato e il conteggio dei
 rilievi per priorità.
+
+Le sezioni **Before merging** e **Fit** del percorso guidato sono i consigli dell'agente lead: cosa sistemerebbe per primo, e se la modifica fa ciò che dice la sua descrizione. Non cambiano il verdetto.
 
 Gli assi di revisione poi vi confluiscono e possono solo renderlo **più** severo.
 Un asse con gate che fallisce forza **Block**; un asse con gate che non ha potuto

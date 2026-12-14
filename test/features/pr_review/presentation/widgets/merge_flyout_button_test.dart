@@ -131,14 +131,25 @@ Future<void> _settleTimers(WidgetTester tester) async {
 Finder _fieldWithHint(String hint) =>
     find.byWidgetPredicate((w) => w is CcTextField && w.hintText == hint);
 
-/// The variant of the toolbar trigger — the only button labelled exactly
-/// "Merge" (the flyout's confirm button says "Merge pull request").
+/// The flyout trigger, whatever its state label: the one small button that
+/// carries the merge or conflict glyph (the flyout's own buttons carry none).
+final _trigger = find.byWidgetPredicate(
+  (w) =>
+      w is CcButton &&
+      (w.icon == AppIcons.gitMerge || w.icon == AppIcons.alertTriangle),
+);
+
+/// The variant of the trigger.
 CcButtonVariant _triggerVariant(WidgetTester tester) =>
-    tester.widget<CcButton>(find.widgetWithText(CcButton, 'Merge')).variant;
+    tester.widget<CcButton>(_trigger).variant;
+
+/// The label of the trigger.
+String? _triggerLabel(WidgetTester tester) =>
+    (tester.widget<CcButton>(_trigger).child as Text).data;
 
 /// Opens the flyout and lets its button animations settle.
 Future<void> _openFlyout(WidgetTester tester) async {
-  await tester.tap(find.text('Merge'));
+  await tester.tap(_trigger);
   await tester.pump();
   await _settleTimers(tester);
 }
@@ -225,7 +236,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     // Flyout title appears
@@ -245,12 +256,12 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Squash and merge'), findsOneWidget);
 
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Squash and merge'), findsNothing);
@@ -314,7 +325,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(
@@ -339,7 +350,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     // Assert on the fields themselves, not their hint text: the hint is only
@@ -363,7 +374,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     await tester.tap(find.text('Create a merge commit'));
@@ -390,7 +401,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     await tester.tap(find.text('Rebase and merge'));
@@ -417,7 +428,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     // Both flyout title and flyout merge button say "Merge pull request"
@@ -447,7 +458,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Force merge pull request'), findsOneWidget);
@@ -469,7 +480,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Force merge pull request'), findsOneWidget);
@@ -497,7 +508,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Checks failing'), findsOneWidget);
@@ -517,7 +528,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Some reviews are pending'), findsOneWidget);
@@ -546,7 +557,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Checks failing'), findsOneWidget);
@@ -570,7 +581,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.text('Checks failing'), findsNothing);
@@ -615,38 +626,40 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     expect(find.byIcon(AppIcons.alertTriangle), findsOneWidget);
   });
 
-  // ── Merge readiness: main button text stays "Merge" regardless ─────────
+  // ── Merge readiness: the trigger label names the state ─────────────────
 
-  testWidgets('main button says Merge when blocked by failing check', (
-    tester,
-  ) async {
-    final checks = [
-      _check(
-        name: 'ci',
-        status: CheckRunStatus.completed,
-        conclusion: CheckRunConclusion.failure,
-      ),
-    ];
-    await tester.pumpWidget(
-      _wrap(
-        MergeFlyoutButton(
-          pr: _pr(),
-          owner: 'owner',
-          prRef: _prRef,
-          repo: 'repo',
-          checks: checks,
-          reviews: const [],
+  testWidgets(
+    'main button says Bypass and merge when blocked by failing check',
+    (tester) async {
+      final checks = [
+        _check(
+          name: 'ci',
+          status: CheckRunStatus.completed,
+          conclusion: CheckRunConclusion.failure,
         ),
-      ),
-    );
-    expect(find.text('Merge'), findsOneWidget);
-  });
+      ];
+      await tester.pumpWidget(
+        _wrap(
+          MergeFlyoutButton(
+            pr: _pr(),
+            owner: 'owner',
+            prRef: _prRef,
+            repo: 'repo',
+            checks: checks,
+            reviews: const [],
+          ),
+        ),
+      );
+      expect(find.text('Bypass and merge'), findsOneWidget);
+      expect(find.text('Merge'), findsNothing);
+    },
+  );
 
   testWidgets('main button says Merge when pending checks', (tester) async {
     final checks = [
@@ -699,7 +712,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Merge'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
     // _allChecksPass uses isSuccess (conclusion check, not status), so in-progress
@@ -785,57 +798,58 @@ void main() {
     expect(find.text('Force merge pull request'), findsNothing);
   });
 
-  testWidgets('a conflict turns the button into Conflicts with the files', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrapWith(
-        MergeFlyoutButton(
-          pr: _pr(mergeableState: PrMergeableState.dirty),
-          owner: 'owner',
-          prRef: _prRef,
-          repo: 'repo',
-          checks: const [],
-          reviews: const [],
-        ),
-        overrides: [
-          // GitHub resolves conflicts; the test repo row is not seeded.
-          prSupportsProvider((
-            _prRef,
-            ForgeCapability.mergeConflictResolution,
-          )).overrideWithValue(true),
-          prMergeConflictsProvider(_prRef).overrideWith(
-            (ref) async => const PrMergeConflictList(
-              files: ['lib/a.dart', 'lib/b.dart'],
-              baseRef: 'main',
-            ),
+  testWidgets(
+    'a conflict turns the button into Resolve conflicts with the files',
+    (tester) async {
+      await tester.pumpWidget(
+        _wrapWith(
+          MergeFlyoutButton(
+            pr: _pr(mergeableState: PrMergeableState.dirty),
+            owner: 'owner',
+            prRef: _prRef,
+            repo: 'repo',
+            checks: const [],
+            reviews: const [],
           ),
-        ],
-      ),
-    );
-    expect(find.text('Merge'), findsNothing);
-    final trigger = tester.widget<CcButton>(
-      find.widgetWithText(CcButton, 'Conflicts'),
-    );
-    expect(trigger.variant, CcButtonVariant.secondary);
-    expect(trigger.icon, AppIcons.alertTriangle);
+          overrides: [
+            // GitHub resolves conflicts; the test repo row is not seeded.
+            prSupportsProvider((
+              _prRef,
+              ForgeCapability.mergeConflictResolution,
+            )).overrideWithValue(true),
+            prMergeConflictsProvider(_prRef).overrideWith(
+              (ref) async => const PrMergeConflictList(
+                files: ['lib/a.dart', 'lib/b.dart'],
+                baseRef: 'main',
+              ),
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Merge'), findsNothing);
+      final trigger = tester.widget<CcButton>(
+        find.widgetWithText(CcButton, 'Resolve conflicts'),
+      );
+      expect(trigger.variant, CcButtonVariant.secondary);
+      expect(trigger.icon, AppIcons.alertTriangle);
 
-    await tester.tap(find.text('Conflicts'));
-    await tester.pump();
-    await _settleTimers(tester);
+      await tester.tap(_trigger);
+      await tester.pump();
+      await _settleTimers(tester);
 
-    expect(
-      find.text('This branch has conflicts that must be resolved'),
-      findsOneWidget,
-    );
-    expect(find.text('2 files conflict with main'), findsOneWidget);
-    expect(find.text('lib/a.dart'), findsOneWidget);
-    expect(find.text('lib/b.dart'), findsOneWidget);
-    expect(find.text('Ask AI to fix conflicts'), findsOneWidget);
-    // GitHub refuses this merge outright; there is nothing to confirm.
-    expect(find.text('Merge pull request'), findsNothing);
-    expect(find.text('Force merge pull request'), findsNothing);
-  });
+      expect(
+        find.text('This branch has conflicts that must be resolved'),
+        findsOneWidget,
+      );
+      expect(find.text('2 files conflict with main'), findsOneWidget);
+      expect(find.text('lib/a.dart'), findsOneWidget);
+      expect(find.text('lib/b.dart'), findsOneWidget);
+      expect(find.text('Ask AI to fix conflicts'), findsOneWidget);
+      // GitHub refuses this merge outright; there is nothing to confirm.
+      expect(find.text('Merge pull request'), findsNothing);
+      expect(find.text('Force merge pull request'), findsNothing);
+    },
+  );
 
   testWidgets('asking AI starts the fix for this PR and closes the flyout', (
     tester,
@@ -865,7 +879,7 @@ void main() {
         ],
       ),
     );
-    await tester.tap(find.text('Conflicts'));
+    await tester.tap(_trigger);
     await tester.pump();
     await _settleTimers(tester);
 
@@ -920,13 +934,15 @@ void main() {
       find.text('Failed to merge: Pull Request has merge conflicts'),
       findsOneWidget,
     );
-    expect(find.text('Conflicts'), findsOneWidget);
+    expect(find.text('Resolve conflicts'), findsOneWidget);
     expect(find.text('x.dart'), findsOneWidget);
     expect(find.text('Ask AI to fix conflicts'), findsOneWidget);
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('branch protection block is danger and says so', (tester) async {
+  testWidgets('branch protection block offers a bypass and says so', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _wrap(
         MergeFlyoutButton(
@@ -939,13 +955,14 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.destructive);
+    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerLabel(tester), 'Bypass and merge');
 
     await _openFlyout(tester);
     expect(find.text('Branch protection blocks this merge'), findsOneWidget);
   });
 
-  testWidgets('branch behind base is danger and says so', (tester) async {
+  testWidgets('branch behind base offers a bypass and says so', (tester) async {
     await tester.pumpWidget(
       _wrap(
         MergeFlyoutButton(
@@ -958,7 +975,8 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.destructive);
+    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerLabel(tester), 'Bypass and merge');
 
     await _openFlyout(tester);
     expect(
@@ -991,7 +1009,8 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.destructive);
+    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerLabel(tester), 'Bypass and merge');
   });
 
   testWidgets('unknown mergeability with everything green is primary', (
@@ -1052,6 +1071,93 @@ void main() {
         ),
       ),
     );
-    expect(_triggerVariant(tester), CcButtonVariant.destructive);
+    expect(_triggerVariant(tester), CcButtonVariant.secondary);
+    expect(_triggerLabel(tester), 'Bypass and merge');
+  });
+
+  testWidgets('a conflict without the agent fix keeps the plain label', (
+    tester,
+  ) async {
+    // The repo row is not seeded, so the forge offers no conflict resolution.
+    await tester.pumpWidget(
+      _wrap(
+        MergeFlyoutButton(
+          pr: _pr(mergeableState: PrMergeableState.dirty),
+          owner: 'owner',
+          prRef: _prRef,
+          repo: 'repo',
+          checks: const [],
+          reviews: const [],
+        ),
+      ),
+    );
+    expect(_triggerLabel(tester), 'Conflicts');
+    expect(find.text('Resolve conflicts'), findsNothing);
+  });
+
+  testWidgets('the flyout names the branches and the commits a squash folds', (
+    tester,
+  ) async {
+    final pr = PullRequest(
+      id: 1,
+      number: 42,
+      title: 'Test PR',
+      body: '',
+      state: PrState.open,
+      isDraft: false,
+      author: const PrUser(login: 'author', avatarUrl: ''),
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+      repoFullName: 'owner/repo',
+      htmlUrl: 'https://github.com/owner/repo/pull/42',
+      baseRef: 'main',
+      headRef: 'feat/linting-baseline',
+      commitsCount: 10,
+    );
+    await tester.pumpWidget(
+      _wrap(
+        MergeFlyoutButton(
+          pr: pr,
+          owner: 'owner',
+          prRef: _prRef,
+          repo: 'repo',
+          checks: const [],
+          reviews: const [],
+        ),
+      ),
+    );
+    await _openFlyout(tester);
+    expect(find.text('main ← feat/linting-baseline'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Merges feat/linting-baseline into main'),
+      findsOneWidget,
+    );
+    expect(find.text('10 commits will be squashed'), findsOneWidget);
+
+    // A merge commit keeps the commits; the note is squash's alone.
+    await tester.tap(find.text('Create a merge commit'));
+    await tester.pump();
+    await _settleTimers(tester);
+    expect(find.text('10 commits will be squashed'), findsNothing);
+    expect(find.text('main ← feat/linting-baseline'), findsOneWidget);
+  });
+
+  testWidgets('a commit count the forge has not reported says nothing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        MergeFlyoutButton(
+          pr: _pr(),
+          owner: 'owner',
+          prRef: _prRef,
+          repo: 'repo',
+          checks: const [],
+          reviews: const [],
+        ),
+      ),
+    );
+    await _openFlyout(tester);
+    expect(find.textContaining('will be squashed'), findsNothing);
   });
 }

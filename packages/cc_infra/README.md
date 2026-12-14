@@ -7,10 +7,25 @@ Server-side infrastructure adapters: `dart:io` implementations of cc_domain port
 `cc_eval` runs paired evaluation campaigns. Run it from this package:
 
 ```bash
-fvm dart run bin/cc_eval.dart <list|run|replay|verify|report> [options]
+fvm dart run bin/cc_eval.dart <list|run|replay|verify|report|review-case|review-score> [options]
 ```
 
 `--help` prints every option. How the engine, the axes, the goal-verification executor and the gate work is in [ARCH.md](../../ARCH.md#agent-loop-contract).
+
+### Review cases
+
+Two commands measure the PR review agent against pull requests whose problems are known. Neither calls a model or spends money.
+
+```bash
+# A case to label, from the trace of a finished review
+fvm dart run bin/cc_eval.dart review-case --trace <trace.json> --id <case id> [--out <case.json>]
+# Score traces against labelled cases
+fvm dart run bin/cc_eval.dart review-score --case <case.json|dir> (--trace <trace.json> | --traces <dir>) [--split tune|check] [--json]
+```
+
+The server writes a trace for every finished review under `<dataDir>/review-traces`. A case lists what a review of that pull request should say, each entry labelled `must` (a review that misses it failed), `valid` (right, and fine to miss) or `invalid` (a finding that would be wrong). `review-score` reports how many `must` entries were found, how many `invalid` ones were reported, and for each miss the stage that lost it: the file was never read, it was read and nothing was filed, the finding was dismissed by the verifier, or it was filed and not shown. It exits 1 when a `must` entry was missed or a case has no trace.
+
+Keep `tune` cases for changing prompts and `check` cases for confirming a change, and do not read the `check` results while tuning. Cases made from real pull requests hold their code and comments: keep them outside the repository.
 
 ### Paid runs
 

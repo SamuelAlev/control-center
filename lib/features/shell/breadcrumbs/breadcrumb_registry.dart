@@ -42,8 +42,7 @@ typedef BreadcrumbBuilder =
 final Map<String, BreadcrumbBuilder> breadcrumbRegistry = {
   inboxRoute(workspaceIdParam): _inboxCrumbs,
   pullRequestsRoute(workspaceIdParam): _pullRequestsListCrumbs,
-  '${pullRequestsRoute(workspaceIdParam)}/:owner/:repo/:prNumber':
-      _pullRequestDetailCrumbs,
+  pullRequestDetailRoutePattern: _pullRequestDetailCrumbs,
   documentsRoute(workspaceIdParam): _documentsCrumbs,
   documentsListRoute(workspaceIdParam, DocumentListFilter.mine):
       _documentsCrumbs,

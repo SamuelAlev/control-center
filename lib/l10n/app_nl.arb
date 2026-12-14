@@ -3207,32 +3207,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Tijdlijn",
-  "@pipelineWaterfallTimeline": {
-    "description": "Collapsible section header above the pipeline run timing waterfall"
-  },
-  "pipelineWaterfallActive": "Actief {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "inactief {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Tijd die niet meetelt in het actieve totaal: de run was gestopt of wachtte tussen stappen.",
-  "@pipelineWaterfallIdleTooltip": {
-    "description": "Tooltip explaining what the idle chip on the pipeline run waterfall measures"
-  },
   "pipelineStepStarted": "Gestart",
   "@pipelineStepStarted": {
     "description": "Step detail label: when the step started"
@@ -3301,8 +3275,6 @@
   "@pipelineRunColumnStarted": {
     "description": "Runs table column header: how long ago a run started"
   },
-  "pipelineRunHistory": "Uitvoeringsgeschiedenis",
-  "pipelineRunHistoryEmpty": "Nog geen andere uitvoeringen",
   "pipelineRunRerunAgo": "Opnieuw uitgevoerd {time}",
   "@pipelineRunRerunAgo": {
     "placeholders": {
@@ -3320,6 +3292,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Pogingen",
+  "pipelineRunAttemptOf": "Poging {number} van {total}",
+  "pipelineRunLatestAttempt": "Laatste poging",
   "pipelineRunFirstStarted": "eerste start {time}",
   "@pipelineRunFirstStarted": {
     "placeholders": {
@@ -3648,7 +3623,6 @@
   "prTimelineReviewedWithComments": "{author} heeft een review achtergelaten met {count, plural, =1{1 opmerking} other{{count} opmerkingen}}",
   "prTimelineReviewed": "{author} heeft een review achtergelaten",
   "prTimelineSomeone": "Iemand",
-  "prTimelineBotBadge": "bot",
   "@openedAgo": {
     "description": "Relative-time suffix for when a PR was opened",
     "placeholders": {
@@ -3774,6 +3748,7 @@
   "noMatchingUsers": "Geen overeenkomende personen",
   "noMatchingReviewers": "Geen overeenkomsten",
   "requiredByCodeOwners": "Vereist door code-eigenaren",
+  "reviewRequestedWhenReady": "Review aangevraagd zodra als klaar gemarkeerd",
   "codeOwnerOfFile": "Je bent code-eigenaar van dit bestand",
   "prFilterOwnedFilesOnly": "Alleen bestanden waarvan ik code-eigenaar ben",
   "reviewedOnBehalfOf": "via {login}",
@@ -6542,7 +6517,6 @@
   "reviewLevelBalancedHint": "Drie reviewers voor kwaliteit, architectuur en implementatie.",
   "reviewLevelThoroughHint": "Voegt beveiligings- en performancespecialisten toe en meldt alles wat ze vindt.",
   "askAiReviewAtLevel": "Reviewen op een ander niveau",
-  "reviewNitpicksGroup": "Kleine punten ({count})",
   "reviewFindingResolve": "Opgelost",
   "reviewFindingResolveHint": "Markeer deze bevinding als opgelost. Ze telt niet langer mee in de review.",
   "reviewFindingDismiss": "Verwerpen",
@@ -7128,10 +7102,6 @@
         "type": "String"
       }
     }
-  },
-  "reviewRailReport": "Rapport",
-  "@reviewRailReport": {
-    "description": "Rail row that shows the review's consolidated report"
   },
   "reviewNoFindingsTitle": "Nog geen bevindingen",
   "@reviewNoFindingsTitle": {
@@ -9856,5 +9826,76 @@
   "settingsPreviewSampleCaption": "Wachten op één reviewer",
   "settingsSearchHint": "Instellingen doorzoeken",
   "settingsSearchNoResults": "Geen instelling komt overeen met “{query}”.",
-  "settingsSearchClear": "Zoekopdracht wissen"
+  "settingsSearchClear": "Zoekopdracht wissen",
+  "quickApprovePullRequest": "Deze pull request goedkeuren",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Herinneringen voor pull requests",
+  "notifyPrReminder": "Melding wanneer een herinnering die je voor een pull request hebt ingesteld aan de beurt is.",
+  "notificationPrReminderDue": "Herinnering: {repo}#{number}",
+  "prMenuOpenIn": "Openen in",
+  "prMenuEditors": "Editors",
+  "prMenuCopyPrompt": "Als prompt",
+  "prMenuCopyNumber": "Nummer van pull request",
+  "prMenuCopyAppLink": "App-link",
+  "prMenuCopyTitleLink": "Titel als Markdown-link",
+  "prMenuCopyBranch": "Branchnaam",
+  "prMenuCopyCheckout": "Checkout-opdracht",
+  "prMenuCopyForgeUrl": "{forge}-URL",
+  "prMenuRemindMe": "Herinner me",
+  "prReminderFieldHint": "Probeer: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Over een uur",
+  "prReminderInThreeHours": "Over 3 uur",
+  "prReminderTomorrow": "Morgen",
+  "prReminderNextWeek": "Volgende week",
+  "prReminderNextMonth": "Over een maand",
+  "prReminderAt": "Herinner me {time}",
+  "prReminderUnparsed": "Typ een tijd zoals {clock} of {days}",
+  "prReminderSetFor": "Herinnering ingesteld voor {time}",
+  "prReminderCancel": "Herinnering annuleren",
+  "prReminderCancelled": "Herinnering geannuleerd",
+  "prReminderFailed": "Herinnering kon niet worden opgeslagen: {error}",
+  "bypassAndMerge": "Negeren en samenvoegen",
+  "resolveConflicts": "Conflicten oplossen",
+  "reviewAgain": "Opnieuw reviewen",
+  "prRailActionsLabel": "Acties voor pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 commit wordt gesquasht} other{{count} commits worden gesquasht}}",
+  "mergeBranchesSemantics": "Voegt {head} samen met {base}",
+  "reviewFilesViewedProgress": "{viewed} van {total} bestanden bekeken",
+  "prChecksCountFailed": "{count, plural, =1{1 mislukt} other{{count} mislukt}}",
+  "prChecksCountRunning": "{count, plural, =1{1 bezig} other{{count} bezig}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 overgeslagen} other{{count} overgeslagen}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 geannuleerd} other{{count} geannuleerd}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 neutraal} other{{count} neutraal}}",
+  "prChecksCountPassed": "{count, plural, =1{1 geslaagd} other{{count} geslaagd}}",
+  "prChecksFixWithAgent": "Alles oplossen met agent",
+  "prChecksMoreFailed": "{count, plural, =1{1 mislukte controle meer} other{{count} mislukte controles meer}}",
+  "prCheckConclusionTimedOut": "Time-out",
+  "prCheckConclusionActionRequired": "Actie vereist",
+  "prCheckRerun": "Opnieuw uitvoeren",
+  "prCheckRerunNamed": "{name} opnieuw uitvoeren",
+  "prCheckRerunFailed": "{name} kon niet opnieuw worden uitgevoerd",
+  "prCheckRerunNotRerunnable": "Deze controle kan hier niet opnieuw worden uitgevoerd. Dat kan alleen voor een mislukte of geannuleerde GitHub Actions-job van de laatste commit.",
+  "prCheckRerunForbidden": "GitHub heeft het opnieuw uitvoeren niet toegestaan. Je hebt schrijftoegang tot de repository nodig, en de GitHub App heeft lees- en schrijftoegang tot Actions nodig.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 dagen",
+  "prReminderExampleWeeks": "over 5 weken",
+  "prReminderInputRelativeMarkers": "over|binnen",
+  "prReminderInputMinutes": "m|min|mins|minuut|minuten",
+  "prReminderInputHours": "u|uur|uren|h|hr|hrs",
+  "prReminderInputDays": "d|dag|dagen",
+  "prReminderInputWeeks": "w|wk|wks|week|weken",
+  "prReminderInputMonths": "mnd|maand|maanden|mo|mos",
+  "prReminderInputOne": "een|één",
+  "prReminderInputToday": "vandaag",
+  "prReminderInputTomorrow": "morgen",
+  "prReminderInputNextWeek": "volgende week|komende week",
+  "prReminderInputWeekdayLeadIns": "volgende|op|aanstaande",
+  "prReminderInputAt": "om",
+  "prReminderInputClockMarkers": "uur|u",
+  "prReminderInputNoon": "noen|middaguur",
+  "prReminderInputMidnight": "middernacht",
+  "prReminderInputMorning": "ochtend|'s ochtends|in de ochtend",
+  "prReminderInputAfternoon": "middag|'s middags|in de middag",
+  "prReminderInputEvening": "avond|'s avonds|in de avond|vanavond",
+  "prChecksOpenActions": "Alle controles openen"
 }

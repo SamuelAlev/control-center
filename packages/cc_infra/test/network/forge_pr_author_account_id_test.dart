@@ -1,4 +1,5 @@
 import 'package:cc_domain/core/domain/entities/github_user.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_reviewer.dart';
 import 'package:cc_infra/src/network/bitbucket/bitbucket_pr_mapper.dart';
 import 'package:cc_infra/src/network/bitbucket/models/bitbucket_pull_request.dart';
 import 'package:cc_infra/src/network/bitbucket/models/bitbucket_user.dart';
@@ -24,6 +25,23 @@ void main() {
     expect(user.login, 'jdoe');
     expect(user.accountId, '557058:abc');
     expect(prUserFromBitbucket(null).accountId, isEmpty);
+  });
+
+  test('a Bitbucket app_user reviewer is a bot, a user is not', () {
+    final reviewers = prReviewersFromBitbucket(
+      BitbucketPullRequest.fromJson({
+        'id': 6,
+        'title': 't',
+        'reviewers': [
+          {'type': 'app_user', 'uuid': '{a}', 'nickname': 'review-helper'},
+          {'type': 'user', 'uuid': '{u}', 'nickname': 'jdoe'},
+        ],
+      }),
+    );
+    expect(
+      {for (final r in reviewers.cast<PrUserReviewer>()) r.user.login: r.isBot},
+      {'review-helper': true, 'jdoe': false},
+    );
   });
 
   test('GitLab authors carry the numeric id beside the username', () {

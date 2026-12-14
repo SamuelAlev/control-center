@@ -217,6 +217,7 @@ class _CategoryRow extends ConsumerWidget {
     NotificationCategory.prReviewDecision => AppIcons.checkCheck,
     NotificationCategory.prChecksStatus => AppIcons.circleX,
     NotificationCategory.prThreadActivity => AppIcons.messageSquare,
+    NotificationCategory.prReminder => AppIcons.clock,
     NotificationCategory.ticketAssigned => AppIcons.ticket,
     NotificationCategory.ticketStatusChanged => AppIcons.refreshCw,
     NotificationCategory.meetingStartsSoon => AppIcons.calendarClock,
@@ -243,6 +244,7 @@ class _CategoryRow extends ConsumerWidget {
       NotificationCategory.prChecksStatus => l10n.notificationPrChecksStatus,
       NotificationCategory.prThreadActivity =>
         l10n.notificationPrThreadActivity,
+      NotificationCategory.prReminder => l10n.notificationPrReminder,
       NotificationCategory.ticketAssigned => l10n.notificationTicketAssigned,
       NotificationCategory.ticketStatusChanged =>
         l10n.notificationTicketStatusChanged,
@@ -270,6 +272,7 @@ class _CategoryRow extends ConsumerWidget {
       NotificationCategory.prReviewDecision => l10n.notifyPrReviewDecision,
       NotificationCategory.prChecksStatus => l10n.notifyPrChecksStatus,
       NotificationCategory.prThreadActivity => l10n.notifyPrThreadActivity,
+      NotificationCategory.prReminder => l10n.notifyPrReminder,
       NotificationCategory.ticketAssigned => l10n.notificationTicketAssigned,
       NotificationCategory.ticketStatusChanged =>
         l10n.notificationTicketStatusChanged,

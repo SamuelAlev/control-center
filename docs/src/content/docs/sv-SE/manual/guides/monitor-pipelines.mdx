@@ -1,8 +1,8 @@
 ---
 title: Övervaka pipelinekörningar
-description: Arbeta i körningskön, läs en körnings tidslinje och stegpanel och rädda ett misslyckat eller fastnat steg.
+description: Arbeta i körningskön, läs en körnings graf och stegpanel och rädda ett misslyckat eller fastnat steg.
 slug: sv-SE/handbok/how-to-guider/overvaka-pipelines
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Den här sidan handlar om allt som händer efter att en körning har startat: att
@@ -35,18 +35,11 @@ jämföra körningar av en mall innebär att skanna kön efter dess namn.
 
 ## Läs körningsdetaljerna
 
-En körnings sida har tre staplade delar.
+En körnings sida har två staplade delar.
 
-**Metaraden** innehåller starttiden, aktiv varaktighet, stegförloppet
-("3 av 7 steg"), en felsammanfattning som namnger steget som gick sönder och
-varför, samt åtgärderna **Försök igen** och **Ta bort**.
+**Metaraden** innehåller starttiden, aktiv varaktighet, stegförloppet ("3 av 7 steg"), en felsammanfattning som namnger steget som gick sönder och varför, samt åtgärderna **Försök igen** och **Ta bort**. När en körning har gjorts om visar klockknappen bredvid dem körningens försök, nyast först, var och en med hur den slutade, när den startade och hur länge den var aktiv. Välj ett tidigare försök för att se sidan så som det försöket lämnade den: varje steg visar den körning som hörde till det försöket, ett steg som nåddes första gången av ett senare försök ritas inte som kört och kostnader döljs. **Senaste försöket** återgår till körningen som den är. Försök som gjordes innan den här posten fanns listas inte.
 
-**Tidslinjen** ger en stapel per steg, med dess varaktighet och – för agentsteg –
-dess kostnad i cent. Ett steg som gjordes om visar suffixet `×N` efter sin
-varaktighet; det suffixet är det enda stället där antalet försök syns.
-
-**Grafduken** ritar mallen med varje nods aktuella status. Att välja en nod
-öppnar dess stegpanel.
+**Grafduken** ritar mallen med varje nods aktuella status och varaktighet. En nod vars steg har startat agenter visar också vad de har kostat hittills, och siffran ändras medan steget körs. Att välja en nod öppnar dess stegpanel, som listar ett omgjort stegs tidigare försök.
 
 ### Statusar för körningar och steg
 
@@ -104,9 +97,7 @@ felmeddelande.
    olösta platshållarna; ett bash-steg renderar dem som tomma strängar och kör
    ändå, vilket oftast visar sig ett steg senare.
 3. För ett agentsteg, öppna **Visa samtal** och läs vad agenten faktiskt gjorde.
-4. Tryck på **Försök igen** i metaraden. Slutförda och överhoppade steg behåller
-   sina utdata; allt annat tas bort och körs igen, och körningen växlar tillbaka
-   till Körs. Varaktighetsklockan startar om för det här försöket.
+4. Tryck på **Försök igen** i metaraden. Slutförda och överhoppade steg behåller sina utdata; allt annat tas bort och körs igen, och körningen växlar tillbaka till Körs. Varaktighetsklockan startar om för det här försöket, och försöket du gjorde om finns kvar i försöksmenyn.
 
 Vanliga orsaker som är värda att kontrollera först:
 
@@ -140,10 +131,7 @@ eller **Ta bort** på körningen, är de enda stoppgester som finns.
 
 ## Följ kostnaden
 
-Kostnaden rapporteras per steg, i tidslinjens högerspalte och på varje ruta under
-**Agentaktivitet**. Det finns ingen körningstotal på detaljsidan och ingen
-kostnadskolumn i körningskön, så att jämföra kostnaden för två körningar innebär
-att summera deras steg.
+Kostnaden rapporteras per steg, på stegets nod i grafen och på varje ruta under **Agentaktivitet**. Ett steg visar en siffra som omfattar alla dess försök. Det finns ingen körningstotal på detaljsidan och ingen kostnadskolumn i körningskön, så att jämföra kostnaden för två körningar innebär att summera deras steg.
 
 ## Relaterade guider
 

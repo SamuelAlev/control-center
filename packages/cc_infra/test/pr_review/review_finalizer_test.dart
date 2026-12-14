@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/entities/message.dart';
@@ -7,6 +8,10 @@ import 'package:cc_domain/core/domain/repositories/review_space_repository.dart'
 import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space_participant.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
+    show kReviewSecondPass;
+import 'package:cc_domain/features/pr_review/domain/evals/review_eval.dart';
+import 'package:cc_domain/features/pr_review/domain/ports/review_trace_sink.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_deduplicator.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
@@ -186,6 +191,28 @@ class _FakeMessaging implements MessagingRepository {
     String? messageId,
     String? title,
   }) async => throw UnimplementedError();
+}
+
+class _RecordingTraces implements ReviewTraceSink {
+  _RecordingTraces({this.fail = false});
+  final bool fail;
+  String? workspaceId;
+  String? prExternalId;
+  ReviewTrace? trace;
+
+  @override
+  Future<void> record({
+    required String workspaceId,
+    required String prExternalId,
+    required ReviewTrace trace,
+  }) async {
+    if (fail) {
+      throw const FileSystemException('disk full');
+    }
+    this.workspaceId = workspaceId;
+    this.prExternalId = prExternalId;
+    this.trace = trace;
+  }
 }
 
 class _FakeReviewSpaces implements ReviewSpaceRepository {
@@ -424,6 +451,116 @@ void main() {
         isNull,
         reason: 'the next pass, where it runs to the end, must not inherit it',
       );
+    });
+
+    test('an empty review whose second review failed is held', () async {
+      // One model filed nothing and the review that would have agreed or
+      // disagreed did not finish: that is not two reviews saying "clean".
+      final result = await build().finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+        incompletePasses: const [kReviewSecondPass],
+      );
+      expect(result.verdict.overall, ReviewVerdictOverall.hold);
+      final summary = messaging.sent.lastWhere(
+        (m) => m['messageType'] == 'review_summary',
+      );
+      expect(summary['content'], contains('second review did not complete'));
+    });
+
+    test('stamps what the reviewers read on the summary', () async {
+      await build().finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+        coverage: const {
+          'unread': ['lib/b.dart'],
+        },
+      );
+      expect(summaryMetadata()?['reviewCoverage'], {
+        'unread': ['lib/b.dart'],
+      });
+    });
+
+    test('records a trace of every finding and what became of it', () async {
+      messaging.messages = [
+        _finding(id: 'open', title: 'Open one', lineNumber: 4),
+        _finding(
+          id: 'person',
+          title: 'Dismissed by a person',
+          status: ReviewNodeStatus.dismissed,
+        ),
+        () {
+          final m = _finding(
+            id: 'verifier',
+            title: 'Dismissed by the verifier',
+            status: ReviewNodeStatus.dismissed,
+          );
+          return m.copyWith(
+            metadata: {...?m.metadata, 'statusAutomated': true},
+          );
+        }(),
+        _finding(
+          id: 'fixed',
+          title: 'Fixed',
+          status: ReviewNodeStatus.resolved,
+        ),
+        _finding(
+          id: 'small',
+          title: 'A nit in another file',
+          filePath: 'lib/other.dart',
+          severity: ReviewFindingSeverity.trivial,
+        ),
+      ];
+      final traces = _RecordingTraces();
+      await ReviewFinalizer(
+        messaging: messaging,
+        reviewSpaces: spaces,
+        reviewAxisResults: axes,
+        runSnapshots: snapshots,
+        traces: traces,
+      ).finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+        headSha: 'abcdef0',
+        coverage: const {
+          'opened_by': {
+            'eng': ['lib/auth.dart'],
+          },
+          'unread': ['lib/b.dart'],
+        },
+      );
+      expect(traces.workspaceId, _workspaceId);
+      expect(traces.prExternalId, _prExternalId);
+      final trace = traces.trace!;
+      expect(trace.repo, 'o/r');
+      expect(trace.prNumber, 42);
+      expect(trace.headSha, 'abcdef0');
+      expect(trace.openedFiles, ['lib/auth.dart']);
+      expect(trace.unreadFiles, ['lib/b.dart']);
+      final outcomes = {for (final f in trace.findings) f.id: f.outcome};
+      expect(outcomes, {
+        'open': ReviewTraceOutcome.reported,
+        'person': ReviewTraceOutcome.dismissedByPerson,
+        'verifier': ReviewTraceOutcome.dismissedByVerifier,
+        'fixed': ReviewTraceOutcome.resolved,
+        'small': ReviewTraceOutcome.demoted,
+      });
+    });
+
+    test('a trace that cannot be written does not fail the review', () async {
+      final result = await ReviewFinalizer(
+        messaging: messaging,
+        reviewSpaces: spaces,
+        traces: _RecordingTraces(fail: true),
+      ).finalize(
+        workspaceId: _workspaceId,
+        spaceId: _spaceId,
+        finalizerId: 'ceo',
+      );
+      expect(result.verdict.overall, ReviewVerdictOverall.ship);
     });
 
     test('an axis an earlier pass failed clears when its findings are gone', () async {

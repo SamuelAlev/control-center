@@ -7,14 +7,24 @@ import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 /// REST), this models a reviewer as either an individual [PrUserReviewer] or a
 /// [PrTeamReviewer], carries whether it is a CODEOWNERS-required reviewer
 /// ([isCodeOwner] — shield + non-removable), its review [state] and — for a
-/// team satisfied by a member — who reviewed on its behalf.
+/// team — every member who reviewed on its behalf.
 sealed class PrReviewer {
   /// Creates a [PrReviewer].
-  const PrReviewer({required this.isCodeOwner, required this.state});
+  const PrReviewer({
+    required this.isCodeOwner,
+    required this.awaitsReady,
+    required this.state,
+  });
 
   /// Whether this reviewer/team is required by CODEOWNERS. Drives the shield
   /// badge and the non-removable rule.
   final bool isCodeOwner;
+
+  /// Whether no review is requested from this reviewer yet: a code owner of
+  /// a file the draft touches, whom the forge requests once the draft is
+  /// marked ready. Such a row is a forecast, not a request: there is nothing
+  /// to remove or re-request, and it never counts as a requested reviewer.
+  final bool awaitsReady;
 
   /// Review verdict for this row.
   final PrReviewSubmissionState state;
@@ -32,24 +42,48 @@ sealed class PrReviewer {
   PrReviewer asCodeOwner();
 }
 
-/// An individual user reviewer.
+/// An individual reviewer account: a person, or a bot/app (GitHub App,
+/// Bitbucket app user) when [isBot].
 class PrUserReviewer extends PrReviewer {
   /// Creates a [PrUserReviewer].
   const PrUserReviewer({
     required this.user,
+    required this.isBot,
     required super.isCodeOwner,
+    required super.awaitsReady,
     required super.state,
   });
 
   /// The reviewer.
   final PrUser user;
 
+  /// Whether this reviewer is a bot/app account rather than a person, as the
+  /// forge reported it. The one predicate the rail groups by and the hover
+  /// card trusts: GitHub's GraphQL reports a bot's login without the `[bot]`
+  /// suffix, so the login alone cannot tell.
+  final bool isBot;
+
   @override
   String get identity => 'user:${user.login.toLowerCase()}';
 
   @override
-  PrUserReviewer asCodeOwner() =>
-      PrUserReviewer(user: user, isCodeOwner: true, state: state);
+  PrUserReviewer asCodeOwner() => PrUserReviewer(
+    user: user,
+    isBot: isBot,
+    isCodeOwner: true,
+    awaitsReady: awaitsReady,
+    state: state,
+  );
+
+  /// Returns this reviewer with its verdict replaced by [state]. A verdict
+  /// is a review, so the row no longer awaits anything.
+  PrUserReviewer withState(PrReviewSubmissionState state) => PrUserReviewer(
+    user: user,
+    isBot: isBot,
+    isCodeOwner: isCodeOwner,
+    awaitsReady: false,
+    state: state,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -57,25 +91,73 @@ class PrUserReviewer extends PrReviewer {
       other is PrUserReviewer &&
           runtimeType == other.runtimeType &&
           user == other.user &&
+          isBot == other.isBot &&
           isCodeOwner == other.isCodeOwner &&
+          awaitsReady == other.awaitsReady &&
           state == other.state;
 
   @override
-  int get hashCode => Object.hash(user, isCodeOwner, state);
+  int get hashCode => Object.hash(user, isBot, isCodeOwner, awaitsReady, state);
 }
 
-/// A team reviewer. When a member has reviewed on the team's behalf, the
-/// team's required-review row is merged with that member via [reviewedBy].
+/// One member's review submitted on a team's behalf.
+class PrTeamMemberReview {
+  /// Creates a [PrTeamMemberReview].
+  const PrTeamMemberReview({required this.user, required this.state});
+
+  /// The member who reviewed.
+  final PrUser user;
+
+  /// That member's own verdict.
+  final PrReviewSubmissionState state;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PrTeamMemberReview && user == other.user && state == other.state;
+
+  @override
+  int get hashCode => Object.hash(user, state);
+}
+
+/// A team reviewer. Every member who reviewed on the team's behalf is kept in
+/// [reviews], each with their own verdict; [state] is the team's combined
+/// verdict (see [combinedState]).
 class PrTeamReviewer extends PrReviewer {
   /// Creates a [PrTeamReviewer].
   const PrTeamReviewer({
     required this.name,
     required this.slug,
     required super.isCodeOwner,
+    required super.awaitsReady,
     required super.state,
     this.avatarUrl = '',
-    this.reviewedBy,
+    this.reviews = const [],
   });
+
+  /// The team's verdict from its members' [reviews]: a change request
+  /// outweighs an approval, which outweighs a comment. `pending` when no
+  /// member has reviewed.
+  static PrReviewSubmissionState combinedState(
+    Iterable<PrTeamMemberReview> reviews,
+  ) {
+    var combined = PrReviewSubmissionState.pending;
+    for (final review in reviews) {
+      switch (review.state) {
+        case PrReviewSubmissionState.changesRequested:
+          return PrReviewSubmissionState.changesRequested;
+        case PrReviewSubmissionState.approved:
+          combined = PrReviewSubmissionState.approved;
+        case PrReviewSubmissionState.commented:
+          if (combined == PrReviewSubmissionState.pending) {
+            combined = PrReviewSubmissionState.commented;
+          }
+        case PrReviewSubmissionState.pending:
+          break;
+      }
+    }
+    return combined;
+  }
 
   /// Display name (e.g. "Frontend platform").
   final String name;
@@ -86,9 +168,9 @@ class PrTeamReviewer extends PrReviewer {
   /// Team logo URL. Empty when the forge omitted it.
   final String avatarUrl;
 
-  /// The member who reviewed on the team's behalf, if any. When non-null the
-  /// row renders the team plus this member and [state] reflects their review.
-  final PrUser? reviewedBy;
+  /// The members who reviewed on the team's behalf, in the order the forge
+  /// reported them. Empty while the team's request is still outstanding.
+  final List<PrTeamMemberReview> reviews;
 
   @override
   String get identity => 'team:${slug.toLowerCase()}';
@@ -98,9 +180,10 @@ class PrTeamReviewer extends PrReviewer {
     name: name,
     slug: slug,
     isCodeOwner: true,
+    awaitsReady: awaitsReady,
     state: state,
     avatarUrl: avatarUrl,
-    reviewedBy: reviewedBy,
+    reviews: reviews,
   );
 
   @override
@@ -112,12 +195,35 @@ class PrTeamReviewer extends PrReviewer {
           name == other.name &&
           avatarUrl == other.avatarUrl &&
           isCodeOwner == other.isCodeOwner &&
+          awaitsReady == other.awaitsReady &&
           state == other.state &&
-          reviewedBy == other.reviewedBy;
+          _sameReviews(reviews, other.reviews);
 
   @override
-  int get hashCode =>
-      Object.hash(slug, name, avatarUrl, isCodeOwner, state, reviewedBy);
+  int get hashCode => Object.hash(
+    slug,
+    name,
+    avatarUrl,
+    isCodeOwner,
+    awaitsReady,
+    state,
+    Object.hashAll(reviews),
+  );
+
+  static bool _sameReviews(
+    List<PrTeamMemberReview> a,
+    List<PrTeamMemberReview> b,
+  ) {
+    if (a.length != b.length) {
+      return false;
+    }
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) {
+        return false;
+      }
+    }
+    return true;
+  }
 }
 
 /// Whether a [PrReviewerCandidate] is an individual user or a team.

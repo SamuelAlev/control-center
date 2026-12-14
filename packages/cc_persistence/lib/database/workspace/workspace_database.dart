@@ -35,6 +35,7 @@ import 'package:cc_persistence/database/daos/pipeline_dao.dart';
 import 'package:cc_persistence/database/daos/pipeline_template_dao.dart';
 import 'package:cc_persistence/database/daos/pipeline_trigger_dao.dart';
 import 'package:cc_persistence/database/daos/plan_studio_dao.dart';
+import 'package:cc_persistence/database/daos/pr_reminder_dao.dart';
 import 'package:cc_persistence/database/daos/project_dao.dart';
 import 'package:cc_persistence/database/daos/provider_policy_dao.dart';
 import 'package:cc_persistence/database/daos/pull_request_dao.dart';
@@ -142,6 +143,7 @@ import 'package:cc_persistence/database/tables/pipeline_templates_table.dart';
 import 'package:cc_persistence/database/tables/pipeline_triggers_table.dart';
 import 'package:cc_persistence/database/tables/plan_divergences_table.dart';
 import 'package:cc_persistence/database/tables/plan_studio_tables.dart';
+import 'package:cc_persistence/database/tables/pr_reminders_table.dart';
 import 'package:cc_persistence/database/tables/pr_state_tables.dart';
 import 'package:cc_persistence/database/tables/projects_table.dart';
 import 'package:cc_persistence/database/tables/provider_policies.dart';
@@ -337,6 +339,7 @@ part 'workspace_database.g.dart';
     DocumentRevisionsTable,
     DocumentUserPrefsTable,
     RebacTuplesTable,
+    PrRemindersTable,
   ],
   daos: [
     WorkspaceSettingDao,
@@ -411,6 +414,7 @@ part 'workspace_database.g.dart';
     ImprovementProposalDao,
     DocumentDao,
     RebacDao,
+    PrReminderDao,
   ],
 )
 class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
@@ -493,7 +497,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase with ConvergedDatabase {
   /// Bump it whenever the declared schema changes (a table class, an index,
   /// a constraint): the version differing is what makes an existing file
   /// converge on its next open. There are no migration steps to write.
-  static const int currentSchemaVersion = 50;
+  static const int currentSchemaVersion = 52;
 
   /// `PRAGMA application_id` of a workspace database: "CCWS".
   static const int fileApplicationId = 0x43435753;

@@ -492,22 +492,28 @@ class PrCacheCodec {
     PrUserReviewer(:final user) => {
       'kind': 'user',
       'user': userToCache(user),
+      'is_bot': r.isBot,
       'is_code_owner': r.isCodeOwner,
+      'awaits_ready': r.awaitsReady,
       'state': r.state.name,
     },
     PrTeamReviewer(
       :final name,
       :final slug,
       :final avatarUrl,
-      :final reviewedBy,
+      :final reviews,
     ) =>
       {
         'kind': 'team',
         'name': name,
         'slug': slug,
         'avatar_url': avatarUrl,
-        if (reviewedBy != null) 'reviewed_by': userToCache(reviewedBy),
+        'reviews': [
+          for (final review in reviews)
+            {'user': userToCache(review.user), 'state': review.state.name},
+        ],
         'is_code_owner': r.isCodeOwner,
+        'awaits_ready': r.awaitsReady,
         'state': r.state.name,
       },
   };
@@ -520,19 +526,35 @@ class PrCacheCodec {
       PrReviewSubmissionState.pending,
     );
     final isCodeOwner = _bool(m['is_code_owner']);
+    final awaitsReady = _bool(m['awaits_ready']);
     if (_str(m['kind']) == 'team') {
       return PrTeamReviewer(
         name: _str(m['name']) ?? '',
         slug: _str(m['slug']) ?? '',
         avatarUrl: _str(m['avatar_url']) ?? '',
-        reviewedBy: userFromCache(m['reviewed_by']),
+        reviews: [
+          for (final review in m['reviews'] as List? ?? const [])
+            if (review is Map)
+              if (userFromCache(review['user']) case final user?)
+                PrTeamMemberReview(
+                  user: user,
+                  state: _enumByName(
+                    PrReviewSubmissionState.values,
+                    review['state'],
+                    PrReviewSubmissionState.pending,
+                  ),
+                ),
+        ],
         isCodeOwner: isCodeOwner,
+        awaitsReady: awaitsReady,
         state: state,
       );
     }
     return PrUserReviewer(
       user: userFromCache(m['user']) ?? const PrUser(login: '', avatarUrl: ''),
+      isBot: _bool(m['is_bot']),
       isCodeOwner: isCodeOwner,
+      awaitsReady: awaitsReady,
       state: state,
     );
   }

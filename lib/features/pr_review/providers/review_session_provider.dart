@@ -31,3 +31,24 @@ final reviewSessionProvider =
     NotifierProvider<ReviewSessionNotifier, Map<int, DateTime>>(
       ReviewSessionNotifier.new,
     );
+
+/// PRs whose fatigue warning was dismissed. Lives outside the banner so the
+/// dismissal survives the detail screen being rebuilt or reopened.
+class ReviewFatigueDismissalNotifier extends Notifier<Set<int>> {
+  @override
+  Set<int> build() => const {};
+
+  /// Hides the fatigue warning for [prNumber] until the app restarts.
+  void dismiss(int prNumber) {
+    if (state.contains(prNumber)) {
+      return;
+    }
+    state = {...state, prNumber};
+  }
+}
+
+/// Provides the [ReviewFatigueDismissalNotifier].
+final reviewFatigueDismissalProvider =
+    NotifierProvider<ReviewFatigueDismissalNotifier, Set<int>>(
+      ReviewFatigueDismissalNotifier.new,
+    );

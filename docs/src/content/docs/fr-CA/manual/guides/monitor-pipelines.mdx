@@ -1,8 +1,8 @@
 ---
 title: Surveiller les exécutions de pipeline
-description: Traitez la file d’attente des exécutions, lisez la cascade et le panneau d’étape d’une exécution et repartez d’une étape échouée ou bloquée.
+description: Traitez la file d’attente des exécutions, lisez le graphe et le panneau d’étape d’une exécution et repartez d’une étape échouée ou bloquée.
 slug: fr-CA/manuel/guides/surveiller-pipelines
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Cette page couvre tout ce qui vient après le démarrage d’une exécution : la
@@ -39,20 +39,26 @@ faut parcourir la file d’attente à la recherche de son nom.
 
 ## Lire le détail d’une exécution
 
-La page d’une exécution comporte trois parties superposées.
+La page d’une exécution comporte deux parties superposées.
 
 **Le bandeau de métadonnées** porte l’heure de départ, la durée active, la
 progression des étapes (« 3 sur 7 étapes »), un résumé d’échec nommant l’étape
-qui a échoué et la raison, ainsi que les actions **Réessayer** et
-**Supprimer**.
+qui a échoué et la raison, ainsi que les actions **Réessayer** et **Supprimer**.
+Une fois qu’une exécution a été réessayée, le bouton horloge à côté d’elles
+liste ses tentatives, de la plus récente à la plus ancienne, chacune avec son
+issue, l’heure de son départ et sa durée active. Choisissez une tentative
+antérieure pour voir la page telle que cette tentative l’a laissée : chaque
+étape affiche l’essai qui lui correspondait pendant cette tentative, une étape
+atteinte pour la première fois par une tentative ultérieure n’est pas dessinée
+comme exécutée, et les coûts sont masqués. **Dernière tentative** revient à
+l’exécution telle qu’elle est. Les tentatives faites avant la création de cet
+enregistrement ne sont pas listées.
 
-**La cascade des durées** affiche une barre par étape, avec sa durée et — pour
-les étapes d’agent — son coût en cents. Une étape réessayée affiche le suffixe
-`×N` après sa durée; ce suffixe est le seul endroit où le nombre de tentatives
-apparaît.
-
-**Le canevas du graphe** dessine le modèle avec le statut en direct de chaque
-nœud. Sélectionner un nœud ouvre son panneau d’étape.
+**Le canevas du graphe** dessine le modèle avec le statut en direct et la durée
+de chaque nœud. Un nœud dont l’étape a lancé des agents affiche aussi leur coût
+jusqu’ici, et le chiffre se met à jour pendant que l’étape s’exécute.
+Sélectionner un nœud ouvre son panneau d’étape, qui liste les tentatives
+antérieures d’une étape réessayée.
 
 ### Statuts des exécutions et des étapes
 
@@ -117,9 +123,10 @@ stderr comme message d’erreur.
 3. Pour une étape d’agent, ouvrez **Voir la conversation** et lisez ce que
    l’agent a réellement fait.
 4. Appuyez sur **Réessayer** dans le bandeau de métadonnées. Les étapes
-   **Completed** et **Skipped** conservent leurs sorties; tout le reste est
-   supprimé et réexécuté, et l’exécution repasse à **Running**. Le compteur de
-   durée repart pour cette tentative.
+   **Completed** et **Skipped** conservent leurs sorties; tout le reste est supprimé et
+   réexécuté, et l’exécution repasse à **Running**. Le compteur de durée repart pour
+   cette tentative, et la tentative que vous avez réessayée reste dans le menu
+   des tentatives.
 
 Causes fréquentes à vérifier en premier :
 
@@ -154,10 +161,11 @@ disponibles.
 
 ## Suivre les coûts
 
-Le coût est indiqué par étape, dans la colonne de droite de la cascade et sur
-chaque tuile sous **Activité de l’agent**. Il n’y a pas de total d’exécution sur
-la page de détail ni de colonne de coût dans la file d’attente des exécutions;
-comparer le coût de deux exécutions revient donc à additionner leurs étapes.
+Le coût est indiqué par étape, sur le nœud de l’étape dans le graphe et sur
+chaque tuile sous **Activité de l’agent**. Le chiffre d’une étape couvre toutes
+ses tentatives. Il n’y a pas de total d’exécution sur la page de détail ni de
+colonne de coût dans la file d’attente des exécutions; comparer le coût de deux
+exécutions revient donc à additionner leurs étapes.
 
 ## Guides connexes
 

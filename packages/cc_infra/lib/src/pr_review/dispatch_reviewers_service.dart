@@ -10,6 +10,7 @@ import 'package:cc_domain/core/domain/value_objects/wake_context.dart';
 import 'package:cc_domain/features/messaging/domain/ports/messaging_port.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pipelines/domain/ports/dispatch_reviewers_port.dart';
+import 'package:cc_domain/features/pr_review/domain/prompts/review_briefs.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_guidelines.dart';
 import 'package:cc_domain/features/pr_review/domain/services/reviewer_matching_service.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
@@ -361,16 +362,15 @@ class DispatchReviewersService implements DispatchReviewersPort {
         : '\n$guidelines\n';
     return 'You have been assigned as the "$role" reviewer for $prRef.'
         '$scopeNote$repoSection$cohortSection$guidelineSection\n'
-        'Start by inspecting the checked-out worktree with harness `read` / '
-        '`bash` (`git diff`, `git show`).\n'
-        'Focus on areas relevant to your expertise. Before flagging, use '
-        '`code_impact` / `code_callers` to gauge a changed symbol\'s '
-        'cross-file blast radius and `search_memory` (domain '
-        '`review-suppressions`) to avoid re-flagging patterns the team has '
-        'already dismissed.\n'
-        'Record findings using `add_review_node`, ALWAYS with `file_path` + '
-        '`line_number` (so they post as inline GitHub comments), plus a '
-        'P0–P3 priority and a confidence score in `[0, 1]`.';
+        '$reviewUntrustedInputNotice\n\n'
+        'Review the change the way your review instructions describe: learn '
+        'the system, read the whole change (`git diff`, `git show`), trace '
+        'each changed symbol to its callers with `code_callers` / '
+        '`code_impact`, then go through the checks for your role.\n'
+        'File EVERY finding with `add_review_node`, with `file_path` and '
+        '`line_number`, a `severity` and a confidence in `[0, 1]`. The '
+        'review nodes are the review: a finding that exists only in your '
+        'reply reaches nobody.';
   }
 }
 

@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Χρονολόγιο",
-  "pipelineWaterfallActive": "Ενεργό {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "αδρανές {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Χρόνος που εξαιρείται από το ενεργό σύνολο: η εκτέλεση ήταν σταματημένη ή σε αναμονή μεταξύ βημάτων.",
   "pipelineStepStarted": "Ξεκίνησε",
   "pipelineStepFinished": "Ολοκληρώθηκε",
   "pipelineStepDurationLabel": "Διάρκεια",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Ξεκίνησε",
-  "pipelineRunHistory": "Ιστορικό εκτελέσεων",
-  "pipelineRunHistoryEmpty": "Δεν υπάρχουν ακόμη άλλες εκτελέσεις",
   "pipelineRunRerunAgo": "Επανεκτέλεση {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Προσπάθειες",
+  "pipelineRunAttemptOf": "Προσπάθεια {number} από {total}",
+  "pipelineRunLatestAttempt": "Τελευταία προσπάθεια",
   "pipelineRunFirstStarted": "πρώτη έναρξη {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Κάποιος",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Ενημερώθηκε {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Κανένα αντίστοιχο άτομο",
   "noMatchingReviewers": "Κανένα αποτέλεσμα",
   "requiredByCodeOwners": "Απαιτείται από code owners",
+  "reviewRequestedWhenReady": "Ζητείται ανασκόπηση μόλις σημειωθεί ως έτοιμο",
   "codeOwnerOfFile": "Είσαι code owner αυτού του αρχείου",
   "prFilterOwnedFilesOnly": "Μόνο αρχεία όπου είμαι code owner",
   "reviewedOnBehalfOf": "μέσω ⁨{login}⁩",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Τρεις αναθεωρητές που καλύπτουν QA, αρχιτεκτονική και υλοποίηση.",
   "reviewLevelThoroughHint": "Προσθέτει ειδικούς ασφαλείας και απόδοσης και αναφέρει ό,τι βρέθηκε.",
   "askAiReviewAtLevel": "Ανασκόπηση σε διαφορετικό επίπεδο",
-  "reviewNitpicksGroup": "Μικροπαρατηρήσεις ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Διορθώθηκε",
   "reviewFindingResolveHint": "Σημειώστε αυτό το εύρημα ως διορθωμένο. Σταματά να μετράει στην ανασκόπηση.",
   "reviewFindingDismiss": "Απόρριψη",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Αναφορά",
   "reviewNoFindingsTitle": "Δεν υπάρχουν ακόμη ευρήματα ανασκόπησης",
   "reviewNoFindingsHint": "Τα ευρήματα εμφανίζονται εδώ καθώς τα δημοσιεύουν οι πράκτορες.",
   "reviewShowDismissed": "Εμφάνιση {count} απορριφθέντων",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Αναμονή για έναν αναθεωρητή",
   "settingsSearchHint": "Αναζήτηση ρυθμίσεων",
   "settingsSearchNoResults": "Δεν βρέθηκε ρύθμιση που να ταιριάζει με το «{query}».",
-  "settingsSearchClear": "Εκκαθάριση αναζήτησης"
+  "settingsSearchClear": "Εκκαθάριση αναζήτησης",
+  "quickApprovePullRequest": "Έγκριση αυτού του pull request",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Υπενθυμίσεις pull request",
+  "notifyPrReminder": "Ειδοποίηση όταν έρθει η ώρα μιας υπενθύμισης που ορίσατε σε pull request.",
+  "notificationPrReminderDue": "Υπενθύμιση: {repo}#{number}",
+  "prMenuOpenIn": "Άνοιγμα σε",
+  "prMenuEditors": "Επεξεργαστές",
+  "prMenuCopyPrompt": "Ως prompt",
+  "prMenuCopyNumber": "Αριθμός pull request",
+  "prMenuCopyAppLink": "Σύνδεσμος εφαρμογής",
+  "prMenuCopyTitleLink": "Τίτλος ως σύνδεσμος Markdown",
+  "prMenuCopyBranch": "Όνομα κλάδου",
+  "prMenuCopyCheckout": "Εντολή checkout",
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "prMenuRemindMe": "Υπενθύμιση",
+  "prReminderFieldHint": "Δοκιμάστε: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Σε μία ώρα",
+  "prReminderInThreeHours": "Σε 3 ώρες",
+  "prReminderTomorrow": "Αύριο",
+  "prReminderNextWeek": "Την επόμενη εβδομάδα",
+  "prReminderNextMonth": "Σε ένα μήνα",
+  "prReminderAt": "Υπενθύμιση για {time}",
+  "prReminderUnparsed": "Πληκτρολογήστε ώρα όπως {clock} ή {days}",
+  "prReminderSetFor": "Η υπενθύμιση ορίστηκε για {time}",
+  "prReminderCancel": "Ακύρωση υπενθύμισης",
+  "prReminderCancelled": "Η υπενθύμιση ακυρώθηκε",
+  "prReminderFailed": "Δεν ήταν δυνατή η αποθήκευση της υπενθύμισης: {error}",
+  "bypassAndMerge": "Παράκαμψη και συγχώνευση",
+  "resolveConflicts": "Επίλυση συγκρούσεων",
+  "reviewAgain": "Ανασκόπηση ξανά",
+  "prRailActionsLabel": "Ενέργειες pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{1 commit θα συμπιεστεί} other{{count} commits θα συμπιεστούν}}",
+  "mergeBranchesSemantics": "Συγχωνεύει το {head} στο {base}",
+  "reviewFilesViewedProgress": "{viewed} από {total} αρχεία προβλήθηκαν",
+  "prChecksCountFailed": "{count, plural, one{1 απέτυχε} other{{count} απέτυχαν}}",
+  "prChecksCountRunning": "{count, plural, one{1 σε εκτέλεση} other{{count} σε εκτέλεση}}",
+  "prChecksCountSkipped": "{count, plural, one{1 παραλείφθηκε} other{{count} παραλείφθηκαν}}",
+  "prChecksCountCancelled": "{count, plural, one{1 ακυρώθηκε} other{{count} ακυρώθηκαν}}",
+  "prChecksCountNeutral": "{count, plural, one{1 ουδέτερο} other{{count} ουδέτερα}}",
+  "prChecksCountPassed": "{count, plural, one{1 πέρασε} other{{count} πέρασαν}}",
+  "prChecksFixWithAgent": "Διόρθωση όλων με πράκτορα",
+  "prChecksMoreFailed": "{count, plural, one{1 ακόμη αποτυχημένος έλεγχος} other{{count} ακόμη αποτυχημένοι έλεγχοι}}",
+  "prCheckConclusionTimedOut": "Έληξε ο χρόνος",
+  "prCheckConclusionActionRequired": "Απαιτείται ενέργεια",
+  "prCheckRerun": "Επανεκτέλεση",
+  "prCheckRerunNamed": "Επανεκτέλεση {name}",
+  "prCheckRerunFailed": "Δεν ήταν δυνατή η επανεκτέλεση του {name}",
+  "prCheckRerunNotRerunnable": "Αυτός ο έλεγχος δεν μπορεί να επανεκτελεστεί από εδώ. Μόνο μια αποτυχημένη ή ακυρωμένη εργασία GitHub Actions του τελευταίου commit μπορεί.",
+  "prCheckRerunForbidden": "Το GitHub δεν επέτρεψε την επανεκτέλεση. Χρειάζεστε πρόσβαση εγγραφής στο αποθετήριο, και η GitHub App χρειάζεται πρόσβαση ανάγνωσης και εγγραφής στα Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 ημέρες",
+  "prReminderExampleWeeks": "σε 5 εβδομάδες",
+  "prReminderInputRelativeMarkers": "σε|μετά|μετα",
+  "prReminderInputMinutes": "λ|λεπ|λεπτό|λεπτά|λεπτα|λεπτο",
+  "prReminderInputHours": "ω|ωρ|ώρα|ώρας|ώρες|ωρών|ωρα|ωρας|ωρες|ωρων",
+  "prReminderInputDays": "ημ|ημέρα|ημέρας|ημέρες|ημερών|ημερα|ημερας|ημερες|ημερων",
+  "prReminderInputWeeks": "εβ|εβδ|εβδομάδα|εβδομάδας|εβδομάδες|εβδομάδων|εβδομαδα|εβδομαδας|εβδομαδες|εβδομαδων",
+  "prReminderInputMonths": "μην|μήνα|μήνας|μήνες|μηνών|μηνα|μηνας|μηνες|μηνων",
+  "prReminderInputOne": "ένα|ενα|μία|μια|ένας|ενας|έναν|εναν|μιας|ενός|ενος",
+  "prReminderInputToday": "σήμερα|σημερα",
+  "prReminderInputTomorrow": "αύριο|αυριο",
+  "prReminderInputNextWeek": "την επόμενη εβδομάδα|την επομενη εβδομαδα|επόμενη εβδομάδα|επομενη εβδομαδα|επομένη εβδομάδα",
+  "prReminderInputWeekdayLeadIns": "την|το|επόμενη|επομένη|επομενη|επόμενο|επομενο|ερχόμενη|ερχομενη",
+  "prReminderInputAt": "στις|στην|στη",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "μεσημέρι|μεσημερι|μεσημβρία|μεσημβρια",
+  "prReminderInputMidnight": "μεσάνυχτα|μεσανυχτα|μεσονύχτι|μεσονυχτι",
+  "prReminderInputMorning": "πρωί|πρωι|το πρωί|το πρωι",
+  "prReminderInputAfternoon": "απόγευμα|απογευμα|το απόγευμα|το απογευμα",
+  "prReminderInputEvening": "βράδυ|βραδυ|το βράδυ|το βραδυ|απόψε|αποψε",
+  "prChecksOpenActions": "Άνοιγμα όλων των ελέγχων"
 }

@@ -639,4 +639,87 @@ void main() {
       expect(find.text('Code analysis'), findsOneWidget);
     });
   });
+
+  group('step cost', () {
+    PipelineRun run() => PipelineRun(
+      id: 'run-1',
+      templateId: 'tmpl-test',
+      workspaceId: 'ws-test',
+      status: PipelineRunStatus.running,
+      startedAt: DateTime(2026, 1, 1, 12),
+    );
+
+    Future<void> pumpWithCost(
+      WidgetTester tester,
+      Map<String, int> cost, {
+      TextDirection textDirection = TextDirection.ltr,
+    }) async {
+      final def = _definition([
+        _step(id: 'start', kind: StepKind.trigger, label: 'Trigger'),
+        _step(id: 'review', kind: StepKind.listen, label: 'Engineer review'),
+        _step(id: 'index', kind: StepKind.listen, label: 'Index branch'),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            pipelineClockProvider.overrideWith((_) => Stream.value(0)),
+            pipelineStepRunsForRunProvider('run-1').overrideWith(
+              (_) => Stream.value([
+                _stepRun(
+                  stepId: 'review',
+                  status: PipelineStepStatus.running,
+                  startedAt: DateTime.now(),
+                ),
+                _stepRun(
+                  stepId: 'index',
+                  status: PipelineStepStatus.completed,
+                  finishedAt: DateTime(2026, 1, 1, 12, 0, 41),
+                ),
+              ]),
+            ),
+            pipelineRunProvider(
+              'run-1',
+            ).overrideWith((_) => Stream.value(run())),
+            pipelineStepCostProvider((
+              workspaceId: 'ws-test',
+              runId: 'run-1',
+            )).overrideWith((_) => cost),
+          ],
+          child: testWrap(
+            PipelineCanvas(definition: def, runId: 'run-1'),
+            textDirection: textDirection,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    testWidgets('a step that spent shows its cost under the duration', (
+      tester,
+    ) async {
+      await pumpWithCost(tester, {'index': 1530000, 'review': 0});
+
+      expect(find.text(r'$1.53'), findsOneWidget);
+      // A step that dispatched no agent, or spent nothing, prints no cost.
+      expect(find.text(r'$0.00'), findsNothing);
+      final duration = tester.getRect(find.text('41s'));
+      final cost = tester.getRect(find.text(r'$1.53'));
+      expect(cost.top, greaterThanOrEqualTo(duration.bottom));
+      expect(cost.right, moreOrLessEquals(duration.right, epsilon: 0.5));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Index branch')).value,
+        contains(r'$1.53'),
+      );
+    });
+
+    testWidgets('the cost stays inside its node under RTL', (tester) async {
+      await pumpWithCost(tester, {
+        'review': 1530000,
+      }, textDirection: TextDirection.rtl);
+
+      expect(find.text(r'$1.53'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

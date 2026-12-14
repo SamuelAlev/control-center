@@ -107,7 +107,9 @@ ReviewWalkthroughSummary? parseReviewWalkthrough(
 /// A reply is the whole turn: progress notes, "here is the same text", a
 /// rule, and then the walkthrough. Read from the top, the first progress note
 /// becomes the review's headline. When a rule (`---`) comes before the first
-/// heading and something follows it, the walkthrough is what follows.
+/// heading and something follows it, the walkthrough is what follows. When
+/// the first heading is a document title (`# …`) with prose above it, the
+/// walkthrough starts at that title.
 String reviewWalkthroughBody(String markdown) {
   final lines = markdown.replaceAll('\r\n', '\n').split('\n');
   var inFence = false;
@@ -119,6 +121,17 @@ String reviewWalkthroughBody(String markdown) {
     }
     if (inFence) {
       continue;
+    }
+    if (RegExp(r'^#\s').hasMatch(trimmed)) {
+      // A document title after some prose: the prose was the turn's chat
+      // ("checking one last point, then I'll publish") and the report starts
+      // here. A lower heading does not say that: a walkthrough may open with
+      // its one-line summary and go straight to `## Area`.
+      final hasPreamble = lines.sublist(0, i).any((l) => l.trim().isNotEmpty);
+      if (hasPreamble) {
+        return lines.sublist(i).join('\n').trim();
+      }
+      break;
     }
     if (trimmed.startsWith('#')) {
       break;

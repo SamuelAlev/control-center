@@ -138,4 +138,42 @@ void main() {
       expect(owners.isOwnedBy('lib/main.dart', viewerLogin: ''), isFalse);
     });
   });
+
+  group('requestedFor', () {
+    final rules = CodeOwners.parse(
+      [
+        '* @acme/everyone',
+        '/lib/ @Mona @acme/Backend-Platform',
+        '/lib/gen/',
+        '/docs/ docs@example.com @other/writers @hubot',
+      ].join('\n'),
+    );
+
+    ({Set<String> logins, Set<String> teamSlugs}) ask(List<String> paths) =>
+        rules.requestedFor(paths, organization: 'Acme', authorLogin: 'HuBot');
+
+    test('names the owners of the changed files, last rule winning', () {
+      final r = ask(['lib/a.dart', 'lib/b.dart']);
+      expect(r.logins, {'mona'});
+      expect(r.teamSlugs, {'backend-platform'});
+    });
+
+    test('an owner-less rule leaves its files unowned', () {
+      final r = ask(['lib/gen/x.dart']);
+      expect(r.logins, isEmpty);
+      expect(r.teamSlugs, isEmpty);
+    });
+
+    test('leaves out the author, emails and another organization', () {
+      final r = ask(['docs/intro.md']);
+      expect(r.logins, isEmpty);
+      expect(r.teamSlugs, isEmpty);
+    });
+
+    test('unions owners across files in file order', () {
+      final r = ask(['README.md', 'lib/a.dart']);
+      expect(r.teamSlugs.toList(), ['everyone', 'backend-platform']);
+      expect(r.logins, {'mona'});
+    });
+  });
 }

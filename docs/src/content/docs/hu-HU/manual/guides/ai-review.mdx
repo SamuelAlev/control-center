@@ -2,7 +2,7 @@
 title: MI-alapú átnézés használata
 description: Futtassa a pr_review pipeline-t egy PR-en, olvassa el a megállapításokat és az ítéletet, majd tegye közzé az átnézést a GitHubon.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/mi-atnezes
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Ez az útmutató bemutatja, hogyan végeztethet átnézést átnéző ügynökökkel egy
@@ -26,12 +26,15 @@ megnyitja a PR **Átnézés** fülét, hogy figyelemmel kísérhesse. A pipeline
 2. Szétosztja az átnézőket a munkaterület átnézési szintje szerint —
    alapértelmezés szerint hármat (az alapból létrehozott **qa**, **architect**
    és **engineer** ügynököt, párhuzamosan). Nincs nyelv- vagy domainfelismerés
-3. A vezető (CEO) ügynökkel minden megállapítást ellenőriztet a kóddal
-   (megerősítve, elvetve vagy javítottnak jelölve), majd a megmaradtakat
-   bejárássá konszolidáltatja
-4. Véglegesít: a megállapításokat konszenzuscsoportokba rendezi, és kiszámítja
+3. A második pillantást egy **Gap review** nevű szálban veti rá a változott fájlokra, amelyeket az első átnézők nem nyitottak meg. Ez akkor fut, ha nem rögzítettek semmit, `thorough` átnézésnél, és olyan `balanced` átnézésnél, amely olvasatlan fájlokat hagyott
+4. A vezető (CEO) ügynökkel minden megállapítást ellenőriztet a kóddal (megerősítve, elvetve vagy javítottnak jelölve)
+5. Egy **Second check** nevű szálban egy másik ügynökkel ellenőriztet a vezető által elvetett kritikus és jelentős megállapításokat. Az a megállapítás, amely megáll, ismét nyitott lesz
+6. A vezetővel a megmaradtakat bejárássá konszolidáltatja
+7. Véglegesít: a megállapításokat konszenzuscsoportokba rendezi, és kiszámítja
    az ítéletet. Amikor a társítás eléri az `awaiting approval` állapotot, az
    **Átnézés** fülön megjelenik a **Közzététel a GitHubon**
+
+Az átnézés, amely semmit nem talál, valamivel tovább tart, mint korábban: tisztának csak akkor jelentjük, ha a második pillantás is semmit nem talált.
 
 Hogy milyen mélyre megy az átnézés, azt a munkaterület **átnézési szintje**
 dönti el — `light` (egy átnéző), `balanced` (három, az alapértelmezett) vagy
@@ -105,6 +108,8 @@ Amikor a vezető ügynök véglegesít, kiszámít egy **ítéletet**:
 
 Az ítélet egy összesített megbízhatósági pontszámot és prioritásonkénti
 megállapításszámokat hordoz.
+
+A bejárás **Before merging** és **Fit** szakaszai a vezető tanácsai: mit rendezne először, és hogy a változás megteszi-e, amit a leírása állít. Ezek nem változtatják meg az ítéletet.
 
 Ezután az átnézési tengelyek is behajlanak az ítéletbe, és csak **súlyosabbá**
 tehetik azt. Egy kapuzott tengely, amely megbukik, **Blockot** kényszerít; egy

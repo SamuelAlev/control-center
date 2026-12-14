@@ -196,6 +196,7 @@ class CcServer {
 
   /// The "meeting starting soon" sweep. Disposed on [shutdown].
   MeetingAlertSweep? _meetingAlerts;
+  PrReminderSweep? _prReminders;
 
   /// Per-workspace live weather (Open-Meteo, keyless) feeding the soundscape
   /// engine and the `weather.*` ops. Disposed on [shutdown].
@@ -415,6 +416,7 @@ class CcServer {
     );
     await step('calendar', () async {
       _meetingAlerts?.dispose();
+      _prReminders?.dispose();
       _calendarSync?.dispose();
     });
     await step('weather', () async => _weatherService?.dispose());

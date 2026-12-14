@@ -5,6 +5,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/pull_requ
 import 'package:control_center/features/pr_review/providers/pr_filter_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -73,7 +74,7 @@ String _chipValues(
       for (final l in sorted)
         if (l == login) l10n.prFilterCurrentUser,
       for (final l in sorted)
-        if (l != login) l,
+        if (l != login) githubAccountName(l),
     ];
   }
 

@@ -51,6 +51,7 @@ class CcBadge extends StatelessWidget {
     required this.label,
     this.variant = CcBadgeVariant.neutral,
     this.icon,
+    this.compact = false,
   });
 
   /// The badge's text.
@@ -61,6 +62,10 @@ class CcBadge extends StatelessWidget {
 
   /// Optional leading icon.
   final IconData? icon;
+
+  /// Tighter padding and 11px type: a 14px-tall tag that sits inside a 16px
+  /// caption line (inline names, dense rows) without growing it.
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -74,15 +79,17 @@ class CcBadge extends StatelessWidget {
         border: Border.all(color: colors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs,
-        ),
+        padding: compact
+            ? const EdgeInsets.symmetric(horizontal: AppSpacing.xs)
+            : const EdgeInsets.symmetric(
+                horizontal: AppSpacing.sm,
+                vertical: AppSpacing.xxs,
+              ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 12, color: colors.fg),
+              Icon(icon, size: compact ? 10 : 12, color: colors.fg),
               const SizedBox(width: AppSpacing.xs),
             ],
             // Never wrap a tag label to a second line: truncate and let the
@@ -91,7 +98,13 @@ class CcBadge extends StatelessWidget {
             Flexible(
               child: CcTruncatedText(
                 label,
-                style: CcTypography.label.copyWith(color: colors.fg),
+                style: compact
+                    ? CcTypography.label.copyWith(
+                        fontSize: 11,
+                        height: 14 / 11,
+                        color: colors.fg,
+                      )
+                    : CcTypography.label.copyWith(color: colors.fg),
               ),
             ),
           ],
@@ -145,6 +158,73 @@ class CcBadge extends StatelessWidget {
           border: t.fgMergedPrimary.withValues(alpha: 0.28),
         );
     }
+  }
+}
+
+/// One line of [text] followed by a compact [CcBadge] that qualifies it — a
+/// name and its kind ("review-helper  [Bot]"). The text ellipsizes first, so
+/// the badge always stays visible; with no [badge] it is a plain one-line
+/// [Text].
+///
+/// Screen readers hear one node, "text, badge" ([semanticsLabel]), instead of
+/// the two runs; a caller that composes its own label wraps this in
+/// [ExcludeSemantics]. Sizes to its content (it never stretches), so it can
+/// sit in an unbounded row; in a bounded one, wrap it in [Flexible].
+class CcBadgedText extends StatelessWidget {
+  /// Creates a [CcBadgedText].
+  const CcBadgedText(
+    this.text, {
+    super.key,
+    required this.badge,
+    this.style,
+    this.variant = CcBadgeVariant.neutral,
+  });
+
+  /// The text, ellipsized when space runs out.
+  final String text;
+
+  /// The badge label after [text], or null for none.
+  final String? badge;
+
+  /// The text style; the ambient [DefaultTextStyle] when null.
+  final TextStyle? style;
+
+  /// The badge tint.
+  final CcBadgeVariant variant;
+
+  /// What a screen reader hears for [text] and [badge].
+  static String semanticsLabel(String text, String? badge) =>
+      badge == null || badge.isEmpty ? text : '$text, $badge';
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+    final badge = this.badge;
+    if (badge == null || badge.isEmpty) {
+      return label;
+    }
+    return Semantics(
+      container: true,
+      label: semanticsLabel(text, badge),
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Loose, so the row sizes to its content and the badge is laid
+            // out first: only the text gives up width.
+            Flexible(child: label),
+            const SizedBox(width: AppSpacing.xs),
+            CcBadge(label: badge, variant: variant, compact: true),
+          ],
+        ),
+      ),
+    );
   }
 }
 

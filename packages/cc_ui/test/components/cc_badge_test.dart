@@ -154,4 +154,101 @@ void main() {
       }
     });
   });
+
+  group('CcBadge compact', () {
+    testWidgets('fits a 16px caption line', (tester) async {
+      await tester.pumpWidget(
+        ccTestApp(const Center(child: CcBadge(label: 'Bot', compact: true))),
+      );
+      expect(tester.getSize(find.byType(CcBadge)).height, lessThanOrEqualTo(16));
+    });
+  });
+
+  group('CcBadgedText', () {
+    Widget badged({double width = 400}) => Align(
+      alignment: AlignmentDirectional.topStart,
+      child: SizedBox(
+        width: width,
+        child: const Row(
+          children: [
+            Flexible(
+              child: CcBadgedText('review-helper-for-everything', badge: 'Bot'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    testWidgets('shows the text and the badge after it', (tester) async {
+      await tester.pumpWidget(ccTestApp(badged()));
+      expect(find.text('review-helper-for-everything'), findsOneWidget);
+      expect(find.text('Bot'), findsOneWidget);
+      final text = tester.getRect(find.text('review-helper-for-everything'));
+      final badge = tester.getRect(find.byType(CcBadge));
+      expect(badge.left, greaterThan(text.right));
+    });
+
+    testWidgets('ellipsizes the text and keeps the badge whole', (
+      tester,
+    ) async {
+      await tester.pumpWidget(ccTestApp(badged(width: 90)));
+      expect(tester.takeException(), isNull);
+      final badge = tester.getRect(find.byType(CcBadge));
+      expect(badge.right, lessThanOrEqualTo(90));
+      final compactSize = tester.getSize(find.byType(CcBadge));
+      await tester.pumpWidget(ccTestApp(badged()));
+      expect(
+        compactSize,
+        tester.getSize(find.byType(CcBadge)),
+        reason: 'the badge never shrinks; only the text gives up width',
+      );
+      final text = tester.widget<Text>(
+        find.text('review-helper-for-everything'),
+      );
+      expect(text.overflow, TextOverflow.ellipsis);
+      expect(text.maxLines, 1);
+    });
+
+    testWidgets('mirrors under RTL: the badge sits to the left', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ccTestApp(badged(), textDirection: TextDirection.rtl),
+      );
+      final text = tester.getRect(find.text('review-helper-for-everything'));
+      final badge = tester.getRect(find.byType(CcBadge));
+      expect(badge.right, lessThan(text.left));
+    });
+
+    testWidgets('reads as one node: "text, badge"', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(ccTestApp(badged()));
+      expect(
+        find.bySemanticsLabel('review-helper-for-everything, Bot'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Bot'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('without a badge it is plain text', (tester) async {
+      await tester.pumpWidget(
+        ccTestApp(const CcBadgedText('ada', badge: null)),
+      );
+      expect(find.text('ada'), findsOneWidget);
+      expect(find.byType(CcBadge), findsNothing);
+    });
+
+    testWidgets('sizes to its content in an unbounded row', (tester) async {
+      await tester.pumpWidget(
+        ccTestApp(
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [CcBadgedText('ada', badge: 'Bot')],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

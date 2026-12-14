@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Bạn cần quyền ghi vào kho lưu trữ của space này để điều hướng một lần chạy thay mặt người khác.",
   "workRowSchedulePaused": "{name} đã tạm dừng lịch của {agent}.",
   "goalVerdictObjective": "Toàn bộ mục tiêu cần đạt",
-  "notifDigestRequest": "Đang chờ câu trả lời của bạn"
+  "notifDigestRequest": "Đang chờ câu trả lời của bạn",
+  "githubBotAccount": "Bot"
 }

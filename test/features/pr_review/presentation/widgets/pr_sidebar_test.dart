@@ -13,7 +13,10 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
 import 'package:control_center/features/pr_review/presentation/notifiers/pr_checks_ui_notifier.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/picker_flyout.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_checks_rail_parts.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_failed_check_row.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_checks_row.dart';
 import 'package:control_center/features/pr_review/providers/pr_filter_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -58,7 +61,13 @@ PrUserReviewer _reviewer(
   PrReviewSubmissionState state = PrReviewSubmissionState.pending,
   bool isCodeOwner = false,
 }) {
-  return PrUserReviewer(user: user, isCodeOwner: isCodeOwner, state: state);
+  return PrUserReviewer(
+    user: user,
+    isBot: false,
+    isCodeOwner: isCodeOwner,
+    awaitsReady: false,
+    state: state,
+  );
 }
 
 class _RecordingReviewRepo extends EmptyPrReviewRepository {
@@ -398,7 +407,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byIcon(AppIcons.checkCircle2), findsOneWidget);
+    // The reviewer's own glyph, and the People group's rolled-up circle.
+    expect(find.byIcon(AppIcons.checkCircle2), findsNWidgets(2));
   });
 
   testWidgets('shows reviewer state icons for changes requested', (
@@ -416,7 +426,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byIcon(AppIcons.xCircle), findsOneWidget);
+    // The reviewer's own glyph, and the People group's rolled-up circle.
+    expect(find.byIcon(AppIcons.xCircle), findsNWidgets(2));
   });
 
   testWidgets('shows pending state icon for reviewers without review', (
@@ -432,7 +443,8 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byIcon(AppIcons.clock), findsOneWidget);
+    // The reviewer's own glyph, and the People group's rolled-up circle.
+    expect(find.byIcon(AppIcons.clock), findsNWidgets(2));
   });
 
   testWidgets('shows multiple assignees', (tester) async {
@@ -497,6 +509,7 @@ void main() {
       slug: 'eng',
       avatarUrl: 'https://avatars.githubusercontent.com/t/1',
       isCodeOwner: false,
+      awaitsReady: false,
       state: PrReviewSubmissionState.pending,
     );
     await tester.pumpWidget(
@@ -523,7 +536,11 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.byType(CcTooltip), findsOneWidget);
+    // The reviewer's glyph says its verdict, and so does the People group row.
+    expect(
+      find.byWidgetPredicate((w) => w is CcTooltip && w.message == 'Approved'),
+      findsNWidgets(2),
+    );
   });
 
   group('PrSidebar checks section', () {
@@ -550,10 +567,11 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('Passed'), findsOneWidget);
+      expect(find.byType(PrChecksProportionBar), findsOneWidget);
+      expect(find.byType(PrFailedCheckRow), findsNothing);
     });
 
-    testWidgets('shows single failing verdict', (tester) async {
+    testWidgets('lists a single failing check under the group', (tester) async {
       final pr = _pr();
       final checks = [
         CheckRun(
@@ -567,10 +585,11 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('1 failing'), findsOneWidget);
+      expect(find.byType(PrFailedCheckRow), findsOneWidget);
+      expect(find.text('lint'), findsOneWidget);
     });
 
-    testWidgets('shows multiple failing count in verdict', (tester) async {
+    testWidgets('lists every failing check', (tester) async {
       final pr = _pr();
       final checks = [
         CheckRun(
@@ -595,7 +614,9 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('2 failing'), findsOneWidget);
+      expect(find.byType(PrFailedCheckRow), findsNWidgets(2));
+      expect(find.text('lint'), findsOneWidget);
+      expect(find.text('test'), findsOneWidget);
     });
 
     testWidgets('shows running verdict for in-progress check', (tester) async {
@@ -611,7 +632,13 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('Running'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PrChecksStatusBadge),
+          matching: find.byType(CcSpinner),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('shows running verdict for queued check', (tester) async {
@@ -627,7 +654,13 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('Running'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PrChecksStatusBadge),
+          matching: find.byType(CcSpinner),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('failure outranks running in the rollup', (tester) async {
@@ -650,7 +683,14 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('1 failing'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PrChecksStatusBadge),
+          matching: find.byIcon(AppIcons.x),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('security'), findsOneWidget);
     });
 
     testWidgets('shows neutral verdict', (tester) async {
@@ -666,10 +706,17 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
-      expect(find.text('Neutral'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PrChecksStatusBadge),
+          matching: find.byIcon(AppIcons.minus),
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('is a single row, not a collapsible section', (tester) async {
+    testWidgets('is a tree group without a chevron, not a collapsible '
+        'section', (tester) async {
       final pr = _pr();
       final checks = [
         CheckRun(
@@ -683,12 +730,18 @@ void main() {
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
       expect(find.text('Checks'), findsOneWidget);
-      expect(find.text('Neutral'), findsOneWidget);
-      expect(find.byIcon(AppIcons.chevronRight), findsOneWidget);
+      expect(find.byType(PrChecksProportionBar), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PrSidebarChecksRow),
+          matching: find.byIcon(AppIcons.chevronRight),
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.text('Checks'));
       await tester.pumpAndSettle();
-      expect(find.text('Neutral'), findsOneWidget);
+      expect(find.byType(PrChecksProportionBar), findsOneWidget);
     });
 
     testWidgets('tapping the row requests the actions tab', (tester) async {
@@ -709,7 +762,7 @@ void main() {
       addTearDown(container.dispose);
       await tester.pumpWidget(_wrap(sidebar, container: container));
 
-      await tester.tap(find.text('Neutral'));
+      await tester.tap(find.text('Checks'));
       await tester.pump();
 
       final ui = container.read(prChecksUiProvider);
@@ -737,7 +790,7 @@ void main() {
       addTearDown(container.dispose);
       await tester.pumpWidget(_wrap(sidebar, container: container));
 
-      await tester.tap(find.text('1 failing'));
+      await tester.tap(find.text('Checks'));
       await tester.pump();
 
       final ui = container.read(prChecksUiProvider);
@@ -785,7 +838,7 @@ void main() {
       expect(find.text('Checks'), findsOneWidget);
       expect(find.text('Reviewers'), findsOneWidget);
       expect(find.text('Assignees'), findsOneWidget);
-      expect(find.text('1 failing'), findsOneWidget);
+      expect(find.text('lint'), findsOneWidget);
       expect(find.text('reviewer1'), findsOneWidget);
       expect(find.text('assignee1'), findsOneWidget);
       expect(
@@ -1081,11 +1134,9 @@ void main() {
             canEdit: true,
           );
           final container = ProviderContainer(
-            overrides: reRequestOverrides(
-              sidebar,
-              [_reviewer(alice, state: state)],
-              repo: repo,
-            ),
+            overrides: reRequestOverrides(sidebar, [
+              _reviewer(alice, state: state),
+            ], repo: repo),
           );
           addTearDown(container.dispose);
           await tester.pumpWidget(_wrap(sidebar, container: container));
@@ -1122,8 +1173,14 @@ void main() {
         name: 'Frontend',
         slug: 'fe',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
-        reviewedBy: PrUser(login: 'dave', avatarUrl: ''),
+        reviews: [
+          PrTeamMemberReview(
+            user: PrUser(login: 'dave', avatarUrl: ''),
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
       );
       final sidebar = PrSidebar(
         pr: _pr(number: 42),
@@ -1143,6 +1200,45 @@ void main() {
       expect(repo.requested.single.prNumber, 42);
       expect(repo.requested.single.users, isEmpty);
       expect(repo.requested.single.teams, ['fe']);
+    });
+
+    testWidgets('a team reviewed by several members lists each of them', (
+      tester,
+    ) async {
+      const team = PrTeamReviewer(
+        name: 'Frontend',
+        slug: 'fe',
+        isCodeOwner: false,
+        awaitsReady: false,
+        state: PrReviewSubmissionState.approved,
+        reviews: [
+          PrTeamMemberReview(
+            user: PrUser(login: 'dave', avatarUrl: ''),
+            state: PrReviewSubmissionState.approved,
+          ),
+          PrTeamMemberReview(
+            user: PrUser(login: 'erin', avatarUrl: ''),
+            state: PrReviewSubmissionState.commented,
+          ),
+        ],
+      );
+      final sidebar = PrSidebar(
+        pr: _pr(number: 42),
+        prRef: _prRef,
+        canEdit: true,
+      );
+      final container = ProviderContainer(
+        overrides: reRequestOverrides(sidebar, [team]),
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(_wrap(sidebar, container: container));
+      await tester.pumpAndSettle(const Duration(seconds: 1));
+
+      expect(find.text('Frontend'), findsOneWidget);
+      expect(find.text('dave'), findsOneWidget);
+      expect(find.text('erin'), findsOneWidget);
+      // Several members are listed, not folded into a "via" caption.
+      expect(find.textContaining('via '), findsNothing);
     });
 
     testWidgets(
@@ -1172,97 +1268,92 @@ void main() {
       },
     );
 
-    testWidgets(
-      'hides re-request for pending reviewer, PR author, read-only, '
-      'closed/merged PRs, and unsupported forges',
-      (tester) async {
-        final alice = _user('alice');
-        final author = _user('author');
-        final cases =
-            <({PullRequest pr, List<PrReviewer> reviewers, bool canEdit, ForgeHost forge})>[
-              (
-                pr: _pr(number: 42),
-                reviewers: [
-                  _reviewer(alice, state: PrReviewSubmissionState.pending),
-                ],
-                canEdit: true,
-                forge: ForgeHost.github,
-              ),
-              (
-                pr: _pr(number: 42, author: author),
-                reviewers: [
-                  _reviewer(author, state: PrReviewSubmissionState.commented),
-                ],
-                canEdit: true,
-                forge: ForgeHost.github,
-              ),
-              (
-                pr: _pr(number: 42),
-                reviewers: [
-                  _reviewer(alice, state: PrReviewSubmissionState.approved),
-                ],
-                canEdit: false,
-                forge: ForgeHost.github,
-              ),
-              (
-                pr: _pr(number: 42, state: PrState.closed),
-                reviewers: [
-                  _reviewer(alice, state: PrReviewSubmissionState.approved),
-                ],
-                canEdit: true,
-                forge: ForgeHost.github,
-              ),
-              (
-                pr: _pr(number: 42, state: PrState.merged),
-                reviewers: [
-                  _reviewer(alice, state: PrReviewSubmissionState.approved),
-                ],
-                canEdit: true,
-                forge: ForgeHost.github,
-              ),
-              (
-                pr: _pr(number: 42),
-                reviewers: [
-                  _reviewer(alice, state: PrReviewSubmissionState.approved),
-                ],
-                canEdit: true,
-                forge: ForgeHost.gitlab,
-              ),
-              (
-                pr: _pr(number: 42),
-                reviewers: [
-                  _reviewer(alice, state: PrReviewSubmissionState.approved),
-                ],
-                canEdit: true,
-                forge: ForgeHost.bitbucket,
-              ),
-            ];
-
-        for (final c in cases) {
-          final sidebar = PrSidebar(
-            pr: c.pr,
-            prRef: _prRef,
-            canEdit: c.canEdit,
-          );
-          final container = ProviderContainer(
-            overrides: reRequestOverrides(
-              sidebar,
-              c.reviewers,
-              forge: c.forge,
+    testWidgets('hides re-request for pending reviewer, PR author, read-only, '
+        'closed/merged PRs, and unsupported forges', (tester) async {
+      final alice = _user('alice');
+      final author = _user('author');
+      final cases =
+          <
+            ({
+              PullRequest pr,
+              List<PrReviewer> reviewers,
+              bool canEdit,
+              ForgeHost forge,
+            })
+          >[
+            (
+              pr: _pr(number: 42),
+              reviewers: [
+                _reviewer(alice, state: PrReviewSubmissionState.pending),
+              ],
+              canEdit: true,
+              forge: ForgeHost.github,
             ),
-          );
-          await tester.pumpWidget(_wrap(sidebar, container: container));
-          await tester.pumpAndSettle(const Duration(seconds: 1));
-          expect(
-            find.byIcon(AppIcons.repeat),
-            findsNothing,
-            reason:
-                'state=${c.pr.state} canEdit=${c.canEdit} forge=${c.forge}',
-          );
-          container.dispose();
-        }
-      },
-    );
+            (
+              pr: _pr(number: 42, author: author),
+              reviewers: [
+                _reviewer(author, state: PrReviewSubmissionState.commented),
+              ],
+              canEdit: true,
+              forge: ForgeHost.github,
+            ),
+            (
+              pr: _pr(number: 42),
+              reviewers: [
+                _reviewer(alice, state: PrReviewSubmissionState.approved),
+              ],
+              canEdit: false,
+              forge: ForgeHost.github,
+            ),
+            (
+              pr: _pr(number: 42, state: PrState.closed),
+              reviewers: [
+                _reviewer(alice, state: PrReviewSubmissionState.approved),
+              ],
+              canEdit: true,
+              forge: ForgeHost.github,
+            ),
+            (
+              pr: _pr(number: 42, state: PrState.merged),
+              reviewers: [
+                _reviewer(alice, state: PrReviewSubmissionState.approved),
+              ],
+              canEdit: true,
+              forge: ForgeHost.github,
+            ),
+            (
+              pr: _pr(number: 42),
+              reviewers: [
+                _reviewer(alice, state: PrReviewSubmissionState.approved),
+              ],
+              canEdit: true,
+              forge: ForgeHost.gitlab,
+            ),
+            (
+              pr: _pr(number: 42),
+              reviewers: [
+                _reviewer(alice, state: PrReviewSubmissionState.approved),
+              ],
+              canEdit: true,
+              forge: ForgeHost.bitbucket,
+            ),
+          ];
+
+      for (final c in cases) {
+        final sidebar = PrSidebar(pr: c.pr, prRef: _prRef, canEdit: c.canEdit);
+        final container = ProviderContainer(
+          overrides: reRequestOverrides(sidebar, c.reviewers, forge: c.forge),
+        );
+        await tester.pumpWidget(_wrap(sidebar, container: container));
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        expect(
+          find.byIcon(AppIcons.repeat),
+          findsNothing,
+          reason: 'state=${c.pr.state} canEdit=${c.canEdit} forge=${c.forge}',
+        );
+        container.dispose();
+      }
+    });
 
     testWidgets(
       're-request is reachable in semantics without hovering and reveals on '
@@ -1299,7 +1390,9 @@ void main() {
         final repeatIcon = find.byIcon(AppIcons.repeat);
         double opacity() => tester
             .widget<Opacity>(
-              find.ancestor(of: repeatIcon, matching: find.byType(Opacity)).first,
+              find
+                  .ancestor(of: repeatIcon, matching: find.byType(Opacity))
+                  .first,
             )
             .opacity;
         expect(opacity(), 0);

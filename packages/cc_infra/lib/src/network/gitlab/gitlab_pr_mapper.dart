@@ -641,7 +641,11 @@ PrReviewerState prReviewerStateFromGitLab({
     final key = user.username.toLowerCase();
     users[key] = PrUserReviewer(
       user: prUserFromGitLab(user),
+      // GitLab's embedded MR users (reviewers, approvers) are the basic user
+      // shape, which carries no bot flag; only `GET /users/:id` does.
+      isBot: false,
       isCodeOwner: codeOwnerIdentities.contains('user:$key'),
+      awaitsReady: false,
       state: prReviewSubmissionStateFromGitLab(reviewer.state),
     );
   }
@@ -652,8 +656,10 @@ PrReviewerState prReviewerStateFromGitLab({
     final key = user.username.toLowerCase();
     users[key] = PrUserReviewer(
       user: prUserFromGitLab(user),
+      isBot: false,
       isCodeOwner:
           users[key]?.isCodeOwner ?? codeOwnerIdentities.contains('user:$key'),
+      awaitsReady: false,
       state: PrReviewSubmissionState.approved,
     );
   }
@@ -673,6 +679,7 @@ PrReviewerState prReviewerStateFromGitLab({
         slug: group.fullPath,
         avatarUrl: group.avatarUrl,
         isCodeOwner: (existing?.isCodeOwner ?? false) || rule.isCodeOwner,
+        awaitsReady: false,
         state: approved
             ? PrReviewSubmissionState.approved
             : PrReviewSubmissionState.pending,

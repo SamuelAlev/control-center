@@ -8,6 +8,7 @@ import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
+import 'package:cc_domain/core/domain/events/pr_reminder_events.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
 import 'package:cc_domain/features/notifications/domain/entities/notification_feed_item.dart';
@@ -98,6 +99,11 @@ class NotificationFeedRecorder {
       ..add(
         _eventBus.on<PrThreadResolved>().listen(
           (e) => _record(prThreadResolvedFrame(e)),
+        ),
+      )
+      ..add(
+        _eventBus.on<PrReminderDue>().listen(
+          (e) => _record(prReminderFrame(e)),
         ),
       )
       ..add(

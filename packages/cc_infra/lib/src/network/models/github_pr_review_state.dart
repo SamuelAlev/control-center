@@ -1,3 +1,5 @@
+import 'package:cc_domain/core/domain/entities/github_user.dart';
+
 /// Raw review-state of a single PR as returned by the GraphQL detail query
 /// (`reviewRequests` + `latestReviews`). Deliberately holds undecoded,
 /// network-shaped values so this model stays free of feature-domain types —
@@ -16,6 +18,8 @@ class GitHubPrReviewState {
     this.completedReviews = const [],
     this.prState = '',
     this.isDraft = false,
+    this.baseSha = '',
+    this.authorLogin = '',
   });
 
   /// Individual users requested for review who have not yet submitted.
@@ -36,7 +40,25 @@ class GitHubPrReviewState {
   /// GitHub itself withholds review-request notifications until the PR is
   /// marked ready, even when CODEOWNERS already listed the viewer.
   final bool isDraft;
+
+  /// The base commit the PR is measured against (empty when unresolved).
+  final String baseSha;
+
+  /// The PR author's login (empty for a deleted account).
+  final String authorLogin;
+
+  /// Whether this is an open draft: the one state in which GitHub has not
+  /// requested the code owners yet.
+  bool get isOpenDraft => isDraft && prState.toUpperCase() == 'OPEN';
 }
+
+/// Whether a GraphQL actor node (`{__typename, login, …}`) is a GitHub App
+/// bot rather than a person. GraphQL reports a `Bot`'s login without the
+/// `[bot]` suffix REST uses, so the type name is the real signal; the suffix is
+/// still honoured for payloads that carry it.
+bool githubActorIsBot(Map<String, dynamic> node) =>
+    node['__typename'] == 'Bot' ||
+    isGitHubBotLogin(node['login'] as String? ?? '');
 
 /// A pending user review request.
 class GitHubPendingUserRequest {
@@ -45,10 +67,16 @@ class GitHubPendingUserRequest {
     required this.login,
     required this.avatarUrl,
     required this.asCodeOwner,
+    required this.isBot,
   });
 
   /// The requested user's login.
   final String login;
+
+  /// Whether the requested account is a GitHub App bot (GraphQL `Bot`), not a
+  /// person. GraphQL reports a bot's login without the `[bot]` suffix, so the
+  /// login alone cannot tell.
+  final bool isBot;
 
   /// The requested user's avatar URL.
   final String avatarUrl;
@@ -86,12 +114,16 @@ class GitHubCompletedReview {
   const GitHubCompletedReview({
     required this.authorLogin,
     required this.authorAvatarUrl,
+    required this.authorIsBot,
     required this.state,
     this.onBehalfOf = const [],
   });
 
   /// Login of the reviewer who submitted this review.
   final String authorLogin;
+
+  /// Whether the reviewer is a GitHub App bot (GraphQL `Bot`), not a person.
+  final bool authorIsBot;
 
   /// Avatar URL of the reviewer.
   final String authorAvatarUrl;

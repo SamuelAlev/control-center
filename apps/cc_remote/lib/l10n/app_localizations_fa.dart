@@ -717,6 +717,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get unknownAuthor => 'ناشناخته';
 
   @override
+  String get githubBotAccount => 'ربات';
+
+  @override
   String hideDiffFor(String file) {
     return 'پنهان کردن دیف ⁨$file⁩';
   }

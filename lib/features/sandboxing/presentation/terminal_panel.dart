@@ -32,6 +32,7 @@ import 'package:control_center/shared/widgets/attachments/local_media.dart';
 import 'package:control_center/shared/widgets/composer/attachments/attachment_media.dart';
 import 'package:control_center/shared/widgets/demo_unavailable.dart';
 import 'package:control_center/shared/widgets/media_proxy_scope.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -736,27 +737,29 @@ class _TerminalSessionViewState extends ConsumerState<TerminalSessionView> {
               _focusNode.requestFocus();
             }
           },
-          child: TerminalView(
-            controller.terminal,
-            controller: _termCtl,
-            focusNode: _focusNode,
-            autofocus: true,
-            // Someone else's terminal: watch and select, never type.
-            readOnly: !controller.canDrive,
-            onKeyEvent: controller.onKeyEvent,
-            shortcuts: _shortcuts,
-            theme: termTheme,
-            backgroundOpacity: 0,
-            // Fira Code renders visually large for its point size (tall
-            // x-height, wide advance); 12/1.25 matches the density of native
-            // terminal emulators (ghostty, iTerm) where 13/1.35 read ~2pt
-            // oversized.
-            textStyle: CcTerminalStyle(
-              family: codeFont,
-              fontSize: 12,
-              height: 1.25,
+          child: SwipeNavigationExclusion(
+            child: TerminalView(
+              controller.terminal,
+              controller: _termCtl,
+              focusNode: _focusNode,
+              autofocus: true,
+              // Someone else's terminal: watch and select, never type.
+              readOnly: !controller.canDrive,
+              onKeyEvent: controller.onKeyEvent,
+              shortcuts: _shortcuts,
+              theme: termTheme,
+              backgroundOpacity: 0,
+              // Fira Code renders visually large for its point size (tall
+              // x-height, wide advance); 12/1.25 matches the density of native
+              // terminal emulators (ghostty, iTerm) where 13/1.35 read ~2pt
+              // oversized.
+              textStyle: CcTerminalStyle(
+                family: codeFont,
+                fontSize: 12,
+                height: 1.25,
+              ),
+              padding: const EdgeInsets.all(2),
             ),
-            padding: const EdgeInsets.all(2),
           ),
         ),
       ),

@@ -114,7 +114,7 @@ Widget ccIconButtonVariantsStory(BuildContext context) {
         ),
         CcIconButton(
           icon: CcIcons.sparkles,
-          variant: CcButtonVariant.accent,
+          variant: CcButtonVariant.primary,
           onPressed: _noop,
           tooltip: 'Ask Claude',
         ),

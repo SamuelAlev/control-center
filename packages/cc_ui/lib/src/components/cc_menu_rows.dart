@@ -205,3 +205,51 @@ class _CcMenuRow extends StatelessWidget {
     );
   }
 }
+
+/// A menu row inside a [CcMenuItem.panel] flyout: the same look as the menu's
+/// own rows, but focusable, because a panel moves focus between its controls
+/// instead of running a highlight index. Up and Down step between rows (the
+/// menu handles them); Enter and Space activate the focused one.
+///
+/// Pass [item] for the label, icon, check, trailing text or chip and
+/// destructive tint; its `onSelected` runs on activation. [showCheckGutter]
+/// reserves the leading check column, as the menu does when any sibling is
+/// selectable.
+class CcMenuPanelRow extends StatelessWidget {
+  /// Creates a [CcMenuPanelRow].
+  const CcMenuPanelRow({
+    super.key,
+    required this.item,
+    this.showCheckGutter = false,
+  });
+
+  /// What the row shows and does.
+  final CcMenuItem item;
+
+  /// Whether to reserve the leading check column.
+  final bool showCheckGutter;
+
+  @override
+  Widget build(BuildContext context) => _CcMenuRow(
+    item: item,
+    onActivate: item.onSelected,
+    showCheckGutter: showCheckGutter,
+  );
+}
+
+/// A [CcMenuItem.divider] or [CcMenuItem.section] heading inside a
+/// [CcMenuItem.panel] flyout, drawn as the menu draws them.
+class CcMenuPanelSeparator extends StatelessWidget {
+  /// A hairline divider.
+  const CcMenuPanelSeparator.divider({super.key}) : label = null;
+
+  /// A group heading.
+  const CcMenuPanelSeparator.section(String this.label, {super.key});
+
+  /// The heading's text; null for a divider.
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) =>
+      label == null ? const _CcMenuDivider() : _CcMenuSection(label: label!);
+}

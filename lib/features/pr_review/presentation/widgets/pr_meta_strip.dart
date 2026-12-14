@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -136,6 +137,32 @@ class _AuthorBadge extends ConsumerWidget {
       ),
       const SizedBox(width: AppSpacing.sm),
     ];
+
+    // A bot/app author: its App's name (its slug until known) and a "Bot"
+    // badge. Its login is not a handle anyone types, so no `@login` follows.
+    if (isGitHubBotLogin(author.login)) {
+      final name = displayName ?? githubBotDisplayName(author.login);
+      final bot = AppLocalizations.of(context).githubBotAccount;
+      children.add(
+        Flexible(
+          child: CcBadgedText(
+            name,
+            badge: bot,
+            style: CcTypography.body.copyWith(
+              fontWeight: FontWeight.w600,
+              color: tokens.textPrimary,
+            ),
+          ),
+        ),
+      );
+      return Semantics(
+        container: true,
+        label: CcBadgedText.semanticsLabel(name, bot),
+        child: ExcludeSemantics(
+          child: Row(mainAxisSize: MainAxisSize.min, children: children),
+        ),
+      );
+    }
 
     if (displayName != null) {
       children.addAll([

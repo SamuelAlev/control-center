@@ -2730,6 +2730,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get approve => '承認';
 
   @override
+  String get quickApprovePullRequest => 'このプルリクエストを承認';
+
+  @override
+  String get githubBotAccount => 'ボット';
+
+  @override
   String get agentApprovalRequired => '承認が必要';
 
   @override
@@ -4043,6 +4049,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notifyPrThreadActivity => '参加中のスレッドに返信または解決があったときに通知します。';
 
   @override
+  String get notificationPrReminder => 'プルリクエストのリマインダー';
+
+  @override
+  String get notifyPrReminder => 'プルリクエストに設定したリマインダーの期限が来たときに通知します。';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'リマインダー: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'マージ可能';
 
   @override
@@ -4302,6 +4319,147 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get prMoreActions => 'その他の操作';
+
+  @override
+  String get prMenuOpenIn => '次で開く';
+
+  @override
+  String get prMenuEditors => 'エディター';
+
+  @override
+  String get prMenuCopyPrompt => 'プロンプトとして';
+
+  @override
+  String get prMenuCopyNumber => 'プルリクエスト番号';
+
+  @override
+  String get prMenuCopyAppLink => 'アプリのリンク';
+
+  @override
+  String get prMenuCopyTitleLink => 'タイトルを Markdown リンクとしてコピー';
+
+  @override
+  String get prMenuCopyBranch => 'ブランチ名';
+
+  @override
+  String get prMenuCopyCheckout => 'チェックアウトコマンド';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge の URL';
+  }
+
+  @override
+  String get prMenuRemindMe => 'リマインダーを設定';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return '入力例: $clock、$days、$weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => '1時間後';
+
+  @override
+  String get prReminderInThreeHours => '3時間後';
+
+  @override
+  String get prReminderTomorrow => '明日';
+
+  @override
+  String get prReminderNextWeek => '来週';
+
+  @override
+  String get prReminderNextMonth => '1か月後';
+
+  @override
+  String prReminderAt(String time) {
+    return '$time にリマインド';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return '$clock や $days のような時刻を入力してください';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2日';
+
+  @override
+  String get prReminderExampleWeeks => '5週間後';
+
+  @override
+  String get prReminderInputRelativeMarkers => '後|あと';
+
+  @override
+  String get prReminderInputMinutes => '分|分間';
+
+  @override
+  String get prReminderInputHours => '時間';
+
+  @override
+  String get prReminderInputDays => '日|日間';
+
+  @override
+  String get prReminderInputWeeks => '週|週間';
+
+  @override
+  String get prReminderInputMonths => 'か月|ヶ月|ヵ月|か月間|ヶ月間';
+
+  @override
+  String get prReminderInputOne => '一';
+
+  @override
+  String get prReminderInputToday => '今日|きょう|本日';
+
+  @override
+  String get prReminderInputTomorrow => '明日|あした|あす';
+
+  @override
+  String get prReminderInputNextWeek => '来週|らいしゅう|次週|次の週';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => '次の|来週の';
+
+  @override
+  String get prReminderInputAt => '-';
+
+  @override
+  String get prReminderInputClockMarkers => '時';
+
+  @override
+  String get prReminderInputNoon => '正午|昼|ひる|お昼';
+
+  @override
+  String get prReminderInputMidnight => '真夜中|零時';
+
+  @override
+  String get prReminderInputMorning => '朝|朝方';
+
+  @override
+  String get prReminderInputAfternoon => '昼過ぎ|昼下がり';
+
+  @override
+  String get prReminderInputEvening => '夜|今夜|晩|夕方';
+
+  @override
+  String prReminderSetFor(String time) {
+    return '$time にリマインダーを設定しました';
+  }
+
+  @override
+  String get prReminderCancel => 'リマインダーを取り消す';
+
+  @override
+  String get prReminderCancelled => 'リマインダーを取り消しました';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'リマインダーを保存できませんでした: $error';
+  }
 
   @override
   String get prTitle => 'PR タイトル';
@@ -5328,6 +5486,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get forceMergePullRequest => 'プルリクエストを強制マージ';
 
   @override
+  String get bypassAndMerge => 'バイパスしてマージ';
+
+  @override
+  String get resolveConflicts => 'コンフリクトを解決';
+
+  @override
+  String get reviewAgain => 'もう一度レビュー';
+
+  @override
+  String get prRailActionsLabel => 'プルリクエストの操作';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のコミットがスカッシュされます',
+      one: '1件のコミットがスカッシュされます',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return '$head を $base にマージします';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$total 個のファイルのうち $viewed 個を確認済み';
+  }
+
+  @override
   String get closePullRequest => 'プルリクエストをクローズ';
 
   @override
@@ -5665,23 +5856,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'タイムライン';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'アクティブ $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'アイドル $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'アクティブ合計から除外された時間です。実行が停止していたか、ステップ間で待機していました。';
-
-  @override
   String get pipelineStepStarted => '開始';
 
   @override
@@ -5745,12 +5919,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pipelineRunColumnStarted => '開始';
 
   @override
-  String get pipelineRunHistory => '実行履歴';
-
-  @override
-  String get pipelineRunHistoryEmpty => '他の実行はまだありません';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return '再実行 $time';
   }
@@ -5759,6 +5927,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return '試行 $number';
   }
+
+  @override
+  String get pipelineRunAttempts => '試行';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return '試行 $number / $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => '最新の試行';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -6893,9 +7072,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prTimelineSomeone => '誰か';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return '$ageに更新';
   }
@@ -6931,9 +7107,114 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noChangesToReview => 'レビューする変更はありません';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count 件失敗';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件失敗',
+      one: '1件失敗',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件実行中',
+      one: '1件実行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件スキップ',
+      one: '1件スキップ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件キャンセル',
+      one: '1件キャンセル',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件ニュートラル',
+      one: '1件ニュートラル',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件成功',
+      one: '1件成功',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'すべてのチェックを開く';
+
+  @override
+  String get prChecksFixWithAgent => 'エージェントですべて修正';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'さらに失敗したチェックが$count件',
+      one: 'さらに失敗したチェックが1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'タイムアウト';
+
+  @override
+  String get prCheckConclusionActionRequired => '対応が必要';
+
+  @override
+  String get prCheckRerun => '再実行';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '$name を再実行';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '$name を再実行できませんでした';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'このチェックはここから再実行できません。再実行できるのは、最新のコミットの失敗またはキャンセルされたGitHub Actionsジョブだけです。';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub で再実行が許可されませんでした。リポジトリへの書き込み権限が必要で、GitHub App には Actions への読み取りと書き込みの権限が必要です。';
 
   @override
   String get showMore => 'さらに表示';
@@ -7336,6 +7617,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'コードオーナーにより必須';
+
+  @override
+  String get reviewRequestedWhenReady => 'レビュー待ちにすると依頼されます';
 
   @override
   String get codeOwnerOfFile => 'このファイルのコードオーナーです';
@@ -12169,11 +12453,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get askAiReviewAtLevel => '別のレベルでレビュー';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return '軽微な指摘（$count）';
-  }
-
-  @override
   String get reviewFindingResolve => '修正済み';
 
   @override
@@ -13554,9 +13833,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count件の指摘が、このプルリクエストで変更されないコードを対象としています（$files）。GitHubは差分へのインラインコメントのみを受け付けます。';
   }
-
-  @override
-  String get reviewRailReport => 'レポート';
 
   @override
   String get reviewNoFindingsTitle => 'レビューの指摘はまだありません';

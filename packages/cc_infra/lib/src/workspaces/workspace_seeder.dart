@@ -263,6 +263,16 @@ class WorkspaceSeeder {
     final existing = await _triggerRepository.forWorkspace(workspaceId);
     final ledger = await _readSeededLedger(workspaceId);
     final ledgerBefore = ledger.length;
+    // Rows for event types this template no longer ships with. They were seed
+    // defaults, so they go with the default; the ledger keeps the key, which
+    // is what stops a later seed from putting one back.
+    final retired = retiredBuiltInTriggerEventTypes[templateId] ?? const {};
+    for (final row in existing) {
+      if (row.templateId == templateId && retired.contains(row.eventType)) {
+        await _triggerRepository.deleteById(workspaceId, row.id);
+        existingKeys.remove('$templateId|${row.eventType}');
+      }
+    }
     for (final spec in specs) {
       final key = '$templateId|${spec.eventType}';
       if (existingKeys.contains(key)) {

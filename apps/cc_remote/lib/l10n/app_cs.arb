@@ -1348,5 +1348,6 @@
   "steeringRefusalNeedsWrite": "Pro řízení běhu, který jedná za jiného člověka, potřebujete přístup k zápisu do repozitářů tohoto prostoru.",
   "workRowSchedulePaused": "Plán pro {agent} pozastavil uživatel {name}.",
   "goalVerdictObjective": "Cíl jako celek",
-  "notifDigestRequest": "Čeká na vaši odpověď"
+  "notifDigestRequest": "Čeká na vaši odpověď",
+  "githubBotAccount": "Bot"
 }

@@ -719,6 +719,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unknownAuthor => 'không xác định';
 
   @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String hideDiffFor(String file) {
     return 'Ẩn diff của $file';
   }

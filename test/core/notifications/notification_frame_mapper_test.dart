@@ -770,4 +770,37 @@ void main() {
       expect(PrTabKinds.actions, 'pr.actions');
     });
   });
+
+  group('pull request reminders', () {
+    test('a due reminder names the pull request and opens it', () {
+      final n = map('notifications/pr_reminder', const {
+        'for_user_id': 'me',
+        'reminder_id': 'r-1',
+        'forge': 'github',
+      }, currentUserId: 'me');
+      expect(n!.category, NotificationCategory.prReminder);
+      expect(n.title, 'Reminder: acme/widgets#42');
+      expect(n.body, 'Add widgets');
+      expect(n.route, '/workspaces/ws-1/pull-requests/acme/widgets/42');
+      // Asked for at this time: it toasts even on the pull request's page.
+      expect(n.suppressWhenViewingTarget, isFalse);
+    });
+
+    test('a GitLab reminder opens the GitLab pull request', () {
+      final n = map('notifications/pr_reminder', const {'forge': 'gitlab'});
+      expect(n!.route, contains('forge=gitlab'));
+    });
+
+    test('a mute on the repository does not swallow a reminder the person '
+        'set', () {
+      expect(
+        map(
+          'notifications/pr_reminder',
+          const {'forge': 'github'},
+          mutedRepos: {'acme/widgets'},
+        ),
+        isNotNull,
+      );
+    });
+  });
 }

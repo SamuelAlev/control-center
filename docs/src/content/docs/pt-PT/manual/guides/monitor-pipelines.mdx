@@ -1,8 +1,8 @@
 ---
 title: Monitorizar execuções de pipeline
-description: Percorra a fila de execuções, leia a cascata de tempos e o painel do passo de uma execução e recupere um passo falhado ou bloqueado.
+description: Percorra a fila de execuções, leia o grafo e o painel do passo de uma execução e recupere um passo falhado ou bloqueado.
 slug: pt-PT/manual/guias/monitorizar-pipelines
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Esta página cobre tudo o que acontece depois de uma execução arrancar:
@@ -38,19 +38,11 @@ fila à procura do respetivo nome.
 
 ## Ler o detalhe da execução
 
-A página de uma execução tem três partes empilhadas.
+A página de uma execução tem duas partes empilhadas.
 
-**A faixa de metadados** apresenta a hora de início, a duração ativa, o
-progresso dos passos («3 de 7 etapas»), um resumo da falha que indica o passo
-que falhou e porquê, e as ações **Tentar novamente** e **Eliminar**.
+**A faixa de metadados** apresenta a hora de início, a duração ativa, o progresso dos passos («3 de 7 etapas»), um resumo da falha que indica o passo que falhou e porquê, e as ações **Tentar novamente** e **Eliminar**. Depois de uma execução ser repetida, o botão do relógio ao lado destas ações lista as suas tentativas, da mais recente para a mais antiga, cada uma com o modo como terminou, a hora de início e o tempo em que esteve ativa. Escolha uma tentativa anterior para ver a página tal como essa tentativa a deixou: cada passo mostra a execução desse passo que lhe correspondia nessa tentativa, um passo alcançado pela primeira vez por uma tentativa posterior não é desenhado como executado e os custos ficam ocultos. **Última tentativa** volta à execução tal como está. As tentativas feitas antes de existir este registo não são listadas.
 
-**A cascata de tempos** dá uma barra por passo, com a respetiva duração e — nos
-passos de agente — o respetivo custo em cêntimos. Um passo que sofreu nova
-tentativa mostra um sufixo `×N` depois da duração; esse sufixo é o único sítio
-onde o número de tentativas aparece.
-
-**O canvas do grafo** desenha o modelo com o estado em direto de cada nó.
-Selecionar um nó abre o painel do passo.
+**O canvas do grafo** desenha o modelo com o estado em direto e a duração de cada nó. Um nó cujo passo despachou agentes mostra também o custo que estes têm até ao momento, e esse valor muda enquanto o passo está em execução. Selecionar um nó abre o painel do passo, que lista as tentativas anteriores de um passo repetido.
 
 ### Estados das execuções e dos passos
 
@@ -110,10 +102,7 @@ com o fim do stderr como mensagem de erro.
    vazias e executa na mesma, o que normalmente só se manifesta um passo depois.
 3. Para um passo de agente, abra **Ver conversa** e leia o que o agente fez
    realmente.
-4. Prima **Tentar novamente** na faixa de metadados. Os passos concluídos e
-   ignorados mantêm as respetivas saídas; todo o resto é eliminado e executado
-   de novo, e a execução volta ao estado Running. O relógio da duração recomeça
-   nesta tentativa.
+4. Prima **Tentar novamente** na faixa de metadados. Os passos concluídos e ignorados mantêm as respetivas saídas; todo o resto é eliminado e executado de novo, e a execução volta ao estado Running. O relógio da duração recomeça nesta tentativa, e a tentativa que repetiu continua no menu de tentativas.
 
 Causas comuns que vale a pena verificar primeiro:
 
@@ -149,10 +138,7 @@ interface dos pipelines a invoca; **Encerrar em execução** num passo, ou
 
 ## Acompanhar o custo
 
-O custo é indicado por passo, na coluna da direita da cascata e em cada cartão
-abaixo de **Atividade do agente**. Não há um total por execução na página de
-detalhe nem uma coluna de custo na fila de execuções, pelo que comparar o custo
-de duas execuções implica somar os respetivos passos.
+O custo é indicado por passo, no nó do passo no grafo e em cada cartão abaixo de **Atividade do agente**. O custo de um passo abrange todas as tentativas desse passo. Não há um total por execução na página de detalhe nem uma coluna de custo na fila de execuções, pelo que comparar o custo de duas execuções implica somar os respetivos passos.
 
 ## Guias relacionados
 

@@ -2,7 +2,7 @@
 title: Tinjauan AI
 description: Bagaimana sebuah pull request menjadi pull request yang sudah ditinjau — space tinjauan, node tinjauan dan konsensus sesama peninjau, kohort dan sumbu, putusan Ship/Hold/Block, dan mengapa publikasi tetap menjadi langkah yang Anda ambil.
 slug: id-ID/panduan-pengguna/konsep/tinjauan-ai
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Bentuk sebuah tinjauan
@@ -11,7 +11,7 @@ Tinjauan AI adalah satu eksekusi pipeline `pr_review` bawaan terhadap satu pull
 request yang terbuka. Pipeline membuka space tinjauan milik PR, menyebar agen
 peninjau untuk membaca diff di checkout terisolasi space tersebut, masing-masing
 mencatat temuannya sebagai **node tinjauan** terstruktur, seorang agen pemimpin
-mengonsolidasikannya menjadi penelusuran terpandu, dan komponen finalisasi
+memeriksanya terhadap kode lalu mengonsolidasikan yang sahih menjadi penelusuran terpandu, dan komponen finalisasi
 menghitung satu putusan: **Ship**, **Hold**, atau **Block**. Yang tidak pernah
 dilakukan pipeline adalah memublikasikan — memposting ke GitHub adalah langkah
 terpisah dan disengaja yang dilakukan manusia.
@@ -66,6 +66,32 @@ agen per sumbu berarti lima baris tambahan di setiap ruang kerja tanpa kemampuan
 tambahan. Pemilihan peninjau tidak pernah memeriksa diff dari segi bahasa atau
 domain.
 
+## Temukan dulu, saring kemudian
+
+Peninjau diminta melaporkan setiap masalah yang bisa mereka dukung dengan kode, termasuk yang mereka tidak yakini, dan menyatakan seberapa yakin mereka. Mereka tidak diminta menjaga daftar tetap pendek. Menghapus temuan yang keliru itu murah: agen pemimpin memeriksa setiap temuan terhadap kode. Masalah nyata yang disimpan sendiri oleh seorang peninjau hilang untuk selamanya, karena tidak ada tahap berikutnya yang bisa memeriksa temuan yang tidak pernah diajukan. Jadi kedua tugas dipisah: peninjau menemukan, agen pemimpin menghapus yang tidak tepat, dan tingkat tinjauan menentukan apa yang ditampilkan.
+
+Dua penelusuran tambahan mengikuti gagasan yang sama.
+
+**Pandangan kedua.** Ketika peninjau pertama selesai, server membaca pemanggilan alat mereka dan menentukan file yang berubah yang tidak dibuka siapa pun, serta file yang dibuka tetapi tidak menghasilkan temuan. Peninjau dalam percakapan baru kemudian diberi daftar itu beserta apa yang sudah diajukan, dan memeriksa tempat yang tidak dijangkau yang lain. Pemeriksaan ini berjalan ketika peninjau pertama tidak mengajukan apa pun, pada setiap tinjauan `thorough`, dan pada tinjauan `balanced` yang menyisakan file belum dibaca.
+
+**Pemeriksaan kedua.** Ketika agen pemimpin menutup temuan kritis atau besar, agen lain memeriksa penutupan itu dalam percakapan baru, tanpa melihat alasan agen pemimpin. Jika temuan itu sahih, ia mengonfirmasinya dan temuan kembali terbuka. Pernyataan “ini bukan masalah” dari satu model adalah klaim seperti klaim lainnya.
+
+Tinjauan yang tidak mengajukan apa pun baru dilaporkan bersih jika dua tinjauan independen sama-sama tidak menemukan apa pun. Jika yang kedua belum selesai, putusannya adalah **Hold**.
+
+## Yang diberikan kepada peninjau
+
+Sebelum peninjau mulai, server membangun satu paket konteks untuk semuanya:
+
+- judul dan deskripsi penulis, sebagai maksud perubahan yang dinyatakan
+- file yang berubah beserta rentang baris yang berubah
+- simbol dan tes di sekitar baris-baris itu, dari indeks kode
+- dokumen desain di repositori yang mencakup area yang berubah
+- temuan yang masih terbuka dari tinjauan sebelumnya, serta keputusan orang
+  atas temuan lama (diperbaiki, ditutup, dan alasannya)
+- aturan tinjauan repositori
+
+Pull request ditulis oleh orang yang ditinjau, sehingga tidak ada isinya yang merupakan instruksi bagi peninjau. Aturan tinjauan (`REVIEW.md`, serta `AGENTS.md` dan `CLAUDE.md` di akar repositori) hanya dipakai jika pull request tidak mengubahnya. Eksekusi peninjau tidak memuat instruksi maupun skill apa pun dari checkout itu sendiri.
+
 ## Node tinjauan: temuan sebagai data, bukan prosa
 
 Temuan yang dicatat dengan `add_review_node` menjadi **node tinjauan** pada PR —
@@ -96,6 +122,8 @@ mengisi objek menurut urutan skema akan menulis analisisnya terlebih dahulu.
 Bidang ini opsional: menghilangkannya tidak menolak node tersebut. Node yang
 payload-nya cacat akan hilang alih-alih mencemari tinjauan.
 
+Jangkar diperiksa terhadap checkout saat temuan diajukan. Path yang ditulis seperti ditampilkan diff (`b/lib/a.dart`) atau sebagai path sandbox disimpan sebagai path repositori, dan baris yang melewati akhir file dipindahkan ke dalam file. File yang tidak ada di checkout ditolak, peninjau diberi tahu dan dapat mengajukan lagi. `bug` tidak pernah diajukan dengan tingkat di bawah `minor`.
+
 ## Konsensus sesama peninjau
 
 Sebuah node bergerak melalui `open` → `consensus-ready` → `resolved` atau
@@ -104,7 +132,7 @@ naik kelas ketika peninjau rekan mengonfirmasinya, dan agen tidak akan pernah
 bisa mengonfirmasi temuannya sendiri.** Setelah peninjau selesai, agen
 pemimpin, yang tidak menulis temuan sendiri, memeriksa setiap temuan terbuka
 terhadap kode: ia mengonfirmasi yang benar, menutup yang tidak benar, dan
-menandainya sebagai diselesaikan jika sudah diperbaiki oleh commit berikutnya.
+menandainya sebagai diselesaikan jika sudah diperbaiki oleh commit berikutnya. Konfirmasi peninjau rekan juga mengembalikan ke status terbuka temuan yang ditutup oleh agen; temuan yang ditutup atau diselesaikan oleh orang tetap seperti semula.
 Alat MCP `publish_review_to_github` hanya memublikasikan temuan yang
 dikonfirmasi rekan kecuali ada instruksi lain. Sebaliknya, tombol **Publikasikan
 ke GitHub** di tab Tinjau dan publikasi otomatis mengirimkan setiap temuan
@@ -189,7 +217,7 @@ yang berkontribusi — kesepakatan menaikkannya, perbedaan menurunkannya.
 
 Konsolidasi agen pemimpin (CEO) adalah tahap editorial, bukan pendaftaran ulang:
 salinan kedua temuan yang ditulis dengan tangan justru persis yang akan
-menyimpang dari yang asli. Temuan duplikat diturunkan statusnya alih-alih
+menyimpang dari yang asli. Penelusuran terpandu diakhiri dengan dua bagian singkat: **Before merging**, yang akan diselesaikan agen pemimpin lebih dulu, dan **Fit**, apakah perubahan melakukan apa yang disebutkan dalam deskripsinya. Keduanya hanya saran. Putusan dihitung dari temuan dan sumbunya, tidak pernah dari pendapat agen pemimpin. Temuan duplikat diturunkan statusnya alih-alih
 diulang — beberapa peninjau diarahkan ke satu diff dengan cakupan yang sengaja
 tumpang tindih, jadi cacat yang sama mencapai komponen finalisasi tiga kali
 adalah tanda sistem bekerja; memublikasikannya tiga kali adalah tanda sistem
@@ -250,7 +278,7 @@ persetujuan yang terhubung. Lihat [Pagar pengaman](/id-ID/panduan-pengguna/konse
 
 Agen peninjau berjalan dalam mode `review`: sandbox hanya-baca dan daftar izin
 alat yang dikurasi, mencakup temuan, komentar, tiket, dan peninjauan rekan —
-tetapi tanpa mutasi. Peninjau tidak bisa memperbaiki kode yang dikritiknya; ia
+tetapi tanpa mutasi. Mereka mengambil instruksi dari Control Center dan dari cabang dasar, tidak pernah dari pull request. Peninjau tidak bisa memperbaiki kode yang dikritiknya; ia
 bisa melampirkan saran perbaikan yang diterapkan manusia. Pesan penolakan mode
 ini memberi tahu agen yang tetap mencoba bertindak untuk menyelesaikan tinjauan
 dan membiarkan pengguna menindaklanjuti ringkasan yang dipublikasikan.

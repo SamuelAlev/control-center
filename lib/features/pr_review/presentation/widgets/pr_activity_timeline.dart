@@ -34,6 +34,7 @@ import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_hover_target.dart';
 import 'package:control_center/shared/widgets/github_user_mention.dart';
@@ -1441,10 +1442,6 @@ class _ActivityCard extends ConsumerWidget {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final l10n = AppLocalizations.of(context);
     final login = author?.login ?? '';
-    final isBot = isGitHubBotLogin(login);
-    final displayLogin = isBot
-        ? login.substring(0, login.length - '[bot]'.length)
-        : login;
 
     return Container(
       decoration: BoxDecoration(
@@ -1469,33 +1466,9 @@ class _ActivityCard extends ConsumerWidget {
                       Flexible(
                         child: _ClickableAuthorName(
                           login: login,
-                          displayLogin: displayLogin.isEmpty
-                              ? l10n.prTimelineSomeone
-                              : displayLogin,
-                          isBot: isBot,
+                          someone: l10n.prTimelineSomeone,
                         ),
                       ),
-                      if (isBot) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 1,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: t.borderSecondary),
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                          child: Text(
-                            l10n.prTimelineBotBadge,
-                            style: CcTypography.caption.copyWith(
-                              color: t.textTertiary,
-                              fontSize: 10,
-                              height: 1.2,
-                            ),
-                          ),
-                        ),
-                      ],
                       if (createdAt != null) ...[
                         const SizedBox(width: 8),
                         AppTimestamp(
@@ -1582,30 +1555,32 @@ class _VerdictChip extends StatelessWidget {
 /// Clickable author login in a comment/review card header. The timeline
 /// gutter already holds the avatar, so this is the name only.
 class _ClickableAuthorName extends StatelessWidget {
-  const _ClickableAuthorName({
-    required this.login,
-    required this.displayLogin,
-    required this.isBot,
-  });
+  const _ClickableAuthorName({required this.login, required this.someone});
 
   final String login;
-  final String displayLogin;
-  final bool isBot;
+
+  /// Shown when the author is unknown.
+  final String someone;
 
   @override
   Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final name = Text(
-      displayLogin,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: CcTypography.caption.copyWith(
-        fontWeight: FontWeight.w600,
-        color: t.textPrimary,
-      ),
+    final style = CcTypography.caption.copyWith(
+      fontWeight: FontWeight.w600,
+      color: t.textPrimary,
     );
-    if (login.isEmpty || isBot) {
-      return name;
+    if (login.isEmpty) {
+      return Text(
+        someone,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style,
+      );
+    }
+    final name = GitHubLoginLabel(login: login, style: style);
+    // A bot has no profile page; its card names the App behind it.
+    if (isGitHubBotLogin(login)) {
+      return GitHubUserHoverTarget(login: login, child: name);
     }
     return GitHubUserHoverTarget(
       login: login,
@@ -1619,7 +1594,7 @@ class _ClickableAuthorName extends StatelessWidget {
           }
           GoRouter.of(context).go(userProfileRoute(workspaceId, login));
         },
-        semanticLabel: displayLogin,
+        semanticLabel: login,
         borderRadius: AppRadii.brSm,
         builder: (context, states) => ExcludeSemantics(child: name),
       ),
@@ -1732,7 +1707,5 @@ String _displayLogin(PrUser? user, AppLocalizations l10n) {
   if (login.isEmpty) {
     return l10n.prTimelineSomeone;
   }
-  return isGitHubBotLogin(login)
-      ? login.substring(0, login.length - '[bot]'.length)
-      : login;
+  return githubAccountName(login);
 }

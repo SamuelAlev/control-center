@@ -554,6 +554,10 @@ class DemoProfile {
     'pr_review.mergePullRequest',
     // Resolving conflicts is an agent run on the host that pushes to the forge.
     'pr_review.fixMergeConflicts',
+    // A reminder is a durable row the server fires later as a notification;
+    // a visitor's sandbox keeps none. The client hides "Remind me" on a demo.
+    'prReminders.set',
+    'prReminders.cancel',
     'pr_review.closePullRequest',
     'pr_review.updatePullRequest',
     'pr_review.updateIssueComment',
@@ -570,6 +574,8 @@ class DemoProfile {
     'pr_review.removeLabels',
     'pr_review.requestReviewers',
     'pr_review.removeRequestedReviewers',
+    // Starts CI on the forge as the person; a demo has no sign-in to do it.
+    'pr_review.rerunCheck',
     'pr_review.createStack',
     'pr_review.addToStack',
     'pr_review.unstack',

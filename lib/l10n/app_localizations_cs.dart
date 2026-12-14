@@ -2808,6 +2808,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get approve => 'Schválit';
 
   @override
+  String get quickApprovePullRequest => 'Schválit tento pull request';
+
+  @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String get agentApprovalRequired => 'Vyžadováno schválení';
 
   @override
@@ -4173,6 +4179,18 @@ class AppLocalizationsCs extends AppLocalizations {
       'Upozornit, když někdo odpoví nebo vyřeší vlákno, ve kterém jste.';
 
   @override
+  String get notificationPrReminder => 'Připomínky pull requestů';
+
+  @override
+  String get notifyPrReminder =>
+      'Upozornit, když nastane čas připomínky, kterou jste si u pull requestu nastavili.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Připomínka: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Připraveno ke sloučení';
 
   @override
@@ -4436,6 +4454,150 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get prMoreActions => 'Další akce';
+
+  @override
+  String get prMenuOpenIn => 'Otevřít v';
+
+  @override
+  String get prMenuEditors => 'Editory';
+
+  @override
+  String get prMenuCopyPrompt => 'Jako prompt';
+
+  @override
+  String get prMenuCopyNumber => 'Číslo pull requestu';
+
+  @override
+  String get prMenuCopyAppLink => 'Odkaz v aplikaci';
+
+  @override
+  String get prMenuCopyTitleLink => 'Název jako odkaz v Markdownu';
+
+  @override
+  String get prMenuCopyBranch => 'Název větve';
+
+  @override
+  String get prMenuCopyCheckout => 'Příkaz pro checkout';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'URL ($forge)';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Připomenout mi';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Zkuste: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Za hodinu';
+
+  @override
+  String get prReminderInThreeHours => 'Za 3 hodiny';
+
+  @override
+  String get prReminderTomorrow => 'Zítra';
+
+  @override
+  String get prReminderNextWeek => 'Příští týden';
+
+  @override
+  String get prReminderNextMonth => 'Za měsíc';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Připomenout mi $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Zadejte čas, například $clock nebo $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 dny';
+
+  @override
+  String get prReminderExampleWeeks => 'za 5 týdnů';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'za';
+
+  @override
+  String get prReminderInputMinutes =>
+      'm|min|minuta|minuty|minut|minutu|minutou';
+
+  @override
+  String get prReminderInputHours => 'h|hod|hodina|hodiny|hodin|hodinu|hodinou';
+
+  @override
+  String get prReminderInputDays => 'd|den|dny|dní|dnů|dnem|dnech';
+
+  @override
+  String get prReminderInputWeeks =>
+      'týd|týden|týdny|týdnů|týdnech|týdne|týdnem';
+
+  @override
+  String get prReminderInputMonths => 'měs|měsíc|měsíce|měsíců|měsícem';
+
+  @override
+  String get prReminderInputOne =>
+      'jeden|jedna|jedno|jednu|jedné|jednoho|jednom|jednou';
+
+  @override
+  String get prReminderInputToday => 'dnes';
+
+  @override
+  String get prReminderInputTomorrow => 'zítra|zitra';
+
+  @override
+  String get prReminderInputNextWeek => 'příští týden|pristi tyden';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'příští|příštího|v|ve';
+
+  @override
+  String get prReminderInputAt => 'v|ve';
+
+  @override
+  String get prReminderInputClockMarkers => 'hodin';
+
+  @override
+  String get prReminderInputNoon => 'poledne|v poledne';
+
+  @override
+  String get prReminderInputMidnight => 'půlnoc|pulnoc|o půlnoci|pulnoci';
+
+  @override
+  String get prReminderInputMorning => 'ráno|rano|dopoledne';
+
+  @override
+  String get prReminderInputAfternoon => 'odpoledne|odpoledni';
+
+  @override
+  String get prReminderInputEvening => 'večer|vecer|večeru|večerem|dnes večer';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Připomínka nastavena na $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Zrušit připomínku';
+
+  @override
+  String get prReminderCancelled => 'Připomínka zrušena';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Připomínku se nepodařilo uložit: $error';
+  }
 
   @override
   String get prTitle => 'Název PR';
@@ -5489,6 +5651,41 @@ class AppLocalizationsCs extends AppLocalizations {
   String get forceMergePullRequest => 'Vynutit sloučení pull requestu';
 
   @override
+  String get bypassAndMerge => 'Obejít pravidla a sloučit';
+
+  @override
+  String get resolveConflicts => 'Vyřešit konflikty';
+
+  @override
+  String get reviewAgain => 'Znovu zkontrolovat';
+
+  @override
+  String get prRailActionsLabel => 'Akce pull requestu';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commitů bude sloučeno do jednoho',
+      many: '$count commitů bude sloučeno do jednoho',
+      few: '$count commity budou sloučeny do jednoho',
+      one: '1 commit bude sloučen do jednoho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'Sloučí $head do $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$viewed z $total souborů zobrazeno';
+  }
+
+  @override
   String get closePullRequest => 'Zavřít pull request';
 
   @override
@@ -5840,23 +6037,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Časová osa';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Aktivní $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'nečinné $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Čas vyloučený z aktivního součtu: běh byl zastaven nebo čekal mezi kroky.';
-
-  @override
   String get pipelineStepStarted => 'Spuštěno';
 
   @override
@@ -5920,12 +6100,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Spuštěno';
 
   @override
-  String get pipelineRunHistory => 'Historie běhů';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Zatím žádné další běhy';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Znovuspuštění $time';
   }
@@ -5934,6 +6108,17 @@ class AppLocalizationsCs extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'Pokus $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Pokusy';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'Pokus $number z $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Poslední pokus';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7118,9 +7303,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get prTimelineSomeone => 'Někdo';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return 'Aktualizováno $age';
   }
@@ -7156,9 +7338,128 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noChangesToReview => 'Žádné změny k recenzi';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count selhává';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neúspěšných',
+      many: '$count neúspěšných',
+      few: '$count neúspěšné',
+      one: '1 neúspěšná',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count čekajících nebo probíhajících',
+      many: '$count čekajících nebo probíhajících',
+      few: '$count čekající nebo probíhající',
+      one: '1 čekající nebo probíhající',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count přeskočených',
+      many: '$count přeskočených',
+      few: '$count přeskočené',
+      one: '1 přeskočená',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zrušených',
+      many: '$count zrušených',
+      few: '$count zrušené',
+      one: '1 zrušená',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neutrálních',
+      many: '$count neutrálních',
+      few: '$count neutrální',
+      one: '1 neutrální',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count úspěšných',
+      many: '$count úspěšných',
+      few: '$count úspěšné',
+      one: '1 úspěšná',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Otevřít všechny kontroly';
+
+  @override
+  String get prChecksFixWithAgent => 'Opravit vše pomocí agenta';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dalších neúspěšných kontrol',
+      many: '$count dalších neúspěšných kontrol',
+      few: '$count další neúspěšné kontroly',
+      one: '1 další neúspěšná kontrola',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Vypršel časový limit';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Vyžaduje akci';
+
+  @override
+  String get prCheckRerun => 'Znovu spustit';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'Znovu spustit $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'Nepodařilo se znovu spustit $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Tuto kontrolu odsud nelze znovu spustit. Jde to jen u neúspěšné nebo zrušené úlohy GitHub Actions z nejnovějšího commitu.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub opětovné spuštění nepovolil. Potřebujete přístup k zápisu do repozitáře a GitHub App potřebuje přístup ke čtení a zápisu do Actions.';
 
   @override
   String get showMore => 'Zobrazit více';
@@ -7576,6 +7877,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'Vyžadováno code owners';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Kontrola bude vyžádána po označení jako připraveno';
 
   @override
   String get codeOwnerOfFile => 'Jste code owner tohoto souboru';
@@ -12565,11 +12870,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get askAiReviewAtLevel => 'Kontrola na jiné úrovni';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Drobnosti ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Opraveno';
 
   @override
@@ -14022,9 +14322,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count zjištění cílí na kód, který tento pull request nemění ($files). GitHub přijímá inline komentáře jen na diff.';
   }
-
-  @override
-  String get reviewRailReport => 'Report';
 
   @override
   String get reviewNoFindingsTitle => 'Zatím žádná zjištění kontroly';

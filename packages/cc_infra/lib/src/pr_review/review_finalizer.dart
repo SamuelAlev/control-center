@@ -2,6 +2,10 @@ import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart'
+    show kReviewSecondPass;
+import 'package:cc_domain/features/pr_review/domain/evals/review_eval.dart';
+import 'package:cc_domain/features/pr_review/domain/ports/review_trace_sink.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_deduplicator.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
@@ -15,6 +19,7 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_pa
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_snapshot.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_verdict.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_walkthrough_summary.dart';
+import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:uuid/uuid.dart';
 
 /// The outcome of a finalized review.
@@ -82,6 +87,7 @@ class ReviewFinalizer {
     this._runSnapshots,
     this._reviewCohorts,
     this._suppressionMatcher,
+    this._traces,
     FindingDeduplicator? deduplicator,
     ComputeReviewVerdictUseCase? computeVerdict,
     this._fingerprinter = const FindingFingerprinter(),
@@ -111,6 +117,10 @@ class ReviewFinalizer {
   /// the loop was closed.
   final ReviewSuppressionMatcher? _suppressionMatcher;
 
+  /// Where each finalized pass is recorded for later scoring. Null → no
+  /// trace is kept.
+  final ReviewTraceSink? _traces;
+
   final FindingDeduplicator _deduplicator;
   final FindingFingerprinter _fingerprinter;
   final EstimateReviewEffortUseCase _estimateEffort;
@@ -134,6 +144,7 @@ class ReviewFinalizer {
     ReviewLevel level = ReviewLevel.balanced,
     String? conversationId,
     List<String> incompletePasses = const [],
+    Map<String, dynamic>? coverage,
   }) async {
     final association = await _reviewSpaces
         .watchBySpace(workspaceId, spaceId)
@@ -394,6 +405,10 @@ class ReviewFinalizer {
         // two surfaces disagreeing about which findings matter is worse than
         // either choice on its own.
         'reviewLevel': level.wireName,
+        // What the reviewers opened, and which changed files nobody did. It
+        // is what a missed problem is traced with: not read, or read and not
+        // reported.
+        'reviewCoverage': ?coverage,
         if (nitpickIds.isNotEmpty) 'nitpickMessageIds': nitpickIds.toList(),
         // Kept apart from the demoted set it is folded into above: a
         // publisher may pin a small finding to its line, but not one a
@@ -420,6 +435,17 @@ class ReviewFinalizer {
       fingerprints: currentFingerprints,
       classified: allClassified,
       delta: delta,
+    );
+
+    await _recordTrace(
+      association: association,
+      nodes: nodes,
+      duplicateIds: dedup.duplicateIds.toSet(),
+      nitpickIds: nitpickIds,
+      headSha: headSha,
+      level: level,
+      verdict: verdict,
+      coverage: coverage,
     );
 
     return ReviewFinalization(
@@ -452,9 +478,94 @@ class ReviewFinalizer {
         ),
   ];
 
+  /// Records what this pass did: every finding with what became of it, and
+  /// which changed files were read. Best-effort: a review that cannot be
+  /// traced is still a review.
+  Future<void> _recordTrace({
+    required ReviewSpaceAssociation association,
+    required List<Message> nodes,
+    required Set<String> duplicateIds,
+    required Set<String> nitpickIds,
+    required String? headSha,
+    required ReviewLevel level,
+    required ReviewVerdict verdict,
+    required Map<String, dynamic>? coverage,
+  }) async {
+    final sink = _traces;
+    if (sink == null) {
+      return;
+    }
+    try {
+      final findings = <ReviewTraceFinding>[];
+      for (final node in nodes) {
+        final payload = ReviewNodePayload.fromMetadata(node.metadata);
+        if (payload == null) {
+          continue;
+        }
+        final outcome = payload.isDuplicate || duplicateIds.contains(node.id)
+            ? ReviewTraceOutcome.duplicate
+            : switch (payload.status) {
+                ReviewNodeStatus.dismissed =>
+                  payload.statusAutomated
+                      ? ReviewTraceOutcome.dismissedByVerifier
+                      : ReviewTraceOutcome.dismissedByPerson,
+                ReviewNodeStatus.resolved => ReviewTraceOutcome.resolved,
+                _ =>
+                  nitpickIds.contains(node.id)
+                      ? ReviewTraceOutcome.demoted
+                      : ReviewTraceOutcome.reported,
+              };
+        findings.add(
+          ReviewTraceFinding(
+            id: node.id,
+            text: node.content,
+            outcome: outcome,
+            severity: payload.effectiveSeverity.wireName,
+            confidence: payload.confidence,
+            filePath: payload.anchor.filePath,
+            line: payload.anchor.lineNumber,
+            lineEnd: payload.anchor.lineEnd,
+            reviewer: node.senderId,
+          ),
+        );
+      }
+      final unread = [
+        for (final f in (coverage?['unread'] as List? ?? const []))
+          if (f is String) f,
+      ];
+      final opened = <String>{
+        if (coverage?['opened_by'] case final Map<dynamic, dynamic> by)
+          for (final files in by.values)
+            if (files is List)
+              for (final f in files)
+                if (f is String) f,
+      };
+      await sink.record(
+        workspaceId: association.workspaceId,
+        prExternalId: association.prExternalId,
+        trace: ReviewTrace(
+          repo: association.repoFullName,
+          prNumber: association.prNumber,
+          headSha: headSha,
+          level: level.wireName,
+          verdict: verdict.overall.name,
+          finalizedAt: DateTime.now().toUtc().toIso8601String(),
+          findings: findings,
+          openedFiles: opened.toList()..sort(),
+          unreadFiles: unread,
+        ),
+      );
+    } on Object catch (e) {
+      CcInfraLog.warning('review trace not recorded: $e');
+    }
+  }
+
   static const Map<String, ReviewAxis> _axisOfPass = {
     'security': ReviewAxis.security,
     'performance': ReviewAxis.performance,
+    // A change the first reviewers filed nothing on, whose second review did
+    // not finish: its correctness was vouched for once, not twice.
+    kReviewSecondPass: ReviewAxis.correctness,
   };
 
   /// What moved since [previous].

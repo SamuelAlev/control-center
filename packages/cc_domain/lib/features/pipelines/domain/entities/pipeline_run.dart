@@ -1,4 +1,5 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 
 /// Sentinel distinguishing "argument omitted" from "explicitly null" in
@@ -23,6 +24,7 @@ class PipelineRun {
     required this.startedAt,
     this.attemptStartedAt,
     this.attemptCount = 1,
+    this.priorAttempts = const [],
     this.finishedAt,
     this.activeMs = 0,
     this.lastResumedAt,
@@ -90,6 +92,29 @@ class PipelineRun {
   /// place in the list; this is what tells the operator WHICH try they are
   /// looking at, which [attemptStartedAt] alone cannot.
   final int attemptCount;
+
+  /// The superseded attempts of this run, oldest first, archived each time
+  /// the run is re-opened ([archivedAttempt]). The current attempt is the run
+  /// itself, so the last entry here is attempt `attemptCount - 1`.
+  final List<PipelineRunAttempt> priorAttempts;
+
+  /// The current attempt as the archive keeps it, taken just before the run
+  /// is re-opened for the next one: its status, timing and failure, and the
+  /// active time it added on top of the earlier attempts.
+  PipelineRunAttempt archivedAttempt() {
+    var earlierMs = 0;
+    for (final attempt in priorAttempts) {
+      earlierMs += attempt.activeMs;
+    }
+    final ownMs = activeMs - earlierMs;
+    return PipelineRunAttempt(
+      status: status,
+      startedAt: currentAttemptStartedAt,
+      finishedAt: finishedAt,
+      activeMs: ownMs < 0 ? 0 : ownMs,
+      errorMessage: errorMessage,
+    );
+  }
 
   /// Whether this run has been rerun at least once (by [attemptStartedAt]).
   bool get wasRestarted => attemptStartedAt != null;
@@ -193,6 +218,7 @@ class PipelineRun {
     Map<String, dynamic>? state,
     DateTime? attemptStartedAt,
     int? attemptCount,
+    List<PipelineRunAttempt>? priorAttempts,
     Object? finishedAt = _kUnset,
     int? activeMs,
     Object? lastResumedAt = _kUnset,
@@ -213,6 +239,7 @@ class PipelineRun {
       startedAt: startedAt,
       attemptStartedAt: attemptStartedAt ?? this.attemptStartedAt,
       attemptCount: attemptCount ?? this.attemptCount,
+      priorAttempts: priorAttempts ?? this.priorAttempts,
       finishedAt: identical(finishedAt, _kUnset)
           ? this.finishedAt
           : finishedAt as DateTime?,

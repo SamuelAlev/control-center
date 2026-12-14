@@ -1,8 +1,8 @@
 ---
 title: Pipeline-futtatások figyelése
-description: A futtatási várólista kezelése, egy futtatás vízesés- és lépéspaneljének elolvasása, valamint egy sikertelen vagy elakadt lépés helyreállítása.
+description: A futtatási várólista kezelése, egy futtatás gráfjának és lépéspaneljének elolvasása, valamint egy sikertelen vagy elakadt lépés helyreállítása.
 slug: hu-HU/kezikonyv/gyakorlati-utmutatok/pipeline-ok-figyelese
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Ez az oldal mindarról szól, ami egy futtatás elindulása után következik:
@@ -37,18 +37,25 @@ nézet sem. Egy sablon futtatásainak összehasonlításához a neve után kell
 
 ## A futtatás részleteinek elolvasása
 
-Egy futtatás oldala három egymásra helyezett részből áll.
+Egy futtatás oldala két egymásra helyezett részből áll.
 
 **A metaadatsáv** tartalmazza a kezdési időt, az aktív időtartamot, a lépések
 haladását („3 / 7 lépés”), a sikertelenség összegzését, amely megnevezi, melyik
 lépés tört el és miért, valamint az **Újrapróbálás** és **Törlés** műveleteket.
+Ha egy futtatást újrapróbáltak, a mellette lévő órás gomb felsorolja a
+kísérleteit, a legutóbbi elöl, mindegyiket azzal, hogyan végződött, mikor
+kezdődött és meddig volt aktív. Válasszon egy korábbi kísérletet, hogy az oldalt
+úgy lássa, ahogy az az adott kísérletben állt: minden lépés megmutatja az ahhoz
+a kísérlethez tartozó futását, egy későbbi kísérlet által először elért lépés nem
+futóként jelenik meg, a költségek pedig el vannak rejtve. A **Legutóbbi kísérlet**
+visszaállítja a futtatást az aktuális állapotába. A kísérletek nyilvántartásának
+bevezetése előtti kísérletek nincsenek listázva.
 
-**Az időzítési vízesés** lépésenként egy sávot ad, annak időtartamával és —
-ügynöklépéseknél — centben kifejezett költségével. Egy újrapróbált lépés az
-időtartama után `×N` utótagot mutat; a kísérletek száma csak itt jelenik meg.
-
-**A gráfvászon** a sablont rajzolja ki az egyes csomópontok élő állapotával.
-Egy csomópont kijelölése megnyitja annak lépéspaneljét.
+**A gráfvászon** a sablont rajzolja ki az egyes csomópontok élő állapotával és
+időtartamával. Egy csomópont, amelynek lépése ügynököket indított, megmutatja,
+azok eddig mennyibe kerültek is, és ez az összeg a lépés futása közben változik.
+Egy csomópont kijelölése megnyitja a lépéspaneljét, amely felsorolja egy
+újrapróbált lépés korábbi kísérleteit.
 
 ### Futtatás- és lépésállapotok
 
@@ -115,7 +122,8 @@ buktatja el.
 4. Nyomja meg az **Újrapróbálás** gombot a metaadatsávon. A befejezett és
    kihagyott lépések megtartják a kimeneteiket; minden más törlődik és újra
    végrehajtódik, a futtatás pedig visszavált futóra. Az időtartam-számláló erre
-   a kísérletre újraindul.
+   a kísérletre újraindul, az újrapróbált kísérlet pedig továbbra is megjelenik a
+   kísérletek menüjében.
 
 A leggyakrabban ellenőrizendő okok:
 
@@ -150,10 +158,11 @@ egy lépésen a **Futó leállítása**, vagy a futtatáson a **Törlés**.
 
 ## Költség követése
 
-A költség lépésenként jelenik meg, a vízesés jobb oldali oszlopában és az
-**Ügynöktevékenység** alatti összes csempén. A részletező oldalon nincs
-futtatási összesítés, és a futtatási várólistában sincs költségoszlop, így két
-futtatás költségének összehasonlításához össze kell adni a lépéseiket.
+A költség lépésenként jelenik meg, a lépés csomópontján a gráfban és az
+**Ügynöktevékenység** alatti csempéken. Egy lépés költsége az összes kísérletére
+kiterjed. A részletező oldalon nincs futtatási összesítés, és a futtatási
+várólistában sincs költségoszlop, így két futtatás költségének összehasonlításához
+össze kell adni a lépéseiket.
 
 ## Kapcsolódó útmutatók
 

@@ -22,6 +22,7 @@ class GraphNodeCard extends StatelessWidget {
     this.subtitleColor,
     this.trailing,
     this.trailingColor,
+    this.trailingDetail,
     this.fill,
     this.border,
     this.hovered = false,
@@ -51,6 +52,11 @@ class GraphNodeCard extends StatelessWidget {
 
   /// Color override for [trailing]; defaults to `textTertiary`.
   final Color? trailingColor;
+
+  /// Optional second meta line under [trailing] (a cost like `$1.53`), in
+  /// the same style and end-aligned with it. Drawn on its own when
+  /// [trailing] is null.
+  final String? trailingDetail;
 
   /// Whether the node is the graph's selected one (brand border, 2px).
   final bool selected;
@@ -147,12 +153,29 @@ class GraphNodeCard extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[
+          if (trailing != null || trailingDetail != null) ...[
             const SizedBox(width: 8),
-            Text(
-              trailing!,
-              style: metaStyle(color: trailingColor ?? tokens.textTertiary),
-              maxLines: 1,
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (trailing != null)
+                  Text(
+                    trailing!,
+                    style: metaStyle(
+                      color: trailingColor ?? tokens.textTertiary,
+                    ),
+                    maxLines: 1,
+                  ),
+                if (trailing != null && trailingDetail != null)
+                  const SizedBox(height: 3),
+                if (trailingDetail != null)
+                  Text(
+                    trailingDetail!,
+                    style: metaStyle(color: tokens.textTertiary),
+                    maxLines: 1,
+                  ),
+              ],
             ),
           ],
         ],

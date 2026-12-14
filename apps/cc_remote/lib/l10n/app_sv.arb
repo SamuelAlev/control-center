@@ -1348,5 +1348,6 @@
   "steeringRefusalNeedsWrite": "Du behöver skrivåtkomst till den här ytans arkiv för att styra en körning som agerar för någon annan.",
   "workRowSchedulePaused": "{name} pausade schemat för {agent}.",
   "goalVerdictObjective": "Målet som helhet",
-  "notifDigestRequest": "Väntar på ditt svar"
+  "notifDigestRequest": "Väntar på ditt svar",
+  "githubBotAccount": "Bot"
 }

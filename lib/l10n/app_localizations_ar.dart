@@ -2807,6 +2807,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get approve => 'موافقة';
 
   @override
+  String get quickApprovePullRequest => 'الموافقة على طلب السحب هذا';
+
+  @override
+  String get githubBotAccount => 'روبوت';
+
+  @override
   String get agentApprovalRequired => 'الموافقة مطلوبة';
 
   @override
@@ -4167,6 +4173,18 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإشعار عندما يرد شخص ما في سلسلة تشارك فيها أو يقوم بحلها.';
 
   @override
+  String get notificationPrReminder => 'تذكيرات طلبات السحب';
+
+  @override
+  String get notifyPrReminder =>
+      'الإشعار عندما يحين موعد تذكير ضبطته على طلب سحب.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'تذكير: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'جاهز للدمج';
 
   @override
@@ -4432,6 +4450,150 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get prMoreActions => 'مزيد من الإجراءات';
+
+  @override
+  String get prMenuOpenIn => 'فتح في';
+
+  @override
+  String get prMenuEditors => 'المحررات';
+
+  @override
+  String get prMenuCopyPrompt => 'كتعليمات';
+
+  @override
+  String get prMenuCopyNumber => 'رقم طلب السحب';
+
+  @override
+  String get prMenuCopyAppLink => 'رابط التطبيق';
+
+  @override
+  String get prMenuCopyTitleLink => 'العنوان كرابط Markdown';
+
+  @override
+  String get prMenuCopyBranch => 'اسم الفرع';
+
+  @override
+  String get prMenuCopyCheckout => 'أمر checkout';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'رابط $forge';
+  }
+
+  @override
+  String get prMenuRemindMe => 'ذكّرني';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'جرّب: $clock، $days، $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'بعد ساعة';
+
+  @override
+  String get prReminderInThreeHours => 'بعد 3 ساعات';
+
+  @override
+  String get prReminderTomorrow => 'غدًا';
+
+  @override
+  String get prReminderNextWeek => 'الأسبوع المقبل';
+
+  @override
+  String get prReminderNextMonth => 'بعد شهر';
+
+  @override
+  String prReminderAt(String time) {
+    return 'ذكّرني $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'اكتب وقتًا مثل $clock أو $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 أيام';
+
+  @override
+  String get prReminderExampleWeeks => 'في 5 أسابيع';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'في|بعد|خلال';
+
+  @override
+  String get prReminderInputMinutes => 'د|دق|دقيقة|دقيقه|دقيقتين|دقائق|دقايق';
+
+  @override
+  String get prReminderInputHours => 'س|سا|ساعة|ساعه|ساعتين|ساعات';
+
+  @override
+  String get prReminderInputDays => 'يوم|يومين|أيام|ايام|يوما';
+
+  @override
+  String get prReminderInputWeeks =>
+      'أسبوع|اسبوع|أسبوعين|اسبوعين|أسابيع|اسابيع';
+
+  @override
+  String get prReminderInputMonths => 'شهر|شهرين|أشهر|اشهر';
+
+  @override
+  String get prReminderInputOne => 'واحد|واحدة|واحده';
+
+  @override
+  String get prReminderInputToday => 'اليوم';
+
+  @override
+  String get prReminderInputTomorrow => 'غدا|غد|بكرة|بكره';
+
+  @override
+  String get prReminderInputNextWeek =>
+      'الأسبوع المقبل|الاسبوع المقبل|الأسبوع القادم|الاسبوع القادم';
+
+  @override
+  String get prReminderInputWeekdayLeadIns =>
+      'يوم|المقبل|القادم|المقبلة|القادمة';
+
+  @override
+  String get prReminderInputAt => 'عند|الساعة|في الساعة';
+
+  @override
+  String get prReminderInputClockMarkers => '-';
+
+  @override
+  String get prReminderInputNoon => 'الظهر|ظهرا|منتصف النهار';
+
+  @override
+  String get prReminderInputMidnight => 'منتصف الليل';
+
+  @override
+  String get prReminderInputMorning => 'صباح|صباحا|في الصباح|الصباح';
+
+  @override
+  String get prReminderInputAfternoon => 'بعد الظهر|عصرا|العصر';
+
+  @override
+  String get prReminderInputEvening => 'مساء|مساءا|في المساء|المساء|الليلة';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'التذكير مضبوط على $time';
+  }
+
+  @override
+  String get prReminderCancel => 'إلغاء التذكير';
+
+  @override
+  String get prReminderCancelled => 'تم إلغاء التذكير';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'تعذّر حفظ التذكير: $error';
+  }
 
   @override
   String get prTitle => 'عنوان PR';
@@ -5486,6 +5648,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forceMergePullRequest => 'دمج طلب السحب قسرًا';
 
   @override
+  String get bypassAndMerge => 'تجاوز القواعد والدمج';
+
+  @override
+  String get resolveConflicts => 'حل التعارضات';
+
+  @override
+  String get reviewAgain => 'مراجعة مرة أخرى';
+
+  @override
+  String get prRailActionsLabel => 'إجراءات طلب السحب';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُدمج $count إيداع بالسحق',
+      many: 'سيُدمج $count إيداعًا بالسحق',
+      few: 'سيُدمج $count إيداعات بالسحق',
+      two: 'سيُدمج إيداعان بالسحق',
+      one: 'سيُدمج إيداع واحد بالسحق',
+      zero: 'لن يُدمج أي إيداع بالسحق',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'دمج $head في $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return 'تم عرض $viewed من $total ملف';
+  }
+
+  @override
   String get closePullRequest => 'إغلاق طلب السحب';
 
   @override
@@ -5834,23 +6033,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'الخط الزمني';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'نشط ⁨$duration⁩';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'خامل ⁨$duration⁩';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'وقت مستبعد من الإجمالي النشط: كان التشغيل متوقفًا أو منتظرًا بين الخطوات.';
-
-  @override
   String get pipelineStepStarted => 'بدأت';
 
   @override
@@ -5914,12 +6096,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pipelineRunColumnStarted => 'البدء';
 
   @override
-  String get pipelineRunHistory => 'سجلّ التشغيلات';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'لا تشغيلات أخرى بعد';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'أُعيد تشغيله $time';
   }
@@ -5928,6 +6104,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'المحاولة $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'المحاولات';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'المحاولة $number من $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'أحدث محاولة';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7119,9 +7306,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prTimelineSomeone => 'شخص ما';
 
   @override
-  String get prTimelineBotBadge => 'بوت';
-
-  @override
   String updatedAgo(String age) {
     return 'حُدّث $age';
   }
@@ -7157,9 +7341,142 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noChangesToReview => 'لا توجد تغييرات للمراجعة';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count فاشلة';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص فاشل',
+      many: '$count فحصًا فاشلًا',
+      few: '$count فحوص فاشلة',
+      two: 'فحصان فاشلان',
+      one: 'فحص واحد فاشل',
+      zero: 'لا فحص فاشل',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص قيد التشغيل',
+      many: '$count فحصًا قيد التشغيل',
+      few: '$count فحوص قيد التشغيل',
+      two: 'فحصان قيد التشغيل',
+      one: 'فحص واحد قيد التشغيل',
+      zero: 'لا فحص قيد التشغيل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص متخطّى',
+      many: '$count فحصًا متخطّى',
+      few: '$count فحوص متخطّاة',
+      two: 'فحصان متخطّيان',
+      one: 'فحص واحد متخطّى',
+      zero: 'لا فحص متخطّى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص ملغى',
+      many: '$count فحصًا ملغى',
+      few: '$count فحوص ملغاة',
+      two: 'فحصان ملغيان',
+      one: 'فحص واحد ملغى',
+      zero: 'لا فحص ملغى',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص محايد',
+      many: '$count فحصًا محايدًا',
+      few: '$count فحوص محايدة',
+      two: 'فحصان محايدان',
+      one: 'فحص واحد محايد',
+      zero: 'لا فحص محايد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص ناجح',
+      many: '$count فحصًا ناجحًا',
+      few: '$count فحوص ناجحة',
+      two: 'فحصان ناجحان',
+      one: 'فحص واحد ناجح',
+      zero: 'لا فحص ناجح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'فتح كل الفحوصات';
+
+  @override
+  String get prChecksFixWithAgent => 'إصلاح الكل باستخدام وكيل';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فحص فاشل إضافي',
+      many: '$count فحصًا فاشلًا إضافيًا',
+      few: '$count فحوص فاشلة إضافية',
+      two: 'فحصان فاشلان إضافيان',
+      one: 'فحص فاشل واحد إضافي',
+      zero: 'لا فحص فاشل إضافي',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'انتهت مهلته';
+
+  @override
+  String get prCheckConclusionActionRequired => 'يتطلب إجراءً';
+
+  @override
+  String get prCheckRerun => 'إعادة التشغيل';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'إعادة تشغيل $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'تعذّرت إعادة تشغيل $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'لا يمكن إعادة تشغيل هذا الفحص من هنا. يمكن فقط إعادة تشغيل مهمة GitHub Actions فاشلة أو ملغاة من أحدث إيداع.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'لم تسمح GitHub بإعادة التشغيل. تحتاج إلى صلاحية الكتابة في المستودع، ويحتاج تطبيق GitHub إلى صلاحية القراءة والكتابة في Actions.';
 
   @override
   String get showMore => 'عرض المزيد';
@@ -7581,6 +7898,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'مطلوب من مالكي الكود';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'تُطلب المراجعة بعد وضع علامة «جاهز للمراجعة»';
 
   @override
   String get codeOwnerOfFile => 'أنت مالك الكود لهذا الملف';
@@ -12606,11 +12927,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get askAiReviewAtLevel => 'المراجعة بمستوى مختلف';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'ملاحظات شكلية ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'تم الإصلاح';
 
   @override
@@ -14064,9 +14380,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count من النتائج تستهدف شيفرة لا يغيّرها طلب السحب هذا (⁨$files⁩). لا يقبل GitHub التعليقات المضمّنة إلا على الفروقات.';
   }
-
-  @override
-  String get reviewRailReport => 'التقرير';
 
   @override
   String get reviewNoFindingsTitle => 'لا نتائج مراجعة بعد';

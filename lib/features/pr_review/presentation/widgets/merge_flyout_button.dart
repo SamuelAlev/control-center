@@ -9,8 +9,10 @@ import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities
 import 'package:cc_domain/features/pr_review/domain/usecases/evaluate_pr_merge_readiness.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/features/pr_review/presentation/utils/flyout_offset.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/merge_commit_form.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/merge_conflicts_panel.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_merge_readiness.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sign_in_notice.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -24,6 +26,15 @@ import 'package:material_ui/material_ui.dart';
 // "ready to merge" notification — and a button that says ready while the bell
 // stays quiet (or the reverse) is worse than either alone.
 
+/// Opens a [MergeFlyoutButton]'s flyout from elsewhere: the title bar's menu
+/// opens the same merge flow the rail's button does, never a merge of its own.
+class MergeFlyoutController {
+  _MergeFlyoutButtonState? _state;
+
+  /// Opens the flyout. Does nothing while no button is attached.
+  void open() => _state?._open();
+}
+
 /// Button that opens the merge flyout with commit type selector and merge actions.
 class MergeFlyoutButton extends ConsumerStatefulWidget {
   /// MergeFlyoutButton.
@@ -35,7 +46,27 @@ class MergeFlyoutButton extends ConsumerStatefulWidget {
     required this.repo,
     required this.checks,
     required this.reviews,
+    this.controller,
+    this.trigger,
+    this.size = CcButtonSize.sm,
+    this.fullWidth = false,
   });
+
+  /// Whether the trigger fills its parent's width with a start-aligned label
+  /// (the rail's stacked action block), instead of hugging its label.
+  final bool fullWidth;
+
+  /// The trigger button's size: the rail's dense action block passes
+  /// [CcButtonSize.xs], toolbars keep the default.
+  final CcButtonSize size;
+
+  /// Opens the flyout from outside the button.
+  final MergeFlyoutController? controller;
+
+  /// Replaces the Merge button as what the flyout hangs from: the title bar
+  /// anchors it under its menu button, whose Merge row opens it through
+  /// [controller]. Shown even when the pull request cannot be merged.
+  final Widget? trigger;
 
   /// Pull request to merge.
   final PullRequest pr;
@@ -107,6 +138,12 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
   @override
   void didUpdateWidget(covariant MergeFlyoutButton oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller?._state == this) {
+        oldWidget.controller?._state = null;
+      }
+      widget.controller?._state = this;
+    }
     // A push is a new head: the refusal was about the old one.
     if (oldWidget.pr.headSha != widget.pr.headSha) {
       _rejectedForConflicts = false;
@@ -116,11 +153,15 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
   @override
   void initState() {
     super.initState();
+    widget.controller?._state = this;
     _prefillFields();
   }
 
   @override
   void dispose() {
+    if (widget.controller?._state == this) {
+      widget.controller?._state = null;
+    }
     if (_popupCtrl.isShowing) {
       _popupCtrl.hide();
     }
@@ -158,12 +199,8 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
   }
 
   /// The approving reviewers among the reviews this widget was handed.
-  Iterable<String> get _approvedLogins => [
-    for (final r in widget.reviews)
-      if (r.state == PrReviewSubmissionState.approved &&
-          r.author?.login != null)
-        r.author!.login,
-  ];
+  Iterable<String> get _approvedLogins =>
+      approvedReviewerLogins(widget.reviews);
 
   /// Whether the review requirement is satisfied.
   ///
@@ -182,36 +219,15 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
   /// GitHub itself allows that merge, the run just isn't all-green yet.
   bool get _isOverrideMerge => _readiness == PrMergeReadiness.blocked;
 
-  /// The check list this widget holds, collapsed to the rolled-up status the
-  /// shared heuristic takes. Failing wins over pending — one red required check
-  /// blocks regardless of what else is still running.
-  PrChecksStatus get _checksStatus {
-    if (widget.checks.any((c) => c.isFailing)) {
-      return PrChecksStatus.failing;
-    }
-    if (widget.checks.any((c) => c.status != CheckRunStatus.completed)) {
-      return PrChecksStatus.pending;
-    }
-    return widget.checks.isEmpty ? PrChecksStatus.none : PrChecksStatus.passing;
-  }
-
-  /// Readiness signal used to colour the merge button.
-  ///
-  /// Computed by [evaluatePrMergeReadiness] — the same function the server's
-  /// open-PR poller uses to decide whether to raise a "ready to merge"
-  /// notification, so the two cannot disagree.
+  /// Readiness signal used to colour the merge button ([prMergeReadiness]).
   ///
   /// The draft case never arises here (the button is hidden on drafts) but the
   /// shared function checks it anyway, because the poller sees drafts.
-  PrMergeReadiness get _readiness => evaluatePrMergeReadiness(
-    isDraft: widget.pr.isDraft,
-    mergeableState: widget.pr.mergeableState,
-    reviewDecision: widget.pr.reviewDecision,
-    checksStatus: _checksStatus,
-    requestedReviewerLogins: widget.pr.requestedReviewers.map((r) => r.login),
-    requestedTeamSlugs: widget.pr.requestedTeamSlugs,
-    approvedLogins: _approvedLogins,
-  ).readiness;
+  PrMergeReadiness get _readiness => prMergeReadiness(
+    pr: widget.pr,
+    checks: widget.checks,
+    reviews: widget.reviews,
+  );
 
   String get _mergeMethodApiName {
     switch (_method) {
@@ -233,6 +249,9 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
   }
 
   void _open() {
+    if (!widget.pr.canMerge || !mounted) {
+      return;
+    }
     _computeOverlayOffset();
     _popupCtrl.show();
     setState(() {});
@@ -249,16 +268,12 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
       return;
     }
 
-    final buttonBottomRight = box.localToGlobal(
-      Offset(box.size.width, box.size.height),
-      ancestor: overlay,
+    _overlayOffset = flyoutOffsetBelow(
+      button: box,
+      overlay: overlay,
+      width: _overlayWidth,
+      textDirection: Directionality.of(context),
     );
-    final left = (buttonBottomRight.dx - _overlayWidth).clamp(
-      0.0,
-      (overlay.size.width - _overlayWidth).clamp(0.0, double.infinity),
-    );
-    final top = buttonBottomRight.dy + 8;
-    _overlayOffset = Offset(left, top);
   }
 
   Future<void> _merge() async {
@@ -276,12 +291,21 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
     }
 
     try {
-      await repository.mergePullRequest(
+      final outcome = await repository.mergePullRequest(
         prNumber: widget.prRef.number,
         mergeMethod: _mergeMethodApiName,
         commitTitle: _method != PrMergeMethod.rebase ? _titleCtrl.text : null,
         commitMessage: _method != PrMergeMethod.rebase ? _descCtrl.text : null,
       );
+      // The forge can answer without an error and still not have merged; the
+      // flyout stays open and says so rather than claiming a merge.
+      if (!outcome.merged) {
+        toaster.show(
+          l10n.failedToMergePr(outcome.message),
+          variant: CcToastVariant.danger,
+        );
+        return;
+      }
       _close();
       toaster.show(l10n.pullRequestMerged, variant: CcToastVariant.success);
     } on RemoteRpcException catch (e) {
@@ -317,24 +341,44 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
 
   @override
   Widget build(BuildContext context) {
+    final trigger = widget.trigger;
     if (!widget.pr.canMerge) {
-      return const SizedBox.shrink();
+      return trigger ?? const SizedBox.shrink();
+    }
+    if (trigger != null) {
+      return OverlayPortal(
+        controller: _popupCtrl,
+        overlayChildBuilder: _buildOverlay,
+        child: KeyedSubtree(key: _buttonKey, child: trigger),
+      );
     }
 
     final l10n = AppLocalizations.of(context);
 
     final conflicts = _hasConflicts;
-    // A conflict is not an override the operator can force: GitHub refuses
-    // the merge outright. Secondary rather than red, because what the button
-    // opens is a list and a fix, not a dangerous act; the label and the
-    // warning glyph carry the state.
-    final variant = conflicts
-        ? CcButtonVariant.secondary
-        : switch (_readiness) {
-            PrMergeReadiness.ready => CcButtonVariant.primary,
-            PrMergeReadiness.pending => CcButtonVariant.secondary,
-            PrMergeReadiness.blocked => CcButtonVariant.destructive,
-          };
+    // Watched so the label follows the repository's forge as it resolves.
+    final canFixConflicts = ref.watch(
+      prSupportsProvider((
+        widget.prRef,
+        ForgeCapability.mergeConflictResolution,
+      )),
+    );
+    final readiness = _readiness;
+    // Only a mergeable PR is the primary action. Everything else is a neutral
+    // trigger whose LABEL carries the state: "Bypass and merge" when the
+    // forge's rules are not met (the flyout's confirm turns red and says
+    // "force merge"), "Resolve conflicts" when GitHub refuses the merge
+    // outright and the flyout opens the agent fix. Two solid red blocks at
+    // the top of the rail would outshout the page they summarize.
+    final variant = !conflicts && readiness == PrMergeReadiness.ready
+        ? CcButtonVariant.primary
+        : CcButtonVariant.secondary;
+    final label = prMergeActionLabel(
+      l10n,
+      conflicts: conflicts,
+      canFixConflicts: canFixConflicts,
+      readiness: readiness,
+    );
 
     return OverlayPortal(
       controller: _popupCtrl,
@@ -342,10 +386,11 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
       child: CcButton(
         key: _buttonKey,
         onPressed: _toggle,
-        size: CcButtonSize.sm,
+        size: widget.size,
+        fullWidth: widget.fullWidth,
         variant: variant,
         icon: conflicts ? AppIcons.alertTriangle : AppIcons.gitMerge,
-        child: Text(conflicts ? l10n.mergeConflictsButton : l10n.merge),
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }
@@ -436,6 +481,9 @@ class _MergeFlyoutButtonState extends ConsumerState<MergeFlyoutButton> {
                             },
                             titleController: _titleCtrl,
                             descriptionController: _descCtrl,
+                            baseRef: widget.pr.baseRef,
+                            headRef: widget.pr.headRef,
+                            commitsCount: widget.pr.commitsCount,
                             warnings: warnings,
                             merging: _merging,
                             overrideMerge: _isOverrideMerge,

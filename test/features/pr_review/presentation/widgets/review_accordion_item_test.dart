@@ -129,8 +129,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Confirmed by'), findsOneWidget);
-    expect(find.text('Unknown agent'), findsOneWidget);
+    // The confirmer, the finding's author and the reply's author are all
+    // unresolved here, and none of them falls back to its id.
+    expect(find.text('Unknown agent'), findsNWidgets(3));
     expect(find.textContaining(confirmer), findsNothing);
+    expect(find.text('agent-2'), findsNothing);
     expect(find.text('Same failure on the retry path.'), findsOneWidget);
   });
 

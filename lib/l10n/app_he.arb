@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "ציר זמן",
-  "pipelineWaterfallActive": "פעיל {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "המתנה {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "זמן שאינו נכלל בסך הפעיל: ההרצה הייתה עצורה או המתינה בין שלבים.",
   "pipelineStepStarted": "התחיל",
   "pipelineStepFinished": "הסתיים",
   "pipelineStepDurationLabel": "משך",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "התחיל",
-  "pipelineRunHistory": "היסטוריית הרצות",
-  "pipelineRunHistoryEmpty": "אין עדיין הרצות נוספות",
   "pipelineRunRerunAgo": "הורץ מחדש {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "ניסיונות",
+  "pipelineRunAttemptOf": "ניסיון {number} מתוך {total}",
+  "pipelineRunLatestAttempt": "ניסיון אחרון",
   "pipelineRunFirstStarted": "החל לראשונה {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "מישהו",
-  "prTimelineBotBadge": "בוט",
   "updatedAgo": "עודכנה {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "אין אנשים תואמים",
   "noMatchingReviewers": "אין התאמות",
   "requiredByCodeOwners": "נדרש על ידי בעלי הקוד",
+  "reviewRequestedWhenReady": "תתבקש סקירה לאחר סימון כמוכנה",
   "codeOwnerOfFile": "אתה בעל הקוד של הקובץ הזה",
   "prFilterOwnedFilesOnly": "רק קבצים שאני בעל הקוד שלהם",
   "reviewedOnBehalfOf": "באמצעות ⁨{login}⁩",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "שלושה סוקרים שמכסים QA, ארכיטקטורה ומימוש.",
   "reviewLevelThoroughHint": "מוסיפה מומחי אבטחה וביצועים, ומדווחת על כל מה שנמצא.",
   "askAiReviewAtLevel": "סקירה ברמה אחרת",
-  "reviewNitpicksGroup": "הערות קטנות ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "תוקן",
   "reviewFindingResolveHint": "סימון הממצא הזה כמתוקן. הוא מפסיק להיספר נגד הסקירה.",
   "reviewFindingDismiss": "דחייה",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "דוח",
   "reviewNoFindingsTitle": "אין עדיין ממצאי סקירה",
   "reviewNoFindingsHint": "ממצאים יופיעו כאן כשסוכנים יפרסמו אותם.",
   "reviewShowDismissed": "הצגת {count} שנדחו",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "ממתין לבודק אחד",
   "settingsSearchHint": "חיפוש בהגדרות",
   "settingsSearchNoResults": "אין הגדרה התואמת ל-“{query}”.",
-  "settingsSearchClear": "ניקוי החיפוש"
+  "settingsSearchClear": "ניקוי החיפוש",
+  "quickApprovePullRequest": "אשר בקשת משיכה זו",
+  "githubBotAccount": "בוט",
+  "notificationPrReminder": "תזכורות לבקשות משיכה",
+  "notifyPrReminder": "קבל התראה כשתזכורת שהגדרת על בקשת משיכה מגיעה למועדה.",
+  "notificationPrReminderDue": "תזכורת: {repo}#{number}",
+  "prMenuOpenIn": "פתח ב-",
+  "prMenuEditors": "עורכים",
+  "prMenuCopyPrompt": "כהנחיה",
+  "prMenuCopyNumber": "מספר בקשת המשיכה",
+  "prMenuCopyAppLink": "קישור לאפליקציה",
+  "prMenuCopyTitleLink": "כותרת כקישור Markdown",
+  "prMenuCopyBranch": "שם הענף",
+  "prMenuCopyCheckout": "פקודת checkout",
+  "prMenuCopyForgeUrl": "כתובת URL ב-{forge}",
+  "prMenuRemindMe": "הזכר לי",
+  "prReminderFieldHint": "נסו: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "בעוד שעה",
+  "prReminderInThreeHours": "בעוד 3 שעות",
+  "prReminderTomorrow": "מחר",
+  "prReminderNextWeek": "בשבוע הבא",
+  "prReminderNextMonth": "בעוד חודש",
+  "prReminderAt": "הזכר לי ב-{time}",
+  "prReminderUnparsed": "הקלידו שעה כמו {clock} או {days}",
+  "prReminderSetFor": "התזכורת נקבעה ל-{time}",
+  "prReminderCancel": "ביטול התזכורת",
+  "prReminderCancelled": "התזכורת בוטלה",
+  "prReminderFailed": "לא ניתן לשמור את התזכורת: {error}",
+  "bypassAndMerge": "עקיפה ומיזוג",
+  "resolveConflicts": "פתרון התנגשויות",
+  "reviewAgain": "סקירה מחדש",
+  "prRailActionsLabel": "פעולות בקשת משיכה",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{קומיט אחד ייסחט} two{שני קומיטים ייסחטו} many{{count} קומיטים ייסחטו} other{{count} קומיטים ייסחטו}}",
+  "mergeBranchesSemantics": "ממזג את {head} אל {base}",
+  "reviewFilesViewedProgress": "{viewed} מתוך {total} קבצים נצפו",
+  "prChecksCountFailed": "{count, plural, one{נכשלה אחת} two{נכשלו שתיים} many{נכשלו {count}} other{נכשלו {count}}}",
+  "prChecksCountRunning": "{count, plural, one{אחת בהמתנה או בהרצה} two{שתיים בהמתנה או בהרצה} many{{count} בהמתנה או בהרצה} other{{count} בהמתנה או בהרצה}}",
+  "prChecksCountSkipped": "{count, plural, one{דולגה אחת} two{דולגו שתיים} many{דולגו {count}} other{דולגו {count}}}",
+  "prChecksCountCancelled": "{count, plural, one{בוטלה אחת} two{בוטלו שתיים} many{בוטלו {count}} other{בוטלו {count}}}",
+  "prChecksCountNeutral": "{count, plural, one{אחת ללא הכרעה} two{שתיים ללא הכרעה} many{{count} ללא הכרעה} other{{count} ללא הכרעה}}",
+  "prChecksCountPassed": "{count, plural, one{עברה אחת} two{עברו שתיים} many{עברו {count}} other{עברו {count}}}",
+  "prChecksFixWithAgent": "תיקון הכול עם סוכן",
+  "prChecksMoreFailed": "{count, plural, one{בדיקה נכשלת נוספת אחת} two{שתי בדיקות נכשלות נוספות} many{{count} בדיקות נכשלות נוספות} other{{count} בדיקות נכשלות נוספות}}",
+  "prCheckConclusionTimedOut": "פג הזמן",
+  "prCheckConclusionActionRequired": "נדרשת פעולה",
+  "prCheckRerun": "הרצה מחדש",
+  "prCheckRerunNamed": "הרצה מחדש של {name}",
+  "prCheckRerunFailed": "לא ניתן להריץ מחדש את {name}",
+  "prCheckRerunNotRerunnable": "אי אפשר להריץ מחדש בדיקה זו מכאן. ניתן להריץ מחדש רק משימה כושלת או שבוטלה של GitHub Actions מהקומיט האחרון.",
+  "prCheckRerunForbidden": "GitHub לא אפשר את ההרצה מחדש. נדרשת הרשאת כתיבה למאגר, ול־GitHub App נדרשת הרשאת קריאה וכתיבה ל-Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 ימים",
+  "prReminderExampleWeeks": "בעוד 5 שבועות",
+  "prReminderInputRelativeMarkers": "בעוד|תוך",
+  "prReminderInputMinutes": "דקה|דקות|דק'",
+  "prReminderInputHours": "שעה|שעות|שע'",
+  "prReminderInputDays": "יום|ימים|יומיים",
+  "prReminderInputWeeks": "שבוע|שבועות|שבועיים",
+  "prReminderInputMonths": "חודש|חודשים|חודשיים",
+  "prReminderInputOne": "אחד|אחת",
+  "prReminderInputToday": "היום",
+  "prReminderInputTomorrow": "מחר|למחר",
+  "prReminderInputNextWeek": "שבוע הבא|בשבוע הבא",
+  "prReminderInputWeekdayLeadIns": "ביום",
+  "prReminderInputAt": "בשעה",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "צהריים|חצות היום",
+  "prReminderInputMidnight": "חצות|אמצע הלילה",
+  "prReminderInputMorning": "בוקר|בבוקר",
+  "prReminderInputAfternoon": "אחר הצהריים|אחרי הצהריים|אחה'צ",
+  "prReminderInputEvening": "ערב|בערב|הערב|הלילה",
+  "prChecksOpenActions": "פתיחת כל הבדיקות"
 }

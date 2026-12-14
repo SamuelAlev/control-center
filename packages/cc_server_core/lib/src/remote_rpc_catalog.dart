@@ -12054,6 +12054,9 @@ RemoteRpcCatalog buildRemoteRpcCatalog({
       fetchCommitPreview: fetchCommitPreview,
       userRepository: userRepository,
       reviewFindingStatus: reviewFindingStatus,
+      linkedRepos: (workspaceId) =>
+          workspaceRepository.watchReposForWorkspace(workspaceId).first,
+      forgeConnections: forgeConnections,
     ),
     // Approvals are host-global (a phone spans workspaces), so the op is
     // `workspaceScoped: false` — but the request carries the workspace it was

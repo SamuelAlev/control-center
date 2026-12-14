@@ -8,6 +8,8 @@ import 'dart:io';
 import 'package:cc_infra/src/sandboxing/violation_monitor.dart';
 import 'package:test/test.dart';
 
+import '../helpers/dart_executable.dart';
+
 /// The `log stream` tap must never outlive the server that started it: an
 /// orphaned tap stays a `logd` client forever, and they piled up by the
 /// hundred. These run [SandboxViolationMonitor.tetherScript] with `sleep`
@@ -86,7 +88,7 @@ Future<void> main(List<String> args) async {
   await tether.exitCode;
 }
 ''');
-      final parent = await Process.start(Platform.resolvedExecutable, [
+      final parent = await Process.start(dartExecutable, [
         server.path,
         SandboxViolationMonitor.tetherScript,
       ]);

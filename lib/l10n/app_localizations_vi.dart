@@ -2781,6 +2781,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get approve => 'Phê duyệt';
 
   @override
+  String get quickApprovePullRequest => 'Phê duyệt pull request này';
+
+  @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String get agentApprovalRequired => 'Cần phê duyệt';
 
   @override
@@ -4129,6 +4135,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông báo khi có người trả lời hoặc giải quyết luồng bạn tham gia.';
 
   @override
+  String get notificationPrReminder => 'Nhắc nhở pull request';
+
+  @override
+  String get notifyPrReminder =>
+      'Thông báo khi nhắc nhở bạn đặt cho một pull request đến hạn.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Nhắc nhở: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Sẵn sàng merge';
 
   @override
@@ -4389,6 +4407,148 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get prMoreActions => 'Thêm hành động';
+
+  @override
+  String get prMenuOpenIn => 'Mở bằng';
+
+  @override
+  String get prMenuEditors => 'Trình soạn thảo';
+
+  @override
+  String get prMenuCopyPrompt => 'Dưới dạng prompt';
+
+  @override
+  String get prMenuCopyNumber => 'Số pull request';
+
+  @override
+  String get prMenuCopyAppLink => 'Liên kết trong ứng dụng';
+
+  @override
+  String get prMenuCopyTitleLink => 'Tiêu đề dạng liên kết Markdown';
+
+  @override
+  String get prMenuCopyBranch => 'Tên nhánh';
+
+  @override
+  String get prMenuCopyCheckout => 'Lệnh checkout';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'URL $forge';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Nhắc tôi';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Thử: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Sau một giờ';
+
+  @override
+  String get prReminderInThreeHours => 'Sau 3 giờ';
+
+  @override
+  String get prReminderTomorrow => 'Ngày mai';
+
+  @override
+  String get prReminderNextWeek => 'Tuần sau';
+
+  @override
+  String get prReminderNextMonth => 'Sau một tháng';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Nhắc tôi $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Nhập thời gian như $clock hoặc $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 ngày';
+
+  @override
+  String get prReminderExampleWeeks => 'trong 5 tuần';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'trong|sau';
+
+  @override
+  String get prReminderInputMinutes => 'ph|phút|phut';
+
+  @override
+  String get prReminderInputHours => 'h|giờ|gio|tiếng|tieng';
+
+  @override
+  String get prReminderInputDays => 'ngày|ngay';
+
+  @override
+  String get prReminderInputWeeks => 'tuần|tuan|tuần lễ|tuan le';
+
+  @override
+  String get prReminderInputMonths => 'tháng|thang';
+
+  @override
+  String get prReminderInputOne => 'một|mot|mốt';
+
+  @override
+  String get prReminderInputToday => 'hôm nay|hom nay';
+
+  @override
+  String get prReminderInputTomorrow => 'ngày mai|ngay mai|mai';
+
+  @override
+  String get prReminderInputNextWeek => 'tuần sau|tuan sau|tuần tới|tuan toi';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'tới|toi|vào|vao';
+
+  @override
+  String get prReminderInputAt => 'lúc|luc|vào lúc|vao luc';
+
+  @override
+  String get prReminderInputClockMarkers => 'giờ|gio|h';
+
+  @override
+  String get prReminderInputNoon => 'trưa|trua|giữa trưa|giua trua';
+
+  @override
+  String get prReminderInputMidnight => 'nửa đêm|nua dem';
+
+  @override
+  String get prReminderInputMorning => 'sáng|sang|buổi sáng|buoi sang';
+
+  @override
+  String get prReminderInputAfternoon => 'chiều|chieu|buổi chiều|buoi chieu';
+
+  @override
+  String get prReminderInputEvening =>
+      'tối|toi|buổi tối|buoi toi|tối nay|toi nay|đêm nay|dem nay';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Đã đặt nhắc nhở vào $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Hủy nhắc nhở';
+
+  @override
+  String get prReminderCancelled => 'Đã hủy nhắc nhở';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Không thể lưu nhắc nhở: $error';
+  }
 
   @override
   String get prTitle => 'Tiêu đề PR';
@@ -5430,6 +5590,39 @@ class AppLocalizationsVi extends AppLocalizations {
   String get forceMergePullRequest => 'Force merge pull request';
 
   @override
+  String get bypassAndMerge => 'Bỏ qua và hợp nhất';
+
+  @override
+  String get resolveConflicts => 'Giải quyết xung đột';
+
+  @override
+  String get reviewAgain => 'Đánh giá lại';
+
+  @override
+  String get prRailActionsLabel => 'Hành động pull request';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commit sẽ được squash',
+      one: '1 commit sẽ được squash',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'Hợp nhất $head vào $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$viewed trên $total tệp đã xem';
+  }
+
+  @override
   String get closePullRequest => 'Đóng pull request';
 
   @override
@@ -5778,23 +5971,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Dòng thời gian';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Đang hoạt động $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'nhàn rỗi $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Thời gian không tính vào tổng đang chạy: lần chạy đã dừng hoặc đang chờ giữa các bước.';
-
-  @override
   String get pipelineStepStarted => 'Bắt đầu';
 
   @override
@@ -5858,12 +6034,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Bắt đầu';
 
   @override
-  String get pipelineRunHistory => 'Lịch sử chạy';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Chưa có lần chạy khác';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Chạy lại $time';
   }
@@ -5872,6 +6042,17 @@ class AppLocalizationsVi extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'Lần thử $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Lần thử';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'Lần thử $number trên $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Lần thử gần nhất';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7037,9 +7218,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get prTimelineSomeone => 'Ai đó';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return 'Cập nhật $age';
   }
@@ -7075,9 +7253,114 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noChangesToReview => 'Không có thay đổi để xem lại';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count thất bại';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thất bại',
+      one: '1 thất bại',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đang chạy',
+      one: '1 đang chạy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đã bỏ qua',
+      one: '1 đã bỏ qua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đã hủy',
+      one: '1 đã hủy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trung tính',
+      one: '1 trung tính',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count đạt',
+      one: '1 đạt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Mở tất cả kiểm tra';
+
+  @override
+  String get prChecksFixWithAgent => 'Sửa tất cả bằng agent';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kiểm tra thất bại khác',
+      one: '1 kiểm tra thất bại khác',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Hết thời gian';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Cần thao tác';
+
+  @override
+  String get prCheckRerun => 'Chạy lại';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'Chạy lại $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'Không thể chạy lại $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Không thể chạy lại kiểm tra này từ đây. Chỉ job GitHub Actions bị lỗi hoặc đã hủy của commit mới nhất mới chạy lại được.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub không cho phép chạy lại. Bạn cần quyền ghi vào kho lưu trữ, và GitHub App cần quyền đọc và ghi cho Actions.';
 
   @override
   String get showMore => 'Hiện thêm';
@@ -7484,6 +7767,10 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'Bắt buộc theo code owners';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Yêu cầu review sau khi đánh dấu sẵn sàng';
 
   @override
   String get codeOwnerOfFile => 'Bạn là code owner của tệp này';
@@ -12399,11 +12686,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get askAiReviewAtLevel => 'Review ở mức khác';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Góp ý nhỏ ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Đã sửa';
 
   @override
@@ -13834,9 +14116,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count phát hiện nhắm vào mã mà pull request này không thay đổi ($files). GitHub chỉ chấp nhận bình luận nội tuyến trên diff.';
   }
-
-  @override
-  String get reviewRailReport => 'Báo cáo';
 
   @override
   String get reviewNoFindingsTitle => 'Chưa có phát hiện';

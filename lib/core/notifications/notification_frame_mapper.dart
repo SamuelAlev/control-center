@@ -7,8 +7,10 @@
 // (`notificationTargetsUser`) to both the live frames and the feed.
 library;
 
+import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/events/agent_events.dart';
 import 'package:cc_domain/core/domain/notifications/notification_category.dart';
+import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:control_center/core/notifications/work_notification_frames.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
@@ -41,7 +43,12 @@ AppNotification? mapNotificationFrame(
   //
   // The frame is still recorded server-side, so un-muting restores the history
   // rather than having discarded it.
-  if (mutedRepos.isNotEmpty && _isMutedRepo(p, mutedRepos)) {
+  //
+  // A reminder is exempt: the person asked for it on this pull request, so a
+  // mute on its repository must not swallow the one ping they scheduled.
+  if (mutedRepos.isNotEmpty &&
+      method != 'notifications/pr_reminder' &&
+      _isMutedRepo(p, mutedRepos)) {
     return null;
   }
   // Principal routing ("who is notified": directed frames, message routing,
@@ -80,6 +87,8 @@ AppNotification? mapNotificationFrame(
       return _prThreadReplied(p, l10n);
     case 'notifications/pr_thread_resolved':
       return _prThreadResolved(p, l10n);
+    case 'notifications/pr_reminder':
+      return _prReminder(p, l10n);
   }
   switch (method) {
     case 'notifications/pr_published':
@@ -158,6 +167,7 @@ String _prDeepLink(
   Map<String, dynamic> p, {
   String? tab,
   int? commentId,
+  ForgeHost? forge,
 }) {
   if (workspaceId == null) {
     return workspaceListRoute;
@@ -174,6 +184,7 @@ String _prDeepLink(
     number,
     tab: tab,
     commentId: commentId,
+    forge: forge != null && forge.isSupported ? forge : null,
   );
 }
 
@@ -208,6 +219,11 @@ const _actorLoginKeys = <String>[
   // Who resolved the review thread (`pr_thread_resolved`).
   'resolved_by_login',
 ];
+
+/// The name an actor login is written under in a notification: a bot's
+/// without its `[bot]` suffix (plain text has no room for the "Bot" badge).
+String? _actorName(Object? login) =>
+    login is String ? githubBotDisplayName(login) : null;
 
 /// Whether this frame describes something the operator did themselves.
 ///
@@ -251,6 +267,30 @@ String _commentLocation(Map<String, dynamic> p) {
 String _commentTab(Map<String, dynamic> p) =>
     p['is_review_comment'] == true ? 'pr.diff' : 'pr.overview';
 
+/// A reminder the person set on a pull request came due. It opens the pull
+/// request and toasts even while that page is open: they asked to be pinged
+/// at this time, and the page being up does not mean they are looking at it.
+AppNotification _prReminder(Map<String, dynamic> p, AppLocalizations l10n) {
+  final workspaceId = p['workspace_id'] as String?;
+  final number = p['pr_number'];
+  return AppNotification(
+    category: NotificationCategory.prReminder,
+    title: l10n.notificationPrReminderDue(
+      '${p['repo_owner']}/${p['repo_name']}',
+      number is int ? number : int.tryParse('$number') ?? 0,
+    ),
+    body: (p['pr_title'] as String? ?? '').trim(),
+    route: _prDeepLink(
+      workspaceId,
+      p,
+      forge: ForgeHost.fromWire(p['forge'] as String?),
+    ),
+    workspaceId: workspaceId,
+    presentation: NotificationPresentation.notification,
+    suppressWhenViewingTarget: false,
+  );
+}
+
 AppNotification _prReadyToMerge(Map<String, dynamic> p, AppLocalizations l10n) {
   final workspaceId = p['workspace_id'] as String?;
   return AppNotification(
@@ -289,7 +329,7 @@ AppNotification _prMergeBlocked(Map<String, dynamic> p, AppLocalizations l10n) {
 AppNotification _prApproved(Map<String, dynamic> p, AppLocalizations l10n) {
   final workspaceId = p['workspace_id'] as String?;
   final title = p['pr_title'] as String? ?? '';
-  final approver = p['approver_login'] as String?;
+  final approver = _actorName(p['approver_login']);
   final remaining = p['reviewers_remaining'] as int? ?? 0;
   // Two halves joined here rather than as six ARB permutations: who approved
   // (or that it was approved at all) and how many are still out.
@@ -312,7 +352,7 @@ AppNotification _prChangesRequested(
 ) {
   final workspaceId = p['workspace_id'] as String?;
   final title = p['pr_title'] as String? ?? '';
-  final who = p['approver_login'] as String?;
+  final who = _actorName(p['approver_login']);
   return AppNotification(
     category: NotificationCategory.prReviewDecision,
     tone: NotificationTone.negative,
@@ -392,7 +432,7 @@ AppNotification _prCommentMentioned(
     category: NotificationCategory.prMentioned,
     title: l10n.notificationPrMentioned,
     body: l10n.notificationPrMentionedInCommentBody(
-      p['author_login'] as String? ?? '',
+      _actorName(p['author_login']) ?? '',
       _commentLocation(p),
     ),
     route: _prDeepLink(
@@ -414,7 +454,7 @@ AppNotification _prThreadReplied(
     category: NotificationCategory.prThreadActivity,
     title: l10n.notificationPrThreadReplied,
     body: l10n.notificationPrThreadRepliedBody(
-      p['author_login'] as String? ?? '',
+      _actorName(p['author_login']) ?? '',
       _commentLocation(p),
     ),
     route: _prDeepLink(

@@ -850,6 +850,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   _absorb(
                     PipelineRunDetailScreen(
                       runId: state.pathParameters['runId'] ?? '',
+                      attempt: int.tryParse(
+                        state.uri.queryParameters['attempt'] ?? '',
+                      ),
                     ),
                   ),
                 ),

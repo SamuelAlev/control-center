@@ -2,6 +2,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pr_review_submissio
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_remote/widgets/github_account_label.dart';
 import 'package:cc_remote/widgets/phone_markdown.dart';
 import 'package:cc_remote/widgets/workspace_avatar.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -57,15 +58,13 @@ class PrBubble extends StatelessWidget {
           children: [
             RemoteAvatar(
               url: author?.avatarUrl,
-              fallbackLabel: author?.login ?? '',
+              fallbackLabel: githubAccountName(author?.login ?? ''),
               size: 20,
             ),
             const SizedBox(width: 8),
             Flexible(
-              child: Text(
+              child: GitHubAccountLabel(
                 author?.login ?? l10n.unknownAuthor,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

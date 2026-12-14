@@ -2,7 +2,7 @@
 title: Usar revisão com IA
 description: Execute o pipeline pr_review em uma PR, leia os achados e o veredito e publique a revisão no GitHub.
 slug: pt-BR/manual/guias/revisao-com-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Este guia mostra como fazer agentes revisores revisarem uma pull request e como
@@ -25,12 +25,15 @@ O Control Center inicia o pipeline `pr_review` predefinido e abre a aba
 2. Distribui os revisores do nível de revisão do espaço de trabalho — três por
    padrão (os agentes predefinidos **qa**, **architect** e **engineer**, em
    paralelo). Não há detecção de linguagem nem de domínio
-3. Faz o agente líder (CEO) verificar cada achado contra o código (confirmando,
-   descartando ou marcando como corrigido) e depois consolidar o que sobrar em um
-   passo a passo
-4. Finaliza: agrupa os achados em grupos de consenso e calcula o veredito.
+3. Faz um segundo olhar, em uma thread chamada **Gap review**, nos arquivos alterados que os primeiros revisores não abriram. Isso acontece quando eles não registraram nada, em uma revisão `thorough` e em uma revisão `balanced` que deixou arquivos sem leitura
+4. Faz o agente líder (CEO) verificar cada achado contra o código (confirmando, descartando ou marcando como corrigido)
+5. Faz outro agente verificar, em uma thread chamada **Second check**, os achados críticos e importantes que o líder descartou. Um achado que se sustenta volta a ficar aberto
+6. Faz o líder consolidar o que sobrar em um passo a passo
+7. Finaliza: agrupa os achados em grupos de consenso e calcula o veredito.
    Quando a associação chega a `awaiting approval`, **Publicar no GitHub**
    aparece na aba Revisão
+
+Uma revisão que não encontra nada leva um pouco mais de tempo do que antes: ela só é relatada como limpa depois que o segundo olhar também não encontrar nada.
 
 Até onde a revisão vai é o **nível de revisão** do espaço de trabalho — `light`
 (um revisor), `balanced` (três, o padrão) ou `thorough` (todos os cinco,
@@ -104,6 +107,8 @@ Quando o agente líder finaliza, ele calcula um **veredito**:
 
 O veredito carrega uma pontuação de confiança agregada e contagens de achados
 por prioridade.
+
+As seções **Before merging** e **Fit** do passo a passo são o conselho do líder: o que ele resolveria primeiro, e se a mudança faz o que a sua descrição diz. Elas não alteram o veredito.
 
 Os eixos de revisão então entram nele e só podem torná-lo **mais** severo. Um
 eixo com portão que falha força **Block**; um eixo com portão que não pôde ser

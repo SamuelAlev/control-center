@@ -54,6 +54,7 @@ import 'package:cc_domain/features/messaging/domain/repositories/space_folder_cl
 import 'package:cc_domain/features/model_routing/domain/services/model_catalog_service.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_lifecycle_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/repositories/pr_reminder_repository.dart';
 import 'package:cc_domain/features/sandboxing/domain/ports/sandbox_detector_port.dart';
 import 'package:cc_domain/features/settings/domain/repositories/acp_model_repository.dart';
 import 'package:cc_domain/features/settings/domain/repositories/adapter_repository.dart';
@@ -390,6 +391,12 @@ final meetingAudioCaptureFactoryProvider =
 /// publishing runs host-side under the server's forge credentials.
 final prLifecycleRepositoryProvider = Provider<PrLifecycleRepository>(
   (ref) => RpcPrLifecycleRepository(ref.watch(rpcClientProvider)),
+);
+
+/// The signed-in person's own pull request reminders (`prReminders.*`). The
+/// server stores and fires them; the client only sets, reads and cancels.
+final prReminderRepositoryProvider = Provider<PrReminderRepository>(
+  (ref) => RpcPrReminderRepository(ref.watch(rpcClientProvider)),
 );
 
 /// OS-native sandbox detection. The sandbox runs on the HOST that executes

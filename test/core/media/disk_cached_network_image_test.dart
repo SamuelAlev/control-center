@@ -8,6 +8,8 @@ import 'package:control_center/core/media/media_disk_cache.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+// test-bundle: own-process
+// The binding below must be the first one the process creates.
 void main() {
   _NetworkImageTestBinding();
 

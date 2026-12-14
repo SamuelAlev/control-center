@@ -1348,5 +1348,6 @@
   "steeringRefusalNeedsWrite": "Ennek a térnek a tárolóihoz írási jogosultság kell ahhoz, hogy egy más személy nevében futó futtatást irányíthasson.",
   "workRowSchedulePaused": "{name} szüneteltette {agent} ütemezését.",
   "goalVerdictObjective": "A célkitűzés egészében",
-  "notifDigestRequest": "Az Ön válaszára vár"
+  "notifDigestRequest": "Az Ön válaszára vár",
+  "githubBotAccount": "Bot"
 }

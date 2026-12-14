@@ -1348,5 +1348,6 @@
   "steeringRefusalNeedsWrite": "Χρειάζεστε πρόσβαση εγγραφής στα αποθετήρια αυτού του χώρου για να κατευθύνετε μια εκτέλεση που ενεργεί για άλλο πρόσωπο.",
   "workRowSchedulePaused": "Το χρονοδιάγραμμα για το {agent} τέθηκε σε παύση από {name}.",
   "goalVerdictObjective": "Ο αντικειμενικός σκοπός συνολικά",
-  "notifDigestRequest": "Αναμένει την απάντησή σας"
+  "notifDigestRequest": "Αναμένει την απάντησή σας",
+  "githubBotAccount": "Bot"
 }

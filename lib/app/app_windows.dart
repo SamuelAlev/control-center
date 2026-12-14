@@ -306,6 +306,9 @@ Future<void> runDesktopBootWindow(
 /// `runWidget` again with the main [AppWindows] tree, which replaces this
 /// window.
 void runServerSetupWindow(Widget app) {
+  // The operator is now in front of the app: a login launch that was meant to
+  // stay in the tray must not keep the main window hidden after they sign in.
+  MainWindowVisibility.instance.cancelStartHidden();
   runWidget(ViewCollection(views: [_ServerSetupWindow(app: app)]));
 }
 

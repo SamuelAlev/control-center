@@ -13,11 +13,13 @@ import 'package:cc_domain/features/messaging/domain/entities/space_participant.d
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/message_page.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_kind.dart';
+import 'package:cc_domain/features/pr_review/domain/ports/review_anchor_port.dart';
 import 'package:cc_mcp/src/mcp_script_surface.dart';
 import 'package:cc_mcp/src/tools/add_review_node_tool.dart';
 import 'package:test/test.dart';
 
 import 'result_note_expect.dart';
+import 'review_anchor_fakes.dart';
 
 class _FakeMessagingRepository implements MessagingRepository {
   @override
@@ -275,7 +277,10 @@ void main() {
 
     setUp(() {
       repository = _FakeMessagingRepository();
-      tool = AddReviewNodeTool(repository: repository);
+      tool = AddReviewNodeTool(
+        repository: repository,
+        anchors: const UncheckedAnchors(),
+      );
     });
 
     test('missing or foreign space does not file a finding', () async {
@@ -313,6 +318,7 @@ void main() {
       test("files into the reviewer's active-run conversation", () async {
         final withRun = AddReviewNodeTool(
           repository: repository,
+          anchors: const UncheckedAnchors(),
           runLogs: _FakeRunLogs(
             _run(workspaceId: 'ws-1', conversationId: 'conv-architect'),
           ),
@@ -329,6 +335,7 @@ void main() {
         () async {
           final noRun = AddReviewNodeTool(
             repository: repository,
+            anchors: const UncheckedAnchors(),
             runLogs: _FakeRunLogs(null),
           );
           await fileFinding(noRun);
@@ -341,6 +348,7 @@ void main() {
       test('ignores a run belonging to another workspace', () async {
         final foreign = AddReviewNodeTool(
           repository: repository,
+          anchors: const UncheckedAnchors(),
           runLogs: _FakeRunLogs(
             _run(workspaceId: 'ws-2', conversationId: 'conv-elsewhere'),
           ),
@@ -352,6 +360,7 @@ void main() {
       test('survives a run-log lookup that throws', () async {
         final broken = AddReviewNodeTool(
           repository: repository,
+          anchors: const UncheckedAnchors(),
           runLogs: _ThrowingRunLogs(),
         );
         final result = await fileFinding(broken);
@@ -695,6 +704,147 @@ void main() {
           expect(required, isNot(contains(key)), reason: key);
         }
       });
+    });
+  });
+
+  group('AddReviewNodeTool anchors', () {
+    late _FakeMessagingRepository repository;
+
+    setUp(() => repository = _FakeMessagingRepository());
+
+    Map<String, dynamic> args({
+      String? filePath = 'b/lib/a.dart',
+      int? line = 400,
+      String nodeType = 'bug',
+      String? severity,
+      String priority = 'p1',
+    }) => {
+      'workspace_id': 'ws-1',
+      'space_id': 'ch-1',
+      'sender_id': 'a-1',
+      'node_type': nodeType,
+      'content': '**Await the write.** It is not awaited.',
+      'priority': priority,
+      'confidence': 0.9,
+      'file_path': ?filePath,
+      'line_number': ?line,
+      'severity': ?severity,
+    };
+
+    Map<String, dynamic> stored() =>
+        repository.sentMessages.single['metadata'] as Map<String, dynamic>;
+
+    test('stores the path and lines as they are in the checkout', () async {
+      final anchors = ScriptedAnchors(
+        const ReviewAnchorResolved(
+          filePath: 'lib/a.dart',
+          lineNumber: 57,
+          adjusted: true,
+        ),
+      );
+      final tool = AddReviewNodeTool(repository: repository, anchors: anchors);
+      final result = await tool.run(args());
+      expect(result.isError, isFalse);
+      expect(anchors.asked.single, ('ws-1', 'ch-1', 'b/lib/a.dart', 400, null));
+      expect(stored()['filePath'], 'lib/a.dart');
+      expect(stored()['lineNumber'], 57);
+      final data =
+          jsonDecode(result.content.first.text) as Map<String, dynamic>;
+      expect(data['file_path'], 'lib/a.dart');
+      expect(data['line_number'], 57);
+      expect(data['anchor_note'], contains('`lib/a.dart:57`'));
+    });
+
+    test('says nothing when the anchor was already right', () async {
+      final tool = AddReviewNodeTool(
+        repository: repository,
+        anchors: ScriptedAnchors(
+          const ReviewAnchorResolved(filePath: 'lib/a.dart', lineNumber: 4),
+        ),
+      );
+      final result = await tool.run(args(filePath: 'lib/a.dart', line: 4));
+      final data =
+          jsonDecode(result.content.first.text) as Map<String, dynamic>;
+      expect(data.containsKey('anchor_note'), isFalse);
+    });
+
+    test(
+      'refuses a file that is not in the checkout, with a way out',
+      () async {
+        final tool = AddReviewNodeTool(
+          repository: repository,
+          anchors: ScriptedAnchors(const ReviewAnchorFileNotFound()),
+        );
+        final result = await tool.run(args(filePath: 'lib/gone.dart'));
+        expect(result.isError, isTrue);
+        expect(result.content.first.text, contains('`lib/gone.dart`'));
+        expect(result.content.first.text, contains('leave `file_path` out'));
+        expect(repository.sentMessages, isEmpty);
+      },
+    );
+
+    test('keeps the anchor as given when there is no checkout', () async {
+      final tool = AddReviewNodeTool(
+        repository: repository,
+        anchors: const UncheckedAnchors(),
+      );
+      await tool.run(args());
+      expect(stored()['filePath'], 'b/lib/a.dart');
+      expect(stored()['lineNumber'], 400);
+    });
+
+    test('a finding with no file is not checked', () async {
+      final anchors = ScriptedAnchors(const ReviewAnchorFileNotFound());
+      final tool = AddReviewNodeTool(repository: repository, anchors: anchors);
+      final result = await tool.run(args(filePath: null, line: null));
+      expect(result.isError, isFalse);
+      expect(anchors.asked, isEmpty);
+    });
+
+    test(
+      'a foreign space is refused before its checkout is consulted',
+      () async {
+        repository.hasSpace = false;
+        final anchors = ScriptedAnchors(
+          const ReviewAnchorResolved(filePath: 'lib/a.dart'),
+        );
+        final tool = AddReviewNodeTool(
+          repository: repository,
+          anchors: anchors,
+        );
+        final result = await tool.run(args());
+        expect(result.isError, isTrue);
+        expect(anchors.asked, isEmpty);
+      },
+    );
+
+    test('a bug is never filed below minor', () async {
+      final tool = AddReviewNodeTool(
+        repository: repository,
+        anchors: const UncheckedAnchors(),
+      );
+      await tool.run(args(severity: 'trivial'));
+      expect(stored()['severity'], 'minor');
+      expect(stored()['priority'], 'p2');
+    });
+
+    test('a bug with only a p3 priority is raised to p2', () async {
+      final tool = AddReviewNodeTool(
+        repository: repository,
+        anchors: const UncheckedAnchors(),
+      );
+      await tool.run(args(priority: 'p3'));
+      expect(stored()['priority'], 'p2');
+    });
+
+    test('a suggestion keeps the severity it was given', () async {
+      final tool = AddReviewNodeTool(
+        repository: repository,
+        anchors: const UncheckedAnchors(),
+      );
+      await tool.run(args(nodeType: 'suggestion', severity: 'trivial'));
+      expect(stored()['severity'], 'trivial');
+      expect(stored()['priority'], 'p3');
     });
   });
 }

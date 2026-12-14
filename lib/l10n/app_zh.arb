@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "时间线",
-  "pipelineWaterfallActive": "进行中 {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "空闲 {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "未计入进行中总时长：运行已停止，或在步骤之间等待。",
   "pipelineStepStarted": "开始",
   "pipelineStepFinished": "结束",
   "pipelineStepDurationLabel": "时长",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "开始时间",
-  "pipelineRunHistory": "运行历史",
-  "pipelineRunHistoryEmpty": "暂无其他运行",
   "pipelineRunRerunAgo": "重新运行 {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "尝试",
+  "pipelineRunAttemptOf": "第 {number} 次尝试，共 {total} 次",
+  "pipelineRunLatestAttempt": "最近一次尝试",
   "pipelineRunFirstStarted": "首次开始 {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "某人",
-  "prTimelineBotBadge": "机器人",
   "updatedAgo": "更新于 {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "没有匹配的人员",
   "noMatchingReviewers": "没有匹配项",
   "requiredByCodeOwners": "代码所有者要求",
+  "reviewRequestedWhenReady": "标记为可供审阅后将请求评审",
   "codeOwnerOfFile": "你是此文件的代码所有者",
   "prFilterOwnedFilesOnly": "仅显示我是代码所有者的文件",
   "reviewedOnBehalfOf": "通过 {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "三个审阅者，分别负责 QA、架构与实现。",
   "reviewLevelThoroughHint": "增加安全与性能专家，并报告所有发现。",
   "askAiReviewAtLevel": "以其他级别审阅",
-  "reviewNitpicksGroup": "细枝末节（{count}）",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "已修复",
   "reviewFindingResolveHint": "将此发现项标记为已修复。它将不再计入审查。",
   "reviewFindingDismiss": "驳回",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "报告",
   "reviewNoFindingsTitle": "暂无审查发现项",
   "reviewNoFindingsHint": "智能体发布发现项后，它们会显示在这里。",
   "reviewShowDismissed": "显示 {count} 个已驳回项",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "等待一位审阅者",
   "settingsSearchHint": "搜索设置",
   "settingsSearchNoResults": "没有与“{query}”匹配的设置。",
-  "settingsSearchClear": "清除搜索"
+  "settingsSearchClear": "清除搜索",
+  "quickApprovePullRequest": "批准此 pull request",
+  "githubBotAccount": "机器人",
+  "notificationPrReminder": "Pull request 提醒",
+  "notifyPrReminder": "你为 pull request 设置的提醒到期时通知。",
+  "notificationPrReminderDue": "提醒：{repo}#{number}",
+  "prMenuOpenIn": "打开方式",
+  "prMenuEditors": "编辑器",
+  "prMenuCopyPrompt": "作为提示词",
+  "prMenuCopyNumber": "Pull request 编号",
+  "prMenuCopyAppLink": "应用链接",
+  "prMenuCopyTitleLink": "标题的 Markdown 链接",
+  "prMenuCopyBranch": "分支名称",
+  "prMenuCopyCheckout": "检出命令",
+  "prMenuCopyForgeUrl": "{forge} 链接",
+  "prMenuRemindMe": "提醒我",
+  "prReminderFieldHint": "可以试试：{clock}、{days}、{weeks}…",
+  "prReminderInAnHour": "一小时后",
+  "prReminderInThreeHours": "3 小时后",
+  "prReminderTomorrow": "明天",
+  "prReminderNextWeek": "下周",
+  "prReminderNextMonth": "一个月后",
+  "prReminderAt": "{time} 提醒我",
+  "prReminderUnparsed": "请输入类似 {clock} 或 {days} 的时间",
+  "prReminderSetFor": "提醒已设定于 {time}",
+  "prReminderCancel": "取消提醒",
+  "prReminderCancelled": "提醒已取消",
+  "prReminderFailed": "无法保存提醒：{error}",
+  "bypassAndMerge": "绕过并合并",
+  "resolveConflicts": "解决冲突",
+  "reviewAgain": "重新评审",
+  "prRailActionsLabel": "Pull request 操作",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{将压缩 1 个提交} other{将压缩 {count} 个提交}}",
+  "mergeBranchesSemantics": "将 {head} 合并到 {base}",
+  "reviewFilesViewedProgress": "已查看 {total} 个文件中的 {viewed} 个",
+  "prChecksCountFailed": "{count, plural, =1{1 个失败} other{{count} 个失败}}",
+  "prChecksCountRunning": "{count, plural, =1{1 个运行中} other{{count} 个运行中}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 个已跳过} other{{count} 个已跳过}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 个已取消} other{{count} 个已取消}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 个中性} other{{count} 个中性}}",
+  "prChecksCountPassed": "{count, plural, =1{1 个通过} other{{count} 个通过}}",
+  "prChecksFixWithAgent": "交由智能体修复全部",
+  "prChecksMoreFailed": "{count, plural, =1{还有 1 个失败的检查} other{还有 {count} 个失败的检查}}",
+  "prCheckConclusionTimedOut": "已超时",
+  "prCheckConclusionActionRequired": "需要操作",
+  "prCheckRerun": "重新运行",
+  "prCheckRerunNamed": "重新运行 {name}",
+  "prCheckRerunFailed": "无法重新运行 {name}",
+  "prCheckRerunNotRerunnable": "无法在此重新运行该检查。只能重新运行最新提交中失败或已取消的 GitHub Actions 作业。",
+  "prCheckRerunForbidden": "GitHub 不允许重新运行。你需要对仓库有写入权限，且 GitHub App 需要对 Actions 有读写权限。",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2天",
+  "prReminderExampleWeeks": "5周后",
+  "prReminderInputRelativeMarkers": "后|後",
+  "prReminderInputMinutes": "分|分钟",
+  "prReminderInputHours": "小时|个小时|钟头",
+  "prReminderInputDays": "天|日",
+  "prReminderInputWeeks": "周|星期|礼拜|个星期|个礼拜",
+  "prReminderInputMonths": "个月",
+  "prReminderInputOne": "一|一个",
+  "prReminderInputToday": "今天",
+  "prReminderInputTomorrow": "明天|明日",
+  "prReminderInputNextWeek": "下周|下星期|下礼拜|下个星期",
+  "prReminderInputWeekdayLeadIns": "下|下个|下周|下星期",
+  "prReminderInputAt": "在|于",
+  "prReminderInputClockMarkers": "点|點",
+  "prReminderInputNoon": "中午|正午",
+  "prReminderInputMidnight": "午夜|半夜",
+  "prReminderInputMorning": "早上|上午|早晨",
+  "prReminderInputAfternoon": "下午",
+  "prReminderInputEvening": "晚上|傍晚|晚间|今晚",
+  "prChecksOpenActions": "打开全部检查"
 }

@@ -257,6 +257,8 @@
 # dao_messaging_repository.dart at 1502 (+2: its whitespace RegExp hoisted to a
 # static final). cc_menu.dart +6: its dismiss barrier gives a screen reader the
 # same close as a tap.
+# Raised 2026-12-14: cc_menu.dart to 1718 for panel rows (CcMenuItem.panel;
+# keys and layout in the cc_menu_panel.dart part) and earlier growth.
 # Raised 2026-12-09 after a363eba5c and 1d8957c6b, each by its measured growth:
 # messaging_service.dart +39 (a retry hands its run the message as the first
 # send did: mentions stripped, file tokens resolved, pictures as images),
@@ -281,10 +283,23 @@
 # Raised 2026-12-12 by 26: dispatch_session_claude_cli.dart reads an MCP
 # server still connecting at session start as connecting, not failed, and
 # reports a turn that ended with no reply and no tool call as its own error.
-packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2929
+# Raised 2026-12-14 by 11 (pipeline run history): remote_rpc_catalog.dart (+10)
+# takes the run history store and registers its ops and watches, which live in
+# catalog/pipeline_run_history_ops.dart; cc_server_runtime.dart (+1) hands it
+# the pipeline run repository.
+# Lowered 2026-12-14 (review agent rework): the pr_review seed moved out of
+# builtin_template_seeds.dart into its part file pr_review_template_seed.dart
+# (2929 -> 2382). Raised with it: dispatch_session.dart (+16) keeps a review
+# run from taking instructions and skills from the checkout it reviews, and
+# cc_server_runtime.dart (+34) wires the review coverage step, the dismissed
+# findings list, the finding anchor check and the review trace sink.
+# Raised 2026-12-14 (pull request reminders): cc_server_runtime.dart to its
+# measured size; it builds the reminder store, hands it to the extra ops and
+# starts the due-reminder sweep.
+packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2382
 packages/cc_domain/lib/src/dtos/dtos.dart  3340
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
-packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2280
+packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2296
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1664
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
@@ -300,11 +315,11 @@ packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2886
 packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2928
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8723
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8772
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1590
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14755
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14765
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2439
-packages/cc_ui/lib/src/components/cc_menu.dart  1538
+packages/cc_ui/lib/src/components/cc_menu.dart  1718

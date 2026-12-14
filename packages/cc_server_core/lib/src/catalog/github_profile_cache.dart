@@ -6,7 +6,14 @@ import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/github_profile_activity.dart';
 
 /// Server-side in-memory TTL + in-flight coalescing cache for GitHub profile
-/// reads (`github.userProfile`, `github.teamProfile`, `github.profileActivity`).
+/// reads (`github.userProfile`, `github.userContributions`,
+/// `github.teamProfile`, `github.profileActivity`).
+///
+/// A bot login's App profile (`github.userProfile` for `slug[bot]`) has its
+/// own lane: an App's name and avatar rarely change, so a found App is kept for
+/// [appProfileTtl], and a miss (unknown, private or forbidden App, or a failed
+/// read) is kept too, for [appMissTtl], so a bot rendered on every row is not
+/// asked about again on every mount.
 ///
 /// Cache keys include the acting user (`actingUserId`) and, for workspace-scoped
 /// activity, `workspaceId` and the sorted visible GitHub repo coordinates so
@@ -17,11 +24,25 @@ class GitHubProfileCache {
     this.userProfileTtl = const Duration(minutes: 5),
     this.teamProfileTtl = const Duration(minutes: 5),
     this.activityTtl = const Duration(minutes: 3),
+    this.appProfileTtl = const Duration(hours: 12),
+    this.appMissTtl = const Duration(minutes: 30),
+    this.contributionsTtl = const Duration(minutes: 30),
     this.maxEntries = 128,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
     _userProfiles = _CoalescingTtlCache<Map<String, dynamic>?>(
       ttl: userProfileTtl,
+      maxEntries: maxEntries,
+      now: _now,
+    );
+    _appProfiles = _CoalescingTtlCache<Map<String, dynamic>?>(
+      ttl: appProfileTtl,
+      ttlOf: (value) => value == null ? appMissTtl : appProfileTtl,
+      maxEntries: maxEntries,
+      now: _now,
+    );
+    _contributions = _CoalescingTtlCache<Map<String, dynamic>?>(
+      ttl: contributionsTtl,
       maxEntries: maxEntries,
       now: _now,
     );
@@ -46,11 +67,23 @@ class GitHubProfileCache {
   /// TTL for `github.profileActivity` entries.
   final Duration activityTtl;
 
+  /// TTL for a bot login's resolved App profile.
+  final Duration appProfileTtl;
+
+  /// TTL for a bot login whose App could not be read (the slug is shown).
+  final Duration appMissTtl;
+
+  /// TTL for `github.userContributions` entries. Long: a year of daily
+  /// counts barely moves within half an hour, and it is the slowest read here.
+  final Duration contributionsTtl;
+
   /// Maximum entries retained per cache lane (LRU eviction).
   final int maxEntries;
 
   final DateTime Function() _now;
   late final _CoalescingTtlCache<Map<String, dynamic>?> _userProfiles;
+  late final _CoalescingTtlCache<Map<String, dynamic>?> _appProfiles;
+  late final _CoalescingTtlCache<Map<String, dynamic>?> _contributions;
   late final _CoalescingTtlCache<GitHubTeamProfile?> _teamProfiles;
   late final _CoalescingTtlCache<GitHubProfileActivity> _activities;
 
@@ -77,6 +110,54 @@ class GitHubProfileCache {
       shouldCache: (value) => value != null,
       isStillValid: () => _userGeneration(actingUserId) == gen,
       load: load,
+    );
+  }
+
+  /// Returns the cached/coalesced contribution calendar of [login] (its
+  /// `toJson` wire map) or loads it via [load]. A lane of its own, so the
+  /// profile lane never answers for it nor waits on it.
+  Future<Map<String, dynamic>?> getUserContributions({
+    required String actingUserId,
+    required String login,
+    bool force = false,
+    required Future<Map<String, dynamic>?> Function() load,
+  }) {
+    final key = '$actingUserId\u0000${login.trim().toLowerCase()}';
+    final gen = _userGeneration(actingUserId);
+    return _contributions.get(
+      key,
+      force: force,
+      shouldCache: (value) => value != null,
+      isStillValid: () => _userGeneration(actingUserId) == gen,
+      load: load,
+    );
+  }
+
+  /// Returns the cached/coalesced App profile of bot login [login]
+  /// (`slug[bot]`) or loads it via [load].
+  ///
+  /// A failed [load] is a miss, not an error: the caller shows the slug, and
+  /// the miss is cached for [appMissTtl] so it is not retried in a loop.
+  Future<Map<String, dynamic>?> getAppProfile({
+    required String actingUserId,
+    required String login,
+    bool force = false,
+    required Future<Map<String, dynamic>?> Function() load,
+  }) {
+    final key = '$actingUserId\u0000${login.trim().toLowerCase()}';
+    final gen = _userGeneration(actingUserId);
+    return _appProfiles.get(
+      key,
+      force: force,
+      shouldCache: (_) => true,
+      isStillValid: () => _userGeneration(actingUserId) == gen,
+      load: () async {
+        try {
+          return await load();
+        } on Object {
+          return null;
+        }
+      },
     );
   }
 
@@ -144,6 +225,8 @@ class GitHubProfileCache {
       _userGenerations[userId] = _userGeneration(userId) + 1;
       final prefix = '$userId\u0000';
       _userProfiles.invalidateWhere((key) => key.startsWith(prefix));
+      _appProfiles.invalidateWhere((key) => key.startsWith(prefix));
+      _contributions.invalidateWhere((key) => key.startsWith(prefix));
       _teamProfiles.invalidateWhere((key) => key.startsWith(prefix));
       _activities.invalidateWhere((key) {
         final parts = key.split('\u0000');
@@ -160,10 +243,11 @@ class GitHubProfileCache {
 }
 
 class _CacheEntry<T> {
-  const _CacheEntry(this.value, this.at);
+  const _CacheEntry(this.value, this.at, this.ttl);
 
   final T value;
   final DateTime at;
+  final Duration ttl;
 }
 
 class _CoalescingTtlCache<T> {
@@ -171,9 +255,13 @@ class _CoalescingTtlCache<T> {
     required this.ttl,
     required this.maxEntries,
     required this._now,
+    this.ttlOf,
   });
 
   final Duration ttl;
+
+  /// Per-value TTL (e.g. a shorter one for a miss); [ttl] when null.
+  final Duration Function(T value)? ttlOf;
   final int maxEntries;
   final DateTime Function() _now;
 
@@ -190,7 +278,7 @@ class _CoalescingTtlCache<T> {
     if (!force) {
       final cached = _entries[key];
       if (cached != null) {
-        if (_now().difference(cached.at) < ttl) {
+        if (_now().difference(cached.at) < cached.ttl) {
           _entries
             ..remove(key)
             ..[key] = cached;
@@ -205,16 +293,18 @@ class _CoalescingTtlCache<T> {
     }
 
     late final Future<T> future;
-    future = load().then((value) {
-      if (shouldCache(value) && isStillValid()) {
-        _store(key, value);
-      }
-      return value;
-    }).whenComplete(() {
-      if (identical(_inflight[key], future)) {
-        _inflight.remove(key);
-      }
-    });
+    future = load()
+        .then((value) {
+          if (shouldCache(value) && isStillValid()) {
+            _store(key, value);
+          }
+          return value;
+        })
+        .whenComplete(() {
+          if (identical(_inflight[key], future)) {
+            _inflight.remove(key);
+          }
+        });
     _inflight[key] = future;
     return future;
   }
@@ -227,7 +317,7 @@ class _CoalescingTtlCache<T> {
   void _store(String key, T value) {
     _entries
       ..remove(key)
-      ..[key] = _CacheEntry(value, _now());
+      ..[key] = _CacheEntry(value, _now(), ttlOf?.call(value) ?? ttl);
     while (_entries.length > maxEntries) {
       _entries.remove(_entries.keys.first);
     }

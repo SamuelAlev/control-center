@@ -213,7 +213,7 @@ class _RunButtonState extends ConsumerState<_RunButton> {
     final l10n = AppLocalizations.of(context);
     return CcButton(
       size: CcButtonSize.sm,
-      variant: CcButtonVariant.accent,
+      variant: CcButtonVariant.primary,
       icon: AppIcons.play,
       loading: _running,
       onPressed: _running ? null : _run,

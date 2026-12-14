@@ -1,12 +1,15 @@
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
+import 'package:cc_domain/features/pipelines/domain/services/pipeline_run_attempts.dart';
 import 'package:cc_domain/features/pipelines/domain/services/step_label.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:collection/collection.dart';
+import 'package:control_center/core/utils/money_format.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_canvas_background.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_edge_geometry.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_graph_layout.dart';
+import 'package:control_center/features/pipelines/presentation/widgets/pipeline_node_metrics.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_run_formatting.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_visuals.dart';
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_step_detail_panel.dart';
@@ -23,7 +26,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Renders a [PipelineDefinition] as a pannable, centered node graph. When
 /// [runId] is set, nodes recolor based on the latest step run status and
 /// tapping a node opens a side sheet with its run details (status, duration,
-/// error, input/output, branch index).
+/// error, input/output, branch index). A step that dispatched agents also
+/// shows what they have cost so far under its duration, live while it runs.
 ///
 /// Uses a custom Flutter-native canvas so the look matches the editor.
 class PipelineCanvas extends ConsumerStatefulWidget {
@@ -32,6 +36,7 @@ class PipelineCanvas extends ConsumerStatefulWidget {
     super.key,
     required this.definition,
     this.runId,
+    this.attempt,
     this.initialSelectedStepId,
   });
 
@@ -41,6 +46,11 @@ class PipelineCanvas extends ConsumerStatefulWidget {
   /// Optional pipeline run ID. When supplied, nodes recolor per step status
   /// and tapping a node opens its run details.
   final String? runId;
+
+  /// A superseded attempt of the run to draw instead of the one it is on
+  /// (1-based): each node then shows its step as that attempt left it, and no
+  /// cost, which is kept per step across attempts rather than per attempt.
+  final int? attempt;
 
   /// Step whose detail panel should be open when the canvas first builds —
   /// used to land directly on the failed step of a failed run.
@@ -55,8 +65,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
   /// long title may widen its node (and, through [PipelineGraphLayout], only
   /// its own column) up to twice that; the card title wraps to two lines
   /// inside the widened node.
-  static const double _nodeMinWidth = 180;
-  static const double _nodeMaxWidth = 360;
+  static const double _nodeMinWidth = pipelineNodeMinWidth;
   static const double _nodeHeight = 68;
 
   /// Bounds for the step sidebar, as a fraction-free pair: narrow enough to
@@ -90,7 +99,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
     // When the screen switches to a different run, re-land on that run's
     // initial (failed/last) step rather than keeping the prior run's
     // selection, which would point at a step the new run never executed.
-    if (old.runId != widget.runId) {
+    if (old.runId != widget.runId || old.attempt != widget.attempt) {
       _selectedStepId = widget.initialSelectedStepId;
     }
     if (old.runId != widget.runId ||
@@ -127,7 +136,11 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
         : ref.watch(pipelineRunProvider(widget.runId!)).asData?.value;
 
     final latestByStepId = <String, PipelineStepRun>{};
-    stepRunsAsync.whenData((runs) {
+    final attempt = widget.attempt;
+    stepRunsAsync.whenData((rows) {
+      final runs = run == null || attempt == null
+          ? rows
+          : pipelineStepRunsAsOfAttempt(run, attempt, rows);
       for (final sr in runs) {
         final prev = latestByStepId[sr.stepId];
         if (prev == null || sr.startedAt.isAfter(prev.startedAt)) {
@@ -137,6 +150,23 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
     });
     ref.watch(pipelineClockProvider); // tick for live duration display
     final now = DateTime.now();
+
+    // What each step's agents have cost so far, as the node prints it. Live:
+    // a running step's figure moves as its agents spend. Steps that
+    // dispatched no agent (or have spent nothing yet) print none.
+    final costs = <String, String>{
+      if (run != null && attempt == null)
+        for (final MapEntry(:key, :value)
+            in ref
+                .watch(
+                  pipelineStepCostProvider((
+                    workspaceId: run.workspaceId,
+                    runId: run.id,
+                  )),
+                )
+                .entries)
+          if (value > 0) key: fmtMicros(value, decimals: 2),
+    };
 
     // Each node's rendered width: measured from its title (and trailing
     // duration) so a long name widens the node up to the 2x cap instead of
@@ -152,11 +182,12 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
     };
     final widths = {
       for (final step in renderable)
-        step.id: _nodeWidthFor(
+        step.id: pipelineNodeWidth(
           labels[step.id]!,
           latestByStepId[step.id],
           now,
           tokens,
+          costs[step.id],
         ),
     };
 
@@ -188,6 +219,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
               step,
               labels[step.id]!,
               latestByStepId[step.id],
+              costs[step.id],
               tokens,
               shift,
               now,
@@ -249,6 +281,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
                             stepRun: latestByStepId[selectedStepId],
                             label: labels[selectedStepId],
                             now: now,
+                            archived: attempt != null,
                             onClose: () =>
                                 setState(() => _selectedStepId = null),
                             elevated: false,
@@ -268,6 +301,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
     PipelineStepDefinition step,
     String label,
     PipelineStepRun? stepRun,
+    String? cost,
     DesignSystemTokens tokens,
     Offset translate,
     DateTime now,
@@ -283,7 +317,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
     final dot =
         sc?.dot ?? (isTrigger ? tokens.fgBrandPrimary : tokens.fgQuaternary);
 
-    final duration = _durationFor(stepRun, now);
+    final duration = pipelineNodeDuration(stepRun, now);
 
     final l10n = AppLocalizations.of(context);
 
@@ -306,6 +340,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
           semanticValue: [
             if (status != null) _statusLabel(status, l10n),
             if (duration != null) formatPipelineDuration(duration),
+            ?cost,
           ].join(', '),
           semanticSelected: selected,
           builder: (context, states) => ExcludeSemantics(
@@ -319,6 +354,7 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
               trailing: duration != null
                   ? formatPipelineDuration(duration)
                   : null,
+              trailingDetail: cost,
               selected: selected,
               fill: isTrigger ? tokens.bgBrandPrimary : null,
               border: isTrigger ? tokens.borderBrand : null,
@@ -328,60 +364,6 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
         ),
       ),
     );
-  }
-
-  /// A step run's duration: finished runs report their wall clock, a running
-  /// one ticks against [now]; pending or never-run steps have none (the node
-  /// renders no trailing meta then).
-  static Duration? _durationFor(PipelineStepRun? stepRun, DateTime now) {
-    if (stepRun == null || stepRun.status == PipelineStepStatus.pending) {
-      return null;
-    }
-    return stepRun.finishedAt != null
-        ? stepRun.finishedAt!.difference(stepRun.startedAt)
-        : (stepRun.isTerminal
-              ? Duration.zero
-              : now.difference(stepRun.startedAt));
-  }
-
-  /// The node's rendered width: the title's single-line width plus the card's
-  /// fixed chrome (horizontal padding, the 14px glyph + its gap and the
-  /// trailing duration when present), clamped to [_nodeMinWidth]..
-  /// [_nodeMaxWidth] — the 2x cap the two-line title wraps within.
-  static double _nodeWidthFor(
-    String label,
-    PipelineStepRun? stepRun,
-    DateTime now,
-    DesignSystemTokens tokens,
-  ) {
-    var w =
-        GraphNodeCard.horizontalPadding * 2 +
-        14 +
-        AppSpacing.sm +
-        _measure(label, GraphNodeCard.titleStyle(color: tokens.textPrimary));
-    final duration = _durationFor(stepRun, now);
-    if (duration != null) {
-      w +=
-          AppSpacing.sm +
-          _measure(
-            formatPipelineDuration(duration),
-            GraphNodeCard.metaStyle(color: tokens.textTertiary),
-          );
-    }
-    return w.clamp(_nodeMinWidth, _nodeMaxWidth).toDouble();
-  }
-
-  /// Single-line rendered width of [text] in [style] (the exact styles
-  /// [GraphNodeCard] renders with, so the measurement matches the pixels).
-  static double _measure(String text, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      maxLines: 1,
-      textDirection: TextDirection.ltr,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
   }
 
   /// Localized status word for a node's screen-reader value, so the status a

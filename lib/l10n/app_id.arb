@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Linimasa",
-  "pipelineWaterfallActive": "Aktif {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "idle {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Waktu yang tidak dihitung ke total aktif: run dihentikan atau menunggu antar langkah.",
   "pipelineStepStarted": "Dimulai",
   "pipelineStepFinished": "Selesai",
   "pipelineStepDurationLabel": "Durasi",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Dimulai",
-  "pipelineRunHistory": "Riwayat run",
-  "pipelineRunHistoryEmpty": "Belum ada run lain",
   "pipelineRunRerunAgo": "Jalankan ulang {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Percobaan",
+  "pipelineRunAttemptOf": "Percobaan {number} dari {total}",
+  "pipelineRunLatestAttempt": "Percobaan terbaru",
   "pipelineRunFirstStarted": "pertama dimulai {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Seseorang",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Diperbarui {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Tidak ada orang yang cocok",
   "noMatchingReviewers": "Tidak ada yang cocok",
   "requiredByCodeOwners": "Wajib menurut code owners",
+  "reviewRequestedWhenReady": "Tinjauan diminta setelah ditandai siap",
   "codeOwnerOfFile": "Anda code owner file ini",
   "prFilterOwnedFilesOnly": "Hanya file tempat saya code owner",
   "reviewedOnBehalfOf": "via {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Tiga peninjau yang mencakup QA, arsitektur, dan implementasi.",
   "reviewLevelThoroughHint": "Menambah spesialis keamanan dan performa, dan melaporkan semua temuan.",
   "askAiReviewAtLevel": "Tinjau pada tingkat lain",
-  "reviewNitpicksGroup": "Nitpick ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Diperbaiki",
   "reviewFindingResolveHint": "Tandai temuan ini sebagai diperbaiki. Tidak lagi dihitung dalam tinjauan.",
   "reviewFindingDismiss": "Abaikan",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Laporan",
   "reviewNoFindingsTitle": "Belum ada temuan review",
   "reviewNoFindingsHint": "Temuan muncul di sini saat agen mengirimkannya.",
   "reviewShowDismissed": "Tampilkan {count} yang diabaikan",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Menunggu satu peninjau",
   "settingsSearchHint": "Cari pengaturan",
   "settingsSearchNoResults": "Tidak ada pengaturan yang cocok dengan “{query}”.",
-  "settingsSearchClear": "Hapus pencarian"
+  "settingsSearchClear": "Hapus pencarian",
+  "quickApprovePullRequest": "Setujui pull request ini",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Pengingat pull request",
+  "notifyPrReminder": "Beritahu saat pengingat yang Anda atur pada pull request tiba waktunya.",
+  "notificationPrReminderDue": "Pengingat: {repo}#{number}",
+  "prMenuOpenIn": "Buka di",
+  "prMenuEditors": "Editor",
+  "prMenuCopyPrompt": "Sebagai prompt",
+  "prMenuCopyNumber": "Nomor pull request",
+  "prMenuCopyAppLink": "Tautan aplikasi",
+  "prMenuCopyTitleLink": "Judul sebagai tautan Markdown",
+  "prMenuCopyBranch": "Nama branch",
+  "prMenuCopyCheckout": "Perintah checkout",
+  "prMenuCopyForgeUrl": "URL {forge}",
+  "prMenuRemindMe": "Ingatkan saya",
+  "prReminderFieldHint": "Coba: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Satu jam lagi",
+  "prReminderInThreeHours": "3 jam lagi",
+  "prReminderTomorrow": "Besok",
+  "prReminderNextWeek": "Minggu depan",
+  "prReminderNextMonth": "Satu bulan lagi",
+  "prReminderAt": "Ingatkan saya {time}",
+  "prReminderUnparsed": "Ketik waktu seperti {clock} atau {days}",
+  "prReminderSetFor": "Pengingat diatur untuk {time}",
+  "prReminderCancel": "Batalkan pengingat",
+  "prReminderCancelled": "Pengingat dibatalkan",
+  "prReminderFailed": "Tidak dapat menyimpan pengingat: {error}",
+  "bypassAndMerge": "Lewati dan gabungkan",
+  "resolveConflicts": "Selesaikan konflik",
+  "reviewAgain": "Tinjau lagi",
+  "prRailActionsLabel": "Tindakan pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 commit akan digabungkan menjadi satu} other{{count} commit akan digabungkan menjadi satu}}",
+  "mergeBranchesSemantics": "Menggabungkan {head} ke {base}",
+  "reviewFilesViewedProgress": "{viewed} dari {total} file sudah dilihat",
+  "prChecksCountFailed": "{count, plural, =1{1 gagal} other{{count} gagal}}",
+  "prChecksCountRunning": "{count, plural, =1{1 berjalan} other{{count} berjalan}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 dilewati} other{{count} dilewati}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 dibatalkan} other{{count} dibatalkan}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 netral} other{{count} netral}}",
+  "prChecksCountPassed": "{count, plural, =1{1 lolos} other{{count} lolos}}",
+  "prChecksFixWithAgent": "Perbaiki semua dengan agen",
+  "prChecksMoreFailed": "{count, plural, =1{1 pemeriksaan gagal lainnya} other{{count} pemeriksaan gagal lainnya}}",
+  "prCheckConclusionTimedOut": "Waktu habis",
+  "prCheckConclusionActionRequired": "Perlu tindakan",
+  "prCheckRerun": "Jalankan ulang",
+  "prCheckRerunNamed": "Jalankan ulang {name}",
+  "prCheckRerunFailed": "Tidak dapat menjalankan ulang {name}",
+  "prCheckRerunNotRerunnable": "Pemeriksaan ini tidak dapat dijalankan ulang dari sini. Hanya job GitHub Actions yang gagal atau dibatalkan pada commit terbaru yang bisa.",
+  "prCheckRerunForbidden": "GitHub tidak mengizinkan menjalankan ulang. Anda memerlukan akses tulis ke repositori, dan GitHub App memerlukan akses baca dan tulis ke Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 hari",
+  "prReminderExampleWeeks": "dalam 5 minggu",
+  "prReminderInputRelativeMarkers": "dalam|lagi",
+  "prReminderInputMinutes": "m|mnt|menit",
+  "prReminderInputHours": "h|j|jam",
+  "prReminderInputDays": "d|hari",
+  "prReminderInputWeeks": "w|mgg|minggu|pekan",
+  "prReminderInputMonths": "bln|bulan",
+  "prReminderInputOne": "a|an|satu",
+  "prReminderInputToday": "hari ini",
+  "prReminderInputTomorrow": "besok|bsk",
+  "prReminderInputNextWeek": "minggu depan|pekan depan",
+  "prReminderInputWeekdayLeadIns": "pada|hari",
+  "prReminderInputAt": "pukul|pkl|jam|pada",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "tengah hari|siang hari",
+  "prReminderInputMidnight": "tengah malam",
+  "prReminderInputMorning": "pagi|pagi hari",
+  "prReminderInputAfternoon": "siang|siang hari|sore|sore hari",
+  "prReminderInputEvening": "malam|malam hari|nanti malam",
+  "prChecksOpenActions": "Buka semua pemeriksaan"
 }

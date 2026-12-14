@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Tidslinje",
-  "pipelineWaterfallActive": "Aktiv {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "overksam {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Tid som inte räknas in i aktiv total: körningen var stoppad eller väntade mellan steg.",
   "pipelineStepStarted": "Startad",
   "pipelineStepFinished": "Avslutad",
   "pipelineStepDurationLabel": "Varaktighet",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Startad",
-  "pipelineRunHistory": "Körningshistorik",
-  "pipelineRunHistoryEmpty": "Inga andra körningar ännu",
   "pipelineRunRerunAgo": "Omkörning {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Försök",
+  "pipelineRunAttemptOf": "Försök {number} av {total}",
+  "pipelineRunLatestAttempt": "Senaste försöket",
   "pipelineRunFirstStarted": "först startad {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Någon",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Uppdaterad {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Inga matchande personer",
   "noMatchingReviewers": "Inga träffar",
   "requiredByCodeOwners": "Krävs av code owners",
+  "reviewRequestedWhenReady": "Granskning begärs när den markeras som redo",
   "codeOwnerOfFile": "Du är code owner för den här filen",
   "prFilterOwnedFilesOnly": "Bara filer där jag är code owner",
   "reviewedOnBehalfOf": "via {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Tre granskare som täcker QA, arkitektur och implementation.",
   "reviewLevelThoroughHint": "Lägger till säkerhets- och prestandaspecialister och rapporterar allt som hittas.",
   "askAiReviewAtLevel": "Granska på en annan nivå",
-  "reviewNitpicksGroup": "Nitpicks ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Åtgärdad",
   "reviewFindingResolveHint": "Markera det här fyndet som åtgärdat. Det slutar räknas mot granskningen.",
   "reviewFindingDismiss": "Avfärda",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Rapport",
   "reviewNoFindingsTitle": "Inga granskningsfynd ännu",
   "reviewNoFindingsHint": "Fynd visas här när agenter publicerar dem.",
   "reviewShowDismissed": "Visa {count} avfärdade",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Väntar på en granskare",
   "settingsSearchHint": "Sök i inställningar",
   "settingsSearchNoResults": "Ingen inställning matchar ”{query}”.",
-  "settingsSearchClear": "Rensa sökningen"
+  "settingsSearchClear": "Rensa sökningen",
+  "quickApprovePullRequest": "Godkänn den här pull requesten",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Påminnelser om pull requests",
+  "notifyPrReminder": "Avisera när en påminnelse du satt på en pull request förfaller.",
+  "notificationPrReminderDue": "Påminnelse: {repo}#{number}",
+  "prMenuOpenIn": "Öppna i",
+  "prMenuEditors": "Redigerare",
+  "prMenuCopyPrompt": "Som prompt",
+  "prMenuCopyNumber": "Pull request-nummer",
+  "prMenuCopyAppLink": "Applänk",
+  "prMenuCopyTitleLink": "Titel som Markdown-länk",
+  "prMenuCopyBranch": "Grennamn",
+  "prMenuCopyCheckout": "Checkout-kommando",
+  "prMenuCopyForgeUrl": "{forge}-URL",
+  "prMenuRemindMe": "Påminn mig",
+  "prReminderFieldHint": "Prova: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Om en timme",
+  "prReminderInThreeHours": "Om 3 timmar",
+  "prReminderTomorrow": "Imorgon",
+  "prReminderNextWeek": "Nästa vecka",
+  "prReminderNextMonth": "Om en månad",
+  "prReminderAt": "Påminn mig {time}",
+  "prReminderUnparsed": "Skriv en tid, till exempel {clock} eller {days}",
+  "prReminderSetFor": "Påminnelse satt till {time}",
+  "prReminderCancel": "Avbryt påminnelse",
+  "prReminderCancelled": "Påminnelsen avbröts",
+  "prReminderFailed": "Kunde inte spara påminnelsen: {error}",
+  "bypassAndMerge": "Åsidosätt och slå samman",
+  "resolveConflicts": "Lös konflikter",
+  "reviewAgain": "Granska igen",
+  "prRailActionsLabel": "Åtgärder för pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{1 commit squashas} other{{count} commits squashas}}",
+  "mergeBranchesSemantics": "Slår samman {head} i {base}",
+  "reviewFilesViewedProgress": "{viewed} av {total} filer visade",
+  "prChecksCountFailed": "{count, plural, one{1 misslyckad} other{{count} misslyckade}}",
+  "prChecksCountRunning": "{count, plural, one{1 pågår} other{{count} pågår}}",
+  "prChecksCountSkipped": "{count, plural, one{1 överhoppad} other{{count} överhoppade}}",
+  "prChecksCountCancelled": "{count, plural, one{1 avbruten} other{{count} avbrutna}}",
+  "prChecksCountNeutral": "{count, plural, one{1 neutral} other{{count} neutrala}}",
+  "prChecksCountPassed": "{count, plural, one{1 godkänd} other{{count} godkända}}",
+  "prChecksFixWithAgent": "Åtgärda alla med agent",
+  "prChecksMoreFailed": "{count, plural, one{1 till misslyckad kontroll} other{{count} till misslyckade kontroller}}",
+  "prCheckConclusionTimedOut": "Tidsgränsen överskreds",
+  "prCheckConclusionActionRequired": "Åtgärd krävs",
+  "prCheckRerun": "Kör om",
+  "prCheckRerunNamed": "Kör om {name}",
+  "prCheckRerunFailed": "Kunde inte köra om {name}",
+  "prCheckRerunNotRerunnable": "Den här kontrollen kan inte köras om härifrån. Endast ett misslyckat eller avbrutet GitHub Actions-jobb för den senaste commiten kan köras om.",
+  "prCheckRerunForbidden": "GitHub tillät inte omkörningen. Du behöver skrivåtkomst till arkivet, och GitHub-appen behöver läs- och skrivåtkomst till Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 dagar",
+  "prReminderExampleWeeks": "om 5 veckor",
+  "prReminderInputRelativeMarkers": "om|efter",
+  "prReminderInputMinutes": "min|minut|minuter|m",
+  "prReminderInputHours": "h|tim|timme|timmar",
+  "prReminderInputDays": "d|dag|dagar",
+  "prReminderInputWeeks": "v|vk|vecka|veckor",
+  "prReminderInputMonths": "mån|månad|månader",
+  "prReminderInputOne": "en|ett",
+  "prReminderInputToday": "idag",
+  "prReminderInputTomorrow": "imorgon|i morgon|imorn",
+  "prReminderInputNextWeek": "nästa vecka",
+  "prReminderInputWeekdayLeadIns": "nästa|på",
+  "prReminderInputAt": "kl|klockan|vid",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "middag|mitt på dagen",
+  "prReminderInputMidnight": "midnatt",
+  "prReminderInputMorning": "morgon|på morgonen",
+  "prReminderInputAfternoon": "eftermiddag|på eftermiddagen",
+  "prReminderInputEvening": "kväll|på kvällen|ikväll",
+  "prChecksOpenActions": "Öppna alla kontroller"
 }

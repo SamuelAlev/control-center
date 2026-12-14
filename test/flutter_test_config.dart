@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:cc_ui/cc_ui.dart' show CcFonts;
+import 'package:cc_ui/cc_ui.dart' show CcFonts, FocusModality;
 import 'package:control_center/core/storage/app_support_path_provider.dart';
 import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/utils/open_url.dart';
-import 'package:flutter_test/flutter_test.dart' show TestWidgetsFlutterBinding;
+import 'package:flutter_test/flutter_test.dart'
+    show TestWidgetsFlutterBinding, setUp;
 
 /// Runs once before any test file: temp dir for [AppSupportPathProvider], no
 /// script-companion FontLoads (see [CcFonts.loadScriptFonts]), and no real
@@ -28,6 +29,10 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // Locales are deferred libraries (l10n.yaml): load them all once so every
   // test's localizations delegate and lookup answer synchronously.
   await AppLocalizationsLoader.preloadAll();
+
+  // Every test starts with a keyboard/pointer tracker that is idle and still
+  // listening, whichever test ran before it in the process.
+  setUp(FocusModality.debugResetForTest);
 
   await testMain();
 

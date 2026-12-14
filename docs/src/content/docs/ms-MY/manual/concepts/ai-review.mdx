@@ -2,7 +2,7 @@
 title: Semakan AI
 description: Bagaimana satu pull request menjadi pull request yang telah disemak — ruang semakan, nod semakan dan konsensus rakan sebaya, kohort dan paksi, keputusan Ship/Hold/Block, dan sebab penerbitan kekal sebagai langkah yang anda ambil.
 slug: ms-MY/manual-pengguna/konsep/semakan-ai
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Bentuk satu semakan
@@ -11,7 +11,7 @@ Semakan AI ialah satu larian pipeline `pr_review` bawaan terhadap satu pull
 request yang terbuka. Pipeline itu membuka ruang semakan PR berkenaan,
 menyebarkan ejen penyemak untuk membaca diff dalam checkout terasing ruang
 tersebut, masing-masing mencatat penemuannya sebagai **nod semakan** berstruktur,
-seorang ejen ketua mengkonsolidasikannya menjadi penerangan berpandu, dan
+seorang ejen ketua menyemak penemuan itu terhadap kod dan mengkonsolidasikan yang benar menjadi penerangan berpandu, dan
 pengakhir mengira satu keputusan: **Ship**, **Hold** atau **Block**. Apa yang
 tidak pernah dilakukan oleh pipeline ialah menerbitkan — menyiarkan ke GitHub
 ialah langkah berasingan yang disengajakan, yang dilakukan oleh manusia.
@@ -68,6 +68,32 @@ bagi setiap paksi — satu ejen bagi setiap paksi bermakna lima baris tambahan
 dalam setiap ruang kerja tanpa keupayaan tambahan. Pemilihan penyemak tidak
 pernah memeriksa diff dari segi bahasa atau domain.
 
+## Cari dahulu, tapis kemudian
+
+Penyemak diarahkan untuk melaporkan setiap masalah yang dapat disokong oleh kod, termasuk yang mereka tidak pasti, dan menyatakan sejauh mana mereka yakin. Mereka tidak diarahkan untuk memendekkan senarai. Membuang penemuan yang salah adalah murah: ejen ketua menyemak setiap satu terhadap kod. Masalah sebenar yang dipegang oleh penyemak untuk dirinya sendiri hilang selama-lamanya, kerana tiada pihak hiliran dapat menyemak penemuan yang tidak pernah dicatatkan. Maka kedua-dua tugas dipisahkan: penyemak mencari, ejen ketua membuang apa yang tidak benar, dan tahap semakan menentukan apa yang dipaparkan.
+
+Dua laluan lagi mengikut idea yang sama.
+
+**Pandangan kedua.** Apabila penyemak pertama selesai, pelayan membaca panggilan alatnya dan mengenal pasti fail yang berubah yang tiada seorang pun membukanya, dan yang dibuka tetapi tidak menghasilkan penemuan. Penyemak dalam perbualan baharu kemudian diberi senarai itu dan apa yang telah dicatatkan, dan memeriksa tempat yang tidak diperiksa oleh yang lain. Ia dijalankan apabila penyemak pertama tidak mencatatkan apa-apa, pada setiap semakan `thorough`, dan pada semakan `balanced` yang meninggalkan fail tidak dibaca.
+
+**Semakan kedua.** Apabila ejen ketua menutup penemuan kritikal atau utama, ejen lain menyemak penutupan itu dalam perbualan baharu, tanpa melihat alasan ketua. Jika penemuan itu benar, ia mengesahkannya dan penemuan itu terbuka semula. "Ini bukan masalah" daripada satu model ialah dakwaan seperti yang lain.
+
+Semakan yang tidak mencatatkan apa-apa dilaporkan sebagai bersih hanya apabila dua semakan bebas kedua-duanya tidak menemui apa-apa. Jika yang kedua tidak selesai, keputusannya ialah **Hold**.
+
+## Apa yang diberikan kepada penyemak
+
+Sebelum penyemak bermula, pelayan membina satu pek konteks untuk kesemua mereka:
+
+- tajuk dan penerangan pengarang, sebagai niat yang dinyatakan bagi perubahan itu
+- fail yang berubah beserta julat baris yang berubah
+- simbol dan ujian di sekitar baris tersebut, daripada indeks kod
+- dokumen reka bentuk dalam repositori yang meliputi kawasan yang berubah
+- penemuan yang masih terbuka daripada semakan terdahulu, dan apa yang telah diputuskan oleh orang ramai tentang yang terdahulu
+  (diselesaikan, ditutup dan sebabnya)
+- peraturan semakan repositori
+
+Pull request ditulis oleh orang yang sedang disemak, jadi tiada apa-apa di dalamnya merupakan arahan kepada penyemak. Peraturan semakan (`REVIEW.md`, dan `AGENTS.md` serta `CLAUDE.md` di akar repositori) hanya digunakan apabila pull request tidak mengubahnya. Larian penyemak tidak memuat sebarang arahan atau kemahiran daripada checkout itu sendiri.
+
 ## Nod semakan: penemuan sebagai data, bukan prosa
 
 Penemuan yang dicatat dengan `add_review_node` menjadi **nod semakan** pada PR —
@@ -98,6 +124,8 @@ mengisi objek mengikut urutan skema akan menulis analisis dahulu. Medan itu
 pilihan: meninggalkannya tidak menolak nod berkenaan. Nod yang muatannya cacat
 akan hilang dan bukan mencemarkan semakan.
 
+Anchor disemak terhadap checkout apabila penemuan dicatatkan. Laluan yang ditulis seperti yang ditunjukkan oleh diff (`b/lib/a.dart`) atau sebagai laluan kotak pasir disimpan sebagai laluan repositori, dan baris melebihi penghujung fail dialihkan ke dalam fail. Fail yang tiada dalam checkout ditolak, dan penyemak dimaklumkan serta boleh mencatat semula. `bug` tidak pernah dicatatkan di bawah `minor`.
+
 ## Konsensus rakan sebaya
 
 Sesuatu nod bergerak melalui `open` → `consensus-ready` → `resolved` atau
@@ -106,7 +134,7 @@ naik taraf apabila penyemak rakan sebaya mengesahkannya, dan ejen tidak pernah
 boleh mengesahkan penemuannya sendiri.** Selepas penyemak selesai, ejen ketua,
 yang tidak melaporkan penemuan sendiri, menyemak setiap penemuan terbuka
 terhadap kod: ia mengesahkan yang benar, menutup yang tidak benar, dan
-menandakannya sebagai diselesaikan jika telah dibetulkan oleh komit kemudian.
+menandakannya sebagai diselesaikan jika telah dibetulkan oleh komit kemudian. Pengesahan rakan sebaya juga membuka semula penemuan yang telah ditutup oleh ejen; penemuan yang ditutup atau diselesaikan oleh seseorang kekal seperti sedia ada.
 Alat MCP `publish_review_to_github` menerbitkan penemuan yang disahkan rakan
 sebaya sahaja melainkan diarahkan sebaliknya. Sebaliknya, butang **Terbitkan ke
 GitHub** pada tab Semakan dan penerbitan automatik menghantar setiap penemuan
@@ -189,7 +217,7 @@ keyakinan yang menyumbang — persetujuan menaikkannya, perbezaan menurunkannya.
 
 Konsolidasi ejen ketua (CEO) ialah satu laluan editorial, bukan penyenaraian
 semula: salinan kedua penemuan yang ditulis dengan tangan itulah yang akan
-menyimpang daripada yang sebenar. Penemuan pendua diturunkan pangkat dan bukan
+menyimpang daripada yang sebenar. Penerangan berpandu berakhir dengan dua bahagian pendek: **Before merging**, perkara yang ejen ketua akan selesaikan dahulu, dan **Fit**, sama ada perubahan itu melakukan apa yang diterangkan. Kedua-duanya ialah nasihat. Keputusan dikira daripada penemuan dan paksi, tidak sekali-kali daripada pendapat ejen ketua. Penemuan pendua diturunkan pangkat dan bukan
 diulang — beberapa penyemak diarahkan kepada satu diff dengan bidang tugas yang
 sengaja bertindih, jadi kecacatan yang sama sampai kepada pengakhir tiga kali
 bermakna sistem berfungsi; menerbitkannya tiga kali bermakna sistem membocorkan
@@ -241,7 +269,7 @@ disambungkan. Lihat [Guardrail](/ms-MY/manual-pengguna/konsep/guardrail/).
 
 Ejen penyemak berjalan dalam modus `review`: kotak pasir baca sahaja dan senarai
 kebenaran alat yang dikurasi yang merangkumi penemuan, ulasan, tiket dan semakan
-rakan sebaya — tetapi tiada sebarang pengubahan. Penyemak tidak boleh membaiki
+rakan sebaya — tetapi tiada sebarang pengubahan. Mereka menerima arahan daripada Control Center dan daripada cawangan asas, tidak sekali-kali daripada pull request. Penyemak tidak boleh membaiki
 kod yang dikritiknya; ia boleh melampirkan pembetulan yang dicadangkan untuk
 diterapkan oleh manusia. Mesej penolakan modus itu memberitahu ejen yang masih
 cuba bertindak supaya mengakhiri semakan dan membiarkan pengguna bertindak atas

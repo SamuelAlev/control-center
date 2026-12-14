@@ -417,9 +417,11 @@ void main() {
         await tester.ensureVisible(jump.first);
         await tester.tap(jump.first);
         expect(diffReveals, [100]);
-        // Bot comment: badge + stripped display login + markdown body.
-        expect(find.text('bot'), findsOneWidget);
+        // Bot comment: the name without `[bot]`, a "Bot" badge (the
+        // renovate label event's chip carries one too) and the body.
+        expect(find.text('Bot'), findsWidgets);
         expect(find.text('sonarqubecloud'), findsOneWidget);
+        expect(find.textContaining('[bot]'), findsNothing);
         expect(_richTextContaining('Quality Gate failed'), findsOneWidget);
 
         // Following the reference opens the conversation it answers, even

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
@@ -63,6 +64,7 @@ void main() {
       triggerPayloadJson: triggerPayloadJson,
       startedAt: now,
       attemptCount: 1,
+      attemptHistory: '[]',
       activeMs: 0,
       finishedAt: finishedAt,
       errorMessage: errorMessage,
@@ -182,12 +184,25 @@ void main() {
       'round-trip: run to companion reconstructs correctly',
       timeout: const Timeout.factor(2),
       () {
-        final original = run0(
-          state: {'key': 'value'},
-          triggerPayload: {'pr_number': 42},
-          dedupKey: 'dk',
-          finishedAt: finished,
-        ).copyWith(attemptStartedAt: DateTime(2025, 6, 1, 17));
+        final original =
+            run0(
+              state: {'key': 'value'},
+              triggerPayload: {'pr_number': 42},
+              dedupKey: 'dk',
+              finishedAt: finished,
+            ).copyWith(
+              attemptStartedAt: DateTime(2025, 6, 1, 17),
+              attemptCount: 2,
+              priorAttempts: [
+                PipelineRunAttempt(
+                  status: PipelineRunStatus.failed,
+                  startedAt: DateTime(2025, 6, 1, 12),
+                  finishedAt: DateTime(2025, 6, 1, 12, 5),
+                  activeMs: 300000,
+                  errorMessage: 'boom',
+                ),
+              ],
+            );
         final companion = pipelineRunToCompanion(original);
 
         // Reconstruct a row from the companion (simulating what Drift would store)
@@ -204,6 +219,7 @@ void main() {
           startedAt: companion.startedAt.value,
           attemptStartedAt: companion.attemptStartedAt.value,
           attemptCount: companion.attemptCount.value,
+          attemptHistory: companion.attemptHistory.value,
           activeMs: companion.activeMs.value,
           lastResumedAt: companion.lastResumedAt.value,
           finishedAt: companion.finishedAt.value,
@@ -230,6 +246,8 @@ void main() {
         // page falls back to the original start and the fix is invisible.
         expect(restored.attemptStartedAt, original.attemptStartedAt);
         expect(restored.attemptCount, original.attemptCount);
+        // So does the attempt the rerun replaced: the row moved on from it.
+        expect(restored.priorAttempts, original.priorAttempts);
       },
     );
   });

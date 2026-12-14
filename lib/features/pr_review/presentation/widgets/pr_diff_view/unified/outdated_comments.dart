@@ -13,6 +13,7 @@ import 'package:control_center/features/pr_review/presentation/utils/word_diff.d
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/github_markdown_body.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -322,10 +323,8 @@ class _OutdatedCommentHeader extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         Flexible(
-          child: Text(
-            login,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: GitHubLoginLabel(
+            login: login,
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,

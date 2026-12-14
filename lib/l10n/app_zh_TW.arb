@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "時間軸",
-  "pipelineWaterfallActive": "作用中 {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "閒置 {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "未計入作用時間的部分：執行被停止或在步驟間等待。",
   "pipelineStepStarted": "已開始",
   "pipelineStepFinished": "已結束",
   "pipelineStepDurationLabel": "時長",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "開始時間",
-  "pipelineRunHistory": "執行歷史",
-  "pipelineRunHistoryEmpty": "尚無其他執行",
   "pipelineRunRerunAgo": "重新執行於 {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "嘗試",
+  "pipelineRunAttemptOf": "第 {number} 次嘗試，共 {total} 次",
+  "pipelineRunLatestAttempt": "最近一次嘗試",
   "pipelineRunFirstStarted": "首次開始於 {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "某人",
-  "prTimelineBotBadge": "機器人",
   "updatedAgo": "更新於 {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "沒有符合的人員",
   "noMatchingReviewers": "沒有符合項目",
   "requiredByCodeOwners": "由程式碼擁有者要求",
+  "reviewRequestedWhenReady": "標示為準備接受審查後將請求審查",
   "codeOwnerOfFile": "你是此檔案的程式碼擁有者",
   "prFilterOwnedFilesOnly": "僅顯示我是程式碼擁有者的檔案",
   "reviewedOnBehalfOf": "透過 {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "三位檢閱者，涵蓋 QA、架構與實作。",
   "reviewLevelThoroughHint": "加入安全性與效能專家，並回報所有發現。",
   "askAiReviewAtLevel": "以不同等級檢閱",
-  "reviewNitpicksGroup": "細節挑剔（{count}）",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "已修正",
   "reviewFindingResolveHint": "將此發現項標記為已修正。它將不再計入此檢閱。",
   "reviewFindingDismiss": "忽略",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "報告",
   "reviewNoFindingsTitle": "尚無檢閱發現",
   "reviewNoFindingsHint": "代理張貼的發現項會出現在這裡。",
   "reviewShowDismissed": "顯示 {count} 項已忽略",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "正在等待一位審查者",
   "settingsSearchHint": "搜尋設定",
   "settingsSearchNoResults": "沒有符合「{query}」的設定。",
-  "settingsSearchClear": "清除搜尋"
+  "settingsSearchClear": "清除搜尋",
+  "quickApprovePullRequest": "核准此 pull request",
+  "githubBotAccount": "機器人",
+  "notificationPrReminder": "Pull request 提醒",
+  "notifyPrReminder": "你為 pull request 設定的提醒到期時通知。",
+  "notificationPrReminderDue": "提醒：{repo}#{number}",
+  "prMenuOpenIn": "開啟於",
+  "prMenuEditors": "編輯器",
+  "prMenuCopyPrompt": "作為提示詞",
+  "prMenuCopyNumber": "Pull request 編號",
+  "prMenuCopyAppLink": "應用程式連結",
+  "prMenuCopyTitleLink": "標題的 Markdown 連結",
+  "prMenuCopyBranch": "分支名稱",
+  "prMenuCopyCheckout": "Checkout 指令",
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "prMenuRemindMe": "提醒我",
+  "prReminderFieldHint": "試試看：{clock}、{days}、{weeks}…",
+  "prReminderInAnHour": "一小時後",
+  "prReminderInThreeHours": "3 小時後",
+  "prReminderTomorrow": "明天",
+  "prReminderNextWeek": "下週",
+  "prReminderNextMonth": "一個月後",
+  "prReminderAt": "提醒我 {time}",
+  "prReminderUnparsed": "請輸入時間，例如 {clock} 或 {days}",
+  "prReminderSetFor": "已設定提醒，時間為 {time}",
+  "prReminderCancel": "取消提醒",
+  "prReminderCancelled": "已取消提醒",
+  "prReminderFailed": "無法儲存提醒：{error}",
+  "bypassAndMerge": "略過規則並合併",
+  "resolveConflicts": "解決衝突",
+  "reviewAgain": "再次審查",
+  "prRailActionsLabel": "Pull request 操作",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{將壓縮 1 個 commit} other{將壓縮 {count} 個 commit}}",
+  "mergeBranchesSemantics": "將 {head} 合併到 {base}",
+  "reviewFilesViewedProgress": "已檢視 {total} 個檔案中的 {viewed} 個",
+  "prChecksCountFailed": "{count, plural, =1{1 項失敗} other{{count} 項失敗}}",
+  "prChecksCountRunning": "{count, plural, =1{1 項執行中} other{{count} 項執行中}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 項已略過} other{{count} 項已略過}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 項已取消} other{{count} 項已取消}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 項中性} other{{count} 項中性}}",
+  "prChecksCountPassed": "{count, plural, =1{1 項通過} other{{count} 項通過}}",
+  "prChecksFixWithAgent": "由代理修正全部",
+  "prChecksMoreFailed": "{count, plural, =1{還有 1 項失敗檢查} other{還有 {count} 項失敗檢查}}",
+  "prCheckConclusionTimedOut": "已逾時",
+  "prCheckConclusionActionRequired": "需要處理",
+  "prCheckRerun": "重新執行",
+  "prCheckRerunNamed": "重新執行 {name}",
+  "prCheckRerunFailed": "無法重新執行 {name}",
+  "prCheckRerunNotRerunnable": "無法從這裡重新執行此檢查。只能重新執行最新 commit 中失敗或已取消的 GitHub Actions 工作。",
+  "prCheckRerunForbidden": "GitHub 不允許重新執行。你需要該儲存庫的寫入權限，且 GitHub App 需要 Actions 的讀寫權限。",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2天",
+  "prReminderExampleWeeks": "5週後",
+  "prReminderInputRelativeMarkers": "後|之後",
+  "prReminderInputMinutes": "分|分鐘|個分鐘",
+  "prReminderInputHours": "小時|鐘頭|個小時|個鐘頭",
+  "prReminderInputDays": "天|日",
+  "prReminderInputWeeks": "週|周|星期|禮拜|個星期|個禮拜",
+  "prReminderInputMonths": "月|個月",
+  "prReminderInputOne": "一|一個",
+  "prReminderInputToday": "今天|今日",
+  "prReminderInputTomorrow": "明天|明日",
+  "prReminderInputNextWeek": "下週|下周|下星期|下禮拜",
+  "prReminderInputWeekdayLeadIns": "下|下個|這|這個|週|周",
+  "prReminderInputAt": "在|於",
+  "prReminderInputClockMarkers": "點|點鐘",
+  "prReminderInputNoon": "中午|正午",
+  "prReminderInputMidnight": "午夜|子夜",
+  "prReminderInputMorning": "早上|早晨|上午",
+  "prReminderInputAfternoon": "下午|午後",
+  "prReminderInputEvening": "晚上|晚間|傍晚|今晚|夜裡",
+  "prChecksOpenActions": "開啟全部檢查"
 }

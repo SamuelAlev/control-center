@@ -34,6 +34,7 @@ class PipelineStepDetailPanel extends ConsumerWidget {
     required this.now,
     this.label,
     this.onClose,
+    this.archived = false,
     this.elevated = true,
     this.bordered = true,
   });
@@ -51,19 +52,17 @@ class PipelineStepDetailPanel extends ConsumerWidget {
   /// Current time for live duration display.
   final DateTime now;
 
-  /// Invoked when the panel's close affordance is used. When null the close
-  /// button is hidden — used by the inline timeline split where there is
-  /// always a selected step.
+  /// Invoked by the close button; null hides the button.
   final VoidCallback? onClose;
 
-  /// Whether to render a drop shadow. True for the floating graph overlay;
-  /// false for the in-flow timeline split, where a 1px border does the work.
+  /// Whether [stepRun] is the step as an earlier attempt left it: nothing to
+  /// stop, and no agent activity (run logs are per step, not per attempt).
+  final bool archived;
+
+  /// Whether to render a drop shadow (the floating graph overlay).
   final bool elevated;
 
-  /// Whether to draw the panel's own border + corner radius. False when the
-  /// panel IS the page's right sidebar: the resizable seam is the only edge it
-  /// needs and card chrome inside a docked sidebar reads as a floating card
-  /// that failed to float.
+  /// Whether to draw the panel's own border (false as a docked sidebar).
   final bool bordered;
 
   static const double _titleFontSize = 15;
@@ -123,6 +122,7 @@ class PipelineStepDetailPanel extends ConsumerWidget {
                 ),
                 AppSpacing.hGapSm,
                 if (isLive &&
+                    !archived &&
                     stepRun != null &&
                     !ref.watch(isDemoServerProvider))
                   CcIconButton(
@@ -149,9 +149,7 @@ class PipelineStepDetailPanel extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             CcDivider(color: tokens.borderSecondary),
             const SizedBox(height: AppSpacing.md),
-            // Long input/output JSON blocks blow past the panel's bounded
-            // height — wrap the detail block in a scrollable region so the
-            // panel never overflows its viewport.
+            // Scrollable: long input/output JSON outgrows the panel.
             Expanded(
               child: stepRun == null
                   ? Text(
@@ -159,12 +157,12 @@ class PipelineStepDetailPanel extends ConsumerWidget {
                       style: TextStyle(color: tokens.textTertiary),
                     )
                   : SingleChildScrollView(
-                      // Per step run: the offset a live run pinned to its
-                      // tail must not carry over to the next step selected.
+                      // Per step run, so a scroll offset does not carry over.
                       key: ValueKey(stepRun!.id),
                       child: _StepRunBody(
                         stepRun: stepRun!,
                         now: now,
+                        archived: archived,
                         tokens: tokens,
                         l10n: l10n,
                       ),
@@ -181,12 +179,14 @@ class _StepRunBody extends ConsumerWidget {
   const _StepRunBody({
     required this.stepRun,
     required this.now,
+    required this.archived,
     required this.tokens,
     required this.l10n,
   });
 
   final PipelineStepRun stepRun;
   final DateTime now;
+  final bool archived;
   final DesignSystemTokens tokens;
   final AppLocalizations l10n;
 
@@ -280,7 +280,8 @@ class _StepRunBody extends ConsumerWidget {
         ],
         // What the step's agent(s) actually did — status, summary, duration,
         // and cost — so observability reaches past the step's terminal status.
-        _AgentActivitySection(stepRun: stepRun, tokens: tokens, l10n: l10n),
+        if (!archived)
+          _AgentActivitySection(stepRun: stepRun, tokens: tokens, l10n: l10n),
       ],
     );
   }
@@ -515,7 +516,6 @@ class _AgentActivitySection extends ConsumerWidget {
     );
   }
 }
-
 
 /// The fatal reason a step failed, if any: an explicit error message, else a
 /// recognizable error field mined from the output payload of a failed step.

@@ -44,7 +44,7 @@ class CcBannerAction {
   /// Invoked when the action is triggered.
   final VoidCallback onPressed;
 
-  /// Whether this is the recommended action (rendered in the accent variant).
+  /// Whether this is the recommended action (rendered as the primary button).
   final bool primary;
 }
 
@@ -192,7 +192,7 @@ class _CcBannerState extends State<CcBanner>
                         CcButton(
                           size: CcButtonSize.sm,
                           variant: action.primary
-                              ? CcButtonVariant.accent
+                              ? CcButtonVariant.primary
                               : CcButtonVariant.secondary,
                           onPressed: action.onPressed,
                           child: Text(action.label),

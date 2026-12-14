@@ -720,6 +720,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get unknownAuthor => 'tidak diketahui';
 
   @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String hideDiffFor(String file) {
     return 'Sembunyikan diff $file';
   }

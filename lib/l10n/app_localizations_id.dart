@@ -2781,6 +2781,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get approve => 'Setujui';
 
   @override
+  String get quickApprovePullRequest => 'Setujui pull request ini';
+
+  @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String get agentApprovalRequired => 'Perlu persetujuan';
 
   @override
@@ -4138,6 +4144,18 @@ class AppLocalizationsId extends AppLocalizations {
       'Beritahu saat seseorang membalas atau menyelesaikan utas yang Anda ikuti.';
 
   @override
+  String get notificationPrReminder => 'Pengingat pull request';
+
+  @override
+  String get notifyPrReminder =>
+      'Beritahu saat pengingat yang Anda atur pada pull request tiba waktunya.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Pengingat: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Siap digabungkan';
 
   @override
@@ -4398,6 +4416,147 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get prMoreActions => 'Tindakan lainnya';
+
+  @override
+  String get prMenuOpenIn => 'Buka di';
+
+  @override
+  String get prMenuEditors => 'Editor';
+
+  @override
+  String get prMenuCopyPrompt => 'Sebagai prompt';
+
+  @override
+  String get prMenuCopyNumber => 'Nomor pull request';
+
+  @override
+  String get prMenuCopyAppLink => 'Tautan aplikasi';
+
+  @override
+  String get prMenuCopyTitleLink => 'Judul sebagai tautan Markdown';
+
+  @override
+  String get prMenuCopyBranch => 'Nama branch';
+
+  @override
+  String get prMenuCopyCheckout => 'Perintah checkout';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'URL $forge';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Ingatkan saya';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Coba: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Satu jam lagi';
+
+  @override
+  String get prReminderInThreeHours => '3 jam lagi';
+
+  @override
+  String get prReminderTomorrow => 'Besok';
+
+  @override
+  String get prReminderNextWeek => 'Minggu depan';
+
+  @override
+  String get prReminderNextMonth => 'Satu bulan lagi';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Ingatkan saya $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Ketik waktu seperti $clock atau $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 hari';
+
+  @override
+  String get prReminderExampleWeeks => 'dalam 5 minggu';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'dalam|lagi';
+
+  @override
+  String get prReminderInputMinutes => 'm|mnt|menit';
+
+  @override
+  String get prReminderInputHours => 'h|j|jam';
+
+  @override
+  String get prReminderInputDays => 'd|hari';
+
+  @override
+  String get prReminderInputWeeks => 'w|mgg|minggu|pekan';
+
+  @override
+  String get prReminderInputMonths => 'bln|bulan';
+
+  @override
+  String get prReminderInputOne => 'a|an|satu';
+
+  @override
+  String get prReminderInputToday => 'hari ini';
+
+  @override
+  String get prReminderInputTomorrow => 'besok|bsk';
+
+  @override
+  String get prReminderInputNextWeek => 'minggu depan|pekan depan';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'pada|hari';
+
+  @override
+  String get prReminderInputAt => 'pukul|pkl|jam|pada';
+
+  @override
+  String get prReminderInputClockMarkers => '-';
+
+  @override
+  String get prReminderInputNoon => 'tengah hari|siang hari';
+
+  @override
+  String get prReminderInputMidnight => 'tengah malam';
+
+  @override
+  String get prReminderInputMorning => 'pagi|pagi hari';
+
+  @override
+  String get prReminderInputAfternoon => 'siang|siang hari|sore|sore hari';
+
+  @override
+  String get prReminderInputEvening => 'malam|malam hari|nanti malam';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Pengingat diatur untuk $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Batalkan pengingat';
+
+  @override
+  String get prReminderCancelled => 'Pengingat dibatalkan';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Tidak dapat menyimpan pengingat: $error';
+  }
 
   @override
   String get prTitle => 'Judul PR';
@@ -5443,6 +5602,39 @@ class AppLocalizationsId extends AppLocalizations {
   String get forceMergePullRequest => 'Paksa gabungkan pull request';
 
   @override
+  String get bypassAndMerge => 'Lewati dan gabungkan';
+
+  @override
+  String get resolveConflicts => 'Selesaikan konflik';
+
+  @override
+  String get reviewAgain => 'Tinjau lagi';
+
+  @override
+  String get prRailActionsLabel => 'Tindakan pull request';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commit akan digabungkan menjadi satu',
+      one: '1 commit akan digabungkan menjadi satu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'Menggabungkan $head ke $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$viewed dari $total file sudah dilihat';
+  }
+
+  @override
   String get closePullRequest => 'Tutup pull request';
 
   @override
@@ -5790,23 +5982,6 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Linimasa';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Aktif $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'idle $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Waktu yang tidak dihitung ke total aktif: run dihentikan atau menunggu antar langkah.';
-
-  @override
   String get pipelineStepStarted => 'Dimulai';
 
   @override
@@ -5870,12 +6045,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Dimulai';
 
   @override
-  String get pipelineRunHistory => 'Riwayat run';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Belum ada run lain';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Jalankan ulang $time';
   }
@@ -5884,6 +6053,17 @@ class AppLocalizationsId extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'Percobaan $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Percobaan';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'Percobaan $number dari $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Percobaan terbaru';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7047,9 +7227,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get prTimelineSomeone => 'Seseorang';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return 'Diperbarui $age';
   }
@@ -7085,9 +7262,114 @@ class AppLocalizationsId extends AppLocalizations {
   String get noChangesToReview => 'Tidak ada perubahan untuk ditinjau';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count gagal';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gagal',
+      one: '1 gagal',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count berjalan',
+      one: '1 berjalan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dilewati',
+      one: '1 dilewati',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dibatalkan',
+      one: '1 dibatalkan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count netral',
+      one: '1 netral',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lolos',
+      one: '1 lolos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Buka semua pemeriksaan';
+
+  @override
+  String get prChecksFixWithAgent => 'Perbaiki semua dengan agen';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pemeriksaan gagal lainnya',
+      one: '1 pemeriksaan gagal lainnya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Waktu habis';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Perlu tindakan';
+
+  @override
+  String get prCheckRerun => 'Jalankan ulang';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'Jalankan ulang $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'Tidak dapat menjalankan ulang $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Pemeriksaan ini tidak dapat dijalankan ulang dari sini. Hanya job GitHub Actions yang gagal atau dibatalkan pada commit terbaru yang bisa.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub tidak mengizinkan menjalankan ulang. Anda memerlukan akses tulis ke repositori, dan GitHub App memerlukan akses baca dan tulis ke Actions.';
 
   @override
   String get showMore => 'Tampilkan lebih banyak';
@@ -7495,6 +7777,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'Wajib menurut code owners';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Tinjauan diminta setelah ditandai siap';
 
   @override
   String get codeOwnerOfFile => 'Anda code owner file ini';
@@ -12424,11 +12710,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get askAiReviewAtLevel => 'Tinjau pada tingkat lain';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Nitpick ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Diperbaiki';
 
   @override
@@ -13862,9 +14143,6 @@ class AppLocalizationsId extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count temuan menarget kode yang tidak diubah pull request ini ($files). GitHub hanya menerima komentar sebaris pada diff.';
   }
-
-  @override
-  String get reviewRailReport => 'Laporan';
 
   @override
   String get reviewNoFindingsTitle => 'Belum ada temuan review';

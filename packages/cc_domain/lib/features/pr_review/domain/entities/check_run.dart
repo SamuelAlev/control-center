@@ -115,6 +115,16 @@ extension CheckRunConclusionExtension on CheckRunConclusion {
   }
 }
 
+/// The `data.kind` of a refused re-run: the job is not a re-runnable CI job
+/// of the pull request's current head ([CheckRun.canRerun]), or nothing here
+/// can re-run it.
+const String checkNotRerunnableKind = 'check_not_rerunnable';
+
+/// The `data.kind` of a re-run the forge refused (GitHub's 403): the
+/// person's account cannot write to the repository, or the GitHub App lacks
+/// write access to Actions.
+const String checkRerunForbiddenKind = 'check_rerun_forbidden';
+
 /// Check run.
 class CheckRun {
   /// Creates a new [CheckRun].
@@ -207,6 +217,17 @@ class CheckRun {
       conclusion == CheckRunConclusion.failure ||
       conclusion == CheckRunConclusion.timedOut ||
       conclusion == CheckRunConclusion.actionRequired;
+
+  /// Whether a person may ask for this check to run again: a CI job
+  /// ([jobId] known) that finished without passing (failing, or cancelled).
+  ///
+  /// Forge-agnostic: GitLab jobs carry a [jobId] too, so a surface also asks
+  /// the forge's `ForgeCapability.ciRerun`. A check reported by a third-party
+  /// app (no [jobId]) is never re-runnable.
+  bool get canRerun =>
+      jobId != null &&
+      isComplete &&
+      (isFailing || conclusion == CheckRunConclusion.cancelled);
 
   @override
   /// Equality comparison.

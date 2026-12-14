@@ -17,6 +17,10 @@ import 'package:nativeapi_flutter/nativeapi_flutter.dart'
 class MainWindowVisibility {
   MainWindowVisibility._();
 
+  /// A separate instance, so a test never touches the process-wide state.
+  @visibleForTesting
+  MainWindowVisibility.forTesting();
+
   /// The process-wide instance.
   static final MainWindowVisibility instance = MainWindowVisibility._();
 
@@ -65,6 +69,24 @@ class MainWindowVisibility {
   void startHidden() {
     _startingHidden = true;
     _hidden.value = true;
+  }
+
+  /// Ends a hidden start without showing anything: the launch put the setup
+  /// window in front of the operator (first run, or a saved server that needs
+  /// signing in again), so the main window that follows must open like any
+  /// other. Without this the will-show hook kept refusing it after sign-in,
+  /// and the app sat in the Dock until its icon was clicked.
+  ///
+  /// A main window that already exists keeps its state: one hidden in the
+  /// tray stays hidden.
+  void cancelStartHidden() {
+    if (!_startingHidden) {
+      return;
+    }
+    _startingHidden = false;
+    if (!attached) {
+      _hidden.value = false;
+    }
   }
 
   /// Records that the main window was shown by something other than

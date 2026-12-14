@@ -2,7 +2,7 @@
 title: Používejte AI kontrolu
 description: Spusť na PR pipeline pr_review, přečti zjištění a verdikt a kontrolu zveřejni na GitHub.
 slug: cs-CZ/prirucka/navody/ai-kontrola
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Tenhle návod ukazuje, jak nechat recenzenty zkontrolovat pull request a jak
@@ -25,12 +25,15 @@ Control Center spustí předpřipravenou pipeline `pr_review` a otevře záložk
 2. Rozešle recenzenty podle úrovně kontroly pracovního prostoru. Ve výchozím
    stavu tři, předpřipravené agenty **qa**, **architect** a **engineer**,
    paralelně. Jazyk ani doména se nedetekují
-3. Nechá vedoucího agenta (CEO), aby každé zjištění zkontroloval proti kódu
-   (potvrdil ho, zamítl nebo označil jako opravené) a pak zbývající složil do
-   souvislého průvodce
-4. Finalizuje: roztřídí zjištění podle shody a spočítá verdikt. Když asociace
+3. V konverzačním vlákně pojmenovaném **Gap review** se ještě jednou podívá na změněné soubory, které první recenzenti neotevřeli. Běží to, když nic nezapsali, u kontroly `thorough` a u kontroly `balanced`, která nechala soubory nepřečtené
+4. Nechá vedoucího agenta (CEO), aby každé zjištění zkontroloval proti kódu (potvrdil ho, zamítl nebo označil jako opravené)
+5. Nechá jiného agenta ve vlákně pojmenovaném **Second check** zkontrolovat kritická a závažná zjištění, která vedoucí agent zamítl. Zjištění, které obstojí, je znovu otevřeno
+6. Nechá vedoucího agenta složit zbylá zjištění do souvislého průvodce
+7. Finalizuje: roztřídí zjištění podle shody a spočítá verdikt. Když asociace
    dospěje do `awaiting approval`, na záložce Kontrola se objeví **Zveřejnit na
    GitHub**
+
+Kontrola, která nic nenajde, trvá o něco déle než dřív: označí se jako čistá, až když ani druhý pohled nic nenajde.
 
 Jak hluboko kontrola jde, určuje **úroveň kontroly** pracovního prostoru:
 `light` (jeden recenzent), `balanced` (tři, výchozí) nebo `thorough` (všech
@@ -97,6 +100,8 @@ Když vedoucí agent finalizuje, spočítá **verdikt**:
 | **Block** | Kritické problémy, které se musí opravit         |
 
 Verdikt nese souhrnné skóre jistoty a počty zjištění podle priority.
+
+Oddíly **Before merging** a **Fit** v průvodci jsou radou vedoucího agenta: co by vyřešil jako první a zda změna dělá to, co říká její popis. Verdikt nemění.
 
 Osy kontroly se do něj pak složí a umějí ho jen **zpřísnit**. Osa s bránou,
 která selže, vynutí **Block**. Osa s bránou, která nedoběhla (`partial`) nebo

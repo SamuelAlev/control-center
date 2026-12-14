@@ -1,8 +1,8 @@
 ---
 title: Pantau eksekusi pipeline
-description: Tangani antrean eksekusi, baca waterfall waktu dan panel langkah sebuah eksekusi, serta pulihkan dari langkah yang gagal atau macet.
+description: Tangani antrean eksekusi, baca graf dan panel langkah sebuah eksekusi, serta pulihkan dari langkah yang gagal atau macet.
 slug: id-ID/panduan-pengguna/panduan-praktis/pantau-pipeline
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Halaman ini membahas semua hal setelah sebuah eksekusi dimulai: menemukannya,
@@ -36,19 +36,24 @@ menelusuri antrean untuk mencari namanya.
 
 ## Membaca detail eksekusi
 
-Halaman sebuah eksekusi terdiri atas tiga bagian bertumpuk.
+Halaman sebuah eksekusi terdiri atas dua bagian bertumpuk.
 
 **Strip meta** memuat waktu mulai, durasi aktif, kemajuan langkah
 ("3 dari 7 langkah"), ringkasan kegagalan yang menyebutkan langkah yang gagal
-beserta alasannya, dan tindakan **Coba lagi** serta **Hapus**.
+beserta alasannya, dan tindakan **Coba lagi** serta **Hapus**. Setelah sebuah
+eksekusi dicoba ulang, tombol jam di sebelahnya menampilkan daftar percobaannya,
+yang terbaru di atas, masing-masing dengan cara berakhirnya, waktu mulainya, dan
+lama aktifnya. Pilih percobaan sebelumnya untuk melihat halaman seperti yang
+ditinggalkan percobaan itu: setiap langkah menampilkan eksekusinya pada percobaan
+itu, langkah yang pertama kali dicapai oleh percobaan yang lebih baru tidak
+digambar sebagai sudah berjalan, dan biaya disembunyikan. **Percobaan terbaru**
+kembali ke eksekusi seperti keadaannya sekarang. Percobaan yang dibuat sebelum
+catatan percobaan mulai ada tidak didaftarkan.
 
-**Waterfall waktu** memberi satu batang per langkah, lengkap dengan durasinya dan
-— untuk langkah agen — biayanya dalam sen. Langkah yang dicoba ulang menampilkan
-akhiran `×N` setelah durasinya; akhiran itu satu-satunya tempat jumlah percobaan
-muncul.
-
-**Kanvas graf** menggambar templat dengan status langsung setiap node. Memilih
-sebuah node akan membuka panel langkahnya.
+**Kanvas graf** menggambar templat dengan status dan durasi langsung setiap node.
+Node yang langkahnya mengirim agen juga menampilkan biaya agen tersebut sejauh ini,
+dan angkanya berubah selama langkah itu berjalan. Memilih sebuah node akan membuka
+panel langkahnya, yang mendaftar percobaan sebelumnya dari langkah yang dicoba ulang.
 
 ### Status eksekusi dan langkah
 
@@ -111,8 +116,8 @@ langkah dengan ekor stderr sebagai pesan galatnya.
    dilakukan agen.
 4. Tekan **Coba lagi** di strip meta. Langkah yang selesai dan dilewati
    mempertahankan outputnya; semua yang lain dihapus lalu dieksekusi ulang, dan
-   eksekusi kembali berjalan. Penghitung durasi dimulai ulang untuk percobaan
-   ini.
+   eksekusi kembali berjalan. Penghitung durasi dimulai ulang untuk percobaan ini,
+   dan percobaan yang Anda coba ulang tetap ada di menu percobaan.
 
 Penyebab umum yang layak diperiksa lebih dahulu:
 
@@ -147,10 +152,10 @@ pipeline yang memanggilnya; **Hentikan yang berjalan** pada sebuah langkah, atau
 
 ## Melacak biaya
 
-Biaya dilaporkan per langkah, di kolom kanan waterfall dan pada setiap ubin di
-bawah **Aktivitas agen**. Tidak ada total eksekusi di halaman detail dan tidak
-ada kolom biaya di antrean eksekusi, jadi membandingkan biaya dua eksekusi
-berarti menjumlahkan langkah-langkahnya.
+Biaya dilaporkan per langkah, pada node langkah di graf dan pada setiap ubin di
+bawah **Aktivitas agen**. Biaya sebuah langkah mencakup seluruh percobaannya. Tidak
+ada total eksekusi di halaman detail dan tidak ada kolom biaya di antrean eksekusi,
+jadi membandingkan biaya dua eksekusi berarti menjumlahkan langkah-langkahnya.
 
 ## Panduan terkait
 

@@ -18,8 +18,7 @@ output and recovering from a failure, see
    they have a value; a template with no inputs says so.
 5. Press **Run pipeline**.
 
-You land on the run's detail page, with the timing waterfall and the graph
-canvas live.
+You land on the run's detail page, with the graph canvas live.
 
 ## If the rail is empty
 
@@ -46,10 +45,10 @@ payload, so downstream steps can read whichever they need.
 
 ## Watch it run
 
-The run detail page has three parts: a meta strip (start time, active duration,
-step progress, a failure banner, **Retry** and **Delete**), a collapsible timing
-waterfall with per-step duration and cost and the graph canvas. Selecting a
-node opens that step's detail panel.
+The run detail page has two parts: a meta strip (start time, active duration,
+step progress, a failure banner, **Retry** and **Delete**) and the graph canvas,
+where each node shows its status, duration and cost. Selecting a node opens
+that step's detail panel.
 
 [Monitor pipeline runs](/manual/guides/monitor-pipelines/) covers all of it,
 including how to read a suspended step and what to do when one fails.

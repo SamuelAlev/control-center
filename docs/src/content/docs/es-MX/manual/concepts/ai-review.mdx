@@ -2,7 +2,7 @@
 title: "Revisión con IA"
 description: "Cómo una pull request pasa a estar revisada: espacios de revisión, nodos de revisión y consenso entre pares, cohortes y ejes, el veredicto Ship/Hold/Block y por qué publicar sigue siendo un paso que das tú."
 slug: es-MX/manual/conceptos/revision-con-ia
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## La forma de una revisión
@@ -11,7 +11,7 @@ Una revisión con IA es una ejecución del pipeline predefinido `pr_review` cont
 una pull request abierta. El pipeline abre el espacio de revisión del PR,
 despliega agentes revisores para leer el diff en el checkout aislado de ese
 espacio, cada uno registra sus hallazgos como **nodos de revisión**
-estructurados, un agente líder los consolida en un recorrido guiado y un
+estructurados, un agente líder los comprueba contra el código y consolida lo que se sostiene en un recorrido guiado y un
 finalizador calcula un único veredicto: **Ship**, **Hold** o **Block**. Lo que
 el pipeline nunca hace es publicar: publicar en GitHub es un paso aparte y
 deliberado que da una persona.
@@ -69,6 +69,31 @@ un agente por eje serían cinco filas más en cada espacio de trabajo sin ningun
 capacidad adicional. La selección de revisores nunca inspecciona el diff en
 busca de lenguaje o dominio.
 
+## Primero encontrar, después filtrar
+
+Se les pide a los revisores que reporten todo problema que puedan sostener con el código, incluidos los que no tienen claros, y que digan qué tan seguros están. No se les pide que la lista sea corta. Quitar un hallazgo erróneo sale barato: el líder comprueba cada uno contra el código. Un problema real que un revisor se guardó para sí queda perdido para siempre, porque nadie posterior puede comprobar un hallazgo que nunca se registró. Por eso las tareas se separan: los revisores encuentran, el líder elimina lo que no se sostiene y el nivel de revisión decide qué se muestra.
+
+De la misma idea salen dos pasadas más.
+
+**Una segunda mirada.** Cuando terminan los primeros revisores, el servidor lee sus llamadas a herramientas y calcula qué archivos modificados nadie abrió y cuáles se abrieron pero no generaron ningún hallazgo. Entonces un revisor, en una conversación nueva, recibe esa lista y lo que ya se registró, y revisa donde no miraron los demás. Se ejecuta cuando los primeros revisores no registraron nada, en cada revisión `thorough` y en una revisión `balanced` que dejó archivos sin leer.
+
+**Una segunda comprobación.** Cuando el líder descarta un hallazgo crítico o grave, otro agente revisa ese descarte en una conversación nueva, sin ver las razones del líder. Si el hallazgo se sostiene, lo confirma y el hallazgo vuelve a estar abierto. Que un modelo diga «esto no es un problema» es una afirmación como cualquier otra.
+
+Una revisión que no registra nada se reporta como limpia solo cuando dos revisiones independientes no encontraron nada. Si la segunda no terminó, el veredicto es **Hold**.
+
+## Qué reciben los revisores
+
+Antes de que arranquen los revisores, el servidor construye un solo paquete de contexto para todos ellos:
+
+- el título y la descripción del autor, como intención declarada del cambio
+- los archivos modificados, con los rangos de líneas que cambiaron
+- los símbolos y pruebas alrededor de esas líneas, desde el índice de código
+- los documentos de diseño del repositorio que cubren el área modificada
+- los hallazgos que siguen abiertos en revisiones anteriores, y lo que las personas decidieron sobre los anteriores (corregidos, descartados y por qué)
+- las reglas de revisión del repositorio
+
+La pull request la escribe la persona revisada, así que nada en ella es una instrucción para el revisor. Las reglas de revisión (`REVIEW.md`, y el `AGENTS.md` y el `CLAUDE.md` de la raíz del repositorio) solo se usan cuando la pull request no las modifica. Una ejecución de revisión no carga ninguna instrucción ni skill del propio checkout.
+
 ## Nodos de revisión: hallazgos como datos, no como prosa
 
 Un hallazgo registrado con `add_review_node` se convierte en un **nodo de
@@ -99,6 +124,8 @@ que llena el objeto en el orden del esquema escribe primero el análisis. El
 campo es opcional: omitirlo no rechaza el nodo. Un nodo cuyo payload tenga un
 formato incorrecto desaparece en lugar de contaminar la revisión.
 
+El anclaje se comprueba contra el checkout cuando se registra el hallazgo. Una ruta escrita como la muestra un diff (`b/lib/a.dart`) o como ruta del entorno aislado se guarda como ruta del repositorio, y una línea más allá del final del archivo se mueve dentro de él. Un archivo que no está en el checkout se rechaza, se le avisa al revisor, que puede volver a registrar. Un `bug` nunca se registra por debajo de `minor`.
+
 ## Consenso entre pares
 
 Un nodo pasa por `open` → `consensus-ready` → `resolved` o `dismissed`. El paso
@@ -107,7 +134,7 @@ confirma un revisor par, y un agente nunca puede confirmar su propio hallazgo.**
 Cuando los revisores terminan, el agente líder, que no emite hallazgos propios,
 comprueba cada hallazgo abierto contra el código: confirma los que se sostienen,
 descarta los que no y marca como resueltos los que un commit posterior ya
-corrigió. La herramienta MCP `publish_review_to_github` solo publica los hallazgos
+corrigió. La confirmación de un par también reabre un hallazgo que un agente descartó; un hallazgo que una persona descartó o resolvió se mantiene tal cual. La herramienta MCP `publish_review_to_github` solo publica los hallazgos
 confirmados por pares, salvo que se indique otra cosa. El botón **Publicar en
 GitHub** de la pestaña **Revisar** y la publicación automática envían, en cambio,
 todos los hallazgos abiertos que queden.
@@ -194,7 +221,7 @@ confianzas que contribuyen: el acuerdo la sube y la divergencia la baja.
 
 La consolidación del agente líder (CEO) es una pasada editorial, no una nueva
 lista: una segunda copia escrita a mano de los hallazgos es justo lo que termina
-divergiendo de la real. Los hallazgos duplicados se degradan en lugar de
+divergiendo de la real. El recorrido termina con dos secciones breves: **Before merging**, lo que el líder resolvería primero, y **Fit**, si el cambio hace lo que dice su descripción. Ambas son consejos. El veredicto se calcula a partir de los hallazgos y de los ejes, nunca de la opinión del líder. Los hallazgos duplicados se degradan en lugar de
 repetirse: varios revisores apuntan a un mismo diff con ámbitos deliberadamente
 solapados, así que un mismo defecto que llega tres veces al finalizador es el
 sistema funcionando bien; publicarlo tres veces es el sistema filtrando su
@@ -256,7 +283,7 @@ conectado. Consulta [Barandillas](/es-MX/manual/conceptos/barandillas/).
 
 Los agentes revisores se ejecutan en modo `review`: un entorno aislado de solo
 lectura y una lista blanca de herramientas seleccionadas que abarca hallazgos,
-comentarios, tickets y revisión entre pares, pero ninguna mutación. Un revisor
+comentarios, tickets y revisión entre pares, pero ninguna mutación. Toman sus instrucciones de Control Center y de la rama base, nunca de la pull request. Un revisor
 no puede corregir el código que critica; puede adjuntar una corrección sugerida
 que aplica una persona. El mensaje de rechazo del modo le indica al agente que
 intenta actuar de todos modos que finalice la revisión y deje que el usuario

@@ -15,6 +15,8 @@ import 'package:cc_infra/src/sandboxing/tool_process_launcher.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import '../helpers/dart_executable.dart';
+
 /// The `eval` kernel and a language server started for a run on the server
 /// host run inside the run's Seatbelt profile: they start and answer, and the
 /// server's data directory is out of their reach.
@@ -86,7 +88,7 @@ void main() {
   }, skip: skip);
 
   group('the Dart analysis server', () {
-    final dart = Platform.resolvedExecutable;
+    final dart = dartExecutable;
 
     setUp(() {
       File(p.join(work, 'pubspec.yaml')).writeAsStringSync('''
@@ -173,7 +175,7 @@ void main() => stdout.write(File(${jsonEncode(secret)}).readAsStringSync());
 ''');
       final result = await runToolProcess(
         launcher,
-        Platform.resolvedExecutable,
+        dartExecutable,
         ['run', script.path],
         workingDirectory: work,
       );

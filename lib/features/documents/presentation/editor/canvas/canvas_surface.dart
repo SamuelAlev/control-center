@@ -4,6 +4,7 @@ import 'package:control_center/features/documents/presentation/editor/canvas/can
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_resize_cursor.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_theme.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas_dark_mapping.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/gestures.dart' show kMiddleMouseButton;
 import 'package:flutter/widgets.dart' hide Element, SelectionOverlay;
 import 'package:markdraw/markdraw.dart' hide TextAlign;
@@ -297,34 +298,36 @@ class _PanZoomGesturesState extends State<_PanZoomGestures> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    return GestureDetector(
-      onScaleStart: (details) {
-        _start = controller.editorState.viewport;
-        _startFocal = details.localFocalPoint;
-      },
-      onScaleUpdate: (details) {
-        final start = _start;
-        if (start == null || details.pointerCount < 2) {
-          return;
-        }
-        // Zoom about where the fingers landed, then carry that point along
-        // with them.
-        final config = controller.config;
-        controller.applyResult(
-          UpdateViewportResult(
-            start
-                .zoomAt(
-                  details.scale,
-                  _startFocal,
-                  minZoom: config.minZoom,
-                  maxZoom: config.maxZoom,
-                )
-                .pan(details.localFocalPoint - _startFocal),
-          ),
-        );
-      },
-      onScaleEnd: (_) => _start = null,
-      child: widget.child,
+    return SwipeNavigationExclusion(
+      child: GestureDetector(
+        onScaleStart: (details) {
+          _start = controller.editorState.viewport;
+          _startFocal = details.localFocalPoint;
+        },
+        onScaleUpdate: (details) {
+          final start = _start;
+          if (start == null || details.pointerCount < 2) {
+            return;
+          }
+          // Zoom about where the fingers landed, then carry that point along
+          // with them.
+          final config = controller.config;
+          controller.applyResult(
+            UpdateViewportResult(
+              start
+                  .zoomAt(
+                    details.scale,
+                    _startFocal,
+                    minZoom: config.minZoom,
+                    maxZoom: config.maxZoom,
+                  )
+                  .pan(details.localFocalPoint - _startFocal),
+            ),
+          );
+        },
+        onScaleEnd: (_) => _start = null,
+        child: widget.child,
+      ),
     );
   }
 }

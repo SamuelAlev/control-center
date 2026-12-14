@@ -124,7 +124,12 @@ enum ForgeCapability {
   /// GitHub supports this via `POST .../requested_reviewers`, whereas GitLab's
   /// REST `reviewer_ids` write and Bitbucket's `reviewers` write are no-ops
   /// for existing reviewers.
-  reRequestReview;
+  reRequestReview,
+
+  /// A person can re-run one failed CI job of a pull request, on their own
+  /// sign-in (GitHub Actions' job re-run). Checks reported by third-party
+  /// apps are not jobs and are never re-run.
+  ciRerun;
 
   /// The capability named [name] on the wire, or null for one this build
   /// does not know.
@@ -226,6 +231,9 @@ class ForgeCapabilities {
   /// See [ForgeCapability.reRequestReview].
   bool get reRequestReview => has(ForgeCapability.reRequestReview);
 
+  /// See [ForgeCapability.ciRerun].
+  bool get ciRerun => has(ForgeCapability.ciRerun);
+
   /// Looks up a capability by its wire name, so the ratchet test can assert
   /// every declared capability is reachable.
   bool byName(String name) {
@@ -280,6 +288,7 @@ const Map<ForgeHost, ForgeCapabilities> kForgeCapabilities = {
       ForgeCapability.viewerActivity,
       ForgeCapability.openListPaging,
       ForgeCapability.reRequestReview,
+      ForgeCapability.ciRerun,
     },
   ),
   // GitLab: draft notes give real batching, approvals + "changes requested"

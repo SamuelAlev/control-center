@@ -1295,5 +1295,6 @@
   "steeringRefusalNeedsWrite": "تحتاج إلى صلاحية الكتابة في مستودعات هذه المساحة لتوجيه تشغيل يعمل لصالح شخص آخر.",
   "workRowSchedulePaused": "أوقف {name} الجدولة الخاصة بـ{agent}.",
   "goalVerdictObjective": "الغاية ككل",
-  "notifDigestRequest": "في انتظار ردك"
+  "notifDigestRequest": "في انتظار ردك",
+  "githubBotAccount": "روبوت"
 }

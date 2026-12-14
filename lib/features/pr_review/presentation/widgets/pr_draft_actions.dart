@@ -81,7 +81,17 @@ class MarkReadyForReviewButton extends ConsumerStatefulWidget {
     super.key,
     required this.pr,
     required this.prRef,
+    this.size = CcButtonSize.sm,
+    this.fullWidth = false,
   });
+
+  /// Whether the trigger fills its parent's width with a start-aligned label
+  /// (the rail's stacked action block), instead of hugging its label.
+  final bool fullWidth;
+
+  /// The trigger button's size: the rail's dense action block passes
+  /// [CcButtonSize.xs], toolbars keep the default.
+  final CcButtonSize size;
 
   /// The draft pull request to mark ready.
   final PullRequest pr;
@@ -117,7 +127,8 @@ class _MarkReadyForReviewButtonState
     final l10n = AppLocalizations.of(context);
     return CcButton(
       onPressed: _busy ? null : _markReady,
-      size: CcButtonSize.sm,
+      size: widget.size,
+      fullWidth: widget.fullWidth,
       icon: AppIcons.gitPullRequest,
       loading: _busy,
       child: Text(l10n.markReadyForReview),

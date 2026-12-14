@@ -2,7 +2,7 @@
 title: AI-gestuurde review gebruiken
 description: Voer de pr_review-pipeline uit op een PR, lees de bevindingen en het oordeel en publiceer de review vervolgens naar GitHub.
 slug: nl-NL/handleiding/gidsen/ai-review
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Deze gids laat zien hoe je reviewer-agenten een pull request laat reviewen en hoe
@@ -25,12 +25,15 @@ Control Center start de meegeleverde `pr_review`-pipeline en opent het tabblad
 2. Waaiert reviewer-agenten uit voor het reviewniveau van de werkruimte — standaard
    drie (de meegeleverde **qa**-, **architect**- en **engineer**-agenten,
    parallel). Er is geen taal- of domeindetectie
-3. Laat de lead-agent (CEO) elke bevinding aan de code toetsen (bevestigen,
-   verwerpen of als opgelost markeren) en daarna wat overblijft tot een
-   rondleiding bundelen
-4. Finaliseert: sorteert de bevindingen in consensusgroepen en berekent het
+3. Neemt een tweede blik, in de thread **Gap review**, op de gewijzigde bestanden die de eerste reviewers niet openden. Dit gebeurt wanneer zij niets indienden, bij een `thorough`-review en bij een `balanced`-review dat bestanden onbekeken liet
+4. Laat de lead-agent (CEO) elke bevinding aan de code toetsen (bevestigen, verwerpen of als opgelost markeren)
+5. Laat een andere agent, in de thread **Second check**, de kritieke en belangrijke bevindingen controleren die de lead heeft verworpen. Een bevinding die standhoudt, staat weer open
+6. Laat de lead-agent wat overblijft tot een rondleiding bundelen
+7. Finaliseert: sorteert de bevindingen in consensusgroepen en berekent het
    oordeel. Wanneer de koppeling `awaiting approval` bereikt, verschijnt
    **Publiceren naar GitHub** op het tabblad Review
+
+Een review die niets vindt, duurt iets langer dan voorheen: die wordt pas als schoon gemeld als ook de tweede blik niets vindt.
 
 Hoe diep de review gaat, is het **reviewniveau** van de werkruimte — `light`
 (één reviewer), `balanced` (drie, de standaard) of `thorough` (alle vijf,
@@ -104,6 +107,8 @@ Wanneer de lead-agent finaliseert, berekent die een **oordeel**:
 
 Het oordeel draagt een samengestelde betrouwbaarheidsscore en aantallen
 bevindingen per prioriteit.
+
+De secties **Before merging** en **Fit** van de rondleiding zijn het advies van de lead: wat die het eerst zou regelen, en of de wijziging doet wat de beschrijving zegt. Ze veranderen het oordeel niet.
 
 De reviewassen wegen daarna mee en kunnen het oordeel alleen **strenger** maken.
 Een as met een poort die faalt, dwingt **Block** af; een as met een poort die

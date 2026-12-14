@@ -2810,6 +2810,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get approve => 'Схвалити';
 
   @override
+  String get quickApprovePullRequest => 'Схвалити цей pull request';
+
+  @override
+  String get githubBotAccount => 'Бот';
+
+  @override
   String get agentApprovalRequired => 'Потрібне схвалення';
 
   @override
@@ -4174,6 +4180,18 @@ class AppLocalizationsUk extends AppLocalizations {
       'Сповіщати, коли хтось відповідає в обговоренні, у якому ви є, або закриває його.';
 
   @override
+  String get notificationPrReminder => 'Нагадування про pull request';
+
+  @override
+  String get notifyPrReminder =>
+      'Сповіщати, коли настає нагадування, яке ви встановили для pull request.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Нагадування: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Готово до злиття';
 
   @override
@@ -4438,6 +4456,151 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get prMoreActions => 'Більше дій';
+
+  @override
+  String get prMenuOpenIn => 'Відкрити в';
+
+  @override
+  String get prMenuEditors => 'Редактори';
+
+  @override
+  String get prMenuCopyPrompt => 'Як промпт';
+
+  @override
+  String get prMenuCopyNumber => 'Номер pull request';
+
+  @override
+  String get prMenuCopyAppLink => 'Посилання на застосунок';
+
+  @override
+  String get prMenuCopyTitleLink => 'Назва як посилання Markdown';
+
+  @override
+  String get prMenuCopyBranch => 'Назва гілки';
+
+  @override
+  String get prMenuCopyCheckout => 'Команда checkout';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'URL на $forge';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Нагадати мені';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Спробуйте: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Через годину';
+
+  @override
+  String get prReminderInThreeHours => 'Через 3 години';
+
+  @override
+  String get prReminderTomorrow => 'Завтра';
+
+  @override
+  String get prReminderNextWeek => 'Наступного тижня';
+
+  @override
+  String get prReminderNextMonth => 'Через місяць';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Нагадати $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Введіть час, наприклад $clock або $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 дні';
+
+  @override
+  String get prReminderExampleWeeks => 'через 5 тижнів';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'через';
+
+  @override
+  String get prReminderInputMinutes => 'хв|хвилина|хвилини|хвилин|хвилину';
+
+  @override
+  String get prReminderInputHours => 'год|година|години|годин|годину';
+
+  @override
+  String get prReminderInputDays => 'дн|день|дні|днів';
+
+  @override
+  String get prReminderInputWeeks => 'тиж|тиждень|тижні|тижнів|тижня';
+
+  @override
+  String get prReminderInputMonths => 'міс|місяць|місяці|місяців|місяця';
+
+  @override
+  String get prReminderInputOne =>
+      'один|одна|одне|одну|одного|одному|одній|одним|одною';
+
+  @override
+  String get prReminderInputToday => 'сьогодні';
+
+  @override
+  String get prReminderInputTomorrow => 'завтра';
+
+  @override
+  String get prReminderInputNextWeek =>
+      'наступного тижня|наступного тиждня|наступний тиждень|на наступному тижні';
+
+  @override
+  String get prReminderInputWeekdayLeadIns =>
+      'наступного|наступної|наступну|наступний|в|у';
+
+  @override
+  String get prReminderInputAt => 'о|об|в';
+
+  @override
+  String get prReminderInputClockMarkers => 'год';
+
+  @override
+  String get prReminderInputNoon => 'опівдні|полудень|полудні';
+
+  @override
+  String get prReminderInputMidnight => 'опівночі|північ|опівніч';
+
+  @override
+  String get prReminderInputMorning => 'ранок|ранку|вранці|зранку|ранком';
+
+  @override
+  String get prReminderInputAfternoon => 'після обіду|по обіді|пополудні';
+
+  @override
+  String get prReminderInputEvening =>
+      'вечір|увечері|ввечері|вечором|сьогодні ввечері';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Нагадування на $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Скасувати нагадування';
+
+  @override
+  String get prReminderCancelled => 'Нагадування скасовано';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Не вдалося зберегти нагадування: $error';
+  }
 
   @override
   String get prTitle => 'Назва PR';
@@ -5491,6 +5654,41 @@ class AppLocalizationsUk extends AppLocalizations {
   String get forceMergePullRequest => 'Примусово злити pull request';
 
   @override
+  String get bypassAndMerge => 'Обійти перевірки і злити';
+
+  @override
+  String get resolveConflicts => 'Вирішити конфлікти';
+
+  @override
+  String get reviewAgain => 'Повторити рев’ю';
+
+  @override
+  String get prRailActionsLabel => 'Дії з pull request';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count комітів буде стиснуто',
+      many: '$count комітів буде стиснуто',
+      few: '$count коміти будуть стиснуті',
+      one: '$count коміт буде стиснуто',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'Зливає $head у $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return 'Переглянуто $viewed з $total файлів';
+  }
+
+  @override
   String get closePullRequest => 'Закрити pull request';
 
   @override
@@ -5839,23 +6037,6 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Хронологія';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Активно $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'простоювання $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Час, виключений з активного підсумку: запуск було зупинено або він очікував між кроками.';
-
-  @override
   String get pipelineStepStarted => 'Почато';
 
   @override
@@ -5919,12 +6100,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Почато';
 
   @override
-  String get pipelineRunHistory => 'Історія запусків';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Інших запусків ще немає';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Повторний запуск $time';
   }
@@ -5933,6 +6108,17 @@ class AppLocalizationsUk extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'Спроба $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Спроби';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'Спроба $number з $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Остання спроба';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7122,9 +7308,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get prTimelineSomeone => 'Хтось';
 
   @override
-  String get prTimelineBotBadge => 'бот';
-
-  @override
   String updatedAgo(String age) {
     return 'Оновлено $age';
   }
@@ -7160,9 +7343,128 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noChangesToReview => 'Немає змін для рев’ю';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count не пройдено';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count невдалих',
+      many: '$count невдалих',
+      few: '$count невдалі',
+      one: '$count невдала',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count виконуються',
+      many: '$count виконуються',
+      few: '$count виконуються',
+      one: '$count виконується',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count пропущених',
+      many: '$count пропущених',
+      few: '$count пропущені',
+      one: '$count пропущена',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count скасованих',
+      many: '$count скасованих',
+      few: '$count скасовані',
+      one: '$count скасована',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count нейтральних',
+      many: '$count нейтральних',
+      few: '$count нейтральні',
+      one: '$count нейтральна',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count успішних',
+      many: '$count успішних',
+      few: '$count успішні',
+      one: '$count успішна',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Відкрити всі перевірки';
+
+  @override
+  String get prChecksFixWithAgent => 'Виправити всі через агента';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ще $count невдалих перевірок',
+      many: 'ще $count невдалих перевірок',
+      few: 'ще $count невдалі перевірки',
+      one: 'ще $count невдала перевірка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Час вичерпано';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Потрібна дія';
+
+  @override
+  String get prCheckRerun => 'Повторити запуск';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'Повторити запуск $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'Не вдалося повторити запуск $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Цю перевірку не можна повторно запустити звідси. Можна лише невдале або скасоване завдання GitHub Actions з останнього коміту.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub не дозволив повторний запуск. Потрібен доступ на запис до репозиторію, а GitHub App має мати доступ на читання та запис до Actions.';
 
   @override
   String get showMore => 'Показати більше';
@@ -7579,6 +7881,10 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'Обов’язково за code owners';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Запит на рев\'ю після позначення як готового';
 
   @override
   String get codeOwnerOfFile => 'Ви власник коду цього файлу';
@@ -12574,11 +12880,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String get askAiReviewAtLevel => 'Рев’ю на іншому рівні';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Дрібниці ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Виправлено';
 
   @override
@@ -14038,9 +14339,6 @@ class AppLocalizationsUk extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count finding(s) target code this pull request does not change ($files). GitHub only accepts inline comments on the diff.';
   }
-
-  @override
-  String get reviewRailReport => 'Звіт';
 
   @override
   String get reviewNoFindingsTitle => 'Ще немає знахідок';

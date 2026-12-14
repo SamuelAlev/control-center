@@ -7,6 +7,7 @@ import 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.d
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_body_registry.dart';
 import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_coverage.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_infra/src/network/github_pr_client.dart';
 import 'package:cc_infra/src/network/models/github_review.dart';
@@ -166,6 +167,42 @@ void main() {
       expect(finalize.lastIncompletePasses, isEmpty);
     });
 
+    test('a failed second review of an empty first one holds', () async {
+      await finalizeStep(
+        state: {
+          'review_space_id': 'space-1',
+          kGapReviewOutputKey: kReviewerFailedOutput,
+          kGapReviewReasonStateKey: 'empty',
+        },
+      );
+      expect(finalize.lastIncompletePasses, [kReviewSecondPass]);
+    });
+
+    test('a failed gap review of a review with findings does not', () async {
+      await finalizeStep(
+        state: {
+          'review_space_id': 'space-1',
+          kGapReviewOutputKey: kReviewerFailedOutput,
+          kGapReviewReasonStateKey: 'thorough',
+        },
+      );
+      expect(finalize.lastIncompletePasses, isEmpty);
+    });
+
+    test('hands the coverage to the finalizer', () async {
+      await finalizeStep(
+        state: {
+          'review_space_id': 'space-1',
+          kReviewCoverageStateKey: {
+            'unread': ['lib/b.dart'],
+          },
+        },
+      );
+      expect(finalize.lastCoverage, {
+        'unread': ['lib/b.dart'],
+      });
+    });
+
     test('still finalizes when the note is not a string', () async {
       // The close-out is what turns filed `review_node` findings into the
       // verdict the PR's review tab reads. It used to read the note with
@@ -228,6 +265,184 @@ void main() {
     });
   });
 
+  group('prReview.coverage', () {
+    ReviewCoverage coverageOf({
+      List<CoverageFinding> findings = const [],
+      List<String> unread = const [],
+    }) => ReviewCoverage(
+      reviewableFiles: const ['lib/a.dart'],
+      openedBy: const {
+        'eng': ['lib/a.dart'],
+      },
+      unread: unread,
+      quiet: const [],
+      findings: findings,
+    );
+
+    PipelineBodyRegistry withCoverage(
+      Future<ReviewCoverage> Function({
+        required String workspaceId,
+        required String spaceId,
+        required List<String> changedFiles,
+        required DateTime? since,
+      })
+      compute,
+    ) {
+      final r = PipelineBodyRegistry();
+      registerPrReviewBodies(
+        r,
+        githubPrClientFor: (_, _, {actingUserId}) => prClient,
+        reviewCoverage: compute,
+      );
+      return r;
+    }
+
+    const filed = CoverageFinding(title: 'Await it.', severity: 'major');
+
+    test('an empty first review sends the gap review, at any level', () async {
+      List<String>? askedFiles;
+      DateTime? askedSince;
+      final r = withCoverage(({
+        required workspaceId,
+        required spaceId,
+        required changedFiles,
+        required since,
+      }) async {
+        askedFiles = changedFiles;
+        askedSince = since;
+        return coverageOf();
+      });
+      final res = await r.body(BuiltInBodyKeys.prReviewCoverage)(
+        ctx(
+          state: {
+            'review_space_id': 'space-1',
+            'review_level': 'light',
+            kReviewChangedFilesStateKey: ['lib/a.dart'],
+            kReviewPassStartedAtStateKey: '2026-12-14T10:00:00.000Z',
+          },
+        ),
+      );
+      expect(askedFiles, ['lib/a.dart']);
+      expect(askedSince, DateTime.utc(2026, 12, 14, 10));
+      expect(res.mutatedState![kGapReviewLevelStateKey], kReviewPassRun);
+      expect(res.mutatedState![kGapReviewReasonStateKey], 'empty');
+      expect(
+        res.mutatedState![kGapReviewBriefStateKey],
+        contains('No finding was filed'),
+      );
+      expect(res.mutatedState![kReviewCoverageStateKey], isA<Map<String, dynamic>>());
+    });
+
+    test('a balanced review with findings and nothing unread skips it', () async {
+      final r = withCoverage(({
+        required workspaceId,
+        required spaceId,
+        required changedFiles,
+        required since,
+      }) async => coverageOf(findings: const [filed]));
+      final res = await r.body(BuiltInBodyKeys.prReviewCoverage)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(res.mutatedState![kGapReviewLevelStateKey], kReviewPassSkip);
+      // The gate's reader interpolates the brief either way.
+      expect(res.mutatedState![kGapReviewBriefStateKey], isNotEmpty);
+    });
+
+    test('unread files send it at balanced', () async {
+      final r = withCoverage(({
+        required workspaceId,
+        required spaceId,
+        required changedFiles,
+        required since,
+      }) async => coverageOf(findings: const [filed], unread: const ['lib/b.dart']));
+      final res = await r.body(BuiltInBodyKeys.prReviewCoverage)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(res.mutatedState![kGapReviewLevelStateKey], kReviewPassRun);
+      expect(res.mutatedState![kGapReviewReasonStateKey], 'unread');
+    });
+
+    test('unreadable coverage does not fail the review', () async {
+      final r = withCoverage(({
+        required workspaceId,
+        required spaceId,
+        required changedFiles,
+        required since,
+      }) async => throw StateError('db closed'));
+      final balanced = await r.body(BuiltInBodyKeys.prReviewCoverage)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(balanced.isFailed, isFalse);
+      expect(balanced.mutatedState![kGapReviewLevelStateKey], kReviewPassSkip);
+      expect(balanced.mutatedState![kGapReviewBriefStateKey], isNotEmpty);
+      final thorough = await r.body(BuiltInBodyKeys.prReviewCoverage)(
+        ctx(state: {'review_space_id': 'space-1', 'review_level': 'thorough'}),
+      );
+      expect(thorough.mutatedState![kGapReviewLevelStateKey], kReviewPassRun);
+    });
+
+    test('with nothing wired the gap review is skipped, keys present', () async {
+      final res = await registry.body(BuiltInBodyKeys.prReviewCoverage)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(res.mutatedState![kGapReviewLevelStateKey], kReviewPassSkip);
+      expect(res.mutatedState![kGapReviewBriefStateKey], isNotEmpty);
+    });
+  });
+
+  group('prReview.collectDismissed', () {
+    PipelineBodyRegistry withDismissed(
+      Future<({String text, int count})> Function({
+        required String workspaceId,
+        required String spaceId,
+        required DateTime? since,
+      })
+      ledger,
+    ) {
+      final r = PipelineBodyRegistry();
+      registerPrReviewBodies(
+        r,
+        githubPrClientFor: (_, _, {actingUserId}) => prClient,
+        dismissedFindingsLedger: ledger,
+      );
+      return r;
+    }
+
+    test('runs the second check when something was dismissed', () async {
+      final r = withDismissed(({
+        required workspaceId,
+        required spaceId,
+        required since,
+      }) async => (text: '- id `m1`', count: 1));
+      final res = await r.body(BuiltInBodyKeys.prReviewCollectDismissed)(
+        ctx(state: {'review_space_id': 'space-1'}),
+      );
+      expect(res.mutatedState![kRecheckReviewLevelStateKey], kReviewPassRun);
+      expect(res.mutatedState![kDismissedFindingsLedgerStateKey], '- id `m1`');
+    });
+
+    test('skips it when nothing was, or the list cannot be made', () async {
+      final none = withDismissed(({
+        required workspaceId,
+        required spaceId,
+        required since,
+      }) async => (text: '', count: 0));
+      final broken = withDismissed(({
+        required workspaceId,
+        required spaceId,
+        required since,
+      }) async => throw StateError('db closed'));
+      for (final r in [none, broken, registry]) {
+        final res = await r.body(BuiltInBodyKeys.prReviewCollectDismissed)(
+          ctx(state: {'review_space_id': 'space-1'}),
+        );
+        expect(res.isFailed, isFalse);
+        expect(res.mutatedState![kRecheckReviewLevelStateKey], kReviewPassSkip);
+        expect(res.mutatedState![kDismissedFindingsLedgerStateKey], isNotEmpty);
+      }
+    });
+  });
+
   group('prReview.prepareContext', () {
     test('returns safe defaults when no callback is wired', () async {
       final res = await registry.body(BuiltInBodyKeys.prReviewPrepareContext)(
@@ -237,6 +452,19 @@ void main() {
       expect(res.mutatedState?['qa_review_level'], 'light');
       expect(res.mutatedState?['review_context_pack'], '');
       expect(res.mutatedState?['review_scope_brief'], '');
+      // Every key a reviewer prompt interpolates has a value even when
+      // nothing could be prepared: an unresolved placeholder fails the step.
+      expect(
+        res.mutatedState?[kReviewChangeIntentStateKey],
+        kReviewChangeIntentUnknown,
+      );
+      expect(res.mutatedState?[kReviewChangedFilesStateKey], isEmpty);
+      expect(
+        DateTime.tryParse(
+          res.mutatedState?[kReviewPassStartedAtStateKey] as String,
+        ),
+        isNotNull,
+      );
     });
 
     test('delegates to prepareReviewContext callback when wired', () async {
@@ -526,6 +754,7 @@ class _RecordingFinalize {
   ReviewLevel? lastLevel;
   String? lastHeadSha;
   List<String>? lastIncompletePasses;
+  Map<String, dynamic>? lastCoverage;
 
   Future<Map<String, dynamic>> call({
     required String workspaceId,
@@ -534,8 +763,10 @@ class _RecordingFinalize {
     ReviewLevel level = ReviewLevel.balanced,
     String? headSha,
     List<String> incompletePasses = const [],
+    Map<String, dynamic>? coverage,
   }) async {
     lastIncompletePasses = incompletePasses;
+    lastCoverage = coverage;
     calls++;
     lastSpaceId = spaceId;
     lastEditorialNote = editorialNote;

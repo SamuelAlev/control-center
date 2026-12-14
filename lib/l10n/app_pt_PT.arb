@@ -394,7 +394,6 @@
   "workspaceScopedSkills": "Ficheiros de habilidades com escopo do espaço de trabalho anexados aos agentes.",
   "convertToDraftConfirm": "Este pull request voltará a ser um rascunho. As pedidos de revisão pendentes serão descartadas e ele não poderá ser fundido até que o marques como pronto novamente.",
   "invalidDomain": "Introduza um domínio válido (ex. exemplo.com)",
-  "pipelineWaterfallIdleTooltip": "Tempo excluído do total ativo: a execução estava parada ou a aguardar entre etapas.",
   "teamsLoadError": "Não foi possível carregar as equipas",
   "teamsEmptyTitle": "Nenhuma equipa ainda",
   "teamsEmptyDescription": "Agrupe agentes em equipas para que o trabalho atribuído a uma equipa seja encaminhado por um líder que delega.",
@@ -1431,5 +1430,14 @@
   "documentCanvasLinkEdit": "Editar ligação",
   "documentCanvasLinkRemove": "Remover ligação",
   "documentCanvasFindNoResults": "Sem resultados",
-  "documentCanvasFindNext": "Resultado seguinte"
+  "documentCanvasFindNext": "Resultado seguinte",
+  "notifyPrReminder": "Notificar quando um lembrete que definiu num pull request chegar à hora.",
+  "prMenuCopyAppLink": "Link da aplicação",
+  "prReminderUnparsed": "Introduza uma hora como {clock} ou {days}",
+  "prReminderFailed": "Não foi possível guardar o lembrete: {error}",
+  "bypassAndMerge": "Ignorar regras e fundir",
+  "mergeBranchesSemantics": "Funde {head} em {base}",
+  "reviewFilesViewedProgress": "{viewed} de {total} ficheiros visualizados",
+  "reviewAgain": "Rever novamente",
+  "prCheckRerunForbidden": "O GitHub não permitiu executar novamente. Precisa de acesso de escrita ao repositório, e a GitHub App precisa de acesso de leitura e escrita ao GitHub Actions."
 }

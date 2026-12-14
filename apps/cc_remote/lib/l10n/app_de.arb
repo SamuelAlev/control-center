@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Du brauchst Schreibzugriff auf die Repositorys dieses Bereichs, um einen Lauf zu steuern, der für eine andere Person handelt.",
   "workRowSchedulePaused": "{name} hat den Zeitplan für {agent} pausiert.",
   "goalVerdictObjective": "Die Zielsetzung als Ganzes",
-  "notifDigestRequest": "Wartet auf deine Antwort"
+  "notifDigestRequest": "Wartet auf deine Antwort",
+  "githubBotAccount": "Bot"
 }

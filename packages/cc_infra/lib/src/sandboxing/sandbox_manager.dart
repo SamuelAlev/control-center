@@ -111,7 +111,7 @@ class SandboxManager {
   Directory? _profilesDir;
   Future<void>? _initFuture;
   SandboxViolationMonitor? _violationMonitor;
-  final StreamController<SandboxViolation> _violations =
+  StreamController<SandboxViolation> _violations =
       StreamController<SandboxViolation>.broadcast();
 
   /// Broadcast stream of OS-level sandbox denials.
@@ -335,6 +335,8 @@ class SandboxManager {
     await _socksProxy?.close();
     await _violationMonitor?.close();
     await _violations.close();
+    // A closed controller would throw on the first denial after a re-init.
+    _violations = StreamController<SandboxViolation>.broadcast();
     _httpProxy = null;
     _socksProxy = null;
     _profilesDir = null;

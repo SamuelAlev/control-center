@@ -1,8 +1,8 @@
 ---
 title: Pipeline çalıştırmalarını izleyin
-description: Çalıştırma kuyruğunda çalışın, bir çalıştırmanın şelalesini ve adım panelini okuyun, başarısız ya da takılı kalan bir adımdan kurtulun.
+description: Çalıştırma kuyruğunda çalışın, bir çalıştırmanın grafiğini ve adım panelini okuyun, başarısız ya da takılı kalan bir adımdan kurtulun.
 slug: tr-TR/kilavuz/nasil-yapilir/pipeline-izleme
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Bu sayfa, bir çalıştırma başladıktan sonraki her şeyi kapsar: onu bulmak, her
@@ -37,19 +37,20 @@ anlamına gelir.
 
 ## Çalıştırma ayrıntısını okuyun
 
-Bir çalıştırmanın sayfası üst üste üç bölümden oluşur.
+Bir çalıştırmanın sayfası üst üste iki bölümden oluşur.
 
 **Meta şerit** başlangıç zamanını, etkin süreyi, adım ilerlemesini ("3/7 adım"),
 bozulan adımı ve nedenini belirten bir başarısızlık özetini ve **Yeniden dene**
-ile **Sil** eylemlerini taşır.
+ile **Sil** eylemlerini taşır. Çalıştırma yeniden denendikten sonra, yanındaki saat
+düğmesi denemelerini listeler: en yenisi en üstte, her birinde nasıl sonuçlandığı,
+ne zaman başladığı ve ne kadar etkin kaldığı gösterilir. Sayfayı o denemenin bıraktığı
+hâliyle görmek için daha önceki bir denemeyi seçin: her adım, o denemeye ait çalıştırmayı
+gösterir; daha sonraki bir denemede ilk kez ulaşılan bir adım çalışmış gibi çizilmez ve
+maliyetler gizlenir. **En son deneme** çalıştırmayı olduğu hâline geri döndürür. Bu kayıt
+tutulmaya başlanmadan önce yapılan denemeler listelenmez.
 
-**Zamanlama şelalesi** her adım için bir çubuk verir; çubuğun süresini ve —
-ajan adımları için — sent cinsinden maliyetini gösterir. Yeniden denenen bir
-adım, süresinin ardından `×N` son ekini gösterir; deneme sayıları yalnızca bu
-son ekte görünür.
-
-**Grafik tuvali** şablonu her düğümün canlı durumuyla çizer. Bir düğüm seçmek,
-o düğümün adım panelini açar.
+**Grafik tuvali** şablonu her düğümün canlı durumu ve süresiyle çizer. Ajan gönderen bir adımın
+düğümü, ajanların şimdiye kadar ne kadara mal olduğunu da gösterir ve bu rakam adım çalışırken değişir. Bir düğüm seçmek, o adımın panelini açar; panel, yeniden denenen bir adımın önceki denemelerini listeler.
 
 ### Çalıştırma ve adım durumları
 
@@ -111,7 +112,7 @@ satırlarını gösterir.
    yaptığını okuyun.
 4. Meta şeritte **Yeniden dene**'ye basın. Tamamlanan ve atlanan adımlar
    çıktılarını korur; diğer her şey silinip yeniden yürütülür ve çalıştırma
-   yeniden çalışıyor durumuna döner. Bu deneme için süre sayacı baştan başlar.
+   yeniden çalışıyor durumuna döner. Bu deneme için süre sayacı baştan başlar; yeniden denediğiniz deneme denemeler menüsünde kalır.
 
 İlk bakılması gereken yaygın nedenler:
 
@@ -145,8 +146,8 @@ kullanılabilir tek durdurma hareketidir.
 
 ## Maliyeti izleyin
 
-Maliyet adım başına bildirilir: şelalenin sağ sütununda ve **Ajan etkinliği**
-altındaki her kutucukta. Ayrıntı sayfasında çalıştırma toplamı ve çalıştırma
+Maliyet adım başına bildirilir: grafikteki adımın düğümünde ve **Ajan etkinliği**
+altındaki her kutucukta. Bir adımın rakamı, o adımın her denemesini kapsar. Ayrıntı sayfasında çalıştırma toplamı ve çalıştırma
 kuyruğunda maliyet sütunu yoktur; bu yüzden iki çalıştırmanın maliyetini
 karşılaştırmak, adımlarını toplamak anlamına gelir.
 

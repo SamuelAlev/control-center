@@ -5,6 +5,8 @@ import 'package:cc_harness/cancellation.dart';
 import 'package:cc_infra/src/media/media_render_process.dart';
 import 'package:test/test.dart';
 
+import '../helpers/dart_executable.dart';
+
 void main() {
   late Directory root;
   late File child;
@@ -33,7 +35,7 @@ Future<void> main(List<String> args) async {
   test('deadline kills and reaps a decoder that never finishes', () async {
     final operation = MediaRenderProcess(timeout: const Duration(seconds: 1));
     final work = operation.run(
-      executable: Platform.resolvedExecutable,
+      executable: dartExecutable,
       arguments: [child.path],
       maxOutputBytes: 1024,
     );
@@ -65,7 +67,7 @@ Future<void> main(List<String> args) async {
       abandoned: [abandoned.future],
     );
     final work = operation.run(
-      executable: Platform.resolvedExecutable,
+      executable: dartExecutable,
       arguments: [child.path, '${server.port}'],
       maxOutputBytes: 1024,
     );

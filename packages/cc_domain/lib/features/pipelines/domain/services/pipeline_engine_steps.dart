@@ -79,6 +79,7 @@ extension _PipelineStepExecution on PipelineEngine {
           stepDef: stepDef,
           existingStepRunId: existingStepRunId,
           skippedOutput: gate.skippedOutput,
+          reason: gate.reasonFor(resolved),
         );
         return;
       }
@@ -424,8 +425,11 @@ extension _PipelineStepExecution on PipelineEngine {
     required PipelineStepDefinition stepDef,
     required String? existingStepRunId,
     required String? skippedOutput,
+    required String reason,
   }) async {
     final now = DateTime.now();
+    // Read by the run's step panel, which shows it under "Skipped".
+    final outputJson = jsonEncode({kStepSkippedReasonKey: reason});
     if (existingStepRunId == null) {
       await repository.insertStepRun(
         PipelineStepRun(
@@ -433,6 +437,7 @@ extension _PipelineStepExecution on PipelineEngine {
           pipelineRunId: run.id,
           stepId: stepDef.id,
           status: PipelineStepStatus.skipped,
+          outputJson: outputJson,
           startedAt: now,
           finishedAt: now,
         ),
@@ -444,6 +449,7 @@ extension _PipelineStepExecution on PipelineEngine {
         run.workspaceId,
         existingStepRunId,
         status: PipelineStepStatus.skipped,
+        outputJson: outputJson,
         finishedAt: now,
       );
     }

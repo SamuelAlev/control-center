@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:cc_domain/cc_domain.dart'
+    show AuthException, NetworkException, ValidationException;
 import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
@@ -233,6 +235,29 @@ class FakeGitHubPrClient extends GitHubPrClient {
     String headSha, {
     CancelToken? cancelToken,
   }) async => workflowRuns['$owner/$repo/$headSha'] ?? const [];
+
+  /// Actions jobs asked to run again, as `owner/repo/jobId`.
+  final List<String> rerunJobs = [];
+
+  /// Set to make [rerunJob] fail the way the forge would.
+  Object? rerunJobError;
+
+  /// What the forge does once it accepted a re-run (mint the new attempt).
+  void Function(int jobId)? onRerunJob;
+
+  @override
+  Future<void> rerunJob(
+    String owner,
+    String repo,
+    int jobId, {
+    CancelToken? cancelToken,
+  }) async {
+    if (rerunJobError != null) {
+      throw rerunJobError!;
+    }
+    rerunJobs.add('$owner/$repo/$jobId');
+    onRerunJob?.call(jobId);
+  }
 
   @override
   Future<void> requestReviewers(
@@ -845,6 +870,9 @@ class FakePrReviewRepository implements PrReviewRepository {
 
   @override
   Future<List<PrUser>> listSuggestedReviewers(int prNumber) async => [];
+
+  @override
+  Future<void> rerunCheck({required int prNumber, required int jobId}) async {}
 }
 
 // _NullHttpClient — an rhttp client that never gets called; all methods are
@@ -1503,6 +1531,173 @@ void main() {
 
   // -- submitReview emits approval status -----------------------------------
 
+  group('rerunCheck', () {
+    late PrChangeSignals signals;
+
+    setUp(() {
+      signals = PrChangeSignals();
+    });
+
+    tearDown(() {
+      signals.dispose();
+    });
+
+    Future<void> pump() async {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    GitHubCheckRun check(
+      int id,
+      String name, {
+      GitHubCheckStatus status = GitHubCheckStatus.completed,
+      GitHubCheckConclusion conclusion = GitHubCheckConclusion.failure,
+      int? suite = 42,
+    }) => GitHubCheckRun(
+      id: id,
+      name: name,
+      status: status,
+      conclusion: conclusion,
+      appName: suite == null ? 'Vercel' : 'GitHub Actions',
+      htmlUrl: 'https://github.com/o/r/runs/$id',
+      checkSuiteId: suite,
+    );
+
+    GitHubJobRun job(int id, int checkRunId) => GitHubJobRun(
+      id: id,
+      runId: 900,
+      name: 'job $id',
+      status: 'completed',
+      checkRunUrl: 'https://api.github.com/repos/o/r/check-runs/$checkRunId',
+    );
+
+    // PR 7 at abc123: a failed Actions job (101), a passing one (102) and a
+    // failed third-party check with no job.
+    void seed() {
+      mockPr.pullRequests['o/r/7'] = _testPR(7);
+      mockPr.checkRuns['o/r/abc123'] = [
+        check(555, 'Unit test'),
+        check(556, 'Lint', conclusion: GitHubCheckConclusion.success),
+        check(557, 'external', suite: null),
+      ];
+      mockPr.workflowRuns['o/r/abc123'] = [
+        const GitHubWorkflowRun(
+          id: 900,
+          name: 'CI',
+          checkSuiteId: 42,
+          headSha: 'abc123',
+          htmlUrl: 'https://github.com/o/r/actions/runs/900',
+          path: '.github/workflows/ci.yaml',
+          status: 'completed',
+          conclusion: 'failure',
+        ),
+      ];
+      mockPr.workflowRunJobs[900] = [job(101, 555), job(102, 556)];
+    }
+
+    test('re-runs a failed job of the head and the open checks stream '
+        'shows the new attempt', () async {
+      seed();
+      final repo = _makeRepo(
+        db: db,
+        apiClient: apiClient,
+        changeSignals: signals,
+      );
+      final seen = <List<CheckRun>>[];
+      final sub = repo.watchCheckRuns(7).listen(seen.add);
+      addTearDown(sub.cancel);
+      await pump();
+      final before = seen.last.firstWhere((c) => c.name == 'Unit test');
+      expect(before.jobId, 101);
+      expect(before.canRerun, isTrue);
+
+      // GitHub mints the new attempt as a new check run and job.
+      mockPr.onRerunJob = (_) {
+        mockPr.checkRuns['o/r/abc123'] = [
+          ...mockPr.checkRuns['o/r/abc123']!,
+          check(
+            560,
+            'Unit test',
+            status: GitHubCheckStatus.queued,
+            conclusion: GitHubCheckConclusion.none,
+          ),
+        ];
+        mockPr.workflowRunJobs[900] = [
+          ...mockPr.workflowRunJobs[900]!,
+          job(103, 560),
+        ];
+      };
+      await repo.rerunCheck(prNumber: 7, jobId: 101);
+      await pump();
+
+      expect(mockPr.rerunJobs, ['o/r/101']);
+      final after = seen.last.firstWhere((c) => c.name == 'Unit test');
+      expect(after.jobId, 103);
+      expect(after.isComplete, isFalse);
+    });
+
+    test('a job that is not a failed job of the PR head is refused before '
+        'anything reaches the forge', () async {
+      seed();
+      final repo = _makeRepo(db: db, apiClient: apiClient);
+      for (final jobId in [
+        102, // passing
+        999, // not a job of this PR (another PR's, another repo's)
+      ]) {
+        await expectLater(
+          repo.rerunCheck(prNumber: 7, jobId: jobId),
+          throwsA(
+            isA<ValidationException>().having(
+              (e) => e.code,
+              'code',
+              checkNotRerunnableKind,
+            ),
+          ),
+          reason: 'job $jobId',
+        );
+      }
+      // A PR the forge does not know has no head to re-run anything of.
+      await expectLater(
+        repo.rerunCheck(prNumber: 8, jobId: 101),
+        throwsA(isA<ValidationException>()),
+      );
+      expect(mockPr.rerunJobs, isEmpty);
+    });
+
+    test('GitHub refusing the re-run (403) is coded check_rerun_forbidden; '
+        'other failures keep their own', () async {
+      seed();
+      final repo = _makeRepo(db: db, apiClient: apiClient);
+      mockPr.rerunJobError = const NetworkException(
+        'Resource not accessible by integration',
+        statusCode: 403,
+        code: 'auth_error',
+      );
+      await expectLater(
+        repo.rerunCheck(prNumber: 7, jobId: 101),
+        throwsA(
+          isA<AuthException>().having(
+            (e) => e.code,
+            'code',
+            checkRerunForbiddenKind,
+          ),
+        ),
+      );
+      mockPr.rerunJobError = const NetworkException(
+        'Rate limited',
+        statusCode: 403,
+        code: 'rate_limited',
+      );
+      await expectLater(
+        repo.rerunCheck(prNumber: 7, jobId: 101),
+        throwsA(
+          isA<NetworkException>().having((e) => e.code, 'code', 'rate_limited'),
+        ),
+      );
+    });
+  });
+
   group('submitReview approval event', () {
     test('APPROVE publishes PullRequestStatusChanged(approved)', () async {
       final bus = DomainEventBus();
@@ -1560,6 +1755,7 @@ void main() {
       const pending = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'reviewer1',
             avatarUrl: 'https://avatars/reviewer1',
             asCodeOwner: false,
@@ -1569,6 +1765,7 @@ void main() {
       const approved = GitHubPrReviewState(
         completedReviews: [
           GitHubCompletedReview(
+            authorIsBot: false,
             authorLogin: 'reviewer1',
             authorAvatarUrl: 'https://avatars/reviewer1',
             state: 'APPROVED',
@@ -1622,6 +1819,7 @@ void main() {
       const pending = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'reviewer1',
             avatarUrl: 'https://avatars/reviewer1',
             asCodeOwner: false,
@@ -1631,6 +1829,7 @@ void main() {
       const approved = GitHubPrReviewState(
         completedReviews: [
           GitHubCompletedReview(
+            authorIsBot: false,
             authorLogin: 'reviewer1',
             authorAvatarUrl: 'https://avatars/reviewer1',
             state: 'APPROVED',
@@ -1670,6 +1869,7 @@ void main() {
         const approved = GitHubPrReviewState(
           completedReviews: [
             GitHubCompletedReview(
+              authorIsBot: false,
               authorLogin: 'reviewer1',
               authorAvatarUrl: 'https://avatars/reviewer1',
               state: 'APPROVED',
@@ -1679,6 +1879,7 @@ void main() {
         const reRequested = GitHubPrReviewState(
           pendingUsers: [
             GitHubPendingUserRequest(
+              isBot: false,
               login: 'reviewer1',
               avatarUrl: 'https://avatars/reviewer1',
               asCodeOwner: false,
@@ -1686,6 +1887,7 @@ void main() {
           ],
           completedReviews: [
             GitHubCompletedReview(
+              authorIsBot: false,
               authorLogin: 'reviewer1',
               authorAvatarUrl: 'https://avatars/reviewer1',
               state: 'APPROVED',

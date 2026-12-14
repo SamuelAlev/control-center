@@ -132,6 +132,20 @@ List<EnvironmentDefinitionRecord> prStartableDefinitions(
 
 class _PrEnvironmentSectionState extends ConsumerState<PrEnvironmentSection>
     with PrEnvironmentStarting {
+  /// Space under the section in the PR rail, so it sits apart from the next
+  /// one like the rail's other sections. Only around a rendered section: an
+  /// absent environment leaves no gap behind.
+  static const _railGap = EdgeInsetsDirectional.only(bottom: AppSpacing.md);
+
+  /// Whether [spaceId] has said both what it runs and what it could start.
+  bool _answered(String spaceId) {
+    final key = (workspaceId: widget.workspaceId, spaceId: spaceId);
+    final eligible = ref.watch(eligibleDefinitionsProvider(key));
+    final running = ref.watch(spaceEnvironmentsProvider(key));
+    return (eligible.hasValue || eligible.hasError) &&
+        (running.hasValue || running.hasError);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (ref.watch(isDemoServerProvider)) {
@@ -140,34 +154,44 @@ class _PrEnvironmentSectionState extends ConsumerState<PrEnvironmentSection>
     final spaceId = ref
         .watch(existingPrSpaceIdProvider(PrSpaceKey.of(widget.pr)))
         .value;
-    if (spaceId != null) {
-      return EnvironmentSection(
-        workspaceId: widget.workspaceId,
-        spaceId: spaceId,
-        onOpenPanel: widget.onOpenPanel,
-      );
-    }
     final startable = prStartableDefinitions(
       ref,
       widget.workspaceId,
       widget.pr,
     );
+    // A space that has not yet said what it runs or could start is not a
+    // space with nothing: the Start the workspace's definitions already
+    // offered stays up until it answers, rather than the section vanishing
+    // and coming back a moment later.
+    if (spaceId != null && (startable.isEmpty || _answered(spaceId))) {
+      return Padding(
+        padding: _railGap,
+        child: EnvironmentSection(
+          workspaceId: widget.workspaceId,
+          spaceId: spaceId,
+          onOpenPanel: widget.onOpenPanel,
+        ),
+      );
+    }
     if (startable.isEmpty) {
       return const SizedBox.shrink();
     }
-    return EnvironmentSectionShell(
-      onOpenPanel: widget.onOpenPanel,
-      child: EnvironmentStartPanel(
-        workspaceId: widget.workspaceId,
-        definitions: startable,
-        onStart: (context, definitionId, options) => startPrEnvironment(
-          context,
+    return Padding(
+      padding: _railGap,
+      child: EnvironmentSectionShell(
+        onOpenPanel: widget.onOpenPanel,
+        child: EnvironmentStartPanel(
           workspaceId: widget.workspaceId,
-          pr: widget.pr,
-          definitionId: definitionId,
-          options: options,
+          definitions: startable,
+          onStart: (context, definitionId, options) => startPrEnvironment(
+            context,
+            workspaceId: widget.workspaceId,
+            pr: widget.pr,
+            definitionId: definitionId,
+            options: options,
+          ),
+          busy: starting,
         ),
-        busy: starting,
       ),
     );
   }

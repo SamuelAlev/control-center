@@ -63,7 +63,7 @@ class _ServerConnectAuthFields extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             CcButton(
               onPressed: busy ? null : () => onStartSso(provider),
-              variant: CcButtonVariant.accent,
+              variant: CcButtonVariant.primary,
               loading: identical(busyProvider, provider),
               fullWidth: true,
               child: Text(l10n.ssoSignInWith(provider.label)),

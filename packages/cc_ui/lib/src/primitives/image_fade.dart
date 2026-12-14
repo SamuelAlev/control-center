@@ -31,6 +31,7 @@ class ImageFade extends StatefulWidget {
     this.semanticLabel,
     this.errorBuilder,
     this.errorHidesPlaceholder = false,
+    this.imageHidesPlaceholder = false,
   });
 
   /// The image to display. Changing it fades the new image over the previous one.
@@ -90,6 +91,12 @@ class ImageFade extends StatefulWidget {
   /// through. The placeholder keeps its layout, so the box does not resize.
   final bool errorHidesPlaceholder;
 
+  /// Stops painting [placeholder] once [image] has fully faded in. Set it when
+  /// the placeholder is itself a picture (a blurred low-resolution preview):
+  /// left painted, it shows through the transparent pixels of the final image.
+  /// The placeholder keeps its layout, so the box does not resize.
+  final bool imageHidesPlaceholder;
+
   @override
   State<ImageFade> createState() => _ImageFadeState();
 }
@@ -113,11 +120,25 @@ class _ImageFadeState extends State<ImageFade> with TickerProviderStateMixin {
 
   bool _pendingTransition = false;
   bool _transitionStarted = false;
+  bool _startingTransition = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this);
+    _controller = AnimationController(vsync: this)
+      ..addStatusListener(_handleFadeStatus);
+  }
+
+  /// The fade paints through the animation, not through a rebuild, so the
+  /// build that drops a covered placeholder has to be asked for.
+  void _handleFadeStatus(AnimationStatus status) {
+    // A zero-length fade completes inside the build that started it, and that
+    // build reads the finished controller itself.
+    if (status.isCompleted &&
+        !_startingTransition &&
+        (widget.errorHidesPlaceholder || widget.imageHidesPlaceholder)) {
+      setState(() {});
+    }
   }
 
   @override
@@ -219,7 +240,9 @@ class _ImageFadeState extends State<ImageFade> with TickerProviderStateMixin {
 
     _fadeBack = _back == null ? null : _withOpacity(_back!, _backOpacity!);
 
+    _startingTransition = true;
     if (!out || _back != null) _controller.forward(from: 0);
+    _startingTransition = false;
   }
 
   Widget _withOpacity(Widget content, Animation<double> opacity) {
@@ -268,8 +291,16 @@ class _ImageFadeState extends State<ImageFade> with TickerProviderStateMixin {
         : _withOpacity(frontContent, _frontOpacity ?? kAlwaysCompleteAnimation);
 
     final Widget? placeholder = widget.placeholder;
+    final bool hides = resolver?.error == true
+        ? widget.errorHidesPlaceholder
+        : widget.imageHidesPlaceholder;
+    // A front layer with no transition running (a cached image shown at once)
+    // is as opaque as one whose fade has finished.
     final bool covered =
-        resolver?.error == true && front != null && _controller.isCompleted;
+        hides &&
+        front != null &&
+        (_controller.isCompleted ||
+            (_frontOpacity == null && !_controller.isAnimating));
 
     final Widget content = SizedBox(
       width: widget.width,
@@ -277,7 +308,8 @@ class _ImageFadeState extends State<ImageFade> with TickerProviderStateMixin {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          if (placeholder != null && widget.errorHidesPlaceholder)
+          if (placeholder != null &&
+              (widget.errorHidesPlaceholder || widget.imageHidesPlaceholder))
             Visibility.maintain(visible: !covered, child: placeholder)
           else
             ?placeholder,

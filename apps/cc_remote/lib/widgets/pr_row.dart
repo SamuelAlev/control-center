@@ -3,6 +3,7 @@ import 'package:cc_domain/features/pr_review/domain/usecases/classify_pr_inbox_u
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_remote/widgets/github_account_label.dart';
 import 'package:cc_remote/widgets/workspace_avatar.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -65,7 +66,10 @@ class PrRow extends StatelessWidget {
       }
     }
     if (pr.author?.login.isNotEmpty ?? false) {
-      addText(pr.author!.login);
+      if (metaParts.isNotEmpty) {
+        metaParts.add(Text('·', style: metaStyle));
+      }
+      metaParts.add(GitHubAccountLabel(pr.author!.login, style: metaStyle));
     }
     if (ago.isNotEmpty) {
       addText(ago);
@@ -142,7 +146,7 @@ class PrRow extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 8, top: 2),
               child: RemoteAvatar(
                 url: pr.author?.avatarUrl,
-                fallbackLabel: pr.author?.login ?? '',
+                fallbackLabel: githubAccountName(pr.author?.login ?? ''),
                 size: 22,
               ),
             ),

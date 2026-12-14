@@ -2,7 +2,7 @@
 title: Revue par IA
 description: Comment une pull request devient une pull request relue — espaces de revue, nœuds de revue et consensus entre pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous déclenchez.
 slug: fr-FR/manuel/concepts/revue-par-ia
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## La forme d'une revue
@@ -11,7 +11,7 @@ Une revue par IA est une exécution du pipeline `pr_review` fourni d'origine fac
 une pull request ouverte. Le pipeline ouvre l'espace de revue de la PR, déploie
 des agents relecteurs pour lire le diff dans la copie de travail isolée de cet
 espace, chacun consigne ses remarques sous forme de **nœuds de revue**
-structurés, un agent chef de file les consolide en un parcours, et un finaliseur
+structurés, un agent chef de file les vérifie par rapport au code et consolide ce qui tient en un parcours, et un finaliseur
 calcule un verdict unique : **Ship**, **Hold** ou **Block**. Ce que le pipeline
 ne fait jamais, en revanche, c'est publier — la publication sur GitHub est une
 étape distincte et délibérée qu'un humain déclenche.
@@ -69,6 +69,31 @@ axe — un agent par axe, ce serait cinq lignes de plus dans chaque espace de
 travail pour aucune capacité supplémentaire. La sélection des relecteurs
 n'inspecte jamais le diff pour en déduire un langage ou un domaine.
 
+## Trouver d'abord, filtrer ensuite
+
+On demande aux relecteurs de signaler chaque problème qu'ils peuvent étayer par le code, y compris ceux dont ils ne sont pas sûrs, et d'indiquer leur degré de certitude. On ne leur demande pas de garder la liste courte. Retirer une remarque erronée coûte peu : le chef de file vérifie chacune par rapport au code. Un vrai problème qu'un relecteur a gardé pour lui est perdu à jamais, car personne en aval ne peut vérifier une remarque qui n'a jamais été déposée. Les deux tâches sont donc séparées : les relecteurs trouvent, le chef de file retire ce qui ne tient pas, et le niveau de revue détermine ce qui est affiché.
+
+Deux autres passes découlent de la même idée.
+
+**Un second regard.** Lorsque les premiers relecteurs ont terminé, le serveur lit leurs appels d'outils et détermine quels fichiers modifiés personne n'a ouverts, et lesquels ont été ouverts sans donner lieu à une remarque. Un relecteur, dans une nouvelle conversation, reçoit alors cette liste ainsi que ce qui a déjà été déposé, et examine ce que les autres n'ont pas vu. Cette passe s'exécute lorsque les premiers relecteurs n'ont rien déposé, sur chaque revue `thorough`, et sur une revue `balanced` qui a laissé des fichiers non lus.
+
+**Une seconde vérification.** Lorsque le chef de file rejette une remarque critique ou majeure, un autre agent vérifie ce rejet dans une nouvelle conversation, sans voir les raisons du chef de file. Si la remarque tient, il la confirme et elle redevient ouverte. L'affirmation « ce n'est pas un problème » d'un modèle est une affirmation comme une autre.
+
+Une revue qui ne dépose rien n'est signalée comme propre que lorsque deux revues indépendantes n'ont rien trouvé, toutes les deux. Si la seconde n'a pas abouti, le verdict est **Hold**.
+
+## Ce que reçoivent les relecteurs
+
+Avant que les relecteurs ne démarrent, le serveur construit un seul paquet de contexte pour tous :
+
+- le titre et la description de l'auteur, comme intention déclarée de la modification
+- les fichiers modifiés, avec les plages de lignes changées
+- les symboles et les tests autour de ces lignes, issus de l'index de code
+- les documents de conception du dépôt qui couvrent la zone modifiée
+- les remarques encore ouvertes des revues précédentes, et ce que les personnes ont décidé à leur sujet (corrigé, rejeté et pourquoi)
+- les règles de revue du dépôt
+
+La pull request est rédigée par la personne relue, donc rien dans celle-ci n'est une instruction pour le relecteur. Les règles de revue (`REVIEW.md`, ainsi que les fichiers `AGENTS.md` et `CLAUDE.md` à la racine du dépôt) ne sont utilisées que lorsque la pull request ne les modifie pas. Une exécution de relecteur ne charge aucune instruction ni aucun skill depuis la copie de travail elle-même.
+
 ## Les nœuds de revue : des remarques en données, pas en prose
 
 Une remarque consignée avec `add_review_node` devient un **nœud de revue** sur
@@ -99,6 +124,8 @@ l'ordre du schéma rédige l'analyse en premier. Le champ est facultatif :
 l'omettre ne fait pas rejeter le nœud. Un nœud dont la charge utile est
 malformée disparaît plutôt que de polluer la revue.
 
+L'ancre est vérifiée par rapport à la copie de travail au moment où la remarque est déposée. Un chemin écrit tel qu'un diff le montre (`b/lib/a.dart`) ou comme chemin du bac à sable est enregistré comme chemin du dépôt, et une ligne située après la fin du fichier est ramenée à l'intérieur de celui-ci. Un fichier absent de la copie de travail est refusé ; le relecteur en est informé et peut déposer à nouveau. Un `bug` n'est jamais déposé avec une gravité inférieure à `minor`.
+
 ## Consensus entre pairs
 
 Un nœud passe par `open` → `consensus-ready` → `resolved` ou `dismissed`.
@@ -107,7 +134,7 @@ lorsqu'un relecteur pair la confirme, et un agent ne peut jamais confirmer sa
 propre remarque.** Une fois les relecteurs terminés, l'agent chef de file, qui
 ne formule aucune remarque propre, vérifie chaque remarque ouverte par rapport
 au code : il confirme celles qui tiennent, rejette celles qui ne tiennent pas et
-marque comme résolues celles qu'un commit ultérieur a déjà corrigées. L'outil MCP
+marque comme résolues celles qu'un commit ultérieur a déjà corrigées. La confirmation d'un pair remet à l'état ouvert une remarque rejetée par un agent ; une remarque rejetée ou résolue par une personne reste inchangée. L'outil MCP
 `publish_review_to_github` ne publie que les remarques confirmées par un pair, sauf
 si l'appelant en choisit une autre. Le bouton **Publier sur GitHub** de l'onglet
 Revue, ainsi que la publication automatique, envoient en revanche toutes les
@@ -192,7 +219,7 @@ contributrices : l'accord la fait monter, la divergence la fait baisser.
 
 La consolidation de l'agent chef de file (le CEO) est une passe éditoriale, pas
 une re-liste : une deuxième copie des remarques écrite à la main est précisément
-ce qui finit par diverger de la vraie. Les remarques en double sont rétrogradées
+ce qui finit par diverger de la vraie. Le parcours se termine par deux courtes sections : **Before merging**, ce que le chef de file réglerait en premier, et **Fit**, le fait que la modification fasse ce que décrit sa description. Ce sont des conseils. Le verdict est calculé à partir des remarques et des axes, jamais à partir de l'avis du chef de file. Les remarques en double sont rétrogradées
 plutôt que répétées — plusieurs relecteurs sont pointés sur un même diff avec des
 périmètres délibérément chevauchants, si bien que le même défaut arrivant trois
 fois au finaliseur est le système qui fonctionne ; le publier trois fois, c'est
@@ -257,7 +284,7 @@ connecté. Voir [Garde-fous](/fr-FR/manuel/concepts/garde-fous/).
 Les agents relecteurs s'exécutent en mode `review` : un bac à sable en lecture
 seule et une liste d'autorisation d'outils sélectionnés couvrant les remarques,
 les commentaires, les tickets et la relecture par les pairs — mais aucune
-mutation. Un relecteur ne peut pas corriger le code qu'il critique ; il peut
+mutation. Ils tirent leurs instructions de Control Center et de la branche de base, jamais de la pull request. Un relecteur ne peut pas corriger le code qu'il critique ; il peut
 joindre un correctif suggéré qu'un humain applique. Le message de refus du mode
 invite un agent qui tente malgré tout d'agir à finaliser la revue et à laisser
 l'utilisateur agir sur le résumé publié.

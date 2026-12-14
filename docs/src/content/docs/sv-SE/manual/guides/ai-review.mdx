@@ -2,7 +2,7 @@
 title: Använd AI-driven granskning
 description: Kör pipelinen pr_review på en PR, läs fynden och utfallet och publicera sedan granskningen till GitHub.
 slug: sv-SE/handbok/how-to-guider/ai-granskning
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Den här guiden visar hur du låter granskaragenter granska en pull request och hur
@@ -25,12 +25,15 @@ flik **Granskning** så att du kan följa den. Pipelinen:
 2. Skickar ut granskarna för arbetsytans granskningsnivå – tre som standard
    (de medföljande agenterna **qa**, **arkitekt** och **ingenjör**, parallellt).
    Det finns ingen språk- eller domänigenkänning
-3. Låter huvudagenten (CEO) kontrollera varje fynd mot koden – bekräfta,
-   avvisa eller markera som åtgärdat – och sedan sammanställa det som återstår
-   till en genomgång
-4. Finaliserar: sorterar fynden i konsensusgrupper och räknar fram utfallet.
+3. Gör en andra titt, i en tråd som heter **Gap review**, på de ändrade filer som de första granskarna inte öppnade. Detta körs när de inte lämnade in något, vid en `thorough`-granskning och vid en `balanced`-granskning som lämnade filer olästa
+4. Låter huvudagenten (CEO) kontrollera varje fynd mot koden – bekräfta, avvisa eller markera som åtgärdat
+5. Låter en annan agent kontrollera, i en tråd som heter **Second check**, de kritiska och allvarliga fynd som huvudagenten avvisade. Ett fynd som stämmer är öppet igen
+6. Låter huvudagenten sammanställa det som återstår till en genomgång
+7. Finaliserar: sorterar fynden i konsensusgrupper och räknar fram utfallet.
    När kopplingen når `awaiting approval` visas **Publicera till GitHub** på
    fliken Granskning
+
+En granskning som inte hittar något tar lite längre tid än förut: den rapporteras som ren först när den andra titten inte heller hittar något.
 
 Hur djupt granskningen går styrs av arbetsytans **granskningsnivå** – `light` (en
 granskare), `balanced` (tre, standard) eller `thorough` (alla fem, med
@@ -100,6 +103,8 @@ När huvudagenten finaliserar räknar den fram ett **utfall**:
 | **Block** | Kritiska problem som måste åtgärdas           |
 
 Utfallet bär ett sammanvägt konfidensvärde och antal fynd per prioritet.
+
+Avsnitten **Before merging** och **Fit** i genomgången är huvudagentens råd: vad den skulle reda ut först, och om ändringen gör det beskrivningen säger. De ändrar inte utfallet.
 
 Granskningsaxlarna vävs sedan in i det och kan bara göra det **mer** allvarligt.
 En grindad axel som fallerar tvingar fram **Block**; en grindad axel som inte

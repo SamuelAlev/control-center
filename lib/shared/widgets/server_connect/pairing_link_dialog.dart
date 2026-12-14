@@ -130,7 +130,7 @@ class _PairingLinkDialogState extends State<PairingLinkDialog> {
           onPressed: parsed == null || _connecting
               ? null
               : () => unawaited(_connect()),
-          variant: CcButtonVariant.accent,
+          variant: CcButtonVariant.primary,
           icon: AppIcons.link,
           loading: _connecting,
           child: Text(l10n.serverSetupConnect),

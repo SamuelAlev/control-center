@@ -1,8 +1,8 @@
 ---
 title: Pantau larian pipeline
-description: Kendalikan barisan larian, baca waterfall dan panel langkah sesuatu larian serta pulihkan daripada langkah yang gagal atau tersekat.
+description: Kendalikan barisan larian, baca graf dan panel langkah sesuatu larian serta pulihkan daripada langkah yang gagal atau tersekat.
 slug: ms-MY/manual-pengguna/panduan-cara/pantau-pipeline
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Halaman ini merangkumi segala-galanya selepas sesuatu larian bermula: mencarinya,
@@ -36,19 +36,11 @@ mencari namanya.
 
 ## Baca butiran larian
 
-Halaman sesuatu larian mempunyai tiga bahagian bertindan.
+Halaman sesuatu larian mempunyai dua bahagian bertindan.
 
-**Jalur meta** membawa masa mula, tempoh aktif, kemajuan langkah ("3 daripada
-7 langkah"), ringkasan kegagalan yang menamakan langkah yang gagal dan sebabnya
-serta tindakan **Cuba semula** dan **Padam**.
+**Jalur meta** membawa masa mula, tempoh aktif, kemajuan langkah ("3 daripada 7 langkah"), ringkasan kegagalan yang menamakan langkah yang gagal dan sebabnya serta tindakan **Cuba semula** dan **Padam**. Selepas sesuatu larian dicuba semula, butang jam di sebelahnya menyenaraikan percubaannya, yang terbaharu dahulu, setiap satu dengan cara ia berakhir, bila ia bermula dan berapa lama ia aktif. Pilih percubaan terdahulu untuk melihat halaman seperti yang ditinggalkan oleh percubaan itu: setiap langkah menunjukkan larian langkah yang tergolong dalam percubaan itu, langkah yang kali pertama dicapai oleh percubaan kemudian tidak dilukis sebagai telah dijalankan dan kos disembunyikan. **Percubaan terkini** kembali kepada larian seperti sedia ada. Percubaan yang dibuat sebelum rekod ini wujud tidak disenaraikan.
 
-**Waterfall pemasaan** memberikan satu bar bagi setiap langkah, dengan tempohnya
-dan — bagi langkah ejen — kosnya dalam sen. Langkah yang dicuba semula menunjukkan
-akhiran `×N` selepas tempohnya; akhiran itu satu-satunya tempat kiraan percubaan
-muncul.
-
-**Kanvas graf** melukis templat dengan status langsung setiap nod. Memilih satu
-nod membuka panel langkahnya.
+**Kanvas graf** melukis templat dengan status langsung dan tempoh setiap nod. Nod yang langkahnya menghantar ejen juga menunjukkan kos mereka setakat ini, dan angka itu berubah semasa langkah dijalankan. Memilih satu nod membuka panel langkahnya, yang menyenaraikan percubaan terdahulu langkah yang dicuba semula.
 
 ### Status larian dan langkah
 
@@ -112,7 +104,8 @@ sebagai mesej ralat.
    dilakukan oleh ejen.
 4. Tekan **Cuba semula** pada jalur meta. Langkah yang selesai dan dilangkau
    mengekalkan outputnya; semua yang lain dipadam dan dilaksanakan semula dan
-   larian kembali kepada berjalan. Jam tempoh bermula semula untuk percubaan ini.
+   larian kembali kepada berjalan. Jam tempoh bermula semula untuk percubaan ini,
+   dan percubaan yang anda cuba semula kekal dalam menu percubaan.
 
 Punca biasa yang wajar disemak dahulu:
 
@@ -148,10 +141,10 @@ larian, ialah satu-satunya cara menghentikan yang tersedia.
 
 ## Jejaki kos
 
-Kos dilaporkan mengikut langkah, dalam lajur kanan waterfall dan pada setiap
-jubin di bawah **Aktiviti ejen**. Tiada jumlah larian pada halaman butiran dan
-tiada lajur kos dalam barisan larian, jadi membandingkan kos dua larian bermakna
-menjumlahkan langkahnya.
+Kos dilaporkan mengikut langkah, pada nod langkah dalam graf dan pada setiap
+jubin di bawah **Aktiviti ejen**. Angka sesuatu langkah meliputi semua
+percubaannya. Tiada jumlah larian pada halaman butiran dan tiada lajur kos dalam
+barisan larian, jadi membandingkan kos dua larian bermakna menjumlahkan langkahnya.
 
 ## Panduan berkaitan
 

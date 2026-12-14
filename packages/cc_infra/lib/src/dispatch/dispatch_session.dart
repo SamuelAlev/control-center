@@ -873,9 +873,25 @@ class DispatchSession implements SteeringSessionView, BackgroundHoldView {
   /// is seeded as active before the first turn; with several, the first file
   /// the agent touches decides whose instructions are inlined. The links
   /// themselves do not wait for that.
+  ///
+  /// Not in review mode. There the checkout is what is under review, often
+  /// someone else's pull request, and its `AGENTS.md` and skills are the
+  /// author's text: inlining them as "instructions that apply" lets a pull
+  /// request write its own reviewer's brief. A review gets the repository's
+  /// rules from `prReview.prepareContext`, which reads them only when the
+  /// pull request leaves them alone. Links an earlier run left are removed.
   Future<void> _initRepoScoping(String wsId) async {
     final reposDir = _reposDir;
     final scanner = deps.skillScanner;
+    if (reposDir != null && mode == Mode.review) {
+      await RepoSkillProjector(
+        workspaceId: wsId,
+        overlayDir: agentDirHostPath,
+        reposDir: reposDir,
+        scanner: null,
+      ).withhold();
+      return;
+    }
     if (reposDir == null || scanner == null) {
       return;
     }

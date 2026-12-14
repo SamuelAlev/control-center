@@ -313,6 +313,7 @@ import 'package:cc_server_core/src/pr_review/github_pr_feedback_actions.dart';
 import 'package:cc_server_core/src/pr_review/multi_forge_open_pr_fetch.dart';
 import 'package:cc_server_core/src/pr_review/open_pr_polling_service.dart';
 import 'package:cc_server_core/src/pr_review/pr_conversation_polling_service.dart';
+import 'package:cc_server_core/src/pr_review/pr_reminder_sweep.dart';
 import 'package:cc_server_core/src/pr_review/pr_space_provisioning.dart';
 import 'package:cc_server_core/src/pr_review/pr_space_seam.dart';
 import 'package:cc_server_core/src/pr_review/review_axis_service.dart';
@@ -1548,6 +1549,9 @@ Future<CcServer> runCcServer({
   final notificationFeedRepository = DaoNotificationFeedRepository(
     workspaceDbs,
   );
+  // People's pull request reminders, in each workspace's own database. The
+  // sweep below fires them; `prReminders.*` sets, reads and cancels them.
+  final prReminderStore = DaoPrReminderStore(workspaceDbs);
   WebPushService? webPushService;
   final notificationFeedRecorder = NotificationFeedRecorder(
     eventBus: eventBus,
@@ -4178,6 +4182,7 @@ Future<CcServer> runCcServer({
     ReviewLevel level,
     String? headSha,
     List<String> incompletePasses,
+    Map<String, dynamic>? coverage,
   })
   finalizeReviewFn;
 
@@ -4289,6 +4294,7 @@ Future<CcServer> runCcServer({
           ReviewLevel level = ReviewLevel.balanced,
           String? headSha,
           List<String> incompletePasses = const [],
+          Map<String, dynamic>? coverage,
         }) => finalizeReviewFn(
           workspaceId: workspaceId,
           spaceId: spaceId,
@@ -4296,9 +4302,30 @@ Future<CcServer> runCcServer({
           level: level,
           headSha: headSha,
           incompletePasses: incompletePasses,
+          coverage: coverage,
         ),
     openFindingsLedger: ({required workspaceId, required spaceId}) =>
         openFindingsLedgerFn(workspaceId: workspaceId, spaceId: spaceId),
+    // Both read the review space's messages and nothing else, so they need
+    // no late binding: the repository exists before the executor does.
+    reviewCoverage:
+        ({
+          required workspaceId,
+          required spaceId,
+          required changedFiles,
+          required since,
+        }) => ReviewCoverageService(messaging: messagingRepository).compute(
+          workspaceId: workspaceId,
+          spaceId: spaceId,
+          changedFiles: changedFiles,
+          since: since,
+        ),
+    dismissedFindingsLedger:
+        ({required workspaceId, required spaceId, required since}) async =>
+            renderAgentDismissedLedger(
+              await messagingRepository.getSpaceMessages(workspaceId, spaceId),
+              since: since,
+            ),
     prepareReviewContext:
         ({
           required String workspaceId,
@@ -4727,6 +4754,11 @@ Future<CcServer> runCcServer({
     // safe direction — a missing model must not become a silent reviewer.
     suppressionMatcher: ReviewSuppressionMatcher(embedder: embeddingService),
     deduplicator: FindingDeduplicator(embedder: embeddingService),
+    // What each finalized pass did, kept so a review can be scored against
+    // what is later learned about the change (`cc_eval review-score`).
+    traces: FileReviewTraceSink(
+      root: p.join(config.dataDir, 'review-traces'),
+    ),
   );
 
   // Turns the poller's raw "the head moved" into "your review is out of date",
@@ -4767,6 +4799,7 @@ Future<CcServer> runCcServer({
         ReviewLevel level = ReviewLevel.balanced,
         String? headSha,
         List<String> incompletePasses = const [],
+        Map<String, dynamic>? coverage,
       }) async {
         // The summary belongs beside the report it closes out: the pipeline's
         // consolidate conversation, resolved by the title the seed gave it.
@@ -4806,6 +4839,7 @@ Future<CcServer> runCcServer({
           headSha: headSha,
           conversationId: summaryConversationId,
           incompletePasses: incompletePasses,
+          coverage: coverage,
         );
         try {
           final workspace = await workspaceRepository.getById(workspaceId);
@@ -4869,6 +4903,9 @@ Future<CcServer> runCcServer({
     ..register(
       AddReviewNodeTool(
         repository: messagingRepository,
+        anchors: WorktreeReviewAnchorResolver(
+          isolatedRepos: isolatedRepoRepository,
+        ),
         runLogs: agentRunLogRepository,
       ),
     )
@@ -4966,6 +5003,7 @@ Future<CcServer> runCcServer({
     guidelineLookup: guidelineLookupFn,
     cohortsRepo: reviewCohortRepository,
     axisResultsRepo: reviewAxisResultRepository,
+    messaging: messagingRepository,
     staticScanHook: ({
       required workspaceId,
       required spaceId,
@@ -5798,6 +5836,21 @@ Future<CcServer> runCcServer({
     // usectrl.dev/blog/releases.md (token-less). The thin client parses it with
     // `ChangelogRelease.parseMarkdown`.
     fetchChangelog: () => ChangelogService(createHttpClient()).fetchMarkdown(),
+    // On the acting user's own sign-in, like `github.userProfile`; not signed
+    // in (and every demo visitor) is no calendar.
+    githubContributions: (login, actingUserId, {required force}) async {
+      if (!await hasGitHubForActor(actingUserId)) {
+        return null;
+      }
+      return githubProfileCache.getUserContributions(
+        actingUserId: actingUserId,
+        login: login,
+        force: force,
+        load: () async => (await githubClientForActor(
+          actingUserId,
+        ).graphql.getUserContributions(login: login))?.toJson(),
+      );
+    },
     claudeAccounts: demo?.claudeAccounts ?? claudeAccountStore,
     claudeSessionSettings: claudeSessions.settings,
     fleetOps: fleetOps,
@@ -5924,6 +5977,7 @@ Future<CcServer> runCcServer({
     ),
     codeGraphRepos: codeGraphRepos,
     prMergeConflicts: prSpace.mergeConflicts,
+    prReminders: prReminderStore,
     // Per-repo forge reads by coordinate: the caller's own forge sign-in must
     // read the repo (PR visibility), on top of their grant.
     forgeReadAccess: prRepoVisibility.requireForgeAccess,
@@ -6527,9 +6581,23 @@ Future<CcServer> runCcServer({
             // On the ACTING USER's own sign-in, like `github.currentUser`
             // above: the profile query reads `organizations.nodes.teams`,
             // which only a user token may read. Not signed in is no profile.
+            // A bot login (`slug[bot]`) answers with its App's public
+            // profile (display name, avatar), read on the same sign-in and
+            // cached long; an unreadable App is a cached miss and the client
+            // keeps showing the slug.
             userProfile: (login, actingUserId, {force = false}) async {
               if (!await hasGitHubForActor(actingUserId)) {
                 return null;
+              }
+              if (isGitHubBotLogin(login)) {
+                return githubProfileCache.getAppProfile(
+                  actingUserId: actingUserId,
+                  login: login,
+                  force: force,
+                  load: () async => (await githubClientForActor(
+                    actingUserId,
+                  ).graphql.getUserProfile(login: login))?.toWire(),
+                );
               }
               return githubProfileCache.getUserProfile(
                 actingUserId: actingUserId,
@@ -8504,6 +8572,15 @@ Future<CcServer> runCcServer({
     calendarRepository: calendarRepository,
     workspaceRepository: workspaceRepository,
     userPreferences: userPreferencesRepository,
+    eventBus: eventBus,
+  )..start();
+  // Pull request reminders a person set: a notification to that person when
+  // each comes due. Its first pass at start fires those that came due while
+  // the server was down. Local reads only, so it runs in a demo too.
+  ccServer._prReminders = PrReminderSweep(
+    store: prReminderStore,
+    workspaceRepository: workspaceRepository,
+    members: membershipRepository,
     eventBus: eventBus,
   )..start();
   ccServer._weatherService = weatherService;

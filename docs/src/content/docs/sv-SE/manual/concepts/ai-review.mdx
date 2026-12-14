@@ -2,7 +2,7 @@
 title: AI-granskning
 description: Hur en pull request blir granskad – granskningsytor, granskningsnoder och kollegakonsensus, kohorter och axlar, utfallet Ship/Hold/Block, och varför publiceringen är ett steg du själv tar.
 slug: sv-SE/handbok/koncept/ai-granskning
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Hur en granskning ser ut
@@ -11,7 +11,7 @@ En AI-granskning är en körning av den medföljande `pr_review`-pipelinen mot e
 öppen pull request. Pipelinen öppnar PR:ens granskningsyta, skickar ut
 granskaragenter för att läsa diffen i ytans isolerade utcheckning, var och en
 registrerar sina fynd som strukturerade **granskningsnoder**, en huvudagent
-sammanställer dem till en genomgång, och en finaliserare räknar fram ett utfall:
+kontrollerar dem mot koden och sammanställer de som håller till en genomgång, och en finaliserare räknar fram ett utfall:
 **Ship**, **Hold** eller **Block**. Det pipelinen aldrig gör är att publicera –
 att lägga upp på GitHub är ett separat, medvetet steg som en människa tar.
 
@@ -64,6 +64,32 @@ axel – en agent per axel skulle bli fem rader till i varje arbetsyta utan någ
 ytterligare förmåga. Urvalet av granskare tittar aldrig på diffen efter språk
 eller domän.
 
+## Hitta först, filtrera sedan
+
+Granskarna uppmanas att rapportera varje problem de kan belägga med koden, även de de är osäkra på, och att ange hur säkra de är. De uppmanas inte att hålla listan kort. Att ta bort ett felaktigt fynd är billigt: huvudagenten kontrollerar var och en mot koden. Ett verkligt problem som en granskare höll för sig själv är borta för gott, eftersom ingen längre fram kan kontrollera ett fynd som aldrig lämnades in. Därför är de två uppgifterna delade: granskarna hittar, huvudagenten tar bort det som inte stämmer, och granskningsnivån avgör vad som visas.
+
+Ytterligare två genomgångar följer av samma idé.
+
+**En andra titt.** När de första granskarna är klara läser servern deras verktygsanrop och räknar ut vilka ändrade filer ingen öppnade, och vilka som öppnades men inte gav något fynd. En granskare i en ny konversation får sedan den listan och det som redan lämnats in, och tittar där de andra inte tittade. Den körs när de första granskarna inte lämnade in något, vid varje `thorough`-granskning och vid en `balanced`-granskning som lämnade filer olästa.
+
+**En andra kontroll.** När huvudagenten avvisar ett kritiskt eller allvarligt fynd kontrollerar en annan agent avvisandet i en ny konversation, utan att se huvudagentens skäl. Om fyndet stämmer bekräftar den det, och fyndet är öppet igen. En modells påstående »detta är inget problem« är ett påstående som vilket annat som helst.
+
+En granskning som inte lämnar in något rapporteras som ren endast när två oberoende granskningar båda inte hittade något. Om den andra inte slutfördes är utfallet **Hold**.
+
+## Vad granskarna får
+
+Innan granskarna startar bygger servern ett enda kontextpaket åt alla:
+
+- författarens titel och beskrivning, som ändringens angivna syfte
+- de ändrade filerna med de radintervall som ändrats
+- symbolerna och testerna runt dessa rader, från kodindexet
+- designdokument i repot som täcker det ändrade området
+- fynd som fortfarande är öppna från tidigare granskningar, och vad människor beslutat
+  om tidigare (åtgärdat, avvisat och varför)
+- repots granskningsregler
+
+Pull requesten skrivs av den person som granskas, så ingenting i den är en instruktion till granskaren. Granskningsreglerna (`REVIEW.md` samt repots rotnivå `AGENTS.md` och `CLAUDE.md`) används bara när pull requesten lämnar dem oförändrade. En granskningskörning läser varken instruktioner eller skills från utcheckningen själv.
+
 ## Granskningsnoder: fynd som data, inte prosa
 
 Ett fynd som registreras med `add_review_node` blir en **granskningsnod** på
@@ -92,6 +118,8 @@ före fyndet, så en modell som fyller i objektet i schemats ordning skriver
 analysen först. Fältet är valfritt: att utelämna det avvisar inte noden. En nod
 med felaktig payload försvinner i stället för att förorena granskningen.
 
+Ankaret kontrolleras mot utcheckningen när fyndet lämnas in. En sökväg skriven så som en diff visar den (`b/lib/a.dart`) eller som en sandlådesökväg lagras som repots sökväg, och en rad efter filens slut flyttas in i den. En fil som inte finns i utcheckningen avvisas, granskaren får veta det och kan lämna in igen. Ett `bug` lämnas aldrig in under `minor`.
+
 ## Kollegakonsensus
 
 En nod rör sig genom `open` → `consensus-ready` → `resolved` eller `dismissed`.
@@ -100,7 +128,7 @@ kollegagranskare bekräftar det, och en agent kan aldrig bekräfta sitt eget
 fynd.** När granskarna är klara kontrollerar huvudagenten, som inte själv
 rapporterar några fynd, varje öppet fynd mot koden: den bekräftar de som
 stämmer, avvisar de som inte stämmer och markerar som åtgärdade de som en senare
-commit redan har åtgärdat. MCP-verktyget `publish_review_to_github` publicerar
+commit redan har åtgärdat. En kollegas bekräftelse återöppnar också ett fynd som en agent avvisade; ett fynd som en person avvisade eller åtgärdade lämnas som det är. MCP-verktyget `publish_review_to_github` publicerar
 bara kollegabekräftade fynd om inte annat anges. Knappen **Publicera till
 GitHub** på fliken Granskning och automatisk publicering skickar i stället
 samtliga återstående öppna fynd.
@@ -179,7 +207,7 @@ konfidensvärdena – enighet höjer den, olikhet sänker den.
 
 Huvudagentens (CEO) sammanställning är en redaktionell genomgång, inte en ny
 uppräkning: en handskriven andra kopia av fynden är precis det som glider ifrån
-den riktiga. Dubblerade fynd nedgraderas i stället för att upprepas – flera
+den riktiga. Genomgången avslutas med två korta avsnitt: **Before merging**, vad huvudagenten skulle reda ut först, och **Fit**, om ändringen gör det som beskrivningen säger. Båda är råd. Utfallet räknas fram ur fynden och axlarna, aldrig ur huvudagentens åsikt. Dubblerade fynd nedgraderas i stället för att upprepas – flera
 granskare riktas mot en och samma diff med avsiktligt överlappande uppdrag, så
 att samma defekt når finaliseraren tre gånger är systemet som fungerar; att
 publicera den tre gånger är systemet som läcker sin egen arkitektur in i läsarens
@@ -237,7 +265,7 @@ faller stängt när ingen godkännare är ansluten. Se
 
 Granskaragenter körs i läget `review`: en skrivskyddad sandlåda och en kurerad
 tillåtelselista för verktyg som täcker fynd, kommentarer, ärenden och
-kollegagranskning – men inga mutationer. En granskare kan inte åtgärda koden den
+kollegagranskning – men inga mutationer. De får sina instruktioner från Control Center och från basgrenen, aldrig från pull requesten. En granskare kan inte åtgärda koden den
 kritiserar; den kan bifoga ett åtgärdsförslag som en människa tillämpar. Lägets
 avvisningsmeddelande säger till en agent som ändå försöker agera att slutföra
 granskningen och låta användaren agera utifrån den publicerade sammanfattningen.

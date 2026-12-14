@@ -7,6 +7,7 @@ import 'package:control_center/features/pr_review/providers/pr_review_providers.
 import 'package:control_center/features/pr_review/providers/pr_stack_providers.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -307,13 +308,21 @@ class _StackEntryRow extends StatelessWidget {
                     ],
                     if (pr?.author != null && pr!.author!.login.isNotEmpty) ...[
                       Text(
-                        '  ·  ${pr!.author!.login}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        '  ·  ',
                         style: TextStyle(
                           fontSize: 11.5,
                           color: tokens.textTertiary,
                           decoration: TextDecoration.none,
+                        ),
+                      ),
+                      Flexible(
+                        child: GitHubLoginLabel(
+                          login: pr!.author!.login,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: tokens.textTertiary,
+                            decoration: TextDecoration.none,
+                          ),
                         ),
                       ),
                     ],

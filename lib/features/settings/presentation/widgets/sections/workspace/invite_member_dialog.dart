@@ -102,7 +102,7 @@ class _InviteMemberDialogState extends ConsumerState<InviteMemberDialog> {
           child: Text(l10n.cancel),
         ),
         CcButton(
-          variant: CcButtonVariant.accent,
+          variant: CcButtonVariant.primary,
           loading: _busy,
           onPressed: _busy ? null : _create,
           child: Text(l10n.createInviteAction),

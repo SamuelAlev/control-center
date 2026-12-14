@@ -89,6 +89,7 @@ export 'package:cc_ui/src/foundation/cc_focus_trap.dart';
 export 'package:cc_ui/src/foundation/cc_motion.dart';
 export 'package:cc_ui/src/foundation/cc_native_text_menu.dart';
 export 'package:cc_ui/src/foundation/cc_overlay_anchor.dart';
+export 'package:cc_ui/src/foundation/cc_panel_search_field.dart';
 export 'package:cc_ui/src/foundation/cc_row_reveal.dart';
 export 'package:cc_ui/src/foundation/cc_swipe_to_dismiss.dart';
 export 'package:cc_ui/src/foundation/cc_tappable.dart';

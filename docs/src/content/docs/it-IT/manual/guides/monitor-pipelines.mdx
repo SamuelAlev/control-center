@@ -1,8 +1,8 @@
 ---
 title: Monitora le esecuzioni delle pipeline
-description: Gestisci la coda delle esecuzioni, leggi il diagramma a cascata e il pannello dei passaggi di un'esecuzione e recupera un passaggio non riuscito o bloccato.
+description: Gestisci la coda delle esecuzioni, leggi il grafo e il pannello dei passaggi di un'esecuzione e recupera un passaggio non riuscito o bloccato.
 slug: it-IT/manuale/guide/monitora-pipeline
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Questa pagina copre tutto ciò che viene dopo l'avvio di un'esecuzione:
@@ -38,20 +38,25 @@ scorrere la coda cercando il suo nome.
 
 ## Leggi il dettaglio dell'esecuzione
 
-La pagina di un'esecuzione ha tre parti disposte in verticale.
+La pagina di un'esecuzione ha due parti disposte in verticale.
 
 **La barra dei metadati** riporta l'ora di inizio, la durata attiva,
 l'avanzamento dei passaggi («3 di 7 passaggi»), un riepilogo dell'errore che
 indica quale passaggio si è rotto e il motivo, e le azioni **Riprova** ed
-**Elimina**.
+**Elimina**. Dopo che un'esecuzione è stata riprovata, il pulsante con l'orologio
+accanto elenca i suoi tentativi, dal più recente, ciascuno con come è finito,
+quando è iniziato e per quanto tempo è stato attivo. Scegli un tentativo
+precedente per vedere la pagina come l'aveva lasciata quel tentativo: ogni
+passaggio mostra l'esecuzione che gli apparteneva, un passaggio raggiunto per la
+prima volta da un tentativo successivo non è disegnato come eseguito e i costi
+sono nascosti. **Ultimo tentativo** riporta all'esecuzione così com'è. I
+tentativi fatti prima che esistesse questo registro non sono elencati.
 
-**Il diagramma a cascata delle tempistiche** mostra una barra per passaggio,
-con la sua durata e — per i passaggi agente — il suo costo in centesimi. Un
-passaggio ritentato mostra un suffisso `×N` dopo la durata; quel suffisso è
-l'unico punto in cui emerge il numero di tentativi.
-
-**Il canvas del grafo** disegna il modello con lo stato in tempo reale di ogni
-nodo. Selezionando un nodo si apre il suo pannello del passaggio.
+**Il canvas del grafo** disegna il modello con lo stato in tempo reale e la
+durata di ogni nodo. Un nodo il cui passaggio ha avviato agenti mostra anche il
+loro costo finora, e la cifra cambia mentre il passaggio è in esecuzione.
+Selezionando un nodo si apre il suo pannello del passaggio, che elenca i
+tentativi precedenti di un passaggio riprovato.
 
 ### Stati di esecuzione e di passaggio
 
@@ -117,7 +122,8 @@ passaggio, con la coda dello stderr come messaggio di errore.
 4. Premi **Riprova** sulla barra dei metadati. I passaggi completati e saltati
    mantengono i loro output; tutto il resto viene eliminato e rieseguito,
    e l'esecuzione torna in esecuzione. Il cronometro della durata riparte per
-   questo tentativo.
+   questo tentativo, e il tentativo che hai riprovato resta nel menu dei
+   tentativi.
 
 Cause comuni da verificare per prime:
 
@@ -156,11 +162,11 @@ disponibili.
 
 ## Tieni traccia dei costi
 
-Il costo viene riportato per passaggio, nella colonna di destra del diagramma a
-cascata e su ogni riquadro sotto **Attività dell'agente**. Non c'è un totale
-dell'esecuzione nella pagina di dettaglio né una colonna dei costi nella coda
-delle esecuzioni, quindi confrontare il costo di due esecuzioni significa
-sommare i loro passaggi.
+Il costo viene riportato per passaggio, sul nodo del passaggio nel grafo e su
+ogni riquadro sotto **Attività dell'agente**. La cifra di un passaggio comprende
+tutti i suoi tentativi. Non c'è un totale dell'esecuzione nella pagina di
+dettaglio né una colonna dei costi nella coda delle esecuzioni, quindi
+confrontare il costo di due esecuzioni significa sommare i loro passaggi.
 
 ## Guide correlate
 

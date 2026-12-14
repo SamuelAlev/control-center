@@ -1,8 +1,8 @@
 ---
 title: Pipeline-runs monitoren
-description: Werk de wachtrij met runs af, lees de tijdlijn en het stappenpaneel van een run en herstel een mislukte of vastgelopen stap.
+description: Werk de wachtrij met runs af, lees de grafiek en het stappenpaneel van een run en herstel een mislukte of vastgelopen stap.
 slug: nl-NL/handleiding/gidsen/pipelines-monitoren
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Deze pagina gaat over alles wat er na de start van een run gebeurt: hem vinden,
@@ -35,18 +35,11 @@ van één sjabloon vergelijken betekent de wachtrij afspeuren naar de naam ervan
 
 ## De details van een run lezen
 
-De pagina van een run heeft drie delen onder elkaar.
+De pagina van een run heeft twee delen onder elkaar.
 
-**De metastrook** bevat de starttijd, de actieve duur, de stapvoortgang ("3 van
-7 stappen"), een foutsamenvatting die de stap noemt die is stukgelopen en
-waarom, en de acties **Opnieuw proberen** en **Verwijderen**.
+**De metastrook** bevat de starttijd, de actieve duur, de stapvoortgang ("3 van 7 stappen"), een foutsamenvatting die de stap noemt die is stukgelopen en waarom, en de acties **Opnieuw proberen** en **Verwijderen**. Zodra een run opnieuw is geprobeerd, toont de klokknop ernaast de pogingen, de nieuwste eerst, elk met hoe het afliep, wanneer het begon en hoe lang het actief was. Kies een eerdere poging om de pagina te zien zoals die poging hem achterliet: elke stap toont de uitvoering die bij die poging hoorde, een stap die pas door een latere poging is bereikt, wordt niet als uitgevoerd getekend, en kosten worden verborgen. **Laatste poging** keert terug naar de run zoals hij nu is. Pogingen die zijn gedaan voordat dit record bestond, worden niet getoond.
 
-**De tijdlijn** geeft één balk per stap, met de duur en — bij agentstappen — de
-kosten in centen. Een stap die opnieuw is geprobeerd, toont na de duur een
-suffix `×N`; dat suffix is de enige plek waar het aantal pogingen opduikt.
-
-**Het graafcanvas** tekent het sjabloon met de actuele status van elke node. Als
-je een node selecteert, opent het bijbehorende stappenpaneel.
+**Het grafiekcanvas** tekent het sjabloon met de actuele status en duur van elke node. Een node waarvan de stap agenten heeft aangestuurd, toont ook wat die tot nu toe hebben gekost, en het bedrag verandert terwijl de stap loopt. Als je een node selecteert, opent het stappenpaneel, dat de eerdere pogingen van een opnieuw geprobeerde stap toont.
 
 ### Statussen van runs en stappen
 
@@ -107,10 +100,7 @@ staart van stderr als foutmelding.
    strings en loopt toch door, wat zich meestal een stap later openbaart.
 3. Open bij een agentstap **Gesprek tonen** en lees wat de agent daadwerkelijk
    heeft gedaan.
-4. Druk op de metastrook op **Opnieuw proberen**. Stappen met de status
-   **Completed** of **Skipped** behouden hun uitvoer; al het andere wordt
-   verwijderd en opnieuw uitgevoerd en de run springt terug naar Running. De
-   duurklok begint opnieuw voor deze poging.
+4. Druk op de metastrook op **Opnieuw proberen**. Stappen met de status **Completed** of **Skipped** behouden hun uitvoer; al het andere wordt verwijderd en opnieuw uitgevoerd en de run springt terug naar Running. De duurklok begint opnieuw voor deze poging, en de poging die je opnieuw hebt geprobeerd, blijft in het pogingenmenu staan.
 
 Veelvoorkomende oorzaken die je eerst moet controleren:
 
@@ -146,10 +136,7 @@ pipeline-interface roept hem aan; **Actieve stoppen** op een stap, of
 
 ## Kosten volgen
 
-Kosten worden per stap gerapporteerd, in de rechterkolom van de tijdlijn en op
-elke tegel onder **Agentactiviteit**. Er is geen totaal per run op de
-detailpagina en geen kostenkolom in de runwachtrij, dus de kosten van twee runs
-vergelijken betekent hun stappen bij elkaar optellen.
+Kosten worden per stap gerapporteerd, op de node van de stap in de grafiek en op elke tegel onder **Agentactiviteit**. Het bedrag van een stap omvat alle pogingen daarvan. Er is geen totaal per run op de detailpagina en geen kostenkolom in de runwachtrij, dus de kosten van twee runs vergelijken betekent hun stappen bij elkaar optellen.
 
 ## Gerelateerde gidsen
 

@@ -24,6 +24,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 export 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 export 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
+export 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_attempt.dart';
 export 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
 export 'package:cc_domain/features/pipelines/domain/ports/pipeline_engine_port.dart';
 export 'package:cc_domain/features/pipelines/domain/services/node_type_library.dart';
@@ -198,26 +199,6 @@ final pipelineStepRunsForRunProvider = StreamProvider.autoDispose
 /// queries. A record (value equality) so it works as a provider family key.
 typedef PipelineRunKey = ({String workspaceId, String runId});
 
-/// Per-step cost (in micro-dollars) for a pipeline run, rolled up from the agent
-/// run logs dispatched by each step. Keyed by the template step id, so the
-/// waterfall can label each bar with its cost. Workspace-scoped: reads only
-/// run logs belonging to the caller's workspace.
-final pipelineStepCostProvider =
-    FutureProvider.family<Map<String, int>, PipelineRunKey>((ref, key) async {
-      final logs = await ref
-          .watch(agentRunLogRepositoryProvider)
-          .forPipelineRun(key.workspaceId, key.runId);
-      final byStep = <String, int>{};
-      for (final log in logs) {
-        final stepId = log.pipelineStepId;
-        if (stepId == null) {
-          continue;
-        }
-        byStep[stepId] = (byStep[stepId] ?? 0) + log.cost.costMicros;
-      }
-      return byStep;
-    });
-
 /// The agent run logs dispatched during a pipeline run (newest first),
 /// workspace-scoped and live: a run dispatched or finished after the panel
 /// opened shows up (see [watchPipelineRunAgentLogs]). The step detail panel
@@ -242,6 +223,28 @@ final pipelineRunAgentLogsProvider = StreamProvider.autoDispose
             )
             .distinct(),
       );
+    });
+
+/// Per-step cost (in micro-dollars) for a pipeline run, rolled up from the agent
+/// run logs each step dispatched and keyed by the template step id. Live: it
+/// follows [pipelineRunAgentLogsProvider], so a running step's cost moves as
+/// its agents spend. A step's total covers every firing of it, superseded
+/// tries included: a retry does not refund what the failed try cost. Empty
+/// until the logs arrive, and for a run that dispatched no agent.
+final pipelineStepCostProvider = Provider.autoDispose
+    .family<Map<String, int>, PipelineRunKey>((ref, key) {
+      final logs =
+          ref.watch(pipelineRunAgentLogsProvider(key)).value ??
+          const <AgentRunLog>[];
+      final byStep = <String, int>{};
+      for (final log in logs) {
+        final stepId = log.pipelineStepId;
+        if (stepId == null) {
+          continue;
+        }
+        byStep[stepId] = (byStep[stepId] ?? 0) + log.cost.costMicros;
+      }
+      return byStep;
     });
 
 /// Clock that ticks every second so duration displays stay live for active runs.

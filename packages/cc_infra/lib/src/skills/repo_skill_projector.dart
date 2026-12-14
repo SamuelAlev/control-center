@@ -288,6 +288,18 @@ class RepoSkillProjector {
   /// The repo currently projected, or null.
   String? get projectedRepo => _projected;
 
+  /// Takes back what an earlier run projected, and projects nothing.
+  ///
+  /// For a run that must not act on the checkout's own text (a review of it).
+  /// The overlay outlives a run, so a link an earlier run of the same agent
+  /// left would otherwise still be there for this one to invoke. `AGENTS.md`
+  /// needs nothing: the provisioner links the plain profile back in before
+  /// every run.
+  Future<void> withhold() async {
+    await _clear();
+    _projected = null;
+  }
+
   /// The permitted-link roots the context loaders need in order to follow what
   /// this projector writes (the links point into the worktrees).
   List<String> get permittedLinkRoots => [reposDir];

@@ -689,6 +689,11 @@ class GitLabForgePrClient
     );
   }
 
+  /// Not available on GitLab (no `ciRerun`) — throws [ForgeUnsupportedError].
+  @override
+  Future<void> rerunCheckJob(int jobId, {ForgeCancelToken? cancelToken}) =>
+      throw ForgeUnsupportedError(ForgeHost.gitlab, ForgeCapability.ciRerun.name);
+
   // ── Compose-PR surface ───────────────────────────────────────────────────
 
   /// The project's branches, most recently committed first.

@@ -3,6 +3,10 @@ import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart'
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 
+/// The key, in a skipped step's `outputJson`, of the sentence that says why
+/// it was skipped. Written by the engine, shown by the run's step panel.
+const String kStepSkippedReasonKey = 'skippedReason';
+
 /// A single step execution within a [PipelineRun].
 ///
 /// Persisted to `PipelineStepRunsTable` so the engine can resume from

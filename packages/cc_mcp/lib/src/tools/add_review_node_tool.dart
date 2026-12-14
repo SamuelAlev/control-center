@@ -2,9 +2,12 @@ import 'dart:convert';
 
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/ports/review_anchor_port.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_harness/tools.dart' show ArgShape, wrongArgumentType;
+import 'package:cc_mcp/src/tools/hidden_spaces_for_caller.dart';
 import 'package:uuid/uuid.dart';
 
 /// MCP tool that adds a structured review node (finding) to a review space.
@@ -19,9 +22,17 @@ class AddReviewNodeTool extends McpTool {
   /// [run]. Null keeps the pre-thread behavior (the space's standing
   /// conversation), which is what the tool did before reviewers had streams of
   /// their own.
-  AddReviewNodeTool({required this._repository, this._runLogs});
+  ///
+  /// [_anchors] checks `file_path` and the lines against the space's
+  /// checkout before the finding is stored.
+  AddReviewNodeTool({
+    required this._repository,
+    required this._anchors,
+    this._runLogs,
+  });
 
   final MessagingRepository _repository;
+  final ReviewAnchorPort _anchors;
   final AgentRunLogRepository? _runLogs;
 
   @override
@@ -30,7 +41,8 @@ class AddReviewNodeTool extends McpTool {
   @override
   String get resultNote =>
       '{message_id, space_id, node_type, priority, status: string, '
-      'confidence: number, severity?, category?, effort?: string}.';
+      'confidence: number, severity?, category?, effort?, file_path?: '
+      'string, line_number?, line_end?: number, anchor_note?: string}.';
 
   @override
   String get description =>
@@ -41,7 +53,9 @@ class AddReviewNodeTool extends McpTool {
       'category, severity and effort. The body is a bold imperative '
       'one-sentence title followed by AT MOST THREE SENTENCES (what the code '
       'does, what goes wrong, the fix); bodies over 900 characters of prose '
-      'are rejected. Put patches in `fix_diff`, not in the body.';
+      'are rejected. Put patches in `fix_diff`, not in the body. `file_path` '
+      'is checked against the checkout: a file that is not there is '
+      'rejected, and lines past the end of the file are moved inside it.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -56,6 +70,7 @@ class AddReviewNodeTool extends McpTool {
         'type': 'string',
         'description': 'The agent ID adding this finding.',
       },
+      McpCallScope.callerConversationKey: callerConversationProperty,
       'node_type': {
         'type': 'string',
         'description':
@@ -105,11 +120,16 @@ class AddReviewNodeTool extends McpTool {
       },
       'file_path': {
         'type': 'string',
-        'description': 'Optional file path the finding refers to.',
+        'description':
+            'The file the finding refers to, relative to the repository '
+            'root, as it is at the PR head. Leave it out only when the '
+            'problem has no place (a file the change should have added).',
       },
       'line_number': {
         'type': 'integer',
-        'description': 'Optional starting line number.',
+        'description':
+            'The first line the finding is about, numbered as the file is '
+            'at the PR head.',
       },
       'line_end': {
         'type': 'integer',
@@ -307,13 +327,68 @@ class AddReviewNodeTool extends McpTool {
     // it wins when the two disagree. Keeping them consistent here — rather
     // than letting both be stored independently — is what stops a finding
     // rendering as "critical" while the verdict counts it as a p3.
-    final priority = severity?.toPriority().wireName ?? rawPriority;
-    final filePath = rawFilePath is String ? rawFilePath : null;
-    final lineNumber = rawLineNumber is int ? rawLineNumber : null;
-    final lineEnd = rawLineEnd is int ? rawLineEnd : null;
+    var priority = severity?.toPriority().wireName ?? rawPriority;
+    // Code that behaves wrongly in a case the reviewer can name is never a
+    // nitpick, however rare the case. Reviewers under-rate exactly these (an
+    // edge case reads as small), and below `minor` a level may fold the
+    // finding away.
+    var effectiveSeverity = severity;
+    if (nodeType == 'bug') {
+      if (severity == ReviewFindingSeverity.trivial ||
+          severity == ReviewFindingSeverity.info) {
+        effectiveSeverity = ReviewFindingSeverity.minor;
+        priority = ReviewFindingSeverity.minor.toPriority().wireName;
+      } else if (severity == null && priority == 'p3') {
+        priority = 'p2';
+      }
+    }
+    var filePath = rawFilePath is String && rawFilePath.trim().isNotEmpty
+        ? rawFilePath.trim()
+        : null;
+    var lineNumber = rawLineNumber is int ? rawLineNumber : null;
+    var lineEnd = rawLineEnd is int ? rawLineEnd : null;
 
     if (!await _repository.spaceExists(rawWorkspaceId, spaceId)) {
       return CallResult.error('Space belongs to a different workspace.');
+    }
+
+    String? anchorNote;
+    if (filePath != null) {
+      final resolution = await _anchors.resolve(
+        workspaceId: rawWorkspaceId,
+        spaceId: spaceId,
+        filePath: filePath,
+        lineNumber: lineNumber,
+        lineEnd: lineEnd,
+      );
+      switch (resolution) {
+        case ReviewAnchorFileNotFound():
+          return CallResult.error(
+            'file_path `$filePath` is not a file in the checkout at the PR '
+            'head, so nothing was filed. Give the path relative to the '
+            'repository root, as `git diff --name-only` prints it, and call '
+            'again. If the finding is about a file the change removed or '
+            'should have added, anchor it at the code that still refers to '
+            'that file, or leave `file_path` out and name the file in the '
+            'body.',
+          );
+        case ReviewAnchorResolved():
+          if (resolution.adjusted) {
+            anchorNote =
+                'The anchor was corrected to '
+                '`${resolution.filePath}'
+                '${resolution.lineNumber == null ? '' : ':${resolution.lineNumber}'}'
+                '${resolution.lineEnd == null ? '' : '-${resolution.lineEnd}'}`'
+                ' (the path as it is in the checkout, lines inside the '
+                'file). If that is not the place you meant, dismiss this '
+                'finding and file it again.';
+          }
+          filePath = resolution.filePath;
+          lineNumber = resolution.lineNumber;
+          lineEnd = resolution.lineEnd;
+        case ReviewAnchorUnchecked():
+          break;
+      }
     }
     final messageId = const Uuid().v4();
 
@@ -344,8 +419,8 @@ class AddReviewNodeTool extends McpTool {
     if (category != null) {
       metadata['category'] = category.wireName;
     }
-    if (severity != null) {
-      metadata['severity'] = severity.wireName;
+    if (effectiveSeverity != null) {
+      metadata['severity'] = effectiveSeverity.wireName;
     }
     if (effort != null) {
       metadata['effort'] = effort.wireName;
@@ -375,10 +450,15 @@ class AddReviewNodeTool extends McpTool {
     // left each reviewer's own thread showing its narration with none of the findings it was
     // narrating — the operator watching the "Architect review" tab saw the architect say
     // "filed 14 findings" and no findings.
-    final conversationId = await _reviewerConversation(
-      workspaceId: rawWorkspaceId,
-      agentId: senderId,
-    );
+    // The calling run's own conversation when it proved one. The lookup by
+    // agent is only a guess at it: a reviewer on two pull requests at once
+    // has two active runs, and the most recent is not necessarily this one.
+    final conversationId =
+        callerConversationOf(arguments) ??
+        await _reviewerConversation(
+          workspaceId: rawWorkspaceId,
+          agentId: senderId,
+        );
     await _repository.sendMessage(
       workspaceId: rawWorkspaceId,
       spaceId: spaceId,
@@ -397,11 +477,15 @@ class AddReviewNodeTool extends McpTool {
         'space_id': spaceId,
         'node_type': nodeType,
         'priority': priority,
-        if (severity != null) 'severity': severity.wireName,
+        if (effectiveSeverity != null) 'severity': effectiveSeverity.wireName,
         if (category != null) 'category': category.wireName,
         if (effort != null) 'effort': effort.wireName,
         'confidence': confidence,
         'status': 'open',
+        'file_path': ?filePath,
+        'line_number': ?lineNumber,
+        'line_end': ?lineEnd,
+        'anchor_note': ?anchorNote,
       }),
     );
   }

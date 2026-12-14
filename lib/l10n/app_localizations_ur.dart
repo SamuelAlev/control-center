@@ -2771,6 +2771,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get approve => 'منظور کریں';
 
   @override
+  String get quickApprovePullRequest => 'یہ pull request منظور کریں';
+
+  @override
+  String get githubBotAccount => 'بوٹ';
+
+  @override
   String get agentApprovalRequired => 'منظوری درکار';
 
   @override
@@ -4116,6 +4122,18 @@ class AppLocalizationsUr extends AppLocalizations {
       'جب کوئی آپ کے تھریڈ میں جواب دے یا اسے حل کرے۔';
 
   @override
+  String get notificationPrReminder => 'Pull request یاد دہانیاں';
+
+  @override
+  String get notifyPrReminder =>
+      'جب آپ کی pull request پر مقرر کردہ یاد دہانی کا وقت آئے تو مطلع کریں۔';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'یاد دہانی: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'مرج کے لیے تیار';
 
   @override
@@ -4376,6 +4394,147 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get prMoreActions => 'مزید ایکشنز';
+
+  @override
+  String get prMenuOpenIn => 'اس میں کھولیں';
+
+  @override
+  String get prMenuEditors => 'ایڈیٹرز';
+
+  @override
+  String get prMenuCopyPrompt => 'بطور پرامپٹ';
+
+  @override
+  String get prMenuCopyNumber => 'Pull request نمبر';
+
+  @override
+  String get prMenuCopyAppLink => 'ایپ لنک';
+
+  @override
+  String get prMenuCopyTitleLink => 'عنوان بطور Markdown لنک';
+
+  @override
+  String get prMenuCopyBranch => 'برانچ کا نام';
+
+  @override
+  String get prMenuCopyCheckout => 'Checkout کمانڈ';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge URL';
+  }
+
+  @override
+  String get prMenuRemindMe => 'مجھے یاد دلائیں';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'مثال کے طور پر: $clock، $days، $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'ایک گھنٹے بعد';
+
+  @override
+  String get prReminderInThreeHours => '3 گھنٹے بعد';
+
+  @override
+  String get prReminderTomorrow => 'کل';
+
+  @override
+  String get prReminderNextWeek => 'اگلے ہفتے';
+
+  @override
+  String get prReminderNextMonth => 'ایک مہینے بعد';
+
+  @override
+  String prReminderAt(String time) {
+    return '$time پر یاد دلائیں';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return '$clock یا $days جیسا وقت لکھیں';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 دن';
+
+  @override
+  String get prReminderExampleWeeks => '5 ہفتے بعد';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'بعد|میں';
+
+  @override
+  String get prReminderInputMinutes => 'منٹ|منٹوں';
+
+  @override
+  String get prReminderInputHours => 'گھنٹہ|گھنٹے|گھنٹوں';
+
+  @override
+  String get prReminderInputDays => 'دن|دنوں';
+
+  @override
+  String get prReminderInputWeeks => 'ہفتہ|ہفتے|ہفتوں';
+
+  @override
+  String get prReminderInputMonths => 'مہینہ|مہینے|مہینوں|ماہ';
+
+  @override
+  String get prReminderInputOne => 'ایک';
+
+  @override
+  String get prReminderInputToday => 'آج';
+
+  @override
+  String get prReminderInputTomorrow => 'کل';
+
+  @override
+  String get prReminderInputNextWeek => 'اگلا ہفتہ|اگلے ہفتے';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'اگلے|اگلی|اگلا';
+
+  @override
+  String get prReminderInputAt => 'بوقت|پر';
+
+  @override
+  String get prReminderInputClockMarkers => 'بجے';
+
+  @override
+  String get prReminderInputNoon => 'نصف النہار|دوپہر';
+
+  @override
+  String get prReminderInputMidnight => 'آدھی رات|نصف شب';
+
+  @override
+  String get prReminderInputMorning => 'صبح';
+
+  @override
+  String get prReminderInputAfternoon => 'سہ پہر|دوپہر کے بعد';
+
+  @override
+  String get prReminderInputEvening => 'شام|شام کے وقت|آج رات';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'یاد دہانی $time کے لیے مقرر ہے';
+  }
+
+  @override
+  String get prReminderCancel => 'یاد دہانی منسوخ کریں';
+
+  @override
+  String get prReminderCancelled => 'یاد دہانی منسوخ ہو گئی';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'یاد دہانی محفوظ نہیں ہو سکی: $error';
+  }
 
   @override
   String get prTitle => 'PR عنوان';
@@ -5414,6 +5573,39 @@ class AppLocalizationsUr extends AppLocalizations {
   String get forceMergePullRequest => 'pull request زبردستی مرج کریں';
 
   @override
+  String get bypassAndMerge => 'بائی پاس کریں اور مرج کریں';
+
+  @override
+  String get resolveConflicts => 'کنفلکٹس حل کریں';
+
+  @override
+  String get reviewAgain => 'دوبارہ ریویو کریں';
+
+  @override
+  String get prRailActionsLabel => 'Pull request کے اقدامات';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count کمیٹس squash ہوں گے',
+      one: '1 کمیٹ squash ہو گا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return '$head کو $base میں مرج کرتا ہے';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$total میں سے $viewed فائلیں دیکھی گئیں';
+  }
+
+  @override
   String get closePullRequest => 'pull request بند کریں';
 
   @override
@@ -5760,23 +5952,6 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'ٹائم لائن';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'فعال $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'بیکار $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'فعال کل سے خارج وقت: رن رک گیا یا مراحل کے درمیان انتظار کر رہا تھا۔';
-
-  @override
   String get pipelineStepStarted => 'شروع ہوا';
 
   @override
@@ -5840,12 +6015,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pipelineRunColumnStarted => 'شروع ہوا';
 
   @override
-  String get pipelineRunHistory => 'رن ہسٹری';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'ابھی کوئی اور رن نہیں';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'دوبارہ چلائیں $time';
   }
@@ -5854,6 +6023,17 @@ class AppLocalizationsUr extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'کوشش $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'کوششیں';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'کوشش $number از $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'آخری کوشش';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7013,9 +7193,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get prTimelineSomeone => 'کوئی';
 
   @override
-  String get prTimelineBotBadge => 'بوٹ';
-
-  @override
   String updatedAgo(String age) {
     return '$age اپ ڈیٹ';
   }
@@ -7051,9 +7228,114 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noChangesToReview => 'جائزے کے لیے کوئی تبدیلی نہیں';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count ناکام';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ناکام',
+      one: '1 ناکام',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count چل رہے ہیں',
+      one: '1 چل رہا ہے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count چھوڑے گئے',
+      one: '1 چھوڑا گیا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منسوخ',
+      one: '1 منسوخ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نیوٹرل',
+      one: '1 نیوٹرل',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count پاس',
+      one: '1 پاس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'تمام چیکس کھولیں';
+
+  @override
+  String get prChecksFixWithAgent => 'ایجنٹ سے سب درست کریں';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مزید ناکام چیکس',
+      one: '1 مزید ناکام چیک',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'وقت ختم ہو گیا';
+
+  @override
+  String get prCheckConclusionActionRequired => 'کارروائی درکار ہے';
+
+  @override
+  String get prCheckRerun => 'دوبارہ چلائیں';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '$name دوبارہ چلائیں';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '$name دوبارہ نہیں چلایا جا سکا';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'یہ چیک یہاں سے دوبارہ نہیں چلایا جا سکتا۔ صرف تازہ ترین کمیٹ کا ناکام یا منسوخ شدہ GitHub Actions جاب دوبارہ چلایا جا سکتا ہے۔';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub نے دوبارہ چلانے کی اجازت نہیں دی۔ آپ کو ریپوزٹری پر رائٹ رسائی درکار ہے، اور GitHub App کو Actions کے لیے read and write رسائی درکار ہے۔';
 
   @override
   String get showMore => 'مزید دکھائیں';
@@ -7459,6 +7741,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'کوڈ اونرز کی ضرورت';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'تیار نشان زد کیے جانے پر ریویو کی درخواست';
 
   @override
   String get codeOwnerOfFile => 'آپ اس فائل کے کوڈ اونر ہیں';
@@ -12369,11 +12655,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String get askAiReviewAtLevel => 'دوسری سطح پر ریویو';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'نٹ پکس ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'درست';
 
   @override
@@ -13800,9 +14081,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count نتیجہ(نتائج) ایسے کوڈ کی طرف ہیں جو یہ pull request نہیں بدلتا (⁨$files⁩)۔ GitHub صرف diff پر ان لائن تبصرے قبول کرتا ہے۔';
   }
-
-  @override
-  String get reviewRailReport => 'رپورٹ';
 
   @override
   String get reviewNoFindingsTitle => 'ابھی کوئی ریویو نتائج نہیں';

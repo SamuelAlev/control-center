@@ -1295,5 +1295,6 @@
   "steeringRefusalNeedsWrite": "کسی اور کی طرف سے چلنے والے رن کو ہدایت دینے کے لیے اس اسپیس کی ریپوزٹریز میں لکھنے کی رسائی درکار ہے۔",
   "workRowSchedulePaused": "{name} نے {agent} کا شیڈول موقوف کیا۔",
   "goalVerdictObjective": "پورا مقصد",
-  "notifDigestRequest": "آپ کے جواب کا انتظار ہے"
+  "notifDigestRequest": "آپ کے جواب کا انتظار ہے",
+  "githubBotAccount": "بوٹ"
 }

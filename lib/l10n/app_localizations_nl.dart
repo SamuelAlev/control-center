@@ -2793,6 +2793,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get approve => 'Goedkeuren';
 
   @override
+  String get quickApprovePullRequest => 'Deze pull request goedkeuren';
+
+  @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String get agentApprovalRequired => 'Goedkeuring vereist';
 
   @override
@@ -4150,6 +4156,18 @@ class AppLocalizationsNl extends AppLocalizations {
       'Melden wanneer iemand reageert in of een draad sluit waarin je zit.';
 
   @override
+  String get notificationPrReminder => 'Herinneringen voor pull requests';
+
+  @override
+  String get notifyPrReminder =>
+      'Melding wanneer een herinnering die je voor een pull request hebt ingesteld aan de beurt is.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Herinnering: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Klaar om te mergen';
 
   @override
@@ -4410,6 +4428,147 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get prMoreActions => 'More actions';
+
+  @override
+  String get prMenuOpenIn => 'Openen in';
+
+  @override
+  String get prMenuEditors => 'Editors';
+
+  @override
+  String get prMenuCopyPrompt => 'Als prompt';
+
+  @override
+  String get prMenuCopyNumber => 'Nummer van pull request';
+
+  @override
+  String get prMenuCopyAppLink => 'App-link';
+
+  @override
+  String get prMenuCopyTitleLink => 'Titel als Markdown-link';
+
+  @override
+  String get prMenuCopyBranch => 'Branchnaam';
+
+  @override
+  String get prMenuCopyCheckout => 'Checkout-opdracht';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge-URL';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Herinner me';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Probeer: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Over een uur';
+
+  @override
+  String get prReminderInThreeHours => 'Over 3 uur';
+
+  @override
+  String get prReminderTomorrow => 'Morgen';
+
+  @override
+  String get prReminderNextWeek => 'Volgende week';
+
+  @override
+  String get prReminderNextMonth => 'Over een maand';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Herinner me $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Typ een tijd zoals $clock of $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 dagen';
+
+  @override
+  String get prReminderExampleWeeks => 'over 5 weken';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'over|binnen';
+
+  @override
+  String get prReminderInputMinutes => 'm|min|mins|minuut|minuten';
+
+  @override
+  String get prReminderInputHours => 'u|uur|uren|h|hr|hrs';
+
+  @override
+  String get prReminderInputDays => 'd|dag|dagen';
+
+  @override
+  String get prReminderInputWeeks => 'w|wk|wks|week|weken';
+
+  @override
+  String get prReminderInputMonths => 'mnd|maand|maanden|mo|mos';
+
+  @override
+  String get prReminderInputOne => 'een|één';
+
+  @override
+  String get prReminderInputToday => 'vandaag';
+
+  @override
+  String get prReminderInputTomorrow => 'morgen';
+
+  @override
+  String get prReminderInputNextWeek => 'volgende week|komende week';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'volgende|op|aanstaande';
+
+  @override
+  String get prReminderInputAt => 'om';
+
+  @override
+  String get prReminderInputClockMarkers => 'uur|u';
+
+  @override
+  String get prReminderInputNoon => 'noen|middaguur';
+
+  @override
+  String get prReminderInputMidnight => 'middernacht';
+
+  @override
+  String get prReminderInputMorning => 'ochtend|\'s ochtends|in de ochtend';
+
+  @override
+  String get prReminderInputAfternoon => 'middag|\'s middags|in de middag';
+
+  @override
+  String get prReminderInputEvening => 'avond|\'s avonds|in de avond|vanavond';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Herinnering ingesteld voor $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Herinnering annuleren';
+
+  @override
+  String get prReminderCancelled => 'Herinnering geannuleerd';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Herinnering kon niet worden opgeslagen: $error';
+  }
 
   @override
   String get prTitle => 'PR-titel';
@@ -5457,6 +5616,39 @@ class AppLocalizationsNl extends AppLocalizations {
   String get forceMergePullRequest => 'Force merge pull request';
 
   @override
+  String get bypassAndMerge => 'Negeren en samenvoegen';
+
+  @override
+  String get resolveConflicts => 'Conflicten oplossen';
+
+  @override
+  String get reviewAgain => 'Opnieuw reviewen';
+
+  @override
+  String get prRailActionsLabel => 'Acties voor pull request';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commits worden gesquasht',
+      one: '1 commit wordt gesquasht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'Voegt $head samen met $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$viewed van $total bestanden bekeken';
+  }
+
+  @override
   String get closePullRequest => 'Close pull request';
 
   @override
@@ -5807,23 +5999,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Tijdlijn';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Actief $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'inactief $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Tijd die niet meetelt in het actieve totaal: de run was gestopt of wachtte tussen stappen.';
-
-  @override
   String get pipelineStepStarted => 'Gestart';
 
   @override
@@ -5887,12 +6062,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Gestart';
 
   @override
-  String get pipelineRunHistory => 'Uitvoeringsgeschiedenis';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Nog geen andere uitvoeringen';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Opnieuw uitgevoerd $time';
   }
@@ -5901,6 +6070,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'Poging $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Pogingen';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'Poging $number van $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Laatste poging';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7072,9 +7252,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get prTimelineSomeone => 'Iemand';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return 'Bijgewerkt $age';
   }
@@ -7110,9 +7287,114 @@ class AppLocalizationsNl extends AppLocalizations {
   String get noChangesToReview => 'Geen wijzigingen om te beoordelen';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count mislukt';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mislukt',
+      one: '1 mislukt',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bezig',
+      one: '1 bezig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overgeslagen',
+      one: '1 overgeslagen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geannuleerd',
+      one: '1 geannuleerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neutraal',
+      one: '1 neutraal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geslaagd',
+      one: '1 geslaagd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Alle controles openen';
+
+  @override
+  String get prChecksFixWithAgent => 'Alles oplossen met agent';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mislukte controles meer',
+      one: '1 mislukte controle meer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Time-out';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Actie vereist';
+
+  @override
+  String get prCheckRerun => 'Opnieuw uitvoeren';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '$name opnieuw uitvoeren';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '$name kon niet opnieuw worden uitgevoerd';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Deze controle kan hier niet opnieuw worden uitgevoerd. Dat kan alleen voor een mislukte of geannuleerde GitHub Actions-job van de laatste commit.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub heeft het opnieuw uitvoeren niet toegestaan. Je hebt schrijftoegang tot de repository nodig, en de GitHub App heeft lees- en schrijftoegang tot Actions nodig.';
 
   @override
   String get showMore => 'Meer tonen';
@@ -7518,6 +7800,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'Vereist door code-eigenaren';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Review aangevraagd zodra als klaar gemarkeerd';
 
   @override
   String get codeOwnerOfFile => 'Je bent code-eigenaar van dit bestand';
@@ -12460,11 +12746,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get askAiReviewAtLevel => 'Reviewen op een ander niveau';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Kleine punten ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Opgelost';
 
   @override
@@ -13901,9 +14182,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count bevinding(en) verwijzen naar code die deze pull request niet wijzigt ($files). GitHub accepteert inline reacties alleen op de diff.';
   }
-
-  @override
-  String get reviewRailReport => 'Rapport';
 
   @override
   String get reviewNoFindingsTitle => 'Nog geen bevindingen';

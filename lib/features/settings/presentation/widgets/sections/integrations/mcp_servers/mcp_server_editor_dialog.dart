@@ -274,7 +274,7 @@ class _McpServerEditorDialogState extends ConsumerState<McpServerEditorDialog> {
           child: Text(l10n.cancel),
         ),
         CcButton(
-          variant: CcButtonVariant.accent,
+          variant: CcButtonVariant.primary,
           loading: _busy,
           onPressed: _busy ? null : _save,
           child: Text(l10n.save),

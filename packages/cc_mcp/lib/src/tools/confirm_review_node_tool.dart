@@ -31,7 +31,9 @@ class ConfirmReviewNodeTool extends McpTool {
   String get description =>
       'Confirms a review node finding by another agent (peer confirmation). '
       'The author cannot self-confirm. A finding moves to `consensus_ready` '
-      'status after the first peer confirmation.';
+      'status after the first peer confirmation. Confirming a finding '
+      'another agent dismissed puts it back in the review; a finding a '
+      'person dismissed or resolved stays as they left it.';
 
   @override
   Map<String, dynamic> get inputSchema => {
@@ -110,11 +112,24 @@ class ConfirmReviewNodeTool extends McpTool {
     metadata['confirmedBy'] = confirmedBy;
 
     // One peer confirmation is enough; CEO does the editorial pass.
+    //
+    // A finding an AGENT dismissed comes back when another agent checks it
+    // and confirms it: one model's dismissal is a claim like any other, and
+    // the second check of a review exists to overturn the wrong ones. A
+    // person's decision is never undone here, and neither is a resolution.
     final current = metadata['status'] as String?;
+    final agentDismissed =
+        current == 'dismissed' && metadata['statusAutomated'] == true;
     if (confirmedBy.isNotEmpty &&
         current != 'resolved' &&
-        current != 'dismissed') {
+        (current != 'dismissed' || agentDismissed)) {
       metadata['status'] = 'consensus_ready';
+      if (agentDismissed) {
+        metadata
+          ..remove('statusReason')
+          ..['statusUpdatedBy'] = agentId
+          ..['statusUpdatedAt'] = DateTime.now().toUtc().toIso8601String();
+      }
     }
 
     await _repository.updateMessage(

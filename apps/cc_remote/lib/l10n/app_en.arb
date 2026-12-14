@@ -893,6 +893,10 @@
   "@unknownAuthor": {
     "description": "Fallback author name on a conversation bubble."
   },
+  "githubBotAccount": "Bot",
+  "@githubBotAccount": {
+    "description": "Badge after the name of a GitHub App/bot account (shown instead of its `name[bot]` login)."
+  },
   "hideDiffFor": "Hide the diff for {file}",
   "@hideDiffFor": {
     "description": "Accessible name of an expanded file tile.",

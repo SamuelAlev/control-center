@@ -6,6 +6,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/providers/github_user_profile_provider.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_status_badge.dart';
 import 'package:flutter/widgets.dart';
@@ -16,17 +17,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// Mirrors [CcTooltip]'s hover mechanism (a [MouseRegion] + dwell [Timer]
 /// driving a [CcOverlayAnchor]) but renders a light design-system card instead
-/// of the dark tooltip ink. The profile is fetched lazily — only once the card
-/// is about to show — via [githubUserProfileProvider], so idle rows cost
-/// nothing. GitHub App bots (`login[bot]`) never fetch and never show a card.
+/// of the dark tooltip ink. The profile is fetched lazily via
+/// [githubUserProfileProvider], so idle rows cost nothing: the read starts when
+/// the pointer arrives, so it runs during the dwell and the card usually opens
+/// filled in. A person seen earlier this session opens from
+/// [cachedGitHubUserProfile] at once. The card's avatar starts as a blurred
+/// copy of the caller's own ([avatarUrl] at [avatarSize]) and sharpens. A bot/app — [isBot] from the forge's own account type, or a
+/// `slug[bot]` login — gets a compact card instead: its App's display name
+/// (resolved once per session, the slug until then), the slug beneath, a
+/// "Bot" badge, and [avatarUrl] when the caller has one.
 /// The card is informational (pointer events pass through it); leaving [child]
 /// hides it.
-class GitHubUserHoverTarget extends StatefulWidget {
+class GitHubUserHoverTarget extends ConsumerStatefulWidget {
   /// Creates a [GitHubUserHoverTarget] for [login] wrapping [child].
   const GitHubUserHoverTarget({
     super.key,
     required this.login,
     required this.child,
+    this.isBot = false,
+    this.avatarUrl,
+    this.avatarSize = 24,
     this.enabled = true,
     this.showDelay = const Duration(milliseconds: 450),
     this.targetAnchor = AlignmentDirectional.bottomStart,
@@ -38,6 +48,18 @@ class GitHubUserHoverTarget extends StatefulWidget {
 
   /// The hover target.
   final Widget child;
+
+  /// Whether [login] is a bot/app account, as the forge reported it. Shows
+  /// the compact bot card instead of fetching a user profile.
+  final bool isBot;
+
+  /// The avatar the caller already shows for [login]. The card draws it from
+  /// its first frame, without waiting for the profile.
+  final String? avatarUrl;
+
+  /// The size the caller shows [avatarUrl] at: the picture the card's larger
+  /// avatar blurs up from.
+  final double avatarSize;
 
   /// When false the card never shows (renders [child] verbatim).
   final bool enabled;
@@ -52,24 +74,34 @@ class GitHubUserHoverTarget extends StatefulWidget {
   final AlignmentGeometry followerAnchor;
 
   @override
-  State<GitHubUserHoverTarget> createState() => _GitHubUserHoverTargetState();
+  ConsumerState<GitHubUserHoverTarget> createState() =>
+      _GitHubUserHoverTargetState();
 }
 
-class _GitHubUserHoverTargetState extends State<GitHubUserHoverTarget> {
+class _GitHubUserHoverTargetState extends ConsumerState<GitHubUserHoverTarget> {
   final CcOverlayController _controller = CcOverlayController();
   Timer? _timer;
 
+  /// Keeps the profile read alive from pointer-enter until the pointer leaves,
+  /// so the dwell is spent loading and the card joins the same read.
+  ProviderSubscription<AsyncValue<GitHubUserProfile?>>? _prefetch;
+
+  void _stopPrefetch() {
+    _prefetch?.close();
+    _prefetch = null;
+  }
+
   @override
   void dispose() {
+    _stopPrefetch();
     _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  bool get _active =>
-      widget.enabled &&
-      widget.login.isNotEmpty &&
-      !isGitHubBotLogin(widget.login);
+  bool get _active => widget.enabled && widget.login.isNotEmpty;
+
+  bool get _isBot => githubAccountIsBot(widget.login, isBot: widget.isBot);
 
   void _onEnter() {
     if (!_active) {
@@ -77,9 +109,19 @@ class _GitHubUserHoverTargetState extends State<GitHubUserHoverTarget> {
     }
     _timer?.cancel();
     _timer = Timer(widget.showDelay, _show);
+    _stopPrefetch();
+    _prefetch = ref.listenManual(
+      githubUserProfileProvider(
+        _isBot ? githubBotLogin(widget.login) : widget.login,
+      ),
+      (_, _) {},
+      // The card renders a failed read as the login alone.
+      onError: (_, _) {},
+    );
   }
 
   void _onExit() {
+    _stopPrefetch();
     _timer?.cancel();
     _timer = null;
     _controller.hide();
@@ -106,24 +148,27 @@ class _GitHubUserHoverTargetState extends State<GitHubUserHoverTarget> {
         offset: const Offset(0, 6),
         barrierDismissible: false,
         target: widget.child,
-        overlayBuilder: (context, _) => _HoverCardPanel(login: widget.login),
+        overlayBuilder: (context, _) => _isBot
+            ? _BotCardPanel(login: widget.login, avatarUrl: widget.avatarUrl)
+            : _HoverCardPanel(
+                login: widget.login,
+                avatarUrl: widget.avatarUrl,
+                avatarSize: widget.avatarSize,
+              ),
       ),
     );
   }
 }
 
-/// The floating card body. A [ConsumerWidget] so it fetches the profile itself
-/// (only mounted while the card is open, so the fetch is hover-scoped).
-class _HoverCardPanel extends ConsumerWidget {
-  const _HoverCardPanel({required this.login});
+/// The card frame shared by the profile and bot cards.
+class _CardFrame extends StatelessWidget {
+  const _CardFrame({required this.child});
 
-  final String login;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final async = ref.watch(githubUserProfileProvider(login));
-
     return IgnorePointer(
       child: _FadeIn(
         child: ConstrainedBox(
@@ -135,16 +180,104 @@ class _HoverCardPanel extends ConsumerWidget {
               border: Border.all(color: t.borderSecondary),
               boxShadow: AppShadows.golden,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: async.when(
-                loading: () => _Body(profile: null, login: login),
-                error: (_, _) => _Body(profile: null, login: login),
-                data: (profile) => _Body(profile: profile, login: login),
-              ),
-            ),
+            child: Padding(padding: const EdgeInsets.all(14), child: child),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The compact card for a bot/app account: its avatar, its App's display name
+/// with a "Bot" badge (no `@` handle framing, no `[bot]` suffix) and the slug
+/// beneath. The App profile is asked for once per session; until it lands
+/// (or when it cannot be read) the slug is the name.
+class _BotCardPanel extends ConsumerWidget {
+  const _BotCardPanel({required this.login, required this.avatarUrl});
+
+  final String login;
+  final String? avatarUrl;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.designSystem ?? DesignSystemTokens.light();
+    final l10n = AppLocalizations.of(context);
+    final app = ref
+        .watch(githubUserProfileProvider(githubBotLogin(login)))
+        .value;
+    final slug = githubBotDisplayName(login);
+    final appName = app?.name.trim() ?? '';
+    final name = appName.isNotEmpty ? appName : slug;
+    final avatar = (avatarUrl?.isNotEmpty ?? false)
+        ? avatarUrl
+        : app?.avatarUrl;
+    return _CardFrame(
+      child: Row(
+        children: [
+          GitHubUserAvatar(
+            login: slug,
+            avatarUrl: avatar,
+            size: 40,
+            showHoverCard: false,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CcBadgedText(
+                  name,
+                  badge: l10n.githubBotAccount,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: t.textPrimary,
+                  ),
+                ),
+                if (name != slug) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    slug,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 12.5, color: t.textTertiary),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The floating card body. A [ConsumerWidget] so it fetches the profile itself
+/// (only mounted while the card is open, so the fetch is hover-scoped).
+class _HoverCardPanel extends ConsumerWidget {
+  const _HoverCardPanel({
+    required this.login,
+    required this.avatarUrl,
+    required this.avatarSize,
+  });
+
+  final String login;
+  final String? avatarUrl;
+  final double avatarSize;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(githubUserProfileProvider(login));
+    // Until this read answers (or when it fails) the card shows what the
+    // session already knows about the person, not a bare login.
+    final profile = async.value ?? cachedGitHubUserProfile(login);
+    return _CardFrame(
+      child: _Body(
+        profile: profile,
+        login: login,
+        avatarUrl: avatarUrl,
+        avatarSize: avatarSize,
       ),
     );
   }
@@ -153,10 +286,19 @@ class _HoverCardPanel extends ConsumerWidget {
 /// The card contents, shared across loading/data (a null [profile] renders the
 /// login-only fallback used while loading or on error).
 class _Body extends StatelessWidget {
-  const _Body({required this.profile, required this.login});
+  const _Body({
+    required this.profile,
+    required this.login,
+    required this.avatarUrl,
+    required this.avatarSize,
+  });
 
   final GitHubUserProfile? profile;
   final String login;
+
+  /// The caller's own avatar for [login] and the size it shows it at.
+  final String? avatarUrl;
+  final double avatarSize;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +320,7 @@ class _Body extends StatelessWidget {
     final location = profile?.location;
     final hasLocation = location != null && location.trim().isNotEmpty;
     final teams = profile?.orgTeams ?? const <String>[];
+    final callerAvatar = avatarUrl?.isNotEmpty ?? false;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -187,8 +330,11 @@ class _Body extends StatelessWidget {
           children: [
             GitHubUserAvatar(
               login: login,
-              avatarUrl: profile?.avatarUrl,
+              // The caller's URL stays for the card's whole life: swapping to
+              // the profile's spelling of the same picture would fade twice.
+              avatarUrl: callerAvatar ? avatarUrl : profile?.avatarUrl,
               size: 40,
+              previewSize: callerAvatar ? avatarSize : null,
               showHoverCard: false,
             ),
             const SizedBox(width: 12),

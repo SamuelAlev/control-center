@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:cc_domain/cc_domain.dart' show NetworkException;
+import 'package:cc_domain/cc_domain.dart' show AuthException, NetworkException;
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/check_run.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart';
@@ -20,6 +20,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/workflow_graph.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
 import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
+import 'package:cc_domain/features/pr_review/domain/usecases/code_owners.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
 import 'package:cc_infra/src/network/forge_branch_history.dart';
 import 'package:cc_infra/src/network/forge_cancel_bridge.dart';
@@ -27,6 +28,7 @@ import 'package:cc_infra/src/network/github_api_client.dart';
 import 'package:cc_infra/src/network/models/github_check_run.dart';
 import 'package:cc_infra/src/network/models/github_graphql_results.dart';
 import 'package:cc_infra/src/network/models/github_job_run.dart';
+import 'package:cc_infra/src/network/models/github_pr_review_state.dart';
 import 'package:cc_infra/src/network/models/github_pull_request.dart';
 import 'package:cc_infra/src/network/models/github_reaction.dart';
 import 'package:cc_infra/src/network/models/github_review.dart';
@@ -706,9 +708,79 @@ class GitHubForgePrClient
       number: prNumber,
       cancelToken: _token(cancelToken),
     );
+    final awaiting = await _codeOwnersAwaitingReady(
+      state,
+      prNumber,
+      cancelToken,
+    );
     return PrReviewerState(
-      reviewers: prReviewersFromReviewState(state),
+      reviewers: prReviewersFromReviewState(
+        state,
+        awaitingUsers: awaiting.users,
+        awaitingTeams: awaiting.teams,
+      ),
+      // Only what GitHub itself flagged: a forecast is recomputed from the
+      // files each time, so it must not be remembered as a code owner once
+      // the files or the rules stop naming it.
       codeOwnerIdentities: codeOwnerIdentitiesFromReviewState(state),
+    );
+  }
+
+  /// How many owners of each kind one lookup names. A draft that touches
+  /// more owned areas than this still lists the first ones.
+  static const int _maxAwaitingOwners = 20;
+
+  /// The code owners an open draft will request once it is marked ready.
+  /// GitHub requests none while a PR is a draft and reports no forecast, so
+  /// this reads the base commit's CODEOWNERS against the changed paths, as
+  /// github.com's own sidebar does. Empty for any other PR.
+  Future<({List<PrUser> users, List<GitHubReviewTeamRef> teams})>
+  _codeOwnersAwaitingReady(
+    GitHubPrReviewState state,
+    int prNumber,
+    ForgeCancelToken? cancelToken,
+  ) async {
+    const none = (users: <PrUser>[], teams: <GitHubReviewTeamRef>[]);
+    if (!state.isOpenDraft || state.baseSha.isEmpty) {
+      return none;
+    }
+    final inputs = await _client.graphql.getCodeOwnerInputs(
+      owner: owner,
+      repo: repo,
+      number: prNumber,
+      baseSha: state.baseSha,
+      codeOwnersPaths: kGitHubCodeOwnersPaths,
+      cancelToken: _token(cancelToken),
+    );
+    final content = inputs.codeOwners;
+    if (content == null) {
+      return none;
+    }
+    final requested = CodeOwners.parse(content).requestedFor(
+      inputs.paths,
+      organization: owner,
+      authorLogin: state.authorLogin,
+    );
+    final logins = requested.logins.take(_maxAwaitingOwners).toList();
+    final slugs = requested.teamSlugs.take(_maxAwaitingOwners).toList();
+    if (logins.isEmpty && slugs.isEmpty) {
+      return none;
+    }
+    final resolved = await _client.graphql.resolveCodeOwners(
+      organization: owner,
+      logins: logins,
+      teamSlugs: slugs,
+      cancelToken: _token(cancelToken),
+    );
+    return (
+      users: [
+        for (final login in logins)
+          resolved.users[login] ?? PrUser(login: login, avatarUrl: ''),
+      ],
+      teams: [
+        for (final slug in slugs)
+          resolved.teams[slug] ?? GitHubReviewTeamRef(name: slug, slug: slug),
+      ],
     );
   }
 
@@ -956,6 +1028,27 @@ class GitHubForgePrClient
       }
       // Moved or deleted workflow file — the caller falls back to a flat list.
       return null;
+    }
+  }
+
+  /// Re-runs Actions job [jobId] on this client's credential. GitHub's plain
+  /// refusal (403: no write on the repository, or an App without Actions
+  /// write) is coded [checkRerunForbiddenKind]; a suspended installation, a
+  /// rate limit or a missing sign-in keep their own codes.
+  @override
+  Future<void> rerunCheckJob(int jobId, {ForgeCancelToken? cancelToken}) async {
+    try {
+      await _client.pr.rerunJob(
+        owner,
+        repo,
+        jobId,
+        cancelToken: _token(cancelToken),
+      );
+    } on NetworkException catch (e) {
+      if (e.statusCode == 403 && e.code == 'auth_error') {
+        throw AuthException(e.message, code: checkRerunForbiddenKind);
+      }
+      rethrow;
     }
   }
 

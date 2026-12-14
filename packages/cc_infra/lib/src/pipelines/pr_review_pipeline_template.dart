@@ -9,6 +9,7 @@ import 'package:cc_domain/features/pipelines/domain/services/pipeline_context.da
 import 'package:cc_domain/features/pipelines/domain/templates/builtin_template_seeds.dart';
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show neutralizeMentions;
+import 'package:cc_domain/features/pr_review/domain/services/review_coverage.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_routing_policy.dart';
 import 'package:cc_domain/features/pr_review/domain/services/review_walkthrough_parser.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
@@ -56,6 +57,7 @@ void registerPrReviewBodies(
     ReviewLevel level,
     String? headSha,
     List<String> incompletePasses,
+    Map<String, dynamic>? coverage,
   })?
   finalizeReview,
   PrepareReviewContextFn? prepareReviewContext,
@@ -64,7 +66,103 @@ void registerPrReviewBodies(
     required String spaceId,
   })?
   openFindingsLedger,
+  Future<ReviewCoverage> Function({
+    required String workspaceId,
+    required String spaceId,
+    required List<String> changedFiles,
+    required DateTime? since,
+  })?
+  reviewCoverage,
+  Future<({String text, int count})> Function({
+    required String workspaceId,
+    required String spaceId,
+    required DateTime? since,
+  })?
+  dismissedFindingsLedger,
 }) {
+  registry.registerBody(BuiltInBodyKeys.prReviewCoverage, (ctx) async {
+    final level = _resolveLevel(ctx);
+    Map<String, dynamic> skipped(String brief, {required bool run}) => {
+      kGapReviewBriefStateKey: brief,
+      kGapReviewLevelStateKey: run ? kReviewPassRun : kReviewPassSkip,
+      kGapReviewReasonStateKey:
+          (run ? GapReviewReason.thorough : GapReviewReason.none).wireName,
+    };
+    final spaceId = ctx.optional<String>('review_space_id')?.trim() ?? '';
+    final compute = reviewCoverage;
+    if (ctx.dryRun || compute == null || spaceId.isEmpty) {
+      return StepResult.ok(
+        mutatedState: skipped('(coverage is not read here)', run: false),
+      );
+    }
+    try {
+      final coverage = await compute(
+        workspaceId: ctx.workspaceId,
+        spaceId: spaceId,
+        changedFiles: [
+          if (ctx.state[kReviewChangedFilesStateKey] case final List<dynamic> l)
+            for (final f in l)
+              if (f is String) f,
+        ],
+        since: _passStartedAt(ctx),
+      );
+      final reason = coverage.gapReviewReason(level);
+      return StepResult.ok(
+        mutatedState: {
+          kGapReviewBriefStateKey: coverage.renderGapBrief(),
+          kGapReviewLevelStateKey: reason == GapReviewReason.none
+              ? kReviewPassSkip
+              : kReviewPassRun,
+          kGapReviewReasonStateKey: reason.wireName,
+          kReviewCoverageStateKey: coverage.toJson(),
+        },
+      );
+    } on Object catch (e) {
+      // Coverage is an aid to the review, not a condition of it. Without it
+      // the gap review runs only where the level always asks for one.
+      CcDomainLog.warning('prReviewCoverage failed for $spaceId: $e');
+      return StepResult.ok(
+        mutatedState: skipped(
+          "(the first review's coverage could not be read; review the whole "
+          'change)',
+          run: level == ReviewLevel.thorough,
+        ),
+      );
+    }
+  });
+
+  registry.registerBody(BuiltInBodyKeys.prReviewCollectDismissed, (ctx) async {
+    Map<String, dynamic> none() => {
+      kDismissedFindingsLedgerStateKey: '(no dismissed findings to check)',
+      kRecheckReviewLevelStateKey: kReviewPassSkip,
+    };
+    final spaceId = ctx.optional<String>('review_space_id')?.trim() ?? '';
+    final ledger = dismissedFindingsLedger;
+    if (ctx.dryRun || ledger == null || spaceId.isEmpty) {
+      return StepResult.ok(mutatedState: none());
+    }
+    try {
+      final dismissed = await ledger(
+        workspaceId: ctx.workspaceId,
+        spaceId: spaceId,
+        since: _passStartedAt(ctx),
+      );
+      if (dismissed.count == 0) {
+        return StepResult.ok(mutatedState: none());
+      }
+      return StepResult.ok(
+        mutatedState: {
+          kDismissedFindingsLedgerStateKey: dismissed.text,
+          kRecheckReviewLevelStateKey: kReviewPassRun,
+        },
+      );
+    } on Object catch (e) {
+      // The first check's decisions stand when they cannot be listed.
+      CcDomainLog.warning('prReviewCollectDismissed failed for $spaceId: $e');
+      return StepResult.ok(mutatedState: none());
+    }
+  });
+
   registry.registerBody(BuiltInBodyKeys.prReviewCollectFindings, (ctx) async {
     const none = '(no open findings)';
     final spaceId = ctx.optional<String>('review_space_id')?.trim() ?? '';
@@ -98,6 +196,9 @@ void registerPrReviewBodies(
       ...computeReviewRouting(level: level, changedFiles: const []).toState(),
       'review_scope_brief': '',
       'review_context_pack': '',
+      kReviewChangeIntentStateKey: kReviewChangeIntentUnknown,
+      kReviewChangedFilesStateKey: const <String>[],
+      kReviewPassStartedAtStateKey: DateTime.now().toUtc().toIso8601String(),
     };
     if (ctx.dryRun || prepareReviewContext == null) {
       return StepResult.ok(mutatedState: defaults);
@@ -168,7 +269,18 @@ void registerPrReviewBodies(
         incompletePasses: [
           for (final pass in kReviewSpecialistOutputKeys.entries)
             if (ctx.state[pass.value] == kReviewerFailedOutput) pass.key,
+          // The first reviewers filed nothing and the second review, the one
+          // that would have agreed or disagreed, did not finish. One empty
+          // review is not a clean change.
+          if (ctx.state[kGapReviewOutputKey] == kReviewerFailedOutput &&
+              ctx.state[kGapReviewReasonStateKey] ==
+                  GapReviewReason.empty.wireName)
+            kReviewSecondPass,
         ],
+        coverage: switch (ctx.state[kReviewCoverageStateKey]) {
+          final Map<dynamic, dynamic> m => m.cast<String, dynamic>(),
+          _ => null,
+        },
       );
       return StepResult.ok(mutatedState: {'review_verdict': result});
     } on Object catch (e) {
@@ -277,6 +389,14 @@ void registerPrReviewBodies(
   }
   return (owner: match[1]!, name: match[2]!, number: number);
 }
+
+/// When this pass started, or null when the run carries no start (a
+/// definition that never ran `prReview.prepareContext`).
+DateTime? _passStartedAt(PipelineContext ctx) =>
+    switch (ctx.state[kReviewPassStartedAtStateKey]) {
+      final String s => DateTime.tryParse(s),
+      _ => null,
+    };
 
 /// The review level this run is executing at.
 ///

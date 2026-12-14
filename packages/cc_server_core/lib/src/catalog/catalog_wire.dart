@@ -1692,6 +1692,8 @@ Map<String, dynamic> pipelineRunToWire(
   'started_at': r.startedAt.toIso8601String(),
   'attempt_started_at': ?r.attemptStartedAt?.toIso8601String(),
   'attempt_count': r.attemptCount,
+  if (r.priorAttempts.isNotEmpty)
+    'prior_attempts': [for (final a in r.priorAttempts) a.toJson()],
   'finished_at': ?r.finishedAt?.toIso8601String(),
   'active_ms': r.activeMs,
   'last_resumed_at': ?r.lastResumedAt?.toIso8601String(),
@@ -2256,20 +2258,24 @@ Map<String, dynamic> prReviewerToWire(PrReviewer r) {
       return {
         'kind': 'user',
         'is_code_owner': r.isCodeOwner,
+        'awaits_ready': r.awaitsReady,
         'state': r.state.name,
+        'is_bot': r.isBot,
         'user': prUserToWire(r.user),
       };
     case PrTeamReviewer():
       return {
         'kind': 'team',
         'is_code_owner': r.isCodeOwner,
+        'awaits_ready': r.awaitsReady,
         'state': r.state.name,
         'name': r.name,
         'slug': r.slug,
         if (r.avatarUrl.isNotEmpty) 'avatar_url': r.avatarUrl,
-        'reviewed_by': ?(r.reviewedBy == null
-            ? null
-            : prUserToWire(r.reviewedBy!)),
+        'reviews': [
+          for (final review in r.reviews)
+            {'user': prUserToWire(review.user), 'state': review.state.name},
+        ],
       };
   }
 }

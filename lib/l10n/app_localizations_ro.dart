@@ -2812,6 +2812,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get approve => 'Aprobă';
 
   @override
+  String get quickApprovePullRequest => 'Aprobă acest pull request';
+
+  @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String get agentApprovalRequired => 'Aprobare necesară';
 
   @override
@@ -4176,6 +4182,18 @@ class AppLocalizationsRo extends AppLocalizations {
       'Notifică când cineva răspunde sau rezolvă un fir în care ești.';
 
   @override
+  String get notificationPrReminder => 'Reamintiri pentru pull request-uri';
+
+  @override
+  String get notifyPrReminder =>
+      'Notifică atunci când o reamintire pe care ai setat-o pentru un pull request devine scadentă.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Reamintire: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Gata de fuziune';
 
   @override
@@ -4438,6 +4456,153 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get prMoreActions => 'Mai multe acțiuni';
+
+  @override
+  String get prMenuOpenIn => 'Deschide în';
+
+  @override
+  String get prMenuEditors => 'Editoare';
+
+  @override
+  String get prMenuCopyPrompt => 'Ca prompt';
+
+  @override
+  String get prMenuCopyNumber => 'Numărul pull request-ului';
+
+  @override
+  String get prMenuCopyAppLink => 'Link către aplicație';
+
+  @override
+  String get prMenuCopyTitleLink => 'Titlu ca link Markdown';
+
+  @override
+  String get prMenuCopyBranch => 'Numele ramurii';
+
+  @override
+  String get prMenuCopyCheckout => 'Comanda de checkout';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return 'URL $forge';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Amintește-mi';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Încearcă: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Peste o oră';
+
+  @override
+  String get prReminderInThreeHours => 'Peste 3 ore';
+
+  @override
+  String get prReminderTomorrow => 'Mâine';
+
+  @override
+  String get prReminderNextWeek => 'Săptămâna viitoare';
+
+  @override
+  String get prReminderNextMonth => 'Peste o lună';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Amintește-mi $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Scrie o oră, de exemplu $clock sau $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 zile';
+
+  @override
+  String get prReminderExampleWeeks => 'peste 5 săptămâni';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'peste|în';
+
+  @override
+  String get prReminderInputMinutes => 'm|min|minut|minute';
+
+  @override
+  String get prReminderInputHours => 'h|hr|oră|ore|ora';
+
+  @override
+  String get prReminderInputDays => 'd|zi|zile';
+
+  @override
+  String get prReminderInputWeeks =>
+      'săpt|săptămână|săptămâni|sapt|saptamana|saptamani';
+
+  @override
+  String get prReminderInputMonths => 'lună|luna|lunile|lunilor';
+
+  @override
+  String get prReminderInputOne => 'un|unu|o|una';
+
+  @override
+  String get prReminderInputToday => 'azi|astăzi|astazi';
+
+  @override
+  String get prReminderInputTomorrow => 'mâine|maine|mîine';
+
+  @override
+  String get prReminderInputNextWeek =>
+      'săptămâna viitoare|saptamana viitoare|săptămâna următoare|saptamana urmatoare';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => 'următoare|următor|pe';
+
+  @override
+  String get prReminderInputAt => 'la|la ora';
+
+  @override
+  String get prReminderInputClockMarkers => '-';
+
+  @override
+  String get prReminderInputNoon => 'amiază|amiaza|prânz|pranz';
+
+  @override
+  String get prReminderInputMidnight =>
+      'miezul nopții|miezul noptii|miezul nopţii';
+
+  @override
+  String get prReminderInputMorning =>
+      'dimineață|dimineata|în dimineață|în dimineata';
+
+  @override
+  String get prReminderInputAfternoon =>
+      'după-amiază|după-amiaza|după amiază|dupa-amiaza|dupa amiaza|în după-amiază|în după-amiaza';
+
+  @override
+  String get prReminderInputEvening =>
+      'seară|seara|în seară|în seara|diseară|diseara|astă-seară|astă-seara';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Reamintire setată pentru $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Anulează reamintirea';
+
+  @override
+  String get prReminderCancelled => 'Reamintire anulată';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Reamintirea nu a putut fi salvată: $error';
+  }
 
   @override
   String get prTitle => 'Titlu PR';
@@ -5488,6 +5653,40 @@ class AppLocalizationsRo extends AppLocalizations {
   String get forceMergePullRequest => 'Forțează fuziunea pull request-ului';
 
   @override
+  String get bypassAndMerge => 'Ocolește și fuzionează';
+
+  @override
+  String get resolveConflicts => 'Rezolvă conflictele';
+
+  @override
+  String get reviewAgain => 'Revizuiește din nou';
+
+  @override
+  String get prRailActionsLabel => 'Acțiuni pentru pull request';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de commit-uri vor fi comprimate',
+      few: '$count commit-uri vor fi comprimate',
+      one: '1 commit va fi comprimat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'Îmbină $head în $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$viewed din $total fișiere văzute';
+  }
+
+  @override
   String get closePullRequest => 'Închide pull request-ul';
 
   @override
@@ -5838,23 +6037,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Cronologie';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Activ $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'inactiv $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Timp exclus din totalul activ: rularea a fost oprită sau aștepta între pași.';
-
-  @override
   String get pipelineStepStarted => 'Pornit';
 
   @override
@@ -5918,12 +6100,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Pornit';
 
   @override
-  String get pipelineRunHistory => 'Istoric rulări';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Nicio altă rulare încă';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Reluare $time';
   }
@@ -5932,6 +6108,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return 'Încercarea $number';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Încercări';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return 'Încercarea $number din $total';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Ultima încercare';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7116,9 +7303,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get prTimelineSomeone => 'Cineva';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return 'Actualizat $age';
   }
@@ -7154,9 +7338,121 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noChangesToReview => 'Nicio modificare de revizuit';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count eșuate';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de eșuate',
+      few: '$count eșuate',
+      one: '1 eșuată',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count în rulare',
+      few: '$count în rulare',
+      one: '1 în rulare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de sărite',
+      few: '$count sărite',
+      one: '1 sărită',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de anulate',
+      few: '$count anulate',
+      one: '1 anulată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de neutre',
+      few: '$count neutre',
+      one: '1 neutră',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de reușite',
+      few: '$count reușite',
+      one: '1 reușită',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Deschide toate verificările';
+
+  @override
+  String get prChecksFixWithAgent => 'Repară toate cu agentul';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'încă $count de verificări eșuate',
+      few: 'încă $count verificări eșuate',
+      one: 'încă 1 verificare eșuată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Timp depășit';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Necesită acțiune';
+
+  @override
+  String get prCheckRerun => 'Rulează din nou';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return 'Rulează din nou $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'Nu s-a putut rula din nou $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Această verificare nu poate fi rulată din nou de aici. Pot fi rulate din nou doar joburile GitHub Actions eșuate sau anulate ale ultimului commit.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub nu a permis rularea din nou. Ai nevoie de acces de scriere la depozit, iar GitHub App are nevoie de acces de citire și scriere la Actions.';
 
   @override
   String get showMore => 'Afișează mai multe';
@@ -7569,6 +7865,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'Obligatoriu de code owners';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Revizuire solicitată la marcarea ca gata';
 
   @override
   String get codeOwnerOfFile => 'Ești code owner al acestui fișier';
@@ -12553,11 +12853,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get askAiReviewAtLevel => 'Revizuiește la un alt nivel';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Nitpicks ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Rezolvat';
 
   @override
@@ -14010,9 +14305,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count constatare(ări) vizează cod pe care acest pull request nu îl modifică ($files). GitHub acceptă comentarii inline doar pe diff.';
   }
-
-  @override
-  String get reviewRailReport => 'Raport';
 
   @override
   String get reviewNoFindingsTitle => 'Nicio constatare de revizuire încă';

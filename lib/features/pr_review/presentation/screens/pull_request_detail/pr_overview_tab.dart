@@ -7,6 +7,7 @@ import 'package:control_center/features/pr_review/presentation/widgets/editable_
 import 'package:control_center/features/pr_review/presentation/widgets/pr_activity_timeline.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_conversation_composer.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_actions.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_sign_in_notice.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/shared/widgets/confined_directional_focus.dart';
@@ -15,13 +16,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 part 'pr_overview_header.dart';
 
-/// The PR-detail Overview tab: the PR title + actions, the description,
+/// The PR-detail Overview tab: the PR title + header actions, the description,
 /// and the activity timeline (main column) beside a space-style collapsible
-/// sidebar (status, reviewers, assignees, checks, files). The title + actions
-/// live here — at the top of the tab — rather than in a page header above the
-/// tabs. Wide layouts split the main column and sidebar into a draggable
-/// two-pane row; narrow layouts stack the sidebar under the description in
-/// one scroll.
+/// sidebar (review/merge, status, reviewers, assignees, checks, files). Wide
+/// layouts split the main column and sidebar into a draggable two-pane row;
+/// narrow layouts stack the sidebar under the conversation in one scroll.
 class PrOverviewTab extends ConsumerStatefulWidget {
   /// Creates a [PrOverviewTab].
   const PrOverviewTab({
@@ -33,7 +32,6 @@ class PrOverviewTab extends ConsumerStatefulWidget {
     required this.onOpenFileInDiff,
     required this.onOpenCommentInDiff,
     required this.onOpenCommit,
-    required this.onOpenReview,
     this.onOpenEnvironment,
   });
 
@@ -61,9 +59,6 @@ class PrOverviewTab extends ConsumerStatefulWidget {
   /// timeline, so the detail screen can focus the Diff tab on its changes.
   final ValueChanged<String> onOpenCommit;
 
-  /// Focuses the PR review artifact tab (see [PrDetailActions.onOpenReview]).
-  final VoidCallback onOpenReview;
-
   /// Focuses the PR's Environment tab.
   final VoidCallback? onOpenEnvironment;
 
@@ -86,6 +81,7 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
   final GlobalKey _timelineKey = GlobalKey(debugLabel: 'pr-overview-timeline');
   final GlobalKey _composerKey = GlobalKey(debugLabel: 'pr-overview-composer');
   final GlobalKey _sidebarKey = GlobalKey(debugLabel: 'pr-overview-sidebar');
+  final GlobalKey _actionsKey = GlobalKey(debugLabel: 'pr-overview-actions');
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -108,24 +104,21 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
       prOptimisticReviewStateProvider.select((m) => m[prRef]),
     );
 
-    final header = Column(
+    // ONE review/merge block: atop the rail beside the conversation, under the
+    // title when the rail stacks after the whole timeline. Keyed, so an open
+    // review draft survives the move across the breakpoint.
+    Widget actions(EdgeInsetsGeometry padding) => PrSidebarActions(
+      key: _actionsKey,
+      pr: pr,
+      prRef: prRef,
+      padding: padding,
+    );
+    Widget header({required bool wide}) => _OverviewTop(
       key: _headerKey,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        PrSignInNotice(prRef: prRef),
-        _OverviewHeader(
-          pr: pr,
-          prRef: prRef,
-          canEdit: canEdit,
-          onOpenReview: widget.onOpenReview,
-        ),
-        const SizedBox(height: 16),
-        PrHeaderSection(pr: pr, prRef: prRef),
-        const SizedBox(height: 24),
-        const CcDivider(),
-        const SizedBox(height: 20),
-      ],
+      pr: pr,
+      prRef: prRef,
+      canEdit: canEdit,
+      actions: wide ? null : actions(const EdgeInsetsDirectional.only(top: 12)),
     );
     final timeline = PrActivityTimeline(
       key: _timelineKey,
@@ -142,8 +135,9 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
       pr: pr,
       prRef: prRef,
     );
-    final sidebar = PrSidebar(
+    Widget sidebar({required bool wide}) => PrSidebar(
       key: _sidebarKey,
+      actions: wide ? actions(PrSidebarActions.railPadding) : null,
       pr: pr,
       prRef: prRef,
       checks: checks,
@@ -166,7 +160,7 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
               slivers: [
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                  sliver: SliverToBoxAdapter(child: header),
+                  sliver: SliverToBoxAdapter(child: header(wide: false)),
                 ),
                 SliverPadding(
                   padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 24, 0),
@@ -180,7 +174,9 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: ConfinedDirectionalFocus(child: sidebar),
+                    child: ConfinedDirectionalFocus(
+                      child: sidebar(wide: false),
+                    ),
                   ),
                 ),
               ],
@@ -201,14 +197,11 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
                     slivers: [
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
-                        sliver: SliverToBoxAdapter(child: header),
+                        sliver: SliverToBoxAdapter(child: header(wide: true)),
                       ),
                       SliverPadding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          24,
-                          0,
-                          24,
-                          0,
+                        padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: 24,
                         ),
                         sliver: timeline,
                       ),
@@ -234,7 +227,7 @@ class _PrOverviewTabState extends ConsumerState<PrOverviewTab> {
                   child: ConfinedDirectionalFocus(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: sidebar,
+                      child: sidebar(wide: true),
                     ),
                   ),
                 ),

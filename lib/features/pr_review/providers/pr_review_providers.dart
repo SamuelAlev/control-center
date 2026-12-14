@@ -26,6 +26,7 @@ import 'package:cc_domain/features/pr_review/domain/providers/forge_provider.dar
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/sources/pr_diff_source.dart';
 import 'package:cc_rpc/cc_rpc.dart';
+import 'package:control_center/core/providers/cache_for.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
 import 'package:control_center/di/providers.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart'
@@ -1094,9 +1095,12 @@ enum RepoPermission {
 
 /// Fetches the current user's permission level on a repo.
 ///
-/// Cached per repo, auto-disposes when no longer watched.
+/// Cached per repo, and held a while after the last pull request watching it
+/// closes: the next one in the same repository then opens with its merge and
+/// edit affordances already decided instead of growing them a moment later.
 final repoPermissionProvider = FutureProvider.autoDispose
     .family<RepoPermission, RepoKey>((ref, key) async {
+      ref.cacheFor(kPanelCacheTtl);
       // Resolved SERVER-SIDE over RPC: the host uses ITS authenticated gh user
       // (the thin client holds no token) and validates (owner, repo) is linked
       // to the call's workspace (the client stamps the active one).

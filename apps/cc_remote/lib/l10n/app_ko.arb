@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "다른 사람을 대신해 수행하는 실행에 메시지를 보내려면 이 스페이스 저장소에 대한 작성 권한이 필요합니다.",
   "workRowSchedulePaused": "{name}이(가) {agent}의 일정을 일시정지했습니다.",
   "goalVerdictObjective": "목표 전체",
-  "notifDigestRequest": "답변 대기 중"
+  "notifDigestRequest": "답변 대기 중",
+  "githubBotAccount": "봇"
 }

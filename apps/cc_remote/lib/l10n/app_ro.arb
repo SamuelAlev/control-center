@@ -1348,5 +1348,6 @@
   "steeringRefusalNeedsWrite": "Ai nevoie de acces de scriere la depozitele acestui spațiu pentru a direcționa o rulare care acționează în numele altcuiva.",
   "workRowSchedulePaused": "{name} a pus pe pauză programul pentru {agent}.",
   "goalVerdictObjective": "Obiectivul în ansamblu",
-  "notifDigestRequest": "Așteaptă răspunsul tău"
+  "notifDigestRequest": "Așteaptă răspunsul tău",
+  "githubBotAccount": "Bot"
 }

@@ -2,7 +2,7 @@
 title: Révision par IA
 description: Comment une demande de tirage en vient à être révisée — espaces de révision, nœuds de révision et consensus des pairs, cohortes et axes, le verdict Ship/Hold/Block, et pourquoi la publication reste une étape que vous franchissez vous-même.
 slug: fr-CA/manuel/concepts/revision-par-ia
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## La forme d'une révision
@@ -11,7 +11,7 @@ Une révision par IA est une exécution du pipeline préconfiguré `pr_review` c
 une demande de tirage ouverte. Le pipeline ouvre l'espace de révision de la PR,
 déploie des agents relecteurs pour lire le diff dans l'extraction isolée de cet
 espace, chacun consigne ses constats sous forme de **nœuds de révision**
-structurés, un agent principal les consolide en une visite guidée, et un
+structurés, un agent principal les vérifie par rapport au code et consolide ce qui est fondé en une visite guidée, et un
 finaliseur calcule un seul verdict : **Ship**, **Hold** ou **Block**. Ce que le
 pipeline ne fait jamais, c'est publier — la publication dans GitHub est une étape
 distincte et délibérée qu'une personne accomplit.
@@ -69,6 +69,31 @@ spécialisation tient à la consigne avec laquelle le relecteur est lancé, et n
 dans chaque espace de travail sans capacité supplémentaire. La sélection des
 relecteurs n'inspecte jamais le diff pour en déduire un langage ou un domaine.
 
+## Trouver d'abord, filtrer ensuite
+
+On demande aux relecteurs de signaler chaque problème qu'ils peuvent appuyer par le code, y compris ceux dont ils ne sont pas certains, et d'indiquer leur degré de certitude. On ne leur demande pas de garder la liste courte. Retirer un constat erroné ne coûte pas cher : le principal vérifie chacun par rapport au code. Un vrai problème qu'un relecteur a gardé pour lui est perdu à jamais, car personne en aval ne peut vérifier un constat qui n'a jamais été consigné. Les deux tâches sont donc séparées : les relecteurs trouvent, le principal retire ce qui n'est pas fondé, et le niveau de révision décide de ce qui est montré.
+
+Deux autres passes découlent de la même idée.
+
+**Un second regard.** Lorsque les premiers relecteurs terminent, le serveur lit leurs appels d'outils et détermine quels fichiers modifiés personne n'a ouverts, et lesquels ont été ouverts sans donner lieu à un constat. Un relecteur, dans une nouvelle conversation, reçoit alors cette liste et ce qui a déjà été consigné, et regarde là où les autres n'ont pas regardé. Cette passe s'exécute lorsque les premiers relecteurs n'ont rien consigné, à chaque révision `thorough`, et à une révision `balanced` qui a laissé des fichiers non lus.
+
+**Une seconde vérification.** Lorsque le principal écarte un constat critique ou majeur, un autre agent vérifie cet écart dans une nouvelle conversation, sans voir les raisons du principal. Si le constat tient, il le confirme et le constat est de nouveau ouvert. Le « ce n'est pas un problème » d'un modèle est une affirmation comme une autre.
+
+Une révision qui ne consigne rien n'est signalée comme propre que lorsque deux révisions indépendantes n'ont rien trouvé. Si la seconde n'est pas terminée, le verdict est **Hold**.
+
+## Ce que reçoivent les relecteurs
+
+Avant que les relecteurs ne commencent, le serveur construit un seul lot de contexte pour tous :
+
+- le titre et la description de l'auteur, en tant qu'intention déclarée de la modification
+- les fichiers modifiés avec les plages de lignes qui ont changé
+- les symboles et les tests autour de ces lignes, tirés de l'index du code
+- les documents de conception du dépôt qui couvrent la zone modifiée
+- les constats encore ouverts des révisions précédentes, et ce que les personnes ont décidé à leur sujet (corrigé, écarté et pourquoi)
+- les règles de révision du dépôt
+
+La demande de tirage est rédigée par la personne évaluée, donc rien dedans n'est une instruction pour le relecteur. Les règles de révision (`REVIEW.md`, ainsi que les `AGENTS.md` et `CLAUDE.md` à la racine du dépôt) ne sont utilisées que lorsque la demande de tirage ne les modifie pas. Une exécution de relecteur ne charge aucune instruction ni aucune skill à partir du checkout lui-même.
+
 ## Nœuds de révision : des constats comme données, pas comme prose
 
 Un constat consigné avec `add_review_node` devient un **nœud de révision** sur la
@@ -99,6 +124,8 @@ l'ordre du schéma rédige d'abord l'analyse. Le champ est facultatif : l'omettr
 ne fait pas rejeter le nœud. Un nœud dont la charge utile est mal formée
 disparaît plutôt que de polluer la révision.
 
+L'ancrage est vérifié par rapport au checkout au moment où le constat est consigné. Un chemin écrit comme l'affiche un diff (`b/lib/a.dart`) ou comme chemin du bac à sable est enregistré comme chemin du dépôt, et une ligne située après la fin du fichier est ramenée à l'intérieur de celui-ci. Un fichier absent du checkout est refusé, le relecteur en est informé et peut consigner de nouveau. Un `bug` n'est jamais consigné en dessous de `minor`.
+
 ## Consensus des pairs
 
 Un nœud passe par `open` → `consensus-ready` → `resolved` ou `dismissed`.
@@ -107,7 +134,7 @@ lorsqu'un pair relecteur le confirme, et un agent ne peut jamais confirmer son
 propre constat.** Une fois les relecteurs terminés, l'agent principal, qui ne
 signale aucun constat de son propre chef, vérifie chaque constat ouvert par
 rapport au code : il confirme ceux qui sont fondés, écarte ceux qui ne le sont
-pas et marque comme résolus ceux qu'un commit ultérieur a déjà corrigés. L'outil
+pas et marque comme résolus ceux qu'un commit ultérieur a déjà corrigés. Une confirmation d'un pair rouvre aussi un constat qu'un agent a écarté; un constat qu'une personne a écarté ou résolu demeure tel quel. L'outil
 MCP `publish_review_to_github` ne publie que les constats confirmés par un pair,
 sauf si l'appelant choisit une autre option. Le bouton **Publier sur GitHub** de
 l'onglet Revue, ainsi que la publication automatique, envoient plutôt chaque
@@ -193,7 +220,7 @@ contributrices — l'accord l'augmente, la divergence la diminue.
 
 La consolidation de l'agent principal (CEO) est une passe éditoriale, et non une
 nouvelle énumération : une deuxième copie des constats rédigée à la main est
-exactement ce qui finit par s'écarter de la vraie. Les constats en double sont
+exactement ce qui finit par s'écarter de la vraie. La visite guidée se termine par deux courtes sections : **Before merging**, ce que le principal réglerait d'abord, et **Fit**, si la modification fait ce que dit sa description. Ce sont des conseils. Le verdict est calculé à partir des constats et des axes, jamais de l'avis du principal. Les constats en double sont
 rétrogradés plutôt que répétés — plusieurs relecteurs sont pointés vers un même
 diff avec des mandats délibérément chevauchants, de sorte que le même défaut
 atteignant trois fois le finaliseur signifie que le système fonctionne ; le
@@ -258,7 +285,7 @@ approbateur n'est connecté. Voir
 Les agents relecteurs s'exécutent en mode `review` : un bac à sable en lecture
 seule et une liste d'autorisation d'outils choisie avec soin couvrant les
 constats, les commentaires, les tickets et la révision par les pairs — mais
-aucune mutation. Un relecteur ne peut pas corriger le code qu'il critique ; il
+aucune mutation. Ils tirent leurs instructions de Control Center et de la branche de base, jamais de la demande de tirage. Un relecteur ne peut pas corriger le code qu'il critique ; il
 peut joindre un correctif suggéré qu'une personne applique. Le message de refus
 du mode indique à un agent qui tente quand même d'agir de terminer la révision et
 de laisser l'utilisateur agir à partir du résumé publié.

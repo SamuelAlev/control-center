@@ -195,14 +195,25 @@ extension _PipelineDownstream on PipelineEngine {
     // Record branches a router bypassed (and their now-unreachable descendants)
     // as skipped, so joins/terminals downstream resolve instead of hanging and
     // the timeline shows them as deliberately skipped rather than missing.
+    final skippedSoFar = <String>{...skipped};
     for (final stepId in plan.toSkip) {
       final now = DateTime.now();
+      final reason = _bypassReason(
+        definition: definition,
+        stepId: stepId,
+        skipped: skippedSoFar,
+        chosenRoutes: chosenRoutes,
+      );
+      skippedSoFar.add(stepId);
       await repository.insertStepRun(
         PipelineStepRun(
           id: _uuid(),
           pipelineRunId: current.id,
           stepId: stepId,
           status: PipelineStepStatus.skipped,
+          outputJson: reason == null
+              ? null
+              : jsonEncode({kStepSkippedReasonKey: reason}),
           startedAt: now,
           finishedAt: now,
         ),
@@ -214,6 +225,16 @@ extension _PipelineDownstream on PipelineEngine {
     // so router branches that each lead to the same terminal still finish).
     if (plan.terminalReached && !current.isTerminal) {
       await _completeRun(current);
+      return;
+    }
+
+    if (plan.toRun.isEmpty && await _isDeadEnd(current, definition)) {
+      await _failRun(
+        current,
+        'Every step of this run has finished or was skipped, and the run did '
+        'not reach its end: a step the rest waited for was skipped. Start it '
+        'again.',
+      );
       return;
     }
 
@@ -243,6 +264,88 @@ extension _PipelineDownstream on PipelineEngine {
         }),
       );
     }
+  }
+
+  /// Why the planner skipped [stepId]: the step it follows was skipped, or a
+  /// router took another branch. Null when neither can be named.
+  String? _bypassReason({
+    required PipelineDefinition definition,
+    required String stepId,
+    required Set<String> skipped,
+    required Map<String, String> chosenRoutes,
+  }) {
+    String name(String id) {
+      final label = definition.step(id)?.config.label?.trim();
+      return label == null || label.isEmpty ? id : label;
+    }
+
+    final step = definition.step(stepId);
+    if (step == null) {
+      return null;
+    }
+    for (final trigger in step.triggers) {
+      for (final source in trigger.sourceStepIds) {
+        if (skipped.contains(source)) {
+          return 'Skipped because "${name(source)}", which it follows, was '
+              'skipped.';
+        }
+      }
+    }
+    for (final trigger in step.triggers) {
+      final source = trigger.sourceStepIds.firstOrNull;
+      final chosen = source == null ? null : chosenRoutes[source];
+      if (trigger.routeKey != null &&
+          chosen != null &&
+          chosen != trigger.routeKey) {
+        return '"${name(source!)}" took the "$chosen" branch, not '
+            '"${trigger.routeKey}".';
+      }
+    }
+    return null;
+  }
+
+  /// Whether [run] can never finish: every step has a settled row, nothing is
+  /// claimed or held, and no terminal was reached.
+  ///
+  /// A listener is skipped along with a skipped source, so a definition that
+  /// puts a listener after a step a gate can skip ends up with its whole tail
+  /// skipped. Left alone such a run reads "running" forever, keeps a slot of
+  /// its template's parallel cap and blocks a new run with the same dedup
+  /// key. Failing it says what happened and lets the next one start.
+  ///
+  /// Strict on purpose: one step with no row, or one row still open, and the
+  /// run is left alone.
+  Future<bool> _isDeadEnd(PipelineRun run, PipelineDefinition definition) async {
+    if ((_resumableSteps[run.id] ?? const <String, String>{}).isNotEmpty) {
+      return false;
+    }
+    final settled = <String>{};
+    final skipped = <String>{};
+    for (final sr in await repository.stepRunsForPipeline(run.id)) {
+      if (!sr.status.isTerminal) {
+        return false;
+      }
+      settled.add(sr.stepId);
+      if (sr.status == PipelineStepStatus.skipped) {
+        skipped.add(sr.stepId);
+      }
+    }
+    // A step is still claimed while the call that skipped it at its gate
+    // unwinds, and that call is the one evaluating here. Any other claim is
+    // work in flight (a retry between attempts has a settled row too).
+    final claimed = _scheduledSteps[run.id] ?? const <String>{};
+    if (claimed.any((id) => !skipped.contains(id))) {
+      return false;
+    }
+    for (final step in definition.steps) {
+      if (step.kind == StepKind.trigger || step.kind == StepKind.terminal) {
+        continue;
+      }
+      if (!settled.contains(step.id)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   // ── State + status helpers ──────────────────────────────────────────

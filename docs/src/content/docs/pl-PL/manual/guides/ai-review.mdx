@@ -2,7 +2,7 @@
 title: Używaj recenzji opartej na AI
 description: Uruchom potok pr_review na PR, przeczytaj ustalenia i werdykt, a następnie opublikuj recenzję w GitHubie.
 slug: pl-PL/podrecznik/poradniki/recenzja-ai
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Ten poradnik pokazuje, jak zlecić agentom-recenzentom recenzję pull requesta i
@@ -25,12 +25,15 @@ PR-a, żebyś mógł go obserwować. Potok:
 2. Rozgałęzia recenzentów zgodnie z poziomem recenzji obszaru roboczego —
    domyślnie trzech (wbudowani agenci **qa**, **architect** i **engineer**,
    równolegle). Nie ma wykrywania języka ani domeny
-3. Zleca agentowi prowadzącemu (CEO) sprawdzenie każdego ustalenia względem
-   kodu (potwierdzenie, odrzucenie lub oznaczenie jako naprawione), a następnie
-   skonsolidowanie pozostałych w przewodnik
-4. Finalizuje: porządkuje ustalenia w koszyki konsensusu i oblicza werdykt. Gdy
+3. Robi drugie spojrzenie w wątku **Gap review** na zmienione pliki, których pierwsi recenzenci nie otworzyli. Dzieje się to, gdy nic nie zgłosili, przy recenzji `thorough` i przy recenzji `balanced`, która zostawiła nieprzeczytane pliki
+4. Zleca agentowi prowadzącemu (CEO) sprawdzenie każdego ustalenia względem kodu (potwierdzenie, odrzucenie lub oznaczenie jako naprawione)
+5. Zleca innemu agentowi sprawdzenie w wątku **Second check** krytycznych i poważnych ustaleń odrzuconych przez agenta prowadzącego. Ustalenie, które się utrzymuje, wraca jako otwarte
+6. Zleca agentowi prowadzącemu skonsolidowanie pozostałych w przewodnik
+7. Finalizuje: porządkuje ustalenia w koszyki konsensusu i oblicza werdykt. Gdy
    skojarzenie osiągnie stan `awaiting approval`, na karcie Recenzja pojawia się
    **Opublikuj na GitHubie**
+
+Recenzja, która niczego nie znajduje, trwa nieco dłużej niż dawniej: zostaje uznana za czystą dopiero wtedy, gdy drugie spojrzenie też niczego nie znajdzie.
 
 O tym, jak głęboka jest recenzja, decyduje **poziom recenzji** obszaru
 roboczego — `light` (jeden recenzent), `balanced` (trzech, domyślnie) lub
@@ -103,6 +106,8 @@ Gdy agent prowadzący finalizuje, oblicza **werdykt**:
 
 Werdykt niesie ze sobą zagregowany wskaźnik pewności oraz liczbę ustaleń według
 priorytetu.
+
+Sekcje **Before merging** i **Fit** przewodnika to porady agenta prowadzącego: co uregulowałby najpierw oraz czy zmiana robi to, co mówi jej opis. Nie zmieniają werdyktu.
 
 Osie recenzji następnie wchodzą do niego i mogą go tylko **zaostrzyć**. Oś
 objęta bramką, która nie przejdzie, wymusza **Block**; oś objęta bramką, której

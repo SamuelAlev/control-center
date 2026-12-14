@@ -78,6 +78,11 @@ extension _PipelineRecovery on PipelineEngine {
         // value, which is what a re-attach wants.
         attemptStartedAt: isNewAttempt ? now : null,
         attemptCount: isNewAttempt ? staleRun.attemptCount + 1 : null,
+        // The attempt the dead process was on stays on record: interrupted,
+        // never finished.
+        priorAttempts: isNewAttempt
+            ? [...staleRun.priorAttempts, staleRun.archivedAttempt()]
+            : null,
       );
       await repository.updateRun(run);
       final definition = staleRun.templateSnapshot!;
@@ -492,6 +497,9 @@ extension _PipelineRecovery on PipelineEngine {
       // its new attempt from the operator's side, and the wait for a slot is
       // part of it.
       attemptCount: run.attemptCount + 1,
+      // Archived before the outcome below is cleared, so the attempt being
+      // retried keeps its status, timing and failure.
+      priorAttempts: [...run.priorAttempts, run.archivedAttempt()],
       // Resume the active-time clock (PRD 25 §6): activeMs already holds the
       // prior attempt's folded active time (stamped at the failing stop), so
       // re-stamping lastResumedAt accumulates this attempt on top of it while

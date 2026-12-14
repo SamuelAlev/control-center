@@ -242,19 +242,6 @@ void main() {
           },
         ],
       },
-      'contributionsCollection': {
-        'restrictedContributionsCount': 15,
-        'contributionCalendar': {
-          'totalContributions': 500,
-          'weeks': [
-            {
-              'contributionDays': [
-                {'contributionCount': 10, 'date': '2024-06-01T00:00:00Z'},
-              ],
-            },
-          ],
-        },
-      },
     };
 
     test('fromJson parses all fields', timeout: const Timeout.factor(2), () {
@@ -320,20 +307,6 @@ void main() {
     );
 
     test(
-      'fromJson parses contributionCalendar',
-      timeout: const Timeout.factor(2),
-      () {
-        final profile = GitHubUserProfile.fromJson(fullJson);
-
-        expect(profile.contributionCalendar, isNotNull);
-        expect(profile.contributionCalendar!.totalContributions, 500);
-        expect(profile.contributionCalendar!.restrictedContributions, 15);
-        expect(profile.contributionCalendar!.grandTotal, 515);
-        expect(profile.contributionCalendar!.weeks.length, 1);
-      },
-    );
-
-    test(
       'fromJson handles minimal JSON with null fields',
       timeout: const Timeout.factor(2),
       () {
@@ -355,7 +328,6 @@ void main() {
         expect(profile.status, isNull);
         expect(profile.organizations, isEmpty);
         expect(profile.orgTeams, isEmpty);
-        expect(profile.contributionCalendar, isNull);
       },
     );
 
@@ -370,7 +342,6 @@ void main() {
         expect(profile.avatarUrl, '');
         expect(profile.bio, isNull);
         expect(profile.organizations, isEmpty);
-        expect(profile.contributionCalendar, isNull);
       },
     );
 
@@ -418,7 +389,6 @@ void main() {
         expect(profile.bio, 'A bio');
         expect(profile.location, 'NYC');
         expect(profile.organizations, isEmpty);
-        expect(profile.contributionCalendar, isNull);
       },
     );
   });

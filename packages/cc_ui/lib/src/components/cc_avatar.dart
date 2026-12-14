@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:cc_ui/src/foundation/cc_motion.dart';
 import 'package:cc_ui/src/foundation/cc_typography.dart';
 import 'package:cc_ui/src/primitives/image_fade.dart';
@@ -17,6 +19,7 @@ class CcAvatar extends StatelessWidget {
     super.key,
     this.size = 32,
     this.image,
+    this.preview,
     this.initials,
     this.icon,
     this.background,
@@ -28,6 +31,12 @@ class CcAvatar extends StatelessWidget {
 
   /// Optional image; takes precedence over [initials] and [icon].
   final ImageProvider<Object>? image;
+
+  /// A smaller copy of [image] that is already on screen elsewhere (the row
+  /// avatar a hover card opens from). It is painted blurred, scaled up to
+  /// [size], while [image] loads; [image] then fades in over it. A preview
+  /// that fails to load leaves the plain disc.
+  final ImageProvider<Object>? preview;
 
   /// Fallback initials shown when [image] is null.
   final String? initials;
@@ -79,7 +88,11 @@ class CcAvatar extends StatelessWidget {
       // initials belong solely to the image-absent path and the `errorBuilder`.
       content = ImageFade(
         image: sized,
-        placeholder: _disc(t),
+        placeholder: preview == null ? _disc(t) : _blurredPreview(t),
+        // The preview is a picture: it must not stay under a transparent
+        // avatar, nor under the initials when the image fails.
+        imageHidesPlaceholder: preview != null,
+        errorHidesPlaceholder: preview != null,
         width: size,
         height: size,
         fit: BoxFit.cover,
@@ -141,6 +154,35 @@ class CcAvatar extends StatelessWidget {
       );
     }
     return _disc(t);
+  }
+
+  /// [preview] stretched to the disc and softened, over the plain disc. The
+  /// blur hides the upscaling, so the swap to the sharp image reads as focus
+  /// arriving, not as one picture replacing another.
+  Widget _blurredPreview(DesignSystemTokens t) {
+    final sigma = size / 12;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _disc(t),
+        ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+            tileMode: TileMode.clamp,
+          ),
+          child: Image(
+            image: preview!,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            excludeFromSemantics: true,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _disc(DesignSystemTokens t, {Widget? child}) {

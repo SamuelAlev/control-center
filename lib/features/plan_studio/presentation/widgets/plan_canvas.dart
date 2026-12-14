@@ -8,6 +8,7 @@ import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/widgets/canvas/canvas_wheel_pan.dart';
 import 'package:control_center/shared/widgets/canvas/canvas_zoom_controls.dart';
 import 'package:control_center/shared/widgets/dot_grid_background.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/services.dart'
     show KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
@@ -302,70 +303,72 @@ class _PlanCanvasState extends State<PlanCanvas> {
                     canvas: size,
                     boundaryMargin: _boundaryMargin,
                   ),
-                  child: InteractiveViewer(
-                    transformationController: _transform,
-                    constrained: false,
-                    minScale: 0.4,
-                    maxScale: 2.0,
-                    boundaryMargin: const EdgeInsets.all(_boundaryMargin),
-                    // Snapshots the transform before the viewer changes it — the
-                    // wheel rewrite needs the pre-zoom matrix.
-                    onInteractionStart: (_) => _wheelPan.beginInteraction(),
-                    child: SizedBox(
-                      width: size.width,
-                      height: size.height,
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: CustomPaint(
-                              painter: _PlanEdgePainter(
-                                graph: widget.graph,
-                                positions: positions,
-                                shift: shift,
-                                color: ds.lineStrong,
-                                accent: ds.accent,
-                                selectedKey: widget.selectedKey,
-                                nodeWidth: _nodeWidth,
-                                nodeHeight: _nodeHeight,
-                              ),
-                            ),
-                          ),
-                          for (final node in widget.graph.nodes)
-                            if (positions[node.key] != null)
-                              Positioned(
-                                left: positions[node.key]!.dx + shift.dx,
-                                top: positions[node.key]!.dy + shift.dy,
-                                width: _nodeWidth,
-                                height: _nodeHeight,
-                                child: _PlanNodeTile(
-                                  node: node,
-                                  selected: node.key == widget.selectedKey,
-                                  connectSource: node.key == _connectFrom,
-                                  runState: widget.runStateOf(node.key),
-                                  estimate: widget.estimateOf?.call(node.key),
-                                  diverged: widget.divergedKeys.contains(
-                                    node.key,
-                                  ),
-                                  readOnly: widget.readOnlyKeys.contains(
-                                    node.key,
-                                  ),
-                                  onTap: () {
-                                    _focus.requestFocus();
-                                    if (_connectFrom != null &&
-                                        _connectFrom != node.key &&
-                                        widget.editable) {
-                                      widget.onConnect?.call(
-                                        _connectFrom!,
-                                        node.key,
-                                      );
-                                      setState(() => _connectFrom = null);
-                                    } else {
-                                      widget.onSelect(node.key);
-                                    }
-                                  },
+                  child: SwipeNavigationExclusion(
+                    child: InteractiveViewer(
+                      transformationController: _transform,
+                      constrained: false,
+                      minScale: 0.4,
+                      maxScale: 2.0,
+                      boundaryMargin: const EdgeInsets.all(_boundaryMargin),
+                      // Snapshots the transform before the viewer changes it — the
+                      // wheel rewrite needs the pre-zoom matrix.
+                      onInteractionStart: (_) => _wheelPan.beginInteraction(),
+                      child: SizedBox(
+                        width: size.width,
+                        height: size.height,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: CustomPaint(
+                                painter: _PlanEdgePainter(
+                                  graph: widget.graph,
+                                  positions: positions,
+                                  shift: shift,
+                                  color: ds.lineStrong,
+                                  accent: ds.accent,
+                                  selectedKey: widget.selectedKey,
+                                  nodeWidth: _nodeWidth,
+                                  nodeHeight: _nodeHeight,
                                 ),
                               ),
-                        ],
+                            ),
+                            for (final node in widget.graph.nodes)
+                              if (positions[node.key] != null)
+                                Positioned(
+                                  left: positions[node.key]!.dx + shift.dx,
+                                  top: positions[node.key]!.dy + shift.dy,
+                                  width: _nodeWidth,
+                                  height: _nodeHeight,
+                                  child: _PlanNodeTile(
+                                    node: node,
+                                    selected: node.key == widget.selectedKey,
+                                    connectSource: node.key == _connectFrom,
+                                    runState: widget.runStateOf(node.key),
+                                    estimate: widget.estimateOf?.call(node.key),
+                                    diverged: widget.divergedKeys.contains(
+                                      node.key,
+                                    ),
+                                    readOnly: widget.readOnlyKeys.contains(
+                                      node.key,
+                                    ),
+                                    onTap: () {
+                                      _focus.requestFocus();
+                                      if (_connectFrom != null &&
+                                          _connectFrom != node.key &&
+                                          widget.editable) {
+                                        widget.onConnect?.call(
+                                          _connectFrom!,
+                                          node.key,
+                                        );
+                                        setState(() => _connectFrom = null);
+                                      } else {
+                                        widget.onSelect(node.key);
+                                      }
+                                    },
+                                  ),
+                                ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

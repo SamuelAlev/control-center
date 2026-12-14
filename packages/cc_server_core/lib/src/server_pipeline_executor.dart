@@ -36,6 +36,7 @@ import 'package:cc_domain/features/pipelines/domain/templates/register_skill_ana
 import 'package:cc_domain/features/pipelines/domain/templates/register_workspace_backup_bodies.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/team_dispatch_template.dart';
 import 'package:cc_domain/features/pipelines/domain/templates/trigger_template.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_coverage.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_level.dart';
 import 'package:cc_domain/features/skills/domain/ports/skill_analysis_port.dart';
 import 'package:cc_domain/features/teams/domain/repositories/team_repository.dart';
@@ -121,6 +122,7 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     ReviewLevel level,
     String? headSha,
     List<String> incompletePasses,
+    Map<String, dynamic>? coverage,
   })?
   finalizeReview,
   // Backs `prReview.collectFindings`: the open findings of the whole review
@@ -130,6 +132,23 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     required String spaceId,
   })?
   openFindingsLedger,
+  // Backs `prReview.coverage`: what the first reviewers of this pass opened
+  // and filed, which briefs the gap review and decides whether it runs.
+  Future<ReviewCoverage> Function({
+    required String workspaceId,
+    required String spaceId,
+    required List<String> changedFiles,
+    required DateTime? since,
+  })?
+  reviewCoverage,
+  // Backs `prReview.collectDismissed`: the critical and major findings an
+  // agent dismissed in this pass, for the second check.
+  Future<({String text, int count})> Function({
+    required String workspaceId,
+    required String spaceId,
+    required DateTime? since,
+  })?
+  dismissedFindingsLedger,
   // Backs `prReview.prepareContext`: precomputes cohorts/axes, resolves
   // guidelines & incremental diff scope, runs static pre-pass rules and
   // sets path-aware specialist routing levels before reviewers launch.
@@ -192,6 +211,8 @@ ServerPipelineExecutor buildServerPipelineExecutor({
     finalizeReview: finalizeReview,
     prepareReviewContext: prepareReviewContext,
     openFindingsLedger: openFindingsLedger,
+    reviewCoverage: reviewCoverage,
+    dismissedFindingsLedger: dismissedFindingsLedger,
   );
   // The `messaging.createSpace` entry node every agent-bearing template opens
   // with: one visible conversation per run, scoped to exactly the repos and

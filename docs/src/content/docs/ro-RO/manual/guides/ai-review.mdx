@@ -2,7 +2,7 @@
 title: Folosește revizuirea bazată pe IA
 description: Rulează pipeline-ul pr_review pe un PR, citește constatările și verdictul, apoi publică revizuirea pe GitHub.
 slug: ro-RO/manual/ghiduri-practice/revizuire-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Acest ghid îți arată cum să pui agenți recenzori să revizuiască un pull request și
@@ -25,12 +25,15 @@ Control Center pornește pipeline-ul predefinit `pr_review` și deschide tab-ul
 2. Distribuie recenzenții pentru nivelul de revizuire al spațiului de lucru —
    trei implicit (agenții predefiniți **qa**, **architect** și **engineer**, în
    paralel). Nu există detectare de limbaj sau domeniu
-3. Pune agentul lider (CEO) să verifice fiecare constatare în raport cu codul
-   (confirmând-o, respingând-o sau marcând-o ca reparată), apoi să consolideze
-   ce rămâne într-o parcurgere ghidată
-4. Finalizează: sortează constatările în grupe de consens și calculează
+3. Ia o a doua privire, într-un fir de conversație numit **Gap review**, asupra fișierelor modificate pe care primii recenzenți nu le-au deschis. Se rulează când aceștia nu au depus nimic, la o revizuire `thorough` și la o revizuire `balanced` care a lăsat fișiere necitite
+4. Pune agentul lider (CEO) să verifice fiecare constatare în raport cu codul (confirmând-o, respingând-o sau marcând-o ca reparată)
+5. Pune alt agent să verifice, într-un fir de conversație numit **Second check**, constatările critice și majore pe care le-a respins agentul lider. O constatare care se susține redevine deschisă
+6. Pune agentul lider să consolideze ce rămâne într-o parcurgere ghidată
+7. Finalizează: sortează constatările în grupe de consens și calculează
    verdictul. Când asocierea ajunge la `awaiting approval`, **Publică pe GitHub**
    apare în tab-ul Revizuire
+
+O revizuire care nu găsește nimic durează puțin mai mult decât înainte: este raportată ca fără probleme doar după ce și a doua privire nu găsește nimic.
 
 Cât de profund merge revizuirea este **nivelul de revizuire** al spațiului de
 lucru — `light` (un recenzent), `balanced` (trei, implicit) sau `thorough` (toți
@@ -101,6 +104,8 @@ Când agentul lider finalizează, calculează un **verdict**:
 
 Verdictul poartă un scor de încredere agregat și numărători de constatări per
 prioritate.
+
+Secțiunile **Before merging** și **Fit** din parcurgerea ghidată sunt recomandările agentului lider: ce ar rezolva mai întâi și dacă modificarea face ceea ce spune descrierea ei. Ele nu schimbă verdictul.
 
 Axele revizuirii se adaugă apoi la el și îl pot face doar **mai** sever. O axă cu
 poartă care eșuează forțează **Block**; o axă cu poartă care nu a putut fi

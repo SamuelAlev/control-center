@@ -83,8 +83,6 @@ class CcIconButton extends StatelessWidget {
         return CcButtonTokens.primary(t);
       case CcButtonVariant.secondary:
         return CcButtonTokens.secondary(t);
-      case CcButtonVariant.accent:
-        return CcButtonTokens.accent(t);
       case CcButtonVariant.line:
         return CcButtonTokens.line(t);
       case CcButtonVariant.ghost:
@@ -95,6 +93,8 @@ class CcIconButton extends StatelessWidget {
         return CcButtonTokens.destructive(t);
       case CcButtonVariant.ghostDestructive:
         return CcButtonTokens.ghostDestructive(t);
+      case CcButtonVariant.ghostSuccess:
+        return CcButtonTokens.ghostSuccess(t);
     }
   }
 
@@ -103,6 +103,7 @@ class CcIconButton extends StatelessWidget {
     final t = context.ds;
     final tokens = _tokens(t);
     final baseBox = switch (size) {
+      CcButtonSize.xs => 24.0,
       CcButtonSize.sm => 32.0,
       CcButtonSize.md => 40.0,
       CcButtonSize.lg => 48.0,
@@ -142,11 +143,11 @@ class CcIconButton extends StatelessWidget {
           border = tokens.border.a == 0 ? tokens.border : t.borderDisabled;
         } else if (pressed) {
           bg = tokens.bgPressed;
-          fg = tokens.fg;
+          fg = tokens.fgHover;
           border = tokens.borderHover;
         } else if (hovered) {
           bg = tokens.bgHover;
-          fg = tokens.fg;
+          fg = tokens.fgHover;
           border = tokens.borderHover;
         } else {
           bg = tokens.bg;

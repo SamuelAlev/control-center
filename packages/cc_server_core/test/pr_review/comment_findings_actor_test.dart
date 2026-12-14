@@ -561,6 +561,8 @@ RepoOp _commentFindingsOp({
       }) async => fetch(),
   assertSpaceOwned: (_, _, _) async {},
   messagingRepository: messaging,
+  linkedRepos: (_) async => const [],
+  forgeConnections: null,
 ).singleWhere((o) => o.name == 'pr_review.commentFindings');
 
 class _FakeMessagingRepository implements MessagingRepository {

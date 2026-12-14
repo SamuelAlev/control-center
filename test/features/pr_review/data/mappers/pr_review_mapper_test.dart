@@ -360,24 +360,27 @@ void main() {
       expect(comment.diffHunk, '@@ -5,6 +5,8 @@');
     });
 
-    test('marks comment outdated without falling back to originalLine when line is null', () {
-      const ghComment = GitHubReviewComment(
-        id: 102,
-        body: 'Consider this change.',
-        path: 'lib/foo.dart',
-        diffHunk: '@@ ...',
-        line: null,
-        originalLine: 15,
-        side: 'RIGHT',
-      );
+    test(
+      'marks comment outdated without falling back to originalLine when line is null',
+      () {
+        const ghComment = GitHubReviewComment(
+          id: 102,
+          body: 'Consider this change.',
+          path: 'lib/foo.dart',
+          diffHunk: '@@ ...',
+          line: null,
+          originalLine: 15,
+          side: 'RIGHT',
+        );
 
-      final comment = prCodeReviewCommentFromGitHub(ghComment);
+        final comment = prCodeReviewCommentFromGitHub(ghComment);
 
-      expect(comment.position, isNull);
-      expect(comment.anchorLine, isNull);
-      expect(comment.originalLine, 15);
-      expect(comment.isOutdated, isTrue);
-    });
+        expect(comment.position, isNull);
+        expect(comment.anchorLine, isNull);
+        expect(comment.originalLine, 15);
+        expect(comment.isOutdated, isTrue);
+      },
+    );
 
     test('both line and originalLine can be null', () {
       const ghComment = GitHubReviewComment(

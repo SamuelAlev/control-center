@@ -2,7 +2,7 @@
 title: Gunakan tinjauan bertenaga AI
 description: Jalankan pipeline pr_review pada sebuah PR, baca temuan dan putusannya, lalu publikasikan tinjauan ke GitHub.
 slug: id-ID/panduan-pengguna/panduan-praktis/tinjauan-ai
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Panduan ini menunjukkan cara membuat agen peninjau meninjau sebuah pull request
@@ -25,12 +25,15 @@ milik PR agar Anda dapat memantaunya. Pipeline tersebut:
 2. Menyebar para peninjau sesuai tingkat tinjauan ruang kerja — tiga secara
    bawaan (agen bawaan **qa**, **architect**, dan **engineer**, secara paralel).
    Tidak ada deteksi bahasa atau domain
-3. Menyuruh agen pemimpin (CEO) memeriksa setiap temuan terhadap kode —
-   mengonfirmasinya, menutupnya, atau menandainya sudah diperbaiki — lalu
-   mengonsolidasikan sisanya ke dalam penelusuran terpandu
-4. Menyelesaikan: mengelompokkan temuan ke dalam wadah konsensus dan menghitung
+3. Memberikan pandangan kedua, dalam percakapan bernama **Gap review**, pada file yang berubah yang tidak dibuka peninjau pertama. Ini berjalan ketika mereka tidak mengajukan apa pun, pada tinjauan `thorough`, dan pada tinjauan `balanced` yang menyisakan file belum dibaca
+4. Menyuruh agen pemimpin (CEO) memeriksa setiap temuan terhadap kode — mengonfirmasinya, menutupnya, atau menandainya sudah diperbaiki
+5. Menyuruh agen lain, dalam percakapan bernama **Second check**, memeriksa temuan kritis dan besar yang ditutup agen pemimpin. Temuan yang sahih kembali terbuka
+6. Menyuruh agen pemimpin mengonsolidasikan sisanya ke dalam penelusuran terpandu
+7. Menyelesaikan: mengelompokkan temuan ke dalam wadah konsensus dan menghitung
    putusan. Saat asosiasi mencapai `awaiting approval`, **Publikasikan ke
    GitHub** muncul di tab Tinjau
+
+Tinjauan yang tidak menemukan apa pun membutuhkan waktu sedikit lebih lama dari sebelumnya: ia dilaporkan bersih hanya setelah pandangan kedua juga tidak menemukan apa pun.
 
 Seberapa dalam tinjauan berjalan ditentukan oleh **tingkat tinjauan** ruang
 kerja — `light` (satu peninjau), `balanced` (tiga, bawaan), atau `thorough`
@@ -102,6 +105,8 @@ Saat agen pemimpin menyelesaikan, ia menghitung sebuah **putusan**:
 | **Block** | Masalah kritis yang harus diperbaiki         |
 
 Putusan ini membawa skor keyakinan agregat dan jumlah temuan per prioritas.
+
+Bagian **Before merging** dan **Fit** pada penelusuran terpandu adalah saran agen pemimpin: apa yang akan diselesaikannya lebih dulu, dan apakah perubahan melakukan apa yang disebut deskripsinya. Keduanya tidak mengubah putusan.
 
 Sumbu-sumbu tinjauan kemudian dilipat ke dalamnya dan hanya dapat membuatnya
 **lebih** berat. Sumbu bergerbang yang gagal memaksa **Block**; sumbu bergerbang

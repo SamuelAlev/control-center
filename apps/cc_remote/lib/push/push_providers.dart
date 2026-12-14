@@ -15,6 +15,7 @@ const pushCategoryNames = <String>[
   'prReviewDecision',
   'prChecksStatus',
   'prThreadActivity',
+  'prReminder',
   'ticketAssigned',
   'ticketStatusChanged',
   'meetingStartsSoon',

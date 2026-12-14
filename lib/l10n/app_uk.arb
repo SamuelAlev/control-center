@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Хронологія",
-  "pipelineWaterfallActive": "Активно {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "простоювання {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Час, виключений з активного підсумку: запуск було зупинено або він очікував між кроками.",
   "pipelineStepStarted": "Почато",
   "pipelineStepFinished": "Завершено",
   "pipelineStepDurationLabel": "Тривалість",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Почато",
-  "pipelineRunHistory": "Історія запусків",
-  "pipelineRunHistoryEmpty": "Інших запусків ще немає",
   "pipelineRunRerunAgo": "Повторний запуск {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Спроби",
+  "pipelineRunAttemptOf": "Спроба {number} з {total}",
+  "pipelineRunLatestAttempt": "Остання спроба",
   "pipelineRunFirstStarted": "уперше почато {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Хтось",
-  "prTimelineBotBadge": "бот",
   "updatedAgo": "Оновлено {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Немає відповідних людей",
   "noMatchingReviewers": "Немає збігів",
   "requiredByCodeOwners": "Обов’язково за code owners",
+  "reviewRequestedWhenReady": "Запит на рев'ю після позначення як готового",
   "codeOwnerOfFile": "Ви власник коду цього файлу",
   "prFilterOwnedFilesOnly": "Лише файли, де я власник коду",
   "reviewedOnBehalfOf": "через {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Три рецензенти: QA, архітектура та реалізація.",
   "reviewLevelThoroughHint": "Додає спеціалістів з безпеки та продуктивності й повідомляє про все знайдене.",
   "askAiReviewAtLevel": "Рев’ю на іншому рівні",
-  "reviewNitpicksGroup": "Дрібниці ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Виправлено",
   "reviewFindingResolveHint": "Позначити знахідку як виправлену. Вона більше не враховується в рев’ю.",
   "reviewFindingDismiss": "Відхилити",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Звіт",
   "reviewNoFindingsTitle": "Ще немає знахідок",
   "reviewNoFindingsHint": "Знахідки з’являються тут, коли агенти їх публікують.",
   "reviewShowDismissed": "Показати {count} відхилених",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Очікування на одного рецензента",
   "settingsSearchHint": "Пошук у налаштуваннях",
   "settingsSearchNoResults": "Жодне налаштування не відповідає «{query}».",
-  "settingsSearchClear": "Очистити пошук"
+  "settingsSearchClear": "Очистити пошук",
+  "quickApprovePullRequest": "Схвалити цей pull request",
+  "githubBotAccount": "Бот",
+  "notificationPrReminder": "Нагадування про pull request",
+  "notifyPrReminder": "Сповіщати, коли настає нагадування, яке ви встановили для pull request.",
+  "notificationPrReminderDue": "Нагадування: {repo}#{number}",
+  "prMenuOpenIn": "Відкрити в",
+  "prMenuEditors": "Редактори",
+  "prMenuCopyPrompt": "Як промпт",
+  "prMenuCopyNumber": "Номер pull request",
+  "prMenuCopyAppLink": "Посилання на застосунок",
+  "prMenuCopyTitleLink": "Назва як посилання Markdown",
+  "prMenuCopyBranch": "Назва гілки",
+  "prMenuCopyCheckout": "Команда checkout",
+  "prMenuCopyForgeUrl": "URL на {forge}",
+  "prMenuRemindMe": "Нагадати мені",
+  "prReminderFieldHint": "Спробуйте: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Через годину",
+  "prReminderInThreeHours": "Через 3 години",
+  "prReminderTomorrow": "Завтра",
+  "prReminderNextWeek": "Наступного тижня",
+  "prReminderNextMonth": "Через місяць",
+  "prReminderAt": "Нагадати {time}",
+  "prReminderUnparsed": "Введіть час, наприклад {clock} або {days}",
+  "prReminderSetFor": "Нагадування на {time}",
+  "prReminderCancel": "Скасувати нагадування",
+  "prReminderCancelled": "Нагадування скасовано",
+  "prReminderFailed": "Не вдалося зберегти нагадування: {error}",
+  "bypassAndMerge": "Обійти перевірки і злити",
+  "resolveConflicts": "Вирішити конфлікти",
+  "reviewAgain": "Повторити рев’ю",
+  "prRailActionsLabel": "Дії з pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{{count} коміт буде стиснуто} few{{count} коміти будуть стиснуті} many{{count} комітів буде стиснуто} other{{count} комітів буде стиснуто}}",
+  "mergeBranchesSemantics": "Зливає {head} у {base}",
+  "reviewFilesViewedProgress": "Переглянуто {viewed} з {total} файлів",
+  "prChecksCountFailed": "{count, plural, one{{count} невдала} few{{count} невдалі} many{{count} невдалих} other{{count} невдалих}}",
+  "prChecksCountRunning": "{count, plural, one{{count} виконується} few{{count} виконуються} many{{count} виконуються} other{{count} виконуються}}",
+  "prChecksCountSkipped": "{count, plural, one{{count} пропущена} few{{count} пропущені} many{{count} пропущених} other{{count} пропущених}}",
+  "prChecksCountCancelled": "{count, plural, one{{count} скасована} few{{count} скасовані} many{{count} скасованих} other{{count} скасованих}}",
+  "prChecksCountNeutral": "{count, plural, one{{count} нейтральна} few{{count} нейтральні} many{{count} нейтральних} other{{count} нейтральних}}",
+  "prChecksCountPassed": "{count, plural, one{{count} успішна} few{{count} успішні} many{{count} успішних} other{{count} успішних}}",
+  "prChecksFixWithAgent": "Виправити всі через агента",
+  "prChecksMoreFailed": "{count, plural, one{ще {count} невдала перевірка} few{ще {count} невдалі перевірки} many{ще {count} невдалих перевірок} other{ще {count} невдалих перевірок}}",
+  "prCheckConclusionTimedOut": "Час вичерпано",
+  "prCheckConclusionActionRequired": "Потрібна дія",
+  "prCheckRerun": "Повторити запуск",
+  "prCheckRerunNamed": "Повторити запуск {name}",
+  "prCheckRerunFailed": "Не вдалося повторити запуск {name}",
+  "prCheckRerunNotRerunnable": "Цю перевірку не можна повторно запустити звідси. Можна лише невдале або скасоване завдання GitHub Actions з останнього коміту.",
+  "prCheckRerunForbidden": "GitHub не дозволив повторний запуск. Потрібен доступ на запис до репозиторію, а GitHub App має мати доступ на читання та запис до Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 дні",
+  "prReminderExampleWeeks": "через 5 тижнів",
+  "prReminderInputRelativeMarkers": "через",
+  "prReminderInputMinutes": "хв|хвилина|хвилини|хвилин|хвилину",
+  "prReminderInputHours": "год|година|години|годин|годину",
+  "prReminderInputDays": "дн|день|дні|днів",
+  "prReminderInputWeeks": "тиж|тиждень|тижні|тижнів|тижня",
+  "prReminderInputMonths": "міс|місяць|місяці|місяців|місяця",
+  "prReminderInputOne": "один|одна|одне|одну|одного|одному|одній|одним|одною",
+  "prReminderInputToday": "сьогодні",
+  "prReminderInputTomorrow": "завтра",
+  "prReminderInputNextWeek": "наступного тижня|наступного тиждня|наступний тиждень|на наступному тижні",
+  "prReminderInputWeekdayLeadIns": "наступного|наступної|наступну|наступний|в|у",
+  "prReminderInputAt": "о|об|в",
+  "prReminderInputClockMarkers": "год",
+  "prReminderInputNoon": "опівдні|полудень|полудні",
+  "prReminderInputMidnight": "опівночі|північ|опівніч",
+  "prReminderInputMorning": "ранок|ранку|вранці|зранку|ранком",
+  "prReminderInputAfternoon": "після обіду|по обіді|пополудні",
+  "prReminderInputEvening": "вечір|увечері|ввечері|вечором|сьогодні ввечері",
+  "prChecksOpenActions": "Відкрити всі перевірки"
 }

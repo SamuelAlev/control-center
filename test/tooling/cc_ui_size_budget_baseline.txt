@@ -4,4 +4,7 @@
 # Raised 2026-12-02 by 230 after e6a1efe10 grew cc_menu.dart.
 # Raised 2026-12-08 by 6 (code-quality pass): cc_menu.dart's dismiss barrier
 # gives a screen reader the same close as a tap.
-packages/cc_ui/lib/src/components/cc_menu.dart 1538
+# Raised 2026-12-14 to 1718: panel rows (CcMenuItem.panel, a flyout holding
+# a field or checklist with its own focus scope; key handling and layout live
+# in the cc_menu_panel.dart part) plus earlier uncommitted growth.
+packages/cc_ui/lib/src/components/cc_menu.dart 1718

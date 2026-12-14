@@ -26,7 +26,6 @@ class ReviewTimerBanner extends ConsumerStatefulWidget {
 
 class _ReviewTimerBannerState extends ConsumerState<ReviewTimerBanner> {
   Timer? _ticker;
-  bool _dismissed = false;
   int _elapsedMinutes = 0;
 
   static const _warnMinutes = 60;
@@ -63,7 +62,10 @@ class _ReviewTimerBannerState extends ConsumerState<ReviewTimerBanner> {
 
   @override
   Widget build(BuildContext context) {
-    if (_dismissed) {
+    final dismissed = ref.watch(
+      reviewFatigueDismissalProvider.select((s) => s.contains(widget.prNumber)),
+    );
+    if (dismissed) {
       return const SizedBox.shrink();
     }
     if (_elapsedMinutes < _warnMinutes) {
@@ -81,9 +83,7 @@ class _ReviewTimerBannerState extends ConsumerState<ReviewTimerBanner> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
         color: tokens.bgWarningPrimary,
-        border: Border(
-          bottom: BorderSide(color: tokens.borderPrimary),
-        ),
+        border: Border(bottom: BorderSide(color: tokens.borderPrimary)),
       ),
       child: Row(
         children: [
@@ -96,7 +96,9 @@ class _ReviewTimerBannerState extends ConsumerState<ReviewTimerBanner> {
             ),
           ),
           CcButton(
-            onPressed: () => setState(() => _dismissed = true),
+            onPressed: () => ref
+                .read(reviewFatigueDismissalProvider.notifier)
+                .dismiss(widget.prNumber),
             variant: CcButtonVariant.ghost,
             size: CcButtonSize.sm,
             child: Text(l10n.dismiss),

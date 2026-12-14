@@ -147,6 +147,7 @@ class _PushSettingsSectionState extends ConsumerState<PushSettingsSection>
           'prReviewDecision',
           'prChecksStatus',
           'prThreadActivity',
+          'prReminder',
         },
       ),
       (l10n.pushCategoryTickets, {'ticketAssigned', 'ticketStatusChanged'}),

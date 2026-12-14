@@ -9,8 +9,10 @@ void main() {
   group('PrUserReviewer', () {
     test('creates with all fields', timeout: const Timeout.factor(2), () {
       const reviewer = PrUserReviewer(
+        isBot: false,
         user: user,
         isCodeOwner: true,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
       );
       expect(reviewer.user, user);
@@ -23,8 +25,10 @@ void main() {
       timeout: const Timeout.factor(2),
       () {
         const reviewer = PrUserReviewer(
+          isBot: false,
           user: PrUser(login: 'Bob', avatarUrl: ''),
           isCodeOwner: false,
+          awaitsReady: false,
           state: PrReviewSubmissionState.pending,
         );
         expect(reviewer.identity, 'user:bob');
@@ -33,13 +37,17 @@ void main() {
 
     test('equal when all fields match', timeout: const Timeout.factor(2), () {
       const a = PrUserReviewer(
+        isBot: false,
         user: user,
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.commented,
       );
       const b = PrUserReviewer(
+        isBot: false,
         user: user,
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.commented,
       );
       expect(a, equals(b));
@@ -48,13 +56,17 @@ void main() {
 
     test('not equal when user differs', timeout: const Timeout.factor(2), () {
       const a = PrUserReviewer(
+        isBot: false,
         user: PrUser(login: 'a', avatarUrl: ''),
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       const b = PrUserReviewer(
+        isBot: false,
         user: PrUser(login: 'b', avatarUrl: ''),
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       expect(a, isNot(equals(b)));
@@ -65,13 +77,17 @@ void main() {
       timeout: const Timeout.factor(2),
       () {
         const a = PrUserReviewer(
+          isBot: false,
           user: user,
           isCodeOwner: true,
+          awaitsReady: false,
           state: PrReviewSubmissionState.pending,
         );
         const b = PrUserReviewer(
+          isBot: false,
           user: user,
           isCodeOwner: false,
+          awaitsReady: false,
           state: PrReviewSubmissionState.pending,
         );
         expect(a, isNot(equals(b)));
@@ -80,13 +96,17 @@ void main() {
 
     test('not equal when state differs', timeout: const Timeout.factor(2), () {
       const a = PrUserReviewer(
+        isBot: false,
         user: user,
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
       );
       const b = PrUserReviewer(
+        isBot: false,
         user: user,
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.changesRequested,
       );
       expect(a, isNot(equals(b)));
@@ -94,8 +114,10 @@ void main() {
 
     test('self equality', timeout: const Timeout.factor(2), () {
       const reviewer = PrUserReviewer(
+        isBot: false,
         user: user,
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       expect(reviewer, equals(reviewer));
@@ -108,14 +130,20 @@ void main() {
         name: 'Frontend',
         slug: 'frontend-team',
         isCodeOwner: true,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
-        reviewedBy: user,
+        reviews: [
+          PrTeamMemberReview(
+            user: user,
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
       );
       expect(reviewer.name, 'Frontend');
       expect(reviewer.slug, 'frontend-team');
       expect(reviewer.isCodeOwner, true);
       expect(reviewer.state, PrReviewSubmissionState.approved);
-      expect(reviewer.reviewedBy, user);
+      expect(reviewer.reviews.single.user, user);
     });
 
     test(
@@ -126,20 +154,22 @@ void main() {
           name: 'Backend',
           slug: 'Backend-Core',
           isCodeOwner: false,
+          awaitsReady: false,
           state: PrReviewSubmissionState.pending,
         );
         expect(reviewer.identity, 'team:backend-core');
       },
     );
 
-    test('reviewedBy defaults to null', timeout: const Timeout.factor(2), () {
+    test('reviews default to empty', timeout: const Timeout.factor(2), () {
       const reviewer = PrTeamReviewer(
         name: 'DevOps',
         slug: 'devops',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
-      expect(reviewer.reviewedBy, isNull);
+      expect(reviewer.reviews, isEmpty);
     });
 
     test('equal when all fields match', timeout: const Timeout.factor(2), () {
@@ -147,15 +177,27 @@ void main() {
         name: 'Team',
         slug: 'team',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
-        reviewedBy: user,
+        reviews: [
+          PrTeamMemberReview(
+            user: user,
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
       );
       const b = PrTeamReviewer(
         name: 'Team',
         slug: 'team',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
-        reviewedBy: user,
+        reviews: [
+          PrTeamMemberReview(
+            user: user,
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
       );
       expect(a, equals(b));
       expect(a.hashCode, equals(b.hashCode));
@@ -166,12 +208,14 @@ void main() {
         name: 'Team',
         slug: 'a',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       const b = PrTeamReviewer(
         name: 'Team',
         slug: 'b',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       expect(a, isNot(equals(b)));
@@ -182,38 +226,48 @@ void main() {
         name: 'A',
         slug: 'team',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       const b = PrTeamReviewer(
         name: 'B',
         slug: 'team',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.pending,
       );
       expect(a, isNot(equals(b)));
     });
 
-    test(
-      'not equal when reviewedBy differs',
-      timeout: const Timeout.factor(2),
-      () {
-        const a = PrTeamReviewer(
-          name: 'Team',
-          slug: 'team',
-          isCodeOwner: false,
-          state: PrReviewSubmissionState.pending,
-          reviewedBy: PrUser(login: 'alice', avatarUrl: ''),
-        );
-        const b = PrTeamReviewer(
-          name: 'Team',
-          slug: 'team',
-          isCodeOwner: false,
-          state: PrReviewSubmissionState.pending,
-          reviewedBy: PrUser(login: 'bob', avatarUrl: ''),
-        );
-        expect(a, isNot(equals(b)));
-      },
-    );
+    test('not equal when reviews differ', timeout: const Timeout.factor(2), () {
+      const a = PrTeamReviewer(
+        name: 'Team',
+        slug: 'team',
+        isCodeOwner: false,
+        awaitsReady: false,
+        state: PrReviewSubmissionState.pending,
+        reviews: [
+          PrTeamMemberReview(
+            user: PrUser(login: 'alice', avatarUrl: ''),
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
+      );
+      const b = PrTeamReviewer(
+        name: 'Team',
+        slug: 'team',
+        isCodeOwner: false,
+        awaitsReady: false,
+        state: PrReviewSubmissionState.pending,
+        reviews: [
+          PrTeamMemberReview(
+            user: PrUser(login: 'bob', avatarUrl: ''),
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
+      );
+      expect(a, isNot(equals(b)));
+    });
   });
 
   group('ReviewerKind', () {

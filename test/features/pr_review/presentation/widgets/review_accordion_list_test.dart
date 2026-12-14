@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/workspace.dart';
 import 'package:cc_domain/core/domain/ports/workspace_filesystem_port.dart';
+import 'package:cc_domain/core/domain/value_objects/agent_skills.dart';
 import 'package:cc_domain/core/domain/value_objects/mode.dart';
 import 'package:cc_domain/features/messaging/domain/entities/conversation.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/conversation_repository.dart';
@@ -142,6 +144,7 @@ Widget _buildTestApp(
   Stream<List<Message>>? messages,
   Object? error,
   List<Override> overrides = const [],
+  Map<String, Agent> agents = const {},
 }) {
   final streamOverride = error != null
       ? Stream<List<Message>>.error(error)
@@ -150,7 +153,7 @@ Widget _buildTestApp(
   return ProviderScope(
     overrides: [
       activeWorkspaceIdProvider.overrideWith(_ReviewWorkspaceId.new),
-      agentDetailProvider.overrideWith((ref, id) async => null),
+      agentDetailProvider.overrideWith((ref, id) async => agents[id]),
       workspacesProvider.overrideWith(
         (ref) => const Stream<List<Workspace>>.empty(),
       ),
@@ -433,6 +436,53 @@ void main() {
       find.textContaining('reviewers disagree on severity'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a disagreement names each reviewer and what they called it', (
+    tester,
+  ) async {
+    final messages = [
+      _makeMessage(
+        id: 'msg-a',
+        senderId: 'agent-alpha',
+        priority: 'p0',
+        lineNumber: 42,
+      ),
+      _makeMessage(
+        id: 'msg-b',
+        senderId: 'agent-beta',
+        priority: 'p2',
+        lineNumber: 42,
+      ),
+    ];
+    await tester.pumpWidget(
+      _buildTestApp(
+        _buildWidget(),
+        messages: Stream.value(messages),
+        // Only one reviewer still exists; the other's record is gone.
+        agents: {
+          'agent-alpha': Agent(
+            id: 'agent-alpha',
+            name: 'Security reviewer',
+            title: 'Reviewer',
+            agentMdPath: '/a/agent-alpha.md',
+            workspaceId: 'ws-1',
+            skills: AgentSkills(const []),
+            createdAt: DateTime(2025),
+          ),
+        },
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    // The finding's own body names its reviewer too, hence "at least one".
+    expect(find.text('Security reviewer'), findsWidgets);
+    expect(find.text('Unknown agent'), findsWidgets);
+    expect(find.text('Bug · P0'), findsOneWidget);
+    expect(find.text('Bug · P2'), findsOneWidget);
+    // The sender id is an internal UUID and never reaches the reader.
+    expect(find.textContaining('agent-alpha'), findsNothing);
+    expect(find.textContaining('agent-beta'), findsNothing);
   });
 
   testWidgets('disagreements panel absent when no conflicts', (tester) async {

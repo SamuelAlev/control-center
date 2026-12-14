@@ -704,6 +704,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unknownAuthor => '알 수 없음';
 
   @override
+  String get githubBotAccount => '봇';
+
+  @override
   String hideDiffFor(String file) {
     return '$file 차이 숨기기';
   }

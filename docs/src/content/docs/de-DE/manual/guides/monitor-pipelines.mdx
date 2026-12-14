@@ -1,8 +1,8 @@
 ---
 title: Pipeline-Läufe überwachen
-description: Arbeite die Warteschlange der Läufe ab, lies Wasserfall und Schrittpanel eines Laufs und bring einen fehlgeschlagenen oder hängenden Schritt wieder in Gang.
+description: Arbeite die Warteschlange der Läufe ab, lies Graph und Schrittpanel eines Laufs und bring einen fehlgeschlagenen oder hängenden Schritt wieder in Gang.
 slug: de-DE/handbuch/anleitungen/pipelines-ueberwachen
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Diese Seite gilt für alles, nachdem ein Lauf gestartet ist: ihn finden, lesen,
@@ -38,18 +38,11 @@ ihrem Namen absuchst.
 
 ## Die Laufdetails lesen
 
-Die Seite eines Laufs hat drei übereinanderliegende Teile.
+Die Seite eines Laufs hat zwei übereinanderliegende Teile.
 
-**Die Metaleiste** trägt die Startzeit, die aktive Dauer, den Schrittfortschritt
-(„3 von 7 Schritten“), eine Fehlerzusammenfassung, die den gescheiterten Schritt
-und den Grund nennt, sowie die Aktionen **Erneut versuchen** und **Löschen**.
+**Die Metaleiste** trägt die Startzeit, die aktive Dauer, den Schrittfortschritt („3 von 7 Schritten“), eine Fehlerzusammenfassung, die den gescheiterten Schritt und den Grund nennt, sowie die Aktionen **Erneut versuchen** und **Löschen**. Wurde ein Lauf erneut versucht, listet die Uhr-Schaltfläche daneben seine Versuche auf, neueste zuerst, jeweils mit Ergebnis, Startzeit und aktiver Dauer. Wählst du einen früheren Versuch, zeigt die Seite so, wie dieser Versuch sie hinterlassen hat: Jeder Schritt zeigt den Durchlauf, der zu ihm gehörte; ein Schritt, der erst in einem späteren Versuch erreicht wurde, wird nicht als gelaufen dargestellt, und Kosten sind ausgeblendet. **Neuester Versuch** kehrt zum Lauf in seinem aktuellen Stand zurück. Versuche, die vor dem Erfassen dieser Daten liegen, werden nicht aufgeführt.
 
-**Der Zeit-Wasserfall** zeigt einen Balken je Schritt, mit seiner Dauer und —
-bei Agenten-Schritten — den Kosten in Cent. Ein wiederholter Schritt zeigt nach
-der Dauer das Suffix `×N`. Nur dort siehst du, wie viele Versuche es gab.
-
-**Die Graph-Zeichenfläche** zeichnet die Vorlage mit dem aktuellen Status jedes
-Knotens. Ein ausgewählter Knoten öffnet sein Schrittpanel.
+**Die Graph-Zeichenfläche** zeigt den Ablauf mit dem aktuellen Status und der Dauer jedes Knotens. Hat ein Schritt Agenten gestartet, zeigt sein Knoten zusätzlich deren bisherige Kosten; die Zahl ändert sich, während der Schritt läuft. Wählst du einen Knoten, öffnet sich sein Schrittpanel, das die früheren Versuche eines wiederholten Schritts auflistet.
 
 ### Status von Lauf und Schritt
 
@@ -115,7 +108,8 @@ dem Ende von stderr als Fehlermeldung.
 4. Drücke **Erneut versuchen** in der Metaleiste. Schritte mit dem Status
    Completed oder Skipped behalten ihre Ausgaben. Alles andere wird gelöscht und
    neu ausgeführt, und der Lauf springt zurück auf Running. Die Dauer wird für
-   diesen Versuch neu gezählt.
+   diesen Versuch neu gezählt, und der wiederholte Versuch bleibt im Menü der
+   Versuche erhalten.
 
 Ursachen, die du zuerst prüfen solltest:
 
@@ -152,10 +146,11 @@ anzuhalten.
 
 ## Kosten verfolgen
 
-Die Kosten stehen je Schritt: in der rechten Spalte des Wasserfalls und auf
-jeder Kachel unter **Agent-Aktivität**. Eine Summe für den Lauf gibt es auf der
-Detailseite nicht, und in der Warteschlange der Läufe keine Kostenspalte. Die
-Kosten zweier Läufe vergleichst du, indem du ihre Schritte addierst.
+Die Kosten stehen je Schritt: am Knoten des Schritts im Graphen und auf jeder
+Kachel unter **Agent-Aktivität**. Der Betrag eines Schritts umfasst alle seine
+Versuche. Eine Summe für den Lauf gibt es auf der Detailseite nicht, und in der
+Warteschlange der Läufe keine Kostenspalte. Die Kosten zweier Läufe vergleichst
+du, indem du ihre Schritte addierst.
 
 ## Verwandte Anleitungen
 

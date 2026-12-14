@@ -550,9 +550,9 @@ void main() {
                   ),
                 );
               }),
-              prDiffProvider(_prRefOf(42)).overrideWith(
-                (ref) => Stream.value('diff'),
-              ),
+              prDiffProvider(
+                _prRefOf(42),
+              ).overrideWith((ref) => Stream.value('diff')),
             ],
             child: _wrap(
               CcTheme(
@@ -657,9 +657,9 @@ void main() {
                   ),
                 );
               }),
-              prDiffProvider(_prRefOf(42)).overrideWith(
-                (ref) => Stream.value('diff'),
-              ),
+              prDiffProvider(
+                _prRefOf(42),
+              ).overrideWith((ref) => Stream.value('diff')),
             ],
             child: _wrap(
               CcTheme(
@@ -737,7 +737,8 @@ void main() {
                   builder: (_, _) => const SizedBox(key: Key('pr-list-stub')),
                 ),
                 GoRoute(
-                  path: '/workspaces/:workspaceId/pull-requests/:owner/:repo/:prNumber',
+                  path:
+                      '/workspaces/:workspaceId/pull-requests/:owner/:repo/:prNumber',
                   builder: (_, state) => CcTheme(
                     data: CcThemeData.light(),
                     child: PullRequestDetailScreen(
@@ -893,7 +894,8 @@ void main() {
               ),
               routes: [
                 GoRoute(
-                  path: '/workspaces/:workspaceId/pull-requests/:owner/:repo/:prNumber',
+                  path:
+                      '/workspaces/:workspaceId/pull-requests/:owner/:repo/:prNumber',
                   builder: (_, state) => CcTheme(
                     data: CcThemeData.light(),
                     child: PullRequestDetailScreen(
@@ -1046,7 +1048,8 @@ void main() {
               ),
               routes: [
                 GoRoute(
-                  path: '/workspaces/:workspaceId/pull-requests/:owner/:repo/:prNumber',
+                  path:
+                      '/workspaces/:workspaceId/pull-requests/:owner/:repo/:prNumber',
                   builder: (_, state) => CcTheme(
                     data: CcThemeData.light(),
                     child: PullRequestDetailScreen(

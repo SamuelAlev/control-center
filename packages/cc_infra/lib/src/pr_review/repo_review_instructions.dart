@@ -76,8 +76,59 @@ Future<String> repoReviewInstructions({
 /// `REVIEW.md` linking out of it would put any file the server can read into
 /// the reviewer's prompt. The read stops at [maxBytes], so a huge file costs
 /// no more than the cap.
-Future<String> readReviewMd(String repoPath, {required int maxBytes}) async {
-  final path = p.join(repoPath, 'REVIEW.md');
+Future<String> readReviewMd(String repoPath, {required int maxBytes}) =>
+    _readRootFile(repoPath, 'REVIEW.md', maxBytes: maxBytes);
+
+/// The names a repository's own agent instructions go by, in the order they
+/// are looked for.
+const List<String> repoAgentInstructionFiles = ['AGENTS.md', 'CLAUDE.md'];
+
+/// The repository's own agent instructions (its root `AGENTS.md`, else
+/// `CLAUDE.md`) for a review of the pull request checked out at [repoPath],
+/// with the name of the file they came from, or null when none is applied.
+///
+/// A reviewer in a pull request's space is not given these as instructions
+/// by the run itself (the checkout is the author's), so this is the one way
+/// they reach it, and it follows the rule `REVIEW.md` does: the file is read
+/// only when [changedFiles] show the pull request leaves every one of
+/// [repoAgentInstructionFiles] alone, which makes it the base branch's. When
+/// they are null or as many as the forge lists at most, nothing is applied.
+/// The reviewer can still open the file in the checkout, as a document
+/// under review.
+Future<({String name, String content})?> repoAgentInstructions({
+  required String? repoPath,
+  required Iterable<String>? changedFiles,
+  required int maxBytes,
+}) async {
+  if (repoPath == null ||
+      repoPath.isEmpty ||
+      changedFiles == null ||
+      changedFiles.length >= GitHubPrClient.maxListedFiles) {
+    return null;
+  }
+  final names = {for (final n in repoAgentInstructionFiles) n.toLowerCase()};
+  if (changedFiles.any((f) => names.contains(f.toLowerCase()))) {
+    return null;
+  }
+  for (final name in repoAgentInstructionFiles) {
+    try {
+      final content = await _readRootFile(repoPath, name, maxBytes: maxBytes);
+      if (content.trim().isNotEmpty) {
+        return (name: name, content: content.trim());
+      }
+    } on Object {
+      continue;
+    }
+  }
+  return null;
+}
+
+Future<String> _readRootFile(
+  String repoPath,
+  String name, {
+  required int maxBytes,
+}) async {
+  final path = p.join(repoPath, name);
   if (FileSystemEntity.typeSync(path, followLinks: false) !=
       FileSystemEntityType.file) {
     return '';

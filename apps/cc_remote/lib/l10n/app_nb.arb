@@ -1348,5 +1348,6 @@
   "steeringRefusalNeedsWrite": "Du trenger skrivetilgang til arkivene i dette området for å styre en kjøring som handler for en annen person.",
   "workRowSchedulePaused": "{name} satte tidsplanen for {agent} på pause.",
   "goalVerdictObjective": "Målsetningen som helhet",
-  "notifDigestRequest": "Venter på svaret ditt"
+  "notifDigestRequest": "Venter på svaret ditt",
+  "githubBotAccount": "Bot"
 }

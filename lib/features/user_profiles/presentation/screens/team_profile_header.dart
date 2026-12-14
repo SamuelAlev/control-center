@@ -132,6 +132,7 @@ class _MemberChip extends StatelessWidget {
     final label = member.name.isNotEmpty ? member.name : member.login;
     return GitHubUserHoverTarget(
       login: member.login,
+      avatarUrl: member.avatarUrl,
       child: CcTappable(
         onPressed: () => context.go(
           userProfileRoute(context.currentWorkspaceId!, member.login),

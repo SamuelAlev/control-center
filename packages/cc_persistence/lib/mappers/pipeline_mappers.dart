@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run.dart';
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_attempt.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_run.dart';
@@ -27,6 +28,9 @@ PipelineRunsTableCompanion pipelineRunToCompanion(PipelineRun run) {
     startedAt: Value(run.startedAt),
     attemptStartedAt: Value(run.attemptStartedAt),
     attemptCount: Value(run.attemptCount),
+    attemptHistory: Value(
+      jsonEncode([for (final a in run.priorAttempts) a.toJson()]),
+    ),
     finishedAt: Value(run.finishedAt),
     activeMs: Value(run.activeMs),
     lastResumedAt: Value(run.lastResumedAt),
@@ -105,6 +109,7 @@ PipelineRun pipelineRunFromRow(
     startedAt: row.startedAt,
     attemptStartedAt: row.attemptStartedAt,
     attemptCount: row.attemptCount,
+    priorAttempts: _runAttemptHistoryFromJson(row.attemptHistory),
     finishedAt: row.finishedAt,
     activeMs: row.activeMs,
     lastResumedAt: row.lastResumedAt,
@@ -153,6 +158,24 @@ PipelineStepRun stepRunFromRow(PipelineStepRunsTableData row) {
     startedAt: row.startedAt,
     finishedAt: row.finishedAt,
   );
+}
+
+/// Decodes a run's `attempt_history` column (a JSON list of attempt maps). A
+/// malformed payload degrades to no history rather than breaking the read of
+/// the run itself.
+List<PipelineRunAttempt> _runAttemptHistoryFromJson(String raw) {
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) {
+      return const [];
+    }
+    return [
+      for (final e in decoded.whereType<Map<Object?, Object?>>())
+        PipelineRunAttempt.fromJson(e.cast<String, dynamic>()),
+    ];
+  } on Object {
+    return const [];
+  }
 }
 
 /// Decodes the `attempt_history` column (a JSON list of attempt maps). A

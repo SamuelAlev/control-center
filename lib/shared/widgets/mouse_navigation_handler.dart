@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:math';
 
-import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/router/routes.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/middle_click_auto_scroll.dart';
+import 'package:control_center/shared/widgets/navigation_history_stack.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,11 +24,53 @@ class NavigationHistoryState {
   final bool canGoForward;
 }
 
-/// Controller that tracks browser-style navigation history for mouse buttons.
+/// The routed page's side of history: it knows what the page looks like and
+/// where it is scrolled, which the history keeps for the way back.
+abstract interface class NavigationHistoryPane {
+  /// What the page on screen leaves behind, taken just before it is left.
+  NavigationPageMemento? capture();
+
+  /// The router landed on [entry]. With [restore] it was reached by Back or
+  /// Forward and gets its scroll offsets back.
+  void arrived(NavigationEntry entry, {required bool restore});
+}
+
+/// Controller that tracks browser-style navigation history: the title-bar
+/// arrows, the mouse's back/forward buttons and the two-finger swipe.
 class NavigationHistoryController extends Notifier<NavigationHistoryState> {
   VoidCallback? _onGoBack;
   VoidCallback? _onGoForward;
   void Function(String location)? _onReplace;
+  NavigationHistoryStack? _stack;
+  NavigationHistoryPane? _pane;
+
+  /// The page Back lands on, when there is one.
+  NavigationEntry? get backTarget => _stack?.backTarget;
+
+  /// The page Forward lands on, when there is one.
+  NavigationEntry? get forwardTarget => _stack?.forwardTarget;
+
+  /// Registers the routed page's pane.
+  // A method, not a setter: it pairs with [detachPane].
+  // ignore: use_setters_to_change_properties
+  void attachPane(NavigationHistoryPane pane) => _pane = pane;
+
+  /// Drops [pane] when it is still the registered one.
+  void detachPane(NavigationHistoryPane pane) {
+    if (identical(_pane, pane)) {
+      _pane = null;
+    }
+  }
+
+  /// What the page on screen leaves behind, for the entry being left.
+  NavigationPageMemento? captureLeaving() => _pane?.capture();
+
+  /// Tells the pane the router landed on [entry].
+  void announceArrival(NavigationEntry entry, {required bool restore}) =>
+      _pane?.arrived(entry, restore: restore);
+
+  /// Frees every kept picture: the pane changed theme.
+  void dropPictures() => _stack?.dropPictures();
 
   @override
   NavigationHistoryState build() => const NavigationHistoryState();
@@ -71,6 +111,7 @@ class NavigationHistoryController extends Notifier<NavigationHistoryState> {
     _onGoBack = null;
     _onGoForward = null;
     _onReplace = null;
+    _stack = null;
   }
 
   /// Updates the navigation state and callbacks.
@@ -80,7 +121,9 @@ class NavigationHistoryController extends Notifier<NavigationHistoryState> {
     VoidCallback? onGoBack,
     VoidCallback? onGoForward,
     void Function(String location)? onReplace,
+    NavigationHistoryStack? stack,
   }) {
+    _stack = stack;
     _onGoBack = onGoBack;
     _onGoForward = onGoForward;
     _onReplace = onReplace;
@@ -101,7 +144,8 @@ final navigationHistoryProvider =
       NavigationHistoryController.new,
     );
 
-/// Listens to mouse button 4/5 (back/forward) events and delegates them to a [NavigationHistoryController].
+/// Tracks the shell's back/forward history for a [NavigationHistoryController]
+/// and steps it on mouse buttons 4/5. Also hosts [MiddleClickAutoScroll].
 class MouseNavigationHandler extends StatefulWidget {
   /// Creates a [MouseNavigationHandler].
   const MouseNavigationHandler({
@@ -121,22 +165,11 @@ class MouseNavigationHandler extends StatefulWidget {
 }
 
 class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
-  /// How many entries Back can reach. The stack grew with every navigation of
-  /// a session that never restarts (a desktop app left open for days).
-  static const int _maxBackEntries = 200;
-
-  final List<String> _backStack = [];
-  final List<String> _forwardStack = [];
+  final NavigationHistoryStack _stack = NavigationHistoryStack();
   String? _currentRoute;
   bool _navigating = false;
+  bool _stepping = false;
   String? _replacing;
-
-  bool _autoScrolling = false;
-  Offset? _autoScrollOrigin;
-  Offset? _currentMousePosition;
-  ScrollableState? _autoScrollState;
-  Timer? _autoScrollTimer;
-  OverlayEntry? _overlayEntry;
 
   @override
   void initState() {
@@ -146,28 +179,34 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
 
   @override
   void dispose() {
-    _autoScrollTimer?.cancel();
-    _autoScrollTimer = null;
-    _overlayEntry?.remove();
-    _overlayEntry = null;
     widget.historyController?.detach(_goBack);
+    _stack.dispose();
     super.dispose();
   }
 
-  void _pushBack(String location) {
-    _backStack.add(location);
-    if (_backStack.length > _maxBackEntries) {
-      _backStack.removeAt(0);
+  /// Keeps the page on screen's picture and scroll offsets on its entry.
+  /// Runs before the page is replaced, while it is still what was painted.
+  void _rememberLeaving() {
+    final memento = widget.historyController?.captureLeaving();
+    if (memento == null) {
+      return;
+    }
+    final leaving = _stack.current;
+    if (leaving == null) {
+      memento.picture?.image.dispose();
+    } else {
+      leaving.remember(memento);
     }
   }
 
   void _syncController() {
     widget.historyController?.update(
-      canBack: _backStack.isNotEmpty,
-      canForward: _forwardStack.isNotEmpty,
+      canBack: _stack.canGoBack,
+      canForward: _stack.canGoForward,
       onGoBack: _goBack,
       onGoForward: _goForward,
       onReplace: _replace,
+      stack: _stack,
     );
   }
 
@@ -179,64 +218,47 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
     // see. matchedLocation strips the query and would skip those entries.
     final location = GoRouterState.of(context).uri.toString();
     if (location != _currentRoute) {
+      final stepped = _navigating && _stepping;
       if (!_navigating) {
         if (_currentRoute != null) {
-          _pushBack(_currentRoute!);
+          _rememberLeaving();
         }
-        _forwardStack.clear();
-      } else if (_replacing != null &&
-          _backStack.isNotEmpty &&
-          _backStack.last == location) {
-        _backStack.removeLast();
+        _stack.visit(location);
+      } else {
+        _stack.land(location, replaced: _replacing != null);
       }
       _currentRoute = location;
       _navigating = false;
+      _stepping = false;
       _replacing = null;
+      final landed = _stack.current;
+      if (landed != null) {
+        widget.historyController?.announceArrival(landed, restore: stepped);
+      }
     }
     _syncController();
 
     return Listener(
       onPointerDown: _onPointerDown,
-      onPointerMove: _onPointerMove,
       behavior: HitTestBehavior.translucent,
-      child: widget.child,
+      child: MiddleClickAutoScroll(child: widget.child),
     );
   }
 
   void _onPointerDown(PointerDownEvent event) {
-    if (_autoScrolling &&
-        (event.buttons & kPrimaryMouseButton != 0 ||
-            event.buttons & kSecondaryMouseButton != 0)) {
-      _stopAutoScroll();
-      return;
-    }
-
     // On the web the browser natively handles the mouse back/forward buttons as
     // history navigation. Intercepting them here too double-navigates: the
     // browser steps back while this handler also navigates from the new
     // position — which shows up as a flash of the previous page that snaps back
     // to the current one. Let the browser own them on web; the in-app history
     // stack (and the title-bar back/forward buttons it powers) still work.
-    if (event.buttons & kBackMouseButton != 0) {
-      if (!kIsWeb) {
-        _goBack();
-      }
-    } else if (event.buttons & kForwardMouseButton != 0) {
-      if (!kIsWeb) {
-        _goForward();
-      }
-    } else if (event.buttons & kTertiaryButton != 0) {
-      if (_autoScrolling) {
-        _stopAutoScroll();
-      } else {
-        _startAutoScroll(event.position);
-      }
+    if (kIsWeb) {
+      return;
     }
-  }
-
-  void _onPointerMove(PointerMoveEvent event) {
-    if (_autoScrolling) {
-      _currentMousePosition = event.position;
+    if (event.buttons & kBackMouseButton != 0) {
+      _goBack();
+    } else if (event.buttons & kForwardMouseButton != 0) {
+      _goForward();
     }
   }
 
@@ -245,11 +267,12 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
       return;
     }
     final router = GoRouter.of(context);
-    if (_backStack.isNotEmpty) {
-      _forwardStack.add(_currentRoute!);
-      final target = _backStack.removeLast();
+    if (_stack.canGoBack) {
+      _rememberLeaving();
+      final target = _stack.stepBack()!;
       _navigating = true;
-      router.go(target);
+      _stepping = true;
+      router.go(target.location);
     } else if (router.canPop()) {
       _navigating = true;
       router.pop();
@@ -268,12 +291,13 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
     if (!mounted) {
       return;
     }
-    if (_forwardStack.isNotEmpty) {
+    if (_stack.canGoForward) {
       final router = GoRouter.of(context);
-      _pushBack(_currentRoute!);
-      final target = _forwardStack.removeLast();
+      _rememberLeaving();
+      final target = _stack.stepForward()!;
       _navigating = true;
-      router.go(target);
+      _stepping = true;
+      router.go(target.location);
     }
   }
 
@@ -286,177 +310,5 @@ class _MouseNavigationHandlerState extends State<MouseNavigationHandler> {
     _navigating = true;
     // Neglected so the browser's own history drops the entry too.
     Router.neglect(context, () => router.go(location));
-  }
-
-  void _startAutoScroll(Offset position) {
-    final state = _findScrollableAtPosition(position, View.of(context).viewId);
-    if (state == null) {
-      return;
-    }
-
-    _autoScrolling = true;
-    _autoScrollOrigin = position;
-    _currentMousePosition = position;
-    _autoScrollState = state;
-
-    _showOverlay(position);
-    _autoScrollTimer = Timer.periodic(
-      const Duration(milliseconds: 16),
-      (_) => _applyAutoScroll(),
-    );
-  }
-
-  void _stopAutoScroll() {
-    _autoScrollTimer?.cancel();
-    _autoScrollTimer = null;
-    _hideOverlay();
-    if (mounted) {
-      setState(() {
-        _autoScrolling = false;
-        _autoScrollOrigin = null;
-        _currentMousePosition = null;
-        _autoScrollState = null;
-      });
-    }
-  }
-
-  void _showOverlay(Offset position) {
-    final tokens = context.designSystem;
-    final entry = OverlayEntry(
-      builder: (_) => IgnorePointer(
-        child: Stack(
-          children: [
-            Positioned(
-              left: position.dx - 16,
-              top: position.dy - 16,
-              child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: (tokens?.fg ?? const Color(0xFF1F1F1F)).withValues(
-                    alpha: 0.5,
-                  ),
-                  border: Border.all(
-                    color: tokens?.accent ?? const Color(0xFFFFFFFF),
-                    width: 2,
-                  ),
-                ),
-                child: const Icon(
-                  AppIcons.move,
-                  color: Color(0xFFFFFFFF),
-                  size: 16,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    _overlayEntry = entry;
-    Overlay.of(context).insert(entry);
-  }
-
-  void _hideOverlay() {
-    _overlayEntry?.remove();
-    _overlayEntry = null;
-  }
-
-  void _applyAutoScroll() {
-    if (_autoScrollOrigin == null ||
-        _currentMousePosition == null ||
-        _autoScrollState == null ||
-        !_autoScrollState!.mounted) {
-      _stopAutoScroll();
-      return;
-    }
-
-    final dx = _currentMousePosition!.dx - _autoScrollOrigin!.dx;
-    final dy = _currentMousePosition!.dy - _autoScrollOrigin!.dy;
-    final distance = sqrt(dx * dx + dy * dy);
-
-    if (distance < 10) {
-      return;
-    }
-
-    final speed = distance * 0.15;
-    final position = _autoScrollState!.position;
-
-    if (!_autoScrollState!.position.hasContentDimensions) {
-      return;
-    }
-
-    final axis = _autoScrollState!.position.axis;
-    final delta = axis == Axis.horizontal
-        ? (dx / distance) * speed
-        : (dy / distance) * speed;
-
-    final target = (position.pixels + delta).clamp(
-      position.minScrollExtent,
-      position.maxScrollExtent,
-    );
-    position.jumpTo(target);
-  }
-
-  ScrollableState? _findScrollableAtPosition(Offset position, int viewId) {
-    final hitTestResult = HitTestResult();
-    GestureBinding.instance.hitTestInView(hitTestResult, position, viewId);
-
-    RenderBox? hitBox;
-    for (final entry in hitTestResult.path.toList().reversed) {
-      if (entry.target is RenderBox) {
-        hitBox = entry.target as RenderBox;
-        break;
-      }
-    }
-    if (hitBox == null) {
-      return null;
-    }
-
-    RenderObject? viewportRender;
-    RenderObject? render = hitBox;
-    while (render != null) {
-      if (render is RenderAbstractViewport) {
-        viewportRender = render;
-        break;
-      }
-      render = render.parent;
-    }
-    if (viewportRender == null) {
-      return null;
-    }
-
-    final rootContext = rootNavigatorKey.currentContext;
-    if (rootContext == null) {
-      return null;
-    }
-
-    Element? viewportElement;
-    void search(Element element) {
-      if (viewportElement != null) {
-        return;
-      }
-      if (element is RenderObjectElement &&
-          element.renderObject == viewportRender) {
-        viewportElement = element;
-        return;
-      }
-      element.visitChildren(search);
-    }
-
-    (rootContext as Element).visitChildren(search);
-    if (viewportElement == null) {
-      return null;
-    }
-
-    ScrollableState? result;
-    viewportElement!.visitAncestorElements((element) {
-      if (element.widget is Scrollable) {
-        result = (element as StatefulElement).state as ScrollableState;
-        return false;
-      }
-      return true;
-    });
-    return result;
   }
 }

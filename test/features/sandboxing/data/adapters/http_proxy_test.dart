@@ -5,6 +5,8 @@ import 'package:cc_domain/features/sandboxing/domain/sandbox_config.dart';
 import 'package:cc_infra/src/sandboxing/http_proxy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../helpers/real_http_client.dart';
+
 // ---------------------------------------------------------------------------
 // Minimal fake upstream HTTP server
 // ---------------------------------------------------------------------------
@@ -107,6 +109,8 @@ Future<String> _getThroughProxy(HttpClient client, String url) async {
 // ---------------------------------------------------------------------------
 
 void main() {
+  useRealHttpClient();
+
   // -----------------------------------------------------------------------
   // State initialization & lifecycle
   // -----------------------------------------------------------------------

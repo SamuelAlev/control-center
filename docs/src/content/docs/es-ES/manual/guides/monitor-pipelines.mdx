@@ -1,8 +1,8 @@
 ---
 title: Supervisar ejecuciones de pipeline
-description: Trabaja con la cola de ejecuciones, lee la cascada de tiempos y el panel de pasos de una ejecución y recupera un paso que ha fallado o se ha quedado atascado.
+description: Trabaja con la cola de ejecuciones, lee el grafo y el panel de pasos de una ejecución y recupera un paso que ha fallado o se ha quedado atascado.
 slug: es-ES/manual/guias/supervisar-pipelines
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Esta página cubre todo lo que viene después de que una ejecución haya arrancado:
@@ -38,19 +38,25 @@ recorrer la cola buscando su nombre.
 
 ## Leer el detalle de la ejecución
 
-La página de una ejecución tiene tres partes apiladas.
+La página de una ejecución tiene dos partes apiladas.
 
 **La franja de metadatos** lleva la hora de inicio, la duración activa, el
 progreso de pasos («3 de 7 pasos»), un resumen del fallo que nombra el paso que
-se rompió y por qué, y las acciones **Reintentar** y **Eliminar**.
+se rompió y por qué, y las acciones **Reintentar** y **Eliminar**. Cuando una
+ejecución se ha reintentado, el botón del reloj que tiene al lado lista sus
+intentos, del más reciente al más antiguo, cada uno con cómo terminó, cuándo
+empezó y cuánto tiempo estuvo activo. Elige un intento anterior para ver la
+página tal como lo dejó ese intento: cada paso muestra la ejecución que le
+correspondió durante ese intento, un paso que solo empezó a ejecutarse en un
+intento posterior no se dibuja como ejecutado y los costes quedan ocultos.
+**Último intento** devuelve la ejecución tal como está. Los intentos hechos
+antes de que existiera este registro no aparecen en la lista.
 
-**La cascada de tiempos** da una barra por paso, con su duración y —en los pasos
-de agente— su coste en céntimos. Un paso que se ha reintentado muestra un sufijo
-`×N` después de su duración; ese sufijo es el único sitio donde se ve el número
-de intentos.
-
-**El lienzo del grafo** dibuja la plantilla con el estado en vivo de cada nodo.
-Seleccionar un nodo abre su panel de paso.
+**El lienzo del grafo** dibuja la plantilla con el estado en vivo y la duración
+de cada nodo. Un nodo cuyo paso ha despachado agentes muestra además lo que han
+costado hasta ahora, y la cifra se actualiza mientras el paso se ejecuta. Al
+seleccionar un nodo se abre su panel de paso, que enumera los intentos
+anteriores de un paso reintentado.
 
 ### Estados de ejecución y de paso
 
@@ -113,7 +119,8 @@ final de stderr como mensaje de error.
 4. Pulsa **Reintentar** en la franja de metadatos. Los pasos completados y
    omitidos conservan sus salidas; todo lo demás se elimina y se vuelve a
    ejecutar, y la ejecución regresa a Running. El reloj de duración se reinicia
-   para este intento.
+   para este intento, y el intento que has reintentado sigue en el menú de
+   intentos.
 
 Causas habituales que conviene comprobar primero:
 
@@ -148,10 +155,11 @@ de la interfaz de pipelines la llama; **Detener en ejecución** en un paso, o
 
 ## Seguir el coste
 
-El coste se muestra por paso, en la columna derecha de la cascada y en cada
-tarjeta de **Actividad del agente**. No hay un total de la ejecución en la
-página de detalle ni una columna de coste en la cola de ejecuciones, así que
-comparar el coste de dos ejecuciones implica sumar sus pasos.
+El coste se muestra por paso, en el nodo del paso en el grafo y en cada tarjeta
+de **Actividad del agente**. La cifra de un paso abarca todos sus intentos. No
+hay un total de la ejecución en la página de detalle ni una columna de coste en
+la cola de ejecuciones, así que comparar el coste de dos ejecuciones implica
+sumar sus pasos.
 
 ## Guías relacionadas
 

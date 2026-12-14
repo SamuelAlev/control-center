@@ -543,6 +543,12 @@ abstract interface class ForgePrClient {
     ForgeCancelToken? cancelToken,
   });
 
+  /// Asks the forge to run CI job [jobId] again (a new attempt of that one
+  /// job). Capability: `ciRerun`; a forge without it throws
+  /// `ForgeUnsupportedError`. A forge refusal (403) throws an
+  /// `AuthException` coded `check_rerun_forbidden`.
+  Future<void> rerunCheckJob(int jobId, {ForgeCancelToken? cancelToken});
+
   // ── Writes ───────────────────────────────────────────────────────────────
 
   /// Posts an inline review comment and returns it as stored by the forge.

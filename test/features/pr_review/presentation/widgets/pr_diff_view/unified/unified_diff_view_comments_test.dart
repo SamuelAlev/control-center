@@ -78,6 +78,7 @@ Widget _wrap(
   List<PrCodeReviewComment> comments, {
   GlobalKey<UnifiedDiffViewState>? viewKey,
   List<PrFile>? files,
+  Future<String> Function(String path)? fetchFileContent,
 }) {
   return ProviderScope(
     overrides: [
@@ -92,6 +93,7 @@ Widget _wrap(
               key: viewKey,
               files: files ?? [_file],
               serverComments: comments,
+              fetchFileContent: fetchFileContent,
               inlineCommentsController: ref.watch(
                 prInlineCommentsControllerProvider(_prRef).notifier,
               ),
@@ -697,5 +699,80 @@ void main() {
         expect(find.text('1 outdated'), findsOneWidget);
       },
     );
+  });
+
+  group('a composer below a gap', () {
+    // Lines 1..5 are hidden above the hunk, which adds line 7.
+    final gapped = PrFile(
+      filename: 'package.json',
+      status: PrFileStatus.modified,
+      additions: 1,
+      deletions: 0,
+      patch: '@@ -6,2 +6,3 @@\n six\n+added\n eight\n',
+    );
+    const content = 'one\ntwo\nthree\nfour\nfive\nsix\nadded\neight\n';
+
+    testWidgets('stays on its lines when the rows above are shown', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1400, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final viewKey = GlobalKey<UnifiedDiffViewState>();
+      await tester.pumpWidget(
+        _wrap(
+          const [],
+          viewKey: viewKey,
+          files: [gapped],
+          fetchFileContent: (_) async => content,
+        ),
+      );
+      await _settle(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byType(FastFileHeader),
+          matching: find.byIcon(AppIcons.messageSquarePlus),
+        ),
+      );
+      await _settle(tester);
+      tester.testTextInput.enterText('Why six?');
+      await tester.pump();
+
+      // The source line under each display row the composer holds.
+      List<int?> composerLines() {
+        final view = viewKey.currentState!;
+        final req = view.debugActiveComposer!;
+        final document = view.debugDocument;
+        final raw = document.structureOf(0)!;
+        return [
+          for (final d in [
+            req.anchorDisplayLine,
+            req.startDisplayLine,
+            req.endDisplayLine,
+          ])
+            raw.newLines[document.rawIndexOf(0, d)],
+        ];
+      }
+
+      expect(composerLines(), [6, 6, 6]);
+      final rowsBefore = viewKey.currentState!.debugDocument.lineCountOf(0);
+
+      await tester.tap(find.text('Show 5 lines'));
+      await _settle(tester);
+
+      expect(
+        viewKey.currentState!.debugDocument.lineCountOf(0),
+        rowsBefore + 4,
+      );
+      expect(composerLines(), [6, 6, 6]);
+      expect(find.text('Why six?'), findsOneWidget);
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<PrCommentComposer>(),
+        isNotNull,
+      );
+    });
   });
 }

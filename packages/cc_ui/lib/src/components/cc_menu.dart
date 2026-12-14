@@ -24,6 +24,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
+part 'cc_menu_aim.dart';
+part 'cc_menu_panel.dart';
 part 'cc_menu_rows.dart';
 
 /// One [CcMenu] row: action, select option, submenu, section heading, or divider.
@@ -37,7 +39,8 @@ part 'cc_menu_rows.dart';
 /// [trailing]. [searchText]: extra match terms (e.g. words lifted into a
 /// [CcMenuItem.section] heading).
 /// [CcMenuItem.submenu]: one nesting level max; omit shared parent terms from
-/// child labels; only in [showCcMenuAt], not flat [CcMenu].
+/// child labels. [CcMenuItem.panel]: a flyout holding a custom widget (a
+/// checklist, a short form) instead of rows; [CcMenu] only.
 @immutable
 class CcMenuItem {
   /// Creates an action / selectable [CcMenuItem].
@@ -55,7 +58,9 @@ class CcMenuItem {
     this.enabled = true,
   }) : isDivider = false,
        isSection = false,
-       children = const [];
+       children = const [],
+       panel = null,
+       panelWidth = 0;
 
   /// Creates a row that opens a flyout of [children] (a nested menu).
   const CcMenuItem.submenu({
@@ -72,7 +77,44 @@ class CcMenuItem {
        selected = false,
        destructive = false,
        isDivider = false,
-       isSection = false;
+       isSection = false,
+       panel = null,
+       panelWidth = 0;
+
+  /// Creates a row that opens a flyout holding a custom widget instead of
+  /// rows: a checklist, a short form, a picker. [CcMenu] only; one level.
+  ///
+  /// The flyout opens beside the row like a [CcMenuItem.submenu] and takes
+  /// the panel chrome at [panelWidth]. Its content gets a bounded width and
+  /// the room left on screen as its height, so a long list caps itself with a
+  /// `Flexible` scroller. [panel] receives `close`, which closes the whole
+  /// menu (a choice made in the panel that ends the task).
+  ///
+  /// Keyboard: a click, Enter, Space, Down or the arrow pointing at the
+  /// flyout moves focus to the panel's first focusable control; a hover opens
+  /// it without taking focus. With focus inside, the panel's controls own
+  /// their keys (letters, Space, Enter, the caret arrows in a field); Up and
+  /// Down move between controls; Escape, or the arrow pointing back outside a
+  /// text field, closes the flyout and returns focus to the menu. While the
+  /// panel holds focus, hovering a sibling row does not close it.
+  const CcMenuItem.panel({
+    required this.label,
+    required Widget Function(BuildContext context, VoidCallback close)
+    this.panel,
+    this.panelWidth = 280,
+    this.icon,
+    this.leading,
+    this.trailingChild,
+    this.searchText,
+    this.enabled = true,
+  }) : onSelected = _noop,
+       marker = null,
+       trailing = null,
+       selected = false,
+       destructive = false,
+       isDivider = false,
+       isSection = false,
+       children = const [];
 
   /// A non-interactive separator row — use it to set the destructive group
   /// apart at the end of the menu, or to group related actions.
@@ -90,7 +132,9 @@ class CcMenuItem {
       enabled = false,
       isDivider = true,
       isSection = false,
-      children = const [];
+      children = const [],
+      panel = null,
+      panelWidth = 0;
 
   /// A non-interactive heading naming the group of rows beneath it, rendered
   /// as an eyebrow (the same treatment as `CcSidebarGroup`).
@@ -116,7 +160,9 @@ class CcMenuItem {
       enabled = false,
       isDivider = false,
       isSection = true,
-      children = const [];
+      children = const [],
+      panel = null,
+      panelWidth = 0;
 
   static void _noop() {}
 
@@ -170,8 +216,17 @@ class CcMenuItem {
   /// Child rows shown in a flyout submenu; empty for a leaf row.
   final List<CcMenuItem> children;
 
-  /// Whether this row opens a submenu.
-  bool get hasChildren => children.isNotEmpty;
+  /// The custom flyout content of a [CcMenuItem.panel] row; null otherwise.
+  final Widget Function(BuildContext context, VoidCallback close)? panel;
+
+  /// The flyout width of a [CcMenuItem.panel] row.
+  final double panelWidth;
+
+  /// Whether this row opens a flyout: rows of [children] or a [panel].
+  bool get hasChildren => children.isNotEmpty || panel != null;
+
+  /// Whether this row's flyout is a custom [panel].
+  bool get hasPanel => panel != null;
 
   /// Whether the keyboard highlight may land on this row. Dividers, section
   /// headings and disabled rows are skipped.
@@ -288,8 +343,11 @@ List<CcMenuItem> _filterItems(List<CcMenuItem> items, String query) {
 /// focus returns to the trigger. Index (not focus) so [searchable] can keep
 /// focus in the search field. A [CcMenuItem.submenu] row opens a flyout beside
 /// it on hover, click, Enter/Space or the arrow key pointing at it; the other
-/// arrow key or Esc steps back out. Panel ≥ trigger width, grows to
-/// [maxWidth], then truncates with tooltip.
+/// arrow key or Esc steps back out. A pointer travelling from the row to its
+/// flyout may cross sibling rows without closing it: the flyout holds while
+/// the pointer moves toward it and lets go when it turns away or rests on a
+/// sibling. Panel ≥ trigger width, grows to [maxWidth], then truncates with
+/// tooltip.
 class CcMenu extends StatefulWidget {
   /// Creates a [CcMenu].
   const CcMenu({
@@ -415,12 +473,25 @@ class _CcMenuState extends State<CcMenu> {
   int _flyoutRow = -1;
   int _flyoutHighlight = -1;
 
+  // A [CcMenuItem.panel] flyout: its content and width, and the focus scope
+  // its controls live in. Focus enters it on a click or key, never on hover.
+  Widget Function(BuildContext context, VoidCallback close)? _flyoutPanel;
+  double _flyoutPanelWidth = 0;
+  final FocusScopeNode _flyoutScope = FocusScopeNode(
+    debugLabel: 'CcMenu.flyoutPanel',
+    traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+  );
+
+  /// The panel's key-handling node: where focus returns from a panel flyout.
+  final FocusNode _menuNode = FocusNode(debugLabel: 'CcMenu.panel');
+
   /// Global rect of the row the flyout hangs off.
   Rect? _flyoutAnchor;
 
-  // Grace for diagonal travel from the parent row to its flyout across a
-  // sibling row: the flyout outlives the sibling's hover by a beat.
-  Timer? _flyoutCloseTimer;
+  // Lets the pointer travel diagonally from the parent row to its flyout
+  // across sibling rows.
+  final _SubmenuAim _aim = _SubmenuAim();
+  final GlobalKey _flyoutKey = GlobalKey();
 
   bool get _flyoutOpen => _flyoutRow >= 0;
 
@@ -445,9 +516,11 @@ class _CcMenuState extends State<CcMenu> {
     // An externally supplied controller is the caller's to dispose; only the
     // lazily created internal one is ours.
     _controller.removeListener(_onOpenChanged);
-    _flyoutCloseTimer?.cancel();
+    _aim.dispose();
     _internal?.dispose();
     _panelScope.dispose();
+    _flyoutScope.dispose();
+    _menuNode.dispose();
     _query.dispose();
     _field.dispose();
     _scroll.dispose();
@@ -501,20 +574,38 @@ class _CcMenuState extends State<CcMenu> {
     _select(item);
   }
 
+  /// The pointer reached row [index]. Beside an open flyout the row waits
+  /// for the pointer to stop heading there (see [_SubmenuAim]); otherwise it
+  /// takes the highlight at once.
   void _hoverRow(List<CcMenuItem> items, int index) {
+    // A panel the person is working in stays put: the pointer drifting over a
+    // sibling row must not throw away what they were typing or ticking.
+    if (_flyoutOpen && index != _flyoutRow && _flyoutScope.hasFocus) {
+      return;
+    }
+    if (!_flyoutOpen || index == _flyoutRow) {
+      _aim.cancel();
+      _applyHover(items, index);
+      return;
+    }
+    _aim.hold(
+      target: () => _globalRectOf(_flyoutKey),
+      commit: () => _applyHover(items, index),
+    );
+  }
+
+  void _applyHover(List<CcMenuItem> items, int index) {
+    if (!mounted || index >= items.length) {
+      return;
+    }
     if (_highlight != index) {
       setState(() => _highlight = index);
     }
     final item = items[index];
     if (item.hasChildren && item.enabled) {
       _openFlyout(items, index);
-    } else if (_flyoutOpen) {
-      _flyoutCloseTimer?.cancel();
-      _flyoutCloseTimer = Timer(const Duration(milliseconds: 220), () {
-        if (mounted) {
-          _closeFlyout();
-        }
-      });
+    } else {
+      _closeFlyout();
     }
   }
 
@@ -536,7 +627,8 @@ class _CcMenuState extends State<CcMenu> {
     if (!item.hasChildren || !item.enabled || anchor == null) {
       return;
     }
-    _flyoutCloseTimer?.cancel();
+    _aim.cancel();
+    final leavingFocusedPanel = _flyoutRow != index && _flyoutScope.hasFocus;
     setState(() {
       _highlight = index;
       if (_flyoutRow != index) {
@@ -544,6 +636,8 @@ class _CcMenuState extends State<CcMenu> {
       }
       _flyoutRow = index;
       _flyoutItems = item.children;
+      _flyoutPanel = item.panel;
+      _flyoutPanelWidth = item.panelWidth;
       _flyoutAnchor = anchor;
       if (highlightFirst) {
         _flyoutHighlight = _firstSelectable(item.children);
@@ -552,22 +646,46 @@ class _CcMenuState extends State<CcMenu> {
     if (!_flyout.isShowing) {
       _flyout.show();
     }
+    if (leavingFocusedPanel) {
+      _menuNode.requestFocus();
+    }
+    // A click or key on a panel row means "work in it": focus follows once
+    // the panel is built. A hover only shows it.
+    if (item.hasPanel && highlightFirst) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusPanel());
+    }
   }
 
   void _resetFlyout() {
-    _flyoutCloseTimer?.cancel();
+    _aim.cancel();
     if (_flyout.isShowing) {
       _flyout.hide();
     }
     _flyoutItems = const [];
+    _flyoutPanel = null;
     _flyoutRow = -1;
     _flyoutHighlight = -1;
     _flyoutAnchor = null;
   }
 
+  /// Closes the flyout. Focus inside a panel flyout returns to the menu, so
+  /// the keys keep working one level up.
   void _closeFlyout() {
-    if (_flyoutOpen) {
-      setState(_resetFlyout);
+    if (!_flyoutOpen) {
+      return;
+    }
+    final hadFocus = _flyoutScope.hasFocus;
+    setState(_resetFlyout);
+    if (hadFocus) {
+      _menuNode.requestFocus();
+    }
+  }
+
+  /// The pointer entered the open flyout: its parent row keeps the highlight.
+  void _holdFlyoutRow() {
+    _aim.cancel();
+    if (_highlight != _flyoutRow) {
+      setState(() => _highlight = _flyoutRow);
     }
   }
 
@@ -639,6 +757,10 @@ class _CcMenuState extends State<CcMenu> {
     final origin = overlayBox is RenderBox && overlayBox.attached
         ? overlayBox.localToGlobal(Offset.zero)
         : Offset.zero;
+    final panel = _flyoutPanel;
+    if (panel != null) {
+      return _buildPanelFlyout(overlayContext, anchor.shift(-origin), panel);
+    }
     return CustomSingleChildLayout(
       delegate: _SubmenuLayoutDelegate(
         anchor.shift(-origin),
@@ -646,13 +768,15 @@ class _CcMenuState extends State<CcMenu> {
       ),
       child: PointerInterceptor(
         child: _CcMenuColumn(
+          key: _flyoutKey,
           items: _flyoutItems,
           minWidth: widget.minWidth,
           maxWidth: math.max(widget.maxWidth, widget.minWidth),
           highlight: _flyoutHighlight,
           expandedRow: -1,
+          onPointerMove: _aim.arrive,
           onRowHover: (row, _) {
-            _flyoutCloseTimer?.cancel();
+            _aim.cancel();
             if (_flyoutHighlight != row || _highlight != _flyoutRow) {
               setState(() {
                 _flyoutHighlight = row;
@@ -694,9 +818,12 @@ class _CcMenuState extends State<CcMenu> {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
+    // The keyboard took over: a row the pointer was holding must not land on
+    // top of what the key did.
+    _aim.cancel();
 
     if (_flyoutOpen) {
-      return _onFlyoutKey(event);
+      return _flyoutPanel != null ? _onPanelKey(event) : _onFlyoutKey(event);
     }
     if (key == LogicalKeyboardKey.escape) {
       // Two-stage: a typed query is the thing Escape undoes first. Only an
@@ -869,6 +996,7 @@ class _CcMenuState extends State<CcMenu> {
     return CcFocusTrap(
       node: _panelScope,
       child: Focus(
+        focusNode: _menuNode,
         // Exactly one autofocus per scope: the field claims it when there is
         // one, otherwise this node does so the arrow keys have a listener.
         autofocus: !widget.searchable,
@@ -877,6 +1005,7 @@ class _CcMenuState extends State<CcMenu> {
           controller: _flyout,
           overlayChildBuilder: _buildFlyout,
           child: _MenuSurface(
+            onPointerMove: _aim.track,
             minWidth: minWidth,
             maxWidth: maxWidth,
             definiteWidth: widget.searchable,
@@ -940,6 +1069,10 @@ void showCcMenuAt({
   double maxWidth = 320,
   VoidCallback? onDismissed,
 }) {
+  assert(
+    !items.any((i) => i.hasPanel),
+    'CcMenuItem.panel rows are for CcMenu; the cascade opens rows only.',
+  );
   final overlay = Overlay.of(context, rootOverlay: true);
   late final OverlayEntry entry;
   void dismiss() {
@@ -997,10 +1130,13 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
   final FocusNode _focus = FocusNode(debugLabel: 'CcMenu');
   final CcTypeahead _typeahead = CcTypeahead();
 
-  // Grace timer for the diagonal-travel problem: when the pointer leaves a
-  // submenu-parent row onto a sibling leaf, don't close the flyout instantly —
-  // give a beat to reach the flyout diagonally.
-  Timer? _closeTimer;
+  // Lets the pointer travel diagonally from a parent row to its flyout across
+  // sibling rows.
+  final _SubmenuAim _aim = _SubmenuAim();
+
+  /// The column whose row [_aim] is holding; a pointer over any deeper column
+  /// has arrived at that column's flyout.
+  int _heldColumn = -1;
 
   late List<_MenuColumnData> _columns = [
     _MenuColumnData(items: widget.items, anchor: null),
@@ -1010,7 +1146,7 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
 
   @override
   void dispose() {
-    _closeTimer?.cancel();
+    _aim.dispose();
     _focus.dispose();
     _typeahead.dispose();
     super.dispose();
@@ -1044,22 +1180,38 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
     }
   }
 
+  /// The pointer reached [row] of [column]. Beside that column's open flyout
+  /// the row waits for the pointer to stop heading there (see [_SubmenuAim]);
+  /// otherwise it takes the highlight at once.
   void _hoverRow(int column, int row, Rect anchor) {
-    _closeTimer?.cancel();
+    final flyoutOpen = _columns.length > column + 1;
+    if (!flyoutOpen || _columns[column].highlight == row) {
+      _aim.cancel();
+      _applyHover(column, row, anchor);
+      return;
+    }
+    final flyoutKey = _columns[column + 1].key;
+    _heldColumn = column;
+    _aim.hold(
+      target: () => _globalRectOf(flyoutKey),
+      commit: () => _applyHover(column, row, anchor),
+    );
+  }
+
+  void _applyHover(int column, int row, Rect anchor) {
+    if (!mounted ||
+        column >= _columns.length ||
+        row >= _columns[column].items.length) {
+      return;
+    }
     final item = _columns[column].items[row];
     if (_columns[column].highlight != row) {
       setState(() => _columns[column].highlight = row);
     }
     if (item.hasChildren && item.enabled) {
       _openSubmenu(column, row, anchor);
-    } else if (_columns.length > column + 1) {
-      // A deeper flyout is open and the pointer moved onto a sibling leaf —
-      // close it, but only after a short grace so a diagonal reach survives.
-      _closeTimer = Timer(const Duration(milliseconds: 220), () {
-        if (mounted) {
-          _truncateTo(column);
-        }
-      });
+    } else {
+      _truncateTo(column);
     }
   }
 
@@ -1068,6 +1220,7 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
     if (item.isDivider || item.isSection || !item.enabled) {
       return;
     }
+    _aim.cancel();
     if (item.hasChildren) {
       _openSubmenu(column, row, anchor);
       _moveColumnHighlight(_active, 1); // land on the first row of the flyout
@@ -1102,6 +1255,9 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
       return KeyEventResult.ignored;
     }
     final key = event.logicalKey;
+    // The keyboard took over: a row the pointer was holding must not land on
+    // top of what the key did.
+    _aim.cancel();
     final column = _active;
     final data = _columns[column];
 
@@ -1243,6 +1399,9 @@ class _CcCascadeMenuOverlayState extends State<_CcCascadeMenuOverlay> {
                         expandedRow: c + 1 < _columns.length
                             ? _columns[c].highlight
                             : -1,
+                        onPointerMove: (position) => c > _heldColumn
+                            ? _aim.arrive(position)
+                            : _aim.track(position),
                         onRowHover: (row, rect) => _hoverRow(c, row, rect),
                         onRowActivate: (row, rect) =>
                             _activateRow(c, row, rect),
@@ -1268,6 +1427,7 @@ class _CcMenuColumn extends StatefulWidget {
     required this.maxWidth,
     required this.highlight,
     required this.expandedRow,
+    required this.onPointerMove,
     required this.onRowHover,
     required this.onRowActivate,
   });
@@ -1279,6 +1439,9 @@ class _CcMenuColumn extends StatefulWidget {
 
   /// The row whose flyout is open, or -1.
   final int expandedRow;
+
+  /// The pointer's global position as it moves over the column.
+  final ValueChanged<Offset> onPointerMove;
   final void Function(int row, Rect globalRect) onRowHover;
   final void Function(int row, Rect globalRect) onRowActivate;
 
@@ -1382,6 +1545,7 @@ class _CcMenuColumnState extends State<_CcMenuColumn> {
     return _MenuSurface(
       minWidth: widget.minWidth,
       maxWidth: widget.maxWidth,
+      onPointerMove: widget.onPointerMove,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1401,16 +1565,23 @@ class _CcMenuColumnState extends State<_CcMenuColumn> {
 /// changes, and would let [header] and rows disagree about how wide they are.
 class _MenuSurface extends StatelessWidget {
   const _MenuSurface({
+    super.key,
     required this.minWidth,
     required this.maxWidth,
+    required this.onPointerMove,
     required this.child,
     this.header,
     this.scrollController,
     this.definiteWidth = false,
+    this.scrollable = true,
   });
 
   final double minWidth;
   final double maxWidth;
+
+  /// The pointer's global position as it moves over the panel (what the
+  /// submenu safety triangle is measured from).
+  final ValueChanged<Offset> onPointerMove;
   final Widget child;
 
   /// Pinned above the scrolling rows (a search field); scrolls with nothing.
@@ -1419,40 +1590,49 @@ class _MenuSurface extends StatelessWidget {
   final ScrollController? scrollController;
   final bool definiteWidth;
 
+  /// False for a [CcMenuItem.panel] flyout: its content gets the bounded
+  /// height left on screen and scrolls what it chooses.
+  final bool scrollable;
+
   @override
   Widget build(BuildContext context) {
     final t = context.ds;
     final card = CcCardTokens.panel(t);
-    final scroller = SingleChildScrollView(
-      controller: scrollController,
-      // Shrink-wrap to the widest row's natural width instead of stretching to
-      // the overlay's full width. At a definite width there is nothing to
-      // shrink-wrap to and the extra layout pass is wasted.
-      child: definiteWidth ? child : IntrinsicWidth(child: child),
-    );
+    final scroller = !scrollable
+        ? child
+        : SingleChildScrollView(
+            controller: scrollController,
+            // Shrink-wrap to the widest row's natural width instead of stretching to
+            // the overlay's full width. At a definite width there is nothing to
+            // shrink-wrap to and the extra layout pass is wasted.
+            child: definiteWidth ? child : IntrinsicWidth(child: child),
+          );
     return ConstrainedBox(
       constraints: definiteWidth
           ? BoxConstraints.tightFor(width: maxWidth)
           : BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: card.bg,
-          borderRadius: AppRadii.brLg,
-          border: Border.all(color: card.border),
-          boxShadow: CcElevation.floating,
-        ),
-        child: ClipRRect(
-          borderRadius: AppRadii.brLg,
-          child: header == null
-              ? scroller
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    header!,
-                    Flexible(child: scroller),
-                  ],
-                ),
+      child: Listener(
+        onPointerHover: (event) => onPointerMove(event.position),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: card.bg,
+            borderRadius: AppRadii.brLg,
+            border: Border.all(color: card.border),
+            boxShadow: CcElevation.floating,
+          ),
+          child: ClipRRect(
+            borderRadius: AppRadii.brLg,
+            child: header == null
+                ? scroller
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      header!,
+                      Flexible(child: scroller),
+                    ],
+                  ),
+          ),
         ),
       ),
     );

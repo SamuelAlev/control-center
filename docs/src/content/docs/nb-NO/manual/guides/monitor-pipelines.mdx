@@ -1,8 +1,8 @@
 ---
 title: Overvåk pipeline-kjøringer
-description: Jobb deg gjennom kjøringskøen, les tidslinjen og stegpanelet til en kjøring, og få et steg som har feilet eller står fast, i gang igjen.
+description: Jobb deg gjennom kjøringskøen, les grafen og stegpanelet til en kjøring, og få et steg som har feilet eller står fast, i gang igjen.
 slug: nb-NO/handbok/slik-gjor-du/overvak-pipelines
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Denne siden handler om alt som skjer etter at en kjøring har startet: å finne
@@ -35,18 +35,11 @@ sammenligne kjøringer av én mal betyr å lete gjennom køen etter navnet dens.
 
 ## Les detaljene for en kjøring
 
-Siden til en kjøring har tre deler stablet over hverandre.
+Siden til en kjøring har to deler stablet over hverandre.
 
-**Metastripen** viser starttidspunktet, aktiv varighet, stegframdrift («3 av 7
-steg»), et sammendrag av feilen som navngir steget som feilet og hvorfor, og
-handlingene **Prøv på nytt** og **Slett**.
+**Metastripen** viser starttidspunktet, aktiv varighet, stegframdrift («3 av 7 steg»), et sammendrag av feilen som navngir steget som feilet og hvorfor, og handlingene **Prøv på nytt** og **Slett**. Når en kjøring er forsøkt på nytt, lister klokkeknappen ved siden av dem forsøkene, nyeste først, hver med hvordan det endte, når det startet og hvor lenge det var aktivt. Velg et tidligere forsøk for å se siden slik det forsøket etterlot den: hvert steg viser utførelsen som hørte til forsøket, et steg som først ble nådd av et senere forsøk, tegnes ikke som kjørt, og kostnadene skjules. **Siste forsøk** går tilbake til kjøringen slik den er nå. Forsøk som ble gjort før denne oppføringen fantes, vises ikke i listen.
 
-**Tidslinjen** gir én stolpe per steg, med varigheten og — for agentsteg —
-kostnaden i cent. Et steg som er kjørt på nytt, viser et `×N`-suffiks etter
-varigheten; det suffikset er det eneste stedet antall forsøk vises.
-
-**Graflerretet** tegner malen med den løpende statusen til hver node. Å velge en
-node åpner stegpanelet til noden.
+**Graflerretet** tegner malen med den løpende statusen og varigheten til hver node. En node der steget har startet agenter, viser også hva de har kostet så langt, og tallet endrer seg mens steget kjører. Å velge en node åpner stegpanelet, som lister tidligere forsøk for et steg som er kjørt på nytt.
 
 ### Statuser for kjøringer og steg
 
@@ -103,9 +96,7 @@ stderr som feilmelding.
    uløste plassholderne; et bash-steg erstatter dem med tomme strenger og kjører
    likevel, noe som vanligvis dukker opp ett steg senere.
 3. For et agentsteg: Åpne **Vis samtale** og les hva agenten faktisk gjorde.
-4. Trykk **Prøv på nytt** på metastripen. Steg som er fullført eller hoppet over,
-   beholder utdataene sine; alt annet slettes og kjøres på nytt, og kjøringen får
-   igjen statusen kjører. Varighetsklokken starter på nytt for dette forsøket.
+4. Trykk **Prøv på nytt** på metastripen. Steg som er fullført eller hoppet over, beholder utdataene sine; alt annet slettes og kjøres på nytt, og kjøringen får igjen statusen kjører. Varighetsklokken starter på nytt for dette forsøket, og forsøket du prøvde på nytt, blir værende i forsøksmenyen.
 
 Vanlige årsaker det er verdt å sjekke først:
 
@@ -138,10 +129,7 @@ eller **Slett** på kjøringen, er de eneste stopphandlingene som finnes.
 
 ## Følg med på kostnadene
 
-Kostnad rapporteres per steg, i høyre kolonne av tidslinjen og på hver brikke
-under **Agentaktivitet**. Det finnes ingen total for kjøringen på detaljsiden og
-ingen kostnadskolonne i kjøringskøen, så å sammenligne kostnaden for to kjøringer
-betyr å summere stegene deres.
+Kostnaden rapporteres per steg, på stegets node i grafen og på hver brikke under **Agentaktivitet**. Kostnaden for et steg dekker alle forsøk på steget. Det finnes ingen total for kjøringen på detaljsiden og ingen kostnadskolonne i kjøringskøen, så å sammenligne kostnaden for to kjøringer betyr å summere stegene deres.
 
 ## Relaterte guider
 

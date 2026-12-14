@@ -2,6 +2,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_rpc/cc_rpc.dart' show RemoteRpcException;
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/di/demo_providers.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/merge_conflict_file_row.dart';
 import 'package:control_center/features/pr_review/providers/pr_merge_conflicts_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/pr_review/providers/review_studio_providers.dart';
@@ -199,9 +200,6 @@ class _FileList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.designSystem ?? DesignSystemTokens.light();
-    final pathStyle = CcFonts.code(
-      textStyle: CcTypography.caption,
-    ).copyWith(color: tokens.textPrimary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -218,29 +216,15 @@ class _FileList extends StatelessWidget {
             borderRadius: AppRadii.brSm,
             border: Border.all(color: tokens.borderSecondary),
           ),
-          child: ListView.builder(
-            shrinkWrap: true,
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            itemCount: files.length,
-            itemBuilder: (context, i) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              child: Row(
-                children: [
-                  Icon(AppIcons.fileText, size: 14, color: tokens.textTertiary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    // RTL carve-out: a file path reads left to right in every
-                    // locale.
-                    child: Text(
-                      files[i],
-                      style: pathStyle,
-                      textDirection: TextDirection.ltr,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
+          // Selectable as well as copyable: a path is often wanted in part
+          // (the directory, the file name).
+          child: SelectableRegion(
+            selectionControls: emptyTextSelectionControls,
+            child: ListView.builder(
+              shrinkWrap: true,
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              itemCount: files.length,
+              itemBuilder: (context, i) => MergeConflictFileRow(path: files[i]),
             ),
           ),
         ),

@@ -1296,5 +1296,6 @@
   "steeringRefusalNeedsWrite": "נדרשת לך הרשאת כתיבה למאגרי המרחב הזה כדי לכוון הרצה שפועלת עבור מישהו אחר.",
   "workRowSchedulePaused": "{name} השהה את לוח הזמנים של {agent}.",
   "goalVerdictObjective": "היעד בשלמותו",
-  "notifDigestRequest": "ממתין לתשובתך"
+  "notifDigestRequest": "ממתין לתשובתך",
+  "githubBotAccount": "בוט"
 }

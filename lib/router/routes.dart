@@ -67,7 +67,8 @@ String pullRequestsRoute(String workspaceId, {String? repo}) {
 }
 
 /// Workspace Documents hub route.
-String documentsRoute(String workspaceId) => '/workspaces/$workspaceId/documents';
+String documentsRoute(String workspaceId) =>
+    '/workspaces/$workspaceId/documents';
 
 /// The Documents hub's list for [filter]. Recent is the hub itself; `mine`,
 /// `shared` and `trash` are static segments, matched before the document id.
@@ -141,6 +142,12 @@ String pullRequestDetailRoute(
   ];
   return query.isEmpty ? base : '$base?${query.join('&')}';
 }
+
+/// The PR-detail route as go_router reports it in `GoRouterState.fullPath`
+/// (`:param` placeholders): the key the title bar's breadcrumb and its
+/// trailing actions are registered under.
+final String pullRequestDetailRoutePattern =
+    '${pullRequestsRoute(workspaceIdParam)}/:owner/:repo/:prNumber';
 
 /// Query param naming the forge of a PR-detail route (non-GitHub only).
 const String kPrForgeQueryParam = 'forge';
@@ -514,7 +521,6 @@ String settingsRigsRoute(String workspaceId) =>
 String settingsSandboxRoute(String workspaceId) =>
     '/workspaces/$workspaceId/settings/server/sandbox';
 
-
 /// The unified inbox (PRD 19 §7): PRs classified by review lifecycle plus
 /// everything non-PR that blocks the operator.
 String inboxRoute(String workspaceId) => '/workspaces/$workspaceId/inbox';
@@ -593,9 +599,11 @@ String pipelinesRoute(String workspaceId) =>
 String runPipelineRoute(String workspaceId) =>
     '/workspaces/$workspaceId/pipelines/run';
 
-/// Pipeline run detail screen — shows step timeline for a specific run.
-String pipelineRunRoute(String workspaceId, String runId) =>
-    '/workspaces/$workspaceId/pipelines/$runId';
+/// Pipeline run detail screen: the graph of a specific run. [attempt] opens
+/// one of the run's earlier attempts (1-based) instead of the one it is on.
+String pipelineRunRoute(String workspaceId, String runId, {int? attempt}) =>
+    '/workspaces/$workspaceId/pipelines/$runId'
+    '${attempt == null ? '' : '?attempt=$attempt'}';
 
 /// Pipeline templates settings screen — list and edit pipeline templates.
 String settingsPipelinesRoute(String workspaceId) =>

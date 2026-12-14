@@ -509,6 +509,34 @@ void main() {
       expect(change.suppressionRecorded, isFalse);
       expect(facts.stored, isEmpty);
       expect(snapshots.applied, isEmpty);
+      // Marked as an agent's, which is what lets a second check put the
+      // finding back and tells a later reviewer who decided.
+      expect(
+        ReviewNodePayload.fromMetadata(
+          messaging.updatedMetadata['find-1'],
+        )!.statusAutomated,
+        isTrue,
+      );
+    });
+
+    test("a person's decision is not marked as an agent's", () async {
+      final s = build();
+      await set(s, ReviewNodeStatus.dismissed, reason: 'by design');
+      expect(
+        ReviewNodePayload.fromMetadata(
+          messaging.updatedMetadata['find-1'],
+        )!.statusAutomated,
+        isFalse,
+      );
+      // And a person's later decision clears an agent's earlier mark.
+      await set(s, ReviewNodeStatus.dismissed, reason: 'x', automated: true);
+      await set(s, ReviewNodeStatus.dismissed, reason: 'confirmed by me');
+      expect(
+        ReviewNodePayload.fromMetadata(
+          messaging.updatedMetadata['find-1'],
+        )!.statusAutomated,
+        isFalse,
+      );
     });
 
     test("a person's dismissal teaches, whatever its reason starts with", () async {

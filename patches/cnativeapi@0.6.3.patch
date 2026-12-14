@@ -39,3 +39,109 @@ index 290b452f44896c180dd0d74fa77fe6d4e872792d..926e014beb65dd71c4500ad3cebee79e
    g_hooks_installed = true;
  }
  
+diff --git a/hook/build.dart b/hook/build.dart
+index 5177b31..842849a 100644
+--- a/hook/build.dart
++++ b/hook/build.dart
+@@ -183,6 +183,33 @@ void main(List<String> args) async {
+       // libc++_shared.so. Keep the NDK runtime inside our Android library.
+       cppLinkStdLib: targetOS == OS.android ? 'c++_static' : null,
+     );
++    // The hook reruns whenever PATH changes, and CBuilder then recompiles
++    // every source (about 50 s). The output directory is keyed by the target
++    // configuration, so a library there that is newer than every input and
++    // was built from these arguments is the one this run would produce.
++    final cached = _CachedLibrary(
++      input,
++      arguments: [
++        ...sources,
++        ...flags,
++        ...frameworks,
++        ...libraries,
++        ...libraryDirectories,
++      ],
++      roots: [src, shim, input.packageRoot.resolve('hook/')],
++    );
++    if (!winui3 && cached.isFresh) {
++      output.dependencies.addAll(cached.inputs);
++      output.assets.code.add(
++        CodeAsset(
++          package: input.packageName,
++          name: 'cnativeapi.dart',
++          linkMode: DynamicLoadingBundled(),
++          file: cached.library,
++        ),
++      );
++      return;
++    }
+     await builder.run(
+       input: input,
+       output: output,
+@@ -190,6 +217,7 @@ void main(List<String> args) async {
+         ..level = Level.ALL
+         ..onRecord.listen((record) => print(record.message)),
+     );
++    cached.record();
+ 
+     if (winui3Paths != null &&
+         input.config.code.linkModePreference != LinkModePreference.static) {
+@@ -209,6 +237,59 @@ void main(List<String> args) async {
+   });
+ }
+ 
++/// The dynamic library an earlier run left in the output directory, with the
++/// arguments it was built from recorded next to it.
++final class _CachedLibrary {
++  _CachedLibrary(
++    BuildInput input, {
++    required List<String> arguments,
++    required List<Uri> roots,
++  }) : library = input.outputDirectory.resolve(
++         input.config.code.targetOS.dylibFileName('cnativeapi'),
++       ),
++       _record = File.fromUri(
++         input.outputDirectory.resolve('cnativeapi.arguments'),
++       ),
++       _arguments = arguments.join('\n'),
++       _dynamic = switch (input.config.code.linkModePreference) {
++         LinkModePreference.dynamic || LinkModePreference.preferDynamic => true,
++         _ => false,
++       },
++       inputs = [
++         for (final root in roots)
++           for (final entity in Directory.fromUri(
++             root,
++           ).listSync(recursive: true))
++             if (entity is File) entity.uri,
++       ];
++
++  final Uri library;
++  final List<Uri> inputs;
++  final File _record;
++  final String _arguments;
++  final bool _dynamic;
++
++  bool get isFresh {
++    final file = File.fromUri(library);
++    if (!_dynamic ||
++        !file.existsSync() ||
++        !_record.existsSync() ||
++        _record.readAsStringSync() != _arguments) {
++      return false;
++    }
++    final built = file.lastModifiedSync();
++    return inputs.every(
++      (input) => File.fromUri(input).lastModifiedSync().isBefore(built),
++    );
++  }
++
++  void record() {
++    if (_dynamic && File.fromUri(library).existsSync()) {
++      _record.writeAsStringSync(_arguments);
++    }
++  }
++}
++
+ /// Compiles every source as Objective-C++ under ARC. The flags come after the
+ /// `-x c++` that [Language.cpp] adds, so they win.
+ const _objectiveCpp = [

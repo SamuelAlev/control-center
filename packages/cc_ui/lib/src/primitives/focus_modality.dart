@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 
@@ -23,6 +24,24 @@ class FocusModality {
 
   bool _keyboard = false;
   bool _anyKey = false;
+
+  /// Starts a test from an idle tracker that still hears the keyboard.
+  ///
+  /// The test binding clears every keyboard handler after each test, so
+  /// without this only the first test in a process can arm the tracker, and
+  /// whatever it left behind leaks into the next one.
+  @visibleForTesting
+  static void debugResetForTest() {
+    if (BindingBase.debugBindingType() == null) {
+      return;
+    }
+    final modality = instance
+      .._keyboard = false
+      .._anyKey = false;
+    HardwareKeyboard.instance
+      ..removeHandler(modality._handleKey)
+      ..addHandler(modality._handleKey);
+  }
 
   /// Whether the most recent qualifying interaction came from the keyboard.
   bool get isKeyboard => _keyboard;

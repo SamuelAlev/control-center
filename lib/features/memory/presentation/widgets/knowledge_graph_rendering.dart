@@ -208,49 +208,51 @@ extension _RenderMethods on _KnowledgeGraphState {
                   canvas: _canvasSize,
                   boundaryMargin: _boundaryMargin,
                 ),
-                child: InteractiveViewer(
-                  transformationController: _transform,
-                  constrained: false,
-                  minScale: _minScale,
-                  maxScale: _maxScale,
-                  boundaryMargin: const EdgeInsets.all(_boundaryMargin),
-                  onInteractionStart: (_) => _wheelPan.beginInteraction(),
-                  child: SizedBox(
-                    width: _canvasSize.width,
-                    height: _canvasSize.height,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                painter: EdgePainter(
-                                  edges: _edges,
-                                  hulls: _hulls,
-                                  repaint: positionsListenable,
-                                  edgeColor: edgeColor,
-                                  factEdgeColor: factEdgeColor,
-                                  hullBorderColor: hullBorderColor,
-                                  hullFillColor: hullFillColor,
+                child: SwipeNavigationExclusion(
+                  child: InteractiveViewer(
+                    transformationController: _transform,
+                    constrained: false,
+                    minScale: _minScale,
+                    maxScale: _maxScale,
+                    boundaryMargin: const EdgeInsets.all(_boundaryMargin),
+                    onInteractionStart: (_) => _wheelPan.beginInteraction(),
+                    child: SizedBox(
+                      width: _canvasSize.width,
+                      height: _canvasSize.height,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: RepaintBoundary(
+                                child: CustomPaint(
+                                  painter: EdgePainter(
+                                    edges: _edges,
+                                    hulls: _hulls,
+                                    repaint: positionsListenable,
+                                    edgeColor: edgeColor,
+                                    factEdgeColor: factEdgeColor,
+                                    hullBorderColor: hullBorderColor,
+                                    hullFillColor: hullFillColor,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        for (final entry in _nodeData.entries)
-                          GraphNode(
-                            key: ValueKey(entry.key),
-                            position: _positions[entry.key]!,
-                            size: _sizeForNodeType(entry.value.type),
-                            onMoved: () => _pinned.add(entry.key),
-                            child: _buildNodeVisual(
-                              context,
-                              entry.key,
-                              entry.value,
+                          for (final entry in _nodeData.entries)
+                            GraphNode(
+                              key: ValueKey(entry.key),
+                              position: _positions[entry.key]!,
+                              size: _sizeForNodeType(entry.value.type),
+                              onMoved: () => _pinned.add(entry.key),
+                              child: _buildNodeVisual(
+                                context,
+                                entry.key,
+                                entry.value,
+                              ),
                             ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),

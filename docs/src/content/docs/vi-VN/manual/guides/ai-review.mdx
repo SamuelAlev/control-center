@@ -2,7 +2,7 @@
 title: Dùng đánh giá hỗ trợ AI
 description: Chạy quy trình pr_review trên một PR, đọc các phát hiện và kết luận, rồi xuất bản đánh giá lên GitHub.
 slug: vi-VN/so-tay/huong-dan-thuc-hanh/danh-gia-ai
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Hướng dẫn này chỉ cho bạn cách để các agent đánh giá xem xét một pull request và
@@ -25,12 +25,15 @@ PR để bạn theo dõi. Quy trình này:
 2. Triển khai những người đánh giá theo mức đánh giá của không gian làm việc —
    mặc định là ba (các agent **qa**, **architect** và **engineer** được tạo sẵn,
    chạy song song). Không có bước phát hiện ngôn ngữ hay lĩnh vực nào
-3. Cho agent chủ trì (CEO) kiểm tra từng phát hiện đối chiếu với mã — xác nhận,
-   bỏ qua hoặc đánh dấu đã sửa — rồi hợp nhất những phát hiện còn lại thành một
-   bản dẫn dắt
-4. Hoàn tất: phân loại các phát hiện vào các nhóm đồng thuận và tính ra kết
+3. Xem xét lần hai, trong luồng hội thoại có tên **Gap review**, các tệp đã thay đổi mà người đánh giá đầu tiên chưa mở. Bước này chạy khi họ không ghi nhận phát hiện nào, trên lượt đánh giá `thorough`, và trên lượt `balanced` còn tệp chưa đọc
+4. Cho agent chủ trì (CEO) kiểm tra từng phát hiện đối chiếu với mã — xác nhận, bỏ qua hoặc đánh dấu đã sửa
+5. Cho một agent khác kiểm tra, trong luồng hội thoại có tên **Second check**, các phát hiện nghiêm trọng và quan trọng mà agent chủ trì đã bỏ qua. Phát hiện nào đứng vững sẽ được mở lại
+6. Cho agent chủ trì hợp nhất những gì còn lại thành một bản dẫn dắt
+7. Hoàn tất: phân loại các phát hiện vào các nhóm đồng thuận và tính ra kết
    luận. Khi liên kết đạt `awaiting approval`, **Xuất bản lên GitHub** xuất hiện
    trên tab Đánh giá
+
+Một lượt đánh giá không tìm thấy gì sẽ mất thêm chút thời gian so với trước: nó chỉ được báo là sạch sau khi lượt xem xét lần hai cũng không tìm thấy gì.
 
 Độ sâu của lượt đánh giá là **mức đánh giá** của không gian làm việc — `light`
 (một người đánh giá), `balanced` (ba, mặc định) hoặc `thorough` (cả năm, thêm các
@@ -102,6 +105,8 @@ Khi agent chủ trì hoàn tất, nó tính ra một **kết luận**:
 
 Kết luận mang theo điểm tin cậy tổng hợp và số lượng phát hiện theo từng mức ưu
 tiên.
+
+Các mục **Before merging** và **Fit** của bản dẫn dắt là lời khuyên của agent chủ trì: điều nó sẽ giải quyết trước, và thay đổi có làm đúng như mô tả hay không. Chúng không thay đổi kết luận.
 
 Sau đó các trục đánh giá được gộp vào kết luận và chúng chỉ có thể khiến nó
 **nghiêm trọng hơn**. Một trục có cổng mà thất bại sẽ buộc **Block**; một trục có

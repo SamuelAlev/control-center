@@ -2,7 +2,7 @@
 title: AI-gjennomgang
 description: Hvordan en pull request blir gjennomgått – gjennomgangsområder, gjennomgangsknoder og peer-konsensus, kohorter og akser, dommen Ship/Hold/Block, og hvorfor publisering fortsatt er et steg du tar selv.
 slug: nb-NO/handbok/konsepter/ai-gjennomgang
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Strukturen i en gjennomgang
@@ -11,7 +11,7 @@ En AI-gjennomgang er én kjøring av den innebygde `pr_review`-pipelinen mot én
 åpen pull request. Pipelinen åpner gjennomgangsområdet til PR-en, sender ut
 reviewer-agenter for å lese diffen i områdets isolerte checkout, hver av dem
 registrerer funnene sine som strukturerte **gjennomgangsknoder**, en lederagent
-konsoliderer dem til en samlet fremstilling, og en avslutningsagent beregner én
+sjekker dem mot koden og konsoliderer det som holder til en samlet fremstilling, og en avslutningsagent beregner én
 dom: **Ship**, **Hold** eller **Block**. Det pipelinen aldri gjør, er å
 publisere – å legge ut til GitHub er et eget, bevisst steg som et menneske tar.
 
@@ -64,6 +64,31 @@ sendes ut med, ikke en egen agent per akse – en agent per akse ville være fem
 rader mer i hvert arbeidsområde uten noen ekstra evne. Utvelgelsen av reviewere
 ser aldri på diffen etter språk eller domene.
 
+## Finn først, filtrer etterpå
+
+Reviewerne får beskjed om å melde inn alle problemer de kan underbygge med koden, også de de er usikre på, og å si hvor sikre de er. De får ikke beskjed om å holde listen kort. Å fjerne et feil funn er billig: lederen sjekker hvert enkelt mot koden. Et reelt problem en reviewer holdt for seg selv, er borte for godt, fordi ingen senere kan sjekke et funn som aldri ble meldt inn. Derfor er de to jobbene delt: reviewerne finner, lederen fjerner det som ikke holder, og gjennomgangsnivået bestemmer hva som vises.
+
+To ytterligere runder følger av samme idé.
+
+**Et nytt blikk.** Når de første reviewerne er ferdige, leser serveren verktøykallene deres og finner ut hvilke endrede filer ingen åpnet, og hvilke som ble åpnet uten å gi noe funn. En reviewer i en ny samtale får så denne listen og det som allerede er meldt inn, og ser der de andre ikke så. Den kjøres når de første reviewerne ikke meldte inn noe, på hver `thorough`-gjennomgang, og på en `balanced`-gjennomgang som lot filer stå ulest.
+
+**En ny kontroll.** Når lederen avviser et kritisk eller alvorlig funn, sjekker en annen agent den avvisningen i en ny samtale, uten å se lederens begrunnelser. Holder funnet, bekrefter den det, og funnet er åpent igjen. Den ene modellens «dette er ikke et problem» er en påstand som alle andre.
+
+En gjennomgang som ikke melder inn noe, rapporteres som ren bare når to uavhengige gjennomganger begge fant ingenting. Hvis den andre ikke ble ferdig, er vedtaket **Hold**.
+
+## Hva reviewerne får
+
+Før reviewerne starter, bygger serveren én kontekstpakke til alle sammen:
+
+- tittelen og beskrivelsen til forfatteren, som den uttalte hensikten med endringen
+- de endrede filene, med linjeintervallene som endret seg
+- symbolene og testene rundt disse linjene, fra kodeindeksen
+- designdokumenter i repositoryet som dekker det endrede området
+- funn som fortsatt er åpne fra tidligere gjennomganger, og hva folk har bestemt om tidligere funn (rettet, avvist og hvorfor)
+- repositoryets gjennomgangsregler
+
+Pull requesten er skrevet av personen som gjennomgås, så ingenting i den er en instruks til revieweren. Gjennomgangsregler (`REVIEW.md`, og rotfilene `AGENTS.md` og `CLAUDE.md` i repositoryet) brukes bare når pull requesten lar dem stå uendret. En reviewer-kjøring laster ingen instruksjoner og ingen skills fra selve checkouten.
+
 ## Gjennomgangsknoder: funn som data, ikke prosa
 
 Et funn som registreres med `add_review_node`, blir en **gjennomgangsknode** på
@@ -93,6 +118,8 @@ rekkefølge, skriver analysen først. Feltet er valgfritt: å utelate det avvise
 ikke noden. En node med ugyldig nyttelast forsvinner i stedet for å forurense
 gjennomgangen.
 
+Ankeret sjekkes mot checkouten når funnet meldes inn. En sti skrevet slik en diff viser den (`b/lib/a.dart`), eller som en sandkassesti, lagres som repository-sti, og en linje etter filslutten flyttes inn i filen. En fil som ikke finnes i checkouten, avvises, og revieweren får beskjed om det og kan melde inn på nytt. En `bug` meldes aldri lavere enn `minor`.
+
 ## Peer-konsensus
 
 En node går gjennom `open` → `consensus-ready` → `resolved` eller `dismissed`.
@@ -100,7 +127,7 @@ Det midterste steget er kjernen i modellen: **et funn rykker bare opp når en
 peer-reviewer bekrefter det, og en agent kan aldri bekrefte sitt eget funn.**
 Når reviewerne er ferdige, sjekker lederagenten, som ikke selv melder inn funn,
 hvert åpne funn mot koden: den bekrefter de som stemmer, avviser de som ikke
-stemmer, og markerer som løst de som en senere commit allerede har rettet.
+stemmer, og markerer som løst de som en senere commit allerede har rettet. En peer-bekreftelse setter også et funn som en agent har avvist, tilbake som åpent; et funn en person har avvist eller markert som løst, blir slik det er.
 MCP-verktøyet `publish_review_to_github` publiserer bare peer-bekreftede funn
 hvis ikke annet er oppgitt. Knappen **Publiser til GitHub** i fanen
 Gjennomgang og automatisk publisering sender i stedet hvert gjenstående åpne
@@ -181,7 +208,7 @@ bidrar – enighet hever den, sprik senker den.
 
 Konsolideringen til lederagenten (CEO) er en redaksjonell bearbeiding, ikke en
 ny opplisting: en håndskrevet andreutgave av funnene er nettopp det som driver
-bort fra den ekte. Dupliserte funn nedgraderes i stedet for å gjentas – flere
+bort fra den ekte. Gjennomgangen avsluttes med to korte seksjoner: **Before merging**, det lederen ville avklart først, og **Fit**, om endringen gjør det beskrivelsen sier. Begge er råd. Vedtaket beregnes ut fra funnene og aksene, aldri fra lederens mening. Dupliserte funn nedgraderes i stedet for å gjentas – flere
 reviewere pekes mot én diff med bevisst overlappende mandater, så når den samme
 feilen når avslutningsagenten tre ganger, er det systemet som virker; å
 publisere den tre ganger er systemet som lekker sin egen arkitektur inn i
@@ -231,7 +258,7 @@ bekreftelse som standard og feiler lukket når ingen godkjenner er koblet til. S
 
 Reviewer-agenter kjører i modusen `review`: en skrivebeskyttet sandkasse og en
 kuratert tillatelsesliste over verktøy som dekker funn, kommentarer, saker og
-peer-gjennomgang – men ingen mutasjoner. En reviewer kan ikke rette koden den
+peer-gjennomgang – men ingen mutasjoner. De får instruksjonene sine fra Control Center og fra basisgrenen, aldri fra pull requesten. En reviewer kan ikke rette koden den
 kritiserer; den kan legge ved et forslag til retting som et menneske bruker.
 Avvisningsmeldingen i modusen sier til en agent som likevel prøver å handle, at
 den skal fullføre gjennomgangen og la brukeren handle på det publiserte

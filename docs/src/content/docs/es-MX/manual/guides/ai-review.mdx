@@ -2,7 +2,7 @@
 title: Usar revisión impulsada por IA
 description: Ejecuta el pipeline pr_review sobre una PR, lee los hallazgos y el veredicto y, después, publica la revisión en GitHub.
 slug: es-MX/manual/guias/revision-con-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Esta guía te muestra cómo hacer que los agentes revisores revisen una pull request
@@ -26,12 +26,15 @@ Control Center inicia el pipeline predefinido `pr_review` y abre la pestaña
    trabajo —tres de forma predeterminada (los agentes predefinidos **qa**,
    **architect** e **engineer**, en paralelo)—. No hay detección de lenguaje ni
    de dominio
-3. Hace que el agente líder (CEO) revise cada hallazgo contra el código
-   (confirmándolo, descartándolo o marcándolo como corregido) y luego consolide
-   lo que quede en un recorrido guiado
-4. Finaliza: ordena los hallazgos en grupos de consenso y calcula el veredicto.
+3. Toma una segunda mirada, en un flujo llamado **Gap review**, a los archivos modificados que no abrieron los primeros revisores. Se ejecuta cuando estos no registraron nada, en una revisión `thorough` y en una revisión `balanced` que dejó archivos sin leer
+4. Hace que el agente líder (CEO) revise cada hallazgo contra el código (confirmándolo, descartándolo o marcándolo como corregido)
+5. Hace que otro agente revise, en un flujo llamado **Second check**, los hallazgos críticos y graves que descartó el líder. Un hallazgo que se sostiene vuelve a quedar abierto
+6. Hace que el agente líder consolide lo que quede en un recorrido guiado
+7. Finaliza: ordena los hallazgos en grupos de consenso y calcula el veredicto.
    Cuando la asociación alcanza `awaiting approval`, aparece **Publicar en
    GitHub** en la pestaña **Revisar**
+
+Una revisión que no encuentra nada tarda un poco más que antes: solo se reporta como limpia cuando la segunda mirada tampoco encuentra nada.
 
 Hasta dónde llega la revisión lo determina el **nivel de revisión** del espacio
 de trabajo —`light` (un revisor), `balanced` (tres, el valor predeterminado) o
@@ -105,6 +108,8 @@ Cuando el agente líder finaliza, calcula un **veredicto**:
 
 El veredicto incluye una puntuación de confianza agregada y recuentos de
 hallazgos por prioridad.
+
+Las secciones **Before merging** y **Fit** del recorrido son el consejo del líder: lo que resolvería primero y si el cambio hace lo que dice su descripción. No cambian el veredicto.
 
 Los ejes de revisión se integran después en él y solo pueden hacerlo **más**
 grave. Un eje con compuerta que falla fuerza **Block**; un eje con compuerta que

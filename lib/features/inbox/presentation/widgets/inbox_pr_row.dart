@@ -1,3 +1,4 @@
+import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/classify_pr_inbox_use_case.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -11,6 +12,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/pr_title_text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -244,8 +246,11 @@ class _TitleCell extends StatelessWidget {
       if (showRepo) pr.repoFullName,
       if (props.contains(PrRowProperty.id)) '#${pr.number}',
     ].join(' ');
+    // A bot author is its own segment: its name and a "Bot" badge.
+    final botAuthor =
+        props.contains(PrRowProperty.author) && isGitHubBotLogin(author);
     final subtitle = [
-      if (props.contains(PrRowProperty.author)) author,
+      if (props.contains(PrRowProperty.author) && !botAuthor) author,
       if (repoPart.isNotEmpty) repoPart,
     ].join(' · ');
 
@@ -255,6 +260,7 @@ class _TitleCell extends StatelessWidget {
     // The meta segments, joined with `·`: the subtitle, then (compact only)
     // the churn and age that have no column to sit in.
     final segments = <Widget>[
+      if (botAuthor) GitHubLoginLabel(login: author, style: caption),
       if (subtitle.isNotEmpty) Text(subtitle, style: caption),
       if (compact &&
           props.contains(PrRowProperty.diff) &&

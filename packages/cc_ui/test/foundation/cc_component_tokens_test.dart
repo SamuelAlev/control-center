@@ -14,7 +14,6 @@ void main() {
         // Just call every factory — coverage is the point and any token
         // wired to a null palette field would throw here.
         final primary = CcButtonTokens.primary(t);
-        final accent = CcButtonTokens.accent(t);
         final secondary = CcButtonTokens.secondary(t);
         final line = CcButtonTokens.line(t);
         final ghost = CcButtonTokens.ghost(t);
@@ -24,7 +23,6 @@ void main() {
         // fields are non-null Color instances produced by the factory.
         for (final tk in [
           primary,
-          accent,
           secondary,
           line,
           ghost,
@@ -40,7 +38,7 @@ void main() {
       }
     });
 
-    test('primary is ink in light and the accent signal in dark', () {
+    test('primary is ink in light and the solid brand fill in dark', () {
       final dark = DesignSystemTokens.dark();
       final light = DesignSystemTokens.light();
       final darkPrimary = CcButtonTokens.primary(dark);
@@ -49,19 +47,24 @@ void main() {
       expect(lightPrimary.bg, light.fg);
       expect(lightPrimary.bgHover, light.bgBrandSolid);
       expect(lightPrimary.bgPressed, light.bgBrandSolidHover);
-      // Dark carries the same fill as a checked checkbox / on switch, and
-      // deepens to the solid brand fills on hover and press.
-      expect(darkPrimary.bg, dark.accent);
-      expect(darkPrimary.bgHover, dark.bgBrandSolid);
-      expect(darkPrimary.bgPressed, dark.bgBrandSolidHover);
+      // Dark rests on the selected sidebar row's fill, and each state is
+      // derived from the one before it.
+      expect(darkPrimary.bg, dark.bgBrandSolid);
+      expect(darkPrimary.bgHover, dark.bgBrandSolidHover);
+      expect(darkPrimary.bgPressed, isNot(darkPrimary.bgHover));
+      expect(darkPrimary.bgPressed.a, 1);
       expect(darkPrimary.fg, dark.accentOn);
-      // The label never gets harder to read under the pointer.
+      // The label is readable at rest and only gains contrast under the
+      // pointer.
       double ratio(Color bg) =>
           (darkPrimary.fg.computeLuminance() + 0.05) /
           (bg.computeLuminance() + 0.05);
-      expect(ratio(darkPrimary.bg), greaterThanOrEqualTo(3));
-      expect(ratio(darkPrimary.bgHover), greaterThanOrEqualTo(4.5));
-      expect(ratio(darkPrimary.bgPressed), greaterThanOrEqualTo(4.5));
+      expect(ratio(darkPrimary.bg), greaterThanOrEqualTo(4.5));
+      expect(ratio(darkPrimary.bgHover), greaterThan(ratio(darkPrimary.bg)));
+      expect(
+        ratio(darkPrimary.bgPressed),
+        greaterThan(ratio(darkPrimary.bgHover)),
+      );
     });
 
     test('line + destructive + surface card token fields', () {

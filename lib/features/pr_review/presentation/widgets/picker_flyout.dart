@@ -281,23 +281,28 @@ class CompactPickerAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
-    return CcTappable(
-      onPressed: onPressed,
-      semanticLabel: semanticLabel,
-      builder: (context, states) {
-        final hovered = states.contains(WidgetState.hovered);
-        return Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: hovered ? t.hover : t.hover.withValues(alpha: 0),
-          ),
-          child: Icon(
-            AppIcons.plus,
-            size: 14,
-            color: hovered ? t.fgSecondary : t.textTertiary,
-          ),
-        );
-      },
+    // Inset so the glyph's centre sits on the column of the rows' trailing
+    // status icons below it (23px from the rail's edge), not 6px outside it.
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: CcTappable(
+        onPressed: onPressed,
+        semanticLabel: semanticLabel,
+        builder: (context, states) {
+          final hovered = states.contains(WidgetState.hovered);
+          return Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: hovered ? t.hover : t.hover.withValues(alpha: 0),
+            ),
+            child: Icon(
+              AppIcons.plus,
+              size: 14,
+              color: hovered ? t.fgSecondary : t.textTertiary,
+            ),
+          );
+        },
+      ),
     );
   }
 }

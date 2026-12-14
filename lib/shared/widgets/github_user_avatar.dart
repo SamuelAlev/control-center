@@ -16,6 +16,7 @@ class GitHubUserAvatar extends ConsumerStatefulWidget {
     required this.login,
     this.avatarUrl,
     this.size = 24,
+    this.previewSize,
     this.showHoverCard = true,
   });
 
@@ -27,6 +28,11 @@ class GitHubUserAvatar extends ConsumerStatefulWidget {
 
   /// The size of the avatar in logical pixels.
   final double size;
+
+  /// The size this same avatar is already shown at elsewhere on screen (the
+  /// row a card opened from). Its small picture is then shown blurred until
+  /// the one for [size] has loaded, instead of an empty disc.
+  final double? previewSize;
 
   /// Whether the avatar is a button that opens the user's profile.
   final bool showHoverCard;
@@ -50,13 +56,19 @@ class _GitHubUserAvatarState extends ConsumerState<GitHubUserAvatar> {
 
     Widget avatar;
     if (widget.avatarUrl != null && widget.avatarUrl!.isNotEmpty) {
-      final sized = sizedGitHubAvatarUrl(
-        widget.avatarUrl!,
-        widget.size,
-        MediaQuery.devicePixelRatioOf(context),
-      );
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      final sized = sizedGitHubAvatarUrl(widget.avatarUrl!, widget.size, dpr);
+      final previewSize = widget.previewSize;
+      final small = previewSize == null || previewSize >= widget.size
+          ? sized
+          : sizedGitHubAvatarUrl(widget.avatarUrl!, previewSize, dpr);
       avatar = CcAvatar(
         image: DiskCachedNetworkImage(MediaProxyScope.urlOf(context, sized)),
+        // Same rung of the width ladder means the same picture, already
+        // cached: nothing to blur up from.
+        preview: small == sized
+            ? null
+            : DiskCachedNetworkImage(MediaProxyScope.urlOf(context, small)),
         size: widget.size,
         initials: initial,
       );

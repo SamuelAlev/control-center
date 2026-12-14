@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:control_center/features/calendar/presentation/widgets/calendar_tile_pin.dart';
 import 'package:flutter/widgets.dart';
 
 /// The text of a timed event tile, fitted to the tile's own size.
@@ -10,7 +11,8 @@ import 'package:flutter/widgets.dart';
 /// clips away. The time range sits under the title when there is a line for
 /// it, and trails the title on the same line when there is not. A title is
 /// never broken inside a word; the line that would break ends in an ellipsis
-/// instead.
+/// instead. While a long tile is scrolled partly out of the top of the grid,
+/// the text stays at the top of the part still showing.
 class CalendarTimedTileBody extends StatelessWidget {
   /// Creates a [CalendarTimedTileBody].
   const CalendarTimedTileBody({
@@ -149,12 +151,11 @@ class CalendarTimedTileBody extends StatelessWidget {
         }
 
         // The content lays out at its natural height and the tile clips it, so
-        // a tile too short for even one line never overflows.
+        // a tile too short for even one line never overflows. A tile scrolled
+        // partly past the top of the grid keeps its text in view.
         return ClipRect(
-          child: OverflowBox(
-            alignment: AlignmentDirectional.topStart,
-            minHeight: 0,
-            maxHeight: double.infinity,
+          child: CalendarTilePin(
+            scrollable: Scrollable.maybeOf(context, axis: Axis.vertical),
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: _horizontalPadding,

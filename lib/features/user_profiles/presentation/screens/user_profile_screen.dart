@@ -57,6 +57,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     try {
       await Future.wait([
         refreshGitHubUserProfile(ref, widget.login),
+        refreshGitHubUserContributions(ref, widget.login),
         refreshUserProfileActivity(ref, widget.login),
       ]);
     } catch (_) {
@@ -75,8 +76,11 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     final l10n = AppLocalizations.of(context);
     final profileAsync = ref.watch(githubUserProfileProvider(login));
     final activityAsync = ref.watch(userProfileActivityProvider(login));
-    final displayName = profileAsync.value?.name.isNotEmpty == true
-        ? profileAsync.value!.name
+    // A person met earlier this session (a row, a hover card) opens with
+    // their header in place; the read then confirms it.
+    final knownProfile = profileAsync.value ?? cachedGitHubUserProfile(login);
+    final displayName = knownProfile?.name.isNotEmpty == true
+        ? knownProfile!.name
         : '@$login';
 
     // Profile activity is fetched directly from GitHub by the server, so its
@@ -123,6 +127,15 @@ class _ProfileHeaderCard extends ConsumerWidget {
   final String login;
   final AsyncValue<GitHubUserProfile?> profileAsync;
 
+  /// [profileAsync], answered from this session's memory while it loads.
+  AsyncValue<GitHubUserProfile?> get _seeded {
+    if (profileAsync.hasValue) {
+      return profileAsync;
+    }
+    final known = cachedGitHubUserProfile(login);
+    return known == null ? profileAsync : AsyncData(known);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem!;
@@ -134,7 +147,7 @@ class _ProfileHeaderCard extends ConsumerWidget {
         border: Border.all(color: tokens.borderPrimary),
         borderRadius: AppRadii.brLg,
       ),
-      child: profileAsync.when(
+      child: _seeded.when(
         loading: () =>
             const SizedBox(height: 80, child: Center(child: CcSpinner())),
         error: (_, _) => Text(
@@ -150,7 +163,12 @@ class _ProfileHeaderCard extends ConsumerWidget {
           }
           return GitHubUserProfileHeader(
             profile: profile,
+            contributions: ref
+                .watch(githubUserContributionsProvider(login))
+                .value,
             avatarSize: 64,
+            // The size of the rows and chips people arrive from.
+            avatarPreviewSize: 24,
             heatmapWeeks: 52,
             heatmapInline: true,
             infoFooter:

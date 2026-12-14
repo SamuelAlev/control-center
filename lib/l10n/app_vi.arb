@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Dòng thời gian",
-  "pipelineWaterfallActive": "Đang hoạt động {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "nhàn rỗi {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Thời gian không tính vào tổng đang chạy: lần chạy đã dừng hoặc đang chờ giữa các bước.",
   "pipelineStepStarted": "Bắt đầu",
   "pipelineStepFinished": "Kết thúc",
   "pipelineStepDurationLabel": "Thời lượng",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Bắt đầu",
-  "pipelineRunHistory": "Lịch sử chạy",
-  "pipelineRunHistoryEmpty": "Chưa có lần chạy khác",
   "pipelineRunRerunAgo": "Chạy lại {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Lần thử",
+  "pipelineRunAttemptOf": "Lần thử {number} trên {total}",
+  "pipelineRunLatestAttempt": "Lần thử gần nhất",
   "pipelineRunFirstStarted": "bắt đầu lần đầu {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Ai đó",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Cập nhật {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Không có người khớp",
   "noMatchingReviewers": "Không có kết quả khớp",
   "requiredByCodeOwners": "Bắt buộc theo code owners",
+  "reviewRequestedWhenReady": "Yêu cầu review sau khi đánh dấu sẵn sàng",
   "codeOwnerOfFile": "Bạn là code owner của tệp này",
   "prFilterOwnedFilesOnly": "Chỉ các tệp mà tôi là code owner",
   "reviewedOnBehalfOf": "qua {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Ba reviewer phụ trách QA, kiến trúc và triển khai.",
   "reviewLevelThoroughHint": "Thêm chuyên gia bảo mật và hiệu năng, báo mọi phát hiện.",
   "askAiReviewAtLevel": "Review ở mức khác",
-  "reviewNitpicksGroup": "Góp ý nhỏ ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Đã sửa",
   "reviewFindingResolveHint": "Đánh dấu phát hiện này là đã sửa. Nó không còn tính vào review.",
   "reviewFindingDismiss": "Bỏ qua",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Báo cáo",
   "reviewNoFindingsTitle": "Chưa có phát hiện",
   "reviewNoFindingsHint": "Phát hiện sẽ hiện ở đây khi agent đăng.",
   "reviewShowDismissed": "Hiện {count} đã bỏ qua",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Đang chờ một người xem xét",
   "settingsSearchHint": "Tìm kiếm cài đặt",
   "settingsSearchNoResults": "Không có cài đặt nào khớp với “{query}”.",
-  "settingsSearchClear": "Xóa tìm kiếm"
+  "settingsSearchClear": "Xóa tìm kiếm",
+  "quickApprovePullRequest": "Phê duyệt pull request này",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Nhắc nhở pull request",
+  "notifyPrReminder": "Thông báo khi nhắc nhở bạn đặt cho một pull request đến hạn.",
+  "notificationPrReminderDue": "Nhắc nhở: {repo}#{number}",
+  "prMenuOpenIn": "Mở bằng",
+  "prMenuEditors": "Trình soạn thảo",
+  "prMenuCopyPrompt": "Dưới dạng prompt",
+  "prMenuCopyNumber": "Số pull request",
+  "prMenuCopyAppLink": "Liên kết trong ứng dụng",
+  "prMenuCopyTitleLink": "Tiêu đề dạng liên kết Markdown",
+  "prMenuCopyBranch": "Tên nhánh",
+  "prMenuCopyCheckout": "Lệnh checkout",
+  "prMenuCopyForgeUrl": "URL {forge}",
+  "prMenuRemindMe": "Nhắc tôi",
+  "prReminderFieldHint": "Thử: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Sau một giờ",
+  "prReminderInThreeHours": "Sau 3 giờ",
+  "prReminderTomorrow": "Ngày mai",
+  "prReminderNextWeek": "Tuần sau",
+  "prReminderNextMonth": "Sau một tháng",
+  "prReminderAt": "Nhắc tôi {time}",
+  "prReminderUnparsed": "Nhập thời gian như {clock} hoặc {days}",
+  "prReminderSetFor": "Đã đặt nhắc nhở vào {time}",
+  "prReminderCancel": "Hủy nhắc nhở",
+  "prReminderCancelled": "Đã hủy nhắc nhở",
+  "prReminderFailed": "Không thể lưu nhắc nhở: {error}",
+  "bypassAndMerge": "Bỏ qua và hợp nhất",
+  "resolveConflicts": "Giải quyết xung đột",
+  "reviewAgain": "Đánh giá lại",
+  "prRailActionsLabel": "Hành động pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 commit sẽ được squash} other{{count} commit sẽ được squash}}",
+  "mergeBranchesSemantics": "Hợp nhất {head} vào {base}",
+  "reviewFilesViewedProgress": "{viewed} trên {total} tệp đã xem",
+  "prChecksCountFailed": "{count, plural, =1{1 thất bại} other{{count} thất bại}}",
+  "prChecksCountRunning": "{count, plural, =1{1 đang chạy} other{{count} đang chạy}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 đã bỏ qua} other{{count} đã bỏ qua}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 đã hủy} other{{count} đã hủy}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 trung tính} other{{count} trung tính}}",
+  "prChecksCountPassed": "{count, plural, =1{1 đạt} other{{count} đạt}}",
+  "prChecksFixWithAgent": "Sửa tất cả bằng agent",
+  "prChecksMoreFailed": "{count, plural, =1{1 kiểm tra thất bại khác} other{{count} kiểm tra thất bại khác}}",
+  "prCheckConclusionTimedOut": "Hết thời gian",
+  "prCheckConclusionActionRequired": "Cần thao tác",
+  "prCheckRerun": "Chạy lại",
+  "prCheckRerunNamed": "Chạy lại {name}",
+  "prCheckRerunFailed": "Không thể chạy lại {name}",
+  "prCheckRerunNotRerunnable": "Không thể chạy lại kiểm tra này từ đây. Chỉ job GitHub Actions bị lỗi hoặc đã hủy của commit mới nhất mới chạy lại được.",
+  "prCheckRerunForbidden": "GitHub không cho phép chạy lại. Bạn cần quyền ghi vào kho lưu trữ, và GitHub App cần quyền đọc và ghi cho Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 ngày",
+  "prReminderExampleWeeks": "trong 5 tuần",
+  "prReminderInputRelativeMarkers": "trong|sau",
+  "prReminderInputMinutes": "ph|phút|phut",
+  "prReminderInputHours": "h|giờ|gio|tiếng|tieng",
+  "prReminderInputDays": "ngày|ngay",
+  "prReminderInputWeeks": "tuần|tuan|tuần lễ|tuan le",
+  "prReminderInputMonths": "tháng|thang",
+  "prReminderInputOne": "một|mot|mốt",
+  "prReminderInputToday": "hôm nay|hom nay",
+  "prReminderInputTomorrow": "ngày mai|ngay mai|mai",
+  "prReminderInputNextWeek": "tuần sau|tuan sau|tuần tới|tuan toi",
+  "prReminderInputWeekdayLeadIns": "tới|toi|vào|vao",
+  "prReminderInputAt": "lúc|luc|vào lúc|vao luc",
+  "prReminderInputClockMarkers": "giờ|gio|h",
+  "prReminderInputNoon": "trưa|trua|giữa trưa|giua trua",
+  "prReminderInputMidnight": "nửa đêm|nua dem",
+  "prReminderInputMorning": "sáng|sang|buổi sáng|buoi sang",
+  "prReminderInputAfternoon": "chiều|chieu|buổi chiều|buoi chieu",
+  "prReminderInputEvening": "tối|toi|buổi tối|buoi toi|tối nay|toi nay|đêm nay|dem nay",
+  "prChecksOpenActions": "Mở tất cả kiểm tra"
 }

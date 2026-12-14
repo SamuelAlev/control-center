@@ -90,8 +90,20 @@ class _InMemoryWorkProducts implements WorkProductRepository {
 
 /// Returns a fixed active run (or none) for any agent.
 class _FakeRunLogs implements AgentRunLogRepository {
-  _FakeRunLogs(this._run);
+  _FakeRunLogs(this._run, {this.others = const []});
   final AgentRunLog? _run;
+
+  /// Older runs of the same agent that are still active elsewhere.
+  final List<AgentRunLog> others;
+
+  @override
+  Future<List<AgentRunLog>> activeByConversation(
+    String workspaceId,
+    String conversationId,
+  ) async => [
+    for (final run in [?_run, ...others])
+      if (run.conversationId == conversationId) run,
+  ];
 
   @override
   Future<AgentRunLog?> activeRunForAgent(
@@ -227,6 +239,31 @@ void main() {
       jsonDecode(result.content.first.text) as Map<String, dynamic>;
 
   group('publish_artifact', () {
+    test('lands in the calling run\'s space, not the agent\'s newest run', () async {
+      // One reviewer on two pull requests: the newer run is the one
+      // `activeRunForAgent` returns, the older one is making this call.
+      final tool = PublishArtifactTool(
+        runLogRepository: _FakeRunLogs(
+          _run(conversationId: 'conv-newer', spaceId: 'space-newer'),
+          others: [_run(conversationId: 'conv-older', spaceId: 'space-older')],
+        ),
+        workProducts: service,
+        messaging: messaging,
+      );
+
+      final result = await tool.run({
+        'workspace_id': 'ws1',
+        'agent_id': 'a1',
+        'caller_conversation_id': 'conv-older',
+        'title': 'Review: PR #1',
+        'blocks': [_markdown],
+      });
+
+      expect(result.isError, isFalse);
+      expect(messaging.sent.single.spaceId, 'space-older');
+      expect(messaging.sent.single.conversationId, 'conv-older');
+    });
+
     test(
       'stores a revision, posts an artifact message and fires the event',
       () async {

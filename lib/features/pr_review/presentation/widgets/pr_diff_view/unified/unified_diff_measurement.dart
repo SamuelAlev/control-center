@@ -52,6 +52,25 @@ class ComposerRequest {
   /// Whether this composes a comment on the file as a whole (anchored at
   /// `kFileLevelAnchor`, -1) rather than on display rows.
   bool get isFileLevel => anchorDisplayLine < 0;
+
+  /// The same request on other display rows: the rows it was opened on moved
+  /// (a gap above them expanded), the source lines it targets did not.
+  ComposerRequest withDisplayLines({
+    required int anchor,
+    required int start,
+    required int end,
+  }) => ComposerRequest(
+    fileIndex: fileIndex,
+    anchorDisplayLine: anchor,
+    startDisplayLine: start,
+    endDisplayLine: end,
+    startCol: startCol,
+    endCol: endCol,
+    side: side,
+    lineNoStart: lineNoStart,
+    lineNoEnd: lineNoEnd,
+    originalCode: originalCode,
+  );
 }
 
 /// Reports its child's laid-out height once per frame via [onMeasured].

@@ -227,7 +227,9 @@ List<PrReviewer> prReviewersFromBitbucket(BitbucketPullRequest pr) {
     }
     rows[user.login.toLowerCase()] = PrUserReviewer(
       user: user,
+      isBot: requested.isApp,
       isCodeOwner: false,
+      awaitsReady: false,
       state: PrReviewSubmissionState.pending,
     );
   }
@@ -244,7 +246,9 @@ List<PrReviewer> prReviewersFromBitbucket(BitbucketPullRequest pr) {
       if (participant.isReviewer && !rows.containsKey(key)) {
         rows[key] = PrUserReviewer(
           user: user,
+          isBot: participant.user?.isApp ?? false,
           isCodeOwner: false,
+          awaitsReady: false,
           state: PrReviewSubmissionState.pending,
         );
       }
@@ -252,7 +256,9 @@ List<PrReviewer> prReviewersFromBitbucket(BitbucketPullRequest pr) {
     }
     rows[key] = PrUserReviewer(
       user: user,
+      isBot: participant.user?.isApp ?? false,
       isCodeOwner: false,
+      awaitsReady: false,
       state: participant.hasRequestedChanges
           ? PrReviewSubmissionState.changesRequested
           : PrReviewSubmissionState.approved,

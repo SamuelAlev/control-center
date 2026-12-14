@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/documents/presentation/editor/canvas/canvas_theme.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/widgets.dart' hide Element;
 import 'package:markdraw/markdraw.dart' hide TextAlign;
@@ -169,37 +170,39 @@ class _CanvasRevisionPreviewState extends State<CanvasRevisionPreview> {
                         );
                       }
                     },
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onDoubleTap: () => setState(() => _view = null),
-                      onScaleStart: (details) => setState(() {
-                        _gestureStart = view;
-                        _gestureFocal = details.localFocalPoint;
-                      }),
-                      onScaleUpdate: (details) {
-                        final start = _gestureStart;
-                        if (start == null) {
-                          return;
-                        }
-                        setState(
-                          () => _view = _zoomed(
-                            start,
-                            details.scale,
-                            _gestureFocal,
-                          ).pan(details.localFocalPoint - _gestureFocal),
-                        );
-                      },
-                      onScaleEnd: (_) => setState(() => _gestureStart = null),
-                      child: CustomPaint(
-                        // The board's own painter, so the picture is the
-                        // drawing itself.
-                        painter: StaticCanvasPainter(
-                          scene: dark ? CanvasDarkScene.of(scene) : scene,
-                          adapter: _controller.adapter,
-                          viewport: view,
-                          resolvedImages: _controller.resolveImages(),
+                    child: SwipeNavigationExclusion(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onDoubleTap: () => setState(() => _view = null),
+                        onScaleStart: (details) => setState(() {
+                          _gestureStart = view;
+                          _gestureFocal = details.localFocalPoint;
+                        }),
+                        onScaleUpdate: (details) {
+                          final start = _gestureStart;
+                          if (start == null) {
+                            return;
+                          }
+                          setState(
+                            () => _view = _zoomed(
+                              start,
+                              details.scale,
+                              _gestureFocal,
+                            ).pan(details.localFocalPoint - _gestureFocal),
+                          );
+                        },
+                        onScaleEnd: (_) => setState(() => _gestureStart = null),
+                        child: CustomPaint(
+                          // The board's own painter, so the picture is the
+                          // drawing itself.
+                          painter: StaticCanvasPainter(
+                            scene: dark ? CanvasDarkScene.of(scene) : scene,
+                            adapter: _controller.adapter,
+                            viewport: view,
+                            resolvedImages: _controller.resolveImages(),
+                          ),
+                          child: const SizedBox.expand(),
                         ),
-                        child: const SizedBox.expand(),
                       ),
                     ),
                   ),

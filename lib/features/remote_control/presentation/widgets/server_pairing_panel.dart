@@ -257,7 +257,7 @@ class _PairForm extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               CcButton(
                 onPressed: busy ? null : onPair,
-                variant: CcButtonVariant.accent,
+                variant: CcButtonVariant.primary,
                 loading: busy,
                 child: Text(l10n.pairAction),
               ),

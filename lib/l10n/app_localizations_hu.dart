@@ -2789,6 +2789,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get approve => 'Jóváhagyás';
 
   @override
+  String get quickApprovePullRequest => 'Pull request jóváhagyása';
+
+  @override
+  String get githubBotAccount => 'Bot';
+
+  @override
   String get agentApprovalRequired => 'Jóváhagyás szükséges';
 
   @override
@@ -4147,6 +4153,18 @@ class AppLocalizationsHu extends AppLocalizations {
       'Értesítés, ha valaki válaszol vagy megold egy szálat, amelyben bent van.';
 
   @override
+  String get notificationPrReminder => 'Pull request emlékeztetők';
+
+  @override
+  String get notifyPrReminder =>
+      'Értesítés, ha esedékessé válik egy pull requesthez beállított emlékeztető.';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return 'Emlékeztető: $repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => 'Összefésülésre kész';
 
   @override
@@ -4407,6 +4425,151 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get prMoreActions => 'További műveletek';
+
+  @override
+  String get prMenuOpenIn => 'Megnyitás itt';
+
+  @override
+  String get prMenuEditors => 'Szerkesztők';
+
+  @override
+  String get prMenuCopyPrompt => 'Promptként';
+
+  @override
+  String get prMenuCopyNumber => 'Pull request száma';
+
+  @override
+  String get prMenuCopyAppLink => 'Alkalmazáshivatkozás';
+
+  @override
+  String get prMenuCopyTitleLink => 'Cím Markdown-hivatkozásként';
+
+  @override
+  String get prMenuCopyBranch => 'Ágnév';
+
+  @override
+  String get prMenuCopyCheckout => 'Checkout parancs';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge URL';
+  }
+
+  @override
+  String get prMenuRemindMe => 'Emlékeztessen';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return 'Próbálja ki: $clock, $days, $weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => 'Egy óra múlva';
+
+  @override
+  String get prReminderInThreeHours => '3 óra múlva';
+
+  @override
+  String get prReminderTomorrow => 'Holnap';
+
+  @override
+  String get prReminderNextWeek => 'Jövő hét';
+
+  @override
+  String get prReminderNextMonth => 'Egy hónap múlva';
+
+  @override
+  String prReminderAt(String time) {
+    return 'Emlékeztessen: $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return 'Írjon be egy időt, például $clock vagy $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2 nap';
+
+  @override
+  String get prReminderExampleWeeks => '5 hét múlva';
+
+  @override
+  String get prReminderInputRelativeMarkers => 'múlva|mulva';
+
+  @override
+  String get prReminderInputMinutes => 'p|perc|percet|perce|percig';
+
+  @override
+  String get prReminderInputHours => 'ó|óra|ora|órát|órán|órára';
+
+  @override
+  String get prReminderInputDays => 'nap|napot|napig|napja|napra|napon';
+
+  @override
+  String get prReminderInputWeeks => 'hét|het|hetet|hete|hetek|hetig';
+
+  @override
+  String get prReminderInputMonths =>
+      'hó|hónap|hónapot|hónapja|hónapig|hónapra|honap|honapot|honapig';
+
+  @override
+  String get prReminderInputOne => 'egy';
+
+  @override
+  String get prReminderInputToday => 'ma';
+
+  @override
+  String get prReminderInputTomorrow => 'holnap|holnapra';
+
+  @override
+  String get prReminderInputNextWeek =>
+      'jövő hét|jövő héten|jovo het|jovo heten';
+
+  @override
+  String get prReminderInputWeekdayLeadIns =>
+      'jövő|a jövő|következő|a következő|jovo|a jovo';
+
+  @override
+  String get prReminderInputAt => '-';
+
+  @override
+  String get prReminderInputClockMarkers => 'órakor';
+
+  @override
+  String get prReminderInputNoon => 'dél|délben|delben';
+
+  @override
+  String get prReminderInputMidnight => 'éjfél|éjfélkor|ejfel|ejfelkor';
+
+  @override
+  String get prReminderInputMorning => 'reggel|reggeli|reggelre';
+
+  @override
+  String get prReminderInputAfternoon => 'délután|delutan';
+
+  @override
+  String get prReminderInputEvening =>
+      'este|estére|estere|ma este|ma estére|ma estere';
+
+  @override
+  String prReminderSetFor(String time) {
+    return 'Emlékeztető beállítva: $time';
+  }
+
+  @override
+  String get prReminderCancel => 'Emlékeztető törlése';
+
+  @override
+  String get prReminderCancelled => 'Emlékeztető törölve';
+
+  @override
+  String prReminderFailed(String error) {
+    return 'Nem sikerült menteni az emlékeztetőt: $error';
+  }
 
   @override
   String get prTitle => 'PR címe';
@@ -5455,6 +5618,39 @@ class AppLocalizationsHu extends AppLocalizations {
       'Pull request kényszerített összefésülése';
 
   @override
+  String get bypassAndMerge => 'Megkerülés és összefésülés';
+
+  @override
+  String get resolveConflicts => 'Ütközések feloldása';
+
+  @override
+  String get reviewAgain => 'Újra átnézés';
+
+  @override
+  String get prRailActionsLabel => 'Pull request műveletei';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commit lesz összevonva',
+      one: '$count commit lesz összevonva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return 'A(z) $head ágat a(z) $base ágba fésüli össze';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '$viewed a(z) $total fájlból megtekintve';
+  }
+
+  @override
   String get closePullRequest => 'Pull request lezárása';
 
   @override
@@ -5805,23 +6001,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => 'Idővonal';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return 'Aktív $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return 'tétlen $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip =>
-      'Az aktív összesenből kizárt idő: a futtatás leállt, vagy lépések között várt.';
-
-  @override
   String get pipelineStepStarted => 'Elindítva';
 
   @override
@@ -5885,12 +6064,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pipelineRunColumnStarted => 'Elindítva';
 
   @override
-  String get pipelineRunHistory => 'Futtatási előzmény';
-
-  @override
-  String get pipelineRunHistoryEmpty => 'Még nincs másik futtatás';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return 'Újrafuttatás $time';
   }
@@ -5899,6 +6072,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return '$number. kísérlet';
   }
+
+  @override
+  String get pipelineRunAttempts => 'Kísérletek';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return '$number. kísérlet a(z) $total közül';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => 'Legutóbbi kísérlet';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -7071,9 +7255,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get prTimelineSomeone => 'Valaki';
 
   @override
-  String get prTimelineBotBadge => 'bot';
-
-  @override
   String updatedAgo(String age) {
     return 'Frissítve $age';
   }
@@ -7109,9 +7290,114 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noChangesToReview => 'Nincs átnézendő változás';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count sikertelen';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sikertelen',
+      one: '$count sikertelen',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folyamatban',
+      one: '$count folyamatban',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kihagyva',
+      one: '$count kihagyva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count megszakítva',
+      one: '$count megszakítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semleges',
+      one: '$count semleges',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sikeres',
+      one: '$count sikeres',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => 'Összes ellenőrzés megnyitása';
+
+  @override
+  String get prChecksFixWithAgent => 'Összes javítása ügynökkel';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count további sikertelen ellenőrzés',
+      one: '$count további sikertelen ellenőrzés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => 'Időtúllépés';
+
+  @override
+  String get prCheckConclusionActionRequired => 'Beavatkozás szükséges';
+
+  @override
+  String get prCheckRerun => 'Újraindítás';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '$name újraindítása';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return 'Nem sikerült újraindítani: $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      'Ez az ellenőrzés innen nem indítható újra. Csak a legutóbbi commit sikertelen vagy megszakított GitHub Actions feladata indítható újra.';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'A GitHub nem engedélyezte az újraindítást. A tárolóhoz írási jogosultság szükséges, a GitHub-alkalmazásnak pedig olvasási és írási jogosultság kell az Actions-höz.';
 
   @override
   String get showMore => 'Több megjelenítése';
@@ -7519,6 +7805,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => 'A code ownerek megkövetelik';
+
+  @override
+  String get reviewRequestedWhenReady =>
+      'Átnézést kérnek, amint készre jelölik';
 
   @override
   String get codeOwnerOfFile => 'Te vagy ennek a fájlnak a code ownere';
@@ -12461,11 +12751,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get askAiReviewAtLevel => 'Átnézés más szinten';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return 'Apróságok ($count)';
-  }
-
-  @override
   String get reviewFindingResolve => 'Javítva';
 
   @override
@@ -13905,9 +14190,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count megállapítás olyan kódra céloz, amelyet ez a pull request nem módosít ($files). A GitHub csak a diff sorközi megjegyzéseit fogadja el.';
   }
-
-  @override
-  String get reviewRailReport => 'Jelentés';
 
   @override
   String get reviewNoFindingsTitle => 'Még nincsenek átnézési megállapítások';

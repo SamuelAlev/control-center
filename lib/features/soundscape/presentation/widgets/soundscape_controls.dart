@@ -100,7 +100,7 @@ class SoundscapeControls extends ConsumerWidget {
             icon: state.playing ? AppIcons.pause : AppIcons.play,
             variant: state.playing
                 ? CcButtonVariant.secondary
-                : CcButtonVariant.accent,
+                : CcButtonVariant.primary,
             onPressed: controller.toggle,
             child: Text(
               state.playing ? l10n.soundscapePause : l10n.soundscapePlay,
@@ -168,7 +168,7 @@ class SoundscapeControls extends ConsumerWidget {
                 Expanded(
                   child: CcButton(
                     variant: rows[r][i] == state.mood
-                        ? CcButtonVariant.accent
+                        ? CcButtonVariant.primary
                         : CcButtonVariant.secondary,
                     fullWidth: true,
                     onPressed: () async {

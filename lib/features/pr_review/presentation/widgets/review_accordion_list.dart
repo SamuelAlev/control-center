@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_disagreement.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/core/providers/rpc_client_provider.dart';
+import 'package:control_center/features/agents/providers/agent_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_item_palette.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_item.dart';
@@ -15,6 +17,7 @@ import 'package:control_center/features/workspaces/providers/workspace_scope.dar
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/failure_message.dart';
+import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -110,8 +113,6 @@ class ReviewAccordionList extends ConsumerStatefulWidget {
     this.findingsFilter,
     this.controller,
     this.leadingSlivers = const [],
-    this.scrollController,
-    this.itemKeys,
   });
 
   /// Optional imperative hook for a host that owns a batch affordance.
@@ -135,21 +136,15 @@ class ReviewAccordionList extends ConsumerStatefulWidget {
   /// of the space.
   final bool Function(ReviewFinding finding)? findingsFilter;
 
-  /// Slivers rendered ABOVE the disagreements panel and the filter bar — the
-  /// review's report, in practice.
+  /// Slivers rendered ABOVE the disagreements panel and the findings — the
+  /// review's report and the filter bar, where the host has no room to set
+  /// them beside the list.
   ///
-  /// The report and the findings share ONE scroll rather than sitting in two
-  /// stacked viewports: they are one document (here is what the review
-  /// concluded, here is every finding behind it), and two scrollbars for one
-  /// reading order is the arrangement that made the old tab feel bolted
-  /// together.
+  /// A narrow host stacks the report and the findings in ONE scroll rather
+  /// than two viewports on top of each other: two scrollbars for one reading
+  /// order is the arrangement that made the old tab feel bolted together.
+  /// They stay on screen when the review has no findings.
   final List<Widget> leadingSlivers;
-
-  /// Drives that shared scroll, so a host rail can bring a finding into view.
-  final ScrollController? scrollController;
-
-  /// Per-finding keys the host uses to scroll to one. Populated during build.
-  final Map<String, GlobalKey>? itemKeys;
 
   @override
   ConsumerState<ReviewAccordionList> createState() =>
@@ -204,9 +199,8 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
 
     return asyncMessages.when(
       loading: () => const Center(child: CcSpinner()),
-      error: (e, _) => Center(
-        child: Text(failureMessage(AppLocalizations.of(context), e)),
-      ),
+      error: (e, _) =>
+          Center(child: Text(failureMessage(AppLocalizations.of(context), e))),
       data: (messages) {
         final scope = widget.findingsFilter;
         final findings = scope == null
@@ -244,21 +238,22 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
         }
 
         if (findings.isEmpty) {
-          return _buildEmpty(context);
-        }
-
-        final keys = widget.itemKeys;
-        if (keys != null) {
-          // Keys are STABLE per finding: the row mounts its key inside a
-          // pinned-header delegate build, which runs during LAYOUT — a fresh
-          // key per build would unmount and remount the row's subtree
-          // mid-layout on every streamed message.
-          final visibleIds = {for (final f in visible) f.message.id};
-          keys.removeWhere((id, _) => !visibleIds.contains(id));
+          if (widget.leadingSlivers.isEmpty) {
+            return _buildEmpty(context);
+          }
+          // A review that found nothing still has a report to read.
+          return CustomScrollView(
+            slivers: [
+              ...widget.leadingSlivers,
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _buildEmpty(context),
+              ),
+            ],
+          );
         }
 
         return CustomScrollView(
-          controller: widget.scrollController,
           slivers: [
             // The report, when a host supplied one.
             ...widget.leadingSlivers,
@@ -278,7 +273,6 @@ class _ReviewAccordionListState extends ConsumerState<ReviewAccordionList> {
             for (final f in visible)
               ReviewAccordionItem(
                 key: ValueKey(f.message.id),
-                anchorKey: keys?.putIfAbsent(f.message.id, GlobalKey.new),
                 sliver: true,
                 message: f.message,
                 payload: f.payload,
@@ -590,13 +584,10 @@ class _DisagreementsPanelState extends State<_DisagreementsPanel> {
                             color: tokens.textPrimary,
                           ),
                         ),
+                        const SizedBox(height: AppSpacing.xs),
+                        _DisagreementSide(message: d.nodeA),
                         const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          '${d.nodeA.senderId} ↔ ${d.nodeB.senderId}',
-                          style: CcTypography.caption.copyWith(
-                            color: tokens.textTertiary,
-                          ),
-                        ),
+                        _DisagreementSide(message: d.nodeB),
                       ],
                     ),
                   ),
@@ -606,6 +597,54 @@ class _DisagreementsPanelState extends State<_DisagreementsPanel> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// One reviewer's side of a disagreement: who they are and what they called
+/// the finding.
+///
+/// The name comes from the agent record, never the sender id: the id is a
+/// UUID, and two UUIDs side by side told the reader nothing about who
+/// disagreed. Each side carries its own verdict because the names alone do not
+/// say which reviewer called it a bug.
+class _DisagreementSide extends ConsumerWidget {
+  const _DisagreementSide({required this.message});
+
+  final Message message;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = context.designSystem!;
+    final name = reviewerDisplayName(
+      context,
+      ref.watch(agentDetailProvider(message.senderId)),
+    );
+    final payload = ReviewNodePayload.fromMetadata(message.metadata);
+    final verdict = payload == null
+        ? null
+        : '${reviewItemDecor(context, payload.kind, payload.priority).label}'
+              ' · ${payload.priority.name.toUpperCase()}';
+    return Row(
+      children: [
+        GitHubUserAvatar(login: name, size: 14, showHoverCard: false),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: CcTypography.caption.copyWith(color: tokens.textPrimary),
+          ),
+        ),
+        if (verdict != null) ...[
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            verdict,
+            style: CcTypography.caption.copyWith(color: tokens.textSecondary),
+          ),
+        ],
+      ],
     );
   }
 }

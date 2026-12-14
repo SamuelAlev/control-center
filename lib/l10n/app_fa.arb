@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "خط زمانی",
-  "pipelineWaterfallActive": "فعال {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "بیکار {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "زمان خارج از مجموع فعال: اجرا متوقف بوده یا بین گام‌ها منتظر مانده.",
   "pipelineStepStarted": "شروع‌شده",
   "pipelineStepFinished": "تمام‌شده",
   "pipelineStepDurationLabel": "مدت",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "شروع‌شده",
-  "pipelineRunHistory": "تاریخچهٔ اجرا",
-  "pipelineRunHistoryEmpty": "هنوز اجرای دیگری نیست",
   "pipelineRunRerunAgo": "اجرای دوباره {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "تلاش‌ها",
+  "pipelineRunAttemptOf": "تلاش {number} از {total}",
+  "pipelineRunLatestAttempt": "آخرین تلاش",
   "pipelineRunFirstStarted": "اولین شروع {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "کسی",
-  "prTimelineBotBadge": "بات",
   "updatedAgo": "به‌روزرسانی {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "فرد مطابقی نیست",
   "noMatchingReviewers": "موردی نیست",
   "requiredByCodeOwners": "الزامی توسط مالکان کد",
+  "reviewRequestedWhenReady": "بازبینی پس از علامت‌گذاری به‌عنوان آماده درخواست می‌شود",
   "codeOwnerOfFile": "شما مالک کد این فایل هستید",
   "prFilterOwnedFilesOnly": "فقط فایل‌هایی که مالک کد آن‌ها هستم",
   "reviewedOnBehalfOf": "از طریق ⁨{login}⁩",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "سه بازبین برای تضمین کیفیت، معماری و پیاده‌سازی.",
   "reviewLevelThoroughHint": "متخصصان امنیت و عملکرد را اضافه می‌کند و همهٔ یافته‌ها را گزارش می‌دهد.",
   "askAiReviewAtLevel": "بازبینی در سطح دیگر",
-  "reviewNitpicksGroup": "خرده‌گیری‌ها ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "رفع شد",
   "reviewFindingResolveHint": "این یافته را رفع‌شده علامت بزنید. دیگر در بازبینی شمرده نمی‌شود.",
   "reviewFindingDismiss": "رد کردن",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "گزارش",
   "reviewNoFindingsTitle": "هنوز یافتهٔ بازبینی نیست",
   "reviewNoFindingsHint": "یافته‌ها وقتی عامل‌ها پست کنند اینجا ظاهر می‌شوند.",
   "reviewShowDismissed": "نمایش {count} ردشده",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "در انتظار یک بازبین",
   "settingsSearchHint": "جستجو در تنظیمات",
   "settingsSearchNoResults": "هیچ تنظیمی با «{query}» مطابقت ندارد.",
-  "settingsSearchClear": "پاک کردن جستجو"
+  "settingsSearchClear": "پاک کردن جستجو",
+  "quickApprovePullRequest": "تأیید این pull request",
+  "githubBotAccount": "ربات",
+  "notificationPrReminder": "یادآورهای pull request",
+  "notifyPrReminder": "وقتی یادآوری که برای یک pull request تنظیم کرده‌اید موعدش می‌رسد اعلان بده.",
+  "notificationPrReminderDue": "یادآور: {repo}#{number}",
+  "prMenuOpenIn": "باز کردن در",
+  "prMenuEditors": "ویرایشگرها",
+  "prMenuCopyPrompt": "به‌عنوان پرامپت",
+  "prMenuCopyNumber": "شمارهٔ pull request",
+  "prMenuCopyAppLink": "پیوند برنامه",
+  "prMenuCopyTitleLink": "عنوان به‌صورت پیوند Markdown",
+  "prMenuCopyBranch": "نام شاخه",
+  "prMenuCopyCheckout": "دستور checkout",
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "prMenuRemindMe": "یادآوری کن",
+  "prReminderFieldHint": "مثال: {clock}، {days}، {weeks}…",
+  "prReminderInAnHour": "یک ساعت دیگر",
+  "prReminderInThreeHours": "3 ساعت دیگر",
+  "prReminderTomorrow": "فردا",
+  "prReminderNextWeek": "هفتهٔ آینده",
+  "prReminderNextMonth": "یک ماه دیگر",
+  "prReminderAt": "یادآوری در {time}",
+  "prReminderUnparsed": "زمانی مانند {clock} یا {days} تایپ کنید",
+  "prReminderSetFor": "یادآوری برای {time} تنظیم شد",
+  "prReminderCancel": "لغو یادآوری",
+  "prReminderCancelled": "یادآوری لغو شد",
+  "prReminderFailed": "ذخیرهٔ یادآوری ممکن نشد: {error}",
+  "bypassAndMerge": "دور زدن محافظت و ادغام",
+  "resolveConflicts": "حل تعارض‌ها",
+  "reviewAgain": "بازبینی دوباره",
+  "prRailActionsLabel": "اقدام‌های pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 کامیت ترکیب خواهد شد} other{{count} کامیت ترکیب خواهد شد}}",
+  "mergeBranchesSemantics": "{head} در {base} ادغام می‌شود",
+  "reviewFilesViewedProgress": "{viewed} از {total} فایل مشاهده شده",
+  "prChecksCountFailed": "{count, plural, =1{1 ناموفق} other{{count} ناموفق}}",
+  "prChecksCountRunning": "{count, plural, =1{1 در حال اجرا} other{{count} در حال اجرا}}",
+  "prChecksCountSkipped": "{count, plural, =1{1 رد شده} other{{count} رد شده}}",
+  "prChecksCountCancelled": "{count, plural, =1{1 لغوشده} other{{count} لغوشده}}",
+  "prChecksCountNeutral": "{count, plural, =1{1 خنثی} other{{count} خنثی}}",
+  "prChecksCountPassed": "{count, plural, =1{1 موفق} other{{count} موفق}}",
+  "prChecksFixWithAgent": "رفع همه با عامل",
+  "prChecksMoreFailed": "{count, plural, =1{1 بررسی ناموفق دیگر} other{{count} بررسی ناموفق دیگر}}",
+  "prCheckConclusionTimedOut": "زمان به پایان رسید",
+  "prCheckConclusionActionRequired": "نیاز به اقدام",
+  "prCheckRerun": "اجرای مجدد",
+  "prCheckRerunNamed": "اجرای مجدد {name}",
+  "prCheckRerunFailed": "اجرای مجدد {name} ممکن نشد",
+  "prCheckRerunNotRerunnable": "این بررسی را نمی‌توان از اینجا دوباره اجرا کرد. فقط کار ناموفق یا لغوشدهٔ GitHub Actions از آخرین کامیت را می‌توان دوباره اجرا کرد.",
+  "prCheckRerunForbidden": "GitHub اجرای مجدد را مجاز نکرد. به دسترسی نوشتن در مخزن نیاز دارید و GitHub App باید به خواندن و نوشتن Actions دسترسی داشته باشد.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 روز",
+  "prReminderExampleWeeks": "در 5 هفته",
+  "prReminderInputRelativeMarkers": "در|دیگر|بعد از",
+  "prReminderInputMinutes": "دقیقه|دقیقه‌ها|دقیقه ها",
+  "prReminderInputHours": "ساعت|ساعت‌ها|ساعت ها",
+  "prReminderInputDays": "روز|روزها",
+  "prReminderInputWeeks": "هفته|هفته‌ها|هفته ها",
+  "prReminderInputMonths": "ماه|ماه‌ها|ماه ها",
+  "prReminderInputOne": "یک|یه",
+  "prReminderInputToday": "امروز",
+  "prReminderInputTomorrow": "فردا",
+  "prReminderInputNextWeek": "هفتهٔ آینده|هفته آینده|هفته بعد",
+  "prReminderInputWeekdayLeadIns": "روز",
+  "prReminderInputAt": "ساعت|سر",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "ظهر|نیمه‌روز|نیمروز",
+  "prReminderInputMidnight": "نیمه‌شب|نیمه شب|نیمشب",
+  "prReminderInputMorning": "صبح|صبحگاه",
+  "prReminderInputAfternoon": "بعدازظهر|بعد از ظهر",
+  "prReminderInputEvening": "شب|امشب|غروب",
+  "prChecksOpenActions": "باز کردن همه بررسی‌ها"
 }

@@ -75,6 +75,8 @@ void main() {
     // Schedules, loops and watches: a person's controls and the Schedules
     // screen's reads.
     'wakeRules',
+    // A person's own reminders on pull requests.
+    'prReminders',
     'weather',
     'workProduct', 'workspace', 'workspaceConnect', 'workspaceGitHub',
     'workspaceProviderApps', 'workspace_settings',

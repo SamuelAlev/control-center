@@ -172,27 +172,18 @@ void main() {
             {'login': '', 'name': 'skipped'}, // empty login filtered
           ],
         },
-        'contributionsCollection': {
-          'restrictedContributionsCount': 4,
-          'contributionCalendar': {
-            'totalContributions': 50,
-            'weeks': <Object?>[],
-          },
-        },
       });
       expect(p.login, 'sam');
       expect(p.status?.emoji, '🟢');
       expect(p.organizations.single.login, 'acme');
       // orgTeams now flattens the team names across the user's orgs.
       expect(p.orgTeams, ['Frontend platform', 'Brand Fundamentals']);
-      expect(p.contributionCalendar?.grandTotal, 54);
     });
 
     test('tolerates missing nested structures', () {
       final p = GitHubUserProfile.fromJson({'login': 'x', 'name': 'X'});
       expect(p.status, isNull);
       expect(p.organizations, isEmpty);
-      expect(p.contributionCalendar, isNull);
     });
 
     test('status only decoded when it is a Map<String,dynamic>', () {
@@ -222,25 +213,31 @@ void main() {
           ),
         ],
         orgTeams: ['acme'],
-        contributionCalendar: GitHubContributionCalendar(
-          totalContributions: 9,
-          restrictedContributions: 1,
-          weeks: [],
-        ),
       );
       final wire = original.toWire();
       // snake_case keys for the RPC op.
       expect(wire['avatar_url'], 'a');
       expect(wire['website_url'], 'w');
       expect(wire['twitter_username'], 't');
-      expect(wire['contribution_calendar'], isA<Map<Object?, Object?>>());
+      // The calendar travels on its own op, never inside the profile.
+      expect(wire.containsKey('contribution_calendar'), isFalse);
       final decoded = GitHubUserProfile.fromWire(wire);
       expect(decoded.login, 'sam');
       expect(decoded.bio, 'b');
       expect(decoded.status?.isBusy, isTrue);
       expect(decoded.organizations.single.login, 'acme');
       expect(decoded.orgTeams, ['acme']);
-      expect(decoded.contributionCalendar?.grandTotal, 10);
+    });
+
+    test('a calendar round-trips its wire map, private count included', () {
+      const original = GitHubContributionCalendar(
+        totalContributions: 9,
+        restrictedContributions: 1,
+        weeks: [],
+      );
+      final decoded = GitHubContributionCalendar.fromWire(original.toJson());
+      expect(decoded, original);
+      expect(decoded.grandTotal, 10);
     });
 
     test('fromWire tolerates missing nested fields', () {
@@ -249,7 +246,6 @@ void main() {
       expect(p.status, isNull);
       expect(p.organizations, isEmpty);
       expect(p.orgTeams, isEmpty);
-      expect(p.contributionCalendar, isNull);
     });
   });
 }

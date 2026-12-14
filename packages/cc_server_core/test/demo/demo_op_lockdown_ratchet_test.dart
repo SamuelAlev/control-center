@@ -342,6 +342,9 @@ void main() {
       'wakeRules.resume',
       'wakeRules.delete',
       'wakeRules.setLimits',
+      // A reminder is a durable row the server fires later.
+      'prReminders.set',
+      'prReminders.cancel',
     ]) {
       final kind = ops[name];
       if (kind == null) {

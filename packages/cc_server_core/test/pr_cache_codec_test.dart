@@ -334,8 +334,10 @@ void main() {
 
     test('a user reviewer', () {
       const r = PrUserReviewer(
+        isBot: false,
         user: PrUser(login: 'u', avatarUrl: 'a'),
         isCodeOwner: true,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
       );
       final once = PrCacheCodec.reviewerToCache(r);
@@ -345,14 +347,35 @@ void main() {
       );
     });
 
+    test('a bot reviewer stays a bot', () {
+      const r = PrUserReviewer(
+        isBot: true,
+        user: PrUser(login: 'review-helper', avatarUrl: 'a'),
+        isCodeOwner: false,
+        awaitsReady: false,
+        state: PrReviewSubmissionState.commented,
+      );
+      final back =
+          PrCacheCodec.reviewerFromCache(PrCacheCodec.reviewerToCache(r))
+              as PrUserReviewer;
+      expect(back.isBot, isTrue);
+      expect(back, r);
+    });
+
     test('a team reviewer satisfied by a member', () {
       const r = PrTeamReviewer(
         name: 'Platform',
         slug: 'platform',
         isCodeOwner: false,
+        awaitsReady: false,
         state: PrReviewSubmissionState.approved,
         avatarUrl: 'a',
-        reviewedBy: PrUser(login: 'member', avatarUrl: ''),
+        reviews: [
+          PrTeamMemberReview(
+            user: PrUser(login: 'member', avatarUrl: ''),
+            state: PrReviewSubmissionState.approved,
+          ),
+        ],
       );
       final once = PrCacheCodec.reviewerToCache(r);
       expect(

@@ -105,6 +105,15 @@ class GitHubContributionCalendar {
     this.restrictedContributions = 0,
   });
 
+  /// Rebuilds a calendar from its [toJson] map (the thin client's parse of the
+  /// `github.userContributions` RPC result).
+  factory GitHubContributionCalendar.fromWire(Map<String, dynamic> json) =>
+      GitHubContributionCalendar.fromJson(
+        json,
+        restrictedContributions:
+            (json['restrictedContributions'] as num?)?.toInt() ?? 0,
+      );
+
   /// Creates a [GitHubContributionCalendar] from a JSON map.
   factory GitHubContributionCalendar.fromJson(
     Map<String, dynamic> json, {
@@ -259,7 +268,9 @@ class GitHubUserStatus {
   int get hashCode => Object.hash(isBusy, message, emoji);
 }
 
-/// A GitHub user profile with organizations, status and contribution data.
+/// A GitHub user profile with organizations and status. The contribution
+/// calendar is a separate, much slower read ([GitHubContributionCalendar],
+/// `github.userContributions`), so a hover card never waits for it.
 class GitHubUserProfile {
   /// Creates a [GitHubUserProfile] with the given fields.
   const GitHubUserProfile({
@@ -274,19 +285,10 @@ class GitHubUserProfile {
     this.status,
     this.organizations = const <GitHubOrganization>[],
     this.orgTeams = const <String>[],
-    this.contributionCalendar,
   });
 
   /// Creates a [GitHubUserProfile] from a JSON map.
   factory GitHubUserProfile.fromJson(Map<String, dynamic> json) {
-    final collection = json['contributionsCollection'] is Map
-        ? json['contributionsCollection'] as Map
-        : null;
-    final calendarJson = collection != null
-        ? collection['contributionCalendar']
-        : null;
-    final restricted =
-        (collection?['restrictedContributionsCount'] as num?)?.toInt() ?? 0;
     final orgsJson = json['organizations'] is Map
         ? (json['organizations'] as Map)['nodes'] as List?
         : null;
@@ -325,19 +327,12 @@ class GitHubUserProfile {
                 .toSet()
                 .toList(growable: false)
           : const <String>[],
-      contributionCalendar: calendarJson is Map<String, dynamic>
-          ? GitHubContributionCalendar.fromJson(
-              calendarJson,
-              restrictedContributions: restricted,
-            )
-          : null,
     );
   }
 
   /// Rebuilds a profile from its [toWire] map (the thin client's parse of the
   /// `github.userProfile` RPC result).
   factory GitHubUserProfile.fromWire(Map<String, dynamic> json) {
-    final calendar = json['contribution_calendar'];
     return GitHubUserProfile(
       login: json['login'] as String? ?? '',
       name: json['name'] as String? ?? '',
@@ -363,18 +358,11 @@ class GitHubUserProfile {
             growable: false,
           ) ??
           const <String>[],
-      contributionCalendar: calendar is Map<String, dynamic>
-          ? GitHubContributionCalendar.fromJson(
-              calendar,
-              restrictedContributions:
-                  (calendar['restrictedContributions'] as num?)?.toInt() ?? 0,
-            )
-          : null,
     );
   }
 
   /// Flat wire map for the `github.userProfile` RPC op. The nested status /
-  /// organizations / contribution calendar reuse their own JSON shapes (which
+  /// organizations reuse their own JSON shapes (which
   /// their `fromJson` reads back), so [GitHubUserProfile.fromWire] round-trips
   /// this exactly.
   Map<String, dynamic> toWire() => <String, dynamic>{
@@ -389,7 +377,6 @@ class GitHubUserProfile {
     'status': ?status?.toWire(),
     'organizations': [for (final o in organizations) o.toWire()],
     'org_teams': orgTeams,
-    'contribution_calendar': ?contributionCalendar?.toJson(),
   };
 
   /// The user's login name.
@@ -425,9 +412,6 @@ class GitHubUserProfile {
   /// The organization team names the user belongs to.
   final List<String> orgTeams;
 
-  /// The user's contribution calendar.
-  final GitHubContributionCalendar? contributionCalendar;
-
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -442,8 +426,7 @@ class GitHubUserProfile {
           other.twitterUsername == twitterUsername &&
           other.status == status &&
           _listEquals(other.organizations, organizations) &&
-          _listEquals(other.orgTeams, orgTeams) &&
-          other.contributionCalendar == contributionCalendar;
+          _listEquals(other.orgTeams, orgTeams);
 
   @override
   int get hashCode => Object.hash(
@@ -458,6 +441,5 @@ class GitHubUserProfile {
     status,
     Object.hashAll(organizations),
     Object.hashAll(orgTeams),
-    contributionCalendar,
   );
 }

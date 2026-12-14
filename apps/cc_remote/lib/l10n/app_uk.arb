@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Щоб скеровувати запуск, який діє від імені іншої особи, потрібен доступ на запис до репозиторіїв цього простору.",
   "workRowSchedulePaused": "{name} призупинив розклад для {agent}.",
   "goalVerdictObjective": "Завдання цілі загалом",
-  "notifDigestRequest": "Очікує на вашу відповідь"
+  "notifDigestRequest": "Очікує на вашу відповідь",
+  "githubBotAccount": "Бот"
 }

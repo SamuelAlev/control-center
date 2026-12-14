@@ -4862,6 +4862,18 @@ abstract class AppLocalizations {
   /// **'Approve'**
   String get approve;
 
+  /// Tooltip and screen-reader label of the small Approve button on the viewer's own row in the pull request sidebar's Reviewers list. It submits an approving review straight away.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve this pull request'**
+  String get quickApprovePullRequest;
+
+  /// Small badge after the name of a bot or app account (for example a GitHub App that reviews pull requests) wherever the account is named, shown instead of its `name[bot]` login.
+  ///
+  /// In en, this message translates to:
+  /// **'Bot'**
+  String get githubBotAccount;
+
   /// No description provided for @agentApprovalRequired.
   ///
   /// In en, this message translates to:
@@ -7202,6 +7214,24 @@ abstract class AppLocalizations {
   /// **'Notify when someone replies in or resolves a thread you\'re in.'**
   String get notifyPrThreadActivity;
 
+  /// No description provided for @notificationPrReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request reminders'**
+  String get notificationPrReminder;
+
+  /// No description provided for @notifyPrReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify when a reminder you set on a pull request comes due.'**
+  String get notifyPrReminder;
+
+  /// Title of the notification sent when a pull request reminder the person set comes due
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {repo}#{number}'**
+  String notificationPrReminderDue(String repo, int number);
+
   /// No description provided for @notificationPrReadyToMerge.
   ///
   /// In en, this message translates to:
@@ -7604,11 +7634,269 @@ abstract class AppLocalizations {
   /// **'A pull request was merged'**
   String get prMergedBody;
 
-  /// Tooltip on the overflow menu button in the PR detail header
+  /// Tooltip on the pull request's overflow menu button in the title bar
   ///
   /// In en, this message translates to:
   /// **'More actions'**
   String get prMoreActions;
+
+  /// Pull request menu: submenu listing the installed editors the pull request can be opened in
+  ///
+  /// In en, this message translates to:
+  /// **'Open in'**
+  String get prMenuOpenIn;
+
+  /// Pull request menu, Open in submenu: heading above the installed editors
+  ///
+  /// In en, this message translates to:
+  /// **'Editors'**
+  String get prMenuEditors;
+
+  /// Pull request menu, Copy submenu: copies a prompt asking an agent to review this pull request
+  ///
+  /// In en, this message translates to:
+  /// **'As prompt'**
+  String get prMenuCopyPrompt;
+
+  /// Pull request menu, Copy submenu: copies the number, such as #7
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request number'**
+  String get prMenuCopyNumber;
+
+  /// Pull request menu, Copy submenu: copies the link that opens this pull request in this app
+  ///
+  /// In en, this message translates to:
+  /// **'App link'**
+  String get prMenuCopyAppLink;
+
+  /// Pull request menu, Copy submenu: copies [title](url) Markdown
+  ///
+  /// In en, this message translates to:
+  /// **'Title as Markdown link'**
+  String get prMenuCopyTitleLink;
+
+  /// Pull request menu, Copy submenu: copies the pull request's head branch name
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name'**
+  String get prMenuCopyBranch;
+
+  /// Pull request menu, Copy submenu: copies a git command that checks the pull request out locally
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout command'**
+  String get prMenuCopyCheckout;
+
+  /// Pull request menu, Copy submenu: copies the pull request's address on its forge
+  ///
+  /// In en, this message translates to:
+  /// **'{forge} URL'**
+  String prMenuCopyForgeUrl(String forge);
+
+  /// Pull request menu: submenu that schedules a reminder notification about this pull request
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get prMenuRemindMe;
+
+  /// Hint in the Remind me field where the person types when to be reminded. The placeholders are this language's three example inputs (prReminderExampleClock, prReminderExampleDays, prReminderExampleWeeks)
+  ///
+  /// In en, this message translates to:
+  /// **'Try: {clock}, {days}, {weeks}…'**
+  String prReminderFieldHint(String clock, String days, String weeks);
+
+  /// No description provided for @prReminderInAnHour.
+  ///
+  /// In en, this message translates to:
+  /// **'An hour from now'**
+  String get prReminderInAnHour;
+
+  /// No description provided for @prReminderInThreeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'In 3 hours'**
+  String get prReminderInThreeHours;
+
+  /// No description provided for @prReminderTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get prReminderTomorrow;
+
+  /// No description provided for @prReminderNextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Next week'**
+  String get prReminderNextWeek;
+
+  /// No description provided for @prReminderNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'A month from now'**
+  String get prReminderNextMonth;
+
+  /// Remind me submenu: the row that sets a reminder for the time typed in the field
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me {time}'**
+  String prReminderAt(String time);
+
+  /// Remind me submenu: shown while the typed text is not a time it can read. The placeholders are this language's example inputs (prReminderExampleClock, prReminderExampleDays)
+  ///
+  /// In en, this message translates to:
+  /// **'Type a time like {clock} or {days}'**
+  String prReminderUnparsed(String clock, String days);
+
+  /// Example the Remind me hint shows for typing a clock time. It must mean exactly 4 in the afternoon (16:00) and be something the field can read in this language: the hour, with this locale's own AM/PM marker or as a 24-hour time such as 16:00
+  ///
+  /// In en, this message translates to:
+  /// **'4 pm'**
+  String get prReminderExampleClock;
+
+  /// Example the Remind me hint shows for a short duration. It must mean exactly two days from now, written as the digit 2 and a form of 'day' listed in prReminderInputDays
+  ///
+  /// In en, this message translates to:
+  /// **'2 days'**
+  String get prReminderExampleDays;
+
+  /// Example the Remind me hint shows for a longer duration. It must mean exactly five weeks from now, written as the digit 5, a form of 'week' listed in prReminderInputWeeks and a word from prReminderInputRelativeMarkers
+  ///
+  /// In en, this message translates to:
+  /// **'in 5 weeks'**
+  String get prReminderExampleWeeks;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: words typed before or after a duration to mean "from now" (in 2 days, dans 2 jours, 2 gün sonra, 2日後). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'in'**
+  String get prReminderInputRelativeMarkers;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit "minute" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'m|min|mins|minute|minutes'**
+  String get prReminderInputMinutes;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit "hour" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'h|hr|hrs|hour|hours'**
+  String get prReminderInputHours;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit "day" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'d|day|days'**
+  String get prReminderInputDays;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit "week" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'w|wk|wks|week|weeks'**
+  String get prReminderInputWeeks;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit "month" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'mo|mos|month|months'**
+  String get prReminderInputMonths;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: words that stand for the number 1 before a unit (an hour, one day), in every gender and case. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'a|an|one'**
+  String get prReminderInputOne;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "today". A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get prReminderInputToday;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "tomorrow". A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'tomorrow|tmrw|tmr'**
+  String get prReminderInputTomorrow;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "next week". A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'next week'**
+  String get prReminderInputNextWeek;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: words typed directly before a weekday name (next Friday, on Friday). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'next|on'**
+  String get prReminderInputWeekdayLeadIns;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: words typed directly before a clock time (at 4 pm, um 16 Uhr, à 16:00). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'at'**
+  String get prReminderInputAt;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: words typed directly after the hour of a clock time (4 o'clock, 16 Uhr, 4時). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'o\'clock'**
+  String get prReminderInputClockMarkers;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "noon", meaning 12:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'noon|midday'**
+  String get prReminderInputNoon;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "midnight", meaning 0:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'midnight'**
+  String get prReminderInputMidnight;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "in the morning" as a time of day, meaning 9:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'morning|in the morning'**
+  String get prReminderInputMorning;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "in the afternoon" as a time of day, meaning 14:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'afternoon|in the afternoon'**
+  String get prReminderInputAfternoon;
+
+  /// Typed-input vocabulary for the Remind me field, not display text: ways to type "in the evening" as a time of day, meaning 18:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word
+  ///
+  /// In en, this message translates to:
+  /// **'evening|in the evening|tonight'**
+  String get prReminderInputEvening;
+
+  /// Remind me submenu and toast: when the pending reminder fires
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set for {time}'**
+  String prReminderSetFor(String time);
+
+  /// No description provided for @prReminderCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reminder'**
+  String get prReminderCancel;
+
+  /// No description provided for @prReminderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder cancelled'**
+  String get prReminderCancelled;
+
+  /// No description provided for @prReminderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the reminder: {error}'**
+  String prReminderFailed(String error);
 
   /// PR title
   ///
@@ -9452,6 +9740,48 @@ abstract class AppLocalizations {
   /// **'Force merge pull request'**
   String get forceMergePullRequest;
 
+  /// PR rail merge action label when the pull request does not meet its branch rules (failing checks, missing approvals, branch protection); opening it offers a forced merge
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass and merge'**
+  String get bypassAndMerge;
+
+  /// PR rail merge action label when the branch conflicts with its base; it opens the conflicting files and a button that asks an agent to fix them
+  ///
+  /// In en, this message translates to:
+  /// **'Resolve conflicts'**
+  String get resolveConflicts;
+
+  /// Review action label after the viewer left a comment-only review on the pull request
+  ///
+  /// In en, this message translates to:
+  /// **'Review again'**
+  String get reviewAgain;
+
+  /// Screen reader label for the group of review and merge actions at the top of the pull request rail
+  ///
+  /// In en, this message translates to:
+  /// **'Pull request actions'**
+  String get prRailActionsLabel;
+
+  /// Note in the merge flyout when squash merging, saying how many commits become one
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 commit will be squashed} other{{count} commits will be squashed}}'**
+  String mergeCommitsWillBeSquashed(int count);
+
+  /// Screen reader text for the 'base ← head' branch line in the merge flyout
+  ///
+  /// In en, this message translates to:
+  /// **'Merges {head} into {base}'**
+  String mergeBranchesSemantics(String head, String base);
+
+  /// In the review panel: how many of the pull request's changed files the reviewer has marked viewed
+  ///
+  /// In en, this message translates to:
+  /// **'{viewed} of {total} files viewed'**
+  String reviewFilesViewedProgress(int viewed, int total);
+
   /// Button label to close a pull request
   ///
   /// In en, this message translates to:
@@ -10052,30 +10382,6 @@ abstract class AppLocalizations {
   /// **'{completed} of {total} steps'**
   String pipelineRunStepProgress(int completed, int total);
 
-  /// Collapsible section header above the pipeline run timing waterfall
-  ///
-  /// In en, this message translates to:
-  /// **'Timeline'**
-  String get pipelineWaterfallTimeline;
-
-  /// Pipeline run waterfall header: total time the run was actually executing
-  ///
-  /// In en, this message translates to:
-  /// **'Active {duration}'**
-  String pipelineWaterfallActive(String duration);
-
-  /// Pipeline run waterfall chip: time excluded from the active total
-  ///
-  /// In en, this message translates to:
-  /// **'idle {duration}'**
-  String pipelineWaterfallIdle(String duration);
-
-  /// Tooltip explaining what the idle chip on the pipeline run waterfall measures
-  ///
-  /// In en, this message translates to:
-  /// **'Time excluded from the active total: the run was stopped or waiting between steps.'**
-  String get pipelineWaterfallIdleTooltip;
-
   /// Step detail label: when the step started
   ///
   /// In en, this message translates to:
@@ -10190,18 +10496,6 @@ abstract class AppLocalizations {
   /// **'Started'**
   String get pipelineRunColumnStarted;
 
-  /// Opens a menu of the other runs of the same pipeline, for comparing one run against another
-  ///
-  /// In en, this message translates to:
-  /// **'Run history'**
-  String get pipelineRunHistory;
-
-  /// Shown in the run history menu when this pipeline has only ever run once
-  ///
-  /// In en, this message translates to:
-  /// **'No other runs yet'**
-  String get pipelineRunHistoryEmpty;
-
   /// When the run's CURRENT attempt started, on a run that has been rerun
   ///
   /// In en, this message translates to:
@@ -10213,6 +10507,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attempt {number}'**
   String pipelineRunAttempt(int number);
+
+  /// Tooltip and accessible name of the menu that lists the attempts of one pipeline run and switches between them
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get pipelineRunAttempts;
+
+  /// Which of a pipeline run's attempts the page is showing when it is not the newest, 1-based
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt {number} of {total}'**
+  String pipelineRunAttemptOf(int number, int total);
+
+  /// Button on a pipeline run page showing an earlier attempt: returns to the newest attempt
+  ///
+  /// In en, this message translates to:
+  /// **'Latest attempt'**
+  String get pipelineRunLatestAttempt;
 
   /// When a rerun pipeline run first started, shown beside the current attempt's start
   ///
@@ -12102,12 +12414,6 @@ abstract class AppLocalizations {
   /// **'Someone'**
   String get prTimelineSomeone;
 
-  /// Activity feed: badge on comments authored by an app/bot account
-  ///
-  /// In en, this message translates to:
-  /// **'bot'**
-  String get prTimelineBotBadge;
-
   /// Relative-time suffix on a PR row
   ///
   /// In en, this message translates to:
@@ -12174,11 +12480,101 @@ abstract class AppLocalizations {
   /// **'No changes to review'**
   String get noChangesToReview;
 
-  /// Sidebar checks summary: number of failing checks
+  /// PR sidebar checks bar tooltip and screen-reader label: how many checks failed. Joined with the other counts by commas, e.g. '1 failed, 2 skipped, 12 passed'
   ///
   /// In en, this message translates to:
-  /// **'{count} failing'**
-  String checksFailingCount(int count);
+  /// **'{count, plural, =1{1 failed} other{{count} failed}}'**
+  String prChecksCountFailed(int count);
+
+  /// PR sidebar checks bar tooltip: how many checks are queued or still running
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 running} other{{count} running}}'**
+  String prChecksCountRunning(int count);
+
+  /// PR sidebar checks bar tooltip: how many checks were skipped
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 skipped} other{{count} skipped}}'**
+  String prChecksCountSkipped(int count);
+
+  /// PR sidebar checks bar tooltip: how many checks were cancelled
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cancelled} other{{count} cancelled}}'**
+  String prChecksCountCancelled(int count);
+
+  /// PR sidebar checks bar tooltip: how many checks finished with a neutral or stale conclusion (neither passed nor failed)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 neutral} other{{count} neutral}}'**
+  String prChecksCountNeutral(int count);
+
+  /// PR sidebar checks bar tooltip: how many checks passed
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 passed} other{{count} passed}}'**
+  String prChecksCountPassed(int count);
+
+  /// Tooltip and screen-reader label of the button in the PR sidebar Checks section header that opens the pull request's Actions tab listing every check
+  ///
+  /// In en, this message translates to:
+  /// **'Open all checks'**
+  String get prChecksOpenActions;
+
+  /// Tooltip and screen-reader label of the PR sidebar checks button that writes a prompt asking an agent to fix every failing check into the pull request chat's composer (the person sends it)
+  ///
+  /// In en, this message translates to:
+  /// **'Fix all with agent'**
+  String get prChecksFixWithAgent;
+
+  /// Last row under the PR sidebar checks when the failed checks list is cut short; opens the Actions tab
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more failed check} other{{count} more failed checks}}'**
+  String prChecksMoreFailed(int count);
+
+  /// Conclusion of a CI check that failed by running out of time
+  ///
+  /// In en, this message translates to:
+  /// **'Timed out'**
+  String get prCheckConclusionTimedOut;
+
+  /// Conclusion of a CI check that needs someone to act on the forge before it can pass
+  ///
+  /// In en, this message translates to:
+  /// **'Action required'**
+  String get prCheckConclusionActionRequired;
+
+  /// Tooltip of the button that re-runs one failed CI check from the PR sidebar
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run'**
+  String get prCheckRerun;
+
+  /// Screen-reader label of the button that re-runs one failed CI check; name is the check's 'workflow / job' name
+  ///
+  /// In en, this message translates to:
+  /// **'Re-run {name}'**
+  String prCheckRerunNamed(String name);
+
+  /// Toast when re-running a failed CI check from the PR sidebar fails for a reason without its own message; name is the check's 'workflow / job' name
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t re-run {name}'**
+  String prCheckRerunFailed(String name);
+
+  /// Toast when the server refuses to re-run a CI check because it is not a finished, failed GitHub Actions job of the pull request's latest commit, or the forge cannot re-run checks
+  ///
+  /// In en, this message translates to:
+  /// **'This check can\'t be re-run from here. Only a failed or cancelled GitHub Actions job of the latest commit can.'**
+  String get prCheckRerunNotRerunnable;
+
+  /// Toast when GitHub refuses to re-run a CI job: the person cannot write to the repository, or the GitHub App the server signs in through lacks the Actions write permission
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub didn\'t allow the re-run. You need write access to the repository, and the GitHub App needs read and write access to Actions.'**
+  String get prCheckRerunForbidden;
 
   /// No description provided for @showMore.
   ///
@@ -12863,6 +13259,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Required by code owners'**
   String get requiredByCodeOwners;
+
+  /// Tooltip on a code owner of a draft pull request: no review is requested from them until the draft is marked ready for review
+  ///
+  /// In en, this message translates to:
+  /// **'Review requested once marked ready'**
+  String get reviewRequestedWhenReady;
 
   /// Tooltip and screen-reader text on the shield that marks a changed file the signed-in person is a code owner of (GitHub CODEOWNERS)
   ///
@@ -21153,12 +21555,6 @@ abstract class AppLocalizations {
   /// **'Review at a different level'**
   String get askAiReviewAtLevel;
 
-  /// Locale string for reviewNitpicksGroup
-  ///
-  /// In en, this message translates to:
-  /// **'Nitpicks ({count})'**
-  String reviewNitpicksGroup(int count);
-
   /// Locale string for reviewFindingResolve
   ///
   /// In en, this message translates to:
@@ -23486,12 +23882,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} finding(s) target code this pull request does not change ({files}). GitHub only accepts inline comments on the diff.'**
   String reviewFindingsOutOfDiff(int count, String files);
-
-  /// Rail row that shows the review's consolidated report
-  ///
-  /// In en, this message translates to:
-  /// **'Report'**
-  String get reviewRailReport;
 
   /// Empty state title for the review findings list
   ///

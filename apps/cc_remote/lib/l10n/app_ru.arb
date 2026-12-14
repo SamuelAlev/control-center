@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Чтобы направлять запуск, который работает от имени другого человека, нужен доступ на запись к репозиториям этого пространства.",
   "workRowSchedulePaused": "{name} поставил на паузу расписание для {agent}.",
   "goalVerdictObjective": "Задача целиком",
-  "notifDigestRequest": "Ждёт вашего ответа"
+  "notifDigestRequest": "Ждёт вашего ответа",
+  "githubBotAccount": "Бот"
 }

@@ -74,6 +74,10 @@ class _ReviewerPickerHeaderState extends ConsumerState<ReviewerPickerHeader> {
   Set<String> _originalKeys = {};
   Set<String> _locked = {};
   Map<String, PrReviewSubmissionState> _stateByIdentity = {};
+
+  /// Selection keys of the current reviewers that are bots/apps, so their rows
+  /// show the bot card rather than fetching a user profile.
+  Set<String> _botIdentities = {};
   String _query = '';
 
   List<PrReviewerCandidate> _candidates = const [];
@@ -96,6 +100,10 @@ class _ReviewerPickerHeaderState extends ConsumerState<ReviewerPickerHeader> {
         if (r.isCodeOwner) r.identity,
     };
     _stateByIdentity = {for (final r in widget.current) r.identity: r.state};
+    _botIdentities = {
+      for (final r in widget.current)
+        if (r is PrUserReviewer && r.isBot) r.identity,
+    };
     _query = '';
     _searchController.clear();
     _overlay.show();
@@ -444,6 +452,7 @@ class _ReviewerPickerHeaderState extends ConsumerState<ReviewerPickerHeader> {
       selected: selected,
       locked: locked,
       state: selected ? _stateByIdentity[c.selectionKey] : null,
+      isBot: _botIdentities.contains(c.selectionKey),
       onTap: locked ? null : () => _toggle(c),
     );
   }
@@ -456,10 +465,12 @@ class _ReviewerFlyoutRow extends StatelessWidget {
     required this.selected,
     required this.locked,
     required this.state,
+    required this.isBot,
     required this.onTap,
   });
 
   final PrReviewerCandidate candidate;
+  final bool isBot;
   final String organization;
   final bool selected;
   final bool locked;
@@ -554,7 +565,13 @@ class _ReviewerFlyoutRow extends StatelessWidget {
         child: row,
       );
     }
-    return GitHubUserHoverTarget(login: candidate.key, child: row);
+    return GitHubUserHoverTarget(
+      login: candidate.key,
+      isBot: isBot,
+      avatarUrl: candidate.avatarUrl,
+      avatarSize: 20,
+      child: row,
+    );
   }
 
   String? _statusLabel(PrReviewSubmissionState s, AppLocalizations l10n) =>

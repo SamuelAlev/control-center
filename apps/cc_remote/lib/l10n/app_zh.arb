@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "你需要此空间仓库的写入权限，才能引导代表他人的运行。",
   "workRowSchedulePaused": "{name} 暂停了 {agent} 的定时。",
   "goalVerdictObjective": "整个目标描述",
-  "notifDigestRequest": "等待你的回答"
+  "notifDigestRequest": "等待你的回答",
+  "githubBotAccount": "机器人"
 }

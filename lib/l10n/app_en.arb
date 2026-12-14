@@ -1980,6 +1980,14 @@
     "description": "Apply"
   },
   "approve": "Approve",
+  "quickApprovePullRequest": "Approve this pull request",
+  "@quickApprovePullRequest": {
+    "description": "Tooltip and screen-reader label of the small Approve button on the viewer's own row in the pull request sidebar's Reviewers list. It submits an approving review straight away."
+  },
+  "githubBotAccount": "Bot",
+  "@githubBotAccount": {
+    "description": "Small badge after the name of a bot or app account (for example a GitHub App that reviews pull requests) wherever the account is named, shown instead of its `name[bot]` login."
+  },
   "agentApprovalRequired": "Approval required",
   "agentApprovalsMoreWaiting": "{count, plural, =1{1 more waiting} other{{count} more waiting}}",
   "@agentApprovalsMoreWaiting": {
@@ -3395,6 +3403,21 @@
   "notifyPrChecksStatus": "Notify when CI fails on a pull request you authored, and when it recovers.",
   "notificationPrThreadActivity": "Review threads",
   "notifyPrThreadActivity": "Notify when someone replies in or resolves a thread you're in.",
+  "notificationPrReminder": "Pull request reminders",
+  "notifyPrReminder": "Notify when a reminder you set on a pull request comes due.",
+  "notificationPrReminderDue": "Reminder: {repo}#{number}",
+  "@notificationPrReminderDue": {
+    "description": "Title of the notification sent when a pull request reminder the person set comes due",
+    "placeholders": {
+      "repo": {
+        "type": "String",
+        "example": "acme/shop-ui"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "notificationPrReadyToMerge": "Ready to merge",
   "notificationPrReadyToMergeBody": "{prTitle} has everything it needs.",
   "@notificationPrReadyToMergeBody": {
@@ -3661,7 +3684,189 @@
   },
   "prMoreActions": "More actions",
   "@prMoreActions": {
-    "description": "Tooltip on the overflow menu button in the PR detail header"
+    "description": "Tooltip on the pull request's overflow menu button in the title bar"
+  },
+  "prMenuOpenIn": "Open in",
+  "@prMenuOpenIn": {
+    "description": "Pull request menu: submenu listing the installed editors the pull request can be opened in"
+  },
+  "prMenuEditors": "Editors",
+  "@prMenuEditors": {
+    "description": "Pull request menu, Open in submenu: heading above the installed editors"
+  },
+  "prMenuCopyPrompt": "As prompt",
+  "@prMenuCopyPrompt": {
+    "description": "Pull request menu, Copy submenu: copies a prompt asking an agent to review this pull request"
+  },
+  "prMenuCopyNumber": "Pull request number",
+  "@prMenuCopyNumber": {
+    "description": "Pull request menu, Copy submenu: copies the number, such as #7"
+  },
+  "prMenuCopyAppLink": "App link",
+  "@prMenuCopyAppLink": {
+    "description": "Pull request menu, Copy submenu: copies the link that opens this pull request in this app"
+  },
+  "prMenuCopyTitleLink": "Title as Markdown link",
+  "@prMenuCopyTitleLink": {
+    "description": "Pull request menu, Copy submenu: copies [title](url) Markdown"
+  },
+  "prMenuCopyBranch": "Branch name",
+  "@prMenuCopyBranch": {
+    "description": "Pull request menu, Copy submenu: copies the pull request's head branch name"
+  },
+  "prMenuCopyCheckout": "Checkout command",
+  "@prMenuCopyCheckout": {
+    "description": "Pull request menu, Copy submenu: copies a git command that checks the pull request out locally"
+  },
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "@prMenuCopyForgeUrl": {
+    "description": "Pull request menu, Copy submenu: copies the pull request's address on its forge",
+    "placeholders": {
+      "forge": {
+        "type": "String",
+        "example": "GitHub"
+      }
+    }
+  },
+  "prMenuRemindMe": "Remind me",
+  "@prMenuRemindMe": {
+    "description": "Pull request menu: submenu that schedules a reminder notification about this pull request"
+  },
+  "prReminderFieldHint": "Try: {clock}, {days}, {weeks}…",
+  "@prReminderFieldHint": {
+    "description": "Hint in the Remind me field where the person types when to be reminded. The placeholders are this language's three example inputs (prReminderExampleClock, prReminderExampleDays, prReminderExampleWeeks)",
+    "placeholders": {
+      "clock": {"type": "String", "example": "4 pm"},
+      "days": {"type": "String", "example": "2 days"},
+      "weeks": {"type": "String", "example": "in 5 weeks"}
+    }
+  },
+  "prReminderInAnHour": "An hour from now",
+  "prReminderInThreeHours": "In 3 hours",
+  "prReminderTomorrow": "Tomorrow",
+  "prReminderNextWeek": "Next week",
+  "prReminderNextMonth": "A month from now",
+  "prReminderAt": "Remind me {time}",
+  "@prReminderAt": {
+    "description": "Remind me submenu: the row that sets a reminder for the time typed in the field",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "Wed, Dec 16, 4:00 PM"
+      }
+    }
+  },
+  "prReminderUnparsed": "Type a time like {clock} or {days}",
+  "@prReminderUnparsed": {
+    "description": "Remind me submenu: shown while the typed text is not a time it can read. The placeholders are this language's example inputs (prReminderExampleClock, prReminderExampleDays)",
+    "placeholders": {
+      "clock": {"type": "String", "example": "4 pm"},
+      "days": {"type": "String", "example": "2 days"}
+    }
+  },
+  "prReminderExampleClock": "4 pm",
+  "@prReminderExampleClock": {
+    "description": "Example the Remind me hint shows for typing a clock time. It must mean exactly 4 in the afternoon (16:00) and be something the field can read in this language: the hour, with this locale's own AM/PM marker or as a 24-hour time such as 16:00"
+  },
+  "prReminderExampleDays": "2 days",
+  "@prReminderExampleDays": {
+    "description": "Example the Remind me hint shows for a short duration. It must mean exactly two days from now, written as the digit 2 and a form of 'day' listed in prReminderInputDays"
+  },
+  "prReminderExampleWeeks": "in 5 weeks",
+  "@prReminderExampleWeeks": {
+    "description": "Example the Remind me hint shows for a longer duration. It must mean exactly five weeks from now, written as the digit 5, a form of 'week' listed in prReminderInputWeeks and a word from prReminderInputRelativeMarkers"
+  },
+  "prReminderInputRelativeMarkers": "in",
+  "@prReminderInputRelativeMarkers": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: words typed before or after a duration to mean \"from now\" (in 2 days, dans 2 jours, 2 g\u00fcn sonra, 2\u65e5\u5f8c). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputMinutes": "m|min|mins|minute|minutes",
+  "@prReminderInputMinutes": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit \"minute\" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputHours": "h|hr|hrs|hour|hours",
+  "@prReminderInputHours": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit \"hour\" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputDays": "d|day|days",
+  "@prReminderInputDays": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit \"day\" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputWeeks": "w|wk|wks|week|weeks",
+  "@prReminderInputWeeks": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit \"week\" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputMonths": "mo|mos|month|months",
+  "@prReminderInputMonths": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: every typed form of the unit \"month\" after a number, abbreviations and inflected forms included. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputOne": "a|an|one",
+  "@prReminderInputOne": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: words that stand for the number 1 before a unit (an hour, one day), in every gender and case. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputToday": "today",
+  "@prReminderInputToday": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"today\". A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputTomorrow": "tomorrow|tmrw|tmr",
+  "@prReminderInputTomorrow": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"tomorrow\". A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputNextWeek": "next week",
+  "@prReminderInputNextWeek": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"next week\". A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputWeekdayLeadIns": "next|on",
+  "@prReminderInputWeekdayLeadIns": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: words typed directly before a weekday name (next Friday, on Friday). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputAt": "at",
+  "@prReminderInputAt": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: words typed directly before a clock time (at 4 pm, um 16 Uhr, \u00e0 16:00). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputClockMarkers": "o'clock",
+  "@prReminderInputClockMarkers": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: words typed directly after the hour of a clock time (4 o'clock, 16 Uhr, 4\u6642). A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputNoon": "noon|midday",
+  "@prReminderInputNoon": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"noon\", meaning 12:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputMidnight": "midnight",
+  "@prReminderInputMidnight": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"midnight\", meaning 0:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputMorning": "morning|in the morning",
+  "@prReminderInputMorning": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"in the morning\" as a time of day, meaning 9:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputAfternoon": "afternoon|in the afternoon",
+  "@prReminderInputAfternoon": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"in the afternoon\" as a time of day, meaning 14:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderInputEvening": "evening|in the evening|tonight",
+  "@prReminderInputEvening": {
+    "description": "Typed-input vocabulary for the Remind me field, not display text: ways to type \"in the evening\" as a time of day, meaning 18:00. A lower-case list separated by | of what people type in this language. A lone - means the language has no such word"
+  },
+  "prReminderSetFor": "Reminder set for {time}",
+  "@prReminderSetFor": {
+    "description": "Remind me submenu and toast: when the pending reminder fires",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "Wed, Dec 16, 4:00 PM"
+      }
+    }
+  },
+  "prReminderCancel": "Cancel reminder",
+  "prReminderCancelled": "Reminder cancelled",
+  "prReminderFailed": "Couldn't save the reminder: {error}",
+  "@prReminderFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   },
   "prTitle": "PR title",
   "@prTitle": {
@@ -4855,6 +5060,57 @@
   "@forceMergePullRequest": {
     "description": "Button label to force-merge a pull request despite failing checks or pending reviews"
   },
+  "bypassAndMerge": "Bypass and merge",
+  "@bypassAndMerge": {
+    "description": "PR rail merge action label when the pull request does not meet its branch rules (failing checks, missing approvals, branch protection); opening it offers a forced merge"
+  },
+  "resolveConflicts": "Resolve conflicts",
+  "@resolveConflicts": {
+    "description": "PR rail merge action label when the branch conflicts with its base; it opens the conflicting files and a button that asks an agent to fix them"
+  },
+  "reviewAgain": "Review again",
+  "@reviewAgain": {
+    "description": "Review action label after the viewer left a comment-only review on the pull request"
+  },
+  "prRailActionsLabel": "Pull request actions",
+  "@prRailActionsLabel": {
+    "description": "Screen reader label for the group of review and merge actions at the top of the pull request rail"
+  },
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1 commit will be squashed} other{{count} commits will be squashed}}",
+  "@mergeCommitsWillBeSquashed": {
+    "description": "Note in the merge flyout when squash merging, saying how many commits become one",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeBranchesSemantics": "Merges {head} into {base}",
+  "@mergeBranchesSemantics": {
+    "description": "Screen reader text for the 'base ← head' branch line in the merge flyout",
+    "placeholders": {
+      "head": {
+        "type": "String",
+        "example": "feat/linting-baseline"
+      },
+      "base": {
+        "type": "String",
+        "example": "main"
+      }
+    }
+  },
+  "reviewFilesViewedProgress": "{viewed} of {total} files viewed",
+  "@reviewFilesViewedProgress": {
+    "description": "In the review panel: how many of the pull request's changed files the reviewer has marked viewed",
+    "placeholders": {
+      "viewed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "closePullRequest": "Close pull request",
   "@closePullRequest": {
     "description": "Button label to close a pull request"
@@ -5332,32 +5588,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Timeline",
-  "@pipelineWaterfallTimeline": {
-    "description": "Collapsible section header above the pipeline run timing waterfall"
-  },
-  "pipelineWaterfallActive": "Active {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "idle {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Time excluded from the active total: the run was stopped or waiting between steps.",
-  "@pipelineWaterfallIdleTooltip": {
-    "description": "Tooltip explaining what the idle chip on the pipeline run waterfall measures"
-  },
   "pipelineStepStarted": "Started",
   "@pipelineStepStarted": {
     "description": "Step detail label: when the step started"
@@ -5449,14 +5679,6 @@
   "@pipelineRunColumnStarted": {
     "description": "Runs table column header: how long ago a run started"
   },
-  "pipelineRunHistory": "Run history",
-  "@pipelineRunHistory": {
-    "description": "Opens a menu of the other runs of the same pipeline, for comparing one run against another"
-  },
-  "pipelineRunHistoryEmpty": "No other runs yet",
-  "@pipelineRunHistoryEmpty": {
-    "description": "Shown in the run history menu when this pipeline has only ever run once"
-  },
   "pipelineRunRerunAgo": "Rerun {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -5474,6 +5696,26 @@
         "type": "int"
       }
     }
+  },
+  "pipelineRunAttempts": "Attempts",
+  "@pipelineRunAttempts": {
+    "description": "Tooltip and accessible name of the menu that lists the attempts of one pipeline run and switches between them"
+  },
+  "pipelineRunAttemptOf": "Attempt {number} of {total}",
+  "@pipelineRunAttemptOf": {
+    "description": "Which of a pipeline run's attempts the page is showing when it is not the newest, 1-based",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "pipelineRunLatestAttempt": "Latest attempt",
+  "@pipelineRunLatestAttempt": {
+    "description": "Button on a pipeline run page showing an earlier attempt: returns to the newest attempt"
   },
   "pipelineRunFirstStarted": "first started {time}",
   "@pipelineRunFirstStarted": {
@@ -6402,10 +6644,6 @@
   "@prTimelineSomeone": {
     "description": "Activity feed: fallback actor name when the forge omitted the user"
   },
-  "prTimelineBotBadge": "bot",
-  "@prTimelineBotBadge": {
-    "description": "Activity feed: badge on comments authored by an app/bot account"
-  },
   "updatedAgo": "Updated {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -6436,14 +6674,114 @@
   "loadingChecks": "Loading checks…",
   "noChecksYet": "No checks have run yet",
   "noChangesToReview": "No changes to review",
-  "checksFailingCount": "{count} failing",
-  "@checksFailingCount": {
-    "description": "Sidebar checks summary: number of failing checks",
+  "prChecksCountFailed": "{count, plural, =1{1 failed} other{{count} failed}}",
+  "@prChecksCountFailed": {
+    "description": "PR sidebar checks bar tooltip and screen-reader label: how many checks failed. Joined with the other counts by commas, e.g. '1 failed, 2 skipped, 12 passed'",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "prChecksCountRunning": "{count, plural, =1{1 running} other{{count} running}}",
+  "@prChecksCountRunning": {
+    "description": "PR sidebar checks bar tooltip: how many checks are queued or still running",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prChecksCountSkipped": "{count, plural, =1{1 skipped} other{{count} skipped}}",
+  "@prChecksCountSkipped": {
+    "description": "PR sidebar checks bar tooltip: how many checks were skipped",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prChecksCountCancelled": "{count, plural, =1{1 cancelled} other{{count} cancelled}}",
+  "@prChecksCountCancelled": {
+    "description": "PR sidebar checks bar tooltip: how many checks were cancelled",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prChecksCountNeutral": "{count, plural, =1{1 neutral} other{{count} neutral}}",
+  "@prChecksCountNeutral": {
+    "description": "PR sidebar checks bar tooltip: how many checks finished with a neutral or stale conclusion (neither passed nor failed)",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prChecksCountPassed": "{count, plural, =1{1 passed} other{{count} passed}}",
+  "@prChecksCountPassed": {
+    "description": "PR sidebar checks bar tooltip: how many checks passed",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prChecksOpenActions": "Open all checks",
+  "@prChecksOpenActions": {
+    "description": "Tooltip and screen-reader label of the button in the PR sidebar Checks section header that opens the pull request's Actions tab listing every check"
+  },
+  "prChecksFixWithAgent": "Fix all with agent",
+  "@prChecksFixWithAgent": {
+    "description": "Tooltip and screen-reader label of the PR sidebar checks button that writes a prompt asking an agent to fix every failing check into the pull request chat's composer (the person sends it)"
+  },
+  "prChecksMoreFailed": "{count, plural, =1{1 more failed check} other{{count} more failed checks}}",
+  "@prChecksMoreFailed": {
+    "description": "Last row under the PR sidebar checks when the failed checks list is cut short; opens the Actions tab",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prCheckConclusionTimedOut": "Timed out",
+  "@prCheckConclusionTimedOut": {
+    "description": "Conclusion of a CI check that failed by running out of time"
+  },
+  "prCheckConclusionActionRequired": "Action required",
+  "@prCheckConclusionActionRequired": {
+    "description": "Conclusion of a CI check that needs someone to act on the forge before it can pass"
+  },
+  "prCheckRerun": "Re-run",
+  "@prCheckRerun": {
+    "description": "Tooltip of the button that re-runs one failed CI check from the PR sidebar"
+  },
+  "prCheckRerunNamed": "Re-run {name}",
+  "@prCheckRerunNamed": {
+    "description": "Screen-reader label of the button that re-runs one failed CI check; name is the check's 'workflow / job' name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prCheckRerunFailed": "Couldn't re-run {name}",
+  "@prCheckRerunFailed": {
+    "description": "Toast when re-running a failed CI check from the PR sidebar fails for a reason without its own message; name is the check's 'workflow / job' name",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "prCheckRerunNotRerunnable": "This check can't be re-run from here. Only a failed or cancelled GitHub Actions job of the latest commit can.",
+  "@prCheckRerunNotRerunnable": {
+    "description": "Toast when the server refuses to re-run a CI check because it is not a finished, failed GitHub Actions job of the pull request's latest commit, or the forge cannot re-run checks"
+  },
+  "prCheckRerunForbidden": "GitHub didn't allow the re-run. You need write access to the repository, and the GitHub App needs read and write access to Actions.",
+  "@prCheckRerunForbidden": {
+    "description": "Toast when GitHub refuses to re-run a CI job: the person cannot write to the repository, or the GitHub App the server signs in through lacks the Actions write permission"
   },
   "showMore": "Show more",
   "showLess": "Show less",
@@ -6848,6 +7186,10 @@
   "requiredByCodeOwners": "Required by code owners",
   "@requiredByCodeOwners": {
     "description": "Tooltip on the code-owner shield"
+  },
+  "reviewRequestedWhenReady": "Review requested once marked ready",
+  "@reviewRequestedWhenReady": {
+    "description": "Tooltip on a code owner of a draft pull request: no review is requested from them until the draft is marked ready for review"
   },
   "codeOwnerOfFile": "You are a code owner of this file",
   "@codeOwnerOfFile": {
@@ -11079,15 +11421,6 @@
   "@askAiReviewAtLevel": {
     "description": "Locale string for askAiReviewAtLevel"
   },
-  "reviewNitpicksGroup": "Nitpicks ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Fixed",
   "@reviewFindingResolve": {
     "description": "Locale string for reviewFindingResolve"
@@ -12571,10 +12904,6 @@
         "type": "String"
       }
     }
-  },
-  "reviewRailReport": "Report",
-  "@reviewRailReport": {
-    "description": "Rail row that shows the review's consolidated report"
   },
   "reviewNoFindingsTitle": "No review findings yet",
   "@reviewNoFindingsTitle": {

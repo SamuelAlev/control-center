@@ -733,6 +733,7 @@ class _FakeHost {
       case 'pr_review.removeLabels':
       case 'pr_review.requestReviewers':
       case 'pr_review.removeRequestedReviewers':
+      case 'pr_review.rerunCheck':
         sentPrReviewOps.add({'op': op, ...args});
         _replyData(id, op, {'ok': true});
       case 'pr_review.resolveImageDiff':
@@ -969,6 +970,7 @@ class _FakeHost {
             'kind': 'user',
             'is_code_owner': true,
             'state': 'pending',
+            'is_bot': false,
             'user': {'login': 'octocat', 'avatar_url': 'https://a/o.png'},
           },
           {
@@ -977,10 +979,12 @@ class _FakeHost {
             'state': 'approved',
             'name': 'Platform',
             'slug': 'platform',
-            'reviewed_by': {
-              'login': 'reviewer',
-              'avatar_url': 'https://a/r.png',
-            },
+            'reviews': [
+              {
+                'user': {'login': 'reviewer', 'avatar_url': 'https://a/r.png'},
+                'state': 'approved',
+              },
+            ],
           },
         ],
       },
@@ -3029,7 +3033,7 @@ void main() {
     final team = reviewers.whereType<PrTeamReviewer>().single;
     expect(team.slug, 'platform');
     expect(team.state, PrReviewSubmissionState.approved);
-    expect(team.reviewedBy?.login, 'reviewer');
+    expect(team.reviews.single.user.login, 'reviewer');
   });
 
   test('RpcPrReviewRepository round-trips reads + previews', () async {
@@ -3178,6 +3182,11 @@ void main() {
     expect(host.sentPrReviewOps.last['op'], 'pr_review.requestReviewers');
     expect(host.sentPrReviewOps.last['user_logins'], ['octocat']);
     expect(host.sentPrReviewOps.last['team_slugs'], ['platform']);
+
+    await repo.rerunCheck(prNumber: 7, jobId: 4242);
+    expect(host.sentPrReviewOps.last['op'], 'pr_review.rerunCheck');
+    expect(host.sentPrReviewOps.last['pr_number'], 7);
+    expect(host.sentPrReviewOps.last['job_id'], 4242);
 
     final url = await repo.uploadContent('x.png', 'YmFzZTY0', 'add image');
     expect(url, contains('x.png'));

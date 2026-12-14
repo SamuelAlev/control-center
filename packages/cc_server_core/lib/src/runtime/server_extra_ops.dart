@@ -25,6 +25,7 @@ import 'package:cc_domain/features/messaging/domain/repositories/conversation_re
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/model_routing/domain/ports/models_dev_source.dart';
 import 'package:cc_domain/features/notifications/domain/repositories/notification_feed_repository.dart';
+import 'package:cc_domain/features/pr_review/domain/repositories/pr_reminder_repository.dart';
 import 'package:cc_domain/features/telemetry/telemetry.dart'
     show TelemetryConfigRepository;
 import 'package:cc_host/cc_host.dart' show RepoOp, WatchQuery;
@@ -60,12 +61,14 @@ import 'package:cc_server_core/src/catalog/conversation_title_ops.dart';
 import 'package:cc_server_core/src/catalog/forge_automation_token_ops.dart';
 import 'package:cc_server_core/src/catalog/forge_compose_ops.dart';
 import 'package:cc_server_core/src/catalog/gif_ops.dart';
+import 'package:cc_server_core/src/catalog/github_contributions_ops.dart';
 import 'package:cc_server_core/src/catalog/improvement_ops.dart';
 import 'package:cc_server_core/src/catalog/mcp_server_ops.dart';
 import 'package:cc_server_core/src/catalog/orchestration_cap_ops.dart';
 import 'package:cc_server_core/src/catalog/peer_ask_ops.dart';
 import 'package:cc_server_core/src/catalog/pr_data_gate.dart';
 import 'package:cc_server_core/src/catalog/pr_merge_conflict_ops.dart';
+import 'package:cc_server_core/src/catalog/pr_reminder_ops.dart';
 import 'package:cc_server_core/src/catalog/server_notice_ops.dart';
 import 'package:cc_server_core/src/catalog/sign_in_ops.dart';
 import 'package:cc_server_core/src/catalog/space_folder_ops.dart';
@@ -116,6 +119,7 @@ typedef ExtraOpsResult = ({List<RepoOp> ops, List<WatchQuery> watches});
 /// list-builder invoked?".
 ExtraOpsResult buildServerExtraOps({
   required ChangelogFetcher fetchChangelog,
+  required GitHubContributionsReader githubContributions,
   required ClaudeAccountStore claudeAccounts,
   required ClaudeSessionSettingsStore claudeSessionSettings,
   required List<RepoOp> fleetOps,
@@ -146,6 +150,8 @@ ExtraOpsResult buildServerExtraOps({
   KlipyGifs? klipyGifs,
   ServerCalendarWrites? calendarWrites,
   PrMergeConflictService? prMergeConflicts,
+  // A person's own reminders on pull requests.
+  required PrReminderStore? prReminders,
   ForgeReadAccessCheck? forgeReadAccess,
   ForgePrClientResolver? forgeClientFor,
   ForgeConnectionView? forgeConnections,
@@ -271,6 +277,7 @@ ExtraOpsResult buildServerExtraOps({
     ),
     ...buildWeatherOps(weatherService),
     ...buildChangelogOps(fetchChangelog),
+    ...buildGitHubContributionsOps(githubContributions),
     ...buildClaudeSessionSettingsOps(claudeSessionSettings),
     ...buildClaudeSignInOps(claudeAccounts),
     ...buildFontsOps(fontCatalog),
@@ -307,6 +314,13 @@ ExtraOpsResult buildServerExtraOps({
     ),
     ...buildPrMergeConflictOps(
       prMergeConflicts,
+      linkedRepos: (workspaceId) =>
+          workspaceRepository.watchReposForWorkspace(workspaceId).first,
+      members: membershipRepository,
+      forgeAccess: forgeReadAccess,
+    ),
+    ...buildPrReminderOps(
+      prReminders,
       linkedRepos: (workspaceId) =>
           workspaceRepository.watchReposForWorkspace(workspaceId).first,
       members: membershipRepository,

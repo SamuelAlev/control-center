@@ -11,6 +11,7 @@ import 'package:control_center/features/pr_review/providers/pr_filter_providers.
 import 'package:control_center/features/pr_review/providers/pr_list_display_prefs_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1146,7 +1147,9 @@ class _OptionRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return CcTappable(
       onPressed: onToggle,
-      semanticLabel: '$label. ${l10n.prFilterMatchCount(count)}',
+      semanticLabel:
+          '${user == null ? label : githubAccountSemanticsLabel(context, label)}'
+          '. ${l10n.prFilterMatchCount(count)}',
       builder: (context, states) {
         final hovered =
             states.contains(WidgetState.hovered) ||
@@ -1172,13 +1175,22 @@ class _OptionRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
               ],
               Expanded(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: CcTypography.bodySm.copyWith(
-                    color: tokens.textPrimary,
-                  ),
-                ),
+                // A person or bot option names the account: a bot shows its
+                // name and a "Bot" badge.
+                child: user != null
+                    ? GitHubLoginLabel(
+                        login: label,
+                        style: CcTypography.bodySm.copyWith(
+                          color: tokens.textPrimary,
+                        ),
+                      )
+                    : Text(
+                        label,
+                        overflow: TextOverflow.ellipsis,
+                        style: CcTypography.bodySm.copyWith(
+                          color: tokens.textPrimary,
+                        ),
+                      ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Text(

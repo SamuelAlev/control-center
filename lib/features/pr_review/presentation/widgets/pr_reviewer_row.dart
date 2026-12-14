@@ -1,22 +1,30 @@
+import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_reviewer.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/hover_focus_reveal.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_rail_tree.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_reviewer_badges.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_team_member_reviews.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/providers/github_user_profile_provider.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_team_hover_target.dart';
 import 'package:control_center/shared/widgets/github_user_hover_target.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// A reviewer rail row. Renders an individual user, a pending team, or a team
-/// merged with the member who reviewed on its behalf.
+/// A reviewer row in the rail's reviewer tree. Renders an individual person or
+/// bot, a pending team, a team merged with the one member who reviewed on its
+/// behalf, or — when several members reviewed — the team with one line per
+/// member beneath it.
 ///
 /// On hover or keyboard focus, trailing actions replace the resting status
 /// glyph: [onReRequest] (for reviewers who have already submitted a review) and
-/// [onRemove] (for removable reviewers).
-class PrReviewerRow extends StatelessWidget {
+/// [onRemove] (for removable reviewers). [quickAction] (the viewer's own quick
+/// Approve) stays visible before them.
+class PrReviewerRow extends ConsumerWidget {
   /// Creates a [PrReviewerRow].
   const PrReviewerRow({
     super.key,
@@ -25,7 +33,11 @@ class PrReviewerRow extends StatelessWidget {
     required this.organization,
     this.onReRequest,
     this.onRemove,
+    this.quickAction,
   });
+
+  /// Avatar extent in a reviewer row.
+  static const double avatarSize = 20;
 
   /// The reviewer rendered by this row.
   final PrReviewer reviewer;
@@ -42,22 +54,51 @@ class PrReviewerRow extends StatelessWidget {
   /// Called when the user removes this reviewer, or null when unavailable.
   final VoidCallback? onRemove;
 
+  /// An always-visible action before the trailing slot, or null.
+  final Widget? quickAction;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final r = reviewer;
     final l10n = AppLocalizations.of(context);
     final t = context.designSystem ?? DesignSystemTokens.light();
-    final reviewedBy = r is PrTeamReviewer ? r.reviewedBy : null;
+    final memberReviews = r is PrTeamReviewer
+        ? r.reviews
+        : const <PrTeamMemberReview>[];
+    // One member stays merged into the team row; several get their own lines.
+    final reviewedBy = memberReviews.length == 1
+        ? memberReviews.single.user
+        : null;
+    // A bot reads as its App's name and a "Bot" badge, never `slug[bot]`.
+    // The App is asked for once per session; its slug holds the place (and
+    // stays when the App cannot be read), ellipsized in the same line box,
+    // so the swap moves nothing.
+    final isBot =
+        r is PrUserReviewer && githubAccountIsBot(r.user.login, isBot: r.isBot);
+    final appName = r is PrUserReviewer && isBot
+        ? ref
+              .watch(githubUserProfileProvider(githubBotLogin(r.user.login)))
+              .value
+              ?.name
+              .trim()
+        : null;
     final name = switch (r) {
-      PrUserReviewer() => r.user.login,
+      PrUserReviewer() when appName != null && appName.isNotEmpty => appName,
+      PrUserReviewer() => githubAccountName(r.user.login, isBot: r.isBot),
       PrTeamReviewer() => r.name,
     };
+    final badge = isBot ? l10n.githubBotAccount : null;
     final semanticLabel = [
-      name,
-      PrReviewerStateDot.labelFor(r.state, l10n),
-      if (reviewedBy != null) l10n.reviewedOnBehalfOf(reviewedBy.login),
+      CcBadgedText.semanticsLabel(name, badge),
+      if (r.awaitsReady)
+        l10n.reviewRequestedWhenReady
+      else
+        PrReviewerStateDot.labelFor(r.state, l10n),
+      if (reviewedBy != null)
+        l10n.reviewedOnBehalfOf(githubAccountName(reviewedBy.login)),
       if (r.isCodeOwner) l10n.requiredByCodeOwners,
     ].join(', ');
+    final shieldExtent = r.isCodeOwner ? 20.0 : 0.0;
 
     final info = ExcludeSemantics(
       child: Row(
@@ -72,24 +113,10 @@ class PrReviewerRow extends StatelessWidget {
           PrReviewerAvatar(reviewer: r),
           const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: CcTypography.caption.copyWith(color: t.textPrimary),
-                ),
-                if (reviewedBy != null)
-                  Text(
-                    l10n.reviewedOnBehalfOf(reviewedBy.login),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: CcTypography.caption.copyWith(color: t.textTertiary),
-                  ),
-              ],
+            child: CcBadgedText(
+              name,
+              badge: badge,
+              style: CcTypography.caption.copyWith(color: t.textPrimary),
             ),
           ),
         ],
@@ -99,9 +126,11 @@ class PrReviewerRow extends StatelessWidget {
     // Keep the user/team hover target scoped to the identity portion so its
     // hover card does not obscure the trailing "Re-request review" tooltip,
     // and so team rows do not nest CcTappable inside CcTappable.
-    final Widget leading = switch (r) {
+    final Widget identity = switch (r) {
       PrUserReviewer() => GitHubUserHoverTarget(
         login: r.user.login,
+        isBot: r.isBot,
+        avatarUrl: r.user.avatarUrl,
         child: Semantics(container: true, label: semanticLabel, child: info),
       ),
       PrTeamReviewer() => GitHubTeamHoverTarget(
@@ -109,11 +138,7 @@ class PrReviewerRow extends StatelessWidget {
         slug: r.slug,
         child: CcTappable(
           onPressed: () => context.go(
-            teamProfileRoute(
-              context.currentWorkspaceId!,
-              organization,
-              r.slug,
-            ),
+            teamProfileRoute(context.currentWorkspaceId!, organization, r.slug),
           ),
           semanticLabel: semanticLabel,
           borderRadius: AppRadii.brSm,
@@ -122,68 +147,33 @@ class PrReviewerRow extends StatelessWidget {
       ),
     };
 
-    return HoverFocusReveal(
-      builder: (context, revealed) => Row(
-        children: [
-          Expanded(child: leading),
-          if (pending)
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: Center(child: CcSpinner(size: 14)),
-            )
-          else
-            _ReviewerTrailingSlot(
-              revealed: revealed,
-              name: name,
-              resting: ExcludeSemantics(
-                child: PrReviewerStateDot(state: r.state),
-              ),
-              onReRequest: onReRequest,
-              onRemove: onRemove,
-            ),
-        ],
+    final Widget? below = switch (memberReviews.length) {
+      0 => null,
+      1 => Padding(
+        // Under the name, past the shield and the avatar.
+        padding: EdgeInsetsDirectional.only(
+          start: shieldExtent + avatarSize + 8,
+          bottom: 4,
+        ),
+        child: ExcludeSemantics(
+          child: Text(
+            l10n.reviewedOnBehalfOf(githubAccountName(reviewedBy!.login)),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: CcTypography.caption.copyWith(color: t.textTertiary),
+          ),
+        ),
       ),
-    );
-  }
-}
+      _ => PrTeamMemberReviews(
+        reviews: memberReviews,
+        // Under the centre of the team avatar, past the code-owner shield.
+        indent: shieldExtent + avatarSize / 2,
+      ),
+    };
 
-/// Trailing slot of a reviewer row: [resting] status glyph at rest, replaced on
-/// hover or keyboard focus by the re-request and/or remove action buttons.
-class _ReviewerTrailingSlot extends StatelessWidget {
-  const _ReviewerTrailingSlot({
-    required this.revealed,
-    required this.name,
-    required this.resting,
-    this.onReRequest,
-    this.onRemove,
-  });
-
-  final bool revealed;
-  final String name;
-  final Widget resting;
-  final VoidCallback? onReRequest;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    final l10n = AppLocalizations.of(context);
-    final restingBox = SizedBox(
-      width: 22,
-      height: 22,
-      child: Center(child: resting),
-    );
-    if (onReRequest == null && onRemove == null) {
-      return restingBox;
-    }
-    return Stack(
-      alignment: AlignmentDirectional.centerEnd,
-      children: [
-        HoverFocusReveal.fade(revealed: !revealed, child: restingBox),
-        HoverFocusReveal.fade(
-          revealed: revealed,
-          child: Row(
+    final Widget? action = pending || (onReRequest == null && onRemove == null)
+        ? null
+        : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (onReRequest != null)
@@ -210,9 +200,35 @@ class _ReviewerTrailingSlot extends StatelessWidget {
                   onPressed: onRemove!,
                 ),
             ],
-          ),
+          );
+
+    return PrRailTreeRow(
+      accessory: quickAction,
+      trailing: SizedBox(
+        width: 22,
+        height: 22,
+        child: Center(
+          child: pending
+              ? const CcSpinner(size: 14)
+              : ExcludeSemantics(
+                  child: r.awaitsReady
+                      // Not asked yet: the draft requests this code owner
+                      // once it is marked ready.
+                      ? CcTooltip(
+                          message: l10n.reviewRequestedWhenReady,
+                          child: Icon(
+                            AppIcons.moon,
+                            size: 14,
+                            color: t.textTertiary,
+                          ),
+                        )
+                      : PrReviewerStateDot(state: r.state),
+                ),
         ),
-      ],
+      ),
+      action: action,
+      below: below,
+      child: identity,
     );
   }
 }

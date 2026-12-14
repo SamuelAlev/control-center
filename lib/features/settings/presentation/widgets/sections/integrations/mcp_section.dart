@@ -150,7 +150,7 @@ class _McpControlsState extends ConsumerState<_McpControls> {
                       _run(() => running ? control.stop() : control.start()),
                   variant: running
                       ? CcButtonVariant.secondary
-                      : CcButtonVariant.accent,
+                      : CcButtonVariant.primary,
                   size: CcButtonSize.sm,
                   child: Text(running ? l10n.stop : l10n.startLabel),
                 )

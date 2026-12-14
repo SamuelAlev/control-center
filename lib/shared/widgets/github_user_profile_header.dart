@@ -1,10 +1,8 @@
 import 'package:cc_domain/core/domain/entities/github_user_profile.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/core/media/disk_cached_network_image.dart';
-import 'package:control_center/shared/utils/github_avatar_url.dart';
 import 'package:control_center/shared/widgets/charts/activity_heatmap.dart';
+import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_status_badge.dart';
-import 'package:control_center/shared/widgets/media_proxy_scope.dart';
 import 'package:flutter/widgets.dart';
 
 /// Renders a GitHub user's avatar, name, @login, bio and optionally a
@@ -14,7 +12,9 @@ class GitHubUserProfileHeader extends StatelessWidget {
   const GitHubUserProfileHeader({
     super.key,
     required this.profile,
+    this.contributions,
     this.avatarSize = 56,
+    this.avatarPreviewSize,
     this.heatmapWeeks = 26,
     this.showHeatmap = true,
     // When true the heatmap sits beside the avatar/info block instead of
@@ -27,8 +27,17 @@ class GitHubUserProfileHeader extends StatelessWidget {
   /// The GitHub user profile data to display.
   final GitHubUserProfile profile;
 
+  /// The contribution calendar behind the heatmap. It is read apart from
+  /// [profile] and lands later; the heatmap fades in when it does.
+  final GitHubContributionCalendar? contributions;
+
   /// The size of the avatar in logical pixels.
   final double avatarSize;
+
+  /// The size this avatar was last shown at before this header opened (a row,
+  /// a hover card). That small picture is shown blurred until the one for
+  /// [avatarSize] has loaded.
+  final double? avatarPreviewSize;
 
   /// Number of weeks to show in the contribution heatmap.
   final int heatmapWeeks;
@@ -46,26 +55,14 @@ class GitHubUserProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.designSystem!;
     final isDark = context.ccTheme?.isDark ?? false;
-    final initial = profile.login.isNotEmpty
-        ? profile.login[0].toUpperCase()
-        : '?';
 
-    final Widget avatarDisc = profile.avatarUrl.isNotEmpty
-        ? CcAvatar(
-            image: DiskCachedNetworkImage(
-              MediaProxyScope.urlOf(
-                context,
-                sizedGitHubAvatarUrl(
-                  profile.avatarUrl,
-                  avatarSize,
-                  MediaQuery.devicePixelRatioOf(context),
-                ),
-              ),
-            ),
-            size: avatarSize,
-            initials: initial,
-          )
-        : CcAvatar(size: avatarSize, initials: initial);
+    final Widget avatarDisc = GitHubUserAvatar(
+      login: profile.login,
+      avatarUrl: profile.avatarUrl,
+      size: avatarSize,
+      previewSize: avatarPreviewSize,
+      showHoverCard: false,
+    );
 
     // The status rides the avatar as a badge instead of sitting beside the
     // name: a long status overflowed the header row on the profile page.
@@ -112,8 +109,9 @@ class GitHubUserProfileHeader extends StatelessWidget {
       ],
     );
 
-    final heatmap = showHeatmap && profile.contributionCalendar != null
-        ? _buildHeatmap(tokens, isDark, profile.contributionCalendar!)
+    final calendar = contributions;
+    final heatmap = showHeatmap && calendar != null
+        ? _HeatmapFadeIn(child: _buildHeatmap(tokens, isDark, calendar))
         : null;
 
     if (heatmapInline && heatmap != null) {
@@ -236,4 +234,36 @@ class GitHubUserProfileHeader extends StatelessWidget {
     ];
     return '${months[d.month - 1]} ${d.day}, ${d.year}';
   }
+}
+
+/// Fades the heatmap in when its calendar lands after the rest of the header.
+class _HeatmapFadeIn extends StatefulWidget {
+  const _HeatmapFadeIn({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_HeatmapFadeIn> createState() => _HeatmapFadeInState();
+}
+
+class _HeatmapFadeInState extends State<_HeatmapFadeIn> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() => _shown = true);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: _shown ? 1 : 0,
+    duration: CcMotion.resolveFade(context, CcMotion.moderate),
+    curve: CcMotion.standard,
+    child: widget.child,
+  );
 }

@@ -2,7 +2,7 @@
 title: Utiliser la révision assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les constats et le verdict, puis publiez la révision sur GitHub.
 slug: fr-CA/manuel/guides/revision-par-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Ce guide vous montre comment faire relire une demande de tirage par des agents
@@ -25,12 +25,15 @@ Control Center démarre le pipeline préconfiguré `pr_review` et ouvre l’ongl
 2. Déploie les relecteurs selon le niveau de revue de l’espace de travail — trois
    par défaut (les agents préconfigurés **qa**, **architect** et **engineer**, en
    parallèle). Il n’y a aucune détection de langue ni de domaine
-3. Demande à l’agent principal (CEO) de vérifier chaque constat par rapport au
-   code — le confirmer, l'écarter ou le marquer comme corrigé — puis de consolider
-   ce qui reste en un parcours guidé
-4. Finalise : classe les constats dans des catégories de consensus et calcule le
+3. Jette un second regard, dans un fil de conversation nommé **Gap review**, aux fichiers modifiés que les premiers relecteurs n'ont pas ouverts. Cela s'exécute lorsqu'ils n'ont rien consigné, lors d'une révision `thorough`, et lors d'une révision `balanced` qui a laissé des fichiers non lus
+4. Demande à l’agent principal (CEO) de vérifier chaque constat par rapport au code — le confirmer, l'écarter ou le marquer comme corrigé
+5. Fait vérifier par un autre agent, dans un fil de conversation nommé **Second check**, les constats critiques et majeurs que le principal a écartés. Un constat qui tient redevient ouvert
+6. Demande à l’agent principal de consolider ce qui reste en un parcours guidé
+7. Finalise : classe les constats dans des catégories de consensus et calcule le
    verdict. Quand l’association atteint `awaiting approval`, **Publier sur
    GitHub** apparaît dans l’onglet Revue
+
+Une révision qui ne trouve rien prend un peu plus de temps qu'auparavant : elle n'est signalée comme propre qu'après que le second regard n'a également rien trouvé.
 
 La profondeur de la révision dépend du **niveau de revue** de l’espace de travail
 — `light` (un relecteur), `balanced` (trois, par défaut) ou `thorough` (les cinq,
@@ -105,6 +108,8 @@ Quand l’agent principal finalise, il calcule un **verdict** :
 
 Le verdict s’accompagne d’un score de confiance global et du nombre de constats par
 priorité.
+
+Les sections **Before merging** et **Fit** de la visite guidée sont les conseils du principal : ce qu'il réglerait d'abord, et si la modification fait ce que dit sa description. Elles ne modifient pas le verdict.
 
 Les axes de révision s’y intègrent ensuite, et ils ne peuvent que le rendre **plus**
 sévère. Un axe verrouillé qui échoue force **Block** ; un axe verrouillé qui n’a

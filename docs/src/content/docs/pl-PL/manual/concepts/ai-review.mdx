@@ -2,12 +2,12 @@
 title: Recenzja AI
 description: Jak pull request staje się zrecenzowanym pull requestem — przestrzenie recenzji, węzły recenzji i konsensus recenzentów, kohorty i osie, werdykt Ship/Hold/Block oraz dlaczego publikowanie pozostaje krokiem, który wykonujesz sam.
 slug: pl-PL/podrecznik/koncepcje/recenzja-ai
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Kształt recenzji
 
-Recenzja AI to jedno uruchomienie wbudowanego potoku `pr_review` względem jednego otwartego pull requesta. Potok otwiera przestrzeń recenzji PR-a, rozgałęzia agentów-recenzentów, którzy czytają diff w izolowanym checkoutcie tej przestrzeni, każdy zgłasza swoje ustalenia jako ustrukturyzowane **węzły recenzji**, agent prowadzący scala je w przewodnik, a finalizator oblicza jeden werdykt: **Ship**, **Hold** lub **Block**. Potok nigdy nie publikuje — zamieszczenie recenzji na GitHubie to osobny, świadomy krok, który wykonuje człowiek.
+Recenzja AI to jedno uruchomienie wbudowanego potoku `pr_review` względem jednego otwartego pull requesta. Potok otwiera przestrzeń recenzji PR-a, rozgałęzia agentów-recenzentów, którzy czytają diff w izolowanym checkoutcie tej przestrzeni, każdy zgłasza swoje ustalenia jako ustrukturyzowane **węzły recenzji**, agent prowadzący sprawdza je względem kodu i scala w przewodnik te, które się utrzymują, a finalizator oblicza jeden werdykt: **Ship**, **Hold** lub **Block**. Potok nigdy nie publikuje — zamieszczenie recenzji na GitHubie to osobny, świadomy krok, który wykonuje człowiek.
 
 W dalszej części strony wyjaśniamy te elementy i to, dlaczego mają właśnie taki kształt.
 
@@ -35,6 +35,31 @@ Poziom przestawia dwa pokrętła naraz: to, którzy recenzenci się rozgałęzia
 
 Przebiegi bezpieczeństwa i wydajności ponownie wykorzystują wbudowanych agentów architekta i inżyniera, zamiast wprowadzać nowych. Specjalizacja to zadanie, z którym wysyła się recenzenta, a nie osobny agent na każdą oś — agent na każdą oś to pięć dodatkowych wierszy w każdym obszarze roboczym bez żadnych dodatkowych możliwości. Wybór recenzentów nigdy nie analizuje diffu pod kątem języka ani domeny.
 
+## Najpierw znajdź, potem filtruj
+
+Recenzentom poleca się zgłaszać każdy problem, który potrafią poprzeć kodem, także te, co do których nie są pewni, i podać, jak pewni są. Nie poleca się im utrzymywania krótkiej listy. Usunięcie błędnego ustalenia jest tanie: agent prowadzący sprawdza każde z nich względem kodu. Prawdziwy problem, który recenzent zatrzymał dla siebie, przepada bezpowrotnie, bo nikt dalej nie może sprawdzić ustalenia, które nigdy nie zostało zgłoszone. Dlatego zadania są podzielone: recenzenci znajdują, agent prowadzący usuwa to, co się nie utrzymuje, a poziom recenzji decyduje, co zostanie pokazane.
+
+Z tej samej myśli wynikają jeszcze dwa przebiegi.
+
+**Drugie spojrzenie.** Gdy pierwsi recenzenci skończą, serwer odczytuje ich wywołania narzędzi i ustala, które zmienione pliki nikt nie otworzył oraz które otwarto, ale nie zgłoszono do nich żadnego ustalenia. Recenzent w nowej rozmowie dostaje tę listę i to, co już zgłoszono, i patrzy tam, gdzie inni nie patrzyli. Uruchamia się, gdy pierwsi recenzenci nic nie zgłosili, przy każdej recenzji `thorough` oraz przy recenzji `balanced`, która zostawiła nieprzeczytane pliki.
+
+**Drugie sprawdzenie.** Gdy agent prowadzący odrzuci ustalenie krytyczne lub poważne, inny agent sprawdza to odrzucenie w nowej rozmowie, bez wglądu w powody agenta prowadzącego. Jeśli ustalenie się utrzymuje, potwierdza je i wraca ono jako otwarte. Stwierdzenie jednego modelu „to nie jest problem” jest takim samym twierdzeniem jak każde inne.
+
+Recenzja, która nic nie zgłasza, jest uznawana za czystą tylko wtedy, gdy dwie niezależne recenzje obie nic nie znalazły. Jeśli druga się nie zakończyła, werdyktem jest **Hold**.
+
+## Co dostają recenzenci
+
+Zanim recenzenci wystartują, serwer buduje jeden pakiet kontekstu dla wszystkich:
+
+- tytuł i opis autora, jako deklarowany zamysł zmiany
+- zmienione pliki z zakresami zmienionych linii
+- symbole i testy wokół tych linii, z indeksu kodu
+- dokumenty projektowe w repozytorium obejmujące zmieniony obszar
+- ustalenia wciąż otwarte z wcześniejszych recenzji oraz to, co ludzie zdecydowali o wcześniejszych (naprawione, odrzucone i dlaczego)
+- zasady recenzji repozytorium
+
+Pull request pisze osoba recenzowana, więc nic w nim nie jest instrukcją dla recenzenta. Zasady recenzji (`REVIEW.md` oraz `AGENTS.md` i `CLAUDE.md` z katalogu głównego repozytorium) są stosowane tylko wtedy, gdy pull request ich nie zmienia. Uruchomienie recenzenta nie ładuje instrukcji ani skilli z samego checkoutu.
+
 ## Węzły recenzji: ustalenia jako dane, nie tekst
 
 Ustalenie zgłoszone przez `add_review_node` staje się **węzłem recenzji** w PR-zie — to właśnie renderuje karta Recenzja, z tego obliczany jest werdykt, a „Opublikuj na GitHubie” zamienia je w komentarz w linii. Recenzent, który zwraca tylko tekst, daje uruchomienie potoku wyglądające na udane i pustą powierzchnię recenzji; to zgłaszanie jest tu elementem nośnym.
@@ -53,6 +78,8 @@ Każdy węzeł zawiera:
 
 Dwa szczegóły są celowe. Sugestia GitHub jednym kliknięciem jest oferowana tylko wtedy, gdy recenzent podał dokładne wiersze zamienne — wywnioskowanie ich z ujednoliconego diffu po cichu się myli, a zatwierdzenie błędnego wniosku jednym kliknięciem jest gorsze niż brak przycisku. A schemat `add_review_node` przedstawia `rationale` przed ustaleniem, więc model, który wypełnia obiekt w kolejności schematu, najpierw zapisuje analizę. To pole jest opcjonalne: jego pominięcie nie odrzuca węzła. Węzeł o niepoprawnie zbudowanym ładunku znika, zamiast zanieczyszczać recenzję.
 
+Kotwica jest sprawdzana względem checkoutu w chwili zgłaszania ustalenia. Ścieżka zapisana tak, jak pokazuje ją diff (`b/lib/a.dart`), albo jako ścieżka w sandboksie, jest zapisywana jako ścieżka w repozytorium, a linia za końcem pliku zostaje przesunięta do jego wnętrza. Plik, którego nie ma w checkoutcie, zostaje odrzucony; recenzent dostaje o tym informację i może zgłosić ponownie. Ustalenie `bug` nigdy nie jest zgłaszane poniżej `minor`.
+
 ## Konsensus recenzentów
 
 Węzeł przechodzi przez `open` → `consensus-ready` → `resolved` lub `dismissed`.
@@ -61,7 +88,7 @@ je inny recenzent, a agent nigdy nie może potwierdzić własnego ustalenia.**
 Gdy recenzenci skończą, agent prowadzący, który sam nie zgłasza żadnych ustaleń,
 sprawdza każde otwarte ustalenie względem kodu: potwierdza te, które się
 utrzymują, odrzuca te, które nie, i oznacza jako rozwiązane te, które już
-naprawił późniejszy commit. Narzędzie MCP `publish_review_to_github` publikuje
+naprawił późniejszy commit. Potwierdzenie przez innego recenzenta przywraca też jako otwarte ustalenie odrzucone przez agenta; ustalenie odrzucone lub rozwiązane przez osobę pozostaje bez zmian. Narzędzie MCP `publish_review_to_github` publikuje
 wyłącznie ustalenia potwierdzone przez innych recenzentów, chyba że zostanie
 wskazane inaczej. Przycisk **Opublikuj na GitHubie** na karcie Recenzja oraz
 automatyczna publikacja natomiast wysyłają każde pozostałe otwarte ustalenie.
@@ -118,7 +145,7 @@ Werdykt niesie zagregowaną pewność wyprowadzoną z rozrzutu pewności składo
 
 Scalenie przez agenta prowadzącego (CEO) to przebieg redakcyjny, a nie ponowne
 wypisanie: ręcznie napisana druga kopia ustaleń to dokładnie to, co się rozjeżdża
-z oryginałem. Zduplikowane ustalenia są degradowane, a nie powtarzane — kilku
+z oryginałem. Przewodnik kończą dwie krótkie sekcje: **Before merging**, czyli to, co agent prowadzący uregulowałby najpierw, oraz **Fit**, czyli czy zmiana robi to, co mówi jej opis. Obie to porady. Werdykt wylicza się z ustaleń i osi, nigdy z opinii agenta prowadzącego. Zduplikowane ustalenia są degradowane, a nie powtarzane — kilku
 recenzentów kieruje się na jeden diff z celowo nakładającymi się zakresami, więc
 ten sam defekt docierający do finalizatora trzy razy to system działający
 poprawnie; opublikowanie go trzy razy to system wyciekający własną architekturą
@@ -161,7 +188,7 @@ Publikowanie deklaruje klasę akcji `prPublish`, więc punkt kontrolny guardrail
 
 ## Co recenzent może robić
 
-Agenci-recenzenci działają w trybie `review`: to sandbox tylko do odczytu i wyselekcjonowana lista dozwolonych narzędzi obejmująca ustalenia, komentarze, zgłoszenia i wzajemne recenzowanie — ale żadnych zmian. Recenzent nie może naprawić kodu, który krytykuje; może dołączyć sugerowaną poprawkę, którą zastosuje człowiek. Komunikat odmowy tego trybu mówi agentowi, który i tak próbuje działać, żeby sfinalizował recenzję i pozwolił użytkownikowi zadziałać na podstawie opublikowanego podsumowania.
+Agenci-recenzenci działają w trybie `review`: to sandbox tylko do odczytu i wyselekcjonowana lista dozwolonych narzędzi obejmująca ustalenia, komentarze, zgłoszenia i wzajemne recenzowanie — ale żadnych zmian. Swoje instrukcje biorą z Control Center i z gałęzi bazowej, nigdy z pull requesta. Recenzent nie może naprawić kodu, który krytykuje; może dołączyć sugerowaną poprawkę, którą zastosuje człowiek. Komunikat odmowy tego trybu mówi agentowi, który i tak próbuje działać, żeby sfinalizował recenzję i pozwolił użytkownikowi zadziałać na podstawie opublikowanego podsumowania.
 
 ## Powiązane koncepcje
 

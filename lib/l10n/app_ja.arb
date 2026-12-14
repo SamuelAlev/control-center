@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "タイムライン",
-  "pipelineWaterfallActive": "アクティブ {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "アイドル {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "アクティブ合計から除外された時間です。実行が停止していたか、ステップ間で待機していました。",
   "pipelineStepStarted": "開始",
   "pipelineStepFinished": "終了",
   "pipelineStepDurationLabel": "所要時間",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "開始",
-  "pipelineRunHistory": "実行履歴",
-  "pipelineRunHistoryEmpty": "他の実行はまだありません",
   "pipelineRunRerunAgo": "再実行 {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "試行",
+  "pipelineRunAttemptOf": "試行 {number} / {total}",
+  "pipelineRunLatestAttempt": "最新の試行",
   "pipelineRunFirstStarted": "初回開始 {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "誰か",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "{age}に更新",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "一致するユーザーはいません",
   "noMatchingReviewers": "一致するものはありません",
   "requiredByCodeOwners": "コードオーナーにより必須",
+  "reviewRequestedWhenReady": "レビュー待ちにすると依頼されます",
   "codeOwnerOfFile": "このファイルのコードオーナーです",
   "prFilterOwnedFilesOnly": "自分がコードオーナーのファイルのみ",
   "reviewedOnBehalfOf": "{login} 経由",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "QA、アーキテクチャ、実装をカバーする3つのレビュアー。",
   "reviewLevelThoroughHint": "セキュリティとパフォーマンスの専門家を追加し、見つかったものすべてを報告します。",
   "askAiReviewAtLevel": "別のレベルでレビュー",
-  "reviewNitpicksGroup": "軽微な指摘（{count}）",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "修正済み",
   "reviewFindingResolveHint": "この指摘を修正済みにします。レビューのカウントから外れます。",
   "reviewFindingDismiss": "却下",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "レポート",
   "reviewNoFindingsTitle": "レビューの指摘はまだありません",
   "reviewNoFindingsHint": "エージェントが投稿すると、指摘がここに表示されます。",
   "reviewShowDismissed": "却下済み{count}件を表示",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "レビュアー1名の確認待ち",
   "settingsSearchHint": "設定を検索",
   "settingsSearchNoResults": "「{query}」に一致する設定はありません。",
-  "settingsSearchClear": "検索をクリア"
+  "settingsSearchClear": "検索をクリア",
+  "quickApprovePullRequest": "このプルリクエストを承認",
+  "githubBotAccount": "ボット",
+  "notificationPrReminder": "プルリクエストのリマインダー",
+  "notifyPrReminder": "プルリクエストに設定したリマインダーの期限が来たときに通知します。",
+  "notificationPrReminderDue": "リマインダー: {repo}#{number}",
+  "prMenuOpenIn": "次で開く",
+  "prMenuEditors": "エディター",
+  "prMenuCopyPrompt": "プロンプトとして",
+  "prMenuCopyNumber": "プルリクエスト番号",
+  "prMenuCopyAppLink": "アプリのリンク",
+  "prMenuCopyTitleLink": "タイトルを Markdown リンクとしてコピー",
+  "prMenuCopyBranch": "ブランチ名",
+  "prMenuCopyCheckout": "チェックアウトコマンド",
+  "prMenuCopyForgeUrl": "{forge} の URL",
+  "prMenuRemindMe": "リマインダーを設定",
+  "prReminderFieldHint": "入力例: {clock}、{days}、{weeks}…",
+  "prReminderInAnHour": "1時間後",
+  "prReminderInThreeHours": "3時間後",
+  "prReminderTomorrow": "明日",
+  "prReminderNextWeek": "来週",
+  "prReminderNextMonth": "1か月後",
+  "prReminderAt": "{time} にリマインド",
+  "prReminderUnparsed": "{clock} や {days} のような時刻を入力してください",
+  "prReminderSetFor": "{time} にリマインダーを設定しました",
+  "prReminderCancel": "リマインダーを取り消す",
+  "prReminderCancelled": "リマインダーを取り消しました",
+  "prReminderFailed": "リマインダーを保存できませんでした: {error}",
+  "bypassAndMerge": "バイパスしてマージ",
+  "resolveConflicts": "コンフリクトを解決",
+  "reviewAgain": "もう一度レビュー",
+  "prRailActionsLabel": "プルリクエストの操作",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{1件のコミットがスカッシュされます} other{{count}件のコミットがスカッシュされます}}",
+  "mergeBranchesSemantics": "{head} を {base} にマージします",
+  "reviewFilesViewedProgress": "{total} 個のファイルのうち {viewed} 個を確認済み",
+  "prChecksCountFailed": "{count, plural, =1{1件失敗} other{{count}件失敗}}",
+  "prChecksCountRunning": "{count, plural, =1{1件実行中} other{{count}件実行中}}",
+  "prChecksCountSkipped": "{count, plural, =1{1件スキップ} other{{count}件スキップ}}",
+  "prChecksCountCancelled": "{count, plural, =1{1件キャンセル} other{{count}件キャンセル}}",
+  "prChecksCountNeutral": "{count, plural, =1{1件ニュートラル} other{{count}件ニュートラル}}",
+  "prChecksCountPassed": "{count, plural, =1{1件成功} other{{count}件成功}}",
+  "prChecksFixWithAgent": "エージェントですべて修正",
+  "prChecksMoreFailed": "{count, plural, =1{さらに失敗したチェックが1件} other{さらに失敗したチェックが{count}件}}",
+  "prCheckConclusionTimedOut": "タイムアウト",
+  "prCheckConclusionActionRequired": "対応が必要",
+  "prCheckRerun": "再実行",
+  "prCheckRerunNamed": "{name} を再実行",
+  "prCheckRerunFailed": "{name} を再実行できませんでした",
+  "prCheckRerunNotRerunnable": "このチェックはここから再実行できません。再実行できるのは、最新のコミットの失敗またはキャンセルされたGitHub Actionsジョブだけです。",
+  "prCheckRerunForbidden": "GitHub で再実行が許可されませんでした。リポジトリへの書き込み権限が必要で、GitHub App には Actions への読み取りと書き込みの権限が必要です。",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2日",
+  "prReminderExampleWeeks": "5週間後",
+  "prReminderInputRelativeMarkers": "後|あと",
+  "prReminderInputMinutes": "分|分間",
+  "prReminderInputHours": "時間",
+  "prReminderInputDays": "日|日間",
+  "prReminderInputWeeks": "週|週間",
+  "prReminderInputMonths": "か月|ヶ月|ヵ月|か月間|ヶ月間",
+  "prReminderInputOne": "一",
+  "prReminderInputToday": "今日|きょう|本日",
+  "prReminderInputTomorrow": "明日|あした|あす",
+  "prReminderInputNextWeek": "来週|らいしゅう|次週|次の週",
+  "prReminderInputWeekdayLeadIns": "次の|来週の",
+  "prReminderInputAt": "-",
+  "prReminderInputClockMarkers": "時",
+  "prReminderInputNoon": "正午|昼|ひる|お昼",
+  "prReminderInputMidnight": "真夜中|零時",
+  "prReminderInputMorning": "朝|朝方",
+  "prReminderInputAfternoon": "昼過ぎ|昼下がり",
+  "prReminderInputEvening": "夜|今夜|晩|夕方",
+  "prChecksOpenActions": "すべてのチェックを開く"
 }

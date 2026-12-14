@@ -53,22 +53,25 @@ void main() {
       );
     });
 
-    test('appends cleanly after an existing suggestion block when caret is inside it', () {
-      const first = '```suggestion\nfirst();\n```';
-      final result = insertSuggestionBlock(
-        const TextEditingValue(
-          text: first,
-          selection: TextSelection(baseOffset: 14, extentOffset: 22),
-        ),
-        'second();',
-      );
+    test(
+      'appends cleanly after an existing suggestion block when caret is inside it',
+      () {
+        const first = '```suggestion\nfirst();\n```';
+        final result = insertSuggestionBlock(
+          const TextEditingValue(
+            text: first,
+            selection: TextSelection(baseOffset: 14, extentOffset: 22),
+          ),
+          'second();',
+        );
 
-      expect(
-        result.text,
-        '```suggestion\nfirst();\n```\n\n```suggestion\nsecond();\n```',
-      );
-      expect(result.selection.textInside(result.text), 'second();');
-    });
+        expect(
+          result.text,
+          '```suggestion\nfirst();\n```\n\n```suggestion\nsecond();\n```',
+        );
+        expect(result.selection.textInside(result.text), 'second();');
+      },
+    );
 
     test('inserts mid-text with blank lines on both sides', () {
       final result = insertSuggestionBlock(

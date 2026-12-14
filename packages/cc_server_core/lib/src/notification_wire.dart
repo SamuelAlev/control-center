@@ -12,6 +12,7 @@ import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
+import 'package:cc_domain/core/domain/events/pr_reminder_events.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
 import 'package:cc_domain/features/dispatch/domain/value_objects/agent_goal_status.dart';
@@ -236,6 +237,41 @@ NotificationFrame prMergeReadinessFrame(PrMergeReadinessChanged event) => (
     'pr_title': event.prTitle,
     'reason': event.reason,
     'for_user_id': ?event.forUserId,
+  },
+);
+
+/// A reminder a person set on a pull request came due. Directed at that
+/// person (`for_user_id`); its `notifications/pr_` prefix puts it behind the
+/// same PR visibility gate as every other PR-derived item. Params:
+///
+/// ```json
+/// {
+///   "workspace_id": "ws-1",
+///   "for_user_id": "user-1",
+///   "reminder_id": "rem-1",
+///   "forge": "github",
+///   "repo_owner": "acme",
+///   "repo_name": "shop-ui",
+///   "pr_number": 7,
+///   "pr_title": "Add a cart",
+///   "remind_at": "2026-12-16T15:00:00.000Z",
+///   "notification_kind": "notify"
+/// }
+/// ```
+NotificationFrame prReminderFrame(PrReminderDue event) => (
+  method: 'notifications/pr_reminder',
+  params: {
+    notificationKindKey: NotificationKind.notify.wire,
+    notificationQuietKey: false,
+    'workspace_id': event.workspaceId,
+    'for_user_id': event.forUserId,
+    'reminder_id': event.reminderId,
+    'forge': event.forge.wire,
+    'repo_owner': event.repoOwner,
+    'repo_name': event.repoName,
+    'pr_number': event.prNumber,
+    'pr_title': event.prTitle,
+    'remind_at': event.remindAt.toUtc().toIso8601String(),
   },
 );
 
@@ -549,8 +585,7 @@ NotificationFrame goalSettledFrame(GoalSettled event) => (
     'status': event.status.wire,
     if (event.hold != null) 'hold': event.hold!.wire,
     if (event.summary != null) 'summary': event.summary,
-    if (event.requestedByUserId != null)
-      'for_user_id': event.requestedByUserId,
+    if (event.requestedByUserId != null) 'for_user_id': event.requestedByUserId,
     notificationKindKey: event.status.isTerminal
         ? NotificationKind.notify.wire
         : NotificationKind.review.wire,

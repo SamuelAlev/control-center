@@ -4,6 +4,7 @@ import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
 import 'package:cc_remote/app_icons.dart';
 import 'package:cc_remote/format.dart';
 import 'package:cc_remote/l10n/app_localizations.dart';
+import 'package:cc_remote/widgets/github_account_label.dart';
 import 'package:cc_remote/widgets/pr_row.dart';
 import 'package:cc_remote/widgets/workspace_avatar.dart';
 import 'package:cc_ui/cc_ui.dart';
@@ -111,7 +112,7 @@ class PrSummary extends StatelessWidget {
 }
 
 String _nameOf(PrReviewer r) => switch (r) {
-  PrUserReviewer(:final user) => user.login,
+  PrUserReviewer(:final user) => githubAccountName(user.login),
   PrTeamReviewer(:final name, :final slug) => name.isEmpty ? slug : name,
 };
 
@@ -147,13 +148,22 @@ class _Reviewers extends StatelessWidget {
                 size: 18,
               ),
               const SizedBox(width: 4),
-              Text(
-                _nameOf(r),
-                style: TextStyle(fontSize: 12, color: t.textSecondary),
-              ),
+              switch (r) {
+                PrUserReviewer(:final user, :final isBot) => GitHubAccountLabel(
+                  user.login,
+                  isBot: isBot,
+                  style: TextStyle(fontSize: 12, color: t.textSecondary),
+                ),
+                PrTeamReviewer() => Text(
+                  _nameOf(r),
+                  style: TextStyle(fontSize: 12, color: t.textSecondary),
+                ),
+              },
               const SizedBox(width: 3),
               Icon(
                 switch (r.state) {
+                  // A code owner the draft requests once it is marked ready.
+                  _ when r.awaitsReady => AppIcons.moon,
                   PrReviewSubmissionState.approved => AppIcons.circleCheck,
                   PrReviewSubmissionState.changesRequested => AppIcons.circleX,
                   PrReviewSubmissionState.commented => AppIcons.messageSquare,

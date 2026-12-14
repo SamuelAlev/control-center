@@ -299,39 +299,42 @@ void main() {
       expect(inline.lineEnd, 0);
     });
 
-    test('outdated suggestion still reads original code from diffHunk via originalLine', () {
-      final thread = groupServerReviewThreads([
-        PrCodeReviewComment(
-          id: 1,
-          body: '```suggestion\nconst x = 2;\n```',
-          user: null,
-          path: 'lib/a.dart',
-          position: null,
-          line: null,
-          originalLine: 39,
-          startLine: 38,
-          createdAt: DateTime.utc(2026),
-          isOutdated: true,
-          diffHunk:
-              '@@ -35,3 +37,3 @@\n'
-              ' unchanged context\n'
-              '+first commented line\n'
-              '+second commented line',
-        ),
-      ]).single;
+    test(
+      'outdated suggestion still reads original code from diffHunk via originalLine',
+      () {
+        final thread = groupServerReviewThreads([
+          PrCodeReviewComment(
+            id: 1,
+            body: '```suggestion\nconst x = 2;\n```',
+            user: null,
+            path: 'lib/a.dart',
+            position: null,
+            line: null,
+            originalLine: 39,
+            startLine: 38,
+            createdAt: DateTime.utc(2026),
+            isOutdated: true,
+            diffHunk:
+                '@@ -35,3 +37,3 @@\n'
+                ' unchanged context\n'
+                '+first commented line\n'
+                '+second commented line',
+          ),
+        ]).single;
 
-      final inline = inlineThreadFromServerThread(
-        thread,
-        unknownAuthorLabel: 'unknown',
-        resolved: false,
-      );
+        final inline = inlineThreadFromServerThread(
+          thread,
+          unknownAuthorLabel: 'unknown',
+          resolved: false,
+        );
 
-      expect(thread.isOutdated, isTrue);
-      expect(
-        inline.originalCode,
-        'first commented line\nsecond commented line',
-      );
-    });
+        expect(thread.isOutdated, isTrue);
+        expect(
+          inline.originalCode,
+          'first commented line\nsecond commented line',
+        );
+      },
+    );
   });
 
   group('unresolvedConversationCount', () {

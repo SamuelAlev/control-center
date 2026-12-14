@@ -7,12 +7,16 @@ import 'package:cc_connect_core/cc_connect_core.dart'
 import 'package:cc_domain/cc_domain.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
 import 'package:cc_domain/core/domain/entities/repo.dart';
+import 'package:cc_domain/core/domain/ports/forge_credential_port.dart'
+    show ForgeConnectionView;
 import 'package:cc_domain/core/domain/repositories/user_repository.dart';
 import 'package:cc_domain/core/domain/value_objects/forge_host.dart';
+import 'package:cc_domain/core/domain/value_objects/repo_grant_level.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart';
 import 'package:cc_domain/features/pr_review/domain/ports/review_finding_status_port.dart';
+import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
 import 'package:cc_domain/features/pr_review/domain/repositories/pr_review_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/services/mention_matcher.dart'
     show neutralizeMentions;
@@ -80,6 +84,11 @@ List<RepoOp> buildPrReviewOps({
   CommitPreviewFetcher? fetchCommitPreview,
   UserRepository? userRepository,
   ReviewFindingStatusPort? reviewFindingStatus,
+  // The bound workspace's linked repos: which repository `owner`/`repo`
+  // names, for the grant gate of an op that writes to it.
+  required Future<List<Repo>> Function(String workspaceId) linkedRepos,
+  // Whether a person holds their own forge sign-in. Null fails closed.
+  required ForgeConnectionView? forgeConnections,
 }) => [
   RepoOp(
     name: 'pr_review.getDraft',
@@ -216,6 +225,65 @@ List<RepoOp> buildPrReviewOps({
         (ctx.args['run_id'] as num).toInt(),
       );
       return {'graph': ?(graph == null ? null : workflowGraphToWire(graph))};
+    },
+  ),
+  // A person re-runs one failed CI job of a pull request, on their own
+  // sign-in and never anyone else's. The dispatcher's grant gate asks for the
+  // write grant (and forge read) on the repository the coordinates name; the
+  // repository then checks the job is a re-runnable job of the PR's head.
+  RepoOp(
+    name: 'pr_review.rerunCheck',
+    kind: RepoOpKind.mutate,
+    requiredArgs: ['owner', 'repo', 'pr_number', 'job_id'],
+    repoAccess: RepoGrantLevel.write,
+    repoAccessVia: (ctx) async => [
+      for (final r in await _linkedByCoords(ctx, linkedRepos)) r.id,
+    ],
+    handler: (ctx) async {
+      final c = requireRepoCoords(ctx.args);
+      final prNumber = ctx.args['pr_number'];
+      final jobId = ctx.args['job_id'];
+      if (prNumber is! num || jobId is! num) {
+        throw const ValidationException(
+          'Missing or invalid argument: pr_number/job_id',
+        );
+      }
+      final workspaceId = ctx.workspaceId!;
+      final linked = (await _linkedByCoords(ctx, linkedRepos)).first;
+      if (!capabilitiesOf(linked.forge).ciRerun) {
+        throw ForgeUnsupportedError(
+          linked.forge,
+          ForgeCapability.ciRerun.name,
+        );
+      }
+      // The person's own sign-in or nothing: without it the request would go
+      // out with no credential, so it is refused here, offering the sign-in.
+      final connections = forgeConnections;
+      if (connections == null) {
+        throw const AuthException(
+          'This server cannot confirm your sign-in, so checks cannot be '
+          're-run.',
+        );
+      }
+      final connection = await connections.connection(
+        linked.forge,
+        userId: ctx.userId,
+        workspaceId: workspaceId,
+      );
+      if (!connection.isUsable) {
+        throw NeedsSignInException(
+          linked.forge.wire,
+          'Sign in to ${linked.forge.displayName} to re-run checks.',
+        );
+      }
+      final repo = await resolvePrReviewRepository(
+        workspaceId,
+        c.owner,
+        c.repo,
+        userId: ctx.userId,
+      );
+      await repo.rerunCheck(prNumber: prNumber.toInt(), jobId: jobId.toInt());
+      return {'ok': true};
     },
   ),
   RepoOp(
@@ -1364,3 +1432,31 @@ List<RepoOp> buildPrReviewOps({
     },
   ),
 ];
+
+/// The forge repos among the bound workspace's [linkedRepos] that `owner` /
+/// `repo` name (case-insensitively). Refuses a coordinate linked to no
+/// repository of the workspace. Read-only: it also answers the dispatcher's
+/// grant gate (`RepoOp.repoAccessVia`), which asks for the grant on each.
+Future<List<Repo>> _linkedByCoords(
+  RepoOpContext ctx,
+  Future<List<Repo>> Function(String workspaceId) linkedRepos,
+) async {
+  final owner = ctx.args['owner'];
+  final name = ctx.args['repo'];
+  if (owner is! String || owner.isEmpty || name is! String || name.isEmpty) {
+    throw const NotFoundException('Missing or invalid argument: owner/repo');
+  }
+  final matches = [
+    for (final r in await linkedRepos(ctx.workspaceId!))
+      if (r.hasForgeRemote &&
+          r.remoteOwner.toLowerCase() == owner.toLowerCase() &&
+          r.remoteName.toLowerCase() == name.toLowerCase())
+        r,
+  ];
+  if (matches.isEmpty) {
+    throw const WorkspaceMismatchException(
+      'Repository is not linked to this workspace',
+    );
+  }
+  return matches;
+}

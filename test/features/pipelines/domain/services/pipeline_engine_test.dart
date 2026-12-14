@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show ValidationException;
 import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
@@ -63,6 +64,12 @@ class _FakeRunRepo implements PipelineRunRepository {
       triggerPayload: existing.triggerPayload,
       dedupKey: existing.dedupKey,
       startedAt: existing.startedAt,
+      // A state write is not a transition: the attempt record stays as is.
+      attemptStartedAt: existing.attemptStartedAt,
+      attemptCount: existing.attemptCount,
+      priorAttempts: existing.priorAttempts,
+      activeMs: existing.activeMs,
+      lastResumedAt: existing.lastResumedAt,
       finishedAt: existing.finishedAt,
       errorMessage: existing.errorMessage,
       errorStackTrace: existing.errorStackTrace,
@@ -819,6 +826,21 @@ void main() {
       expect(status['collect_findings'], PipelineStepStatus.completed);
       expect(status['verify_findings'], PipelineStepStatus.completed);
       expect(status['finalize'], PipelineStepStatus.completed);
+      // The two passes that run only when there is something for them wait
+      // for a step to say so; with nothing said they are skipped, and the
+      // review still runs to its end.
+      expect(status['review_coverage'], PipelineStepStatus.completed);
+      expect(status['gap_review'], PipelineStepStatus.skipped);
+      expect(status['collect_dismissed'], PipelineStepStatus.completed);
+      expect(status['recheck_dismissed'], PipelineStepStatus.skipped);
+      expect(
+        ran.indexOf('review_coverage'),
+        greaterThan(ran.indexOf('engineer_review')),
+      );
+      expect(
+        ran.indexOf('collect_findings'),
+        greaterThan(ran.indexOf('review_coverage')),
+      );
       expect(
         ran.indexOf('collect_findings'),
         greaterThan(ran.indexOf('engineer_review')),
@@ -1823,11 +1845,21 @@ void main() {
         expect(
           after.startedAt,
           originalStart,
-          reason: 'the run keeps one origin; the waterfall draws from it',
+          reason: 'the run keeps one origin; the queue orders by it',
         );
         expect(after.attemptStartedAt, isNotNull);
         expect(after.attemptStartedAt!.isAfter(originalStart), isTrue);
         expect(after.currentAttemptStartedAt, after.attemptStartedAt);
+        expect(after.attemptCount, 2);
+        expect(
+          after.priorAttempts,
+          hasLength(1),
+          reason: 'the attempt being retried stays on record',
+        );
+        expect(after.priorAttempts.single.status, PipelineRunStatus.failed);
+        expect(after.priorAttempts.single.startedAt, originalStart);
+        expect(after.priorAttempts.single.finishedAt, isNotNull);
+        expect(after.priorAttempts.single.errorMessage, isNotNull);
       },
     );
 
@@ -2434,6 +2466,93 @@ void main() {
       );
     });
 
+    test('a run whose tail was skipped behind a gated step fails instead of '
+        'reading running forever', () async {
+      // A listener is skipped along with a skipped source. A definition that
+      // puts one after a step a gate can skip ends with its whole tail
+      // skipped and no terminal reached; the run used to stay "running".
+      final def = PipelineDefinition(
+        templateId: 'dead_end',
+        workspaceId: 'ws',
+        name: 'Dead end',
+        steps: [
+          PipelineStepDefinition(
+            id: 'trigger',
+            kind: StepKind.trigger,
+            bodyKey: 'pipeline.trigger',
+          ),
+          PipelineStepDefinition(
+            id: 'optional',
+            kind: StepKind.listen,
+            bodyKey: 'work',
+            triggers: const [
+              StepTrigger(sourceStepIds: ['trigger']),
+            ],
+            config: PipelineNodeConfig(
+              extras: {
+                'runWhen': const StepRunCondition(
+                  key: 'mode',
+                  allowed: ['deep'],
+                ).toJson(),
+              },
+            ),
+          ),
+          PipelineStepDefinition(
+            id: 'report',
+            kind: StepKind.listen,
+            bodyKey: 'work',
+            triggers: const [
+              StepTrigger(sourceStepIds: ['optional']),
+            ],
+          ),
+          PipelineStepDefinition(
+            id: 'end',
+            kind: StepKind.terminal,
+            bodyKey: '_terminal',
+            triggers: const [
+              StepTrigger(sourceStepIds: ['report']),
+            ],
+          ),
+        ],
+      );
+      templateRepo.seed(def);
+      var worked = false;
+      bodies
+        ..registerBody('pipeline.trigger', (_) async => StepResult.ok())
+        ..registerBody('work', (_) async {
+          worked = true;
+          return StepResult.ok();
+        });
+
+      final run = await engine.start('dead_end', workspaceId: 'ws');
+      await _waitFor(
+        () => runRepo.runs[run!.id]?.status == PipelineRunStatus.failed,
+        reason: 'a run that can no longer reach its end must say so',
+      );
+      expect(worked, isFalse);
+      expect(
+        runRepo.runs[run!.id]!.errorMessage,
+        contains('did not reach its end'),
+      );
+      final stepRuns = await runRepo.stepRunsForPipeline(run.id);
+      final status = {for (final sr in stepRuns) sr.stepId: sr.status};
+      expect(status['optional'], PipelineStepStatus.skipped);
+      expect(status['report'], PipelineStepStatus.skipped);
+      // Each skipped step says why, where the run's step panel reads it.
+      final why = {
+        for (final sr in stepRuns)
+          if (sr.outputJson != null)
+            sr.stepId:
+                (jsonDecode(sr.outputJson!)
+                    as Map<String, dynamic>)[kStepSkippedReasonKey],
+      };
+      expect(why['optional'], 'Runs only when "mode" is "deep". It was not set.');
+      expect(
+        why['report'],
+        'Skipped because "optional", which it follows, was skipped.',
+      );
+    });
+
     test(
       'a trigger without any downstream steps completes immediately',
       () async {
@@ -2779,6 +2898,13 @@ void main() {
 
       final stored = runRepo.runs['stuck']!;
       expect(stored.state['resumed'], isTrue);
+      // Re-firing the interrupted step is a new attempt; the one the dead
+      // process was on stays on record as never settled.
+      final resumed = runRepo.runs['stuck']!;
+      expect(resumed.attemptCount, 2);
+      expect(resumed.priorAttempts, hasLength(1));
+      expect(resumed.priorAttempts.single.startedAt, DateTime(2026));
+      expect(resumed.priorAttempts.single.wasInterrupted, isTrue);
     });
 
     test(

@@ -584,6 +584,7 @@ IconData _categoryIcon(NotificationCategory category) => switch (category) {
   NotificationCategory.prReviewDecision => AppIcons.checkCheck,
   NotificationCategory.prChecksStatus => AppIcons.circleX,
   NotificationCategory.prThreadActivity => AppIcons.messageSquare,
+  NotificationCategory.prReminder => AppIcons.clock,
   NotificationCategory.ticketAssigned => AppIcons.ticket,
   NotificationCategory.ticketStatusChanged => AppIcons.ticketCheck,
   NotificationCategory.meetingStartsSoon => AppIcons.calendarClock,
@@ -622,6 +623,7 @@ Color _categoryColor(NotificationCategory category, DesignSystemTokens t) =>
       NotificationCategory.newMessage ||
       NotificationCategory.reviewRequested ||
       NotificationCategory.prThreadActivity ||
+      NotificationCategory.prReminder ||
       NotificationCategory.ticketAssigned => t.fgBrandPrimary,
       NotificationCategory.pullRequestPublished ||
       NotificationCategory.rigStatusChanged => t.fgSecondary,

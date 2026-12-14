@@ -14,6 +14,8 @@ import 'package:control_center/features/artifacts/presentation/widgets/artifact_
 import 'package:control_center/features/artifacts/providers/artifact_providers.dart';
 import 'package:control_center/features/messaging/providers/messaging_providers.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/pr_review_artifact_tab.dart';
+import 'package:control_center/features/pr_review/presentation/review_artifact/review_findings_filters.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/review_accordion_list.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_run_providers.dart';
 import 'package:control_center/features/pr_review/providers/review_artifact_providers.dart';
 import 'package:control_center/features/workspaces/providers/workspace_providers.dart';
@@ -110,15 +112,71 @@ class _StartingStarter extends PrReviewStarter {
   Set<PrReviewKey> build() => const {(repoFullName: 'test/repo', prNumber: 42)};
 }
 
-Widget _host(Widget child) => MaterialApp(
+Widget _host(Widget child, {bool rtl = false}) => MaterialApp(
   localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
-  builder: (context, c) => CcTheme(data: CcThemeData.light(), child: c!),
+  builder: (context, c) => CcTheme(
+    data: CcThemeData.light(),
+    child: Directionality(
+      textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: c!,
+    ),
+  ),
   home: CcTheme(
     data: CcThemeData.light(),
     child: Scaffold(body: child),
   ),
 );
+
+/// The published-review tab over a live findings stream.
+Widget _published(
+  Stream<List<Message>> messages, {
+  bool rtl = false,
+}) => ProviderScope(
+  overrides: [
+    prReviewAssociationProvider((
+      repoFullName: 'test/repo',
+      prNumber: 42,
+    )).overrideWith((ref) => _association()),
+    prReviewRunProvider((
+      repoFullName: 'test/repo',
+      prNumber: 42,
+    )).overrideWith((ref) => null),
+    spaceArtifactsProvider(
+      'space-1',
+    ).overrideWith((ref) => Stream.value([_artifact()])),
+    artifactProvider('wp-1').overrideWith((ref) => Stream.value(_artifact())),
+    artifactRevisionsProvider(
+      'wp-1',
+    ).overrideWith((ref) async => [_revision(1, '# Report\n\nBody.')]),
+    reviewArtifactFindingsProvider('space-1').overrideWith((ref) => const []),
+    spaceWideMessagesProvider.overrideWith((ref, spaceId) => messages),
+    agentDetailProvider.overrideWith((ref, id) async => null),
+    // A finding's reply draft is keyed by workspace (a route always carries
+    // one in the app).
+    activeWorkspaceIdOverride('ws-1'),
+    workspacesProvider.overrideWith(
+      (ref) => const Stream<List<Workspace>>.empty(),
+    ),
+  ],
+  child: _host(
+    PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {}),
+    rtl: rtl,
+  ),
+);
+
+/// The scroll offset of the findings list's own viewport.
+double _findingsOffset(WidgetTester tester) => tester
+    .state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byType(ReviewAccordionList),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    )
+    .position
+    .pixels;
 
 void main() {
   testWidgets('a review whose start is in flight shows the starting state, not '
@@ -180,9 +238,10 @@ void main() {
     expect(find.text(l10n.prReviewStarting), findsNothing);
   });
 
-  testWidgets('the published review renders report and findings in one scroll, '
-      'clean through streaming churn', (tester) async {
-    // Wide enough that the rail engages the resizable split (breakpoint 900).
+  testWidgets('wide: the report sits at the start, the findings under their '
+      'filters at the end, each in its own scroll, clean through streaming '
+      'churn', (tester) async {
+    // 1400 logical px: past the 960 column breakpoint.
     tester.view.physicalSize = const Size(2800, 1800);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -190,107 +249,164 @@ void main() {
     final messages = StreamController<List<Message>>();
     addTearDown(messages.close);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          prReviewAssociationProvider((
-            repoFullName: 'test/repo',
-            prNumber: 42,
-          )).overrideWith((ref) => _association()),
-          prReviewRunProvider((
-            repoFullName: 'test/repo',
-            prNumber: 42,
-          )).overrideWith((ref) => null),
-          spaceArtifactsProvider(
-            'space-1',
-          ).overrideWith((ref) => Stream.value([_artifact()])),
-          artifactProvider(
-            'wp-1',
-          ).overrideWith((ref) => Stream.value(_artifact())),
-          artifactRevisionsProvider(
-            'wp-1',
-          ).overrideWith((ref) async => [_revision(1, '# Report\n\nBody.')]),
-          reviewArtifactFindingsProvider(
-            'space-1',
-          ).overrideWith((ref) => const []),
-          spaceWideMessagesProvider.overrideWith(
-            (ref, spaceId) => messages.stream,
-          ),
-          agentDetailProvider.overrideWith((ref, id) async => null),
-          // A finding's reply draft is keyed by workspace (a route always
-          // carries one in the app).
-          activeWorkspaceIdOverride('ws-1'),
-          workspacesProvider.overrideWith(
-            (ref) => const Stream<List<Workspace>>.empty(),
-          ),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) =>
-              CcTheme(data: CcThemeData.light(), child: child!),
-          home: CcTheme(
-            data: CcThemeData.light(),
-            child: Scaffold(body: PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_published(messages.stream));
+    await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
 
-    // The accordion gates the whole scroll (report sliver included) on the
-    // messages stream's first emission — deliver the findings first.
+    // The report no longer waits on the findings stream: it has its own
+    // column.
+    expect(find.text('Review report'), findsOneWidget);
+
     messages.add(_findings(20));
     await tester.pump();
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
 
-    // The report renders in the shared scroll (no viewport of its own —
-    // regression: an Expanded body inside the sliver crashed the frame).
-    expect(find.text('Review report'), findsOneWidget);
     // Once in the pinned row's headline (the duplicate leading line is stripped
     // from the multi-line markdown body).
     expect(find.textContaining('Finding 0'), findsOneWidget);
 
-    // Scroll the one shared scroll: pinned finding headers and their
-    // selectable bodies build mid-layout.
-    final scroll = find.byType(CustomScrollView);
-    await tester.drag(scroll, const Offset(0, -1500));
+    // Two columns: report before the findings, filters heading the findings,
+    // and the report outside the findings' viewport.
+    final list = find.byType(ReviewAccordionList);
+    final report = find.byType(ArtifactDetailView);
+    final filters = find.byType(ReviewFindingsFilters);
+    expect(filters, findsOneWidget);
+    expect(
+      tester.getTopRight(report).dx,
+      lessThanOrEqualTo(tester.getTopLeft(list).dx),
+    );
+    expect(tester.getTopLeft(filters).dx, tester.getTopLeft(list).dx);
+    expect(
+      tester.getBottomLeft(filters).dy,
+      lessThanOrEqualTo(tester.getTopLeft(list).dy),
+    );
+    expect(find.descendant(of: list, matching: report), findsNothing);
+
+    // Scroll the findings: pinned finding headers and their selectable bodies
+    // build mid-layout. The report stays where it was.
+    final reportTop = tester.getTopLeft(report).dy;
+    await tester.drag(list, const Offset(0, -1500));
     await tester.pump();
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(
-      tester.widget<CustomScrollView>(scroll).controller!.offset,
-      greaterThan(0),
-      reason: 'the drag must move the shared scroll to exercise lazy builds',
-    );
+    expect(_findingsOffset(tester), greaterThan(0));
+    expect(tester.getTopLeft(report).dy, reportTop);
 
     // Churn while scrolled — the room re-emits on every write, and the
-    // accordion rebuilds without remounting the pinned rows (stable anchor
-    // keys) or crashing the selection flush.
+    // accordion rebuilds without crashing the selection flush.
     for (var round = 0; round < 4; round++) {
       messages.add(_findings(20 + round, round: ' r$round'));
       await tester.pump();
       await tester.pump();
       expect(tester.takeException(), isNull, reason: 'churn round $round');
     }
+    expect(find.text('Review report'), findsOneWidget);
+  });
 
-    tester.widget<CustomScrollView>(scroll).controller!.jumpTo(0);
-    // The report sliver rebuilds on return; its auto-disposed providers
-    // re-emit through one loading frame first.
+  testWidgets('narrow: report, filters and findings stack in one scroll, and '
+      'crossing the breakpoint keeps the report mounted', (tester) async {
+    // 700 logical px: under the column breakpoint.
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    final messages = StreamController<List<Message>>();
+    addTearDown(messages.close);
+
+    await tester.pumpWidget(_published(messages.stream));
     await tester.pump();
-    await tester.pumpAndSettle();
+    messages.add(_findings(20));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
     expect(tester.takeException(), isNull);
-    final detailViews = find.byType(ArtifactDetailView);
+
+    final list = find.byType(ReviewAccordionList);
+    final report = find.byType(ArtifactDetailView);
+    final filters = find.byType(ReviewFindingsFilters);
+    // Everything lives inside the findings list's single viewport, in reading
+    // order: report, then the filters.
+    expect(find.descendant(of: list, matching: report), findsOneWidget);
+    expect(find.descendant(of: list, matching: filters), findsOneWidget);
+    expect(find.byType(CustomScrollView), findsOneWidget);
     expect(
-      detailViews,
-      findsOneWidget,
-      reason:
-          'spinners: ${find.byType(CcSpinner).evaluate().length}, '
-          'scroll offset: ${tester.widget<CustomScrollView>(scroll).controller!.offset}',
+      tester.getBottomLeft(report).dy,
+      lessThanOrEqualTo(tester.getTopLeft(filters).dy),
     );
     expect(find.text('Review report'), findsOneWidget);
+
+    await tester.drag(list, const Offset(0, -1500));
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(_findingsOffset(tester), greaterThan(0));
+
+    // Widen past the breakpoint: the same report element moves to its own
+    // column rather than being rebuilt from a loading state.
+    tester
+        .state<ScrollableState>(
+          find.descendant(of: list, matching: find.byType(Scrollable)).first,
+        )
+        .position
+        .jumpTo(0);
+    await tester.pump();
+    final reportElement = tester.element(report);
+    tester.view.physicalSize = const Size(2800, 1800);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.element(report), same(reportElement));
+    expect(find.descendant(of: list, matching: report), findsNothing);
+    expect(find.text('Review report'), findsOneWidget);
+
+    // And back: the same report and the same list stack again.
+    final listElement = tester.element(list);
+    tester.view.physicalSize = const Size(1400, 1800);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(tester.element(report), same(reportElement));
+    expect(tester.element(list), same(listElement));
+    expect(find.descendant(of: list, matching: report), findsOneWidget);
+  });
+
+  testWidgets('wide, RTL: the columns mirror', (tester) async {
+    tester.view.physicalSize = const Size(2800, 1800);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_published(Stream.value(_findings(3)), rtl: true));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    expect(
+      tester.getTopLeft(find.byType(ArtifactDetailView)).dx,
+      greaterThanOrEqualTo(
+        tester.getTopRight(find.byType(ReviewAccordionList)).dx,
+      ),
+    );
+  });
+
+  testWidgets('narrow: a review with no findings still shows its report', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1400, 1800);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_published(Stream.value(const <Message>[])));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+    expect(find.text('Review report'), findsOneWidget);
+    expect(find.text(l10n.reviewNoFindingsTitle), findsOneWidget);
   });
 }

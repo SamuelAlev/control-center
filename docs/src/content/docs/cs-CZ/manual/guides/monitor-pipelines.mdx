@@ -1,8 +1,8 @@
 ---
 title: Sledujte běhy pipeline
-description: Procházej frontu běhů, čti vodopád běhu a panel kroku a znovu rozjeď spadlý nebo zaseknutý krok.
+description: Procházej frontu běhů, čti graf běhu a panel kroku a znovu rozjeď spadlý nebo zaseknutý krok.
 slug: cs-CZ/prirucka/navody/sledovani-pipeline
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Po startu běhu se všechno děje tady: najdeš ho, přečteš, co který krok udělal,
@@ -32,18 +32,11 @@ Pro dokončené, pozastavené a zrušené běhy filtr není. Není tu ani filtr 
 
 ## Přečti detail běhu
 
-Stránka běhu má tři části nad sebou.
+Stránka běhu má dvě části nad sebou.
 
-**Pruh metadat** nese čas startu, aktivní dobu, postup kroků
-(„3 z 7 kroků“), souhrn selhání (který krok selhal a proč) a akce
-**Zopakovat** a **Smazat**.
+**Pruh metadat** nese čas startu, aktivní dobu, postup kroků („3 z 7 kroků“), souhrn selhání (který krok selhal a proč) a akce **Zopakovat** a **Smazat**. Jakmile byl běh zopakován, tlačítko s hodinami vedle nich vypíše jeho pokusy, nejnovější první, u každého jak skončil, kdy začal a jak dlouho byl aktivní. Vybereš-li dřívější pokus, zobrazí se stránka tak, jak ji ten pokus zanechal: každý krok ukáže pokus, který mu patřil, krok, do kterého poprvé vstoupil až pozdější pokus, se nekreslí jako běžící a náklady jsou skryté. **Poslední pokus** vrátí na běh tak, jak je. Pokusy provedené před vznikem tohoto záznamu se nevypisují.
 
-**Časový vodopád** dává jeden pruh na krok, s jeho dobou a u kroků agenta
-i s náklady v centech. Krok, který se opakoval, ukáže za dobou příponu `×N`.
-Tahle přípona je jediné místo, kde se počty pokusů objeví.
-
-**Plátno grafu** vykreslí šablonu se živým stavem každého uzlu. Výběr uzlu
-otevře jeho panel kroku.
+**Plátno grafu** vykreslí šablonu se živým stavem a dobou každého uzlu. Uzel kroku, který spustil agenty, ukazuje také jejich dosavadní náklady a číslo se mění, dokud krok běží. Výběr uzlu otevře jeho panel kroku, který vypisuje dřívější pokusy opakovaného kroku.
 
 ### Stavy běhu a kroku
 
@@ -104,7 +97,8 @@ konec stderr.
    skutečně udělal.
 4. V pruhu metadat stiskni **Zopakovat**. Kroky ve stavu **Dokončeno** a
    **Přeskočeno** si nechají výstupy; ostatní se smažou a spustí znovu. Běh
-   se vrátí do **Běží** a měření doby se pro tenhle pokus spustí znovu.
+   se vrátí do stavu **Běží** a měření doby se pro tenhle pokus spustí znovu.
+   Pokus, který jsi zopakoval, zůstane v nabídce pokusů.
 
 Nejčastější příčiny, které stojí za kontrolu jako první:
 
@@ -137,10 +131,10 @@ jak běh zastavit.
 
 ## Sleduj náklady
 
-Náklady se uvádějí po krocích, v pravém sloupci vodopádu a na každé dlaždici
-pod **Aktivita agenta**. Na stránce detailu není součet za celý běh a ve
-frontě běhů není sloupec nákladů, takže porovnání nákladů dvou běhů znamená
-sečíst jejich kroky.
+Náklady se uvádějí po krocích, na uzlu kroku v grafu a na každé dlaždici
+pod **Aktivita agenta**. Částka za krok zahrnuje všechny jeho pokusy.
+Na stránce detailu není součet za celý běh a ve frontě běhů není sloupec
+nákladů, takže porovnání nákladů dvou běhů znamená sečíst jejich kroky.
 
 ## Související návody
 

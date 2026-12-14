@@ -46,4 +46,37 @@ extension _CachedPrReviewHelpers on CachedPrReviewRepository {
       }
     }
   }
+
+  /// Re-fetches [sha]'s check runs until they no longer show job [jobId] as
+  /// finished (GitHub started the new attempt), or the backoff runs out.
+  ///
+  /// GitHub accepts a re-run before it mints the new attempt's check run, so
+  /// the fetch right after the POST still shows the old failure. Same bounds
+  /// and the same quiet give-up as [_settleReviewerState].
+  Future<void> _settleCheckRuns(int prNumber, String sha, int jobId) async {
+    for (final delay in _reviewerSettleBackoff) {
+      await Future<void>.delayed(delay);
+      try {
+        final raw = await _cache.read(
+          _workspaceId,
+          _Kind.prCheckRuns,
+          _shaKey(sha),
+        );
+        if (raw != null) {
+          final checks = (await _decodeJsonList(
+            raw,
+          )).map(PrCacheCodec.checkRunFromCache);
+          final stillFinished = checks.any(
+            (c) => c.jobId == jobId && c.isComplete,
+          );
+          if (!stillFinished) {
+            return;
+          }
+        }
+        await _invalidateCheckRuns(prNumber, sha);
+      } on Object {
+        return;
+      }
+    }
+  }
 }

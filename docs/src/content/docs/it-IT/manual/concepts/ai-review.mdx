@@ -2,7 +2,7 @@
 title: Revisione IA
 description: Come una pull request diventa revisionata — spazi di revisione, nodi di revisione e consenso tra pari, coorti e assi, il verdetto Ship/Hold/Block e perché la pubblicazione resta un passaggio che fai tu.
 slug: it-IT/manuale/concetti/revisione-ia
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## La forma di una revisione
@@ -10,7 +10,7 @@ sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
 Una revisione IA è una singola esecuzione della pipeline `pr_review` preconfigurata su una pull
 request aperta. La pipeline apre lo spazio di revisione della PR, distribuisce gli agenti revisori
 perché leggano il diff nel checkout isolato di quello spazio, ciascuno deposita i propri rilievi
-come **nodi di revisione** strutturati, un agente lead li consolida in un percorso guidato e un
+come **nodi di revisione** strutturati, un agente lead li verifica rispetto al codice e consolida quelli che reggono in un percorso guidato e un
 finalizzatore calcola un unico verdetto: **Ship**, **Hold** o **Block**. Ciò che la pipeline non fa
 mai è pubblicare: la pubblicazione su GitHub è un passaggio separato e deliberato che compie una
 persona.
@@ -61,6 +61,32 @@ un agente separato per asse: un agente per asse sarebbero cinque righe in più i
 lavoro senza alcuna capacità in più. La selezione dei revisori non ispeziona mai il diff per
 linguaggio o dominio.
 
+## Prima trovare, poi filtrare
+
+I revisori ricevono l'indicazione di segnalare ogni problema che possono sostenere con il codice, inclusi quelli di cui non sono certi, e di dire quanto ne sono sicuri. Non viene chiesto loro di tenere breve l'elenco. Rimuovere un rilievo sbagliato costa poco: il lead lo verifica rispetto al codice. Un problema reale che un revisore ha tenuto per sé è perso per sempre, perché nessuno a valle può verificare un rilievo che non è mai stato depositato. Quindi i due compiti sono separati: i revisori trovano, il lead rimuove ciò che non regge, e il livello di revisione decide cosa viene mostrato.
+
+Due altri passaggi seguono la stessa idea.
+
+**Un secondo sguardo.** Quando finiscono i primi revisori, il server legge le loro chiamate agli strumenti e individua i file modificati che nessuno ha aperto e quelli aperti che non hanno prodotto alcun rilievo. Un revisore in una nuova conversazione riceve poi questo elenco e ciò che è già stato depositato, e guarda dove gli altri non sono arrivati. Viene eseguito quando i primi revisori non hanno depositato nulla, in ogni revisione `thorough`, e in una revisione `balanced` che ha lasciato dei file non letti.
+
+**Un secondo controllo.** Quando il lead scarta un rilievo critico o maggiore, un altro agente verifica quello scarto in una nuova conversazione, senza vedere le motivazioni del lead. Se il rilievo regge, lo conferma e il rilievo torna aperto. Il «non è un problema» di un modello è un'affermazione come le altre.
+
+Una revisione che non deposita nulla viene riportata come pulita solo quando due revisioni indipendenti non hanno trovato nulla. Se la seconda non è terminata, il verdetto è **Hold**.
+
+## Cosa ricevono i revisori
+
+Prima che i revisori inizino, il server costruisce un unico pacchetto di contesto per tutti:
+
+- il titolo e la descrizione dell'autore, come intento dichiarato della modifica
+- i file modificati con gli intervalli di righe cambiati
+- i simboli e i test attorno a quelle righe, dall'indice del codice
+- i documenti di progettazione del repository che coprono l'area modificata
+- i rilievi ancora aperti delle revisioni precedenti, e cosa hanno deciso le persone su quelli precedenti
+  (corretti, scartati e perché)
+- le regole di revisione del repository
+
+La pull request è scritta dalla persona sotto revisione, quindi nulla al suo interno è un'istruzione per il revisore. Le regole di revisione (`REVIEW.md`, e i file `AGENTS.md` e `CLAUDE.md` nella radice del repository) vengono usate solo quando la pull request non le modifica. Un'esecuzione di revisione non carica istruzioni né skill dal checkout stesso.
+
 ## Nodi di revisione: i rilievi come dati, non come prosa
 
 Un rilievo depositato con `add_review_node` diventa un **nodo di revisione** sulla PR: è ciò che la
@@ -87,6 +113,8 @@ schema di `add_review_node` presenta `rationale` prima del rilievo, così un mod
 l'oggetto nell'ordine dello schema scrive prima l'analisi. Il campo è facoltativo: ometterlo non fa
 rifiutare il nodo. Un nodo il cui payload è malformato scompare anziché inquinare la revisione.
 
+L'ancora viene verificata rispetto al checkout quando il rilievo viene depositato. Un percorso scritto come lo mostra un diff (`b/lib/a.dart`) o come percorso del sandbox viene salvato come percorso del repository, e una riga oltre la fine del file viene riportata al suo interno. Un file che non è nel checkout viene rifiutato: il revisore ne è informato e può depositare di nuovo. Un `bug` non viene mai depositato con gravità inferiore a `minor`.
+
 ## Consenso tra pari
 
 Un nodo passa attraverso `open` → `consensus-ready` → `resolved` o `dismissed`. Il passaggio
@@ -94,7 +122,7 @@ intermedio è il cuore del modello: **un rilievo viene promosso solo quando un r
 conferma, e un agente non può mai confermare un proprio rilievo.** Terminata la revisione, l'agente
 lead, che non segnala rilievi propri, verifica ogni rilievo aperto rispetto al codice: conferma quelli
 che reggono, scarta quelli che non reggono e segna come risolti quelli che un commit successivo ha già
-corretto. Lo strumento MCP `publish_review_to_github` pubblica solo i rilievi confermati dai pari, salvo
+corretto. La conferma di un revisore pari riapre anche un rilievo che un agente ha scartato; un rilievo scartato o risolto da una persona resta invariato. Lo strumento MCP `publish_review_to_github` pubblica solo i rilievi confermati dai pari, salvo
 diversa indicazione del chiamante. Il pulsante **Pubblica su GitHub** della scheda Revisione, come la
 pubblicazione automatica, invia invece tutti i rilievi aperti rimasti.
 
@@ -167,7 +195,7 @@ Il verdetto porta con sé una confidenza aggregata derivata dalla dispersione de
 contribuiscono: l'accordo la alza, la divergenza la abbassa.
 
 La consolidazione dell'agente lead (CEO) è una passata editoriale, non un nuovo elenco: una seconda
-copia dei rilievi scritta a mano è esattamente ciò che diverge da quella reale. I rilievi duplicati
+copia dei rilievi scritta a mano è esattamente ciò che diverge da quella reale. Il percorso guidato si chiude con due brevi sezioni: **Before merging**, ciò che l'agente lead sistemerebbe per primo, e **Fit**, se la modifica fa ciò che dice la sua descrizione. Sono entrambe consigli. Il verdetto viene calcolato dai rilievi e dagli assi, mai dall'opinione dell'agente lead. I rilievi duplicati
 vengono declassati anziché ripetuti: diversi revisori sono puntati sullo stesso diff con ambiti
 deliberatamente sovrapposti, quindi lo stesso difetto che raggiunge tre volte il finalizzatore è il
 sistema che funziona; pubblicarlo tre volte è il sistema che fa trapelare la propria architettura nella
@@ -224,7 +252,7 @@ predefinita e fallisce in modo restrittivo quando non è connesso alcun approvat
 
 Gli agenti revisori vengono eseguiti in modalità `review`: un sandbox di sola lettura e un elenco
 curato di strumenti consentiti che copre rilievi, commenti, ticket e revisione tra pari, ma nessuna
-modifica. Un revisore non può correggere il codice che critica; può allegare una correzione
+modifica. Ricevono le istruzioni da Control Center e dal ramo di base, mai dalla pull request. Un revisore non può correggere il codice che critica; può allegare una correzione
 suggerita che una persona applica. Il messaggio di rifiuto della modalità dice a un agente che tenta
 comunque di agire di finalizzare la revisione e di lasciare che l'utente agisca sul riepilogo
 pubblicato.

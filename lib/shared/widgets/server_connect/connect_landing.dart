@@ -121,7 +121,7 @@ class ConnectLanding extends StatelessWidget {
                         CcButton(
                           onPressed: action.onPressed,
                           variant: action.primary
-                              ? CcButtonVariant.accent
+                              ? CcButtonVariant.primary
                               : CcButtonVariant.line,
                           size: CcButtonSize.lg,
                           icon: action.icon,

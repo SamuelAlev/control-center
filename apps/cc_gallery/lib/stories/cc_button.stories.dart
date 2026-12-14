@@ -91,11 +91,6 @@ Widget ccButtonVariantsStory(BuildContext context) {
           child: Text('Secondary'),
         ),
         CcButton(
-          variant: CcButtonVariant.accent,
-          onPressed: _noop,
-          child: Text('Accent'),
-        ),
-        CcButton(
           variant: CcButtonVariant.line,
           onPressed: _noop,
           child: Text('Line'),

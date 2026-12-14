@@ -29,7 +29,6 @@ lib/features/pr_review/presentation/screens/compose_pull_request_screen.dart
 lib/features/pr_review/presentation/widgets/compose/compose_tab_bar.dart
 lib/features/pr_review/presentation/widgets/mention_autocomplete_field.dart
 lib/features/pr_review/presentation/widgets/merge_flyout_button.dart
-lib/features/pr_review/presentation/widgets/open_in_ide_button.dart
 lib/features/pr_review/presentation/widgets/pr_diff_file_tree.dart
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/file_header.dart
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/outdated_comments.dart

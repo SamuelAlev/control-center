@@ -2,7 +2,7 @@
 title: KI-Review
 description: Wie ein Pull Request zu einem geprüften wird. Review-Bereiche, Review-Knoten und Peer-Konsens, Kohorten und Achsen, das Verdikt Ship/Hold/Block, und warum das Veröffentlichen ein Schritt bleibt, den du selbst machst.
 slug: de-DE/handbuch/konzepte/ki-review
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## Aufbau eines Reviews
@@ -11,7 +11,7 @@ Ein KI-Review ist ein Lauf der mitgelieferten Pipeline `pr_review` über einen
 offenen Pull Request. Die Pipeline öffnet den Review-Bereich des Pull Requests
 und schickt Reviewer-Agenten los. Die lesen den Diff im isolierten Checkout
 dieses Bereichs, und jeder erfasst seine Befunde als strukturierte
-**Review-Knoten**. Ein Lead-Agent fasst sie zu einem Walkthrough zusammen, ein
+**Review-Knoten**. Ein Lead-Agent prüft sie am Code und fasst, was zutrifft, zu einem Walkthrough zusammen, ein
 Finalizer berechnet ein Verdikt: **Ship**, **Hold** oder **Block**.
 Veröffentlichen tut die Pipeline nicht. Das Posten nach GitHub ist ein eigener,
 bewusster Schritt eines Menschen.
@@ -67,6 +67,32 @@ ein eigener Agent pro Achse. Ein eigener Agent pro Achse brächte in jedem
 Arbeitsbereich fünf Zeilen mehr und keine zusätzliche Fähigkeit. Die Auswahl
 der Reviewer sieht sich den Diff nie auf Sprache oder Domäne an.
 
+## Zuerst finden, dann filtern
+
+Reviewer sollen jedes Problem melden, das sie am Code belegen können, auch solche, bei denen sie unsicher sind, und dazu angeben, wie sicher sie sind. Man sagt ihnen nicht, die Liste kurz zu halten. Einen falschen Befund zu entfernen ist billig: Der Lead-Agent prüft jeden einzelnen am Code. Ein echtes Problem, das ein Reviewer für sich behalten hat, ist dauerhaft verloren, weil niemand weiter unten einen Befund prüfen kann, der nie gemeldet wurde. Deshalb sind die Aufgaben getrennt: Reviewer finden, der Lead-Agent entfernt, was nicht zutrifft, und die Review-Stufe entscheidet, was angezeigt wird.
+
+Aus demselben Gedanken folgen zwei weitere Durchgänge.
+
+**Ein zweiter Blick.** Wenn die ersten Reviewer fertig sind, liest der Server ihre Tool-Aufrufe aus und ermittelt, welche geänderten Dateien niemand geöffnet hat und welche zwar geöffnet, aber ohne Befund blieben. Ein Reviewer in einer neuen Konversation bekommt dann diese Liste und das bereits Gemeldete und schaut dort nach, wo die anderen nicht geschaut haben. Er läuft, wenn die ersten Reviewer nichts gemeldet haben, bei jedem `thorough`-Review und bei einem `balanced`-Review, das Dateien ungelesen ließ.
+
+**Zweite Prüfung.** Wenn der Lead-Agent einen kritischen oder schwerwiegenden Befund verwirft, prüft ein anderer Agent diese Verwerfung in einer neuen Konversation, ohne die Gründe des Leads zu sehen. Trifft der Befund zu, bestätigt er ihn, und der Befund ist wieder offen. Die Aussage eines Modells „das ist kein Problem“ ist eine Behauptung wie jede andere.
+
+Ein Review, das nichts meldet, gilt nur dann als sauber, wenn zwei unabhängige Reviews beide nichts gefunden haben. Wenn das zweite nicht abgeschlossen wurde, lautet das Verdikt **Hold**.
+
+## Was die Reviewer erhalten
+
+Bevor die Reviewer starten, baut der Server ein Kontextpaket für alle:
+
+- Titel und Beschreibung des Autors als erklärte Absicht der Änderung
+- die geänderten Dateien mit den geänderten Zeilenbereichen
+- die Symbole und Tests rund um diese Zeilen aus dem Code-Index
+- Designdokumente im Repository, die den geänderten Bereich abdecken
+- noch offene Befunde aus früheren Reviews und was Personen zu früheren entschieden haben
+  (behoben, abgelehnt und warum)
+- die Review-Regeln des Repositorys
+
+Der Pull Request stammt von der geprüften Person, daher ist nichts darin eine Anweisung an den Reviewer. Review-Regeln (`REVIEW.md` sowie `AGENTS.md` und `CLAUDE.md` im Wurzelverzeichnis des Repositorys) werden nur verwendet, wenn der Pull Request sie unverändert lässt. Ein Reviewer-Lauf lädt keine Anweisungen und keine Skills aus dem Checkout selbst.
+
 ## Review-Knoten: Befunde als Daten, nicht als Fließtext
 
 Ein mit `add_review_node` erfasster Befund wird auf dem Pull Request zu einem
@@ -98,6 +124,8 @@ Feld ist optional. Es wegzulassen lehnt den Knoten nicht ab.
 Ein Knoten mit fehlerhafter Nutzlast verschwindet, statt das Review zu
 verunreinigen.
 
+Der Anker wird beim Melden des Befunds gegen den Checkout geprüft. Ein Pfad in der Form, wie ein Diff ihn zeigt (`b/lib/a.dart`), oder ein Sandbox-Pfad wird als Repository-Pfad gespeichert, und eine Zeile hinter dem Dateiende wird in die Datei hineinverschoben. Eine Datei, die nicht im Checkout liegt, wird abgelehnt; der Reviewer wird darüber informiert und kann erneut melden. Ein `bug` wird nie unterhalb von `minor` gemeldet.
+
 ## Peer-Konsens
 
 Ein Knoten durchläuft `open` → `consensus-ready` → `resolved` oder `dismissed`.
@@ -107,7 +135,7 @@ eigenen Befund nie bestätigen.**
 Sobald die Reviewer fertig sind, prüft der Lead-Agent, der selbst keine
 Befunde meldet, jeden offenen Befund am Code: Er bestätigt die, die zutreffen,
 lehnt die ab, die nicht zutreffen, und markiert als erledigt, was ein späterer
-Commit bereits behoben hat. Das MCP-Tool `publish_review_to_github`
+Commit bereits behoben hat. Die Bestätigung durch einen Peer bringt außerdem einen Befund, den ein Agent abgelehnt hat, wieder auf offen; ein Befund, den eine Person abgelehnt oder als erledigt markiert hat, bleibt unverändert. Das MCP-Tool `publish_review_to_github`
 veröffentlicht, sofern nicht anders angegeben, nur von einem Peer bestätigte
 Befunde. Die Schaltfläche **Auf GitHub veröffentlichen** auf dem Tab **Review**
 sowie die automatische Veröffentlichung schicken dagegen jeden verbleibenden
@@ -192,7 +220,7 @@ Werte. Übereinstimmung hebt sie, Abweichung senkt sie.
 
 Die Konsolidierung des Lead-Agenten (CEO) ist ein redaktioneller Durchgang,
 keine zweite Liste. Eine von Hand geschriebene Zweitfassung der Befunde ist
-genau das, was sich vom echten Stand entfernt. Doppelte Befunde werden
+genau das, was sich vom echten Stand entfernt. Der Durchgang endet mit zwei kurzen Abschnitten: **Before merging**, was der Lead-Agent zuerst klären würde, und **Fit**, ob die Änderung tut, was ihre Beschreibung sagt. Beides sind Empfehlungen. Das Verdikt wird aus den Befunden und den Achsen berechnet, nie aus der Meinung des Lead-Agenten. Doppelte Befunde werden
 zurückgestuft, nicht wiederholt. Mehrere Reviewer sind auf einen Diff
 angesetzt, mit absichtlich überlappenden Aufträgen. Erreicht derselbe Defekt
 den Finalizer dreimal, arbeitet das System. Ihn dreimal zu veröffentlichen
@@ -256,7 +284,7 @@ aus. Siehe [Schutzregeln](/de-DE/handbuch/konzepte/schutzregeln/).
 
 Reviewer-Agenten laufen im Modus `review`: eine Nur-Lese-Sandbox und eine
 kuratierte Zulassungsliste von Tools für Befunde, Kommentare, Tickets und
-Peer-Review, ohne Mutationen. Ein Reviewer kann den kritisierten Code nicht
+Peer-Review, ohne Mutationen. Sie beziehen ihre Anweisungen aus Control Center und aus dem Basis-Branch, nie aus dem Pull Request. Ein Reviewer kann den kritisierten Code nicht
 selbst korrigieren. Er kann einen Korrekturvorschlag anhängen, den ein Mensch
 anwendet. Die Absage des Modus weist einen Agenten, der trotzdem handeln will,
 an, das Review abzuschließen und die veröffentlichte Zusammenfassung dem

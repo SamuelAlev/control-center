@@ -129,7 +129,9 @@ List<Override> _prOverrides({
     prRepoRowProvider(prRef).overrideWith((ref) => _repo),
     prRepositoryProvider(prRef).overrideWith((ref) => repo),
     prRepoWriteAccessProvider(prRef).overrideWith((ref) => hasWriteAccess),
-    currentUserLoginForPrProvider(prRef).overrideWith((ref) => currentUserLogin),
+    currentUserLoginForPrProvider(
+      prRef,
+    ).overrideWith((ref) => currentUserLogin),
     prDetailProvider(prRef).overrideWith(
       detailStream ?? (ref) => Stream.value(_pr(number: prRef.number)),
     ),
@@ -670,7 +672,6 @@ void main() {
                 onOpenFileInDiff: (_) {},
                 onOpenCommentInDiff: (_) {},
                 onOpenCommit: (_) {},
-                onOpenReview: () {},
               ),
               overrides: overrides,
             ),

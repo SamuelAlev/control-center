@@ -522,15 +522,10 @@ class _PlanStudioScreenState extends ConsumerState<PlanStudioScreen> {
     if (runId == null) {
       return null;
     }
-    final cost = ref
-        .watch(
-          pipelineStepCostProvider((
-            workspaceId: widget.workspaceId,
-            runId: runId,
-          )),
-        )
-        .value;
-    final micros = cost?['sub_$key'];
+    final cost = ref.watch(
+      pipelineStepCostProvider((workspaceId: widget.workspaceId, runId: runId)),
+    );
+    final micros = cost['sub_$key'];
     if (micros == null) {
       return null;
     }

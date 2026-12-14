@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "타임라인",
-  "pipelineWaterfallActive": "활성 {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "유휴 {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "활성 합계에서 제외된 시간입니다. 실행이 중지되었거나 단계 사이에서 대기 중이었습니다.",
   "pipelineStepStarted": "시작",
   "pipelineStepFinished": "종료",
   "pipelineStepDurationLabel": "소요 시간",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "시작",
-  "pipelineRunHistory": "실행 기록",
-  "pipelineRunHistoryEmpty": "다른 실행이 없습니다",
   "pipelineRunRerunAgo": "재실행 {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "시도",
+  "pipelineRunAttemptOf": "시도 {number} / {total}",
+  "pipelineRunLatestAttempt": "최신 시도",
   "pipelineRunFirstStarted": "최초 시작 {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "누군가",
-  "prTimelineBotBadge": "봇",
   "updatedAgo": "{age}에 업데이트됨",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "일치하는 사람이 없습니다",
   "noMatchingReviewers": "일치하는 항목이 없습니다",
   "requiredByCodeOwners": "코드 오너 필수",
+  "reviewRequestedWhenReady": "리뷰 준비 완료로 표시되면 리뷰 요청",
   "codeOwnerOfFile": "이 파일의 코드 오너입니다",
   "prFilterOwnedFilesOnly": "내가 코드 오너인 파일만",
   "reviewedOnBehalfOf": "{login} 대신",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "QA, 아키텍처, 구현을 담당하는 리뷰어 3명입니다.",
   "reviewLevelThoroughHint": "보안과 성능 전문가를 더하고, 발견한 내용을 모두 보고합니다.",
   "askAiReviewAtLevel": "다른 수준으로 리뷰",
-  "reviewNitpicksGroup": "사소한 지적 ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "수정됨",
   "reviewFindingResolveHint": "이 항목을 수정됨으로 표시합니다. 리뷰 집계에서 빠집니다.",
   "reviewFindingDismiss": "무시",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "보고서",
   "reviewNoFindingsTitle": "아직 리뷰 발견 사항이 없습니다",
   "reviewNoFindingsHint": "에이전트가 게시하면 발견 사항이 여기에 표시됩니다.",
   "reviewShowDismissed": "기각된 항목 {count}개 표시",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "리뷰어 한 명의 확인을 기다리는 중",
   "settingsSearchHint": "설정 검색",
   "settingsSearchNoResults": "“{query}”와(과) 일치하는 설정이 없습니다.",
-  "settingsSearchClear": "검색 지우기"
+  "settingsSearchClear": "검색 지우기",
+  "quickApprovePullRequest": "이 풀 리퀘스트 승인",
+  "githubBotAccount": "봇",
+  "notificationPrReminder": "풀 리퀘스트 알림",
+  "notifyPrReminder": "풀 리퀘스트에 설정한 알림 시간이 되면 알려줍니다.",
+  "notificationPrReminderDue": "알림: {repo}#{number}",
+  "prMenuOpenIn": "다음에서 열기",
+  "prMenuEditors": "편집기",
+  "prMenuCopyPrompt": "프롬프트로",
+  "prMenuCopyNumber": "풀 리퀘스트 번호",
+  "prMenuCopyAppLink": "앱 링크",
+  "prMenuCopyTitleLink": "제목을 Markdown 링크로",
+  "prMenuCopyBranch": "브랜치 이름",
+  "prMenuCopyCheckout": "체크아웃 명령",
+  "prMenuCopyForgeUrl": "{forge} URL",
+  "prMenuRemindMe": "알림 설정",
+  "prReminderFieldHint": "예: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "1시간 뒤",
+  "prReminderInThreeHours": "3시간 뒤",
+  "prReminderTomorrow": "내일",
+  "prReminderNextWeek": "다음 주",
+  "prReminderNextMonth": "한 달 뒤",
+  "prReminderAt": "{time}에 알림",
+  "prReminderUnparsed": "{clock} 또는 {days}처럼 시간을 입력하세요",
+  "prReminderSetFor": "{time}에 알림 설정됨",
+  "prReminderCancel": "알림 취소",
+  "prReminderCancelled": "알림이 취소되었습니다",
+  "prReminderFailed": "알림을 저장하지 못했습니다: {error}",
+  "bypassAndMerge": "우회하고 병합",
+  "resolveConflicts": "충돌 해결",
+  "reviewAgain": "다시 리뷰",
+  "prRailActionsLabel": "풀 리퀘스트 작업",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{커밋 1개가 스쿼시됩니다} other{커밋 {count}개가 스쿼시됩니다}}",
+  "mergeBranchesSemantics": "{head}을(를) {base}에 병합합니다",
+  "reviewFilesViewedProgress": "파일 {total}개 중 {viewed}개를 확인했습니다",
+  "prChecksCountFailed": "{count, plural, =1{1개 실패} other{{count}개 실패}}",
+  "prChecksCountRunning": "{count, plural, =1{1개 실행 중} other{{count}개 실행 중}}",
+  "prChecksCountSkipped": "{count, plural, =1{1개 건너뜀} other{{count}개 건너뜀}}",
+  "prChecksCountCancelled": "{count, plural, =1{1개 취소됨} other{{count}개 취소됨}}",
+  "prChecksCountNeutral": "{count, plural, =1{1개 중립} other{{count}개 중립}}",
+  "prChecksCountPassed": "{count, plural, =1{1개 통과} other{{count}개 통과}}",
+  "prChecksFixWithAgent": "에이전트로 모두 수정",
+  "prChecksMoreFailed": "{count, plural, =1{실패한 검사 1개 더} other{실패한 검사 {count}개 더}}",
+  "prCheckConclusionTimedOut": "시간 초과",
+  "prCheckConclusionActionRequired": "조치 필요",
+  "prCheckRerun": "다시 실행",
+  "prCheckRerunNamed": "{name} 다시 실행",
+  "prCheckRerunFailed": "{name}을(를) 다시 실행하지 못했습니다",
+  "prCheckRerunNotRerunnable": "이 검사는 여기서 다시 실행할 수 없습니다. 최신 커밋의 실패하거나 취소된 GitHub Actions 작업만 다시 실행할 수 있습니다.",
+  "prCheckRerunForbidden": "GitHub가 다시 실행을 허용하지 않았습니다. 리포지토리에 대한 쓰기 권한이 필요하며, GitHub App에는 Actions에 대한 읽기 및 쓰기 권한이 필요합니다.",
+  "prReminderInputRelativeMarkers": "in|후|뒤",
+  "prReminderInputMinutes": "m|min|mins|minute|minutes|분",
+  "prReminderInputHours": "h|hr|hrs|hour|hours|시간",
+  "prReminderInputDays": "d|day|days|일|날",
+  "prReminderInputWeeks": "w|wk|wks|week|weeks|주|주일",
+  "prReminderInputMonths": "mo|mos|month|months|개월|달",
+  "prReminderInputOne": "a|an|one|한",
+  "prReminderInputToday": "today|오늘",
+  "prReminderInputTomorrow": "tomorrow|tmrw|tmr|내일",
+  "prReminderInputNextWeek": "next week|다음 주|다음주",
+  "prReminderInputWeekdayLeadIns": "next|on|다음",
+  "prReminderInputAt": "-",
+  "prReminderInputClockMarkers": "시|시에",
+  "prReminderInputNoon": "noon|midday|정오",
+  "prReminderInputMidnight": "midnight|자정",
+  "prReminderInputMorning": "morning|in the morning|아침|아침에",
+  "prReminderInputAfternoon": "afternoon|in the afternoon|낮|낮에",
+  "prReminderInputEvening": "evening|in the evening|tonight|저녁|저녁에|오늘 밤",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2일",
+  "prReminderExampleWeeks": "5주 후",
+  "prChecksOpenActions": "모든 검사 열기"
 }

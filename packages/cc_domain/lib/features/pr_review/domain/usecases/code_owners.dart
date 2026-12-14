@@ -71,6 +71,42 @@ class CodeOwners {
     return const {};
   }
 
+  /// Whom the forge requests a review from for a pull request that changes
+  /// [paths]: every owner of a changed file, as lower-case logins and team
+  /// slugs in the order the files name them.
+  ///
+  /// The author is never asked to review their own pull request. A team
+  /// counts only when it belongs to [organization], the repository's owner
+  /// (another organization's team cannot own code here), and an owner given
+  /// as an email address is left out: the login behind it is not known here.
+  ({Set<String> logins, Set<String> teamSlugs}) requestedFor(
+    Iterable<String> paths, {
+    required String organization,
+    required String authorLogin,
+  }) {
+    final org = organization.toLowerCase();
+    final author = authorLogin.toLowerCase();
+    final logins = <String>{};
+    final teamSlugs = <String>{};
+    for (final path in paths) {
+      for (final owner in ownersOf(path)) {
+        if (owner.contains('@')) {
+          continue;
+        }
+        final slash = owner.indexOf('/');
+        if (slash < 0) {
+          if (owner.isNotEmpty && owner != author) {
+            logins.add(owner);
+          }
+        } else if (owner.substring(0, slash) == org &&
+            slash + 1 < owner.length) {
+          teamSlugs.add(owner.substring(slash + 1));
+        }
+      }
+    }
+    return (logins: logins, teamSlugs: teamSlugs);
+  }
+
   /// Whether [viewerLogin] owns [path], named directly or through one of
   /// their teams. [viewerTeamsByOrg] maps a lower-case org login to the
   /// lower-case team slugs the viewer belongs to. An owner given as an email

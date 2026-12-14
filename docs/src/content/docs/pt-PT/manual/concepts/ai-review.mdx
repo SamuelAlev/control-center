@@ -2,7 +2,7 @@
 title: Revisão com IA
 description: Como uma pull request se torna uma pull request revista — espaços de revisão, nós de revisão e consenso entre pares, coortes e eixos, o veredicto Ship/Hold/Block e porque é que a publicação continua a ser um passo teu.
 slug: pt-PT/manual/conceitos/revisao-com-ia
-sourceHash: b1ff31c253e6ef3c95ea1e1ec7819474455a4d44
+sourceHash: 99bf510e54c018ed39915613a44ab035320f2eca
 ---
 
 ## A forma de uma revisão
@@ -11,7 +11,7 @@ Uma revisão com IA é uma execução do pipeline `pr_review` predefinido contra
 pull request aberta. O pipeline abre o espaço de revisão da PR, distribui
 agentes revisores para ler o diff no checkout isolado desse espaço, cada um
 regista as suas constatações como **nós de revisão** estruturados, um agente
-líder consolida-as num percurso guiado e um finalizador calcula um único
+líder verifica-as contra o código e consolida as que se mantêm num percurso guiado e um finalizador calcula um único
 veredicto: **Ship**, **Hold** ou **Block**. O que o pipeline nunca faz é
 publicar — publicar no GitHub é um passo separado e deliberado que uma pessoa
 dá.
@@ -68,6 +68,31 @@ agente por eixo seriam mais cinco linhas em cada espaço de trabalho sem
 qualquer capacidade adicional. A seleção de revisores nunca inspeciona o diff à
 procura de linguagem ou domínio.
 
+## Encontrar primeiro, filtrar depois
+
+Diz-se aos revisores que reportem todos os problemas que consigam sustentar com o código, incluindo os de que não têm certeza, e que indiquem o grau de certeza. Não se lhes pede que mantenham a lista curta. Remover uma constatação errada é barato: o agente líder verifica cada uma contra o código. Um problema real que um revisor guardou para si fica perdido para sempre, porque ninguém a jusante consegue verificar uma constatação que nunca foi registada. Por isso as duas tarefas são separadas: os revisores encontram, o agente líder remove o que não se sustenta, e o nível de revisão decide o que é mostrado.
+
+Dois passos adicionais seguem a mesma ideia.
+
+**Uma segunda leitura.** Quando os primeiros revisores terminam, o servidor lê as suas chamadas de ferramentas e calcula quais os ficheiros alterados que ninguém abriu, e quais foram abertos mas não deram origem a nenhuma constatação. Um revisor numa nova conversa recebe então essa lista e o que já foi registado, e procura onde os outros não procuraram. Executa-se quando os primeiros revisores não registaram nada, em cada revisão `thorough` e numa revisão `balanced` que deixou ficheiros por ler.
+
+**Uma segunda verificação.** Quando o agente líder descarta uma constatação crítica ou grave, outro agente verifica esse descarte numa nova conversa, sem ver as razões do líder. Se a constatação se mantiver, confirma-a e a constatação volta a ficar aberta. A afirmação de um modelo de que «isto não é um problema» é uma afirmação como qualquer outra.
+
+Uma revisão que não regista nada só é reportada como limpa quando duas revisões independentes não encontram nada. Se a segunda não terminar, o veredicto é **Hold**.
+
+## O que recebem os revisores
+
+Antes de os revisores começarem, o servidor constrói um único pacote de contexto para todos:
+
+- o título e a descrição do autor, como intenção declarada da alteração
+- os ficheiros alterados com os intervalos de linhas que mudaram
+- os símbolos e testes à volta dessas linhas, a partir do índice de código
+- os documentos de design do repositório que cobrem a área alterada
+- as constatações que continuam abertas de revisões anteriores, e o que as pessoas decidiram sobre as anteriores (corrigidas, descartadas e porquê)
+- as regras de revisão do repositório
+
+A pull request é escrita pela pessoa revista, por isso nada nela é uma instrução para o revisor. As regras de revisão (`REVIEW.md`, e os `AGENTS.md` e `CLAUDE.md` da raiz do repositório) só são usadas quando a pull request as deixa inalteradas. Uma execução de revisor não carrega instruções nem skills do próprio checkout.
+
 ## Nós de revisão: constatações como dados, não como prosa
 
 Uma constatação registada com `add_review_node` torna-se um **nó de revisão** na
@@ -98,6 +123,8 @@ que preenche o objeto pela ordem do esquema escreva primeiro a análise. O campo
 é opcional: omiti-lo não rejeita o nó. Um nó cujo payload esteja malformado
 desaparece em vez de poluir a revisão.
 
+A âncora é verificada contra o checkout quando a constatação é registada. Um caminho escrito como um diff o mostra (`b/lib/a.dart`) ou como caminho da sandbox é guardado como caminho do repositório, e uma linha além do fim do ficheiro é movida para dentro dele. Um ficheiro que não está no checkout é recusado, o revisor é informado disso e pode registar de novo. Um `bug` nunca é registado abaixo de `minor`.
+
 ## Consenso entre pares
 
 Um nó percorre `open` → `consensus-ready` → `resolved` ou `dismissed`. O passo
@@ -106,7 +133,7 @@ par a confirma, e um agente nunca pode confirmar a sua própria constatação.**
 Quando os revisores terminam, o agente líder, que não emite constatações próprias,
 verifica cada constatação aberta contra o código: confirma as que se mantêm,
 descarta as que não se mantêm e marca como resolvidas as que um commit posterior
-já corrigiu. A ferramenta MCP `publish_review_to_github` publica apenas
+já corrigiu. A confirmação de um par também volta a abrir uma constatação que um agente descartou; uma constatação que uma pessoa descartou ou resolveu fica como está. A ferramenta MCP `publish_review_to_github` publica apenas
 constatações confirmadas por pares, salvo indicação em contrário. Já o botão
 **Publicar no GitHub** do separador Revisão e a publicação automática enviam todas
 as constatações abertas restantes.
@@ -187,7 +214,7 @@ confianças que contribuem — a concordância aumenta-a, a divergência reduz-l
 
 A consolidação do agente líder (CEO) é uma passagem editorial, não uma nova
 listagem: uma segunda cópia das constatações escrita à mão é exatamente aquilo
-que se desvia da verdadeira. As constatações duplicadas são rebaixadas em vez de
+que se desvia da verdadeira. O percurso guiado termina com duas secções curtas: **Before merging**, o que o agente líder resolveria primeiro, e **Fit**, se a alteração faz o que a sua descrição diz. Ambas são conselhos. O veredicto é calculado a partir das constatações e dos eixos, nunca da opinião do agente líder. As constatações duplicadas são rebaixadas em vez de
 repetidas — vários revisores são apontados a um único diff com âmbitos
 deliberadamente sobrepostos, por isso o mesmo defeito a chegar três vezes ao
 finalizador é o sistema a funcionar; publicá-lo três vezes é o sistema a deixar
@@ -249,7 +276,7 @@ aprovador ligado. Ver [Barreiras](/pt-PT/manual/conceitos/barreiras/).
 
 Os agentes revisores são executados no modo `review`: uma sandbox só de leitura
 e uma lista de permissões de ferramentas curada que abrange constatações,
-comentários, tickets e revisão por pares — mas nenhuma mutação. Um revisor não
+comentários, tickets e revisão por pares — mas nenhuma mutação. Recebem as instruções do Control Center e do ramo base, nunca da pull request. Um revisor não
 pode corrigir o código que critica; pode anexar uma correção sugerida que uma
 pessoa aplica. A mensagem de recusa do modo diz a um agente que tente agir mesmo
 assim para finalizar a revisão e deixar o utilizador agir sobre o resumo

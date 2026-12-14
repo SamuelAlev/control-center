@@ -1493,14 +1493,26 @@ void main() {
         'is_code_owner': true,
         'state': 'approved',
         'user': {'login': 'l', 'avatar_url': 'a'},
-        'reviewed_by': {'login': 'rb', 'avatar_url': 'a'},
       });
       expect(dto.isCodeOwner, isTrue);
       expect(dto.user?.login, 'l');
-      expect(dto.reviewedBy?.login, 'rb');
+      expect(dto.reviews, isEmpty);
       final out = dto.toJson();
       // name/slug only emitted for team kind
       expect(out.containsKey('name'), isFalse);
+      expect(out['is_bot'], isFalse);
+    });
+
+    test('a bot user reviewer carries is_bot both ways', () {
+      final dto = PrReviewerDto.fromJson({
+        'kind': 'user',
+        'is_code_owner': false,
+        'state': 'commented',
+        'is_bot': true,
+        'user': {'login': 'review-helper', 'avatar_url': 'a'},
+      });
+      expect(dto.isBot, isTrue);
+      expect(dto.toJson()['is_bot'], isTrue);
     });
 
     test('team kind emits name/slug', () {
@@ -2476,7 +2488,7 @@ void main() {
       expect(out['check_suite_id'], 9);
     });
 
-    test('PrReviewerDto emits user/reviewed_by for team', () {
+    test('PrReviewerDto emits user/reviews for team', () {
       final out = PrReviewerDto.fromJson(const {
         'kind': 'team',
         'is_code_owner': true,
@@ -2485,14 +2497,28 @@ void main() {
         'name': 'Team',
         'slug': 'slug',
         'avatar_url': 'https://t/team',
-        'reviewed_by': {'login': 'rb', 'avatar_url': 'a'},
+        'reviews': [
+          {
+            'user': {'login': 'rb', 'avatar_url': 'a'},
+            'state': 'approved',
+          },
+          {
+            'user': {'login': 'rc', 'avatar_url': 'a'},
+            'state': 'commented',
+          },
+        ],
       }).toJson();
       expect(out['kind'], 'team');
       expect(out['name'], 'Team');
       expect(out['slug'], 'slug');
       expect(out['avatar_url'], 'https://t/team');
       expect((out['user'] as Map)['login'], 'l');
-      expect((out['reviewed_by'] as Map)['login'], 'rb');
+      final reviews = (out['reviews'] as List).cast<Map<String, dynamic>>();
+      expect([for (final r in reviews) (r['user'] as Map)['login']], [
+        'rb',
+        'rc',
+      ]);
+      expect([for (final r in reviews) r['state']], ['approved', 'commented']);
     });
 
     test('PrReviewerCandidateDto emits avatar_url', () {

@@ -2872,41 +2872,52 @@ class CommitStatusDto {
 
 /// PrReviewer wire DTO — an enriched reviewer row (a tagged union of user/team).
 /// `kind` is `user` | `team`; `state` is the review-submission `.name`;
-/// `is_code_owner` drives the shield. Team rows may carry a `reviewed_by` user
-/// (the member who reviewed on the team's behalf).
+/// `is_code_owner` drives the shield. Team rows carry `reviews`: one entry per
+/// member who reviewed on the team's behalf, with that member's own state.
 class PrReviewerDto {
   PrReviewerDto({
     required this.kind,
     required this.isCodeOwner,
+    required this.awaitsReady,
     required this.state,
+    required this.isBot,
     this.user,
     this.name = '',
     this.slug = '',
     this.avatarUrl = '',
-    this.reviewedBy,
+    this.reviews = const [],
   });
 
   factory PrReviewerDto.fromJson(Map<String, dynamic> json) => PrReviewerDto(
     kind: json['kind'] as String? ?? 'user',
     isCodeOwner: json['is_code_owner'] as bool? ?? false,
+    awaitsReady: json['awaits_ready'] as bool? ?? false,
     state: json['state'] as String? ?? 'pending',
+    isBot: json['is_bot'] as bool? ?? false,
     user: json['user'] is Map
         ? PrUserDto.fromJson((json['user'] as Map).cast<String, dynamic>())
         : null,
     name: json['name'] as String? ?? '',
     slug: json['slug'] as String? ?? '',
     avatarUrl: json['avatar_url'] as String? ?? '',
-    reviewedBy: json['reviewed_by'] is Map
-        ? PrUserDto.fromJson(
-            (json['reviewed_by'] as Map).cast<String, dynamic>(),
-          )
-        : null,
+    reviews: [
+      for (final review in json['reviews'] as List? ?? const [])
+        if (review is Map)
+          PrTeamMemberReviewDto.fromJson(review.cast<String, dynamic>()),
+    ],
   );
 
   /// `user` or `team`.
   final String kind;
   final bool isCodeOwner;
+
+  /// Whether this is a code owner a draft will request once it is marked
+  /// ready, not a reviewer requested today.
+  final bool awaitsReady;
   final String state;
+
+  /// Whether the `kind == 'user'` reviewer is a bot/app account, not a person.
+  final bool isBot;
 
   /// Set for `kind == 'user'`.
   final PrUserDto? user;
@@ -2916,19 +2927,40 @@ class PrReviewerDto {
   final String slug;
   final String avatarUrl;
 
-  /// The member who reviewed on the team's behalf (`kind == 'team'`), if any.
-  final PrUserDto? reviewedBy;
+  /// The members who reviewed on the team's behalf (`kind == 'team'`).
+  final List<PrTeamMemberReviewDto> reviews;
 
   Map<String, dynamic> toJson() => {
     'kind': kind,
     'is_code_owner': isCodeOwner,
+    'awaits_ready': awaitsReady,
     'state': state,
+    if (kind == 'user') 'is_bot': isBot,
     'user': ?user?.toJson(),
     if (kind == 'team') 'name': name,
     if (kind == 'team') 'slug': slug,
     if (kind == 'team' && avatarUrl.isNotEmpty) 'avatar_url': avatarUrl,
-    'reviewed_by': ?reviewedBy?.toJson(),
+    if (kind == 'team') 'reviews': [for (final r in reviews) r.toJson()],
   };
+}
+
+/// One member's review on a team's behalf: the member and their own
+/// review-submission `.name`.
+class PrTeamMemberReviewDto {
+  PrTeamMemberReviewDto({required this.user, required this.state});
+
+  factory PrTeamMemberReviewDto.fromJson(Map<String, dynamic> json) =>
+      PrTeamMemberReviewDto(
+        user: PrUserDto.fromJson(
+          (json['user'] as Map? ?? const {}).cast<String, dynamic>(),
+        ),
+        state: json['state'] as String? ?? 'pending',
+      );
+
+  final PrUserDto user;
+  final String state;
+
+  Map<String, dynamic> toJson() => {'user': user.toJson(), 'state': state};
 }
 
 /// PrReviewerCandidate wire DTO — a selectable reviewer/assignee picker entry.

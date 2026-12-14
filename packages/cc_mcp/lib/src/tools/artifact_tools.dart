@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cc_domain/cc_domain.dart' show ConcurrencyConflictException;
+import 'package:cc_domain/core/domain/entities/agent_run_log.dart';
 import 'package:cc_domain/core/domain/repositories/agent_run_log_repository.dart';
 import 'package:cc_domain/features/governance/domain/entities/work_product.dart';
 import 'package:cc_domain/features/governance/domain/repositories/work_product_repository.dart';
@@ -11,7 +12,9 @@ import 'package:cc_domain/features/governance/domain/services/work_product_servi
 import 'package:cc_domain/features/governance/domain/value_objects/artifact_block.dart';
 import 'package:cc_domain/features/governance/domain/value_objects/work_product_type.dart';
 import 'package:cc_domain/features/mcp/domain/ports/mcp_tool_port.dart';
+import 'package:cc_domain/features/mcp/domain/value_objects/mcp_call_scope.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
+import 'package:cc_mcp/src/tools/hidden_spaces_for_caller.dart';
 import 'package:uuid/uuid.dart';
 
 /// The block grammar, described once for both publishing tools.
@@ -61,9 +64,9 @@ Map<String, dynamic> _blocksSchema() => {
 /// Publishes a typed block document into the conversation the agent is working in, stored
 /// as a WorkProduct + its first revision.
 ///
-/// The conversation + workspace are resolved server-side from the agent's active run (the
-/// same resolution `submit_plan` / `exit_plan_mode` use), so an artifact can only land in
-/// the room the agent is actually working in and can never be aimed at another workspace.
+/// The conversation + workspace are resolved server-side from the calling run, so an
+/// artifact can only land in the room the agent is actually working in and can never be
+/// aimed at another workspace.
 class PublishArtifactTool extends McpTool {
   /// Creates a [PublishArtifactTool].
   PublishArtifactTool({
@@ -107,6 +110,7 @@ class PublishArtifactTool extends McpTool {
         'type': 'string',
         'description': 'Your own agent id (resolves the active run).',
       },
+      McpCallScope.callerConversationKey: callerConversationProperty,
       'title': {
         'type': 'string',
         'description': 'Short title shown on the artifact card.',
@@ -140,6 +144,7 @@ class PublishArtifactTool extends McpTool {
       runLogs: _runLogs,
       agentId: agentId,
       workspaceId: workspaceId,
+      callerConversationId: callerConversationOf(arguments),
       verb: 'publish_artifact',
     );
     if (context.error != null) {
@@ -261,6 +266,7 @@ class ReviseArtifactTool extends McpTool {
         'type': 'string',
         'description': 'Your own agent id (resolves the active run).',
       },
+      McpCallScope.callerConversationKey: callerConversationProperty,
       'work_product_id': {
         'type': 'string',
         'description': 'The artifact id returned by publish_artifact.',
@@ -293,6 +299,7 @@ class ReviseArtifactTool extends McpTool {
       runLogs: _runLogs,
       agentId: agentId,
       workspaceId: workspaceId,
+      callerConversationId: callerConversationOf(arguments),
       verb: 'revise_artifact',
     );
     if (context.error != null) {
@@ -567,7 +574,35 @@ class ArtifactRunContext {
   final String? error;
 }
 
-/// Resolves the conversation an agent's active run is working in, rejecting a
+/// The run making the call.
+///
+/// An agent can have several runs at once — two pull requests under review
+/// share their reviewers — so "the agent's most recent active run" is not the
+/// caller: a report published by the older run landed in the newer run's
+/// space, and its own review tab never showed it. The run's attested
+/// conversation ([callerConversationId]) picks the right one. Without it (a
+/// caller that proved no run) the most recent run is all there is to go on.
+Future<AgentRunLog?> _callingRun(
+  AgentRunLogRepository runLogs, {
+  required String workspaceId,
+  required String agentId,
+  required String? callerConversationId,
+}) async {
+  if (callerConversationId != null) {
+    final here = await runLogs.activeByConversation(
+      workspaceId,
+      callerConversationId,
+    );
+    final own = here.where((r) => r.agentId == agentId).toList()
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    if (own.isNotEmpty) {
+      return own.first;
+    }
+  }
+  return runLogs.activeRunForAgent(workspaceId, agentId);
+}
+
+/// Resolves the conversation the calling run is working in, rejecting a
 /// cross-workspace run and a run with no conversation.
 ///
 /// Shared by both publishing tools so the isolation checks cannot drift apart:
@@ -577,9 +612,15 @@ Future<ArtifactRunContext> resolveArtifactRunContext({
   required AgentRunLogRepository runLogs,
   required String agentId,
   required String workspaceId,
+  required String? callerConversationId,
   required String verb,
 }) async {
-  final run = await runLogs.activeRunForAgent(workspaceId, agentId);
+  final run = await _callingRun(
+    runLogs,
+    workspaceId: workspaceId,
+    agentId: agentId,
+    callerConversationId: callerConversationId,
+  );
   if (run == null) {
     return ArtifactRunContext(
       error:

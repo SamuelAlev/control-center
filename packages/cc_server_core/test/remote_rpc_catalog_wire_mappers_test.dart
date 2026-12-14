@@ -17,6 +17,8 @@ import 'package:cc_domain/features/dispatch/domain/value_objects/goal_verificati
 import 'package:cc_domain/features/pr_review/domain/entities/commit_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_review_submission.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_reviewer.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/settings/domain/entities/acp_model.dart';
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
@@ -180,9 +182,9 @@ void main() {
         final text = w[key] as String;
         expect(text, endsWith('Z'), reason: key);
         expect(
-          DateTime.parse(text).isAtSameMomentAs(
-            local.subtract(const Duration(milliseconds: 250)),
-          ),
+          DateTime.parse(
+            text,
+          ).isAtSameMomentAs(local.subtract(const Duration(milliseconds: 250))),
           isTrue,
           reason: key,
         );
@@ -356,6 +358,20 @@ void main() {
       expect(wire['target_url'], 'https://deploy-preview-2803.usectrl.dev');
       expect(wire['description'], 'Deploy preview ready!');
       expect(wire['updated_at'], '2026-07-20T12:30:00.000Z');
+    });
+
+    test('prReviewerToWire says whether a user reviewer is a bot', () {
+      Map<String, dynamic> wire({required bool isBot}) => prReviewerToWire(
+        PrUserReviewer(
+          user: const PrUser(login: 'review-helper', avatarUrl: 'a'),
+          isBot: isBot,
+          isCodeOwner: false,
+          awaitsReady: false,
+          state: PrReviewSubmissionState.commented,
+        ),
+      );
+      expect(wire(isBot: true)['is_bot'], isTrue);
+      expect(wire(isBot: false)['is_bot'], isFalse);
     });
 
     test('commitStatusToWire omits updated_at when null', () {

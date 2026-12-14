@@ -2,7 +2,7 @@
 title: Utiliser la revue assistée par IA
 description: Exécutez le pipeline pr_review sur une PR, lisez les remarques et le verdict, puis publiez la revue sur GitHub.
 slug: fr-FR/manuel/guides/revue-par-ia
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Ce guide vous montre comment faire relire une pull request par des agents
@@ -25,12 +25,15 @@ Control Center démarre le pipeline `pr_review` fourni d’origine et ouvre l’
 2. Déploie les relecteurs selon le niveau de revue de l’espace de travail —
    trois par défaut (les agents **qa**, **architect** et **engineer** fournis
    d’origine, en parallèle). Aucune détection de langage ni de domaine n’a lieu
-3. Charge l’agent chef de file (le CEO) de vérifier chaque remarque par rapport
-   au code — la confirmer, la rejeter ou la marquer comme corrigée — puis de
-   consolider ce qui reste en un parcours
-4. Finalise : trie les remarques en catégories de consensus et calcule le
+3. Procède à un second regard, dans un flux nommé **Gap review**, sur les fichiers modifiés que les premiers relecteurs n'ont pas ouverts. Cette étape s'exécute lorsqu'ils n'ont rien déposé, sur une revue `thorough`, et sur une revue `balanced` qui a laissé des fichiers non lus
+4. Charge l'agent chef de file (le CEO) de vérifier chaque remarque par rapport au code — la confirmer, la rejeter ou la marquer comme corrigée
+5. Fait vérifier par un autre agent, dans un flux nommé **Second check**, les remarques critiques et majeures que le chef de file a rejetées. Une remarque qui tient redevient ouverte
+6. Charge l'agent chef de file (le CEO) de consolider ce qui reste en un parcours
+7. Finalise : trie les remarques en catégories de consensus et calcule le
    verdict. Quand l’association atteint `awaiting approval`, **Publier sur
    GitHub** apparaît dans l’onglet Revue
+
+Une revue qui ne trouve rien prend un peu plus de temps qu'auparavant : elle n'est signalée comme propre que lorsque le second regard n'a rien trouvé non plus.
 
 La profondeur de la revue relève du **Niveau de revue** de l’espace de travail —
 `light` (un relecteur), `balanced` (trois, la valeur par défaut) ou `thorough`
@@ -105,6 +108,8 @@ Quand l’agent chef de file finalise, il calcule un **verdict** :
 
 Le verdict porte un score de confiance agrégé et un décompte des remarques par
 priorité.
+
+Les sections **Before merging** et **Fit** du parcours sont des conseils du chef de file : ce qu'il réglerait en premier, et si la modification fait ce que décrit sa description. Elles ne modifient pas le verdict.
 
 Les axes de revue s’y ajoutent ensuite, et ils ne peuvent que le rendre **plus**
 sévère. Un axe soumis à verrou qui échoue force **Block** ; un axe soumis à

@@ -418,12 +418,12 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
   /// [EditorTabUrlTracker]; only the focus/write actions are PR-specific.
   late final EditorTabUrlTracker _tabUrl;
 
-  /// Focuses the tab of [key] wherever it lives in the split tree. A key that
-  /// names one of the fixed single-instance PR tabs is opened when closed
-  /// (the tab must exist for the URL to make sense); any other stale key
-  /// (a closed preview / file tab) leaves the current selection.
+  /// Focuses the tab of [key] wherever it lives in the split tree. A fixed PR
+  /// tab or the review artifact (the title bar's Ask AI links to it) is opened
+  /// when closed; any other stale key leaves the current selection.
   void _focusUrlTarget(String key) {
-    if (!focusEditorTabByKey(_layout, key) && _kinds.contains(key)) {
+    if (!focusEditorTabByKey(_layout, key) &&
+        (_kinds.contains(key) || key == PrTabKinds.reviewArtifact)) {
       _focusKind(key);
     }
   }
@@ -963,7 +963,6 @@ class _PrDetailBodyState extends ConsumerState<_PrDetailBody> {
           onOpenFileInDiff: _openFileInDiff,
           onOpenCommentInDiff: _openCommentInDiff,
           onOpenCommit: _openCommitInDiff,
-          onOpenReview: () => _focusKind(PrTabKinds.reviewArtifact),
           onOpenEnvironment: () => _focusKind(PrTabKinds.environment),
         );
       case PrTabKinds.diff:

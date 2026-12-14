@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "الخط الزمني",
-  "pipelineWaterfallActive": "نشط ⁨{duration}⁩",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "خامل ⁨{duration}⁩",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "وقت مستبعد من الإجمالي النشط: كان التشغيل متوقفًا أو منتظرًا بين الخطوات.",
   "pipelineStepStarted": "بدأت",
   "pipelineStepFinished": "انتهت",
   "pipelineStepDurationLabel": "المدة",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "البدء",
-  "pipelineRunHistory": "سجلّ التشغيلات",
-  "pipelineRunHistoryEmpty": "لا تشغيلات أخرى بعد",
   "pipelineRunRerunAgo": "أُعيد تشغيله {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "المحاولات",
+  "pipelineRunAttemptOf": "المحاولة {number} من {total}",
+  "pipelineRunLatestAttempt": "أحدث محاولة",
   "pipelineRunFirstStarted": "بدأ أول مرة {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "شخص ما",
-  "prTimelineBotBadge": "بوت",
   "updatedAgo": "حُدّث {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "لا يوجد أشخاص مطابقون",
   "noMatchingReviewers": "لا توجد نتائج مطابقة",
   "requiredByCodeOwners": "مطلوب من مالكي الكود",
+  "reviewRequestedWhenReady": "تُطلب المراجعة بعد وضع علامة «جاهز للمراجعة»",
   "codeOwnerOfFile": "أنت مالك الكود لهذا الملف",
   "prFilterOwnedFilesOnly": "فقط الملفات التي أنا مالك الكود لها",
   "reviewedOnBehalfOf": "عبر ⁨{login}⁩",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "ثلاثة مراجعين يغطون ضمان الجودة والبنية والتنفيذ.",
   "reviewLevelThoroughHint": "يضيف متخصصين في الأمان والأداء، ويبلّغ عن كل ما يُعثر عليه.",
   "askAiReviewAtLevel": "المراجعة بمستوى مختلف",
-  "reviewNitpicksGroup": "ملاحظات شكلية ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "تم الإصلاح",
   "reviewFindingResolveHint": "ضع علامة على هذه الملاحظة كمُصلَحة. لن تُحتسب بعد الآن ضد المراجعة.",
   "reviewFindingDismiss": "تجاهل",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "التقرير",
   "reviewNoFindingsTitle": "لا نتائج مراجعة بعد",
   "reviewNoFindingsHint": "تظهر النتائج هنا عندما ينشرها الوكلاء.",
   "reviewShowDismissed": "إظهار {count} مستبعدة",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "في انتظار مراجع واحد",
   "settingsSearchHint": "البحث في الإعدادات",
   "settingsSearchNoResults": "لا يوجد إعداد يطابق «{query}».",
-  "settingsSearchClear": "مسح البحث"
+  "settingsSearchClear": "مسح البحث",
+  "quickApprovePullRequest": "الموافقة على طلب السحب هذا",
+  "githubBotAccount": "روبوت",
+  "notificationPrReminder": "تذكيرات طلبات السحب",
+  "notifyPrReminder": "الإشعار عندما يحين موعد تذكير ضبطته على طلب سحب.",
+  "notificationPrReminderDue": "تذكير: {repo}#{number}",
+  "prMenuOpenIn": "فتح في",
+  "prMenuEditors": "المحررات",
+  "prMenuCopyPrompt": "كتعليمات",
+  "prMenuCopyNumber": "رقم طلب السحب",
+  "prMenuCopyAppLink": "رابط التطبيق",
+  "prMenuCopyTitleLink": "العنوان كرابط Markdown",
+  "prMenuCopyBranch": "اسم الفرع",
+  "prMenuCopyCheckout": "أمر checkout",
+  "prMenuCopyForgeUrl": "رابط {forge}",
+  "prMenuRemindMe": "ذكّرني",
+  "prReminderFieldHint": "جرّب: {clock}، {days}، {weeks}…",
+  "prReminderInAnHour": "بعد ساعة",
+  "prReminderInThreeHours": "بعد 3 ساعات",
+  "prReminderTomorrow": "غدًا",
+  "prReminderNextWeek": "الأسبوع المقبل",
+  "prReminderNextMonth": "بعد شهر",
+  "prReminderAt": "ذكّرني {time}",
+  "prReminderUnparsed": "اكتب وقتًا مثل {clock} أو {days}",
+  "prReminderSetFor": "التذكير مضبوط على {time}",
+  "prReminderCancel": "إلغاء التذكير",
+  "prReminderCancelled": "تم إلغاء التذكير",
+  "prReminderFailed": "تعذّر حفظ التذكير: {error}",
+  "bypassAndMerge": "تجاوز القواعد والدمج",
+  "resolveConflicts": "حل التعارضات",
+  "reviewAgain": "مراجعة مرة أخرى",
+  "prRailActionsLabel": "إجراءات طلب السحب",
+  "mergeCommitsWillBeSquashed": "{count, plural, zero{لن يُدمج أي إيداع بالسحق} one{سيُدمج إيداع واحد بالسحق} two{سيُدمج إيداعان بالسحق} few{سيُدمج {count} إيداعات بالسحق} many{سيُدمج {count} إيداعًا بالسحق} other{سيُدمج {count} إيداع بالسحق}}",
+  "mergeBranchesSemantics": "دمج {head} في {base}",
+  "reviewFilesViewedProgress": "تم عرض {viewed} من {total} ملف",
+  "prChecksCountFailed": "{count, plural, zero{لا فحص فاشل} one{فحص واحد فاشل} two{فحصان فاشلان} few{{count} فحوص فاشلة} many{{count} فحصًا فاشلًا} other{{count} فحص فاشل}}",
+  "prChecksCountRunning": "{count, plural, zero{لا فحص قيد التشغيل} one{فحص واحد قيد التشغيل} two{فحصان قيد التشغيل} few{{count} فحوص قيد التشغيل} many{{count} فحصًا قيد التشغيل} other{{count} فحص قيد التشغيل}}",
+  "prChecksCountSkipped": "{count, plural, zero{لا فحص متخطّى} one{فحص واحد متخطّى} two{فحصان متخطّيان} few{{count} فحوص متخطّاة} many{{count} فحصًا متخطّى} other{{count} فحص متخطّى}}",
+  "prChecksCountCancelled": "{count, plural, zero{لا فحص ملغى} one{فحص واحد ملغى} two{فحصان ملغيان} few{{count} فحوص ملغاة} many{{count} فحصًا ملغى} other{{count} فحص ملغى}}",
+  "prChecksCountNeutral": "{count, plural, zero{لا فحص محايد} one{فحص واحد محايد} two{فحصان محايدان} few{{count} فحوص محايدة} many{{count} فحصًا محايدًا} other{{count} فحص محايد}}",
+  "prChecksCountPassed": "{count, plural, zero{لا فحص ناجح} one{فحص واحد ناجح} two{فحصان ناجحان} few{{count} فحوص ناجحة} many{{count} فحصًا ناجحًا} other{{count} فحص ناجح}}",
+  "prChecksFixWithAgent": "إصلاح الكل باستخدام وكيل",
+  "prChecksMoreFailed": "{count, plural, zero{لا فحص فاشل إضافي} one{فحص فاشل واحد إضافي} two{فحصان فاشلان إضافيان} few{{count} فحوص فاشلة إضافية} many{{count} فحصًا فاشلًا إضافيًا} other{{count} فحص فاشل إضافي}}",
+  "prCheckConclusionTimedOut": "انتهت مهلته",
+  "prCheckConclusionActionRequired": "يتطلب إجراءً",
+  "prCheckRerun": "إعادة التشغيل",
+  "prCheckRerunNamed": "إعادة تشغيل {name}",
+  "prCheckRerunFailed": "تعذّرت إعادة تشغيل {name}",
+  "prCheckRerunNotRerunnable": "لا يمكن إعادة تشغيل هذا الفحص من هنا. يمكن فقط إعادة تشغيل مهمة GitHub Actions فاشلة أو ملغاة من أحدث إيداع.",
+  "prCheckRerunForbidden": "لم تسمح GitHub بإعادة التشغيل. تحتاج إلى صلاحية الكتابة في المستودع، ويحتاج تطبيق GitHub إلى صلاحية القراءة والكتابة في Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 أيام",
+  "prReminderExampleWeeks": "في 5 أسابيع",
+  "prReminderInputRelativeMarkers": "في|بعد|خلال",
+  "prReminderInputMinutes": "د|دق|دقيقة|دقيقه|دقيقتين|دقائق|دقايق",
+  "prReminderInputHours": "س|سا|ساعة|ساعه|ساعتين|ساعات",
+  "prReminderInputDays": "يوم|يومين|أيام|ايام|يوما",
+  "prReminderInputWeeks": "أسبوع|اسبوع|أسبوعين|اسبوعين|أسابيع|اسابيع",
+  "prReminderInputMonths": "شهر|شهرين|أشهر|اشهر",
+  "prReminderInputOne": "واحد|واحدة|واحده",
+  "prReminderInputToday": "اليوم",
+  "prReminderInputTomorrow": "غدا|غد|بكرة|بكره",
+  "prReminderInputNextWeek": "الأسبوع المقبل|الاسبوع المقبل|الأسبوع القادم|الاسبوع القادم",
+  "prReminderInputWeekdayLeadIns": "يوم|المقبل|القادم|المقبلة|القادمة",
+  "prReminderInputAt": "عند|الساعة|في الساعة",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "الظهر|ظهرا|منتصف النهار",
+  "prReminderInputMidnight": "منتصف الليل",
+  "prReminderInputMorning": "صباح|صباحا|في الصباح|الصباح",
+  "prReminderInputAfternoon": "بعد الظهر|عصرا|العصر",
+  "prReminderInputEvening": "مساء|مساءا|في المساء|المساء|الليلة",
+  "prChecksOpenActions": "فتح كل الفحوصات"
 }

@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Tidslinje",
-  "pipelineWaterfallActive": "Aktiv {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "inaktiv {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Tid holdt utenfor aktivt totalt: kjøringen var stoppet eller ventet mellom steg.",
   "pipelineStepStarted": "Startet",
   "pipelineStepFinished": "Ferdig",
   "pipelineStepDurationLabel": "Varighet",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Startet",
-  "pipelineRunHistory": "Kjøringshistorikk",
-  "pipelineRunHistoryEmpty": "Ingen andre kjøringer ennå",
   "pipelineRunRerunAgo": "Kjør på nytt {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Forsøk",
+  "pipelineRunAttemptOf": "Forsøk {number} av {total}",
+  "pipelineRunLatestAttempt": "Siste forsøk",
   "pipelineRunFirstStarted": "først startet {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Noen",
-  "prTimelineBotBadge": "bot",
   "updatedAgo": "Oppdatert {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Ingen matchende personer",
   "noMatchingReviewers": "Ingen treff",
   "requiredByCodeOwners": "Påkrevd av code owners",
+  "reviewRequestedWhenReady": "Gjennomgang forespørres når den er merket klar",
   "codeOwnerOfFile": "Du er code owner for denne filen",
   "prFilterOwnedFilesOnly": "Bare filer der jeg er code owner",
   "reviewedOnBehalfOf": "via {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Tre reviewere som dekker QA, arkitektur og implementering.",
   "reviewLevelThoroughHint": "Legger til sikkerhets- og ytelsesspesialister, og rapporterer alt som ble funnet.",
   "askAiReviewAtLevel": "Gjennomgå på et annet nivå",
-  "reviewNitpicksGroup": "Nitpicks ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Fikset",
   "reviewFindingResolveHint": "Merk dette funnet som fikset. Det teller ikke lenger mot gjennomgangen.",
   "reviewFindingDismiss": "Avvis",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Rapport",
   "reviewNoFindingsTitle": "Ingen gjennomgangsfunn ennå",
   "reviewNoFindingsHint": "Funn vises her når agenter poster dem.",
   "reviewShowDismissed": "Vis {count} avviste",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Venter på én reviewer",
   "settingsSearchHint": "Søk i innstillinger",
   "settingsSearchNoResults": "Ingen innstillinger samsvarer med «{query}».",
-  "settingsSearchClear": "Tøm søket"
+  "settingsSearchClear": "Tøm søket",
+  "quickApprovePullRequest": "Godkjenn denne pull requesten",
+  "githubBotAccount": "Bot",
+  "notificationPrReminder": "Påminnelser for pull requests",
+  "notifyPrReminder": "Varsle når en påminnelse du satte på en pull request forfaller.",
+  "notificationPrReminderDue": "Påminnelse: {repo}#{number}",
+  "prMenuOpenIn": "Åpne i",
+  "prMenuEditors": "Editorer",
+  "prMenuCopyPrompt": "Som prompt",
+  "prMenuCopyNumber": "Pull request-nummer",
+  "prMenuCopyAppLink": "Lenke til appen",
+  "prMenuCopyTitleLink": "Tittel som Markdown-lenke",
+  "prMenuCopyBranch": "Grennavn",
+  "prMenuCopyCheckout": "Checkout-kommando",
+  "prMenuCopyForgeUrl": "{forge}-URL",
+  "prMenuRemindMe": "Påminn meg",
+  "prReminderFieldHint": "Prøv: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Om en time",
+  "prReminderInThreeHours": "Om 3 timer",
+  "prReminderTomorrow": "I morgen",
+  "prReminderNextWeek": "Neste uke",
+  "prReminderNextMonth": "Om en måned",
+  "prReminderAt": "Påminn meg {time}",
+  "prReminderUnparsed": "Skriv et tidspunkt, for eksempel {clock} eller {days}",
+  "prReminderSetFor": "Påminnelse satt til {time}",
+  "prReminderCancel": "Avbryt påminnelse",
+  "prReminderCancelled": "Påminnelsen er avbrutt",
+  "prReminderFailed": "Kunne ikke lagre påminnelsen: {error}",
+  "bypassAndMerge": "Ignorer regler og slå sammen",
+  "resolveConflicts": "Løs konflikter",
+  "reviewAgain": "Gjennomgå på nytt",
+  "prRailActionsLabel": "Handlinger for pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{1 commit blir slått sammen til én} other{{count} commits blir slått sammen til én}}",
+  "mergeBranchesSemantics": "Slår sammen {head} inn i {base}",
+  "reviewFilesViewedProgress": "{viewed} av {total} filer er markert som sett",
+  "prChecksCountFailed": "{count, plural, one{1 feilet} other{{count} feilet}}",
+  "prChecksCountRunning": "{count, plural, one{1 kjører} other{{count} kjører}}",
+  "prChecksCountSkipped": "{count, plural, one{1 hoppet over} other{{count} hoppet over}}",
+  "prChecksCountCancelled": "{count, plural, one{1 avbrutt} other{{count} avbrutt}}",
+  "prChecksCountNeutral": "{count, plural, one{1 nøytral} other{{count} nøytrale}}",
+  "prChecksCountPassed": "{count, plural, one{1 bestått} other{{count} bestått}}",
+  "prChecksFixWithAgent": "Fiks alle med agent",
+  "prChecksMoreFailed": "{count, plural, one{1 feilet sjekk til} other{{count} feilede sjekker til}}",
+  "prCheckConclusionTimedOut": "Tidsavbrutt",
+  "prCheckConclusionActionRequired": "Krever handling",
+  "prCheckRerun": "Kjør på nytt",
+  "prCheckRerunNamed": "Kjør {name} på nytt",
+  "prCheckRerunFailed": "Kunne ikke kjøre {name} på nytt",
+  "prCheckRerunNotRerunnable": "Denne sjekken kan ikke kjøres på nytt herfra. Bare en feilet eller avbrutt GitHub Actions-jobb for siste commit kan det.",
+  "prCheckRerunForbidden": "GitHub tillot ikke ny kjøring. Du trenger skrivetilgang til arkivet, og GitHub-appen trenger lese- og skrivetilgang til Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 dager",
+  "prReminderExampleWeeks": "om 5 uker",
+  "prReminderInputRelativeMarkers": "om|etter",
+  "prReminderInputMinutes": "min|minutt|minutter|m",
+  "prReminderInputHours": "t|tim|time|timer|h",
+  "prReminderInputDays": "d|dag|dager",
+  "prReminderInputWeeks": "u|uke|uker",
+  "prReminderInputMonths": "mnd|måned|måneder",
+  "prReminderInputOne": "en|ei|ett|én",
+  "prReminderInputToday": "i dag|idag",
+  "prReminderInputTomorrow": "i morgen|imorgen|i morra",
+  "prReminderInputNextWeek": "neste uke|neste u",
+  "prReminderInputWeekdayLeadIns": "neste|på",
+  "prReminderInputAt": "kl|klokka|klokken",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "middag|midt på dagen",
+  "prReminderInputMidnight": "midnatt",
+  "prReminderInputMorning": "om morgenen|på morgenen",
+  "prReminderInputAfternoon": "ettermiddag|om ettermiddagen|på ettermiddagen",
+  "prReminderInputEvening": "kveld|kvelden|om kvelden|på kvelden|i kveld|ikveld",
+  "prChecksOpenActions": "Åpne alle sjekker"
 }

@@ -118,12 +118,13 @@ class _ReviewFindingAttachmentState extends State<ReviewFindingAttachment> {
                           languageId: widget.languageId,
                           builder: (context, lines) => Text.rich(
                             TextSpan(
-                              style: CcFonts.code(
-                                textStyle: CcTypography.caption,
-                              ).copyWith(
-                                color: tokens.textPrimary,
-                                height: 1.5,
-                              ),
+                              style:
+                                  CcFonts.code(
+                                    textStyle: CcTypography.caption,
+                                  ).copyWith(
+                                    color: tokens.textPrimary,
+                                    height: 1.5,
+                                  ),
                               children: joinCodeLineSpans(lines),
                             ),
                           ),
@@ -194,8 +195,10 @@ class ReviewFindingMetaRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem!;
-    final agent = ref.watch(agentDetailProvider(msg.senderId)).value;
-    final agentName = agent?.name ?? msg.senderId;
+    final agentName = reviewerDisplayName(
+      context,
+      ref.watch(agentDetailProvider(msg.senderId)),
+    );
     final path = payload.anchor.filePath;
 
     return Wrap(

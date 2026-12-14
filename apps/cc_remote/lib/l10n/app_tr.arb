@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Başka birinin adına hareket eden bir çalışmayı yönlendirmek için bu Space'in depolarına yazma erişimine ihtiyacınız var.",
   "workRowSchedulePaused": "{name}, {agent} için zamanlamayı duraklattı.",
   "goalVerdictObjective": "Amacın tamamı",
-  "notifDigestRequest": "Yanıtınızı bekliyor"
+  "notifDigestRequest": "Yanıtınızı bekliyor",
+  "githubBotAccount": "Bot"
 }

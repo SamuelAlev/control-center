@@ -7,6 +7,8 @@ import 'package:cc_rpc/cc_rpc.dart';
 import 'package:control_center/core/server/client_resource_proxy.dart';
 import 'package:test/test.dart';
 
+import '../../helpers/real_http_client.dart';
+
 class _Resources implements RemoteResources {
   final requests = <Uri>[];
   final uploads = <int>[];
@@ -162,7 +164,9 @@ class _HtmlResources extends _Resources {
     if (uri.path.startsWith('/proxy/vscode/unauth/')) {
       return RemoteResourceResponse(
         statusCode: 403,
-        headers: const {'content-type': ['text/plain']},
+        headers: const {
+          'content-type': ['text/plain'],
+        },
         body: const Stream.empty(),
       );
     }
@@ -247,6 +251,8 @@ class _IdleResources extends _Resources {
 }
 
 void main() {
+  useRealHttpClient();
+
   test(
     'loopback facade preserves Range, query, upload bytes, and the local capability',
     () async {
@@ -514,7 +520,9 @@ void main() {
       final countAfterPage2 = resources.requests.length;
 
       final cachedAssetReq = await client.getUrl(
-        base.replace(path: '${base.path}proxy/vscode/session-2/static/workbench.js'),
+        base.replace(
+          path: '${base.path}proxy/vscode/session-2/static/workbench.js',
+        ),
       );
       final cachedAssetResp = await cachedAssetReq.close();
       expect(cachedAssetResp.statusCode, 200);
@@ -529,7 +537,9 @@ void main() {
       // Unauthorized session cannot read from the static cache without first
       // being authorized by upstream.
       final unauthReq = await client.getUrl(
-        base.replace(path: '${base.path}proxy/vscode/unauth/static/workbench.js'),
+        base.replace(
+          path: '${base.path}proxy/vscode/unauth/static/workbench.js',
+        ),
       );
       final unauthResp = await unauthReq.close();
       await unauthResp.drain<void>();

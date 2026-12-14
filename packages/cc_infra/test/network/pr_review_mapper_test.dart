@@ -620,16 +620,19 @@ void main() {
         const raw = GitHubPrReviewState(
           pendingUsers: [
             GitHubPendingUserRequest(
+              isBot: false,
               login: 'Alice',
               avatarUrl: '',
               asCodeOwner: true,
             ),
             GitHubPendingUserRequest(
+              isBot: false,
               login: 'Bob',
               avatarUrl: '',
               asCodeOwner: false,
             ),
             GitHubPendingUserRequest(
+              isBot: false,
               login: '',
               avatarUrl: '',
               asCodeOwner: true,
@@ -659,6 +662,7 @@ void main() {
       const raw = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'Alice',
             avatarUrl: '',
             asCodeOwner: false,
@@ -674,6 +678,7 @@ void main() {
       const raw = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'Alice',
             avatarUrl: 'https://a',
             asCodeOwner: true,
@@ -701,10 +706,51 @@ void main() {
       expect(team.state, PrReviewSubmissionState.pending);
     });
 
+    test('carries the bot fact from completed and pending rows', () {
+      const raw = GitHubPrReviewState(
+        completedReviews: [
+          GitHubCompletedReview(
+            authorLogin: 'review-helper',
+            authorAvatarUrl: 'b',
+            authorIsBot: true,
+            state: 'COMMENTED',
+          ),
+          GitHubCompletedReview(
+            authorLogin: 'joe',
+            authorAvatarUrl: 'j',
+            authorIsBot: false,
+            state: 'APPROVED',
+          ),
+        ],
+        // A re-request after its review keeps the bot a bot.
+        pendingUsers: [
+          GitHubPendingUserRequest(
+            login: 'review-helper',
+            avatarUrl: '',
+            asCodeOwner: false,
+            isBot: true,
+          ),
+        ],
+      );
+      final rows = {
+        for (final r in prReviewersFromReviewState(raw).cast<PrUserReviewer>())
+          r.user.login: r,
+      };
+      expect(rows['review-helper']!.isBot, isTrue);
+      expect(rows['review-helper']!.state, PrReviewSubmissionState.pending);
+      expect(rows['review-helper']!.user.avatarUrl, 'b');
+      expect(rows['joe']!.isBot, isFalse);
+    });
+
     test('skips pending users/teams with empty login/slug', () {
       const raw = GitHubPrReviewState(
         pendingUsers: [
-          GitHubPendingUserRequest(login: '', avatarUrl: '', asCodeOwner: true),
+          GitHubPendingUserRequest(
+            isBot: false,
+            login: '',
+            avatarUrl: '',
+            asCodeOwner: true,
+          ),
         ],
         pendingTeams: [
           GitHubPendingTeamRequest(name: 'x', slug: '', asCodeOwner: true),
@@ -717,6 +763,7 @@ void main() {
       const raw = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'Alice',
             avatarUrl: 'https://a',
             asCodeOwner: false,
@@ -724,6 +771,7 @@ void main() {
         ],
         completedReviews: [
           GitHubCompletedReview(
+            authorIsBot: false,
             authorLogin: 'alice',
             authorAvatarUrl: 'https://a',
             state: 'APPROVED',
@@ -740,6 +788,7 @@ void main() {
       const raw = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'Alice',
             avatarUrl: 'https://a',
             asCodeOwner: true,
@@ -747,6 +796,7 @@ void main() {
         ],
         completedReviews: [
           GitHubCompletedReview(
+            authorIsBot: false,
             authorLogin: 'alice',
             authorAvatarUrl: 'https://a',
             state: 'CHANGES_REQUESTED',
@@ -763,6 +813,7 @@ void main() {
       const raw = GitHubPrReviewState(
         completedReviews: [
           GitHubCompletedReview(
+            authorIsBot: false,
             authorLogin: 'Bob',
             authorAvatarUrl: '',
             state: 'COMMENTED',
@@ -787,6 +838,7 @@ void main() {
         ],
         completedReviews: [
           GitHubCompletedReview(
+            authorIsBot: false,
             authorLogin: 'dave',
             authorAvatarUrl: 'https://d',
             state: 'CHANGES_REQUESTED',
@@ -800,7 +852,7 @@ void main() {
       expect(team.name, 'Frontend');
       expect(team.isCodeOwner, isTrue);
       expect(team.state, PrReviewSubmissionState.pending);
-      expect(team.reviewedBy, isNull);
+      expect(team.reviews, isEmpty);
     });
 
     test(
@@ -809,6 +861,7 @@ void main() {
         const raw = GitHubPrReviewState(
           completedReviews: [
             GitHubCompletedReview(
+              authorIsBot: false,
               authorLogin: 'eve',
               authorAvatarUrl: '',
               state: 'APPROVED',
@@ -823,15 +876,109 @@ void main() {
         expect(team.slug, 'new');
         expect(team.name, 'New Team');
         expect(team.state, PrReviewSubmissionState.approved);
-        expect(team.reviewedBy?.login, 'eve');
+        expect(team.reviews.single.user.login, 'eve');
         expect(team.isCodeOwner, isTrue);
       },
     );
+
+    test('two members reviewing for one team are both kept', () {
+      const fe = GitHubReviewTeamRef(name: 'Frontend', slug: 'fe');
+      const raw = GitHubPrReviewState(
+        completedReviews: [
+          GitHubCompletedReview(
+            authorIsBot: false,
+            authorLogin: 'sam',
+            authorAvatarUrl: '',
+            state: 'APPROVED',
+            onBehalfOf: [fe],
+          ),
+          GitHubCompletedReview(
+            authorIsBot: false,
+            authorLogin: 'jo',
+            authorAvatarUrl: '',
+            state: 'COMMENTED',
+            onBehalfOf: [fe],
+          ),
+        ],
+      );
+      final team = prReviewersFromReviewState(raw).single as PrTeamReviewer;
+      expect([for (final r in team.reviews) r.user.login], ['sam', 'jo']);
+      expect(
+        [for (final r in team.reviews) r.state],
+        [PrReviewSubmissionState.approved, PrReviewSubmissionState.commented],
+      );
+      // A later comment does not take the team's approval away.
+      expect(team.state, PrReviewSubmissionState.approved);
+    });
+
+    test('a change request from any member decides the team verdict', () {
+      const fe = GitHubReviewTeamRef(name: 'Frontend', slug: 'fe');
+      const raw = GitHubPrReviewState(
+        completedReviews: [
+          GitHubCompletedReview(
+            authorIsBot: false,
+            authorLogin: 'sam',
+            authorAvatarUrl: '',
+            state: 'CHANGES_REQUESTED',
+            onBehalfOf: [fe],
+          ),
+          GitHubCompletedReview(
+            authorIsBot: false,
+            authorLogin: 'jo',
+            authorAvatarUrl: '',
+            state: 'APPROVED',
+            onBehalfOf: [fe],
+          ),
+        ],
+      );
+      final team = prReviewersFromReviewState(raw).single as PrTeamReviewer;
+      expect(team.reviews, hasLength(2));
+      expect(team.state, PrReviewSubmissionState.changesRequested);
+    });
+
+    test('a member reviewing for two teams appears under both', () {
+      const raw = GitHubPrReviewState(
+        completedReviews: [
+          GitHubCompletedReview(
+            authorIsBot: false,
+            authorLogin: 'jo',
+            authorAvatarUrl: '',
+            state: 'APPROVED',
+            onBehalfOf: [GitHubReviewTeamRef(name: 'Frontend', slug: 'fe')],
+          ),
+          GitHubCompletedReview(
+            authorIsBot: false,
+            authorLogin: 'sam',
+            authorAvatarUrl: '',
+            state: 'APPROVED',
+            onBehalfOf: [
+              GitHubReviewTeamRef(name: 'Frontend', slug: 'fe'),
+              GitHubReviewTeamRef(name: 'Brand', slug: 'brand'),
+            ],
+          ),
+        ],
+      );
+      final teams = prReviewersFromReviewState(
+        raw,
+      ).whereType<PrTeamReviewer>().toList();
+      expect(
+        [
+          for (final r in teams.firstWhere((t) => t.slug == 'fe').reviews)
+            r.user.login,
+        ],
+        ['jo', 'sam'],
+      );
+      expect(
+        teams.firstWhere((t) => t.slug == 'brand').reviews.single.user.login,
+        'sam',
+      );
+    });
 
     test('users render before teams', () {
       const raw = GitHubPrReviewState(
         pendingUsers: [
           GitHubPendingUserRequest(
+            isBot: false,
             login: 'zoe',
             avatarUrl: '',
             asCodeOwner: false,
@@ -970,20 +1117,23 @@ void main() {
       );
     });
 
-    test('marks comment outdated without falling back to originalLine when line is null', () {
-      const c = GitHubReviewComment(
-        id: 1,
-        body: '',
-        path: '',
-        diffHunk: '',
-        originalLine: 12,
-      );
-      final comment = prCodeReviewCommentFromGitHub(c);
-      expect(comment.position, isNull);
-      expect(comment.anchorLine, isNull);
-      expect(comment.originalLine, 12);
-      expect(comment.isOutdated, isTrue);
-    });
+    test(
+      'marks comment outdated without falling back to originalLine when line is null',
+      () {
+        const c = GitHubReviewComment(
+          id: 1,
+          body: '',
+          path: '',
+          diffHunk: '',
+          originalLine: 12,
+        );
+        final comment = prCodeReviewCommentFromGitHub(c);
+        expect(comment.position, isNull);
+        expect(comment.anchorLine, isNull);
+        expect(comment.originalLine, 12);
+        expect(comment.isOutdated, isTrue);
+      },
+    );
   });
 
   group('checkRunFromGitHub', () {

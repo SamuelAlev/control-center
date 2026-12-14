@@ -2691,6 +2691,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get approve => '批准';
 
   @override
+  String get quickApprovePullRequest => '批准此 pull request';
+
+  @override
+  String get githubBotAccount => '机器人';
+
+  @override
   String get agentApprovalRequired => '需要审批';
 
   @override
@@ -3996,6 +4002,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notifyPrThreadActivity => '你所在的讨论串有人回复或被解决时通知。';
 
   @override
+  String get notificationPrReminder => 'Pull request 提醒';
+
+  @override
+  String get notifyPrReminder => '你为 pull request 设置的提醒到期时通知。';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return '提醒：$repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => '可合并';
 
   @override
@@ -4254,6 +4271,147 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get prMoreActions => '更多操作';
+
+  @override
+  String get prMenuOpenIn => '打开方式';
+
+  @override
+  String get prMenuEditors => '编辑器';
+
+  @override
+  String get prMenuCopyPrompt => '作为提示词';
+
+  @override
+  String get prMenuCopyNumber => 'Pull request 编号';
+
+  @override
+  String get prMenuCopyAppLink => '应用链接';
+
+  @override
+  String get prMenuCopyTitleLink => '标题的 Markdown 链接';
+
+  @override
+  String get prMenuCopyBranch => '分支名称';
+
+  @override
+  String get prMenuCopyCheckout => '检出命令';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge 链接';
+  }
+
+  @override
+  String get prMenuRemindMe => '提醒我';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return '可以试试：$clock、$days、$weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => '一小时后';
+
+  @override
+  String get prReminderInThreeHours => '3 小时后';
+
+  @override
+  String get prReminderTomorrow => '明天';
+
+  @override
+  String get prReminderNextWeek => '下周';
+
+  @override
+  String get prReminderNextMonth => '一个月后';
+
+  @override
+  String prReminderAt(String time) {
+    return '$time 提醒我';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return '请输入类似 $clock 或 $days 的时间';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2天';
+
+  @override
+  String get prReminderExampleWeeks => '5周后';
+
+  @override
+  String get prReminderInputRelativeMarkers => '后|後';
+
+  @override
+  String get prReminderInputMinutes => '分|分钟';
+
+  @override
+  String get prReminderInputHours => '小时|个小时|钟头';
+
+  @override
+  String get prReminderInputDays => '天|日';
+
+  @override
+  String get prReminderInputWeeks => '周|星期|礼拜|个星期|个礼拜';
+
+  @override
+  String get prReminderInputMonths => '个月';
+
+  @override
+  String get prReminderInputOne => '一|一个';
+
+  @override
+  String get prReminderInputToday => '今天';
+
+  @override
+  String get prReminderInputTomorrow => '明天|明日';
+
+  @override
+  String get prReminderInputNextWeek => '下周|下星期|下礼拜|下个星期';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => '下|下个|下周|下星期';
+
+  @override
+  String get prReminderInputAt => '在|于';
+
+  @override
+  String get prReminderInputClockMarkers => '点|點';
+
+  @override
+  String get prReminderInputNoon => '中午|正午';
+
+  @override
+  String get prReminderInputMidnight => '午夜|半夜';
+
+  @override
+  String get prReminderInputMorning => '早上|上午|早晨';
+
+  @override
+  String get prReminderInputAfternoon => '下午';
+
+  @override
+  String get prReminderInputEvening => '晚上|傍晚|晚间|今晚';
+
+  @override
+  String prReminderSetFor(String time) {
+    return '提醒已设定于 $time';
+  }
+
+  @override
+  String get prReminderCancel => '取消提醒';
+
+  @override
+  String get prReminderCancelled => '提醒已取消';
+
+  @override
+  String prReminderFailed(String error) {
+    return '无法保存提醒：$error';
+  }
 
   @override
   String get prTitle => 'PR 标题';
@@ -5271,6 +5429,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get forceMergePullRequest => '强制合并 pull request';
 
   @override
+  String get bypassAndMerge => '绕过并合并';
+
+  @override
+  String get resolveConflicts => '解决冲突';
+
+  @override
+  String get reviewAgain => '重新评审';
+
+  @override
+  String get prRailActionsLabel => 'Pull request 操作';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将压缩 $count 个提交',
+      one: '将压缩 1 个提交',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return '将 $head 合并到 $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '已查看 $total 个文件中的 $viewed 个';
+  }
+
+  @override
   String get closePullRequest => '关闭 pull request';
 
   @override
@@ -5602,22 +5793,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pipelineWaterfallTimeline => '时间线';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return '进行中 $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return '空闲 $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip => '未计入进行中总时长：运行已停止，或在步骤之间等待。';
-
-  @override
   String get pipelineStepStarted => '开始';
 
   @override
@@ -5681,12 +5856,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pipelineRunColumnStarted => '开始时间';
 
   @override
-  String get pipelineRunHistory => '运行历史';
-
-  @override
-  String get pipelineRunHistoryEmpty => '暂无其他运行';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return '重新运行 $time';
   }
@@ -5695,6 +5864,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String pipelineRunAttempt(int number) {
     return '第 $number 次尝试';
   }
+
+  @override
+  String get pipelineRunAttempts => '尝试';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return '第 $number 次尝试，共 $total 次';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => '最近一次尝试';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -6816,9 +6996,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prTimelineSomeone => '某人';
 
   @override
-  String get prTimelineBotBadge => '机器人';
-
-  @override
   String updatedAgo(String age) {
     return '更新于 $age';
   }
@@ -6854,9 +7031,114 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noChangesToReview => '没有要审查的更改';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count 项失败';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个失败',
+      one: '1 个失败',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个运行中',
+      one: '1 个运行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已跳过',
+      one: '1 个已跳过',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个已取消',
+      one: '1 个已取消',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个中性',
+      one: '1 个中性',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个通过',
+      one: '1 个通过',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => '打开全部检查';
+
+  @override
+  String get prChecksFixWithAgent => '交由智能体修复全部';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个失败的检查',
+      one: '还有 1 个失败的检查',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => '已超时';
+
+  @override
+  String get prCheckConclusionActionRequired => '需要操作';
+
+  @override
+  String get prCheckRerun => '重新运行';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '重新运行 $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '无法重新运行 $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      '无法在此重新运行该检查。只能重新运行最新提交中失败或已取消的 GitHub Actions 作业。';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub 不允许重新运行。你需要对仓库有写入权限，且 GitHub App 需要对 Actions 有读写权限。';
 
   @override
   String get showMore => '显示更多';
@@ -7256,6 +7538,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get requiredByCodeOwners => '代码所有者要求';
+
+  @override
+  String get reviewRequestedWhenReady => '标记为可供审阅后将请求评审';
 
   @override
   String get codeOwnerOfFile => '你是此文件的代码所有者';
@@ -12056,11 +12341,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get askAiReviewAtLevel => '以其他级别审阅';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return '细枝末节（$count）';
-  }
-
-  @override
   String get reviewFindingResolve => '已修复';
 
   @override
@@ -13409,9 +13689,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count 个发现项指向此 pull request 未更改的代码（$files）。GitHub 只接受差异上的行内评论。';
   }
-
-  @override
-  String get reviewRailReport => '报告';
 
   @override
   String get reviewNoFindingsTitle => '暂无审查发现项';
@@ -24667,6 +24944,12 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get approve => '核准';
 
   @override
+  String get quickApprovePullRequest => '核准此 pull request';
+
+  @override
+  String get githubBotAccount => '機器人';
+
+  @override
   String get agentApprovalRequired => '需要核准';
 
   @override
@@ -25972,6 +26255,17 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get notifyPrThreadActivity => '你參與的討論串有人回覆或標為已解決時通知。';
 
   @override
+  String get notificationPrReminder => 'Pull request 提醒';
+
+  @override
+  String get notifyPrReminder => '你為 pull request 設定的提醒到期時通知。';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return '提醒：$repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => '可合併';
 
   @override
@@ -26229,6 +26523,147 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get prMoreActions => '更多動作';
+
+  @override
+  String get prMenuOpenIn => '開啟於';
+
+  @override
+  String get prMenuEditors => '編輯器';
+
+  @override
+  String get prMenuCopyPrompt => '作為提示詞';
+
+  @override
+  String get prMenuCopyNumber => 'Pull request 編號';
+
+  @override
+  String get prMenuCopyAppLink => '應用程式連結';
+
+  @override
+  String get prMenuCopyTitleLink => '標題為 Markdown 連結';
+
+  @override
+  String get prMenuCopyBranch => '分支名稱';
+
+  @override
+  String get prMenuCopyCheckout => 'Checkout 指令';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge URL';
+  }
+
+  @override
+  String get prMenuRemindMe => '提醒我';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return '試試：$clock、$days、$weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => '一小時後';
+
+  @override
+  String get prReminderInThreeHours => '3 小時後';
+
+  @override
+  String get prReminderTomorrow => '明天';
+
+  @override
+  String get prReminderNextWeek => '下週';
+
+  @override
+  String get prReminderNextMonth => '一個月後';
+
+  @override
+  String prReminderAt(String time) {
+    return '提醒我 $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return '請輸入時間，例如 $clock 或 $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2日';
+
+  @override
+  String get prReminderExampleWeeks => '5週後';
+
+  @override
+  String get prReminderInputRelativeMarkers => '後|之後|過後|以後';
+
+  @override
+  String get prReminderInputMinutes => '分|分鐘';
+
+  @override
+  String get prReminderInputHours => '小時|個鐘|個鐘頭|鐘頭|鐘';
+
+  @override
+  String get prReminderInputDays => '日|天|日子';
+
+  @override
+  String get prReminderInputWeeks => '週|週間|星期|禮拜|個星期|個禮拜';
+
+  @override
+  String get prReminderInputMonths => '個月';
+
+  @override
+  String get prReminderInputOne => '一|壹|一個';
+
+  @override
+  String get prReminderInputToday => '今日|今天';
+
+  @override
+  String get prReminderInputTomorrow => '聽日|明天|明日';
+
+  @override
+  String get prReminderInputNextWeek => '下週|下星期|下個星期|下禮拜|下個禮拜';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => '下|下個|於|在';
+
+  @override
+  String get prReminderInputAt => '於|在';
+
+  @override
+  String get prReminderInputClockMarkers => '點|點鐘|時';
+
+  @override
+  String get prReminderInputNoon => '中午|正午';
+
+  @override
+  String get prReminderInputMidnight => '午夜|子夜';
+
+  @override
+  String get prReminderInputMorning => '早上|朝早|早晨|上午';
+
+  @override
+  String get prReminderInputAfternoon => '下午|午後';
+
+  @override
+  String get prReminderInputEvening => '晚上|晚間|夜晚|今晚';
+
+  @override
+  String prReminderSetFor(String time) {
+    return '提醒已設定於 $time';
+  }
+
+  @override
+  String get prReminderCancel => '取消提醒';
+
+  @override
+  String get prReminderCancelled => '提醒已取消';
+
+  @override
+  String prReminderFailed(String error) {
+    return '無法儲存提醒：$error';
+  }
 
   @override
   String get prTitle => 'PR 標題';
@@ -27246,6 +27681,39 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get forceMergePullRequest => '強制合併 pull request';
 
   @override
+  String get bypassAndMerge => '略過並合併';
+
+  @override
+  String get resolveConflicts => '解決衝突';
+
+  @override
+  String get reviewAgain => '重新審查';
+
+  @override
+  String get prRailActionsLabel => 'Pull request 動作';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '將壓縮 $count 個提交',
+      one: '將壓縮 1 個提交',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return '將 $head 合併到 $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '已查看 $total 個檔案中的 $viewed 個';
+  }
+
+  @override
   String get closePullRequest => '關閉 pull request';
 
   @override
@@ -27578,22 +28046,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   }
 
   @override
-  String get pipelineWaterfallTimeline => '時間軸';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return '作用中 $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return '閒置 $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip => '未計入作用時間的部分：執行被停止或在步驟間等待。';
-
-  @override
   String get pipelineStepStarted => '已開始';
 
   @override
@@ -27657,12 +28109,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get pipelineRunColumnStarted => '開始時間';
 
   @override
-  String get pipelineRunHistory => '執行歷史';
-
-  @override
-  String get pipelineRunHistoryEmpty => '尚無其他執行';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return '重新執行於 $time';
   }
@@ -27671,6 +28117,17 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String pipelineRunAttempt(int number) {
     return '第 $number 次嘗試';
   }
+
+  @override
+  String get pipelineRunAttempts => '嘗試';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return '第 $number 次嘗試，共 $total 次';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => '最近一次嘗試';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -28791,9 +29248,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get prTimelineSomeone => '某人';
 
   @override
-  String get prTimelineBotBadge => '機器人';
-
-  @override
   String updatedAgo(String age) {
     return '更新於 $age';
   }
@@ -28829,9 +29283,114 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get noChangesToReview => '沒有要審查的變更';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count 項失敗';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項失敗',
+      one: '1 項失敗',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項執行中',
+      one: '1 項執行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項已略過',
+      one: '1 項已略過',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項已取消',
+      one: '1 項已取消',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項中性',
+      one: '1 項中性',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項通過',
+      one: '1 項通過',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => '開啟全部檢查';
+
+  @override
+  String get prChecksFixWithAgent => '交由代理修正全部';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '還有 $count 項失敗檢查',
+      one: '還有 1 項失敗檢查',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => '逾時';
+
+  @override
+  String get prCheckConclusionActionRequired => '需要處理';
+
+  @override
+  String get prCheckRerun => '重新執行';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '重新執行 $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '無法重新執行 $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      '無法從此處重新執行此檢查。只有最新提交中失敗或已取消的 GitHub Actions 工作才可重新執行。';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub 不允許重新執行。你需要該存放庫的寫入權限，而 GitHub App 需要 Actions 的讀寫權限。';
 
   @override
   String get showMore => '顯示更多';
@@ -29231,6 +29790,9 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
 
   @override
   String get requiredByCodeOwners => '由程式碼擁有者要求';
+
+  @override
+  String get reviewRequestedWhenReady => '標記為準備接受審查後會發出審查請求';
 
   @override
   String get codeOwnerOfFile => '你是此檔案的程式碼擁有者';
@@ -34034,11 +34596,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get askAiReviewAtLevel => '以不同等級檢閱';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return '細節挑剔（$count）';
-  }
-
-  @override
   String get reviewFindingResolve => '已修正';
 
   @override
@@ -35389,9 +35946,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count 項發現指向此 pull request 未變更的程式碼（$files）。GitHub 只接受差異上的行內留言。';
   }
-
-  @override
-  String get reviewRailReport => '報告';
 
   @override
   String get reviewNoFindingsTitle => '尚無檢閱發現';
@@ -46651,6 +47205,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get approve => '核准';
 
   @override
+  String get quickApprovePullRequest => '核准此 pull request';
+
+  @override
+  String get githubBotAccount => '機器人';
+
+  @override
   String get agentApprovalRequired => '需要核准';
 
   @override
@@ -47956,6 +48516,17 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get notifyPrThreadActivity => '你參與的討論串有人回覆或標為已解決時通知。';
 
   @override
+  String get notificationPrReminder => 'Pull request 提醒';
+
+  @override
+  String get notifyPrReminder => '你為 pull request 設定的提醒到期時通知。';
+
+  @override
+  String notificationPrReminderDue(String repo, int number) {
+    return '提醒：$repo#$number';
+  }
+
+  @override
   String get notificationPrReadyToMerge => '可合併';
 
   @override
@@ -48213,6 +48784,147 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get prMoreActions => '更多動作';
+
+  @override
+  String get prMenuOpenIn => '開啟於';
+
+  @override
+  String get prMenuEditors => '編輯器';
+
+  @override
+  String get prMenuCopyPrompt => '作為提示詞';
+
+  @override
+  String get prMenuCopyNumber => 'Pull request 編號';
+
+  @override
+  String get prMenuCopyAppLink => '應用程式連結';
+
+  @override
+  String get prMenuCopyTitleLink => '標題的 Markdown 連結';
+
+  @override
+  String get prMenuCopyBranch => '分支名稱';
+
+  @override
+  String get prMenuCopyCheckout => 'Checkout 指令';
+
+  @override
+  String prMenuCopyForgeUrl(String forge) {
+    return '$forge URL';
+  }
+
+  @override
+  String get prMenuRemindMe => '提醒我';
+
+  @override
+  String prReminderFieldHint(String clock, String days, String weeks) {
+    return '試試看：$clock、$days、$weeks…';
+  }
+
+  @override
+  String get prReminderInAnHour => '一小時後';
+
+  @override
+  String get prReminderInThreeHours => '3 小時後';
+
+  @override
+  String get prReminderTomorrow => '明天';
+
+  @override
+  String get prReminderNextWeek => '下週';
+
+  @override
+  String get prReminderNextMonth => '一個月後';
+
+  @override
+  String prReminderAt(String time) {
+    return '提醒我 $time';
+  }
+
+  @override
+  String prReminderUnparsed(String clock, String days) {
+    return '請輸入時間，例如 $clock 或 $days';
+  }
+
+  @override
+  String get prReminderExampleClock => '16:00';
+
+  @override
+  String get prReminderExampleDays => '2天';
+
+  @override
+  String get prReminderExampleWeeks => '5週後';
+
+  @override
+  String get prReminderInputRelativeMarkers => '後|之後';
+
+  @override
+  String get prReminderInputMinutes => '分|分鐘|個分鐘';
+
+  @override
+  String get prReminderInputHours => '小時|鐘頭|個小時|個鐘頭';
+
+  @override
+  String get prReminderInputDays => '天|日';
+
+  @override
+  String get prReminderInputWeeks => '週|周|星期|禮拜|個星期|個禮拜';
+
+  @override
+  String get prReminderInputMonths => '月|個月';
+
+  @override
+  String get prReminderInputOne => '一|一個';
+
+  @override
+  String get prReminderInputToday => '今天|今日';
+
+  @override
+  String get prReminderInputTomorrow => '明天|明日';
+
+  @override
+  String get prReminderInputNextWeek => '下週|下周|下星期|下禮拜';
+
+  @override
+  String get prReminderInputWeekdayLeadIns => '下|下個|這|這個|週|周';
+
+  @override
+  String get prReminderInputAt => '在|於';
+
+  @override
+  String get prReminderInputClockMarkers => '點|點鐘';
+
+  @override
+  String get prReminderInputNoon => '中午|正午';
+
+  @override
+  String get prReminderInputMidnight => '午夜|子夜';
+
+  @override
+  String get prReminderInputMorning => '早上|早晨|上午';
+
+  @override
+  String get prReminderInputAfternoon => '下午|午後';
+
+  @override
+  String get prReminderInputEvening => '晚上|晚間|傍晚|今晚|夜裡';
+
+  @override
+  String prReminderSetFor(String time) {
+    return '已設定提醒，時間為 $time';
+  }
+
+  @override
+  String get prReminderCancel => '取消提醒';
+
+  @override
+  String get prReminderCancelled => '已取消提醒';
+
+  @override
+  String prReminderFailed(String error) {
+    return '無法儲存提醒：$error';
+  }
 
   @override
   String get prTitle => 'PR 標題';
@@ -49230,6 +49942,39 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get forceMergePullRequest => '強制合併 pull request';
 
   @override
+  String get bypassAndMerge => '略過規則並合併';
+
+  @override
+  String get resolveConflicts => '解決衝突';
+
+  @override
+  String get reviewAgain => '再次審查';
+
+  @override
+  String get prRailActionsLabel => 'Pull request 操作';
+
+  @override
+  String mergeCommitsWillBeSquashed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '將壓縮 $count 個 commit',
+      one: '將壓縮 1 個 commit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mergeBranchesSemantics(String head, String base) {
+    return '將 $head 合併到 $base';
+  }
+
+  @override
+  String reviewFilesViewedProgress(int viewed, int total) {
+    return '已檢視 $total 個檔案中的 $viewed 個';
+  }
+
+  @override
   String get closePullRequest => '關閉 pull request';
 
   @override
@@ -49562,22 +50307,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get pipelineWaterfallTimeline => '時間軸';
-
-  @override
-  String pipelineWaterfallActive(String duration) {
-    return '作用中 $duration';
-  }
-
-  @override
-  String pipelineWaterfallIdle(String duration) {
-    return '閒置 $duration';
-  }
-
-  @override
-  String get pipelineWaterfallIdleTooltip => '未計入作用時間的部分：執行被停止或在步驟間等待。';
-
-  @override
   String get pipelineStepStarted => '已開始';
 
   @override
@@ -49641,12 +50370,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get pipelineRunColumnStarted => '開始時間';
 
   @override
-  String get pipelineRunHistory => '執行歷史';
-
-  @override
-  String get pipelineRunHistoryEmpty => '尚無其他執行';
-
-  @override
   String pipelineRunRerunAgo(String time) {
     return '重新執行於 $time';
   }
@@ -49655,6 +50378,17 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String pipelineRunAttempt(int number) {
     return '第 $number 次嘗試';
   }
+
+  @override
+  String get pipelineRunAttempts => '嘗試';
+
+  @override
+  String pipelineRunAttemptOf(int number, int total) {
+    return '第 $number 次嘗試，共 $total 次';
+  }
+
+  @override
+  String get pipelineRunLatestAttempt => '最近一次嘗試';
 
   @override
   String pipelineRunFirstStarted(String time) {
@@ -50775,9 +51509,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get prTimelineSomeone => '某人';
 
   @override
-  String get prTimelineBotBadge => '機器人';
-
-  @override
   String updatedAgo(String age) {
     return '更新於 $age';
   }
@@ -50813,9 +51544,114 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get noChangesToReview => '沒有要審查的變更';
 
   @override
-  String checksFailingCount(int count) {
-    return '$count 項失敗';
+  String prChecksCountFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項失敗',
+      one: '1 項失敗',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String prChecksCountRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項執行中',
+      one: '1 項執行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項已略過',
+      one: '1 項已略過',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountCancelled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項已取消',
+      one: '1 項已取消',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountNeutral(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項中性',
+      one: '1 項中性',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String prChecksCountPassed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 項通過',
+      one: '1 項通過',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prChecksOpenActions => '開啟全部檢查';
+
+  @override
+  String get prChecksFixWithAgent => '由代理修正全部';
+
+  @override
+  String prChecksMoreFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '還有 $count 項失敗檢查',
+      one: '還有 1 項失敗檢查',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get prCheckConclusionTimedOut => '已逾時';
+
+  @override
+  String get prCheckConclusionActionRequired => '需要處理';
+
+  @override
+  String get prCheckRerun => '重新執行';
+
+  @override
+  String prCheckRerunNamed(String name) {
+    return '重新執行 $name';
+  }
+
+  @override
+  String prCheckRerunFailed(String name) {
+    return '無法重新執行 $name';
+  }
+
+  @override
+  String get prCheckRerunNotRerunnable =>
+      '無法從這裡重新執行此檢查。只能重新執行最新 commit 中失敗或已取消的 GitHub Actions 工作。';
+
+  @override
+  String get prCheckRerunForbidden =>
+      'GitHub 不允許重新執行。你需要該儲存庫的寫入權限，且 GitHub App 需要 Actions 的讀寫權限。';
 
   @override
   String get showMore => '顯示更多';
@@ -51215,6 +52051,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get requiredByCodeOwners => '由程式碼擁有者要求';
+
+  @override
+  String get reviewRequestedWhenReady => '標示為準備接受審查後將請求審查';
 
   @override
   String get codeOwnerOfFile => '你是此檔案的程式碼擁有者';
@@ -56018,11 +56857,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get askAiReviewAtLevel => '以不同等級檢閱';
 
   @override
-  String reviewNitpicksGroup(int count) {
-    return '細節挑剔（$count）';
-  }
-
-  @override
   String get reviewFindingResolve => '已修正';
 
   @override
@@ -57373,9 +58207,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String reviewFindingsOutOfDiff(int count, String files) {
     return '$count 項發現指向此 pull request 未變更的程式碼（$files）。GitHub 只接受差異上的行內留言。';
   }
-
-  @override
-  String get reviewRailReport => '報告';
 
   @override
   String get reviewNoFindingsTitle => '尚無檢閱發現';

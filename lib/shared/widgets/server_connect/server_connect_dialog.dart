@@ -264,7 +264,7 @@ class _ServerConnectDialogState extends State<ServerConnectDialog>
         if (showManual)
           CcButton(
             onPressed: busy ? null : () => unawaited(_submit()),
-            variant: CcButtonVariant.accent,
+            variant: CcButtonVariant.primary,
             icon: AppIcons.link,
             loading: _connecting,
             child: Text(l10n.serverSetupConnect),

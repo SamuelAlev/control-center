@@ -23,6 +23,7 @@ import 'package:cc_mcp/src/tools/update_my_notes_tool.dart';
 import 'package:test/test.dart';
 
 import 'peer_tool_kit.dart';
+import 'review_anchor_fakes.dart';
 
 /// An argument that names the CALLER is the run's own agent: forced from the
 /// trusted call scope (a model-supplied value is replaced) and hidden from the
@@ -36,7 +37,13 @@ void main() {
   /// Each tool, and the argument that names its caller.
   final cases = <(McpTool, String)>[
     (SendSpaceMessageTool(repository: messaging), 'sender_id'),
-    (AddReviewNodeTool(repository: messaging), 'sender_id'),
+    (
+      AddReviewNodeTool(
+        repository: messaging,
+        anchors: const UncheckedAnchors(),
+      ),
+      'sender_id',
+    ),
     (SubmitReviewerVerdictTool(repository: messaging), 'reviewer_id'),
     (
       RequestPeerReviewTool(

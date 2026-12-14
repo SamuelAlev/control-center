@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Je hebt schrijftoegang tot de repository's van deze ruimte nodig om een run bij te sturen die voor iemand anders werkt.",
   "workRowSchedulePaused": "{name} heeft het schema voor {agent} gepauzeerd.",
   "goalVerdictObjective": "De doelstelling als geheel",
-  "notifDigestRequest": "Wacht op je antwoord"
+  "notifDigestRequest": "Wacht op je antwoord",
+  "githubBotAccount": "Bot"
 }

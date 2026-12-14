@@ -141,6 +141,22 @@ void main() {
     expect(proj.projectedRepo, isNull);
   });
 
+  test('withholding removes what an earlier run linked', () async {
+    // A review of the checkout must not be able to invoke the checkout's own
+    // skills, and the overlay still holds the links of the agent's last run.
+    writeSkill('shop-ui', '.agents/skills', 'forms');
+    await projector(_FakeScanner()).project('shop-ui');
+    expect(linkedSlugs('.claude/skills'), ['forms']);
+    final own = Directory(p.join(overlay, '.claude/skills', 'mine'))
+      ..createSync();
+
+    await projector(null).withhold();
+
+    // Only links are the projector's to remove.
+    expect(linkedSlugs('.claude/skills'), ['mine']);
+    expect(own.existsSync(), isTrue);
+  });
+
   test('re-projecting the same repo is idempotent', () async {
     writeSkill('shop-ui', '.agents/skills', 'forms');
     final proj = projector(_FakeScanner());

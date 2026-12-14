@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cc_domain/cc_domain.dart' show ValidationException;
 import 'package:cc_domain/core/domain/events/domain_event_bus.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
 import 'package:cc_domain/core/domain/services/cache_stats.dart';
@@ -1889,6 +1890,56 @@ class CachedPrReviewRepository implements PrReviewRepository {
       return Future.value();
     }
     return _client.getWorkflowGraph(workflowRunId);
+  }
+
+  /// Re-runs job [jobId] on this repository's acting client, after reading
+  /// the PR's CURRENT head and its checks live: the job id is the caller's,
+  /// so it is honoured only as a re-runnable job of this very pull request.
+  /// Then the head's cached check runs are dropped and every open checks
+  /// stream re-fetches, again while GitHub mints the new attempt.
+  @override
+  Future<void> rerunCheck({required int prNumber, required int jobId}) async {
+    final caps = _client.capabilities;
+    if (!caps.ciRerun) {
+      throw ForgeUnsupportedError(caps.forge, ForgeCapability.ciRerun.name);
+    }
+    const notRerunnable = ValidationException(
+      'This check is not a failed CI job of the pull request, so it cannot '
+      'be re-run.',
+      code: checkNotRerunnableKind,
+    );
+    final sha = (await _client.getPullRequest(prNumber))?.headSha;
+    if (sha == null || sha.isEmpty) {
+      throw notRerunnable;
+    }
+    final checks = await _client.listCheckRuns(sha);
+    final check = checks.where((c) => c.jobId == jobId).firstOrNull;
+    if (check == null || !check.canRerun) {
+      throw notRerunnable;
+    }
+    await _client.rerunCheckJob(jobId);
+    await _invalidateCheckRuns(prNumber, sha);
+    unawaited(_settleCheckRuns(prNumber, sha, jobId));
+  }
+
+  /// Drops the cached check runs of [sha] (and of the cached head, should it
+  /// lag the live one) and signals every open watch of [prNumber].
+  Future<void> _invalidateCheckRuns(int prNumber, String sha) async {
+    String? cachedSha;
+    try {
+      cachedSha = await _cachedHeadSha(prNumber);
+    } on Object {
+      cachedSha = null;
+    }
+    for (final s in {sha, ?cachedSha}) {
+      if (s.isEmpty) {
+        continue;
+      }
+      final key = _shaKey(s);
+      await _cache.deleteEntry(_workspaceId, _Kind.prCheckRuns, key);
+      _clearRevalidateStamps(key);
+    }
+    _notifyPrChanged(prNumber);
   }
 
   @override

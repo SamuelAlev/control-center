@@ -681,6 +681,10 @@ class DemoReviewService {
       step.kind == StepKind.listen &&
       step.bodyKey == BuiltInBodyKeys.promptAgent &&
       step.id != 'verify_findings' &&
+      // The second look and the second check run only when a real review
+      // found something for them; the scripted one never does.
+      step.id != 'gap_review' &&
+      step.id != 'recheck_dismissed' &&
       step.id != 'consolidate';
 
   bool _runsAt(PipelineStepDefinition step, ReviewLevel level) {

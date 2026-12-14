@@ -16,6 +16,7 @@ class BitbucketUser {
     required this.nickname,
     required this.displayName,
     required this.avatarUrl,
+    required this.isApp,
     this.htmlUrl = '',
   });
 
@@ -26,6 +27,7 @@ class BitbucketUser {
     nickname: json['nickname'] as String? ?? '',
     displayName: json['display_name'] as String? ?? '',
     avatarUrl: linkHref(json['links'], 'avatar'),
+    isApp: json['type'] == 'app_user',
     htmlUrl: linkHref(json['links'], 'html'),
   );
 
@@ -48,6 +50,10 @@ class BitbucketUser {
   /// Profile page URL (`links.html.href`).
   final String htmlUrl;
 
+  /// Whether this is an app account (`type: app_user`, the bot behind an
+  /// access token or a Forge/Connect app) rather than a person.
+  final bool isApp;
+
   /// The best available human-readable handle: [nickname] when the account
   /// publishes one, else [accountId].
   ///
@@ -58,6 +64,7 @@ class BitbucketUser {
 
   /// Serializes back to the Bitbucket JSON shape.
   Map<String, dynamic> toJson() => <String, dynamic>{
+    'type': isApp ? 'app_user' : 'user',
     'uuid': uuid,
     'account_id': accountId,
     'nickname': nickname,

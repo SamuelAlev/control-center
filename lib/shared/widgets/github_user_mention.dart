@@ -3,6 +3,7 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/widgets/github_mention_avatar_scope.dart';
 import 'package:control_center/shared/widgets/github_team_avatar.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_team_hover_target.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_hover_target.dart';
@@ -52,9 +53,7 @@ class GitHubUserMention extends StatelessWidget {
             login: login,
             isTeam: isTeam,
           );
-    final displayLogin = isGitHubBotLogin(login)
-        ? login.substring(0, login.length - '[bot]'.length)
-        : login;
+    final isBot = !isTeam && isGitHubBotLogin(login);
     final textStyle =
         style ??
         CcTypography.caption.copyWith(
@@ -93,11 +92,20 @@ class GitHubUserMention extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: AppSpacing.xs),
-          Text(displayLogin, style: textStyle, maxLines: 1, softWrap: false),
+          if (isTeam)
+            Text(login, style: textStyle, maxLines: 1, softWrap: false)
+          else
+            GitHubLoginLabel(login: login, style: textStyle),
         ],
       );
     }
 
+    if (isBot) {
+      // A bot has no profile page; its card names the App behind it.
+      return _unselectable(
+        GitHubUserHoverTarget(login: login, child: chip()),
+      );
+    }
     if (!canOpenProfile) {
       return _unselectable(chip());
     }
@@ -106,7 +114,7 @@ class GitHubUserMention extends StatelessWidget {
     // shared hover, press and keyboard-focus treatment.
     final tappable = CcTappable(
       onPressed: () => _openProfile(context),
-      semanticLabel: displayLogin,
+      semanticLabel: login,
       borderRadius: AppRadii.brSm,
       builder: (context, states) {
         final pressed = states.contains(WidgetState.pressed);

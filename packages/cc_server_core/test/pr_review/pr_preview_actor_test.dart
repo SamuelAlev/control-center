@@ -117,6 +117,8 @@ List<RepoOp> _ops({
   messagingRepository: _UnusedMessaging(),
   fetchPrPreview: onPreview,
   fetchCommitPreview: onCommit,
+  linkedRepos: (_) async => const [],
+  forgeConnections: null,
 );
 
 class _UnusedMessaging implements MessagingRepository {

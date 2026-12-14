@@ -329,6 +329,11 @@ class AppDelegate: FlutterAppDelegate {
         // How this process was started, for the startup-window decision
         // (lib/app/tray/launch_context.dart).
         result(["launchedAtLogin": self?.launchedAtLogin ?? false])
+      case "swipeBetweenPagesEnabled":
+        // System Settings → Trackpad → More Gestures → Swipe between pages.
+        // The app's own two-finger history swipe follows it
+        // (lib/shared/widgets/swipe_between_pages_setting.dart).
+        result(NSEvent.isSwipeTrackingFromScrollEventsEnabled)
       default:
         result(FlutterMethodNotImplemented)
       }

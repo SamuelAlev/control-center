@@ -309,13 +309,23 @@ class RpcPrReviewRepository implements PrReviewRepository {
         slug: d.slug,
         avatarUrl: d.avatarUrl,
         isCodeOwner: d.isCodeOwner,
+        awaitsReady: d.awaitsReady,
         state: state,
-        reviewedBy: _userFromDto(d.reviewedBy),
+        reviews: [
+          for (final review in d.reviews)
+            if (_userFromDto(review.user) case final user?)
+              PrTeamMemberReview(
+                user: user,
+                state: _reviewStateFromName(review.state),
+              ),
+        ],
       );
     }
     return PrUserReviewer(
       user: _userFromDto(d.user) ?? const PrUser(login: '', avatarUrl: ''),
+      isBot: d.isBot,
       isCodeOwner: d.isCodeOwner,
+      awaitsReady: d.awaitsReady,
       state: state,
     );
   }
@@ -365,10 +375,7 @@ class RpcPrReviewRepository implements PrReviewRepository {
   /// the server's `truncated` (the forge capped its listing) survives.
   @override
   Stream<PrFilesLoad> watchFilesLoad(int prNumber) => _mapAfterPaint(
-    _client.subscribe(
-      'pr_review.watchFiles',
-      _coords({'pr_number': prNumber}),
-    ),
+    _client.subscribe('pr_review.watchFiles', _coords({'pr_number': prNumber})),
     (data) => PrFilesLoad(
       files: _filesFromData(data),
       isComplete: true,
@@ -525,6 +532,13 @@ class RpcPrReviewRepository implements PrReviewRepository {
       JobRunDetailDto.fromJson(raw.cast<String, dynamic>()),
     );
   }
+
+  @override
+  Future<void> rerunCheck({required int prNumber, required int jobId}) =>
+      _client.call(
+        'pr_review.rerunCheck',
+        _coords({'pr_number': prNumber, 'job_id': jobId}),
+      );
 
   /// Cached-first job steps/logs for the Actions accordion. The caller keeps
   /// polling with [getJobRunDetail] while the job is running.
@@ -878,7 +892,9 @@ class RpcPrReviewRepository implements PrReviewRepository {
       idempotencyKey: idempotencyKey,
     );
     final result = data['result'];
-    final json = result is Map ? result.cast<String, dynamic>() : const <String, dynamic>{};
+    final json = result is Map
+        ? result.cast<String, dynamic>()
+        : const <String, dynamic>{};
     return PrMergeOutcome(
       merged: json['merged'] as bool? ?? false,
       message: json['message'] as String? ?? '',

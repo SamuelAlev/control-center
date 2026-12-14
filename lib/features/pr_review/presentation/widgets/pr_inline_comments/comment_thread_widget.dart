@@ -26,6 +26,7 @@ import 'package:control_center/shared/syntax/grammar_registry.dart';
 import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
 import 'package:control_center/shared/widgets/focus_on_mount.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -707,11 +708,9 @@ class _ThreadHeader extends StatelessWidget {
           const SizedBox(width: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 180),
-            child: Text(
-              first?.author ?? '',
+            child: GitHubLoginLabel(
               key: authorKey,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              login: first?.author ?? '',
               style: CcTypography.caption.copyWith(
                 fontWeight: FontWeight.w700,
                 color: tokens.textPrimary,
@@ -1007,10 +1006,8 @@ class _InlineEntryTile extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Flexible(
-              child: Text(
-                entry.author,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: GitHubLoginLabel(
+                login: entry.author,
                 style: CcTypography.caption.copyWith(
                   fontWeight: FontWeight.w700,
                   color: tokens.textPrimary,
@@ -1317,7 +1314,7 @@ class _SendButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return CcIconButton(
       icon: AppIcons.arrowUp,
-      variant: CcButtonVariant.accent,
+      variant: CcButtonVariant.primary,
       size: CcButtonSize.sm,
       tooltip: AppLocalizations.of(context).send,
       onPressed: onPressed,

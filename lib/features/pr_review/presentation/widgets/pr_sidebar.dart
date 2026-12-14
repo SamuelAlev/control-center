@@ -1,10 +1,8 @@
 import 'package:cc_domain/features/pr_review/domain/entities/check_run.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_review_submission.dart';
-import 'package:cc_domain/features/pr_review/domain/entities/pr_reviewer.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_user.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
-import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/environments/presentation/widgets/pr_environment_section.dart';
 import 'package:control_center/features/forge/providers/forge_providers.dart';
@@ -18,12 +16,11 @@ import 'package:control_center/features/pr_review/presentation/widgets/label_pic
 import 'package:control_center/features/pr_review/presentation/widgets/pr_complexity_badge.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_detail_skeleton.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_label_wrap.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/pr_reviewer_row.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_rail_tree.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_reviewers_section.dart';
+import 'package:control_center/features/pr_review/presentation/widgets/pr_sidebar_checks_row.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/pr_status_menu.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/reviewer_picker_flyout.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/ship_show_ask_badge.dart';
-import 'package:control_center/features/pr_review/presentation/widgets/workflow_status_icon.dart';
-import 'package:control_center/features/pr_review/providers/pr_filter_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_review_providers.dart';
 import 'package:control_center/features/pr_review/providers/ship_show_ask_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
@@ -55,7 +52,13 @@ class PrSidebar extends ConsumerWidget {
     this.optimisticMyState,
     this.onOpenFileInDiff,
     this.onOpenEnvironment,
+    this.actions,
   });
+
+  /// The review and merge block (`PrSidebarActions`) above Status. The
+  /// Overview passes it only while the rail sits beside the conversation; when
+  /// the rail stacks below, the block goes under the title instead.
+  final Widget? actions;
 
   /// The pull request displayed in this sidebar.
   final PullRequest pr;
@@ -97,30 +100,12 @@ class PrSidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     // Each rail tracks whether its stream has ANSWERED, separately from what
-    // the answer was. "No reviewers assigned" is a claim about the PR; while
-    // the request is still in flight the honest rendering is a skeleton, not
-    // the confident opposite of what usually arrives a moment later.
-    final reviewersAsync = ref.watch(prReviewersProvider(prRef));
-    final reviewersPending =
-        !reviewersAsync.hasValue && !reviewersAsync.hasError;
-    final reviewers = reviewersAsync.hasError
-        ? const <PrReviewer>[]
-        : (reviewersAsync.value ?? const <PrReviewer>[]);
-    // Watched, not read: the viewer login resolves asynchronously, and
-    // `_applyOptimistic` silently no-ops while it is empty — a `read` would
-    // pin that empty value and drop the just-submitted verdict off the rail.
-    final login = ref.watch(currentUserLoginForPrProvider(prRef));
-    final displayReviewers = _sortByReviewState(
-      _applyOptimistic(reviewers, login),
-    );
+    // the answer was: while a request is still in flight the honest rendering
+    // is a skeleton, not the confident opposite of what usually arrives a
+    // moment later.
 
     // Pending optimistic sets (only watched when editable).
     final editState = canEdit ? ref.watch(prEditProvider(prRef)) : null;
-
-    final workflows = groupChecksByWorkflow(checks);
-    final failingWorkflowCount = workflows
-        .where((w) => w.status == WorkflowStatus.failure)
-        .length;
 
     final filesAsync = ref.watch(prFileIndexProvider(prRef));
     final filesPending = !filesAsync.hasValue && !filesAsync.hasError;
@@ -131,15 +116,12 @@ class PrSidebar extends ConsumerWidget {
     final hasComplexity = files.isNotEmpty;
     final hasShipShowAsk = ref.watch(shipShowAskProvider(prRef)).value != null;
     final canEditLabels = canEdit && _labelsSupported(ref);
-    final canReRequestReview =
-        canEdit &&
-        pr.state == PrState.open &&
-        _reRequestReviewSupported(ref);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        ?actions,
         CollapsibleSidebarSection(
           icon: AppIcons.gitPullRequest,
           label: l10n.status,
@@ -162,53 +144,23 @@ class PrSidebar extends ConsumerWidget {
           pr: pr,
           onOpenPanel: onOpenEnvironment,
         ),
-        _ChecksRailRow(
-          workflows: workflows,
-          failingWorkflowCount: failingWorkflowCount,
+        PrSidebarChecksRow(
+          pr: pr,
+          prRef: prRef,
+          checks: checks,
           pending: checksPending,
-          onOpenActions: workflows.isEmpty
-              ? null
-              : () => _openChecks(ref, workflows),
+          onOpenActions: () => ref
+              .read(prChecksUiProvider.notifier)
+              .requestTab(kPrActionsTabIndex),
+          onOpenWorkflow: (key) => ref
+              .read(prChecksUiProvider.notifier)
+              .openWorkflow(key, actionsTabIndex: kPrActionsTabIndex),
         ),
-        CollapsibleSidebarSection(
-          icon: AppIcons.users,
-          label: l10n.reviewers,
-          count: displayReviewers.isEmpty ? null : '${displayReviewers.length}',
-          trailing: ReviewerPickerHeader(
-            prRef: prRef,
-            current: displayReviewers,
-            enabled: canEdit,
-            compact: true,
-          ),
-          child: _sectionBody(
-            child: displayReviewers.isEmpty
-                ? (reviewersPending
-                      ? const PrSidebarSectionSkeleton()
-                      : _SidebarEmpty(label: l10n.noReviewersAssigned))
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: AppSpacing.sm,
-                    children: [
-                      for (final r in displayReviewers)
-                        PrReviewerRow(
-                          reviewer: r,
-                          organization: prRef.repoFullName.split('/').first,
-                          pending:
-                              editState?.pendingReviewers.contains(
-                                r.identity,
-                              ) ??
-                              false,
-                          onReRequest: _canReRequest(r, canReRequestReview)
-                              ? () => _reRequestReviewer(ref, context, r)
-                              : null,
-                          onRemove: (canEdit && !r.isCodeOwner)
-                              ? () => _removeReviewer(ref, context, r)
-                              : null,
-                        ),
-                    ],
-                  ),
-          ),
+        PrReviewersSection(
+          pr: pr,
+          prRef: prRef,
+          canEdit: canEdit,
+          optimisticMyState: optimisticMyState,
         ),
         CollapsibleSidebarSection(
           icon: AppIcons.userCheck,
@@ -298,27 +250,10 @@ class PrSidebar extends ConsumerWidget {
   }
 
   /// Consistent inset for a section's body so rows align under the eyebrow.
-  Widget _sectionBody({required Widget child}) =>
-      Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 12), child: child);
-
-  void _openChecks(WidgetRef ref, List<WorkflowGroup> workflows) {
-    final notifier = ref.read(prChecksUiProvider.notifier);
-    WorkflowGroup? firstFailing;
-    for (final w in workflows) {
-      if (w.status == WorkflowStatus.failure) {
-        firstFailing = w;
-        break;
-      }
-    }
-    if (firstFailing != null) {
-      notifier.openWorkflow(
-        firstFailing.key,
-        actionsTabIndex: kPrActionsTabIndex,
-      );
-    } else {
-      notifier.requestTab(kPrActionsTabIndex);
-    }
-  }
+  Widget _sectionBody({required Widget child}) => Padding(
+    padding: const EdgeInsets.fromLTRB(12, 4, 12, PrRailTree.sectionGap),
+    child: child,
+  );
 
   /// Labels are a forge capability. A missing repo row hides the controls
   /// rather than offering a write the server will refuse.
@@ -347,119 +282,6 @@ class PrSidebar extends ConsumerWidget {
         variant: CcToastVariant.danger,
       );
     }
-  }
-
-  /// Re-requesting a review is a forge capability (GitHub only).
-  bool _reRequestReviewSupported(WidgetRef ref) {
-    if (!canEdit) {
-      return false;
-    }
-    return ref.watch(
-      prSupportsProvider((prRef, ForgeCapability.reRequestReview)),
-    );
-  }
-
-  bool _canReRequest(PrReviewer r, bool canReRequestReview) {
-    if (!canReRequestReview || r.state == PrReviewSubmissionState.pending) {
-      return false;
-    }
-    if (r is PrUserReviewer &&
-        pr.author != null &&
-        pr.author!.login.isNotEmpty &&
-        r.user.login.toLowerCase() == pr.author!.login.toLowerCase()) {
-      return false;
-    }
-    return true;
-  }
-
-  Future<void> _reRequestReviewer(
-    WidgetRef ref,
-    BuildContext context,
-    PrReviewer r,
-  ) async {
-    final notifier = ref.read(prEditProvider(prRef).notifier);
-    final error = switch (r) {
-      PrUserReviewer() => await notifier.requestReviewer(
-        userLogin: r.user.login,
-      ),
-      PrTeamReviewer() => await notifier.requestReviewer(teamSlug: r.slug),
-    };
-    if (error != null && context.mounted) {
-      CcToastScope.maybeOf(context)?.show(
-        AppLocalizations.of(context).failedToUpdateReviewers(error),
-        variant: CcToastVariant.danger,
-      );
-    }
-  }
-
-  Future<void> _removeReviewer(
-    WidgetRef ref,
-    BuildContext context,
-    PrReviewer r,
-  ) async {
-    final notifier = ref.read(prEditProvider(prRef).notifier);
-    final error = switch (r) {
-      PrUserReviewer() => await notifier.removeReviewer(
-        userLogin: r.user.login,
-      ),
-      PrTeamReviewer() => await notifier.removeReviewer(teamSlug: r.slug),
-    };
-    if (error != null && context.mounted) {
-      CcToastScope.maybeOf(context)?.show(
-        AppLocalizations.of(context).failedToUpdateReviewers(error),
-        variant: CcToastVariant.danger,
-      );
-    }
-  }
-
-  /// Overlays the viewer's just-submitted (optimistic) review state onto the
-  /// resolved reviewer list so the rail reflects the action before the server
-  /// round-trip lands.
-  List<PrReviewer> _applyOptimistic(List<PrReviewer> reviewers, String login) {
-    if (optimisticMyState == null || login.isEmpty) {
-      return reviewers;
-    }
-    final idx = reviewers.indexWhere(
-      (r) =>
-          r is PrUserReviewer &&
-          r.user.login.toLowerCase() == login.toLowerCase(),
-    );
-    final updated = [...reviewers];
-    if (idx >= 0) {
-      final existing = updated[idx] as PrUserReviewer;
-      updated[idx] = PrUserReviewer(
-        user: existing.user,
-        isCodeOwner: existing.isCodeOwner,
-        state: optimisticMyState!,
-      );
-    } else {
-      updated.add(
-        PrUserReviewer(
-          user: PrUser(login: login, avatarUrl: ''),
-          isCodeOwner: false,
-          state: optimisticMyState!,
-        ),
-      );
-    }
-    return updated;
-  }
-
-  /// Orders reviewers so approvals surface first, then change requests, then
-  /// everyone else (commented/pending). Order within each group is preserved.
-  List<PrReviewer> _sortByReviewState(List<PrReviewer> reviewers) {
-    int rank(PrReviewSubmissionState state) => switch (state) {
-      PrReviewSubmissionState.approved => 0,
-      PrReviewSubmissionState.changesRequested => 1,
-      _ => 2,
-    };
-    final indexed = [
-      for (var i = 0; i < reviewers.length; i++) (i, reviewers[i]),
-    ];
-    indexed.sort((a, b) {
-      final byRank = rank(a.$2.state).compareTo(rank(b.$2.state));
-      return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
-    });
-    return [for (final entry in indexed) entry.$2];
   }
 }
 
@@ -626,6 +448,7 @@ class _AssigneeRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return GitHubUserHoverTarget(
       login: user.login,
+      avatarUrl: user.avatarUrl,
       child: HoverFocusReveal(
         builder: (context, revealed) => Opacity(
           opacity: pending ? 0.5 : 1,
@@ -671,159 +494,6 @@ class _AssigneeRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// Single-row checks summary in the Overview rail.
-///
-/// Checks don't expand in place: the Actions tab is the detail surface, so
-/// this is a section-header-shaped link (eyebrow + rolled-up verdict) rather
-/// than a [CollapsibleSidebarSection]. The shield sits in the expand-caret
-/// column of the sections above/below so the row's leading edge lines up.
-class _ChecksRailRow extends StatelessWidget {
-  const _ChecksRailRow({
-    required this.workflows,
-    required this.failingWorkflowCount,
-    this.pending = false,
-    this.onOpenActions,
-  });
-
-  final List<WorkflowGroup> workflows;
-  final int failingWorkflowCount;
-
-  /// True while the check-runs stream has not answered. "No checks have run
-  /// yet" is a verdict on the PR; unknown is not the same as none.
-  final bool pending;
-  final VoidCallback? onOpenActions;
-
-  WorkflowStatus get _rollup {
-    var hasRunning = false;
-    var hasFailure = false;
-    var hasSuccess = false;
-    for (final w in workflows) {
-      switch (w.status) {
-        case WorkflowStatus.running:
-          hasRunning = true;
-        case WorkflowStatus.failure:
-          hasFailure = true;
-        case WorkflowStatus.success:
-          hasSuccess = true;
-        case WorkflowStatus.neutral:
-          break;
-      }
-    }
-    if (hasFailure) {
-      return WorkflowStatus.failure;
-    }
-    if (hasRunning) {
-      return WorkflowStatus.running;
-    }
-    if (hasSuccess) {
-      return WorkflowStatus.success;
-    }
-    return WorkflowStatus.neutral;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final t = context.designSystem ?? DesignSystemTokens.light();
-    final empty = workflows.isEmpty;
-    final unknown = empty && pending;
-    final status = empty ? null : _rollup;
-    final verdict = switch (status) {
-      null => unknown ? l10n.loadingChecks : l10n.noChecksYet,
-      WorkflowStatus.failure => l10n.checksFailingCount(failingWorkflowCount),
-      WorkflowStatus.running => l10n.running,
-      WorkflowStatus.success => l10n.passed,
-      WorkflowStatus.neutral => l10n.neutral,
-    };
-    final style = status == null ? null : workflowStatusStyle(status, context);
-
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 6,
-      ),
-      child: Row(
-        children: [
-          Icon(AppIcons.shieldCheck, size: 14, color: t.textTertiary),
-          const SizedBox(width: AppSpacing.xs),
-          Text(
-            l10n.checks,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
-              color: t.textTertiary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (status != null) ...[
-                  WorkflowStatusIcon(status: status, size: 14),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                // While unknown the rail shows a bar rather than words: the
-                // verdict is one short phrase that would otherwise swap from
-                // "No checks have run yet" to "Passed" a moment later, which
-                // reads as the checks having changed rather than as us having
-                // found out. The phrase stays in the semantic label so a screen
-                // reader is told what the bar means.
-                if (unknown)
-                  const PrSkeletonBar(width: 64)
-                else
-                  Flexible(
-                    child: Text(
-                      verdict,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: CcTypography.caption.copyWith(
-                        color: style?.color ?? t.textTertiary,
-                        fontWeight: status == null
-                            ? FontWeight.w400
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (onOpenActions != null) ...[
-            const SizedBox(width: AppSpacing.xs),
-            Icon(AppIcons.chevronRight, size: 14, color: t.textTertiary),
-          ],
-        ],
-      ),
-    );
-
-    if (onOpenActions == null) {
-      return Semantics(
-        container: true,
-        label: '${l10n.checks}, $verdict',
-        child: ExcludeSemantics(child: row),
-      );
-    }
-
-    return CcTappable(
-      onPressed: onOpenActions,
-      semanticLabel: '${l10n.checks}, $verdict',
-      borderRadius: AppRadii.brSm,
-      builder: (context, states) {
-        final hovered = states.contains(WidgetState.hovered);
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: hovered ? t.hover : t.hover.withValues(alpha: 0),
-            borderRadius: AppRadii.brSm,
-          ),
-          child: ExcludeSemantics(child: row),
-        );
-      },
     );
   }
 }

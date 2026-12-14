@@ -75,6 +75,7 @@ void main() {
         NotificationCategory.prReviewDecision,
         NotificationCategory.prChecksStatus,
         NotificationCategory.prThreadActivity,
+        NotificationCategory.prReminder,
       ]) {
         expect(
           SharedPreferencesNotificationPreferences.syncedKeys,

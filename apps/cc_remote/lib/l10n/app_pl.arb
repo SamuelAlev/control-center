@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Aby kierować uruchomieniem działającym w imieniu innej osoby, potrzebujesz dostępu do zapisu do repozytoriów tej przestrzeni.",
   "workRowSchedulePaused": "Harmonogram agenta {agent} został wstrzymany przez {name}.",
   "goalVerdictObjective": "Zadanie jako całość",
-  "notifDigestRequest": "Czeka na twoją odpowiedź"
+  "notifDigestRequest": "Czeka na twoją odpowiedź",
+  "githubBotAccount": "Bot"
 }

@@ -749,28 +749,32 @@ void main() {
               'login': 'sam',
               'name': 'Sam',
               'avatarUrl': 'a',
-              'contributionsCollection': {
-                'restrictedContributionsCount': 2,
-                'contributionCalendar': {
-                  'totalContributions': 100,
-                  'weeks': [
-                    {
-                      'contributionDays': [
-                        {'contributionCount': 4, 'date': '2026-01-01'},
-                      ],
-                    },
-                  ],
-                },
-              },
+              'location': 'Paris',
             },
           },
         }),
       );
       final profile = await b.client.getUserProfile(login: 'sam');
       expect(profile?.login, 'sam');
-      expect(profile?.contributionCalendar?.totalContributions, 100);
-      expect(profile?.contributionCalendar?.restrictedContributions, 2);
-      expect(profile?.contributionCalendar?.grandTotal, 102);
+      expect(profile?.location, 'Paris');
+    });
+
+    test('getUserProfile leaves the slow contribution calendar out', () async {
+      // GitHub takes about three times as long to compute the calendar as to
+      // answer the rest; every hover card would wait for a heatmap it never
+      // draws.
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'repositoryOwner': {'__typename': 'User', 'login': 'sam'},
+          },
+        }),
+      );
+      await b.client.getUserProfile(login: 'sam');
+      expect(
+        _bodyOf(b.fake.requests.single)['query'] as String,
+        isNot(contains('contributionsCollection')),
+      );
     });
 
     test('getUserProfile returns null when repositoryOwner is null', () async {
@@ -799,9 +803,8 @@ void main() {
       final body = _bodyOf(b.fake.requests.single);
       expect(body['query'], contains('repositoryOwner(login: \$login)'));
       final variables = body['variables'] as Map;
-      expect(variables['login'], 'sam');
-      expect(variables['from'], isA<String>());
-      expect(variables['to'], isA<String>());
+      // Only the login: no date range, because no calendar is asked for.
+      expect(variables, {'login': 'sam'});
     });
 
     // A GitHub App installation token cannot read `organizations.nodes.teams`;
@@ -821,13 +824,6 @@ void main() {
               'organizations': {
                 'nodes': [null, null],
               },
-              'contributionsCollection': {
-                'restrictedContributionsCount': 0,
-                'contributionCalendar': {
-                  'totalContributions': 5,
-                  'weeks': <Object>[],
-                },
-              },
             },
           },
           'errors': [
@@ -842,7 +838,6 @@ void main() {
       final profile = await b.client.getUserProfile(login: 'sam');
       expect(profile?.login, 'sam');
       expect(profile?.bio, 'hi');
-      expect(profile?.contributionCalendar?.totalContributions, 5);
       // The unreadable part is simply absent — not an error.
       expect(profile?.organizations, isEmpty);
       expect(profile?.orgTeams, isEmpty);
@@ -889,7 +884,6 @@ void main() {
       expect(profile?.bio, 'Widgets');
       expect(profile?.location, 'Earth');
       expect(profile?.websiteUrl, 'https://acme.example');
-      expect(profile?.contributionCalendar, isNull);
     });
 
     test(
@@ -949,15 +943,35 @@ void main() {
       expect(b.fake.requests.map((r) => r.url), ['/graphql', '/apps/acme']);
     });
 
-    test('getUserProfile does not query GitHub App bot logins', () async {
-      final b = build((r) => _json(r, {'data': <String, Object?>{}}));
-      expect(await b.client.getUserProfile(login: 'renovate[bot]'), isNull);
-      expect(await b.client.getUserProfile(login: 'dependabot[bot]'), isNull);
-      expect(
-        await b.client.getUserProfile(login: 'github-actions[bot]'),
-        isNull,
+    test('getUserProfile asks a bot login\'s App directly', () async {
+      final b = build((r) {
+        if (r.url == '/apps/review-helper') {
+          return _json(r, {
+            'id': 7,
+            'slug': 'review-helper',
+            'name': 'Review Helper',
+          });
+        }
+        return _json(r, {'data': <String, Object?>{}});
+      });
+      final profile = await b.client.getUserProfile(
+        login: 'review-helper[bot]',
       );
-      expect(b.fake.requests, isEmpty);
+      expect(profile?.login, 'review-helper');
+      expect(profile?.name, 'Review Helper');
+      expect(
+        profile?.avatarUrl,
+        'https://avatars.githubusercontent.com/in/7?v=4',
+      );
+      // No `repositoryOwner` query: the bare slug may be someone else.
+      expect(b.fake.requests.map((r) => r.url), ['/apps/review-helper']);
+    });
+
+    test('getUserProfile answers an unknown bot App with null', () async {
+      final b = build((r) => _json(r, {'message': 'Not Found'}, status: 404));
+      expect(await b.client.getUserProfile(login: 'gone[bot]'), isNull);
+      expect(await b.client.getUserProfile(login: '[bot]'), isNull);
+      expect(b.fake.requests.map((r) => r.url), ['/apps/gone']);
     });
 
     test('getUserContributions returns the parsed calendar', () async {
@@ -965,9 +979,18 @@ void main() {
         (r) => _json(r, {
           'data': {
             'user': {
-              'contributionCalendar': {
-                'totalContributions': 7,
-                'weeks': <Object?>[],
+              'contributionsCollection': {
+                'restrictedContributionsCount': 2,
+                'contributionCalendar': {
+                  'totalContributions': 7,
+                  'weeks': [
+                    {
+                      'contributionDays': [
+                        {'contributionCount': 4, 'date': '2026-01-01'},
+                      ],
+                    },
+                  ],
+                },
               },
             },
           },
@@ -975,6 +998,21 @@ void main() {
       );
       final cal = await b.client.getUserContributions(login: 'x');
       expect(cal?.totalContributions, 7);
+      expect(cal?.restrictedContributions, 2);
+      expect(cal?.grandTotal, 9);
+      expect(cal?.weeks.single.contributionDays.single.contributionCount, 4);
+    });
+
+    test('getUserContributions is null for an organization login', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {'user': null},
+          'errors': [
+            {'type': 'NOT_FOUND', 'message': 'Could not resolve to a User'},
+          ],
+        }),
+      );
+      expect(await b.client.getUserContributions(login: 'acme'), isNull);
     });
 
     test('getUserContributions returns null when calendar missing', () async {
@@ -992,6 +1030,130 @@ void main() {
         await b.client.getUserContributions(login: 'renovate[bot]'),
         isNull,
       );
+      expect(b.fake.requests, isEmpty);
+    });
+  });
+
+  group('GitHubGraphQLClient code owner lookups', () {
+    test('getCodeOwnerInputs reads the first file with rules and every '
+        'changed path', () async {
+      var page = 0;
+      final b = build((r) {
+        page++;
+        return _json(r, {
+          'data': {
+            'repository': {
+              'f0': null,
+              'f1': {'text': '* @acme/backend\n'},
+              'f2': {'text': 'ignored'},
+              'pullRequest': {
+                'files': {
+                  'pageInfo': {
+                    'hasNextPage': page == 1,
+                    'endCursor': page == 1 ? 'c1' : null,
+                  },
+                  'nodes': [
+                    {'path': 'lib/$page.dart'},
+                  ],
+                },
+              },
+            },
+          },
+        });
+      });
+      final inputs = await b.client.getCodeOwnerInputs(
+        owner: 'acme',
+        repo: 'app',
+        number: 7,
+        baseSha: 'abc',
+        codeOwnersPaths: const ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CO'],
+      );
+      expect(inputs.codeOwners, '* @acme/backend\n');
+      expect(inputs.paths, ['lib/1.dart', 'lib/2.dart']);
+      expect(b.fake.requests, hasLength(2));
+      final variables = _bodyOf(b.fake.requests.first)['variables'] as Map;
+      expect(variables['f0'], 'abc:.github/CODEOWNERS');
+      expect(variables['f1'], 'abc:CODEOWNERS');
+      expect(
+        (_bodyOf(b.fake.requests.last)['variables'] as Map)['after'],
+        'c1',
+      );
+    });
+
+    test('getCodeOwnerInputs stops at one request without a file', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'repository': {
+              'f0': null,
+              'pullRequest': {
+                'files': {
+                  'pageInfo': {'hasNextPage': true, 'endCursor': 'c1'},
+                  'nodes': [
+                    {'path': 'a'},
+                  ],
+                },
+              },
+            },
+          },
+        }),
+      );
+      final inputs = await b.client.getCodeOwnerInputs(
+        owner: 'acme',
+        repo: 'app',
+        number: 7,
+        baseSha: 'abc',
+        codeOwnersPaths: const ['CODEOWNERS'],
+      );
+      expect(inputs.codeOwners, isNull);
+      expect(inputs.paths, isEmpty);
+      expect(b.fake.requests, hasLength(1));
+    });
+
+    test('resolveCodeOwners keeps what GitHub answers for and reads past a '
+        'miss', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'u0': {'login': 'Mona', 'avatarUrl': 'm'},
+            'u1': null,
+            'organization': {
+              't0': {
+                'name': 'Backend Platform',
+                'slug': 'backend-platform',
+                'avatarUrl': 'https://t/b',
+              },
+            },
+          },
+          'errors': [
+            {'type': 'NOT_FOUND', 'message': 'Could not resolve to a User'},
+          ],
+        }),
+      );
+      final resolved = await b.client.resolveCodeOwners(
+        organization: 'acme',
+        logins: const ['mona', 'ghost'],
+        teamSlugs: const ['backend-platform'],
+      );
+      expect(resolved.users.keys, ['mona']);
+      expect(resolved.users['mona']!.login, 'Mona');
+      expect(resolved.teams['backend-platform']!.name, 'Backend Platform');
+      final body = _bodyOf(b.fake.requests.single);
+      // Names from the file travel as variables, never inside the query.
+      expect(body['query'], isNot(contains('ghost')));
+      expect((body['variables'] as Map)['u1'], 'ghost');
+      expect((body['variables'] as Map)['org'], 'acme');
+    });
+
+    test('resolveCodeOwners asks nothing for nobody', () async {
+      final b = build((r) => _json(r, {'data': <String, Object?>{}}));
+      final resolved = await b.client.resolveCodeOwners(
+        organization: 'acme',
+        logins: const [],
+        teamSlugs: const [],
+      );
+      expect(resolved.users, isEmpty);
+      expect(resolved.teams, isEmpty);
       expect(b.fake.requests, isEmpty);
     });
   });
@@ -1110,6 +1272,72 @@ void main() {
         expect(state.prState, isEmpty);
       },
     );
+
+    test('a Bot node is a bot, though its login has no [bot] suffix', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'repository': {
+              'pullRequest': {
+                'reviewRequests': {
+                  'nodes': [
+                    {
+                      'asCodeOwner': false,
+                      'requestedReviewer': {
+                        '__typename': 'Bot',
+                        'login': 'review-helper',
+                        'avatarUrl': 'b',
+                      },
+                    },
+                    {
+                      'asCodeOwner': false,
+                      'requestedReviewer': {
+                        '__typename': 'User',
+                        'login': 'sam',
+                        'avatarUrl': 'a',
+                      },
+                    },
+                  ],
+                },
+                'latestReviews': {
+                  'nodes': [
+                    {
+                      'state': 'COMMENTED',
+                      'author': {
+                        '__typename': 'Bot',
+                        'login': 'lint-helper',
+                        'avatarUrl': 'l',
+                      },
+                    },
+                    {
+                      'state': 'APPROVED',
+                      'author': {
+                        '__typename': 'User',
+                        'login': 'joe',
+                        'avatarUrl': 'j',
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        }),
+      );
+      final state = await b.client.getPullRequestReviewState(
+        owner: 'o',
+        repo: 'r',
+        number: 1,
+      );
+      expect(
+        {for (final u in state.pendingUsers) u.login: u.isBot},
+        {'review-helper': true, 'sam': false},
+      );
+      expect(
+        {for (final r in state.completedReviews) r.authorLogin: r.authorIsBot},
+        {'lint-helper': true, 'joe': false},
+      );
+    });
 
     test('completed review with empty author login is skipped', () async {
       final b = build(
@@ -1580,77 +1808,71 @@ void main() {
       },
     );
 
-    test(
-      'returns all-state PR nodes with lean query fields',
-      () async {
-        final b = build(
-          (r) => _json(r, {
-            'data': {
-              'search': {
-                'nodes': [
+    test('returns all-state PR nodes with lean query fields', () async {
+      final b = build(
+        (r) => _json(r, {
+          'data': {
+            'search': {
+              'nodes': [
+                {
+                  'number': 42,
+                  'title': 'Ship profile PRs',
+                  'state': 'MERGED',
+                  'repository': {'nameWithOwner': 'acme/app'},
+                },
+              ],
+            },
+          },
+        }),
+      );
+
+      final nodes = await b.client.searchProfilePullRequestNodes(
+        logins: const ['ada'],
+        repos: const [(owner: 'acme', name: 'app')],
+      );
+
+      expect(nodes, hasLength(1));
+      expect(nodes.single['number'], 42);
+      final body = _bodyOf(b.fake.requests.single);
+      final query = body['query'] as String;
+      expect(query, isNot(contains('reviews')));
+      expect(query, isNot(contains('closedAt')));
+      expect(query, isNot(contains('issueCount')));
+      expect(query, isNot(contains('pageInfo')));
+      expect(query, isNot(contains('after')));
+      final variables = body['variables'] as Map;
+      expect(variables['q'], contains('author:ada'));
+      expect(variables['q'], contains('repo:acme/app'));
+    });
+
+    test('runs a single wave per chunk and caps at maxResults', () async {
+      final b = build((r) {
+        return _json(r, {
+          'data': {
+            'search': {
+              'nodes': [
+                for (var i = 0; i < 6; i++)
                   {
-                    'number': 42,
-                    'title': 'Ship profile PRs',
+                    'number': 10 + i,
+                    'title': 'PR $i',
                     'state': 'MERGED',
                     'repository': {'nameWithOwner': 'acme/app'},
                   },
-                ],
-              },
+              ],
             },
-          }),
-        );
-
-        final nodes = await b.client.searchProfilePullRequestNodes(
-          logins: const ['ada'],
-          repos: const [(owner: 'acme', name: 'app')],
-        );
-
-        expect(nodes, hasLength(1));
-        expect(nodes.single['number'], 42);
-        final body = _bodyOf(b.fake.requests.single);
-        final query = body['query'] as String;
-        expect(query, isNot(contains('reviews')));
-        expect(query, isNot(contains('closedAt')));
-        expect(query, isNot(contains('issueCount')));
-        expect(query, isNot(contains('pageInfo')));
-        expect(query, isNot(contains('after')));
-        final variables = body['variables'] as Map;
-        expect(variables['q'], contains('author:ada'));
-        expect(variables['q'], contains('repo:acme/app'));
-      },
-    );
-
-    test(
-      'runs a single wave per chunk and caps at maxResults',
-      () async {
-        final b = build((r) {
-          return _json(r, {
-            'data': {
-              'search': {
-                'nodes': [
-                  for (var i = 0; i < 6; i++)
-                    {
-                      'number': 10 + i,
-                      'title': 'PR $i',
-                      'state': 'MERGED',
-                      'repository': {'nameWithOwner': 'acme/app'},
-                    },
-                ],
-              },
-            },
-          });
+          },
         });
+      });
 
-        final nodes = await b.client.searchProfilePullRequestNodes(
-          logins: const ['ada'],
-          repos: const [(owner: 'acme', name: 'app')],
-          maxResults: 5,
-        );
+      final nodes = await b.client.searchProfilePullRequestNodes(
+        logins: const ['ada'],
+        repos: const [(owner: 'acme', name: 'app')],
+        maxResults: 5,
+      );
 
-        expect(b.fake.requests, hasLength(1));
-        expect(nodes, hasLength(5));
-      },
-    );
+      expect(b.fake.requests, hasLength(1));
+      expect(nodes, hasLength(5));
+    });
 
     test(
       'queries all provided chunks so later repo chunks are not starved',
@@ -1670,8 +1892,9 @@ void main() {
                     'title': fromSecondChunk ? 'Late chunk' : 'Early chunk',
                     'state': 'OPEN',
                     'repository': {
-                      'nameWithOwner':
-                          fromSecondChunk ? 'acme/repo-10' : 'acme/repo-0',
+                      'nameWithOwner': fromSecondChunk
+                          ? 'acme/repo-10'
+                          : 'acme/repo-0',
                     },
                   },
                 ],
@@ -1686,10 +1909,7 @@ void main() {
         );
 
         expect(b.fake.requests, hasLength(2));
-        expect(
-          nodes.map((n) => n['number']).toSet(),
-          equals({101, 202}),
-        );
+        expect(nodes.map((n) => n['number']).toSet(), equals({101, 202}));
       },
     );
 
@@ -1816,7 +2036,8 @@ void main() {
                     'totalCount': 75,
                     'pageInfo': {'hasNextPage': true, 'endCursor': 'c1'},
                     'nodes': [
-                      for (var i = 1; i <= 50; i++) {'number': i, 'id': 'ID_$i'},
+                      for (var i = 1; i <= 50; i++)
+                        {'number': i, 'id': 'ID_$i'},
                     ],
                   },
                 },
@@ -1842,10 +2063,7 @@ void main() {
         final res = await b.client.fetchOpenPullRequestsBatch(
           const [(owner: 'o', name: 'a')],
           onPage: (idx, nodes) {
-            pagesSeen.add((
-              idx,
-              [for (final n in nodes) n['number'] as int],
-            ));
+            pagesSeen.add((idx, [for (final n in nodes) n['number'] as int]));
           },
         );
 
@@ -1859,64 +2077,61 @@ void main() {
       },
     );
 
-    test(
-      'fetchOpenPullRequestsBatch halves page size on 504 and recovers from '
-      'the same cursor',
-      () async {
-        final askedSizes = <int>[];
-        final cursors = <String?>[];
-        final b = build((r) {
-          final q = _bodyOf(r)['query'] as String;
-          final size = int.parse(
-            RegExp(r'first: (\d+)').firstMatch(q)!.group(1)!,
-          );
-          final cursor = RegExp(r'after: "([^"]+)"').firstMatch(q)?.group(1);
-          askedSizes.add(size);
-          cursors.add(cursor);
-          if (size >= 50) {
-            return _error(r, 504);
-          }
-          if (cursor == null) {
-            return _json(r, {
-              'data': {
-                'r0': {
-                  'pullRequests': {
-                    'totalCount': 30,
-                    'pageInfo': {'hasNextPage': true, 'endCursor': 'c_half'},
-                    'nodes': [
-                      for (var i = 1; i <= 25; i++) {'number': i},
-                    ],
-                  },
-                },
-              },
-            });
-          }
+    test('fetchOpenPullRequestsBatch halves page size on 504 and recovers from '
+        'the same cursor', () async {
+      final askedSizes = <int>[];
+      final cursors = <String?>[];
+      final b = build((r) {
+        final q = _bodyOf(r)['query'] as String;
+        final size = int.parse(
+          RegExp(r'first: (\d+)').firstMatch(q)!.group(1)!,
+        );
+        final cursor = RegExp(r'after: "([^"]+)"').firstMatch(q)?.group(1);
+        askedSizes.add(size);
+        cursors.add(cursor);
+        if (size >= 50) {
+          return _error(r, 504);
+        }
+        if (cursor == null) {
           return _json(r, {
             'data': {
               'r0': {
                 'pullRequests': {
                   'totalCount': 30,
-                  'pageInfo': {'hasNextPage': false, 'endCursor': 'c_end'},
+                  'pageInfo': {'hasNextPage': true, 'endCursor': 'c_half'},
                   'nodes': [
-                    for (var i = 26; i <= 30; i++) {'number': i},
+                    for (var i = 1; i <= 25; i++) {'number': i},
                   ],
                 },
               },
             },
           });
+        }
+        return _json(r, {
+          'data': {
+            'r0': {
+              'pullRequests': {
+                'totalCount': 30,
+                'pageInfo': {'hasNextPage': false, 'endCursor': 'c_end'},
+                'nodes': [
+                  for (var i = 26; i <= 30; i++) {'number': i},
+                ],
+              },
+            },
+          },
         });
+      });
 
-        final res = await b.client.fetchOpenPullRequestsBatch(
-          const [(owner: 'o', name: 'busy')],
-        );
+      final res = await b.client.fetchOpenPullRequestsBatch(const [
+        (owner: 'o', name: 'busy'),
+      ]);
 
-        expect(askedSizes, [50, 25, 25]);
-        expect(cursors, [null, null, 'c_half']);
-        expect(res.byIndex[0]!.nodes.map((n) => n['number']), [
-          for (var i = 1; i <= 30; i++) i,
-        ]);
-      },
-    );
+      expect(askedSizes, [50, 25, 25]);
+      expect(cursors, [null, null, 'c_half']);
+      expect(res.byIndex[0]!.nodes.map((n) => n['number']), [
+        for (var i = 1; i <= 30; i++) i,
+      ]);
+    });
 
     test('fetchOpenPullRequestsBatch does NOT split on 403/401', () async {
       final b = build((r) => _error(r, 403));
@@ -1965,7 +2180,13 @@ void main() {
         final res = await b.client.fetchPullRequestStatusByIds(ids);
 
         // Every PR except the poisoned ID_7 was recovered!
-        expect(res.keys, unorderedEquals([for (var i = 1; i <= 25; i++) if (i != 7) i]));
+        expect(
+          res.keys,
+          unorderedEquals([
+            for (var i = 1; i <= 25; i++)
+              if (i != 7) i,
+          ]),
+        );
         expect(res[1]!.checksRollup, 'SUCCESS');
         expect(res[1]!.reviewDecision, 'APPROVED');
       },
@@ -2022,9 +2243,9 @@ void main() {
         });
       });
 
-      final res = await b.client.fetchOpenPullRequestsChecks(
-        const [(owner: 'o', name: 'a')],
-      );
+      final res = await b.client.fetchOpenPullRequestsChecks(const [
+        (owner: 'o', name: 'a'),
+      ]);
       expect(askedSizes, [25, 12]);
       expect(res[0]![1]!.checksRollup, 'FAILURE');
       expect(res[0]![1]!.reviewDecision, 'CHANGES_REQUESTED');

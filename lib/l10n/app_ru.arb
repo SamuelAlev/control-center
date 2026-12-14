@@ -3316,26 +3316,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "Хронология",
-  "pipelineWaterfallActive": "Активен {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "простой {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "Время, исключённое из активного итога: запуск был остановлен или ждал между шагами.",
   "pipelineStepStarted": "Начато",
   "pipelineStepFinished": "Завершено",
   "pipelineStepDurationLabel": "Длительность",
@@ -3379,8 +3359,6 @@
     }
   },
   "pipelineRunColumnStarted": "Начало",
-  "pipelineRunHistory": "История запусков",
-  "pipelineRunHistoryEmpty": "Других запусков пока нет",
   "pipelineRunRerunAgo": "Повтор {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3399,6 +3377,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "Попытки",
+  "pipelineRunAttemptOf": "Попытка {number} из {total}",
+  "pipelineRunLatestAttempt": "Последняя попытка",
   "pipelineRunFirstStarted": "первый запуск {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4033,7 +4014,6 @@
     }
   },
   "prTimelineSomeone": "Кто-то",
-  "prTimelineBotBadge": "бот",
   "updatedAgo": "Обновлено {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4237,6 +4217,7 @@
   "noMatchingUsers": "Нет подходящих людей",
   "noMatchingReviewers": "Нет совпадений",
   "requiredByCodeOwners": "Требуется владельцами кода",
+  "reviewRequestedWhenReady": "Запрос ревью после отметки «Готово к ревью»",
   "codeOwnerOfFile": "Вы владелец кода этого файла",
   "prFilterOwnedFilesOnly": "Только файлы, где я владелец кода",
   "reviewedOnBehalfOf": "через {login}",
@@ -7174,15 +7155,6 @@
   "reviewLevelBalancedHint": "Три ревьюера: QA, архитектура и реализация.",
   "reviewLevelThoroughHint": "Добавляет специалистов по безопасности и производительности и показывает все находки.",
   "askAiReviewAtLevel": "Ревью на другом уровне",
-  "reviewNitpicksGroup": "Мелочи ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "Исправлено",
   "reviewFindingResolveHint": "Отметить замечание как исправленное. Оно перестанет учитываться в ревью.",
   "reviewFindingDismiss": "Отклонить",
@@ -7900,7 +7872,6 @@
       }
     }
   },
-  "reviewRailReport": "Отчёт",
   "reviewNoFindingsTitle": "Пока нет замечаний по ревью",
   "reviewNoFindingsHint": "Замечания появляются здесь, когда агенты их публикуют.",
   "reviewShowDismissed": "Показать {count} отклонённых",
@@ -10717,5 +10688,76 @@
   "settingsPreviewSampleCaption": "Ожидание одного рецензента",
   "settingsSearchHint": "Поиск по настройкам",
   "settingsSearchNoResults": "Нет настроек, соответствующих «{query}».",
-  "settingsSearchClear": "Очистить поиск"
+  "settingsSearchClear": "Очистить поиск",
+  "quickApprovePullRequest": "Одобрить этот pull request",
+  "githubBotAccount": "Бот",
+  "notificationPrReminder": "Напоминания о pull request",
+  "notifyPrReminder": "Уведомлять, когда наступает напоминание, которое вы поставили на pull request.",
+  "notificationPrReminderDue": "Напоминание: {repo}#{number}",
+  "prMenuOpenIn": "Открыть в",
+  "prMenuEditors": "Редакторы",
+  "prMenuCopyPrompt": "Как промпт",
+  "prMenuCopyNumber": "Номер pull request",
+  "prMenuCopyAppLink": "Ссылка на приложение",
+  "prMenuCopyTitleLink": "Заголовок как ссылка Markdown",
+  "prMenuCopyBranch": "Имя ветки",
+  "prMenuCopyCheckout": "Команда checkout",
+  "prMenuCopyForgeUrl": "URL в {forge}",
+  "prMenuRemindMe": "Напомнить",
+  "prReminderFieldHint": "Попробуйте: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "Через час",
+  "prReminderInThreeHours": "Через 3 часа",
+  "prReminderTomorrow": "Завтра",
+  "prReminderNextWeek": "На следующей неделе",
+  "prReminderNextMonth": "Через месяц",
+  "prReminderAt": "Напомнить {time}",
+  "prReminderUnparsed": "Введите время, например {clock} или {days}",
+  "prReminderSetFor": "Напоминание на {time}",
+  "prReminderCancel": "Отменить напоминание",
+  "prReminderCancelled": "Напоминание отменено",
+  "prReminderFailed": "Не удалось сохранить напоминание: {error}",
+  "bypassAndMerge": "Обойти правила и слить",
+  "resolveConflicts": "Разрешить конфликты",
+  "reviewAgain": "Проверить снова",
+  "prRailActionsLabel": "Действия с pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, one{{count} коммит будет сжат} few{{count} коммита будут сжаты} many{{count} коммитов будут сжаты} other{{count} коммита будут сжаты}}",
+  "mergeBranchesSemantics": "Сливает {head} в {base}",
+  "reviewFilesViewedProgress": "{viewed} из {total} файлов просмотрено",
+  "prChecksCountFailed": "{count, plural, one{{count} с ошибкой} few{{count} с ошибкой} many{{count} с ошибкой} other{{count} с ошибкой}}",
+  "prChecksCountRunning": "{count, plural, one{{count} в работе} few{{count} в работе} many{{count} в работе} other{{count} в работе}}",
+  "prChecksCountSkipped": "{count, plural, one{{count} пропущено} few{{count} пропущено} many{{count} пропущено} other{{count} пропущено}}",
+  "prChecksCountCancelled": "{count, plural, one{{count} отменено} few{{count} отменено} many{{count} отменено} other{{count} отменено}}",
+  "prChecksCountNeutral": "{count, plural, one{{count} нейтральный} few{{count} нейтральных} many{{count} нейтральных} other{{count} нейтральных}}",
+  "prChecksCountPassed": "{count, plural, one{{count} пройдено} few{{count} пройдено} many{{count} пройдено} other{{count} пройдено}}",
+  "prChecksFixWithAgent": "Исправить все с помощью агента",
+  "prChecksMoreFailed": "{count, plural, one{ещё {count} проверка с ошибкой} few{ещё {count} проверки с ошибкой} many{ещё {count} проверок с ошибкой} other{ещё {count} проверки с ошибкой}}",
+  "prCheckConclusionTimedOut": "Истекло время",
+  "prCheckConclusionActionRequired": "Требуется действие",
+  "prCheckRerun": "Перезапустить",
+  "prCheckRerunNamed": "Перезапустить {name}",
+  "prCheckRerunFailed": "Не удалось перезапустить {name}",
+  "prCheckRerunNotRerunnable": "Эту проверку нельзя перезапустить отсюда. Можно только задание GitHub Actions со статусом «сбой» или «отменено» из последнего коммита.",
+  "prCheckRerunForbidden": "GitHub не разрешил перезапуск. Нужен доступ на запись в репозиторий, а у GitHub App должен быть доступ на чтение и запись к Actions.",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 дня",
+  "prReminderExampleWeeks": "через 5 недель",
+  "prReminderInputRelativeMarkers": "через",
+  "prReminderInputMinutes": "мин|минута|минуты|минуту|минут|минуте|минутах|минутой",
+  "prReminderInputHours": "ч|час|часа|часов|часе|часу|часам|часах|часом",
+  "prReminderInputDays": "дн|день|дня|дней|дню|днём|днем|дням|днях|днями",
+  "prReminderInputWeeks": "нед|неделя|недели|недель|неделю|неделе|неделям|неделях|неделями",
+  "prReminderInputMonths": "мес|месяц|месяца|месяцев|месяцу|месяце|месяцем|месяцам|месяцах|месяцами",
+  "prReminderInputOne": "один|одна|одну|одного|одной|одним|одном|одни|одних",
+  "prReminderInputToday": "сегодня",
+  "prReminderInputTomorrow": "завтра",
+  "prReminderInputNextWeek": "на следующей неделе|следующей неделе|на следующую неделю|следующая неделя",
+  "prReminderInputWeekdayLeadIns": "в|во|следующий|следующая|следующую|следующее",
+  "prReminderInputAt": "в|во|к|около",
+  "prReminderInputClockMarkers": "-",
+  "prReminderInputNoon": "полдень|полдня|в полдень",
+  "prReminderInputMidnight": "полночь|полночи|в полночь",
+  "prReminderInputMorning": "утро|утром|утра|по утрам",
+  "prReminderInputAfternoon": "после обеда|днём|днем",
+  "prReminderInputEvening": "вечер|вечером|вечера|сегодня вечером",
+  "prChecksOpenActions": "Открыть все проверки"
 }

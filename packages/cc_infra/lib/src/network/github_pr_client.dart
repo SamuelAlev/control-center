@@ -951,6 +951,30 @@ class GitHubPrClient {
     }
   }
 
+  /// Re-runs one Actions job (`POST .../actions/jobs/{job_id}/rerun`), a new
+  /// attempt of that job alone. Needs write access to Actions on the token:
+  /// GitHub answers 403 without it, which is mapped like any other failure.
+  Future<void> rerunJob(
+    String owner,
+    String repo,
+    int jobId, {
+    CancelToken? cancelToken,
+  }) async {
+    _requireOwnerRepo(owner, repo);
+    try {
+      await _httpClient.post(
+        '/repos/$owner/$repo/actions/jobs/$jobId/rerun',
+        body: const HttpBody.json(<String, dynamic>{}),
+        cancelToken: cancelToken,
+      );
+    } on RhttpException catch (e) {
+      if (e is RhttpCancelException) {
+        rethrow;
+      }
+      throw mapHttpException(e);
+    }
+  }
+
   /// Fetches one workflow run (for its `path` + `headSha`, the workflow-YAML
   /// coordinates). Returns null on 404.
   Future<GitHubWorkflowRun?> getWorkflowRun(

@@ -37,7 +37,6 @@ class ReviewAccordionItem extends ConsumerStatefulWidget {
     required this.onComment,
     this.prNumber,
     this.alwaysExpanded = false,
-    this.anchorKey,
     this.sliver = false,
   });
 
@@ -77,9 +76,6 @@ class ReviewAccordionItem extends ConsumerStatefulWidget {
   /// see fifty bodies is the wrong default. The chevron stays so anything
   /// already dealt with can be folded away.
   final bool alwaysExpanded;
-
-  /// Attached to this finding's root so a host rail can scroll to it.
-  final GlobalKey? anchorKey;
 
   /// Builds as a SLIVER instead of a box: the finding's row becomes a pinned
   /// header over its own body, the way the diff pins a file header over its
@@ -161,7 +157,7 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
             if (!widget.alwaysExpanded)
               SliverPersistentHeader(
                 pinned: true,
-                delegate: _FindingRowHeader(key: widget.anchorKey, child: row),
+                delegate: _FindingRowHeader(child: row),
               ),
             SliverToBoxAdapter(
               child: CcCollapsible(
@@ -175,7 +171,6 @@ class _ReviewAccordionItemState extends ConsumerState<ReviewAccordionItem> {
     }
 
     return Opacity(
-      key: widget.anchorKey,
       opacity: opacity,
       child: Column(
         children: [
@@ -407,8 +402,10 @@ class _CollapsedRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final agentAsync = ref.watch(agentDetailProvider(msg.senderId));
-    final agentName = agentAsync.value?.name ?? msg.senderId;
+    final agentName = reviewerDisplayName(
+      context,
+      ref.watch(agentDetailProvider(msg.senderId)),
+    );
 
     return ReviewFindingHeader(
       payload: payload,
@@ -453,8 +450,10 @@ class _ThreadReply extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designSystem!;
-    final agent = ref.watch(agentDetailProvider(message.senderId)).value;
-    final agentName = agent?.name ?? message.senderId;
+    final agentName = reviewerDisplayName(
+      context,
+      ref.watch(agentDetailProvider(message.senderId)),
+    );
     // A left rule and an indent, not a filled rounded slab: a reply is a nested
     // block of the same document, and boxing each one turned a short thread
     // into a stack of grey pills.
@@ -500,12 +499,9 @@ class _ThreadReply extends ConsumerWidget {
 }
 
 class _FindingRowHeader extends SliverPersistentHeaderDelegate {
-  const _FindingRowHeader({required this.child, this.key});
+  const _FindingRowHeader({required this.child});
 
   final Widget child;
-
-  /// Attached to the built row so a host can scroll this finding into view.
-  final GlobalKey? key;
 
   @override
   double get minExtent => kReviewFindingHeaderExtent;
@@ -518,9 +514,8 @@ class _FindingRowHeader extends SliverPersistentHeaderDelegate {
     BuildContext context,
     double shrinkOffset,
     bool overlapsContent,
-  ) => SizedBox(key: key, height: kReviewFindingHeaderExtent, child: child);
+  ) => SizedBox(height: kReviewFindingHeaderExtent, child: child);
 
   @override
-  bool shouldRebuild(_FindingRowHeader old) =>
-      old.child != child || old.key != key;
+  bool shouldRebuild(_FindingRowHeader old) => old.child != child;
 }

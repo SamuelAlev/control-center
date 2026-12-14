@@ -363,6 +363,7 @@ class ReviewNodePayload {
     this.statusUpdatedBy,
     this.statusReason,
     this.statusUpdatedAt,
+    this.statusAutomated = false,
     this.duplicateOf,
   });
 
@@ -451,6 +452,11 @@ class ReviewNodePayload {
   /// ISO-8601 UTC timestamp of the latest [status] change.
   final String? statusUpdatedAt;
 
+  /// Whether the latest [status] change was an agent's rather than a
+  /// person's. An agent's dismissal can be undone by another agent that
+  /// checks the finding and confirms it; a person's decision never is.
+  final bool statusAutomated;
+
   /// Message id of the canonical finding this finding duplicates, if any.
   ///
   /// Set by the finalizer when cross-reviewer deduplication collapses an
@@ -532,6 +538,7 @@ class ReviewNodePayload {
       statusUpdatedBy: _nonEmptyString(meta['statusUpdatedBy']),
       statusReason: _nonEmptyString(meta['statusReason']),
       statusUpdatedAt: _nonEmptyString(meta['statusUpdatedAt']),
+      statusAutomated: meta['statusAutomated'] == true,
       duplicateOf: _nonEmptyString(meta['duplicateOf']),
     );
   }
@@ -563,6 +570,7 @@ class ReviewNodePayload {
       if (statusUpdatedBy != null) 'statusUpdatedBy': statusUpdatedBy,
       if (statusReason != null) 'statusReason': statusReason,
       if (statusUpdatedAt != null) 'statusUpdatedAt': statusUpdatedAt,
+      if (statusAutomated) 'statusAutomated': true,
       if (duplicateOf != null) 'duplicateOf': duplicateOf,
       if (anchor.filePath != null) 'filePath': anchor.filePath,
       if (anchor.lineNumber != null) 'lineNumber': anchor.lineNumber,
@@ -596,6 +604,7 @@ class ReviewNodePayload {
     String? statusReason,
     bool clearStatusReason = false,
     String? statusUpdatedAt,
+    bool? statusAutomated,
     String? duplicateOf,
     bool clearDuplicateOf = false,
   }) {
@@ -623,6 +632,7 @@ class ReviewNodePayload {
           ? null
           : (statusReason ?? this.statusReason),
       statusUpdatedAt: statusUpdatedAt ?? this.statusUpdatedAt,
+      statusAutomated: statusAutomated ?? this.statusAutomated,
       duplicateOf: clearDuplicateOf ? null : (duplicateOf ?? this.duplicateOf),
     );
   }
@@ -656,6 +666,7 @@ class ReviewNodePayload {
           statusUpdatedBy == other.statusUpdatedBy &&
           statusReason == other.statusReason &&
           statusUpdatedAt == other.statusUpdatedAt &&
+          statusAutomated == other.statusAutomated &&
           duplicateOf == other.duplicateOf;
 
   @override
@@ -681,6 +692,7 @@ class ReviewNodePayload {
     statusUpdatedBy,
     statusReason,
     statusUpdatedAt,
+    statusAutomated,
     duplicateOf,
   ]);
 

@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Serve l'accesso in scrittura ai repository di questo spazio per guidare un'esecuzione che agisce per un'altra persona.",
   "workRowSchedulePaused": "{name} ha messo in pausa la pianificazione per {agent}.",
   "goalVerdictObjective": "L'obiettivo nel suo complesso",
-  "notifDigestRequest": "In attesa della tua risposta"
+  "notifDigestRequest": "In attesa della tua risposta",
+  "githubBotAccount": "Bot"
 }

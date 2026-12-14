@@ -81,6 +81,10 @@ class _FakeMessagingRepository implements MessagingRepository {
 
   void setMessage(Message msg) => _messages[msg.id] = msg;
 
+  /// The metadata each update was given, as given (the stored copy is a
+  /// merge, which would hide a removed key).
+  final updatedMetadata = <String, Map<String, dynamic>>{};
+
   @override
   Future<List<Message>> searchInSpace(
     String workspaceId,
@@ -105,6 +109,9 @@ class _FakeMessagingRepository implements MessagingRepository {
     Map<String, dynamic>? metadata,
     String? content,
   }) async {
+    if (metadata != null) {
+      updatedMetadata[messageId] = metadata;
+    }
     final existing = _messages[messageId];
     if (existing != null && metadata != null) {
       _messages[messageId] = existing.copyWith(
@@ -359,6 +366,71 @@ void main() {
       final data =
           jsonDecode(result.content.first.text) as Map<String, dynamic>;
       expect(data['status'], 'consensus_ready');
+    });
+
+    Message dismissedNode({required bool automated}) => Message(
+      id: 'msg-1',
+      spaceId: 'ch-1',
+      conversationId: 'ch-1',
+      senderId: 'a-1',
+      senderType: SenderType.agent,
+      content: 'Bug found',
+      messageType: MessageType.reviewNode,
+      metadata: {
+        'confirmedBy': <String>[],
+        'status': 'dismissed',
+        'statusReason': 'a guard covers it',
+        'statusUpdatedBy': 'Verifier',
+        'statusAutomated': automated,
+      },
+      createdAt: DateTime(2026, 1, 1),
+    );
+
+    test('puts back a finding an agent dismissed', () async {
+      // One model's dismissal is a claim like any other: the second check
+      // of a review exists to overturn the wrong ones.
+      repository.setMessage(dismissedNode(automated: true));
+      final result = await tool.call({
+        'workspace_id': 'ws-1',
+        'space_id': 'ch-1',
+        'node_message_id': 'msg-1',
+        'agent_id': 'a-2',
+      });
+      final data =
+          jsonDecode(result.content.first.text) as Map<String, dynamic>;
+      expect(data['status'], 'consensus_ready');
+      final stored = repository.updatedMetadata['msg-1']!;
+      expect(stored['status'], 'consensus_ready');
+      expect(stored.containsKey('statusReason'), isFalse);
+      expect(stored['statusUpdatedBy'], 'a-2');
+    });
+
+    test('never undoes a person\'s dismissal', () async {
+      repository.setMessage(dismissedNode(automated: false));
+      final result = await tool.call({
+        'workspace_id': 'ws-1',
+        'space_id': 'ch-1',
+        'node_message_id': 'msg-1',
+        'agent_id': 'a-2',
+      });
+      final data =
+          jsonDecode(result.content.first.text) as Map<String, dynamic>;
+      expect(data['status'], 'dismissed');
+      expect(
+        repository.updatedMetadata['msg-1']!['statusReason'],
+        'a guard covers it',
+      );
+    });
+
+    test('the author cannot put back their own dismissed finding', () async {
+      repository.setMessage(dismissedNode(automated: true));
+      final result = await tool.call({
+        'workspace_id': 'ws-1',
+        'space_id': 'ch-1',
+        'node_message_id': 'msg-1',
+        'agent_id': 'a-1',
+      });
+      expect(result.isError, isTrue);
     });
 
     test('refuses self-confirmation by the author', () async {

@@ -93,7 +93,7 @@ void main() {
       'providers.list', 'providers.listModels',
       'forge.capabilities', 'forge.listConnections',
       'ticketing.listConnections', 'github.teamProfile',
-      'github.userProfile',
+      'github.userProfile', 'github.userContributions',
       // In-handler gates (owner/admin/membership checks inside the handler,
       // documented at each site).
       'workspace.upsert', 'workspace.delete',

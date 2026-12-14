@@ -1,8 +1,8 @@
 ---
 title: Monitorizează rulările de pipeline
-description: Lucrează cu coada de rulări, citește cascada și panoul de pași al unei rulări și recuperează un pas eșuat sau blocat.
+description: Lucrează cu coada de rulări, citește graful și panoul de pași al unei rulări și recuperează un pas eșuat sau blocat.
 slug: ro-RO/manual/ghiduri-practice/monitorizeaza-pipeline-uri
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Aceasta este pagina pentru tot ce se întâmplă după pornirea unei rulări: găsirea
@@ -37,19 +37,11 @@ după numele lui.
 
 ## Citește detaliile rulării
 
-Pagina unei rulări are trei părți suprapuse.
+Pagina unei rulări are două părți suprapuse.
 
-**Banda de metadate** conține ora de pornire, durata activă, progresul pașilor
-("3 din 7 pași"), un rezumat al erorii care numește pasul care s-a stricat și de
-ce, plus acțiunile **Reîncearcă** și **Șterge**.
+**Banda de metadate** conține ora de pornire, durata activă, progresul pașilor ("3 din 7 pași"), un rezumat al erorii care numește pasul care s-a stricat și de ce, plus acțiunile **Reîncearcă** și **Șterge**. Odată ce o rulare a fost reîncercată, butonul cu ceas de lângă ele listează încercările sale, cele mai noi primele, fiecare cu modul în care s-a încheiat, ora la care a pornit și cât timp a fost activă. Alege o încercare anterioară ca să vezi pagina așa cum a lăsat-o acea încercare: fiecare pas arată execuția care îi aparținea în acea încercare, un pas atins pentru prima dată de o încercare ulterioară nu este desenat ca rulat, iar costurile sunt ascunse. **Ultima încercare** readuce la rularea așa cum este acum. Încercările făcute înainte să existe această înregistrare nu sunt listate.
 
-**Cascada de durate** oferă o bară pentru fiecare pas, cu durata sa și — pentru
-pașii de agent — costul său în cenți. Un pas care a fost reîncercat afișează un
-sufix `×N` după durata sa; acel sufix este singurul loc unde apar numărul de
-încercări.
-
-**Pânza grafului** desenează șablonul cu starea live a fiecărui nod.
-Selectarea unui nod deschide panoul său de pași.
+**Pânza grafului** desenează șablonul cu starea live și durata fiecărui nod. Un nod al cărui pas a trimis agenți arată și cât au costat până acum, iar cifra se modifică în timp ce pasul rulează. Selectarea unui nod deschide panoul său de pași, care listează încercările anterioare ale unui pas reîncercat.
 
 ### Stările rulărilor și ale pașilor
 
@@ -109,9 +101,7 @@ stderr ca mesaj de eroare.
    oricum, ceea ce de obicei se vede abia la pasul următor.
 3. Pentru un pas de agent, deschide **Vezi conversația** și citește ce a făcut
    de fapt agentul.
-4. Apasă **Reîncearcă** în banda de metadate. Pașii finalizați și cei săriți își
-   păstrează ieșirile; tot restul este șters și reexecutat, iar rularea revine la
-   starea de rulare. Cronometrul de durată repornește pentru această încercare.
+4. Apasă **Reîncearcă** în banda de metadate. Pașii finalizați și cei săriți își păstrează ieșirile; tot restul este șters și reexecutat, iar rularea revine la starea de rulare. Cronometrul de durată repornește pentru această încercare, iar încercarea reîncercată rămâne în meniul de încercări.
 
 Cauze frecvente care merită verificate mai întâi:
 
@@ -147,10 +137,7 @@ pipeline-urilor nu o apelează; **Oprește forțat ce rulează** pe un pas sau
 
 ## Urmărește costul
 
-Costul este raportat pe pas, în coloana din dreapta a cascadei și pe fiecare
-placă de sub **Activitate agent**. Nu există un total al rulării pe pagina de
-detalii și nicio coloană de cost în coada de rulări, deci compararea costului a
-două rulări înseamnă să aduni pașii lor.
+Costul este raportat pe pas, pe nodul pasului din grafic și pe fiecare placă de sub **Activitate agent**. Cifra unui pas acoperă toate încercările acestuia. Nu există un total al rulării pe pagina de detalii și nicio coloană de cost în coada de rulări, deci compararea costului a două rulări înseamnă să aduni pașii lor.
 
 ## Ghiduri conexe
 

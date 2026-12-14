@@ -695,6 +695,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unknownAuthor => '未知';
 
   @override
+  String get githubBotAccount => '机器人';
+
+  @override
   String hideDiffFor(String file) {
     return '隐藏 $file 的差异';
   }
@@ -3881,6 +3884,9 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get systemSender => '系統';
 
   @override
+  String get githubBotAccount => '機器人';
+
+  @override
   String get permissionPrPublish => '更新或合併 pull request';
 
   @override
@@ -6050,6 +6056,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get unknownAuthor => '未知';
+
+  @override
+  String get githubBotAccount => '機器人';
 
   @override
   String hideDiffFor(String file) {

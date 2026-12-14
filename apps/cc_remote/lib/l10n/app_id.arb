@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Anda memerlukan akses tulis ke repositori space ini untuk mengarahkan run yang bertindak untuk orang lain.",
   "workRowSchedulePaused": "{name} menjeda jadwal untuk {agent}.",
   "goalVerdictObjective": "Sasaran secara keseluruhan",
-  "notifDigestRequest": "Menunggu jawaban Anda"
+  "notifDigestRequest": "Menunggu jawaban Anda",
+  "githubBotAccount": "Bot"
 }

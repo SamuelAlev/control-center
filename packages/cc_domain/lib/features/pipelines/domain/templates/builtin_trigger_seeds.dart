@@ -53,27 +53,25 @@ class BuiltInTriggerSeed {
 Map<String, List<BuiltInTriggerSeed>> builtInTriggerSeeds() => {
   'pr_review': const [BuiltInTriggerSeed.manual()],
   'external_pr_welcome': const [BuiltInTriggerSeed.event('ExternalPrDetected')],
-  // Removes stale isolated worktrees. Fires on PR merged/closed/approved
-  // and ticket done/cancelled (cleaning up that unit), plus a manual run
-  // and an opt-in weekly sweep that reaps any orphaned worktree the events
-  // missed. 'approved' fires when the local user submits an approving
-  // review — pruning the reviewer's "open in editor" worktree.
+  // Removes stale isolated worktrees: on a deleted space, once a day, or by
+  // hand. Nothing else starts it. It used to run on every PR status change
+  // and every finished ticket too, which made it the busiest pipeline on a
+  // host by far (6,261 PR-triggered runs against 78 scheduled ones on a real
+  // install) for work `WorktreeGcListener` already does in-process on the
+  // same events. `retiredBuiltInTriggerEventTypes` removes those rows from
+  // workspaces seeded before.
   'pr_merged_cleanup': const [
     BuiltInTriggerSeed.manual(),
-    BuiltInTriggerSeed.event(
-      'PullRequestStatusChanged',
-      match: {
-        'status': ['merged', 'closed', 'approved'],
-      },
-    ),
-    BuiltInTriggerSeed.event('TicketCompleted'),
-    BuiltInTriggerSeed.event('TicketCancelled'),
     // Deleting a conversation orphans its worktrees, its conversation
     // folder (per-agent overlays + token-bearing `.mcp.json`) and the
     // code-graph partitions hanging off them. `WorktreeGcListener` already
     // releases on this event; the pipeline is the durable, visible,
     // retryable path for the same work — and the one that still runs when
     // the listener's in-process handling was missed.
+    //
+    // Archiving is deliberately NOT a trigger: `SpaceArchived` carries a
+    // `space_id`, so the body would release that space, and an archived
+    // space keeps its worktrees so it can come back.
     BuiltInTriggerSeed.event('SpaceDeleted'),
     // ENABLED and daily rather than weekly — unlike the other scheduled
     // seeds this one is not a convenience, it is garbage collection. Left
@@ -135,6 +133,17 @@ Map<String, List<BuiltInTriggerSeed>> builtInTriggerSeeds() => {
     BuiltInTriggerSeed.event('MeetingRecordingStopped'),
     BuiltInTriggerSeed.manual(),
   ],
+};
+
+/// Event types a built-in template used to be seeded with and no longer is,
+/// keyed by templateId. The seeder deletes these rows from an existing
+/// workspace: they were seed defaults, and a row left behind keeps firing.
+const Map<String, Set<String>> retiredBuiltInTriggerEventTypes = {
+  'pr_merged_cleanup': {
+    'PullRequestStatusChanged',
+    'TicketCompleted',
+    'TicketCancelled',
+  },
 };
 
 /// Built-in templates that ship manually runnable. Derived from

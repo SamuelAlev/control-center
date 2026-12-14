@@ -32,6 +32,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/widgets/attachments/local_media.dart';
 import 'package:control_center/shared/widgets/composer/attachments/attachment_media.dart';
 import 'package:control_center/shared/widgets/media_proxy_scope.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_gesture.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -405,48 +406,50 @@ class _RigInputSurfaceState extends ConsumerState<RigInputSurface> {
                     });
                   }
                 },
-                child: Listener(
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: (e) => _onPointerDown(e, canvas),
-                  onPointerMove: (e) => _onPointerMove(e, canvas),
-                  onPointerHover: (e) => _onPointerHover(e, canvas),
-                  onPointerUp: (e) => _onPointerUp(e, canvas),
-                  onPointerCancel: (e) => _onPointerCancel(e, canvas),
-                  onPointerSignal: (e) => _onPointerSignal(e, canvas),
-                  child: MouseRegion(
-                    // Hover-to-type: entering the canvas hands the machine the
-                    // keyboard, leaving hands it back — no click required, the
-                    // way a remote desktop behaves.
-                    onEnter: (_) {
-                      _pointerInside = true;
-                      if (widget.enabled) {
-                        _focus.requestFocus();
-                      }
-                    },
-                    onExit: (_) {
-                      _pointerInside = false;
-                      // Leaving the canvas hands the keyboard back, so whatever
-                      // was typed goes now rather than 200 ms into whatever the
-                      // user does next.
-                      _keystrokes.flush();
-                      if (_focus.hasFocus) {
-                        _focus.unfocus();
-                      }
-                    },
-                    // The GUEST's rendered cursor is the cursor: hover streaming
-                    // keeps it under the local pointer (the tablet is absolute,
-                    // so there is no drift), and hiding the local one is what
-                    // makes the two machines read as one screen instead of two
-                    // arrows chasing each other. The browser surface renders no
-                    // cursor of its own, so there the local pointer stays.
-                    cursor: _isComputer
-                        ? SystemMouseCursors.none
-                        : SystemMouseCursors.basic,
-                    // Nothing around the canvas: the whole surface IS the
-                    // machine (the guest's own cursor is the pointer), so an
-                    // accent ring announcing focus would sit on top of the
-                    // illusion the hover-to-type behavior is building.
-                    child: widget.child,
+                child: SwipeNavigationExclusion(
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: (e) => _onPointerDown(e, canvas),
+                    onPointerMove: (e) => _onPointerMove(e, canvas),
+                    onPointerHover: (e) => _onPointerHover(e, canvas),
+                    onPointerUp: (e) => _onPointerUp(e, canvas),
+                    onPointerCancel: (e) => _onPointerCancel(e, canvas),
+                    onPointerSignal: (e) => _onPointerSignal(e, canvas),
+                    child: MouseRegion(
+                      // Hover-to-type: entering the canvas hands the machine the
+                      // keyboard, leaving hands it back — no click required, the
+                      // way a remote desktop behaves.
+                      onEnter: (_) {
+                        _pointerInside = true;
+                        if (widget.enabled) {
+                          _focus.requestFocus();
+                        }
+                      },
+                      onExit: (_) {
+                        _pointerInside = false;
+                        // Leaving the canvas hands the keyboard back, so whatever
+                        // was typed goes now rather than 200 ms into whatever the
+                        // user does next.
+                        _keystrokes.flush();
+                        if (_focus.hasFocus) {
+                          _focus.unfocus();
+                        }
+                      },
+                      // The GUEST's rendered cursor is the cursor: hover streaming
+                      // keeps it under the local pointer (the tablet is absolute,
+                      // so there is no drift), and hiding the local one is what
+                      // makes the two machines read as one screen instead of two
+                      // arrows chasing each other. The browser surface renders no
+                      // cursor of its own, so there the local pointer stays.
+                      cursor: _isComputer
+                          ? SystemMouseCursors.none
+                          : SystemMouseCursors.basic,
+                      // Nothing around the canvas: the whole surface IS the
+                      // machine (the guest's own cursor is the pointer), so an
+                      // accent ring announcing focus would sit on top of the
+                      // illusion the hover-to-type behavior is building.
+                      child: widget.child,
+                    ),
                   ),
                 ),
               ),

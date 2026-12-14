@@ -18,6 +18,7 @@ class PipelineRunDto {
     required this.startedAt,
     this.attemptStartedAt,
     this.attemptCount = 1,
+    this.priorAttempts = const [],
     this.finishedAt,
     this.activeMs = 0,
     this.lastResumedAt,
@@ -49,6 +50,10 @@ class PipelineRunDto {
     startedAt: json['started_at'] as String? ?? '',
     attemptStartedAt: json['attempt_started_at'] as String?,
     attemptCount: (json['attempt_count'] as num?)?.toInt() ?? 1,
+    priorAttempts: ((json['prior_attempts'] as List?) ?? const [])
+        .whereType<Map<Object?, Object?>>()
+        .map((m) => m.cast<String, dynamic>())
+        .toList(),
     finishedAt: json['finished_at'] as String?,
     activeMs: (json['active_ms'] as num?)?.toInt() ?? 0,
     lastResumedAt: json['last_resumed_at'] as String?,
@@ -76,6 +81,9 @@ class PipelineRunDto {
   final String startedAt;
   final String? attemptStartedAt;
   final int attemptCount;
+
+  /// The run's superseded attempts, oldest first (`PipelineRunAttempt` maps).
+  final List<Map<String, dynamic>> priorAttempts;
   final String? finishedAt;
   final int activeMs;
   final String? lastResumedAt;
@@ -109,6 +117,7 @@ class PipelineRunDto {
     'started_at': startedAt,
     if (attemptStartedAt != null) 'attempt_started_at': attemptStartedAt,
     'attempt_count': attemptCount,
+    if (priorAttempts.isNotEmpty) 'prior_attempts': priorAttempts,
     if (finishedAt != null) 'finished_at': finishedAt,
     'active_ms': activeMs,
     if (lastResumedAt != null) 'last_resumed_at': lastResumedAt,

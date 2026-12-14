@@ -7,6 +7,7 @@ import 'package:control_center/features/inbox/providers/inbox_providers.dart';
 import 'package:control_center/features/pr_review/providers/pr_list_display_prefs_provider.dart';
 import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/pinned_header_bleed_guard.dart';
 import 'package:flutter/widgets.dart';
@@ -237,10 +238,10 @@ class _SubgroupHeaderRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
           ],
           Expanded(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            // The label is the author's login: a bot reads as its name and a
+            // "Bot" badge.
+            child: GitHubLoginLabel(
+              login: label,
               style: CcTypography.caption.copyWith(
                 color: tokens.textSecondary,
                 fontWeight: FontWeight.w600,

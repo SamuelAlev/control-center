@@ -20,6 +20,7 @@ import 'package:control_center/features/soundscape/presentation/widgets/soundsca
 import 'package:control_center/features/workspaces/presentation/widgets/workspace_read_only_banner.dart';
 import 'package:control_center/router/routes.dart';
 import 'package:control_center/shared/widgets/mouse_navigation_handler.dart';
+import 'package:control_center/shared/widgets/swipe_navigation_pane.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -221,7 +222,9 @@ class _ControlCenterLayoutState extends ConsumerState<ControlCenterLayout> {
     );
     final content = FocusTraversalGroup(
       key: _contentKey,
-      child: RepaintBoundary(child: widget.child),
+      // The routed page follows a two-finger swipe Back or Forward; the bars
+      // and sidebars around it stay put.
+      child: RepaintBoundary(child: SwipeNavigationPane(child: widget.child)),
     );
     if (ref.watch(sidebarCollapsedProvider)) {
       return Row(

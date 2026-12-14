@@ -106,6 +106,13 @@ void main() {
       expect(capabilitiesOf(ForgeHost.local).reRequestReview, isFalse);
     });
 
+    test('ciRerun is a GitHub-only capability', () {
+      expect(capabilitiesOf(ForgeHost.github).ciRerun, isTrue);
+      expect(capabilitiesOf(ForgeHost.gitlab).ciRerun, isFalse);
+      expect(capabilitiesOf(ForgeHost.bitbucket).ciRerun, isFalse);
+      expect(capabilitiesOf(ForgeHost.local).ciRerun, isFalse);
+    });
+
     test('an older wire payload reads missing flags as false', () {
       final caps = ForgeCapabilities.fromJson({'forge': 'github'});
       expect(caps.forge, ForgeHost.github);

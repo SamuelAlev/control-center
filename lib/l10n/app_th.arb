@@ -3461,26 +3461,6 @@
       }
     }
   },
-  "pipelineWaterfallTimeline": "ไทม์ไลน์",
-  "pipelineWaterfallActive": "ใช้งาน {duration}",
-  "@pipelineWaterfallActive": {
-    "description": "Pipeline run waterfall header: total time the run was actually executing",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdle": "ว่าง {duration}",
-  "@pipelineWaterfallIdle": {
-    "description": "Pipeline run waterfall chip: time excluded from the active total",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "pipelineWaterfallIdleTooltip": "เวลาที่ไม่นับในยอดใช้งาน: รันถูกหยุดหรือรอระหว่างขั้นตอน",
   "pipelineStepStarted": "เริ่มแล้ว",
   "pipelineStepFinished": "จบแล้ว",
   "pipelineStepDurationLabel": "ระยะเวลา",
@@ -3524,8 +3504,6 @@
     }
   },
   "pipelineRunColumnStarted": "เริ่มแล้ว",
-  "pipelineRunHistory": "ประวัติรัน",
-  "pipelineRunHistoryEmpty": "ยังไม่มีรันอื่น",
   "pipelineRunRerunAgo": "รันใหม่ {time}",
   "@pipelineRunRerunAgo": {
     "description": "When the run's CURRENT attempt started, on a run that has been rerun",
@@ -3544,6 +3522,9 @@
       }
     }
   },
+  "pipelineRunAttempts": "ครั้งที่รัน",
+  "pipelineRunAttemptOf": "ครั้งที่ {number} จาก {total}",
+  "pipelineRunLatestAttempt": "ครั้งล่าสุด",
   "pipelineRunFirstStarted": "เริ่มครั้งแรก {time}",
   "@pipelineRunFirstStarted": {
     "description": "When a rerun pipeline run first started, shown beside the current attempt's start",
@@ -4192,7 +4173,6 @@
     }
   },
   "prTimelineSomeone": "ใครบางคน",
-  "prTimelineBotBadge": "บอต",
   "updatedAgo": "อัปเดตเมื่อ {age}",
   "@updatedAgo": {
     "description": "Relative-time suffix on a PR row",
@@ -4454,6 +4434,7 @@
     }
   },
   "requiredByCodeOwners": "จำเป็นตาม code owners",
+  "reviewRequestedWhenReady": "ขอรีวิวเมื่อทำเครื่องหมายว่าพร้อมรีวิว",
   "codeOwnerOfFile": "คุณเป็น code owner ของไฟล์นี้",
   "prFilterOwnedFilesOnly": "เฉพาะไฟล์ที่ฉันเป็น code owner",
   "reviewedOnBehalfOf": "ผ่าน {login}",
@@ -7556,15 +7537,6 @@
   "reviewLevelBalancedHint": "ผู้รีวิวสามคนครอบคลุม QA สถาปัตยกรรม และการใช้งาน",
   "reviewLevelThoroughHint": "เพิ่มผู้เชี่ยวชาญด้านความปลอดภัยและประสิทธิภาพ และรายงานทุกอย่างที่พบ",
   "askAiReviewAtLevel": "รีวิวที่ระดับอื่น",
-  "reviewNitpicksGroup": "ข้อจิ๊บจ๊อย ({count})",
-  "@reviewNitpicksGroup": {
-    "description": "Locale string for reviewNitpicksGroup",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "reviewFindingResolve": "แก้แล้ว",
   "reviewFindingResolveHint": "ทำเครื่องหมายข้อค้นพบนี้ว่าแก้แล้ว จะไม่นับกับรีวิว",
   "reviewFindingDismiss": "ปิดทิ้ง",
@@ -8312,7 +8284,6 @@
       }
     }
   },
-  "reviewRailReport": "รายงาน",
   "reviewNoFindingsTitle": "ยังไม่มีข้อค้นพบรีวิว",
   "reviewNoFindingsHint": "ข้อค้นพบจะปรากฏที่นี่เมื่อเอเจนต์โพสต์",
   "reviewShowDismissed": "แสดงที่ปิดทิ้ง {count}",
@@ -11129,5 +11100,76 @@
   "settingsPreviewSampleCaption": "กำลังรอผู้รีวิวหนึ่งคน",
   "settingsSearchHint": "ค้นหาการตั้งค่า",
   "settingsSearchNoResults": "ไม่พบการตั้งค่าที่ตรงกับ “{query}”",
-  "settingsSearchClear": "ล้างการค้นหา"
+  "settingsSearchClear": "ล้างการค้นหา",
+  "quickApprovePullRequest": "อนุมัติ pull request นี้",
+  "githubBotAccount": "บอท",
+  "notificationPrReminder": "การเตือน pull request",
+  "notifyPrReminder": "แจ้งเตือนเมื่อการเตือนที่คุณตั้งไว้บน pull request ถึงกำหนด",
+  "notificationPrReminderDue": "การเตือน: {repo}#{number}",
+  "prMenuOpenIn": "เปิดใน",
+  "prMenuEditors": "ตัวแก้ไข",
+  "prMenuCopyPrompt": "เป็นพรอมต์",
+  "prMenuCopyNumber": "หมายเลข pull request",
+  "prMenuCopyAppLink": "ลิงก์ในแอป",
+  "prMenuCopyTitleLink": "ชื่อเรื่องเป็นลิงก์ Markdown",
+  "prMenuCopyBranch": "ชื่อสาขา",
+  "prMenuCopyCheckout": "คำสั่งเช็กเอาต์",
+  "prMenuCopyForgeUrl": "URL ของ {forge}",
+  "prMenuRemindMe": "เตือนฉัน",
+  "prReminderFieldHint": "ลองพิมพ์: {clock}, {days}, {weeks}…",
+  "prReminderInAnHour": "อีก 1 ชั่วโมง",
+  "prReminderInThreeHours": "อีก 3 ชั่วโมง",
+  "prReminderTomorrow": "พรุ่งนี้",
+  "prReminderNextWeek": "สัปดาห์หน้า",
+  "prReminderNextMonth": "อีก 1 เดือน",
+  "prReminderAt": "เตือนฉัน {time}",
+  "prReminderUnparsed": "พิมพ์เวลา เช่น {clock} หรือ {days}",
+  "prReminderSetFor": "ตั้งการเตือนเมื่อ {time}",
+  "prReminderCancel": "ยกเลิกการเตือน",
+  "prReminderCancelled": "ยกเลิกการเตือนแล้ว",
+  "prReminderFailed": "บันทึกการเตือนไม่ได้: {error}",
+  "bypassAndMerge": "ข้ามกฎและรวม",
+  "resolveConflicts": "แก้ไขความขัดแย้ง",
+  "reviewAgain": "รีวิวอีกครั้ง",
+  "prRailActionsLabel": "การดำเนินการของ pull request",
+  "mergeCommitsWillBeSquashed": "{count, plural, =1{จะรวม 1 คอมมิตเป็นคอมมิตเดียว} other{จะรวม {count} คอมมิตเป็นคอมมิตเดียว}}",
+  "mergeBranchesSemantics": "รวม {head} เข้ากับ {base}",
+  "reviewFilesViewedProgress": "ดูแล้ว {viewed} จาก {total} ไฟล์",
+  "prChecksCountFailed": "{count, plural, =1{ล้มเหลว 1 รายการ} other{ล้มเหลว {count} รายการ}}",
+  "prChecksCountRunning": "{count, plural, =1{กำลังทำงาน 1 รายการ} other{กำลังทำงาน {count} รายการ}}",
+  "prChecksCountSkipped": "{count, plural, =1{ข้าม 1 รายการ} other{ข้าม {count} รายการ}}",
+  "prChecksCountCancelled": "{count, plural, =1{ยกเลิก 1 รายการ} other{ยกเลิก {count} รายการ}}",
+  "prChecksCountNeutral": "{count, plural, =1{เป็นกลาง 1 รายการ} other{เป็นกลาง {count} รายการ}}",
+  "prChecksCountPassed": "{count, plural, =1{ผ่าน 1 รายการ} other{ผ่าน {count} รายการ}}",
+  "prChecksFixWithAgent": "แก้ทั้งหมดด้วยเอเจนต์",
+  "prChecksMoreFailed": "{count, plural, =1{มีการตรวจที่ล้มเหลวอีก 1 รายการ} other{มีการตรวจที่ล้มเหลวอีก {count} รายการ}}",
+  "prCheckConclusionTimedOut": "หมดเวลา",
+  "prCheckConclusionActionRequired": "ต้องดำเนินการ",
+  "prCheckRerun": "รันใหม่",
+  "prCheckRerunNamed": "รันใหม่ {name}",
+  "prCheckRerunFailed": "รันใหม่ {name} ไม่ได้",
+  "prCheckRerunNotRerunnable": "รันใหม่การตรวจนี้จากตรงนี้ไม่ได้ ทำได้เฉพาะงาน GitHub Actions ที่ล้มเหลวหรือถูกยกเลิกของคอมมิตล่าสุด",
+  "prCheckRerunForbidden": "GitHub ไม่อนุญาตให้รันใหม่ คุณต้องมีสิทธิ์เขียนในรีโพสิทอรี และ GitHub App ต้องมีสิทธิ์อ่านและเขียนสำหรับ Actions",
+  "prReminderExampleClock": "16:00",
+  "prReminderExampleDays": "2 วัน",
+  "prReminderExampleWeeks": "อีก 5 สัปดาห์",
+  "prReminderInputRelativeMarkers": "อีก|ใน",
+  "prReminderInputMinutes": "นาที",
+  "prReminderInputHours": "ชั่วโมง|ชม",
+  "prReminderInputDays": "วัน",
+  "prReminderInputWeeks": "สัปดาห์|อาทิตย์",
+  "prReminderInputMonths": "เดือน",
+  "prReminderInputOne": "หนึ่ง|นึง",
+  "prReminderInputToday": "วันนี้",
+  "prReminderInputTomorrow": "พรุ่งนี้|พรุ่งนี่",
+  "prReminderInputNextWeek": "สัปดาห์หน้า|อาทิตย์หน้า",
+  "prReminderInputWeekdayLeadIns": "-",
+  "prReminderInputAt": "ตอน|เวลา",
+  "prReminderInputClockMarkers": "โมง|นาฬิกา",
+  "prReminderInputNoon": "เที่ยง|เที่ยงวัน",
+  "prReminderInputMidnight": "เที่ยงคืน",
+  "prReminderInputMorning": "เช้า|ตอนเช้า",
+  "prReminderInputAfternoon": "บ่าย|ตอนบ่าย",
+  "prReminderInputEvening": "เย็น|ตอนเย็น|ค่ำ|ตอนค่ำ",
+  "prChecksOpenActions": "เปิดการตรวจทั้งหมด"
 }

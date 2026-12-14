@@ -9,6 +9,7 @@ import 'package:cc_domain/features/code_mode/domain/services/json_weight.dart';
 import 'package:cc_domain/features/code_mode/domain/value_objects/code_mode_limits.dart';
 import 'package:test/test.dart';
 
+import '../helpers/dart_executable.dart';
 import 'json_heap_probe.dart' show jsonHeapProbeShapes;
 
 /// The counts of a decoded value, the way the scan counts its text.
@@ -220,7 +221,7 @@ void main() {
         late int weight;
         var heap = 0;
         for (var attempt = 0; attempt < 3; attempt++) {
-          final probe = await Process.run(Platform.resolvedExecutable, [
+          final probe = await Process.run(dartExecutable, [
             'test/code_mode/json_heap_probe.dart',
             shape,
           ]);

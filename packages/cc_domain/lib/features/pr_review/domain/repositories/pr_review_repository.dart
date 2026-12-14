@@ -19,8 +19,9 @@ import 'package:cc_domain/features/pr_review/domain/sources/pr_diff_source.dart'
     show PrFilesLoad;
 import 'package:cc_domain/features/pr_review/domain/value_objects/image_diff_resolution.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
+import 'package:cc_domain/src/errors/app_exceptions.dart';
 
-export 'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart'
+export'package:cc_domain/features/pr_review/domain/ports/forge_pr_client.dart'
     show PrMergeOutcome;
 
 /// Pr review repository.
@@ -92,6 +93,15 @@ abstract class PrReviewRepository {
   /// from the workflow YAML at the run's head SHA. Null when the run or its
   /// workflow file can't be read.
   Future<WorkflowGraph?> getWorkflowGraph(int workflowRunId);
+
+  /// Re-runs CI job [jobId] of pull request [prNumber], as the acting person.
+  ///
+  /// The job must be a check of the PR's current head that
+  /// [CheckRun.canRerun] (refused coded [checkNotRerunnableKind] otherwise);
+  /// a forge without `ForgeCapability.ciRerun` throws
+  /// `ForgeUnsupportedError`. Never a silent no-op. The PR's check runs are
+  /// refreshed afterwards.
+  Future<void> rerunCheck({required int prNumber, required int jobId});
 
   /// Stream of commit statuses for a PR head (the Statuses API, distinct from
   /// check runs). Carries the `target_url` that deploy-preview integrations
@@ -438,6 +448,16 @@ class EmptyPrReviewRepository implements PrReviewRepository {
 
   @override
   Future<WorkflowGraph?> getWorkflowGraph(int workflowRunId) async => null;
+
+  /// Nothing here can re-run a job: refused, never a silent no-op.
+  @override
+  Future<void> rerunCheck({required int prNumber, required int jobId}) =>
+      Future.error(
+        const ValidationException(
+          'Checks cannot be re-run here.',
+          code: checkNotRerunnableKind,
+        ),
+      );
 
   @override
   Stream<List<CommitStatus>> watchCommitStatuses(int prNumber) =>

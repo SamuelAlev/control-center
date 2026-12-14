@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "你需要此空間儲存庫的寫入權限，才能引導代表其他人的執行。",
   "workRowSchedulePaused": "{name} 已暫停 {agent} 的排程。",
   "goalVerdictObjective": "目標整體",
-  "notifDigestRequest": "等待你的回答"
+  "notifDigestRequest": "等待你的回答",
+  "githubBotAccount": "機器人"
 }

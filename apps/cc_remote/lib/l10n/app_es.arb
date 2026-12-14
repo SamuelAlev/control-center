@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "Necesitas acceso de escritura a los repositorios de este espacio para dirigir una ejecución que actúa en nombre de otra persona.",
   "workRowSchedulePaused": "{name} pausó la programación de {agent}.",
   "goalVerdictObjective": "El objetivo en su conjunto",
-  "notifDigestRequest": "Espera tu respuesta"
+  "notifDigestRequest": "Espera tu respuesta",
+  "githubBotAccount": "Bot"
 }

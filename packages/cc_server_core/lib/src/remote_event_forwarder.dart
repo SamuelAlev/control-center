@@ -10,6 +10,7 @@ import 'package:cc_domain/core/domain/events/learning_events.dart';
 import 'package:cc_domain/core/domain/events/messaging_events.dart';
 import 'package:cc_domain/core/domain/events/pipeline_events.dart';
 import 'package:cc_domain/core/domain/events/pr_events.dart';
+import 'package:cc_domain/core/domain/events/pr_reminder_events.dart';
 import 'package:cc_domain/core/domain/events/rig_events.dart';
 import 'package:cc_domain/core/domain/events/task_lifecycle_events.dart';
 import 'package:cc_domain/core/domain/events/ticketing_events.dart';
@@ -119,6 +120,11 @@ class RemoteEventForwarder {
     _subs.add(_eventBus.on<ExternalPrMerged>().listen(_onExternalPrMerged));
     _subs.add(
       _eventBus.on<MeetingStartingSoon>().listen(_onMeetingStartingSoon),
+    );
+    _subs.add(
+      _eventBus.on<PrReminderDue>().listen(
+        (event) => _forward(prReminderFrame(event)),
+      ),
     );
     _subs.add(
       _eventBus.on<CalendarAuthExpired>().listen(_onCalendarAuthExpired),

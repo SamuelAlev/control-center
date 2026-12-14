@@ -321,6 +321,7 @@ const pushCategories = <String>{
   'prReviewDecision',
   'prChecksStatus',
   'prThreadActivity',
+  'prReminder',
   'ticketAssigned',
   'ticketStatusChanged',
   'meetingStartsSoon',
@@ -342,42 +343,44 @@ bool isQuietPush(Map<String, dynamic> params) =>
 /// on input.
 String? categoryForPush(String method, Map<String, dynamic> params) =>
     switch (method) {
-  'notifications/message_received' => 'message',
-  'notifications/goal_settled' =>
-    params[notificationKindKey] == NotificationKind.review.wire
-        ? 'agentAwaitingInput'
-        : 'agentRunCompleted',
-  'notifications/wake_rule_ended' => 'agentRunCompleted',
-  'notifications/pipeline_notification' => 'agentRunCompleted',
-  'notifications/improvement_proposed' ||
-  'notifications/pipeline_run_held' ||
-  'notifications/waiting_digest' => 'agentAwaitingInput',
-  'notifications/agent_awaiting_input' ||
-  'notifications/agent_action_blocked' => 'agentAwaitingInput',
-  'notifications/pr_published' => 'pullRequestPublished',
-  'notifications/pr_merged' || 'notifications/external_pr_merged' => 'prMerged',
-  'notifications/pr_mentioned' => 'prMentioned',
-  'notifications/pr_review_requested' => 'reviewRequested',
-  'notifications/review_stale' => 'reviewStale',
-  'notifications/pr_ready_to_merge' ||
-  'notifications/pr_merge_blocked' => 'prMergeReadiness',
-  'notifications/pr_approved' ||
-  'notifications/pr_changes_requested' ||
-  'notifications/pr_review_dismissed' => 'prReviewDecision',
-  'notifications/pr_checks_failed' ||
-  'notifications/pr_checks_recovered' => 'prChecksStatus',
-  'notifications/pr_comment_mentioned' ||
-  'notifications/pr_thread_replied' ||
-  'notifications/pr_thread_resolved' => 'prThreadActivity',
-  'notifications/ticket_assigned' => 'ticketAssigned',
-  'notifications/ticket_status_changed' => 'ticketStatusChanged',
-  'notifications/meeting_starting_soon' => 'meetingStartsSoon',
-  'notifications/calendar_auth_expired' => 'calendarAuthExpired',
-  'notifications/rig_control_changed' ||
-  'notifications/rig_reaped' ||
-  'notifications/rig_closed' => 'rigStatusChanged',
-  _ => null,
-};
+      'notifications/message_received' => 'message',
+      'notifications/goal_settled' =>
+        params[notificationKindKey] == NotificationKind.review.wire
+            ? 'agentAwaitingInput'
+            : 'agentRunCompleted',
+      'notifications/wake_rule_ended' => 'agentRunCompleted',
+      'notifications/pipeline_notification' => 'agentRunCompleted',
+      'notifications/improvement_proposed' ||
+      'notifications/pipeline_run_held' ||
+      'notifications/waiting_digest' => 'agentAwaitingInput',
+      'notifications/agent_awaiting_input' ||
+      'notifications/agent_action_blocked' => 'agentAwaitingInput',
+      'notifications/pr_published' => 'pullRequestPublished',
+      'notifications/pr_merged' ||
+      'notifications/external_pr_merged' => 'prMerged',
+      'notifications/pr_mentioned' => 'prMentioned',
+      'notifications/pr_review_requested' => 'reviewRequested',
+      'notifications/review_stale' => 'reviewStale',
+      'notifications/pr_ready_to_merge' ||
+      'notifications/pr_merge_blocked' => 'prMergeReadiness',
+      'notifications/pr_approved' ||
+      'notifications/pr_changes_requested' ||
+      'notifications/pr_review_dismissed' => 'prReviewDecision',
+      'notifications/pr_checks_failed' ||
+      'notifications/pr_checks_recovered' => 'prChecksStatus',
+      'notifications/pr_comment_mentioned' ||
+      'notifications/pr_thread_replied' ||
+      'notifications/pr_thread_resolved' => 'prThreadActivity',
+      'notifications/pr_reminder' => 'prReminder',
+      'notifications/ticket_assigned' => 'ticketAssigned',
+      'notifications/ticket_status_changed' => 'ticketStatusChanged',
+      'notifications/meeting_starting_soon' => 'meetingStartsSoon',
+      'notifications/calendar_auth_expired' => 'calendarAuthExpired',
+      'notifications/rig_control_changed' ||
+      'notifications/rig_reaped' ||
+      'notifications/rig_closed' => 'rigStatusChanged',
+      _ => null,
+    };
 bool _ownerOnlyPrMethod(String method) => const {
   'notifications/pr_mentioned',
   'notifications/pr_review_requested',
@@ -410,8 +413,10 @@ String safePushRoute(
     'notifications/wake_rule_ended' => ('schedules', p['rule_id']),
     _ => null,
   };
-  if (detail case (final page, final String id)
-      when _pushRouteId.hasMatch(id)) {
+  if (detail case (
+    final page,
+    final String id,
+  ) when _pushRouteId.hasMatch(id)) {
     return Uri(
       pathSegments: ['', page, id],
       queryParameters: {'workspace_id': workspaceId},

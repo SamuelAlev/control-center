@@ -2,7 +2,7 @@
 title: Bruk AI-drevet gjennomgang
 description: Kjør pr_review-pipelinen på en PR, les funnene og vedtaket, og publiser deretter gjennomgangen til GitHub.
 slug: nb-NO/handbok/slik-gjor-du/ai-gjennomgang
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Denne guiden viser deg hvordan du lar reviewer-agenter gjennomgå en pull request,
@@ -25,12 +25,15 @@ Control Center starter den forhåndsdefinerte `pr_review`-pipelinen og åpner
 2. Sprer ut reviewerne for arbeidsområdets gjennomgangsnivå — tre som standard
    (de forhåndsdefinerte agentene **qa**, **architect** og **engineer**,
    parallelt). Det gjøres ingen språk- eller domenegjenkjenning
-3. Lar lederagenten (CEO) kontrollere hvert funn mot koden – bekrefte, avvise
-   eller markere som rettet – og deretter samle det som gjenstår i en guidet
-   gjennomgang
-4. Fullfører: sorterer funnene i konsensusgrupper og beregner vedtaket. Når
+3. Tar et nytt blikk, i tråden **Gap review**, på de endrede filene de første reviewerne ikke åpnet. Dette kjøres når de ikke meldte inn noe, på en `thorough`-gjennomgang, og på en `balanced`-gjennomgang som lot filer stå ulest
+4. Lar lederagenten (CEO) kontrollere hvert funn mot koden – bekrefte, avvise eller markere som rettet
+5. Lar en annen agent kontrollere, i tråden **Second check**, de kritiske og alvorlige funnene lederen avviste. Et funn som holder, er åpent igjen
+6. Lar lederen samle det som gjenstår i en guidet gjennomgang
+7. Fullfører: sorterer funnene i konsensusgrupper og beregner vedtaket. Når
    koblingen når `awaiting approval`, vises **Publiser til GitHub** i
    Gjennomgang-fanen
+
+En gjennomgang som ikke finner noe, tar litt lengre tid enn før: den rapporteres som ren først når det andre blikket også har funnet ingenting.
 
 Hvor dypt gjennomgangen går, styres av arbeidsområdets **gjennomgangsnivå** —
 `light` (én reviewer), `balanced` (tre, standard) eller `thorough` (alle fem, med
@@ -102,6 +105,8 @@ Når lederagenten fullfører, beregner den et **vedtak**:
 | **Block** | Kritiske problemer som må rettes              |
 
 Vedtaket har en samlet konfidensskår og antall funn per prioritet.
+
+**Before merging** og **Fit** i den guidede gjennomgangen er lederens råd: hva den ville avklart først, og om endringen gjør det beskrivelsen sier. De endrer ikke vedtaket.
 
 Gjennomgangsaksene veves deretter inn i det, og de kan bare gjøre det **mer**
 alvorlig. En sperret akse som feiler, tvinger fram **Block**; en sperret akse som

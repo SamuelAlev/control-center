@@ -1,9 +1,21 @@
 /// GitHub App bot accounts use the `login[bot]` convention (e.g.
 /// `renovate[bot]`, `dependabot[bot]`, `github-actions[bot]`). GraphQL
 /// `repositoryOwner(login:)` cannot resolve them — they are `Bot` nodes, not
-/// `User` or `Organization`. The app *slug* (no `[bot]`) is a different
-/// identity and is resolved by `github.userProfile` via `GET /apps/{slug}`.
+/// `User` or `Organization`. `github.userProfile` answers a bot login with its
+/// App's public profile (`GET /apps/{slug}`: display name and avatar).
 bool isGitHubBotLogin(String login) => login.toLowerCase().endsWith('[bot]');
+
+/// A bot's name for display: [login] without the REST `[bot]` suffix (GraphQL
+/// already reports a bot by its bare app slug).
+String githubBotDisplayName(String login) => isGitHubBotLogin(login)
+    ? login.substring(0, login.length - '[bot]'.length)
+    : login;
+
+/// The REST bot login (`<slug>[bot]`) for a bot known by either form: GraphQL
+/// reports a `Bot` by its bare app slug, REST with the suffix. The one key a
+/// bot's app profile is asked for and cached under, so both sources share it.
+String githubBotLogin(String login) =>
+    isGitHubBotLogin(login) ? login : '$login[bot]';
 
 /// Login, plus GitHub display name in parentheses when it differs from [login].
 ///

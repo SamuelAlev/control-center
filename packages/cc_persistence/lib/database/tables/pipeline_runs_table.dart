@@ -138,6 +138,14 @@ class PipelineRunsTable extends Table {
   /// which cannot answer "is this the second try or the fifth".
   IntColumn get attemptCount => integer().withDefault(const Constant(1))();
 
+  /// JSON list of the run's superseded attempts (`PipelineRunAttempt` maps,
+  /// oldest first), appended each time the run is re-opened. The row moves on
+  /// to the next attempt; how each earlier one ended stays here.
+  TextColumn get attemptHistory => text()
+      // ignore: recursive_getters
+      .check(isJsonArray(attemptHistory))
+      .withDefault(const Constant('[]'))();
+
   /// Aggregated cost of all agent work in this run, in micro-dollars.
   IntColumn get totalCostMicros => integer().withDefault(const Constant(0))();
 

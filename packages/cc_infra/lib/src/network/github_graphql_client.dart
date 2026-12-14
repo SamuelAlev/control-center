@@ -859,8 +859,7 @@ $_prChecksFragment''';
     }
     final lastCommit = node['lastCommit'] as Map<String, dynamic>?;
     final lastCommitNodes = lastCommit?['nodes'] as List?;
-    final firstCommit =
-        (lastCommitNodes != null && lastCommitNodes.isNotEmpty)
+    final firstCommit = (lastCommitNodes != null && lastCommitNodes.isNotEmpty)
         ? lastCommitNodes.first as Map<String, dynamic>?
         : null;
     final commit = firstCommit?['commit'] as Map<String, dynamic>?;
@@ -893,8 +892,7 @@ $_prChecksFragment''';
       return const {};
     }
 
-    const query =
-        '''
+    const query = '''
 query(\$ids: [ID!]!) {
   nodes(ids: \$ids) {
     ... on PullRequest {
@@ -1598,16 +1596,19 @@ fragment viewerPr on PullRequest {
       final payload = HttpBody.json({'query': query, 'variables': ?variables});
       final HttpResponse response;
       if (maxRetries != null || expectedStatuses != null) {
-        final req = BaseHttpRequest(
-          method: HttpMethod.post,
-          url: '/graphql',
-          body: payload,
-          expectBody: HttpExpectBody.text,
-          cancelToken: cancelToken,
-        )..additionalData.addAll({
-            if (maxRetries != null) ...maxRetriesOption(maxRetries),
-            if (expectedStatuses != null) ...expectStatuses(expectedStatuses),
-          });
+        final req =
+            BaseHttpRequest(
+                method: HttpMethod.post,
+                url: '/graphql',
+                body: payload,
+                expectBody: HttpExpectBody.text,
+                cancelToken: cancelToken,
+              )
+              ..additionalData.addAll({
+                if (maxRetries != null) ...maxRetriesOption(maxRetries),
+                if (expectedStatuses != null)
+                  ...expectStatuses(expectedStatuses),
+              });
         response = await _httpClient.send(req);
       } else {
         response = await _httpClient.post(
@@ -1667,25 +1668,30 @@ fragment viewerPr on PullRequest {
 
   /// Fetches a GitHub identity's profile via GraphQL.
   ///
-  /// Bot logins (`login[bot]`) are skipped. App slugs (no `[bot]`) miss
-  /// `repositoryOwner` → fall through to `GET /apps/{slug}` instead of throwing.
+  /// A bot login (`slug[bot]`) goes straight to its App (`GET /apps/{slug}`):
+  /// it is a `Bot` node, and its bare slug could name an unrelated user or
+  /// organization. App slugs (no `[bot]`) miss `repositoryOwner` → fall
+  /// through to `GET /apps/{slug}` instead of throwing.
   /// Uses `repositoryOwner` (User and Organization). Tolerates a partial answer:
   /// an App installation token is forbidden on `organizations.nodes.teams`, so
   /// GitHub nulls org nodes with FORBIDDEN while login/bio/calendar still
   /// resolve — throwing on the errors array (as [_runQuery] does) blanked the
   /// hover card. No owner plus a non-NOT_FOUND errors array still throws.
+  ///
+  /// The contribution calendar is deliberately NOT part of this query: GitHub
+  /// takes about three times as long to compute a year of it as to answer
+  /// everything else here, and every hover card paid for it without drawing
+  /// it. The profile page reads it through [getUserContributions].
   Future<GitHubUserProfile?> getUserProfile({
     required String login,
     CancelToken? cancelToken,
   }) async {
     if (isGitHubBotLogin(login)) {
-      return null;
+      final slug = githubBotDisplayName(login);
+      return slug.isEmpty ? null : _fetchAppProfile(slug, cancelToken);
     }
-    final to = DateTime.now();
-    final from = to.subtract(const Duration(days: 365));
-
     const query = r'''
-      query($login: String!, $from: DateTime!, $to: DateTime!) {
+      query($login: String!) {
         repositoryOwner(login: $login) {
           __typename
           login
@@ -1716,18 +1722,6 @@ fragment viewerPr on PullRequest {
                 }
               }
             }
-            contributionsCollection(from: $from, to: $to) {
-              restrictedContributionsCount
-              contributionCalendar {
-                totalContributions
-                weeks {
-                  contributionDays {
-                    contributionCount
-                    date
-                  }
-                }
-              }
-            }
           }
           ... on Organization {
             name
@@ -1740,11 +1734,7 @@ fragment viewerPr on PullRequest {
       }
     ''';
 
-    final variables = <String, dynamic>{
-      'login': login,
-      'from': from.toIso8601String(),
-      'to': to.toIso8601String(),
-    };
+    final variables = <String, dynamic>{'login': login};
 
     final result = await _postTolerant(
       query,
@@ -1891,9 +1881,10 @@ fragment viewerPr on PullRequest {
 
     final initialPageSize = activeChunks.length == 1
         ? min(_reviewSearchPageSize, maxResults)
-        : (maxResults / activeChunks.length)
-            .ceil()
-            .clamp(_profileMinPageSize, _profileMultiChunkMaxPageSize);
+        : (maxResults / activeChunks.length).ceil().clamp(
+            _profileMinPageSize,
+            _profileMultiChunkMaxPageSize,
+          );
 
     final states = <_ProfileSearchChunkState>[
       for (final chunk in activeChunks)
@@ -1980,10 +1971,7 @@ fragment viewerPr on PullRequest {
         response = await _postTolerant(
           query,
           cancelToken,
-          variables: <String, dynamic>{
-            'q': state.qualifiers,
-            'first': ask,
-          },
+          variables: <String, dynamic>{'q': state.qualifiers, 'first': ask},
           maxRetries: canSplit ? 0 : 1,
           expectedStatuses: canSplit ? const [502, 503, 504] : null,
         );
@@ -2116,7 +2104,9 @@ fragment viewerPr on PullRequest {
     return out;
   }
 
-  /// Fetches only the contribution calendar for a GitHub user.
+  /// Fetches the last year's contribution calendar of a GitHub user, with the
+  /// count of private contributions the viewer cannot see. Null for a bot, an
+  /// organization or an unknown login.
   Future<GitHubContributionCalendar?> getUserContributions({
     required String login,
     CancelToken? cancelToken,
@@ -2131,6 +2121,7 @@ fragment viewerPr on PullRequest {
       query($login: String!, $from: DateTime!, $to: DateTime!) {
         user(login: $login) {
           contributionsCollection(from: $from, to: $to) {
+            restrictedContributionsCount
             contributionCalendar {
               totalContributions
               weeks {
@@ -2151,14 +2142,27 @@ fragment viewerPr on PullRequest {
       'to': to.toIso8601String(),
     };
 
-    final result = await _runQuery(query, variables, cancelToken);
-    final data = result?['data'] as Map<String, dynamic>?;
-    final user = data?['user'] as Map<String, dynamic>?;
-    final calendar = user?['contributionCalendar'] as Map<String, dynamic>?;
-    if (calendar != null) {
-      return GitHubContributionCalendar.fromJson(calendar);
+    // Tolerant like the profile read: `user(login:)` on an organization or an
+    // unknown login is a NOT_FOUND errors array, which is "no calendar".
+    final result = await _postTolerant(
+      query,
+      cancelToken,
+      variables: variables,
+    );
+    final data = result?['data'];
+    final user = data is Map ? data['user'] : null;
+    final collection = user is Map ? user['contributionsCollection'] : null;
+    final calendar = collection is Map
+        ? collection['contributionCalendar']
+        : null;
+    if (collection is! Map || calendar is! Map<String, dynamic>) {
+      return null;
     }
-    return null;
+    return GitHubContributionCalendar.fromJson(
+      calendar,
+      restrictedContributions:
+          (collection['restrictedContributionsCount'] as num?)?.toInt() ?? 0,
+    );
   }
 
   /// Fetches the review state of a single PR: requested reviewers (users AND
@@ -2183,6 +2187,8 @@ fragment viewerPr on PullRequest {
           pullRequest(number: $number) {
             state
             isDraft
+            baseRefOid
+            author { login }
             reviewRequests(first: 50) {
               nodes {
                 asCodeOwner
@@ -2198,7 +2204,7 @@ fragment viewerPr on PullRequest {
             latestReviews(first: 50) {
               nodes {
                 state
-                author { login avatarUrl }
+                author { __typename login avatarUrl }
                 onBehalfOf(first: 5) { nodes { name slug avatarUrl databaseId } }
               }
             }
@@ -2257,6 +2263,7 @@ fragment viewerPr on PullRequest {
             login: login,
             avatarUrl: reviewer['avatarUrl'] as String? ?? '',
             asCodeOwner: asCodeOwner,
+            isBot: githubActorIsBot(reviewer),
           ),
         );
       }
@@ -2295,6 +2302,7 @@ fragment viewerPr on PullRequest {
         GitHubCompletedReview(
           authorLogin: login,
           authorAvatarUrl: author?['avatarUrl'] as String? ?? '',
+          authorIsBot: githubActorIsBot(author!),
           state: r['state'] as String? ?? '',
           onBehalfOf: onBehalfOf,
         ),
@@ -2307,7 +2315,188 @@ fragment viewerPr on PullRequest {
       completedReviews: completed,
       prState: pullRequest['state'] as String? ?? '',
       isDraft: pullRequest['isDraft'] as bool? ?? false,
+      baseSha: pullRequest['baseRefOid'] as String? ?? '',
+      authorLogin:
+          (pullRequest['author'] as Map<String, dynamic>?)?['login']
+              as String? ??
+          '',
     );
+  }
+
+  /// What deciding a PR's code owners takes: every path it changes, and the
+  /// text of the first of [codeOwnersPaths] that has any at [baseSha] (null
+  /// when none does). GitHub reads CODEOWNERS from the base, never the head,
+  /// so a PR cannot name its own reviewers.
+  Future<({List<String> paths, String? codeOwners})> getCodeOwnerInputs({
+    required String owner,
+    required String repo,
+    required int number,
+    required String baseSha,
+    required List<String> codeOwnersPaths,
+    CancelToken? cancelToken,
+  }) async {
+    final declarations = StringBuffer();
+    final blobs = StringBuffer();
+    for (var i = 0; i < codeOwnersPaths.length; i++) {
+      declarations.write(', \$f$i: String!');
+      blobs.writeln('f$i: object(expression: \$f$i) { ... on Blob { text } }');
+    }
+    final query =
+        '''
+      query(\$owner: String!, \$repo: String!, \$number: Int!, \$after: String$declarations) {
+        repository(owner: \$owner, name: \$repo) {
+          $blobs
+          pullRequest(number: \$number) {
+            files(first: 100, after: \$after) {
+              pageInfo { hasNextPage endCursor }
+              nodes { path }
+            }
+          }
+        }
+      }
+    ''';
+
+    final paths = <String>[];
+    String? codeOwners;
+    String? cursor;
+    var first = true;
+    while (true) {
+      final response = await _runQuery(query, <String, dynamic>{
+        'owner': owner,
+        'repo': repo,
+        'number': number,
+        'after': cursor,
+        for (var i = 0; i < codeOwnersPaths.length; i++)
+          'f$i': '$baseSha:${codeOwnersPaths[i]}',
+      }, cancelToken);
+      final data = response?['data'] as Map<String, dynamic>?;
+      final repository = data?['repository'] as Map<String, dynamic>?;
+      if (first) {
+        first = false;
+        for (var i = 0; i < codeOwnersPaths.length; i++) {
+          final text =
+              (repository?['f$i'] as Map<String, dynamic>?)?['text'] as String?;
+          if (text != null && text.trim().isNotEmpty) {
+            codeOwners = text;
+            break;
+          }
+        }
+        if (codeOwners == null) {
+          // No rules: the paths would decide nothing.
+          break;
+        }
+      }
+      final pullRequest = repository?['pullRequest'] as Map<String, dynamic>?;
+      final files = pullRequest?['files'] as Map<String, dynamic>?;
+      if (files == null) {
+        break;
+      }
+      for (final node
+          in (files['nodes'] as List? ?? const [])
+              .whereType<Map<String, dynamic>>()) {
+        final path = node['path'] as String?;
+        if (path != null && path.isNotEmpty) {
+          paths.add(path);
+        }
+      }
+      final pageInfo = files['pageInfo'] as Map<String, dynamic>?;
+      final hasNext = pageInfo?['hasNextPage'] as bool? ?? false;
+      cursor = pageInfo?['endCursor'] as String?;
+      if (!hasNext || cursor == null) {
+        break;
+      }
+    }
+    return (paths: paths, codeOwners: codeOwners);
+  }
+
+  /// Looks up the accounts and teams a CODEOWNERS file names, keyed by the
+  /// lower-case login / slug asked for. One that GitHub does not answer for
+  /// (a typo in the file, a team this sign-in cannot see) is simply absent:
+  /// the file is the repository's word, so a miss there fails nothing.
+  Future<({Map<String, PrUser> users, Map<String, GitHubReviewTeamRef> teams})>
+  resolveCodeOwners({
+    required String organization,
+    required List<String> logins,
+    required List<String> teamSlugs,
+    CancelToken? cancelToken,
+  }) async {
+    final users = <String, PrUser>{};
+    final teams = <String, GitHubReviewTeamRef>{};
+    if (logins.isEmpty && teamSlugs.isEmpty) {
+      return (users: users, teams: teams);
+    }
+    final declarations = <String>[
+      for (var i = 0; i < logins.length; i++) '\$u$i: String!',
+      for (var i = 0; i < teamSlugs.length; i++) '\$t$i: String!',
+      if (teamSlugs.isNotEmpty) '\$org: String!',
+    ];
+    final query = StringBuffer('query(${declarations.join(', ')}) {\n');
+    for (var i = 0; i < logins.length; i++) {
+      query.writeln('u$i: user(login: \$u$i) { login avatarUrl }');
+    }
+    if (teamSlugs.isNotEmpty) {
+      query.writeln('organization(login: \$org) {');
+      for (var i = 0; i < teamSlugs.length; i++) {
+        query.writeln(
+          't$i: team(slug: \$t$i) { name slug avatarUrl databaseId }',
+        );
+      }
+      query.writeln('}');
+    }
+    query.writeln('}');
+
+    final Map<String, dynamic>? data;
+    try {
+      final response = await _httpClient.post(
+        '/graphql',
+        body: HttpBody.json({
+          'query': query.toString(),
+          'variables': {
+            for (var i = 0; i < logins.length; i++) 'u$i': logins[i],
+            for (var i = 0; i < teamSlugs.length; i++) 't$i': teamSlugs[i],
+            if (teamSlugs.isNotEmpty) 'org': organization,
+          },
+        }),
+        cancelToken: cancelToken,
+      );
+      // Read past the errors array: an unknown login nulls its own alias and
+      // reports NOT_FOUND beside the answers for every other one.
+      final body = httpJsonBody(response);
+      data = body is Map<String, dynamic>
+          ? body['data'] as Map<String, dynamic>?
+          : null;
+    } on RhttpException catch (e) {
+      if (e is RhttpCancelException) {
+        rethrow;
+      }
+      throw mapHttpException(e);
+    }
+
+    for (var i = 0; i < logins.length; i++) {
+      final node = data?['u$i'] as Map<String, dynamic>?;
+      final login = node?['login'] as String? ?? '';
+      if (login.isNotEmpty) {
+        users[logins[i].toLowerCase()] = PrUser(
+          login: login,
+          avatarUrl: node?['avatarUrl'] as String? ?? '',
+        );
+      }
+    }
+    final org = data?['organization'] as Map<String, dynamic>?;
+    for (var i = 0; i < teamSlugs.length; i++) {
+      final node = org?['t$i'] as Map<String, dynamic>?;
+      final slug = node?['slug'] as String? ?? '';
+      if (node != null && slug.isNotEmpty) {
+        teams[teamSlugs[i].toLowerCase()] = GitHubReviewTeamRef(
+          name: (node['name'] as String?)?.trim().isNotEmpty == true
+              ? node['name'] as String
+              : slug,
+          slug: slug,
+          avatarUrl: githubTeamAvatarUrlFromJson(node),
+        );
+      }
+    }
+    return (users: users, teams: teams);
   }
 
   static PrUser _prUserFromGraphQl(Map<String, dynamic> node) {
@@ -2500,10 +2689,7 @@ String _reactionShortcode(String enumName) {
 }
 
 class _ProfileSearchChunkState {
-  _ProfileSearchChunkState({
-    required this.qualifiers,
-    required this.pageSize,
-  });
+  _ProfileSearchChunkState({required this.qualifiers, required this.pageSize});
 
   final String qualifiers;
   int pageSize;

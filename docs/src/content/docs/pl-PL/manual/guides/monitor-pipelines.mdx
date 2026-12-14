@@ -1,8 +1,8 @@
 ---
 title: Monitoruj uruchomienia potoków
-description: Pracuj z kolejką uruchomień, czytaj kaskadę czasu i panel kroków uruchomienia oraz podnoś z awarii krok, który zakończył się niepowodzeniem albo utknął.
+description: Pracuj z kolejką uruchomień, czytaj graf i panel kroków uruchomienia oraz podnoś z awarii krok, który zakończył się niepowodzeniem albo utknął.
 slug: pl-PL/podrecznik/poradniki/monitorowanie-potokow
-sourceHash: 48d44ae3ca3e23c1123ef282ccffece35b542b96
+sourceHash: 4e5ab2524eff9261997b375674dbbe1d995856a5
 ---
 
 Ta strona dotyczy wszystkiego, co dzieje się po rozpoczęciu uruchomienia:
@@ -37,19 +37,11 @@ kątem jego nazwy.
 
 ## Odczytaj szczegóły uruchomienia
 
-Strona uruchomienia składa się z trzech ułożonych jedno pod drugim części.
+Strona uruchomienia składa się z dwóch ułożonych jedna pod drugą części.
 
-**Pasek metadanych** niesie czas rozpoczęcia, czas aktywny, postęp kroków
-(„3 z 7 kroków”), podsumowanie niepowodzenia z nazwą kroku, który się zepsuł, i
-jego przyczyną oraz akcje **Ponów** i **Usuń**.
+**Pasek metadanych** niesie czas rozpoczęcia, czas aktywny, postęp kroków („3 z 7 kroków”), podsumowanie niepowodzenia z nazwą kroku, który się zepsuł, i jego przyczyną oraz akcje **Ponów** i **Usuń**. Gdy uruchomienie zostało ponowione, przycisk zegara obok nich wylicza jego próby, od najnowszej, z informacją, jak się zakończyły, kiedy się zaczęły i jak długo były aktywne. Wybierz wcześniejszą próbę, aby zobaczyć stronę tak, jak ją zostawiła ta próba: każdy krok pokazuje wykonanie, które do niej należało, krok, który po raz pierwszy został osiągnięty przez późniejszą próbę, nie jest rysowany jako uruchomiony, a koszty są ukryte. **Najnowsza próba** wraca do uruchomienia takiego, jakie jest. Próby wykonane zanim powstał ten zapis nie są wymienione.
 
-**Kaskada czasu** pokazuje jeden słupek na krok, wraz z jego czasem trwania i —
-w przypadku kroków agenta — kosztem w centach. Krok ponowiony ma po czasie
-trwania przyrostek `×N`; ten przyrostek to jedyne miejsce, w którym ujawnia się
-liczba prób.
-
-**Kanwa grafu** rysuje szablon wraz z bieżącym statusem każdego węzła. Wybranie
-węzła otwiera jego panel kroku.
+**Kanwa grafu** rysuje szablon wraz z bieżącym statusem i czasem trwania każdego węzła. Węzeł, którego krok uruchomił agentów, pokazuje też, ile do tej pory kosztowali, a wartość zmienia się w trakcie działania kroku. Wybranie węzła otwiera jego panel kroku, który wymienia wcześniejsze próby ponowionego kroku.
 
 ### Statusy uruchomień i kroków
 
@@ -108,10 +100,7 @@ stderr staje się komunikatem błędu.
    później.
 3. Dla kroku agenta otwórz **Zobacz rozmowę** i przeczytaj, co agent faktycznie
    zrobił.
-4. Naciśnij **Ponów** na pasku metadanych. Kroki ukończone i pominięte zachowują
-   swoje wyniki; wszystko pozostałe jest usuwane i wykonywane ponownie, a
-   uruchomienie wraca do stanu działania. Zegar czasu trwania startuje od nowa dla
-   tej próby.
+4. Naciśnij **Ponów** na pasku metadanych. Kroki ukończone i pominięte zachowują swoje wyniki; wszystko pozostałe jest usuwane i wykonywane ponownie, a uruchomienie wraca do stanu działania. Zegar czasu trwania startuje od nowa dla tej próby, a próba, którą ponowiono, pozostaje w menu prób.
 
 Najczęstsze przyczyny, które warto sprawdzić najpierw:
 
@@ -146,10 +135,7 @@ jedyne dostępne sposoby zatrzymania.
 
 ## Śledź koszty
 
-Koszt jest podawany dla każdego kroku: w prawej kolumnie kaskady oraz na każdej
-kafelce w sekcji **Aktywność agenta**. Na stronie szczegółów nie ma sumy dla
-całego uruchomienia, a w kolejce uruchomień nie ma kolumny kosztów, więc
-porównanie kosztu dwóch uruchomień oznacza zsumowanie ich kroków.
+Koszt jest podawany dla każdego kroku: na węźle kroku w grafie oraz na każdej kafelce w sekcji **Aktywność agenta**. Wartość kroku obejmuje wszystkie próby tego kroku. Na stronie szczegółów nie ma sumy dla całego uruchomienia, a w kolejce uruchomień nie ma kolumny kosztów, więc porównanie kosztu dwóch uruchomień oznacza zsumowanie ich kroków.
 
 ## Powiązane poradniki
 

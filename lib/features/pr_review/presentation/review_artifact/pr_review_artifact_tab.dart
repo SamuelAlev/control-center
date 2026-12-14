@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
@@ -8,7 +7,7 @@ import 'package:control_center/features/pipelines/presentation/widgets/pipeline_
 import 'package:control_center/features/pipelines/presentation/widgets/pipeline_status_badge.dart';
 import 'package:control_center/features/pipelines/providers/pipeline_providers.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_artifact_actions.dart';
-import 'package:control_center/features/pr_review/presentation/review_artifact/review_findings_rail.dart';
+import 'package:control_center/features/pr_review/presentation/review_artifact/review_findings_filters.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_report_header.dart';
 import 'package:control_center/features/pr_review/presentation/review_artifact/review_stale_banner.dart';
 import 'package:control_center/features/pr_review/presentation/widgets/ask_ai_review_button.dart';
@@ -71,7 +70,8 @@ class PrReviewArtifactTab extends ConsumerWidget {
         // row — otherwise the actions bar keeps offering "Ask AI" through the
         // provisioning wait and a second press starts a second review.
         rerunning:
-            starting || (run != null && run.status == PipelineRunStatus.running),
+            starting ||
+            (run != null && run.status == PipelineRunStatus.running),
       );
     }
     if (run == null) {
@@ -234,10 +234,12 @@ class _RunProgress extends ConsumerWidget {
 /// The finished review: its artifact, its findings, and what you can do with
 /// them.
 ///
-/// The artifact is the report; the findings below it are the anchored, actionable
-/// half — each with its code, its thread and its own fix / comment / dismiss
-/// actions. They are on ONE surface because acting on a finding while reading
-/// the report about it is the whole job.
+/// The artifact is the report; the findings are the anchored, actionable half —
+/// each with its code, its thread and its own fix / comment / dismiss actions.
+/// With room they sit side by side, report at the start edge and findings (under
+/// their filters) at the end, each scrolling on its own so a finding can be
+/// acted on with the paragraph about it still in view. Without room they stack
+/// into one scroll: report, filters, findings.
 class _PublishedReview extends ConsumerStatefulWidget {
   const _PublishedReview({
     required this.pr,
@@ -261,74 +263,26 @@ class _PublishedReview extends ConsumerStatefulWidget {
 
 class _PublishedReviewState extends ConsumerState<_PublishedReview> {
   final _accordion = ReviewAccordionController();
-  final _scroll = ScrollController();
 
-  /// Live anchor per finding, filled by the list as it builds rows. The rail
-  /// scrolls to one of these.
-  final _itemKeys = <String, GlobalKey>{};
+  /// The report and the findings move between parents when the tab crosses
+  /// the column breakpoint. Global keys carry their state across, so resizing
+  /// a window neither reloads the artifact nor drops a half-written reply.
+  final _reportKey = GlobalKey();
+  final _findingsKey = GlobalKey();
 
-  /// The finding the rail last pointed at — the rail's highlight only. The
-  /// findings themselves all stay on screen; this is navigation, not a filter.
-  String? _focusedId;
+  /// Below this the two columns stop earning their split and stack.
+  static const double _columnsBreakpoint = 960;
 
-  /// Below this the rail stops earning its column and folds into the scroll.
-  static const double _railBreakpoint = 900;
-  static const double _railWidth = 260;
+  /// The report's reading measure: its cap when stacked, and the most its
+  /// column starts out at.
+  static const double _reportMaxWidth = 740;
+  static const double _reportMinWidth = 380;
+  static const double _findingsMinWidth = 440;
 
   @override
   void dispose() {
     _accordion.dispose();
-    _scroll.dispose();
     super.dispose();
-  }
-
-  /// Brings a finding into view.
-  ///
-  /// Two-step because the list is lazy: a finding far down has no element yet,
-  /// so there is nothing to measure. Jump to an estimate first (which builds
-  /// the rows around it), then land exactly on the next frame. One retry, not
-  /// a loop — if the second pass still cannot find it the row was filtered
-  /// out, and scrolling further would be guessing.
-  void _revealFinding(String id) {
-    setState(() => _focusedId = id);
-    final ctx = _itemKeys[id]?.currentContext;
-    if (ctx != null) {
-      unawaited(
-        Scrollable.ensureVisible(
-          ctx,
-          duration: CcMotion.resolve(ctx, const Duration(milliseconds: 180)),
-          curve: Curves.easeOutCubic,
-          alignment: 0.1,
-        ),
-      );
-      return;
-    }
-    final findings = ref.read(reviewArtifactFindingsProvider(widget.spaceId));
-    final index = findings.indexWhere((f) => f.message.id == id);
-    if (index < 0 || !_scroll.hasClients) {
-      return;
-    }
-    final max = _scroll.position.maxScrollExtent;
-    _scroll.jumpTo((max * (index / findings.length)).clamp(0, max));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      final settled = _itemKeys[id]?.currentContext;
-      if (settled != null) {
-        unawaited(
-          Scrollable.ensureVisible(
-            settled,
-            duration: CcMotion.resolve(
-              settled,
-              const Duration(milliseconds: 180),
-            ),
-            curve: Curves.easeOutCubic,
-            alignment: 0.1,
-          ),
-        );
-      }
-    });
   }
 
   /// Starts a fresh review at the workspace's default level.
@@ -368,49 +322,42 @@ class _PublishedReviewState extends ConsumerState<_PublishedReview> {
               .first
               .timeout(const Duration(seconds: 15));
 
-    final report = SliverToBoxAdapter(
-      // The tab owns the ONE scroll the report and its findings share, so the
-      // detail view must shrink-wrap into the sliver rather than expand its
-      // own viewport into the sliver's unbounded height.
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 740),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ReviewReportHeader(
-                artifact: reviewArtifact,
-                findings: findings,
-              ),
-              ArtifactDetailView(
-                workProductId: widget.workProductId,
-                ownsScroll: false,
-              ),
-            ],
-          ),
+    // Whichever scroll hosts the report owns its viewport, so the detail view
+    // shrink-wraps rather than expanding one of its own into unbounded height.
+    // In its own column the report takes whatever width the reader drags it
+    // to; stacked, it keeps its reading measure.
+    Widget buildReport({double maxWidth = _reportMaxWidth}) => Align(
+      key: _reportKey,
+      alignment: AlignmentDirectional.topStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ReviewReportHeader(artifact: reviewArtifact, findings: findings),
+            ArtifactDetailView(
+              workProductId: widget.workProductId,
+              ownsScroll: false,
+            ),
+          ],
         ),
       ),
     );
 
     if (spaceId == null) {
-      return CustomScrollView(slivers: [report]);
+      return SingleChildScrollView(child: buildReport());
     }
 
-    // ONE scroll for the whole review: the report, then what the reviewers
-    // disagreed on, then every finding behind it. They are one reading order,
-    // and stacking them in separate viewports is what made the tab read as
-    // three unrelated widgets.
-    final body = ReviewAccordionList(
-      spaceId: spaceId,
-      pr: widget.pr,
-      onFixConversation: widget.onFixConversation,
-      fetchFileContent: fetcher,
-      controller: _accordion,
-      scrollController: _scroll,
-      itemKeys: _itemKeys,
-      leadingSlivers: [report],
-    );
+    Widget findingsList({List<Widget> leadingSlivers = const []}) =>
+        ReviewAccordionList(
+          key: _findingsKey,
+          spaceId: spaceId,
+          pr: widget.pr,
+          onFixConversation: widget.onFixConversation,
+          fetchFileContent: fetcher,
+          controller: _accordion,
+          leadingSlivers: leadingSlivers,
+        );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -434,46 +381,54 @@ class _PublishedReviewState extends ConsumerState<_PublishedReview> {
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              if (constraints.maxWidth < _railBreakpoint) {
-                return body;
+              final width = constraints.maxWidth;
+              if (width < _columnsBreakpoint) {
+                // ONE scroll for the whole review: the report, the filters,
+                // then every finding behind it, in reading order.
+                return findingsList(
+                  leadingSlivers: [
+                    SliverToBoxAdapter(child: buildReport()),
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const CcDivider(),
+                          ReviewFindingsFilters(spaceId: spaceId),
+                          const CcDivider(),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
               }
+              final reportWidth = (width * 0.46).clamp(
+                _reportMinWidth,
+                _reportMaxWidth,
+              );
               return CcResizable(
                 axis: Axis.horizontal,
                 regions: [
                   CcResizableRegion(
-                    initialExtent: _railWidth,
-                    minExtent: 200,
-                    maxExtent: 360,
-                    builder: (context) => ReviewFindingsRail(
-                      spaceId: spaceId,
-                      findings: findings,
-                      selectedId: _focusedId,
-                      onSelect: (id) {
-                        if (id == null) {
-                          setState(() => _focusedId = null);
-                          if (_scroll.hasClients) {
-                            if (CcMotion.reduced(context)) {
-                              _scroll.jumpTo(0);
-                            } else {
-                              unawaited(
-                                _scroll.animateTo(
-                                  0,
-                                  duration: const Duration(milliseconds: 220),
-                                  curve: Curves.easeOutCubic,
-                                ),
-                              );
-                            }
-                          }
-                          return;
-                        }
-                        _revealFinding(id);
-                      },
+                    initialExtent: reportWidth,
+                    minExtent: _reportMinWidth,
+                    // Its own position, never the route's primary one: two
+                    // columns sharing a controller is an attach assertion.
+                    builder: (context) => SingleChildScrollView(
+                      primary: false,
+                      child: buildReport(maxWidth: double.infinity),
                     ),
                   ),
                   CcResizableRegion(
-                    initialExtent: constraints.maxWidth - _railWidth,
-                    minExtent: 420,
-                    builder: (context) => body,
+                    initialExtent: width - reportWidth,
+                    minExtent: _findingsMinWidth,
+                    builder: (context) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ReviewFindingsFilters(spaceId: spaceId),
+                        const CcDivider(),
+                        Expanded(child: findingsList()),
+                      ],
+                    ),
                   ),
                 ],
               );

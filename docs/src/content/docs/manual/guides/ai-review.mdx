@@ -23,12 +23,20 @@ Control Center starts the seeded `pr_review` pipeline and opens the PR's
 2. Fans out the reviewers for the workspace's review level — three by default
    (the seeded **qa**, **architect** and **engineer** agents, in parallel).
    There is no language or domain detection
-3. Has the lead (CEO) agent check every finding against the code — confirming
-   it, dismissing it or marking it fixed — and then consolidate what is left
-   into a walkthrough
-4. Finalizes: sorts the findings into consensus buckets and computes the
+3. Takes a second look, in a stream named **Gap review**, at the changed files
+   the first reviewers did not open. This runs when they filed nothing, on a
+   `thorough` review, and on a `balanced` review that left files unread
+4. Has the lead (CEO) agent check every finding against the code — confirming
+   it, dismissing it or marking it fixed
+5. Has another agent check, in a stream named **Second check**, the critical
+   and major findings the lead dismissed. A finding that holds is open again
+6. Has the lead consolidate what is left into a walkthrough
+7. Finalizes: sorts the findings into consensus buckets and computes the
    verdict. When the association reaches `awaiting approval`, **Publish to
    GitHub** appears on the Review tab
+
+A review that finds nothing takes a little longer than it used to: it is
+reported as clean only after the second look also found nothing.
 
 How deep the review goes is the workspace's **review level** — `light` (one
 reviewer), `balanced` (three, the default) or `thorough` (all five, adding the
@@ -94,6 +102,10 @@ When the lead agent finalizes, it computes a **verdict**:
 | **Block** | Critical issues that must be fixed           |
 
 The verdict carries an aggregate confidence score and per-priority finding counts.
+
+The walkthrough's **Before merging** and **Fit** sections are the lead's
+advice: what it would settle first, and whether the change does what its
+description says. They do not change the verdict.
 
 The review axes then fold into it and they can only make it **more** severe. A
 gated axis that fails forces **Block**; a gated axis that could not complete

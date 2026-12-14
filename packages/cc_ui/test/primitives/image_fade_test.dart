@@ -138,6 +138,46 @@ void main() {
       expect(find.text('failed'), findsOneWidget);
       expect(placeholderVisible(), isFalse);
     });
+
+    // A blurred preview left under the final image shows through that image's
+    // transparent pixels. It has to stay for the whole fade, then go.
+    testWidgets('stops painting the placeholder once the image has faded in', (
+      tester,
+    ) async {
+      final provider = _ManualImageProvider();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: ImageFade(
+            image: provider,
+            imageHidesPlaceholder: true,
+            placeholder: const ColoredBox(
+              key: ValueKey('placeholder'),
+              color: Color(0xFF000000),
+            ),
+          ),
+        ),
+      );
+
+      bool placeholderVisible() => tester
+          .widget<Visibility>(
+            find.ancestor(
+              of: find.byKey(const ValueKey('placeholder')),
+              matching: find.byType(Visibility),
+            ),
+          )
+          .visible;
+
+      provider.emit(frameA);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(_opacity(tester), closeTo(0.5, 0.01));
+      expect(placeholderVisible(), isTrue);
+
+      await tester.pumpAndSettle();
+      expect(_opacity(tester), 1);
+      expect(placeholderVisible(), isFalse);
+    });
   });
 }
 

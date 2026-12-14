@@ -1110,5 +1110,6 @@
   "steeringRefusalNeedsWrite": "คุณต้องมีสิทธิ์เขียนในรีโพสิทอรีของสเปซนี้ จึงจะปรับทิศทางรันที่ทำงานให้บุคคลอื่นได้",
   "workRowSchedulePaused": "{name} หยุดชั่วคราวตารางเวลาของ {agent}.",
   "goalVerdictObjective": "วัตถุประสงค์โดยรวม",
-  "notifDigestRequest": "รอคำตอบจากคุณ"
+  "notifDigestRequest": "รอคำตอบจากคุณ",
+  "githubBotAccount": "บอท"
 }

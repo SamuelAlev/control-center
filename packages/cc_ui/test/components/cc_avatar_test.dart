@@ -58,6 +58,49 @@ void main() {
       expect(find.text('AB'), findsOneWidget);
     });
 
+    testWidgets('a preview is shown blurred until the image arrives', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        ccTestApp(
+          Center(
+            child: CcAvatar(
+              size: 40,
+              image: MemoryImage(_kBadBytes),
+              preview: MemoryImage(Uint8List.fromList(_kBadBytes)),
+              initials: 'AB',
+            ),
+          ),
+        ),
+      );
+      // The small picture sits behind a blur, scaled to the disc.
+      final blur = find.descendant(
+        of: find.byType(CcAvatar),
+        matching: find.byType(ImageFiltered),
+      );
+      expect(blur, findsOneWidget);
+      expect(tester.getSize(blur), const Size(40, 40));
+
+      // When the image fails the preview goes too: initials, not a blur.
+      await tester.pumpAndSettle();
+      expect(find.text('AB'), findsOneWidget);
+      expect(
+        tester
+            .widget<Visibility>(
+              find.ancestor(of: blur, matching: find.byType(Visibility)),
+            )
+            .visible,
+        isFalse,
+      );
+    });
+
+    testWidgets('without a preview nothing is blurred', (tester) async {
+      await tester.pumpWidget(
+        ccTestApp(CcAvatar(size: 40, image: MemoryImage(_kBadBytes))),
+      );
+      expect(find.byType(ImageFiltered), findsNothing);
+    });
+
     testWidgets('with no initials/icon renders an empty tinted disc', (
       tester,
     ) async {

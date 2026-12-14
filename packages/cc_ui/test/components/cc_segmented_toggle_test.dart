@@ -317,9 +317,11 @@ void main() {
         expect(fills, hasLength(1), reason: '$label has one fill layer');
         final color = fills.single.color!;
         expect(color.a, inExclusiveRange(0, 1), reason: '$label is mid-fade');
+        // Compared as 8-bit channels: the alpha lerp leaves float residue in
+        // the other channels that is not a visible difference.
         expect(
-          color.withValues(alpha: 1),
-          fillRgb,
+          color.withValues(alpha: 1).toARGB32(),
+          fillRgb.toARGB32(),
           reason: '$label fades only the fill alpha',
         );
       }

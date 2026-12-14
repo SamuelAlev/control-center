@@ -71,6 +71,13 @@ Widget ccBadgeVariantsStory(BuildContext context) {
         CcBadge(label: 'Blocked', variant: CcBadgeVariant.warning),
         CcBadge(label: 'Failed', variant: CcBadgeVariant.danger),
         CcBadge(label: 'Draft', variant: CcBadgeVariant.info),
+        // The dense size, and a name qualified by one: the name ellipsizes
+        // before the badge is pushed out.
+        CcBadge(label: 'Bot', compact: true),
+        SizedBox(
+          width: 140,
+          child: CcBadgedText('review-helper-for-everything', badge: 'Bot'),
+        ),
       ],
     ),
   );

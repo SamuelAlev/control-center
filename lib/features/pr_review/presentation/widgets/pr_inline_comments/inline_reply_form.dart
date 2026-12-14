@@ -8,6 +8,7 @@ import 'package:control_center/l10n/app_localizations.dart';
 import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:control_center/shared/utils/relative_time.dart';
 import 'package:control_center/shared/widgets/app_timestamp.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -236,11 +237,13 @@ class _InboxViewState extends ConsumerState<_InboxView> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      author,
-                      style: CcTypography.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: tokens.textPrimary,
+                    Flexible(
+                      child: GitHubLoginLabel(
+                        login: author,
+                        style: CcTypography.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -293,11 +296,13 @@ class _InboxViewState extends ConsumerState<_InboxView> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      author,
-                      style: CcTypography.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: tokens.textPrimary,
+                    Flexible(
+                      child: GitHubLoginLabel(
+                        login: author,
+                        style: CcTypography.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
@@ -364,11 +369,13 @@ class _InboxViewState extends ConsumerState<_InboxView> {
               children: [
                 Row(
                   children: [
-                    Text(
-                      last.author,
-                      style: CcTypography.caption.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: tokens.textPrimary,
+                    Flexible(
+                      child: GitHubLoginLabel(
+                        login: last.author,
+                        style: CcTypography.caption.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: tokens.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),

@@ -670,6 +670,15 @@ class BitbucketForgePrClient
     ForgeCancelToken? cancelToken,
   }) => throw const ForgeUnsupportedError(ForgeHost.bitbucket, 'ciJobDetail');
 
+  /// Not available on Bitbucket (no `ciRerun`) — throws
+  /// [ForgeUnsupportedError].
+  @override
+  Future<void> rerunCheckJob(int jobId, {ForgeCancelToken? cancelToken}) =>
+      throw ForgeUnsupportedError(
+        ForgeHost.bitbucket,
+        ForgeCapability.ciRerun.name,
+      );
+
   // ── Writes ───────────────────────────────────────────────────────────────
 
   /// Posts an inline comment.

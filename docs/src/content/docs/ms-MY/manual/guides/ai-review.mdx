@@ -2,7 +2,7 @@
 title: Gunakan semakan berkuasa AI
 description: Jalankan pipeline pr_review pada sesuatu PR, baca penemuan dan keputusannya, kemudian terbitkan semakan itu ke GitHub.
 slug: ms-MY/manual-pengguna/panduan-cara/semakan-ai
-sourceHash: efabf6d3d301a61afe94b68c464358a243bb0617
+sourceHash: 35a561110fe055b06ace6b683cecb40ce1fd0dd2
 ---
 
 Panduan ini menunjukkan cara membuat ejen penyemak menyemak sesuatu pull request
@@ -25,12 +25,15 @@ Control Center memulakan pipeline `pr_review` yang dibenihkan dan membuka tab
 2. Menyebarkan penyemak untuk tahap semakan ruang kerja — tiga secara lalai
    (ejen **qa**, **architect** dan **engineer** yang dibenihkan, secara selari).
    Tiada pengesanan bahasa atau domain
-3. Mempunyai ejen ketua (CEO) menyemak setiap penemuan terhadap kod — mengesahkannya,
-   menutupnya atau menandakannya sudah dibetulkan — dan kemudian mengkonsolidasikan
-   yang tinggal ke dalam satu penerangan berpandu
-4. Mengakhirkan: menyusun penemuan ke dalam kelompok konsensus dan mengira
+3. Membuat semakan kedua, dalam satu aliran bernama **Gap review**, terhadap fail yang berubah yang tidak dibuka oleh penyemak pertama. Ini dijalankan apabila mereka tidak mencatatkan apa-apa, pada semakan `thorough`, dan pada semakan `balanced` yang meninggalkan fail tidak dibaca
+4. Mempunyai ejen ketua (CEO) menyemak setiap penemuan terhadap kod — mengesahkannya, menutupnya atau menandakannya sudah dibetulkan
+5. Mempunyai ejen lain, dalam satu aliran bernama **Second check**, menyemak penemuan kritikal dan utama yang ditutup oleh ketua. Penemuan yang benar dibuka semula
+6. Mempunyai ejen ketua mengkonsolidasikan yang tinggal ke dalam satu penerangan berpandu
+7. Mengakhirkan: menyusun penemuan ke dalam kelompok konsensus dan mengira
    keputusan. Apabila perkaitan itu mencapai `awaiting approval`, **Terbitkan ke
    GitHub** muncul pada tab Semakan
+
+Semakan yang tidak menemui apa-apa mengambil masa sedikit lebih lama daripada dahulu: ia dilaporkan sebagai bersih hanya selepas pandangan kedua juga tidak menemui apa-apa.
 
 Sejauh mana semakan itu pergi ialah **tahap semakan** ruang kerja — `light`
 (seorang penyemak), `balanced` (tiga, nilai lalai) atau `thorough`
@@ -101,6 +104,8 @@ Apabila ejen ketua mengakhirkan, ia mengira satu **keputusan**:
 
 Keputusan itu membawa skor keyakinan agregat dan kiraan penemuan mengikut
 keutamaan.
+
+Bahagian **Before merging** dan **Fit** dalam penerangan berpandu ialah nasihat ejen ketua: perkara yang akan diselesaikannya dahulu, dan sama ada perubahan itu melakukan apa yang diterangkan. Ia tidak mengubah keputusan.
 
 Paksi semakan kemudian dilipat masuk ke dalamnya dan ia hanya boleh menjadikannya
 **lebih** berat. Paksi berpintu yang gagal memaksa **Block**; paksi berpintu yang
