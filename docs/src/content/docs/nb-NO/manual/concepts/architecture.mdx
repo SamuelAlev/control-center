@@ -2,7 +2,7 @@
 title: Arkitektur
 description: Hvordan Control Center er strukturert med en tynnklient- og servermodell, funksjonsorientert Clean Architecture og porter og adaptere.
 slug: nb-NO/handbok/konsepter/arkitektur
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Oversikt
@@ -134,7 +134,7 @@ Serveren holder legitimasjonen som betyr noe: GitHub- og sakstokener for agentut
 
 ## Håndheving av arkitekturen
 
-Arkitekturrestriksjoner valideres av `test/core/architecture_constraints_test.dart`, som feiler hvis avhengighetsreglene brytes.
+Importgrenser (hvilke filer som kan importere hvilke) er regler i `.dependency-cruiser.json` i rotkatalogen i repositoriet. `scripts/dependency_cruiser.sh` sjekker dem på omtrent ett sekund, og CI kjører den samme sjekken: et nytt brudd gjør at den feiler. `test/core/architecture_constraints_test.dart` validerer restriksjonene som importer ikke kan uttrykke, for eksempel likhet for domeneentiteter.
 
 ## Beslektede konsepter
 

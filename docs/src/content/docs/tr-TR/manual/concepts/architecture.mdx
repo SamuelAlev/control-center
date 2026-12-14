@@ -3,7 +3,7 @@ title: Mimari
 description: Control Center’ın ince istemci sunucu modeli, özellik öncelikli Clean Architecture ile portlar ve adaptörler kullanılarak nasıl yapılandırıldığı.
 dateModified: 2026-09-19
 slug: tr-TR/kilavuz/kavramlar/mimari
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Genel bakış
@@ -135,7 +135,7 @@ Tüm harici HTTP sunucuda yaşar. İstemciler GitHub’a, Linear’a ya da Googl
 
 ## Mimari kısıtlarının uygulanması
 
-Mimari kısıtlar, `test/core/architecture_constraints_test.dart` tarafından doğrulanır; bu test, bağımlılık kuralları ihlal edilirse başarısız olur.
+Import sınırları (hangi dosyanın hangi dosyayı içe aktarabileceği), deponun kök dizinindeki `.dependency-cruiser.json` dosyasındaki kurallardır. `scripts/dependency_cruiser.sh` bunları yaklaşık bir saniyede denetler ve CI aynı denetimi çalıştırır: yeni bir ihlal bu denetimi başarısız kılar. `test/core/architecture_constraints_test.dart`, içe aktarma ifadelerinin ifade edemediği kısıtları, örneğin alan varlıklarında (domain entities) eşitlik kontrolünü doğrular.
 
 ## İlgili kavramlar
 

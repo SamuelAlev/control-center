@@ -3,7 +3,7 @@ title: 아키텍처
 description: 씬 클라이언트 서버 모델, 피처 우선 클린 아키텍처, 포트와 어댑터로 구성된 Control Center의 구조를 설명합니다.
 dateModified: 2026-09-19
 slug: ko-KR/매뉴얼/개념/아키텍처
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## 개요
@@ -135,7 +135,7 @@ Control Center는 멀티유저 시스템입니다. 사람과 에이전트는 `Pr
 
 ## 아키텍처 강제
 
-아키텍처 제약은 `test/core/architecture_constraints_test.dart`로 검증되며, 의존성 규칙을 위반하면 실패합니다.
+가져오기 경계(어떤 파일이 어떤 파일을 가져올 수 있는지)는 리포지토리 루트의 `.dependency-cruiser.json`에 정의된 규칙입니다. `scripts/dependency_cruiser.sh`가 이 규칙을 약 1초 안에 검사하며, CI도 같은 검사를 실행하므로 새로운 위반이 있으면 실패합니다. `test/core/architecture_constraints_test.dart`는 가져오기 규칙으로는 표현할 수 없는 제약, 예를 들어 도메인 엔티티의 동등성 같은 제약을 검증합니다.
 
 ## 관련 개념
 

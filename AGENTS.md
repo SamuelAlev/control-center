@@ -64,8 +64,11 @@ fvm flutter pub get
 fvm dart run patchwork apply   # after every pub get: wires patches/*.patch
 fvm flutter analyze
 scripts/test.sh                   # whole root suite, bundled
+scripts/dependency_cruiser.sh     # import boundaries (.dependency-cruiser.json), about a second
 fvm flutter test --concurrency=8 test/core/architecture_constraints_test.dart
 ```
+
+Which file may import which is a rule in `.dependency-cruiser.json`, checked by [dependency-cruiser](packages/dependency-cruiser/README.md) (Rust, needs `cargo`; the script builds it on first use) and by the CI job `boundaries`. Add an import boundary there, never as a test that scans sources: a rule names `from` and `to` as regular expressions over repo-relative paths, and its `comment` is the failure message. `.dependency-cruiser-known-violations.json` holds the violations that predate a rule and only shrinks: a new violation fails, and so does an entry that no longer occurs (drop it with `scripts/dependency_cruiser.sh --baseline --baseline-mode shrink-only`). A rule whose `from` matches no file fails too. `architecture_constraints_test.dart` keeps the checks that read declarations instead of imports.
 
 Never run two test suites in parallel or omit the concurrency cap. The ceiling is 8 for every suite (`fvm dart test --concurrency=8` in a package); the PreToolUse hook refuses more. `scripts/ci/test_packages.sh <dart|flutter> [all|rest|<package dir>]` runs the package suites one after another under the same ceiling and names the locally built code mode runner (`CC_CODEMODE_RUNNER`), without which the code mode suites fail. `scripts/test.sh` runs the root suite as one generated entrypoint per worker (`tool/test_shard.dart --bundles`), so test files share a process: restore any process-wide state a test changes, call `useRealHttpClient()` (`test/helpers/real_http_client.dart`) for a real loopback server, and mark a file that must own its process `// test-bundle: own-process`. One file that does not compile fails its whole bundle; `scripts/test.sh --no-bundle` or a path argument runs files one process each.
 

@@ -3,7 +3,7 @@ title: Architecture
 description: How Control Center is structured with a thin-client server model, feature-first Clean Architecture and ports and adapters.
 dateModified: 2026-09-19
 slug: en-GB/manual/concepts/architecture
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Overview
@@ -135,7 +135,7 @@ The server holds the credentials that matter: GitHub and ticketing tokens for ag
 
 ## Architecture enforcement
 
-Architecture constraints are validated by `test/core/architecture_constraints_test.dart`, which fails if dependency rules are violated.
+Import boundaries (which file may import which) are rules in `.dependency-cruiser.json` at the repository root. `scripts/dependency_cruiser.sh` checks them in about a second, and CI runs the same check: a new violation fails it. `test/core/architecture_constraints_test.dart` validates the constraints that imports cannot express, such as equality on domain entities.
 
 ## Related concepts
 

@@ -3,7 +3,7 @@ title: Arhitectură
 description: Cum este structurat Control Center cu un model de server pentru client subțire, Clean Architecture orientată pe funcționalități și modelul porturi și adaptoare.
 dateModified: 2026-09-19
 slug: ro-RO/manual/concepte/arhitectura
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Prezentare generală
@@ -135,7 +135,7 @@ Serverul deține acreditările care contează: tokenurile GitHub și de ticketin
 
 ## Aplicarea arhitecturii
 
-Constrângerile de arhitectură sunt validate de `test/core/architecture_constraints_test.dart`, care eșuează dacă regulile de dependență sunt încălcate.
+Limitele de import (ce fișier poate importa ce fișier) sunt reguli din `.dependency-cruiser.json`, aflat în rădăcina depozitului. `scripts/dependency_cruiser.sh` le verifică în circa o secundă, iar CI rulează aceeași verificare: o încălcare nouă o face să eșueze. `test/core/architecture_constraints_test.dart` validează constrângerile pe care importurile nu le pot exprima, cum ar fi egalitatea entităților de domeniu.
 
 ## Concepte conexe
 

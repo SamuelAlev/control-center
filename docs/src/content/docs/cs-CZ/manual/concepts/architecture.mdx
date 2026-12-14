@@ -3,7 +3,7 @@ title: Architektura
 description: "Jak je Control Center složený: tenký klient nad serverem, Clean Architecture podle domén a porty s adaptéry."
 dateModified: 2026-09-19
 slug: cs-CZ/prirucka/koncepty/architektura
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Přehled
@@ -135,7 +135,7 @@ Server drží přihlašovací údaje, na kterých záleží: tokeny GitHubu a ti
 
 ## Vynucení architektury
 
-Architektonická omezení ověřuje `test/core/architecture_constraints_test.dart`. Test selže, když se poruší pravidla závislostí.
+Hranice importů (který soubor smí importovat který) jsou pravidla v `.dependency-cruiser.json` v kořenovém adresáři repozitáře. `scripts/dependency_cruiser.sh` je kontroluje zhruba za sekundu a CI spouští tutéž kontrolu: nové porušení ji shodí. `test/core/architecture_constraints_test.dart` ověřuje omezení, která importy nevyjádří, například rovnost doménových entit.
 
 ## Související koncepty
 

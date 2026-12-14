@@ -3,7 +3,7 @@ title: 架构
 description: Control Center 如何通过瘦客户端服务器模型、以功能为先的整洁架构以及端口与适配器进行组织。
 dateModified: 2026-09-19
 slug: zh-CN/手册/概念/架构
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## 概述
@@ -135,7 +135,7 @@ Control Center 是多用户的：人和智能体是由 `Principal` 统一起来�
 
 ## 架构约束的强制执行
 
-架构约束由 `test/core/architecture_constraints_test.dart` 校验，一旦依赖规则被违反，该测试就会失败。
+导入边界（即哪个文件可以导入哪些文件）由仓库根目录下 `.dependency-cruiser.json` 中的规则定义。`scripts/dependency_cruiser.sh` 约一秒即可完成检查，CI 运行的也是同一检查：新增的违规会使其失败。`test/core/architecture_constraints_test.dart` 校验导入语句无法表达的约束，例如领域实体的相等性。
 
 ## 相关概念
 

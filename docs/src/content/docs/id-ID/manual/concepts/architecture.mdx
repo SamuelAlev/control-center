@@ -3,7 +3,7 @@ title: Arsitektur
 description: Bagaimana Control Center disusun dengan model server klien tipis, Clean Architecture yang mengutamakan fitur, serta port dan adapter.
 dateModified: 2026-09-19
 slug: id-ID/panduan-pengguna/konsep/arsitektur
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Ringkasan
@@ -135,7 +135,7 @@ Server memegang kredensial yang penting: token GitHub dan tiket untuk peluncuran
 
 ## Penegakan arsitektur
 
-Batasan arsitektur divalidasi oleh `test/core/architecture_constraints_test.dart`, yang gagal jika aturan dependensi dilanggar.
+Batasan impor (file mana boleh mengimpor file mana) adalah aturan di `.dependency-cruiser.json` pada root repositori. `scripts/dependency_cruiser.sh` memeriksanya dalam sekitar satu detik, dan CI menjalankan pemeriksaan yang sama: pelanggaran baru akan membuat pemeriksaan itu gagal. `test/core/architecture_constraints_test.dart` memvalidasi batasan yang tidak dapat diungkapkan oleh impor, seperti kesetaraan pada entitas domain.
 
 ## Konsep terkait
 

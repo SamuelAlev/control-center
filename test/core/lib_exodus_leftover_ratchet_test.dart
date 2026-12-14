@@ -78,40 +78,6 @@ void main() {
           'cc_domain. Remaining files:\n${hits.join('\n')}',
     );
   });
-
-  test('lib/ cc_infra imports stay on the shrinking allowlist', () {
-    const allow = {
-      'lib/core/utils/cc_infra_logging.dart',
-      'lib/core/storage/control_center_paths.dart',
-      'lib/bootstrap/thin_client_boot.dart',
-      'lib/core/server/tailscale_discovery.dart',
-      'lib/features/meetings/presentation/notifiers/meeting_signal_collector_bindings_io.dart',
-    };
-    final re = RegExp(r"import 'package:cc_infra");
-    final hits = <String>[];
-    for (final f in libDart) {
-      if (re.hasMatch(f.readAsStringSync())) {
-        hits.add(_rel(root, f.path));
-      }
-    }
-    hits.sort();
-    final extra = hits.where((h) => !allow.contains(h)).toList();
-    final stale = allow.where((h) => !hits.contains(h)).toList();
-    expect(
-      extra,
-      isEmpty,
-      reason:
-          'New lib/ files import package:cc_infra. Promote the type to '
-          'cc_domain or use an Rpc* adapter. Extra:\n${extra.join('\n')}',
-    );
-    expect(
-      stale,
-      isEmpty,
-      reason:
-          'Stale cc_infra allowlist entries (file gone or no longer imports '
-          'cc_infra) — prune them from this test:\n${stale.join('\n')}',
-    );
-  });
 }
 
 String _rel(String root, String path) =>

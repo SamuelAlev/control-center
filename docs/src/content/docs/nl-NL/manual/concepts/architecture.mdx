@@ -3,7 +3,7 @@ title: Architectuur
 description: Hoe Control Center is opgebouwd met een thin-client-servermodel, feature-first Clean Architecture en poorten en adapters.
 dateModified: 2026-09-19
 slug: nl-NL/handleiding/concepten/architectuur
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Overzicht
@@ -135,7 +135,7 @@ De server bezit de referenties die ertoe doen: GitHub- en ticketingtokens voor h
 
 ## Architectuurhandhaving
 
-Architectuurbeperkingen worden gevalideerd door `test/core/architecture_constraints_test.dart`, dat faalt als afhankelijkheidsregels worden geschonden.
+Importgrenzen (welk bestand welke andere bestanden mag importeren) zijn afhankelijkheidsregels in `.dependency-cruiser.json` in de hoofdmap van de repository. `scripts/dependency_cruiser.sh` controleert ze in ongeveer een seconde, en de CI voert dezelfde controle uit: een nieuwe overtreding laat de controle falen. `test/core/architecture_constraints_test.dart` valideert de architectuurbeperkingen die imports niet kunnen uitdrukken, zoals gelijkheid van domeinentiteiten.
 
 ## Gerelateerde concepten
 

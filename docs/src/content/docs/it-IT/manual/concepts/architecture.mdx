@@ -3,7 +3,7 @@ title: "Architettura"
 description: "Come è strutturato Control Center: un modello a client leggero con server, Clean Architecture feature-first e porte e adattatori."
 dateModified: 2026-09-19
 slug: it-IT/manuale/concetti/architettura
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Panoramica
@@ -135,7 +135,7 @@ Il server custodisce le credenziali che contano: i token di GitHub e dei ticket 
 
 ## Applicazione dell'architettura
 
-I vincoli architetturali sono validati da `test/core/architecture_constraints_test.dart`, che fallisce se le regole di dipendenza vengono violate.
+I vincoli sulle importazioni (quale file può importare quale) sono regole definite nel file `.dependency-cruiser.json` alla radice del repository. `scripts/dependency_cruiser.sh` li verifica in circa un secondo, e la CI esegue lo stesso controllo: una nuova violazione lo fa fallire. `test/core/architecture_constraints_test.dart` valida i vincoli che le importazioni non possono esprimere, come l'uguaglianza delle entità di dominio.
 
 ## Concetti correlati
 

@@ -3,7 +3,7 @@ title: Arquitectura
 description: Cómo está estructurado Control Center con un modelo de servidor y cliente ligero, Clean Architecture centrada en funcionalidades y puertos y adaptadores.
 dateModified: 2026-09-19
 slug: es-MX/manual/conceptos/arquitectura
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Resumen
@@ -299,7 +299,7 @@ dispositivo y la clave de emparejamiento de un servidor remoto.
 ## Cumplimiento de la arquitectura
 
 Las restricciones de arquitectura se validan con
-`test/core/architecture_constraints_test.dart`, que falla si se violan las reglas
+Los límites de importación (qué archivo puede importar a cuál) son reglas en `.dependency-cruiser.json`, en la raíz del repositorio. `scripts/dependency_cruiser.sh` las verifica en alrededor de un segundo, y CI ejecuta la misma verificación: una nueva violación hace que falle. `test/core/architecture_constraints_test.dart` valida las restricciones que las importaciones no pueden expresar, como la igualdad en las entidades de dominio.
 de dependencia.
 
 ## Conceptos relacionados

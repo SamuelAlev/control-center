@@ -1,0 +1,1460 @@
+[
+  {
+    "type": "dependency",
+    "from": "lib/bootstrap/thin_client_boot.dart",
+    "to": "packages/cc_infra/lib/cc_infra.dart",
+    "rule": {
+      "severity": "error",
+      "name": "client-no-cc-infra"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/server/tailscale_discovery.dart",
+    "to": "packages/cc_infra/lib/cc_infra.dart",
+    "rule": {
+      "severity": "error",
+      "name": "client-no-cc-infra"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/storage/control_center_paths.dart",
+    "to": "packages/cc_infra/lib/cc_paths.dart",
+    "rule": {
+      "severity": "error",
+      "name": "client-no-cc-infra"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/utils/cc_infra_logging.dart",
+    "to": "packages/cc_infra/lib/cc_infra_log.dart",
+    "rule": {
+      "severity": "error",
+      "name": "client-no-cc-infra"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/meetings/presentation/notifiers/meeting_signal_collector_bindings_io.dart",
+    "to": "packages/cc_infra/lib/cc_infra.dart",
+    "rule": {
+      "severity": "error",
+      "name": "client-no-cc-infra"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/agents/providers/agent_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/artifacts/providers/artifact_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/auth/presentation/widgets/onboarding_connect_step.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/auth/presentation/widgets/provider_sign_in_dialog.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/auth/providers/oauth_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/auth/providers/provider_sign_in_controller.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/calendar/providers/connect_account_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/presentation/widgets/chat_link_claim_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/presentation/widgets/chat_link_dialog.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/presentation/widgets/chat_ticket_draft_row.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/presentation/widgets/sections/chat_my_link_block.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/presentation/widgets/sections/chat_provider_setup_block.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/providers/chat_bridge_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/providers/chat_link_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/chat_bridges/providers/chat_ticket_draft_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/connect/presentation/settings/connect_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/connect/presentation/settings/connect_server_actions.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/connect/presentation/widgets/connect_health.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/connect/presentation/widgets/connect_mode_options.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/connect/providers/connect_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/dispatch/providers/credential_gate_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/presentation/settings/environment_editor_state.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/presentation/settings/environment_new_dialogs.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/presentation/settings/environment_source_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/presentation/widgets/environment_browser_vm.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/presentation/widgets/environment_feedback.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/presentation/widgets/environment_row_actions.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/providers/environment_actions.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/environments/providers/environment_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/forge/presentation/widgets/github_installations_group.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/forge/providers/forge_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/forge/providers/workspace_github_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/identity/providers/identity_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/presentation/ide/panels/rigs_sections.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/presentation/ide/panels/source_control_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/context_inspection_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/editor_layout_cache_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/live_turn_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/messaging_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/pending_confirmations_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/pending_space_sends_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/providers/space_provisioning_log_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/providers/filter_list_bindings.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/providers/newsfeed_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/providers/site_allowlist_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/presentation/widgets/sections/evals_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/presentation/widgets/sections/fleet_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/presentation/widgets/sections/skill_attempt_timeline.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/presentation/widgets/sections/skill_campaign_detail.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/presentation/widgets/sections/skill_campaign_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/providers/evals_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/observability/providers/fleet_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/orchestration/providers/orchestration_action_bindings.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/orchestration/providers/orchestration_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pipelines/providers/pipeline_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/plan_studio/providers/plan_studio_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/commit_reference_preview_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/compose_pr_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/ide_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/pr_list_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/pr_reference_preview_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/pr_review_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/pr_space_provider.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/providers/review_studio_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/presence/providers/presence_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/remote_control/presentation/settings/remote_control_settings.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/remote_control/presentation/settings/remote_control_settings_view.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/remote_control/presentation/widgets/server_pairing_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/repos/providers/repo_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_browser_permission_flyout.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_browser_permission_flyout_body.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_browser_toolbar.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_browser_toolbar_trailing.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_device_toolbar.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_input_surface.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_labels.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_panel_chrome.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_port_rows.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_ports_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/rig_tab_states.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/settings/rig_capabilities_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/settings/rig_image_row.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/settings/rig_images_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/presentation/settings/rig_running_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/rigs/providers/rig_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/sandboxing/presentation/settings/sandbox_exec_grants_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/sandboxing/presentation/terminal_session_controller.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/sandboxing/providers/agent_shell_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/sandboxing/providers/sandbox_exec_grant_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/sections/integrations/provider_apps_section.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/sections/skills/skill_evaluation_dialog.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/sections/skills/skill_evaluation_model_fields.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/sections/skills/skill_evaluation_model_fields_preview.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/sections/skills/skill_evaluation_panel.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/account_pool_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/claude_account_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/guardrail_policy_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/harness_providers_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/provider_apps_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/provider_policy_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/providers/workspace_settings_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/subscriptions/providers/subscription_usage_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/teams/providers/team_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/ticketing/presentation/widgets/ticketing_connection_card.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/ticketing/providers/ticketing_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/workspaces/providers/workspace_providers.dart",
+    "to": "packages/cc_data/lib/cc_data.dart",
+    "rule": {
+      "severity": "error",
+      "name": "features-no-cc-data"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/theme/app_theme.dart",
+    "to": "package:cupertino_ui/cupertino_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-cupertino-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/app/control_center_app.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/bootstrap/bootstrap_io.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/theme/app_fonts.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/theme/app_theme.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/theme/legacy_material_bridge.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/core/theme/theme_provider.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/auth/presentation/screens/api_keys_screen.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/auth/presentation/screens/onboarding_chrome.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/calendar/presentation/providers/calendar_ui_providers.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/focus_mode/presentation/screens/focus_pill_window.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/meetings/presentation/screens/meeting_toolbar_window.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/presentation/ide/panels/general_panel.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/presentation/widgets/message_feed.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/messaging/presentation/widgets/steering_queue_list.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/presentation/screens/article_webview_screen.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/presentation/settings/newsfeed_feeds_section.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/presentation/widgets/article_card.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/newsfeed/presentation/widgets/article_list_row.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/orchestration/presentation/widgets/orchestration_proposal_bubble.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/notifiers/pr_checks_ui_notifier.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/screens/compose_pull_request_screen.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/compose/compose_tab_bar.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/mention_autocomplete_field.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/merge_flyout_button.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/pr_diff_file_tree.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/pr_diff_view/unified/file_header.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/pr_diff_view/unified/outdated_comments.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_view.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/pr_inline_comments/comment_composer_widget.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/pr_table/pr_bulk_action_bar.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/pr_review/presentation/widgets/review_overlay.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/repos/presentation/settings/repos_settings_view.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/font_picker.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/settings/presentation/widgets/sections/general/settings_shared.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/shell/presentation/layout/control_center_layout.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/shell/providers/command_palette_providers.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/soundscape/presentation/screens/soundscape_mini_player_window.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/ticketing/presentation/screens/tickets_screen.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/workspaces/presentation/screens/workspace_list_screen.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/features/workspaces/presentation/widgets/add_workspace_form.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/l10n/app_localizations.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/router/app_router.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/router/splash_screen.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/shared/widgets/app_shortcuts.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/shared/widgets/charts/activity_heatmap.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/shared/widgets/transcript/tool_body.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/shared/widgets/transcript/widgets/code_preview.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/shared/widgets/transcript/widgets/inline_diff_view.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  },
+  {
+    "type": "dependency",
+    "from": "lib/shared/widgets/video_embed_view.dart",
+    "to": "package:material_ui/material_ui.dart",
+    "rule": {
+      "severity": "error",
+      "name": "no-material-ui"
+    }
+  }
+]

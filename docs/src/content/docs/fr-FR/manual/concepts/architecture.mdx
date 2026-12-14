@@ -3,7 +3,7 @@ title: "Architecture"
 description: "Comment Control Center est structuré : modèle de serveur à client léger, Clean Architecture « feature-first » et ports et adaptateurs."
 dateModified: 2026-09-19
 slug: fr-FR/manuel/concepts/architecture
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Vue d’ensemble
@@ -135,7 +135,7 @@ Le serveur détient les identifiants qui comptent : les jetons GitHub et de bil
 
 ## Vérification de l’architecture
 
-Les contraintes d’architecture sont validées par `test/core/architecture_constraints_test.dart`, qui échoue si les règles de dépendance sont violées.
+Les limites d’import (quel fichier peut importer lequel) sont définies comme des règles dans `.dependency-cruiser.json`, à la racine du dépôt. `scripts/dependency_cruiser.sh` les vérifie en une seconde environ, et la CI exécute la même vérification : toute nouvelle violation la fait échouer. `test/core/architecture_constraints_test.dart` valide les contraintes que les imports ne peuvent pas exprimer, comme l’égalité entre entités du domaine.
 
 ## Concepts connexes
 

@@ -3,7 +3,7 @@ title: Architektura
 description: Jak zbudowany jest Control Center — model serwera z cienkim klientem, Clean Architecture w podejściu feature-first oraz porty i adaptery.
 dateModified: 2026-09-19
 slug: pl-PL/podrecznik/koncepcje/architektura
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Przegląd
@@ -135,7 +135,7 @@ Serwer przechowuje poświadczenia, które mają znaczenie: tokeny GitHub i syste
 
 ## Egzekwowanie architektury
 
-Ograniczenia architektury weryfikuje `test/core/architecture_constraints_test.dart`, który kończy się niepowodzeniem, gdy reguły zależności zostaną naruszone.
+Ograniczenia importów (które pliki mogą importować które) są regułami zapisanymi w `.dependency-cruiser.json` w katalogu głównym repozytorium. `scripts/dependency_cruiser.sh` sprawdza je w ciągu około sekundy, a CI uruchamia tę samą kontrolę: nowe naruszenie powoduje jej niepowodzenie. `test/core/architecture_constraints_test.dart` weryfikuje ograniczenia, których importy nie są w stanie wyrazić, na przykład równość encji domeny.
 
 ## Powiązane koncepcje
 

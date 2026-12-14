@@ -3,7 +3,7 @@ title: Seni bina
 description: Bagaimana Control Center distrukturkan dengan model pelayan klien nipis, Clean Architecture berteraskan ciri serta port dan penyesuai.
 dateModified: 2026-09-19
 slug: ms-MY/manual-pengguna/konsep/seni-bina
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Gambaran keseluruhan
@@ -135,7 +135,7 @@ Pelayan memegang kelayakan yang penting: token GitHub dan penetikan untuk pelanc
 
 ## Penguatkuasaan seni bina
 
-Kekangan seni bina disahkan oleh `test/core/architecture_constraints_test.dart`, yang gagal jika peraturan kebergantungan dilanggar.
+Sempadan import (fail mana yang boleh mengimport fail yang mana) ialah peraturan dalam `.dependency-cruiser.json` di akar repositori. `scripts/dependency_cruiser.sh` menyemaknya dalam masa kira-kira sesaat, dan CI menjalankan semakan yang sama: pelanggaran baharu akan menyebabkannya gagal. `test/core/architecture_constraints_test.dart` mengesahkan kekangan yang tidak dapat dinyatakan melalui import, seperti kesamaan pada entiti domain.
 
 ## Konsep berkaitan
 

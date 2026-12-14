@@ -3,7 +3,7 @@ title: آرکیٹیکچر
 description: Control Center کی ساخت کیسی ہے — تھن-کلائنٹ سرور ماڈل، فیچر-فرسٹ کلین آرکیٹیکچر اور پورٹس اینڈ اڈاپٹرز کے ساتھ۔
 dateModified: 2026-09-19
 slug: ur-PK/ہدایت-نامہ/تصورات/آرکیٹیکچر
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## جائزہ
@@ -135,7 +135,7 @@ Control Center ملٹی یوزر ہے: انسان اور ایجنٹس ہم پل�
 
 ## آرکیٹیکچر کا نفاذ
 
-آرکیٹیکچر کی پابندیاں `test/core/architecture_constraints_test.dart` سے جانچی جاتی ہیں، جو انحصاری قواعد کی خلاف ورزی پر فیل ہو جاتا ہے۔
+import کی حدود (یعنی کون سی فائل کون سی فائل کو import کر سکتی ہے) ریپوزٹری کی جڑ میں `.dependency-cruiser.json` میں قواعد کے طور پر درج ہیں۔ `scripts/dependency_cruiser.sh` انہیں تقریباً ایک سیکنڈ میں جانچتا ہے، اور CI بھی یہی جانچ چلاتا ہے: کوئی نئی خلاف ورزی ہو تو وہ فیل ہو جاتا ہے۔ `test/core/architecture_constraints_test.dart` ان پابندیوں کی جانچ کرتا ہے جنہیں imports ظاہر نہیں کر سکتے، مثلاً domain entities پر مساوات (equality) کا اصول۔
 
 ## متعلقہ تصورات
 

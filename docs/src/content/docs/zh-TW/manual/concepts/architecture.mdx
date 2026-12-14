@@ -3,7 +3,7 @@ title: 架構
 description: Control Center 如何以精簡用戶端伺服器模型、以功能為先的整潔架構，以及埠與配接器來組織。
 dateModified: 2026-09-19
 slug: zh-TW/手冊/概念/架構
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## 概述
@@ -135,7 +135,7 @@ Control Center 是多人使用的：人類與代理是地位對等的行為者�
 
 ## 架構強制執行
 
-架構限制由 `test/core/architecture_constraints_test.dart` 驗證，若違反相依性規則就會失敗。
+匯入邊界（哪個檔案可以匯入哪些檔案）是寫在儲存庫根目錄 `.dependency-cruiser.json` 中的規則。`scripts/dependency_cruiser.sh` 約一秒就能完成檢查，CI 執行的也是同一項檢查，新增的違規會使該檢查失敗。`test/core/architecture_constraints_test.dart` 負責驗證匯入語句無法表達的限制，例如領域實體的相等性。
 
 ## 相關概念
 

@@ -3,7 +3,7 @@ title: アーキテクチャ
 description: Control Center が、シンクライアントのサーバーモデル、フィーチャー優先のクリーンアーキテクチャ、およびポートとアダプターによってどのように構成されているかを説明します。
 dateModified: 2026-09-19
 slug: ja-JP/マニュアル/コンセプト/アーキテクチャ
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## 概要
@@ -135,7 +135,7 @@ Control Center はマルチユーザーです。人間とエージェントは `
 
 ## アーキテクチャの強制
 
-アーキテクチャの制約は `test/core/architecture_constraints_test.dart` によって検証され、依存関係のルールに違反すると失敗します。
+インポートの境界（どのファイルがどのファイルをインポートしてよいか）は、リポジトリルートにある `.dependency-cruiser.json` のルールで定義されています。`scripts/dependency_cruiser.sh` はこれを約1秒で検証し、CI でも同じチェックが実行されるため、新たな違反があれば失敗します。`test/core/architecture_constraints_test.dart` は、インポートでは表現できない制約（ドメインエンティティの等価性など）を検証します。
 
 ## 関連するコンセプト
 

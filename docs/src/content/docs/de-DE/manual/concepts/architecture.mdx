@@ -3,7 +3,7 @@ title: "Architektur"
 description: "Wie Control Center aufgebaut ist: Thin Client über einem Headless-Server, Clean Architecture nach Features sowie Ports und Adapter."
 dateModified: 2026-09-19
 slug: de-DE/handbuch/konzepte/architektur
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Überblick
@@ -135,7 +135,7 @@ Der Server hält die Zugangsdaten, auf die es ankommt: GitHub- und Ticket-Tokens
 
 ## Durchsetzung der Architektur
 
-Die Architekturvorgaben prüft `test/core/architecture_constraints_test.dart`. Der Test schlägt fehl, wenn Abhängigkeitsregeln verletzt sind.
+Importgrenzen (welche Datei welche andere importieren darf) sind Regeln in `.dependency-cruiser.json` im Repository-Stammverzeichnis. `scripts/dependency_cruiser.sh` prüft sie in etwa einer Sekunde, und CI führt dieselbe Prüfung aus: Eine neue Verletzung lässt sie fehlschlagen. `test/core/architecture_constraints_test.dart` validiert die Vorgaben, die sich über Importe nicht ausdrücken lassen, etwa die Gleichheit von Domain-Entitäten.
 
 ## Verwandte Konzepte
 

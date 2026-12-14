@@ -3,7 +3,7 @@ title: "Architektúra"
 description: "Hogyan épül fel a Control Center: vékonykliens-szervermodell, funkcióközpontú Clean Architecture, valamint portok és adapterek."
 dateModified: 2026-09-19
 slug: hu-HU/kezikonyv/fogalmak/architektura
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Áttekintés
@@ -135,7 +135,7 @@ A szerver birtokolja az igazán fontos hitelesítő adatokat: az ügynökindít�
 
 ## Az architektúra kikényszerítése
 
-Az architektúra-megkötéseket a `test/core/architecture_constraints_test.dart` ellenőrzi, amely elbukik, ha a függőségi szabályok sérülnek.
+Az importhatárok (hogy melyik fájl importálhat melyik fájlból) a repository gyökerében lévő `.dependency-cruiser.json` fájl szabályai. A `scripts/dependency_cruiser.sh` nagyjából egy másodperc alatt ellenőrzi ezeket, a CI pedig ugyanezt futtatja, így egy új sértés hibát jelez. A `test/core/architecture_constraints_test.dart` azokat a megkötéseket ellenőrzi, amelyeket importokkal nem lehet kifejezni, például a domain entitások egyenlőségét.
 
 ## Kapcsolódó fogalmak
 

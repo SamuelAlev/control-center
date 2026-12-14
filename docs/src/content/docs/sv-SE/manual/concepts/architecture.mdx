@@ -3,7 +3,7 @@ title: Arkitektur
 description: Hur Control Center är uppbyggt med en servermodell för tunna klienter, funktionsorienterad Clean Architecture samt portar och adaptrar.
 dateModified: 2026-09-19
 slug: sv-SE/handbok/koncept/arkitektur
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Översikt
@@ -135,7 +135,7 @@ Servern håller de autentiseringsuppgifter som spelar roll: GitHub- och ärendet
 
 ## Upprätthållande av arkitekturen
 
-Arkitekturbegränsningar valideras av `test/core/architecture_constraints_test.dart`, som misslyckas om beroendereglerna bryts.
+Importgränser (vilka filer som får importera vilka) är regler i `.dependency-cruiser.json` i repots rot. `scripts/dependency_cruiser.sh` kontrollerar dem på ungefär en sekund, och CI kör samma kontroll: en ny överträdelse gör att den misslyckas. `test/core/architecture_constraints_test.dart` validerar de begränsningar som importsatser inte kan uttrycka, till exempel likhet för domänentiteter.
 
 ## Relaterade koncept
 

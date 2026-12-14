@@ -3,7 +3,7 @@ title: "Kiến trúc"
 description: "Cách Control Center được tổ chức: mô hình máy khách mỏng trên máy chủ, Clean Architecture hướng tính năng, cổng và adapter."
 dateModified: 2026-09-19
 slug: vi-VN/so-tay/khai-niem/kien-truc
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## Tổng quan
@@ -135,7 +135,7 @@ Máy chủ nắm giữ những thông tin xác thực thực sự quan trọng: 
 
 ## Thực thi kiến trúc
 
-Các ràng buộc kiến trúc được kiểm chứng bởi `test/core/architecture_constraints_test.dart`; bài kiểm thử này thất bại nếu các quy tắc phụ thuộc bị vi phạm.
+Ràng buộc import (tệp nào được phép import tệp nào) là các quy tắc nằm trong `.dependency-cruiser.json` ở thư mục gốc của kho mã. `scripts/dependency_cruiser.sh` kiểm tra các ràng buộc này trong khoảng một giây, và CI chạy đúng kiểm tra đó: mọi vi phạm mới đều khiến nó thất bại. `test/core/architecture_constraints_test.dart` kiểm chứng các ràng buộc mà câu lệnh import không thể biểu diễn, chẳng hạn như tính bằng nhau của các thực thể miền (domain entities).
 
 ## Khái niệm liên quan
 

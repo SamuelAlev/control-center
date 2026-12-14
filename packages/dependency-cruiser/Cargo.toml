@@ -1,0 +1,21 @@
+[package]
+name = "dependency-cruiser"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Validates the import graph of Dart and Flutter projects against dependency-cruiser style rules."
+license = "MIT"
+
+[[bin]]
+name = "dependency-cruiser"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+
+# Built standalone (--manifest-path), so this crate is its own profile root.
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -365,6 +365,57 @@ jobs:
           CC_CODEMODE_RUNNER: ${{ steps.codemode.outputs.runner }}
         run: scripts/ci/test_packages.sh "$PKG_RUNNER" "$PKG_SHARD" "$PKG_PART"
 
+  boundaries:
+    name: import boundaries
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          # crates.io: the tool's one dependency (regex) on a cache miss;
+          # Azure blobs: actions/cache.
+          allowed-endpoints: >
+            *.blob.core.windows.net:443
+            github.com:443
+            index.crates.io:443
+            release-assets.githubusercontent.com:443
+            static.crates.io:443
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The executable only, not the cargo target directory. `v1` is the
+      # manual bust (a toolchain change the key does not hash).
+      - name: Restore dependency-cruiser
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/dependency-cruiser
+          key: dependency-cruiser-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/dependency-cruiser/Cargo.toml', 'packages/dependency-cruiser/Cargo.lock', 'packages/dependency-cruiser/src/**', 'packages/dependency-cruiser/tests/**') }}
+
+      # A miss means the tool changed: run its own tests before trusting it.
+      - name: Test and build dependency-cruiser
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/dependency-cruiser-target
+        run: |
+          set -euo pipefail
+          cargo test --release --locked --manifest-path packages/dependency-cruiser/Cargo.toml
+          cargo build --release --locked --manifest-path packages/dependency-cruiser/Cargo.toml
+          mkdir -p build/dependency-cruiser
+          cp "$CARGO_TARGET_DIR/release/dependency-cruiser" build/dependency-cruiser/
+
+      - name: Check import boundaries
+        env:
+          DEPENDENCY_CRUISER_BIN: ${{ github.workspace }}/build/dependency-cruiser/dependency-cruiser
+        run: scripts/dependency_cruiser.sh
+
   # Committed *.g.dart and l10n must match a fresh build_runner + gen-l10n.
   codegen:
     name: generated code is current
@@ -567,7 +618,7 @@ jobs:
   # omitted: it skips on PRs, and a skipped need fails this gate.
   build:
     if: always()
-    needs: [analyze, codegen, build-web, browser-resources, test, test-packages, e2e]
+    needs: [analyze, boundaries, codegen, build-web, browser-resources, test, test-packages, e2e]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions: {}
@@ -575,6 +626,7 @@ jobs:
       - name: Check analyze and every test job passed
         run: |
           echo "analyze:       ${{ needs.analyze.result }}"
+          echo "boundaries:    ${{ needs.boundaries.result }}"
           echo "codegen:       ${{ needs.codegen.result }}"
           echo "build-web:     ${{ needs.build-web.result }}"
           echo "browser-resources: ${{ needs.browser-resources.result }}"
@@ -582,6 +634,7 @@ jobs:
           echo "test-packages: ${{ needs.test-packages.result }}"
           echo "e2e:           ${{ needs.e2e.result }}"
           [ "${{ needs.analyze.result }}" = "success" ] \
+            && [ "${{ needs.boundaries.result }}" = "success" ] \
             && [ "${{ needs.codegen.result }}" = "success" ] \
             && [ "${{ needs.build-web.result }}" = "success" ] \
             && [ "${{ needs.browser-resources.result }}" = "success" ] \

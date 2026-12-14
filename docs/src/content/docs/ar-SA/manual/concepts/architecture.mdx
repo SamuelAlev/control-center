@@ -3,7 +3,7 @@ title: البنية
 description: كيف تنتظم Control Center حول نموذج عميل خفيف فوق خادم بلا واجهة، وبنية نظيفة حسب الميزة، ونمط المنافذ والمحوّلات.
 dateModified: 2026-09-19
 slug: ar-SA/دليل-المستخدم/مفاهيم/بنية
-sourceHash: f0a08b103616d70da998007ffe6fc6aa743c5340
+sourceHash: 848eee3a3642945e30c54864c1070452fff6f77a
 ---
 
 ## نظرة عامة
@@ -135,7 +135,7 @@ Control Center متعدد المستخدمين: البشر والوكلاء فا
 
 ## فرض البنية
 
-تُفحص قيود البنية في `test/core/architecture_constraints_test.dart`، ويفشل الاختبار إذا انتُهكت قواعد الاعتماد.
+تُعرَّف حدود الاستيراد (أي ملف يجوز له استيراد أي ملف) كقواعد في `.dependency-cruiser.json` في جذر المستودع. يفحصها `scripts/dependency_cruiser.sh` في نحو ثانية، وتُنفّذ CI الفحص نفسه، فأي انتهاك جديد يُفشله. ويتحقق `test/core/architecture_constraints_test.dart` من القيود التي لا يمكن لعبارات الاستيراد التعبير عنها، مثل المساواة بين كيانات النطاق (Domain entities).
 
 ## مفاهيم ذات صلة
 
