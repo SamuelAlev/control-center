@@ -460,7 +460,6 @@ List<PrReviewer> prReviewersFromReviewState(
     final author = PrUser(login: r.authorLogin, avatarUrl: r.authorAvatarUrl);
     if (r.onBehalfOf.isEmpty) {
       final key = r.authorLogin.toLowerCase();
-      final existing = users[key];
       users[key] = PrUserReviewer(
         user: author,
         isBot: r.authorIsBot,

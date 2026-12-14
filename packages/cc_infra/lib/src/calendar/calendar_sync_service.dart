@@ -35,10 +35,9 @@ class CalendarSyncService {
     this._reAnchorAfter = const Duration(hours: 24),
     this._rangeFreshFor = const Duration(hours: 1),
     this._evictEvery = const Duration(hours: 24),
-    DateTime Function() clock = DateTime.now,
+    this._clock = DateTime.now,
     Uuid? uuid,
-  }) : _clock = clock,
-       _uuid = uuid ?? const Uuid();
+  }) : _uuid = uuid ?? const Uuid();
 
   final GoogleCalendarApiClient _apiClient;
   final CalendarRepository _repository;

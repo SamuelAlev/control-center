@@ -2,8 +2,8 @@ import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/documents/presentation/widgets/document_icon_badge.dart'
     show documentIconLabel;
-import 'package:control_center/features/messaging/presentation/widgets/space_folder_customize_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_color_picker.dart';
+import 'package:control_center/features/messaging/presentation/widgets/space_folder_customize_dialog.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_emoji_grid.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_glyph.dart';
 import 'package:control_center/features/messaging/presentation/widgets/space_folder_icon_picker.dart';

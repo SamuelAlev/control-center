@@ -140,7 +140,7 @@ void main() {
     actionGuard: ActionGuardService(
       repository: _FakePolicyRepo(rules),
       confirmationPort: port,
-      onAudit: guardAudits == null ? null : guardAudits.add,
+      onAudit: guardAudits?.add,
     ),
     recordGuardDecision: rpcDecisions == null
         ? null

@@ -9,6 +9,7 @@ import 'package:cc_domain/features/messaging/domain/entities/conversation_tree.d
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/issue_comment.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_code_review_comment.dart';
+import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_file.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pr_review_thread_state.dart';
 import 'package:cc_domain/features/pr_review/domain/entities/pull_request.dart';
@@ -18,7 +19,6 @@ import 'package:cc_domain/features/pr_review/domain/providers/forge_capabilities
 import 'package:cc_domain/features/pr_review/domain/repositories/review_studio_repository.dart';
 import 'package:cc_domain/features/pr_review/domain/usecases/build_github_review_use_case.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/pending_review_comment.dart';
-import 'package:cc_domain/features/pr_review/domain/entities/pr_commit.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_run_snapshot.dart';
 import 'package:cc_infra/src/git/review_publisher_service.dart';

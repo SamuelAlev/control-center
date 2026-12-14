@@ -538,8 +538,6 @@ extension _ClaudeCliMethods on DispatchSession {
       if (continuing != null) {
         _claude.resumeId = continuing;
       }
-      // Closed by `_closeClaudeStdin`, at the turn's result or after exec.
-      // ignore: close_sinks
       final baseClaudePrompt = compactOnly
           ? kClaudeIdleCompactionPrompt
           : continuing != null
@@ -560,6 +558,8 @@ extension _ClaudeCliMethods on DispatchSession {
           (formattedDocs != null && formattedDocs.textBlock.isNotEmpty)
           ? '$baseClaudePrompt\n\n${formattedDocs.textBlock}'
           : baseClaudePrompt;
+      // Closed by `_closeClaudeStdin`, at the turn's result or after exec.
+      // ignore: close_sinks
       final stdin = _openClaudeStdin(
         // Resuming sends the DELTA (new per-turn context, the message, and the
         // conversation window again if it changed while parked); a fresh

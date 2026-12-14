@@ -775,7 +775,7 @@ void main() {
         ran.add(ctx.stepId);
         final key = def.step(ctx.stepId)?.config.outputKey;
         return StepResult.ok(
-          mutatedState: {if (key != null) key: 'out:${ctx.stepId}'},
+          mutatedState: {?key: 'out:${ctx.stepId}'},
         );
       }
 

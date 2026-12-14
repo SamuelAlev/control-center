@@ -3,7 +3,7 @@ import 'package:cc_domain/features/messaging/domain/entities/space_folder.dart';
 /// What one person may do with a workspace's sidebar folders.
 ///
 /// The one path for the RPC ops and the agent tools, so both are judged by the
-/// same rules. Every method acts for [userId] and refuses with an
+/// same rules. Every method acts for `userId` and refuses with an
 /// `AuthException` what that person may not do:
 ///
 /// * anyone in the workspace creates a folder, and owns it;

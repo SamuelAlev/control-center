@@ -871,7 +871,7 @@ sequenceDiagram
 ```
 ''',
         axes: [
-          ReviewAxisResult(
+          const ReviewAxisResult(
             axis: ReviewAxis.testGap,
             verdict: ReviewAxisVerdict.warn,
             findingsCount: 1,

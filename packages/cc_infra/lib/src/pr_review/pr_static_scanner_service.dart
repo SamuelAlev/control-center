@@ -13,11 +13,10 @@ import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_pa
 class PrStaticScannerService {
   /// Creates a [PrStaticScannerService].
   const PrStaticScannerService({
-    required MessagingRepository messaging,
+    required this._messaging,
     DiffStaticRuleEngine? engine,
     FindingFingerprinter? fingerprinter,
-  }) : _messaging = messaging,
-       _engine = engine ?? const DiffStaticRuleEngine(),
+  }) : _engine = engine ?? const DiffStaticRuleEngine(),
        _fingerprinter = fingerprinter ?? const FindingFingerprinter();
 
   final MessagingRepository _messaging;

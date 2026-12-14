@@ -1,9 +1,9 @@
 import 'package:cc_domain/core/domain/entities/github_user.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/router/routes.dart';
+import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_mention_avatar_scope.dart';
 import 'package:control_center/shared/widgets/github_team_avatar.dart';
-import 'package:control_center/shared/widgets/github_login_label.dart';
 import 'package:control_center/shared/widgets/github_team_hover_target.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_hover_target.dart';

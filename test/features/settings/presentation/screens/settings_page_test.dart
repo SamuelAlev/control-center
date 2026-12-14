@@ -174,12 +174,12 @@ void main() {
               title: 'Page',
               openAt: openAt,
               subjects: [
-                SettingsSubject(
+                const SettingsSubject(
                   sections: [
                     SizedBox(
-                      key: const ValueKey('tall'),
+                      key: ValueKey('tall'),
                       height: 900,
-                      child: const Text('tall'),
+                      child: Text('tall'),
                     ),
                   ],
                 ),

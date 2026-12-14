@@ -62,8 +62,8 @@ class GitHubPrFeedbackActions {
   })
   githubPrClientFor;
 
-  /// Whether the GitHub account [accountId] is signed in as a member of
-  /// [workspaceId] who may write. A reaction is the one piece of feedback
+  /// Whether the GitHub account `accountId` is signed in as a member of
+  /// `workspaceId` who may write. A reaction is the one piece of feedback
   /// anyone who can see the pull request can leave, so it only counts from
   /// someone whose dismissal in the app would count.
   final Future<bool> Function(String workspaceId, int accountId)

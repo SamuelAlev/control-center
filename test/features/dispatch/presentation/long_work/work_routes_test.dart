@@ -1,7 +1,7 @@
 import 'package:control_center/features/dispatch/presentation/settings/dispatch_settings_view.dart';
+import 'package:control_center/features/dispatch/presentation/widgets/improvements/improvement_page.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/schedules/schedule_page.dart';
 import 'package:control_center/features/dispatch/presentation/widgets/schedules/schedules_list.dart';
-import 'package:control_center/features/dispatch/presentation/widgets/improvements/improvement_page.dart';
 import 'package:control_center/features/settings/settings_nav.dart';
 import 'package:control_center/features/shell/breadcrumbs/breadcrumb_registry.dart';
 import 'package:control_center/features/shell/route_titles/route_title_registry.dart';

@@ -19,7 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 ///    org members, assignees) or sits behind a bot branch.
 ///
 /// Limits: this is a grep, not a type check. A login copied into a local
-/// variable or passed through a helper before reaching a [Text] is not seen,
+/// variable or passed through a helper before reaching a `Text` is not seen,
 /// nor is a login interpolated into a localized sentence. Review still owns
 /// those.
 const _roots = [

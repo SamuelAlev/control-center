@@ -102,7 +102,7 @@ void main() {
           conversationLastReadProvider((
             spaceId: 'ch-1',
             conversationId: 'ch-1',
-          )).overrideWithValue(AsyncData(null)),
+          )).overrideWithValue(const AsyncData(null)),
         ],
         child: MaterialApp(
           localizationsDelegates: appLocalizationsDelegates,
@@ -170,7 +170,7 @@ void main() {
           conversationLastReadProvider((
             spaceId: 'ch-1',
             conversationId: 'ch-1',
-          )).overrideWithValue(AsyncData(null)),
+          )).overrideWithValue(const AsyncData(null)),
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
@@ -238,7 +238,7 @@ void main() {
           conversationLastReadProvider((
             spaceId: 'ch-1',
             conversationId: 'ch-1',
-          )).overrideWithValue(AsyncData(null)),
+          )).overrideWithValue(const AsyncData(null)),
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
@@ -473,7 +473,7 @@ void main() {
           conversationLastReadProvider((
             spaceId: 'ch-1',
             conversationId: 'ch-1',
-          )).overrideWithValue(AsyncData(null)),
+          )).overrideWithValue(const AsyncData(null)),
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
@@ -660,7 +660,7 @@ void main() {
       conversationLastReadProvider((
         spaceId: 'ch-1',
         conversationId: 'ch-1',
-      )).overrideWithValue(AsyncData(null)),
+      )).overrideWithValue(const AsyncData(null)),
       conversationReadRepositoryProvider.overrideWithValue(
         FakeConversationReadRepository(),
       ),
@@ -761,7 +761,7 @@ void main() {
             conversationLastReadProvider((
               spaceId: 'ch-1',
               conversationId: 'ch-1',
-            )).overrideWithValue(AsyncData(null)),
+            )).overrideWithValue(const AsyncData(null)),
             conversationReadRepositoryProvider.overrideWithValue(
               FakeConversationReadRepository(),
             ),
@@ -915,7 +915,7 @@ void main() {
           conversationLastReadProvider((
             spaceId: 'ch-1',
             conversationId: 'ch-1',
-          )).overrideWithValue(AsyncData(null)),
+          )).overrideWithValue(const AsyncData(null)),
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
@@ -1039,7 +1039,7 @@ void main() {
           conversationLastReadProvider((
             spaceId: 'ch-1',
             conversationId: 'ch-1',
-          )).overrideWithValue(AsyncData(null)),
+          )).overrideWithValue(const AsyncData(null)),
           conversationReadRepositoryProvider.overrideWithValue(
             FakeConversationReadRepository(),
           ),
@@ -1126,7 +1126,7 @@ void main() {
         conversationLastReadProvider((
           spaceId: 'ch-1',
           conversationId: 'ch-1',
-        )).overrideWithValue(AsyncData(null)),
+        )).overrideWithValue(const AsyncData(null)),
         conversationReadRepositoryProvider.overrideWithValue(
           FakeConversationReadRepository(),
         ),
@@ -1299,7 +1299,7 @@ Future<void> _pumpLiveFeed(
         conversationLastReadProvider((
           spaceId: 'ch-1',
           conversationId: 'ch-1',
-        )).overrideWithValue(AsyncData(null)),
+        )).overrideWithValue(const AsyncData(null)),
         conversationReadRepositoryProvider.overrideWithValue(
           FakeConversationReadRepository(),
         ),

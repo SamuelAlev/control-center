@@ -278,48 +278,13 @@ class GitHubPrConversationBridge implements GitHubPrConversationSink {
     required this._ensureSpace,
     required this._defaultAnswerer,
     required this._eventBus,
-    StartAiReview? startFullReview,
-    Future<String> Function({
-      required String workspaceId,
-      required String owner,
-      required String repo,
-      required String rule,
-      required String userId,
-    })?
-    onRememberRule,
-    Future<String> Function({
-      required String workspaceId,
-      required String owner,
-      required String repo,
-      required int prNumber,
-      required InboundGitHubPrComment comment,
-      required String reason,
-      required String userId,
-    })?
-    onIgnoreFinding,
-    Future<String> Function({
-      required String workspaceId,
-      required String owner,
-      required String repo,
-      required int prNumber,
-      required InboundGitHubPrComment comment,
-      required String userId,
-    })?
-    onResolveThread,
-    Future<String> Function({
-      required String workspaceId,
-      required String owner,
-      required String repo,
-      required int prNumber,
-      required String userId,
-    })?
-    onRefreshSummary,
+    this._startFullReview,
+    this._onRememberRule,
+    this._onIgnoreFinding,
+    this._onResolveThread,
+    this._onRefreshSummary,
     this._onWarning,
-  }) : _startFullReview = startFullReview,
-       _onRememberRule = onRememberRule,
-       _onIgnoreFinding = onIgnoreFinding,
-       _onResolveThread = onResolveThread,
-       _onRefreshSummary = onRefreshSummary;
+  });
 
   /// How every automated reply begins, before the asker's login. In the
   /// Connect and user-token lanes a reply is authored by the asking person,
