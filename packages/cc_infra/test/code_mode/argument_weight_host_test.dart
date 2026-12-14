@@ -267,12 +267,13 @@ printf '%s\\n' '$_done'
       final service = build();
       var reached = 0;
       // Resident memory belongs to the whole test process, and other test
-      // files may run in it: a reading over the bound is taken once more.
-      // Holding the arguments would cost gigabytes on every attempt (each
-      // argument of 340,000 objects decodes to tens of MiB), so a second
-      // clean reading still proves the server held none of them.
+      // files may run in it (eight at a time locally): a reading over the
+      // bound is taken again, up to four times. Holding the arguments would
+      // cost gigabytes on every attempt (each argument of 340,000 objects
+      // decodes to tens of MiB), so one clean reading still proves the server
+      // held none of them.
       var growth = 0;
-      for (var attempt = 0; attempt < 2; attempt++) {
+      for (var attempt = 0; attempt < 4; attempt++) {
         final base = ProcessInfo.currentRss;
         final result = await service.execute(
           request('''
