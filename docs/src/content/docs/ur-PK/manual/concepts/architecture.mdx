@@ -135,7 +135,7 @@ Control Center ملٹی یوزر ہے: انسان اور ایجنٹس ہم پل�
 
 ## آرکیٹیکچر کا نفاذ
 
-import کی حدود (یعنی کون سی فائل کون سی فائل کو import کر سکتی ہے) ریپوزٹری کی جڑ میں `.dependency-cruiser.json` میں قواعد کے طور پر درج ہیں۔ `scripts/dependency_cruiser.sh` انہیں تقریباً ایک سیکنڈ میں جانچتا ہے، اور CI بھی یہی جانچ چلاتا ہے: کوئی نئی خلاف ورزی ہو تو وہ فیل ہو جاتا ہے۔ `test/core/architecture_constraints_test.dart` ان پابندیوں کی جانچ کرتا ہے جنہیں imports ظاہر نہیں کر سکتے، مثلاً domain entities پر مساوات (equality) کا اصول۔
+فائلوں کے import کی حدود (یعنی کون سی فائل کون سی فائل کو import کر سکتی ہے) ریپوزٹری کی جڑ میں `.dependency-cruiser.json` میں قواعد کے طور پر درج ہیں۔ `scripts/dependency_cruiser.sh` انہیں تقریباً ایک سیکنڈ میں جانچتا ہے، اور CI بھی یہی جانچ چلاتا ہے: کوئی نئی خلاف ورزی ہو تو وہ فیل ہو جاتا ہے۔ `test/core/architecture_constraints_test.dart` ان پابندیوں کی جانچ کرتا ہے جنہیں imports ظاہر نہیں کر سکتے، مثلاً domain entities پر مساوات (equality) کا اصول۔
 
 ## متعلقہ تصورات
 
