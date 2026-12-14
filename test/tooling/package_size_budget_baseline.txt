@@ -300,6 +300,12 @@
 # clients, the GraphQL client, the cached review repository and their DTOs and
 # wire code grew in f707f4fd9 (checks roll-up, reviewers, merge options) without
 # a baseline update.
+# Raised 2026-12-14 (code owners worked out on every read): github_forge_pr_client.dart
+# (+14) reads the owners of the changed files for every pull request, not only
+# a draft; github_graphql_client.dart (+43) reads the base and merge-parent
+# commits and throws when the repository or the file list cannot be read.
+# Lowered with it: cached_pr_review_repository.dart no longer remembers code
+# owners between reads (2937 -> 2908).
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2382
 packages/cc_domain/lib/src/dtos/dtos.dart  3372
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
@@ -307,8 +313,8 @@ packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2296
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1664
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
-packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1835
-packages/cc_infra/lib/src/network/github_graphql_client.dart  2696
+packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1849
+packages/cc_infra/lib/src/network/github_graphql_client.dart  2739
 packages/cc_infra/lib/src/network/github_pr_client.dart  2344
 packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1890
 packages/cc_infra/lib/src/rigs/cdp_client.dart  2495
@@ -317,7 +323,7 @@ packages/cc_infra/lib/src/rigs/rig_service.dart  2298
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
-packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2937
+packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2908
 packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2934
 packages/cc_server_core/lib/src/cc_server_runtime.dart  8801
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
