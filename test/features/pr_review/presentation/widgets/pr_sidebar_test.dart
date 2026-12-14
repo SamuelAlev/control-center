@@ -452,6 +452,11 @@ void main() {
     final a2 = _user('assignee2');
     final a3 = _user('assignee3');
     final pr = _pr(assignees: [a1, a2, a3]);
+    // The rail scrolls in the Overview; here it sits in a bare body, so give
+    // it the height every section with rows needs.
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap(PrSidebar(pr: pr, prRef: _prRef)));
     expect(find.text('assignee1'), findsOneWidget);
     expect(find.text('assignee2'), findsOneWidget);
@@ -715,8 +720,8 @@ void main() {
       );
     });
 
-    testWidgets('is a tree group without a chevron, not a collapsible '
-        'section', (tester) async {
+    testWidgets('is a collapsible section whose header folds the rows and '
+        'keeps the bar', (tester) async {
       final pr = _pr();
       final checks = [
         CheckRun(
@@ -729,22 +734,25 @@ void main() {
       await tester.pumpWidget(
         _wrap(PrSidebar(pr: pr, prRef: _prRef, checks: checks)),
       );
+      Finder inChecks(Finder f) =>
+          find.descendant(of: find.byType(PrSidebarChecksRow), matching: f);
       expect(find.text('Checks'), findsOneWidget);
       expect(find.byType(PrChecksProportionBar), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(PrSidebarChecksRow),
-          matching: find.byIcon(AppIcons.chevronRight),
-        ),
-        findsNothing,
-      );
+      expect(inChecks(find.byType(PrChecksStatusBadge)), findsOneWidget);
+      expect(inChecks(find.byIcon(AppIcons.chevronDown)), findsOneWidget);
 
+      // The header only folds, as every rail section's does: the roll-up row
+      // goes, the bar in the header stays.
       await tester.tap(find.text('Checks'));
       await tester.pumpAndSettle();
+      expect(inChecks(find.byIcon(AppIcons.chevronRight)), findsOneWidget);
+      expect(inChecks(find.byType(PrChecksStatusBadge)), findsNothing);
       expect(find.byType(PrChecksProportionBar), findsOneWidget);
     });
 
-    testWidgets('tapping the row requests the actions tab', (tester) async {
+    testWidgets('the open-all-checks button requests the actions tab', (
+      tester,
+    ) async {
       final pr = _pr();
       final sidebar = PrSidebar(
         pr: pr,
@@ -762,7 +770,12 @@ void main() {
       addTearDown(container.dispose);
       await tester.pumpWidget(_wrap(sidebar, container: container));
 
+      // The header only folds; the Actions tab has its own button.
       await tester.tap(find.text('Checks'));
+      await tester.pump();
+      expect(container.read(prChecksUiProvider).requestedTabIndex, isNull);
+
+      await tester.tap(find.byIcon(AppIcons.listChecks));
       await tester.pump();
 
       final ui = container.read(prChecksUiProvider);
@@ -770,9 +783,7 @@ void main() {
       expect(ui.scrollToWorkflow, isNull);
     });
 
-    testWidgets('tapping a failing rollup opens the first failing workflow', (
-      tester,
-    ) async {
+    testWidgets('tapping a failed check opens its workflow', (tester) async {
       final pr = _pr();
       final sidebar = PrSidebar(
         pr: pr,
@@ -790,7 +801,7 @@ void main() {
       addTearDown(container.dispose);
       await tester.pumpWidget(_wrap(sidebar, container: container));
 
-      await tester.tap(find.text('Checks'));
+      await tester.tap(find.text('lint'));
       await tester.pump();
 
       final ui = container.read(prChecksUiProvider);

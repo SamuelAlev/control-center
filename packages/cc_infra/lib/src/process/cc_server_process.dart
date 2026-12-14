@@ -487,9 +487,21 @@ class CcServerLauncher {
     ];
     final cliDir = Directory('$root/apps/cc_server/build/cli');
     if (cliDir.existsSync()) {
-      for (final arch in cliDir.listSync().whereType<Directory>()) {
-        candidates.add('${arch.path}/bundle/bin/cc_server');
+      // Newest build first. A checkout collects output directories (renamed
+      // backups, one-off builds) and a directory listing has no useful order,
+      // so the first one found could be a server months older than the tree.
+      DateTime builtAt(String binary) {
+        final file = File(binary);
+        return file.existsSync()
+            ? file.lastModifiedSync()
+            : DateTime.fromMillisecondsSinceEpoch(0);
       }
+
+      final built = [
+        for (final arch in cliDir.listSync().whereType<Directory>())
+          '${arch.path}/bundle/bin/cc_server',
+      ]..sort((a, b) => builtAt(b).compareTo(builtAt(a)));
+      candidates.addAll(built);
     }
     return candidates;
   }

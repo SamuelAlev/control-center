@@ -25,8 +25,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// One group row rolls every check up into a status badge and a proportion
 /// bar; each failed job hangs under it, so the failures are named where the
 /// verdict is, with a re-run beside each. The Actions tab stays the detail
-/// surface: the group row opens it at the first failure, a failed row at its
-/// workflow.
+/// surface: the header's "Open all checks" button opens it, a failed row opens
+/// it at its workflow. The header itself only folds the section.
 ///
 /// "Fix failing checks with agent" only writes a prompt into the pull
 /// request chat's composer; the person sends it.

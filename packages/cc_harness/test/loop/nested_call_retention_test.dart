@@ -9,6 +9,8 @@ import 'package:cc_harness/provider.dart';
 import 'package:cc_harness/tools.dart';
 import 'package:test/test.dart';
 
+import '../helpers/dart_executable.dart';
+
 /// What the loop keeps of the calls a tool makes through its reentry until
 /// the turn ends: never their arguments, only a bounded digest and what the
 /// checklist reads of a checklist write. The guards that read nested calls
@@ -20,7 +22,7 @@ void main() {
     Future<void> expectCompletesUnderCap(String shape) async {
       final packages = (await Isolate.packageConfig)!.toFilePath();
       const fixture = 'test/loop/fixtures/nested_retention_main.dart';
-      final result = await Process.run(Platform.resolvedExecutable, [
+      final result = await Process.run(dartExecutable, [
         '--old_gen_heap_size=160',
         '--packages=$packages',
         fixture,

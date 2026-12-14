@@ -1,20 +1,29 @@
 import 'package:cc_ui/cc_ui.dart';
+import 'package:control_center/shared/providers/github_user_profile_provider.dart';
 import 'package:control_center/shared/widgets/github_mention_avatar_scope.dart';
 import 'package:control_center/shared/widgets/github_team_hover_target.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_hover_target.dart';
 import 'package:control_center/shared/widgets/github_user_mention.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/test_wrap.dart';
 
+/// The app's root scope: a human mention's hover target starts the profile
+/// read when the pointer arrives. No profile ever answers here.
 Widget _wrap(Widget child) {
-  return CcTheme(
-    data: CcThemeData.light(),
-    child: Directionality(textDirection: TextDirection.ltr, child: child),
+  return ProviderScope(
+    overrides: [
+      githubUserProfileProvider.overrideWith((ref, login) async => null),
+    ],
+    child: CcTheme(
+      data: CcThemeData.light(),
+      child: Directionality(textDirection: TextDirection.ltr, child: child),
+    ),
   );
 }
 

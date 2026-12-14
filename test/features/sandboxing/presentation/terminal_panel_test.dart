@@ -264,6 +264,25 @@ String _terminalText(TerminalSessionController controller) {
   return [for (var i = 0; i < lines.length; i++) lines[i].getText()].join();
 }
 
+/// Disposes [controller] inside the test body.
+///
+/// Disposal waits on two kinds of work: the server's answers, which arrive in
+/// the test's fake-clock zone, and a stream cancel that completes in the real
+/// one. The body turns both here. Left to tear-down, each disposal took 30
+/// seconds of wall time.
+Future<void> _dispose(
+  WidgetTester tester,
+  TerminalSessionController controller,
+) async {
+  var done = false;
+  unawaited(controller.dispose().whenComplete(() => done = true));
+  for (var i = 0; i < 20 && !done; i++) {
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+  }
+  expect(done, isTrue, reason: 'the controller did not finish disposing');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -334,6 +353,7 @@ void main() {
       expect(space.killCount, 0);
       controller.updateVisibility(true);
       expect(_terminalText(controller), contains('€red!🔐🔐🔐'));
+      await _dispose(tester, controller);
     });
 
     testWidgets('replaces malformed bytes and one incomplete end tail', (
@@ -365,6 +385,7 @@ void main() {
       final text = _terminalText(controller);
       expect(text, contains('�( �'));
       expect(text.indexOf('�( �'), lessThan(text.indexOf('session ended')));
+      await _dispose(tester, controller);
     });
 
     testWidgets('bounds each xterm notification and drains a burst fully', (
@@ -407,6 +428,7 @@ void main() {
         );
       }
       expect(deliveredAt.length, lessThan(96));
+      await _dispose(tester, controller);
     });
 
     testWidgets('keeps a supplementary rune whole at a drain boundary', (
@@ -434,6 +456,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
 
       expect(_terminalText(controller), text);
+      await _dispose(tester, controller);
     });
 
     test('restart and dispose discard queued old-stream output', () async {
@@ -547,6 +570,7 @@ void main() {
       expect(text.indexOf('�'), lessThan(text.indexOf('session ended')));
       expect(space.spawnCount, 2);
       expect(space.killCount, 0);
+      await _dispose(tester, controller);
     });
   });
 
@@ -788,6 +812,7 @@ void main() {
           for (var i = 0; i < lines.length; i++) lines[i].getText(),
         ].join('\n');
         expect(bufferText, contains('hello-from-kept-shell'));
+        await _dispose(tester, controller);
       },
     );
 
@@ -830,6 +855,7 @@ void main() {
       }
       expect(space.spawnCount, 1);
       expect(space.killCount, 0);
+      await _dispose(tester, controller);
     });
   });
 

@@ -287,9 +287,22 @@ void main() {
     testWidgets('unknown shows a skeleton, not a verdict', (tester) async {
       final handle = tester.ensureSemantics();
       await _pump(tester, pending: true);
-      expect(find.byType(PrSkeletonBar), findsOneWidget);
+      // A bar where the header's proportion bar goes, and a skeleton row
+      // where the roll-up goes: no words either side.
+      expect(find.byType(PrSidebarSectionSkeleton), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(PrSidebarSectionSkeleton),
+          matching: find.byType(PrSkeletonBar),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(PrSkeletonBar), findsNWidgets(2));
+      expect(find.byType(PrChecksProportionBar), findsNothing);
       expect(find.text('No checks have run yet'), findsNothing);
-      expect(find.bySemanticsLabel('Checks, Loading checks…'), findsOneWidget);
+      // The header names the section; the skeleton says what it stands for.
+      expect(find.bySemanticsLabel('Checks'), findsOneWidget);
+      expect(find.bySemanticsLabel('Loading checks…'), findsOneWidget);
       handle.dispose();
     });
 
@@ -298,6 +311,7 @@ void main() {
       await _pump(tester, onOpenActions: () => opened++);
       expect(find.text('No checks have run yet'), findsOneWidget);
       expect(find.byType(PrChecksProportionBar), findsNothing);
+      expect(find.byIcon(AppIcons.listChecks), findsNothing);
       await tester.tap(find.text('Checks'));
       await tester.pump();
       expect(opened, 0);
@@ -322,7 +336,11 @@ void main() {
       expect(find.byType(PrChecksProportionBar), findsOneWidget);
       expect(find.byIcon(AppIcons.bot), findsNothing);
       expect(find.byType(PrFailedCheckRow), findsNothing);
+      // The header only folds; the Actions tab has its own button.
       await tester.tap(find.text('Checks'));
+      await tester.pump();
+      expect(opened, 0);
+      await tester.tap(find.byIcon(AppIcons.listChecks));
       await tester.pump();
       expect(opened, 1);
     });
@@ -417,15 +435,22 @@ void main() {
       expect(tooltip.message, 'CI / e2e\nTimed out');
     });
 
-    testWidgets('tapping a failed row opens its workflow; the group opens '
-        'the first failure', (tester) async {
+    testWidgets('tapping a failed row opens its workflow; the header only '
+        'folds', (tester) async {
       final opened = <String>[];
-      await _pump(tester, checks: _mixed(), onOpenWorkflow: opened.add);
+      var openedTab = 0;
+      await _pump(
+        tester,
+        checks: _mixed(),
+        onOpenWorkflow: opened.add,
+        onOpenActions: () => openedTab++,
+      );
       await tester.tap(find.text('NPM packages'));
       await tester.pump();
       await tester.tap(find.text('Checks'));
       await tester.pump();
-      expect(opened, ['Security audit@1', 'Security audit@1']);
+      expect(opened, ['Security audit@1']);
+      expect(openedTab, 0);
     });
 
     testWidgets('caps a long failure list with a row that opens the tab', (
@@ -478,8 +503,11 @@ void main() {
         ),
       );
       expect(tooltip.message, '1 failed, 2 skipped, 12 passed');
+      // The header reads the section and its failed count; the roll-up row
+      // reads the verdict the bar draws.
+      expect(find.bySemanticsLabel('Checks, 1'), findsOneWidget);
       expect(
-        find.bySemanticsLabel('Checks, 1 failed, 2 skipped, 12 passed'),
+        find.bySemanticsLabel('1 failed, 2 skipped, 12 passed'),
         findsOneWidget,
       );
       handle.dispose();

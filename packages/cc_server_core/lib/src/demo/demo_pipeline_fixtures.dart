@@ -381,8 +381,26 @@ DemoPipelineRunFixture _prReview88() {
       ),
       _skippedLevel('security_review', startSec: 20),
       _skippedLevel('perf_review', startSec: 20),
-      _collectFindings(
+      _coverage(
         startSec: 60,
+        level: 'balanced',
+        brief:
+            '## What the first review found (kept; do not file again)\n'
+            '- [major] Fusion weights are hardcoded. '
+            '(`lib/search/fusion.dart:41`)\n'
+            '- [minor] The BM25 tie-break has no test. '
+            '(`lib/search/bm25.dart:88`)\n'
+            '- [minor] The embedding client is built in the query path. '
+            '(`lib/search/query.dart:12`)',
+      ),
+      _skippedPass(
+        'gap_review',
+        startSec: 61,
+        outputKey: kGapReviewOutputKey,
+        reason: kGapReviewSkippedReason,
+      ),
+      _collectFindings(
+        startSec: 61,
         ledger:
             '- id `demo-f1` · `lib/search/fusion.dart:41` · major · 80%\n'
             '  Fusion weights are hardcoded.\n'
@@ -393,7 +411,7 @@ DemoPipelineRunFixture _prReview88() {
       ),
       _review(
         stepId: 'verify_findings',
-        startSec: 61,
+        startSec: 62,
         durationSec: 14,
         pr: '#88',
         outputKey: 'verification_summary',
@@ -401,9 +419,16 @@ DemoPipelineRunFixture _prReview88() {
             'Confirmed: hardcoded fusion weights, untested BM25 tie-break, '
             'embedding client built in the query path. Dismissed: none.',
       ),
+      _collectDismissed(startSec: 76),
+      _skippedPass(
+        'recheck_dismissed',
+        startSec: 77,
+        outputKey: 'recheck_summary',
+        reason: kRecheckSkippedReason,
+      ),
       _review(
         stepId: 'consolidate',
-        startSec: 76,
+        startSec: 77,
         durationSec: 22,
         pr: '#88',
         outputKey: 'consolidated_findings',
@@ -414,7 +439,7 @@ DemoPipelineRunFixture _prReview88() {
       const DemoPipelineStepFixture(
         stepId: 'finalize',
         status: PipelineStepStatus.completed,
-        startSec: 99,
+        startSec: 100,
         durationSec: 5,
         input: {
           'bodyKey': BuiltInBodyKeys.prReviewFinalize,
@@ -423,7 +448,7 @@ DemoPipelineRunFixture _prReview88() {
         output: {'review_verdict': 'approve', 'blocking': 0, 'nits': 2},
       ),
       _notifyReview(
-        startSec: 104,
+        startSec: 105,
         prNumber: 88,
         prTitle: 'Hybrid BM25 + embedding retrieval',
       ),
@@ -491,10 +516,35 @@ DemoPipelineRunFixture _prReview380() {
       _skippedLevel('architect_review', startSec: 17, level: 'light'),
       _skippedLevel('security_review', startSec: 17, level: 'light'),
       _skippedLevel('perf_review', startSec: 17, level: 'light'),
-      _collectFindings(startSec: 45, ledger: '(no open findings)'),
+      _coverage(
+        startSec: 45,
+        level: 'light',
+        brief:
+            '## What the first review found\n'
+            'Nothing. No finding was filed.\n\n'
+            '## Changed files with no finding\n'
+            'A reviewer opened these and filed nothing on them. That is not '
+            'the same as checked and found clean.\n'
+            '- `evalkit/budget.py`\n'
+            '- `tests/test_budget_window.py`',
+      ),
+      // Nothing was filed, so the gap review is the second, independent
+      // review a clean verdict needs.
+      _review(
+        stepId: 'gap_review',
+        startSec: 46,
+        durationSec: 11,
+        pr: '#380 — Pin the eval budget window to a fake clock',
+        outputKey: kGapReviewOutputKey,
+        findings:
+            'Read both changed files again without the first review. The '
+            'runner passes the real clock and the test passes a fake one. '
+            'Nothing to file.',
+      ),
+      _collectFindings(startSec: 58, ledger: '(no open findings)'),
       _review(
         stepId: 'verify_findings',
-        startSec: 46,
+        startSec: 59,
         durationSec: 9,
         pr: '#380',
         outputKey: 'verification_summary',
@@ -502,9 +552,16 @@ DemoPipelineRunFixture _prReview380() {
             'Nothing was filed against #380, so there was nothing to '
             'confirm or dismiss.',
       ),
+      _collectDismissed(startSec: 68),
+      _skippedPass(
+        'recheck_dismissed',
+        startSec: 69,
+        outputKey: 'recheck_summary',
+        reason: kRecheckSkippedReason,
+      ),
       _review(
         stepId: 'consolidate',
-        startSec: 56,
+        startSec: 70,
         durationSec: 12,
         pr: '#380',
         outputKey: 'consolidated_findings',
@@ -515,7 +572,7 @@ DemoPipelineRunFixture _prReview380() {
       const DemoPipelineStepFixture(
         stepId: 'finalize',
         status: PipelineStepStatus.completed,
-        startSec: 69,
+        startSec: 83,
         durationSec: 4,
         input: {
           'bodyKey': BuiltInBodyKeys.prReviewFinalize,
@@ -524,7 +581,7 @@ DemoPipelineRunFixture _prReview380() {
         output: {'review_verdict': 'approve', 'blocking': 0, 'nits': 0},
       ),
       _notifyReview(
-        startSec: 73,
+        startSec: 87,
         prNumber: 380,
         prTitle: 'Pin the eval budget window to a fake clock',
       ),
@@ -1074,6 +1131,62 @@ DemoPipelineStepFixture _collectFindings({
       'outputKey': 'open_findings_ledger',
     },
     output: {'open_findings_ledger': ledger},
+  );
+}
+
+/// The PR review's `review_coverage` join: what the first reviewers read and
+/// filed, turned into the gap review's brief.
+DemoPipelineStepFixture _coverage({
+  required int startSec,
+  required String level,
+  required String brief,
+}) {
+  return DemoPipelineStepFixture(
+    stepId: 'review_coverage',
+    status: PipelineStepStatus.completed,
+    startSec: startSec,
+    durationSec: 1,
+    input: {
+      'bodyKey': BuiltInBodyKeys.prReviewCoverage,
+      'outputKey': kGapReviewBriefStateKey,
+      'inputs': {'review_level': level},
+    },
+    output: {kGapReviewBriefStateKey: brief},
+  );
+}
+
+/// The PR review's `collect_dismissed` step on a pass where the lead
+/// dismissed no critical or major finding.
+DemoPipelineStepFixture _collectDismissed({required int startSec}) {
+  return DemoPipelineStepFixture(
+    stepId: 'collect_dismissed',
+    status: PipelineStepStatus.completed,
+    startSec: startSec,
+    durationSec: 1,
+    input: {
+      'bodyKey': BuiltInBodyKeys.prReviewCollectDismissed,
+      'outputKey': kDismissedFindingsLedgerStateKey,
+    },
+    output: {
+      kDismissedFindingsLedgerStateKey: '(no dismissed findings to check)',
+    },
+  );
+}
+
+/// A gated agent pass (the gap review, the second check) the review did not
+/// need.
+DemoPipelineStepFixture _skippedPass(
+  String stepId, {
+  required int startSec,
+  required String outputKey,
+  required String reason,
+}) {
+  return DemoPipelineStepFixture(
+    stepId: stepId,
+    status: PipelineStepStatus.skipped,
+    startSec: startSec,
+    input: {'bodyKey': BuiltInBodyKeys.promptAgent, 'outputKey': outputKey},
+    output: {'skipReason': reason, outputKey: '(not needed for this review)'},
   );
 }
 

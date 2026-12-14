@@ -8,11 +8,14 @@ import 'package:test/test.dart';
 
 /// THROWAWAY — checks the spend block reaches the entity.
 ///
-/// Reads one developer's local server data and live credentials, so it only
-/// runs where that data dir exists; everywhere else (CI) it is skipped.
+/// Reads one developer's local server data and live credentials and calls the
+/// provider, so it runs only when asked for: where that data dir exists and
+/// `RHTTP_DYLIB` names the HTTP native, which a plain `dart test` cannot load.
+/// Everywhere else (CI, an ordinary suite run) it is skipped.
 void main() {
   const dataDir = '/Users/samuel.alev/dev/control-center/apps/cc_server/data';
   final hasLocalData = Directory(dataDir).existsSync();
+  final hasNative = Platform.environment[rhttpLibraryEnvVar] != null;
   test(
     'per-account readings, windows or spend',
     () async {
@@ -36,6 +39,8 @@ void main() {
       }
     },
     timeout: const Timeout(Duration(minutes: 2)),
-    skip: hasLocalData ? false : 'local-only: needs $dataDir',
+    skip: hasLocalData && hasNative
+        ? false
+        : 'local-only: needs $dataDir and $rhttpLibraryEnvVar',
   );
 }

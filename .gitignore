@@ -116,6 +116,9 @@ macos/Control_Center__macOS.provisionprofile
 .dart_tool/patchwork/
 pubspec_overrides.yaml
 
+# Generated test entrypoints (tool/test_shard.dart --bundles, scripts/test.sh).
+test/.bundles/
+
 # Local-only knobs for apps/cc_server/hook/build.dart (see its doc): opt out of
 # the required-natives gate, or point it at a different staging dir.
 .cc_natives_allow_missing

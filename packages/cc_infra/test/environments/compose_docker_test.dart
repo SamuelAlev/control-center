@@ -226,7 +226,10 @@ void main() {
       reason: 'a plain command in a terminal targets this environment',
     );
 
-    final exec = await driver.exec(first.context.project, 'cache', ['redis-cli', 'ping']);
+    final exec = await driver.exec(first.context.project, 'cache', [
+      'redis-cli',
+      'ping',
+    ]);
     expect(exec.stdout.trim(), 'PONG');
 
     final owned = await driver.ownedContainers();
@@ -258,6 +261,15 @@ services:
       lease: await lease('failing'),
     );
     await driver.up(subject);
+    // Until its container exits, a one-shot looks like any running service
+    // and readiness passes. On a busy machine that takes a moment, so wait
+    // for the exit (the test's timeout bounds this) before asking.
+    while ((await driver.status(
+      subject.context.project,
+      services: subject.services,
+    )).every((state) => state.state != 'failed')) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
     await expectLater(
       driver.waitReady(subject),
       throwsA(

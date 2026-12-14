@@ -25,7 +25,10 @@ class PrQuickApproveButton extends StatelessWidget {
         icon: AppIcons.check,
         semanticLabel: l10n.quickApprovePullRequest,
         onPressed: onPressed,
-        child: Text(l10n.approve),
+        // The label replaces the visible word: CcButton adds a semantic label
+        // to its child's rather than overriding it, which read "Approve this
+        // pull request, Approve".
+        child: ExcludeSemantics(child: Text(l10n.approve)),
       ),
     );
   }

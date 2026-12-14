@@ -137,6 +137,9 @@ jobs:
   test:
     # Sharded by test file (tool/test_shard.dart). `flutter test --total-shards`
     # still compiles every file. Shard count is this list; --total is job-total.
+    # Each shard's files run as two generated entrypoints (--bundles), so they
+    # share two processes where one per file was most of the run. A file that
+    # does not compile fails its whole bundle; the error names the file.
     name: test (shard ${{ matrix.shard }})
     runs-on: ubuntu-26.04
     timeout-minutes: 20
@@ -195,15 +198,18 @@ jobs:
           --index ${{ matrix.shard }}
           --total "$SHARD_TOTAL"
           --output shard_files.txt
+          --bundles 2
+          --bundle-dir test/.bundles
 
       - name: Test
         # bash for mapfile (one flutter test invocation).
         shell: bash
-        # --concurrency=2: uncapped flutter_tester OOMs the runner.
+        # --concurrency=2: uncapped flutter_tester OOMs the runner. It matches
+        # --bundles above: one worker per bundle.
         # No --coverage here; coverage.yml publishes the number.
         run: |
           mapfile -t files < shard_files.txt
-          echo "Running ${#files[@]} test files"
+          echo "Running ${#files[@]} test entrypoints"
           flutter test --concurrency=2 "${files[@]}"
 
       # The runner's zone is UTC, where the daylight-saving cases in these
@@ -222,7 +228,8 @@ jobs:
   # Workspace package suites. Grouped so checkout + SDK setup is not paid per
   # package, except cc_infra and cc_server_core: each takes about as long as
   # every other dart package together, so each gets its own job and `rest`
-  # runs the others (scripts/ci/test_packages.sh owns that list).
+  # runs the others (scripts/ci/test_packages.sh owns that list). cc_infra,
+  # the longest, is two jobs: `part` is that job's share of its test files.
   test-packages:
     name: packages (${{ matrix.pkg.label }})
     runs-on: ubuntu-26.04
@@ -233,7 +240,8 @@ jobs:
       fail-fast: false
       matrix:
         pkg:
-          - { label: "dart, cc_infra", runner: dart, shard: packages/cc_infra }
+          - { label: "dart, cc_infra 1/2", runner: dart, shard: packages/cc_infra, part: 0/2 }
+          - { label: "dart, cc_infra 2/2", runner: dart, shard: packages/cc_infra, part: 1/2 }
           - { label: "dart, cc_server_core", runner: dart, shard: packages/cc_server_core }
           - { label: "dart, rest", runner: dart, shard: rest }
           - { label: "flutter", runner: flutter, shard: all }
@@ -295,9 +303,11 @@ jobs:
         env:
           PKG_RUNNER: ${{ matrix.pkg.runner }}
           PKG_SHARD: ${{ matrix.pkg.shard }}
+          # Which share of the package's test files; empty means all of them.
+          PKG_PART: ${{ matrix.pkg.part }}
           # Empty when the step above was skipped, which reads as unset.
           CC_CODEMODE_RUNNER: ${{ steps.codemode.outputs.runner }}
-        run: scripts/ci/test_packages.sh "$PKG_RUNNER" "$PKG_SHARD"
+        run: scripts/ci/test_packages.sh "$PKG_RUNNER" "$PKG_SHARD" "$PKG_PART"
 
   # macOS and Windows package tests, push and dispatch only (10x / 2x minutes).
   # Not a PR gate.
@@ -314,7 +324,8 @@ jobs:
         os: [macos-26, windows-latest]
         # Same shards as test-packages.
         pkg:
-          - { label: "dart, cc_infra", runner: dart, shard: packages/cc_infra }
+          - { label: "dart, cc_infra 1/2", runner: dart, shard: packages/cc_infra, part: 0/2 }
+          - { label: "dart, cc_infra 2/2", runner: dart, shard: packages/cc_infra, part: 1/2 }
           - { label: "dart, cc_server_core", runner: dart, shard: packages/cc_server_core }
           - { label: "dart, rest", runner: dart, shard: rest }
           - { label: "flutter", runner: flutter, shard: all }
@@ -348,9 +359,11 @@ jobs:
         env:
           PKG_RUNNER: ${{ matrix.pkg.runner }}
           PKG_SHARD: ${{ matrix.pkg.shard }}
+          # Which share of the package's test files; empty means all of them.
+          PKG_PART: ${{ matrix.pkg.part }}
           # Empty when the step above was skipped, which reads as unset.
           CC_CODEMODE_RUNNER: ${{ steps.codemode.outputs.runner }}
-        run: scripts/ci/test_packages.sh "$PKG_RUNNER" "$PKG_SHARD"
+        run: scripts/ci/test_packages.sh "$PKG_RUNNER" "$PKG_SHARD" "$PKG_PART"
 
   # Committed *.g.dart and l10n must match a fresh build_runner + gen-l10n.
   codegen:

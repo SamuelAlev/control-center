@@ -3,10 +3,11 @@ import 'dart:io';
 import 'package:cc_mcp_client/cc_mcp_client.dart';
 import 'package:test/test.dart';
 
-/// Spawn the child via the Dart binary actually running the tests rather than a
-/// bare `dart` on PATH — this repo pins its SDK via fvm, so `dart` is not
-/// guaranteed to resolve in every shell.
-final String _dart = Platform.resolvedExecutable;
+import 'helpers/dart_executable.dart';
+
+/// The Dart binary that is running the tests, not a bare `dart` on PATH: this
+/// repo pins its SDK via fvm, so `dart` need not resolve in every shell.
+final String _dart = dartExecutable;
 
 void main() {
   group('StdioTransport + McpClient (real subprocess)', () {

@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:cc_domain/core/domain/value_objects/embedding_model_paths.dart';
 import 'package:cc_natives/src/inference/embedding/text_embedder.dart';
+import 'package:cc_natives/src/inference/inference_library.dart';
 import 'package:test/test.dart';
 
 /// The stability gate for semantic search.
@@ -38,79 +39,89 @@ void main() {
   );
 
   final haveGoldens = goldenFile.existsSync();
+  // A plain `dart test` finds no native unless one is staged or named, as in
+  // inference_library_test.dart; the model alone cannot run the comparison.
+  final haveLibrary = resolveInferenceLibraryPath() != null;
   final haveModel =
       File(paths.model).existsSync() && File(paths.vocab).existsSync();
 
-  group('embedding stability', () {
-    late Map<String, Object?> goldens;
-    TextEmbedder? embedder;
+  group(
+    'embedding stability',
+    () {
+      late Map<String, Object?> goldens;
+      TextEmbedder? embedder;
 
-    setUpAll(() async {
-      if (!haveGoldens || !haveModel) {
-        return;
-      }
-      goldens =
-          jsonDecode(goldenFile.readAsStringSync()) as Map<String, Object?>;
-      embedder = await TextEmbedder.load(
-        paths: paths,
-        dimension: goldens['dimension']! as int,
-        maxSequenceLength: goldens['maxSequenceLength']! as int,
-      );
-    });
+      setUpAll(() async {
+        if (!haveGoldens || !haveModel || !haveLibrary) {
+          return;
+        }
+        goldens =
+            jsonDecode(goldenFile.readAsStringSync()) as Map<String, Object?>;
+        embedder = await TextEmbedder.load(
+          paths: paths,
+          dimension: goldens['dimension']! as int,
+          maxSequenceLength: goldens['maxSequenceLength']! as int,
+        );
+      });
 
-    tearDownAll(() async {
-      await embedder?.dispose();
-    });
+      tearDownAll(() async {
+        await embedder?.dispose();
+      });
 
-    test('every golden vector is reproduced', () async {
-      final entries = (goldens['vectors']! as List).cast<Map<String, Object?>>();
-      expect(entries, isNotEmpty);
+      test('every golden vector is reproduced', () async {
+        final entries = (goldens['vectors']! as List)
+            .cast<Map<String, Object?>>();
+        expect(entries, isNotEmpty);
 
-      final failures = <String>[];
-      for (final entry in entries) {
-        final text = entry['text']! as String;
-        final expected = Float32List.fromList([
-          for (final v in entry['vector']! as List) (v as num).toDouble(),
-        ]);
-        final actual = await embedder!.embed(text);
+        final failures = <String>[];
+        for (final entry in entries) {
+          final text = entry['text']! as String;
+          final expected = Float32List.fromList([
+            for (final v in entry['vector']! as List) (v as num).toDouble(),
+          ]);
+          final actual = await embedder!.embed(text);
+
+          expect(
+            actual.length,
+            expected.length,
+            reason: 'dimension changed for ${jsonEncode(text)}',
+          );
+          final similarity = _cosine(expected, actual);
+          if (similarity < 0.999) {
+            failures.add(
+              '${jsonEncode(text)} → cosine ${similarity.toStringAsFixed(6)}',
+            );
+          }
+        }
 
         expect(
-          actual.length,
-          expected.length,
-          reason: 'dimension changed for ${jsonEncode(text)}',
+          failures,
+          isEmpty,
+          reason:
+              'The new ONNX Runtime moved these embeddings away from the vectors '
+              'already stored in sqlite_vector. Investigate before shipping — a '
+              'real drift means existing rows need re-embedding:\n'
+              '${failures.join('\n')}',
         );
-        final similarity = _cosine(expected, actual);
-        if (similarity < 0.999) {
-          failures.add(
-            '${jsonEncode(text)} → cosine ${similarity.toStringAsFixed(6)}',
-          );
+      });
+
+      test('vectors are unit-norm, as every consumer assumes', () async {
+        final vector = await embedder!.embed('hello world');
+        var sumSq = 0.0;
+        for (final v in vector) {
+          sumSq += v * v;
         }
-      }
-
-      expect(
-        failures,
-        isEmpty,
-        reason:
-            'The new ONNX Runtime moved these embeddings away from the vectors '
-            'already stored in sqlite_vector. Investigate before shipping — a '
-            'real drift means existing rows need re-embedding:\n'
-            '${failures.join('\n')}',
-      );
-    });
-
-    test('vectors are unit-norm, as every consumer assumes', () async {
-      final vector = await embedder!.embed('hello world');
-      var sumSq = 0.0;
-      for (final v in vector) {
-        sumSq += v * v;
-      }
-      expect(math.sqrt(sumSq), closeTo(1.0, 1e-5));
-    });
-  }, skip: !haveGoldens
-      ? 'golden vectors not committed'
-      : !haveModel
-      ? 'embedding model not installed at $modelDir'
-      : null);
+        expect(math.sqrt(sumSq), closeTo(1.0, 1e-5));
+      });
+    },
+    skip: !haveGoldens
+        ? 'golden vectors not committed'
+        : !haveModel
+        ? 'embedding model not installed at $modelDir'
+        : !haveLibrary
+        ? 'cc_inference not staged — run scripts/natives/build_inference.sh'
+        : null,
+  );
 
   group('failed loads', () {
     _leakGuard(paths.model);
@@ -153,9 +164,9 @@ void _leakGuard(String modelPath) {
       dir.deleteSync(recursive: true);
     });
 
-    File('${dir.path}/model.onnx').writeAsBytesSync(
-      File(modelPath).readAsBytesSync(),
-    );
+    File(
+      '${dir.path}/model.onnx',
+    ).writeAsBytesSync(File(modelPath).readAsBytesSync());
     // Exists (so the up-front check passes) but cannot be read, forcing the
     // failure to land AFTER the native session was created.
     File('${dir.path}/vocab.txt').writeAsStringSync('[PAD]\n');
@@ -172,11 +183,7 @@ void _leakGuard(String modelPath) {
     final before = ProcessInfo.currentRss;
     for (var i = 0; i < 12; i++) {
       await expectLater(
-        TextEmbedder.load(
-          paths: paths,
-          dimension: 384,
-          maxSequenceLength: 256,
-        ),
+        TextEmbedder.load(paths: paths, dimension: 384, maxSequenceLength: 256),
         throwsA(isA<Object>()),
       );
     }

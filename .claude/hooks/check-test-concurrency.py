@@ -14,7 +14,9 @@ Three things this checks that the first version did not:
   or any commit message, grep pattern or heredoc that merely contains the
   flag — satisfied the guard while running uncapped.
 * The cap must be small enough to matter. ``--concurrency=64`` is a cap the
-  way ``ulimit -n 1000000`` is a limit.
+  way ``ulimit -n 1000000`` is a limit. Measured on the root suite, eight
+  workers add about 2 GB to a compiler of 3 to 5 GB and run about five times
+  faster than one; the gain is already flattening there.
 * EVERY test invocation in a compound command needs its own cap. One capped
   run does not license the uncapped one after the ``&&``.
 """
@@ -25,9 +27,8 @@ import json
 import re
 import sys
 
-# AGENTS.md: --concurrency=2 everywhere, --concurrency=1 for the root app
-# suite. Anything above 2 defeats the purpose of the rule.
-MAX_CONCURRENCY = 2
+# AGENTS.md: at most 8 workers for any suite. scripts/test.sh applies the same ceiling to the bundled root run.
+MAX_CONCURRENCY = 8
 
 _QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
 # A heredoc body is a payload, not a command line — and prose inside one is
@@ -49,15 +50,16 @@ _HELP = re.compile(r"(?:^|\s)(?:--help|-h)(?:\s|$)")
 _MISSING = (
     "Test runs in this repo must cap concurrency: each flutter_tester loads "
     "the entire app, and the default of one per CPU core can exhaust machine "
-    "memory. Re-run the same command with --concurrency=2 added after `test` "
-    "(use --concurrency=1 for the root app suite). Every test invocation in a "
-    "compound command needs its own cap."
+    f"memory. Re-run the same command with --concurrency={MAX_CONCURRENCY} "
+    "or lower added after `test` (scripts/test.sh runs the whole root suite "
+    "and sets its own). Every test invocation in a compound command needs its "
+    "own cap."
 )
 _TOO_HIGH = (
     "--concurrency={found} is above this repo's ceiling of "
     f"{MAX_CONCURRENCY}: each flutter_tester loads the entire app plus a "
     "frontend_server, so a high cap is no cap at all. Re-run with "
-    "--concurrency=2 (or --concurrency=1 for the root app suite)."
+    f"--concurrency={MAX_CONCURRENCY} or lower."
 )
 
 

@@ -63,11 +63,11 @@ Use `fvm` for **every** Dart/Flutter invocation. The user owns `fvm flutter run`
 fvm flutter pub get
 fvm dart run patchwork apply   # after every pub get: wires patches/*.patch
 fvm flutter analyze
-fvm flutter test --concurrency=1  # root app; other suites use --concurrency=2
-fvm flutter test test/core/architecture_constraints_test.dart --concurrency=1
+scripts/test.sh                   # whole root suite, bundled
+fvm flutter test --concurrency=8 test/core/architecture_constraints_test.dart
 ```
 
-Never run two test suites in parallel or omit the concurrency cap.
+Never run two test suites in parallel or omit the concurrency cap. The ceiling is 8 for every suite (`fvm dart test --concurrency=8` in a package); the PreToolUse hook refuses more. `scripts/ci/test_packages.sh <dart|flutter> [all|rest|<package dir>]` runs the package suites one after another under the same ceiling and names the locally built code mode runner (`CC_CODEMODE_RUNNER`), without which the code mode suites fail. `scripts/test.sh` runs the root suite as one generated entrypoint per worker (`tool/test_shard.dart --bundles`), so test files share a process: restore any process-wide state a test changes, call `useRealHttpClient()` (`test/helpers/real_http_client.dart`) for a real loopback server, and mark a file that must own its process `// test-bundle: own-process`. One file that does not compile fails its whole bundle; `scripts/test.sh --no-bundle` or a path argument runs files one process each.
 
 | Changed surface | Required regeneration/build |
 | --- | --- |

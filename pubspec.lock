@@ -195,10 +195,10 @@ packages:
   chewie:
     dependency: "direct main"
     description:
-      path: ".dart_tool/patchwork/chewie@1.17.2"
+      path: ".dart_tool/patchwork/chewie@1.18.1"
       relative: true
     source: path
-    version: "1.17.2"
+    version: "1.18.1"
   cli_config:
     dependency: transitive
     description:
@@ -226,10 +226,10 @@ packages:
   cnativeapi:
     dependency: "direct main"
     description:
-      path: ".dart_tool/patchwork/cnativeapi@0.6.2"
+      path: ".dart_tool/patchwork/cnativeapi@0.6.3"
       relative: true
     source: path
-    version: "0.6.2"
+    version: "0.6.3"
   code_assets:
     dependency: "direct overridden"
     description:

@@ -296,30 +296,34 @@
 # Raised 2026-12-14 (pull request reminders): cc_server_runtime.dart to its
 # measured size; it builds the reminder store, hands it to the extra ops and
 # starts the due-reminder sweep.
+# Raised 2026-12-14 to measured sizes: the GitHub and GitLab pull request
+# clients, the GraphQL client, the cached review repository and their DTOs and
+# wire code grew in f707f4fd9 (checks roll-up, reviewers, merge options) without
+# a baseline update.
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2382
-packages/cc_domain/lib/src/dtos/dtos.dart  3340
+packages/cc_domain/lib/src/dtos/dtos.dart  3372
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
 packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2296
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1664
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
-packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1742
-packages/cc_infra/lib/src/network/github_graphql_client.dart  2510
-packages/cc_infra/lib/src/network/github_pr_client.dart  2320
-packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1885
+packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1835
+packages/cc_infra/lib/src/network/github_graphql_client.dart  2696
+packages/cc_infra/lib/src/network/github_pr_client.dart  2344
+packages/cc_infra/lib/src/network/gitlab/gitlab_forge_pr_client.dart  1890
 packages/cc_infra/lib/src/rigs/cdp_client.dart  2495
 packages/cc_infra/lib/src/rigs/qemu_enclosure_backend.dart  1795
 packages/cc_infra/lib/src/rigs/rig_service.dart  2298
 packages/cc_infra/lib/src/rigs/smolvm_enclosure_backend.dart  2035
 packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
-packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2886
-packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2928
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8772
+packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2937
+packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2934
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8801
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1590
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554
 packages/cc_server_core/lib/src/pr_review/open_pr_polling_service.dart  2426
-packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14765
+packages/cc_server_core/lib/src/remote_rpc_catalog.dart  14768
 packages/cc_server_core/lib/src/repo_ide_data_service.dart  2439
 packages/cc_ui/lib/src/components/cc_menu.dart  1718

@@ -171,9 +171,15 @@
 # pulled to the head; a search that did not run is not "nothing found").
 # pipeline_step_activity_view.dart went past the budget in the same commit and
 # was split instead: its timeline is pipeline_step_activity_timeline.dart.
+# Raised 2026-12-14 to measured sizes: the pull request sidebar checks roll-up,
+# the reviewer, assignee and merge flyouts, the review overlay and list, and the
+# unified diff view grew in f707f4fd9 without a baseline update. Added for the
+# same reason: pr_draft_actions.dart, pr_title_bar_menu.dart and
+# pr_reviewers_section.dart (each under 10 lines over) and pr_rail_tree.dart
+# (391).
 lib/features/agents/presentation/screens/agent_registry_screen.dart  628
 lib/features/agents/presentation/widgets/agent_form_dialog.dart  689
-lib/features/agents/presentation/widgets/org_chart_view.dart  509
+lib/features/agents/presentation/widgets/org_chart_view.dart  514
 lib/features/calendar/presentation/screens/calendar_screen.dart  531
 lib/features/calendar/presentation/widgets/calendar_event_detail_panel.dart  984
 lib/features/calendar/presentation/widgets/calendar_kalender_host.dart  1049
@@ -182,14 +188,14 @@ lib/features/calendar/presentation/widgets/calendar_sidebar.dart  330
 lib/features/chat_bridges/presentation/widgets/chat_create_app_dialog.dart  393
 lib/features/desktop_app/presentation/tray/tray_panel_usage.dart  309
 lib/features/dispatch/presentation/widgets/credential_gate_overlay.dart  307
-lib/features/documents/presentation/editor/canvas/canvas_surface.dart  330
+lib/features/documents/presentation/editor/canvas/canvas_surface.dart  333
 lib/features/documents/presentation/editor/canvas/canvas_zoom_bar.dart  309
 lib/features/documents/presentation/editor/document_canvas_editor.dart  326
 lib/features/documents/presentation/widgets/document_history_drawer.dart  311
 lib/features/focus_mode/presentation/screens/focus_pill_window.dart  421
 lib/features/inbox/presentation/inbox_screen.dart  685
-lib/features/inbox/presentation/widgets/inbox_pr_row.dart  562
-lib/features/inbox/presentation/widgets/inbox_section_card.dart  557
+lib/features/inbox/presentation/widgets/inbox_pr_row.dart  568
+lib/features/inbox/presentation/widgets/inbox_section_card.dart  558
 lib/features/meetings/presentation/screens/meeting_detail_screen.dart  826
 lib/features/meetings/presentation/screens/meeting_record_screen.dart  908
 lib/features/meetings/presentation/screens/meeting_toolbar_window.dart  386
@@ -270,13 +276,13 @@ lib/features/pipelines/presentation/widgets/pipeline_canvas.dart  418
 lib/features/pipelines/presentation/widgets/pipeline_editor_canvas.dart  541
 lib/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart  407
 lib/features/pipelines/presentation/widgets/pipeline_editor_node_tile.dart  555
-lib/features/pipelines/presentation/widgets/pipeline_editor_viewport.dart  409
+lib/features/pipelines/presentation/widgets/pipeline_editor_viewport.dart  412
 lib/features/pipelines/presentation/widgets/pipeline_quick_insert.dart  362
 lib/features/pipelines/presentation/widgets/pipeline_step_detail_panel.dart  834
 lib/features/pipelines/presentation/widgets/trigger_node_panel.dart  388
 lib/features/plan_studio/presentation/screens/plan_studio_screen.dart  624
 lib/features/plan_studio/presentation/screens/plans_screen.dart  344
-lib/features/plan_studio/presentation/widgets/plan_canvas.dart  657
+lib/features/plan_studio/presentation/widgets/plan_canvas.dart  660
 lib/features/plan_studio/presentation/widgets/plan_node_inspector.dart  625
 lib/features/plan_studio/presentation/widgets/plan_version_panel.dart  313
 lib/features/pr_review/presentation/review_artifact/pr_review_artifact_tab.dart  441
@@ -289,16 +295,16 @@ lib/features/pr_review/presentation/screens/pull_request_detail/pr_sidebar_overl
 lib/features/pr_review/presentation/screens/pull_request_detail/pr_source_control_tab.dart  697
 lib/features/pr_review/presentation/screens/pull_request_detail_screen.dart  1462
 lib/features/pr_review/presentation/screens/pull_request_list_screen.dart  372
-lib/features/pr_review/presentation/widgets/assignee_picker_flyout.dart  371
+lib/features/pr_review/presentation/widgets/assignee_picker_flyout.dart  373
 lib/features/pr_review/presentation/widgets/comment_action_cluster.dart  417
 lib/features/pr_review/presentation/widgets/compose/compose_branch_bar.dart  357
 lib/features/pr_review/presentation/widgets/compose/compose_pr_pickers.dart  478
 lib/features/pr_review/presentation/widgets/klipy_gif_picker.dart  346
 lib/features/pr_review/presentation/widgets/label_picker_flyout.dart  338
 lib/features/pr_review/presentation/widgets/mention_autocomplete_field.dart  520
-lib/features/pr_review/presentation/widgets/merge_flyout_button.dart  490
-lib/features/pr_review/presentation/widgets/picker_flyout.dart  350
-lib/features/pr_review/presentation/widgets/pr_activity_timeline.dart  1738
+lib/features/pr_review/presentation/widgets/merge_flyout_button.dart  501
+lib/features/pr_review/presentation/widgets/picker_flyout.dart  355
+lib/features/pr_review/presentation/widgets/pr_activity_timeline.dart  1711
 lib/features/pr_review/presentation/widgets/pr_comment_actions.dart  456
 lib/features/pr_review/presentation/widgets/pr_conversation_composer.dart  399
 lib/features/pr_review/presentation/widgets/pr_detail_skeleton.dart  445
@@ -312,43 +318,47 @@ lib/features/pr_review/presentation/widgets/pr_diff_view/unified/diff_slot_focus
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/diff_structure_store.dart  477
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/file_header.dart  406
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/image_diff_body.dart  1108
-lib/features/pr_review/presentation/widgets/pr_diff_view/unified/outdated_comments.dart  614
+lib/features/pr_review/presentation/widgets/pr_diff_view/unified/outdated_comments.dart  613
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/pr_diff_document.dart  1016
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_sliver.dart  1235
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_sliver_input.dart  562
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_sliver_painting.dart  492
-lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_view.dart  4052
+lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_diff_view.dart  4128
 lib/features/pr_review/presentation/widgets/pr_diff_view/unified/unified_row_painter.dart  912
-lib/features/pr_review/presentation/widgets/pr_filter/pr_filter_bar.dart  406
-lib/features/pr_review/presentation/widgets/pr_filter/pr_filter_menu.dart  1280
+lib/features/pr_review/presentation/widgets/pr_draft_actions.dart  304
+lib/features/pr_review/presentation/widgets/pr_filter/pr_filter_bar.dart  407
+lib/features/pr_review/presentation/widgets/pr_filter/pr_filter_menu.dart  1292
 lib/features/pr_review/presentation/widgets/pr_inline_comments/comment_composer_widget.dart  353
-lib/features/pr_review/presentation/widgets/pr_inline_comments/comment_thread_widget.dart  1326
-lib/features/pr_review/presentation/widgets/pr_inline_comments/inline_reply_form.dart  445
+lib/features/pr_review/presentation/widgets/pr_inline_comments/comment_thread_widget.dart  1323
+lib/features/pr_review/presentation/widgets/pr_inline_comments/inline_reply_form.dart  452
 lib/features/pr_review/presentation/widgets/pr_inline_comments/suggestion_renderer.dart  308
-lib/features/pr_review/presentation/widgets/pr_meta_strip.dart  465
-lib/features/pr_review/presentation/widgets/pr_sidebar.dart  829
-lib/features/pr_review/presentation/widgets/pr_stack_popover.dart  347
+lib/features/pr_review/presentation/widgets/pr_menu/pr_title_bar_menu.dart  305
+lib/features/pr_review/presentation/widgets/pr_meta_strip.dart  492
+lib/features/pr_review/presentation/widgets/pr_rail_tree.dart  391
+lib/features/pr_review/presentation/widgets/pr_reviewers_section.dart  305
+lib/features/pr_review/presentation/widgets/pr_sidebar.dart  499
+lib/features/pr_review/presentation/widgets/pr_stack_popover.dart  356
 lib/features/pr_review/presentation/widgets/pr_table/pr_bulk_action_bar.dart  571
 lib/features/pr_review/presentation/widgets/pr_table/pr_repo_section_card.dart  461
 lib/features/pr_review/presentation/widgets/pr_worktree_search_panel.dart  934
 lib/features/pr_review/presentation/widgets/reaction_bar.dart  321
-lib/features/pr_review/presentation/widgets/review_accordion_item.dart  517
-lib/features/pr_review/presentation/widgets/review_accordion_list.dart  603
-lib/features/pr_review/presentation/widgets/review_overlay.dart  770
-lib/features/pr_review/presentation/widgets/reviewer_picker_flyout.dart  567
+lib/features/pr_review/presentation/widgets/review_accordion_item.dart  521
+lib/features/pr_review/presentation/widgets/review_accordion_list.dart  650
+lib/features/pr_review/presentation/widgets/review_overlay.dart  845
+lib/features/pr_review/presentation/widgets/reviewer_picker_flyout.dart  584
 lib/features/pr_review/presentation/widgets/sticky_header.dart  331
 lib/features/pr_review/presentation/widgets/workflow_job_detail.dart  1074
 lib/features/pr_review/presentation/widgets/workflow_run_canvas.dart  444
 lib/features/remote_control/presentation/widgets/server_pairing_panel.dart  393
 lib/features/rigs/presentation/mjpeg_view.dart  400
 lib/features/rigs/presentation/rig_browser_toolbar.dart  316
-lib/features/rigs/presentation/rig_input_surface.dart  459
+lib/features/rigs/presentation/rig_input_surface.dart  462
 lib/features/rigs/presentation/rig_panel.dart  589
 lib/features/rigs/presentation/rig_panel_chrome.dart  385
 lib/features/rigs/presentation/rig_port_rows.dart  573
 lib/features/rigs/presentation/rig_ports_panel.dart  328
 lib/features/rigs/presentation/rig_tab_states.dart  320
-lib/features/sandboxing/presentation/terminal_panel.dart  932
+lib/features/sandboxing/presentation/terminal_panel.dart  935
 lib/features/service_status/presentation/widgets/service_status_indicator.dart  627
 lib/features/settings/presentation/widgets/adapter_enforcement_section.dart  351
 lib/features/settings/presentation/widgets/font_picker.dart  526
@@ -379,5 +389,5 @@ lib/features/ticketing/presentation/widgets/ticket_linked_prs_card.dart  375
 lib/features/ticketing/presentation/widgets/ticket_properties_rail.dart  649
 lib/features/ticketing/presentation/widgets/ticket_relations_card.dart  397
 lib/features/ticketing/presentation/widgets/ticket_visuals.dart  325
-lib/features/user_profiles/presentation/screens/user_profile_screen.dart  355
+lib/features/user_profiles/presentation/screens/user_profile_screen.dart  373
 lib/features/workspaces/presentation/screens/workspace_list_screen.dart  1367

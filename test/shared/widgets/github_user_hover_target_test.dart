@@ -8,6 +8,7 @@ import 'package:control_center/l10n/localizations_loader.dart';
 import 'package:control_center/shared/providers/github_user_profile_provider.dart';
 import 'package:control_center/shared/widgets/github_user_avatar.dart';
 import 'package:control_center/shared/widgets/github_user_hover_target.dart';
+import 'package:control_center/shared/widgets/media_proxy_scope.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -187,22 +188,31 @@ void main() {
             (ref, login) => Completer<GitHubUserProfile?>().future,
           ),
         ],
-        child: MaterialApp(
-          localizationsDelegates: [
-            ...appLocalizationsDelegates,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          locale: const Locale('en'),
-          home: CcTheme(
-            data: CcThemeData.light(),
-            child: const Scaffold(
-              body: Center(
-                child: GitHubUserHoverTarget(
-                  login: 'octocat',
-                  avatarUrl: 'https://avatars.githubusercontent.com/u/1?v=4',
-                  avatarSize: 20,
-                  child: Text('row'),
+        // Without a proxy every remote URL resolves to '' (never fetched
+        // directly), which would make the preview and the image equal.
+        child: MediaProxyScope(
+          config: MediaProxyConfig(
+            httpBase: Uri.parse('https://cc.example.com:9030'),
+            deviceId: 'test-device',
+            psk: 'test-psk',
+          ),
+          child: MaterialApp(
+            localizationsDelegates: [
+              ...appLocalizationsDelegates,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: const Locale('en'),
+            home: CcTheme(
+              data: CcThemeData.light(),
+              child: const Scaffold(
+                body: Center(
+                  child: GitHubUserHoverTarget(
+                    login: 'octocat',
+                    avatarUrl: 'https://avatars.githubusercontent.com/u/1?v=4',
+                    avatarSize: 20,
+                    child: Text('row'),
+                  ),
                 ),
               ),
             ),
