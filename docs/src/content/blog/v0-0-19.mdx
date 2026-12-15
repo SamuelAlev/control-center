@@ -1,0 +1,25 @@
+---
+title: "Large AI reviews that post, runners that start from the Dock, and a calendar that shows your answer"
+description: "A large AI review published through Control Center Connect is no longer reported as failed while GitHub is still writing it. Claude Code and other runners installed with npm start again when the server was launched from the Dock, Finder or a desktop entry. In the calendar, overlapping events keep their titles, an invitation you declined looks declined, and the event you opened stands out."
+date: 2026-12-15
+version: "v0.0.19"
+tag: "Patch release"
+---
+## Improved
+
+- **Overlapping calendar events.** Two events that overlap share the width only when they start close together. An event that starts further down is laid over the earlier one, slightly indented, so both keep almost the full width and the earlier one keeps its title and time.
+- **Declined invitations.** An invitation you answered "no" to stays on the grid with a dashed outline and its title struck through. It was drawn like an event you attend.
+- **The open event.** The event whose details are showing is drawn stronger: a solid block in a darker shade of its calendar's color with white text, or a soft fill inside the dashes for an invitation you have not answered.
+- **Which copy of a runner is used.** When a CLI is not on the server's `PATH`, a copy in `~/.local/bin` or `~/bin` is now found before one in the npm, bun, pnpm or yarn folder of your home directory or in a Node version manager. Claude Code's native installer writes to `~/.local/bin`, so it wins over a copy left behind by an earlier `npm install -g`.
+- **Removed: runner enforcement details.** On a runner's page in **Settings → Server → Model providers**, the **What this adapter enforces** section and the **JSON mode** and **Model selection** chips are gone. The page shows the version, the path, the launch settings and, for Claude Code, its accounts.
+- **What upgrading changes.** No database changes. The path shown for a runner can change after the update if you have both a native and an npm copy. Time zone data is still IANA 2026e: America/Havana's 2026f change is not in it.
+
+## Fixed
+
+- With GitHub connected through Control Center Connect, publishing a large AI review failed after 10 seconds although GitHub often finished posting it afterwards. Connect now waits 40 seconds, and when GitHub still does not answer it looks for the review on the pull request and reports it as posted when it is there.
+- On macOS and Linux, a runner installed with npm, such as Claude Code from `npm install -g`, exited with code 127 when the server was started from the Dock, Finder, `launchd` or a desktop entry, because `node` was not on that `PATH`. Runs, one-shot runs and the Claude Code plan usage check now reach the runner's own folder and its interpreter.
+- A Claude Code run that exited with code 127 said `claude` was not found although it had started. It now names the path and says that a program it needs, usually `node`, is missing.
+
+## Platform notes
+
+The review fix is in Control Center Connect as well as the server: a self-hosted Connect has to be updated to this version, and with an older Connect a large review can still be reported as failed. The `PATH` fix applies to macOS and Linux; on Windows a launched program already gets your whole `Path`.
