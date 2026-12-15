@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Tystnadstimeout (minuter)",
   "silenceTimeoutHint": "t.ex. 15 – avsluta en körning efter så här länge utan utdata",
-  "capabilityJsonMode": "JSON-läge",
-  "capabilityModelSelection": "Modellval",
   "transcriptThinking": "Tänker…",
   "transcriptThoughtFor": "Tänkte i {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Vad den här adaptern verkställer",
-  "enforcementFiltersToolSurface": "Control Center väljer verktygen",
-  "enforcementInterceptsToolCalls": "Varje anrop grindas innan det körs",
-  "enforcementObservesCompletionContract": "Körningen hålls till sitt leverabel",
-  "enforcementNativeToolsInterceptable": "Körarens egna verktyg är synliga",
-  "enforcementInProcessToolsSandboxed": "Verktyg i processen körs i sandlåda",
-  "enforcementYes": "Ja",
-  "enforcementNo": "Nej",
-  "adapterEnforcementCaveats": "Förbehåll",
-  "enforcementSummaryModesEnforced": "Lägen verkställda",
-  "enforcementSummaryModesNotEnforced": "Lägen inte verkställda",
-  "enforcementCaveatCount": "{count, plural, one{1 förbehåll} other{{count} förbehåll}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Skrivskyddade lägen är inte strukturella: Control Center kan inte ta bort den här körarens egna verktyg.",
-  "caveatToolCallsNotIntercepted": "Ingen grind före körning: bara MCP-verktygsanrop går genom Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Körarens egna fil- och skalverktyg når aldrig Control Center; OS-sandlådan är det enda golvet under dem.",
-  "caveatInProcessToolsUnsandboxed": "Filverktyg i processen körs utanför sandlådan, så verktygsytan är den enda filsystemsgränsen.",
-  "caveatCompletionContractUnobservable": "Control Center kan inte puffa eller fälla en körning som slutar utan att producera sitt leverabel.",
   "modeDegraded": "Försämrad",
   "modeDegradedTooltip": "{mode}-läge på {adapter} förlitar sig bara på sandlådan; agentens egna filverktyg fångas inte.",
   "@modeDegradedTooltip": {

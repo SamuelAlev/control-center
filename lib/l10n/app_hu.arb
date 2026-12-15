@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Csend időtúllépés (perc)",
   "silenceTimeoutHint": "pl. 15 — futtatás leállítása ennyi ideig tartó kimenet nélkül",
-  "capabilityJsonMode": "JSON mód",
-  "capabilityModelSelection": "Modellválasztás",
   "transcriptThinking": "Gondolkodás…",
   "transcriptThoughtFor": "Gondolkodott {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Mit érvényesít ez az adapter",
-  "enforcementFiltersToolSurface": "A Control Center választja az eszközöket",
-  "enforcementInterceptsToolCalls": "Minden hívás kapuzott, mielőtt futna",
-  "enforcementObservesCompletionContract": "A futtatás a szállítmányához van kötve",
-  "enforcementNativeToolsInterceptable": "A futtató saját eszközei láthatók",
-  "enforcementInProcessToolsSandboxed": "A folyamaton belüli eszközök homokozóban vannak",
-  "enforcementYes": "Igen",
-  "enforcementNo": "Nem",
-  "adapterEnforcementCaveats": "Fenntartások",
-  "enforcementSummaryModesEnforced": "Érvényesített módok",
-  "enforcementSummaryModesNotEnforced": "Nem érvényesített módok",
-  "enforcementCaveatCount": "{count, plural, one{# fenntartás} other{# fenntartás}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "A csak olvasható módok nem strukturálisak: a Control Center nem tudja eltávolítani ennek a futtatónak a saját eszközeit.",
-  "caveatToolCallsNotIntercepted": "Nincs végrehajtás előtti kapu: csak az MCP-eszközhívások mennek át a Control Centeren.",
-  "caveatNativeToolsBypassControlCenter": "A futtató saját fájl- és shelleszközei soha nem érik el a Control Centert; az OS-homokozó az egyetlen alsó korlát alattuk.",
-  "caveatInProcessToolsUnsandboxed": "A folyamaton belüli fájleszközök a homokozón kívül futnak, így az eszközfelület az egyetlen fájlrendszer-határ.",
-  "caveatCompletionContractUnobservable": "A Control Center nem tudja terelni vagy meghiúsítani a futtatást, amely a szállítmánya nélkül ér véget.",
   "modeDegraded": "Csökkentett",
   "modeDegradedTooltip": "A(z) {mode} mód a(z) {adapter} adapteren csak a homokozóra támaszkodik; az ügynök saját fájleszközeit nem fogják el.",
   "@modeDegradedTooltip": {

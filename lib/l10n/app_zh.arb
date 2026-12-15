@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "静默超时（分钟）",
   "silenceTimeoutHint": "例如 15 — 超过此时长无输出则终止运行",
-  "capabilityJsonMode": "JSON 模式",
-  "capabilityModelSelection": "模型选择",
   "transcriptThinking": "思考中…",
   "transcriptThoughtFor": "思考了 {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "此适配器强制执行的内容",
-  "enforcementFiltersToolSurface": "由 Control Center 选择工具",
-  "enforcementInterceptsToolCalls": "每次调用在运行前都会被把关",
-  "enforcementObservesCompletionContract": "运行必须交付其成果物",
-  "enforcementNativeToolsInterceptable": "运行器自带的工具可见",
-  "enforcementInProcessToolsSandboxed": "进程内工具受沙箱约束",
-  "enforcementYes": "是",
-  "enforcementNo": "否",
-  "adapterEnforcementCaveats": "注意事项",
-  "enforcementSummaryModesEnforced": "模式已强制执行",
-  "enforcementSummaryModesNotEnforced": "模式未强制执行",
-  "enforcementCaveatCount": "{count, plural, =1{1 项注意事项} other{{count} 项注意事项}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "只读模式并非结构性保障：Control Center 无法移除此运行器自带的工具。",
-  "caveatToolCallsNotIntercepted": "没有运行前把关：只有 MCP 工具调用会经过 Control Center。",
-  "caveatNativeToolsBypassControlCenter": "运行器自带的文件和 shell 工具完全不经过 Control Center；OS 沙箱是它们之下唯一的底线。",
-  "caveatInProcessToolsUnsandboxed": "进程内文件工具在沙箱之外运行，因此工具面就是唯一的文件系统边界。",
-  "caveatCompletionContractUnobservable": "对于结束时未产出成果物的运行，Control Center 无法提醒或将其判定为失败。",
   "modeDegraded": "已降级",
   "modeDegradedTooltip": "{adapter} 上的 {mode} 模式仅依赖沙箱；智能体自带的文件工具不会被拦截。",
   "@modeDegradedTooltip": {

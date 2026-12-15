@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Тайм-аут тиші (хвилини)",
   "silenceTimeoutHint": "напр. 15 — зупинити запуск після цього часу без виводу",
-  "capabilityJsonMode": "Режим JSON",
-  "capabilityModelSelection": "Вибір моделі",
   "transcriptThinking": "Думаю…",
   "transcriptThoughtFor": "Міркував {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Що забезпечує цей адаптер",
-  "enforcementFiltersToolSurface": "Control Center обирає інструменти",
-  "enforcementInterceptsToolCalls": "Кожен виклик перевіряється перед виконанням",
-  "enforcementObservesCompletionContract": "Запуск прив’язано до очікуваного результату",
-  "enforcementNativeToolsInterceptable": "Власні інструменти раннера видно",
-  "enforcementInProcessToolsSandboxed": "Інструменти в процесі працюють у пісочниці",
-  "enforcementYes": "Так",
-  "enforcementNo": "Ні",
-  "adapterEnforcementCaveats": "Застереження",
-  "enforcementSummaryModesEnforced": "Режими під контролем",
-  "enforcementSummaryModesNotEnforced": "Режими без контролю",
-  "enforcementCaveatCount": "{count, plural, one{{count} застереження} few{{count} застереження} many{{count} застережень} other{{count} застереження}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Режими лише для читання не структурні: Control Center не може прибрати власні інструменти цього раннера.",
-  "caveatToolCallsNotIntercepted": "Немає перевірки перед виконанням: через Control Center проходять лише виклики інструментів MCP.",
-  "caveatNativeToolsBypassControlCenter": "Власні файлові та shell-інструменти раннера ніколи не потрапляють до Control Center; єдиний захист під ними — пісочниця ОС.",
-  "caveatInProcessToolsUnsandboxed": "Файлові інструменти в процесі працюють поза пісочницею, тож поверхня інструментів — єдина межа файлової системи.",
-  "caveatCompletionContractUnobservable": "Control Center не може підштовхнути чи провалити запуск, який завершився без очікуваного результату.",
   "modeDegraded": "Обмежено",
   "modeDegradedTooltip": "Режим {mode} на {adapter} покладається лише на пісочницю; власні файлові інструменти агента не перехоплюються.",
   "@modeDegradedTooltip": {

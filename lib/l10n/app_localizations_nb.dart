@@ -8449,12 +8449,6 @@ class AppLocalizationsNb extends AppLocalizations {
       'f.eks. 15 — avslutt en kjøring etter så lang tid uten utdata';
 
   @override
-  String get capabilityJsonMode => 'JSON-modus';
-
-  @override
-  String get capabilityModelSelection => 'Modellvalg';
-
-  @override
   String get transcriptThinking => 'Tenker…';
 
   @override
@@ -11314,75 +11308,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revisjon $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Hva denne adapteren håndhever';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center velger verktøyene';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Hvert kall portes før det kjører';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Kjøringen holdes til leveransen sin';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Kjørerens egne verktøy er synlige';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'In-process-verktøy er sandkasset';
-
-  @override
-  String get enforcementYes => 'Ja';
-
-  @override
-  String get enforcementNo => 'Nei';
-
-  @override
-  String get adapterEnforcementCaveats => 'Forbehold';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Moduser håndhevet';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Moduser ikke håndhevet';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count forbehold',
-      one: '1 forbehold',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Skrivebeskyttede moduser er ikke strukturelle: Control Center kan ikke fjerne denne kjørerens egne verktøy.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Ingen forhåndskjøringssperre: bare MCP-verktøykall går gjennom Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Kjørerens egne fil- og skallverktøy når aldri Control Center; OS-sandkassen er det eneste gulvet under dem.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'In-process-filverktøy kjører utenfor sandkassen, så verktøyflaten er den eneste filsystemgrensen.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center kan ikke dytte eller feile en kjøring som avsluttes uten å produsere leveransen.';
 
   @override
   String get modeDegraded => 'Redusert';

@@ -8517,12 +8517,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'es. 15 — termina un run dopo questo tempo senza output';
 
   @override
-  String get capabilityJsonMode => 'Modalità JSON';
-
-  @override
-  String get capabilityModelSelection => 'Selezione modello';
-
-  @override
   String get transcriptThinking => 'Sto pensando…';
 
   @override
@@ -11396,75 +11390,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revisione $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Che cosa applica questo adattatore';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center sceglie gli strumenti';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Ogni chiamata è controllata prima dell\'esecuzione';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'L\'esecuzione risponde del proprio risultato';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Gli strumenti propri del motore sono visibili';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Gli strumenti eseguiti nel processo sono isolati';
-
-  @override
-  String get enforcementYes => 'Sì';
-
-  @override
-  String get enforcementNo => 'No';
-
-  @override
-  String get adapterEnforcementCaveats => 'Avvertenze';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Modalità applicate';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Modalità non applicate';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count avvertenze',
-      one: '1 avvertenza',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Le modalità di sola lettura non sono strutturali: Control Center non può rimuovere gli strumenti propri di questo motore.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Nessun controllo prima dell\'esecuzione: solo le chiamate agli strumenti MCP passano da Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Gli strumenti di file e shell propri del motore non raggiungono mai Control Center; l\'isolamento del sistema è la loro unica barriera.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Gli strumenti di file eseguiti nel processo restano fuori dall\'isolamento, quindi la superficie di strumenti è l\'unico confine del file system.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center non può sollecitare né far fallire un\'esecuzione che termina senza produrre il proprio risultato.';
 
   @override
   String get modeDegraded => 'Ridotto';

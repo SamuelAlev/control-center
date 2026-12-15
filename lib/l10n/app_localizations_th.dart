@@ -8379,12 +8379,6 @@ class AppLocalizationsTh extends AppLocalizations {
       'เช่น 15 — จบรันหลังจากไม่มีเอาต์พุตนานเท่านี้';
 
   @override
-  String get capabilityJsonMode => 'โหมด JSON';
-
-  @override
-  String get capabilityModelSelection => 'การเลือกโมเดล';
-
-  @override
   String get transcriptThinking => 'กำลังคิด…';
 
   @override
@@ -11219,73 +11213,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'ฉบับแก้ไข $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'สิ่งที่อะแดปเตอร์นี้บังคับใช้';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center เลือกเครื่องมือ';
-
-  @override
-  String get enforcementInterceptsToolCalls => 'ทุกการเรียกถูกกั้นก่อนรัน';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'รันถูกยึดตามสิ่งที่ต้องส่งมอบ';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'เครื่องมือของตัวรันเองมองเห็นได้';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'เครื่องมือในโพรเซสถูกแซนด์บ็อกซ์';
-
-  @override
-  String get enforcementYes => 'ใช่';
-
-  @override
-  String get enforcementNo => 'ไม่';
-
-  @override
-  String get adapterEnforcementCaveats => 'ข้อควรทราบ';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'บังคับใช้โหมดแล้ว';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'ยังไม่บังคับใช้โหมด';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ข้อควรทราบ',
-      one: '1 ข้อควรทราบ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'โหมดอ่านอย่างเดียวไม่ใช่เชิงโครงสร้าง: Control Center เอาเครื่องมือของตัวรันนี้ออกไม่ได้';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'ไม่มีประตูก่อนรัน: เฉพาะการเรียกเครื่องมือ MCP ที่ผ่าน Control Center';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'เครื่องมือไฟล์และเชลล์ของตัวรันเองไม่ถึง Control Center แซนด์บ็อกซ์ของ OS คือพื้นเดียวภายใต้พวกมัน';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'เครื่องมือไฟล์ในโพรเซสรันนอกแซนด์บ็อกซ์ ดังนั้นพื้นผิวเครื่องมือคือขอบระบบไฟล์เดียว';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center กระตุ้นหรือทำให้รันล้มเหลวไม่ได้หากจบโดยไม่ส่งมอบสิ่งที่ต้องมี';
 
   @override
   String get modeDegraded => 'ลดระดับ';

@@ -8485,12 +8485,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'bijv. 15 — beëindigt een run na deze tijd zonder uitvoer';
 
   @override
-  String get capabilityJsonMode => 'JSON-modus';
-
-  @override
-  String get capabilityModelSelection => 'Modelselectie';
-
-  @override
   String get transcriptThinking => 'Aan het denken…';
 
   @override
@@ -11358,74 +11352,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revisie $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Wat deze adapter afdwingt';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center kiest de tools';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Elke aanroep wordt vóór uitvoering gecontroleerd';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'De run wordt aan zijn oplevering gehouden';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'De eigen tools van de runner zijn zichtbaar';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Tools in het proces staan in de sandbox';
-
-  @override
-  String get enforcementYes => 'Ja';
-
-  @override
-  String get enforcementNo => 'Nee';
-
-  @override
-  String get adapterEnforcementCaveats => 'Voorbehouden';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Modi afgedwongen';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Modi niet afgedwongen';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count voorbehouden',
-      one: '1 voorbehoud',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Alleen-lezen modi zijn niet structureel: Control Center kan de eigen tools van deze runner niet verwijderen.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Geen controle vóór uitvoering: alleen MCP-toolaanroepen gaan via Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'De eigen bestands- en shell-tools van de runner bereiken Control Center nooit; de sandbox van het systeem is hun enige grens.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Bestandstools in het proces lopen buiten de sandbox, dus het toolaanbod is de enige grens naar het bestandssysteem.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center kan een run die zonder oplevering eindigt niet aansporen of laten falen.';
 
   @override
   String get modeDegraded => 'Beperkt';

@@ -221,7 +221,6 @@ const List<SettingsSearchEntry> _serverEntries = [
     title: _launch,
     detail: _launchDetail,
   ),
-  SettingsSearchEntry(pageId: 'server.providers', title: _adapterEnforces),
   // Server → MCP servers.
   SettingsSearchEntry(
     pageId: 'server.mcp',
@@ -515,7 +514,6 @@ String _compaction(AppLocalizations l) => l.claudeCompactionTitle;
 String _autoCompact(AppLocalizations l) => l.claudeAutoCompactLabel;
 String _idleCompact(AppLocalizations l) => l.claudeIdleCompactLabel;
 String _accountRotation(AppLocalizations l) => l.accountPoolStrategy;
-String _adapterEnforces(AppLocalizations l) => l.adapterEnforcementTitle;
 
 String _workspaceMcpServers(AppLocalizations l) => l.mcpWorkspaceServers;
 String _yourMcpServers(AppLocalizations l) => l.mcpPersonalServers;

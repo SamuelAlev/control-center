@@ -8580,12 +8580,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'مثال: 15 — إنهاء التشغيل بعد هذه المدة دون أي مخرجات';
 
   @override
-  String get capabilityJsonMode => 'وضع JSON';
-
-  @override
-  String get capabilityModelSelection => 'اختيار النموذج';
-
-  @override
   String get transcriptThinking => 'جارٍ التفكير…';
 
   @override
@@ -11508,77 +11502,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'النسخة $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'ما يفرضه هذا المحوّل';
-
-  @override
-  String get enforcementFiltersToolSurface => 'يختار Control Center الأدوات';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'يُتحقَّق من كل استدعاء قبل تنفيذه';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'يُلزَم التشغيل بتسليم ناتجه المطلوب';
-
-  @override
-  String get enforcementNativeToolsInterceptable => 'أدوات المشغِّل نفسه مرئية';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'الأدوات داخل العملية تعمل في بيئة معزولة';
-
-  @override
-  String get enforcementYes => 'نعم';
-
-  @override
-  String get enforcementNo => 'لا';
-
-  @override
-  String get adapterEnforcementCaveats => 'تحفظات';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'الأوضاع مفروضة';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'الأوضاع غير مفروضة';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تحفظ',
-      many: '$count تحفظًا',
-      few: '$count تحفظات',
-      two: 'تحفظان',
-      one: 'تحفظ واحد',
-      zero: 'بلا تحفظات',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'أوضاع القراءة فقط ليست بنيوية: لا يستطيع Control Center إزالة أدوات هذا المشغِّل نفسه.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'لا توجد بوابة قبل التنفيذ: استدعاءات أدوات MCP فقط هي التي تمر عبر Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'أدوات الملفات وسطر الأوامر الخاصة بالمشغِّل لا تصل إلى Control Center مطلقًا؛ والبيئة المعزولة لنظام التشغيل هي الحد الأدنى الوحيد تحتها.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'أدوات الملفات داخل العملية تعمل خارج البيئة المعزولة، لذا فإن سطح الأدوات هو الحد الوحيد لنظام الملفات.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'لا يستطيع Control Center تنبيه تشغيل ينتهي دون إنتاج ناتجه المطلوب أو إفشاله.';
 
   @override
   String get modeDegraded => 'منقوص';

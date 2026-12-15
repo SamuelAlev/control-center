@@ -8560,12 +8560,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'např. 15 — ukončit běh po této době bez výstupu';
 
   @override
-  String get capabilityJsonMode => 'Režim JSON';
-
-  @override
-  String get capabilityModelSelection => 'Výběr modelu';
-
-  @override
   String get transcriptThinking => 'Přemýšlí…';
 
   @override
@@ -11465,76 +11459,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revize $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Co tento adaptér vynucuje';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center vybírá nástroje';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Každé volání se před spuštěním brání';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Běh se drží svého výstupu';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Vlastní nástroje runneru jsou viditelné';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'In-process nástroje jsou v sandboxu';
-
-  @override
-  String get enforcementYes => 'Ano';
-
-  @override
-  String get enforcementNo => 'Ne';
-
-  @override
-  String get adapterEnforcementCaveats => 'Výhrady';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Režimy vynuceny';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Režimy nevynuceny';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count výhrad',
-      many: '$count výhrad',
-      few: '$count výhrady',
-      one: '1 výhrada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Režimy jen pro čtení nejsou strukturální: Control Center nemůže odebrat vlastní nástroje tohoto runneru.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Žádná brána před spuštěním: Control Center procházejí jen volání nástrojů MCP.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Vlastní souborové a shell nástroje runneru k Control Center nikdy nedorazí; jedinou podlahou pod nimi je OS sandbox.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'In-process souborové nástroje běží mimo sandbox, takže jedinou hranicí souborového systému je povrch nástrojů.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center nemůže popostrčit ani selhat běh, který skončí bez svého výstupu.';
 
   @override
   String get modeDegraded => 'Omezeno';

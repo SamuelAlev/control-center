@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "مهلت سکوت (دقیقه)",
   "silenceTimeoutHint": "مثلاً 15 — اجرا را پس از این مدت بدون خروجی پایان بده",
-  "capabilityJsonMode": "حالت JSON",
-  "capabilityModelSelection": "انتخاب مدل",
   "transcriptThinking": "در حال فکر…",
   "transcriptThoughtFor": "فکر کرد به مدت {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "آنچه این آداپتر اعمال می‌کند",
-  "enforcementFiltersToolSurface": "Control Center ابزارها را انتخاب می‌کند",
-  "enforcementInterceptsToolCalls": "هر فراخوانی پیش از اجرا دروازه‌بندی می‌شود",
-  "enforcementObservesCompletionContract": "اجرا به تحویل‌دادنی‌اش مقید می‌ماند",
-  "enforcementNativeToolsInterceptable": "ابزارهای خود اجراکننده دیده می‌شوند",
-  "enforcementInProcessToolsSandboxed": "ابزارهای درون‌پردازشی سندباکس می‌شوند",
-  "enforcementYes": "بله",
-  "enforcementNo": "خیر",
-  "adapterEnforcementCaveats": "محدودیت‌ها",
-  "enforcementSummaryModesEnforced": "حالت‌ها اعمال می‌شوند",
-  "enforcementSummaryModesNotEnforced": "حالت‌ها اعمال نمی‌شوند",
-  "enforcementCaveatCount": "{count, plural, =1{1 محدودیت} other{{count} محدودیت}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "حالت‌های فقط‌خواندنی ساختاری نیستند: Control Center نمی‌تواند ابزارهای خود این اجراکننده را بردارد.",
-  "caveatToolCallsNotIntercepted": "بدون دروازهٔ پیش‌اجرا: فقط فراخوانی‌های ابزار MCP از Control Center می‌گذرند.",
-  "caveatNativeToolsBypassControlCenter": "ابزارهای فایل و شل خود اجراکننده هرگز به Control Center نمی‌رسند؛ سندباکس سیستم‌عامل تنها کف زیر آن‌هاست.",
-  "caveatInProcessToolsUnsandboxed": "ابزارهای فایل درون‌پردازشی بیرون از سندباکس اجرا می‌شوند، پس سطح ابزار تنها مرز فایل‌سیستم است.",
-  "caveatCompletionContractUnobservable": "Control Center نمی‌تواند اجرایی را که بدون تحویل‌دادنی تمام شود هشدار دهد یا شکست دهد.",
   "modeDegraded": "تضعیف‌شده",
   "modeDegradedTooltip": "حالت ⁨{mode}⁩ روی ⁨{adapter}⁩ فقط به سندباکس متکی است؛ ابزارهای فایل خود عامل رهگیری نمی‌شوند.",
   "@modeDegradedTooltip": {

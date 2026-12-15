@@ -8444,12 +8444,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'vd. 15 — kết thúc lần chạy sau khoảng thời gian này nếu không có đầu ra';
 
   @override
-  String get capabilityJsonMode => 'Chế độ JSON';
-
-  @override
-  String get capabilityModelSelection => 'Chọn mô hình';
-
-  @override
   String get transcriptThinking => 'Đang suy nghĩ…';
 
   @override
@@ -11304,74 +11298,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Phiên bản $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Những gì adapter này thực thi';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center chọn các công cụ';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Mọi lời gọi đều được kiểm soát trước khi chạy';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Lần chạy phải đáp ứng kết quả giao';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Công cụ của chính runner đều hiển thị';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Công cụ in-process được chạy trong sandbox';
-
-  @override
-  String get enforcementYes => 'Có';
-
-  @override
-  String get enforcementNo => 'Không';
-
-  @override
-  String get adapterEnforcementCaveats => 'Lưu ý';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Chế độ được thực thi';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Chế độ không được thực thi';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count lưu ý',
-      one: '1 lưu ý',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Chế độ chỉ đọc không mang tính cấu trúc: Control Center không thể gỡ công cụ của chính runner này.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Không có cổng trước khi chạy: chỉ lời gọi công cụ MCP đi qua Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Công cụ tệp và shell của chính runner không bao giờ tới Control Center; sandbox hệ điều hành là lớp bảo vệ duy nhất bên dưới chúng.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Công cụ tệp in-process chạy ngoài sandbox, nên bề mặt công cụ là ranh giới hệ thống tệp duy nhất.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center không thể thúc hay đánh dấu thất bại một lần chạy kết thúc mà không tạo ra kết quả giao.';
 
   @override
   String get modeDegraded => 'Suy giảm';

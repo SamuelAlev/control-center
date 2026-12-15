@@ -56,6 +56,35 @@ void main() {
     });
   });
 
+  group('candidateBinaryPaths', () {
+    test("the user's own bin comes before npm and version-manager installs", () {
+      final home = Platform.environment['HOME'];
+      if (home == null || home.isEmpty) {
+        return;
+      }
+      final candidates = candidateBinaryPaths('claude').toList();
+      final own = candidates.indexOf('$home/.local/bin/claude');
+      expect(own, isNonNegative);
+      // A leftover `npm install -g` copy is a node script; the native
+      // installer's binary in `~/.local/bin` must win over it.
+      for (final later in [
+        '$home/.npm-global/bin/claude',
+        '$home/.bun/bin/claude',
+        '$home/.asdf/shims/claude',
+      ]) {
+        expect(candidates.indexOf(later), greaterThan(own), reason: later);
+      }
+      expect(
+        candidates
+            .skip(own + 1)
+            .where((c) => c.contains('/node-versions/') || c.contains('/.nvm/')),
+        candidates.where(
+          (c) => c.contains('/node-versions/') || c.contains('/.nvm/'),
+        ),
+      );
+    });
+  });
+
   group('compareVersionDirs', () {
     test('orders versions numerically, not as strings', () {
       final dirs = ['/n/v9.11.2', '/n/v26.10.0', '/n/v24.18.0', '/n/v24.9.0']

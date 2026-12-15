@@ -8566,12 +8566,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'напр. 15 — завершить запуск, если столько времени нет вывода';
 
   @override
-  String get capabilityJsonMode => 'Режим JSON';
-
-  @override
-  String get capabilityModelSelection => 'Выбор модели';
-
-  @override
   String get transcriptThinking => 'Думаю…';
 
   @override
@@ -11482,77 +11476,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Ревизия $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Что обеспечивает этот адаптер';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center выбирает инструменты';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Каждый вызов проверяется до выполнения';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Запуск сверяется с результатом';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Собственные инструменты раннера видны';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Внутрипроцессные инструменты в песочнице';
-
-  @override
-  String get enforcementYes => 'Да';
-
-  @override
-  String get enforcementNo => 'Нет';
-
-  @override
-  String get adapterEnforcementCaveats => 'Оговорки';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Режимы под контролем';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Режимы без контроля';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count оговорки',
-      many: '$count оговорок',
-      few: '$count оговорки',
-      one: '$count оговорка',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Режимы только для чтения не структурны: Control Center не может убрать собственные инструменты этого раннера.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Нет проверки до выполнения: через Control Center проходят только вызовы MCP-инструментов.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Собственные файловые и shell-инструменты раннера не доходят до Control Center; песочница ОС — единственная опора под ними.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Внутрипроцессные файловые инструменты работают вне песочницы, поэтому набор инструментов — единственная граница файловой системы.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center не может подтолкнуть или завершить с ошибкой запуск, который закончился без результата.';
 
   @override
   String get modeDegraded => 'Ослаблен';

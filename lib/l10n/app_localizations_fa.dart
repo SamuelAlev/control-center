@@ -8418,12 +8418,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'مثلاً 15 — اجرا را پس از این مدت بدون خروجی پایان بده';
 
   @override
-  String get capabilityJsonMode => 'حالت JSON';
-
-  @override
-  String get capabilityModelSelection => 'انتخاب مدل';
-
-  @override
   String get transcriptThinking => 'در حال فکر…';
 
   @override
@@ -11271,75 +11265,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'بازبینی $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'آنچه این آداپتر اعمال می‌کند';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center ابزارها را انتخاب می‌کند';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'هر فراخوانی پیش از اجرا دروازه‌بندی می‌شود';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'اجرا به تحویل‌دادنی‌اش مقید می‌ماند';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'ابزارهای خود اجراکننده دیده می‌شوند';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'ابزارهای درون‌پردازشی سندباکس می‌شوند';
-
-  @override
-  String get enforcementYes => 'بله';
-
-  @override
-  String get enforcementNo => 'خیر';
-
-  @override
-  String get adapterEnforcementCaveats => 'محدودیت‌ها';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'حالت‌ها اعمال می‌شوند';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'حالت‌ها اعمال نمی‌شوند';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count محدودیت',
-      one: '1 محدودیت',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'حالت‌های فقط‌خواندنی ساختاری نیستند: Control Center نمی‌تواند ابزارهای خود این اجراکننده را بردارد.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'بدون دروازهٔ پیش‌اجرا: فقط فراخوانی‌های ابزار MCP از Control Center می‌گذرند.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'ابزارهای فایل و شل خود اجراکننده هرگز به Control Center نمی‌رسند؛ سندباکس سیستم‌عامل تنها کف زیر آن‌هاست.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'ابزارهای فایل درون‌پردازشی بیرون از سندباکس اجرا می‌شوند، پس سطح ابزار تنها مرز فایل‌سیستم است.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center نمی‌تواند اجرایی را که بدون تحویل‌دادنی تمام شود هشدار دهد یا شکست دهد.';
 
   @override
   String get modeDegraded => 'تضعیف‌شده';

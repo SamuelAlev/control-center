@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "خاموشی ٹائم آؤٹ (منٹ)",
   "silenceTimeoutHint": "مثال: 15 — اتنے دیر بغیر آؤٹ پٹ کے رن ختم کریں",
-  "capabilityJsonMode": "JSON موڈ",
-  "capabilityModelSelection": "ماڈل انتخاب",
   "transcriptThinking": "سوچ رہا ہے…",
   "transcriptThoughtFor": "{duration} سوچا",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "یہ اڈاپٹر کیا نافذ کرتا ہے",
-  "enforcementFiltersToolSurface": "Control Center ٹولز منتخب کرتا ہے",
-  "enforcementInterceptsToolCalls": "ہر کال چلنے سے پہلے گیٹ ہوتی ہے",
-  "enforcementObservesCompletionContract": "رن اپنے ڈیلیوریبل پر رکھا جاتا ہے",
-  "enforcementNativeToolsInterceptable": "رنر کے اپنے ٹولز نظر آتے ہیں",
-  "enforcementInProcessToolsSandboxed": "ان پروسیس ٹولز سینڈ باکس میں ہیں",
-  "enforcementYes": "ہاں",
-  "enforcementNo": "نہیں",
-  "adapterEnforcementCaveats": "تحفظات",
-  "enforcementSummaryModesEnforced": "موڈز نافذ",
-  "enforcementSummaryModesNotEnforced": "موڈز نافذ نہیں",
-  "enforcementCaveatCount": "{count, plural, one{1 تحفظ} other{{count} تحفظات}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "ریڈ اونلی موڈز ساختی نہیں: Control Center اس رنر کے اپنے ٹولز ہٹا نہیں سکتا۔",
-  "caveatToolCallsNotIntercepted": "کوئی پہلے گیٹ نہیں: صرف MCP ٹول کالز Control Center سے گزرتی ہیں۔",
-  "caveatNativeToolsBypassControlCenter": "رنر کے اپنے فائل اور شیل ٹولز Control Center تک نہیں پہنچتے؛ OS سینڈ باکس ان کے نیچے واحد فلور ہے۔",
-  "caveatInProcessToolsUnsandboxed": "ان پروسیس فائل ٹولز سینڈ باکس سے باہر چلتے ہیں، اس لیے ٹول سطح واحد فائل سسٹم حد ہے۔",
-  "caveatCompletionContractUnobservable": "Control Center اس رن کو دھکا یا ناکام نہیں کر سکتا جو ڈیلیوریبل کے بغیر ختم ہو۔",
   "modeDegraded": "کمزور",
   "modeDegradedTooltip": "⁨{adapter}⁩ پر ⁨{mode}⁩ موڈ صرف سینڈ باکس پر انحصار کرتا ہے؛ ایجنٹ کے اپنے فائل ٹولز نہیں روکے جاتے۔",
   "@modeDegradedTooltip": {

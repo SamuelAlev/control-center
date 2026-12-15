@@ -1,24 +1,21 @@
 import 'package:cc_domain/features/settings/domain/entities/adapter.dart';
 import 'package:cc_ui/cc_ui.dart';
-import 'package:control_center/features/settings/presentation/widgets/adapter_enforcement_section.dart';
 import 'package:control_center/features/settings/presentation/widgets/adapters/adapter_launch_controls.dart';
 import 'package:control_center/features/settings/presentation/widgets/kit/settings_kit.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/claude_accounts_section.dart';
 import 'package:control_center/features/settings/presentation/widgets/sections/claude_compaction_section.dart';
 import 'package:control_center/l10n/app_localizations.dart';
-import 'package:control_center/shared/icons/app_icons.dart';
 import 'package:flutter/widgets.dart';
 
 /// The detail pane for the runner selected in the rail: detection state,
 /// version and path on top (the two facts that differ between one machine and
-/// another), what the runner's transport actually enforces, and the launch
-/// configuration. Claude Code also owns its logins here — which account
-/// `claude -p` signs in as is an adapter fact, not a page-level one.
+/// another) and the launch configuration. Claude Code also owns its logins
+/// here — which account `claude -p` signs in as is an adapter fact, not a
+/// page-level one.
 ///
-/// Everything shows regardless of detection status, as the old expanded row
-/// did: what a transport enforces is a property of our integration and the
-/// launch config can be set ahead of installing the CLI — both are worth
-/// reading before the runner ever turns up on the filesystem.
+/// The launch configuration shows regardless of detection status: it can be
+/// set ahead of installing the CLI, before the runner ever turns up on the
+/// filesystem.
 class AdapterDetailPane extends StatelessWidget {
   /// Creates an [AdapterDetailPane].
   const AdapterDetailPane({
@@ -100,27 +97,6 @@ class AdapterDetailPane extends StatelessWidget {
               ),
             ),
           ],
-          if (detected.isFound && detected.capabilities != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.lg,
-              runSpacing: AppSpacing.xs,
-              children: [
-                _CapabilityChip(
-                  label: l10n.capabilityJsonMode,
-                  enabled: detected.capabilities!.supportsJsonMode,
-                  tokens: tokens,
-                ),
-                _CapabilityChip(
-                  label: l10n.capabilityModelSelection,
-                  enabled: detected.capabilities!.supportsModelSelection,
-                  tokens: tokens,
-                ),
-              ],
-            ),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          AdapterEnforcementSection(transport: detected.adapter.transport),
           if (detected.adapter.transport == AdapterTransport.claudeCli) ...[
             const SizedBox(height: AppSpacing.lg),
             const ClaudeAccountsSection(),
@@ -137,32 +113,6 @@ class AdapterDetailPane extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// A compact on/off capability chip (✓ / ✗ + label).
-class _CapabilityChip extends StatelessWidget {
-  const _CapabilityChip({
-    required this.label,
-    required this.enabled,
-    required this.tokens,
-  });
-
-  final String label;
-  final bool enabled;
-  final DesignSystemTokens tokens;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = enabled ? tokens.textSecondary : tokens.textTertiary;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(enabled ? AppIcons.check : AppIcons.x, size: 12, color: color),
-        const SizedBox(width: AppSpacing.xs),
-        Text(label, style: CcTypography.caption.copyWith(color: color)),
-      ],
     );
   }
 }

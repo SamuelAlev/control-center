@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Таймаут тишины (минуты)",
   "silenceTimeoutHint": "напр. 15 — завершить запуск, если столько времени нет вывода",
-  "capabilityJsonMode": "Режим JSON",
-  "capabilityModelSelection": "Выбор модели",
   "transcriptThinking": "Думаю…",
   "transcriptThoughtFor": "Думал {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Что обеспечивает этот адаптер",
-  "enforcementFiltersToolSurface": "Control Center выбирает инструменты",
-  "enforcementInterceptsToolCalls": "Каждый вызов проверяется до выполнения",
-  "enforcementObservesCompletionContract": "Запуск сверяется с результатом",
-  "enforcementNativeToolsInterceptable": "Собственные инструменты раннера видны",
-  "enforcementInProcessToolsSandboxed": "Внутрипроцессные инструменты в песочнице",
-  "enforcementYes": "Да",
-  "enforcementNo": "Нет",
-  "adapterEnforcementCaveats": "Оговорки",
-  "enforcementSummaryModesEnforced": "Режимы под контролем",
-  "enforcementSummaryModesNotEnforced": "Режимы без контроля",
-  "enforcementCaveatCount": "{count, plural, one{{count} оговорка} few{{count} оговорки} many{{count} оговорок} other{{count} оговорки}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Режимы только для чтения не структурны: Control Center не может убрать собственные инструменты этого раннера.",
-  "caveatToolCallsNotIntercepted": "Нет проверки до выполнения: через Control Center проходят только вызовы MCP-инструментов.",
-  "caveatNativeToolsBypassControlCenter": "Собственные файловые и shell-инструменты раннера не доходят до Control Center; песочница ОС — единственная опора под ними.",
-  "caveatInProcessToolsUnsandboxed": "Внутрипроцессные файловые инструменты работают вне песочницы, поэтому набор инструментов — единственная граница файловой системы.",
-  "caveatCompletionContractUnobservable": "Control Center не может подтолкнуть или завершить с ошибкой запуск, который закончился без результата.",
   "modeDegraded": "Ослаблен",
   "modeDegradedTooltip": "Режим {mode} на {adapter} опирается только на песочницу; собственные файловые инструменты агента не перехватываются.",
   "@modeDegradedTooltip": {

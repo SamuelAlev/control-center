@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Časový limit ticha (minuty)",
   "silenceTimeoutHint": "např. 15 — ukončit běh po této době bez výstupu",
-  "capabilityJsonMode": "Režim JSON",
-  "capabilityModelSelection": "Výběr modelu",
   "transcriptThinking": "Přemýšlí…",
   "transcriptThoughtFor": "Přemýšlel {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Co tento adaptér vynucuje",
-  "enforcementFiltersToolSurface": "Control Center vybírá nástroje",
-  "enforcementInterceptsToolCalls": "Každé volání se před spuštěním brání",
-  "enforcementObservesCompletionContract": "Běh se drží svého výstupu",
-  "enforcementNativeToolsInterceptable": "Vlastní nástroje runneru jsou viditelné",
-  "enforcementInProcessToolsSandboxed": "In-process nástroje jsou v sandboxu",
-  "enforcementYes": "Ano",
-  "enforcementNo": "Ne",
-  "adapterEnforcementCaveats": "Výhrady",
-  "enforcementSummaryModesEnforced": "Režimy vynuceny",
-  "enforcementSummaryModesNotEnforced": "Režimy nevynuceny",
-  "enforcementCaveatCount": "{count, plural, one{1 výhrada} few{{count} výhrady} many{{count} výhrad} other{{count} výhrad}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Režimy jen pro čtení nejsou strukturální: Control Center nemůže odebrat vlastní nástroje tohoto runneru.",
-  "caveatToolCallsNotIntercepted": "Žádná brána před spuštěním: Control Center procházejí jen volání nástrojů MCP.",
-  "caveatNativeToolsBypassControlCenter": "Vlastní souborové a shell nástroje runneru k Control Center nikdy nedorazí; jedinou podlahou pod nimi je OS sandbox.",
-  "caveatInProcessToolsUnsandboxed": "In-process souborové nástroje běží mimo sandbox, takže jedinou hranicí souborového systému je povrch nástrojů.",
-  "caveatCompletionContractUnobservable": "Control Center nemůže popostrčit ani selhat běh, který skončí bez svého výstupu.",
   "modeDegraded": "Omezeno",
   "modeDegradedTooltip": "Režim {mode} na {adapter} se spoléhá jen na sandbox; vlastní souborové nástroje agenta se nezachytávají.",
   "@modeDegradedTooltip": {

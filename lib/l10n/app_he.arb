@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "זמן קצוב לשקט (דקות)",
   "silenceTimeoutHint": "למשל 15 — הרצה תסתיים אחרי פרק זמן כזה ללא פלט",
-  "capabilityJsonMode": "מצב JSON",
-  "capabilityModelSelection": "בחירת מודל",
   "transcriptThinking": "חושב…",
   "transcriptThoughtFor": "חשב במשך {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "מה המתאם הזה אוכף",
-  "enforcementFiltersToolSurface": "Control Center בוחר את הכלים",
-  "enforcementInterceptsToolCalls": "כל קריאה עוברת שער לפני שהיא רצה",
-  "enforcementObservesCompletionContract": "ההרצה מחויבת לתוצר שלה",
-  "enforcementNativeToolsInterceptable": "הכלים המובנים של מנוע ההרצה גלויים",
-  "enforcementInProcessToolsSandboxed": "כלים בתוך התהליך רצים בארגז חול",
-  "enforcementYes": "כן",
-  "enforcementNo": "לא",
-  "adapterEnforcementCaveats": "הסתייגויות",
-  "enforcementSummaryModesEnforced": "מצבים נאכפים",
-  "enforcementSummaryModesNotEnforced": "מצבים לא נאכפים",
-  "enforcementCaveatCount": "{count, plural, one{הסתייגות אחת} two{שתי הסתייגויות} many{{count} הסתייגויות} other{{count} הסתייגויות}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "מצבי קריאה בלבד אינם מובְנים: Control Center אינו יכול להסיר את הכלים המובנים של מנוע ההרצה הזה.",
-  "caveatToolCallsNotIntercepted": "אין שער לפני ביצוע: רק קריאות לכלי MCP עוברות דרך Control Center.",
-  "caveatNativeToolsBypassControlCenter": "כלי הקבצים והמעטפת המובנים של מנוע ההרצה לעולם אינם מגיעים אל Control Center; ארגז החול של מערכת ההפעלה הוא הרצפה היחידה מתחתיהם.",
-  "caveatInProcessToolsUnsandboxed": "כלי קבצים בתוך התהליך רצים מחוץ לארגז החול, ולכן משטח הכלים הוא הגבול היחיד למערכת הקבצים.",
-  "caveatCompletionContractUnobservable": "Control Center אינו יכול לדרבן או להכשיל הרצה שמסתיימת בלי להפיק את התוצר שלה.",
   "modeDegraded": "מופחת",
   "modeDegradedTooltip": "מצב {mode} על ⁨{adapter}⁩ מסתמך על ארגז החול בלבד; כלי הקבצים של הסוכן עצמו אינם מיורטים.",
   "@modeDegradedTooltip": {

@@ -7687,8 +7687,6 @@
       }
     }
   },
-  "capabilityJsonMode": "JSON mode",
-  "capabilityModelSelection": "Model selection",
   "transcriptThinking": "Thinking…",
   "transcriptThoughtFor": "Thought for {duration}",
   "@transcriptThoughtFor": {
@@ -10084,79 +10082,6 @@
         "type": "int"
       }
     }
-  },
-  "adapterEnforcementTitle": "What this adapter enforces",
-  "@adapterEnforcementTitle": {
-    "description": "Section heading for the adapter enforcement matrix in Settings -> Adapters"
-  },
-  "enforcementFiltersToolSurface": "Control Center picks the tools",
-  "@enforcementFiltersToolSurface": {
-    "description": "Enforcement row: whether Control Center decides which tools exist"
-  },
-  "enforcementInterceptsToolCalls": "Every call is gated before it runs",
-  "@enforcementInterceptsToolCalls": {
-    "description": "Enforcement row: whether every tool call is gated pre-execution"
-  },
-  "enforcementObservesCompletionContract": "The run is held to its deliverable",
-  "@enforcementObservesCompletionContract": {
-    "description": "Enforcement row: whether the run's completion contract can be enforced"
-  },
-  "enforcementNativeToolsInterceptable": "The runner's own tools are visible",
-  "@enforcementNativeToolsInterceptable": {
-    "description": "Enforcement row: whether the runner's built-in tools are visible to Control Center"
-  },
-  "enforcementInProcessToolsSandboxed": "In-process tools are sandboxed",
-  "@enforcementInProcessToolsSandboxed": {
-    "description": "Enforcement row: whether in-process tools are covered by a sandbox profile"
-  },
-  "enforcementYes": "Yes",
-  "@enforcementYes": {
-    "description": "Affirmative value for an enforcement row"
-  },
-  "enforcementNo": "No",
-  "@enforcementNo": {
-    "description": "Negative value for an enforcement row"
-  },
-  "adapterEnforcementCaveats": "Caveats",
-  "@adapterEnforcementCaveats": {
-    "description": "Label above the list of enforcement caveats for an adapter"
-  },
-  "enforcementSummaryModesEnforced": "Modes enforced",
-  "@enforcementSummaryModesEnforced": {
-    "description": "Collapsed-accordion verdict when a read-only mode is structurally guaranteed on this transport"
-  },
-  "enforcementSummaryModesNotEnforced": "Modes not enforced",
-  "@enforcementSummaryModesNotEnforced": {
-    "description": "Collapsed-accordion verdict when a read-only mode is not structurally guaranteed on this transport"
-  },
-  "enforcementCaveatCount": "{count, plural, =1{1 caveat} other{{count} caveats}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Read-only modes are not structural: Control Center cannot remove this runner's own tools.",
-  "@caveatToolSurfaceNotFiltered": {
-    "description": "Enforcement caveat: Control Center cannot filter the tool surface"
-  },
-  "caveatToolCallsNotIntercepted": "No pre-execution gate: only MCP tool calls pass through Control Center.",
-  "@caveatToolCallsNotIntercepted": {
-    "description": "Enforcement caveat: no pre-execution gate on tool calls"
-  },
-  "caveatNativeToolsBypassControlCenter": "The runner's own file and shell tools never reach Control Center; the OS sandbox is the only floor under them.",
-  "@caveatNativeToolsBypassControlCenter": {
-    "description": "Enforcement caveat: the runner's native tools bypass Control Center"
-  },
-  "caveatInProcessToolsUnsandboxed": "In-process file tools run outside the sandbox, so the tool surface is the only filesystem boundary.",
-  "@caveatInProcessToolsUnsandboxed": {
-    "description": "Enforcement caveat: in-process tools are not sandboxed"
-  },
-  "caveatCompletionContractUnobservable": "Control Center cannot nudge or fail a run that ends without producing its deliverable.",
-  "@caveatCompletionContractUnobservable": {
-    "description": "Enforcement caveat: the completion contract cannot be enforced"
   },
   "modeDegraded": "Degraded",
   "@modeDegraded": {

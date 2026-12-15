@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Batas waktu diam (menit)",
   "silenceTimeoutHint": "mis. 15 — hentikan proses setelah selama ini tanpa keluaran",
-  "capabilityJsonMode": "Mode JSON",
-  "capabilityModelSelection": "Pemilihan model",
   "transcriptThinking": "Berpikir…",
   "transcriptThoughtFor": "Berpikir selama {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Yang ditegakkan adapter ini",
-  "enforcementFiltersToolSurface": "Control Center yang memilih tool",
-  "enforcementInterceptsToolCalls": "Setiap panggilan dicegat sebelum dijalankan",
-  "enforcementObservesCompletionContract": "Proses diikat pada hasil yang harus dihasilkan",
-  "enforcementNativeToolsInterceptable": "Tool milik runner terlihat",
-  "enforcementInProcessToolsSandboxed": "Tool in-process di-sandbox",
-  "enforcementYes": "Ya",
-  "enforcementNo": "Tidak",
-  "adapterEnforcementCaveats": "Catatan",
-  "enforcementSummaryModesEnforced": "Mode yang ditegakkan",
-  "enforcementSummaryModesNotEnforced": "Mode yang tidak ditegakkan",
-  "enforcementCaveatCount": "{count, plural, =1{1 catatan} other{{count} catatan}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Mode baca-saja bukan struktural: Control Center tidak dapat menghapus tool milik runner ini.",
-  "caveatToolCallsNotIntercepted": "Tidak ada gerbang pra-eksekusi: hanya panggilan tool MCP yang melewati Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Tool file dan shell milik runner tidak pernah sampai ke Control Center; sandbox OS adalah satu-satunya batas di bawahnya.",
-  "caveatInProcessToolsUnsandboxed": "Tool file in-process berjalan di luar sandbox, jadi permukaan tool adalah satu-satunya batas sistem file.",
-  "caveatCompletionContractUnobservable": "Control Center tidak dapat mendorong atau menggagalkan proses yang berakhir tanpa menghasilkan hasilnya.",
   "modeDegraded": "Terdegradasi",
   "modeDegradedTooltip": "Mode {mode} pada {adapter} hanya mengandalkan sandbox; tool file milik agen tidak dicegat.",
   "@modeDegradedTooltip": {

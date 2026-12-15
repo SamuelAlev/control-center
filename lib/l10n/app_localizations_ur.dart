@@ -8419,12 +8419,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'مثال: 15 — اتنے دیر بغیر آؤٹ پٹ کے رن ختم کریں';
 
   @override
-  String get capabilityJsonMode => 'JSON موڈ';
-
-  @override
-  String get capabilityModelSelection => 'ماڈل انتخاب';
-
-  @override
   String get transcriptThinking => 'سوچ رہا ہے…';
 
   @override
@@ -11273,75 +11267,6 @@ class AppLocalizationsUr extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'ریویژن $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'یہ اڈاپٹر کیا نافذ کرتا ہے';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center ٹولز منتخب کرتا ہے';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'ہر کال چلنے سے پہلے گیٹ ہوتی ہے';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'رن اپنے ڈیلیوریبل پر رکھا جاتا ہے';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'رنر کے اپنے ٹولز نظر آتے ہیں';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'ان پروسیس ٹولز سینڈ باکس میں ہیں';
-
-  @override
-  String get enforcementYes => 'ہاں';
-
-  @override
-  String get enforcementNo => 'نہیں';
-
-  @override
-  String get adapterEnforcementCaveats => 'تحفظات';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'موڈز نافذ';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'موڈز نافذ نہیں';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count تحفظات',
-      one: '1 تحفظ',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'ریڈ اونلی موڈز ساختی نہیں: Control Center اس رنر کے اپنے ٹولز ہٹا نہیں سکتا۔';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'کوئی پہلے گیٹ نہیں: صرف MCP ٹول کالز Control Center سے گزرتی ہیں۔';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'رنر کے اپنے فائل اور شیل ٹولز Control Center تک نہیں پہنچتے؛ OS سینڈ باکس ان کے نیچے واحد فلور ہے۔';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'ان پروسیس فائل ٹولز سینڈ باکس سے باہر چلتے ہیں، اس لیے ٹول سطح واحد فائل سسٹم حد ہے۔';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center اس رن کو دھکا یا ناکام نہیں کر سکتا جو ڈیلیوریبل کے بغیر ختم ہو۔';
 
   @override
   String get modeDegraded => 'کمزور';

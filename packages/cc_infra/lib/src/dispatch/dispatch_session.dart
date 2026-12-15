@@ -111,6 +111,7 @@ import 'package:cc_infra/src/messaging/prompt_attachments.dart';
 import 'package:cc_infra/src/process/agent_run_client_launcher.dart';
 import 'package:cc_infra/src/process/binary_resolver.dart';
 import 'package:cc_infra/src/process/child_process.dart';
+import 'package:cc_infra/src/process/executable_search_path.dart';
 import 'package:cc_infra/src/sandboxing/claude_native_session.dart';
 import 'package:cc_infra/src/sandboxing/claude_stream_json.dart';
 import 'package:cc_infra/src/sandboxing/process_sandbox.dart';

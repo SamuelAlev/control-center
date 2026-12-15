@@ -8190,12 +8190,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get silenceTimeoutHint => '例如 15 — 超过此时长无输出则终止运行';
 
   @override
-  String get capabilityJsonMode => 'JSON 模式';
-
-  @override
-  String get capabilityModelSelection => '模型选择';
-
-  @override
   String get transcriptThinking => '思考中…';
 
   @override
@@ -10992,70 +10986,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return '修订 $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => '此适配器强制执行的内容';
-
-  @override
-  String get enforcementFiltersToolSurface => '由 Control Center 选择工具';
-
-  @override
-  String get enforcementInterceptsToolCalls => '每次调用在运行前都会被把关';
-
-  @override
-  String get enforcementObservesCompletionContract => '运行必须交付其成果物';
-
-  @override
-  String get enforcementNativeToolsInterceptable => '运行器自带的工具可见';
-
-  @override
-  String get enforcementInProcessToolsSandboxed => '进程内工具受沙箱约束';
-
-  @override
-  String get enforcementYes => '是';
-
-  @override
-  String get enforcementNo => '否';
-
-  @override
-  String get adapterEnforcementCaveats => '注意事项';
-
-  @override
-  String get enforcementSummaryModesEnforced => '模式已强制执行';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => '模式未强制执行';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 项注意事项',
-      one: '1 项注意事项',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      '只读模式并非结构性保障：Control Center 无法移除此运行器自带的工具。';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      '没有运行前把关：只有 MCP 工具调用会经过 Control Center。';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      '运行器自带的文件和 shell 工具完全不经过 Control Center；OS 沙箱是它们之下唯一的底线。';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      '进程内文件工具在沙箱之外运行，因此工具面就是唯一的文件系统边界。';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      '对于结束时未产出成果物的运行，Control Center 无法提醒或将其判定为失败。';
 
   @override
   String get modeDegraded => '已降级';
@@ -30442,12 +30372,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String get silenceTimeoutHint => '例如 15—超過這段時間沒有輸出即終止執行';
 
   @override
-  String get capabilityJsonMode => 'JSON 模式';
-
-  @override
-  String get capabilityModelSelection => '模型選擇';
-
-  @override
   String get transcriptThinking => '思考中…';
 
   @override
@@ -33247,70 +33171,6 @@ class AppLocalizationsZhHk extends AppLocalizationsZh {
   String planRevisionLabel(int revision) {
     return '修訂版 $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => '此轉接器強制執行的事項';
-
-  @override
-  String get enforcementFiltersToolSurface => '由 Control Center 挑選工具';
-
-  @override
-  String get enforcementInterceptsToolCalls => '每個呼叫都會在執行前經過閘門檢查';
-
-  @override
-  String get enforcementObservesCompletionContract => '執行必須兌現其交付成果';
-
-  @override
-  String get enforcementNativeToolsInterceptable => '執行器自身的工具是可見的';
-
-  @override
-  String get enforcementInProcessToolsSandboxed => '處理序內工具會在沙盒中執行';
-
-  @override
-  String get enforcementYes => '是';
-
-  @override
-  String get enforcementNo => '否';
-
-  @override
-  String get adapterEnforcementCaveats => '注意事項';
-
-  @override
-  String get enforcementSummaryModesEnforced => '模式已強制';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => '模式未強制';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 項注意事項',
-      one: '1 項注意事項',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      '唯讀模式並非結構性的：Control Center 無法移除此執行器自身的工具。';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      '沒有執行前閘門：只有 MCP 工具呼叫會經過 Control Center。';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      '執行器自身的檔案與 shell 工具永遠不會經過 Control Center；OS 沙盒是它們唯一的安全底線。';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      '處理序內的檔案工具在沙盒外執行，因此工具面是唯一的檔案系統邊界。';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center 無法提醒或判定某個未產出交付成果就結束的執行為失敗。';
 
   @override
   String get modeDegraded => '已降級';
@@ -52703,12 +52563,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get silenceTimeoutHint => '例如 15—超過這段時間沒有輸出即終止執行';
 
   @override
-  String get capabilityJsonMode => 'JSON 模式';
-
-  @override
-  String get capabilityModelSelection => '模型選擇';
-
-  @override
   String get transcriptThinking => '思考中…';
 
   @override
@@ -55508,70 +55362,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String planRevisionLabel(int revision) {
     return '修訂版 $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => '此轉接器強制執行的事項';
-
-  @override
-  String get enforcementFiltersToolSurface => '由 Control Center 挑選工具';
-
-  @override
-  String get enforcementInterceptsToolCalls => '每個呼叫都會在執行前經過閘門檢查';
-
-  @override
-  String get enforcementObservesCompletionContract => '執行必須兌現其交付成果';
-
-  @override
-  String get enforcementNativeToolsInterceptable => '執行器自身的工具是可見的';
-
-  @override
-  String get enforcementInProcessToolsSandboxed => '處理序內工具會在沙盒中執行';
-
-  @override
-  String get enforcementYes => '是';
-
-  @override
-  String get enforcementNo => '否';
-
-  @override
-  String get adapterEnforcementCaveats => '注意事項';
-
-  @override
-  String get enforcementSummaryModesEnforced => '模式已強制';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => '模式未強制';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 項注意事項',
-      one: '1 項注意事項',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      '唯讀模式並非結構性的：Control Center 無法移除此執行器自身的工具。';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      '沒有執行前閘門：只有 MCP 工具呼叫會經過 Control Center。';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      '執行器自身的檔案與 shell 工具永遠不會經過 Control Center；OS 沙盒是它們唯一的安全底線。';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      '處理序內的檔案工具在沙盒外執行，因此工具面是唯一的檔案系統邊界。';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center 無法提醒或判定某個未產出交付成果就結束的執行為失敗。';
 
   @override
   String get modeDegraded => '已降級';

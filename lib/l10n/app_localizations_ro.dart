@@ -8551,12 +8551,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'de ex. 15 — termină o rulare după atât timp fără ieșire';
 
   @override
-  String get capabilityJsonMode => 'Mod JSON';
-
-  @override
-  String get capabilityModelSelection => 'Selectare model';
-
-  @override
   String get transcriptThinking => 'Se gândește…';
 
   @override
@@ -11450,76 +11444,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revizia $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Ce aplică acest adaptor';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center alege instrumentele';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Fiecare apel este filtrat înainte să ruleze';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Rularea este ținută la livrabilul ei';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Instrumentele proprii ale runnerului sunt vizibile';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Instrumentele in-process sunt în sandbox';
-
-  @override
-  String get enforcementYes => 'Da';
-
-  @override
-  String get enforcementNo => 'Nu';
-
-  @override
-  String get adapterEnforcementCaveats => 'Rezerve';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Moduri aplicate';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Moduri neaplicate';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# de rezerve',
-      few: '# rezerve',
-      one: '1 rezervă',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Modurile doar-citire nu sunt structurale: Control Center nu poate elimina instrumentele proprii ale acestui runner.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Fără poartă înainte de execuție: doar apelurile de instrumente MCP trec prin Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Instrumentele proprii de fișiere și shell ale runnerului nu ajung niciodată la Control Center; sandbox-ul OS este singurul prag sub ele.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Instrumentele de fișiere in-process rulează în afara sandbox-ului, deci suprafața de instrumente este singura graniță de sistem de fișiere.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center nu poate îndemna sau eșua o rulare care se termină fără a produce livrabilul.';
 
   @override
   String get modeDegraded => 'Degradat';

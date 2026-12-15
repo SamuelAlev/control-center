@@ -69,7 +69,10 @@ extension _AcpMethods on DispatchSession {
     if (!await _preflightCommand(argv)) {
       return;
     }
-    final mergedEnv = _mergedEnv(backendEnv: backend.defaultEnv());
+    final mergedEnv = _mergedEnv(
+      backendEnv: backend.defaultEnv(),
+      executable: cliPath,
+    );
 
     addEvent(DebugEvent(content: '[acp] launching $cliName…'));
     final handle = await _launchSandbox(sandboxSessionId, wsId);

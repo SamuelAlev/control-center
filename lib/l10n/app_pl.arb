@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Limit ciszy (minuty)",
   "silenceTimeoutHint": "np. 15 — zakończ uruchomienie po tak długim braku wyniku",
-  "capabilityJsonMode": "Tryb JSON",
-  "capabilityModelSelection": "Wybór modelu",
   "transcriptThinking": "Myślenie…",
   "transcriptThoughtFor": "Myślenie przez {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Co wymusza ten adapter",
-  "enforcementFiltersToolSurface": "Control Center wybiera narzędzia",
-  "enforcementInterceptsToolCalls": "Każde wywołanie jest sprawdzane przed uruchomieniem",
-  "enforcementObservesCompletionContract": "Uruchomienie odpowiada za swój rezultat",
-  "enforcementNativeToolsInterceptable": "Własne narzędzia runnera są widoczne",
-  "enforcementInProcessToolsSandboxed": "Narzędzia w procesie działają w piaskownicy",
-  "enforcementYes": "Tak",
-  "enforcementNo": "Nie",
-  "adapterEnforcementCaveats": "Zastrzeżenia",
-  "enforcementSummaryModesEnforced": "Tryby wymuszane",
-  "enforcementSummaryModesNotEnforced": "Tryby niewymuszane",
-  "enforcementCaveatCount": "{count, plural, one{{count} zastrzeżenie} few{{count} zastrzeżenia} many{{count} zastrzeżeń} other{{count} zastrzeżenia}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Tryby tylko do odczytu nie są strukturalne: Control Center nie może usunąć własnych narzędzi tego runnera.",
-  "caveatToolCallsNotIntercepted": "Brak bramki przed wykonaniem: przez Control Center przechodzą tylko wywołania narzędzi MCP.",
-  "caveatNativeToolsBypassControlCenter": "Własne narzędzia plikowe i powłokowe runnera nigdy nie docierają do Control Center; jedynym poziomem bezpieczeństwa pod nimi jest piaskownica systemu.",
-  "caveatInProcessToolsUnsandboxed": "Narzędzia plikowe w procesie działają poza piaskownicą, więc powierzchnia narzędzi jest jedyną granicą systemu plików.",
-  "caveatCompletionContractUnobservable": "Control Center nie może przycisnąć ani oznaczyć nieudanym uruchomienia, które kończy się bez dostarczenia rezultatu.",
   "modeDegraded": "Ograniczony",
   "modeDegradedTooltip": "Tryb {mode} na {adapter} opiera się tylko na piaskownicy; własne narzędzia plikowe agenta nie są przechwytywane.",
   "@modeDegradedTooltip": {

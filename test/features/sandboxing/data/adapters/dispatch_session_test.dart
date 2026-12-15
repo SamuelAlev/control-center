@@ -1500,7 +1500,7 @@ void main() {
 
       final errorEvents = events.whereType<ErrorEvent>().toList();
       expect(
-        errorEvents.any((e) => e.content.contains('not found on PATH')),
+        errorEvents.any((e) => e.content.contains('exited with code 127')),
         isTrue,
       );
     });

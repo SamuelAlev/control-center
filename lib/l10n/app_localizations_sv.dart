@@ -8454,12 +8454,6 @@ class AppLocalizationsSv extends AppLocalizations {
       't.ex. 15 – avsluta en körning efter så här länge utan utdata';
 
   @override
-  String get capabilityJsonMode => 'JSON-läge';
-
-  @override
-  String get capabilityModelSelection => 'Modellval';
-
-  @override
   String get transcriptThinking => 'Tänker…';
 
   @override
@@ -11323,74 +11317,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revision $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Vad den här adaptern verkställer';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center väljer verktygen';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Varje anrop grindas innan det körs';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Körningen hålls till sitt leverabel';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Körarens egna verktyg är synliga';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Verktyg i processen körs i sandlåda';
-
-  @override
-  String get enforcementYes => 'Ja';
-
-  @override
-  String get enforcementNo => 'Nej';
-
-  @override
-  String get adapterEnforcementCaveats => 'Förbehåll';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Lägen verkställda';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Lägen inte verkställda';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count förbehåll',
-      one: '1 förbehåll',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Skrivskyddade lägen är inte strukturella: Control Center kan inte ta bort den här körarens egna verktyg.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Ingen grind före körning: bara MCP-verktygsanrop går genom Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Körarens egna fil- och skalverktyg når aldrig Control Center; OS-sandlådan är det enda golvet under dem.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Filverktyg i processen körs utanför sandlådan, så verktygsytan är den enda filsystemsgränsen.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center kan inte puffa eller fälla en körning som slutar utan att producera sitt leverabel.';
 
   @override
   String get modeDegraded => 'Försämrad';

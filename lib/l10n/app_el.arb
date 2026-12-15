@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Χρονικό όριο σιωπής (λεπτά)",
   "silenceTimeoutHint": "π.χ. 15 — τερματισμός εκτέλεσης μετά από τόσο χρόνο χωρίς έξοδο",
-  "capabilityJsonMode": "Λειτουργία JSON",
-  "capabilityModelSelection": "Επιλογή μοντέλου",
   "transcriptThinking": "Σκέψη…",
   "transcriptThoughtFor": "Σκέφτηκε για {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Τι επιβάλλει αυτός ο προσαρμογέας",
-  "enforcementFiltersToolSurface": "Το Control Center επιλέγει τα εργαλεία",
-  "enforcementInterceptsToolCalls": "Κάθε κλήση περνά από πύλη πριν εκτελεστεί",
-  "enforcementObservesCompletionContract": "Η εκτέλεση κρατιέται στο παραδοτέο της",
-  "enforcementNativeToolsInterceptable": "Τα δικά του εργαλεία του εκτελεστή είναι ορατά",
-  "enforcementInProcessToolsSandboxed": "Τα εργαλεία εντός διεργασίας είναι σε sandbox",
-  "enforcementYes": "Ναι",
-  "enforcementNo": "Όχι",
-  "adapterEnforcementCaveats": "Επιφυλάξεις",
-  "enforcementSummaryModesEnforced": "Οι λειτουργίες επιβάλλονται",
-  "enforcementSummaryModesNotEnforced": "Οι λειτουργίες δεν επιβάλλονται",
-  "enforcementCaveatCount": "{count, plural, one{1 επιφύλαξη} other{{count} επιφυλάξεις}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Οι λειτουργίες μόνο ανάγνωσης δεν είναι δομικές: το Control Center δεν μπορεί να αφαιρέσει τα δικά του εργαλεία αυτού του εκτελεστή.",
-  "caveatToolCallsNotIntercepted": "Δεν υπάρχει πύλη προ-εκτέλεσης: μόνο οι κλήσεις εργαλείων MCP περνούν από το Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Τα δικά του εργαλεία αρχείων και κελύφους του εκτελεστή δεν φτάνουν ποτέ στο Control Center· το sandbox του λειτουργικού είναι το μόνο κατώφλι κάτω από αυτά.",
-  "caveatInProcessToolsUnsandboxed": "Τα εργαλεία αρχείων εντός διεργασίας τρέχουν εκτός sandbox, οπότε η επιφάνεια εργαλείων είναι το μόνο όριο συστήματος αρχείων.",
-  "caveatCompletionContractUnobservable": "Το Control Center δεν μπορεί να ωθήσει ή να αποτύχει μια εκτέλεση που τελειώνει χωρίς να παράγει το παραδοτέο της.",
   "modeDegraded": "Υποβαθμισμένη",
   "modeDegradedTooltip": "Η λειτουργία {mode} στον {adapter} στηρίζεται μόνο στο sandbox· τα δικά του εργαλεία αρχείων του πράκτορα δεν αναχαιτίζονται.",
   "@modeDegradedTooltip": {

@@ -14434,18 +14434,6 @@ abstract class AppLocalizations {
   /// **'e.g. 15 — terminate a run after this long with no output'**
   String get silenceTimeoutHint;
 
-  /// No description provided for @capabilityJsonMode.
-  ///
-  /// In en, this message translates to:
-  /// **'JSON mode'**
-  String get capabilityJsonMode;
-
-  /// No description provided for @capabilityModelSelection.
-  ///
-  /// In en, this message translates to:
-  /// **'Model selection'**
-  String get capabilityModelSelection;
-
   /// No description provided for @transcriptThinking.
   ///
   /// In en, this message translates to:
@@ -19275,108 +19263,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Revision {revision}'**
   String planRevisionLabel(int revision);
-
-  /// Section heading for the adapter enforcement matrix in Settings -> Adapters
-  ///
-  /// In en, this message translates to:
-  /// **'What this adapter enforces'**
-  String get adapterEnforcementTitle;
-
-  /// Enforcement row: whether Control Center decides which tools exist
-  ///
-  /// In en, this message translates to:
-  /// **'Control Center picks the tools'**
-  String get enforcementFiltersToolSurface;
-
-  /// Enforcement row: whether every tool call is gated pre-execution
-  ///
-  /// In en, this message translates to:
-  /// **'Every call is gated before it runs'**
-  String get enforcementInterceptsToolCalls;
-
-  /// Enforcement row: whether the run's completion contract can be enforced
-  ///
-  /// In en, this message translates to:
-  /// **'The run is held to its deliverable'**
-  String get enforcementObservesCompletionContract;
-
-  /// Enforcement row: whether the runner's built-in tools are visible to Control Center
-  ///
-  /// In en, this message translates to:
-  /// **'The runner\'s own tools are visible'**
-  String get enforcementNativeToolsInterceptable;
-
-  /// Enforcement row: whether in-process tools are covered by a sandbox profile
-  ///
-  /// In en, this message translates to:
-  /// **'In-process tools are sandboxed'**
-  String get enforcementInProcessToolsSandboxed;
-
-  /// Affirmative value for an enforcement row
-  ///
-  /// In en, this message translates to:
-  /// **'Yes'**
-  String get enforcementYes;
-
-  /// Negative value for an enforcement row
-  ///
-  /// In en, this message translates to:
-  /// **'No'**
-  String get enforcementNo;
-
-  /// Label above the list of enforcement caveats for an adapter
-  ///
-  /// In en, this message translates to:
-  /// **'Caveats'**
-  String get adapterEnforcementCaveats;
-
-  /// Collapsed-accordion verdict when a read-only mode is structurally guaranteed on this transport
-  ///
-  /// In en, this message translates to:
-  /// **'Modes enforced'**
-  String get enforcementSummaryModesEnforced;
-
-  /// Collapsed-accordion verdict when a read-only mode is not structurally guaranteed on this transport
-  ///
-  /// In en, this message translates to:
-  /// **'Modes not enforced'**
-  String get enforcementSummaryModesNotEnforced;
-
-  /// Number of enforcement caveats shown on the collapsed accordion header
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 caveat} other{{count} caveats}}'**
-  String enforcementCaveatCount(int count);
-
-  /// Enforcement caveat: Control Center cannot filter the tool surface
-  ///
-  /// In en, this message translates to:
-  /// **'Read-only modes are not structural: Control Center cannot remove this runner\'s own tools.'**
-  String get caveatToolSurfaceNotFiltered;
-
-  /// Enforcement caveat: no pre-execution gate on tool calls
-  ///
-  /// In en, this message translates to:
-  /// **'No pre-execution gate: only MCP tool calls pass through Control Center.'**
-  String get caveatToolCallsNotIntercepted;
-
-  /// Enforcement caveat: the runner's native tools bypass Control Center
-  ///
-  /// In en, this message translates to:
-  /// **'The runner\'s own file and shell tools never reach Control Center; the OS sandbox is the only floor under them.'**
-  String get caveatNativeToolsBypassControlCenter;
-
-  /// Enforcement caveat: in-process tools are not sandboxed
-  ///
-  /// In en, this message translates to:
-  /// **'In-process file tools run outside the sandbox, so the tool surface is the only filesystem boundary.'**
-  String get caveatInProcessToolsUnsandboxed;
-
-  /// Enforcement caveat: the completion contract cannot be enforced
-  ///
-  /// In en, this message translates to:
-  /// **'Control Center cannot nudge or fail a run that ends without producing its deliverable.'**
-  String get caveatCompletionContractUnobservable;
 
   /// Badge on the mode selector when the adapter cannot enforce the selected mode
   ///

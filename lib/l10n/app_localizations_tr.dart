@@ -8446,12 +8446,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'ör. 15 — bu süre boyunca çıktı yoksa çalıştırmayı sonlandır';
 
   @override
-  String get capabilityJsonMode => 'JSON modu';
-
-  @override
-  String get capabilityModelSelection => 'Model seçimi';
-
-  @override
   String get transcriptThinking => 'Düşünüyor…';
 
   @override
@@ -11310,74 +11304,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revizyon $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Bu bağdaştırıcının uyguladıkları';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Araçları Control Center seçer';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Her çağrı çalışmadan önce denetlenir';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Çalışma teslimine bağlı tutulur';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Çalıştırıcının kendi araçları görünür';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Süreç içi araçlar sandbox\'ta çalışır';
-
-  @override
-  String get enforcementYes => 'Evet';
-
-  @override
-  String get enforcementNo => 'Hayır';
-
-  @override
-  String get adapterEnforcementCaveats => 'Uyarılar';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Uygulanan modlar';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Uygulanmayan modlar';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count uyarı',
-      one: '1 uyarı',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Salt okunur modlar yapısal değil: Control Center bu çalıştırıcının kendi araçlarını kaldıramaz.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Çalıştırma öncesi kapı yok: Control Center\'dan yalnızca MCP araç çağrıları geçer.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Çalıştırıcının kendi dosya ve kabuk araçları Control Center\'a hiç ulaşmaz; onları sınırlayan tek katman işletim sistemi sandbox\'ıdır.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Süreç içi dosya araçları sandbox dışında çalışır; dosya sistemi sınırı yalnızca araç yüzeyidir.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center, teslimini üretmeden biten bir çalışmayı yönlendiremez veya başarısız sayamaz.';
 
   @override
   String get modeDegraded => 'Kısıtlı';

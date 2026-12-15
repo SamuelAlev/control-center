@@ -8424,12 +8424,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'e.g. 15 — terminate a run after this long with no output';
 
   @override
-  String get capabilityJsonMode => 'JSON mode';
-
-  @override
-  String get capabilityModelSelection => 'Model selection';
-
-  @override
   String get transcriptThinking => 'Thinking…';
 
   @override
@@ -11283,74 +11277,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revision $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'What this adapter enforces';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center picks the tools';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Every call is gated before it runs';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'The run is held to its deliverable';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'The runner\'s own tools are visible';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'In-process tools are sandboxed';
-
-  @override
-  String get enforcementYes => 'Yes';
-
-  @override
-  String get enforcementNo => 'No';
-
-  @override
-  String get adapterEnforcementCaveats => 'Caveats';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Modes enforced';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Modes not enforced';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count caveats',
-      one: '1 caveat',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Read-only modes are not structural: Control Center cannot remove this runner\'s own tools.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'No pre-execution gate: only MCP tool calls pass through Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'The runner\'s own file and shell tools never reach Control Center; the OS sandbox is the only floor under them.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'In-process file tools run outside the sandbox, so the tool surface is the only filesystem boundary.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center cannot nudge or fail a run that ends without producing its deliverable.';
 
   @override
   String get modeDegraded => 'Degraded';

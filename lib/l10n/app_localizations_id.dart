@@ -8458,12 +8458,6 @@ class AppLocalizationsId extends AppLocalizations {
       'mis. 15 — hentikan proses setelah selama ini tanpa keluaran';
 
   @override
-  String get capabilityJsonMode => 'Mode JSON';
-
-  @override
-  String get capabilityModelSelection => 'Pemilihan model';
-
-  @override
   String get transcriptThinking => 'Berpikir…';
 
   @override
@@ -11323,74 +11317,6 @@ class AppLocalizationsId extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revisi $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Yang ditegakkan adapter ini';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center yang memilih tool';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Setiap panggilan dicegat sebelum dijalankan';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Proses diikat pada hasil yang harus dihasilkan';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Tool milik runner terlihat';
-
-  @override
-  String get enforcementInProcessToolsSandboxed => 'Tool in-process di-sandbox';
-
-  @override
-  String get enforcementYes => 'Ya';
-
-  @override
-  String get enforcementNo => 'Tidak';
-
-  @override
-  String get adapterEnforcementCaveats => 'Catatan';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Mode yang ditegakkan';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Mode yang tidak ditegakkan';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count catatan',
-      one: '1 catatan',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Mode baca-saja bukan struktural: Control Center tidak dapat menghapus tool milik runner ini.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Tidak ada gerbang pra-eksekusi: hanya panggilan tool MCP yang melewati Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Tool file dan shell milik runner tidak pernah sampai ke Control Center; sandbox OS adalah satu-satunya batas di bawahnya.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Tool file in-process berjalan di luar sandbox, jadi permukaan tool adalah satu-satunya batas sistem file.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center tidak dapat mendorong atau menggagalkan proses yang berakhir tanpa menghasilkan hasilnya.';
 
   @override
   String get modeDegraded => 'Terdegradasi';

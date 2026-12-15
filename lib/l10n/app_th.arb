@@ -4752,8 +4752,6 @@
       }
     }
   },
-  "capabilityJsonMode": "โหมด JSON",
-  "capabilityModelSelection": "การเลือกโมเดล",
   "transcriptThinking": "กำลังคิด…",
   "transcriptThoughtFor": "คิดไป {duration}",
   "@transcriptThoughtFor": {
@@ -6585,31 +6583,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "สิ่งที่อะแดปเตอร์นี้บังคับใช้",
-  "enforcementFiltersToolSurface": "Control Center เลือกเครื่องมือ",
-  "enforcementInterceptsToolCalls": "ทุกการเรียกถูกกั้นก่อนรัน",
-  "enforcementObservesCompletionContract": "รันถูกยึดตามสิ่งที่ต้องส่งมอบ",
-  "enforcementNativeToolsInterceptable": "เครื่องมือของตัวรันเองมองเห็นได้",
-  "enforcementInProcessToolsSandboxed": "เครื่องมือในโพรเซสถูกแซนด์บ็อกซ์",
-  "enforcementYes": "ใช่",
-  "enforcementNo": "ไม่",
-  "adapterEnforcementCaveats": "ข้อควรทราบ",
-  "enforcementSummaryModesEnforced": "บังคับใช้โหมดแล้ว",
-  "enforcementSummaryModesNotEnforced": "ยังไม่บังคับใช้โหมด",
-  "enforcementCaveatCount": "{count, plural, =1{1 ข้อควรทราบ} other{{count} ข้อควรทราบ}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "โหมดอ่านอย่างเดียวไม่ใช่เชิงโครงสร้าง: Control Center เอาเครื่องมือของตัวรันนี้ออกไม่ได้",
-  "caveatToolCallsNotIntercepted": "ไม่มีประตูก่อนรัน: เฉพาะการเรียกเครื่องมือ MCP ที่ผ่าน Control Center",
-  "caveatNativeToolsBypassControlCenter": "เครื่องมือไฟล์และเชลล์ของตัวรันเองไม่ถึง Control Center แซนด์บ็อกซ์ของ OS คือพื้นเดียวภายใต้พวกมัน",
-  "caveatInProcessToolsUnsandboxed": "เครื่องมือไฟล์ในโพรเซสรันนอกแซนด์บ็อกซ์ ดังนั้นพื้นผิวเครื่องมือคือขอบระบบไฟล์เดียว",
-  "caveatCompletionContractUnobservable": "Control Center กระตุ้นหรือทำให้รันล้มเหลวไม่ได้หากจบโดยไม่ส่งมอบสิ่งที่ต้องมี",
   "modeDegraded": "ลดระดับ",
   "modeDegradedTooltip": "โหมด {mode} บน {adapter} พึ่งแซนด์บ็อกซ์อย่างเดียว เครื่องมือไฟล์ของเอเจนต์เองไม่ถูกสกัด",
   "@modeDegradedTooltip": {

@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Sessizlik zaman aşımı (dakika)",
   "silenceTimeoutHint": "ör. 15 — bu süre boyunca çıktı yoksa çalıştırmayı sonlandır",
-  "capabilityJsonMode": "JSON modu",
-  "capabilityModelSelection": "Model seçimi",
   "transcriptThinking": "Düşünüyor…",
   "transcriptThoughtFor": "{duration} düşündü",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Bu bağdaştırıcının uyguladıkları",
-  "enforcementFiltersToolSurface": "Araçları Control Center seçer",
-  "enforcementInterceptsToolCalls": "Her çağrı çalışmadan önce denetlenir",
-  "enforcementObservesCompletionContract": "Çalışma teslimine bağlı tutulur",
-  "enforcementNativeToolsInterceptable": "Çalıştırıcının kendi araçları görünür",
-  "enforcementInProcessToolsSandboxed": "Süreç içi araçlar sandbox'ta çalışır",
-  "enforcementYes": "Evet",
-  "enforcementNo": "Hayır",
-  "adapterEnforcementCaveats": "Uyarılar",
-  "enforcementSummaryModesEnforced": "Uygulanan modlar",
-  "enforcementSummaryModesNotEnforced": "Uygulanmayan modlar",
-  "enforcementCaveatCount": "{count, plural, =1{1 uyarı} other{{count} uyarı}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Salt okunur modlar yapısal değil: Control Center bu çalıştırıcının kendi araçlarını kaldıramaz.",
-  "caveatToolCallsNotIntercepted": "Çalıştırma öncesi kapı yok: Control Center'dan yalnızca MCP araç çağrıları geçer.",
-  "caveatNativeToolsBypassControlCenter": "Çalıştırıcının kendi dosya ve kabuk araçları Control Center'a hiç ulaşmaz; onları sınırlayan tek katman işletim sistemi sandbox'ıdır.",
-  "caveatInProcessToolsUnsandboxed": "Süreç içi dosya araçları sandbox dışında çalışır; dosya sistemi sınırı yalnızca araç yüzeyidir.",
-  "caveatCompletionContractUnobservable": "Control Center, teslimini üretmeden biten bir çalışmayı yönlendiremez veya başarısız sayamaz.",
   "modeDegraded": "Kısıtlı",
   "modeDegradedTooltip": "{adapter} üzerindeki {mode} modu yalnızca sandbox'a dayanır; ajanın kendi dosya araçları denetlenmez.",
   "@modeDegradedTooltip": {

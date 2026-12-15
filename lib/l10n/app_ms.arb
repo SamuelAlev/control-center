@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Tamat masa senyap (minit)",
   "silenceTimeoutHint": "e.g. 15 — tamatkan larian selepas tempoh ini tanpa output",
-  "capabilityJsonMode": "Modus JSON",
-  "capabilityModelSelection": "Pemilihan model",
   "transcriptThinking": "Berfikir…",
   "transcriptThoughtFor": "Berfikir selama {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Apa yang penyesuai ini kuatkan",
-  "enforcementFiltersToolSurface": "Control Center memilih alat",
-  "enforcementInterceptsToolCalls": "Setiap panggilan dikawal sebelum dijalankan",
-  "enforcementObservesCompletionContract": "Larian dipegang pada hasilnya",
-  "enforcementNativeToolsInterceptable": "Alat pelari sendiri kelihatan",
-  "enforcementInProcessToolsSandboxed": "Alat dalam proses dikotak pasirkan",
-  "enforcementYes": "Ya",
-  "enforcementNo": "Tidak",
-  "adapterEnforcementCaveats": "Kaveat",
-  "enforcementSummaryModesEnforced": "Modus dikuatkuasakan",
-  "enforcementSummaryModesNotEnforced": "Modus tidak dikuatkuasakan",
-  "enforcementCaveatCount": "{count, plural, =1{1 kaveat} other{{count} kaveat}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Modus baca sahaja tidak struktural: Control Center tidak dapat membuang alat pelari ini sendiri.",
-  "caveatToolCallsNotIntercepted": "Tiada pintu pra-pelaksanaan: hanya panggilan alat MCP melalui Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Alat fail dan shell pelari sendiri tidak pernah sampai ke Control Center; kotak pasir OS ialah satu-satunya lantai di bawahnya.",
-  "caveatInProcessToolsUnsandboxed": "Alat fail dalam proses berjalan di luar kotak pasir, jadi permukaan alat ialah satu-satunya sempadan sistem fail.",
-  "caveatCompletionContractUnobservable": "Control Center tidak dapat mendorong atau gagalkan larian yang tamat tanpa menghasilkan hasilnya.",
   "modeDegraded": "Diturunkan",
   "modeDegradedTooltip": "Modus {mode} pada {adapter} bergantung pada kotak pasir sahaja; alat fail ejen sendiri tidak dipintas.",
   "@modeDegradedTooltip": {

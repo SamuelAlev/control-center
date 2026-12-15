@@ -326,7 +326,7 @@ extension _ClaudeCliMethods on DispatchSession {
     );
 
     final mergedEnv = {
-      ..._mergedEnv(backendEnv: discoveryEnv),
+      ..._mergedEnv(backendEnv: discoveryEnv, executable: claudePath),
       ...ClaudeCliBackend.autoMemoryOffEnv,
     };
 
@@ -810,11 +810,15 @@ extension _ClaudeCliMethods on DispatchSession {
       _reportClaudeTurnSettled();
     }
     if (exitCode == 127) {
+      // `claude` itself was found and started: 127 here is a program IT
+      // could not find, most often the interpreter of an npm-installed copy.
       addEvent(
         ErrorEvent(
           content:
-              '[claude] "claude" not found on PATH. Install Claude Code: '
-              'https://docs.anthropic.com/en/docs/claude-code',
+              '[claude] $claudePath exited with code 127: a program it needs '
+              '(for an npm install, "node") was not found on the server '
+              'PATH. Install Claude Code with its native installer, or start '
+              'the server with that program on PATH.',
         ),
       );
     } else if (exitCode != 0) {

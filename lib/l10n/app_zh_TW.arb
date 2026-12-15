@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "靜音逾時（分鐘）",
   "silenceTimeoutHint": "例如 15—超過這段時間沒有輸出即終止執行",
-  "capabilityJsonMode": "JSON 模式",
-  "capabilityModelSelection": "模型選擇",
   "transcriptThinking": "思考中…",
   "transcriptThoughtFor": "思考了 {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "此轉接器強制執行的事項",
-  "enforcementFiltersToolSurface": "由 Control Center 挑選工具",
-  "enforcementInterceptsToolCalls": "每個呼叫都會在執行前經過閘門檢查",
-  "enforcementObservesCompletionContract": "執行必須兌現其交付成果",
-  "enforcementNativeToolsInterceptable": "執行器自身的工具是可見的",
-  "enforcementInProcessToolsSandboxed": "處理序內工具會在沙盒中執行",
-  "enforcementYes": "是",
-  "enforcementNo": "否",
-  "adapterEnforcementCaveats": "注意事項",
-  "enforcementSummaryModesEnforced": "模式已強制",
-  "enforcementSummaryModesNotEnforced": "模式未強制",
-  "enforcementCaveatCount": "{count, plural, =1{1 項注意事項} other{{count} 項注意事項}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "唯讀模式並非結構性的：Control Center 無法移除此執行器自身的工具。",
-  "caveatToolCallsNotIntercepted": "沒有執行前閘門：只有 MCP 工具呼叫會經過 Control Center。",
-  "caveatNativeToolsBypassControlCenter": "執行器自身的檔案與 shell 工具永遠不會經過 Control Center；OS 沙盒是它們唯一的安全底線。",
-  "caveatInProcessToolsUnsandboxed": "處理序內的檔案工具在沙盒外執行，因此工具面是唯一的檔案系統邊界。",
-  "caveatCompletionContractUnobservable": "Control Center 無法提醒或判定某個未產出交付成果就結束的執行為失敗。",
   "modeDegraded": "已降級",
   "modeDegradedTooltip": "{adapter} 上的 {mode} 模式僅依賴沙盒；代理自身的檔案工具不會被攔截。",
   "@modeDegradedTooltip": {

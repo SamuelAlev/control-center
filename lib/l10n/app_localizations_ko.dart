@@ -8277,12 +8277,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get silenceTimeoutHint => '예: 15 — 이 시간 동안 출력이 없으면 실행을 종료합니다';
 
   @override
-  String get capabilityJsonMode => 'JSON 모드';
-
-  @override
-  String get capabilityModelSelection => '모델 선택';
-
-  @override
   String get transcriptThinking => '생각 중…';
 
   @override
@@ -11094,70 +11088,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return '리비전 $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => '이 어댑터가 적용하는 항목';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center가 도구를 고릅니다';
-
-  @override
-  String get enforcementInterceptsToolCalls => '모든 호출이 실행 전에 검사됩니다';
-
-  @override
-  String get enforcementObservesCompletionContract => '실행은 산출물 조건을 따릅니다';
-
-  @override
-  String get enforcementNativeToolsInterceptable => '러너의 자체 도구가 보입니다';
-
-  @override
-  String get enforcementInProcessToolsSandboxed => '프로세스 내 도구는 샌드박스에서 실행됩니다';
-
-  @override
-  String get enforcementYes => '예';
-
-  @override
-  String get enforcementNo => '아니요';
-
-  @override
-  String get adapterEnforcementCaveats => '주의사항';
-
-  @override
-  String get enforcementSummaryModesEnforced => '적용되는 모드';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => '적용되지 않는 모드';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '주의사항 $count개',
-      one: '주의사항 1개',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      '읽기 전용 모드는 구조적 제약이 아닙니다. Control Center는 이 러너의 자체 도구를 제거할 수 없습니다.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      '실행 전 검사가 없습니다. MCP 도구 호출만 Control Center를 거칩니다.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      '러너의 자체 파일·셸 도구는 Control Center에 도달하지 않습니다. OS 샌드박스만이 유일한 보호 장치입니다.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      '프로세스 내 파일 도구는 샌드박스 밖에서 실행되므로, 사용 가능한 도구가 유일한 파일시스템 경계입니다.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center는 산출물 없이 끝난 실행을 유도하거나 실패 처리할 수 없습니다.';
 
   @override
   String get modeDegraded => '저하됨';

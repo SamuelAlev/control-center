@@ -8498,12 +8498,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'ex. 15 — encerra um run após esse tempo sem saída';
 
   @override
-  String get capabilityJsonMode => 'Modo JSON';
-
-  @override
-  String get capabilityModelSelection => 'Seleção de modelo';
-
-  @override
   String get transcriptThinking => 'Pensando…';
 
   @override
@@ -11375,75 +11369,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revisão $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'O que este adaptador aplica';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'O Control Center escolhe as ferramentas';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Cada chamada é verificada antes de ser executada';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'A execução responde pela sua entrega';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'As ferramentas próprias do motor são visíveis';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'As ferramentas executadas no processo estão isoladas';
-
-  @override
-  String get enforcementYes => 'Sim';
-
-  @override
-  String get enforcementNo => 'Não';
-
-  @override
-  String get adapterEnforcementCaveats => 'Ressalvas';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Modos aplicados';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Modos não aplicados';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ressalvas',
-      one: '1 ressalva',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Os modos somente leitura não são estruturais: o Control Center não pode remover as ferramentas próprias deste motor.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Sem verificação antes da execução: apenas as chamadas de ferramentas MCP passam pelo Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'As ferramentas de ficheiros e shell próprias do motor nunca chegam ao Control Center; o isolamento do sistema é a sua única barreira.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'As ferramentas de ficheiros executadas no processo ficam fora do isolamento, por isso a superfície de ferramentas é o único limite do sistema de ficheiros.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'O Control Center não pode insistir nem fazer falhar uma execução que termina sem produzir a sua entrega.';
 
   @override
   String get modeDegraded => 'Degradado';

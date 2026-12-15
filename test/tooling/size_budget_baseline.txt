@@ -360,7 +360,6 @@ lib/features/rigs/presentation/rig_ports_panel.dart  328
 lib/features/rigs/presentation/rig_tab_states.dart  320
 lib/features/sandboxing/presentation/terminal_panel.dart  935
 lib/features/service_status/presentation/widgets/service_status_indicator.dart  627
-lib/features/settings/presentation/widgets/adapter_enforcement_section.dart  351
 lib/features/settings/presentation/widgets/font_picker.dart  526
 lib/features/settings/presentation/widgets/harness_provider_login.dart  586
 lib/features/settings/presentation/widgets/model_browser_dialog.dart  534

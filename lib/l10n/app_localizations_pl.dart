@@ -8596,12 +8596,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'np. 15 — zakończ uruchomienie po tak długim braku wyniku';
 
   @override
-  String get capabilityJsonMode => 'Tryb JSON';
-
-  @override
-  String get capabilityModelSelection => 'Wybór modelu';
-
-  @override
   String get transcriptThinking => 'Myślenie…';
 
   @override
@@ -11509,77 +11503,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Wersja $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Co wymusza ten adapter';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center wybiera narzędzia';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Każde wywołanie jest sprawdzane przed uruchomieniem';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Uruchomienie odpowiada za swój rezultat';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Własne narzędzia runnera są widoczne';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Narzędzia w procesie działają w piaskownicy';
-
-  @override
-  String get enforcementYes => 'Tak';
-
-  @override
-  String get enforcementNo => 'Nie';
-
-  @override
-  String get adapterEnforcementCaveats => 'Zastrzeżenia';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Tryby wymuszane';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Tryby niewymuszane';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count zastrzeżenia',
-      many: '$count zastrzeżeń',
-      few: '$count zastrzeżenia',
-      one: '$count zastrzeżenie',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Tryby tylko do odczytu nie są strukturalne: Control Center nie może usunąć własnych narzędzi tego runnera.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Brak bramki przed wykonaniem: przez Control Center przechodzą tylko wywołania narzędzi MCP.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Własne narzędzia plikowe i powłokowe runnera nigdy nie docierają do Control Center; jedynym poziomem bezpieczeństwa pod nimi jest piaskownica systemu.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Narzędzia plikowe w procesie działają poza piaskownicą, więc powierzchnia narzędzi jest jedyną granicą systemu plików.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center nie może przycisnąć ani oznaczyć nieudanym uruchomienia, które kończy się bez dostarczenia rezultatu.';
 
   @override
   String get modeDegraded => 'Ograniczony';

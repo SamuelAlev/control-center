@@ -8538,12 +8538,6 @@ class AppLocalizationsEl extends AppLocalizations {
       'π.χ. 15 — τερματισμός εκτέλεσης μετά από τόσο χρόνο χωρίς έξοδο';
 
   @override
-  String get capabilityJsonMode => 'Λειτουργία JSON';
-
-  @override
-  String get capabilityModelSelection => 'Επιλογή μοντέλου';
-
-  @override
   String get transcriptThinking => 'Σκέψη…';
 
   @override
@@ -11425,76 +11419,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Αναθεώρηση $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Τι επιβάλλει αυτός ο προσαρμογέας';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Το Control Center επιλέγει τα εργαλεία';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Κάθε κλήση περνά από πύλη πριν εκτελεστεί';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Η εκτέλεση κρατιέται στο παραδοτέο της';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Τα δικά του εργαλεία του εκτελεστή είναι ορατά';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Τα εργαλεία εντός διεργασίας είναι σε sandbox';
-
-  @override
-  String get enforcementYes => 'Ναι';
-
-  @override
-  String get enforcementNo => 'Όχι';
-
-  @override
-  String get adapterEnforcementCaveats => 'Επιφυλάξεις';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Οι λειτουργίες επιβάλλονται';
-
-  @override
-  String get enforcementSummaryModesNotEnforced =>
-      'Οι λειτουργίες δεν επιβάλλονται';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count επιφυλάξεις',
-      one: '1 επιφύλαξη',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Οι λειτουργίες μόνο ανάγνωσης δεν είναι δομικές: το Control Center δεν μπορεί να αφαιρέσει τα δικά του εργαλεία αυτού του εκτελεστή.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Δεν υπάρχει πύλη προ-εκτέλεσης: μόνο οι κλήσεις εργαλείων MCP περνούν από το Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Τα δικά του εργαλεία αρχείων και κελύφους του εκτελεστή δεν φτάνουν ποτέ στο Control Center· το sandbox του λειτουργικού είναι το μόνο κατώφλι κάτω από αυτά.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Τα εργαλεία αρχείων εντός διεργασίας τρέχουν εκτός sandbox, οπότε η επιφάνεια εργαλείων είναι το μόνο όριο συστήματος αρχείων.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Το Control Center δεν μπορεί να ωθήσει ή να αποτύχει μια εκτέλεση που τελειώνει χωρίς να παράγει το παραδοτέο της.';
 
   @override
   String get modeDegraded => 'Υποβαθμισμένη';

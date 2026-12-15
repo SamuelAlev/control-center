@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Hết hạn im lặng (phút)",
   "silenceTimeoutHint": "vd. 15 — kết thúc lần chạy sau khoảng thời gian này nếu không có đầu ra",
-  "capabilityJsonMode": "Chế độ JSON",
-  "capabilityModelSelection": "Chọn mô hình",
   "transcriptThinking": "Đang suy nghĩ…",
   "transcriptThoughtFor": "Đã suy nghĩ {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Những gì adapter này thực thi",
-  "enforcementFiltersToolSurface": "Control Center chọn các công cụ",
-  "enforcementInterceptsToolCalls": "Mọi lời gọi đều được kiểm soát trước khi chạy",
-  "enforcementObservesCompletionContract": "Lần chạy phải đáp ứng kết quả giao",
-  "enforcementNativeToolsInterceptable": "Công cụ của chính runner đều hiển thị",
-  "enforcementInProcessToolsSandboxed": "Công cụ in-process được chạy trong sandbox",
-  "enforcementYes": "Có",
-  "enforcementNo": "Không",
-  "adapterEnforcementCaveats": "Lưu ý",
-  "enforcementSummaryModesEnforced": "Chế độ được thực thi",
-  "enforcementSummaryModesNotEnforced": "Chế độ không được thực thi",
-  "enforcementCaveatCount": "{count, plural, =1{1 lưu ý} other{{count} lưu ý}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Chế độ chỉ đọc không mang tính cấu trúc: Control Center không thể gỡ công cụ của chính runner này.",
-  "caveatToolCallsNotIntercepted": "Không có cổng trước khi chạy: chỉ lời gọi công cụ MCP đi qua Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Công cụ tệp và shell của chính runner không bao giờ tới Control Center; sandbox hệ điều hành là lớp bảo vệ duy nhất bên dưới chúng.",
-  "caveatInProcessToolsUnsandboxed": "Công cụ tệp in-process chạy ngoài sandbox, nên bề mặt công cụ là ranh giới hệ thống tệp duy nhất.",
-  "caveatCompletionContractUnobservable": "Control Center không thể thúc hay đánh dấu thất bại một lần chạy kết thúc mà không tạo ra kết quả giao.",
   "modeDegraded": "Suy giảm",
   "modeDegradedTooltip": "Chế độ {mode} trên {adapter} chỉ dựa vào sandbox; các công cụ tệp của chính agent không bị chặn.",
   "@modeDegradedTooltip": {

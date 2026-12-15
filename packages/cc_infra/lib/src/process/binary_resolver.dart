@@ -87,6 +87,13 @@ Iterable<String> _candidatePaths(String binary) sync* {
   yield '/usr/bin/$binary';
 
   if (home != null && home.isNotEmpty) {
+    // The user's own bin directories, ahead of the package-manager prefixes
+    // below. A native installer (Claude Code's, uv's, pipx's) writes here,
+    // and a copy left behind by an earlier `npm install -g` must not win
+    // over it: that one is a `node` script, and is usually out of date.
+    yield '$home/.local/bin/$binary';
+    yield '$home/bin/$binary';
+
     // JavaScript runtime global installs.
     yield '$home/.bun/bin/$binary';
     yield '$home/.deno/bin/$binary';
@@ -102,9 +109,6 @@ Iterable<String> _candidatePaths(String binary) sync* {
     // Version-manager installs (nvm, fnm) — version dirs are dynamic, so
     // the newest version comes first.
     yield* versionManagedBinaryPaths(binary, home: home);
-
-    yield '$home/.local/bin/$binary';
-    yield '$home/bin/$binary';
   }
 }
 

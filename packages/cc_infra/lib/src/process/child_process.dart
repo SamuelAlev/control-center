@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cc_domain/features/sandboxing/domain/child_environment.dart';
+import 'package:cc_infra/src/process/executable_search_path.dart';
 import 'package:cc_infra/src/process/process_tree.dart';
 
 /// The only way server code starts a child process (`git` goes through
@@ -42,6 +43,29 @@ abstract final class ChildProcess {
     overrides: environment,
   );
 
+  /// [environmentFor], with `PATH` reaching what [executable] needs to start
+  /// (see [executableSearchPath]). A child given no base environment keeps
+  /// exactly the `PATH` its caller wrote.
+  static Map<String, String> _spawnEnvironment(
+    String executable, {
+    Map<String, String>? environment,
+    Iterable<String> inherit = const [],
+    Iterable<String> inheritPrefixes = const [],
+    bool toolchain = false,
+    bool display = false,
+    bool inheritBase = true,
+  }) {
+    final built = environmentFor(
+      environment: environment,
+      inherit: inherit,
+      inheritPrefixes: inheritPrefixes,
+      toolchain: toolchain,
+      display: display,
+      inheritBase: inheritBase,
+    );
+    return inheritBase ? withExecutableSearchPath(built, executable) : built;
+  }
+
   /// `Process.start` with a [ChildEnvironment].
   static Future<Process> start(
     String executable,
@@ -59,7 +83,8 @@ abstract final class ChildProcess {
     executable,
     arguments,
     workingDirectory: workingDirectory,
-    environment: environmentFor(
+    environment: _spawnEnvironment(
+      executable,
       environment: environment,
       inherit: inherit,
       inheritPrefixes: inheritPrefixes,
@@ -90,7 +115,8 @@ abstract final class ChildProcess {
     executable,
     arguments,
     workingDirectory: workingDirectory,
-    environment: environmentFor(
+    environment: _spawnEnvironment(
+      executable,
       environment: environment,
       inherit: inherit,
       inheritPrefixes: inheritPrefixes,
@@ -152,7 +178,8 @@ abstract final class ChildProcess {
     executable,
     arguments,
     workingDirectory: workingDirectory,
-    environment: environmentFor(
+    environment: _spawnEnvironment(
+      executable,
       environment: environment,
       inherit: inherit,
       toolchain: toolchain,

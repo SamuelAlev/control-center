@@ -8515,12 +8515,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'z. B. 15 — beendet einen Lauf nach dieser Zeit ohne Ausgabe';
 
   @override
-  String get capabilityJsonMode => 'JSON-Modus';
-
-  @override
-  String get capabilityModelSelection => 'Modellauswahl';
-
-  @override
   String get transcriptThinking => 'Denkt nach…';
 
   @override
@@ -11395,75 +11389,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Revision $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Was dieser Adapter durchsetzt';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'Control Center wählt die Werkzeuge';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Jeder Aufruf wird vor der Ausführung geprüft';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Der Lauf wird an sein Ergebnis gebunden';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Die eigenen Werkzeuge des Runners sind sichtbar';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Werkzeuge im Prozess laufen in der Sandbox';
-
-  @override
-  String get enforcementYes => 'Ja';
-
-  @override
-  String get enforcementNo => 'Nein';
-
-  @override
-  String get adapterEnforcementCaveats => 'Einschränkungen';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Modi erzwungen';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Modi nicht erzwungen';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Einschränkungen',
-      one: '1 Einschränkung',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Schreibgeschützte Modi sind nicht strukturell: Control Center kann die eigenen Werkzeuge dieses Runners nicht entfernen.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Keine Prüfung vor der Ausführung: nur MCP-Werkzeugaufrufe laufen über Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Die eigenen Datei- und Shell-Werkzeuge des Runners erreichen Control Center nie; die Sandbox des Systems ist ihre einzige Grenze.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Dateiwerkzeuge im Prozess laufen außerhalb der Sandbox, daher ist die Werkzeugauswahl die einzige Grenze zum Dateisystem.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center kann einen Lauf, der ohne Ergebnis endet, weder anstoßen noch scheitern lassen.';
 
   @override
   String get modeDegraded => 'Eingeschränkt';

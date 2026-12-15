@@ -8453,12 +8453,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'למשל 15 — הרצה תסתיים אחרי פרק זמן כזה ללא פלט';
 
   @override
-  String get capabilityJsonMode => 'מצב JSON';
-
-  @override
-  String get capabilityModelSelection => 'בחירת מודל';
-
-  @override
   String get transcriptThinking => 'חושב…';
 
   @override
@@ -11332,75 +11326,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'גרסה $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'מה המתאם הזה אוכף';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center בוחר את הכלים';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'כל קריאה עוברת שער לפני שהיא רצה';
-
-  @override
-  String get enforcementObservesCompletionContract => 'ההרצה מחויבת לתוצר שלה';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'הכלים המובנים של מנוע ההרצה גלויים';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'כלים בתוך התהליך רצים בארגז חול';
-
-  @override
-  String get enforcementYes => 'כן';
-
-  @override
-  String get enforcementNo => 'לא';
-
-  @override
-  String get adapterEnforcementCaveats => 'הסתייגויות';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'מצבים נאכפים';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'מצבים לא נאכפים';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count הסתייגויות',
-      many: '$count הסתייגויות',
-      two: 'שתי הסתייגויות',
-      one: 'הסתייגות אחת',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'מצבי קריאה בלבד אינם מובְנים: Control Center אינו יכול להסיר את הכלים המובנים של מנוע ההרצה הזה.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'אין שער לפני ביצוע: רק קריאות לכלי MCP עוברות דרך Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'כלי הקבצים והמעטפת המובנים של מנוע ההרצה לעולם אינם מגיעים אל Control Center; ארגז החול של מערכת ההפעלה הוא הרצפה היחידה מתחתיהם.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'כלי קבצים בתוך התהליך רצים מחוץ לארגז החול, ולכן משטח הכלים הוא הגבול היחיד למערכת הקבצים.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center אינו יכול לדרבן או להכשיל הרצה שמסתיימת בלי להפיק את התוצר שלה.';
 
   @override
   String get modeDegraded => 'מופחת';

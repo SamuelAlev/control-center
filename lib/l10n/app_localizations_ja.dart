@@ -8274,12 +8274,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get silenceTimeoutHint => '例: 15 — この時間出力がないと実行を終了します';
 
   @override
-  String get capabilityJsonMode => 'JSON モード';
-
-  @override
-  String get capabilityModelSelection => 'モデル選択';
-
-  @override
   String get transcriptThinking => '考え中…';
 
   @override
@@ -11091,70 +11085,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'リビジョン $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'このアダプターが強制すること';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Centerがツールを選択';
-
-  @override
-  String get enforcementInterceptsToolCalls => 'すべての呼び出しを実行前にゲート';
-
-  @override
-  String get enforcementObservesCompletionContract => '実行には成果物の完成が求められる';
-
-  @override
-  String get enforcementNativeToolsInterceptable => 'ランナー独自のツールが可視';
-
-  @override
-  String get enforcementInProcessToolsSandboxed => 'インプロセスのツールはサンドボックス化';
-
-  @override
-  String get enforcementYes => 'はい';
-
-  @override
-  String get enforcementNo => 'いいえ';
-
-  @override
-  String get adapterEnforcementCaveats => '注意点';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'モード強制あり';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'モード強制なし';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count件の注意点',
-      one: '1件の注意点',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      '読み取り専用モードは構造的なものではありません。Control Centerはこのランナー独自のツールを削除できません。';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      '実行前ゲートがありません。MCPツール呼び出しのみがControl Centerを経由します。';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'ランナー独自のファイルツールとシェルツールはControl Centerに一切到達しません。OSサンドボックスだけが下限となります。';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'インプロセスのファイルツールはサンドボックス外で動作するため、ツール面が唯一のファイルシステム境界になります。';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      '成果物を出さずに終わった実行について、Control Centerは注意を促すことも失敗扱いにすることもできません。';
 
   @override
   String get modeDegraded => '機能制限';

@@ -8487,12 +8487,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'pl. 15 — futtatás leállítása ennyi ideig tartó kimenet nélkül';
 
   @override
-  String get capabilityJsonMode => 'JSON mód';
-
-  @override
-  String get capabilityModelSelection => 'Modellválasztás';
-
-  @override
   String get transcriptThinking => 'Gondolkodás…';
 
   @override
@@ -11362,75 +11356,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return '$revision. revízió';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Mit érvényesít ez az adapter';
-
-  @override
-  String get enforcementFiltersToolSurface =>
-      'A Control Center választja az eszközöket';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Minden hívás kapuzott, mielőtt futna';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'A futtatás a szállítmányához van kötve';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'A futtató saját eszközei láthatók';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'A folyamaton belüli eszközök homokozóban vannak';
-
-  @override
-  String get enforcementYes => 'Igen';
-
-  @override
-  String get enforcementNo => 'Nem';
-
-  @override
-  String get adapterEnforcementCaveats => 'Fenntartások';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Érvényesített módok';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Nem érvényesített módok';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '# fenntartás',
-      one: '# fenntartás',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'A csak olvasható módok nem strukturálisak: a Control Center nem tudja eltávolítani ennek a futtatónak a saját eszközeit.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Nincs végrehajtás előtti kapu: csak az MCP-eszközhívások mennek át a Control Centeren.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'A futtató saját fájl- és shelleszközei soha nem érik el a Control Centert; az OS-homokozó az egyetlen alsó korlát alattuk.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'A folyamaton belüli fájleszközök a homokozón kívül futnak, így az eszközfelület az egyetlen fájlrendszer-határ.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'A Control Center nem tudja terelni vagy meghiúsítani a futtatást, amely a szállítmánya nélkül ér véget.';
 
   @override
   String get modeDegraded => 'Csökkentett';

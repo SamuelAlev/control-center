@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Stillhetstidsavbrudd (minutter)",
   "silenceTimeoutHint": "f.eks. 15 — avslutt en kjøring etter så lang tid uten utdata",
-  "capabilityJsonMode": "JSON-modus",
-  "capabilityModelSelection": "Modellvalg",
   "transcriptThinking": "Tenker…",
   "transcriptThoughtFor": "Tenkte i {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Hva denne adapteren håndhever",
-  "enforcementFiltersToolSurface": "Control Center velger verktøyene",
-  "enforcementInterceptsToolCalls": "Hvert kall portes før det kjører",
-  "enforcementObservesCompletionContract": "Kjøringen holdes til leveransen sin",
-  "enforcementNativeToolsInterceptable": "Kjørerens egne verktøy er synlige",
-  "enforcementInProcessToolsSandboxed": "In-process-verktøy er sandkasset",
-  "enforcementYes": "Ja",
-  "enforcementNo": "Nei",
-  "adapterEnforcementCaveats": "Forbehold",
-  "enforcementSummaryModesEnforced": "Moduser håndhevet",
-  "enforcementSummaryModesNotEnforced": "Moduser ikke håndhevet",
-  "enforcementCaveatCount": "{count, plural, one{1 forbehold} other{{count} forbehold}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Skrivebeskyttede moduser er ikke strukturelle: Control Center kan ikke fjerne denne kjørerens egne verktøy.",
-  "caveatToolCallsNotIntercepted": "Ingen forhåndskjøringssperre: bare MCP-verktøykall går gjennom Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Kjørerens egne fil- og skallverktøy når aldri Control Center; OS-sandkassen er det eneste gulvet under dem.",
-  "caveatInProcessToolsUnsandboxed": "In-process-filverktøy kjører utenfor sandkassen, så verktøyflaten er den eneste filsystemgrensen.",
-  "caveatCompletionContractUnobservable": "Control Center kan ikke dytte eller feile en kjøring som avsluttes uten å produsere leveransen.",
   "modeDegraded": "Redusert",
   "modeDegradedTooltip": "{mode}-modus på {adapter} baserer seg bare på sandkassen; agentens egne filverktøy fanges ikke opp.",
   "@modeDegradedTooltip": {

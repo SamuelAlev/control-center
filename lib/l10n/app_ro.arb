@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "Timeout de tăcere (minute)",
   "silenceTimeoutHint": "de ex. 15 — termină o rulare după atât timp fără ieșire",
-  "capabilityJsonMode": "Mod JSON",
-  "capabilityModelSelection": "Selectare model",
   "transcriptThinking": "Se gândește…",
   "transcriptThoughtFor": "S-a gândit {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "Ce aplică acest adaptor",
-  "enforcementFiltersToolSurface": "Control Center alege instrumentele",
-  "enforcementInterceptsToolCalls": "Fiecare apel este filtrat înainte să ruleze",
-  "enforcementObservesCompletionContract": "Rularea este ținută la livrabilul ei",
-  "enforcementNativeToolsInterceptable": "Instrumentele proprii ale runnerului sunt vizibile",
-  "enforcementInProcessToolsSandboxed": "Instrumentele in-process sunt în sandbox",
-  "enforcementYes": "Da",
-  "enforcementNo": "Nu",
-  "adapterEnforcementCaveats": "Rezerve",
-  "enforcementSummaryModesEnforced": "Moduri aplicate",
-  "enforcementSummaryModesNotEnforced": "Moduri neaplicate",
-  "enforcementCaveatCount": "{count, plural, one{1 rezervă} few{# rezerve} other{# de rezerve}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "Modurile doar-citire nu sunt structurale: Control Center nu poate elimina instrumentele proprii ale acestui runner.",
-  "caveatToolCallsNotIntercepted": "Fără poartă înainte de execuție: doar apelurile de instrumente MCP trec prin Control Center.",
-  "caveatNativeToolsBypassControlCenter": "Instrumentele proprii de fișiere și shell ale runnerului nu ajung niciodată la Control Center; sandbox-ul OS este singurul prag sub ele.",
-  "caveatInProcessToolsUnsandboxed": "Instrumentele de fișiere in-process rulează în afara sandbox-ului, deci suprafața de instrumente este singura graniță de sistem de fișiere.",
-  "caveatCompletionContractUnobservable": "Control Center nu poate îndemna sau eșua o rulare care se termină fără a produce livrabilul.",
   "modeDegraded": "Degradat",
   "modeDegradedTooltip": "Modul {mode} pe {adapter} se bazează doar pe sandbox; instrumentele proprii de fișiere ale agentului nu sunt interceptate.",
   "@modeDegradedTooltip": {

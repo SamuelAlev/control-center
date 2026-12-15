@@ -24,6 +24,7 @@ import 'package:cc_infra/src/dispatch/one_shot_confinement.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/process/binary_resolver.dart';
 import 'package:cc_infra/src/process/child_process.dart';
+import 'package:cc_infra/src/process/executable_search_path.dart';
 import 'package:cc_infra/src/sandboxing/claude_stream_json.dart';
 import 'package:cc_infra/src/sandboxing/run_log_writer.dart';
 import 'package:cc_infra/src/util/command_redaction.dart';
@@ -733,7 +734,9 @@ class AdapterOneShotRunner {
         command.executable,
         command.argv,
         workingDirectory: tmp.path,
-        environment: command.environment.isEmpty ? null : command.environment,
+        // The wrapper is what starts; `PATH` must still reach what the CLI
+        // itself needs (its `#!/usr/bin/env` interpreter).
+        environment: withExecutableSearchPath(command.environment, cliPath),
       );
       final spawned = proc;
 

@@ -8462,12 +8462,6 @@ class AppLocalizationsMs extends AppLocalizations {
       'e.g. 15 — tamatkan larian selepas tempoh ini tanpa output';
 
   @override
-  String get capabilityJsonMode => 'Modus JSON';
-
-  @override
-  String get capabilityModelSelection => 'Pemilihan model';
-
-  @override
   String get transcriptThinking => 'Berfikir…';
 
   @override
@@ -11334,74 +11328,6 @@ class AppLocalizationsMs extends AppLocalizations {
   String planRevisionLabel(int revision) {
     return 'Semakan $revision';
   }
-
-  @override
-  String get adapterEnforcementTitle => 'Apa yang penyesuai ini kuatkan';
-
-  @override
-  String get enforcementFiltersToolSurface => 'Control Center memilih alat';
-
-  @override
-  String get enforcementInterceptsToolCalls =>
-      'Setiap panggilan dikawal sebelum dijalankan';
-
-  @override
-  String get enforcementObservesCompletionContract =>
-      'Larian dipegang pada hasilnya';
-
-  @override
-  String get enforcementNativeToolsInterceptable =>
-      'Alat pelari sendiri kelihatan';
-
-  @override
-  String get enforcementInProcessToolsSandboxed =>
-      'Alat dalam proses dikotak pasirkan';
-
-  @override
-  String get enforcementYes => 'Ya';
-
-  @override
-  String get enforcementNo => 'Tidak';
-
-  @override
-  String get adapterEnforcementCaveats => 'Kaveat';
-
-  @override
-  String get enforcementSummaryModesEnforced => 'Modus dikuatkuasakan';
-
-  @override
-  String get enforcementSummaryModesNotEnforced => 'Modus tidak dikuatkuasakan';
-
-  @override
-  String enforcementCaveatCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count kaveat',
-      one: '1 kaveat',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get caveatToolSurfaceNotFiltered =>
-      'Modus baca sahaja tidak struktural: Control Center tidak dapat membuang alat pelari ini sendiri.';
-
-  @override
-  String get caveatToolCallsNotIntercepted =>
-      'Tiada pintu pra-pelaksanaan: hanya panggilan alat MCP melalui Control Center.';
-
-  @override
-  String get caveatNativeToolsBypassControlCenter =>
-      'Alat fail dan shell pelari sendiri tidak pernah sampai ke Control Center; kotak pasir OS ialah satu-satunya lantai di bawahnya.';
-
-  @override
-  String get caveatInProcessToolsUnsandboxed =>
-      'Alat fail dalam proses berjalan di luar kotak pasir, jadi permukaan alat ialah satu-satunya sempadan sistem fail.';
-
-  @override
-  String get caveatCompletionContractUnobservable =>
-      'Control Center tidak dapat mendorong atau gagalkan larian yang tamat tanpa menghasilkan hasilnya.';
 
   @override
   String get modeDegraded => 'Diturunkan';

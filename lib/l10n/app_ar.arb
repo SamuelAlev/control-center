@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "مهلة الصمت (بالدقائق)",
   "silenceTimeoutHint": "مثال: 15 — إنهاء التشغيل بعد هذه المدة دون أي مخرجات",
-  "capabilityJsonMode": "وضع JSON",
-  "capabilityModelSelection": "اختيار النموذج",
   "transcriptThinking": "جارٍ التفكير…",
   "transcriptThoughtFor": "فكّر لمدة {duration}",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "ما يفرضه هذا المحوّل",
-  "enforcementFiltersToolSurface": "يختار Control Center الأدوات",
-  "enforcementInterceptsToolCalls": "يُتحقَّق من كل استدعاء قبل تنفيذه",
-  "enforcementObservesCompletionContract": "يُلزَم التشغيل بتسليم ناتجه المطلوب",
-  "enforcementNativeToolsInterceptable": "أدوات المشغِّل نفسه مرئية",
-  "enforcementInProcessToolsSandboxed": "الأدوات داخل العملية تعمل في بيئة معزولة",
-  "enforcementYes": "نعم",
-  "enforcementNo": "لا",
-  "adapterEnforcementCaveats": "تحفظات",
-  "enforcementSummaryModesEnforced": "الأوضاع مفروضة",
-  "enforcementSummaryModesNotEnforced": "الأوضاع غير مفروضة",
-  "enforcementCaveatCount": "{count, plural, zero{بلا تحفظات} one{تحفظ واحد} two{تحفظان} few{{count} تحفظات} many{{count} تحفظًا} other{{count} تحفظ}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "أوضاع القراءة فقط ليست بنيوية: لا يستطيع Control Center إزالة أدوات هذا المشغِّل نفسه.",
-  "caveatToolCallsNotIntercepted": "لا توجد بوابة قبل التنفيذ: استدعاءات أدوات MCP فقط هي التي تمر عبر Control Center.",
-  "caveatNativeToolsBypassControlCenter": "أدوات الملفات وسطر الأوامر الخاصة بالمشغِّل لا تصل إلى Control Center مطلقًا؛ والبيئة المعزولة لنظام التشغيل هي الحد الأدنى الوحيد تحتها.",
-  "caveatInProcessToolsUnsandboxed": "أدوات الملفات داخل العملية تعمل خارج البيئة المعزولة، لذا فإن سطح الأدوات هو الحد الوحيد لنظام الملفات.",
-  "caveatCompletionContractUnobservable": "لا يستطيع Control Center تنبيه تشغيل ينتهي دون إنتاج ناتجه المطلوب أو إفشاله.",
   "modeDegraded": "منقوص",
   "modeDegradedTooltip": "وضع {mode} على ⁨{adapter}⁩ يعتمد على البيئة المعزولة فقط؛ أدوات الملفات الخاصة بالوكيل لا تُعترَض.",
   "@modeDegradedTooltip": {

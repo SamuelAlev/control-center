@@ -4521,8 +4521,6 @@
   },
   "silenceTimeoutLabel": "無応答タイムアウト（分）",
   "silenceTimeoutHint": "例: 15 — この時間出力がないと実行を終了します",
-  "capabilityJsonMode": "JSON モード",
-  "capabilityModelSelection": "モデル選択",
   "transcriptThinking": "考え中…",
   "transcriptThoughtFor": "{duration} 考えました",
   "@transcriptThoughtFor": {
@@ -6218,31 +6216,6 @@
       }
     }
   },
-  "adapterEnforcementTitle": "このアダプターが強制すること",
-  "enforcementFiltersToolSurface": "Control Centerがツールを選択",
-  "enforcementInterceptsToolCalls": "すべての呼び出しを実行前にゲート",
-  "enforcementObservesCompletionContract": "実行には成果物の完成が求められる",
-  "enforcementNativeToolsInterceptable": "ランナー独自のツールが可視",
-  "enforcementInProcessToolsSandboxed": "インプロセスのツールはサンドボックス化",
-  "enforcementYes": "はい",
-  "enforcementNo": "いいえ",
-  "adapterEnforcementCaveats": "注意点",
-  "enforcementSummaryModesEnforced": "モード強制あり",
-  "enforcementSummaryModesNotEnforced": "モード強制なし",
-  "enforcementCaveatCount": "{count, plural, =1{1件の注意点} other{{count}件の注意点}}",
-  "@enforcementCaveatCount": {
-    "description": "Number of enforcement caveats shown on the collapsed accordion header",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "caveatToolSurfaceNotFiltered": "読み取り専用モードは構造的なものではありません。Control Centerはこのランナー独自のツールを削除できません。",
-  "caveatToolCallsNotIntercepted": "実行前ゲートがありません。MCPツール呼び出しのみがControl Centerを経由します。",
-  "caveatNativeToolsBypassControlCenter": "ランナー独自のファイルツールとシェルツールはControl Centerに一切到達しません。OSサンドボックスだけが下限となります。",
-  "caveatInProcessToolsUnsandboxed": "インプロセスのファイルツールはサンドボックス外で動作するため、ツール面が唯一のファイルシステム境界になります。",
-  "caveatCompletionContractUnobservable": "成果物を出さずに終わった実行について、Control Centerは注意を促すことも失敗扱いにすることもできません。",
   "modeDegraded": "機能制限",
   "modeDegradedTooltip": "{adapter}の{mode}モードはサンドボックスのみに依存します。エージェント独自のファイルツールは傍受されません。",
   "@modeDegradedTooltip": {

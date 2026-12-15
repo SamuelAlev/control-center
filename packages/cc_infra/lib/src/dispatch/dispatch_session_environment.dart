@@ -7,8 +7,16 @@ extension _DispatchSessionEnvironment on DispatchSession {
   /// cannot replace the resolved attribution policy, the requesting human's
   /// identity or the gateway's routing. No forge token is in it: the run asks
   /// the gateway for one.
-  Map<String, String> _mergedEnv({required Map<String, String> backendEnv}) {
-    final merged = <String, String>{
+  ///
+  /// [executable] is the resolved CLI the run starts. Its `PATH` reaches the
+  /// directory it was installed into and its `#!/usr/bin/env` interpreter
+  /// (see [executableSearchPath]): the sandbox wrapper is what the server
+  /// spawns, so nothing downstream knows which program the run is.
+  Map<String, String> _mergedEnv({
+    required Map<String, String> backendEnv,
+    required String executable,
+  }) {
+    var merged = <String, String>{
       ...callerEnv,
       ...backendEnv,
       ...adapterEnvOverride,
@@ -28,6 +36,8 @@ extension _DispatchSessionEnvironment on DispatchSession {
     // adapter's configured env win for its own keys (which is the point of
     // `adapterEnvOverride`), never for whose commits these are.
     merged.addAll(_run.identity.gitEnv);
+    // Before the lease: its shim directory goes in front of this `PATH`.
+    merged = withExecutableSearchPath(merged, executable);
     // Append gateway routing after adapter config. Shell preflight remains
     // necessary: explicit URLs or command-local Git config can avoid rewrites.
     final lease = _gatewayLease;
