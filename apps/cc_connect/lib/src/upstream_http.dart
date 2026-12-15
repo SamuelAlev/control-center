@@ -23,6 +23,11 @@ const int upstreamMaxResponseBytes = 256 * 1024;
 /// Upper bound on any single upstream call.
 const Duration upstreamTimeout = Duration(seconds: 10);
 
+/// Upper bound on submitting one pull-request review. GitHub writes a review
+/// and all its inline comments in one request, which takes it well past
+/// [upstreamTimeout] on a large review.
+const Duration upstreamReviewTimeout = Duration(seconds: 40);
+
 /// One outbound request.
 final class UpstreamRequest {
   /// Creates the request.
@@ -31,6 +36,7 @@ final class UpstreamRequest {
     this.url, {
     this.headers = const {},
     this.body,
+    this.timeout,
   });
 
   /// A form-encoded POST.
@@ -55,6 +61,7 @@ final class UpstreamRequest {
     Uri url,
     Object? json, {
     Map<String, String> headers = const {},
+    Duration? timeout,
   }) => UpstreamRequest(
     method,
     url,
@@ -64,6 +71,7 @@ final class UpstreamRequest {
       ...headers,
     },
     body: utf8.encode(jsonEncode(json)),
+    timeout: timeout,
   );
 
   /// `GET`, `POST`, `DELETE`, …
@@ -77,6 +85,9 @@ final class UpstreamRequest {
 
   /// The body, if any.
   final List<int>? body;
+
+  /// How long this call may take, when not [upstreamTimeout].
+  final Duration? timeout;
 }
 
 /// One upstream answer.
@@ -168,7 +179,7 @@ final class IoUpstreamHttp implements UpstreamHttp {
       throw const UpstreamUnavailable('host not allowed');
     }
     try {
-      return await _send(request).timeout(_timeout);
+      return await _send(request).timeout(request.timeout ?? _timeout);
     } on TimeoutException {
       throw const UpstreamUnavailable('timeout');
     } on SocketException {

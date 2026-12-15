@@ -167,6 +167,11 @@ class ConnectClient {
   /// lookup per organization) get longer than one round trip.
   static const Duration _multiCall = Duration(seconds: 30);
 
+  /// Submitting a review: Connect gives GitHub 40 seconds to write a large
+  /// one, after its own checks and before its look for a review GitHub
+  /// never answered for.
+  static const Duration _reviewCall = Duration(seconds: 75);
+
   /// Derived identities by base URL; all from [_seedUsed].
   final Map<String, ConnectInstallIdentity> _identities = {};
   List<int>? _seedUsed;
@@ -554,7 +559,7 @@ class ConnectClient {
       'POST',
       '/v1/github/review',
       body: request.toJson(),
-      overrideTimeout: _multiCall,
+      overrideTimeout: _reviewCall,
     ),
     GitHubReviewResponse.fromJson,
   );

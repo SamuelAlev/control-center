@@ -798,7 +798,11 @@ final class GitHubApi {
   /// inline [comments] and [event].
   ///
   /// A 422 answers [GitHubReviewStatus.unprocessable] (GitHub refuses the
-  /// whole review when one inline anchor is outside the diff). Throws
+  /// whole review when one inline anchor is outside the diff). A timeout or
+  /// a 5xx does not say the review was refused: GitHub often finishes
+  /// writing a large one after it stopped answering, so the pull request is
+  /// read once ([_findSubmittedReview]) and a review that is there is
+  /// answered as posted. Throws
   /// [ConnectErrorCode.rateLimited] on GitHub rate-limit answers,
   /// [ConnectErrorCode.providerUnavailable] on an outage and
   /// [ConnectErrorCode.accessDenied] on any other refusal.
@@ -827,6 +831,23 @@ final class GitHubApi {
             },
         ],
     };
+    final sentAt = _clock().toUtc();
+    Future<({GitHubReviewStatus status, int? reviewId})> unanswered() async {
+      final id = await _findSubmittedReview(
+        installationToken: installationToken,
+        owner: owner,
+        name: name,
+        prNumber: prNumber,
+        event: event,
+        body: body,
+        sentAt: sentAt,
+      );
+      if (id == null) {
+        throw const ConnectException(ConnectErrorCode.providerUnavailable);
+      }
+      return (status: GitHubReviewStatus.posted, reviewId: id);
+    }
+
     final UpstreamResponse response;
     try {
       response = await _http.send(
@@ -838,10 +859,11 @@ final class GitHubApi {
           ),
           payload,
           headers: _apiHeaders(installationToken),
+          timeout: upstreamReviewTimeout,
         ),
       );
     } on UpstreamUnavailable {
-      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+      return unanswered();
     }
     if (response.status == 200 || response.status == 201) {
       final id = response.jsonObject?['id'];
@@ -856,7 +878,7 @@ final class GitHubApi {
       throw const ConnectException(ConnectErrorCode.rateLimited);
     }
     if (response.status >= 500) {
-      throw const ConnectException(ConnectErrorCode.providerUnavailable);
+      return unanswered();
     }
     if (response.status == 422) {
       return (status: GitHubReviewStatus.unprocessable, reviewId: null);
@@ -865,6 +887,116 @@ final class GitHubApi {
       ConnectErrorCode.accessDenied,
       reason: 'github_review_refused',
     );
+  }
+
+  /// How many of a pull request's newest reviews [_findSubmittedReview]
+  /// reads: the bot's own is the newest unless people reviewed in the same
+  /// seconds.
+  static const int _newestReviewsRead = 3;
+
+  /// How far before the submit a review may say it was submitted and still
+  /// be that submit: the two clocks differ.
+  static const Duration _submitClockSkew = Duration(minutes: 1);
+
+  static final RegExp _lastPage = RegExp(
+    r'<[^>]*[?&]page=(\d+)[^>]*>;\s*rel="last"',
+  );
+
+  /// [text] as two copies of one review body compare: GitHub answers its
+  /// own line endings and outer whitespace, and the mention break is not
+  /// relied on to come back.
+  static String _reviewText(String text) => text
+      .replaceAll('\r\n', '\n')
+      .replaceAll(connectMentionBreak, '')
+      .trim();
+
+  /// The id of the review a submit GitHub never answered left on the pull
+  /// request, or null when there is none: the bot's own ([botLogin]), saying
+  /// [event] and exactly [body], submitted since [sentAt]. Reviews are read
+  /// one a page, newest first, since a page of long reviews is more than one
+  /// answer may carry. Best effort: a pull request that cannot be read has no
+  /// such review.
+  Future<int?> _findSubmittedReview({
+    required String installationToken,
+    required String owner,
+    required String name,
+    required int prNumber,
+    required GitHubReviewEvent event,
+    required String body,
+    required DateTime sentAt,
+  }) async {
+    final state = switch (event) {
+      GitHubReviewEvent.comment => 'COMMENTED',
+      GitHubReviewEvent.approve => 'APPROVED',
+      GitHubReviewEvent.requestChanges => 'CHANGES_REQUESTED',
+    };
+    final wanted = _reviewText(body);
+    final earliest = sentAt.subtract(_submitClockSkew);
+    Future<UpstreamResponse> page(int number) => _http.send(
+      UpstreamRequest(
+        'GET',
+        Uri.https(
+          'api.github.com',
+          '/repos/$owner/$name/pulls/$prNumber/reviews',
+          {'per_page': '1', 'page': '$number'},
+        ),
+        headers: _apiHeaders(installationToken),
+      ),
+    );
+    int? match(UpstreamResponse response) {
+      final Object? items;
+      try {
+        items = jsonDecode(response.text);
+      } on FormatException {
+        return null;
+      }
+      if (response.status != 200 || items is! List || items.isEmpty) {
+        return null;
+      }
+      final item = items.first;
+      if (item is! Map) {
+        return null;
+      }
+      final user = item['user'];
+      final login = user is Map ? user['login'] : null;
+      final id = item['id'];
+      final text = item['body'];
+      final submitted = item['submitted_at'];
+      final at = submitted is String ? DateTime.tryParse(submitted) : null;
+      return id is int &&
+              login is String &&
+              login.toLowerCase() == botLogin.toLowerCase() &&
+              item['state'] == state &&
+              text is String &&
+              _reviewText(text) == wanted &&
+              at != null &&
+              !at.toUtc().isBefore(earliest)
+          ? id
+          : null;
+    }
+
+    try {
+      final first = await page(1);
+      final last = int.tryParse(
+        _lastPage.firstMatch(first.headers['link'] ?? '')?.group(1) ?? '',
+      );
+      if (last == null || last <= 1) {
+        return match(first);
+      }
+      for (
+        var number = last;
+        number >= 1 && number > last - _newestReviewsRead;
+        number--
+      ) {
+        final id = match(number == 1 ? first : await page(number));
+        if (id != null) {
+          return id;
+        }
+      }
+      return null;
+    } on UpstreamUnavailable {
+      return null;
+    }
   }
 
   /// The App bot's login: who its reviews are by.

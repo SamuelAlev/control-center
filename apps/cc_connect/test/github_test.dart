@@ -2202,6 +2202,105 @@ void main() {
       );
     });
 
+    /// Scripts the pull request's reviews, oldest first, one a page.
+    void scriptReviews(List<Map<String, Object?>> reviews) =>
+        harness.upstream.on('GET', reviewsUrl, (call) {
+          final page = int.parse(call.url.queryParameters['page']!);
+          return UpstreamResponse(
+            200,
+            utf8.encode(jsonEncode([reviews[page - 1]])),
+            headers: {
+              if (reviews.length > 1)
+                'link':
+                    '<$reviewsUrl?per_page=1&page=2>; rel="next", '
+                    '<$reviewsUrl?per_page=1&page=${reviews.length}>; '
+                    'rel="last"',
+            },
+          );
+        });
+
+    Map<String, Object?> botReview(
+      int id, {
+      String body =
+          'Verdict: hold, cc @$connectMentionBreak'
+          'acme/security.',
+      Duration age = Duration.zero,
+    }) => {
+      'id': id,
+      'state': 'CHANGES_REQUESTED',
+      'user': {'login': 'CC-Test[bot]'},
+      'body': '$body\r\n',
+      'submitted_at': DateTime.now().toUtc().subtract(age).toIso8601String(),
+    };
+
+    test('a review GitHub wrote without answering for it is posted, not a '
+        'failure', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      scriptViewer();
+      harness.upstream.json('POST', reviewsUrl, 502, {'message': 'timeout'});
+      scriptReviews([
+        botReview(8100, age: const Duration(hours: 2)),
+        botReview(8101),
+        {
+          'id': 8102,
+          'state': 'APPROVED',
+          'user': {'login': 'octo'},
+          'body': 'Fine by me.',
+          'submitted_at': DateTime.now().toUtc().toIso8601String(),
+        },
+      ]);
+
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review',
+        body: review(grant.seal, event: 'REQUEST_CHANGES'),
+      );
+
+      expect(response.status, 200, reason: response.body);
+      final parsed = GitHubReviewResponse.fromJson(response.json);
+      expect(parsed.status, GitHubReviewStatus.posted);
+      expect(parsed.reviewId, 8101);
+      expect(harness.upstream.callsTo('POST', reviewsUrl), hasLength(1));
+    });
+
+    test('a submit that timed out and left no review is unavailable: an '
+        'older or different review of the bot is not this one', () async {
+      _scriptInstallations(harness.upstream);
+      _scriptAppMint(harness.upstream);
+      final grant = await signInGitHub(harness, a);
+      scriptViewer();
+      harness.upstream.on(
+        'POST',
+        reviewsUrl,
+        (_) => throw const UpstreamUnavailable('timeout'),
+      );
+      scriptReviews([
+        botReview(8200, age: const Duration(hours: 2)),
+        botReview(8201, body: 'Verdict: ship.'),
+      ]);
+
+      final response = await harness.call(
+        a,
+        'POST',
+        '/v1/github/review',
+        body: review(grant.seal, event: 'REQUEST_CHANGES'),
+      );
+
+      expect(response.status, 503);
+      expect(response.json, {'error': 'provider_unavailable'});
+      expect(harness.upstream.callsTo('POST', reviewsUrl), hasLength(1));
+      expect(
+        harness.upstream.callsTo(
+          'DELETE',
+          'https://api.github.com/installation/token',
+        ),
+        hasLength(1),
+      );
+    });
+
     test(
       'refuses a person who can only pull, before any token is minted',
       () async {
