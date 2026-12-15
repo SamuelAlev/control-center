@@ -12,10 +12,12 @@ import 'package:test/test.dart';
 /// owner's shell knows where Homebrew, a version manager and their own
 /// scripts live.
 void main() {
+  // `/bin/sh` because the shell named in SHELL is only used when it exists,
+  // and a Linux machine need not have zsh.
   const launcher = {
     'PATH': '/usr/bin:/bin:/usr/sbin:/sbin',
     'HOME': '/Users/owner',
-    'SHELL': '/bin/zsh',
+    'SHELL': '/bin/sh',
   };
 
   tearDown(() => ChildEnvironment.hostSearchPath = null);
@@ -28,13 +30,17 @@ void main() {
   });
 
   test('the shell PATH comes first, then what the server already had', () async {
+    // Checked after the call: a failure thrown inside the reader would be
+    // taken for a shell that could not run.
+    String? asked;
     final adopted = await adoptShellSearchPath(
       environment: launcher,
       readShellPath: (shell, _) async {
-        expect(shell, '/bin/zsh');
+        asked = shell;
         return '/Users/owner/.local/bin:/opt/homebrew/bin:/usr/bin:/bin';
       },
     );
+    expect(asked, '/bin/sh');
     expect(
       adopted,
       '/Users/owner/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin',

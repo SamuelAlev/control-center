@@ -258,6 +258,11 @@ lib/features/newsfeed/presentation/widgets/adblocker_webview.dart  474
 # Raised 2026-12-15 (calendar ui colors, 5c165b855): calendar_screen.dart (+1)
 # and calendar_kalender_host.dart (+7) pass the open event's id down so its
 # tile draws as the active one.
+# Raised 2026-12-15 (review stale canvas, de5baefb8): pipeline_canvas.dart
+# (+16) takes the run's live status and skips a step row that still says
+# running once the run has ended; pr_review_artifact_tab.dart (+11) waits for
+# the server's answer before choosing a view and names no active step in an
+# ended run.
 lib/features/newsfeed/presentation/widgets/article_grid.dart  392
 lib/features/observability/presentation/tool_render/tool_renderers.dart  661
 lib/features/observability/presentation/widgets/insights/insights_toolbar.dart  355
@@ -275,7 +280,7 @@ lib/features/pipelines/presentation/screens/pipelines_screen.dart  336
 lib/features/pipelines/presentation/widgets/condition_config_editor.dart  447
 lib/features/pipelines/presentation/widgets/node_config_editor.dart  734
 lib/features/pipelines/presentation/widgets/node_type_visuals.dart  355
-lib/features/pipelines/presentation/widgets/pipeline_canvas.dart  418
+lib/features/pipelines/presentation/widgets/pipeline_canvas.dart  434
 lib/features/pipelines/presentation/widgets/pipeline_editor_canvas.dart  541
 lib/features/pipelines/presentation/widgets/pipeline_editor_geometry.dart  407
 lib/features/pipelines/presentation/widgets/pipeline_editor_node_tile.dart  555
@@ -288,7 +293,7 @@ lib/features/plan_studio/presentation/screens/plans_screen.dart  344
 lib/features/plan_studio/presentation/widgets/plan_canvas.dart  660
 lib/features/plan_studio/presentation/widgets/plan_node_inspector.dart  625
 lib/features/plan_studio/presentation/widgets/plan_version_panel.dart  313
-lib/features/pr_review/presentation/review_artifact/pr_review_artifact_tab.dart  441
+lib/features/pr_review/presentation/review_artifact/pr_review_artifact_tab.dart  452
 lib/features/pr_review/presentation/screens/compose_pull_request_screen.dart  684
 lib/features/pr_review/presentation/screens/pull_request_detail/pr_checks_tab.dart  988
 lib/features/pr_review/presentation/screens/pull_request_detail/pr_diff_tab.dart  640

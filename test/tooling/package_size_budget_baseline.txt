@@ -310,10 +310,13 @@
 # imports the executable search path; dispatch_session_claude_cli.dart (+4)
 # puts the runner's own directory on the child PATH and names what an exit
 # code 127 from a started `claude` means.
+# Raised 2026-12-15 (shell PATH, 261f4b99e): dispatch_session.dart (+1)
+# imports the host search path; cc_server_runtime.dart (+6) adopts the owner's
+# shell PATH at boot, before anything is looked up or started.
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2382
 packages/cc_domain/lib/src/dtos/dtos.dart  3372
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
-packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2297
+packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2298
 packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1668
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
@@ -329,7 +332,7 @@ packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2908
 packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2934
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8801
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8807
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1590
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554
