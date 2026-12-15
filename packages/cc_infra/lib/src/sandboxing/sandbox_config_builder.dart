@@ -4,6 +4,7 @@ import 'package:cc_domain/features/sandboxing/domain/sandbox_config.dart';
 import 'package:cc_domain/features/sandboxing/domain/sandbox_policy.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
 import 'package:cc_infra/src/process/binary_resolver.dart';
+import 'package:cc_infra/src/process/host_search_path.dart';
 import 'package:path/path.dart' as p;
 
 /// Infra-layer materializer that turns a pure [SandboxPolicySpec] into a
@@ -198,7 +199,7 @@ class SandboxConfigBuilder {
   /// First executable named [binary] on `PATH`. Relative `PATH` entries are
   /// skipped — they resolve against the cwd, which the profile cannot pin.
   static String? _scanPath(String binary) {
-    final raw = Platform.environment['PATH'] ?? '';
+    final raw = hostSearchPath();
     final sep = Platform.isWindows ? ';' : ':';
     for (final dir in raw.split(sep)) {
       if (dir.isEmpty || !p.isAbsolute(dir)) {
@@ -422,6 +423,10 @@ class SandboxConfigBuilder {
     '/bin',
     '/usr/local/sbin',
     '/usr/local/bin',
+    '/opt/homebrew/sbin',
+    '/opt/homebrew/bin',
+    '/opt/local/sbin',
+    '/opt/local/bin',
   ];
 
   /// Expands `SandboxPolicyResolver.homeMandatoryDenyRels` +

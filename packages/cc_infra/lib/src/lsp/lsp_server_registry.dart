@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cc_infra/src/process/host_search_path.dart';
 import 'package:path/path.dart' as p;
 
 /// One language server's definition.
@@ -213,7 +214,7 @@ String? resolveServerBinary(
       return candidate;
     }
   }
-  final pathVar = Platform.environment['PATH'] ?? '';
+  final pathVar = hostSearchPath();
   final separator = Platform.isWindows ? ';' : ':';
   final extensions = Platform.isWindows
       ? ['.exe', '.bat', '.cmd', '']

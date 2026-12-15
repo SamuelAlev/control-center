@@ -442,6 +442,12 @@ Future<CcServer> runCcServer({
     );
   }
 
+  // Before anything is looked up or started: a server launched from Finder,
+  // launchd or systemd has a PATH with nothing its owner installed on it
+  // (Homebrew, a version manager, `~/.local/bin`). Ask the owner's own shell
+  // once; every child environment and program lookup uses the answer.
+  await adoptShellSearchPath();
+
   // Load the headless rhttp native library BEFORE any HTTP client exists:
   // every `createHttpClient()` (and every cc_infra client built on one) rides
   // the patched rhttp runtime, which must be resolved and initialized

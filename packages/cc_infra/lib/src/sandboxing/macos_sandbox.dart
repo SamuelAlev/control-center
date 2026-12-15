@@ -273,6 +273,19 @@ abstract final class MacosSandbox {
           lines.add('(allow process-exec (subpath "${_escape(root)}"))');
         }
       }
+      // Programs the host `PATH` reaches through a link into the home
+      // (`~/.local/bin/claude` → `~/.local/share/claude/versions/<v>`): the
+      // kernel matches the resolved path, which no toolchain tree covers.
+      // Literals, write-protected like every host executable, and ahead of
+      // the dangerous denies so a link to `rm` opens nothing.
+      if (home != null && home.isNotEmpty) {
+        for (final program
+            in config.filesystem.hostExecutables.linkedPrograms) {
+          if (program.startsWith('$home/')) {
+            lines.add('(allow process-exec (literal "${_escape(program)}"))');
+          }
+        }
+      }
       for (final exePath in config.denyExecutables) {
         lines.add('(deny process-exec (literal "${_escape(exePath)}"))');
         // Also deny realpaths (symlink resolution) — the kernel matches
@@ -447,8 +460,13 @@ exec /usr/bin/security "$@"
     final toolDir = installKeychainStandIn(profilesDir);
     // The legitimate CLI binary gets an explicit exec allow so the
     // writable-dir exec block doesn't block it.
+    // Its resolved path too: the kernel matches an exec rule against the
+    // RESOLVED path. A CLI reached through a link (Claude Code's installer
+    // links `~/.local/bin/claude` to `~/.local/share/claude/versions/<v>`)
+    // was otherwise refused by the `$HOME` exec deny, since only the link's
+    // own directory is a toolchain tree.
     final allowedExecutables = <String>[
-      if (argv.isNotEmpty) argv.first,
+      if (argv.isNotEmpty) ...{argv.first, _resolvedOrSame(argv.first)},
       binShell,
       '$toolDir/security',
     ];
@@ -633,6 +651,15 @@ exec /usr/bin/security "$@"
 
   static String _escape(String s) =>
       s.replaceAll(r'\', r'\\').replaceAll('"', r'\"');
+
+  /// [path] with every symlink followed, or [path] when it cannot be read.
+  static String _resolvedOrSame(String path) {
+    try {
+      return File(path).resolveSymbolicLinksSync();
+    } on FileSystemException {
+      return path;
+    }
+  }
 
   static String _shellQuote(List<String> argv) {
     return argv.map(_quoteOne).join(' ');

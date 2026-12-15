@@ -41,6 +41,7 @@ SandboxConfig withAgentRunClient(SandboxConfig config, List<String> files) {
         dirs: host.dirs,
         links: host.links,
         installRoots: {...host.installRoots, ...all}.toList(),
+        linkedPrograms: host.linkedPrograms,
       ),
     ),
   );

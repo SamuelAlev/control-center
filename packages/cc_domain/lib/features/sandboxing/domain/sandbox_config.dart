@@ -193,6 +193,7 @@ final class HostExecutableDirs {
     this.dirs = const [],
     this.links = const [],
     this.installRoots = const [],
+    this.linkedPrograms = const [],
   });
 
   /// Nothing to protect.
@@ -210,6 +211,14 @@ final class HostExecutableDirs {
   /// package an npm global's link names (`lib/node_modules/<pkg>`), the
   /// version directory a native installer's link names.
   final List<String> installRoots;
+
+  /// The file each symlinked direct child finally resolves to, when that is
+  /// under a tree a sandbox may not execute from by default (`$HOME`): a
+  /// native installer's `~/.local/bin/tool` naming
+  /// `~/.local/share/tool/versions/<v>`. The kernel matches an exec rule
+  /// against the resolved path, so a program the `PATH` names runs inside a
+  /// sandbox only when this spelling is allowed too.
+  final List<String> linkedPrograms;
 
   /// Whether there is nothing to protect.
   bool get isEmpty => dirs.isEmpty && links.isEmpty && installRoots.isEmpty;

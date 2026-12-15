@@ -17,6 +17,7 @@ import 'package:cc_domain/features/sandboxing/domain/sandbox_config.dart';
 import 'package:cc_domain/features/sandboxing/domain/terminal_command_buffer.dart';
 import 'package:cc_domain/features/sandboxing/domain/terminal_session_port.dart';
 import 'package:cc_infra/src/log/cc_infra_log.dart';
+import 'package:cc_infra/src/process/host_search_path.dart';
 import 'package:cc_infra/src/rigs/rig_port_service.dart';
 import 'package:cc_infra/src/sandboxing/process_sandbox.dart';
 import 'package:cc_infra/src/sandboxing/sandbox_manager.dart';
@@ -280,8 +281,7 @@ Future<Pty> _startTerminalPty({
   final env = <String, String>{
     if (Platform.environment['HOME'] != null)
       'HOME': Platform.environment['HOME']!,
-    if (Platform.environment['PATH'] != null)
-      'PATH': Platform.environment['PATH']!,
+    if (hostSearchPath().isNotEmpty) 'PATH': hostSearchPath(),
     if (Platform.environment['TERM'] != null)
       'TERM': Platform.environment['TERM']!,
     ...wrap.environment,

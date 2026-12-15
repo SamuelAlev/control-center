@@ -209,7 +209,7 @@ extension _DispatchSessionGateway on DispatchSession {
     if (shims == null) {
       return out;
     }
-    final path = env['PATH'] ?? Platform.environment['PATH'] ?? '';
+    final path = env['PATH'] ?? hostSearchPath();
     return {...out, 'PATH': '$shims:$path'};
   }
 

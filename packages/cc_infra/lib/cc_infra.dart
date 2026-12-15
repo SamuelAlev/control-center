@@ -276,6 +276,7 @@ export 'src/process/agent_shell_process_service.dart';
 export 'src/process/binary_resolver.dart';
 export 'src/process/cc_server_process.dart';
 export 'src/process/child_process.dart';
+export 'src/process/host_search_path.dart';
 export 'src/process/process_control_service.dart';
 export 'src/process/process_detection_service.dart';
 export 'src/repos/filesystem_directory_browser.dart';

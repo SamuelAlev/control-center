@@ -365,6 +365,9 @@ class SandboxPolicyResolver {
     '.asdf/installs',
     '.asdf/shims',
     '.local/bin',
+    // Native installers that link `~/.local/bin/<tool>` to a version they
+    // keep here and replace on every self-update.
+    '.local/share/claude/versions',
   ];
 
   // ---- Exec deny: always-dangerous-at-any-invocation binaries ----

@@ -20,6 +20,15 @@
 final class ChildEnvironment {
   const ChildEnvironment._();
 
+  /// The `PATH` every child inherits in place of the host's own, or null to
+  /// inherit that one.
+  ///
+  /// Set once, at server start, to the owner's shell `PATH`: a server started
+  /// from a launcher has a `PATH` with nothing the owner installed on it.
+  /// Held here, beside the policy, so every package that builds a child
+  /// environment gets the same answer. A caller's explicit `PATH` still wins.
+  static String? hostSearchPath;
+
   /// Variables every child inherits when the host has them. Matched
   /// case-insensitively (Windows keys are case-insensitive).
   static const Set<String> baseKeys = {
@@ -243,7 +252,9 @@ final class ChildEnvironment {
         continue;
       }
       if (keys.contains(upper) || prefixes.any(upper.startsWith)) {
-        out[entry.key] = entry.value;
+        out[entry.key] = upper == 'PATH'
+            ? hostSearchPath ?? entry.value
+            : entry.value;
       }
     }
     if (overrides != null) {

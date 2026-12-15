@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cc_domain/features/sandboxing/domain/sandbox_config.dart';
 import 'package:cc_infra/src/process/binary_resolver.dart';
+import 'package:cc_infra/src/process/host_search_path.dart';
 import 'package:path/path.dart' as p;
 
 /// The host's executable directories: every entry of [path] (the server's
@@ -38,7 +39,7 @@ HostExecutableDirs scanHostExecutables({
   final homeDir = home ?? env['HOME'] ?? '';
   final sep = Platform.isWindows ? ';' : ':';
   final written = <String>{
-    for (final entry in (path ?? env['PATH'] ?? '').split(sep))
+    for (final entry in (path ?? hostSearchPath()).split(sep))
       if (entry.isNotEmpty && p.isAbsolute(entry)) p.normalize(entry),
     for (final candidate in candidateBinaryPaths(_probeName))
       p.dirname(candidate),
@@ -60,6 +61,7 @@ HostExecutableDirs scanHostExecutables({
 
   final installRoots = <String>{};
   final targets = <String>{};
+  final linkedPrograms = <String>{};
   for (final dir in [...dirs]) {
     if (!under(dir) || !Directory(dir).existsSync()) {
       continue;
@@ -75,6 +77,9 @@ HostExecutableDirs scanHostExecutables({
       final target = chain.last;
       if (target == child.path || !under(target)) {
         continue;
+      }
+      if (FileSystemEntity.isFileSync(target)) {
+        linkedPrograms.add(target);
       }
       if (dirs.contains(p.dirname(target))) {
         // A link to a sibling: the sibling is a direct child already.
@@ -98,6 +103,7 @@ HostExecutableDirs scanHostExecutables({
     dirs: dirs.toList()..sort(),
     links: links.toList()..sort(),
     installRoots: {...installRoots, ...targets}.toList()..sort(),
+    linkedPrograms: linkedPrograms.toList()..sort(),
   );
 }
 
@@ -200,6 +206,7 @@ HostExecutableDirs hostExecutablesUnder(
     dirs: keep(all.dirs),
     links: keep(all.links),
     installRoots: keep(all.installRoots),
+    linkedPrograms: all.linkedPrograms,
   );
 }
 

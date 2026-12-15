@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cc_infra/src/process/binary_resolver.dart';
+import 'package:cc_infra/src/process/host_search_path.dart';
 import 'package:path/path.dart' as p;
 
 /// The `PATH` a child that runs [executable] needs, built from [path] (the
@@ -23,7 +24,7 @@ import 'package:path/path.dart' as p;
 /// Both go at the END, so they never shadow what the `PATH` already finds.
 /// An [executable] that is not absolute changes nothing.
 String executableSearchPath(String executable, {String? path}) {
-  final base = path ?? Platform.environment['PATH'] ?? '';
+  final base = path ?? hostSearchPath();
   if (!p.isAbsolute(executable)) {
     return base;
   }
@@ -65,7 +66,7 @@ Map<String, String> withExecutableSearchPath(
     return environment;
   }
   final current = environment['PATH'];
-  final base = current ?? Platform.environment['PATH'] ?? '';
+  final base = current ?? hostSearchPath();
   final path = executableSearchPath(executable, path: base);
   return path == base ? environment : {...environment, 'PATH': path};
 }
