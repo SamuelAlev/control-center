@@ -180,9 +180,9 @@
 lib/features/agents/presentation/screens/agent_registry_screen.dart  628
 lib/features/agents/presentation/widgets/agent_form_dialog.dart  689
 lib/features/agents/presentation/widgets/org_chart_view.dart  514
-lib/features/calendar/presentation/screens/calendar_screen.dart  531
+lib/features/calendar/presentation/screens/calendar_screen.dart  532
 lib/features/calendar/presentation/widgets/calendar_event_detail_panel.dart  984
-lib/features/calendar/presentation/widgets/calendar_kalender_host.dart  1049
+lib/features/calendar/presentation/widgets/calendar_kalender_host.dart  1056
 lib/features/calendar/presentation/widgets/calendar_mini_month.dart  303
 lib/features/calendar/presentation/widgets/calendar_sidebar.dart  330
 lib/features/chat_bridges/presentation/widgets/chat_create_app_dialog.dart  393
@@ -255,6 +255,9 @@ lib/features/newsfeed/presentation/widgets/adblocker_webview.dart  474
 # is gone and the run detail screen is within its budget (the meta strip is
 # its own widget); the pipeline canvas (node sizing moved to
 # pipeline_node_metrics.dart) and the plan studio screen to current counts.
+# Raised 2026-12-15 (calendar ui colors, 5c165b855): calendar_screen.dart (+1)
+# and calendar_kalender_host.dart (+7) pass the open event's id down so its
+# tile draws as the active one.
 lib/features/newsfeed/presentation/widgets/article_grid.dart  392
 lib/features/observability/presentation/tool_render/tool_renderers.dart  661
 lib/features/observability/presentation/widgets/insights/insights_toolbar.dart  355

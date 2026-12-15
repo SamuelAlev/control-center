@@ -103,8 +103,21 @@ class _PausableDeadline {
       return;
     }
     _running.start();
-    final remaining = limit - _running.elapsed;
-    _timer = Timer(remaining.isNegative ? Duration.zero : remaining, () {
+    // A Timer counts whole milliseconds and drops the rest, so the time left
+    // is rounded up: a deadline never fires early, and two equal limits armed
+    // in the same millisecond expire in the order they were armed (a parent
+    // before the nested call it made), whatever the stopwatch read for each.
+    final left = limit - _running.elapsed;
+    final remaining = left.isNegative
+        ? Duration.zero
+        : Duration(
+            milliseconds:
+                (left.inMicroseconds +
+                    Duration.microsecondsPerMillisecond -
+                    1) ~/
+                Duration.microsecondsPerMillisecond,
+          );
+    _timer = Timer(remaining, () {
       if (_done || _pauses > 0) {
         return;
       }
