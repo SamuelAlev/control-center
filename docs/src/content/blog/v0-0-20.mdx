@@ -1,0 +1,24 @@
+---
+title: "The server uses your shell's PATH, and a finished review looks finished"
+description: "A server started from the Dock, Finder, launchd or systemd now reads the PATH of its owner's login shell, so it finds what you installed with Homebrew, a version manager or an installer script. On macOS, sandboxed runs can start a program that is linked into a folder in your home, such as Claude Code from its native installer. A pull request's AI review no longer shows a running step or the review graph after it has finished, and its headline is the review's answer instead of a progress note."
+date: 2026-12-15
+version: "v0.0.20"
+tag: "Patch release"
+---
+## Improved
+
+- **The server uses your shell's `PATH`.** A server started from the Dock, Finder, `launchd`, a desktop entry or systemd used to see only the system folders. At start it now runs the server user's own shell once as an interactive login shell, reads `PATH` from it and uses that for every program it looks up or starts: runners, language servers, terminals and agent runs. To make a folder visible to Control Center, add it to `PATH` in your shell's startup files and restart the server. A server started from a terminal keeps the `PATH` it was given.
+- **Blocked commands.** The commands a sandbox never runs are now also blocked when the copy is in a Homebrew or MacPorts folder (`/opt/homebrew`, `/opt/local`).
+- **What upgrading changes.** No database changes. Starting the server from a launcher now executes the server user's shell startup files once, with no terminal and no input, and gives up after 5 seconds; a shell that fails or takes longer leaves the `PATH` as it was. Every folder on the adopted `PATH` is read-only inside a sandbox, so a global install into one of them from an agent run fails. Time zone data is still IANA 2026e: America/Havana's 2026f change is not in it.
+
+## Fixed
+
+- On macOS, a sandboxed run could not start a program that is a link in a folder of your home to a file elsewhere in your home. Claude Code installed with its native installer, which links `~/.local/bin/claude` to a version folder under `~/.local/share/claude`, was refused.
+- The Review tab of a pull request that already had a report showed the review graph or the prompt to start a review for a few seconds while the server was still answering. It now shows a spinner until the answer is in.
+- A finished review or pipeline run could show a step as still running, with its duration counting up.
+- A published review could use a progress note the agent wrote between tool calls, such as "CI is green, now publishing the report", as its headline. It now uses what the agent said after its last tool call.
+- An opening line that only introduces the walkthrough, such as "Here it is:", appeared in the walkthrough.
+
+## Platform notes
+
+Reading the shell's `PATH` applies to macOS and Linux; on Windows a launched program already gets your whole `Path`. The shells it runs are zsh, bash, fish, ksh, sh and dash, taken from `SHELL`; with another shell it uses `/bin/zsh` on macOS and `/bin/bash` on Linux. The fix for linked programs is in the macOS sandbox.
