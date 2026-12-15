@@ -306,11 +306,15 @@
 # commits and throws when the repository or the file list cannot be read.
 # Lowered with it: cached_pr_review_repository.dart no longer remembers code
 # owners between reads (2937 -> 2908).
+# Raised 2026-12-15 (binary lookup, 43c60931a): dispatch_session.dart (+1)
+# imports the executable search path; dispatch_session_claude_cli.dart (+4)
+# puts the runner's own directory on the child PATH and names what an exit
+# code 127 from a started `claude` means.
 packages/cc_domain/lib/features/pipelines/domain/templates/builtin_template_seeds.dart  2382
 packages/cc_domain/lib/src/dtos/dtos.dart  3372
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
-packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2296
-packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1664
+packages/cc_infra/lib/src/dispatch/dispatch_session.dart  2297
+packages/cc_infra/lib/src/dispatch/dispatch_session_claude_cli.dart  1668
 packages/cc_infra/lib/src/dispatch/dispatch_session_harness.dart  1603
 packages/cc_infra/lib/src/messaging/messaging_service.dart  1767
 packages/cc_infra/lib/src/network/github/github_forge_pr_client.dart  1849

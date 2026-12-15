@@ -6,6 +6,7 @@ import 'package:cc_infra/src/detection/claude_code_model_probe.dart';
 import 'package:cc_infra/src/detection/claude_control_session.dart';
 import 'package:cc_infra/src/process/binary_resolver.dart';
 import 'package:cc_infra/src/process/child_process.dart';
+import 'package:cc_infra/src/process/executable_search_path.dart';
 import 'package:cc_infra/src/sandboxing/macos_sandbox.dart';
 
 /// What `claude` reported about one account's plan.
@@ -146,7 +147,12 @@ class ClaudeCliUsageProbe {
         binary,
         ClaudeCodeModelProbe.args,
         workingDirectory: cwd.path,
-        environment: environmentFor(configDir),
+        // This child gets no base environment, so nothing else makes its
+        // `PATH` reach an npm-installed CLI's `node`.
+        environment: withExecutableSearchPath(
+          environmentFor(configDir),
+          binary,
+        ),
       );
       final session = ClaudeControlSession(process, requestTimeout);
       return await _read(session).timeout(timeout);

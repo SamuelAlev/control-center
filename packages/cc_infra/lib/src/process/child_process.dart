@@ -22,6 +22,10 @@ import 'package:cc_infra/src/process/process_tree.dart';
 /// * `display`: what a windowed or audio program needs on a Linux desktop.
 /// * `inheritBase`: false starts from nothing but `environment` (a managed
 ///   media executable that must not see `PATH`).
+///
+/// A child started from an absolute path also gets a `PATH` that reaches that
+/// program's own directory and its `#!/usr/bin/env` interpreter, appended
+/// last ([executableSearchPath]). `inheritBase: false` children do not.
 // A namespace: the one way server code starts a child.
 // ignore: avoid_classes_with_only_static_members
 abstract final class ChildProcess {

@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:kalender/kalender.dart' as k;
 
-/// Side-by-side columns from real time ranges (not inflated rendered heights).
+/// Overlapping events from real time ranges (not inflated rendered heights):
+/// side by side when they start together, the later one laid over the earlier
+/// one when it starts further down. Tiles paint in start order, so the later
+/// event is always on top.
 ///
 /// kalender `overlap` stacks titles unreadable; `sideBySide` inflates to
 /// `minimumTileHeight` before grouping (false conflicts) and when sizing
@@ -12,6 +15,14 @@ import 'package:kalender/kalender.dart' as k;
 class CalendarEventLayoutStrategy extends k.EventLayoutStrategy {
   /// Creates a [CalendarEventLayoutStrategy].
   const CalendarEventLayoutStrategy();
+
+  /// How far apart, in rendered height, two overlapping events must start for
+  /// the later one to be laid over the earlier one instead of beside it:
+  /// room for the earlier tile's title and time.
+  static const double stackThreshold = 30;
+
+  /// How far a stacked tile steps in from the one under it.
+  static const double stackIndent = 8;
 
   @override
   k.EventLayoutDelegate createDelegate({
@@ -142,55 +153,120 @@ class _CalendarEventLayoutDelegate extends k.EventLayoutDelegate {
               : a.top.compareTo(b.top),
         );
 
-      // Column count = the most events that are ever live at the same instant
-      // (the longest chain of mutual overlaps). A lone event is a chain of one
-      // and so spans the full width.
-      final columns = _longestChain(members);
-      final columnWidth = size.width / columns;
-
-      // x-offset and width of each tile already placed in this group, so a later
-      // tile can butt against its nearest left neighbour's right edge.
-      final placed = <int, ({double x, double width})>{};
-
-      for (var i = 0; i < members.length; i++) {
-        final member = members[i];
-
-        // Earlier-placed tiles that overlap this one sit to its left: start just
-        // past the nearest one's right edge, or — if none — at the column its
-        // count of left-overlaps implies.
-        final leftOverlaps = members
-            .take(i)
-            .where((e) => e.overlaps(member))
-            .toList();
-        final lastLeft = leftOverlaps.isEmpty ? null : leftOverlaps.last;
-        final xOffset = lastLeft == null
-            ? columnWidth * leftOverlaps.length
-            : placed[lastLeft.id]!.x + placed[lastLeft.id]!.width;
-
-        // A tile with no later-sorted overlap to its right stretches to fill the
-        // remaining width; otherwise it keeps a single column's width.
-        final hasRightOverlap = members
-            .skip(i + 1)
-            .any((e) => e.overlaps(member));
-        final width = hasRightOverlap ? columnWidth : size.width - xOffset;
-
-        final datum = render[member.id]!;
-        // kalender builds a CustomMultiChildLayout child only for the
-        // on-screen (visible-index) events, yet passes *every* event to this
-        // delegate so overlap math stays correct when a partner is culled.
-        // Lay out / position a child only when it was actually built; the
-        // x-offset + width bookkeeping below still runs for every event so
-        // on-screen tiles stay aligned with off-screen overlapping partners.
-        // Mirrors kalender's own SideBySideLayoutDelegate.
-        if (hasChild(datum.id)) {
-          layoutChild(
-            datum.id,
-            BoxConstraints.tightFor(width: width, height: datum.height),
-          );
-          positionChild(datum.id, Offset(xOffset, datum.top));
+      // Two overlapping events share the width only when they start close
+      // together, where one would otherwise cover the other's title. An event
+      // that starts further down is laid over the earlier one instead: both
+      // keep (almost) the full width, the earlier one keeps its title, and the
+      // later one covers only its tail.
+      final placedClusters =
+          <({List<k.VerticalLayoutData> members, int depth})>[];
+      for (final cluster in _startClusters(members)) {
+        // One step in for each layer of earlier events this one is laid over.
+        var depth = 0;
+        for (final earlier in placedClusters) {
+          if (earlier.members.any((e) => cluster.any(e.overlaps))) {
+            depth = math.max(depth, earlier.depth + 1);
+          }
         }
-        placed[member.id] = (x: xOffset, width: width);
+        placedClusters.add((members: cluster, depth: depth));
+        _layoutColumns(
+          cluster,
+          render,
+          left: math.min(
+            depth * CalendarEventLayoutStrategy.stackIndent,
+            size.width * _maxStackIndentFraction,
+          ),
+          right: size.width,
+        );
       }
+    }
+  }
+
+  static const double _maxStackIndentFraction = 0.4;
+
+  /// [members] (sorted top-to-bottom) split into runs that share the width:
+  /// an event joins a run when it overlaps one of its members and starts
+  /// within [CalendarEventLayoutStrategy.stackThreshold] of it.
+  static List<List<k.VerticalLayoutData>> _startClusters(
+    List<k.VerticalLayoutData> members,
+  ) {
+    final clusters = <List<k.VerticalLayoutData>>[];
+    for (final member in members) {
+      List<k.VerticalLayoutData>? home;
+      for (final cluster in clusters.reversed) {
+        if (cluster.any(
+          (e) =>
+              e.overlaps(member) &&
+              member.top - e.top < CalendarEventLayoutStrategy.stackThreshold,
+        )) {
+          home = cluster;
+          break;
+        }
+      }
+      if (home == null) {
+        clusters.add([member]);
+      } else {
+        home.add(member);
+      }
+    }
+    return clusters;
+  }
+
+  /// Lays [members] out in side-by-side columns between [left] and [right].
+  void _layoutColumns(
+    List<k.VerticalLayoutData> members,
+    Map<int, k.VerticalLayoutData> render, {
+    required double left,
+    required double right,
+  }) {
+    // Column count = the most events that are ever live at the same instant
+    // (the longest chain of mutual overlaps). A lone event is a chain of one
+    // and so spans the full width.
+    final columns = _longestChain(members);
+    final columnWidth = (right - left) / columns;
+
+    // x-offset and width of each tile already placed, so a later tile can butt
+    // against its nearest left neighbour's right edge.
+    final placed = <int, ({double x, double width})>{};
+
+    for (var i = 0; i < members.length; i++) {
+      final member = members[i];
+
+      // Earlier-placed tiles that overlap this one sit to its left: start just
+      // past the nearest one's right edge, or — if none — at the column its
+      // count of left-overlaps implies.
+      final leftOverlaps = members
+          .take(i)
+          .where((e) => e.overlaps(member))
+          .toList();
+      final lastLeft = leftOverlaps.isEmpty ? null : leftOverlaps.last;
+      final xOffset = lastLeft == null
+          ? left + columnWidth * leftOverlaps.length
+          : placed[lastLeft.id]!.x + placed[lastLeft.id]!.width;
+
+      // A tile with no later-sorted overlap to its right stretches to fill the
+      // remaining width; otherwise it keeps a single column's width.
+      final hasRightOverlap = members
+          .skip(i + 1)
+          .any((e) => e.overlaps(member));
+      final width = hasRightOverlap ? columnWidth : right - xOffset;
+
+      final datum = render[member.id]!;
+      // kalender builds a CustomMultiChildLayout child only for the
+      // on-screen (visible-index) events, yet passes *every* event to this
+      // delegate so overlap math stays correct when a partner is culled.
+      // Lay out / position a child only when it was actually built; the
+      // x-offset + width bookkeeping below still runs for every event so
+      // on-screen tiles stay aligned with off-screen overlapping partners.
+      // Mirrors kalender's own SideBySideLayoutDelegate.
+      if (hasChild(datum.id)) {
+        layoutChild(
+          datum.id,
+          BoxConstraints.tightFor(width: width, height: datum.height),
+        );
+        positionChild(datum.id, Offset(xOffset, datum.top));
+      }
+      placed[member.id] = (x: xOffset, width: width);
     }
   }
 

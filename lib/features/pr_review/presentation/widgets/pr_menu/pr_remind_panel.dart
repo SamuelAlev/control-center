@@ -70,7 +70,7 @@ class _PrRemindPanelState extends ConsumerState<PrRemindPanel> {
   void _remind(DateTime at) {
     final l10n = AppLocalizations.of(context);
     final toaster = CcToastScope.maybeOf(context);
-    final label = reminderTimeLabel(context, at);
+    final label = reminderTimeLabel(context, at, now: widget.clock());
     final notifier = ref.read(prReminderProvider(widget.prRef).notifier);
     widget.close();
     unawaited(
@@ -161,7 +161,9 @@ class _PrRemindPanelState extends ConsumerState<PrRemindPanel> {
           if (parsed != null)
             CcMenuPanelRow(
               item: CcMenuItem(
-                label: l10n.prReminderAt(reminderTimeLabel(context, parsed)),
+                label: l10n.prReminderAt(
+                  reminderTimeLabel(context, parsed, now: now),
+                ),
                 icon: AppIcons.clock,
                 onSelected: () => _remind(parsed),
               ),
@@ -187,7 +189,8 @@ class _PrRemindPanelState extends ConsumerState<PrRemindPanel> {
           preset(ReminderPreset.nextWeek, l10n.prReminderNextWeek),
           preset(ReminderPreset.nextMonth, l10n.prReminderNextMonth),
         ],
-        if (pending != null) _Pending(reminder: pending, onCancel: _cancel),
+        if (pending != null)
+          _Pending(reminder: pending, now: now, onCancel: _cancel),
         const SizedBox(height: AppSpacing.xs),
       ],
     );
@@ -196,9 +199,16 @@ class _PrRemindPanelState extends ConsumerState<PrRemindPanel> {
 
 /// The reminder already set, and the row that cancels it.
 class _Pending extends StatelessWidget {
-  const _Pending({required this.reminder, required this.onCancel});
+  const _Pending({
+    required this.reminder,
+    required this.now,
+    required this.onCancel,
+  });
 
   final PrReminder reminder;
+
+  /// The panel's clock, so "today" means the same day everywhere in it.
+  final DateTime now;
   final VoidCallback onCancel;
 
   @override
@@ -219,7 +229,7 @@ class _Pending extends StatelessWidget {
           ),
           child: Text(
             l10n.prReminderSetFor(
-              reminderTimeLabel(context, reminder.remindAt),
+              reminderTimeLabel(context, reminder.remindAt, now: now),
             ),
             style: CcTypography.bodySm.copyWith(color: t.textSecondary),
           ),

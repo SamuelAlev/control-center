@@ -246,6 +246,7 @@ DispatchSession _makeSession({
   String cliName = 'claude',
   String prompt = 'Hello, world',
   Mode mode = Mode.chat,
+  Future<String?> Function(String binary) resolveBinary = _fakeResolveBinary,
 }) {
   return DispatchSession(
     freshHistory: false,
@@ -266,7 +267,7 @@ DispatchSession _makeSession({
     conversationId: 'conv-1',
     runLogId: null,
     mode: mode,
-    resolveBinary: _fakeResolveBinary,
+    resolveBinary: resolveBinary,
   );
 }
 
@@ -1379,6 +1380,42 @@ void main() {
       expect(sandbox.lastEnv!.keys, isNot(contains('GH_TOKEN')));
       expect(sandbox.lastEnv!.keys, isNot(contains('GITHUB_TOKEN')));
     });
+
+    test(
+      "the run's PATH reaches the directory the CLI was resolved in",
+      () async {
+        // A launcher-started server has no `node` on its `PATH`; an
+        // npm-installed CLI finds it beside itself or not at all.
+        final prefix = Directory.systemTemp.createTempSync('cc-cli-prefix-');
+        addTearDown(() => prefix.deleteSync(recursive: true));
+        final cli = File('${prefix.path}/claude')
+          ..writeAsStringSync('#!/bin/sh\n');
+        Process.runSync('/bin/chmod', ['755', cli.path]);
+
+        final sandbox = ControllableSandboxPort();
+        final session = _makeSession(
+          deps: _makeDeps(sandbox: sandbox),
+          resolveBinary: (_) async => cli.path,
+        );
+        unawaited(session.run());
+        // The capability probe runs the stand-in CLI for real first.
+        for (var i = 0; i < 400 && sandbox.execCallCount == 0; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+        }
+        sandbox.completeExec(0);
+        await Future<void>.delayed(Duration.zero);
+
+        final path = sandbox.lastEnv?['PATH'];
+        expect(path, isNotNull);
+        expect(path!.split(':').last, prefix.path);
+        expect(
+          path,
+          startsWith(Platform.environment['PATH'] ?? ''),
+          reason: 'appended, never ahead of what PATH already finds',
+        );
+      },
+      testOn: '!windows',
+    );
 
     test('passes prompt as the first stream-json message on stdin', () async {
       final sandbox = ControllableSandboxPort();

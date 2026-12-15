@@ -3,15 +3,14 @@ import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/calendar/presentation/providers/calendar_ui_providers.dart'
     show calendarKey;
 import 'package:control_center/features/calendar/presentation/widgets/calendar_tile_body.dart';
+import 'package:control_center/features/calendar/presentation/widgets/calendar_tile_palette.dart';
 import 'package:control_center/features/calendar/presentation/widgets/calendar_tile_parts.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:kalender/kalender.dart' as k;
 
-/// One event on the month / week / day grid, its treatment driven by its
-/// state: a soft fill in the calendar's color when confirmed, a dashed outline
-/// for an unanswered invitation, an outline when tentative, a neutral
-/// strikethrough when cancelled. Past events are dimmed.
+/// One event on the month / week / day grid, drawn by its state (see
+/// [CalendarTilePalette]). Past events are dimmed; the open one is stronger.
 class CalendarEventTile extends StatelessWidget {
   /// Creates a [CalendarEventTile].
   const CalendarEventTile({
@@ -22,6 +21,7 @@ class CalendarEventTile extends StatelessWidget {
     required this.dense,
     this.tileRange,
     this.lifted = false,
+    this.active = false,
   });
 
   /// The event, or null for a bare span.
@@ -42,91 +42,47 @@ class CalendarEventTile extends StatelessWidget {
   /// Whether the tile is being dragged or drawn, so it floats over the grid.
   final bool lifted;
 
+  /// Whether this is the open event (its detail is showing).
+  final bool active;
+
   @override
   Widget build(BuildContext context) {
     final t = context.designSystem ?? DesignSystemTokens.light();
     final domain = event;
     final isPast = domain != null && domain.endTime.toLocal().isBefore(now);
-    // Past tiles used to be wrapped in Opacity(0.5). That saveLayers every
-    // event on every frame the calendar paints. The same 50% folded into the
-    // tile's own colors keeps the dim and lets the grid scroll without an
-    // offscreen buffer per event.
-    Color dim(Color color) => isPast
-        ? color.withValues(alpha: (color.a * 0.5).clamp(0.0, 1.0))
-        : color;
     final status = domain?.status ?? CalendarEventStatus.confirmed;
-    final cancelled = status == CalendarEventStatus.cancelled;
-    // An invitation the user has not responded to yet ("needsAction"). Drawn as
-    // a dashed outline with no fill so it reads as "pending — not yet on your
-    // calendar", distinct from a confirmed (solid) or organiser-tentative block.
-    final unanswered = !cancelled && (domain?.isUnansweredInvitation ?? false);
-    final tentative =
-        !cancelled && !unanswered && status == CalendarEventStatus.tentative;
-    final calColor =
-        (domain == null
-            ? null
-            : calendarColors[calendarKey(
-                domain.accountId,
-                domain.calendarId,
-              )]) ??
-        t.accent;
-
-    // Status drives the tile's treatment so the calendar reports real state
-    // rather than painting every block the same: a soft fill in the calendar's
-    // color for confirmed, a dashed outline for an unanswered invitation, an
-    // outline for tentative, a neutral strikethrough for cancelled.
-    Color fill;
-    // The fill shown while the pointer is over the tile — a touch stronger than
-    // [fill] so hovering gives a clear, consistent "this is interactive" cue.
-    Color hoverFill;
-    Color accentBar;
-    Color titleColor;
-    BoxBorder? border;
-    var dashed = false;
-    if (cancelled) {
-      fill = t.bgSecondary;
-      hoverFill = t.bgSecondaryHover;
-      accentBar = t.borderSecondary;
-      titleColor = t.textTertiary;
-    } else if (unanswered) {
-      fill = const Color(0x00000000);
-      // On hover a faint wash of the calendar color appears behind the dashed
-      // outline, so a pending invitation still reacts to the pointer.
-      hoverFill = calColor.withValues(alpha: 0.10);
-      // The dashed outline (painted below) carries the calendar color, so the
-      // solid accent bar is suppressed.
-      accentBar = const Color(0x00000000);
-      titleColor = t.textSecondary;
-      dashed = true;
-    } else if (tentative) {
-      fill = const Color(0x00000000);
-      hoverFill = calColor.withValues(alpha: 0.10);
-      accentBar = calColor;
-      titleColor = t.textSecondary;
-      border = Border.all(color: calColor.withValues(alpha: 0.6), width: 1);
+    final CalendarTileState state;
+    if (status == CalendarEventStatus.cancelled) {
+      state = CalendarTileState.cancelled;
+    } else if (domain?.isUnansweredInvitation ?? false) {
+      state = CalendarTileState.unanswered;
+    } else if (domain?.isDeclinedInvitation ?? false) {
+      // It stays on the grid (the meeting still happens), drawn as what it
+      // is: not attended.
+      state = CalendarTileState.declined;
+    } else if (status == CalendarEventStatus.tentative) {
+      state = CalendarTileState.tentative;
     } else {
-      // A soft tint of the calendar color, kept fully opaque (alpha-blended over
-      // the body background rather than laid on as a translucent wash) so the
-      // tint reads consistently over the hour lines and now-indicator behind it.
-      // Hover deepens the tint.
-      fill = Color.alphaBlend(calColor.withValues(alpha: 0.16), t.bgPrimary);
-      hoverFill = Color.alphaBlend(
-        calColor.withValues(alpha: 0.30),
-        t.bgPrimary,
-      );
-      accentBar = calColor;
-      titleColor = t.textPrimary;
+      state = CalendarTileState.confirmed;
     }
-    fill = dim(fill);
-    hoverFill = dim(hoverFill);
-    accentBar = dim(accentBar);
-    titleColor = dim(titleColor);
-    if (isPast && border != null) {
-      border = Border.all(
-        color: dim(calColor.withValues(alpha: 0.6)),
-        width: 1,
-      );
-    }
+    final palette = CalendarTilePalette(
+      tokens: t,
+      calendarColor:
+          (domain == null
+              ? null
+              : calendarColors[calendarKey(
+                  domain.accountId,
+                  domain.calendarId,
+                )]) ??
+          t.accent,
+      state: state,
+      active: active,
+      past: isPast,
+    );
+    final titleColor = palette.title;
+    final struck = palette.struck;
+    final outline = palette.outline;
+    final dash = palette.dash;
 
     final title = Text(
       domain?.title ?? '',
@@ -137,7 +93,8 @@ class CalendarEventTile extends StatelessWidget {
         height: 1.2,
         fontWeight: FontWeight.w500,
         color: titleColor,
-        decoration: cancelled ? TextDecoration.lineThrough : null,
+        decoration: struck ? TextDecoration.lineThrough : null,
+        decorationColor: titleColor,
       ),
     );
 
@@ -183,10 +140,7 @@ class CalendarEventTile extends StatelessWidget {
                     if (startLabel != null) ...[
                       Text(
                         startLabel,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: dim(t.textTertiary),
-                        ),
+                        style: TextStyle(fontSize: 11, color: palette.time),
                       ),
                       const SizedBox(width: 4),
                     ],
@@ -200,29 +154,29 @@ class CalendarEventTile extends StatelessWidget {
             title: domain?.title ?? '',
             timeLabel: rangeLabel,
             titleColor: titleColor,
-            timeColor: dim(cancelled ? t.textTertiary : t.textSecondary),
-            strikethrough: cancelled,
+            timeColor: palette.time,
+            strikethrough: struck,
           );
 
     Widget box = CalendarHoverFillBox(
-      fill: fill,
-      hoverFill: hoverFill,
-      border: border,
+      fill: palette.fill,
+      hoverFill: palette.hoverFill,
+      border: outline == null ? null : Border.all(color: outline, width: 1),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(width: 2.5, color: accentBar),
+          Container(width: 2.5, color: palette.accentBar),
           Expanded(child: content),
         ],
       ),
     );
 
-    if (dashed) {
+    if (dash != null) {
       // BoxDecoration has no dashed border, so paint one over the (transparent)
       // box. Drawn as a foreground painter so it sits above the clipped content.
       box = CustomPaint(
         foregroundPainter: CalendarDashedRRectPainter(
-          color: dim(calColor),
+          color: dash,
           radius: AppRadii.sm,
         ),
         child: box,
@@ -233,9 +187,17 @@ class CalendarEventTile extends StatelessWidget {
     // the box's rounded rect. The horizontal half-gap also opens a visible seam
     // between adjacent side-by-side columns so overlapping events read as
     // distinct tiles rather than one block.
-    final tile = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 0.5),
-      child: box,
+    // The inset is painted in the page color, so a tile laid over an earlier
+    // overlapping event is cut out of it by a thin seam.
+    final tile = DecoratedBox(
+      decoration: BoxDecoration(
+        color: t.bgPrimary,
+        borderRadius: AppRadii.brSm,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.5, vertical: 1),
+        child: box,
+      ),
     );
 
     if (!lifted) {

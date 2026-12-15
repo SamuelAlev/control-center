@@ -208,6 +208,7 @@ class _Body extends StatelessWidget {
           events: events,
           now: now,
           calendarColors: calendarColors,
+          selectedEventId: selectedEventId,
           onOpenEvent: onOpenEvent,
           onCreate: onCreate,
           composing: composing,

@@ -153,6 +153,7 @@ class CalendarKalenderHost extends StatefulWidget {
     required this.now,
     required this.onOpenEvent,
     this.calendarColors = const {},
+    this.selectedEventId,
     this.onCreate,
     this.composing,
     this.canMove,
@@ -201,6 +202,9 @@ class CalendarKalenderHost extends StatefulWidget {
   /// Per-calendar accent colors, keyed by `calendarId`. Tiles fall back to the
   /// brand accent for calendars not present here.
   final Map<String, Color> calendarColors;
+
+  /// The event whose detail is open, drawn as the active tile.
+  final String? selectedEventId;
 
   @override
   State<CalendarKalenderHost> createState() => _CalendarKalenderHostState();
@@ -399,6 +403,9 @@ class _CalendarKalenderHostState extends State<CalendarKalenderHost> {
       dense: dense,
       tileRange: dense ? range : null,
       lifted: lifted,
+      active:
+          widget.selectedEventId != null &&
+          _domainOf(event)?.id == widget.selectedEventId,
     );
     return k.TileComponents(
       tileBuilder: (_, event, range) => tile(event, range: range),

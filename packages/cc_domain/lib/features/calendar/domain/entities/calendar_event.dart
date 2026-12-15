@@ -206,6 +206,9 @@ class CalendarEvent {
   /// answered yet (RSVP still `needsAction`).
   bool get isUnansweredInvitation => myResponseStatus == 'needsAction';
 
+  /// Whether the user answered "no" to this invitation.
+  bool get isDeclinedInvitation => myResponseStatus == 'declined';
+
   /// Returns a copy with the given fields replaced.
   CalendarEvent copyWith({
     String? title,
