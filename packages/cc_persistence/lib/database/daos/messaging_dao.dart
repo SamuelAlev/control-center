@@ -821,7 +821,7 @@ LIMIT 1
   /// artifact, a review finding, a plan card) lands after the turn it was
   /// called from and is not the answer.
   static const latestAgentContentSql = '''
-SELECT content
+SELECT id, content
 FROM conversation_messages
 WHERE conversation_id = ? AND reverted = 0
   AND sender_type = 'agent' AND sender_id = ?
@@ -830,16 +830,56 @@ ORDER BY created_at DESC, rowid DESC
 LIMIT 1
 ''';
 
-  /// Null when [agentId] has no live message in the conversation.
-  Future<String?> latestAgentContent(String conversationId, String agentId) =>
-      customSelect(
-        latestAgentContentSql,
-        variables: [
-          Variable.withString(conversationId),
-          Variable.withString(agentId),
-        ],
-        readsFrom: {conversationMessagesTable},
-      ).getSingleOrNull().then((row) => row?.read<String>('content'));
+  /// What a turn said after its last tool call, one row per text segment.
+  ///
+  /// A turn's `content` is everything it said, and what it said between tool
+  /// calls is progress ("CI is green, now publishing the report"). Read as
+  /// the answer, the first of those notes became a review's headline on the
+  /// pull request. No row for a turn that called no tool, or whose last tool
+  /// call was followed by no text.
+  static const finalAnswerSql = '''
+SELECT json_extract(s.body, '\$.text') AS text
+FROM transcripts t
+JOIN transcript_segments s ON s.transcript_id = t.id
+WHERE t.message_id = ?
+  AND json_extract(s.body, '\$.type') = 'text'
+  AND s.seq > (
+    SELECT MAX(l.seq)
+    FROM transcript_segments l
+    WHERE l.transcript_id = t.id
+      AND json_extract(l.body, '\$.type') = 'tool'
+  )
+ORDER BY s.seq
+''';
+
+  /// The newest live reply's final answer: what it said after its last tool
+  /// call, or everything it said when that is nothing (a turn with no tool
+  /// call, or one without a stored transcript). Null when [agentId] has no
+  /// live message in the conversation.
+  Future<String?> latestAgentContent(
+    String conversationId,
+    String agentId,
+  ) async {
+    final row = await customSelect(
+      latestAgentContentSql,
+      variables: [
+        Variable.withString(conversationId),
+        Variable.withString(agentId),
+      ],
+      readsFrom: {conversationMessagesTable},
+    ).getSingleOrNull();
+    if (row == null) {
+      return null;
+    }
+    final segments = await customSelect(
+      finalAnswerSql,
+      variables: [Variable.withString(row.read<String>('id'))],
+    ).get();
+    final answer = [
+      for (final segment in segments) ?segment.readNullable<String>('text'),
+    ].join('\n\n').trim();
+    return answer.isEmpty ? row.read<String>('content') : answer;
+  }
 
   /// Returns all (non-reverted) messages for a conversation in creation order.
   Future<List<ConversationMessagesTableData>> getMessages(

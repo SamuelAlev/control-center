@@ -1,3 +1,4 @@
+import 'package:cc_domain/features/pipelines/domain/entities/pipeline_run_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_definition.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/pipeline_step_status.dart';
 import 'package:cc_domain/features/pipelines/domain/entities/step_kind.dart';
@@ -37,6 +38,7 @@ class PipelineCanvas extends ConsumerStatefulWidget {
     required this.definition,
     this.runId,
     this.attempt,
+    this.runStatus,
     this.initialSelectedStepId,
   });
 
@@ -51,6 +53,10 @@ class PipelineCanvas extends ConsumerStatefulWidget {
   /// (1-based): each node then shows its step as that attempt left it, and no
   /// cost, which is kept per step across attempts rather than per attempt.
   final int? attempt;
+
+  /// The run's status when the caller already holds it live. Without it the
+  /// canvas goes by its own watch of the run.
+  final PipelineRunStatus? runStatus;
 
   /// Step whose detail panel should be open when the canvas first builds —
   /// used to land directly on the failed step of a failed run.
@@ -137,11 +143,21 @@ class _PipelineCanvasState extends ConsumerState<PipelineCanvas> {
 
     final latestByStepId = <String, PipelineStepRun>{};
     final attempt = widget.attempt;
+    final runEnded =
+        attempt == null &&
+        ((widget.runStatus ?? run?.status)?.isTerminal ?? false);
     stepRunsAsync.whenData((rows) {
       final runs = run == null || attempt == null
           ? rows
           : pipelineStepRunsAsOfAttempt(run, attempt, rows);
       for (final sr in runs) {
+        // A finished run has no running step. A row that still says so is a
+        // snapshot from before the run ended (the step stream paints its
+        // cached answer first), and drawing it would tick a duration on a
+        // step that is over.
+        if (runEnded && sr.status == PipelineStepStatus.running) {
+          continue;
+        }
         final prev = latestByStepId[sr.stepId];
         if (prev == null || sr.startedAt.isAfter(prev.startedAt)) {
           latestByStepId[sr.stepId] = sr;

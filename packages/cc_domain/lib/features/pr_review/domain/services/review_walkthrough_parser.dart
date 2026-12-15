@@ -110,7 +110,31 @@ ReviewWalkthroughSummary? parseReviewWalkthrough(
 /// heading and something follows it, the walkthrough is what follows. When
 /// the first heading is a document title (`# …`) with prose above it, the
 /// walkthrough starts at that title.
-String reviewWalkthroughBody(String markdown) {
+///
+/// Either way, an opening paragraph that ends in a colon with something after
+/// it ("The walkthrough is published. Here it is:") introduces the
+/// walkthrough and is not part of it.
+String reviewWalkthroughBody(String markdown) =>
+    _withoutLeadIn(_walkthroughStart(markdown));
+
+/// [body] without the opening paragraphs that only introduce what follows.
+String _withoutLeadIn(String body) {
+  var rest = body.trim();
+  while (true) {
+    final end = rest.indexOf(RegExp(r'\n[ \t]*\n'));
+    if (end < 0) {
+      return rest;
+    }
+    final first = rest.substring(0, end).trim();
+    final opensBlock = RegExp(r'^(#|```|[-*+]\s|\d+\.\s|\||>)').hasMatch(first);
+    if (opensBlock || !first.endsWith(':')) {
+      return rest;
+    }
+    rest = rest.substring(end).trim();
+  }
+}
+
+String _walkthroughStart(String markdown) {
   final lines = markdown.replaceAll('\r\n', '\n').split('\n');
   var inFence = false;
   for (var i = 0; i < lines.length; i++) {

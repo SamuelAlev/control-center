@@ -351,6 +351,48 @@ void main() {
       expect(find.byType(CcSpinner), findsOneWidget);
     });
 
+    testWidgets('a finished run draws no step as running', (tester) async {
+      // The step stream paints its cached answer first, so a run that has
+      // ended can still arrive with a row saying its last step is running.
+      final def = _definition([
+        _step(id: 'trigger', kind: StepKind.trigger, label: 'T'),
+        _step(id: 'r', kind: StepKind.listen, label: 'R'),
+      ]);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            pipelineClockProvider.overrideWith((_) => Stream.value(0)),
+            pipelineStepRunsForRunProvider('run-1').overrideWith(
+              (_) => Stream.value([
+                _stepRun(
+                  stepId: 'r',
+                  status: PipelineStepStatus.running,
+                  startedAt: DateTime.now().subtract(
+                    const Duration(minutes: 7),
+                  ),
+                ),
+              ]),
+            ),
+            pipelineRunProvider(
+              'run-1',
+            ).overrideWith((_) => const Stream<PipelineRun?>.empty()),
+          ],
+          child: testWrap(
+            PipelineCanvas(
+              definition: def,
+              runId: 'run-1',
+              runStatus: PipelineRunStatus.completed,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.byType(CcSpinner), findsNothing);
+      expect(find.textContaining('7m'), findsNothing);
+    });
+
     testWidgets('failed step shows error status text', (tester) async {
       final def = _definition([
         _step(id: 'trigger', kind: StepKind.trigger, label: 'T'),

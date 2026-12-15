@@ -98,5 +98,27 @@ I'm checking one last unfiled point, then I'll publish the walkthrough.
     test('a leading rule with nothing before it cuts nothing', () {
       expect(reviewWalkthroughBody('---\n\nAdds refresh.'), '---\n\nAdds refresh.');
     });
+
+    test('a paragraph that only introduces the walkthrough is not its '
+        'headline', () {
+      const reply =
+          'The walkthrough is published as the `Review: PR #114` artifact. '
+          'Here it is:\n\n'
+          '**The translate action now gives up at once on a refused '
+          'request.**\n\n'
+          '### Deciding what counts as permanent\n\n'
+          '- `ApiError::isPermanent` is new.\n';
+
+      final summary = parseReviewWalkthrough(reply)!;
+      expect(
+        summary.headline,
+        'The translate action now gives up at once on a refused request.',
+      );
+      expect(reviewWalkthroughBody(reply), isNot(contains('Here it is')));
+    });
+
+    test('a summary ending in a colon stays when nothing follows it', () {
+      expect(reviewWalkthroughBody('Two things changed:'), 'Two things changed:');
+    });
   });
 }

@@ -261,6 +261,59 @@ void main() {
     );
   });
 
+  test('harvest reads what the turn said after its last tool call', () async {
+    // The turn's content is everything it said. What it said before a tool
+    // call is progress, and as the answer its first line became a review's
+    // headline on the pull request.
+    await message(
+      id: 'turn',
+      senderType: 'agent',
+      senderId: 'agent-1',
+      messageType: 'agent_turn',
+      second: 1,
+      content: 'CI is green. Now publishing.\n\nThe walkthrough.\n\nIts end.',
+      metadata:
+          '{"segments":['
+          '{"type":"text","text":"CI is green. Now publishing."},'
+          '{"type":"tool","toolName":"publish_artifact"},'
+          '{"type":"reasoning","text":"formatting"},'
+          '{"type":"text","text":"The walkthrough."},'
+          '{"type":"text","text":"Its end."}]}',
+    );
+
+    expect(
+      await repo.latestAgentContent(
+        workspaceId: 'ws-1',
+        conversationId: 'c',
+        agentId: 'agent-1',
+      ),
+      'The walkthrough.\n\nIts end.',
+    );
+
+    // A turn that ended on a tool call said nothing after it: everything it
+    // said is all there is.
+    await message(
+      id: 'tool-last',
+      senderType: 'agent',
+      senderId: 'agent-1',
+      messageType: 'agent_turn',
+      second: 2,
+      content: 'Looking.',
+      metadata:
+          '{"segments":['
+          '{"type":"text","text":"Looking."},'
+          '{"type":"tool","toolName":"Read"}]}',
+    );
+    expect(
+      await repo.latestAgentContent(
+        workspaceId: 'ws-1',
+        conversationId: 'c',
+        agentId: 'agent-1',
+      ),
+      'Looking.',
+    );
+  });
+
   test('side channel pages the rendered window', () async {
     final chunk = 'q' * 4000;
     final blob = '{"segments":[{"type":"tool","toolName":"Old","t":"$chunk"}]}';

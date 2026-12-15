@@ -210,6 +210,47 @@ void main() {
     expect(find.text(l10n.askAi), findsNothing);
   });
 
+  testWidgets('until the server has answered what the review published, the '
+      'tab waits instead of showing a finished review as one in progress', (
+    tester,
+  ) async {
+    const key = (repoFullName: 'test/repo', prNumber: 42);
+    // Never answers: the server is still checking who may see the PR.
+    final artifacts = StreamController<List<WorkProduct>>();
+    addTearDown(artifacts.close);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeWorkspaceIdOverride('ws-1'),
+          reviewSpacesForWorkspaceProvider.overrideWith(
+            (ref) => Stream.value([_association()]),
+          ),
+          prReviewRunProvider(key).overrideWith((ref) => null),
+          spaceArtifactsProvider(
+            'space-1',
+          ).overrideWith((ref) => artifacts.stream),
+          workspacesProvider.overrideWith(
+            (ref) => const Stream<List<Workspace>>.empty(),
+          ),
+        ],
+        child: _host(PrReviewArtifactTab(pr: _pr(), onFixConversation: (_) {})),
+      ),
+    );
+    await tester.pump();
+
+    final l10n = await appLocalizationsDelegate.load(const Locale('en'));
+    expect(find.byType(CcSpinner), findsOneWidget);
+    expect(find.text(l10n.askAi), findsNothing);
+
+    // An empty answer is an answer: the CTA is right again.
+    artifacts.add(const []);
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(CcSpinner), findsNothing);
+    expect(find.text(l10n.askAi), findsOneWidget);
+  });
+
   testWidgets('with no review and no start in flight the tab keeps its CTA', (
     tester,
   ) async {

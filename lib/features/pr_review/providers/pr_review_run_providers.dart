@@ -186,3 +186,27 @@ final prReviewArtifactProvider = Provider.autoDispose
           const <WorkProduct>[];
       return artifacts.isEmpty ? null : artifacts.first;
     });
+
+/// Whether the server has answered what a pull request's review published: the
+/// workspace's review spaces, and that space's artifacts when it has one.
+///
+/// Until it has, "no artifact" is not known. Both answers wait on the server's
+/// check of who may see the pull request, which can take seconds, and reading
+/// that wait as an empty list showed a finished review as one still running.
+/// A stream that failed counts as answered: there is nothing more to wait for.
+final prReviewArtifactAnsweredProvider = Provider.autoDispose
+    .family<bool, PrReviewKey>((ref, key) {
+      if (ref.watch(activeWorkspaceIdProvider) == null) {
+        return true;
+      }
+      final spaces = ref.watch(reviewSpacesForWorkspaceProvider);
+      if (!spaces.hasValue && !spaces.hasError) {
+        return false;
+      }
+      final spaceId = ref.watch(prReviewAssociationProvider(key))?.spaceId;
+      if (spaceId == null || spaceId.isEmpty) {
+        return true;
+      }
+      final artifacts = ref.watch(spaceArtifactsProvider(spaceId));
+      return artifacts.hasValue || artifacts.hasError;
+    });

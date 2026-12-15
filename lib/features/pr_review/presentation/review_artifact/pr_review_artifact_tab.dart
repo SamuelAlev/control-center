@@ -74,6 +74,12 @@ class PrReviewArtifactTab extends ConsumerWidget {
             (run != null && run.status == PipelineRunStatus.running),
       );
     }
+    // Whether a report exists is not known until the server has answered.
+    // Falling through here showed the canvas (or the never-reviewed CTA) over
+    // a pull request that already had a report.
+    if (!ref.watch(prReviewArtifactAnsweredProvider(key))) {
+      return const Center(child: CcSpinner(size: 24));
+    }
     if (run == null) {
       // Showing the never-reviewed CTA through the starting window would read
       // as "nothing happened" and invite that same second start.
@@ -184,9 +190,13 @@ class _RunProgress extends ConsumerWidget {
     final steps =
         ref.watch(pipelineStepRunsForRunProvider(run.id)).value ??
         const <PipelineStepRun>[];
-    final active = steps
-        .where((s) => s.status == PipelineStepStatus.running)
-        .firstOrNull;
+    // Nothing is running in a run that has ended; a step that says so is a
+    // snapshot from before it did.
+    final active = run.status.isTerminal
+        ? null
+        : steps
+              .where((s) => s.status == PipelineStepStatus.running)
+              .firstOrNull;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -223,6 +233,7 @@ class _RunProgress extends ConsumerWidget {
               : PipelineCanvas(
                   definition: definition,
                   runId: run.id,
+                  runStatus: run.status,
                   initialSelectedStepId: active?.stepId,
                 ),
         ),
