@@ -2,9 +2,33 @@ import 'dart:async';
 
 import 'package:cc_domain/core/domain/entities/review_space_association.dart';
 import 'package:cc_domain/core/domain/repositories/review_space_repository.dart';
+import 'package:cc_domain/core/domain/repositories/workspace_repository.dart';
 import 'package:cc_domain/features/messaging/domain/entities/space.dart';
 import 'package:cc_domain/features/messaging/domain/repositories/messaging_repository.dart';
 import 'package:cc_domain/features/messaging/domain/value_objects/space_provisioning_status.dart';
+
+/// The linked repos the pull request behind [review] belongs to.
+///
+/// A PR space can hold more worktrees than this: an environment role may add a
+/// second repo, which follows its own branch and has no PR head.
+Future<Set<String>> prRepoIds(
+  WorkspaceRepository workspaces,
+  String workspaceId,
+  ReviewSpaceAssociation review,
+) => prRepoIdsOf(workspaces, workspaceId, review.repoFullName);
+
+/// [prRepoIds] for a caller that holds only the repository's full name.
+Future<Set<String>> prRepoIdsOf(
+  WorkspaceRepository workspaces,
+  String workspaceId,
+  String repoFullName,
+) async {
+  final linked = await workspaces.watchReposForWorkspace(workspaceId).first;
+  return {
+    for (final repo in linked)
+      if ('${repo.remoteOwner}/${repo.remoteName}' == repoFullName) repo.id,
+  };
+}
 
 /// Blocks until the (event-driven, idempotent) provisioner has finished a PR
 /// space's checkout at the PR head.

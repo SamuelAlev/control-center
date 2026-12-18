@@ -216,10 +216,11 @@ class ServerEnvironmentDirectory implements EnvironmentSpaceDirectory {
     final review = await _reviewSpaces.watchBySpace(workspaceId, spaceId).first;
     if (selection == null && review != null) {
       final before = await space(workspaceId, spaceId);
-      await _messaging.setSpaceRepos(workspaceId, spaceId, {
-        for (final repo in before.repos) repo.repoId,
-        repoId,
-      }.toList());
+      await _messaging.setSpaceRepos(
+        workspaceId,
+        spaceId,
+        {for (final repo in before.repos) repo.repoId, repoId}.toList(),
+      );
     } else if (selection != null && !selection.contains(repoId)) {
       await _messaging.setSpaceRepos(workspaceId, spaceId, [
         ...selection,

@@ -349,6 +349,10 @@
 # Raised 2026-12-18 to the line counts of 206bda57c, which failed CI:
 # github_clients.dart +115, rig_service.dart +19 (the Android probe is cached
 # for ten seconds) and cc_server_runtime.dart +1.
+# Raised 2026-12-18 by 13 (a second repo in a PR space): the lookup is in
+# pr_review/pr_space_provisioning.dart; cc_server_runtime.dart adds the repos
+# added by name to a PR space's checkout scope, picks the reviewed repo's
+# worktree by id and skips the head sync for the others.
 packages/cc_domain/lib/features/pipelines/domain/builtin/builtin_pipeline_seeds.dart  2046
 packages/cc_domain/lib/src/dtos/dtos.dart  3187
 packages/cc_infra/lib/src/chat/chat_bridge_service.dart  1601
@@ -368,7 +372,7 @@ packages/cc_infra/lib/src/sandboxing/claude_stream_json.dart  1585
 packages/cc_persistence/lib/repositories/dao_messaging_repository.dart  1502
 packages/cc_server_core/lib/src/cached_pr_review_repository.dart  2911
 packages/cc_server_core/lib/src/catalog/catalog_wire.dart  2940
-packages/cc_server_core/lib/src/cc_server_runtime.dart  8982
+packages/cc_server_core/lib/src/cc_server_runtime.dart  8995
 packages/cc_server_core/lib/src/demo/demo_seeder.dart  2900
 packages/cc_server_core/lib/src/forge/github_clients.dart  1705
 packages/cc_server_core/lib/src/local_rpc_server.dart  2554

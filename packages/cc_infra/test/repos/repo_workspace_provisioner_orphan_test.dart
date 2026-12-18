@@ -139,12 +139,52 @@ void main() {
     expect(isolation.destroyed, isEmpty);
     expect(isolation.provisioned, isEmpty);
   });
+
+  test(
+    'a second repo in a PR space gets its own worktree, off the PR head',
+    () async {
+      // What an environment role adds: the space reviews shop-ui, and the
+      // environment also needs api-server.
+      workspaces.repos.add(
+        Repo(
+          id: 'repo-2',
+          name: 'api-server',
+          path: '/src/api-server',
+          remoteOwner: 'acme',
+          remoteName: 'api-server',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+
+      await provisioner.ensureSpaceWorkspace(
+        SpaceWorkspaceRequest(
+          workspaceId: 'ws-1',
+          spaceId: 'sp-1',
+          agentSlug: '_pr',
+          prHeadRef: 'refs/pull/42/head',
+          prHeadRepoFullName: 'acme/shop-ui',
+          prBranch: 'pr/42',
+          repoAllowlist: const {'repo-1', 'repo-2'},
+        ),
+      );
+
+      final second = p.join(root.path, 'spaces', 'sp-1', 'repos', 'api-server');
+      expect(isolation.provisioned, [orphanPath(), second]);
+      expect(isolation.headRefs, ['refs/pull/42/head', null]);
+      expect(isolation.branches.first, 'pr/42');
+      expect(isolation.branches.last, isNot('pr/42'));
+      expect(registry.upserts.map((row) => row.repoId), ['repo-1', 'repo-2']);
+    },
+  );
 }
 
 /// Records the calls and mimics the on-disk effect of each: `provision`
 /// materializes the destination, `destroy` removes it.
 class _RecordingIsolation implements RepoIsolationPort {
   final List<String> provisioned = [];
+  final List<String?> headRefs = [];
+  final List<String> branches = [];
   final List<String> destroyed = [];
   final List<String> order = [];
 
@@ -167,6 +207,8 @@ class _RecordingIsolation implements RepoIsolationPort {
   }) async {
     final path = p.join(destParentDir, name);
     provisioned.add(path);
+    headRefs.add(headRef);
+    branches.add(branch);
     order.add('provision');
     Directory(path).createSync(recursive: true);
     return RepoIsolationResult(path: path, backend: RepoIsolationBackend.rift);
