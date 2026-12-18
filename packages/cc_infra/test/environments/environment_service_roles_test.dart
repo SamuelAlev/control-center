@@ -494,4 +494,135 @@ void main() {
       expect(h.terminals.sessions.single.arguments, ['dev']);
     });
   });
+
+  group('a role switched off by an option', () {
+    // What a definition for a stack that can run against a remote server
+    // looks like: `server` is the first role, needed only for a local start.
+    late String serverWorktree;
+
+    Map<String, dynamic> definition(List<Map<String, dynamic>> components) =>
+        definitionJson(
+          components,
+          repos: {
+            'server': {
+              'repoId': 'repo-server',
+              'required': true,
+              'whenMissing': 'addToSpace',
+              'enabledWhen': 'opt.mode == local',
+            },
+            'app': {'repoId': 'repo-app', 'anchor': true},
+          },
+          extra: {
+            'options': [
+              {
+                'key': 'mode',
+                'type': 'enum',
+                'values': ['local', 'remote'],
+                'default': 'local',
+              },
+            ],
+          },
+        );
+
+    Map<String, dynamic> toolJson() => {
+      'kind': 'cli',
+      'id': 'tool',
+      'verbs': {
+        'create': ['tool', 'create', '{name}'],
+        // The fake tool reports ready at once, so this is the verb that runs.
+        'status': [
+          'tool',
+          'status',
+          '{name}',
+          {
+            'if': 'repo.server',
+            'args': ['--server', '{repo.server}'],
+          },
+        ],
+        'destroy': ['tool', 'destroy', '{name}'],
+      },
+    };
+
+    FakeCall status() => h.runner.calls.firstWhere(
+      (call) => call.argv.take(2).join(' ') == 'tool status',
+    );
+
+    setUp(() {
+      serverWorktree = '$root/worktrees/server';
+      Directory(serverWorktree).createSync(recursive: true);
+      h.directory.addable['repo-server'] = EnvironmentSpaceRepo(
+        repoId: 'repo-server',
+        name: 'Server',
+        slug: 'server',
+        worktreePath: serverWorktree,
+        sourcePath: '$root/source-server',
+      );
+      h.directory.repos['ws-a']!.add(
+        EnvironmentWorkspaceRepo(
+          id: 'repo-server',
+          name: 'Server',
+          sourcePath: '$root/source-server',
+          defaultBranch: 'main',
+        ),
+      );
+      h.tool['status'] = ok(jsonEncode({'state': 'ready'}));
+    });
+
+    test('is not added, and its tool runs from the home directory', () async {
+      h.store(definition([toolJson()]));
+      final env = await h.ensure(options: {'mode': 'remote'});
+
+      expect(env.status, EnvironmentStatus.ready);
+      expect(h.directory.added, isEmpty);
+      expect(status().argv, ['tool', 'status', env.name]);
+      expect(status().workingDirectory, root);
+    });
+
+    test('is added and used when the option turns it on', () async {
+      h.store(definition([toolJson()]));
+      final env = await h.ensure(options: {'mode': 'local'});
+
+      expect(h.directory.added, ['repo-server']);
+      expect(status().argv, [
+        'tool',
+        'status',
+        env.name,
+        '--server',
+        serverWorktree,
+      ]);
+      expect(status().workingDirectory, serverWorktree);
+    });
+
+    test('is on by the default of its option when none is given', () async {
+      h.store(definition([toolJson()]));
+      final env = await h.ensure();
+
+      expect(h.directory.added, ['repo-server']);
+      expect(status().workingDirectory, serverWorktree);
+      // What a later read rebuilds the roles from.
+      expect(env.options, {'mode': 'local'});
+    });
+
+    test('is left unbound in a space that already holds its repo', () async {
+      await h.directory.addRepoToSpace('ws-a', 'space-1', 'repo-server');
+      h.directory.added.clear();
+      h.store(definition([toolJson()]));
+      final env = await h.ensure(options: {'mode': 'remote'});
+
+      expect(status().argv, ['tool', 'status', env.name]);
+      expect(status().workingDirectory, root);
+    });
+
+    test('leaves out anything else that runs in it', () async {
+      h.store(
+        definition([
+          toolJson(),
+          taskJson('migrate', ['start']),
+        ]),
+      );
+      await h.ensure(options: {'mode': 'remote'});
+
+      expect(h.commands.where((line) => line.contains('migrate')), isEmpty);
+    });
+  });
 }

@@ -333,6 +333,14 @@ Map<String, String> worktreeTaskVariables({
 String environmentVariableKey(String key) =>
     key.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '_');
 
+/// The `opt.*` values of [options], which is all a role's `enabledWhen` reads.
+EnvironmentValues environmentOptionValues(Map<String, dynamic> options) =>
+    EnvironmentValues({
+      for (final entry in options.entries)
+        if (entry.value != null)
+          'opt.${entry.key}': environmentOptionText(entry.value),
+    });
+
 /// An option as text: `multi` comma-joined, `bool` as `true` or `false`.
 String environmentOptionText(Object? value) =>
     value is Iterable ? value.join(',') : '$value';

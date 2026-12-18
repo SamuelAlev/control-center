@@ -208,7 +208,10 @@ mixin _ComponentOps on _EnvironmentServiceBase, _DefinitionOps, _TerminalOps {
         // A space that is gone, or lacks the tool's optional role, has no
         // worktree for it, and a tool's `destroy` still has to run from
         // somewhere.
-        workingDirectory: stack.roles.isEmpty || !stack.hasRole(component)
+        workingDirectory:
+            stack.roles.isEmpty ||
+                !stack.hasRole(component) ||
+                stack.isDetached(component)
             ? _d.home
             : stack.contract.workingDirectory(component.cwd),
         environment: stack.contract.forComponent(component),

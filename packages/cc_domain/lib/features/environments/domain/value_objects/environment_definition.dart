@@ -32,6 +32,7 @@ class EnvironmentRole {
     required this.repoId,
     this.anchor = false,
     this.required = false,
+    this.enabledWhen,
     EnvironmentWhenMissing? whenMissing,
   }) : whenMissing =
            whenMissing ??
@@ -59,6 +60,7 @@ class EnvironmentRole {
       'whenMissing',
       EnvironmentWhenMissing.byWire,
     );
+    final enabledWhen = reader.string('enabledWhen', nonEmpty: true);
     reader.finish();
     if (repoId is! String || repoId.isEmpty) {
       return null;
@@ -68,6 +70,7 @@ class EnvironmentRole {
       repoId: repoId,
       anchor: anchor ?? false,
       required: required ?? false,
+      enabledWhen: enabledWhen,
       whenMissing: whenMissing,
     );
   }
@@ -87,12 +90,25 @@ class EnvironmentRole {
   /// What to do when the space lacks it.
   final EnvironmentWhenMissing whenMissing;
 
+  /// A condition on an option. While it is false the role is not part of the
+  /// environment: it is not bound, not added to the space and not required,
+  /// whether or not the space holds the repo. It never changes which spaces
+  /// the role anchors, since that is decided before options exist.
+  final String? enabledWhen;
+
+  /// Whether the role is part of an environment started with [values].
+  bool isEnabledFor(EnvironmentValues values) {
+    final condition = enabledWhen;
+    return condition == null || values.evaluate(condition);
+  }
+
   /// JSON form.
   Map<String, dynamic> toJson() => {
     'repoId': repoId,
     if (anchor) 'anchor': true,
     if (required) 'required': true,
     'whenMissing': whenMissing.name,
+    if (enabledWhen != null) 'enabledWhen': enabledWhen,
   };
 
   @override

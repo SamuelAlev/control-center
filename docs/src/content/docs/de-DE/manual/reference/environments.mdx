@@ -2,7 +2,7 @@
 title: Environment-Definition
 description: Jedes Feld einer Environment-Definition, die Komponentenarten, Task-Auslöser, Platzhalter und Variablen, Agentenbefehle, der Statusvertrag für Tools, Exit-Codes und Grenzwerte.
 slug: de-DE/handbuch/referenz/environments
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 Das JSON, das ein Admin unter **Einstellungen → Arbeitsbereich → Environments** schreibt, im Tab **JSON** oder in einer verknüpften Repository-Datei. Um eine zu schreiben und zu starten, folgen Sie [Environments einrichten](/de-DE/handbuch/anleitungen/environments/).
@@ -36,8 +36,11 @@ Beim Speichern wird eine Definition streng geprüft. Ein unbekanntes Feld, ein W
 | `anchor` | bool | `false` | Ein Space mit dieser Rolle kann das Environment starten. Eine Definition mit etwas zum Starten braucht mindestens einen Anker. Passen zwei Definitionen zu einem Space, wählt die Person beim Starten eine aus |
 | `required` | bool | `false` | Der Stack kann ohne dieses Repository nicht laufen |
 | `whenMissing` | `addToSpace`, `useSource` oder `skip` | `addToSpace` für eine erforderliche Rolle, sonst `skip` | Was passiert, wenn dem Space die Rolle fehlt. `addToSpace` fügt das Repository auf seinem Standard-Branch hinzu. `useSource` übergibt Ihren registrierten Checkout (behandeln Sie ihn als schreibgeschützt; wird mit Rig-Platzierung oder `forkPrs: "rig"` abgelehnt). `skip` lässt es ungesetzt |
+| `enabledWhen` | Bedingung für eine Option | | Die Rolle gehört nur so lange zur Umgebung, wie die Bedingung gilt, zum Beispiel `opt.app_server == local`. Sonst wird sie nicht zum Space hinzugefügt und ist nicht erforderlich, und `{repo.<role>}` ist auch in einem Space, der das Repository enthält, leer. Es ändert nicht, für welche Spaces die Rolle als Anker dient |
 
 Ein Befehl läuft in der ersten in `repos` deklarierten Rolle, sofern sein `cwd` nicht eine andere nennt. Kann diese erste Rolle in einem Space fehlen (sie ist weder `required` noch der einzige Anker), muss jede Komponente ihre Rolle nennen. Eine Komponente, deren Rolle optional ist und im Space fehlt, wird ausgelassen: Sie startet nicht und hat kein `{port.*}` oder `{url.*}`, sodass eine andere Komponente, die sie liest, den Start scheitern lässt.
+
+Eine Komponente in einer Rolle, die `enabledWhen` deaktiviert, wird auf dieselbe Weise ausgelassen, mit einer Ausnahme: Eine `cli`-Komponente bleibt beteiligt und läuft aus Ihrem Home-Verzeichnis, weil ein Tool über den Namen der Umgebung und nicht über einen Ordner angesprochen wird.
 
 ## Benennung
 

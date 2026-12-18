@@ -194,6 +194,14 @@ class _RoleForm extends StatelessWidget {
             ),
           ],
         ),
+        environmentFieldGap,
+        EnvironmentTextField(
+          form: form,
+          path: [...path, 'enabledWhen'],
+          label: l10n.environmentsEnabledWhen,
+          hint: 'opt.mode == local',
+          mono: true,
+        ),
         if (isSource) ...[
           environmentFieldGap,
           CcAlert(

@@ -2,7 +2,7 @@
 title: Miljødefinisjon
 description: Alle felt i en miljødefinisjon, komponenttypene, utløsere for oppgaver, plassholdere og variabler, agentkommandoer, statuskontrakten for verktøy, avslutningskoder og grenser.
 slug: nb-NO/handbok/referanse/miljoer
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON-en en administrator skriver under **Innstillinger → Arbeidsområde → Miljøer**, på fanen **JSON** eller i en koblet repository-fil. For å skrive og starte en følger du [Sett opp miljøer](/nb-NO/handbok/slik-gjor-du/miljoer/).
@@ -36,8 +36,11 @@ Lagring sjekker en definisjon strengt. Et ukjent felt, en verdi med feil type el
 | `anchor` | bool | `false` | Et område som har denne rollen, kan starte miljøet. En definisjon med noe å starte trenger minst ett anker. Hvis to definisjoner passer til et område, velger personen som starter en av dem |
 | `required` | bool | `false` | Stacken kan ikke kjøre uten dette repositoryet |
 | `whenMissing` | `addToSpace`, `useSource` eller `skip` | `addToSpace` for en påkrevd rolle, ellers `skip` | Hva som skjer når området mangler rollen. `addToSpace` legger til repositoryet på standardgrenen. `useSource` sender inn din registrerte arbeidskopi (behandles som skrivebeskyttet; avvises med riggplassering eller `forkPrs: "rig"`). `skip` lar den være uten verdi |
+| `enabledWhen` | betingelse på et alternativ | | Rollen er bare en del av miljøet mens betingelsen holder, for eksempel `opt.app_server == local`. Ellers legges den ikke til i området og er ikke påkrevd, og `{repo.<role>}` er tom selv i et område som har repoet. Det endrer ikke hvilke områder rollen er anker for |
 
 En kommando kjører i den første rollen som er deklarert i `repos`, med mindre dens `cwd` oppgir en annen. Når den første rollen kan mangle i et område (den er verken `required` eller det eneste ankeret), må hver komponent oppgi sin rolle. En komponent hvis rolle er valgfri og mangler i området, utelates: den starter ikke og har ingen `{port.*}` eller `{url.*}`, så en annen komponent som leser dem, feiler oppstarten.
+
+En komponent i en rolle som `enabledWhen` slår av, utelates på samme måte, med ett unntak: en `cli`-komponent deltar likevel og kjøres fra hjemmekatalogen din, fordi et verktøy adresseres med miljøets navn og ikke med en mappe.
 
 ## Navngivning
 

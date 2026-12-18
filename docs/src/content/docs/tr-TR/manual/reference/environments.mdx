@@ -2,7 +2,7 @@
 title: Ortam tanımı
 description: Ortam tanımının her alanı, bileşen türleri, görev tetikleyicileri, yer tutucular ve değişkenler, ajan komutları, araçlar için durum sözleşmesi, çıkış kodları ve sınırlar.
 slug: tr-TR/kilavuz/referans/ortamlar
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 Bir yöneticinin **Ayarlar → Çalışma alanı → Ortamlar** altında, **JSON** sekmesine ya da bağlı bir depo dosyasına yazdığı JSON. Bir tane yazmak ve başlatmak için [Ortamları ayarlama](/tr-TR/kilavuz/nasil-yapilir/ortamlar/) sayfasını izleyin.
@@ -36,8 +36,11 @@ Kaydetme bir tanımı sıkı biçimde denetler. Bilinmeyen bir alan, yanlış t�
 | `anchor` | mantıksal | `false` | Bu rolü barındıran bir space ortamı başlatabilir. Başlatılacak bir şeyi olan bir tanımın en az bir anchor'a ihtiyacı vardır. İki tanım bir space ile eşleşirse, birini başlatan kişi seçer |
 | `required` | mantıksal | `false` | Yığın bu depo olmadan çalışamaz |
 | `whenMissing` | `addToSpace`, `useSource` veya `skip` | Zorunlu bir rol için `addToSpace`, aksi halde `skip` | Space rolü içermediğinde ne olacağı. `addToSpace` depoyu varsayılan dalında ekler. `useSource` kayıtlı checkout'unuzu geçirir (salt okunur kabul edin; rig yerleşimi ya da `forkPrs: "rig"` ile reddedilir). `skip` ayarlanmadan bırakır |
+| `enabledWhen` | bir seçenek üzerindeki koşul | | Rol, koşul sağlandığı sürece ortamın parçasıdır, örneğin `opt.app_server == local`. Aksi halde space'e eklenmez ve zorunlu olmaz; depoyu barındıran bir space'te bile `{repo.<role>}` boş kalır. Rolün hangi space'lere anchor olduğunu değiştirmez |
 
 Bir komut, `cwd` başka bir rol adlandırmadıkça `repos` içinde tanımlanan ilk rolde çalışır. Bu ilk rol bir space'ten eksik olabiliyorsa (ne `required` ne de tek anchor ise), her bileşen rolünü adlandırmak zorundadır. Rolü isteğe bağlı olan ve space'te eksik olan bir bileşen dışarıda bırakılır: başlamaz ve `{port.*}` ya da `{url.*}` değerine sahip olmaz; bu değerleri okuyan başka bir bileşen ise başlatmanın başarısız olmasına yol açar.
+
+`enabledWhen` ile kapatılan bir roldeki bileşen de aynı şekilde dışarıda bırakılır; tek istisna, `cli` bileşeninin yine de yer alması ve ana dizininizden çalışmasıdır, çünkü bir araç klasörle değil, ortamın adıyla hedeflenir.
 
 ## Adlandırma
 

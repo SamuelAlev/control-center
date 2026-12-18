@@ -2,7 +2,7 @@
 title: Definición del entorno
 description: Cada campo de una definición de entorno, los tipos de componente, los disparadores de tareas, los marcadores y variables, los comandos de agentes, el contrato de estado para las herramientas, los códigos de salida y los límites.
 slug: es-MX/manual/referencia/entornos
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 El JSON que un administrador escribe en **Ajustes → Espacio de trabajo → Entornos**, en la pestaña **JSON** o en un archivo del repositorio vinculado. Para escribir e iniciar uno, consulta [Configurar entornos](/es-MX/manual/guias/entornos/).
@@ -36,8 +36,11 @@ Al guardar, una definición se revisa de forma estricta. Un campo desconocido, u
 | `anchor` | booleano | `false` | Un espacio que tenga este rol puede iniciar el entorno. Una definición con algo que iniciar necesita al menos un ancla. Si dos definiciones coinciden con un espacio, quien lo inicia elige una |
 | `required` | booleano | `false` | El stack no puede ejecutarse sin este repositorio |
 | `whenMissing` | `addToSpace`, `useSource` o `skip` | `addToSpace` para un rol obligatorio; si no, `skip` | Qué ocurre cuando el espacio no tiene el rol. `addToSpace` agrega el repositorio en su rama predeterminada. `useSource` usa la copia local registrada (trátela como de solo lectura; se rechaza con la ubicación en rig o con `forkPrs: "rig"`). `skip` la deja sin definir |
+| `enabledWhen` | condición sobre una opción | | El rol forma parte del entorno solo mientras se cumple la condición, por ejemplo `opt.app_server == local`. De lo contrario no se agrega al espacio ni es obligatorio, y `{repo.<role>}` queda vacío incluso en un espacio que tiene el repositorio. No cambia en qué espacios ancla el rol |
 
 Un comando se ejecuta en el primer rol declarado en `repos`, salvo que su `cwd` indique otro. Cuando ese primer rol podría faltar en un espacio (no es `required` ni el único ancla), cada componente debe indicar su rol. Un componente cuyo rol es opcional y falta en el espacio se omite: no se inicia y no tiene `{port.*}` ni `{url.*}`, así que otro componente que los lea hace fallar el inicio.
+
+Un componente cuyo rol desactiva `enabledWhen` se omite de la misma manera, con una excepción: un componente `cli` sí participa y se ejecuta desde el directorio personal, porque a una herramienta se le indica el entorno por su nombre y no por una carpeta.
 
 ## Nomenclatura
 

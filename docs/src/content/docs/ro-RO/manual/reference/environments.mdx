@@ -2,7 +2,7 @@
 title: Definiție de mediu
 description: Fiecare câmp al unei definiții de mediu, tipurile de componente, declanșatoarele de sarcini, substituenții și variabilele, comenzile agenților, contractul de stare pentru instrumente, codurile de ieșire și limitele.
 slug: ro-RO/manual/referinta/medii
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON-ul pe care un administrator îl scrie sub **Setări → Spațiu de lucru → Medii**, în fila **JSON** sau într-un fișier de depozit legat. Pentru a-l scrie și a-l porni, urmați [Configurarea mediilor](/ro-RO/manual/ghiduri-practice/medii/).
@@ -36,8 +36,11 @@ Salvarea verifică strict o definiție. Un câmp necunoscut, o valoare de tip gr
 | `anchor` | booleană | `false` | Un spațiu care deține acest rol poate porni mediul. O definiție cu ceva de pornit are nevoie de cel puțin o ancoră. Dacă două definiții se potrivesc unui spațiu, persoana care pornește una alege |
 | `required` | booleană | `false` | Stiva nu poate rula fără acest depozit |
 | `whenMissing` | `addToSpace`, `useSource` sau `skip` | `addToSpace` pentru un rol obligatoriu, altfel `skip` | Ce se întâmplă când spațiul nu are rolul. `addToSpace` adaugă depozitul pe ramura implicită. `useSource` transmite copia ta de lucru înregistrată (tratați-o ca fiind doar de citire; refuzată cu plasare pe rig sau `forkPrs: "rig"`). `skip` lasă rolul nesetat |
+| `enabledWhen` | condiție pentru o opțiune | | Rolul face parte din mediu doar cât timp condiția este adevărată, de exemplu `opt.app_server == local`. În caz contrar, nu este adăugat în spațiu și nu este obligatoriu, iar `{repo.<role>}` este gol chiar și într-un spațiu care conține depozitul. Nu schimbă spațiile ancorate de rol |
 
 O comandă rulează în primul rol declarat în `repos`, dacă `cwd` nu indică alt rol. Când acel prim rol ar putea lipsi dintr-un spațiu (nu este `required` și nici singura ancoră), fiecare componentă trebuie să-și numească rolul. O componentă al cărei rol este opțional și lipsește din spațiu este omisă: nu pornește și nu are `{port.*}` sau `{url.*}`, astfel încât o altă componentă care le citește eșuează la pornire.
+
+O componentă dintr-un rol pe care `enabledWhen` îl dezactivează este omisă în același mod, cu o excepție: o componentă `cli` participă în continuare și rulează din directorul personal, deoarece un instrument este adresat prin numele mediului și nu printr-un director.
 
 ## Denumire
 

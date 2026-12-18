@@ -377,6 +377,41 @@ void main() {
       ]);
     });
 
+    test('a role is switched off by an option, and by nothing else', () {
+      Map<String, dynamic> withCondition(String condition) => {
+        ..._minimal(),
+        'repos': {
+          'app': {'repoId': 'repo-1', 'anchor': true, 'required': true},
+          'api': {'repoId': 'repo-2', 'enabledWhen': condition},
+        },
+        'options': [
+          {
+            'key': 'mode',
+            'type': 'enum',
+            'values': ['local', 'remote'],
+            'default': 'local',
+          },
+        ],
+      };
+      expect(paths(withCondition('opt.mode == local')), isEmpty);
+      expect(paths(withCondition('opt.other')), ['repos.api.enabledWhen']);
+      // Roles are bound before another role, a port or a URL exists.
+      expect(paths(withCondition('repo.app')), ['repos.api.enabledWhen']);
+
+      final role = EnvironmentDefinition.fromJson(
+        withCondition('opt.mode == local'),
+      ).repos.last;
+      expect(role.toJson()['enabledWhen'], 'opt.mode == local');
+      expect(
+        role.isEnabledFor(const EnvironmentValues({'opt.mode': 'local'})),
+        isTrue,
+      );
+      expect(
+        role.isEnabledFor(const EnvironmentValues({'opt.mode': 'remote'})),
+        isFalse,
+      );
+    });
+
     test('NODE_OPTIONS may set heap limits and nothing else', () {
       List<String> withValue(String value) => paths({
         ..._minimal(),

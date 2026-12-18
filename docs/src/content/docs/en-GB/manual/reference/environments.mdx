@@ -2,7 +2,7 @@
 title: Environment definition
 description: Every field of an environment definition, the component kinds, task triggers, placeholders and variables, agent commands, the status contract for tools, exit codes and limits.
 slug: en-GB/manual/reference/environments
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 The JSON an admin writes under **Settings → Workspace → Environments**, in the **JSON** tab or in a linked repo file. To write and start one, follow [Set up environments](/en-GB/manual/guides/environments/).
@@ -36,8 +36,11 @@ Saving checks a definition strictly. An unknown field, a value of the wrong type
 | `anchor` | bool | `false` | A space holding this role can start the environment. A definition with anything to start needs at least one anchor. If two definitions match a space, the person starting one picks |
 | `required` | bool | `false` | The stack can't run without this repo |
 | `whenMissing` | `addToSpace`, `useSource` or `skip` | `addToSpace` for a required role, else `skip` | What happens when the space lacks the role. `addToSpace` adds the repo at its default branch. `useSource` passes your registered checkout (treat it as read-only; refused with rig placement or `forkPrs: "rig"`). `skip` leaves it unset |
+| `enabledWhen` | condition on an option | | The role is part of the environment only while the condition holds, for example `opt.app_server == local`. Otherwise it is not added to the space and not required, and `{repo.<role>}` is empty even in a space that holds the repo. It doesn't change which spaces the role anchors |
 
 A command runs in the first role declared in `repos` unless its `cwd` names another. When that first role could be missing from a space (it is neither `required` nor the only anchor), every component has to name its role. A component whose role is optional and missing from the space is left out: it doesn't start and has no `{port.*}` or `{url.*}`, so another component that reads those fails the start.
+
+A component in a role that `enabledWhen` switches off is left out the same way, with one exception: a `cli` component still takes part and runs from your home directory, because a tool is addressed by the environment's name and not by a folder.
 
 ## Naming
 

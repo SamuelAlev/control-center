@@ -28,11 +28,17 @@ mixin _StackOps on _EnvironmentServiceBase, _DefinitionOps, _ComponentOps {
     EnvironmentSpaceInfo space,
     EnvironmentDefinition definition, {
     required bool apply,
+    required Map<String, dynamic> options,
   }) async {
     final ws = space.workspaceId;
     final repos = await _d.directory.workspaceRepos(ws);
+    final values = environmentOptionValues(options);
     final bound = <_BoundRole>[];
     for (final role in definition.repos) {
+      // Switched off for these options: not bound, added or required.
+      if (!role.isEnabledFor(values)) {
+        continue;
+      }
       var repo = space.repo(role.repoId);
       if (repo == null &&
           apply &&
@@ -381,7 +387,12 @@ mixin _StackOps on _EnvironmentServiceBase, _DefinitionOps, _ComponentOps {
     final String name;
     final Map<String, int> ports;
     try {
-      final roles = await _bindRoles(space, definition, apply: true);
+      final roles = await _bindRoles(
+        space,
+        definition,
+        apply: true,
+        options: options,
+      );
       await _seed(space, definition, roles);
       final lease = await _lease(space, loaded);
       name = existing?.name ?? await _nameFor(space, loaded, lease);
@@ -727,7 +738,12 @@ mixin _StackOps on _EnvironmentServiceBase, _DefinitionOps, _ComponentOps {
     final space = await _space(ws, env.spaceId);
     final loaded = await _load(ws, env.definitionId);
     final definition = loaded.definition;
-    final roles = await _bindRoles(space, definition, apply: false);
+    final roles = await _bindRoles(
+      space,
+      definition,
+      apply: false,
+      options: env.options,
+    );
     final stateDir = await _stateDir(ws, env.id);
     final composes = definition.components
         .whereType<ComposeEnvironmentComponent>()

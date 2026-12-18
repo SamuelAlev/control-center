@@ -2,7 +2,7 @@
 title: Definisi lingkungan
 description: Setiap kolom definisi lingkungan, jenis komponen, pemicu tugas, placeholder dan variabel, perintah agen, kontrak status untuk tool, kode keluar, serta batasnya.
 slug: id-ID/panduan-pengguna/referensi/lingkungan
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON yang ditulis admin di bawah **Pengaturan → Ruang kerja → Lingkungan**, di tab **JSON** atau di file repositori yang ditautkan. Untuk menulis dan memulai satu definisi, ikuti [Menyiapkan lingkungan](/id-ID/panduan-pengguna/panduan-praktis/lingkungan/).
@@ -36,8 +36,11 @@ Saat disimpan, definisi diperiksa dengan ketat. Kolom yang tidak dikenal, nilai 
 | `anchor` | bool | `false` | Space yang memegang peran ini dapat memulai lingkungan. Definisi dengan sesuatu untuk dimulai membutuhkan minimal satu jangkar. Jika dua definisi cocok dengan sebuah space, orang yang memulai salah satunya yang memilih |
 | `required` | bool | `false` | Stack tidak dapat berjalan tanpa repositori ini |
 | `whenMissing` | `addToSpace`, `useSource` atau `skip` | `addToSpace` untuk peran yang wajib, selain itu `skip` | Yang terjadi saat space tidak memiliki peran tersebut. `addToSpace` menambahkan repositori pada cabang bawaannya. `useSource` meneruskan checkout terdaftar Anda (perlakukan sebagai hanya-baca; ditolak dengan penempatan rig atau `forkPrs: "rig"`). `skip` membiarkannya tidak diatur |
+| `enabledWhen` | kondisi pada opsi | | Peran menjadi bagian dari lingkungan hanya selama kondisi terpenuhi, misalnya `opt.app_server == local`. Jika tidak, peran tidak ditambahkan ke space dan tidak wajib, dan `{repo.<role>}` kosong meski di space yang memiliki repositori. Ini tidak mengubah space mana yang dijangkar peran ini |
 
 Sebuah perintah berjalan di peran pertama yang dideklarasikan di `repos` kecuali `cwd`-nya menyebut peran lain. Ketika peran pertama itu bisa tidak ada di sebuah space (ia bukan `required` dan bukan satu-satunya jangkar), setiap komponen harus menyebut perannya. Komponen yang perannya opsional dan tidak ada di space akan dilewati: ia tidak dimulai dan tidak memiliki `{port.*}` atau `{url.*}`, sehingga komponen lain yang membacanya akan gagal saat dimulai.
+
+Komponen dalam peran yang dimatikan `enabledWhen` dilewati dengan cara yang sama, dengan satu pengecualian: komponen `cli` tetap ikut serta dan berjalan dari direktori home Anda, karena alat dialamatkan dengan nama lingkungan dan bukan dengan folder.
 
 ## Penamaan
 

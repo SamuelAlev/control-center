@@ -2,7 +2,7 @@
 title: Definice prostředí
 description: Každé pole definice prostředí, typy komponent, spouštěče úloh, zástupné znaky a proměnné, příkazy agentů, stavový kontrakt pro nástroje, návratové kódy a limity.
 slug: cs-CZ/prirucka/referencni-prirucka/prostredi
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON, který správce zapíše pod **Nastavení → Pracovní prostor → Prostředí**, na záložce **JSON**, nebo do propojeného souboru v repozitáři. Jak prostředí zapsat a spustit, najdete v [Nastavte prostředí](/cs-CZ/prirucka/navody/prostredi/).
@@ -36,8 +36,11 @@ Uložení kontroluje definici přísně. Neznámé pole, hodnota špatného typu
 | `anchor` | bool | `false` | Prostor, který má tuto roli, může prostředí spustit. Definice s čímkoli ke spuštění potřebuje alespoň jednu kotvu. Pokud dvě definice odpovídají prostoru, vybere je člověk, který prostředí spouští |
 | `required` | bool | `false` | Stack nemůže běžet bez tohoto repozitáře |
 | `whenMissing` | `addToSpace`, `useSource` nebo `skip` | `addToSpace` pro povinnou roli, jinak `skip` | Co se stane, když prostoru role chybí. `addToSpace` přidá repozitář ve výchozí větvi. `useSource` předá váš registrovaný checkout (berte jej jen pro čtení; odmítnuto při umístění na rigu nebo s `forkPrs: "rig"`). `skip` pole nenastaví |
+| `enabledWhen` | podmínka na volbě | | Role je součástí prostředí jen dokud platí podmínka, například `opt.app_server == local`. Jinak se nepřidá do prostoru a není povinná, a `{repo.<role>}` je prázdné i v prostoru, který repozitář obsahuje. Nemění, které prostory role kotví |
 
 Příkaz běží v první roli deklarované v `repos`, pokud jeho `cwd` neuvádí jinou. Pokud tato první role v prostoru může chybět (není `required` ani jedinou kotvou), musí každá komponenta uvést svou roli. Komponenta, jejíž role je volitelná a v prostoru chybí, se vynechá: nespustí se a nemá `{port.*}` ani `{url.*}`, takže jiná komponenta, která je čte, spuštění selže.
+
+Komponenta v roli, kterou `enabledWhen` vypne, je vynechána stejným způsobem, s jednou výjimkou: komponenta `cli` se i tak zúčastní a spustí se z vašeho domovského adresáře, protože nástroj se adresuje názvem prostředí, nikoli složkou.
 
 ## Pojmenování
 

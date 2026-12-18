@@ -2,7 +2,7 @@
 title: Định nghĩa môi trường
 description: Mọi trường của một định nghĩa môi trường, các loại thành phần, trình kích hoạt tác vụ, placeholder và biến, lệnh của agent, hợp đồng trạng thái cho công cụ, mã thoát và giới hạn.
 slug: vi-VN/so-tay/tham-chieu/moi-truong
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 Nội dung JSON mà quản trị viên viết trong **Cài đặt → Không gian làm việc → Môi trường**, ở thẻ **JSON** hoặc trong một tệp kho mã được liên kết. Để viết và khởi động một định nghĩa, hãy làm theo [Thiết lập môi trường](/vi-VN/so-tay/huong-dan-thuc-hanh/moi-truong/).
@@ -36,8 +36,11 @@ Khi lưu, định nghĩa được kiểm tra chặt chẽ. Trường không xác
 | `anchor` | bool | `false` | Một không gian giữ vai trò này có thể khởi động môi trường. Định nghĩa có thứ cần khởi động phải có ít nhất một vai trò neo. Nếu hai định nghĩa cùng khớp với một không gian, người khởi động sẽ chọn một trong hai |
 | `required` | bool | `false` | Stack không thể chạy nếu thiếu kho mã này |
 | `whenMissing` | `addToSpace`, `useSource` hoặc `skip` | `addToSpace` với vai trò bắt buộc, nếu không thì `skip` | Điều gì xảy ra khi không gian thiếu vai trò. `addToSpace` thêm kho mã ở nhánh mặc định. `useSource` truyền bản sao đã đăng ký của bạn (hãy coi là chỉ đọc; bị từ chối khi đặt vị trí rig hoặc `forkPrs: "rig"`). `skip` để trống giá trị |
+| `enabledWhen` | điều kiện trên một tùy chọn | | Vai trò chỉ thuộc về môi trường khi điều kiện đúng, ví dụ `opt.app_server == local`. Nếu không, vai trò không được thêm vào không gian và cũng không bắt buộc, và `{repo.<role>}` trống ngay cả trong không gian có chứa kho mã. Điều này không làm thay đổi những không gian mà vai trò neo |
 
 Lệnh chạy trong vai trò đầu tiên được khai báo trong `repos`, trừ khi `cwd` của nó chỉ định một vai trò khác. Khi vai trò đầu tiên đó có thể thiếu trong một không gian (nó không phải `required` cũng không phải vai trò neo duy nhất), mọi thành phần đều phải nêu vai trò của mình. Một thành phần có vai trò không bắt buộc và bị thiếu trong không gian sẽ bị bỏ qua: nó không khởi động và không có `{port.*}` hay `{url.*}`, nên một thành phần khác đọc các giá trị đó sẽ khiến việc khởi động thất bại.
+
+Thành phần thuộc vai trò bị `enabledWhen` tắt cũng bị bỏ qua theo cách tương tự, với một ngoại lệ: thành phần `cli` vẫn tham gia và chạy từ thư mục chính của bạn, vì công cụ được chỉ định theo tên của môi trường chứ không theo thư mục.
 
 ## Đặt tên
 

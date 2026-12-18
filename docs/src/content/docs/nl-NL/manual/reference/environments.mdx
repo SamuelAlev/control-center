@@ -2,7 +2,7 @@
 title: Omgevingsdefinitie
 description: Elk veld van een omgevingsdefinitie, de componenttypen, taaktriggers, placeholders en variabelen, agentcommando's, het statuscontract voor tools, exitcodes en limieten.
 slug: nl-NL/handleiding/referentie/omgevingen
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 De JSON die een beheerder schrijft onder **Instellingen → Werkruimte → Omgevingen**, in het tabblad **JSON** of in een gekoppeld repobestand. Volg [Omgevingen instellen](/nl-NL/handleiding/gidsen/omgevingen/) om er een te schrijven en te starten.
@@ -36,8 +36,11 @@ Bij opslaan wordt een definitie strikt gecontroleerd. Een onbekend veld, een waa
 | `anchor` | bool | `false` | Een space met deze rol kan de omgeving starten. Een definitie met iets om te starten heeft ten minste één anker nodig. Als twee definities bij een space passen, kiest de persoon die er een start |
 | `required` | bool | `false` | De stack kan niet draaien zonder deze repo |
 | `whenMissing` | `addToSpace`, `useSource` of `skip` | `addToSpace` voor een verplichte rol, anders `skip` | Wat er gebeurt wanneer de space de rol mist. `addToSpace` voegt de repo toe op de standaardbranch. `useSource` geeft je geregistreerde checkout door (behandel die als alleen-lezen; wordt geweigerd bij rigplaatsing of `forkPrs: "rig"`). `skip` laat de rol leeg |
+| `enabledWhen` | voorwaarde bij een optie | | De rol hoort alleen bij de omgeving zolang de voorwaarde geldt, bijvoorbeeld `opt.app_server == local`. Anders wordt hij niet aan de space toegevoegd en is hij niet verplicht, en `{repo.<role>}` is leeg, ook in een space die de repo bevat. Het verandert niet welke spaces de rol ankert |
 
 Een opdracht draait in de eerste rol die in `repos` is gedeclareerd, tenzij `cwd` een andere rol noemt. Wanneer die eerste rol in een space kan ontbreken (hij is niet `required` en ook niet het enige anker), moet elke component zijn rol noemen. Een component waarvan de rol optioneel is en die in de space ontbreekt, wordt weggelaten: hij start niet en heeft geen `{port.*}` of `{url.*}`, waardoor een andere component die die leest, de start laat mislukken.
+
+Een component in een rol die `enabledWhen` uitschakelt, wordt op dezelfde manier weggelaten, met één uitzondering: een `cli`-component doet wel mee en draait vanuit je thuismap, omdat een tool wordt aangesproken via de naam van de omgeving en niet via een map.
 
 ## Naamgeving
 

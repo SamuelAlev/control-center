@@ -2,7 +2,7 @@
 title: Definicja środowiska
 description: Każde pole definicji środowiska, rodzaje komponentów, wyzwalacze zadań, symbole zastępcze i zmienne, polecenia agentów, kontrakt statusu dla narzędzi, kody wyjścia i limity.
 slug: pl-PL/podrecznik/dokumentacja-referencyjna/srodowiska
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON, który administrator zapisuje w obszarze **Ustawienia → Obszar roboczy → Środowiska**, w karcie **JSON** albo w połączonym pliku repozytorium. Aby zapisać i uruchomić takie środowisko, postępuj zgodnie z [Konfigurowanie środowisk](/pl-PL/podrecznik/poradniki/srodowiska/).
@@ -36,8 +36,11 @@ Zapis dokładnie sprawdza definicję. Nieznane pole, wartość złego typu lub �
 | `anchor` | wartość logiczna | `false` | Przestrzeń z tą rolą może uruchomić środowisko. Definicja z czymkolwiek do uruchomienia wymaga co najmniej jednej kotwicy. Jeśli dwie definicje pasują do przestrzeni, osoba uruchamiająca wybiera jedną |
 | `required` | wartość logiczna | `false` | Stos nie może działać bez tego repozytorium |
 | `whenMissing` | `addToSpace`, `useSource` lub `skip` | `addToSpace` dla roli wymaganej, w pozostałych przypadkach `skip` | Co się dzieje, gdy przestrzeni brakuje roli. `addToSpace` dodaje repozytorium z jego gałęzią domyślną. `useSource` przekazuje zarejestrowaną kopię roboczą (traktuj ją jako tylko do odczytu; odrzucane przy umieszczeniu na rigu lub przy `forkPrs: "rig"`). `skip` pozostawia ją nieustawioną |
+| `enabledWhen` | warunek dla opcji | | Rola jest częścią środowiska tylko wtedy, gdy warunek jest spełniony, na przykład `opt.app_server == local`. W przeciwnym razie nie jest dodawana do przestrzeni i nie jest wymagana, a `{repo.<role>}` jest puste nawet w przestrzeni, która zawiera repozytorium. Nie zmienia to, które przestrzenie kotwiczy rola |
 
 Polecenie działa w pierwszej roli zadeklarowanej w `repos`, chyba że jego `cwd` wskazuje inną. Gdy ta pierwsza rola może brakować w przestrzeni (nie jest ani `required`, ani jedyną kotwicą), każdy komponent musi podać swoją rolę. Komponent, którego rola jest opcjonalna i brakuje jej w przestrzeni, zostaje pominięty: nie uruchamia się i nie ma `{port.*}` ani `{url.*}`, więc inny komponent, który je odczytuje, przerywa start.
+
+Komponent w roli, którą `enabledWhen` wyłącza, jest pomijany w ten sam sposób, z jednym wyjątkiem: komponent `cli` nadal uczestniczy i uruchamia się z katalogu domowego, ponieważ narzędziu wskazuje się środowisko przez jego nazwę, a nie przez folder.
 
 ## Nazewnictwo
 

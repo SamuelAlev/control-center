@@ -2,7 +2,7 @@
 title: Miljödefinition
 description: Varje fält i en miljödefinition, komponenttyperna, uppgiftsutlösare, platshållare och variabler, agentkommandon, statuskontraktet för verktyg, exitkoder och gränser.
 slug: sv-SE/handbok/referens/miljoer
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON:en som en administratör skriver under **Inställningar → Arbetsyta → Miljöer**, på fliken **JSON** eller i en kopplad repo-fil. För att skriva och starta en följer du [Konfigurera miljöer](/sv-SE/handbok/how-to-guider/miljoer/).
@@ -36,8 +36,11 @@ När en definition sparas kontrolleras den strikt. Ett okänt fält, ett värde 
 | `anchor` | bool | `false` | En yta som har den här rollen kan starta miljön. En definition med något att starta behöver minst ett ankare. Om två definitioner matchar en yta väljer personen som startar en av dem |
 | `required` | bool | `false` | Stacken kan inte köras utan det här repot |
 | `whenMissing` | `addToSpace`, `useSource` eller `skip` | `addToSpace` för en krävd roll, annars `skip` | Vad som händer när ytan saknar rollen. `addToSpace` lägger till repot på dess standardgren. `useSource` skickar in din registrerade checkout (behandla den som skrivskyddad; nekas med riggplacering eller `forkPrs: "rig"`). `skip` lämnar den ej satt |
+| `enabledWhen` | villkor för ett alternativ | | Rollen ingår i miljön bara så länge villkoret gäller, till exempel `opt.app_server == local`. Annars läggs den inte till i ytan och krävs inte, och `{repo.<role>}` är tom även i en yta som har repot. Det ändrar inte vilka ytor som har rollen som ankare |
 
 Ett kommando körs i den första roll som deklareras i `repos`, om inte dess `cwd` anger en annan. När den första rollen kan saknas i en yta (den är varken `required` eller det enda ankaret) måste varje komponent ange sin roll. En komponent vars roll är valfri och saknas i ytan lämnas ut: den startar inte och har ingen `{port.*}` eller `{url.*}`, så en annan komponent som läser dem gör att starten misslyckas.
+
+En komponent i en roll som `enabledWhen` stänger av lämnas ut på samma sätt, med ett undantag: en `cli`-komponent deltar fortfarande och körs från din hemkatalog, eftersom ett verktyg adresseras med miljöns namn och inte med en mapp.
 
 ## Namngivning
 

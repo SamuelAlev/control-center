@@ -2,7 +2,7 @@
 title: Définition d'environnement
 description: Chaque champ d'une définition d'environnement, les types de composants, les déclencheurs de tâches, les espaces réservés et variables, les commandes d'agent, le contrat de statut des outils, les codes de sortie et les limites.
 slug: fr-FR/manuel/reference/environnements
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 Le JSON qu'un administrateur écrit sous **Paramètres → Espace de travail → Environnements**, dans l'onglet **JSON** ou dans un fichier de dépôt lié. Pour l'écrire et le démarrer, suivez [Configurer les environnements](/fr-FR/manuel/guides/environnements/).
@@ -36,8 +36,11 @@ L'enregistrement vérifie strictement une définition. Un champ inconnu, une val
 | `anchor` | booléen | `false` | Un espace qui détient ce rôle peut démarrer l'environnement. Une définition qui a quelque chose à démarrer nécessite au moins une ancre. Si deux définitions correspondent à un espace, la personne qui en démarre une choisit |
 | `required` | booléen | `false` | La pile ne peut pas s'exécuter sans ce dépôt |
 | `whenMissing` | `addToSpace`, `useSource` ou `skip` | `addToSpace` pour un rôle requis, sinon `skip` | Ce qui se passe lorsque l'espace n'a pas le rôle. `addToSpace` ajoute le dépôt sur sa branche par défaut. `useSource` transmet votre copie de travail enregistrée (à traiter en lecture seule ; refusé avec un placement sur rig ou `forkPrs: "rig"`). `skip` la laisse non définie |
+| `enabledWhen` | condition sur une option | | Le rôle ne fait partie de l'environnement que tant que la condition est vraie, par exemple `opt.app_server == local`. Sinon il n'est ni ajouté à l'espace ni requis, et `{repo.<role>}` est vide même dans un espace qui contient le dépôt. Cela ne change pas les espaces que le rôle ancre |
 
 Une commande s'exécute dans le premier rôle déclaré dans `repos`, sauf si son `cwd` en nomme un autre. Lorsque ce premier rôle pourrait manquer à un espace (il n'est ni `required` ni la seule ancre), chaque composant doit nommer son rôle. Un composant dont le rôle est optionnel et absent de l'espace est laissé de côté : il ne démarre pas et n'a ni `{port.*}` ni `{url.*}`, de sorte qu'un autre composant qui les lit fait échouer le démarrage.
+
+Un composant dont le rôle est désactivé par `enabledWhen` est laissé de côté de la même façon, à une exception près : un composant `cli` participe toujours et s'exécute depuis votre répertoire personnel, car un outil est désigné par le nom de l'environnement et non par un dossier.
 
 ## Nommage
 

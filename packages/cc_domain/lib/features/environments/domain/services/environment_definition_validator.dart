@@ -432,6 +432,20 @@ List<EnvironmentDefinitionIssue> validateEnvironmentDefinition(
     checkTemplate('env.${entry.key}', entry.value);
   }
 
+  for (final role in definition.repos) {
+    final condition = role.enabledWhen;
+    if (condition == null) {
+      continue;
+    }
+    final path = 'repos.${role.key}.enabledWhen';
+    if (environmentConditionKey(condition).startsWith('opt.')) {
+      checkCondition(path, condition);
+    } else {
+      // Roles are bound first: no port, URL or other role exists yet.
+      add(path, 'A role can only depend on an option, such as opt.mode');
+    }
+  }
+
   final checkIds = <String>{};
   for (final (index, check) in definition.checks.indexed) {
     final path = 'checks[$index]';

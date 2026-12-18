@@ -2,7 +2,7 @@
 title: Környezetdefiníció
 description: Egy környezetdefiníció minden mezője, a komponenstípusok, a feladatindítók, a helyőrzők és változók, az ügynökparancsok, az eszközök állapotszerződése, a kilépési kódok és korlátok.
 slug: hu-HU/kezikonyv/referencia/kornyezetek
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 Az a JSON, amelyet a rendszergazda a **Beállítások → Munkaterület → Környezetek** alatt ír, a **JSON** fülön vagy egy kapcsolt tároló fájljában. Egy ilyen megírásához és indításához kövesse a [Környezetek beállítása](/hu-HU/kezikonyv/gyakorlati-utmutatok/kornyezetek/) leírását.
@@ -36,8 +36,11 @@ A `repos` a szerepnevet (kisbetűkből, számjegyekből és `_`-ból áll, betű
 | `anchor` | logikai | `false` | Az a tér, amely ezt a szerepet tartja, elindíthatja a környezetet. Az indítandó dolgot tartalmazó definícióhoz legalább egy horgony kell. Ha két definíció illik egy térre, az indítást végző személy választ |
 | `required` | logikai | `false` | A verem nem futhat e tároló nélkül |
 | `whenMissing` | `addToSpace`, `useSource` vagy `skip` | `addToSpace` a kötelező szerepnél, egyébként `skip` | Mi történik, ha a térből hiányzik a szerep. Az `addToSpace` a tárolót az alapértelmezett ágon adja hozzá. A `useSource` a regisztrált másolatot adja át (csak olvasásra kezelendő; rig-elhelyezésnél vagy `forkPrs: "rig"` esetén elutasítja). A `skip` üresen hagyja |
+| `enabledWhen` | feltétel egy beállításon | | A szerep csak addig része a környezetnek, amíg a feltétel teljesül, például `opt.app_server == local`. Egyébként nem kerül a térhez, és nem is kötelező, a `{repo.<role>}` pedig üres még olyan térben is, amely tartalmazza a tárolót. Nem változtatja meg, hogy a szerep mely tereket horgonyoz |
 
 A parancs a `repos`-ban deklarált első szerepkörben fut, hacsak a `cwd` nem másikat nevez meg. Ha ez az első szerep hiányozhat egy térből (nincs `required` jelölése, és nem az egyetlen horgony), minden komponensnek meg kell neveznie a szerepét. Az a komponens, amelynek a szerepe opcionális és hiányzik a térből, kimarad: nem indul el, és nincs `{port.*}` vagy `{url.*}` értéke, ezért az indítás meghiúsul, ha egy másik komponens ezeket olvassa.
+
+Az a komponens, amelynek szerepét az `enabledWhen` kikapcsolja, ugyanúgy kimarad, egyetlen kivétellel: a `cli` komponens továbbra is részt vesz, és a felhasználó kezdőkönyvtárából fut, mivel az eszközt a környezet nevével címezzük, nem pedig mappával.
 
 ## Elnevezés
 

@@ -2,7 +2,7 @@
 title: Definisi persekitaran
 description: Setiap medan definisi persekitaran, jenis komponen, pencetus tugas, placeholder dan pembolehubah, arahan ejen, kontrak status untuk alat, kod keluar dan had.
 slug: ms-MY/manual-pengguna/rujukan/persekitaran
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 JSON yang ditulis oleh admin di bawah **Tetapan → Ruang kerja → Persekitaran**, dalam tab **JSON** atau dalam fail repo yang dipautkan. Untuk menulis dan memulakannya, ikut [Sediakan persekitaran](/ms-MY/manual-pengguna/panduan-cara/persekitaran/).
@@ -36,8 +36,11 @@ Semasa menyimpan, definisi disemak dengan ketat. Medan yang tidak diketahui, nil
 | `anchor` | bool | `false` | Ruang yang memegang peranan ini boleh memulakan persekitaran. Definisi yang mempunyai sesuatu untuk dimulakan memerlukan sekurang-kurangnya satu anchor. Jika dua definisi sepadan dengan sesuatu ruang, orang yang memulakan satu daripadanya memilih |
 | `required` | bool | `false` | Stack tidak dapat berjalan tanpa repo ini |
 | `whenMissing` | `addToSpace`, `useSource` atau `skip` | `addToSpace` untuk peranan wajib, selainnya `skip` | Apa yang berlaku apabila ruang tiada peranan itu. `addToSpace` menambah repo pada cawangan lalainya. `useSource` menghantar checkout berdaftar anda (anggap sebagai baca sahaja; ditolak dengan penempatan rig atau `forkPrs: "rig"`). `skip` membiarkannya tidak ditetapkan |
+| `enabledWhen` | syarat pada pilihan | | Peranan itu menjadi sebahagian daripada persekitaran hanya selagi syarat dipenuhi, contohnya `opt.app_server == local`. Jika tidak, ia tidak ditambah ke ruang dan tidak diperlukan, dan `{repo.<role>}` kosong walaupun dalam ruang yang memegang repo. Ia tidak mengubah ruang yang dijadikan anchor oleh peranan itu |
 
 Arahan berjalan dalam peranan pertama yang diisytiharkan dalam `repos` melainkan `cwd`-nya menamakan peranan lain. Apabila peranan pertama itu boleh tiada daripada ruang (ia bukan `required` dan bukan satu-satunya anchor), setiap komponen mesti menamakan peranannya. Komponen yang peranannya pilihan dan tiada dalam ruang ditinggalkan: ia tidak dimulakan dan tiada `{port.*}` atau `{url.*}`, jadi komponen lain yang membacanya akan gagal semasa permulaan.
+
+Komponen dalam peranan yang dimatikan oleh `enabledWhen` ditinggalkan dengan cara yang sama, dengan satu pengecualian: komponen `cli` tetap mengambil bahagian dan dijalankan dari direktori utama anda, kerana alat dirujuk mengikut nama persekitaran dan bukan mengikut folder.
 
 ## Penamaan
 

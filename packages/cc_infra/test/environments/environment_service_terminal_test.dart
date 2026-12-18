@@ -38,8 +38,12 @@ void main() {
     exitCode: 3,
   );
 
-  void definition({List<String> interactive = const ['create']}) => h.store(
-    definitionJson([
+  void definition({
+    List<String> interactive = const ['create'],
+    Map<String, dynamic>? repos,
+    Map<String, dynamic> extra = const {},
+  }) => h.store(
+    definitionJson(repos: repos, extra: extra, [
       {
         'kind': 'cli',
         'id': 'tool',
@@ -93,6 +97,44 @@ void main() {
   }
 
   group('with someone there to answer', () {
+    test('a tool whose role an option switched off asks from the home '
+        'directory', () async {
+      // The first role is the one the tool would run in, and this start does
+      // not need it: nothing is added, and the terminal still opens.
+      definition(
+        repos: {
+          'server': {
+            'repoId': 'repo-e2e',
+            'required': true,
+            'whenMissing': 'addToSpace',
+            'enabledWhen': 'opt.mode == local',
+          },
+          'app': {'repoId': 'repo-app', 'anchor': true},
+        },
+        extra: {
+          'options': [
+            {
+              'key': 'mode',
+              'type': 'enum',
+              'values': ['local', 'remote'],
+              'default': 'local',
+            },
+          ],
+        },
+      );
+      createNeedsSudo();
+
+      final starting = h.ensure(attended: true, options: {'mode': 'remote'});
+      await waiting();
+
+      expect(h.directory.added, isEmpty);
+      expect(h.terminals.last.arguments, ['create', row().name]);
+      expect(h.terminals.last.cwd, h.root);
+
+      answer();
+      expect((await starting).status, EnvironmentStatus.ready);
+    });
+
     test('the same start waits on a terminal and carries on', () async {
       definition();
       createNeedsSudo();

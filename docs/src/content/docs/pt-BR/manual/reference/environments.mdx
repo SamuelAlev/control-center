@@ -2,7 +2,7 @@
 title: Definição de ambiente
 description: Cada campo de uma definição de ambiente, os tipos de componente, gatilhos de tarefa, marcadores e variáveis, comandos de agente, o contrato de status das ferramentas, códigos de saída e limites.
 slug: pt-BR/manual/referencia/ambientes
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 O JSON que um administrador escreve em **Configurações → Espaço de trabalho → Ambientes**, na aba **JSON** ou em um arquivo de repositório vinculado. Para escrever e iniciar um, siga [Configurar ambientes](/pt-BR/manual/guias/ambientes/).
@@ -36,8 +36,11 @@ Ao salvar, a definição é verificada de forma estrita. Um campo desconhecido, 
 | `anchor` | bool | `false` | Um espaço que tenha esta função pode iniciar o ambiente. Uma definição com algo a iniciar precisa de pelo menos uma âncora. Se duas definições corresponderem a um espaço, quem iniciar uma escolhe |
 | `required` | bool | `false` | A pilha não pode ser executada sem este repositório |
 | `whenMissing` | `addToSpace`, `useSource` ou `skip` | `addToSpace` para uma função obrigatória, senão `skip` | O que acontece quando o espaço não tem a função. `addToSpace` adiciona o repositório na sua branch padrão. `useSource` passa o seu checkout registrado (trate-o como somente leitura; é recusado com posicionamento em rig ou `forkPrs: "rig"`). `skip` deixa a função não definida |
+| `enabledWhen` | condição em uma opção | | A função faz parte do ambiente somente enquanto a condição valer, por exemplo `opt.app_server == local`. Caso contrário, ela não é adicionada ao espaço nem é obrigatória, e `{repo.<role>}` fica vazio mesmo em um espaço que contém o repositório. Não altera quais espaços a função ancora |
 
 Um comando é executado na primeira função declarada em `repos`, a menos que o `cwd` dele indique outra. Quando essa primeira função pode estar ausente de um espaço (ela não é `required` nem a única âncora), cada componente precisa nomear sua função. Um componente cuja função é opcional e está ausente do espaço fica de fora: ele não inicia e não tem `{port.*}` nem `{url.*}`, então outro componente que os lê falha ao iniciar.
+
+Um componente em uma função que `enabledWhen` desativa fica de fora da mesma forma, com uma exceção: um componente `cli` continua participando e é executado a partir da sua pasta pessoal, porque uma ferramenta é endereçada pelo nome do ambiente e não por uma pasta.
 
 ## Nomenclatura
 

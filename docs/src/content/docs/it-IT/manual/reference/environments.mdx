@@ -2,7 +2,7 @@
 title: Definizione dell'ambiente
 description: Ogni campo di una definizione di ambiente, i tipi di componente, i trigger delle attività, i segnaposto e le variabili, i comandi degli agenti, il contratto di stato per gli strumenti, i codici di uscita e i limiti.
 slug: it-IT/manuale/riferimento/ambienti
-sourceHash: a0d373cfb64bd952a33ac82c3defd3e414f84308
+sourceHash: 4f5f0ac8bfbd935461d044b88df8901072118a31
 ---
 
 Il JSON che un amministratore scrive in **Impostazioni → Spazio di lavoro → Ambienti**, nella scheda **JSON** o in un file del repo collegato. Per scrivere e avviare un ambiente, segui [Configura gli ambienti](/it-IT/manuale/guide/ambienti/).
@@ -36,8 +36,11 @@ Il salvataggio controlla una definizione in modo rigoroso. Un campo sconosciuto,
 | `anchor` | bool | `false` | Uno spazio che contiene questo ruolo può avviare l'ambiente. Una definizione con qualcosa da avviare richiede almeno un'ancora. Se due definizioni corrispondono a uno spazio, chi avvia l'ambiente sceglie |
 | `required` | bool | `false` | Lo stack non può funzionare senza questo repo |
 | `whenMissing` | `addToSpace`, `useSource` o `skip` | `addToSpace` per un ruolo obbligatorio, altrimenti `skip` | Cosa succede quando lo spazio non ha il ruolo. `addToSpace` aggiunge il repo al suo branch predefinito. `useSource` passa il tuo checkout registrato (trattalo come di sola lettura; rifiutato con posizionamento sul rig o `forkPrs: "rig"`). `skip` lascia il valore non impostato |
+| `enabledWhen` | condizione su un'opzione | | Il ruolo fa parte dell'ambiente solo finché la condizione è vera, ad esempio `opt.app_server == local`. Altrimenti non viene aggiunto allo spazio né reso obbligatorio, e `{repo.<role>}` è vuoto anche in uno spazio che contiene il repo. Non cambia per quali spazi il ruolo fa da ancora |
 
 Un comando viene eseguito nel primo ruolo dichiarato in `repos`, a meno che il suo `cwd` ne indichi un altro. Quando quel primo ruolo potrebbe mancare da uno spazio (non è `required` né l'unica ancora), ogni componente deve indicare il proprio ruolo. Un componente il cui ruolo è facoltativo e manca dallo spazio viene escluso: non si avvia e non ha `{port.*}` o `{url.*}`, quindi un altro componente che li legge fa fallire l'avvio.
+
+Un componente in un ruolo che `enabledWhen` disattiva viene escluso allo stesso modo, con una sola eccezione: un componente `cli` partecipa comunque e viene eseguito dalla tua directory home, perché uno strumento viene indicato con il nome dell'ambiente e non con una cartella.
 
 ## Denominazione
 

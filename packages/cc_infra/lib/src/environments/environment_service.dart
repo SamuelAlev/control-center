@@ -109,7 +109,11 @@ class _Stack {
 
   /// Whether the space has the role [component] runs in. See [_hasRole].
   bool hasRole(EnvironmentComponent component) =>
-      _hasRole(definition, roles, component);
+      _hasRole(definition, roles, contract.values, component);
+
+  /// Whether [component] runs with no worktree. See [_isDetached].
+  bool isDetached(EnvironmentComponent component) =>
+      _isDetached(definition, contract.values, component);
 }
 
 /// Whether [component] is part of an environment bound to [roles], with
@@ -124,7 +128,7 @@ bool _takesPart(
   EnvironmentValues values,
   EnvironmentComponent component,
 ) {
-  if (!_hasRole(definition, roles, component)) {
+  if (!_hasRole(definition, roles, values, component)) {
     return false;
   }
   final condition = component.enabledWhen;
@@ -134,10 +138,12 @@ bool _takesPart(
 /// Whether [roles] hold the role [component] runs in.
 ///
 /// A required role counts as held: a start fails on binding it, with that
-/// reason, instead of running the rest of the stack without it.
+/// reason, instead of running the rest of the stack without it. So does the
+/// role of a detached tool, which needs no worktree. See [_isDetached].
 bool _hasRole(
   EnvironmentDefinition definition,
   List<_BoundRole> roles,
+  EnvironmentValues values,
   EnvironmentComponent component,
 ) {
   final bound = {for (final role in roles) role.role.key};
@@ -146,7 +152,30 @@ bool _hasRole(
   }
   final key = component.cwd?.role ?? definition.repos.firstOrNull?.key;
   return key == null ||
-      definition.repos.any((role) => role.key == key && role.required);
+      _isDetached(definition, values, component) ||
+      definition.repos.any(
+        (role) => role.key == key && role.required && role.isEnabledFor(values),
+      );
+}
+
+/// Whether [component] is a tool whose role is switched off for [values].
+///
+/// A role's `enabledWhen` being false leaves out everything that runs in that
+/// role's worktree, except a `cli` component: a tool is addressed by the
+/// environment's name, not by a folder, so it still takes part and runs from
+/// the home directory.
+bool _isDetached(
+  EnvironmentDefinition definition,
+  EnvironmentValues values,
+  EnvironmentComponent component,
+) {
+  if (component is! CliEnvironmentComponent) {
+    return false;
+  }
+  final key = component.cwd?.role ?? definition.repos.firstOrNull?.key;
+  return definition.repos.any(
+    (role) => role.key == key && !role.isEnabledFor(values),
+  );
 }
 
 /// What started this bring-up.
