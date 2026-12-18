@@ -2,7 +2,7 @@
 import StructuredData from '../components/shared/StructuredData.astro';
 import WebMcpScript from '../components/shared/WebMcpScript.astro';
 import AcquisitionScript from '../components/shared/AcquisitionScript.astro';
-import { ISSUES_URL, REPO_URL } from '../data/site';
+import { APPLE_TOUCH_ICON_PATH, FAVICON_ICO_PATH, FAVICON_PATH, ISSUES_URL, REPO_URL } from '../data/site';
 import '../styles/global.css';
 import '../styles/landing.css';
 import LandingNav from '../components/landing/LandingNav.astro';
@@ -60,7 +60,7 @@ const schemas: Record<string, unknown>[] = [
     // is the durable identifier.
     alternateName: ['ctrl', 'usectrl', 'usectrl.dev'],
     url: siteHref,
-    logo: cdn.favicon,
+    logo: new URL(FAVICON_PATH, Astro.site).href,
     sameAs: [REPO_URL],
     contactPoint: {
       '@type': 'ContactPoint',
@@ -128,7 +128,10 @@ if (breadcrumbName) {
     {siteLanguageDefaults.has(language.id) && <link rel="alternate" hreflang={language.id.split('-')[0]} href={new URL(language.path, Astro.site).href} />}
   </>)}
   {isLanding && alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={siteHref} />}
-  <link rel="icon" href={cdn.favicon} type="image/svg+xml" />
+  {/* sizes on the .ico keeps browsers that read SVG on the SVG. */}
+  <link rel="icon" href={FAVICON_ICO_PATH} sizes="48x48" />
+  <link rel="icon" href={FAVICON_PATH} type="image/svg+xml" />
+  <link rel="apple-touch-icon" href={APPLE_TOUCH_ICON_PATH} />
   <link rel="sitemap" href="/sitemap-index.xml" />
   <link
     rel="alternate"

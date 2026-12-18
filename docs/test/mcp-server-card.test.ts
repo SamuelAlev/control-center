@@ -108,11 +108,16 @@ describe('server card — transport', () => {
   });
 
   it('makes every published URL absolute on this origin', () => {
-    const urls = [card.websiteUrl, card.endpoint, ...(card.remotes ?? []).map((r) => r.url)];
+    const urls = [
+      card.websiteUrl,
+      card.endpoint,
+      ...(card.remotes ?? []).map((r) => r.url),
+      ...(card.icons ?? []).map((icon) => icon.src),
+    ];
     for (const url of urls) {
       assert.ok(url?.startsWith(`${ORIGIN}/`), `not absolute on the origin: ${url}`);
     }
-    assert.deepEqual((card.icons ?? []).map((icon) => icon.src), [cdn.favicon]);
+    assert.deepEqual((card.icons ?? []).map((icon) => icon.src), [`${ORIGIN}/favicon.svg`]);
   });
 
   it('derives its namespace from whatever origin it is built for', () => {

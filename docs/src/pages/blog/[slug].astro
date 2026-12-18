@@ -14,8 +14,7 @@ import PipelineViz from '../../components/changelog/PipelineViz.astro';
 import ChangelogScripts from '../../components/changelog/ChangelogScripts.astro';
 import { blogEntries, blogPath, type BlogEntry } from '../../data/blog';
 import { getBlogPosts, postSource, type BlogPost } from '../../data/blog-posts';
-import { SITE_NAME } from '../../data/site';
-import { cdn } from '../../data/cdn';
+import { FAVICON_PATH, SITE_NAME } from '../../data/site';
 
 interface Props { entry: BlogEntry; post: BlogPost; newer?: BlogEntry; older?: BlogEntry }
 
@@ -50,7 +49,7 @@ const schema = {
   inLanguage: 'en',
   isPartOf: { '@type': 'Blog', name: `${SITE_NAME} blog`, url: new URL('/blog/', Astro.site).href },
   author: { '@type': 'Organization', name: SITE_NAME, url: siteHref },
-  publisher: { '@type': 'Organization', name: SITE_NAME, url: siteHref, logo: cdn.favicon },
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: siteHref, logo: new URL(FAVICON_PATH, Astro.site).href },
 };
 const neighbours = [
   { label: 'Newer', entry: newer },

@@ -21,7 +21,7 @@ import Default from '@astrojs/starlight/components/Head.astro';
 import StructuredData from '../shared/StructuredData.astro';
 import WebMcpScript from '../shared/WebMcpScript.astro';
 import AcquisitionScript from '../shared/AcquisitionScript.astro';
-import { cdn } from '../../data/cdn';
+import { FAVICON_PATH } from '../../data/site';
 import { hreflangLocales, isIndexedLocale, landingPath, localeFromPath, siteLocales } from '../../data/locales';
 import { localeManualPage, localizeSitePath, manualPath } from '../../data/manual-paths';
 import { getManualRoutes } from '../../data/manual-routes';
@@ -71,7 +71,7 @@ const schema = [
       '@type': 'Organization',
       name: 'Control Center',
       url: siteHref,
-      logo: cdn.favicon,
+      logo: new URL(FAVICON_PATH, Astro.site).href,
     },
   },
   {

@@ -5,7 +5,6 @@ export const FILES_ORIGIN = 'https://files.usectrl.dev';
 const file = (path: string) => `${FILES_ORIGIN}${path}`;
 
 export const cdn = {
-  favicon: file('/favicon.b67c6019.svg'),
   ogImage: file('/og.db68138c.png'),
   feedIcon: file('/feed-icon.00ee24a8.png'),
   fonts: {

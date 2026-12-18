@@ -7,6 +7,15 @@ export const REPO_URL = 'https://github.com/SamuelAlev/control-center';
 export const ISSUES_URL = `${REPO_URL}/issues`;
 export const WEB_APP_URL = 'https://app.usectrl.dev';
 
+// Icons the site serves from its own origin (docs/public). The names are the
+// well-known paths favicon services and iOS request without reading the page,
+// so they are not content-hashed and do not live on the files origin.
+// favicon.ico and apple-touch-icon.png are drawn from the SVG by
+// scripts/gen-favicon.mjs.
+export const FAVICON_PATH = '/favicon.svg';
+export const FAVICON_ICO_PATH = '/favicon.ico';
+export const APPLE_TOUCH_ICON_PATH = '/apple-touch-icon.png';
+
 export const OVERVIEW = `Control Center is a developer operations hub for one person running many streams of work. Tickets, pull requests, agents, conversations, meetings, calendar, pipelines and a personal feed share one place.
 
 - One server, every surface: desktop, web and a paired phone render the same server-owned state. The server owns databases, credentials, external APIs and execution. The phone does not run agents. Optional fleet workers execute leased jobs without owning databases, credentials or budgets.

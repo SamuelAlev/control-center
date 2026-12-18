@@ -18,6 +18,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { cdn } from "./src/data/cdn.ts";
+import { APPLE_TOUCH_ICON_PATH, FAVICON_ICO_PATH, FAVICON_PATH } from "./src/data/site.ts";
 import { siteLocales, siteRtl } from "./src/data/locales.ts";
 import { inSitemap, manualRedirect, sitemapAlternates } from "./src/data/manual-paths.ts";
 import { manualTranslations, readManualRoutes } from "./scripts/manual-i18n.ts";
@@ -138,7 +139,7 @@ export default defineConfig({
           { label: name, lang: id === "en-US" ? "en" : id, dir: siteRtl.has(id) ? "rtl" : "ltr" },
         ]),
       ),
-      favicon: cdn.favicon,
+      favicon: FAVICON_PATH,
       customCss: ["./src/styles/starlight.css"],
       components: {
         Header: "./src/components/starlight/Header.astro",
@@ -156,6 +157,9 @@ export default defineConfig({
         { tag: "meta", attrs: { property: "og:image:alt", content: socialImageAlt } },
         { tag: "meta", attrs: { name: "twitter:image", content: socialImage } },
         { tag: "meta", attrs: { name: "twitter:image:alt", content: socialImageAlt } },
+        // Bitmap icons beside the SVG `favicon` above, as on the marketing pages.
+        { tag: "link", attrs: { rel: "icon", href: FAVICON_ICO_PATH, sizes: "48x48" } },
+        { tag: "link", attrs: { rel: "apple-touch-icon", href: APPLE_TOUCH_ICON_PATH } },
         {
           tag: "link",
           attrs: {
