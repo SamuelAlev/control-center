@@ -283,19 +283,22 @@ class SpaceProvisioningService {
     final prContext = await _resolvePrContext?.call(workspaceId, spaceId);
 
     // The repos this space actually provisions: a PR space scopes to the
-    // ONE repo under review; a regular space provisions the repos it selected
-    // at creation (all workspace repos when no selection was recorded, none
-    // at all when it explicitly selected none).
+    // repo under review plus the repos added to it by name (an environment
+    // role that needs a second repo), never to every workspace repo; a regular
+    // space provisions the repos it selected at creation (all workspace repos
+    // when no selection was recorded, none at all when it explicitly selected
+    // none).
     final Set<String> targetRepoIds;
+    final selected = await _spaceRepoIds?.call(workspaceId, spaceId);
+    final workspaceRepoIds = repos.map((r) => r.id).toSet();
     if (prContext != null) {
       targetRepoIds = {
         for (final r in repos)
           if ('${r.remoteOwner}/${r.remoteName}' == prContext.repoFullName)
             r.id,
+        ...?selected?.toSet().intersection(workspaceRepoIds),
       };
     } else {
-      final selected = await _spaceRepoIds?.call(workspaceId, spaceId);
-      final workspaceRepoIds = repos.map((r) => r.id).toSet();
       targetRepoIds = selected == null
           ? workspaceRepoIds
           : selected.toSet().intersection(workspaceRepoIds);

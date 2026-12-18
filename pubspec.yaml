@@ -96,6 +96,13 @@ dependencies:
   # wired through lib/shared/syntax/ — grammars, language table, tokenizer
   # seam and the Flutter-free engine the PR-diff worker compiles in.
   shiki_flutter: ^1.1.0
+  # The regex engine behind shiki on desktop and mobile: the Oniguruma C
+  # library through dart:ffi (prebuilt per platform by the oniguruma_native
+  # build hook). Compiled grammars live in native memory; the pure-Dart
+  # engine kept every regex as Dart objects, hundreds of MB once many
+  # languages had been highlighted. Wired in lib/shared/syntax/shiki_engine.dart;
+  # web keeps shiki's embedded engine.
+  shiki_flutter_native_engine: ^1.0.0
   flutter_emoji: ^2.5.1
   # Exact-extent virtualized list (Fenwick-tree extent manager) for the message feed: measured per-row extents keep the scrollbar stable across wildly varying bubble heights, where a plain ListView estimates and the thumb jumps.
   # Pinned for patches/super_sliver_list@0.4.1.patch: a reverse feed could
@@ -265,6 +272,13 @@ dependency_overrides:
   # these once sqlite_vector allows ^2.
   hooks: ^2.2.0
   code_assets: ^2.1.0
+  # oniguruma_native (the shiki native engine's library) caps archive below
+  # 4.1, hooks below 2.2 and code_assets below 1.3 (the two overrides above
+  # cover those), while cc_infra needs archive ^4.5.1. Its
+  # build hook only reads a tarball with TarDecoder/GZipDecoder on the
+  # from-source path and bundles a prebuilt CodeAsset otherwise, which these
+  # versions keep. Drop once oniguruma_native widens its bounds.
+  archive: ^4.5.1
   # markdraw 0.2.0 constrains freezed_annotation ^2.4.4 while patched local rhttp needs ^3.0.0.
   freezed_annotation: ^3.0.0
   # markdraw 0.2.0 pulls re_editor ^0.8.0 (isolate_manager ^4.1.5+1); 6.3.2 preserves create/compute/stop APIs.

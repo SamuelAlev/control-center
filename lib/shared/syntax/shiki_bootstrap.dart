@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:control_center/shared/syntax/shiki_engine.dart';
 import 'package:control_center/shared/syntax/shiki_tokenizers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -36,6 +37,10 @@ const Duration shikiWarmUpPatience = Duration(seconds: 2);
 /// warmed.
 void initializeShikiHighlighting() {
   ShikiHighlighter.config = ShikiHighlighter.config.copyWith(
+    // The platform's engine for both slots; shiki reads only the one that
+    // matches the platform it runs on.
+    ioEngine: ccShikiEngine,
+    webEngine: ccShikiEngine,
     // Web: use the prebuilt tokenize Web Worker (web/shiki_tokenize_worker.js,
     // installed by tool/gen_workers.sh). Falls back to inline transparently
     // when the asset is missing or CSP-blocked.

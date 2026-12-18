@@ -14,6 +14,7 @@ import 'dart:async';
 import 'package:cc_syntax/cc_shiki_theme.dart';
 import 'package:cc_syntax/token_lines.dart';
 import 'package:control_center/shared/syntax/grammar_registry.dart';
+import 'package:control_center/shared/syntax/shiki_engine.dart';
 import 'package:shiki_flutter/engine.dart';
 
 export 'package:cc_syntax/token_lines.dart' show reattachCarriageReturns;
@@ -43,6 +44,7 @@ const value = f("double", 'single', 42, [a, b], {key: true});
 class CcShikiTokenizer {
   CcShikiTokenizer._()
     : _highlighter = ShikiHighlighter(
+        engine: ccShikiEngine,
         // Shiki's own token LRU backs peek/async; keep it small — the
         // span-level LRU in code_highlighter.dart is the cache that
         // matters and paying 4MiB (shiki's default) on top of it double-

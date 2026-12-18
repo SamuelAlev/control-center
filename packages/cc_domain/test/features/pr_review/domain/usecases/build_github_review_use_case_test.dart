@@ -51,6 +51,59 @@ void main() {
     counts: {},
   );
 
+  test('orders inline comments and body groups most severe first', () {
+    final plan = useCase.execute(
+      findings: [
+        _draft(
+          filePath: 'lib/a.dart',
+          line: 1,
+          severity: ReviewFindingSeverity.trivial,
+          content: 'Inline trivial.',
+        ),
+        _draft(
+          severity: ReviewFindingSeverity.minor,
+          content: 'General minor.',
+        ),
+        _draft(
+          filePath: 'lib/b.dart',
+          line: 2,
+          severity: ReviewFindingSeverity.critical,
+          content: 'Inline critical.',
+        ),
+        _draft(
+          severity: ReviewFindingSeverity.major,
+          content: 'General major.',
+        ),
+        _draft(
+          filePath: 'lib/c.dart',
+          line: 3,
+          severity: ReviewFindingSeverity.major,
+          content: 'Inline major.',
+        ),
+      ],
+      verdict: verdict,
+    );
+
+    expect(
+      [for (final c in plan.inlineComments) c.path],
+      ['lib/b.dart', 'lib/c.dart', 'lib/a.dart'],
+    );
+    expect(
+      plan.body.indexOf('General major.'),
+      lessThan(plan.body.indexOf('General minor.')),
+    );
+    // The body fallback lists them in that same order.
+    final flat = plan.flattenedToBody().body;
+    expect(
+      flat.indexOf('Inline critical.'),
+      lessThan(flat.indexOf('Inline major.')),
+    );
+    expect(
+      flat.indexOf('Inline major.'),
+      lessThan(flat.indexOf('Inline trivial.')),
+    );
+  });
+
   test(
     'leads with the verdict and folds the walkthrough away',
     () {

@@ -42,7 +42,7 @@ packages:
     source: hosted
     version: "1.2.2"
   archive:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: archive
       sha256: f773153144ce0456ae77d96bd247f2efd58efe4f3e5ad42616d0385c031aea11
@@ -1184,6 +1184,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.1"
+  oniguruma_native:
+    dependency: transitive
+    description:
+      name: oniguruma_native
+      sha256: "98955fa3b3064f9361a9ed652434187a35395bff5f6e866f2d5aec4140c72f8e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1+2"
   package_config:
     dependency: transitive
     description:
@@ -1690,6 +1698,14 @@ packages:
     description:
       name: shiki_flutter_engine_interface
       sha256: "727c2a325f8349219aa883a3cb6ca96537955dc9a29ed04c705e374294556f3d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  shiki_flutter_native_engine:
+    dependency: "direct main"
+    description:
+      name: shiki_flutter_native_engine
+      sha256: "9604919696fe68e8871d1da928f21ee414cb5d3e2ba5f0ebd897ca72e3da1e02"
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"

@@ -77,6 +77,7 @@ void main() {
   SpaceProvisioningService buildSut({
     Duration timeout = const Duration(minutes: 10),
     Future<List<String>?> Function(String, String)? spaceRepoIds,
+    Future<PrProvisionContext?> Function(String, String)? resolvePrContext,
     SpaceProvisioningLogPort? log,
   }) {
     statusCalls = [];
@@ -95,6 +96,7 @@ void main() {
         stepCalls.add((spaceId, step));
       },
       spaceRepoIds: spaceRepoIds,
+      resolvePrContext: resolvePrContext,
       eventBus: eventBus,
       timeout: timeout,
     );
@@ -188,6 +190,59 @@ void main() {
 
     expect(statusCalls.last, ('ch', SpaceProvisioningStatus.ready));
     expect(provisioner.calls, 1);
+  });
+
+  group('a PR space', () {
+    Future<PrProvisionContext?> pr(String workspaceId, String spaceId) async =>
+        (
+          headRef: 'refs/pull/7/head',
+          repoFullName: 'owner/repo-r1',
+          branch: 'pr/7',
+        );
+
+    test('checks out the repo under review, not every repo', () async {
+      workspaceRepo.repos = [_repo('r1'), _repo('r2'), _repo('r3')];
+      isolatedRepoRepo.worktrees = [_worktree('r1')];
+      final service = buildSut(
+        resolvePrContext: pr,
+        spaceRepoIds: (workspaceId, spaceId) async => null,
+      );
+
+      await service.provision(workspaceId: 'ws', spaceId: 'ch');
+
+      expect(provisioner.last?.repoAllowlist, {'r1'});
+      expect(statusCalls.last, ('ch', SpaceProvisioningStatus.ready));
+    });
+
+    test('also checks out a repo added to it by name', () async {
+      // What an environment role with `whenMissing: addToSpace` records.
+      workspaceRepo.repos = [_repo('r1'), _repo('r2'), _repo('r3')];
+      isolatedRepoRepo.worktrees = [_worktree('r1'), _worktree('r2')];
+      final service = buildSut(
+        resolvePrContext: pr,
+        spaceRepoIds: (workspaceId, spaceId) async => const ['r1', 'r2'],
+      );
+
+      await service.provision(workspaceId: 'ws', spaceId: 'ch');
+
+      expect(provisioner.last?.repoAllowlist, {'r1', 'r2'});
+      expect(provisioner.last?.prHeadRepoFullName, 'owner/repo-r1');
+      expect(statusCalls.last, ('ch', SpaceProvisioningStatus.ready));
+    });
+
+    test('fails when the added repo left no worktree', () async {
+      workspaceRepo.repos = [_repo('r1'), _repo('r2')];
+      isolatedRepoRepo.worktrees = [_worktree('r1')];
+      final service = buildSut(
+        resolvePrContext: pr,
+        spaceRepoIds: (workspaceId, spaceId) async => const ['r2'],
+      );
+
+      await service.provision(workspaceId: 'ws', spaceId: 'ch');
+
+      expect(provisioner.last?.repoAllowlist, {'r1', 'r2'});
+      expect(statusCalls.last, ('ch', SpaceProvisioningStatus.failed));
+    });
   });
 
   test('reports failed when a worktree is missing', () async {
@@ -461,6 +516,9 @@ class _RecordingLog implements SpaceProvisioningLogPort {
 class _FakeProvisioner implements RepoWorkspaceProvisionerPort {
   int calls = 0;
 
+  /// The request of the last call.
+  SpaceWorkspaceRequest? last;
+
   /// When set, [ensureSpaceWorkspace] blocks (a hung git fetch) so the
   /// watchdog-timeout path can be exercised. Cancelling the space releases it,
   /// the way killing the real git process does.
@@ -485,6 +543,7 @@ class _FakeProvisioner implements RepoWorkspaceProvisionerPort {
     SpaceWorkspaceRequest request,
   ) async {
     calls++;
+    last = request;
     if (gated) {
       final gate = Completer<void>();
       gates.add(gate);

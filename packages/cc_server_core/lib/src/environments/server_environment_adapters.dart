@@ -123,28 +123,33 @@ class ServerEnvironmentDirectory implements EnvironmentSpaceDirectory {
       // apart is exactly what isolation forbids.
       throw const NotFoundException('Space not found in this workspace');
     }
+    final review = await _reviewSpaces.watchBySpace(workspaceId, spaceId).first;
     final rows = await _isolated.forSpace(workspaceId, spaceId);
     final repos = <EnvironmentSpaceRepo>[];
+    // A PR space can hold more than the repo under review (a role adds one),
+    // and its branch and head are that repo's, wherever its row sorts.
+    EnvironmentSpaceRepo? reviewed;
     for (final row in rows) {
       final repo = await _repos.getById(workspaceId, row.repoId);
       if (repo == null) {
         continue;
       }
-      repos.add(
-        EnvironmentSpaceRepo(
-          repoId: row.repoId,
-          name: repo.name,
-          slug: p.basename(row.path),
-          worktreePath: row.path,
-          sourcePath: repo.path,
-          branch: row.branch,
-        ),
+      final entry = EnvironmentSpaceRepo(
+        repoId: row.repoId,
+        name: repo.name,
+        slug: p.basename(row.path),
+        worktreePath: row.path,
+        sourcePath: repo.path,
+        branch: row.branch,
       );
+      repos.add(entry);
+      if (review != null &&
+          '${repo.remoteOwner}/${repo.remoteName}' == review.repoFullName) {
+        reviewed ??= entry;
+      }
     }
-    final review = await _reviewSpaces.watchBySpace(workspaceId, spaceId).first;
-    final branch = repos.isEmpty
-        ? space.name
-        : repos.first.branch ?? space.name;
+    final primary = review == null ? repos.firstOrNull : reviewed;
+    final branch = primary?.branch ?? space.name;
     if (review == null) {
       return EnvironmentSpaceInfo(
         id: spaceId,
@@ -154,7 +159,7 @@ class ServerEnvironmentDirectory implements EnvironmentSpaceDirectory {
         repos: repos,
       );
     }
-    final head = repos.isEmpty ? null : await _headOf(repos.first.worktreePath);
+    final head = primary == null ? null : await _headOf(primary.worktreePath);
     return EnvironmentSpaceInfo(
       id: spaceId,
       workspaceId: workspaceId,
@@ -204,10 +209,18 @@ class ServerEnvironmentDirectory implements EnvironmentSpaceDirectory {
     String repoId,
   ) async {
     // Append to the selection, not to the worktrees that exist: a selected
-    // repo may not be provisioned yet, and a null selection already means
-    // every repo, this one included.
+    // repo may not be provisioned yet. A null selection already means every
+    // repo, this one included, except in a PR space: that one checks out the
+    // repo under review and whatever was added by name, so the repo is named.
     final selection = await _messaging.spaceRepoSelection(workspaceId, spaceId);
-    if (selection != null && !selection.contains(repoId)) {
+    final review = await _reviewSpaces.watchBySpace(workspaceId, spaceId).first;
+    if (selection == null && review != null) {
+      final before = await space(workspaceId, spaceId);
+      await _messaging.setSpaceRepos(workspaceId, spaceId, {
+        for (final repo in before.repos) repo.repoId,
+        repoId,
+      }.toList());
+    } else if (selection != null && !selection.contains(repoId)) {
       await _messaging.setSpaceRepos(workspaceId, spaceId, [
         ...selection,
         repoId,
@@ -217,6 +230,13 @@ class ServerEnvironmentDirectory implements EnvironmentSpaceDirectory {
     final info = await space(workspaceId, spaceId);
     final added = info.repo(repoId);
     if (added == null) {
+      // The provisioning run logs why under the space; this line ties that to
+      // the start that asked for it.
+      CcInfraLog.warning(
+        'environments: repo $repoId has no worktree in space $spaceId after '
+        'provisioning (selection: ${selection ?? 'all'}, worktrees: '
+        '${info.repos.map((repo) => repo.repoId).join(', ')})',
+      );
       throw const ValidationException('Could not add the repo to this space');
     }
     return added;
@@ -593,7 +613,24 @@ EnvironmentService buildServerEnvironmentService({
         rigs,
         worktreeOf: (workspaceId, spaceId) async {
           final rows = await isolated.forSpace(workspaceId, spaceId);
-          return rows.isEmpty ? null : rows.first.path;
+          if (rows.isEmpty) {
+            return null;
+          }
+          // In a PR space, the worktree of the repo under review.
+          final review = await reviewSpaces
+              .watchBySpace(workspaceId, spaceId)
+              .first;
+          if (review != null) {
+            for (final row in rows) {
+              final repo = await repos.getById(workspaceId, row.repoId);
+              if (repo != null &&
+                  '${repo.remoteOwner}/${repo.remoteName}' ==
+                      review.repoFullName) {
+                return row.path;
+              }
+            }
+          }
+          return rows.first.path;
         },
         // The only directories a rig may mount; anything else is refused.
         spaceWorktrees: (workspaceId, spaceId) async => [

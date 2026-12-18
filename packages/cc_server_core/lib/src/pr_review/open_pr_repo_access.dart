@@ -18,8 +18,13 @@ typedef RepoAccessVerdict = ({
 /// lanes a 404 is whatever the one-repository mint reports; on GitLab and
 /// Bitbucket it is the repository's automation token (its own, else the
 /// workspace's) that is missing, refused or cannot read the repo.
+///
+/// Null when the forge shows nothing wrong: the App reaches the repository
+/// and the accountable person sees it. The poller then decides whether the
+/// denial was the server's own access record answering (see
+/// [_RepoAccessProbes._noteProbeFailure]).
 typedef RepoAccessClassifier =
-    Future<RepoAccessVerdict> Function(
+    Future<RepoAccessVerdict?> Function(
       String workspaceId,
       Repo repo,
       NetworkException error,
@@ -53,6 +58,29 @@ Future<RepoAccessVerdict> _defaultVerdict(
     installUrl: null,
   ),
 };
+
+/// The verdict on a denial nothing explains: the forge shows nothing wrong
+/// with [repo], and a probe sent with a real credential was still refused.
+RepoAccessVerdict _unexplainedVerdict(Repo repo) => (
+  state: RepoAccessState.ownerCannotSee,
+  message:
+      '${repo.forge.displayName} does not show ${repo.fullName} to this '
+      'workspace.',
+  installUrl: null,
+);
+
+/// What a failed probe did to its repository.
+enum _ProbeFailure {
+  /// Nothing blocks it (below the threshold, or a transient failure).
+  passed,
+
+  /// It is blocked, and recorded so.
+  blocked,
+
+  /// Its blocking record was dropped because the forge shows nothing wrong:
+  /// probe it again, now with a real credential.
+  recheck,
+}
 
 /// The access-denial carried by [error], or null when the failure is
 /// transient. GitHub answers a credential that cannot see a repo with 404
@@ -183,6 +211,48 @@ extension _RepoAccessProbes on OpenPrPollingService {
     return true;
   }
 
+  /// Probes [repo], and once more when the first denial was the server's own
+  /// access record answering ([_ProbeFailure.recheck]).
+  ///
+  /// `probe` is null when the repository could not be read, `blocked` says
+  /// it is blocked after this, and `returned` that it answered after being
+  /// blocked (its rows left the snapshot meanwhile).
+  Future<({({bool changed, String? etag})? probe, bool blocked, bool returned})>
+  _probeRepo(String workspaceId, _WorkspacePollState st, Repo repo) async {
+    var rechecked = false;
+    while (true) {
+      try {
+        final probe = await _port.probeRepo(
+          repo,
+          st.etagByRepoId[repo.id],
+          workspaceId: workspaceId,
+        );
+        final wasBlocked = await _noteRepoReachable(workspaceId, st, repo);
+        return (
+          probe: probe,
+          blocked: false,
+          returned: wasBlocked || rechecked,
+        );
+      } on Object catch (e) {
+        final failure = await _noteProbeFailure(
+          workspaceId,
+          st,
+          repo,
+          e,
+          rechecked: rechecked,
+        );
+        if (failure != _ProbeFailure.recheck) {
+          return (
+            probe: null,
+            blocked: failure == _ProbeFailure.blocked,
+            returned: false,
+          );
+        }
+        rechecked = true;
+      }
+    }
+  }
+
   /// Records a successful probe of [repo]: its failure counters reset and
   /// any registry issue on it clears. Returns true when an issue that
   /// blocked it was cleared.
@@ -212,19 +282,29 @@ extension _RepoAccessProbes on OpenPrPollingService {
     return wasBlocked;
   }
 
-  /// Records a failed probe of [repo]. Returns true when the failure blocks
-  /// the repo (an access denial that held through the threshold, recorded in
-  /// the registry with what the lane says about it).
+  /// Records a failed probe of [repo]: [_ProbeFailure.blocked] when the
+  /// failure blocks the repo (an access denial that held through the
+  /// threshold, recorded in the registry with what the lane says about it).
+  ///
+  /// Automation mints are refused from the registry while a repository is
+  /// recorded as blocked, so a blocked repository's denial may be that
+  /// record answering, not the forge. When the forge then shows nothing
+  /// wrong (the App was just installed, the person was just let in), the
+  /// record is dropped and the answer is [_ProbeFailure.recheck]: the caller
+  /// probes again, and that probe reaches the forge. A denial of that second
+  /// probe ([rechecked]) is the forge's own: what its mint recorded stands,
+  /// else it is recorded at once as unexplained. There is never a third.
   ///
   /// A transient failure that holds through the threshold is recorded as
   /// [RepoAccessState.transient] (shown, never blocking) unless the repo
   /// already carries a blocking state, which a timeout does not disprove.
-  Future<bool> _noteProbeFailure(
+  Future<_ProbeFailure> _noteProbeFailure(
     String workspaceId,
     _WorkspacePollState st,
     Repo repo,
-    Object error,
-  ) async {
+    Object error, {
+    bool rechecked = false,
+  }) async {
     final probe = st.probesByRepoId.putIfAbsent(repo.id, _RepoProbeState.new);
     final wasBlocked = await _isBlocked(workspaceId, repo);
     final denial = _accessDenial(error);
@@ -246,7 +326,7 @@ extension _RepoAccessProbes on OpenPrPollingService {
           installUrl: null,
         ));
       }
-      return wasBlocked;
+      return wasBlocked ? _ProbeFailure.blocked : _ProbeFailure.passed;
     }
     probe
       ..consecutiveDenials += 1
@@ -258,36 +338,72 @@ extension _RepoAccessProbes on OpenPrPollingService {
             denial.code == kAutomationTokenMissingCode
         ? 1
         : accessFailureThreshold;
-    if (!wasBlocked && probe.consecutiveDenials < threshold) {
+    if (!wasBlocked && !rechecked && probe.consecutiveDenials < threshold) {
       // Below the threshold: still worth a log line. Once blocked, the
       // state is surfaced in the UI instead of the log.
       CcHostLog.warning(
         'open_pr_poll: probe failed for ${repo.fullName}: $error',
       );
-      return false;
+      return _ProbeFailure.passed;
     }
-    RepoAccessVerdict verdict;
+    RepoAccessVerdict? classified;
     try {
-      verdict = await _classify(workspaceId, repo, denial);
+      classified = await _classify(workspaceId, repo, denial);
     } on Object catch (e) {
       CcHostLog.warning(
         'open_pr_poll: could not classify the denial of ${repo.fullName}: $e',
       );
-      verdict = await _defaultVerdict(workspaceId, repo, denial);
+      classified = await _defaultVerdict(workspaceId, repo, denial);
     }
+    if (classified == null && wasBlocked) {
+      if (rechecked) {
+        // The second probe's mint reached the forge, was refused and
+        // recorded why: that record is the answer, and it stands.
+        probe.lastRetryAt = _now();
+        return _ProbeFailure.blocked;
+      }
+      if (await _dropRecord(workspaceId, repo)) {
+        CcHostLog.info(
+          'open_pr_poll: nothing blocks ${repo.fullName} on '
+          '${repo.forge.displayName} any more; probing it again.',
+        );
+        return _ProbeFailure.recheck;
+      }
+    }
+    final verdict = classified ?? _unexplainedVerdict(repo);
     await _record(workspaceId, repo, verdict);
     if (!verdict.state.blocksAutomation) {
-      return false;
+      return _ProbeFailure.passed;
     }
     probe.lastRetryAt = _now();
-    if (!wasBlocked) {
+    if (!wasBlocked && !rechecked) {
       CcHostLog.warning(
         'open_pr_poll: parking ${repo.fullName} — ${verdict.state.wire} '
         'after ${probe.consecutiveDenials} denied probe(s); retrying every '
         '${inaccessibleRetryInterval.inMinutes}m.',
       );
     }
-    return true;
+    return _ProbeFailure.blocked;
+  }
+
+  /// Drops the access record of [repo], so the next mint for it reaches the
+  /// forge. False when it could not be dropped (the record then stands).
+  Future<bool> _dropRecord(String workspaceId, Repo repo) async {
+    try {
+      await _access.recordReachable(
+        workspaceId,
+        forge: repo.forge,
+        owner: repo.remoteOwner,
+        name: repo.remoteName,
+      );
+      return true;
+    } on Object catch (e) {
+      CcHostLog.warning(
+        'open_pr_poll: could not clear the access record of '
+        '${repo.fullName}: $e',
+      );
+      return false;
+    }
   }
 
   Future<void> _record(

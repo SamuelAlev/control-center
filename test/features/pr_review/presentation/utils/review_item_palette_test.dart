@@ -386,55 +386,62 @@ void main() {
       expect(result[3].message.id, 'p3');
     });
 
-    test(
-      'sorts by status within same priority (dismissed < resolved < consensus < open)',
-      () {
-        final open = _reviewMessage(
-          id: 'open',
-          nodeType: 'bug',
-          priority: 'p0',
-          confidence: 0.9,
-          status: 'open',
-          createdAt: DateTime(2024, 1, 1),
-        );
-        final consensus = _reviewMessage(
-          id: 'consensus',
-          nodeType: 'bug',
-          priority: 'p0',
-          confidence: 0.9,
-          status: 'consensus_ready',
-          createdAt: DateTime(2024, 1, 1),
-        );
-        final resolved = _reviewMessage(
-          id: 'resolved',
-          nodeType: 'bug',
-          priority: 'p0',
-          confidence: 0.9,
-          status: 'resolved',
-          createdAt: DateTime(2024, 1, 1),
-        );
-        final dismissed = _reviewMessage(
-          id: 'dismissed',
-          nodeType: 'bug',
-          priority: 'p0',
-          confidence: 0.9,
-          status: 'dismissed',
-          createdAt: DateTime(2024, 1, 1),
-        );
+    test('puts what needs a decision before what is settled', () {
+      Message finding(String id, String priority, String status) =>
+          _reviewMessage(
+            id: id,
+            nodeType: 'bug',
+            priority: priority,
+            confidence: 0.9,
+            status: status,
+          );
 
-        final result = parseAndSortFindings([
-          open,
-          consensus,
-          resolved,
-          dismissed,
-        ]);
+      final result = parseAndSortFindings([
+        finding('dismissed-p0', 'p0', 'dismissed'),
+        finding('resolved-p0', 'p0', 'resolved'),
+        finding('open-p3', 'p3', 'open'),
+        finding('resolved-p1', 'p1', 'resolved'),
+        finding('open-p1', 'p1', 'open'),
+        finding('consensus-p1', 'p1', 'consensus_ready'),
+        finding('open-p0', 'p0', 'open'),
+      ]);
 
-        expect(result[0].message.id, 'dismissed');
-        expect(result[1].message.id, 'resolved');
-        expect(result[2].message.id, 'consensus');
-        expect(result[3].message.id, 'open');
-      },
-    );
+      expect(
+        [for (final f in result) f.message.id],
+        [
+          'open-p0',
+          'consensus-p1',
+          'open-p1',
+          'open-p3',
+          'resolved-p0',
+          'resolved-p1',
+          'dismissed-p0',
+        ],
+      );
+    });
+
+    test('reads the surer of two equal findings first', () {
+      final unsure = _reviewMessage(
+        id: 'unsure',
+        nodeType: 'bug',
+        priority: 'p1',
+        confidence: 0.6,
+        status: 'open',
+        createdAt: DateTime(2024, 1, 1),
+      );
+      final sure = _reviewMessage(
+        id: 'sure',
+        nodeType: 'bug',
+        priority: 'p1',
+        confidence: 0.95,
+        status: 'open',
+        createdAt: DateTime(2024, 1, 2),
+      );
+
+      final result = parseAndSortFindings([unsure, sure]);
+
+      expect([for (final f in result) f.message.id], ['sure', 'unsure']);
+    });
 
     test('sorts by createdAt ascending within same priority and status', () {
       final earlier = _reviewMessage(

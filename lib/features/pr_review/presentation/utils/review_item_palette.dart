@@ -1,5 +1,6 @@
 import 'package:cc_domain/core/domain/entities/agent.dart';
 import 'package:cc_domain/core/domain/entities/message.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_finding_order.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
 import 'package:cc_ui/cc_ui.dart';
 import 'package:control_center/features/pr_review/presentation/utils/review_finding_text.dart';
@@ -30,7 +31,9 @@ class ReviewItemDecor {
 /// A review finding extracted from a space message.
 typedef ReviewFinding = ({Message message, ReviewNodePayload payload});
 
-/// Parses review findings from space messages and sorts by priority, status and creation time.
+/// Parses review findings from space messages, in [compareReviewFindings] order: what
+/// still needs a decision first, most severe first, then what is settled.
+/// Findings that rank equal read oldest first.
 List<ReviewFinding> parseAndSortFindings(List<Message> messages) {
   final findings = <ReviewFinding>[];
   for (final msg in messages) {
@@ -44,36 +47,15 @@ List<ReviewFinding> parseAndSortFindings(List<Message> messages) {
     findings.add((message: msg, payload: payload));
   }
   findings.sort((a, b) {
-    final pv = _priorityOrder(
-      b.payload.priority,
-    ).compareTo(_priorityOrder(a.payload.priority));
-    if (pv != 0) {
-      return pv;
+    final byPayload = compareReviewFindings(a.payload, b.payload);
+    if (byPayload != 0) {
+      return byPayload;
     }
-    final stv = _statusOrder(
-      a.payload.status,
-    ).compareTo(_statusOrder(b.payload.status));
-    if (stv != 0) {
-      return stv;
-    }
-    return a.message.createdAt.compareTo(b.message.createdAt);
+    final byTime = a.message.createdAt.compareTo(b.message.createdAt);
+    return byTime != 0 ? byTime : a.message.id.compareTo(b.message.id);
   });
   return findings;
 }
-
-int _priorityOrder(ReviewNodePriority p) => switch (p) {
-  ReviewNodePriority.p0 => 4,
-  ReviewNodePriority.p1 => 3,
-  ReviewNodePriority.p2 => 2,
-  ReviewNodePriority.p3 => 1,
-};
-
-int _statusOrder(ReviewNodeStatus s) => switch (s) {
-  ReviewNodeStatus.open => 4,
-  ReviewNodeStatus.consensusReady => 3,
-  ReviewNodeStatus.resolved => 2,
-  ReviewNodeStatus.dismissed => 1,
-};
 
 /// Builds the visual decoration (icon, accent color, short label) for a
 /// review finding, derived from its [kind] and [priority].

@@ -12,9 +12,19 @@ mixin _EnsureOps
     bool attended = false,
     required Principal by,
   }) async {
-    final space = await _space(workspaceId, spaceId);
-    final loaded = await _pick(space, definitionId);
-    return _ensureIn(space, loaded, options, by, attended: attended);
+    try {
+      final space = await _space(workspaceId, spaceId);
+      final loaded = await _pick(space, definitionId);
+      return await _ensureIn(space, loaded, options, by, attended: attended);
+    } on Object catch (e) {
+      // The caller shows this to whoever pressed Start; the server log is
+      // where it can be found afterwards.
+      CcInfraLog.warning(
+        'environments: start in space $spaceId did not go through '
+        '(definition: ${definitionId ?? 'picked'}): $e',
+      );
+      rethrow;
+    }
   }
 
   /// The definition to start: the one named, the one already running here, or

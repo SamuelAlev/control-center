@@ -14,6 +14,7 @@ import 'package:cc_domain/features/pr_review/domain/services/diff_parser.dart';
 import 'package:cc_syntax/cc_shiki_theme.dart';
 import 'package:cc_syntax/token_lines.dart';
 import 'package:control_center/features/pr_review/presentation/utils/word_diff.dart';
+import 'package:control_center/shared/syntax/shiki_engine.dart';
 import 'package:control_center/shared/syntax/worker_grammars.dart';
 import 'package:isolate_manager/isolate_manager.dart';
 import 'package:shiki_flutter/engine.dart';
@@ -316,6 +317,7 @@ ShikiHighlighter? _workerHighlighterFor(String language) {
   }
   final highlighter = _workerHighlighter ??= () {
     final h = ShikiHighlighter(
+      engine: ccShikiEngine,
       // The pool on the main side caches finished results per file; a big
       // token cache inside every worker isolate would just duplicate it.
       cache: TokenCache(maxEntries: 4, maxChars: 256 * 1024),

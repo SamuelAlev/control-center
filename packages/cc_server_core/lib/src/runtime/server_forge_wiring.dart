@@ -247,13 +247,9 @@ RepoAccessClassifier _classifyRepoAccess({
     repo.remoteName,
   );
   if (found.isEmpty) {
-    // The App reaches it and the person sees it, yet GitHub answered "not
-    // found" to the poll.
-    return (
-      state: RepoAccessState.ownerCannotSee,
-      message: 'GitHub does not show ${repo.fullName} to this workspace.',
-      installUrl: null,
-    );
+    // The App reaches it and the person sees it: nothing to record from
+    // here. The poller tells its own stale record from a real refusal.
+    return null;
   }
   final first = found.first;
   return (

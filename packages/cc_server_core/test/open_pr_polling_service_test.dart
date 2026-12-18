@@ -79,6 +79,10 @@ class FakeOpenPrFetchPort implements OpenPrFetchPort {
   /// Scripted probe errors per repo id, thrown instead of answering.
   final Map<String, Object> probeErrors = {};
 
+  /// Decides a probe's error per call, before [probeErrors]: what a server
+  /// that refuses from its own access record looks like to the poller.
+  Future<Object?> Function(Repo repo)? probeErrorFor;
+
   /// Repo ids probed, in order (across sweeps).
   final List<String> probedRepoIds = [];
 
@@ -134,7 +138,7 @@ class FakeOpenPrFetchPort implements OpenPrFetchPort {
     probeCalls++;
     probedRepoIds.add(repo.id);
     probedEtags.add(etag);
-    final error = probeErrors[repo.id];
+    final error = await probeErrorFor?.call(repo) ?? probeErrors[repo.id];
     if (error != null) {
       throw error;
     }
@@ -1356,6 +1360,134 @@ void main() {
       final issue = await issueOf(repo1);
       expect(issue!.state, RepoAccessState.repoNotSelected);
       expect(issue.installUrl, 'https://github.com/settings/installations/1');
+    });
+
+    group('when the forge shows nothing wrong', () {
+      late OpenPrPollingService gated;
+
+      /// The server's own gate: no token is minted for a repository the
+      /// registry records as blocked, and the probe reads as "not found".
+      Future<Object?> refusedFromRecord(Repo repo) async =>
+          (await issueOf(repo))?.state.blocksAutomation ?? false
+          ? notFound
+          : null;
+
+      setUp(() async {
+        gated = OpenPrPollingService(
+          fetchPort: port,
+          workspaceRepository: twoRepos,
+          workspaceDbs: dbs,
+          repoAccess: access,
+          forcedRefreshMinGap: Duration.zero,
+          changeSignals: signals,
+          prToWire: _prToWire,
+          eventBus: bus,
+          now: () => now,
+          classifyAccess: (workspaceId, repo, error) async => null,
+        );
+        addTearDown(gated.dispose);
+        port.groups = [
+          (repo: repo1, prs: [_pr(1)], hasMore: false, totalCount: null),
+          (repo: repo2, prs: [_pr(2)], hasMore: false, totalCount: null),
+        ];
+        await gated.refreshNow('ws1');
+        // Linked before the App reached it.
+        await access.record(
+          'ws1',
+          forge: repo1.forge,
+          owner: repo1.remoteOwner,
+          name: repo1.remoteName,
+          state: RepoAccessState.repoNotSelected,
+          message: 'o/r1 is not selected',
+        );
+      });
+
+      test('a refusal from its own record clears it and reads the repo', () async {
+        port.probeErrorFor = refusedFromRecord;
+        port.probedRepoIds.clear();
+        now = now.add(const Duration(minutes: 1));
+        await gated.refreshNow('ws1');
+
+        expect(
+          await issueOf(repo1),
+          isNull,
+          reason: 'the App reaches it now: the stale record must not stand, '
+              'and must not turn into "the owner cannot see it"',
+        );
+        expect(
+          port.probedRepoIds.where((id) => id == repo1.id),
+          hasLength(2),
+          reason: 'refused from the record once, then probed for real',
+        );
+        expect(_numbersOf(await _readSnapshot(db), 'o/r1'), [1]);
+      });
+
+      test('a refusal that outlives its record is the forge\'s own', () async {
+        port.probeErrors[repo1.id] = notFound;
+        port.probedRepoIds.clear();
+        now = now.add(const Duration(minutes: 1));
+        await gated.refreshNow('ws1');
+
+        final issue = await issueOf(repo1);
+        expect(issue!.state, RepoAccessState.ownerCannotSee);
+        expect(
+          port.probedRepoIds.where((id) => id == repo1.id),
+          hasLength(2),
+          reason: 'one more probe, never a loop',
+        );
+        expect(_numbersOf(await _readSnapshot(db), 'o/r1'), isEmpty);
+      });
+
+      test('what the real mint records on the second probe stands', () async {
+        // The second probe's mint reaches the forge, is refused and records
+        // why itself before the poller hears of it.
+        port.probeErrorFor = (repo) async {
+          if (repo.id != repo1.id) {
+            return null;
+          }
+          if (await issueOf(repo) == null) {
+            await access.record(
+              'ws1',
+              forge: repo.forge,
+              owner: repo.remoteOwner,
+              name: repo.remoteName,
+              state: RepoAccessState.installationSuspended,
+              message: 'suspended',
+            );
+          }
+          return notFound;
+        };
+        port.probedRepoIds.clear();
+        now = now.add(const Duration(minutes: 1));
+        await gated.refreshNow('ws1');
+
+        expect(
+          (await issueOf(repo1))!.state,
+          RepoAccessState.installationSuspended,
+          reason: 'the mint\'s own reading is not replaced by a guess',
+        );
+        expect(
+          port.probedRepoIds.where((id) => id == repo1.id),
+          hasLength(2),
+          reason: 'a record written by the second probe starts no third',
+        );
+      });
+
+      test('an unexplained denial still parks after the threshold', () async {
+        await access.recordReachable(
+          'ws1',
+          forge: repo1.forge,
+          owner: repo1.remoteOwner,
+          name: repo1.remoteName,
+        );
+        port.probeErrors[repo1.id] = notFound;
+        for (var i = 0; i < 3; i++) {
+          now = now.add(const Duration(minutes: 1));
+          await gated.pollSoon('ws1');
+        }
+
+        expect((await issueOf(repo1))!.state, RepoAccessState.ownerCannotSee);
+      });
     });
 
     test('a parked repo is probed on the slow cadence only', () async {

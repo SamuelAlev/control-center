@@ -882,30 +882,30 @@ class OpenPrPollingService {
                   break;
                 }
                 final repo = toProbe[i];
-                try {
-                  final probe = await _port.probeRepo(
-                    repo,
-                    st.etagByRepoId[repo.id],
-                    workspaceId: workspaceId,
-                  );
-                  readableIds.add(repo.id);
-                  final etag = probe.etag;
-                  if (etag != null && etag.isNotEmpty) {
-                    probedEtags[repo.id] = etag;
-                  }
-                  if (probe.changed) {
-                    changedIds.add(repo.id);
-                  }
-                  if (await _noteRepoReachable(workspaceId, st, repo)) {
-                    // Its rows left the snapshot while it was blocked: read the
-                    // whole list again, as a baseline.
-                    blocked.remove(repo.id);
-                    changedIds.add(repo.id);
-                  }
-                } on Object catch (e) {
-                  if (await _noteProbeFailure(workspaceId, st, repo, e)) {
-                    blocked.add(repo.id);
-                  }
+                // One probe, or two when the denial was this server's own
+                // record answering and the forge shows nothing wrong
+                // ([_probeRepo]).
+                final read = await _probeRepo(workspaceId, st, repo);
+                if (read.blocked) {
+                  blocked.add(repo.id);
+                }
+                final probe = read.probe;
+                if (probe == null) {
+                  continue;
+                }
+                readableIds.add(repo.id);
+                final etag = probe.etag;
+                if (etag != null && etag.isNotEmpty) {
+                  probedEtags[repo.id] = etag;
+                }
+                if (probe.changed) {
+                  changedIds.add(repo.id);
+                }
+                if (read.returned) {
+                  // Its rows left the snapshot while it was blocked: read the
+                  // whole list again, as a baseline.
+                  blocked.remove(repo.id);
+                  changedIds.add(repo.id);
                 }
               }
             }(),

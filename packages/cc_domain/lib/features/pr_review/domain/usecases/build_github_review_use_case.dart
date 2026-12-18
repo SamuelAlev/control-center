@@ -1,6 +1,7 @@
 import 'package:cc_domain/features/governance/domain/services/artifact_announcement.dart';
 import 'package:cc_domain/features/pr_review/domain/services/diff_anchor_index.dart';
 import 'package:cc_domain/features/pr_review/domain/services/finding_fingerprint.dart';
+import 'package:cc_domain/features/pr_review/domain/services/review_finding_order.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/github_review_plan.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_axis.dart';
 import 'package:cc_domain/features/pr_review/domain/value_objects/review_node_payload.dart';
@@ -144,7 +145,10 @@ class BuildGitHubReviewUseCase {
     final nitpicks = <ReviewFindingDraft>[];
     var alreadyPosted = 0;
 
-    for (final finding in findings) {
+    // Most important first, so the inline comments reach the forge in the
+    // order a reader should meet them.
+    final ordered = sortReviewFindings(findings, (f) => f.payload);
+    for (final finding in ordered) {
       final id = finding.messageId;
       final nitpick = id != null && nitpickMessageIds.contains(id);
       final fp = fingerprintOf(finding);
@@ -667,23 +671,13 @@ class BuildGitHubReviewUseCase {
     required bool open,
     required int? compact,
   }) {
-    final sorted = [...findings]
-      ..sort((a, b) {
-        final bySeverity = a.payload.effectiveSeverity.index.compareTo(
-          b.payload.effectiveSeverity.index,
-        );
-        return bySeverity != 0
-            ? bySeverity
-            : (a.payload.anchor.filePath ?? '').compareTo(
-                b.payload.anchor.filePath ?? '',
-              );
-      });
+    // Callers pass each group already in [compareReviewFindings] order.
     buf
       ..writeln()
       ..writeln()
       ..writeln(open ? '<details open>' : '<details>')
       ..writeln('<summary>$title</summary>');
-    for (final finding in sorted) {
+    for (final finding in findings) {
       final p = finding.payload;
       final path = p.anchor.filePath;
       final start = p.anchor.lineNumber;

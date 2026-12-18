@@ -2967,15 +2967,23 @@ Future<CcServer> runCcServer({
           .watchBySpace(workspaceId, spaceId)
           .first;
       if (assoc != null) {
-        // A PR space checks out exactly the repo under review, at the PR head.
+        // A PR space checks out the repo under review at the PR head, plus the
+        // repos added to it by name (an environment role that needs a second
+        // repo) on their own branch. No selection never widens it to every
+        // workspace repo.
         final linked = await workspaceRepository
             .watchReposForWorkspace(workspaceId)
             .first;
+        final added = await workspaceDbs
+            .of(workspaceId)
+            .spaceRepoDao
+            .repoIdsForSpace(workspaceId, spaceId);
         return SpaceCheckoutScope(
           repoIds: {
             for (final r in linked)
               if ('${r.remoteOwner}/${r.remoteName}' == assoc.repoFullName)
                 r.id,
+            ...added,
           },
           prHeadRef: 'refs/pull/${assoc.prNumber}/head',
           prHeadRepoFullName: assoc.repoFullName,
@@ -5850,6 +5858,16 @@ Future<CcServer> runCcServer({
   // PR space, waits for the background provisioner to check the repo out at
   // the PR head, then returns that worktree's path. Used by the "open in editor"
   // ops and the review-studio visual axis.
+  Future<Set<String>> prRepoIds(String workspaceId, String repoFullName) async {
+    final linked = await workspaceRepository
+        .watchReposForWorkspace(workspaceId)
+        .first;
+    return {
+      for (final r in linked)
+        if ('${r.remoteOwner}/${r.remoteName}' == repoFullName) r.id,
+    };
+  }
+
   Future<String> ensurePrWorktreePath({
     required String workspaceId,
     required String repoFullName,
@@ -5888,7 +5906,14 @@ Future<CcServer> runCcServer({
     if (rows.isEmpty) {
       throw StateError('PR worktree not available for #$prNumber');
     }
-    return rows.first.path;
+    // A PR space can hold a second repo (an environment role adds one), so
+    // "its worktree" is the one of the repo under review, not the first row.
+    final prRepos = await prRepoIds(workspaceId, repoFullName);
+    final row = rows.where((r) => prRepos.contains(r.repoId)).firstOrNull;
+    if (row == null) {
+      throw StateError('PR worktree not available for #$prNumber');
+    }
+    return row.path;
   }
 
   // Re-syncs a PR space's worktree to its PR head (from the review association)
@@ -5904,6 +5929,12 @@ Future<CcServer> runCcServer({
         .first;
     if (assoc == null) {
       return {'ok': false, 'error': 'not a PR channel'};
+    }
+    // Only the repo under review has a PR head. A second repo in the space
+    // follows its own branch, and fetching this pull request's ref there would
+    // check out an unrelated pull request of that repo.
+    if (!(await prRepoIds(workspaceId, assoc.repoFullName)).contains(repoId)) {
+      return {'ok': true, 'skipped': true};
     }
     final res = await repoIdeData.syncToPrHead(
       workspaceId,
