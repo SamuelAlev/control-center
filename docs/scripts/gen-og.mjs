@@ -4,11 +4,29 @@
 // over the same ember sky instead), rendered at the frozen frame
 // (u_time = 0) — the same single frame the app shows under reduced-motion. The
 // dark scene reads as a brand moment on a social card where the light one washes
-// out. The brand lockup + headline are composited over it via sharp.
-// Re-run after changing the headline/palette/scene:  node scripts/gen-og.mjs
+// out. The brand lockup, the landing hero's headline and its paraglider are
+// composited over it via sharp.
+// Re-run after changing the headline/palette/scene, from docs/:
+//   node scripts/gen-og.mjs
+// then rename public/og.png to og.<first 8 hex of its sha256>.png, point
+// cdn.ogImage (src/data/cdn.ts) at it and publish the file to the files origin.
 // (sceneColorLight is kept for reference / a future light variant.)
-import sharpFn from "sharp";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The card is set in the app's own Manrope, which is not a system font: point
+// fontconfig at the repo copy before sharp loads, so a machine without it
+// cannot silently render the card in a fallback face.
+const fontDir = fileURLToPath(new URL("../../packages/cc_ui/fonts/", import.meta.url));
+const fontConfig = join(mkdtempSync(join(tmpdir(), "gen-og-")), "fonts.conf");
+writeFileSync(
+  fontConfig,
+  `<?xml version="1.0"?><fontconfig><dir>${fontDir}</dir><cachedir>${join(fontConfig, "..", "cache")}</cachedir></fontconfig>`,
+);
+process.env.FONTCONFIG_FILE = fontConfig;
+const { default: sharpFn } = await import("sharp");
 
 const W = 1200;
 const H = 630;
@@ -153,8 +171,8 @@ for (let py = 0; py < H; py++) {
 }
 
 /* ── Foreground: veil + brand lockup + headline (transparent overlay) ─── */
-// The brand lockup uses the real app logo (public/favicon.<hash>.svg) — the
-// orange gradient tile with the white agent figure — instead of a placeholder grid.
+// The brand lockup uses the real app logo (public/favicon.<hash>.svg): the
+// orange gradient tile with the white paraglider.
 const LOGO = 64; // displayed size in px
 const LOGO_X = 72;
 const LOGO_Y = 68;
@@ -168,8 +186,16 @@ const faviconInner = faviconRaw
   .replace(/<\/svg>\s*$/, ""); // drop the outer </svg> close tag
 const logo = `<defs><clipPath id="logoClip"><rect x="${LOGO_X}" y="${LOGO_Y}" width="${LOGO}" height="${LOGO}" rx="${LOGO_R}"/></clipPath></defs>
   <g clip-path="url(#logoClip)"><svg x="${LOGO_X}" y="${LOGO_Y}" width="${LOGO}" height="${LOGO}" viewBox="0 0 1024 1024">${faviconInner}</svg></g>`;
-const sans = "Manrope, 'Helvetica Neue', Arial, sans-serif";
-const mono = "'Fira Code', ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
+const sans = "Manrope";
+// Dark-theme text tokens (src/styles/brand.css).
+const FG = "#fcfbf9";
+const MUTED = "#b8b2a4";
+const IDLE = "#9c9890";
+// Copy is the English landing hero (src/data/landing-en.ts); the headline
+// follows .hero-copy h1: semibold, -0.04em, second line in the idle tone.
+const HEAD = 68;
+const headline = `font-family="${sans}" font-size="${HEAD}" font-weight="600" letter-spacing="${-0.04 * HEAD}"`;
+const lede = `font-family="${sans}" font-size="25" font-weight="400" fill="${MUTED}"`;
 
 const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
@@ -184,19 +210,36 @@ const overlay = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${
   <rect width="${W}" height="${H}" fill="url(#scrim)"/>
 
   ${logo}
-  <text x="152" y="116" font-family="${sans}" font-size="34" font-weight="600" letter-spacing="-0.3" fill="#fcfbf9">Control Center</text>
+  <text x="152" y="116" font-family="${sans}" font-size="34" font-weight="600" letter-spacing="-0.3" fill="${FG}">Control Center</text>
 
-  <rect x="72" y="232" width="20" height="2" fill="#fb6224"/>
-  <text x="104" y="240" font-family="${mono}" font-size="18" letter-spacing="1.8" fill="#cfc8ba">MULTI-AGENT DEVELOPER COCKPIT</text>
+  <text x="70" y="318" ${headline} fill="${FG}">Many moving parts.</text>
+  <text x="70" y="392" ${headline} fill="${IDLE}">One Control Center.</text>
 
-  <text x="70" y="338" font-family="${sans}" font-size="84" font-weight="400" letter-spacing="-2.4" fill="#fcfbf9">Command a fleet</text>
-  <text x="70" y="426" font-family="${sans}" font-size="84" font-weight="400" letter-spacing="-2.4" fill="#fcfbf9">of coding agents.</text>
+  <text x="72" y="452" ${lede}>A home for your code, agents, reviews and everything</text>
+  <text x="72" y="487" ${lede}>else that makes a developer day.</text>
 
-  <text x="72" y="492" font-family="${mono}" font-size="23" fill="#cfc8ba">Spawn &#183; watch &#183; review &#8212; from one deck.  Native desktop, macOS today.</text>
+  <text x="72" y="566" font-family="${sans}" font-size="20" font-weight="400" fill="${IDLE}">macOS, Windows, Linux. Also on web and phone.</text>
 </svg>`;
 
+// The landing hero's paraglider (public/alpine/hero-pilot.<hash>.webp), trimmed
+// to its silhouette and set over the scrim so the veil does not dim it.
+const PILOT_W = 500;
+const PILOT_X = 676;
+const PILOT_Y = 96;
+const alpineDir = new URL("alpine/", publicDir);
+const pilotName = readdirSync(alpineDir).find((name) => /^hero-pilot\.[0-9a-f]+\.webp$/.test(name));
+if (!pilotName) throw new Error("missing public/alpine/hero-pilot.<hash>.webp");
+const pilot = await sharpFn(fileURLToPath(new URL(pilotName, alpineDir)))
+  .trim()
+  .resize({ width: PILOT_W })
+  .png()
+  .toBuffer();
+
 await sharpFn(buf, { raw: { width: W, height: H, channels: 3 } })
-  .composite([{ input: Buffer.from(overlay) }])
+  .composite([
+    { input: Buffer.from(overlay) },
+    { input: pilot, left: PILOT_X, top: PILOT_Y },
+  ])
   // Indexed-palette PNG with dithering. The card is a smooth ember gradient
   // plus crisp high-contrast text — it quantizes to 256 colors cleanly and
   // drops from ~800 KB to ~200 KB. Social cards don't need 24-bit color and

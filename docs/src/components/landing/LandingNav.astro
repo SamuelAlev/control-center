@@ -16,8 +16,8 @@ const section = (hash: string) => Astro.url.pathname === home ? hash : `${home}$
 const Container = embedded ? 'div' : 'header';
 const links = [
   { href: section('#product'), text: t.nav.product },
-  { href: section('#workflows'), text: t.nav.workflows },
   { href: section('#features'), text: t.nav.features },
+  { href: section('#workflows'), text: t.nav.workflows },
   { href: manualPath(locale, routes), text: t.nav.docs },
 ];
 ---

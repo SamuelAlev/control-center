@@ -6,7 +6,7 @@ const file = (path: string) => `${FILES_ORIGIN}${path}`;
 
 export const cdn = {
   favicon: file('/favicon.b67c6019.svg'),
-  ogImage: file('/og.208bcc4b.png'),
+  ogImage: file('/og.db68138c.png'),
   feedIcon: file('/feed-icon.00ee24a8.png'),
   fonts: {
     manrope: file('/fonts/Manrope-Variable.5ae62fba.woff2'),
