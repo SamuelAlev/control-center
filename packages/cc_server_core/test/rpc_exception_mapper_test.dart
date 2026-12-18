@@ -373,13 +373,20 @@ void main() {
 /// "Post to space" nodes behind a trigger: no node opens a conversation.
 PipelineDefinition _agentPipeline({required bool opensAConversation}) {
   final library = defaultNodeTypeLibrary();
-  PipelineStepDefinition dropped(String typeId, String id, String source) {
+  // [agentId] is the agent the person picks on the node: the validator
+  // refuses an agent step saved without one.
+  PipelineStepDefinition dropped(
+    String typeId,
+    String id,
+    String source, {
+    String? agentId,
+  }) {
     final type = library.byId(typeId)!;
     return PipelineStepDefinition(
       id: id,
       kind: type.defaultKind,
       bodyKey: type.defaultBodyKey,
-      config: type.defaultConfig,
+      config: type.defaultConfig.copyWith(agentId: agentId),
       triggers: [
         StepTrigger(sourceStepIds: [source]),
       ],
@@ -402,6 +409,7 @@ PipelineDefinition _agentPipeline({required bool opensAConversation}) {
         'prompt.custom',
         'prompt',
         opensAConversation ? 'space' : 'trigger',
+        agentId: 'agent-1',
       ),
       dropped('messaging.postSpace', 'post', 'prompt'),
       // The editor adds the terminal itself.

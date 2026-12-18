@@ -34,10 +34,8 @@ const double kSettingsFieldLabelWidth = 232;
 /// a text field stops being able to show a URL.
 const double kSettingsFieldInlineBreakpoint = 560;
 
-/// One labelled control: label, optional description, the control itself and an optional
-/// hint or error beneath it.
-/// Control: whatever the caller passes; the field never wraps it in
-/// Never both.
+/// One labelled control: label, optional description, the control itself and
+/// a hint or an error beneath it, never both.
 class SettingsField extends StatelessWidget {
   /// Creates a [SettingsField].
   const SettingsField({

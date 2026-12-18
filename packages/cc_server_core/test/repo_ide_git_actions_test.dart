@@ -62,7 +62,17 @@ void main() {
   Future<void> pushFromElsewhere(String rel, String text) async {
     final other = p.join(tmp.path, 'other');
     if (!Directory(other).existsSync()) {
-      await git(['clone', '-q', origin, other], tmp.path);
+      // Checked out as committed: under Git for Windows' `core.autocrlf=true`
+      // the clone's files get CRLF, and the `add -A` below would sweep every
+      // one of them into the "remote" commit.
+      await git([
+        'clone',
+        '-q',
+        '-c',
+        'core.autocrlf=false',
+        origin,
+        other,
+      ], tmp.path);
       await identify(other);
     } else {
       await git(['pull', '-q', 'origin', 'main'], other);
